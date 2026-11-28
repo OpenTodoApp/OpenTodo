@@ -28,18 +28,20 @@
 - [ ] 4.3 Update the `--natural` row and notes in `docs/cli.md`; verify `make docs-check`
 - [ ] 4.4 Verify the full CLI package with `go test ./internal/cli` and `go test ./...`
 
-## 5. Routines
+## 5. Routines and note check-list tasks
 
 - [ ] 5.1 Pass the step's project as the quick-add hint and set `section_id`/`project_id` in `internal/rules/routine_more.go`; verify with a Create-tasks routine test in `internal/rules`
-- [ ] 5.2 Verify `go test ./internal/rules` and `go test ./...`
+- [ ] 5.2 Pass sections and the note's project to `lineInputs`, `planLineTasks` and `planLineHabits` in `web/src/lib/noteTasks.ts`, set `section_id`/`project_id`, and keep subtask lines unparsed; verify `web/src/app/editor/noteChecklistTasks.test.tsx`
+- [ ] 5.3 Update `docs/notes-to-tasks.md` and `docs/habits.md` for sections; verify `make docs-check`
+- [ ] 5.4 Verify `go test ./internal/rules`, `cd web && npm test`, and `go test ./...`
 
 ## 6. Suggestions, chips and tint
 
-- [ ] 6.1 Add `/` to `tokenAtCaret`, `sectionSuggestions` (including qualified `/Work/Bac` queries), `sectionToken` and `hasExact` in `web/src/lib/nlp/suggest.ts`; verify with `web/src/lib/nlp/suggest.test.ts`
+- [ ] 6.1 Add `/` to `tokenAtCaret`, `sectionSuggestions` (including qualified `/Work/Bac` queries and only the projects passed in), `sectionToken` and `hasExact` in `web/src/lib/nlp/suggest.ts`; verify with `web/src/lib/nlp/suggest.test.ts`
 - [ ] 6.2 Add the section list, project paths, section icon, the omission of sections whose names contain `/`, and the create-section action to `web/src/app/TokenSuggest.tsx`; verify the suggestion list, create conditions and no-create-in-Inbox cases in `web/src/app` tests
 - [ ] 6.3 Add the section chip, implicit project chip, section miss text and `data-miss-kind` to `web/src/app/ParseChips.tsx`, pass the section list through its callers, and add the section tint precedence to `web/src/app/QuickAddTint.tsx`; verify chip, dismissal and tint tests
 - [ ] 6.4 Add the section field kind, `/` token, icon, name, hint and value to `web/src/app/quickadd/fields.ts` and `FieldRows.tsx`, as a base row after Project; verify the palette row, the unset Section row and the set/unset cases
-- [ ] 6.5 Add `useAllSections` to `web/src/lib/sections.ts`, update `web/src/app/QuickAdd.tsx` and its callers (`TaskListView`, `QuickAddSheet`, the command bar, `ShareCapture`) to pass the current project, and wire the title-field parse/suggestions, including opening the section suggestions from the Section row; verify `cd web && npm test` and `npm run build`
+- [ ] 6.5 Add `useAllSections` to `web/src/lib/sections.ts`, update `web/src/app/QuickAdd.tsx` and its callers (`TaskListView`, `QuickAddSheet`, the command bar, `ReviewView`'s next-action dialog and `ShareCapture`) to pass the current project, and wire the title-field parse/suggestions, including opening the section suggestions from the Section row; verify `cd web && npm test` and `npm run build`
 - [ ] 6.6 Add every new interface string to all shipped message catalogs and the six server chip words; verify `make i18n-check`
 
 ## 7. List and phone controls
@@ -47,7 +49,8 @@
 - [ ] 7.1 Add the Section button to `web/src/app/quickadd/LineTools.tsx` and the Section tool to `SheetBar.tsx`; verify starting `/`, selecting a set token and the keyboard/aria cases in `quickAddLineTools.test.tsx` and the sheet tests
 - [ ] 7.2 Add stories for section suggestions, dual chips, the list Section button and the phone Section tool in `web/src/app/quickAdd.stories.tsx`; verify `make ui-check`
 - [ ] 7.3 Regenerate intentional UI baselines with `make ui-baselines` and affected docs screenshots after checking 320/360/640 px wrapping; verify `make ui-check` and `make docs-check`
-- [ ] 7.4 Update `docs/quick-add.md` and its `specs` front matter for the `/` token, scope, language independence, suggestions, create rules, dual chips, buttons, path quoting, placement, reuse behaviour, the unknown-section note and `section_id` data; verify `make docs-check`
+- [ ] 7.4 Update `docs/quick-add.md`, its summary and its `specs` front matter for the `/` token, scope, language independence, suggestions, create rules, dual chips, buttons, path quoting, placement, reuse behaviour, the unknown-section note and `section_id` data; verify `make docs-check`
+- [ ] 7.5 Update the cheat sheet's quick-add syntax row for `/` and the section path; verify the shortcut-sheet test with `cd web && npm test`
 
 ## 8. Title editing and placement
 

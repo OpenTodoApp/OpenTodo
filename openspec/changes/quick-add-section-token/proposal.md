@@ -15,7 +15,7 @@ Quick add already sets a project with `#name` and labels with `@name`, but it ha
 - Read the same token when editing a task’s title in the task panel, the inline row editor and the phone task page: commit moves the task into the section and its project, at the end of the target section, with Undo. A recurring task’s section change carries to its open records; a subtask keeps `/Section` as text, because subtasks follow their parent’s section.
 - A line with a section token does not reuse an item of a reusable list; a section’s `+` row without a token still does.
 - A failed one-segment section token is explained with a chip. A multi-segment token that names no project stays silently in the title, so ordinary paths such as `/usr/local` are not noisy.
-- Teach the Go parser, the shared vectors, `POST /api/v1/quick-add/parse`, `ot add --natural` and the routines Create-tasks path the same grammar. The parse route accepts an optional `project_id` hint, returns `section_id` and `project_id`, and adds an additive `unmatched_sections` list.
+- Teach the Go parser, the shared vectors, `POST /api/v1/quick-add/parse`, `ot add --natural`, the routines Create-tasks path and a note’s Make tasks/Make habits the same grammar. The parse route accepts an optional `project_id` hint, returns `section_id` and `project_id`, and adds an additive `unmatched_sections` list. The cheat sheet’s quick-add syntax row names `/`.
 
 No new op field, route, policy, dependency or mandatory environment variable is introduced. `section_id` already exists on tasks.
 
@@ -34,10 +34,12 @@ None.
 - `routines`: a Create tasks line reads `/section`, scoped to the step's project, with the line's project/section still able to move the task.
 - `http-api`: the quick-add parse route takes an optional `project_id` hint and answers `section_id`, a section chip, an implicit project chip and `unmatched_sections`.
 - `command-palette`: Add mode gains a Section row and its `/` token, and opens the section suggestions.
+- `keyboard-shortcuts`: the cheat sheet's quick-add syntax row names the `/` suggestions and the section path form.
+- `rich-text-editing`: Make tasks and Make habits read `/section` from a note's check-list lines, scoped to the note's project.
 
 ## Impact
 
-- Web parser and UI: `web/src/lib/nlp/*`, the section suggestions, chips and tints, `QuickAdd`, `TitleField`, the list and phone tool rows, the task panel, inline editor, triage and phone task page, reusable-list and `o` insertion guards.
+- Web parser and UI: `web/src/lib/nlp/*`, the section suggestions, chips and tints, `QuickAdd`, `TitleField`, the list and phone tool rows, the command bar's Section row and cheat-sheet row, the task panel, inline editor, triage, phone task page, reusable-list and `o` insertion guards, and the note editor's Make tasks/Make habits path.
 - Server and clients: `internal/quickadd`, the shared vectors, `internal/httpapi/quickadd.go`, `internal/cli`, `internal/rules`, the generated OpenAPI description.
 - Docs: the quick-add, sections-and-boards, API, client and CLI guides; the changelog and the ROADMAP row.
 - No data-model change, no op-log schema change, no new dependency, no measurable bundle or runtime size impact.

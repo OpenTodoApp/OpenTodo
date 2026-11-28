@@ -34,7 +34,7 @@ Alternatives: `@@`, `!`, or a two-character token. Rejected: the issue asks for 
 
 ### D2. Scope-aware resolution, with `/Project/Section` for another project
 
-A bare `/Section` resolves against the line's fixed project, else the field's current project, else a unique live section. A bare section never falls back to another project when a project is known. The qualified form is the explicit escape hatch. This avoids the common “typed `/Done` in project A, silently moved to B” surprise.
+A bare `/Section` resolves against the line's fixed project, else the field's current project, else a unique live section. The matcher only sees sections of the projects the field has (the current workspace), so another workspace's or an unsynced project's section never matches. A bare section never falls back to another project when a project is known. The qualified form is the explicit escape hatch. This avoids the common “typed `/Done` in project A, silently moved to B” surprise.
 
 Alternatives: global-unique-only (fails the common duplicate-name case), explicit-project-always (too slow in Today/Inbox), first-slash-wins across projects (surprising and hard to explain).
 
