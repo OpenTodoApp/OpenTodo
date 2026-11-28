@@ -60,6 +60,7 @@ Specified or named, not started.
 
 | Change | What | Issues |
 | --- | --- | --- |
+| [`quick-add-section-token`](openspec/changes/quick-add-section-token/) | Type `/Section` or `/Project/Section` in quick add to put a task straight into a section, with suggestions, a Section button, and title editing | [#2157](https://github.com/OpenTodoApp/OpenTodo/issues/2157) |
 | `routines-shared-notify` | A "members" recipient for Notify me in shared routines, mutable per routine | [#741](https://github.com/OpenTodoApp/OpenTodo/issues/741) |
 | [`telegram-channel`](openspec/changes/telegram-channel/) | Telegram as a notification channel (postponed by the owner on 2026-11-10) |  |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | |
