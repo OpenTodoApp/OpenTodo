@@ -2,6 +2,25 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Task section reference
+A task SHALL have an optional `section_id` naming a section of its project; it SHALL default to none and SHALL be stored and synced as an additive task field. Changing a task's project without naming a section SHALL clear its section; changing it while naming a section of the new project SHALL set both in the same write. A task whose section is deleted, belongs to a different project than the task, or has not yet been received SHALL be shown as having no section without any data being written.
+
+#### Scenario: Default
+- **WHEN** a task is created without choosing a section
+- **THEN** it has no section and is listed under "No section" in its project
+
+#### Scenario: Move to another project clears the section
+- **WHEN** a task in section "Doing" of project "A" is moved to project "B" without naming a section
+- **THEN** the task has no section and is listed under "No section" in "B"
+
+#### Scenario: Move to another project's section
+- **WHEN** a task in project "A" is moved to project "B" while naming B's section "Doing" (a `/B/Doing` token or the Section picker)
+- **THEN** the task is in B and Doing, and B's Doing lists it after the move
+
+#### Scenario: Concurrent move and section deletion
+- **WHEN** device A moves a task into section "Doing" offline while device B deletes "Doing" offline, and both sync
+- **THEN** the section is deleted on both devices, the task keeps its reference to the deleted section in the data, is displayed under "No section", and is not lost
+
 ### Requirement: Move tasks between sections
 The user SHALL be able to move a task to another section by dragging it onto a column or heading, by pressing Shift+Left or Shift+Right on the selected task in the board, by choosing a section in the task detail panel, and by typing a `/Section` or `/Project/Section` token in quick add or while editing a task's title. While a card is dragged over a column, that column SHALL show a dashed placeholder of the dragged card's height, with an edge that meets 3:1 against the column surface, at the end of the column where the card will land, and the dragged card's origin SHALL stay visible at reduced opacity until the drop. A move by drag, keyboard or the task panel SHALL set the task's section and place it last in the target section, SHALL apply locally at once and work offline, and SHALL converge so two devices moving the same task resolve to the newer move. A task redirected by a quick-add section token SHALL follow the account's Add new tasks preference within the target section; a section set by a title edit SHALL place the task last, like the task panel. A typed section SHALL also set the section's project when the task is not already in it; the token rules, suggestions and preview live in `natural-language-capture`. A subtask SHALL NOT take a section from a token: it follows its parent task's section, and the token stays in the title. A task moved to a deleted section, or to a section of another project, SHALL display under "No section" without another write.
 

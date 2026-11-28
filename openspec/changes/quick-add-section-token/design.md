@@ -108,11 +108,11 @@ None. `section_id` is an existing additive task field, and sections already exis
 
 ## Size Impact
 
-No dependency is added. The parser additions are small and already loaded with quick add; the section query reuses the existing Dexie table and `lib/sections`. No additional server memory beyond the section list already read for boards. Run `make bundle-budget`; no budget increase is expected. Container image size is unchanged.
+No dependency is added. The parser additions are small and already loaded with quick add; the section query reuses the existing Dexie table and `lib/sections`. The server keeps no long-lived section cache: the parse route reads the section list only when the line contains `/`. Run `make bundle-budget`; no budget increase is expected. Container image size is unchanged.
 
 ## Interface Budget
 
-- No new screen, overlay or chrome row. The Section button joins the existing list tool row; the Section tool joins the existing phone tool row.
+- No new screen, overlay or chrome row. The Section button joins the existing list tool row, the Section tool joins the existing phone tool row, and the Section row joins the command bar's existing field rows.
 - At most 2 rows of chrome above a list's first item, at most 7 task properties visible by default, at most 6 primary sidebar destinations, at most 3 vertical scroll regions: unchanged.
 - No new shortcut. The tool buttons keep the field focused, are keyboard reachable with their field names, and the suggestion list keeps the combobox semantics.
 - Check 320/360/640 px wrapping; the phone tool row already wraps, and the list tools hide below 640 px. Regenerate intentional UI baselines if the extra icon changes a screen.
