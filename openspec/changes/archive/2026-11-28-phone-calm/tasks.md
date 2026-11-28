@@ -19,6 +19,6 @@
 ## 4. Checks and docs
 
 - [x] 4.1 Strings in every catalogue, `messages.json` regenerated. Verify: `node scripts/i18n-check.mjs`.
-- [ ] 4.2 Stories and baselines for the changed states; full CI on the branch. Verify: the full CI run passes.
+- [x] 4.2 Stories and baselines for the changed states; full CI on the branch. Verify: the full CI run passes.
 - [x] 4.3 `docs/phone-screens.md`, `changelog.d/Changed/phone-calm.md`, docs build. Verify: `make docs-check`.
-- [ ] 4.4 Screenshots at 390 px sent to the owner.
+- [x] 4.4 Screenshots at 390 px sent to the owner.

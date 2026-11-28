@@ -22,7 +22,7 @@ Ten small changes, picked by one rule from the owner's review: each removes some
 
 **D9. Zero totals.** `dayTotalsText` leaves out a zero half: "3h planned", "20m tracked", or nothing. This changes the desktop header in the same way.
 
-**D10. Archive order.** `phone-delight` also modifies "Phone navigation"; this change's copy starts from its text, so archive `phone-delight` first.
+**D10. Archive order.** `phone-delight` also modified "Phone navigation"; this change's copy starts from its text and was archived first, so `phone-delight`'s own copy was removed from it.
 
 ## Risks / Trade-offs
 
