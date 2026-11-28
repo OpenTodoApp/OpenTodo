@@ -1,1 +1,0 @@
-- **The calendar's Day and Week show their grid again on a computer.** Since 1.11.0 the room kept for the phone's tab bar took the whole window from 768 px up, so Day and Week showed only their header.
