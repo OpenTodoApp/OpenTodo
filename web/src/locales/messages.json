@@ -25824,6 +25824,9 @@
   "{n, plural, one {# item changed} other {# items changed}}": [
     "web/src/app/auditFormat.ts"
   ],
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "{n, plural, one {# item written by AI} other {# items written by AI}}": [
     "web/src/lib/rules/inbox.ts"
   ],
@@ -26121,6 +26124,9 @@
   ],
   "{n, plural, one {# task will be updated.} other {# tasks will be updated.}}": [
     "web/src/app/FieldsDialog.tsx"
+  ],
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": [
+    "web/src/app/DataSettings.tsx"
   ],
   "{n, plural, one {# task without dates} other {# tasks without dates}}": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx"

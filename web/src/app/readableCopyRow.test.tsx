@@ -5,11 +5,11 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { click, render, waitFor } from '../ui/test-utils'
 
-const downloads = vi.hoisted(() => ({ calls: [] as string[], missing: 0 }))
+const downloads = vi.hoisted(() => ({ calls: [] as string[], missing: 0, unsynced: 0, untitled: 0, result: 'saved' }))
 vi.mock('../lib/readableExport', () => ({
   downloadReadable: async (kind: string) => {
     downloads.calls.push(kind)
-    return { result: 'saved', missing: downloads.missing }
+    return { result: downloads.result, missing: downloads.missing, unsynced: downloads.unsynced, untitled: downloads.untitled }
   },
 }))
 import { ReadableCopyRow } from './DataSettings'
@@ -54,6 +54,31 @@ describe('ReadableCopyRow', () => {
     await click(button('Tasks (CSV)'))
     await waitFor(() => document.body.textContent!.includes('2 values could not be read on this device and were left out.'), 'the count')
     downloads.missing = 0
+    await unmount()
+  })
+
+  it('says to sync first and counts untitled tasks', async () => {
+    downloads.unsynced = 3
+    downloads.untitled = 1
+    const { unmount } = await render(<ReadableCopyRow encrypted={false} unlocked={false} offline={false} />)
+    await click(button('Tasks (CSV)'))
+    await waitFor(() => document.body.textContent!.includes('3 items on this device are not on the server yet and are not in the file. Sync first.'), 'sync first')
+    expect(document.body.textContent).toContain('1 task without a title was left out.')
+    downloads.unsynced = 0
+    downloads.untitled = 0
+    await unmount()
+  })
+
+  it('says nothing when the file was not saved', async () => {
+    downloads.missing = 2
+    downloads.result = 'cancelled'
+    downloads.calls.length = 0
+    const { unmount } = await render(<ReadableCopyRow encrypted={false} unlocked={false} offline={false} />)
+    await click(button('Tasks (CSV)'))
+    await waitFor(() => downloads.calls.length > 0 && !button('Tasks (CSV)').hasAttribute('aria-busy'), 'settled')
+    expect(document.body.textContent).not.toContain('could not be read')
+    downloads.missing = 0
+    downloads.result = 'saved'
     await unmount()
   })
 

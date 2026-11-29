@@ -69,8 +69,14 @@ export function ReadableCopyRow({ encrypted, unlocked, offline }: ReadableState)
     setNote(null)
     try {
       const { downloadReadable } = await import('../lib/readableExport')
-      const { missing } = await downloadReadable(kind)
-      if (missing) setNote(t('{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}', { n: missing }))
+      const { result, missing, unsynced, untitled } = await downloadReadable(kind)
+      if (result !== 'saved') return
+      const lines = [
+        missing ? t('{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}', { n: missing }) : '',
+        untitled ? t('{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}', { n: untitled }) : '',
+        unsynced ? t('{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}', { n: unsynced }) : '',
+      ].filter(Boolean)
+      if (lines.length) setNote(lines.join(' '))
     } catch (err) {
       setNote(err instanceof Error ? err.message : String(err))
     }

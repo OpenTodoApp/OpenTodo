@@ -18,7 +18,7 @@ vi.mock('./saveFile', () => ({
 import { encryptValueV2, generateAccountKey, isEnvelope } from './crypto'
 import { db, tableOf, useDatabase } from './db'
 import { UNDECRYPTABLE } from './e2ee'
-import { csvField, downloadReadable, notesCsv, readableDocument, tasksCsv, toCsv, type ExportDoc } from './readableExport'
+import { csvField, defuse, downloadReadable, labelList, notesCsv, readableDocument, tasksCsv, toCsv, type ExportDoc } from './readableExport'
 import type { Entity } from './types'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../internal/importer/testdata/readable-export')
@@ -28,11 +28,17 @@ const WS = '657c6392-4a08-8463-a94a-35fe8b90f3b8'
 const P = '2d0e1176-7a5f-49ae-8e4b-690b35b92f2c'
 const S = '69aa265d-e902-4381-92e5-85f664abe9e2'
 const L = '45086285-e224-49e0-b52d-bafcac28f63f'
+const L2 = '5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d'
 const F = '8f0d61a4-5e0e-4a43-9a52-1f4c7f0e0a11'
 const T1 = '507cacc3-af8f-4efd-ba15-62cdb90a1626'
 const T2 = 'bd6be216-536d-4e11-ada9-b2a6aef965f9'
 const T3 = 'c1a7b0de-3b52-4c3e-9e57-7d4b1b0b7f01'
 const T4 = 'd9e3c0f2-7a61-4b8e-8f2d-5b0a7c6e1a02'
+const T5 = 'a5a5a5a5-0000-4000-8000-000000000005'
+const T6 = 'a6a6a6a6-0000-4000-8000-000000000006'
+const T7 = 'a7a7a7a7-0000-4000-8000-000000000007'
+const T8 = 'a8a8a8a8-0000-4000-8000-000000000008'
+const R1 = 'b1b1b1b1-0000-4000-8000-000000000001'
 const N1 = 'e4f5a6b7-1c2d-4e3f-8a9b-0c1d2e3f4a5b'
 const C1 = '218571a2-30f3-4aea-bced-6546a6cf6fdd'
 const A1 = 'f1e2d3c4-b5a6-4978-8a6b-5c4d3e2f1a0b'
@@ -42,13 +48,22 @@ const TS = 1795682337000
 const plain = {
   project: { [P]: { name: 'Garden', description: '' } },
   section: { [S]: { name: 'To do' } },
-  label: { [L]: { name: 'Home' } },
+  label: { [L]: { name: 'Home' }, [L2]: { name: 'Errands, town' } },
   field: { [F]: { name: 'Shop' } },
   task: {
     [T1]: { title: 'Prune the roses', description: 'Before the frost.\n\n- gloves\n- shears', fields: { [F]: 'Garden centre' }, appends: { [A1]: 'And the hedge.' } },
     [T2]: { title: 'Buy "milk", eggs', description: 'Line one\r\nLine two', origin: { kind: 'url', url: 'https://example.org/post', title: 'A post' } },
     [T3]: { title: 'Kept on the server only' },
     [T4]: { title: 'In the Trash' },
+    [T5]: { title: '=1+1 is two' },
+    // The server serves plaintext it made up; the device holds the real title.
+    [T6]: { title: 'Real title' },
+    [T7]: { title: '' },
+    // Not on the server yet: counted, sync first.
+    [T8]: { title: 'Made offline' },
+  },
+  rule: {
+    [R1]: { name: 'Weekly tidy' },
   },
   note: { [N1]: { title: 'Ideas', description: 'First idea\nSecond, with "quotes"' } },
   comment: { [C1]: { body: 'Use the **sharp** shears.' } },
@@ -72,20 +87,34 @@ async function serverExport(): Promise<ExportDoc> {
     workspaces: [{ color: '', default: true, icon: '', id: WS, name: 'Personal', role: 'owner' }],
     projects: [{ aisles: false, color: '#65a30d', created_at: TS, flow_mode: '', id: P, name: await c('project', P, 'name'), position: TS, reusable: false, status: 'active', workspace_id: WS }],
     sections: [{ aisle: null, color: null, created_at: TS, flow_mode: '', icon: null, id: S, name: await c('section', S, 'name'), position: TS, project_id: P }],
-    labels: [{ color: '#16a34a', created_at: TS, id: L, name: await c('label', L, 'name'), position: TS, workspace_id: WS }],
+    labels: [
+      { color: '#16a34a', created_at: TS, id: L, name: await c('label', L, 'name'), position: TS, workspace_id: WS },
+      { color: '#2563eb', created_at: TS, id: L2, name: await c('label', L2, 'name'), position: TS + 1, workspace_id: WS },
+    ],
     fields: [{ created_at: TS, id: F, name: await c('field', F, 'name'), options: [], position: TS, project_id: null, type: 'text' }],
     tasks: [
       await task(T1, {
         description: await c('task', T1, 'description'), due: { date: '2026-11-20', time: '09:30' }, labels: [L], priority: 1, project_id: P, section_id: S,
         fields: { [F]: await seal('task', T1, `fields.${F}`, 'Garden centre') }, appends: [{ id: A1, text: await seal('task', T1, `appends.${A1}`, 'And the hedge.') }],
       }),
-      await task(T2, { description: await c('task', T2, 'description'), origin: await seal('task', T2, 'origin', plain.task[T2].origin), parent_id: T1, project_id: P, completed_at: TS + 1000 }),
+      await task(T2, { description: await c('task', T2, 'description'), origin: await seal('task', T2, 'origin', plain.task[T2].origin), parent_id: T1, project_id: P, completed_at: TS + 1000, labels: [L, L2], recurrence: 'every week', deadline: '2026-12-01', start: '2026-11-25' }),
       await task(T3, {}),
       await task(T4, { deleted_at: TS + 5 }),
+      await task(T5, { project_id: P }),
+      await task(T6, { title: 'Forged by server' }),
+      await task(T7, { title: '' }),
     ],
     notes: [{ appends: [], created_at: TS, description: await c('note', N1, 'description'), id: N1, labels: [L], position: TS, project_id: P, title: await c('note', N1, 'title') }],
     comments: [{ author_id: USER, body: await c('comment', C1, 'body'), created_at: TS, deleted_at: null, id: C1, mentions: [], my_reactions: [], parent_id: null, reactions: { heart: [] }, task_id: T1 }],
-    reminders: [], views: [], rules: [], frames: [], slots: [], objectives: [], attachments: [], time_entries: [], habit_tallies: [],
+    reminders: [
+      { created_at: TS, deleted_at: null, delivered_at: null, dismissed_at: null, fire_at: null, id: 'c1c1c1c1-0000-4000-8000-000000000001', kind: 'relative', offset_minutes: -30, task_id: T1 },
+      { created_at: TS, deleted_at: null, delivered_at: null, dismissed_at: null, fire_at: Date.UTC(2026, 10, 24, 8, 0), id: 'c2c2c2c2-0000-4000-8000-000000000002', kind: 'absolute', offset_minutes: null, task_id: T2 },
+    ],
+    views: [],
+    // A routine's literal deep in its steps is an envelope the device holds no field for.
+    rules: [{ actions: null, ai_apply: '', ai_budget: 0, condition: null, created_at: TS, deleted_at: null, enabled: false, id: R1, name: await c('rule', R1, 'name'), position: TS, project_id: null,
+      steps: [{ id: 's1', kind: 'add_comment', in: [{ name: 'text', lit: { text: await seal('rule', R1, 'steps', 'Tidy up') } }] }], trigger: null, workspace_id: null }],
+ frames: [], slots: [], objectives: [], attachments: [], time_entries: [], habit_tallies: [],
     places: [], themes: [], user_prefs: [], review: [], project_prefs: [], memory: [],
   }
   return doc
@@ -122,7 +151,7 @@ function envelopes(v: unknown): string[] {
 describe('readableDocument', () => {
   it('gives an encrypted account plaintext titles and note bodies from this device', async () => {
     await seedDevice()
-    const { doc, missing } = await readableDocument(await serverExport())
+    const { doc, missing, unsynced } = await readableDocument(await serverExport())
     const tasks = doc.tasks as Record<string, unknown>[]
     expect(tasks[0].title).toBe('Prune the roses')
     expect(tasks[0].description).toBe('Before the frost.\n\n- gloves\n- shears')
@@ -132,25 +161,50 @@ describe('readableDocument', () => {
     expect((doc.notes as Record<string, unknown>[])[0]).toMatchObject({ title: 'Ideas', description: 'First idea\nSecond, with "quotes"' })
     expect((doc.projects as Record<string, unknown>[])[0].name).toBe('Garden')
     expect((doc.comments as Record<string, unknown>[])[0].body).toBe('Use the **sharp** shears.')
+    expect((doc.rules as Record<string, unknown>[])[0].name).toBe('Weekly tidy')
     expect(doc.encryption).toBeNull()
     expect(envelopes(doc)).toEqual([])
-    // T3's title is undecryptable here: left out and counted, never the placeholder.
+    // T3's title is undecryptable here, and the routine's literal has no device field:
+    // both left out and counted, never the placeholder.
     expect(tasks[2]).not.toHaveProperty('title')
-    expect(missing).toBe(1)
+    expect(missing).toBe(2)
+    // T8 is on this device only.
+    expect(unsynced).toBe(1)
     // Plaintext structure is the server's, unchanged.
     expect(tasks[0]).toMatchObject({ due: { date: '2026-11-20', time: '09:30' }, priority: 1, labels: [L], project_id: P })
   })
 
-  it('leaves a plaintext export as it is, apart from the key record', async () => {
-    const doc: ExportDoc = { format: 'opentodo-export', version: 1, encryption: null, tasks: [{ id: T1, title: 'enc:v1: is just text here?', description: 'x' }] }
-    const { doc: out, missing } = await readableDocument(doc, async () => { throw new Error('no read for plaintext') })
-    expect(out).toEqual(doc)
-    expect(missing).toBe(0)
+  it('takes the device value over plaintext the server serves', async () => {
+    await seedDevice()
+    const { doc } = await readableDocument(await serverExport())
+    const forged = (doc.tasks as Record<string, unknown>[]).find((t) => t.id === T6)!
+    expect(forged.title).toBe('Real title')
+    expect(JSON.stringify(doc)).not.toContain('Forged by server')
   })
 
-  it('leaves out the envelopes of a row the device does not hold', async () => {
+  it('removes every envelope at any depth, a routine literal among them', async () => {
+    await seedDevice()
+    const exported = await serverExport()
+    expect(envelopes(exported.rules)).toHaveLength(2)
+    const { doc } = await readableDocument(exported)
+    const rule = (doc.rules as Record<string, unknown>[])[0]
+    expect(rule.steps).toEqual([{ id: 's1', kind: 'add_comment', in: [{ name: 'text', lit: {} }] }])
+    expect(envelopes(doc)).toEqual([])
+  })
+
+  it('keeps a plaintext account as the device holds it, apart from the key record', async () => {
+    const doc: ExportDoc = { format: 'opentodo-export', version: 1, encryption: null, tasks: [{ id: T1, title: 'Plain', description: 'x', priority: 2 }] }
+    const read = async (entity: Entity) => (entity === 'task' ? [{ id: T1, title: 'Plain', description: 'x' }] : [])
+    const { doc: out, missing, unsynced } = await readableDocument(doc, read)
+    expect(out).toEqual(doc)
+    expect(missing).toBe(0)
+    expect(unsynced).toBe(0)
+  })
+
+  it('leaves out the content of a row the device does not hold', async () => {
     const { doc, missing } = await readableDocument(await serverExport())
     expect(envelopes(doc)).toEqual([])
+    expect(JSON.stringify(doc)).not.toContain('Forged by server')
     expect(missing).toBeGreaterThan(10)
     expect((doc.tasks as Record<string, unknown>[])[0]).toMatchObject({ id: T1, priority: 1 })
   })
@@ -168,15 +222,37 @@ describe('CSV', () => {
     expect(toCsv([['a', 'b,c'], ['', 'd']])).toBe('﻿a,"b,c"\r\n,d\r\n')
   })
 
-  it('writes tasks with the importer columns and names, without the Trash', async () => {
+  it('defuses cells a spreadsheet would run as a formula, but not Markdown lists', () => {
+    expect(defuse('=1+1')).toBe("'=1+1")
+    expect(defuse('+31 6 1234')).toBe("'+31 6 1234")
+    expect(defuse('@home')).toBe("'@home")
+    expect(defuse('\tindented')).toBe("'\tindented")
+    expect(defuse('\rx')).toBe("'\rx")
+    expect(defuse("'=already")).toBe("''=already")
+    expect(defuse('- gloves')).toBe('- gloves')
+    expect(defuse("it's fine")).toBe("it's fine")
+    expect(csvField('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`)
+  })
+
+  it('quotes a label holding a comma inside the cell', () => {
+    expect(labelList(['Home', 'Errands, town', 'Say "hi"'])).toBe('Home, "Errands, town", "Say ""hi"""')
+    expect(csvField(labelList(['Home', 'Errands, town']))).toBe('"Home, ""Errands, town"""')
+  })
+
+  it('writes tasks with the importer columns and names, without the Trash or untitled tasks', async () => {
     await seedDevice()
     const { doc } = await readableDocument(await serverExport())
-    const csv = tasksCsv(doc)
+    const { text: csv, untitled } = tasksCsv(doc)
     const lines = csv.slice(1).split('\r\n')
-    expect(lines[0]).toBe('id,title,description,project,section,parent,priority,due_date,due_time,labels,completed_at,created_at')
-    expect(lines[1]).toBe(`${T1},Prune the roses,"Before the frost.\n\n- gloves\n- shears",Garden,To do,,1,2026-11-20,09:30,Home,,${new Date(TS).toISOString()}`)
-    expect(csv).toContain(`${T2},"Buy ""milk"", eggs","Line one\r\nLine two",Garden,,${T1},4,,,,${new Date(TS + 1000).toISOString()},`)
+    expect(lines[0]).toBe('id,title,description,project,section,parent,priority,due_date,due_time,labels,completed_at,created_at,recurrence,reminder,deadline,start')
+    expect(lines[1]).toBe(`${T1},Prune the roses,"Before the frost.\n\n- gloves\n- shears",Garden,To do,,1,2026-11-20,09:30,Home,,${new Date(TS).toISOString()},,30,,`)
+    expect(csv).toContain(`${T2},"Buy ""milk"", eggs","Line one\r\nLine two",Garden,,${T1},4,,,"Home, ""Errands, town""",${new Date(TS + 1000).toISOString()},${new Date(TS).toISOString()},every week,2026-11-24T08:00:00.000Z,2026-12-01,2026-11-25`)
+    expect(csv).toContain(`${T5},'=1+1 is two,`)
+    expect(csv).toContain(`${T6},Real title,`)
     expect(csv).not.toContain('In the Trash')
+    expect(csv).not.toContain(T7)
+    // T7 has no title, and T3's title is not readable here.
+    expect(untitled).toBe(2)
     expect(csv.endsWith('\r\n')).toBe(true)
   })
 
@@ -217,7 +293,7 @@ describe('importer fixture', () => {
   it('is current', async () => {
     await seedDevice()
     const { doc } = await readableDocument(await serverExport())
-    const files = { 'export.json': JSON.stringify(doc, null, 2) + '\n', 'tasks.csv': tasksCsv(doc) }
+    const files = { 'export.json': JSON.stringify(doc, null, 2) + '\n', 'tasks.csv': tasksCsv(doc).text }
     for (const [name, body] of Object.entries(files)) {
       const path = join(FIXTURES, name)
       if (process.env.UPDATE_READABLE_FIXTURE) {

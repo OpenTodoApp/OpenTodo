@@ -49,6 +49,14 @@
       "name": "Home",
       "position": 1795682337000,
       "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
+    },
+    {
+      "color": "#2563eb",
+      "created_at": 1795682337000,
+      "id": "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "Errands, town",
+      "position": 1795682337001,
+      "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
     }
   ],
   "fields": [
@@ -101,7 +109,10 @@
       "energy": null,
       "fields": {},
       "id": "bd6be216-536d-4e11-ada9-b2a6aef965f9",
-      "labels": [],
+      "labels": [
+        "45086285-e224-49e0-b52d-bafcac28f63f",
+        "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+      ],
       "origin": {
         "kind": "url",
         "url": "https://example.org/post",
@@ -115,7 +126,10 @@
       "sector": null,
       "title": "Buy \"milk\", eggs",
       "parent_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626",
-      "completed_at": 1795682338000
+      "completed_at": 1795682338000,
+      "recurrence": "every week",
+      "deadline": "2026-12-01",
+      "start": "2026-11-25"
     },
     {
       "appends": [],
@@ -152,6 +166,60 @@
       "sector": null,
       "title": "In the Trash",
       "deleted_at": 1795682337005
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a5a5a5a5-0000-4000-8000-000000000005",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c",
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "title": "=1+1 is two"
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a6a6a6a6-0000-4000-8000-000000000006",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "title": "Real title"
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a7a7a7a7-0000-4000-8000-000000000007",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "title": ""
     }
   ],
   "notes": [
@@ -184,9 +252,60 @@
       "task_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626"
     }
   ],
-  "reminders": [],
+  "reminders": [
+    {
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "delivered_at": null,
+      "dismissed_at": null,
+      "fire_at": null,
+      "id": "c1c1c1c1-0000-4000-8000-000000000001",
+      "kind": "relative",
+      "offset_minutes": -30,
+      "task_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626"
+    },
+    {
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "delivered_at": null,
+      "dismissed_at": null,
+      "fire_at": 1795507200000,
+      "id": "c2c2c2c2-0000-4000-8000-000000000002",
+      "kind": "absolute",
+      "offset_minutes": null,
+      "task_id": "bd6be216-536d-4e11-ada9-b2a6aef965f9"
+    }
+  ],
   "views": [],
-  "rules": [],
+  "rules": [
+    {
+      "actions": null,
+      "ai_apply": "",
+      "ai_budget": 0,
+      "condition": null,
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "enabled": false,
+      "id": "b1b1b1b1-0000-4000-8000-000000000001",
+      "name": "Weekly tidy",
+      "position": 1795682337000,
+      "project_id": null,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "add_comment",
+          "in": [
+            {
+              "name": "text",
+              "lit": {}
+            }
+          ]
+        }
+      ],
+      "trigger": null,
+      "workspace_id": null
+    }
+  ],
   "frames": [],
   "slots": [],
   "objectives": [],

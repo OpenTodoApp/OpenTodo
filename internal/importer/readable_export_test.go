@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,8 +35,8 @@ func TestReadableExportImports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(raw), "enc:v") {
-		t.Fatal("the readable export holds an envelope")
+	if strings.Contains(string(raw), "enc:v") || strings.Contains(string(raw), "Forged by server") {
+		t.Fatal("the readable export holds an envelope or the server's text")
 	}
 	h := newHarness(t)
 	plan, err := h.svc.Preview(context.Background(), h.uid, raw, Options{})
@@ -54,6 +55,8 @@ func TestReadableExportImports(t *testing.T) {
 	for id, want := range map[string]string{
 		"507cacc3-af8f-4efd-ba15-62cdb90a1626": "Prune the roses",
 		"bd6be216-536d-4e11-ada9-b2a6aef965f9": `Buy "milk", eggs`,
+		// The skeleton's plaintext was forged by the server; the device's title won.
+		"a6a6a6a6-0000-4000-8000-000000000006": "Real title",
 	} {
 		if got[id] != want {
 			t.Errorf("task %s: title %q, want %q", id, got[id], want)
@@ -127,7 +130,79 @@ func TestReadableExportTasksCSVImports(t *testing.T) {
 	if parent != rosesID {
 		t.Errorf("parent %q, want %q", parent, rosesID)
 	}
+	// The formula guard comes off, and a label with a comma stays one label.
+	if byTitle["=1+1 is two"] == nil {
+		t.Errorf("the defused title did not come back: %v", byTitle)
+	}
+	if got := labelNamesOf(t, h, milk); !slices.Equal(got, []string{"Errands, town", "Home"}) {
+		t.Errorf("labels %v", got)
+	}
+	var rec, deadline, start string
+	_ = json.Unmarshal(milk["recurrence"], &rec)
+	_ = json.Unmarshal(milk["deadline"], &deadline)
+	_ = json.Unmarshal(milk["start"], &start)
+	if rec == "" || deadline != "2026-12-01" || start != "2026-11-25" {
+		t.Errorf("recurrence %q, deadline %q, start %q", rec, deadline, start)
+	}
+	if n := countReminders(h, rosesID) + countReminders(h, idOfEntity(milk)); n != 2 {
+		t.Errorf("%d reminders, want 2", n)
+	}
 	if len(h.list("project", false)) != 1 {
 		t.Errorf("projects %d, want Garden", len(h.list("project", false)))
+	}
+}
+
+func idOfEntity(e opsync.Entity) string {
+	var id string
+	_ = json.Unmarshal(e["id"], &id)
+	return id
+}
+
+func countReminders(h *harness, taskID string) int {
+	n := 0
+	for _, r := range h.list("reminder", false) {
+		var id string
+		_ = json.Unmarshal(r["task_id"], &id)
+		if id == taskID {
+			n++
+		}
+	}
+	return n
+}
+
+func labelNamesOf(t *testing.T, h *harness, task opsync.Entity) []string {
+	t.Helper()
+	names := titles(h.list("label", false), "name")
+	var ids []string
+	_ = json.Unmarshal(task["labels"], &ids)
+	var out []string
+	for _, id := range ids {
+		out = append(out, names[id])
+	}
+	slices.Sort(out)
+	return out
+}
+
+func TestUnDefuse(t *testing.T) {
+	for in, want := range map[string]string{
+		"'=1+1": "=1+1", "'+31": "+31", "'@home": "@home", "'\tx": "\tx", "''=x": "'=x",
+		"'quoted'": "'quoted'", "it's": "it's", "- list": "- list", "=raw": "=raw", "'": "'",
+	} {
+		if got := unDefuse(in); got != want {
+			t.Errorf("unDefuse(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestSplitLabelCell(t *testing.T) {
+	for in, want := range map[string][]string{
+		"home, work":            {"home", "work"},
+		`Home, "Errands, town"`: {"Home", "Errands, town"},
+		`"Say ""hi""", @next`:   {`Say "hi"`, "next"},
+		"":                      nil,
+	} {
+		if got := splitLabelCell(in); !slices.Equal(got, want) {
+			t.Errorf("splitLabelCell(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

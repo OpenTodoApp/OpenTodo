@@ -7958,5 +7958,7 @@
   "Unlock this device first.": "Entsperre zuerst dieses Gerät.",
   "Download an unencrypted file?": "Unverschlüsselte Datei herunterladen?",
   "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Diese Datei ist nicht verschlüsselt. Wer sie hat, kann deine Aufgaben und Notizen lesen.",
-  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# Wert konnte auf diesem Gerät nicht gelesen werden und fehlt.} other {# Werte konnten auf diesem Gerät nicht gelesen werden und fehlen.}}"
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# Wert konnte auf diesem Gerät nicht gelesen werden und fehlt.} other {# Werte konnten auf diesem Gerät nicht gelesen werden und fehlen.}}",
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": "{n, plural, one {# Aufgabe ohne Titel wurde weggelassen.} other {# Aufgaben ohne Titel wurden weggelassen.}}",
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# Eintrag auf diesem Gerät ist noch nicht auf dem Server und fehlt in der Datei. Synchronisiere zuerst.} other {# Einträge auf diesem Gerät sind noch nicht auf dem Server und fehlen in der Datei. Synchronisiere zuerst.}}"
 }

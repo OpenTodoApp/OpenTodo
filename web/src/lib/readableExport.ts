@@ -1,12 +1,14 @@
 // The readable copy (OpenSpec change readable-export): the account's export with
 // every content value in plaintext, and CSV files of tasks and notes, built on
 // this device. The server's own export is the skeleton (design D1): it has the
-// exact shape the importer reads. Every ciphertext value in it is replaced by the
-// value this device holds for the same entity, id and field, which decryptIncoming
-// decrypted and checked against its stamp when it arrived; nothing is decrypted
-// here, so no authenticity-only reader is involved. Nothing is uploaded and no op
-// is written: the only request is the GET the Download export button makes.
-// Loaded on click (Settings → Data), so it stays out of the first load.
+// exact shape the importer reads. Every content value in it, ciphertext or not,
+// is replaced by the value this device holds for the same entity, id and field,
+// which decryptIncoming decrypted and checked against its stamp when it arrived:
+// the server's copy of a content value is never trusted, so a server cannot put
+// its own text into the file. Nothing is decrypted here, so no authenticity-only
+// reader is involved. Nothing is uploaded and no op is written: the only request
+// is the GET the Download export button makes. Loaded on click (Settings → Data),
+// so it stays out of the first load.
 import { api } from './api'
 import { isEnvelope } from './crypto'
 import { tableOf, type EntityRow } from './db'
@@ -23,13 +25,24 @@ export const COLLECTIONS: Readonly<Record<string, Entity>> = {
   places: 'place', themes: 'theme', user_prefs: 'user_prefs', review: 'review', project_prefs: 'project_prefs', memory: 'memory',
 }
 
+/** The kinds whose rows this device holds but the server's export lacks are counted: sync first (design D2). */
+const UNSYNCED_KINDS: readonly Entity[] = ['project', 'section', 'label', 'view', 'field', 'task', 'note']
+
 export type ExportDoc = Record<string, unknown>
 type Row = Record<string, unknown>
 
-/** Reads this device's rows of one kind, in the order of `ids`. */
-export type LocalRows = (entity: Entity, ids: string[]) => Promise<(EntityRow | undefined)[]>
+/** Reads every row this device holds of one kind. */
+export type LocalRows = (entity: Entity) => Promise<EntityRow[]>
 
-const localRows: LocalRows = (entity, ids) => tableOf(entity).bulkGet(ids)
+const localRows: LocalRows = (entity) => tableOf(entity).toArray()
+
+export interface Readable {
+  doc: ExportDoc
+  /** Values left out: this device could not read them, or ciphertext no device field explains. */
+  missing: number
+  /** Rows this device holds that the server's export does not have yet. */
+  unsynced: number
+}
 
 /** The value this device holds for a field, or undefined when it has none it can read (design D2). */
 function readable(local: EntityRow | undefined, field: string): unknown {
@@ -39,73 +52,112 @@ function readable(local: EntityRow | undefined, field: string): unknown {
   return v
 }
 
+/** A skeleton value that carries no text at any depth (null, '', a number, [] …): kept when the device has nothing for it. */
+function textless(v: unknown): boolean {
+  if (typeof v === 'string') return v === ''
+  if (Array.isArray(v)) return v.every(textless)
+  if (v && typeof v === 'object') return Object.values(v).every(textless)
+  return true
+}
+
 /**
- * The export document with every content envelope replaced by this device's
- * plaintext, `encryption` null, and the number of values left out because the
- * device could not read them. The input is not changed.
+ * The export document with every content value taken from this device,
+ * `encryption` null, and any ciphertext left anywhere (a routine's literals,
+ * for one) removed. Counts what was left out and what the device holds that the
+ * export lacks. The input is not changed.
  */
-export async function readableDocument(doc: ExportDoc, read: LocalRows = localRows): Promise<{ doc: ExportDoc; missing: number }> {
+export async function readableDocument(doc: ExportDoc, read: LocalRows = localRows): Promise<Readable> {
   const out: ExportDoc = { ...doc, encryption: null }
   let missing = 0
+  let unsynced = 0
   for (const [key, entity] of Object.entries(COLLECTIONS)) {
     const list = doc[key]
     if (!Array.isArray(list)) continue
     const rows = list as Row[]
-    const ids = rows.map((r) => String(r?.id ?? ''))
-    const locals = rows.some(hasEnvelope) ? await read(entity, ids) : []
-    out[key] = rows.map((row, i) => {
-      if (!row || typeof row !== 'object' || !hasEnvelope(row)) return row
-      const local = locals[i]
+    const locals = new Map((await read(entity)).map((r) => [r.id, r]))
+    if (UNSYNCED_KINDS.includes(entity)) {
+      const exported = new Set(rows.map((r) => String(r?.id ?? '')))
+      for (const [id, r] of locals) if (!exported.has(id) && r.deleted_at == null) unsynced++
+    }
+    out[key] = rows.map((row) => {
+      if (!row || typeof row !== 'object') return row
+      const local = locals.get(String(row.id ?? ''))
       const next: Row = { ...row }
-      const fill = (field: string, set: (v: unknown) => void, drop: () => void) => {
+      // The device's value, whatever the skeleton holds; nothing readable here: left out and counted.
+      const fill = (field: string, skeleton: unknown, set: (v: unknown) => void, drop: () => void) => {
         const v = readable(local, field)
-        if (v === undefined) {
+        if (v !== undefined) set(v)
+        else if (textless(skeleton)) set(skeleton)
+        else {
           drop()
           missing++
-        } else set(v)
+        }
       }
       for (const [field, value] of Object.entries(row)) {
-        if (field === 'fields' && entity === 'task' && value && typeof value === 'object') {
+        if (field === 'fields' && entity === 'task' && value && typeof value === 'object' && !Array.isArray(value)) {
           const fields: Row = { ...(value as Row) }
-          for (const [id, v] of Object.entries(fields)) {
-            if (isEnvelope(v)) fill(`fields.${id}`, (x) => { fields[id] = x }, () => { delete fields[id] })
-          }
+          for (const [id, v] of Object.entries(fields)) fill(`fields.${id}`, v, (x) => { fields[id] = x }, () => { delete fields[id] })
           next.fields = fields
-        } else if (field === 'appends' && Array.isArray(value)) {
+        } else if (field === 'appends' && Array.isArray(value) && isContentField(entity, 'appends.x')) {
           const kept: unknown[] = []
           for (const a of value as Row[]) {
-            if (a && isEnvelope(a.text)) fill(`appends.${String(a.id)}`, (x) => kept.push({ ...a, text: x }), () => undefined)
+            if (a && typeof a === 'object') fill(`appends.${String(a.id)}`, a.text, (x) => kept.push({ ...a, text: x }), () => undefined)
             else kept.push(a)
           }
           next.appends = kept
-        } else if (isEnvelope(value) && isContentField(entity, field)) {
-          fill(field, (x) => { next[field] = x }, () => { delete next[field] })
+        } else if (isContentField(entity, field)) {
+          fill(field, value, (x) => { next[field] = x }, () => { delete next[field] })
         }
       }
       return next
     })
   }
-  return { doc: out, missing }
+  const scrubbed = scrub(out)
+  return { doc: scrubbed.value as ExportDoc, missing: missing + scrubbed.removed, unsynced }
 }
 
-function hasEnvelope(row: Row): boolean {
-  if (!row || typeof row !== 'object') return false
-  for (const v of Object.values(row)) {
-    if (isEnvelope(v)) return true
-    if (v && typeof v === 'object') {
-      for (const x of Array.isArray(v) ? v : Object.values(v as Row)) {
-        if (isEnvelope(x) || (x && typeof x === 'object' && isEnvelope((x as Row).text))) return true
-      }
+/** The value without any ciphertext string at any depth: keys and list entries holding one are removed and counted. */
+function scrub(value: unknown): { value: unknown; removed: number } {
+  if (Array.isArray(value)) {
+    let removed = 0
+    const list: unknown[] = []
+    for (const v of value) {
+      if (isEnvelope(v)) { removed++; continue }
+      const r = scrub(v)
+      removed += r.removed
+      list.push(r.value)
     }
+    return { value: list, removed }
   }
-  return false
+  if (value && typeof value === 'object') {
+    let removed = 0
+    const obj: Row = {}
+    for (const [k, v] of Object.entries(value as Row)) {
+      if (isEnvelope(v)) { removed++; continue }
+      const r = scrub(v)
+      removed += r.removed
+      obj[k] = r.value
+    }
+    return { value: obj, removed }
+  }
+  return { value, removed: 0 }
 }
 
 // ---- CSV (design D3) ----
 
-/** One CSV field: quoted when it holds a comma, quote, CR or LF, quotes doubled (RFC 4180). */
+/**
+ * A cell spreadsheet apps would run as a formula (=, +, @, a tab or CR first)
+ * starts with one ' more; so does one that already starts with ' and then such
+ * a character, so the CSV importer's unescape (one ' off) gives back the text.
+ * "-" is left alone: Markdown lists start with it.
+ */
+export function defuse(s: string): string {
+  return /^'*[=+@\t\r]/.test(s) ? `'${s}` : s
+}
+
+/** One CSV field: defused, then quoted when it holds a comma, quote, CR or LF, quotes doubled (RFC 4180). */
 export function csvField(value: unknown): string {
-  const s = value === null || value === undefined ? '' : String(value)
+  const s = defuse(value === null || value === undefined ? '' : String(value))
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
@@ -122,26 +174,56 @@ function names(doc: ExportDoc, key: string, field = 'name'): Map<string, string>
   return new Map((Array.isArray(doc[key]) ? (doc[key] as Row[]) : []).filter(Boolean).map((r) => [String(r.id), text(r[field])]))
 }
 
+/**
+ * Label names joined with ", ", as the importer splits them; a name holding a
+ * comma or a quote is quoted inside the cell ("Errands, town") the way the
+ * importer reads a list with quotes.
+ */
+export function labelList(list: readonly string[]): string {
+  return list.filter(Boolean).map((n) => (/[",]/.test(n) ? `"${n.replace(/"/g, '""')}"` : n)).join(', ')
+}
+
 const labelNames = (ids: unknown, labels: Map<string, string>): string =>
-  (Array.isArray(ids) ? ids : []).map((id) => labels.get(String(id)) ?? '').filter(Boolean).join(', ')
+  labelList((Array.isArray(ids) ? ids : []).map((id) => labels.get(String(id)) ?? ''))
 
 /** The columns of the tasks file: the CSV importer's names (internal/importer/profile_csv.go). */
-export const TASK_COLUMNS = ['id', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at'] as const
+export const TASK_COLUMNS = ['id', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at', 'recurrence', 'reminder', 'deadline', 'start'] as const
 export const NOTE_COLUMNS = ['id', 'title', 'project', 'labels', 'created_at', 'description'] as const
 
-/** The tasks of a (readable) export document as CSV; the Trash is left out. */
-export function tasksCsv(doc: ExportDoc): string {
+/** A task's pending reminders as the importer reads them: minutes before due (signed), or an instant; deadline and place reminders are left out. */
+function reminderCells(doc: ExportDoc): Map<string, string> {
+  const by = new Map<string, string[]>()
+  for (const r of live(doc.reminders)) {
+    if (r.dismissed_at != null || r.delivered_at != null) continue
+    const cell = r.kind === 'absolute' ? iso(r.fire_at) : r.kind === 'relative' && typeof r.offset_minutes === 'number' ? String(-r.offset_minutes) : ''
+    if (!cell) continue
+    const id = String(r.task_id)
+    by.set(id, [...(by.get(id) ?? []), cell])
+  }
+  return new Map([...by].map(([id, list]) => [id, list.join('; ')]))
+}
+
+/** The tasks of a (readable) export document as CSV. The Trash is left out, and so is a task without a title (counted). */
+export function tasksCsv(doc: ExportDoc): { text: string; untitled: number } {
   const projects = names(doc, 'projects'), sections = names(doc, 'sections'), labels = names(doc, 'labels')
-  const rows = live(doc.tasks).map((t) => {
+  const reminders = reminderCells(doc)
+  let untitled = 0
+  const rows: unknown[][] = []
+  for (const t of live(doc.tasks)) {
+    if (!text(t.title).trim()) {
+      untitled++
+      continue
+    }
     const due = (t.due && typeof t.due === 'object' ? t.due : {}) as { date?: string; time?: string }
-    return [
+    rows.push([
       t.id, text(t.title), text(t.description),
       projects.get(String(t.project_id)) ?? '', sections.get(String(t.section_id)) ?? '', t.parent_id ?? '',
       typeof t.priority === 'number' ? t.priority : '', due.date ?? '', due.time ?? '',
       labelNames(t.labels, labels), iso(t.completed_at), iso(t.created_at),
-    ]
-  })
-  return toCsv([TASK_COLUMNS, ...rows])
+      text(t.recurrence), reminders.get(String(t.id)) ?? '', text(t.deadline), text(t.start),
+    ])
+  }
+  return { text: toCsv([TASK_COLUMNS, ...rows]), untitled }
 }
 
 /** The standalone notes of a (readable) export document as CSV; the Trash is left out. */
@@ -161,11 +243,26 @@ export const FILE_NAMES: Readonly<Record<ReadableKind, string>> = {
   json: 'opentodo-readable-export.json', tasks: 'opentodo-tasks.csv', notes: 'opentodo-notes.csv',
 }
 
+export interface ReadableDownload {
+  result: SaveResult
+  /** Values left out (Readable.missing). */
+  missing: number
+  /** Rows on this device not in the server's export yet: sync first. */
+  unsynced: number
+  /** Tasks without a title, left out of the tasks CSV. */
+  untitled: number
+}
+
 /** Build one readable file from the server's export and this device's data, and save it. */
-export async function downloadReadable(kind: ReadableKind, read: LocalRows = localRows): Promise<{ result: SaveResult; missing: number }> {
-  const { doc, missing } = await readableDocument(await api.exportDocument(), read)
-  const blob = kind === 'json'
-    ? new Blob([JSON.stringify(doc, null, 2) + '\n'], { type: 'application/json' })
-    : new Blob([kind === 'tasks' ? tasksCsv(doc) : notesCsv(doc)], { type: 'text/csv;charset=utf-8' })
-  return { result: await saveFile(blob, FILE_NAMES[kind]), missing }
+export async function downloadReadable(kind: ReadableKind, read: LocalRows = localRows): Promise<ReadableDownload> {
+  const { doc, missing, unsynced } = await readableDocument(await api.exportDocument(), read)
+  let untitled = 0
+  let blob: Blob
+  if (kind === 'json') blob = new Blob([JSON.stringify(doc, null, 2) + '\n'], { type: 'application/json' })
+  else if (kind === 'tasks') {
+    const csv = tasksCsv(doc)
+    untitled = csv.untitled
+    blob = new Blob([csv.text], { type: 'text/csv;charset=utf-8' })
+  } else blob = new Blob([notesCsv(doc)], { type: 'text/csv;charset=utf-8' })
+  return { result: await saveFile(blob, FILE_NAMES[kind]), missing, unsynced, untitled }
 }

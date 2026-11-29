@@ -18,9 +18,9 @@ The export includes your [automation rules](automations.md) (`rules`), and impor
 
 ## Download everything
 
-Open **Settings → Data** and select **Download export (JSON)** in the **Export** row. You get one file with all your projects, sections, tasks and subtasks, labels, reminders, saved views, [saved locations](locations-and-places.md), [time entries](time-tracking.md) and which [workspace](workspaces.md) each belongs to, including completed tasks and items in the Trash. Shared projects you're a member of are included too.
+Open **Settings → Data** and select **Download export (JSON)** in the **Export** row. You get one file with all your projects, sections, tasks, labels, reminders, saved views, [saved locations](locations-and-places.md), [time entries](time-tracking.md) and their [workspaces](workspaces.md), the Trash included. Shared projects you're a member of are included too.
 
-The file is plain JSON, so you can open it in any text editor, keep it as a backup, or load it into another OpenTodo server. Every 1.x server imports a file written by any earlier version ([stability and compatibility](stability.md)).
+The file is plain JSON: keep it as a backup or load it into another OpenTodo server. Every 1.x server imports a file written by any earlier version ([stability and compatibility](stability.md)).
 
 The JSON file lists your [attachments](attachments.md) but doesn't contain the files. To take the files with you, select **Download export with files (ZIP)** instead: you get the same JSON file plus every attached file, in one ZIP. Importing the JSON file alone brings back links and the names of files, but not the files themselves.
 
@@ -28,17 +28,17 @@ The person who runs your server can also set up automatic [backups](backups.md) 
 
 ## Readable copy
 
-**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. With [end-to-end encryption](e2ee.md#exports) on, the export holds only ciphertext, so this row also offers **JSON**: the export with your text in plaintext, decrypted on this device and never sent to the server. It imports like any export. These files aren't encrypted, so OpenTodo asks first.
+**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. A cell starting with `=`, `+` or `@` gets a `'` in front so spreadsheets don't run it as a formula; import removes it. With [end-to-end encryption](e2ee.md#exports) on, the row also offers **JSON**: the export with your text decrypted on this device, never sent to the server. It imports like any export. These files aren't encrypted, so OpenTodo asks first. Sync first: items not on the server yet are left out.
 
 ## Import from another app
 
-Open **Settings → Data**, select **Import data** (or press <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>I</kbd>) and choose a file: an **OpenTodo export**, a **CSV file** with a `title` column, or a **JSON export from another task app**. You check the detected format, choose the options and read a preview before anything is written.
+Open **Settings → Data**, select **Import data** (or press <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>I</kbd>) and choose a file: an **OpenTodo export**, a **CSV file** with a `title` column, or a **JSON export from another task app**. Nothing is written straight away: you check the detected format, choose the options and read a preview. The tasks reach all your devices on their next sync.
 
 [Import step by step](import-steps.md) walks through the preview and the options; the [import formats reference](import.md) has each format and how fields are mapped.
 
 ## Templates
 
-A template is a project you want to start again and again, saved as a small file in the export format. **Save as template…** in a project's menu writes one. **+** next to **Projects** in the sidebar, then **From a template…**, starts a fresh project from it, with the dates counted from a start day you choose. The downloads on [open-todo.app/templates](https://open-todo.app/templates) are template files too. [Project templates](templates.md) has the details and the difference from Import.
+A template is a project saved as a small file in the export format. **Save as template…** in a project's menu writes one; **+** next to **Projects**, then **From a template…**, starts a fresh project from it. The downloads on [open-todo.app/templates](https://open-todo.app/templates) are template files too. [Project templates](templates.md) has the details and the difference from Import.
 
 ## Duplicates
 
@@ -50,4 +50,4 @@ Every import appears under **Past imports**. **Undo** removes everything that im
 
 ## Good to know
 
-Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Comments aren't imported. Time entries come back from your own export, except entries another member tracked. Workspaces come back by name; their members and groups don't. The [full list](import-steps.md#good-to-know) covers the rest.
+Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Comments aren't imported (the export lists their reactions); the members a task's notes mention come back with the task. Time entries come back from your own export, except entries another member tracked. Workspaces come back by name; their members and groups don't. The [full list](import-steps.md#good-to-know) covers the rest.

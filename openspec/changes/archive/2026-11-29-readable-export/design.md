@@ -28,13 +28,13 @@ Rejected:
 
 ### D2. What is left out
 
-A local value counts as readable when the local row exists, `_e2ee.raw` has no entry for the field, and the value is not the placeholder. Otherwise the field (or the `fields` key, or the append entry) is removed and counted. A row the device doesn't hold at all keeps its plaintext fields and loses its envelopes. The count is shown after the download in one line. No value is ever left as an envelope, so a reader never mistakes ciphertext for text.
+Every content value comes from the device, whatever the skeleton holds: an envelope or plaintext. The server's plaintext is never trusted, so a server cannot put text of its own into the file, also for a row whose skeleton holds no envelope at all. A local value counts as readable when the local row exists, `_e2ee.raw` has no entry for the field, and the value is not the placeholder. Otherwise the field (or the `fields` key, or the append entry) is removed and counted, unless the skeleton's value carries no text (null, empty, a number, an empty list). Then the whole document is walked and any string still matching the envelope pattern (a routine's literals inside `steps`, `actions` or `condition`, which are not content fields) is removed and counted. Rows the device holds of the main kinds that the skeleton lacks are counted too, and the page asks to sync first. The count is shown after the download in one line. No value is ever left as an envelope, so a reader never mistakes ciphertext for text.
 
 ### D3. CSV, hand-written
 
-No dependency. Fields are quoted when they hold `,`, `"`, CR or LF, quotes doubled (RFC 4180); lines end in CRLF; the file starts with U+FEFF so spreadsheet apps read UTF-8. The task headers are the CSV importer's column names (`profile_csv.go`): names for project, section and labels (joined with ", ", as `splitList` splits on commas), `parent` as the parent task's id (the importer resolves it against `id`), priority 1–4, `due_date` and `due_time` from the floating `due`, `completed_at` and `created_at` as ISO 8601 UTC. Notes: `id`, `title`, `project`, `labels`, `created_at`, `description` (the Markdown projection). Tombstones are left out: a spreadsheet is for reading, the JSON keeps the Trash.
+No dependency. Fields are quoted when they hold `,`, `"`, CR or LF, quotes doubled (RFC 4180); lines end in CRLF; the file starts with U+FEFF so spreadsheet apps read UTF-8. The task headers are the CSV importer's column names (`profile_csv.go`): names for project, section and labels (joined with ", "; a name holding a comma or quote is quoted inside the cell, which the importer's labels split now honours), `parent` as the parent task's id (the importer resolves it against `id`), priority 1–4, `due_date` and `due_time` from the floating `due`, `completed_at` and `created_at` as ISO 8601 UTC, `recurrence`, `deadline` and `start` as stored, and `reminder` as the pending relative reminders' minutes before (the importer's sign) or absolute instants, joined with "; ". A task without a title is left out and counted (the importer refuses it). Notes: `id`, `title`, `project`, `labels`, `created_at`, `description` (the Markdown projection). Tombstones are left out: a spreadsheet is for reading, the JSON keeps the Trash.
 
-A cell that begins with `=`, `+`, `-` or `@` is written as it is: the file is the person's own text, opened by them, and changing it would break the round trip. Noted in Risks.
+A cell that begins with `=`, `+`, `@`, a tab or CR (after any `'`) gets one more `'` in front, the usual guard against formula injection. The file is not only the person's own text: shared projects carry other members' titles, notes and comments, so a member could plant a formula that runs when the person opens the file. `-` is left alone so Markdown lists survive. The CSV importer strips one `'` when it is followed by `'`s and one of those characters, so the round trip holds (`'=x` → `''=x` → `'=x`).
 
 CSV is built from the same readable document (D1), so both files share one source and the plaintext rules.
 
@@ -72,6 +72,6 @@ No dependency, no image size change. The module is a lazy chunk of a few kilobyt
 ## Risks / Trade-offs
 
 - [The file is plaintext on disk] → the warning before every download on an encrypted account, and the docs.
-- [A cell starting with `=` runs as a formula in some spreadsheet apps] → the content is the person's own; the docs mention it. Escaping would break the CSV round trip.
+- [A cell starting with `=` runs as a formula in some spreadsheet apps, and shared projects put other people's text in the file] → the `'` guard (D3), undone by the CSV importer; the docs mention it.
 - [The server's skeleton and the local data can disagree: a row the server has that the device has not pulled yet] → its envelopes are left out and counted (D2); syncing first fixes it.
 - [Re-import into an encrypted account still has a plaintext window] → documented; D5 lists the fix.

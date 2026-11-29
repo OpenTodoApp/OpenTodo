@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"crypto/sha256"
+	"encoding/csv"
 	"encoding/hex"
 	"fmt"
 	"io"
@@ -131,7 +132,8 @@ func (csvProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 	loc := opts.Location()
 	seen := map[string]int{} // content key → occurrences, for stable source ids
 	if err := r.eachRecord(col, &out.Rows, func(line int, rec []string, get func(string) string) error {
-		out.Rows = append(out.Rows, csvRow(line, rec, get, unsupported, seen, loc))
+		cell := func(c string) string { return unDefuse(get(c)) }
+		out.Rows = append(out.Rows, csvRow(line, rec, cell, unsupported, seen, loc))
 		if len(out.Rows) > MaxRows {
 			return ErrTooManyRows
 		}
@@ -181,7 +183,7 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 		}
 	}
 	row.Due = due
-	row.Labels = splitList(get("labels"))
+	row.Labels = splitLabelCell(get("labels"))
 	if v := get("completed_at"); v != "" {
 		if truthy(v) {
 			row.Completed = true
@@ -326,4 +328,36 @@ func allBlank(rec []string) bool {
 		}
 	}
 	return true
+}
+
+// unDefuse undoes the formula guard of spreadsheet writers, OpenTodo's readable
+// copy among them (OpenSpec change readable-export, design D3): a cell that
+// starts with ' and then any number of ' and one of = + @ tab CR loses one '.
+// Any other leading ' is text and stays.
+func unDefuse(s string) string {
+	if !strings.HasPrefix(s, "'") {
+		return s
+	}
+	rest := strings.TrimLeft(s, "'")
+	if rest != "" && strings.ContainsRune("=+@\t\r", rune(rest[0])) {
+		return s[1:]
+	}
+	return s
+}
+
+// splitLabelCell reads a labels cell: names separated by commas, and a name
+// holding a comma or a quote written in quotes inside the cell
+// ("Errands, town", home), as the readable copy writes it.
+func splitLabelCell(s string) []string {
+	if !strings.Contains(s, `"`) {
+		return splitList(s)
+	}
+	r := csv.NewReader(strings.NewReader(s))
+	r.TrimLeadingSpace = true
+	r.LazyQuotes = true
+	rec, err := r.Read()
+	if err != nil {
+		return splitList(s)
+	}
+	return dedupeNames(rec)
 }
