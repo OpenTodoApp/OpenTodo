@@ -41,7 +41,7 @@ export function stateLine(s: FocusState | null, mode: FocusMode, prefs: FocusPre
   return name
 }
 
-/** A break's minutes left, rounded up, so the calm line reads "Break · 5 min" until the last minute (focus-break-visible D1). */
+/** A break's minutes left, counted up to the next whole minute, so the calm line reads "Break · 5 min" until the last minute (focus-break-visible D1). */
 export const breakMinutes = (s: FocusState, now: number): number => Math.ceil((remaining(s, now) ?? 0) / 60_000)
 
 /** What ended and what comes next: the done state's line and its one primary step first (focus-redesign D4). */
