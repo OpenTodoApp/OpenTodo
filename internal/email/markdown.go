@@ -4,18 +4,19 @@ package email
 // becomes the Markdown subset the notes editor renders (web/src/lib/richtext.ts:
 // headings, **bold**, _italic_, ~~strike~~, [text](url), - and 1. lists, a
 // newline as a line break), so a newsletter keeps its structure and its long
-// tracking links hide behind their text. It is plain string scanning: nothing in
-// the HTML is fetched or run, and only http(s) links survive.
+// tracking links hide behind their text. The golang.org/x/net/html tokenizer
+// reads the tags: nothing in the HTML is fetched or run, and only http(s) links
+// survive.
 
 import (
-	"html"
 	"net/url"
 	"regexp"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 var (
-	reAttr = regexp.MustCompile(`([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?`)
 	// Styles that hide an element: the preview text and spacers of newsletters.
 	reHiddenStyle = regexp.MustCompile(`(?i)display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|max-height\s*:\s*0(?:px)?\s*(?:;|$|!)`)
 	// Characters that render as nothing: the filler newsletters put after their preview text.
@@ -67,57 +68,13 @@ type mdWriter struct {
 // HTMLToMarkdown turns an HTML mail body into notes Markdown.
 func HTMLToMarkdown(s string) string {
 	w := &mdWriter{spans: []*mdSpan{{}}}
-	quotes := true
-	for i := 0; i < len(s); {
-		lt := strings.IndexByte(s[i:], '<')
-		if lt < 0 {
-			w.text(s[i:])
-			break
+	if tail := w.feed(s); tail != "" {
+		// A quote that never closes ran the tag to the end of the message. Read
+		// the rest as a browser that gave up on the attribute: a tag ends at the
+		// next '>' whatever the quotes. What still does not end is text.
+		if tail = w.feed(unquoteTags(tail)); tail != "" {
+			w.text(tail)
 		}
-		w.text(s[i : i+lt])
-		i += lt
-		if strings.HasPrefix(s[i:], "<!--") {
-			end := strings.Index(s[i+4:], "-->")
-			if end < 0 {
-				break
-			}
-			i += 4 + end + 3
-			continue
-		}
-		if i+1 >= len(s) || !(isLetter(s[i+1]) || s[i+1] == '/' || s[i+1] == '!' || s[i+1] == '?') {
-			w.text("<")
-			i++
-			continue
-		}
-		end := -1
-		if quotes {
-			end = tagEnd(s, i)
-		}
-		if end < 0 {
-			// A quote that never closes made the scan reach the end. Scanning
-			// with quotes again from every later '<' would be quadratic (a
-			// hostile message of "<a" pairs takes hours), so from here on a tag
-			// ends at the next '>' whatever the quotes, as in a browser that
-			// gave up on the attribute.
-			quotes = false
-			end = strings.IndexByte(s[i:], '>')
-			if end < 0 {
-				w.text(s[i:]) // no tag can end any more: the rest is text
-				break
-			}
-			end += i
-		}
-		name, attrs, closing := parseTag(s[i+1 : end])
-		i = end + 1
-		if closing {
-			w.end(name)
-			continue
-		}
-		if dropped[name] || (!void[name] && hidden(attrs)) {
-			i = skipElement(s, i, name)
-			continue
-		}
-		w.start(name, attrs)
 	}
 	for len(w.spans) > 1 {
 		w.closeSpan()
@@ -126,40 +83,78 @@ func HTMLToMarkdown(s string) string {
 	return normalizeText(w.out.String())
 }
 
-func isLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
-
-// tagEnd is the index of the '>' closing the tag at i, outside quoted attribute values.
-func tagEnd(s string, i int) int {
-	var quote byte
-	for j := i + 1; j < len(s); j++ {
-		switch c := s[j]; {
-		case quote != 0:
-			if c == quote {
-				quote = 0
+// feed writes the tokens of s and returns the tag the end of s cut off, if any.
+func (w *mdWriter) feed(s string) string {
+	z := html.NewTokenizer(strings.NewReader(s))
+	skip, skipped := 0, "" // depth inside a dropped or hidden element, and its name
+	for {
+		tt := z.Next()
+		switch tt {
+		case html.ErrorToken:
+			if raw := string(z.Raw()); skip == 0 && strings.HasPrefix(raw, "<") {
+				return raw
 			}
-		case c == '"' || c == '\'':
-			quote = c
-		case c == '>':
-			return j
+			return ""
+		case html.TextToken:
+			if skip == 0 {
+				w.text(string(z.Raw()))
+			}
+			continue
+		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
+		default:
+			continue // comments and doctypes
+		}
+		name, attrs := tag(z)
+		switch {
+		case skip > 0:
+			if name == skipped && tt == html.EndTagToken {
+				skip--
+			} else if name == skipped && tt == html.StartTagToken {
+				skip++
+			}
+		case tt == html.EndTagToken:
+			w.end(name)
+		case dropped[name] || (!void[name] && hidden(attrs)):
+			skip, skipped = 1, name
+		default:
+			w.start(name, attrs)
 		}
 	}
-	return -1
 }
 
-func parseTag(t string) (name string, attrs map[string]string, closing bool) {
-	t = strings.TrimSpace(t)
-	if strings.HasPrefix(t, "/") {
-		closing, t = true, t[1:]
+// unquoteTags drops the quotes inside tags, so each tag ends at its next '>'.
+func unquoteTags(s string) string {
+	var b strings.Builder
+	in := false
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case c == '<' || c == '>':
+			in = c == '<'
+		case in && (c == '"' || c == '\''):
+			continue
+		}
+		b.WriteByte(s[i])
 	}
-	n := 0
-	for n < len(t) && (isLetter(t[n]) || t[n] >= '0' && t[n] <= '9' || t[n] == '-' || t[n] == ':') {
-		n++
+	return b.String()
+}
+
+// tag is the current tag's lower-case name, cut at its first character that is
+// not a letter, digit, '-' or ':' (so "<b<i>" is a "b"), and its attributes
+// with their values unescaped.
+func tag(z *html.Tokenizer) (string, map[string]string) {
+	n, more := z.TagName()
+	if i := strings.IndexFunc(string(n), func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-' || r == ':')
+	}); i >= 0 {
+		n = n[:i]
 	}
-	name, attrs = strings.ToLower(t[:n]), map[string]string{}
-	for _, m := range reAttr.FindAllStringSubmatch(t[n:], -1) {
-		attrs[strings.ToLower(m[1])] = html.UnescapeString(m[2] + m[3] + m[4])
+	attrs := map[string]string{}
+	for more {
+		var k, v []byte
+		k, v, more = z.TagAttr()
+		attrs[string(k)] = string(v)
 	}
-	return name, attrs, closing
+	return string(n), attrs
 }
 
 func hidden(attrs map[string]string) bool {
@@ -167,32 +162,6 @@ func hidden(attrs map[string]string) bool {
 		return true
 	}
 	return reHiddenStyle.MatchString(attrs["style"])
-}
-
-// skipElement returns the index after the end tag that closes the element named
-// name whose start tag ended just before i (nesting of the same name counted).
-func skipElement(s string, i int, name string) int {
-	depth := 1
-	for depth > 0 {
-		next := strings.IndexByte(s[i:], '<')
-		if next < 0 {
-			return len(s)
-		}
-		i += next
-		end := tagEnd(s, i)
-		if end < 0 {
-			return len(s)
-		}
-		if n, _, closing := parseTag(s[i+1 : end]); n == name {
-			if closing {
-				depth--
-			} else if !strings.HasSuffix(strings.TrimSpace(s[i+1:end]), "/") {
-				depth++
-			}
-		}
-		i = end + 1
-	}
-	return i
 }
 
 func (w *mdWriter) top() *mdSpan { return w.spans[len(w.spans)-1] }

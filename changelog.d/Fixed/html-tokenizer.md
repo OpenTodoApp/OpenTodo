@@ -1,0 +1,1 @@
+- **Microsoft To Do imports keep text after a stray `<`.** A note such as `a < b <i>c</i>` lost everything from the `<` to the next tag; it now reads `a < b c`, as a browser shows it.
