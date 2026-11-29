@@ -7949,5 +7949,8 @@
   "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Bu dosya şifreli değil. Dosyaya sahip olan herkes görevlerini ve notlarını okuyabilir.",
   "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# değer bu cihazda okunamadı ve dışarıda bırakıldı.} other {# değer bu cihazda okunamadı ve dışarıda bırakıldı.}}",
   "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": "{n, plural, one {Başlığı olmayan # görev dışarıda bırakıldı.} other {Başlığı olmayan # görev dışarıda bırakıldı.}}",
-  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {Bu cihazdaki # öğe henüz sunucuda değil ve dosyada yok. Önce eşitle.} other {Bu cihazdaki # öğe henüz sunucuda değil ve dosyada yok. Önce eşitle.}}"
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {Bu cihazdaki # öğe henüz sunucuda değil ve dosyada yok. Önce eşitle.} other {Bu cihazdaki # öğe henüz sunucuda değil ve dosyada yok. Önce eşitle.}}",
+  "Text written on this device.": "Metin bu cihazda yazıldı.",
+  "Writing the text of your import on this device…": "İçe aktarmanın metni bu cihazda yazılıyor…",
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Metin bu cihazda yazıldı. # değer yazılmadı.} other {Metin bu cihazda yazıldı. # değer yazılmadı.}}"
 }

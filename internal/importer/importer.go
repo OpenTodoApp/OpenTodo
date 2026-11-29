@@ -104,6 +104,9 @@ type Row struct {
 	SourceID string
 	Kind     string
 	Title    string
+	// deviceSkip is the reason a device-content import skips the row
+	// (encrypted-reimport D2); empty otherwise.
+	deviceSkip string
 
 	Description     string
 	ProjectName     string
@@ -455,6 +458,10 @@ type Options struct {
 	// project, notes) to a column name, or to null for "not imported"; a role
 	// left out keeps the preview's guess (migration-everywhere D3).
 	Columns map[string]*string `json:"columns,omitempty"`
+	// Content is "device" when the file comes without its content values, which
+	// the importing device writes itself once the job is done (OpenSpec change
+	// encrypted-reimport, design D2); empty: the server imports the content.
+	Content string `json:"content,omitempty"`
 
 	loc *time.Location
 	// Set by the Service for one preview or job, never by the client:
@@ -515,6 +522,13 @@ func (o *Options) Normalize() error {
 	}
 	if err := oneOf(&o.Existing, "existing", "skip", "overwrite"); err != nil {
 		return err
+	}
+	switch o.Content = strings.TrimSpace(o.Content); o.Content {
+	case "", ContentServer:
+		o.Content = ""
+	case ContentDevice:
+	default:
+		return &OptionError{fmt.Sprintf("content: must be %q or %q", ContentServer, ContentDevice)}
 	}
 	o.TargetProject = strings.TrimSpace(o.TargetProject)
 	o.Workspace = strings.TrimSpace(o.Workspace)

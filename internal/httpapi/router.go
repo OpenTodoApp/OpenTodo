@@ -194,6 +194,7 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("POST /api/v1/import/todoist", signedIn.FullTokens().DemoDenied(), s.handleImportTodoist)
 	mux.handle("GET /api/v1/import/jobs", signedIn, s.handleImportJobs)
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
+	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
 	mux.handle("GET /api/v1/{collection}", signedIn.Workspaces(), s.handleList)
 	mux.handle("POST /api/v1/{collection}", signedIn.Workspaces(), s.handleCreate)

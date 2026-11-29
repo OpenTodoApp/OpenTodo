@@ -296,6 +296,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/import/todoist` | session or `full` token | `{token}`, a Todoist API token → Todoist's sync answer (projects, sections, labels, tasks, comments) as JSON, which `/api/v1/import/preview` and `/api/v1/import` read like an uploaded file (format `json-items`); one request to Todoist through the outbound policy, the token never stored; 400 `invalid_token` when Todoist refuses it, 413 `too_large` over `OPENTODO_IMPORT_MAX_MB`, 502 `upstream_failed` when Todoist cannot be reached, 429 `rate_limited` (10 an hour); demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/import/jobs` | yes | `{jobs:[…]}`, newest first (last 50) |
 | GET | `/api/v1/import/jobs/{id}` | yes | `{job}` with status, counts and row errors |
+| GET | `/api/v1/import/jobs/{id}/items` | yes | `{items:[{sourceId, entity, entityId, action}]}`, what the job wrote (ids and kinds only), see [Import](#import) |
 | POST | `/api/v1/import/jobs/{id}/undo` | yes | tombstone everything the job created → `{job}` (status `undone`); idempotent |
 
 #### Integrations
@@ -1928,7 +1929,7 @@ Without credentials the route answers `401 unauthorized`; a workspace you do not
 
 Import tasks and projects from the app's own export, CSV, or JSON exports of other task managers. Formats, the CSV columns, mapping rules and limits are documented in [import.md](import.md). Every imported field is written to the operation log with server time and the device id `import`, so devices receive imports like any other write.
 
-Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
+Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`), `content` (`device`: see below). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
 
 **Preview** — `POST /api/v1/import/preview` writes nothing and returns:
 
@@ -1964,6 +1965,10 @@ For a Notion export (`notion-csv`), `columns` also holds `roles`, the column cho
 ```
 
 **Status** — `GET /api/v1/import/jobs/{id}` returns `{job}`; `status` is `running`, `done`, `failed` (with `message`, e.g. the first bad row under `abort`, or a restart) or `undone`. `totals.written` and `totals.ops` grow while the job runs. `GET /api/v1/import/jobs` lists `{jobs}` with at most 20 errors each.
+
+**Items** — `GET /api/v1/import/jobs/{id}/items` returns `{items}`, one per entity the job wrote, in the order written: `sourceId` (the file's id), `entity`, `entityId` and `action` (`created` or `updated`). Ids and kinds only; 404 `not_found` for another account's job.
+
+**Content written on the device** — with `content: "device"` the file is an OpenTodo export without its content values, which the client writes itself once the job is done (the web app does this for an [encrypted account](e2ee.md#exports)). The server refuses any other format (400 `invalid_input`), drops any content value that is not empty, null or a ciphertext envelope, clears the rows' titles, skips routines, attachments and guest replies with a reason, and reports an existing item as `update` under `existing: "overwrite"` even when nothing it received differs. The client then reads the items and writes the content of each `created` or `updated` item through `/api/v1/sync`.
 
 **Undo** — `POST /api/v1/import/jobs/{id}/undo` soft-deletes every project, task, label, section, reminder and saved view the job created and returns the job with status `undone`. Calling it again is a no-op.
 

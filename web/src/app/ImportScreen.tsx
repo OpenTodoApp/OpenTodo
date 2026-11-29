@@ -22,10 +22,13 @@ import { readJSON, writeJSON } from '../lib/deviceStorage'
 import { useEncryption } from '../lib/e2ee'
 import { SWITCH_APPS, type SwitchApp } from '../lib/switchApps'
 import { SwitchFromPicker } from './import/SwitchFromPicker'
+import { discardPending, pendingJobs, prepareImport, savePending, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
 
 /** Last fetched job list, kept per device so past summaries stay readable offline. */
 const JOBS_CACHE_KEY = 'opentodo.importJobs'
 const POLL_MS = 800
+/** How often the content phase looks again for rows that have not arrived yet. */
+const CONTENT_RETRY_MS = 1500
 /** Rows rendered in the preview table; the totals always count every row. */
 const TABLE_LIMIT = 500
 
@@ -96,7 +99,7 @@ function cacheJobs(jobs: ImportJob[]) {
   writeJSON(JOBS_CACHE_KEY, jobs) // storage may be unavailable (private mode); the list is only a convenience
 }
 
-export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns'>> = {
+export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content'>> = {
   timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip',
 }
 
@@ -154,6 +157,18 @@ export interface ImportViewProps {
   onColumn: (role: NotionRole, column: string | null) => void
   onStart: () => void
   onUndo: (job: ImportJob) => void
+  /** The content this device writes for an encrypted account's import (encrypted-reimport D7), or null. */
+  content?: ContentResult | null
+}
+
+/** The one status line of the content phase. */
+export function contentLine(c: ContentResult): string {
+  if (c.state === 'running' || c.state === 'waiting') return t('Writing the text of your import on this device…')
+  if (c.state !== 'done') return ''
+  const missed = c.notImported + c.failed
+  return missed > 0
+    ? t('{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}', { n: missed })
+    : t('Text written on this device.')
 }
 
 function Totals({ t: item }: { t: ImportPreview['totals'] }) {
@@ -300,7 +315,11 @@ export function ImportView(p: ImportViewProps) {
             <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
           )}
           {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
         </section>
+      )}
+      {!p.job && p.content && contentLine(p.content) && (
+        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
       )}
 
       {p.preview && (
@@ -437,6 +456,11 @@ export function ImportScreen() {
   const [jobs, setJobs] = useState<ImportJob[] | null>(() => readCachedJobs())
   const [zones] = useState(timeZones)
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The upload made for the chosen file (structure only on an encrypted account), and the content phase.
+  const prepared = useRef<{ file: File; options: string; value: PreparedImport } | null>(null)
+  const [content, setContent] = useState<ContentResult | null>(null)
+  const contentRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const mounted = useRef(true)
 
   const loadJobs = useCallback(async () => {
     try {
@@ -451,7 +475,55 @@ export function ImportScreen() {
   useEffect(() => {
     if (!offline) void loadJobs()
   }, [offline, loadJobs])
-  useEffect(() => () => { if (pollRef.current) clearTimeout(pollRef.current) }, [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      if (pollRef.current) clearTimeout(pollRef.current)
+      if (contentRef.current) clearTimeout(contentRef.current)
+    }
+  }, [])
+
+  /** Writes a job's content on this device, again until its rows have arrived (encrypted-reimport D4, D5). */
+  const runContent = useCallback(async (id: string) => {
+    if (!mounted.current) return
+    try {
+      // Only a job whose text waits on this device (a plain account's never does).
+      if (!(await pendingJobs()).some((p) => p.jobId === id)) return
+      await syncNow()
+      const res = await writeImportContent(id)
+      if (!mounted.current || res.state === 'none') return
+      setContent(res)
+      if (res.state === 'waiting' || res.state === 'running') contentRef.current = setTimeout(() => void runContent(id), CONTENT_RETRY_MS)
+      else void syncNow()
+    } catch (err) {
+      if (!mounted.current) return
+      if (isNetworkError(err)) contentRef.current = setTimeout(() => void runContent(id), CONTENT_RETRY_MS)
+      else setError(describe(err))
+    }
+  }, [setError])
+
+  // Content left from an earlier visit (a reload, the screen left meanwhile) is written now.
+  useEffect(() => {
+    if (offline) return
+    void pendingJobs().then((list) => list.forEach((p) => void runContent(p.jobId)))
+  }, [offline, runContent])
+
+  /** The upload for a file and options: on an encrypted account an own JSON export goes without its content. */
+  async function upload(f: File, opts: ImportOptions): Promise<PreparedImport> {
+    const key = JSON.stringify(opts)
+    if (prepared.current?.file === f && prepared.current.options === key) return prepared.current.value
+    const value = await prepareImport(f, opts, encrypted)
+    prepared.current = { file: f, options: key, value }
+    return value
+  }
+
+  /** The preview with the titles from this device's copy of the file (the server's rows carry none). */
+  function withTitles(res: ImportPreview, prep: PreparedImport): ImportPreview {
+    const titles = prep.split?.titles
+    if (!titles) return res
+    return { ...res, rows: res.rows.map((r) => (r.title || !r.sourceId || !titles[r.sourceId] ? r : { ...r, title: titles[r.sourceId] })) }
+  }
 
   function requestOptions(ws: string = workspace, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format): ImportOptions {
     const out: ImportOptions = {
@@ -471,13 +543,15 @@ export function ImportScreen() {
     const ws = workspaceChoice ?? (fmt === 'opentodo' ? '' : wsState.current)
     await run(async () => {
       try {
-        let res = await api.previewImport(f, f.name, requestOptions(ws, cols, fmt))
+        let prep = await upload(f, requestOptions(ws, cols, fmt))
+        let res = await api.previewImport(prep.file, f.name, prep.options)
         if (res.format === 'opentodo' && workspaceChoice === null && ws) {
           // An own export detected on the way: its default is "As in the export".
-          res = await api.previewImport(f, f.name, requestOptions('', cols, fmt))
+          prep = await upload(f, requestOptions('', cols, fmt))
+          res = await api.previewImport(prep.file, f.name, prep.options)
         }
         setDetected(res.format)
-        setPreview(res)
+        setPreview(withTitles(res, prep))
       } catch (err) {
         setPreview(null)
         throw err
@@ -496,6 +570,7 @@ export function ImportScreen() {
         }
         // Devices are woken over the event stream; pull right away on this one too.
         void syncNow()
+        void runContent(id)
         await loadJobs()
         setPreview(null)
       } catch (err) {
@@ -508,7 +583,11 @@ export function ImportScreen() {
   async function start() {
     if (!file) return
     await run(async () => {
-      const { job: j } = await api.startImport(file, file.name, requestOptions())
+      const prep = await upload(file, requestOptions())
+      const { job: j } = await api.startImport(prep.file, file.name, prep.options)
+      // Kept on this device before anything else: the content phase resumes from it.
+      if (prep.split) await savePending(j.id, prep.split.values)
+      setContent(null)
       await applyImportViewHints(j.viewHints)
       setJob(j)
       poll(j.id)
@@ -522,6 +601,8 @@ export function ImportScreen() {
       const res = await api.undoImport(j.id)
       if (job?.id === j.id) setJob(res.job)
       void syncNow()
+      // Its text is not written any more (writeImportContent also discards it for an undone job).
+      void discardPending(j.id)
       await loadJobs()
     })
   }
@@ -586,6 +667,7 @@ export function ImportScreen() {
       }}
       onStart={() => void start()}
       onUndo={setUndoing}
+      content={content}
     />
     {undoing && (
       <ConfirmDialog title={t('Undo this import?')} confirmLabel={t('Undo import')}

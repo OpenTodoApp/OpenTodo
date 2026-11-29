@@ -2162,6 +2162,19 @@ export interface ImportOptions {
    * or null for "not imported"; a role left out keeps the preview's guess.
    */
   columns?: Partial<Record<NotionRole, string | null>>
+  /**
+   * 'device': the file comes without its content, which this device writes
+   * itself once the job is done (encrypted-reimport D2). Omitted: the server imports it.
+   */
+  content?: 'device'
+}
+
+/** One entity an import job wrote (GET /api/v1/import/jobs/{id}/items). */
+export interface ImportItem {
+  sourceId: string
+  entity: Entity
+  entityId: string
+  action: 'created' | 'updated'
 }
 
 /** The roles a Notion database's columns can take, in the order the preview shows them. */

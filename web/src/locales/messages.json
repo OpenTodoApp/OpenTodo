@@ -18324,6 +18324,9 @@
   "Text to write": [
     "web/src/app/RelayConfirm.tsx"
   ],
+  "Text written on this device.": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Thanks for installing OpenTodo": [
     "web/src/app/WelcomeDialog.tsx"
   ],
@@ -22399,6 +22402,9 @@
   "Write to": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Writing the text of your import on this device…": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Written by AI": [
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx"
@@ -26298,6 +26304,9 @@
   ],
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": [
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": [
     "web/src/app/ImportScreen.tsx"

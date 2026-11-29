@@ -5029,6 +5029,7 @@
         "jobs[].message": "string",
         "jobs[].options": "object",
         "jobs[].options.columns": "object",
+        "jobs[].options.content": "string",
         "jobs[].options.duplicates": "string",
         "jobs[].options.errors": "string",
         "jobs[].options.existing": "string",
@@ -5086,6 +5087,7 @@
         "job.message": "string",
         "job.options": "object",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -5123,6 +5125,19 @@
         "job.viewHints": "array",
         "job.viewHints[].projectId": "string",
         "job.viewHints[].view": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/import/jobs/{id}/items": {
+      "policy": "signed-in",
+      "response": {
+        "items": "array",
+        "items[].action": "string",
+        "items[].entity": "string",
+        "items[].entityId": "string",
+        "items[].sourceId": "string"
       },
       "statuses": [
         "200"
@@ -9220,6 +9235,7 @@
         "job.message": "string",
         "job.options": "object",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9277,6 +9293,7 @@
         "job.message": "string",
         "job.options": "object",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9332,6 +9349,7 @@
         "notes": "array",
         "options": "object",
         "options.columns": "object",
+        "options.content": "string",
         "options.duplicates": "string",
         "options.errors": "string",
         "options.existing": "string",

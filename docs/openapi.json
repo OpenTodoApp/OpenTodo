@@ -10783,6 +10783,7 @@
                     "message": "example",
                     "options": {
                       "columns": {},
+                      "content": "example",
                       "duplicates": "example",
                       "errors": "example",
                       "existing": "example",
@@ -10870,6 +10871,9 @@
                           "properties": {
                             "columns": {
                               "type": "object"
+                            },
+                            "content": {
+                              "type": "string"
                             },
                             "duplicates": {
                               "type": "string"
@@ -11050,6 +11054,7 @@
                       "message": "example",
                       "options": {
                         "columns": {},
+                        "content": "example",
                         "duplicates": "example",
                         "errors": "example",
                         "existing": "example",
@@ -11139,6 +11144,9 @@
                             "properties": {
                               "columns": {
                                 "type": "object"
+                              },
+                              "content": {
+                                "type": "string"
                               },
                               "duplicates": {
                                 "type": "string"
@@ -11327,6 +11335,7 @@
                     "message": "example",
                     "options": {
                       "columns": {},
+                      "content": "example",
                       "duplicates": "example",
                       "errors": "example",
                       "existing": "example",
@@ -11414,6 +11423,9 @@
                           "properties": {
                             "columns": {
                               "type": "object"
+                            },
+                            "content": {
+                              "type": "string"
                             },
                             "duplicates": {
                               "type": "string"
@@ -11566,6 +11578,80 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/import/jobs/{id}/items": {
+      "get": {
+        "description": "`{items:[{sourceId, entity, entityId, action}]}`, what the job wrote (ids and kinds only), see [Import](https://open-todo.app/docs/api/#import)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getImportJobsByIdItems",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "action": "example",
+                      "entity": "example",
+                      "entityId": "00000000-0000-4000-8000-000000000001",
+                      "sourceId": "00000000-0000-4000-8000-000000000001"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "action": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string"
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "sourceId": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List import job items",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/import/jobs/{id}/undo": {
       "post": {
         "description": "tombstone everything the job created → `{job}` (status `undone`); idempotent",
@@ -11603,6 +11689,7 @@
                     "message": "example",
                     "options": {
                       "columns": {},
+                      "content": "example",
                       "duplicates": "example",
                       "errors": "example",
                       "existing": "example",
@@ -11690,6 +11777,9 @@
                           "properties": {
                             "columns": {
                               "type": "object"
+                            },
+                            "content": {
+                              "type": "string"
                             },
                             "duplicates": {
                               "type": "string"
@@ -11873,6 +11963,7 @@
                   ],
                   "options": {
                     "columns": {},
+                    "content": "example",
                     "duplicates": "example",
                     "errors": "example",
                     "existing": "example",
@@ -11981,6 +12072,9 @@
                       "properties": {
                         "columns": {
                           "type": "object"
+                        },
+                        "content": {
+                          "type": "string"
                         },
                         "duplicates": {
                           "type": "string"

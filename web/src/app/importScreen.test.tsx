@@ -31,6 +31,15 @@ function render(p: Partial<ImportViewProps> = {}) {
 }
 
 describe('ImportView', () => {
+  it('says while the text of an encrypted account\'s import is written on the device, and the result (encrypted-reimport D7)', () => {
+    const base = { written: 0, notImported: 0, failed: 0, waiting: 3 }
+    expect(render({ content: null })).not.toContain('data-import-content')
+    expect(render({ content: { ...base, state: 'waiting' } })).toContain('Writing the text of your import on this device…')
+    expect(render({ job: job({}), content: { ...base, state: 'done', written: 9, waiting: 0 } })).toContain('Text written on this device.')
+    expect(render({ content: { ...base, state: 'done', notImported: 1, failed: 1, waiting: 0 } })).toContain('2 values were not written.')
+    expect(render({ content: { ...base, state: 'undone' } })).not.toContain('data-import-content')
+  })
+
   it('offers a Todoist API token when switching from Todoist (todoist-api-import)', () => {
     const noop = () => {}
     expect(render({ switchFrom: 'todoist' })).not.toContain('data-todoist-token')
