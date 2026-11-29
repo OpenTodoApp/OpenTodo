@@ -426,8 +426,8 @@ Response:
 
 Client loop (`web/src/lib/sync.ts`):
 
-1. Read up to 500 ops from the outbox and the stored cursor.
-2. Send; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
+1. Plan requests from the outbox (`web/src/lib/outboxBatches.ts`): every queued op of one entity goes in one request, in outbox order, about 500 ops per request and never more than 1,000, a project no later than the children whose `project_id` names it. An entity with more than 1,000 queued ops goes alone over several requests, its `project_id` in the first. The server places a new task, section, field, note or routine from the request that first carries it, so its `project_id` must travel with it (see [Sharing scopes](#sharing-scopes)).
+2. Send the next planned request with the stored cursor; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
 3. Repeat while `hasMore` or the outbox is not empty.
 
 Before storing the cursor the client compares `generation` with the one it stored; see [Log generation](#log-generation).

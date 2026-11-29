@@ -1058,3 +1058,48 @@ describe('default reminders offline (default-reminders 3.2)', () => {
     expect(await db.reminders.count()).toBe(0)
   })
 })
+
+describe('upload batches keep an entity together (sync-batch-groups)', () => {
+  type Sent = { entity: string; entityId: string; field: string }
+  const requests = () => syncCalls.mock.calls.map((c) => (c as unknown as [string, number, Sent[]])[2])
+  const queue = (entity: string, entityId: string, fields: string[], value: (f: string) => unknown = () => 'x') =>
+    db.outbox.bulkAdd(fields.map((field, i) => ({ id: uuid(), entity, entityId, field, value: value(field), ts: 1000 + i, device: 'me' }) as never))
+  const uuid = () => `op-${Math.random().toString(36).slice(2)}-${n++}`
+  /** The requests that carried each entity. */
+  const requestsOf = () => {
+    const seen = new Map<string, Set<number>>()
+    requests().forEach((ops, i) => ops.forEach((o) => {
+      const k = `${o.entity}:${o.entityId}`
+      seen.set(k, (seen.get(k) ?? new Set()).add(i))
+    }))
+    return seen
+  }
+
+  it('sends a new section of a shared project in one request across the batch size', async () => {
+    for (let i = 0; i < 499; i++) await queue('task', `t${i}`, ['title'])
+    await queue('section', 's1', ['name', 'project_id', 'position', 'created_at', 'deleted_at'], (f) => (f === 'project_id' ? 'p' : 1))
+    await syncNow()
+    const s1 = requestsOf().get('section:s1')
+    expect(s1?.size).toBe(1)
+    const req = requests()[[...(s1 as Set<number>)][0]]
+    expect(req.filter((o) => o.entityId === 's1').map((o) => o.field)).toEqual(['name', 'project_id', 'position', 'created_at', 'deleted_at'])
+    for (const ops of requests()) expect(ops.length).toBeLessThanOrEqual(1000)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('keeps every entity whole when the outbox holds more than 1,000 ops', async () => {
+    for (let i = 0; i < 70; i++) await queue('task', `t${i}`, Array.from({ length: 17 }, (_, j) => (j === 16 ? 'project_id' : `f${j}`)), (f) => (f === 'project_id' ? 'p' : 1))
+    await syncNow()
+    expect(requests().flat()).toHaveLength(70 * 17)
+    for (const ops of requests()) expect(ops.length).toBeLessThanOrEqual(1000)
+    for (const [k, reqs] of requestsOf()) expect([k, reqs.size]).toEqual([k, 1])
+  })
+
+  it('sends an entity with more than 1,000 queued ops with its project_id in the first request', async () => {
+    await queue('note', 'n1', [...Array.from({ length: 1199 }, (_, j) => `appends.a${j}`), 'project_id'], (f) => (f === 'project_id' ? 'p' : 'line'))
+    await syncNow()
+    const reqs = requests().filter((ops) => ops.length > 0)
+    expect(reqs.map((ops) => ops.length)).toEqual([1000, 200])
+    expect(reqs[0].some((o) => o.field === 'project_id')).toBe(true)
+  })
+})

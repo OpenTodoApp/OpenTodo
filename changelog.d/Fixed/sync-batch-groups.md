@@ -1,0 +1,1 @@
+- **Uploads keep a shared project's changes together.** A device with many changes waiting now sends each new task, section, field, note or routine of a shared project in one request with its project, so it always arrives in the project and the other members see it.
