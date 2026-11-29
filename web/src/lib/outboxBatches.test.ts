@@ -36,6 +36,26 @@ describe('planBatches (sync-batch-groups)', () => {
     expect(shape(planBatches(ops))).toEqual([['n1.notes_doc'], ['n2.notes_doc', 'n3.title']])
   })
 
+  it('counts UTF-8 bytes and room for encryption, so CJK text stays under the server’s body limit', () => {
+    const text = '日本語のメモ'.repeat(3334) // 20,004 characters, three bytes each
+    const ops = Array.from({ length: 204 }, (_, i) => op('note', `n${i}`, 'description', text))
+    const batches = planBatches(ops)
+    const wire = (b: OutboxOp[]) => new TextEncoder().encode(JSON.stringify(b)).length * (4 / 3) + 100 * b.length
+    expect(batches.length).toBeGreaterThan(1)
+    for (const b of batches) expect(wire(b)).toBeLessThan(MAX_BYTES)
+    expect(batches.flat()).toHaveLength(204)
+  })
+
+  it('splits an entity over MAX_BYTES within the size budget, its plain fields first', () => {
+    const value = 'v'.repeat(60_000)
+    const ops = [...Array.from({ length: 40 }, (_, i) => op('task', 't1', `fields.f${i}`, value)), op('task', 't1', 'series_id', 'root')]
+    const batches = planBatches(ops)
+    expect(batches.length).toBeGreaterThan(1)
+    expect(batches[0].map((o) => o.field)).toContain('series_id')
+    for (const b of batches) expect(new TextEncoder().encode(JSON.stringify(b)).length).toBeLessThan(MAX_BYTES)
+    expect(batches.every(inOrder)).toBe(true)
+  })
+
   it('sends a parent the server looks up no later than its child', () => {
     // A re-seed queues attachments before notes (ENTITIES order).
     const ops = [

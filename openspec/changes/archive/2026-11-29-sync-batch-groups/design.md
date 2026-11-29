@@ -16,7 +16,9 @@ The server places an entity from the request that first carries it and has no pr
 
 Before a comment, attachment, time entry or tally the plan places the parent it names (task, comment, note, series) when that parent has queued ops, so the child's request never precedes its parent's. This matters on a re-seed, which queues entity kinds in `ENTITIES` order, attachments before notes. Projects are not ordered before their children: a project becomes shared only through membership, never through an op, so a project's queued ops do not change where its children are placed.
 
-A group over 1,000 ops is sent alone in consecutive requests of 1,000, its plain fields (everything outside the `fields.`, `appends.` and `reactions.` families: `project_id`, `series_id`, `occurrence_date`, `author_id` …) in the first, so the first request places it and carries every field the server checks together; the family members follow. In practice this is a re-seed of an entity with many custom field values or many `appends.*` clocks (the server keeps at most 100 pending appends, but a re-seed re-sends every field's clock).
+The size of an op is estimated as it goes on the wire at most: 200 bytes for its fixed fields, its field name, and its value as UTF-8 JSON grown by a third plus 100 bytes, which is what encryption makes of it (base64 and the envelope). Text outside ASCII counts two to four bytes a character, so a request of CJK notes on an encrypted account stays under the server's 4 MB.
+
+A group over 1,000 ops or 2 MB is sent alone in consecutive requests within both limits, its plain fields (everything outside the `fields.`, `appends.` and `reactions.` families: `project_id`, `series_id`, `occurrence_date`, `author_id` …) in the first, so the first request places it and carries every field the server checks together; the family members follow. In practice this is a re-seed of an entity with many custom field values or many `appends.*` clocks (the server keeps at most 100 pending appends, but a re-seed re-sends every field's clock).
 
 ### D3. One read of the outbox per plan
 
@@ -29,4 +31,4 @@ None: no op field, no local index. Convergence is unchanged: the server resolves
 ## Risks
 
 - A request carries up to 1,000 ops when a group straddles 500, within the server's limit.
-- The 2 MB budget is estimated from the plaintext values (`JSON.stringify`), leaving half of the 4 MB body limit for the envelope and encryption. One entity whose own ops exceed 4 MB still goes in one request (or 1,000 at a time) and is refused as before; ordinary entities are far below it.
+- The 2 MB budget is an upper estimate of the wire size (UTF-8, plus the growth of encryption), half of the 4 MB body limit. A server refusal of a body as too large would otherwise repeat on every exchange, since the plan is the same each time. The one case still over the limit is a single op whose own value exceeds it, which the server's 64 KB value limit rules out.

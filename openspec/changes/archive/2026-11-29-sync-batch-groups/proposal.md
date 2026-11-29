@@ -6,9 +6,9 @@ The server places an entity by the request that first carries it: a task, sectio
 
 ## What Changes
 
-- The client plans its requests from the outbox so every queued op of one entity travels in one request, in outbox order, about 500 ops or 2 MB per request and never more than the server's 1,000.
+- The client plans its requests from the outbox so every queued op of one entity travels in one request, in outbox order, about 500 ops per request and never more than the server's 1,000 ops or 2 MB, counted as UTF-8 with room for encryption.
 - A comment, attachment, time entry or tally goes no later than the task, comment, note or series it names, when that parent is queued too.
-- An entity with more than 1,000 queued ops is sent alone over several requests, its plain fields (`project_id`, `series_id`, `author_id` …) in the first and its field families after.
+- An entity with more than 1,000 queued ops or 2 MB is sent alone over several requests within both limits, its plain fields (`project_id`, `series_id`, `author_id` …) in the first and its field families after.
 - `docs/sync.md` and `docs/build-a-client.md` describe the batches.
 
 Out of scope: any server change (the scope rules stay as they are, see design D1), the Obsidian plugin (already sends whole entries) and REST, CalDAV and MCP writes (applied in one batch on the server).

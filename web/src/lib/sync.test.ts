@@ -1153,7 +1153,10 @@ describe('upload batches keep an entity together (sync-batch-groups)', () => {
   it('ends when a server limit refuses every request', async () => {
     for (let i = 0; i < 1200; i++) await queue('task', `t${i}`, ['title'])
     respond((ops) => ({ rejected: ids(ops).map((id) => ({ id, reason: 'limit_storage' })) }))
+    const reads = vi.spyOn(db.outbox, 'orderBy')
     await syncNow()
+    // One plan for the whole outbox: a limit refusal does not read it again.
+    expect(reads.mock.calls.filter(([index]) => index === 'local')).toHaveLength(1)
     expect(requests().map((ops) => ops.length)).toEqual([500, 500, 200])
     expect(await db.outbox.count()).toBe(0)
     expect(syncSnapshot().state).toBe('limited')

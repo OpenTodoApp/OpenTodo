@@ -32,15 +32,33 @@ const FAMILIES = ['fields.', 'appends.', 'reactions.']
 const keyOf = (entity: string, id: string) => `${entity}\u0000${id}`
 const byLocal = (a: OutboxOp, b: OutboxOp) => (a.local ?? 0) - (b.local ?? 0)
 const inFamily = (o: OutboxOp) => FAMILIES.some((p) => o.field.startsWith(p))
-/** An op's size on the wire, roughly: its value plus the fixed fields. */
-const sizeOf = (o: OutboxOp) => 200 + o.field.length + (JSON.stringify(o.value)?.length ?? 4)
+/** UTF-8 bytes of a string, as it goes on the wire. */
+function utf8Length(s: string): number {
+  let n = 0
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c < 0x80) n += 1
+    else if (c < 0x800) n += 2
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+      n += 4 // a surrogate pair: one code point of four bytes
+      i++
+    } else n += 3
+  }
+  return n
+}
+/**
+ * An op's size on the wire, at most: the fixed fields, and its value as UTF-8
+ * JSON grown by a third and 100 bytes, as an encrypted value is (base64 and its envelope).
+ */
+const sizeOf = (o: OutboxOp) => 200 + o.field.length + Math.ceil((utf8Length(JSON.stringify(o.value) ?? 'null') * 4) / 3) + 100
 
 /**
  * The outbox (in `local` order) as the requests to send, in order: each holds
  * whole entities, its ops in outbox order, about BATCH ops or MAX_BYTES and
- * never more than MAX_OPS. An entity with more than MAX_OPS queued ops is sent
- * alone over several requests: its plain fields (project_id, series_id,
- * author_id …) in the first, its families' members after.
+ * never more than MAX_OPS. An entity with more than MAX_OPS queued ops or
+ * MAX_BYTES is sent alone over several requests within both limits: its plain
+ * fields (project_id, series_id, author_id …) in the first, its families'
+ * members after.
  */
 export function planBatches(outbox: OutboxOp[]): OutboxOp[][] {
   const groups = new Map<string, OutboxOp[]>()
@@ -70,13 +88,18 @@ export function planBatches(outbox: OutboxOp[]): OutboxOp[][] {
         if (parent && typeof o.value === 'string' && groups.has(keyOf(parent, o.value))) place(keyOf(parent, o.value))
       }
     }
-    if (g.length > MAX_OPS) {
+    const size = g.reduce((n, o) => n + sizeOf(o), 0)
+    if (g.length > MAX_OPS || size > MAX_BYTES) {
       flush()
-      const ordered = [...g.filter((o) => !inFamily(o)), ...g.filter(inFamily)]
-      for (let i = 0; i < ordered.length; i += MAX_OPS) batches.push(ordered.slice(i, i + MAX_OPS).sort(byLocal))
+      for (const o of [...g.filter((o) => !inFamily(o)), ...g.filter(inFamily)]) {
+        const n = sizeOf(o)
+        if (cur.length >= MAX_OPS || (cur.length > 0 && bytes + n > MAX_BYTES)) flush()
+        cur.push(o)
+        bytes += n
+      }
+      flush()
       return
     }
-    const size = g.reduce((n, o) => n + sizeOf(o), 0)
     if (cur.length >= BATCH || cur.length + g.length > MAX_OPS || (cur.length > 0 && bytes + size > MAX_BYTES)) flush()
     cur.push(...g)
     bytes += size

@@ -6,7 +6,7 @@
 
 ## 2. Client batches
 
-- [x] 2.1 `planBatches` (design D2): whole entities per request, 500 ops or 2 MB soft and 1,000 ops hard, parents before comments, attachments, time entries and tallies, an entity over 1,000 split with its plain fields first. Verify: `web/src/lib/outboxBatches.test.ts`.
+- [x] 2.1 `planBatches` (design D2): whole entities per request, 500 ops soft, 1,000 ops and 2 MB hard (UTF-8 with room for encryption), parents before comments, attachments, time entries and tallies, an entity over either limit split within both with its plain fields first. Verify: `web/src/lib/outboxBatches.test.ts`.
 - [x] 2.2 The push loop sends planned batches, planned again after a clock refusal or a re-seed (design D3). Verify: the `sync-batch-groups` tests in `web/src/lib/sync.test.ts` (one request per entity, re-plan after a clock refusal and a re-seed, rows removed or queued between planning and sending, a limit that refuses every request); `npm run typecheck`.
 
 ## 3. Docs and checks
