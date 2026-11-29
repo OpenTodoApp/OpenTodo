@@ -29,6 +29,10 @@ func (pl *planner) planOwn(rows []Row) []change {
 			res.Outcome, res.Reason = OutcomeError, row.Err
 			continue
 		}
+		if row.deviceSkip != "" {
+			res.Outcome, res.Reason = OutcomeSkip, row.deviceSkip
+			continue
+		}
 		names := make([]string, 0, len(row.Entity))
 		for k := range row.Entity {
 			names = append(names, k)
@@ -137,10 +141,13 @@ func (pl *planner) planOwn(rows []Row) []change {
 					diff = append(diff, f)
 				}
 			}
-			if len(diff) == 0 {
+			if len(diff) == 0 && pl.opts.Content != ContentDevice {
 				res.Outcome, res.Reason = OutcomeSkip, ReasonUnchanged
 				continue
 			}
+			// With content on the device an unchanged row is still updated: the
+			// server can't compare content it never receives, so the device does
+			// (encrypted-reimport D2).
 			res.Outcome = OutcomeUpdate
 			out = append(out, change{entity: row.Kind, id: row.SourceID, fields: diff, sourceID: row.SourceID})
 		}

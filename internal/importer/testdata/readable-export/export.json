@@ -183,7 +183,11 @@
       "rotation": [],
       "section_id": null,
       "sector": null,
-      "title": "=1+1 is two"
+      "title": "=1+1 is two",
+      "location": {
+        "lat": 45.4642,
+        "lon": 9.19
+      }
     },
     {
       "appends": [],
@@ -312,7 +316,20 @@
   "attachments": [],
   "time_entries": [],
   "habit_tallies": [],
-  "places": [],
+  "places": [
+    {
+      "address": "",
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "geo": {
+        "lat": 45.4642,
+        "lon": 9.19
+      },
+      "id": "d1d1d1d1-0000-4000-8000-000000000001",
+      "name": "Allotment",
+      "position": 1795682337000
+    }
+  ],
   "themes": [],
   "user_prefs": [],
   "review": [],
