@@ -1925,6 +1925,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .focus-title { @apply mt-1 max-w-[32rem] text-display text-strong transition-opacity duration-(--duration-moment) ease-calm; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .focus-title[data-resting] { @apply text-muted; }
 .focus-clock-line { @apply text-meta text-muted; }
+/* A break in minutes (focus-break-visible D1): calm, at the title's step, wrapping rather than scrolling at 360 px. */
+.focus-break-line { @apply text-display text-strong tabular-nums; text-wrap: balance; }
 /* Display mode (OpenSpec change display-mode, design D4): one view at a large type
    scale for a tablet or an e-ink panel. Sizes derive from the type tokens times
    --display-scale (set per size on the display's root), so they follow the

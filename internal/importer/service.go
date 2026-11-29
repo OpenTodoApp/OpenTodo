@@ -206,6 +206,12 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 	if err != nil {
 		return nil, err
 	}
+	if opts.Content == ContentDevice {
+		if parsed.Format != "opentodo" {
+			return nil, &OptionError{`content: "device" needs an OpenTodo export`}
+		}
+		deviceContent(parsed)
+	}
 	if opts.Workspace != "" && parsed.Format == "opentodo" {
 		intoWorkspace(parsed, opts.Workspace, wsDefault, wsName)
 	} else if err := s.mapWorkspaces(ctx, uid, parsed, write); err != nil {
@@ -238,6 +244,15 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		}
 		*dst = list
 	}
+	if profile == "opentodo" { // only an own export carries comments with ids
+		var err error
+		if st.Comments, err = s.sync.List(ctx, uid, KindComment, true); err != nil {
+			return nil, err
+		}
+		if st.TaskPages, err = s.taskPages(ctx, uid); err != nil {
+			return nil, err
+		}
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT i.source_id, i.entity_id FROM import_items i JOIN import_jobs j ON j.id = i.job_id
 		WHERE j.user_id = ? AND j.profile = ? AND j.undone_at IS NULL AND i.source_id != '' AND i.action = 'created'
 		ORDER BY j.created_at DESC, j.id`, uid, profile)
@@ -253,6 +268,26 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		st.Remembered[src] = append(st.Remembered[src], id)
 	}
 	return st, rows.Err()
+}
+
+// taskPages maps the ids of uid's task pages to their task: the pages an own
+// export's guest replies may name (import-own-comments D5), the same rows the
+// sync engine checks a comment's page_id against.
+func (s *Service) taskPages(ctx context.Context, uid string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, task_id FROM task_pages WHERE user_id = ?`, uid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, task string
+		if err := rows.Scan(&id, &task); err != nil {
+			return nil, err
+		}
+		out[id] = task
+	}
+	return out, rows.Err()
 }
 
 // Preview is the dry run: nothing is written.
@@ -702,4 +737,35 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 	s.emit(ctx, Summary{UserID: uid, JobID: id, Event: EventUndone, Format: done.Format, Status: done.Status,
 		Totals: done.Totals, Counts: tl.counts, ProjectIDs: tl.projectIDs()})
 	return done, nil
+}
+
+// Item is one entity a job wrote: the file's id for it, its kind, its id in
+// the account and whether the job created or updated it (encrypted-reimport D3).
+type Item struct {
+	SourceID string `json:"sourceId"`
+	Entity   string `json:"entity"`
+	EntityID string `json:"entityId"`
+	Action   string `json:"action"`
+}
+
+// Items lists what one of the user's jobs wrote, in the order it was written,
+// or ErrNotFound. Ids and kinds only: never content.
+func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
+	if _, err := s.Job(ctx, uid, id); err != nil {
+		return nil, err
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Item{}
+	for rows.Next() {
+		var it Item
+		if err := rows.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action); err != nil {
+			return nil, err
+		}
+		out = append(out, it)
+	}
+	return out, rows.Err()
 }

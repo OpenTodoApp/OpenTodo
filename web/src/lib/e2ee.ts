@@ -24,7 +24,7 @@ export const CLIENT_VERSION = 1
 
 // The content-field list and the value <-> plaintext rules live in the pure
 // e2eeEnvelope.ts, which the Obsidian plugin bundles too (obsidian-plugin D10).
-export { CONTENT_FIELDS, CONTENT_PREFIXES, contentFromString, contentToString, isContentField } from './e2eeEnvelope'
+export { CONTENT_FIELDS, contentFromString, contentToString, isContentField } from './e2eeEnvelope'
 
 /** What a field shows when its ciphertext cannot be decrypted with this device's key. */
 export const UNDECRYPTABLE = msg('[Cannot decrypt]')
@@ -418,6 +418,7 @@ export async function lock(): Promise<void> {
  * Enable encryption (design D1): the key record is created on the server first
  * (409 when another device was faster), then the device keeps the key and the
  * caller starts the re-write job. Returns the recovery key to show once.
+ * @internal
  */
 export async function enableEncryption(passphrase: string, opts: { iterations?: number } = {}): Promise<{ recoveryKey: string }> {
   const prepared = await prepareEnable(passphrase, opts)

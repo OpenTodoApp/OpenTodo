@@ -2,7 +2,6 @@
 // phone-sized box, whatever the workbench's Width says, so the accessibility and
 // visual checks see a phone. It is a containing block, so what a screen pins
 // (its bar, a sheet) stays inside it, as it must inside a pane (design D9).
-import type { Decorator } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from '../../ui'
 
@@ -27,17 +26,12 @@ export function StoryScroller({ children, chrome = false }: { children: ReactNod
   )
 }
 
-export const withPhoneFrame: Decorator = (Story) => <PhoneFrame><Story /></PhoneFrame>
-
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'inbox', label: 'Inbox', icon: 'inbox' },
   { id: 'today', label: 'Today', icon: 'sun' },
   { id: 'upcoming', label: 'Upcoming', icon: 'calendar-days' },
   { id: 'search', label: 'Search', icon: 'search' },
 ]
-
-/** The height the tab bar takes, which a screen leaves free at its end. */
-export const CHROME_ROOM = '3.5rem'
 
 /** A drawing of the app's tab bar and add button, which the shell owns: stories only. */
 export function StoryChrome({ current = 'today' }: { current?: string }) {

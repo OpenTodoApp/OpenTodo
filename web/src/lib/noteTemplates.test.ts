@@ -8,7 +8,8 @@ import { db, useDatabase } from './db'
 import { setDateTime } from './dates'
 import { createNote } from './noteOps'
 import { createProject, mutate, resetDeviceId } from './ops'
-import { builtinNoteTemplates, createFromTemplate, fillTemplate, unknownPlaceholders, type FillContext } from './noteTemplates'
+import { builtinNoteTemplates, createFromTemplate, fillTemplate, type FillContext } from './noteTemplates'
+import { unknownPlaceholders } from './noteTemplateFill'
 import { undoBatch } from './undo'
 
 describe('placeholders (shared with internal/templatelib)', () => {

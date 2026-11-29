@@ -43,6 +43,7 @@ ${entries.join('\n')}
 
 export type IconName = keyof typeof ICONS
 
+/** @internal */
 export const LUCIDE_VERSION = ${JSON.stringify(version)}
 `)
 writeFileSync(join(out, 'LICENSE-lucide.txt'), readFileSync(join(pkg, 'LICENSE'), 'utf8'))

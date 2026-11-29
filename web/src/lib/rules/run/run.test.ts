@@ -3,7 +3,10 @@
 // mode allows, and the items of a proposal.
 import { describe, expect, it } from 'vitest'
 import cases from '../plan.fixture.json'
-import { autoCheck, planActions, parseActions, planRoutine, proposalItems, type Row, type RunWorld } from '.'
+import { planRoutine, proposalItems, type RunWorld } from '.'
+import { planActions, parseActions } from './actions'
+import { autoCheck } from './review'
+import type { Row } from './types'
 import type { RoutineStep } from '../../types'
 
 interface PlanCase {

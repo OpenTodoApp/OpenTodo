@@ -11,8 +11,9 @@ import { rowOf } from '../rowModel'
 const RING: Record<number, string> = { 1: 'border-p1', 2: 'border-p2', 3: 'border-p3', 4: 'border-input' }
 const TONE: Record<string, string> = { danger: 'text-danger', accent: 'text-accent' }
 
-export function RowPreview({ task }: { task: Task }) {
-  const today = useToday()
+export function RowPreview({ task, today: fixed }: { task: Task; /** A fixed day instead of the clock (a story). */ today?: string }) {
+  const live = useToday()
+  const today = fixed ?? live
   const zone = useViewerZone()
   const dateTime = useDateTimeFormat().resolved
   const project = useProjects().find((p) => p.id === task.project_id)

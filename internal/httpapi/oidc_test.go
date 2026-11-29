@@ -55,11 +55,13 @@ func newOIDCEnvWith(t *testing.T, allowSignup bool, opts ...Option) *oidcEnv {
 	// The test identity provider's client; SSO-only mode follows this service.
 	set.OIDC = svc
 	authSvc.SetSSOOnly(svc.SSOOnly)
-	h := New(set, nil, opts...)
+	var server *Server
+	// The server reads the same controllable clock as the auth service.
+	h := New(set, nil, append([]Option{WithClock(clk.now)}, append(opts, func(s *Server) { server = s })...)...)
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)
-	e := &oidcEnv{mfaEnv: &mfaEnv{env: &env{t: t, srv: srv, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc}, clock: clk}, idp: idp}
+	e := &oidcEnv{mfaEnv: &mfaEnv{env: &env{t: t, srv: srv, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc, server: server}, clock: clk}, idp: idp}
 	resp, out := e.do("POST", "/api/v1/auth/register", map[string]string{"email": "owner@example.com", "name": "Owner", "password": "correct horse battery"})
 	e.mustStatus(resp, 201, out)
 	return e
@@ -99,7 +101,13 @@ func raw(c *env, u string, headers ...string) *http.Response {
 // authorize runs start and the provider step for c and returns the callback URL.
 func (o *oidcEnv) authorize(c *env) string {
 	o.t.Helper()
-	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start")
+	return o.authorizeWith(c, "")
+}
+
+// authorizeWith is authorize with a query for the start route.
+func (o *oidcEnv) authorizeWith(c *env, query string) string {
+	o.t.Helper()
+	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start"+query)
 	if resp.StatusCode != http.StatusFound {
 		o.t.Fatalf("start = %d", resp.StatusCode)
 	}

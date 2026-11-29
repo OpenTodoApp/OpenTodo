@@ -4,7 +4,7 @@
 // server's digest evaluates too.
 import { afterEach, describe, expect, it } from 'vitest'
 import fixture from '../../../internal/digest/testdata/stats_fixture.json'
-import { runFilter } from './filter'
+import { runFilter } from './filter/evaluate'
 import { comparisonOf, compute, dayInZone, periodFor, type PeriodKind } from './stats'
 import type { Project, Task } from './types'
 import { logicalToday, setDayStart } from './dates'

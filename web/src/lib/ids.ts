@@ -72,7 +72,7 @@ export function pieceId(seriesId: string, date: string): string {
   return nameId('series-split', `${seriesId}:${date}`)
 }
 
-/** Id of the "this occurrence only" copy of `seriesId` for the occurrence on `date`. */
+/** Id of the "this occurrence only" copy of `seriesId` for the occurrence on `date`. @internal */
 export function detachedId(seriesId: string, date: string): string {
   return nameId('occurrence', `${seriesId}:detach:${date}`)
 }

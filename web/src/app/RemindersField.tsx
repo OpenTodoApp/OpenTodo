@@ -10,7 +10,7 @@ import { FiresOnPhone, LocationMenuGroup, locationReminderName, radiusText } fro
 import { allowUrgentAlarms } from '../lib/shell'
 
 // The radius form loads with its first use (location-reminders: keep the first load small).
-const LocationReminderEditor = lazy(() => import('./LocationReminderEditor'))
+const LocationReminderEditor = lazy(() => import('./LocationReminderEditor').then((m) => ({ default: m.LocationReminderEditor })))
 import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS } from '../lib/reminderTime'
 import type { Reminder, Task } from '../lib/types'
 import { MenuGroup, MenuItem, MenuSeparator } from '../ui'

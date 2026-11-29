@@ -22,10 +22,15 @@ func (pl *planner) planOwn(rows []Row) []change {
 			fileTasks[row.SourceID] = true
 		}
 	}
+	capped := pl.planOwnComments(rows, fileTasks)
 	for i, row := range rows {
 		res := &pl.results[i]
 		if row.Err != "" {
 			res.Outcome, res.Reason = OutcomeError, row.Err
+			continue
+		}
+		if row.deviceSkip != "" {
+			res.Outcome, res.Reason = OutcomeSkip, row.deviceSkip
 			continue
 		}
 		names := make([]string, 0, len(row.Entity))
@@ -43,6 +48,9 @@ func (pl *planner) planOwn(rows []Row) []change {
 			}
 			if row.Kind == KindRule && (k == "paused_reason" || k == "warnings") {
 				continue // read-only server annotations of a routine (routines-engine)
+			}
+			if row.Kind == KindComment && (k == "reactions" || k == "my_reactions") {
+				continue // the folded reactions of the export, read by ownComment
 			}
 			if !opsync.KnownField(row.Kind, k) {
 				res.Warnings = append(res.Warnings, fmt.Sprintf("unknown field %q dropped", k))
@@ -76,6 +84,23 @@ func (pl *planner) planOwn(rows []Row) []change {
 				continue
 			}
 			fields = setField(fields, "user_id", raw(pl.st.UserID))
+		case KindComment:
+			if reason := pl.ownCommentSkip(row, fileTasks); reason != "" {
+				if reason == ReasonForeignComment {
+					res.Outcome, res.Reason = OutcomeSkip, reason
+					if opsync.IsNull(row.Entity["deleted_at"]) {
+						pl.foreignComments++
+					}
+				} else {
+					res.Outcome, res.Reason = OutcomeError, reason
+				}
+				continue
+			}
+			if capped[row.SourceID] {
+				res.Outcome, res.Reason = OutcomeSkip, ReasonCommentCap
+				continue
+			}
+			fields = pl.ownComment(row, fields)
 		case KindAttachment:
 			var task string
 			_ = json.Unmarshal(row.Entity["task_id"], &task)
@@ -116,10 +141,13 @@ func (pl *planner) planOwn(rows []Row) []change {
 					diff = append(diff, f)
 				}
 			}
-			if len(diff) == 0 {
+			if len(diff) == 0 && pl.opts.Content != ContentDevice {
 				res.Outcome, res.Reason = OutcomeSkip, ReasonUnchanged
 				continue
 			}
+			// With content on the device an unchanged row is still updated: the
+			// server can't compare content it never receives, so the device does
+			// (encrypted-reimport D2).
 			res.Outcome = OutcomeUpdate
 			out = append(out, change{entity: row.Kind, id: row.SourceID, fields: diff, sourceID: row.SourceID})
 		}
@@ -128,9 +156,10 @@ func (pl *planner) planOwn(rows []Row) []change {
 }
 
 // ownAttachment adapts an exported attachment to this account (attachments D12):
-// the importing account becomes its author (comments are not imported, so a
-// comment link is dropped), uploaded_at is the server's to write once the file is
-// stored, and a file attachment needs its file from the ZIP export.
+// the importing account becomes its author, a comment link stays only when that
+// comment comes back as the account's on the same task (import-own-comments D6),
+// uploaded_at is the server's to write once the file is stored, and a file
+// attachment needs its file from the ZIP export.
 func (pl *planner) ownAttachment(row Row, fields []field, res *RowResult) ([]field, bool) {
 	isLink := !opsync.IsNull(row.Entity["url"])
 	if !isLink && len(row.Entity["url"]) == 0 {
@@ -148,7 +177,10 @@ func (pl *planner) ownAttachment(row Row, fields []field, res *RowResult) ([]fie
 		case "author_id":
 			f.value = raw(pl.st.UserID)
 		case "comment_id":
-			f.value = json.RawMessage("null")
+			var id string
+			if json.Unmarshal(f.value, &id) != nil || !pl.keepsComment(id, str(row.Entity, "task_id")) {
+				f.value = json.RawMessage("null")
+			}
 		}
 		out = append(out, f)
 	}

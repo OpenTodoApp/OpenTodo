@@ -5,8 +5,7 @@
 //   node scripts/i18n/extract.mjs --write    refresh web/src/locales/messages.json
 //
 // A message is the first argument of t(), t.rich(), t.plain() or msg() (a literal, or each
-// branch of a conditional), the text of <T>, plus two lists kept outside the
-// message layer: the shortcut registry in web/src/lib/shortcuts.ts (the keyboard
+// branch of a conditional), plus two lists kept outside the message layer: the shortcut registry in web/src/lib/shortcuts.ts (the keyboard
 // guide is generated from it, so it stays plain English and is translated where
 // it is shown), the English texts of the service worker (web/src/push-sw.js)
 // and the Open Loops vocabulary (web/src/lib/method/vocabulary.json, whose method
@@ -28,12 +27,6 @@ export function messagesIn(file, text) {
     if (ts.isCallExpression(n) && MESSAGE_CALLS.has(calleeName(n))) {
       const ctx = calleeName(n) === 'msg' ? null : contextOf(n)
       for (const m of literalsOf(n.arguments[0])) add(ctx ? `${m}|${ctx}` : m, n)
-    }
-    if (ts.isJsxElement(n) && n.openingElement.tagName.getText(sf) === 'T') {
-      for (const c of n.children) {
-        if (ts.isJsxText(c) && c.text.trim()) add(c.text.trim().replace(/\s+/g, ' '), c)
-        if (ts.isJsxExpression(c)) for (const m of literalsOf(c.expression)) add(m, c)
-      }
     }
     ts.forEachChild(n, visit)
   }

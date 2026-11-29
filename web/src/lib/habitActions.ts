@@ -22,7 +22,7 @@ import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
 import { t } from './i18n'
 
-export { planPastDay, planUncheck, type DayChoice } from './habitLog'
+export type { DayChoice } from './habitLog'
 import type { DayChoice } from './habitLog'
 import { planPastDay, planUncheck } from './habitLog'
 import { nameId } from './ids'

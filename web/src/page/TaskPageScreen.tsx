@@ -20,7 +20,7 @@ import { readString, writeString } from '../lib/deviceStorage'
 
 const MapView = lazy(() => import('../app/locations/MapView'))
 // A note page opened through a task page's address (note-public-links D1: the secret decides).
-const NotePageScreen = lazy(() => import('./NotePageScreen'))
+const NotePageScreen = lazy(() => import('./NotePageScreen').then((m) => ({ default: m.NotePageScreen })))
 
 /** How often the page refreshes while visible. */
 export const REFRESH_MS = 30_000

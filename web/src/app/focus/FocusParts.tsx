@@ -8,7 +8,7 @@ import { formatDueLong } from '../../lib/dates'
 import { createStoredValue } from '../../lib/deviceStorage'
 import { useProjects } from '../../lib/localData'
 import { COUNTDOWN_BOUNDS, modeName, type FocusMode, type FocusPrefs } from '../../lib/focus/prefs'
-import { clockText, displayMs, inRun, isRunning, type FocusState } from '../../lib/focus/timer'
+import { breakMinutes, clockText, displayMs, inRun, isRunning, type FocusState } from '../../lib/focus/timer'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Markdown } from '../Markdown'
@@ -28,13 +28,14 @@ export function idlePlanMs(mode: FocusMode, prefs: FocusPrefs, lengthMinutes: nu
 /**
  * The state line under the time (focus-redesign D2): the mode where it matters, the
  * phase and the cycle position, as "Pomodoro · Work · 2 of 4", "Flowtime",
- * "Countdown · 25 min", "Short break" or "Paused". The done state brings its own line.
+ * "Countdown · 25 min" or "Paused". A running break has no line: "Break · 4 min" says it
+ * (focus-break-visible D1). The done state brings its own line.
  */
 export function stateLine(s: FocusState | null, mode: FocusMode, prefs: FocusPrefs): string {
   const name = modeName(mode)
   if (!s || s.phase === 'idle' || s.phase === 'done') return [name, t('Ready')].join(' · ')
   if (s.resumedAt === null) return s.pausedReason === 'elsewhere' ? t('Paused: the time entry was stopped on another device. Start again to go on.') : t('Paused')
-  if (s.phase === 'break') return s.breakKind === 'long' ? t('Long break') : t('Short break')
+  if (s.phase === 'break') return ''
   if (s.mode === 'pomodoro') return [name, t('Work'), t('{n} of {total}', { n: s.cycle, total: prefs.longBreakEvery })].join(' · ')
   if (s.mode === 'countdown') return [name, t('{n} min', { n: Math.round((s.plannedMs ?? s.lengthMinutes * 60_000) / 60_000) })].join(' · ')
   return name
@@ -47,8 +48,9 @@ export interface DoneAction { key: string; label: string; run: () => void }
  * The stage (focus-redesign D1): one centred column, no card. The project small and
  * muted, the title at the display step (three lines at most, the whole title in its
  * name), the next open subtask, the time, the state line, then `children`: the
- * controls row, or the done state's. A break dims the title; the page takes the
- * sunken tone (FocusView).
+ * controls row, or the done state's. A break dims the title, reads "Break · 4 min"
+ * in place of the digits (focus-break-visible D1) and the page takes the sunken tone
+ * (FocusView).
  */
 export function FocusStage({ task, session, mode, prefs, now, nextSubtask, done, children }: {
   task: Task
@@ -80,7 +82,10 @@ export function FocusStage({ task, session, mode, prefs, now, nextSubtask, done,
         {done
           // A finished run is still: the time worked is said in words, not hidden.
           ? <p className="focus-clock-line" data-focus-worked>{t.rich('{time} worked', { time: digits })}</p>
-          : <p className="focus-clock-line" aria-hidden="true">{digits}</p>}
+          : resting
+            // A break counts in minutes, without seconds: it changes once a minute, so it is not hidden either.
+            ? <p className="focus-break-line" data-focus-break-left>{t('Break · {n} min', { n: breakMinutes(session!, now) })}</p>
+            : <p className="focus-clock-line" aria-hidden="true">{digits}</p>}
         {done ? (
           <h3 id="focus-done-heading" className="mt-2 text-meta font-medium text-default">
             {done.heading}{done.title && <span className="font-normal text-muted"> · <span className="user-text">{done.title}</span></span>}
@@ -89,7 +94,7 @@ export function FocusStage({ task, session, mode, prefs, now, nextSubtask, done,
           <Tooltip label={t('Logged as time on this task')}>
             <p className="mt-2 text-meta text-muted" data-focus-phase data-focus-logged>{line}</p>
           </Tooltip>
-        ) : <p className="mt-2 text-meta text-muted" data-focus-phase>{line}</p>}
+        ) : !line ? null : <p className="mt-2 text-meta text-muted" data-focus-phase>{line}</p>}
       </div>
       {children}
     </section>
@@ -129,6 +134,7 @@ export function StageControls({ children }: { children: ReactNode }) {
 // "Notes and subtasks" (focus-redesign D3): closed by default, remembered on this device only.
 export const DETAILS_KEY = 'opentodo.focusDetails'
 const details = createStoredValue<boolean>(DETAILS_KEY, { parse: (raw) => raw === '1', serialize: (on) => (on ? '1' : null) })
+/** @internal */
 export const setFocusDetailsOpen = details.set
 
 /** The task's due, notes (read-only; Edit opens the panel) and the whole checklist, behind one disclosure. */

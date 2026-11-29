@@ -2162,6 +2162,21 @@ export interface ImportOptions {
    * or null for "not imported"; a role left out keeps the preview's guess.
    */
   columns?: Partial<Record<NotionRole, string | null>>
+  /**
+   * 'device': the file comes without its content, which this device writes
+   * itself once the job is done (encrypted-reimport D2). Omitted: the server imports it.
+   */
+  content?: 'device'
+  /** A random id the device sends with such an import and finds its job by (encrypted-reimport D5). */
+  clientToken?: string
+}
+
+/** One entity an import job wrote (GET /api/v1/import/jobs/{id}/items). */
+export interface ImportItem {
+  sourceId: string
+  entity: Entity
+  entityId: string
+  action: 'created' | 'updated'
 }
 
 /** The roles a Notion database's columns can take, in the order the preview shows them. */
@@ -2188,6 +2203,8 @@ export interface ImportTotals {
   timeEntries?: number
   /** Created custom field definitions (more-importers); absent on older jobs. */
   fields?: number
+  /** Created live comments (import-own-comments); absent on older jobs. */
+  comments?: number
   entities: number
   written: number
   ops: number

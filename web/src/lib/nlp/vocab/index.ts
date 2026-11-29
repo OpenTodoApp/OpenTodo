@@ -9,7 +9,7 @@ import { pt } from './pt'
 import { tr } from './tr'
 import type { Vocabulary } from './types'
 
-export type { DayMonthOrder, MonthVocab, Vocabulary } from './types'
+export type { DayMonthOrder, Vocabulary } from './types'
 
 /** Every bundled vocabulary, keyed by primary language subtag. */
 export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl }

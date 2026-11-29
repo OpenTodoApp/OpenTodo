@@ -4,7 +4,7 @@
 // estimates, busy calendar events, projections). Nothing here is ever written:
 // every device with the same rows draws the same plan.
 import { addDaysISO, daysBetweenISO, localDueOf } from './dates'
-import { eventMinutes, MIN_PLAN_DAYS, MAX_PLAN_DAYS, validPlanDays } from './calendar'
+import { eventMinutes, MIN_PLAN_DAYS, MAX_PLAN_DAYS } from './calendar'
 import { formatMinutes } from './duration'
 import { t } from './i18n'
 import { seriesRule } from './recurring'
@@ -13,7 +13,7 @@ import type { CalendarEvent, Project, Task } from './types'
 import { spanCovers, spanDay, spanOf } from './span'
 
 // The walk lives in occurrences.ts since series-occurrences (design D2): Plan is one of its consumers.
-export { MAX_PROJECTIONS, projectedOccurrences, type Projection } from './occurrences'
+export { projectedOccurrences, type Projection } from './occurrences'
 
 // The one definition of event minutes lives in calendar.ts (meeting-aware-capacity D1).
 export { eventMinutes }
@@ -22,7 +22,7 @@ export { eventMinutes }
 export type PlanSpan = number
 /** The presets in the Plan's overflow menu, in ascending order. */
 export const PLAN_SPANS: readonly PlanSpan[] = [3, 7, 14, 21]
-export { MIN_PLAN_DAYS, MAX_PLAN_DAYS, validPlanDays }
+export { MIN_PLAN_DAYS, MAX_PLAN_DAYS }
 
 /** `days` consecutive ISO dates starting on `anchor`. */
 export function spanDates(anchor: string, days: number): string[] {

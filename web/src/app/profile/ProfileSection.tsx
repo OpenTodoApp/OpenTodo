@@ -6,8 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError, isNetworkError } from '../../lib/api'
 import { setOwnAvatar } from '../../lib/avatars'
-import { errorMessage } from '../../lib/i18n/errors'
-import { t } from '../../lib/i18n'
+import { errorMessage, t } from '../../lib/i18n'
 import { useOnline } from '../../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../../lib/settingsCopy'
 import type { Profile, User } from '../../lib/types'
@@ -94,7 +93,8 @@ export function ProfileSection({ user }: { user: User }) {
   const cancelPending = async () => {
     try { update(await api.cancelEmailChange()) } catch (err) { setError(message(err)) }
   }
-  // An unverified address gets the change link sent to itself (confirm-current-email).
+  // An unverified address gets the change link sent to itself (confirm-current-email),
+  // also when the sign-in provider manages it: confirming changes nothing (#2174).
   const confirmCurrent = async () => {
     try { update(await api.changeEmail(me.email)) } catch (err) { setError(message(err)) }
   }
@@ -112,7 +112,7 @@ export function ProfileSection({ user }: { user: User }) {
       <SettingRow {...rowCopy('profile', 'email', { variant: emailVariant, values: { provider: managed ?? '' } })} id="profile-email"
         status={<span className="user-text" data-profile-value="email">{me.email}</span>}
         control={managed ? undefined : <Button variant="secondary" size="sm" disabled={!online} onClick={() => setEditing('email')} data-profile-edit="email">{t('Change email')}</Button>} />
-      {!managed && profile.emailByLink && profile.emailVerified === false && !profile.pendingEmail && (
+      {profile.emailByLink && profile.emailVerified === false && !profile.pendingEmail && (
         <Notice tone="info" action={<Button variant="secondary" size="sm" disabled={!online} onClick={() => void confirmCurrent()} data-profile-confirm-email>{t('Send a confirmation link')}</Button>}>
           <span data-profile-unconfirmed>{noticeCopy('profile', 'unconfirmed')}</span>
         </Notice>

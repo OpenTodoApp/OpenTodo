@@ -296,6 +296,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/import/todoist` | session or `full` token | `{token}`, a Todoist API token → Todoist's sync answer (projects, sections, labels, tasks, comments) as JSON, which `/api/v1/import/preview` and `/api/v1/import` read like an uploaded file (format `json-items`); one request to Todoist through the outbound policy, the token never stored; 400 `invalid_token` when Todoist refuses it, 413 `too_large` over `OPENTODO_IMPORT_MAX_MB`, 502 `upstream_failed` when Todoist cannot be reached, 429 `rate_limited` (10 an hour); demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/import/jobs` | yes | `{jobs:[…]}`, newest first (last 50) |
 | GET | `/api/v1/import/jobs/{id}` | yes | `{job}` with status, counts and row errors |
+| GET | `/api/v1/import/jobs/{id}/items` | yes | `{items:[{sourceId, entity, entityId, action}]}`, what the job wrote (ids and kinds only), see [Import](#import) |
 | POST | `/api/v1/import/jobs/{id}/undo` | yes | tombstone everything the job created → `{job}` (status `undone`); idempotent |
 
 #### Integrations
@@ -489,7 +490,7 @@ The identity is matched by issuer and subject first; a first-time identity whose
 | `oidc_link_required` | a first-time identity whose email belongs to the owner, an admin or an account with a second factor or passkey: sign in locally and link it from Settings → Account → Security → Linked accounts first |
 | `signup_closed` | no matching account and provisioning is not allowed |
 
-`start` while signed in **links** the provider identity to the current account instead (Settings → Account → Security → Linked accounts) and returns to `/settings/account/security?linked=1`. If that identity is already linked to the same account, the flow is a fresh proof of identity for the session (the *fresh* routes work for ten minutes) and returns to `/settings/account/security?reauthenticated=1`.
+`start` while signed in **links** the provider identity to the current account instead (Settings → Account → Security → Linked accounts) and returns to `/settings/account/security?linked=1`. If that identity is already linked to the same account, the flow is a fresh proof of identity for the session (the *fresh* routes work for ten minutes) and returns to `/settings/account/security?reauthenticated=1`, or, with `return=/settings/<section>[/<page>]` on `start`, to that Settings page, where the web app creates the API token it was creating (the web app sends it only then); any other `return`, or one with no session or with `app_*` parameters, is ignored.
 
 The callback answers `400 oidc_state_invalid` (missing, forged, expired or already used state) and `409 identity_taken` (linking an identity that belongs to another account) as JSON; a browser navigation (`Accept: text/html`) is redirected to `/?error=<code>` or `/settings/account/security?error=<code>` instead, so people never see raw JSON.
 
@@ -1389,7 +1390,7 @@ The server records security-relevant events in its own database (never synced to
 | `workspace.group_created`, `workspace.group_deleted` | success | actor = owner or admin | `workspace`, `group` (ids, never names) |
 | `workspace.group_member_added`, `workspace.group_member_removed` | success | actor = owner or admin, target = member | `workspace`, `group` |
 | `project.member_added` | success | actor = project owner or admin (the inviter for an accepted invitation), target = the added account | `shared_project_id`, `project_role` |
-| `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
+| `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account; `created` is recorded again, naming the account, when the address is added again after it gained one) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `member_invitation.accepted`, `member_invitation.declined` | success | actor = the invited account, target = the inviter | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `project.grant_added`, `project.grant_changed`, `project.grant_removed` | success | actor = project owner or admin | `shared_project_id`, `group`, `project_role` or `from`, `to` |
 | `workspace_invite.created`, `workspace_invite.revoked` | success | actor = workspace owner or admin | `workspace_invite_id`, `workspace`, `workspace_role`, `invited_email` (bound email, if any) |
@@ -1928,7 +1929,7 @@ Without credentials the route answers `401 unauthorized`; a workspace you do not
 
 Import tasks and projects from the app's own export, CSV, or JSON exports of other task managers. Formats, the CSV columns, mapping rules and limits are documented in [import.md](import.md). Every imported field is written to the operation log with server time and the device id `import`, so devices receive imports like any other write.
 
-Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
+Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`), `content` (`device`: see below), `clientToken` (1 to 64 letters, digits, `-` or `_`, stored with the job so a client finds its job again). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
 
 **Preview** — `POST /api/v1/import/preview` writes nothing and returns:
 
@@ -1938,7 +1939,7 @@ Uploads are `multipart/form-data` with a `file` part. Options go either in one `
   "columns": { "recognised": ["title", "project", "priority"], "ignored": ["color"] },
   "options": { "timeZone": "Europe/Rome", "sections": "section", "duplicates": "skip", "errors": "skip_rows", "existing": "skip" },
   "totals": { "rows": 100, "create": 97, "update": 0, "skip": 0, "error": 3, "possibleDuplicates": 0,
-              "warnings": 1, "newProjects": 1, "newLabels": 2, "newSections": 2, "recurring": 4, "reminders": 3,
+              "warnings": 1, "newProjects": 1, "newLabels": 2, "newSections": 2, "recurring": 4, "reminders": 3, "comments": 0,
               "entities": 104, "written": 0, "ops": 0 },
   "rows": [
     { "row": 2, "sourceId": "…", "kind": "task", "title": "Write report", "project": "Work", "outcome": "create" },
@@ -1953,7 +1954,7 @@ Uploads are `multipart/form-data` with a `file` part. Options go either in one `
 
 For a Notion export (`notion-csv`), `columns` also holds `roles`, the column chosen for each of `status`, `due`, `labels`, `priority`, `project` and `notes` (`null`: not imported), and `available`, every column the roles can use. Send `columns` in the `options` JSON part to change the choice, for example `{"format": "notion-csv", "columns": {"due": "Do date", "status": null}}`; a role left out keeps the guess, a column the file does not have answers `400 invalid_input` naming it, and the import takes the same `columns`. When `format` was chosen and the file looks like another format, `detected` names that format (for example `todoist-backup`) so a client can offer to switch.
 
-`kind` is `project`, `task`, `label`, `section`, `field`, `reminder` or `view`. `outcome` is `create`, `update`, `skip` (reason `exists`, `unchanged`, `deleted`, `already_imported`, `possible_duplicate` or `no_project`) or `error` (with `reason`). `newSections`, `fields` (custom field definitions), `recurring` (tasks with a recurrence rule) and `reminders` count what the import adds; `notes` holds file-level remarks, such as the number of comments in an own export that are not imported. `row` is the line in a CSV file or the position in a JSON array; `version` is set for an own export. At most 5,000 rows are listed, those needing attention first (`truncated: true`); `totals` always counts every row.
+`kind` is the entity kind, such as `project`, `task`, `label`, `section`, `field`, `reminder`, `view` or `comment`. `outcome` is `create`, `update`, `skip` (reason `exists`, `unchanged`, `deleted`, `already_imported`, `possible_duplicate` or `no_project`; for an own export's comments also `comment of another person` and `over the 5,000 comments an import creates`) or `error` (with `reason`). `newSections`, `fields` (custom field definitions), `recurring` (tasks with a recurrence rule), `reminders` and `comments` (live comments created) count what the import adds; `notes` holds file-level remarks, such as "12 comments imported, 3 by other people not imported" for an own export. `row` is the line in a CSV file or the position in a JSON array; `version` is set for an own export. At most 5,000 rows are listed, those needing attention first (`truncated: true`); `totals` always counts every row.
 
 **Start** — `POST /api/v1/import` takes the same upload, re-checks it and returns 202:
 
@@ -1964,6 +1965,10 @@ For a Notion export (`notion-csv`), `columns` also holds `roles`, the column cho
 ```
 
 **Status** — `GET /api/v1/import/jobs/{id}` returns `{job}`; `status` is `running`, `done`, `failed` (with `message`, e.g. the first bad row under `abort`, or a restart) or `undone`. `totals.written` and `totals.ops` grow while the job runs. `GET /api/v1/import/jobs` lists `{jobs}` with at most 20 errors each.
+
+**Items** — `GET /api/v1/import/jobs/{id}/items` returns `{items}`, one per entity the job wrote, in the order written: `sourceId` (the file's id), `entity`, `entityId` and `action` (`created` or `updated`). Ids and kinds only; 404 `not_found` for another account's job.
+
+**Content written on the device** — with `content: "device"` the file is an OpenTodo export without its content values, which the client writes itself once the job is done (the web app does this for an [encrypted account](e2ee.md#exports)). The server refuses any other format (400 `invalid_input`), drops any content value that is not empty, null or a ciphertext envelope, clears the rows' titles, skips routines, attachments and guest replies with a reason, and reports an existing item as `update` under `existing: "overwrite"` even when nothing it received differs. The client then reads the items and writes the content of each `created` or `updated` item through `/api/v1/sync`.
 
 **Undo** — `POST /api/v1/import/jobs/{id}/undo` soft-deletes every project, task, label, section, reminder and saved view the job created and returns the job with status `undone`. Calling it again is a no-op.
 

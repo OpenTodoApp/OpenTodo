@@ -13,6 +13,7 @@ const hints = createStoredValue<boolean>(HINTS_KEY, {
   serialize: (on) => (on ? '1' : null),
 }, { crossTab: true, server: false })
 
+/** @internal */
 export const shortcutHintsOn = hints.get
 export const setShortcutHints = hints.set
 export const useShortcutHints = hints.use

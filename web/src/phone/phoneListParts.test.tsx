@@ -30,7 +30,7 @@ import type { CalendarEvent, CalendarSubscription, RoutineInboxRun, User } from 
 import { closeStartGuide, openStartGuide } from '../lib/startGuide'
 import { setBriefingShown, setTodayEventsShown, setUpcomingEventsShown } from '../lib/userPrefs'
 import { click, minWidthPx, mockFetch, render, type, waitFor } from '../ui/test-utils'
-import { setUpcomingProjections } from '../app/calendar/projections'
+import { setUpcomingProjections } from '../app/calendar/projectionSwitches'
 import { hideBulkToast } from '../app/bulk/toastStore'
 import { navigate, type Route } from '../app/router'
 import { Shell } from '../app/Shell'

@@ -105,6 +105,20 @@ describe('swipe actions on a touch list', () => {
     await waitFor(async () => (await db.tasks.get(b))!.completed_at !== null, 'the completion written')
   })
 
+  it('ticks each time the swipe reaches the distance where letting go acts (phone-ease D8)', async () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    const [id] = await inbox('Water plants')
+    // Out past 96 px, back under it, out again, then let go short of acting.
+    await swipe(row(id), [20, 110, 60, 110, 40])
+    await vi.waitFor(() => expect(vibrate).toHaveBeenCalledTimes(2))
+    expect((await db.tasks.get(id))!.completed_at).toBeNull()
+    // A pull that never reaches the distance does not tick.
+    await swipe(row(id), [20, 50], { ms: 400 })
+    await flush()
+    expect(vibrate).toHaveBeenCalledTimes(2)
+  })
+
   it('swipe left opens the Schedule sheet; Tomorrow sets the date', async () => {
     const [id] = await inbox('Call the bank')
     await swipe(row(id), [-20, -60, -110])

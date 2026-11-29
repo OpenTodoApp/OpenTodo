@@ -7,7 +7,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { setTodayLimit } from '../lib/closedListPrefs'
-import { addDaysISO, logicalToday } from '../lib/dates'
+import { addDaysISO, distinctChoices, logicalToday, quickChoices } from '../lib/dates'
 import { readString, writeString } from '../lib/deviceStorage'
 import { createProject, createSubtask, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
@@ -216,6 +216,10 @@ describe('the phone task page', () => {
     const next = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-task-next]'), 'Next task in the menu')
     expect(next.disabled).toBe(false)
     expect(next.textContent).toContain('2 of 4')
+    // The place shows once, and Attach and Add a link are left to the Attach chip (phone-ease D6).
+    expect(document.querySelector('[role="menuitem"][data-task-prev]')!.textContent).not.toContain('2 of 4')
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+    expect(items.some((l) => l.startsWith('Attach') || l.startsWith('Add a link'))).toBe(false)
     await click(next)
     await waitFor(() => location.pathname === `/task/${s.plain}`, 'the next task')
     await r.unmount()
@@ -239,7 +243,9 @@ describe('the phone task page', () => {
     await waitFor(() => !!part('due'), 'the Do row')
     await click(part('due')!)
     await waitFor(() => !!document.querySelector('[data-phone-date]'), 'the date sheet')
-    expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice'))).toEqual(['today', 'tomorrow', 'weekend', 'next-week'])
+    expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice')))
+      // A choice on the same day as one before it is left out (phone-ease D4): on a Sunday only Today and Tomorrow.
+      .toEqual(distinctChoices(quickChoices('due', today)).map((c) => c.id))
     await click(document.querySelector('[data-date-choice="tomorrow"]')!)
     await waitFor(async () => (await stored(id))?.due?.date === addDaysISO(today, 1), 'the date set')
     await waitFor(() => !document.querySelector('[data-phone-date]'), 'the sheet closed')

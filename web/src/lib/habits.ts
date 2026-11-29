@@ -337,6 +337,7 @@ function isScheduled(sched: Schedule, records: Map<string, unknown>, date: strin
 /**
  * The latest scheduled date strictly before `before`, or null when the habit's
  * history (from its first record) has none.
+ * @internal
  */
 export function previousScheduled(rule: Rule, dueDate: string, before: string, records: Map<string, unknown>): string | null {
   return previousIn((d) => scheduled(rule, dueDate, d), dueDate, before, records)

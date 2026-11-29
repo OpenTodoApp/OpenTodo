@@ -74,4 +74,4 @@ export function MonthWeekBand(props: Omit<SpanBandProps, 'variant' | 'drags' | '
 }
 
 // The bars load on first use (the first load stays in its budget).
-const SpanBand = lazy(() => import('./SpanBand'))
+const SpanBand = lazy(() => import('./SpanBand').then((m) => ({ default: m.SpanBand })))

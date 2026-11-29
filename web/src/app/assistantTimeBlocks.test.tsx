@@ -11,7 +11,7 @@ import { addDaysISO, logicalToday } from '../lib/dates'
 import { createProject, createTask, resetDeviceId, TIME_ENTRY_DEFAULTS } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { panelTaskId } from './panel'
 import { parseRoute } from './router'
 

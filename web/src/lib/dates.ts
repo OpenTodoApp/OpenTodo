@@ -678,6 +678,20 @@ export function quickChoices(kind: 'due' | 'start' | 'deadline', today = logical
   }
 }
 
+/**
+ * The quick choices without one whose date an earlier one already has (phone-ease D4): on a
+ * Sunday This weekend is Today and Next week is Tomorrow. Choices with no date are kept.
+ */
+export function distinctChoices<C extends { date: string | null | 'someday' }>(choices: readonly C[]): C[] {
+  const seen = new Set<string>()
+  return choices.filter((c) => {
+    if (typeof c.date !== 'string' || c.date === 'someday') return true
+    if (seen.has(c.date)) return false
+    seen.add(c.date)
+    return true
+  })
+}
+
 /** "just now", "5 min ago", "3 h ago", then the date: when something last happened (sessions, passkeys, sign-ins). */
 export function relativeTime(ts: number | null, now = Date.now()): string {
   if (ts === null) return t('never')

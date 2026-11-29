@@ -15,7 +15,7 @@ import type { ListGroupBy } from '../../lib/listDisplay'
 import type { RowLayout } from '../../lib/rowLayout'
 import type { ColorByMode } from '../../lib/colorBy'
 
-const loadBody = () => import('./DisplayOptionsBody')
+const loadBody = () => import('./DisplayOptionsBody').then((m) => ({ default: m.DisplayOptionsBody }))
 /** Generic like the component it loads (lazy() drops the type parameter). */
 const DisplayOptionsBody = lazy(loadBody) as unknown as <V extends PanelValue>(props: DisplayPanelProps<V>) => ReactNode
 

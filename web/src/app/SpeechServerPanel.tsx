@@ -5,8 +5,7 @@
 // silence and shows the text, or the stage that failed.
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, isNetworkError } from '../lib/api'
-import { errorMessage } from '../lib/i18n/errors'
-import { t } from '../lib/i18n'
+import { errorMessage, t } from '../lib/i18n'
 import { cardCopy, noticeCopy } from '../lib/settingsCopy'
 import type { SpeechSettings, SpeechSettingsInput } from '../lib/types'
 import { setSpeechService } from '../lib/voice/speechService'
