@@ -1,8 +1,8 @@
 import { Dialog } from '../ui'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_LINK_URL, setReauthHandler } from '../lib/api'
 import { t } from '../lib/i18n'
-import { rememberForResume, returnPage } from './reauthResume'
+import { rememberForResume, resumePage } from './reauthResume'
 
 // Step-up re-authentication (OpenSpec `mfa-totp`). Sensitive actions answer
 // `reauth_required` when the session has not proved its identity in the last
@@ -57,16 +57,23 @@ export function ReauthDialogView(p: ReauthDialogViewProps) {
         </form>
         {p.provider && (
           <p className="mt-3 text-meta text-muted">
-            <a className="text-accent underline" href={ssoReauthUrl()} onClick={rememberForResume}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
+            <a className="text-accent underline" href={ssoReauthUrl(resumePage())} onClick={chooseProvider}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
           </p>
         )}
     </Dialog>
   )
 }
 
-/** The provider flow, asked to come back to this Settings page (sso-reauth-resume). */
-export function ssoReauthUrl(page = returnPage()): string {
+/** The provider flow, asked to come back to `page` when an action there resumes (sso-reauth-resume). */
+export function ssoReauthUrl(page: string | null): string {
   return page ? `${OIDC_LINK_URL}&return=${encodeURIComponent(page)}` : OIDC_LINK_URL
+}
+
+/** Remembers the running action; when it cannot, the flow returns to the Security page instead. */
+function chooseProvider(e: MouseEvent<HTMLAnchorElement>) {
+  if (rememberForResume() || e.currentTarget.getAttribute('href') === OIDC_LINK_URL) return
+  e.preventDefault()
+  location.assign(OIDC_LINK_URL)
 }
 
 export function reauthMessage(err: unknown): string {

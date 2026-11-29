@@ -1,12 +1,16 @@
 package httpapi
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/oidc"
 	"github.com/OpenTodoApp/opentodo/internal/oidc/oidctest"
 	"github.com/OpenTodoApp/opentodo/internal/webauthn"
 	"github.com/OpenTodoApp/opentodo/internal/webauthn/testauth"
@@ -177,6 +181,52 @@ func TestReauthReturn(t *testing.T) {
 	} {
 		if got := reauthReturn(in); got != want {
 			t.Errorf("reauthReturn(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// flowReturn is the return target the start response kept in its signed flow
+// cookie (the payload is base64url JSON before the signature).
+func flowReturn(t *testing.T, resp *http.Response) string {
+	t.Helper()
+	for _, ck := range resp.Cookies() {
+		if ck.Name != oidcStateCookie {
+			continue
+		}
+		payload, _, _ := strings.Cut(ck.Value, ".")
+		raw, err := base64.RawURLEncoding.DecodeString(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var f oidc.FlowState
+		if err := json.Unmarshal(raw, &f); err != nil {
+			t.Fatal(err)
+		}
+		return f.Return
+	}
+	t.Fatalf("start = %d without a flow cookie", resp.StatusCode)
+	return ""
+}
+
+// sso-reauth-resume: only a browser link flow (a session, no app parameters)
+// keeps the return target; a sign-in and the app's flow ignore it.
+func TestOIDCStartKeepsReturnOnlyForBrowserLink(t *testing.T) {
+	o := newOIDCEnv(t, false)
+	o.configure(nil)
+	ret := "&return=" + url.QueryEscape("/settings/integrations/tokens")
+	start := o.srv.URL + "/api/v1/auth/oidc/start?mode=link"
+	if got := flowReturn(t, raw(o.env, start+ret)); got != "/settings/integrations/tokens" {
+		t.Fatalf("signed-in link flow kept %q", got)
+	}
+	anon := o.client("203.0.113.60")
+	if got := flowReturn(t, raw(anon, start+ret)); got != "" {
+		t.Fatalf("anonymous start kept %q", got)
+	}
+	p := newAppPKCE("app-state-return")
+	for i, c := range []*env{o.env, anon} {
+		q := url.Values{"app_challenge": {p.challenge}, "app_state": {p.state}, "app_mode": {"link"}, "return": {"/settings/integrations/tokens"}}
+		if got := flowReturn(t, raw(c, o.srv.URL+"/api/v1/auth/oidc/start?"+q.Encode())); got != "" {
+			t.Fatalf("app flow %d kept %q", i, got)
 		}
 	}
 }
