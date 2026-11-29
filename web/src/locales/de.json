@@ -7950,5 +7950,18 @@
   "{planned} planned": "{planned} geplant",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}; {r, plural, one {# wiederkehrende Aufgabe bleibt geplant} other {# wiederkehrende Aufgaben bleiben geplant}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {„{title}“ wiederholt sich und bleibt deshalb geplant} one {# wiederkehrende Aufgabe bleibt geplant} other {# wiederkehrende Aufgaben bleiben geplant}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Nach {target} verschoben; „{title}“ wiederholt sich und bleibt deshalb geplant} one {Nach {target} verschoben; # wiederkehrende Aufgabe bleibt geplant} other {Nach {target} verschoben; # wiederkehrende Aufgaben bleiben geplant}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Nach {target} verschoben; „{title}“ wiederholt sich und bleibt deshalb geplant} one {Nach {target} verschoben; # wiederkehrende Aufgabe bleibt geplant} other {Nach {target} verschoben; # wiederkehrende Aufgaben bleiben geplant}}",
+  "Readable copy": "Lesbare Kopie",
+  "Decrypted on this device, for reading or a spreadsheet.": "Auf diesem Gerät entschlüsselt, zum Lesen oder für eine Tabelle.",
+  "Your tasks and notes for a spreadsheet.": "Deine Aufgaben und Notizen für eine Tabelle.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "Aufgaben (CSV)",
+  "Notes (CSV)": "Notizen (CSV)",
+  "Needs a connection.": "Braucht eine Verbindung.",
+  "Unlock this device first.": "Entsperre zuerst dieses Gerät.",
+  "Download an unencrypted file?": "Unverschlüsselte Datei herunterladen?",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Diese Datei ist nicht verschlüsselt. Wer sie hat, kann deine Aufgaben und Notizen lesen.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# Wert konnte auf diesem Gerät nicht gelesen werden und fehlt.} other {# Werte konnten auf diesem Gerät nicht gelesen werden und fehlen.}}",
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": "{n, plural, one {# Aufgabe ohne Titel wurde weggelassen.} other {# Aufgaben ohne Titel wurden weggelassen.}}",
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# Eintrag auf diesem Gerät ist noch nicht auf dem Server und fehlt in der Datei. Synchronisiere zuerst.} other {# Einträge auf diesem Gerät sind noch nicht auf dem Server und fehlen in der Datei. Synchronisiere zuerst.}}"
 }

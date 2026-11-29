@@ -244,6 +244,20 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
   return { blob: await res.blob(), filename: name }
 }
 
+/**
+ * The export document the Download export button saves, read by the readable
+ * copy (OpenSpec change readable-export): a GET without a body, the same route.
+ */
+async function exportDocument(retried = false): Promise<Record<string, unknown>> {
+  const res = await fetchWithTimeout('/api/v1/export', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
+  try {
+    return await parse<Record<string, unknown>>(res)
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'reauth_required' && !retried && (await reauthenticate())) return exportDocument(true)
+    throw err
+  }
+}
+
 async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T
   const data = await res.json().catch((err: unknown) => {
@@ -280,6 +294,7 @@ export const api = {
   authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),
+  exportDocument: () => exportDocument(),
   /** Demo instance (OpenSpec `demo-sandboxes`): create a private sandbox and sign into it. */
   demoSandbox: (token: string) => request<{ user: User }>('POST', '/api/v1/demo/sandbox', { token }),
   /**

@@ -7950,5 +7950,18 @@
   "{planned} planned": "计划 {planned}",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}；{r, plural, other {# 项重复任务仍保留日程}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {“{title}”会重复，因此仍保留日程} other {# 项重复任务仍保留日程}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {已移至 {target}；“{title}”会重复，因此仍保留日程} other {已移至 {target}；# 项重复任务仍保留日程}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {已移至 {target}；“{title}”会重复，因此仍保留日程} other {已移至 {target}；# 项重复任务仍保留日程}}",
+  "Readable copy": "可读副本",
+  "Decrypted on this device, for reading or a spreadsheet.": "在此设备上解密，便于阅读或用于电子表格。",
+  "Your tasks and notes for a spreadsheet.": "你的任务和笔记，用于电子表格。",
+  "JSON": "JSON",
+  "Tasks (CSV)": "任务 (CSV)",
+  "Notes (CSV)": "笔记 (CSV)",
+  "Needs a connection.": "需要连接网络。",
+  "Unlock this device first.": "请先解锁此设备。",
+  "Download an unencrypted file?": "下载未加密的文件？",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "此文件未加密。任何拿到它的人都能读取你的任务和笔记。",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, other {有 # 个值无法在此设备上读取，已略去。}}",
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": "{n, plural, other {已略去 # 个没有标题的任务。}}",
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, other {此设备上有 # 项尚未同步到服务器，不在文件中。请先同步。}}"
 }
