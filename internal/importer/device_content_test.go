@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -76,11 +77,38 @@ func contentTexts(doc map[string]any) []string {
 	return out
 }
 
+// plainContentOps lists the stored ops of content fields whose value is
+// anything but null, "" or an envelope (a custom field's number or checkbox
+// aside): plaintext content the server kept.
+func plainContentOps(t *testing.T, h *harness) []string {
+	t.Helper()
+	rows, err := h.db.Query(`SELECT entity, field, value FROM ops`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var entity, field, value string
+		if err := rows.Scan(&entity, &field, &value); err != nil {
+			t.Fatal(err)
+		}
+		if e2ee.IsContentField(entity, field) && isContent(field, json.RawMessage(value)) {
+			out = append(out, entity+"."+field+" = "+value)
+		}
+	}
+	return out
+}
+
 func TestDeviceContentStoresNoPlaintext(t *testing.T) {
 	h, raw, doc := readableAs(t)
 	texts := contentTexts(doc)
 	if len(texts) < 8 {
 		t.Fatalf("fixture holds only %d texts", len(texts))
+	}
+	// The fixture has coordinates made only of numbers (a place's geo, a task's location).
+	if !strings.Contains(string(raw), `"geo": {`) || !strings.Contains(string(raw), `"location": {`) {
+		t.Fatal("the fixture lost its geo or location")
 	}
 	plan, err := h.svc.Preview(context.Background(), h.uid, raw, Options{Content: ContentDevice})
 	if err != nil {
@@ -98,26 +126,11 @@ func TestDeviceContentStoresNoPlaintext(t *testing.T) {
 	if job.Status != StatusDone || job.Options.Content != ContentDevice {
 		t.Fatalf("job %+v", job)
 	}
-	rows, err := h.db.Query(`SELECT entity, field, value FROM ops`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rows.Close()
-	n := 0
-	for rows.Next() {
-		var entity, field, value string
-		if err := rows.Scan(&entity, &field, &value); err != nil {
-			t.Fatal(err)
-		}
-		n++
-		for _, s := range texts {
-			if strings.Contains(value, s) {
-				t.Errorf("op %s.%s carries the file's text %q", entity, field, s)
-			}
-		}
-	}
-	if n == 0 {
+	if h.count(`SELECT COUNT(*) FROM ops`) == 0 {
 		t.Fatal("no ops written")
+	}
+	for _, op := range plainContentOps(t, h) {
+		t.Errorf("stored plaintext content: %s", op)
 	}
 	var record string
 	if err := h.db.QueryRow(`SELECT options_json || totals_json || errors_json FROM import_jobs WHERE id = ?`, job.ID).Scan(&record); err != nil {
@@ -134,6 +147,9 @@ func TestDeviceContentStoresNoPlaintext(t *testing.T) {
 	if got := len(h.list(KindTask, true)); got != 7 {
 		t.Errorf("%d tasks, want 7", got)
 	}
+	if got := len(h.list(KindPlace, true)); got != 1 {
+		t.Errorf("%d places, want 1", got)
+	}
 	// The structure arrived: projects, sections and labels keep their links.
 	task := byID(h.list(KindTask, false))["507cacc3-af8f-4efd-ba15-62cdb90a1626"]
 	if str(task, "project_id") != "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c" || str(task, "title") != "" {
@@ -149,6 +165,52 @@ func TestDeviceContentStoresNoPlaintext(t *testing.T) {
 	for _, it := range items {
 		if it.EntityID != it.SourceID || it.Action != "created" {
 			t.Errorf("item %+v", it)
+		}
+	}
+}
+
+// Every content field of the op schema, in every shape a file can give it,
+// is dropped before planning; null, "" and envelopes stay, and so do a
+// custom field's numbers and checkboxes.
+func TestDeviceContentEverySchemaField(t *testing.T) {
+	env := `"enc:v1:` + strings.Repeat("D", 40) + `"`
+	content := []string{`"plain"`, `{"lat":45.46,"lon":9.19}`, `{"kind":"url"}`, `5`, `true`, `["a"]`, `[]`, `{}`, `[1,2]`}
+	kept := []string{`null`, `""`, env}
+	fields := e2ee.AllContentFields()
+	if len(fields) < 10 {
+		t.Fatalf("only %d kinds with content", len(fields))
+	}
+	n := 0
+	for kind, list := range fields {
+		for _, f := range list {
+			name := f
+			if strings.HasSuffix(f, ".") {
+				name = f + "x1"
+			}
+			for _, v := range append(append([]string{}, content...), kept...) {
+				parsed := &Parsed{Format: "opentodo", Rows: []Row{{Kind: kind, SourceID: "r1", Title: "Secret", Entity: map[string]json.RawMessage{"id": json.RawMessage(`"r1"`), name: json.RawMessage(v)}}}}
+				deviceContent(parsed)
+				_, stays := parsed.Rows[0].Entity[name]
+				number := v == `5` || v == `true`
+				_, isValue := opsync.FieldValueID(name)
+				want := slices.Contains(kept, v) || (isValue && number)
+				if stays != want {
+					t.Errorf("%s.%s = %s: kept %v, want %v", kind, name, v, stays, want)
+				}
+				if parsed.Rows[0].Title != "" {
+					t.Errorf("%s: title kept", kind)
+				}
+				n++
+			}
+		}
+	}
+	t.Logf("%d cases", n)
+	// The schema's every content field is in that list.
+	for kind, schema := range opsync.Schema {
+		for f, spec := range schema {
+			if spec.Content && !e2ee.IsContentField(kind, f) {
+				t.Errorf("%s.%s is content in the schema but not for e2ee", kind, f)
+			}
 		}
 	}
 }
@@ -179,8 +241,8 @@ func TestDeviceContentKeepsEnvelopesAndNumbers(t *testing.T) {
 	if o := task["origin"]; o != nil && string(o) != "null" {
 		t.Errorf("origin %s", o)
 	}
-	if h.count(`SELECT COUNT(*) FROM ops WHERE value LIKE '%secret%'`) != 0 {
-		t.Error("plaintext stored")
+	for _, op := range plainContentOps(t, h) {
+		t.Errorf("stored plaintext content: %s", op)
 	}
 	if len(h.list(KindComment, true)) != 0 || len(h.list(KindAttachment, true)) != 0 {
 		t.Error("guest reply or attachment imported")

@@ -28,7 +28,15 @@
       "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
     }
   ],
-  "places": [],
+  "places": [
+    {
+      "address": "",
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "id": "d1d1d1d1-0000-4000-8000-000000000001",
+      "position": 1795682337000
+    }
+  ],
   "projects": [
     {
       "aisles": false,

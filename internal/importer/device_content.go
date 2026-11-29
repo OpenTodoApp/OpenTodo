@@ -52,7 +52,7 @@ func deviceContent(parsed *Parsed) {
 			guests++
 		}
 		for k, v := range e {
-			if e2ee.IsContentField(r.Kind, k) && carriesText(v) {
+			if e2ee.IsContentField(r.Kind, k) && isContent(k, v) {
 				delete(e, k)
 			}
 		}
@@ -74,33 +74,24 @@ func deviceContent(parsed *Parsed) {
 	}
 }
 
-// carriesText reports a JSON value that may hold plaintext content: a string
-// other than "" and an envelope, at any depth. null, numbers and booleans (a
-// custom field's number or checkbox) carry none.
-func carriesText(v json.RawMessage) bool {
+// isContent reports whether the value of a content field is content: anything
+// but null, "" and an envelope, whatever its shape (coordinates made of numbers
+// are content too), as a device encrypts it. Only a custom field value
+// (`fields.<id>`) may be a plaintext number or checkbox (custom-fields D4).
+func isContent(field string, v json.RawMessage) bool {
 	var x any
 	if json.Unmarshal(v, &x) != nil {
 		return len(v) > 0
 	}
-	return anyText(x)
-}
-
-func anyText(x any) bool {
 	switch t := x.(type) {
+	case nil:
+		return false
 	case string:
 		return t != "" && !e2ee.IsEnvelope(t)
-	case []any:
-		for _, e := range t {
-			if anyText(e) {
-				return true
-			}
-		}
-	case map[string]any:
-		for _, e := range t {
-			if anyText(e) {
-				return true
-			}
-		}
+	case float64, bool:
+		_, isValue := opsync.FieldValueID(field)
+		return !isValue
+	default:
+		return true
 	}
-	return false
 }

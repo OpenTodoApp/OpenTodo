@@ -16,6 +16,8 @@ const { server } = vi.hoisted(() => ({
     calls: [] as Op[][],
     status: 'done' as ImportJob['status'],
     items: [] as ImportItem[],
+    existing: 'skip' as 'skip' | 'overwrite',
+    jobs: [] as { id: string; createdAt: number; options: { content?: string } }[],
     jobReads: 0,
   },
 }))
@@ -45,8 +47,9 @@ vi.mock('./api', () => {
       listNotifications: async () => ({ notifications: [], unread: 0 }),
       getImportJob: async (id: string) => {
         server.jobReads++
-        return { job: { id, status: server.status } }
+        return { job: { id, status: server.status, options: { existing: server.existing, content: 'device' } } }
       },
+      listImportJobs: async () => ({ jobs: structuredClone(server.jobs) }),
       importJobItems: async () => ({ items: structuredClone(server.items) }),
     },
   }
@@ -57,7 +60,7 @@ import { db, useDatabase } from './db'
 import { currentKey, enableEncryption, isContentField, loadEncryptionState } from './e2ee'
 import { resetDeviceId } from './ops'
 import { syncNow } from './sync'
-import { discardPending, pendingJobs, prepareImport, savePending, splitOwnExport, writeImportContent, type ContentValue } from './importContent'
+import { claimDraft, discardPending, pendingJobs, prepareImport, saveDraft, splitOwnExport, writeImportContent, type SplitExport } from './importContent'
 import type { Entity } from './types'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../internal/importer/testdata/readable-export')
@@ -68,7 +71,7 @@ let run = 0
 
 beforeEach(async () => {
   run++
-  Object.assign(server, { log: [], seq: 0, record: null, calls: [], status: 'done', items: [], jobReads: 0 })
+  Object.assign(server, { log: [], seq: 0, record: null, calls: [], status: 'done', items: [], existing: 'skip', jobs: [], jobReads: 0 })
   useDatabase(`import-content-${run}`)
   resetDeviceId()
   await loadEncryptionState()
@@ -80,14 +83,36 @@ async function encrypted() {
   return (await currentKey())!
 }
 
-/** Every text of the file a content value carries, as it appears inside JSON. */
-function texts(values: ContentValue[]): string[] {
+/** A value of a content field that is content: anything but null, "" or an envelope (a custom field's number or checkbox aside). */
+function plainContent(field: string, v: unknown): boolean {
+  if (v === null || v === undefined || v === '' || isEnvelope(v)) return false
+  return !(field.startsWith('fields.') && (typeof v === 'number' || typeof v === 'boolean'))
+}
+
+/** The content values an uploaded export document still carries, as `entity.field`. */
+function plainInUpload(up: Record<string, unknown>): string[] {
   const out: string[] = []
-  const walk = (v: unknown) => {
-    if (typeof v === 'string') { if (v.length > 2) out.push(JSON.stringify(v).slice(1, -1)) } else if (v && typeof v === 'object') Object.values(v).forEach(walk)
+  for (const [key, entity] of Object.entries(ALL_KINDS)) {
+    for (const row of (up[key] as Record<string, unknown>[] | undefined) ?? []) {
+      for (const [field, v] of Object.entries(row)) {
+        if (field === 'fields') {
+          for (const [fid, x] of Object.entries(v as Record<string, unknown>)) if (plainContent(`fields.${fid}`, x)) out.push(`${entity}.fields.${fid}`)
+        } else if (field === 'appends') {
+          for (const a of v as Record<string, unknown>[]) if (plainContent('appends', a.text) || Object.keys(a).some((k) => k !== 'id' && k !== 'text')) out.push(`${entity}.appends`)
+        } else if (isContentField(entity, field) && plainContent(field, v)) out.push(`${entity}.${field}`)
+      }
+    }
   }
-  values.forEach((v) => walk(v.value))
   return out
+}
+
+/** The ops that carry plaintext content. */
+const plainOps = (ops: Op[]) => ops.filter((o) => isContentField(o.entity, o.field) && plainContent(o.field, o.value)).map((o) => `${o.entity}.${o.field}`)
+
+const ALL_KINDS: Record<string, Entity> = {
+  labels: 'label', places: 'place', projects: 'project', sections: 'section', fields: 'field', tasks: 'task', notes: 'note', comments: 'comment',
+  reminders: 'reminder', views: 'view', rules: 'rule', themes: 'theme', objectives: 'objective', memory: 'memory', user_prefs: 'user_prefs',
+  review: 'review', project_prefs: 'project_prefs', attachments: 'attachment', time_entries: 'time_entry',
 }
 
 /** The server's job: the structure's rows as ops of device "import", and its item list. */
@@ -105,7 +130,7 @@ function serverImports(structure: Record<string, unknown>, kinds: Record<string,
   }
 }
 
-const KINDS: Record<string, Entity> = { projects: 'project', sections: 'section', labels: 'label', fields: 'field', tasks: 'task', notes: 'note', comments: 'comment' }
+const KINDS: Record<string, Entity> = { projects: 'project', sections: 'section', labels: 'label', fields: 'field', tasks: 'task', notes: 'note', comments: 'comment', places: 'place' }
 const uploadedOps = () => server.calls.flat()
 
 describe('the upload (design D1)', () => {
@@ -120,10 +145,15 @@ describe('the upload (design D1)', () => {
     const body = await prepared.file.text()
     const split = prepared.split!
     expect(split.values.length).toBeGreaterThan(8)
-    for (const s of [...texts(split.values), 'Secret annotation', 'From a guest', 'Guest', 'Secret.pdf', 'Prune the roses', 'Before the frost', 'And the hedge', 'Garden centre', 'Garden']) {
-      expect(body).not.toContain(s)
-    }
     const up = JSON.parse(body)
+    expect(plainInUpload(up)).toEqual([])
+    for (const s of ['Secret annotation', 'From a guest', 'Secret.pdf']) expect(body).not.toContain(s)
+    // Coordinates made of numbers are content: kept on the device, not uploaded.
+    const kept = (entity: Entity, field: string) => split.values.filter((v) => v.entity === entity && v.field === field)
+    expect(kept('place', 'geo').map((v) => v.value)).toEqual([{ lat: 45.4642, lon: 9.19 }])
+    expect(kept('task', 'location').map((v) => v.value)).toEqual([{ lat: 45.4642, lon: 9.19 }])
+    expect(kept('task', 'origin')).toHaveLength(1)
+    expect(up.places[0].geo).toBeUndefined()
     expect(up.format).toBe('opentodo-export')
     expect(up.encryption).toBeUndefined()
     expect(up.rules).toEqual([])
@@ -159,6 +189,31 @@ describe('the upload (design D1)', () => {
     const csv = new File(['title\nA\n'], 'tasks.csv')
     expect((await prepareImport(csv, {}, true)).split).toBeNull()
   })
+
+  it('drops containers of the wrong shape, numbers-only content and a template\'s extra keys', () => {
+    const env = `enc:v1:${'E'.repeat(40)}`
+    const { structure, values } = splitOwnExport({
+      format: 'opentodo-export', version: 1, template: { day: '2026-12-01', name: 'Secret template' },
+      tasks: [
+        { id: 't1', fields: ['Secret list'], appends: { a1: 'Secret map' }, location: { lat: 1, lon: 2 }, origin: { lat: 3 } },
+        { id: 't2', fields: 'Secret string', appends: [{ id: 'a2', text: '' }, { id: 'a3', text: env, extra: 'Secret extra' }, { id: 'a4', text: 'Secret append' }, 'Secret entry', { text: 'Secret no id' }] },
+      ],
+      notes: [{ id: 'n1', appends: 'Secret note appends' }],
+      places: [{ id: 'p1', geo: { lat: 1, lon: 2 }, name: 7 }],
+      fields: [{ id: 'f1', options: ['A', 'B'] }],
+    })
+    const body = JSON.stringify(structure)
+    expect(body).not.toContain('Secret')
+    expect(plainInUpload(structure)).toEqual([])
+    expect(structure.template).toEqual({ day: '2026-12-01' })
+    const [t1, t2] = structure.tasks as Record<string, unknown>[]
+    expect(t1).toEqual({ id: 't1' })
+    expect(t2).toEqual({ id: 't2', appends: [{ id: 'a3', text: env }] })
+    expect((structure.notes as unknown[])[0]).toEqual({ id: 'n1' })
+    expect((structure.places as unknown[])[0]).toEqual({ id: 'p1' })
+    expect(values.map((v) => `${v.entity}.${v.field}`).sort()).toEqual(['field.options', 'place.geo', 'place.name', 'task.appends.a4', 'task.location', 'task.origin'].sort())
+    expect(values.find((v) => v.field === 'options')?.value).toBe('A\nB')
+  })
 })
 
 describe('the content phase (design D4)', () => {
@@ -166,8 +221,10 @@ describe('the content phase (design D4)', () => {
     const key = await encrypted()
     const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
     const split = prepared.split!
+    // Saved before the request, then claimed by its job (D5).
+    const draft = await saveDraft(split)
     serverImports(JSON.parse(await prepared.file.text()), KINDS)
-    await savePending('job1', split.values)
+    await claimDraft(draft, 'job1')
     return { key, split }
   }
 
@@ -178,9 +235,9 @@ describe('the content phase (design D4)', () => {
     expect(res.state).toBe('done')
     expect(res.written).toBeGreaterThan(5)
     await syncNow()
-    const content = uploadedOps().filter((o) => isContentField(o.entity, o.field) && o.value !== '' && o.value !== null)
+    expect(plainOps(uploadedOps())).toEqual([])
+    const content = uploadedOps().filter((o) => isContentField(o.entity, o.field) && isEnvelope(o.value))
     expect(content.length).toBeGreaterThan(5)
-    for (const op of content) expect([op.entity, op.field, isEnvelope(op.value) ? "sealed" : op.value]).toEqual([op.entity, op.field, "sealed"])
     const sealed = (entity: Entity, id: string, field: string) => {
       const op = content.filter((o) => o.entity === entity && o.entityId === id && o.field === field).at(-1)!
       return decryptValue(key, entity, id, field, op.value as string, op.ts)
@@ -190,8 +247,10 @@ describe('the content phase (design D4)', () => {
     expect(await sealed('project', '2d0e1176-7a5f-49ae-8e4b-690b35b92f2c', 'name')).toBe('Garden')
     const comment = (readable().comments as Record<string, string>[])[0]
     expect(await sealed('comment', comment.id, 'body')).toBe(comment.body)
-    const stored = JSON.stringify(server.log.map((o) => o.value))
-    for (const s of texts(split.values)) expect(stored).not.toContain(s)
+    const place = (readable().places as Record<string, string>[])[0]
+    expect(JSON.parse(await sealed('place', place.id, 'geo'))).toEqual({ lat: 45.4642, lon: 9.19 })
+    expect(plainOps(server.log)).toEqual([])
+    expect(split.values.length).toBeGreaterThan(10)
     // The device reads its text, and nothing waits any more.
     expect((await db.tasks.get('507cacc3-af8f-4efd-ba15-62cdb90a1626'))?.title).toBe('Prune the roses')
     expect(await pendingJobs()).toEqual([])
@@ -251,8 +310,88 @@ describe('the content phase (design D4)', () => {
     await syncNow()
     expect(uploadedOps().some((o) => o.device !== 'import' && isContentField(o.entity, o.field) && o.value)).toBe(false)
     expect(await pendingJobs()).toEqual([])
-    await savePending('job2', [])
-    await discardPending('job2')
+    const draft = await saveDraft({ structure: {}, values: [], left: { routines: 0, attachments: 0, guestReplies: 0 }, titles: {}, refs: {} })
+    await discardPending(draft)
     expect(await pendingJobs()).toEqual([])
+  })
+})
+
+describe('a hostile server (design D4)', () => {
+  const T1 = '507cacc3-af8f-4efd-ba15-62cdb90a1626'
+  const P = '2d0e1176-7a5f-49ae-8e4b-690b35b92f2c'
+
+  async function setUp(over: (split: SplitExport) => void = () => {}) {
+    await encrypted()
+    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
+    over(prepared.split!)
+    const draft = await saveDraft(prepared.split!)
+    serverImports(JSON.parse(await prepared.file.text()), KINDS)
+    await claimDraft(draft, 'job1')
+    await syncNow()
+  }
+  const wrote = (entity: Entity, id: string) => uploadedOps().some((o) => o.entity === entity && o.entityId === id && isContentField(entity, o.field) && o.device !== 'import')
+
+  it('ignores "updated" when the job did not overwrite', async () => {
+    await setUp()
+    server.items = server.items.map((i) => ({ ...i, action: 'updated' }))
+    const res = await writeImportContent('job1')
+    expect(res.written).toBe(0)
+    await syncNow()
+    expect(wrote('task', T1)).toBe(false)
+  })
+
+  it('writes an "updated" item\'s differing values under overwrite', async () => {
+    await setUp()
+    server.existing = 'overwrite'
+    server.items = server.items.map((i) => ({ ...i, action: 'updated' }))
+    const res = await writeImportContent('job1')
+    expect(res.written).toBeGreaterThan(5)
+  })
+
+  it('skips a "created" item this device already held before the import (a replayed list)', async () => {
+    await encrypted()
+    await db.tasks.put({ id: T1, title: 'Mine already', project_id: P, _clock: {} } as never)
+    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
+    const draft = await saveDraft(prepared.split!)
+    serverImports(JSON.parse(await prepared.file.text()), KINDS)
+    await claimDraft(draft, 'job1')
+    await syncNow()
+    const res = await writeImportContent('job1')
+    expect(res.notImported).toBeGreaterThan(0)
+    await syncNow()
+    expect(wrote('task', T1)).toBe(false)
+  })
+
+  it('does not follow a row the server moved into a shared project', async () => {
+    await setUp()
+    await db.memberships.put({ projectId: 'shared-1', role: 'editor', ownerId: 'other', members: [] } as never)
+    server.log.push({ id: 'move', entity: 'task', entityId: T1, field: 'project_id', value: 'shared-1', ts: Date.now() + 1000, device: 'import', seq: ++server.seq })
+    await syncNow()
+    expect((await db.tasks.get(T1))?.project_id).toBe('shared-1')
+    const res = await writeImportContent('job1')
+    expect(res.notImported).toBeGreaterThan(0)
+    await syncNow()
+    expect(wrote('task', T1)).toBe(false)
+  })
+
+  it('writes once when two screens or tabs run the content phase together', async () => {
+    await setUp()
+    const [a, b] = await Promise.all([writeImportContent('job1'), writeImportContent('job1')])
+    expect([a.state, b.state].sort()).toEqual(['done', 'running'])
+    await syncNow()
+    const titles = uploadedOps().filter((o) => o.entity === 'task' && o.entityId === T1 && o.field === 'title')
+    expect(titles).toHaveLength(1)
+  })
+
+  it('finds the job of a draft whose start request never answered (a reload)', async () => {
+    await encrypted()
+    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
+    await saveDraft(prepared.split!)
+    serverImports(JSON.parse(await prepared.file.text()), KINDS)
+    expect(await pendingJobs()).toEqual([])
+    server.jobs = [{ id: 'job1', createdAt: Date.now(), options: { content: 'device' } }]
+    expect((await pendingJobs()).map((p) => p.jobId)).toEqual(['job1'])
+    await syncNow()
+    expect((await writeImportContent('job1')).state).toBe('done')
   })
 })

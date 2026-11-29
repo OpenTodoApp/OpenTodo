@@ -19,16 +19,22 @@ import { navigate } from './router'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { readJSON, writeJSON } from '../lib/deviceStorage'
-import { useEncryption } from '../lib/e2ee'
+import { isEnabled, useEncryption } from '../lib/e2ee'
 import { SWITCH_APPS, type SwitchApp } from '../lib/switchApps'
 import { SwitchFromPicker } from './import/SwitchFromPicker'
-import { discardPending, pendingJobs, prepareImport, savePending, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
+import { claimDraft, discardPending, pendingJobs, prepareImport, saveDraft, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
 
 /** Last fetched job list, kept per device so past summaries stay readable offline. */
 const JOBS_CACHE_KEY = 'opentodo.importJobs'
 const POLL_MS = 800
-/** How often the content phase looks again for rows that have not arrived yet. */
+/** The content phase looks again for rows that have not arrived yet after this, doubling up to the cap. */
 const CONTENT_RETRY_MS = 1500
+const CONTENT_RETRY_MAX_MS = 30_000
+
+/** The wait before the content phase's next attempt (0-based), backing off to CONTENT_RETRY_MAX_MS. */
+export function contentRetryDelay(attempt: number): number {
+  return Math.min(CONTENT_RETRY_MS * 2 ** Math.max(0, attempt), CONTENT_RETRY_MAX_MS)
+}
 /** Rows rendered in the preview table; the totals always count every row. */
 const TABLE_LIMIT = 500
 
@@ -427,6 +433,62 @@ function describe(err: unknown): string {
   return errorText(err, { capitalise: false, offline: t('The server could not be reached. Import needs a connection.') })
 }
 
+/**
+ * The content phase of an encrypted account's import (encrypted-reimport D4,
+ * D5): writes each job's waiting text on this device, again with back-off until
+ * its rows have arrived, and resumes what an earlier visit left.
+ */
+function useImportContent(offline: boolean, setError: (e: string | null) => void) {
+  const [content, setContent] = useState<ContentResult | null>(null)
+  // One retry timer and attempt count per job.
+  const contentTimers = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; attempt: number }>())
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    const timers = contentTimers.current
+    return () => {
+      mounted.current = false
+      for (const { timer } of timers.values()) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
+
+  /** Writes a job's content on this device, again until its rows have arrived (encrypted-reimport D4, D5). */
+  const runContent = useCallback(async (id: string) => {
+    if (!mounted.current) return
+    const retry = () => {
+      const t = contentTimers.current.get(id)
+      if (t) clearTimeout(t.timer)
+      const attempt = t ? t.attempt + 1 : 0
+      contentTimers.current.set(id, { attempt, timer: setTimeout(() => void runContent(id), contentRetryDelay(attempt)) })
+    }
+    try {
+      // Only a job whose text waits on this device (a plain account's never does).
+      if (!(await pendingJobs()).some((p) => p.jobId === id)) return
+      await syncNow()
+      const res = await writeImportContent(id)
+      if (!mounted.current || res.state === 'none') return
+      setContent(res)
+      if (res.state === 'waiting' || res.state === 'running') retry()
+      else {
+        contentTimers.current.delete(id)
+        void syncNow()
+      }
+    } catch (err) {
+      if (!mounted.current) return
+      if (isNetworkError(err)) retry()
+      else setError(describe(err))
+    }
+  }, [setError])
+
+  // Content left from an earlier visit (a reload, the screen left meanwhile) is written now.
+  useEffect(() => {
+    if (offline) return
+    void pendingJobs().then((list) => list.forEach((p) => void runContent(p.jobId)))
+  }, [offline, runContent])
+  return { content, setContent, runContent }
+}
+
 /** Settings → Import: owns the state, talks to the server and polls the running job. */
 export function ImportScreen() {
   const online = useOnline()
@@ -458,9 +520,6 @@ export function ImportScreen() {
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // The upload made for the chosen file (structure only on an encrypted account), and the content phase.
   const prepared = useRef<{ file: File; options: string; value: PreparedImport } | null>(null)
-  const [content, setContent] = useState<ContentResult | null>(null)
-  const contentRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const mounted = useRef(true)
 
   const loadJobs = useCallback(async () => {
     try {
@@ -475,45 +534,17 @@ export function ImportScreen() {
   useEffect(() => {
     if (!offline) void loadJobs()
   }, [offline, loadJobs])
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-      if (pollRef.current) clearTimeout(pollRef.current)
-      if (contentRef.current) clearTimeout(contentRef.current)
-    }
-  }, [])
+  useEffect(() => () => { if (pollRef.current) clearTimeout(pollRef.current) }, [])
+  const { content, setContent, runContent } = useImportContent(offline, setError)
 
-  /** Writes a job's content on this device, again until its rows have arrived (encrypted-reimport D4, D5). */
-  const runContent = useCallback(async (id: string) => {
-    if (!mounted.current) return
-    try {
-      // Only a job whose text waits on this device (a plain account's never does).
-      if (!(await pendingJobs()).some((p) => p.jobId === id)) return
-      await syncNow()
-      const res = await writeImportContent(id)
-      if (!mounted.current || res.state === 'none') return
-      setContent(res)
-      if (res.state === 'waiting' || res.state === 'running') contentRef.current = setTimeout(() => void runContent(id), CONTENT_RETRY_MS)
-      else void syncNow()
-    } catch (err) {
-      if (!mounted.current) return
-      if (isNetworkError(err)) contentRef.current = setTimeout(() => void runContent(id), CONTENT_RETRY_MS)
-      else setError(describe(err))
-    }
-  }, [setError])
-
-  // Content left from an earlier visit (a reload, the screen left meanwhile) is written now.
-  useEffect(() => {
-    if (offline) return
-    void pendingJobs().then((list) => list.forEach((p) => void runContent(p.jobId)))
-  }, [offline, runContent])
 
   /** The upload for a file and options: on an encrypted account an own JSON export goes without its content. */
   async function upload(f: File, opts: ImportOptions): Promise<PreparedImport> {
-    const key = JSON.stringify(opts)
+    // Read from the device at upload time: the live state can still be loading.
+    const enc = encrypted || (await isEnabled())
+    const key = JSON.stringify([opts, enc])
     if (prepared.current?.file === f && prepared.current.options === key) return prepared.current.value
-    const value = await prepareImport(f, opts, encrypted)
+    const value = await prepareImport(f, opts, enc)
     prepared.current = { file: f, options: key, value }
     return value
   }
@@ -584,9 +615,16 @@ export function ImportScreen() {
     if (!file) return
     await run(async () => {
       const prep = await upload(file, requestOptions())
-      const { job: j } = await api.startImport(prep.file, file.name, prep.options)
-      // Kept on this device before anything else: the content phase resumes from it.
-      if (prep.split) await savePending(j.id, prep.split.values)
+      // Kept on this device before the request: a reload while it runs loses nothing.
+      const draft = prep.split ? await saveDraft(prep.split) : null
+      let j: ImportJob
+      try {
+        j = (await api.startImport(prep.file, file.name, prep.options)).job
+      } catch (err) {
+        if (draft && !isNetworkError(err)) await discardPending(draft)
+        throw err
+      }
+      if (draft) await claimDraft(draft, j.id)
       setContent(null)
       await applyImportViewHints(j.viewHints)
       setJob(j)

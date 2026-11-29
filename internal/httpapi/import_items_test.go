@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 )
 
 // The job's items and the device-content option (OpenSpec change encrypted-reimport).
@@ -28,9 +30,24 @@ func TestImportItems(t *testing.T) {
 			t.Errorf("item %v", m)
 		}
 	}
-	var n int
-	if err := e.db.QueryRow(`SELECT COUNT(*) FROM ops WHERE value LIKE '%Secret%'`).Scan(&n); err != nil || n != 0 {
-		t.Fatalf("%d ops carry the file's text (%v)", n, err)
+	// No op of a content field holds anything but null, "" or an envelope.
+	rows, err := e.db.Query(`SELECT entity, field, value FROM ops`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var entity, field, value string
+		if err := rows.Scan(&entity, &field, &value); err != nil {
+			t.Fatal(err)
+		}
+		var v any
+		_ = json.Unmarshal([]byte(value), &v)
+		if s, isString := v.(string); e2ee.IsContentField(entity, field) && v != nil && !(isString && (s == "" || e2ee.IsEnvelope(s))) {
+			t.Errorf("stored plaintext content %s.%s = %s", entity, field, value)
+		}
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
 	}
 	resp, out = e.do("GET", "/api/v1/tasks/t1", nil)
 	e.mustStatus(resp, 200, out)

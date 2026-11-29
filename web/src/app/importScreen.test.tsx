@@ -2,7 +2,7 @@
 // static markup, which is enough to assert what the user sees.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_OPTIONS, ImportView, type ImportViewProps } from './ImportScreen'
+import { contentRetryDelay, DEFAULT_OPTIONS, ImportView, type ImportViewProps } from './ImportScreen'
 import { parseRoute, routePath } from './router'
 import type { ImportJob, ImportPreview, ImportTotals, Project, Workspace } from '../lib/types'
 
@@ -38,6 +38,8 @@ describe('ImportView', () => {
     expect(render({ job: job({}), content: { ...base, state: 'done', written: 9, waiting: 0 } })).toContain('Text written on this device.')
     expect(render({ content: { ...base, state: 'done', notImported: 1, failed: 1, waiting: 0 } })).toContain('2 values were not written.')
     expect(render({ content: { ...base, state: 'undone' } })).not.toContain('data-import-content')
+    // Waiting for rows backs off to half a minute.
+    expect([0, 1, 2, 3, 4, 5, 10].map(contentRetryDelay)).toEqual([1500, 3000, 6000, 12000, 24000, 30000, 30000])
   })
 
   it('offers a Todoist API token when switching from Todoist (todoist-api-import)', () => {

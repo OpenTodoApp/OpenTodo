@@ -41,6 +41,7 @@ const T8 = 'a8a8a8a8-0000-4000-8000-000000000008'
 const T9 = 'a9a9a9a9-0000-4000-8000-000000000009'
 const R1 = 'b1b1b1b1-0000-4000-8000-000000000001'
 const N1 = 'e4f5a6b7-1c2d-4e3f-8a9b-0c1d2e3f4a5b'
+const PL = 'd1d1d1d1-0000-4000-8000-000000000001'
 const C1 = '218571a2-30f3-4aea-bced-6546a6cf6fdd'
 const A1 = 'f1e2d3c4-b5a6-4978-8a6b-5c4d3e2f1a0b'
 const TS = 1795682337000
@@ -57,7 +58,8 @@ const plain = {
     [T2]: { title: 'Buy "milk", eggs', description: 'Line one\r\nLine two', origin: { kind: 'url', url: 'https://example.org/post', title: 'A post' } },
     [T3]: { title: 'Kept on the server only' },
     [T4]: { title: 'In the Trash' },
-    [T5]: { title: '=1+1 is two' },
+    // Coordinates only: content all the same (encrypted-reimport).
+    [T5]: { title: '=1+1 is two', location: { lat: 45.4642, lon: 9.19 } },
     // The server serves plaintext it made up; the device holds the real title.
     [T6]: { title: 'Real title' },
     [T7]: { title: '' },
@@ -69,6 +71,7 @@ const plain = {
   },
   note: { [N1]: { title: 'Ideas', description: 'First idea\nSecond, with "quotes"' } },
   comment: { [C1]: { body: 'Use the **sharp** shears.' } },
+  place: { [PL]: { name: 'Allotment', address: '', geo: { lat: 45.4642, lon: 9.19 } } },
 } as Partial<Record<Entity, Record<string, Record<string, unknown>>>> as Record<Entity, Record<string, Record<string, unknown>>>
 
 let key: CryptoKey
@@ -102,7 +105,7 @@ async function serverExport(): Promise<ExportDoc> {
       await task(T2, { description: await c('task', T2, 'description'), origin: await seal('task', T2, 'origin', plain.task[T2].origin), parent_id: T1, project_id: P, completed_at: TS + 1000, labels: [L, L2], recurrence: 'every week', deadline: '2026-12-01', start: '2026-11-25' }),
       await task(T3, {}),
       await task(T4, { deleted_at: TS + 5 }),
-      await task(T5, { project_id: P }),
+      await task(T5, { project_id: P, location: await seal('task', T5, 'location', plain.task[T5].location) }),
       await task(T6, { title: 'Forged by server' }),
       await task(T7, { title: '' }),
     ],
@@ -117,7 +120,8 @@ async function serverExport(): Promise<ExportDoc> {
     rules: [{ actions: null, ai_apply: '', ai_budget: 0, condition: null, created_at: TS, deleted_at: null, enabled: false, id: R1, name: await c('rule', R1, 'name'), position: TS, project_id: null,
       steps: [{ id: 's1', kind: 'add_comment', in: [{ name: 'text', lit: { text: await seal('rule', R1, 'steps', 'Tidy up') } }] }], trigger: null, workspace_id: null }],
  frames: [], slots: [], objectives: [], attachments: [], time_entries: [], habit_tallies: [],
-    places: [], themes: [], user_prefs: [], review: [], project_prefs: [], memory: [],
+    places: [{ address: '', created_at: TS, deleted_at: null, geo: await seal('place', PL, 'geo', plain.place[PL].geo), id: PL, name: await c('place', PL, 'name'), position: TS }],
+    themes: [], user_prefs: [], review: [], project_prefs: [], memory: [],
   }
   return doc
 }
