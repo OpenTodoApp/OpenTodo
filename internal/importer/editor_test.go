@@ -8,7 +8,8 @@ import (
 // An own export carries note_mentions on tasks and the folded reactions on its
 // comments (OpenSpec editor-everywhere, task 1.6): note_mentions is a task field
 // and comes back through the import (filtered to members at receipt, so a
-// personal task keeps none); comments, reactions with them, are not imported.
+// personal task keeps none); another person's comment, reactions with it, is
+// not imported (import-own-comments D1).
 func TestOwnExportNoteMentions(t *testing.T) {
 	h := newHarness(t)
 	const file = `{

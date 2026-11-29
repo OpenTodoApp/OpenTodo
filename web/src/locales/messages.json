@@ -2731,6 +2731,9 @@
     "web/src/app/focus/useFocusTimer.ts",
     "web/src/lib/focus/timer.ts"
   ],
+  "Break paused {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
   "Break reminder": [
     "web/src/app/focus/BreakReminder.tsx",
     "web/src/app/focus/FocusSettings.tsx",
@@ -2738,6 +2741,13 @@
   ],
   "Break this down": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
+  "Break {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
+  "Break · {n} min": [
+    "web/src/app/TrackingIndicator.tsx",
+    "web/src/app/focus/FocusParts.tsx"
   ],
   "Brief me": [
     "web/src/app/task-list/ListMenu.tsx"
@@ -4916,6 +4926,9 @@
   "Declined": [
     "web/src/app/RelaySettings.tsx"
   ],
+  "Decrypted on this device, for reading or a spreadsheet.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Deep": [
     "web/src/app/routines/words.tsx",
     "web/src/lib/energy.ts"
@@ -5530,11 +5543,15 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Download": [
+    "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
   "Download a template": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/themes/YourThemes.tsx"
+  ],
+  "Download an unencrypted file?": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Download archive": [
     "web/src/app/ServerArchivePanel.tsx"
@@ -6091,6 +6108,7 @@
     "web/src/lib/dates.ts"
   ],
   "End the break": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx"
   ],
   "End the run here": [
@@ -7130,6 +7148,7 @@
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/Sidebar.tsx",
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -8958,6 +8977,9 @@
   "It’s your turn: <b>{task}</b>": [
     "web/src/app/NotificationBell.tsx"
   ],
+  "JSON": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "JSON: lists of tasks": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -9915,7 +9937,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Long break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Long break after": [
@@ -10836,6 +10857,9 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/RunHistory.tsx"
+  ],
+  "Needs a connection.": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Needs a subscription first.": [
     "web/src/lib/push.ts"
@@ -12029,6 +12053,9 @@
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Notes (CSV)": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Notes and subtasks": [
     "web/src/app/focus/FocusParts.tsx"
@@ -13588,6 +13615,7 @@
     "web/src/app/away/AwayDialog.tsx"
   ],
   "Paused": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx",
@@ -14616,6 +14644,9 @@
   ],
   "Read-only: you are a viewer of this shared project. You can still comment.": [
     "web/src/app/task-detail/TaskHead.tsx"
+  ],
+  "Readable copy": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Reads everything you can; every change is refused.": [
     "web/src/app/TokensSection.tsx"
@@ -16584,7 +16615,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Short break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Shortcuts": [
@@ -18097,6 +18127,9 @@
     "web/src/lib/listGroups.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Tasks (CSV)": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Tasks and fields": [
     "web/src/app/FieldColumns.tsx"
@@ -19733,6 +19766,9 @@
   "This file is not a VS Code colour theme: it has no colors.": [
     "web/src/lib/theme/vscode.ts"
   ],
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "This file is still uploading from another device.": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
@@ -21227,6 +21263,9 @@
   ],
   "Unlock encryption on this device to rename it.": [
     "web/src/app/locations/PlacesView.tsx"
+  ],
+  "Unlock this device first.": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Unlock this device first: content can only be decrypted with the key.": [
     "web/src/lib/e2ee.ts"
@@ -22790,6 +22829,9 @@
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Your task text is encrypted on your devices before it syncs.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Your tasks and notes for a spreadsheet.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Your tasks as a calendar": [
@@ -25744,6 +25786,9 @@
   "{n, plural, one {# item changed} other {# items changed}}": [
     "web/src/app/auditFormat.ts"
   ],
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "{n, plural, one {# item written by AI} other {# items written by AI}}": [
     "web/src/lib/rules/inbox.ts"
   ],
@@ -25773,6 +25818,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "{n, plural, one {# member} other {# members}}": [
+    "web/src/app/ProjectHeader.tsx",
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "{n, plural, one {# member} other {# members}} · {role}": [
@@ -26042,6 +26088,9 @@
   "{n, plural, one {# task will be updated.} other {# tasks will be updated.}}": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "{n, plural, one {# task without dates} other {# tasks without dates}}": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx"
   ],
@@ -26094,6 +26143,9 @@
   ],
   "{n, plural, one {# tracked task has no estimate} other {# tracked tasks have no estimate}}": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": [
+    "web/src/app/DataSettings.tsx"
   ],
   "{n, plural, one {# value read} other {# values read}}": [
     "web/src/app/RelaySettings.tsx"

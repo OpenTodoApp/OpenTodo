@@ -168,8 +168,8 @@ function tomorrowSentence(tomorrow: BriefingTomorrow): ReactNode {
 
 const lead = (text: string) => <b className="font-semibold text-strong" data-briefing-lead>{text}</b>
 
-/** The briefing as one paragraph's content: the bold lead, then the rest. */
-export function BriefingText({ briefing }: { briefing: Briefing }) {
+/** The briefing as one paragraph's content: the bold lead, then the rest; `brief` keeps Upcoming's to its lead and facts. */
+export function BriefingText({ briefing, brief = false }: { briefing: Briefing; brief?: boolean }) {
   useLanguageVersion()
   let head: string
   let rest: ReactNode
@@ -195,7 +195,9 @@ export function BriefingText({ briefing }: { briefing: Briefing }) {
       break
     case 'upcoming':
       head = t('{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}', { n: briefing.count })
-      rest = briefing.count === 0 ? null : <>{briefing.facts.length ? factsSentence(briefing.facts) : t('Every day still has room.')} {tomorrowSentence(briefing.tomorrow)}</>
+      // Brief (the phone, phone-ease D3): the week strip and the first day's group already say the rest.
+      if (brief) rest = briefing.count === 0 || !briefing.facts.length ? null : factsSentence(briefing.facts)
+      else rest = briefing.count === 0 ? null : <>{briefing.facts.length ? factsSentence(briefing.facts) : t('Every day still has room.')} {tomorrowSentence(briefing.tomorrow)}</>
       break
   }
   return <span data-briefing={briefing.mode}>{lead(head)}{rest ? <> {rest}</> : null}</span>

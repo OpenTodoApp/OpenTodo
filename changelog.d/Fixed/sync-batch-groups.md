@@ -1,0 +1,1 @@
+- **Uploads send each item's changes together, about 500 per request.** A task, section, field, note or routine goes to the server with all of its waiting changes in one request, and a comment or attachment no later than its task or note.

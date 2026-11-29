@@ -338,12 +338,12 @@ func TestOwnExportReadsAllEntities(t *testing.T) {
 	for _, r := range p.Rows {
 		kinds = append(kinds, r.Kind)
 	}
-	want := []string{"label", "project", "section", "section", "task", "task", "task", "reminder", "reminder", "reminder", "reminder", "reminder", "view", "view"}
+	want := []string{"label", "project", "section", "section", "task", "task", "task", "comment", "comment", "reminder", "reminder", "reminder", "reminder", "reminder", "view", "view"}
 	if !reflect.DeepEqual(kinds, want) {
 		t.Fatalf("kinds = %v", kinds)
 	}
-	if len(p.Notes) != 1 || !strings.HasPrefix(p.Notes[0], "2 comments are not imported") {
-		t.Fatalf("notes = %v", p.Notes)
+	if r := rowBySource(t, p, "c1"); r.Title != "Comment: Water plants" {
+		t.Fatalf("comment title = %q", r.Title)
 	}
 	if r := rowBySource(t, p, "r-future"); r.Title != "Reminder: Water plants" {
 		t.Fatalf("reminder title = %q", r.Title)
@@ -359,7 +359,7 @@ func TestOwnExportRecurrenceAssigneeReminders(t *testing.T) {
 		t.Fatal(err)
 	}
 	if plan.Totals.NewSections != 1 || plan.Totals.Recurring != 1 || plan.Totals.Reminders != 4 || plan.Totals.Error != 1 ||
-		len(plan.Notes) != 1 || plan.Totals.Create != 13 {
+		!reflect.DeepEqual(plan.Notes, []string{"0 comments imported, 2 by other people not imported"}) || plan.Totals.Create != 13 || plan.Totals.Comments != 0 {
 		t.Fatalf("totals = %+v notes = %v", plan.Totals, plan.Notes)
 	}
 	rows := map[string]RowResult{}

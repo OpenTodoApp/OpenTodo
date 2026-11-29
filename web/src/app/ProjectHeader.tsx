@@ -157,7 +157,8 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
   const phoneMeta = [
     percent === null ? '' : t('{n}% done', { n: percent }),
-    membership ? `${membership.members.length} · ${roleName(role)}` : '',
+    // The count by name; the person's own role matters only as Read-only (phone-ease D7).
+    membership ? t('{n, plural, one {# member} other {# members}}', { n: membership.members.length }) : '',
     role === 'viewer' ? t('Read-only') : '',
     inMaintenance(project) ? t('In maintenance') : '',
     online && managesLinks && publicLinks > 0 ? t('Public') : '',
