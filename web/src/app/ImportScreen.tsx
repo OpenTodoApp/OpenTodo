@@ -616,18 +616,17 @@ export function ImportScreen() {
     await run(async () => {
       const prep = await upload(file, requestOptions())
       // Kept on this device before the request: a reload while it runs loses nothing.
-      if (prep.split && prep.token) await saveDraft(prep.split, prep.token)
+      // Saved before the request, under a fresh token per attempt (D5).
+      const options = prep.split ? await saveDraft(prep.split, prep.options) : prep.options
       let j: ImportJob
       try {
-        j = (await api.startImport(prep.file, file.name, prep.options)).job
+        j = (await api.startImport(prep.file, file.name, options)).job
       } catch (err) {
-        // Refused: no job carries the token. Lost on the way: a job may, and pendingJobs finds it.
-        if (prep.token && !isNetworkError(err)) await discardPending(prep.token)
+        // Refused: no job carries this attempt's token. Lost on the way: one may, and pendingJobs finds it.
+        if (options.clientToken && !isNetworkError(err)) await discardPending(options.clientToken)
         throw err
       }
-      if (prep.token) await attachJob(prep.token, j.id)
-      // A new start makes a new token, so a retry is never mistaken for this job.
-      prepared.current = null
+      if (options.clientToken) await attachJob(options.clientToken, j.id)
       setContent(null)
       await applyImportViewHints(j.viewHints)
       setJob(j)

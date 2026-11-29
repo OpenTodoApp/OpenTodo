@@ -61,7 +61,7 @@ import { db, useDatabase } from './db'
 import { currentKey, enableEncryption, isContentField, loadEncryptionState } from './e2ee'
 import { resetDeviceId } from './ops'
 import { syncNow } from './sync'
-import { attachJob, discardPending, pendingJobs, prepareImport, saveDraft, splitOwnExport, writeImportContent, type SplitExport } from './importContent'
+import { attachJob, discardPending, pendingJobs, prepareImport, saveDraft, splitOwnExport, writeImportContent } from './importContent'
 import type { Entity } from './types'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../internal/importer/testdata/readable-export')
@@ -142,7 +142,7 @@ describe('the upload (design D1)', () => {
     ;(doc.comments as unknown[]).push({ id: 'g1', task_id: tasks[0].id, author_id: doc.userId, body: 'From a guest', guest_name: 'Guest', page_id: 'p1' })
     ;(doc as Record<string, unknown>).attachments = [{ id: 'a1', task_id: tasks[0].id, name: 'Secret.pdf', url: 'https://example.com/secret' }]
     const prepared = await prepareImport(new File([JSON.stringify(doc)], 'export.json'), { existing: 'skip' }, true)
-    expect(prepared.options).toEqual({ existing: 'skip', format: 'opentodo', content: 'device', clientToken: prepared.token })
+    expect(prepared.options).toEqual({ existing: 'skip', format: 'opentodo', content: 'device' })
     const body = await prepared.file.text()
     const split = prepared.split!
     expect(split.values.length).toBeGreaterThan(8)
@@ -223,9 +223,9 @@ describe('the content phase (design D4)', () => {
     const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
     const split = prepared.split!
     // Saved before the request, then given its job (D5).
-    await saveDraft(split, prepared.token!)
+    const { clientToken } = await saveDraft(split, prepared.options)
     serverImports(JSON.parse(await prepared.file.text()), KINDS)
-    await attachJob(prepared.token!, 'job1')
+    await attachJob(clientToken, 'job1')
     return { key, split }
   }
 
@@ -311,8 +311,8 @@ describe('the content phase (design D4)', () => {
     await syncNow()
     expect(uploadedOps().some((o) => o.device !== 'import' && isContentField(o.entity, o.field) && o.value)).toBe(false)
     expect(await pendingJobs()).toEqual([])
-    await saveDraft({ structure: {}, values: [], left: { routines: 0, attachments: 0, guestReplies: 0 }, titles: {}, refs: {} }, 'tok2')
-    await discardPending('tok2')
+    const { clientToken } = await saveDraft({ structure: {}, values: [], left: { routines: 0, attachments: 0, guestReplies: 0 }, titles: {} }, {})
+    await discardPending(clientToken)
     expect(await pendingJobs()).toEqual([])
   })
 })
@@ -321,15 +321,14 @@ describe('a hostile server (design D4)', () => {
   const T1 = '507cacc3-af8f-4efd-ba15-62cdb90a1626'
   const P = '2d0e1176-7a5f-49ae-8e4b-690b35b92f2c'
 
-  async function setUp(over: (split: SplitExport) => void = () => {}) {
+  async function setUp(existing: 'skip' | 'overwrite' = 'skip') {
     await encrypted()
-    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
-    over(prepared.split!)
-    await saveDraft(prepared.split!, prepared.token!)
+    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), { existing }, true)
+    const options = await saveDraft(prepared.split!, prepared.options)
     serverImports(JSON.parse(await prepared.file.text()), KINDS)
-    await attachJob(prepared.token!, 'job1')
+    await attachJob(options.clientToken, 'job1')
     await syncNow()
-    return prepared
+    return { prepared, options }
   }
   const wrote = (entity: Entity, id: string) => uploadedOps().some((o) => o.entity === entity && o.entityId === id && isContentField(entity, o.field) && o.device !== 'import')
 
@@ -342,8 +341,28 @@ describe('a hostile server (design D4)', () => {
     expect(wrote('task', T1)).toBe(false)
   })
 
-  it('writes an "updated" item\'s differing values under overwrite', async () => {
+  it('ignores "updated" when the server claims an overwrite this device did not ask for', async () => {
     await setUp()
+    server.existing = 'overwrite'
+    server.items = server.items.map((i) => ({ ...i, action: 'updated' }))
+    expect((await writeImportContent('job1')).written).toBe(0)
+  })
+
+  it('writes nothing of an overwrite into a project the server makes shared (the probe)', async () => {
+    await setUp('overwrite')
+    server.existing = 'overwrite'
+    server.items = server.items.map((i) => ({ ...i, action: 'updated' }))
+    await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
+    const res = await writeImportContent('job1')
+    expect(res.notImported).toBeGreaterThan(0)
+    await syncNow()
+    expect(plainOps(uploadedOps())).toEqual([])
+    expect(wrote('task', T1)).toBe(false)
+    expect(wrote('project', P)).toBe(false)
+  })
+
+  it('writes an "updated" item\'s differing values under overwrite', async () => {
+    await setUp('overwrite')
     server.existing = 'overwrite'
     server.items = server.items.map((i) => ({ ...i, action: 'updated' }))
     const res = await writeImportContent('job1')
@@ -351,13 +370,13 @@ describe('a hostile server (design D4)', () => {
   })
 
   it('writes a "created" item\'s field only while it is empty: a replayed list or a later edit is kept', async () => {
-    const prepared = await setUp()
+    const { prepared } = await setUp()
     expect((await writeImportContent('job1')).state).toBe('done')
     await syncNow()
     await db.tasks.update(T1, { title: 'Edited by me' })
     // The same values come back for the same finished job (a leftover record, a replayed list).
-    await saveDraft(prepared.split!, prepared.token!)
-    await attachJob(prepared.token!, 'job1')
+    const again1 = await saveDraft(prepared.split!, prepared.options)
+    await attachJob(again1.clientToken, 'job1')
     const again = await writeImportContent('job1')
     expect(again.written).toBe(0)
     expect(again.notImported).toBeGreaterThan(0)
@@ -400,17 +419,39 @@ describe('a hostile server (design D4)', () => {
   it('finds the job of a record whose start request never answered by its token only', async () => {
     await encrypted()
     const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
-    expect(prepared.options.clientToken).toBe(prepared.token)
-    await saveDraft(prepared.split!, prepared.token!)
-    await saveDraft(prepared.split!, 'other-token')
+    expect(prepared.options.clientToken).toBeUndefined()
+    const { clientToken } = await saveDraft(prepared.split!, prepared.options)
+    await saveDraft(prepared.split!, prepared.options)
     serverImports(JSON.parse(await prepared.file.text()), KINDS)
     expect(await pendingJobs()).toEqual([])
     // Another recent job, of this device or another, is never claimed.
-    server.jobs = [{ id: 'job0', createdAt: Date.now(), options: { content: 'device' } }, { id: 'job1', createdAt: Date.now(), options: { content: 'device', clientToken: prepared.token! } }]
+    server.jobs = [{ id: 'job0', createdAt: Date.now(), options: { content: 'device' } }, { id: 'job1', createdAt: Date.now(), options: { content: 'device', clientToken } }]
     expect((await pendingJobs()).map((p) => p.jobId)).toEqual(['job1'])
     await syncNow()
     expect((await writeImportContent('job1')).state).toBe('done')
     expect((await pendingJobs()).map((p) => p.jobId)).toEqual([])
+  })
+
+  it('writes the job of an attempt whose answer was lost, not the retry\'s (a fresh token per attempt)', async () => {
+    await encrypted()
+    const prepared = await prepareImport(new File([JSON.stringify(readable())], 'export.json'), {}, true)
+    // Attempt 1: the server creates job1, the answer is lost.
+    const first = await saveDraft(prepared.split!, prepared.options)
+    serverImports(JSON.parse(await prepared.file.text()), KINDS)
+    // Attempt 2: job2 finds everything existing and writes nothing.
+    const second = await saveDraft(prepared.split!, prepared.options)
+    expect(second.clientToken).not.toBe(first.clientToken)
+    await attachJob(second.clientToken, 'job2')
+    server.jobs = [{ id: 'job1', createdAt: Date.now(), options: { content: 'device', clientToken: first.clientToken } }, { id: 'job2', createdAt: Date.now(), options: { content: 'device', clientToken: second.clientToken } }]
+    expect((await pendingJobs()).map((p) => p.jobId).sort()).toEqual(['job1', 'job2'])
+    await syncNow()
+    const job1Items = server.items
+    server.items = []
+    expect((await writeImportContent('job2')).written).toBe(0)
+    server.items = job1Items
+    expect((await writeImportContent('job1')).written).toBeGreaterThan(5)
+    expect((await db.tasks.get(T1))?.title).toBe('Prune the roses')
+    expect(await pendingJobs()).toEqual([])
   })
 })
 

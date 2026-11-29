@@ -59,25 +59,10 @@ export interface SplitExport {
   left: LeftOut
   /** A row's title or name from the file, by id, for the preview (the server's rows carry none). */
   titles: Record<string, string>
-  /** The project or task each row of the file belongs to, by `entity:id` (D4: the scope check). */
-  refs: Record<string, Refs>
-}
-
-/** Where a row of the file lives: its project (tasks, sections, fields, notes) or its task (comments, time entries). */
-export interface Refs {
-  project_id?: string | null
-  task_id?: string | null
 }
 
 const PROJECT_CHILD: readonly Entity[] = ['task', 'section', 'field', 'note', 'rule']
 const TASK_CHILD: readonly Entity[] = ['comment', 'time_entry', 'attachment']
-
-function refsOf(entity: Entity, r: Row): Refs {
-  const id = (v: unknown) => (typeof v === 'string' && v ? v : null)
-  if (PROJECT_CHILD.includes(entity)) return { project_id: id(r.project_id) }
-  if (TASK_CHILD.includes(entity)) return { task_id: id(r.task_id) }
-  return {}
-}
 
 /**
  * Whether the value of a content field is content: anything but null, "" and an
@@ -137,7 +122,6 @@ export function splitOwnExport(doc: Record<string, unknown>): SplitExport {
   const values: ContentValue[] = []
   const left: LeftOut = { routines: 0, attachments: 0, guestReplies: 0 }
   const titles: Record<string, string> = {}
-  const refs: Record<string, Refs> = {}
   for (const [key, entity] of Object.entries(IMPORTED)) {
     const list = doc[key]
     if (!Array.isArray(list)) continue
@@ -188,7 +172,6 @@ export function splitOwnExport(doc: Record<string, unknown>): SplitExport {
           out[field] = value
         }
       }
-      if (id) refs[`${entity}:${id}`] = refsOf(entity, r)
       for (const f of ['title', 'name', 'text']) {
         const v = r[f]
         if (id && isContentField(entity, f) && typeof v === 'string' && isContent(f, v)) { titles[id] = v; break }
@@ -197,7 +180,7 @@ export function splitOwnExport(doc: Record<string, unknown>): SplitExport {
     }
     structure[key] = rows
   }
-  return { structure, values, left, titles, refs }
+  return { structure, values, left, titles }
 }
 
 /** The file to upload for an encrypted account: the structure of an own JSON export, or null for any other file. */
@@ -214,15 +197,12 @@ export interface PreparedImport {
   options: ImportOptions
   /** Set when this device writes the content (encrypted account, own JSON export). */
   split: SplitExport | null
-  /** The random id sent as `options.clientToken` with such an import (D5). */
-  token: string | null
 }
 
 export async function prepareImport(file: File, options: ImportOptions, encrypted: boolean): Promise<PreparedImport> {
   const device = encrypted ? await deviceUpload(file) : null
-  if (!device) return { file, options, split: null, token: null }
-  const token = uuid()
-  return { file: device.file, options: { ...options, format: 'opentodo', content: 'device', clientToken: token }, split: device.split, token }
+  if (!device) return { file, options, split: null }
+  return { file: device.file, options: { ...options, format: 'opentodo', content: 'device' }, split: device.split }
 }
 
 // ---- the content phase (design D4, D5, D6) ----
@@ -238,8 +218,8 @@ export interface Pending {
   /** The job, once known: from the start request's answer, or the job that carries the token. */
   jobId: string | null
   values: ContentValue[]
-  /** The project or task each row of the file belongs to (`entity:id`). */
-  refs: Record<string, Refs>
+  /** Whether this device asked to overwrite existing items: only then does an "updated" item count. */
+  overwrite: boolean
   /** When the record was saved (device clock). */
   savedAt: number
   /** Values not written so far: the job did not write their item, or the item was not one to write to. */
@@ -262,11 +242,17 @@ function updatePending<T>(fn: (all: PendingMap) => T): Promise<T> {
 
 const readPending = () => getMeta<PendingMap>(META_KEY, {})
 
-/** Keeps an import's content on this device before the start request is sent (D5). */
-export async function saveDraft(split: SplitExport, token: string): Promise<void> {
+/**
+ * Keeps an import's content on this device before the start request is sent
+ * (D5), and returns the options to send: a fresh client token for every attempt,
+ * so a retry after a lost answer never takes an earlier attempt's job.
+ */
+export async function saveDraft(split: SplitExport, options: ImportOptions): Promise<ImportOptions & { clientToken: string }> {
+  const token = uuid()
   await updatePending((all) => {
-    all[token] = { token, jobId: null, values: split.values, refs: split.refs, savedAt: Date.now(), notImported: 0, failed: 0 }
+    all[token] = { token, jobId: null, values: split.values, overwrite: options.existing === 'overwrite', savedAt: Date.now(), notImported: 0, failed: 0 }
   })
+  return { ...options, clientToken: token }
 }
 
 /** The start request answered: the record belongs to that job. */
@@ -353,12 +339,11 @@ async function exclusive<T>(jobId: string, fn: () => Promise<T>, busy: T): Promi
 /**
  * Writes the content of one job that waits on this device (design D4). The job
  * must have finished (done or failed); an undone job's content is discarded.
- * A value is written only to an item the job created (and this device did not
- * hold before the import) or, with existing "overwrite", updated; of the
- * value's kind; whose id is the id the file names; and only once this device
- * holds the item's row. The row must still be where the file puts it (the same
- * project or task), or somewhere personal, so a server cannot lure the text
- * into a shared project. An updated item gets only the values that differ.
+ * A value is written only to an item the job created, or updated when this
+ * device asked to overwrite; of the value's kind; whose id is the id the file
+ * names; once this device holds the item's row; and only in the person's own
+ * scope, never a shared project. A created item gets only fields still empty
+ * here, an updated one only the values that differ.
  */
 export function writeImportContent(jobId: string): Promise<ContentResult> {
   return exclusive(jobId, () => writeContent(jobId), { state: 'running', written: 0, notImported: 0, failed: 0, waiting: 0 })
@@ -376,7 +361,8 @@ async function writeContent(jobId: string): Promise<ContentResult> {
     return { ...result, state: 'undone' }
   }
   if (job.status === 'running') return { ...result, state: 'running', waiting: pending.values.length }
-  const overwrite = job.options?.existing === 'overwrite'
+  // What this device asked for, never the server's word for it.
+  const overwrite = pending.overwrite === true
   const { items } = await api.importJobItems(jobId)
   const qualified = new Map<string, ImportItem['action']>()
   for (const it of items) {
@@ -400,11 +386,9 @@ async function writeContent(jobId: string): Promise<ContentResult> {
     const row = await tableOf(entity).get(id)
     if (!row) { waiting.push(...list); continue }
     const created = qualified.get(k) === 'created'
-    // A created item is written only where it is sealed: an honest server can't
-    // create one in a shared project while encryption is on. An overwritten one
-    // keeps the app's rule (shared projects are plaintext) where the file puts it.
-    const placed = created ? await personal(entity, row, personalProject) : (await personal(entity, row, personalProject)) || (await asInFile(row, pending.refs?.[k] ?? {}))
-    if (!placed) {
+    // Written only where it is sealed: the person's own scope, never a shared
+    // project, whatever the server says (a membership there could be its own).
+    if (!(await personal(entity, row, personalProject))) {
       result.notImported += list.length
       continue
     }
@@ -471,11 +455,4 @@ async function personal(entity: Entity, row: EntityRow, personalProject: (pid: u
     return !!task && personalProject(task.project_id)
   }
   return true
-}
-
-/** Whether the row is in the project or under the task the file names. */
-async function asInFile(row: EntityRow, refs: Refs): Promise<boolean> {
-  if ('project_id' in refs) return ((row.project_id as string | null | undefined) ?? null) === (refs.project_id ?? null)
-  if ('task_id' in refs) return ((row.task_id as string | null | undefined) ?? null) === (refs.task_id ?? null)
-  return false
 }
