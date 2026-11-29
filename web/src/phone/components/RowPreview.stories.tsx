@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Task } from '../../lib/types'
+import { addDaysISO, todayISO } from '../../lib/dates'
 import { PhoneFrame } from '../stories/frame'
 import { RowPreview } from './RowPreview'
 
@@ -7,7 +8,8 @@ import { RowPreview } from './RowPreview'
 const meta: Meta = { title: 'Phone/Components/Row preview' }
 export default meta
 
-const task = { id: 'p', title: 'Call the plumber about the leak', priority: 1, completed_at: null, due: { date: '2026-11-27', time: '09:30' }, recurrence: 'every monday' } as unknown as Task
+// Due yesterday, counted from the day the story renders, so the row always reads "Yesterday 09:30" (a fixed date read differently each day).
+const task = { id: 'p', title: 'Call the plumber about the leak', priority: 1, completed_at: null, due: { date: addDaysISO(todayISO(), -1), time: '09:30' }, recurrence: 'every monday' } as unknown as Task
 
 export const Preview: StoryObj = {
   name: 'One task',
