@@ -24,13 +24,13 @@ From a task, Focus starts a session at once (Countdown asks for the length first
 
 ## Which task
 
-Without a task of your own choosing, Focus takes the first open task of **today's focus**, picked in the [Daily check](method/rhythms.md#daily-check). Completing it, or <kbd>n</kbd>, moves on to the next one. **Change task** in the menu finds any open task by name.
+Without a task chosen, Focus takes the first open task of **today's focus**, picked in the [Daily check](method/rhythms.md#daily-check). Completing it, or <kbd>n</kbd>, moves on to the next one. **Change task** in the menu finds any open task by name.
 
 ## The screen
 
 From the top: the project, the title, the next open subtask (tick it there), the timer, and a line such as **Pomodoro · Work · 2 of 4**. Under it: **Start**, **Pause** or **Resume**, **Complete**, and small buttons for the next task and a break. **Notes and subtasks** opens the notes, the due date and the checklist, and stays open on this device.
 
-A break keeps the same screen, quieter, with **End the break**. The **⋯** menu holds the timer, **Change task**, the noise and **Today's sessions**: today's sessions with their length and the total.
+Breaks show **Break · 4 min** and **End the break**; elsewhere the pill shows **Break 4:32**. The **⋯** menu holds the timer, **Change task**, the noise and **Today's sessions**: today's sessions with their length and the total.
 
 ## The three timers
 
