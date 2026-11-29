@@ -82,6 +82,10 @@ func (s *Server) inviteMember(w http.ResponseWriter, r *http.Request, kind, targ
 	}
 	if outcome == auth.InviteCreated {
 		s.audit.Record(ctx, audit.MemberInvitationCreated(inviter.ID, inv.InviteeID, inv.ID, kind, targetID, role))
+	}
+	// A placeholder that now names an account (#2174) is announced like a new
+	// invitation: the person was never told about it.
+	if outcome == auth.InviteCreated || outcome == auth.InviteAddressed {
 		if invitee != nil {
 			// The notification is one insert, in line so it exists before the
 			// invitee can answer; the email waits for the answer to be sent.

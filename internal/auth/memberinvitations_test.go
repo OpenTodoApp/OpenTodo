@@ -101,3 +101,45 @@ func TestMemberInvitationStore(t *testing.T) {
 		t.Fatalf("a deactivated inviter's invitations stay: %+v", pending)
 	}
 }
+
+// #2174: a placeholder whose address later names an account becomes that
+// account's invitation with a fresh expiry, and the caller is told to announce
+// it (InviteAddressed); asking again afterwards is a plain refresh.
+func TestMemberInvitationPlaceholderAddressed(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t, true)
+	now := time.Now()
+	s.SetClock(func() time.Time { return now })
+	owner := mustOwner(t, s)
+	placeholder, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "late@example.com", "viewer")
+	if err != nil || outcome != InviteCreated || placeholder.InviteeID != "" {
+		t.Fatalf("placeholder = %+v %v %v", placeholder, outcome, err)
+	}
+	now = now.Add(48 * time.Hour)
+	late, err := s.Register(ctx, "late@example.com", "Late", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mine, _ := s.MemberInvitations(ctx, late.ID); len(mine) != 0 {
+		t.Fatalf("a placeholder reached the new account: %+v", mine)
+	}
+	inv, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, late, "late@example.com", "editor")
+	if err != nil || outcome != InviteAddressed || inv.ID != placeholder.ID || inv.InviteeID != late.ID ||
+		inv.CreatedAt != now.UnixMilli() || inv.ExpiresAt != now.Add(MemberInvitationTTL).UnixMilli() {
+		t.Fatalf("addressed = %+v %v %v", inv, outcome, err)
+	}
+	mine, err := s.MemberInvitations(ctx, late.ID)
+	if err != nil || len(mine) != 1 || mine[0].Role != "editor" || mine[0].ExpiresAt != inv.ExpiresAt {
+		t.Fatalf("late's = %+v %v", mine, err)
+	}
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, late, "late@example.com", "viewer"); err != nil || outcome != InviteRefreshed {
+		t.Fatalf("asked again = %v %v", outcome, err)
+	}
+	// An unknown address asked again stays a placeholder.
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "nobody@example.com", "viewer"); err != nil || outcome != InviteCreated {
+		t.Fatal(outcome, err)
+	}
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "nobody@example.com", "viewer"); err != nil || outcome != InviteRefreshed {
+		t.Fatalf("placeholder asked again = %v %v", outcome, err)
+	}
+}
