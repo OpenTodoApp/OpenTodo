@@ -287,7 +287,7 @@ func TestRoundTripExportImportExport(t *testing.T) {
 	_ = done
 	// import-completeness: sections, a recurring series with an occurrence
 	// record, absolute and relative reminders, saved views, the newer task fields
-	// and a comment (which is reported, not imported).
+	// and a comment (another account's for the importing one: reported, not imported).
 	// icons-and-section-style 3.5: a section's colour and icon round-trip; the other section has neither.
 	doing := mk("/api/v1/sections", map[string]any{"name": "Doing", "project_id": garden, "color": "#3b82f6", "icon": "hourglass"})
 	mk("/api/v1/sections", map[string]any{"name": "Later", "project_id": garden})
@@ -341,7 +341,8 @@ func TestRoundTripExportImportExport(t *testing.T) {
 		totals["reminders"] != float64(2) || totals["recurring"].(float64) < 1 {
 		t.Fatalf("preview totals = %v", totals)
 	}
-	if notes, _ := out["notes"].([]any); len(notes) != 1 || !strings.HasPrefix(notes[0].(string), "1 comment is not imported") {
+	// A's comment is another person's for B (import-own-comments D1).
+	if notes, _ := out["notes"].([]any); len(notes) != 1 || notes[0] != "0 comments imported, 1 by another person not imported" {
 		t.Fatalf("preview notes = %v", out["notes"])
 	}
 	job := b.importAndWait("opentodo-export.json", fileA, nil)

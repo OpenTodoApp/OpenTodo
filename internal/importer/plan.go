@@ -59,6 +59,11 @@ type State struct {
 	Notes []opsync.Entity
 	// Rules are the account's automation rules (automation-rules).
 	Rules []opsync.Entity
+	// Comments the account sees, deleted ones included (import-own-comments D4).
+	Comments []opsync.Entity
+	// TaskPages maps the ids of the account's task pages to their task
+	// (import-own-comments D5).
+	TaskPages map[string]string
 	// UserID is the importing account (own-export assignees are kept only for it).
 	UserID string
 	// Partition places the account's entities in its workspaces, and Workspace
@@ -127,7 +132,9 @@ type Totals struct {
 	// Places counts created live places (task-locations); additive.
 	Places int `json:"places"`
 	// Notes counts created live standalone notes (notes-overview); additive.
-	Notes    int `json:"notes"`
+	Notes int `json:"notes"`
+	// Comments counts created live comments (import-own-comments); additive.
+	Comments int `json:"comments"`
 	Entities int `json:"entities"`
 	Written  int `json:"written"`
 	Ops      int `json:"ops"`
@@ -266,6 +273,12 @@ type planner struct {
 	// (todoist-notes-comments).
 	commentCount, commentsCapped, commentsLarge int
 
+	// Own export comments (import-own-comments): ownComments holds the task of
+	// each comment the plan creates; foreignComments counts the live comments of
+	// other people it skips.
+	ownComments                map[string]string
+	foreignComments, ownCapped int
+
 	// createdBySource maps a project row's source id to the id of the project this
 	// import creates (for view hints).
 	createdBySource map[string]string
@@ -292,7 +305,7 @@ func sectionKey(projectID, name string) string {
 func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID func() string) *Plan {
 	pl := &planner{opts: opts, st: st, now: now.UnixMilli(), newID: newID, position: now.UnixMilli(), files: parsed.Files,
 		byKind: map[string]map[string]opsync.Entity{KindProject: {}, KindLabel: {}, KindTask: {},
-			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}},
+			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindComment: {}},
 		projectByName: map[string]string{}, labelByName: map[string]string{}, fingerprints: map[string]string{},
 		implicitProj: map[string]*implicit{}, implicitByID: map[string]*implicit{}, implicitLbl: map[string]*implicit{},
 		sectionByKey: map[string]string{}, implicitSec: map[string]*implicit{}, createdBySource: map[string]string{}}
@@ -300,7 +313,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		st.Remembered = map[string][]string{}
 	}
 	for kind, list := range map[string][]opsync.Entity{KindProject: st.Projects, KindLabel: st.Labels, KindTask: st.Tasks,
-		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory} {
+		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindComment: st.Comments} {
 		for _, e := range list {
 			id := str(e, "id")
 			pl.byKind[kind][id] = e
@@ -427,8 +440,14 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		if c.created && c.entity == KindNote && live {
 			p.Totals.Notes++
 		}
+		if c.created && c.entity == KindComment && live {
+			p.Totals.Comments++
+		}
 	}
 	p.Totals.Entities = len(p.changes)
+	if parsed.Format == "opentodo" {
+		p.Notes = append(p.Notes, pl.ownCommentsNote(p.Totals.Comments)...)
+	}
 	seenHint := map[string]bool{}
 	for _, h := range parsed.ViewHints {
 		if id, ok := pl.createdBySource[h.ProjectSourceID]; ok && !seenHint[id] {
