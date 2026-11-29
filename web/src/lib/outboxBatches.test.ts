@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import type { OutboxOp } from './db'
-import { BATCH, MAX_OPS, planBatches } from './outboxBatches'
+import { BATCH, MAX_BYTES, MAX_OPS, planBatches } from './outboxBatches'
 
 let local = 0
 const op = (entity: string, entityId: string, field: string, value: unknown = 'x'): OutboxOp =>
   ({ id: `o${++local}`, local, entity, entityId, field, value, ts: local, device: 'me' }) as OutboxOp
 const shape = (batches: OutboxOp[][]) => batches.map((b) => b.map((o) => `${o.entityId}.${o.field}`))
+const inOrder = (b: OutboxOp[]) => b.every((o, i) => i === 0 || (b[i - 1].local ?? 0) < (o.local ?? 0))
 
 describe('planBatches (sync-batch-groups)', () => {
-  it('keeps outbox order and closes a batch at BATCH ops', () => {
-    const ops = Array.from({ length: BATCH + 1 }, (_, i) => op('task', `t${i}`, 'title'))
+  it('closes a batch at BATCH ops, never inside an entity', () => {
+    const ops = [
+      ...Array.from({ length: BATCH - 1 }, (_, i) => op('task', `t${i}`, 'title')),
+      op('section', 's1', 'name'), op('section', 's1', 'project_id', 'p'), op('section', 's1', 'position', 1),
+      op('task', 'last', 'title'),
+    ]
     const batches = planBatches(ops)
-    expect(batches.map((b) => b.length)).toEqual([BATCH, 1])
+    expect(batches.map((b) => b.length)).toEqual([BATCH + 2, 1])
     expect(batches.flat()).toEqual(ops)
   })
 
@@ -20,29 +25,42 @@ describe('planBatches (sync-batch-groups)', () => {
     expect(shape(planBatches(ops))).toEqual([['s1.name', 't1.title', 's1.project_id']])
   })
 
-  it('never splits an entity at the batch size and never exceeds the server limit', () => {
-    const ops = [...Array.from({ length: BATCH - 1 }, (_, i) => op('task', `t${i}`, 'title')), op('section', 's1', 'name'), op('section', 's1', 'project_id', 'p')]
-    const batches = planBatches(ops)
-    expect(batches).toHaveLength(1)
-    expect(batches[0]).toHaveLength(BATCH + 1)
+  it('never exceeds the server limit', () => {
     const big = Array.from({ length: 3 }, (_, g) => Array.from({ length: 400 }, (_, i) => op('task', `g${g}`, `f${i}`))).flat()
     expect(planBatches(big).map((b) => b.length)).toEqual([800, 400])
   })
 
-  it('sends a project before a child queued ahead of it', () => {
-    const ops = [op('task', 't1', 'title'), op('project', 'p', 'name'), op('task', 't1', 'project_id', 'p')]
-    expect(shape(planBatches(ops))).toEqual([['t1.title', 'p.name', 't1.project_id']])
-    const many = [...Array.from({ length: MAX_OPS }, (_, i) => op('task', 't2', `f${i}`)), op('task', 't2', 'project_id', 'q'), op('project', 'q', 'name')]
-    const batches = planBatches(many)
-    expect(batches[0].map((o) => o.entityId)).toEqual(['q'])
-    expect(batches[1].map((o) => o.field)).toContain('project_id')
+  it('closes a batch by size too', () => {
+    const doc = 'd'.repeat(MAX_BYTES / 2)
+    const ops = [op('note', 'n1', 'notes_doc', doc), op('note', 'n2', 'notes_doc', doc), op('note', 'n3', 'title')]
+    expect(shape(planBatches(ops))).toEqual([['n1.notes_doc'], ['n2.notes_doc', 'n3.title']])
   })
 
-  it('splits an entity over MAX_OPS with project_id in its first request', () => {
-    const ops = [op('task', 't0', 'title'), ...Array.from({ length: MAX_OPS + 5 }, (_, i) => op('note', 'n1', `appends.a${i}`)), op('note', 'n1', 'project_id', 'p')]
+  it('sends a parent the server looks up no later than its child', () => {
+    // A re-seed queues attachments before notes (ENTITIES order).
+    const ops = [
+      ...Array.from({ length: BATCH }, (_, i) => op('task', `t${i}`, 'title')),
+      op('attachment', 'a1', 'note_id', 'n1'), op('attachment', 'a1', 'author_id', 'me'),
+      ...Array.from({ length: BATCH }, (_, i) => op('task', `u${i}`, 'title')),
+      op('note', 'n1', 'title'),
+    ]
     const batches = planBatches(ops)
-    expect(batches.map((b) => b.length)).toEqual([1, MAX_OPS, 6])
-    expect(batches[1].some((o) => o.field === 'project_id')).toBe(true)
-    expect(batches.every((b) => b.every((o, i) => i === 0 || (b[i - 1].local ?? 0) < (o.local ?? 0)))).toBe(true)
+    const at = (id: string) => batches.findIndex((b) => b.some((o) => o.entityId === id))
+    expect(at('n1')).toBe(at('a1'))
+    expect(batches.every(inOrder)).toBe(true)
+  })
+
+  it('splits an entity over MAX_OPS with its plain fields in the first request', () => {
+    const ops = [
+      op('task', 't0', 'title'),
+      op('task', 'r1', 'occurrence_date', '2026-12-01'),
+      ...Array.from({ length: 1100 }, (_, i) => op('task', 'r1', `fields.f${i}`, i)),
+      op('task', 'r1', 'project_id', 'p'),
+      op('task', 'r1', 'series_id', 'root'),
+    ]
+    const batches = planBatches(ops)
+    expect(batches.map((b) => b.length)).toEqual([1, MAX_OPS, 103])
+    expect(batches[1].filter((o) => !o.field.startsWith('fields.')).map((o) => o.field)).toEqual(['occurrence_date', 'project_id', 'series_id'])
+    expect(batches.every(inOrder)).toBe(true)
   })
 })

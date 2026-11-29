@@ -329,8 +329,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     let skewRounds = 0
     let seriesOps: Op[] = []
     // The requests still to send from one read of the outbox (sync-batch-groups):
-    // each carries whole entities, so a new child of a shared project arrives
-    // with its project_id. Ops queued meanwhile go in the next plan.
+    // each carries whole entities, since the server places an entity by the
+    // request that first carries it. Ops queued meanwhile go in the next plan.
     let planned: number[][] = []
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)
@@ -390,8 +390,9 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         // A refused op never happened: drop it from the local activity log too.
         await forgetActivity(refused.map((r) => r.id))
       })
-      // A refusal rewrote the outbox (held, restamped or forgotten ops): plan again.
-      if (res.rejected?.length) planned = []
+      // Restamped ops are queued again as new rows; held and forgotten ones left
+      // with the sent batch. Plan again only for the restamped, which go next.
+      if (skewed.length > 0) planned = []
       if (limited.length > 0) heldReason = limited.find((r) => r.reason === UNKNOWN_FIELD_REASON)?.reason ?? limited[0].reason
       if (notice) addRejected(notice)
       const incoming = await decryptIncoming(res.ops)
