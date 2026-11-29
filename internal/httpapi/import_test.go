@@ -101,7 +101,7 @@ func TestImportRoutesRequireAuth(t *testing.T) {
 			t.Fatalf("%s: %v", path, out)
 		}
 	}
-	for _, path := range []string{"/api/v1/import/jobs", "/api/v1/import/jobs/x"} {
+	for _, path := range []string{"/api/v1/import/jobs", "/api/v1/import/jobs/x", "/api/v1/import/jobs/x/items"} {
 		resp, out := anon.do("GET", path, nil)
 		anon.mustStatus(resp, 401, out)
 	}

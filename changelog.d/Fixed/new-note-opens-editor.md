@@ -1,0 +1,1 @@
+- **New note opens the note on a computer.** Choosing New note on the Notes page created an "Untitled note" and went straight back to the list instead of opening it beside the list. The new note now opens in the panel, ready to write; a deleted note still goes back to the list.

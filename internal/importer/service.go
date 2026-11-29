@@ -206,6 +206,12 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 	if err != nil {
 		return nil, err
 	}
+	if opts.Content == ContentDevice {
+		if parsed.Format != "opentodo" {
+			return nil, &OptionError{`content: "device" needs an OpenTodo export`}
+		}
+		deviceContent(parsed)
+	}
 	if opts.Workspace != "" && parsed.Format == "opentodo" {
 		intoWorkspace(parsed, opts.Workspace, wsDefault, wsName)
 	} else if err := s.mapWorkspaces(ctx, uid, parsed, write); err != nil {
@@ -731,4 +737,35 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 	s.emit(ctx, Summary{UserID: uid, JobID: id, Event: EventUndone, Format: done.Format, Status: done.Status,
 		Totals: done.Totals, Counts: tl.counts, ProjectIDs: tl.projectIDs()})
 	return done, nil
+}
+
+// Item is one entity a job wrote: the file's id for it, its kind, its id in
+// the account and whether the job created or updated it (encrypted-reimport D3).
+type Item struct {
+	SourceID string `json:"sourceId"`
+	Entity   string `json:"entity"`
+	EntityID string `json:"entityId"`
+	Action   string `json:"action"`
+}
+
+// Items lists what one of the user's jobs wrote, in the order it was written,
+// or ErrNotFound. Ids and kinds only: never content.
+func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
+	if _, err := s.Job(ctx, uid, id); err != nil {
+		return nil, err
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Item{}
+	for rows.Next() {
+		var it Item
+		if err := rows.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action); err != nil {
+			return nil, err
+		}
+		out = append(out, it)
+	}
+	return out, rows.Err()
 }
