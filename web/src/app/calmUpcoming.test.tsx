@@ -146,6 +146,20 @@ describe('A closed day reads the same however it was closed (#2203)', () => {
     expect(section(day(1)).hasAttribute('data-day-summary-bar')).toBe(true)
   })
 
+  it('Today grouped by None under Start with Today, collapsed by hand, shows its first titles', async () => {
+    await setUpcomingStartsWithToday(true)
+    await setListDisplay({ kind: 'today' }, { groupBy: 'none' })
+    for (const title of ['Water the plants', 'Call the bank']) await createTask({ title, due: { date: day(0) } })
+    await createTask({ title: 'Dentist', due: { date: day(1) } })
+    const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
+    mounted.push(r)
+    await waitFor(() => !!document.querySelector('section[data-group="day:all"]') && rowsIn(section('day:all')) === 2, 'Today')
+    await close('day:all')
+    await waitFor(() => rowsIn(section('day:all')) === 0, 'closed')
+    expect(section('day:all').querySelector('[data-day-summary]')!.textContent).toBe('Water the plants, Call the bank')
+    expect(section('day:all').hasAttribute('data-day-summary-bar')).toBe(true)
+  })
+
   it('A project\'s date group: collapsed, it shows only its count', async () => {
     const pid = await createProject({ name: 'Home' })
     for (const title of ['Dentist', 'Pay rent']) await createTask({ title, project_id: pid, due: { date: day(1) } })
@@ -156,6 +170,7 @@ describe('A closed day reads the same however it was closed (#2203)', () => {
     const group = () => sections().find((s) => s.querySelector('[data-group-count] [aria-hidden]')?.textContent === '2')!
     await click(group().querySelector<HTMLButtonElement>('[data-group-toggle]')!)
     await waitFor(() => rowsIn(group()) === 0, 'closed')
+    expect(group().querySelector('[data-group-label]')!.textContent).toBe('Tomorrow')
     expect(group().querySelector('[data-day-summary]')).toBeNull()
     expect(group().hasAttribute('data-day-summary-bar')).toBe(false)
   })

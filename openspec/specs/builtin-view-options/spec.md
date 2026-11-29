@@ -172,7 +172,7 @@ While Summarised is chosen:
 - Dropping a dragged task on a closed bar SHALL move the task to that day.
 - A day's calendar events, when shown, SHALL count toward neither the three days nor the bar's count.
 
-With either choice, every closed day bar in Upcoming SHALL read the same, whether the summary closed it or the user collapsed it (Today, Tomorrow and Today's parts included): the day, its task count and the faint, ellipsis-cut titles of its first tasks.
+With either choice, every closed day bar in Upcoming that holds tasks SHALL read the same, whether the summary closed it or the user collapsed it (Today as one group or in its parts, and Tomorrow, included): the day, its task count and the faint, ellipsis-cut titles of its first tasks. A day with only calendar events SHALL keep its plain bar when closed.
 
 Everything is presentation only: nothing is written by opening or closing a day.
 
