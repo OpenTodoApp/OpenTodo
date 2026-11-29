@@ -5,10 +5,13 @@ import (
 	"io"
 	"strings"
 	"unicode/utf8"
+
+	"golang.org/x/text/encoding"
+	"golang.org/x/text/encoding/htmlindex"
+	"golang.org/x/text/encoding/unicode"
 )
 
 // charsetReader converts the charsets mime.WordDecoder does not know itself.
-// Unknown charsets pass through; toUTF8 replaces invalid bytes afterwards.
 func charsetReader(charset string, r io.Reader) (io.Reader, error) {
 	data, err := io.ReadAll(io.LimitReader(r, MaxMessageBytes))
 	if err != nil {
@@ -17,85 +20,33 @@ func charsetReader(charset string, r io.Reader) (io.Reader, error) {
 	return strings.NewReader(toUTF8(charset, data)), nil
 }
 
-// cp1252 maps bytes 0x80-0x9F of windows-1252 (the rest equals ISO-8859-1).
-var cp1252 = [32]rune{
-	'€', '�', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '�', 'Ž', '�',
-	'�', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '�', 'ž', 'Ÿ',
+// aliases are mail charset labels the WHATWG Encoding standard does not list.
+var aliases = map[string]string{
+	"latin-1": "latin1", "latin-2": "latin2", "latin7": "iso-8859-13", "latin9": "iso-8859-15",
+	"latin-9": "iso-8859-15", "latin10": "iso-8859-16", "iso8859-16": "iso-8859-16",
+	"koi8r": "koi8-r", "koi8u": "koi8-u",
 }
 
-// toUTF8 decodes text in the common mail charsets: UTF-8, US-ASCII,
-// ISO-8859-1, ISO-8859-15, windows-1252 and the single-byte charsets of
-// charsets_gen.go (Central European, Cyrillic, Greek, Turkish, Baltic; GitHub
-// issue 1309). Anything else is taken as UTF-8 with invalid sequences
-// replaced, so the result is always valid UTF-8.
+// toUTF8 decodes text in its charset as browsers do (WHATWG Encoding, through
+// golang.org/x/text/encoding/htmlindex): the single-byte charsets, and Japanese,
+// Chinese and Korean (Shift_JIS, EUC-JP, ISO-2022-JP, GBK, GB18030, Big5,
+// EUC-KR). ISO-8859-1 and US-ASCII read as windows-1252, except that UTF-8
+// labelled US-ASCII stays UTF-8. Anything else is taken as UTF-8 with invalid
+// sequences replaced, so the result is always valid UTF-8.
 func toUTF8(charset string, b []byte) string {
 	label := strings.ToLower(strings.Trim(charset, `" `))
-	if table, ok := singleByte[label]; ok {
-		return decodeSingleByte(b, table)
+	if a, ok := aliases[label]; ok {
+		label = a
 	}
-	switch label {
-	case "iso-8859-1", "iso8859-1", "latin1", "latin-1", "l1", "iso_8859-1",
-		"windows-1252", "cp1252", "x-cp1252", "us-ascii", "ascii":
-		// Like browsers (WHATWG Encoding), ISO-8859-1 and ASCII labels decode as
-		// windows-1252: mail labelled Latin-1 often carries its curly quotes and €.
-		if strings.HasSuffix(strings.ToLower(charset), "ascii") && utf8.Valid(b) {
-			return string(b)
-		}
-		return latin(b, true, false)
-	case "iso-8859-15", "iso8859-15", "latin9", "latin-9":
-		return latin(b, false, true)
-	default:
-		if utf8.Valid(b) {
-			return string(b)
-		}
-		return string(bytes.ToValidUTF8(b, []byte("�")))
-	}
-}
-
-func latin(b []byte, win, fifteen bool) string {
-	var sb strings.Builder
-	sb.Grow(len(b))
-	for _, c := range b {
-		r := rune(c)
-		switch {
-		case win && c >= 0x80 && c <= 0x9f:
-			r = cp1252[c-0x80]
-		case fifteen:
-			switch c {
-			case 0xa4:
-				r = '€'
-			case 0xa6:
-				r = 'Š'
-			case 0xa8:
-				r = 'š'
-			case 0xb4:
-				r = 'Ž'
-			case 0xb8:
-				r = 'ž'
-			case 0xbc:
-				r = 'Œ'
-			case 0xbd:
-				r = 'œ'
-			case 0xbe:
-				r = 'Ÿ'
-			}
-		}
-		sb.WriteRune(r)
-	}
-	return sb.String()
-}
-
-// decodeSingleByte decodes b in a single-byte charset whose bytes 0x80-0xFF
-// are table; bytes below 0x80 are ASCII.
-func decodeSingleByte(b []byte, table *[128]rune) string {
-	var sb strings.Builder
-	sb.Grow(len(b) + len(b)/2)
-	for _, c := range b {
-		if c < 0x80 {
-			sb.WriteByte(c)
-		} else {
-			sb.WriteRune(table[c-0x80])
+	enc, err := htmlindex.Get(label)
+	ascii := label == "us-ascii" || label == "ascii"
+	if err == nil && enc != encoding.Replacement && enc != unicode.UTF8 && !(ascii && utf8.Valid(b)) {
+		if out, err := enc.NewDecoder().Bytes(b); err == nil {
+			b = out
 		}
 	}
-	return sb.String()
+	if utf8.Valid(b) {
+		return string(b)
+	}
+	return string(bytes.ToValidUTF8(b, []byte("�")))
 }

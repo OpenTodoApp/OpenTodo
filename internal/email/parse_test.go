@@ -323,3 +323,54 @@ func TestParseSingleByteCharsets(t *testing.T) {
 		t.Fatalf("undefined byte = %q", got)
 	}
 }
+
+// Japanese, Chinese and Korean mail decodes in subjects and bodies alike
+// (email-cjk-charsets); the bytes are what each charset's mail clients send.
+func TestParseCJKCharsets(t *testing.T) {
+	for _, c := range []struct{ raw, title, body string }{
+		{"Subject: =?ISO-2022-JP?B?GyRCMnE1RCRON28bKEI=?=\nContent-Type: text/plain; charset=iso-2022-jp\n\n\x1b$BL@F|$N2q5D$O8a8e;0;~$+$i$G$9!#;qNA$r;}$C$F$-$F$/$@$5$$!#\x1b(B\n", "会議の件", "明日の会議は午後三時からです。資料を持ってきてください。"},
+		{"Subject: =?SHIFT_JIS?B?jKmQz4+R?=\nContent-Type: text/plain; charset=shift_jis\n\n\x82\xa8\x90\xa2\x98b\x82\xc9\x82\xc8\x82\xc1\x82\xc4\x82\xa8\x82\xe8\x82\xdc\x82\xb7\x81B\x8c\xa9\x90\xcf\x8f\x91\x82\xf0\x93Y\x95t\x82\xa2\x82\xbd\x82\xb5\x82\xdc\x82\xb7\x81B\n", "見積書", "お世話になっております。見積書を添付いたします。"},
+		{"Subject: =?EUC-JP?B?zb3E6g==?=\nContent-Type: text/plain; charset=euc-jp\n\n\xcd\xe8\xbd\xb5\xa4\xce\xcd\xbd\xc4\xea\xa4\xf2\xb3\xce\xc7\xa7\xa4\xb7\xa4\xc6\xa4\xaf\xa4\xc0\xa4\xb5\xa4\xa4\xa1\xa3\n", "予定", "来週の予定を確認してください。"},
+		{"Subject: =?GB2312?B?u+HS6c2o1qo=?=\nContent-Type: text/plain; charset=gb2312\n\n\xc3\xf7\xcc\xec\xcf\xc2\xce\xe7\xc8\xfd\xb5\xe3\xbf\xaa\xbb\xe1\xa3\xac\xc7\xeb\xd7\xbc\xca\xb1\xb2\xce\xbc\xd3\xa1\xa3\n", "会议通知", "明天下午三点开会，请准时参加。"},
+		{"Subject: =?GBK?B?sajP+rWl?=\nContent-Type: text/plain; charset=gbk\n\n\xc7\xeb\xd4\xda\xd6\xdc\xce\xe5\xd6\xae\xc7\xb0\xcc\xe1\xbd\xbb\xb1\xa8\xcf\xfa\xb5\xa5\xa1\xa3\n", "报销单", "请在周五之前提交报销单。"},
+		{"Subject: =?BIG5?B?t3zEsw==?=\nContent-Type: text/plain; charset=big5\n\n\xbd\xd0\xbdT\xbb{\xa4U\xb6g\xaa\xba\xb7|\xc4\xb3\xae\xc9\xb6\xa1\xa1C\n", "會議", "請確認下週的會議時間。"},
+		{"Subject: =?EUC-KR?B?yLjAxyC+yLO7?=\nContent-Type: text/plain; charset=euc-kr\n\n\xb3\xbb\xc0\xcf \xbf\xc0\xc8\xc4 \xbc\xbc \xbd\xc3\xbf\xa1 \xc8\xb8\xc0\xc7\xb0\xa1 \xc0\xd6\xbd\xc0\xb4\xcf\xb4\xd9.\n", "회의 안내", "내일 오후 세 시에 회의가 있습니다."},
+	} {
+		p, err := Parse([]byte(c.raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Title != c.title || p.Description != c.body {
+			t.Errorf("%.60s: title %q, description %q", c.raw, p.Title, p.Description)
+		}
+	}
+}
+
+// Every label the hand-written tables read before still decodes, through an
+// alias where the WHATWG Encoding standard does not list it.
+func TestCharsetLabelsKept(t *testing.T) {
+	for label, want := range map[string]string{
+		"iso-8859-1": "é", "iso8859-1": "é", "latin1": "é", "latin-1": "é", "l1": "é", "iso_8859-1": "é",
+		"windows-1252": "é", "cp1252": "é", "x-cp1252": "é", "us-ascii": "é", "ascii": "é",
+		"iso-8859-15": "é", "iso8859-15": "é", "latin9": "é", "latin-9": "é",
+		"windows-1250": "é", "cp1250": "é", "x-cp1250": "é", "iso-8859-2": "é", "iso8859-2": "é",
+		"iso_8859-2": "é", "latin2": "é", "latin-2": "é", "l2": "é",
+		"windows-1251": "й", "cp1251": "й", "x-cp1251": "й", "iso-8859-5": "щ", "iso8859-5": "щ",
+		"iso_8859-5": "щ", "cyrillic": "щ", "koi8-r": "И", "koi8r": "И", "koi8-u": "И", "koi8u": "И",
+		"windows-1253": "ι", "cp1253": "ι", "iso-8859-7": "ι", "iso8859-7": "ι", "iso_8859-7": "ι", "greek": "ι",
+		"windows-1254": "é", "cp1254": "é", "iso-8859-9": "é", "iso8859-9": "é", "iso_8859-9": "é",
+		"latin5": "é", "l5": "é", "windows-1257": "é", "cp1257": "é", "iso-8859-13": "é",
+		"iso8859-13": "é", "latin7": "é", "iso-8859-16": "é", "iso8859-16": "é", "latin10": "é",
+	} {
+		if got := toUTF8(label, []byte{0xe9}); got != want {
+			t.Errorf("%s: 0xE9 = %q, want %q", label, got, want)
+		}
+	}
+	// UTF-8 labelled US-ASCII stays UTF-8; an unknown label reads as UTF-8.
+	if got := toUTF8("us-ascii", []byte("caf\xc3\xa9")); got != "café" {
+		t.Errorf("UTF-8 as us-ascii = %q", got)
+	}
+	if got := toUTF8("x-unknown", []byte("caf\xc3\xa9 \xff")); got != "café \uFFFD" {
+		t.Errorf("unknown label = %q", got)
+	}
+}
