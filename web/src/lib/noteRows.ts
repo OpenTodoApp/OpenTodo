@@ -3,6 +3,7 @@
 // tasks (a note with a project follows its project, one without its own
 // `workspace_id`). Imported only by the lazy Notes page and its callers, so the
 // first load carries none of it.
+import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { liveSnapshot } from './liveSnapshot'
 import { tasksIn, readWorkspaceState } from './workspaces'
@@ -25,10 +26,27 @@ export function useNoteRows(): Note[] {
   return noteRows.use() ?? NO_NOTES
 }
 
+/**
+ * The note `id` when the database holds it in the current workspace, else null.
+ * The shared snapshot reads the table again only after a write commits, so a note
+ * this tab has just created is in the database before it is in the snapshot.
+ */
+async function noteHere(id: string): Promise<Note | null> {
+  const note = await db.notes.get(id)
+  if (!note) return null
+  const [state, projects] = await Promise.all([readWorkspaceState(), db.projects.toArray()])
+  return tasksIn(state, projects, [note])[0] ?? null
+}
+
 /** One note, live; undefined while loading, null when it does not exist. */
 export function useNoteRow(id: string | null | undefined): Note | null | undefined {
   const rows = noteRows.use()
+  const row = id && rows ? rows.find((n) => n.id === id) : undefined
+  // A loaded snapshot without the note asks the database, so a note just created is not taken for one deleted.
+  const miss = !!id && !!rows && !row
+  const checked = useLiveQuery(async () => (miss && id ? { id, note: await noteHere(id) } : null), [id, miss])
   if (!id) return null
   if (!rows) return undefined
-  return rows.find((n) => n.id === id) ?? null
+  if (row) return row
+  return checked?.id === id ? checked.note : undefined
 }

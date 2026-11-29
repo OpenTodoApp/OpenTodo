@@ -304,6 +304,33 @@ describe('opening notes', () => {
     expect(container.querySelector('[aria-current="true"]')).toBeTruthy()
   })
 
+  it('A note just created opens its editor in the panel and stays open', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    // The list's snapshot is loaded and reads the table again only after the write.
+    const id = await createNote()
+    navigate({ view: 'notes', id })
+    const panel = await render(<NotePanel id={id} />)
+    await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
+    await flush()
+    expect(location.pathname).toBe(`/notes/${id}`)
+  })
+
+  it('A note that does not exist, or is deleted, goes back to the list', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    navigate({ view: 'notes', id: 'no-such-note' })
+    await render(<NotePanel id="no-such-note" />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+    const id = await createNote({ title: 'Gone' })
+    await trashNote(id)
+    navigate({ view: 'notes', id })
+    await render(<NotePanel id={id} />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+  })
+
   it('A standalone note is a page on a phone, with its title field', async () => {
     width = 390
     const id = await createNote({ title: 'Wi-Fi' })
