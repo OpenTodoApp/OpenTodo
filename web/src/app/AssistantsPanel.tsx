@@ -18,6 +18,7 @@ import { useOnline } from '../lib/online'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { copyText } from '../lib/clipboard'
+import { resumable, useResume } from './reauthResume'
 
 export type CopyTarget = 'endpoint' | 'token' | 'snippet'
 
@@ -240,6 +241,18 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
     if (online) void load()
   }, [online, load])
 
+  const createToken = (scope: 'read' | 'agent') => void run(async () => {
+    const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope))
+    setSecret(res.secret)
+    setSecretScope(scope)
+    setCopied(null)
+    onTokenCreated?.()
+  })
+  // Back from "Confirm with SSO": the token is created (sso-reauth-resume).
+  useResume('assistant-token', (input) => {
+    if (input.scope === 'read' || input.scope === 'agent') createToken(input.scope)
+  })
+
   return (
     <AssistantsView
       isOwner={isOwner} encrypted={encryption.enabled} connected={online && !unreachable} status={status} access={access} busy={busy} error={error}
@@ -261,13 +274,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         setAccess(a)
         void cacheAccess(a)
       })}
-      onCreateToken={(scope) => void run(async () => {
-        const res = await api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope)
-        setSecret(res.secret)
-        setSecretScope(scope)
-        setCopied(null)
-        onTokenCreated?.()
-      })}
+      onCreateToken={createToken}
       onCopy={(target, text) => {
         copyText(text).then(
           () => setCopied(target),
