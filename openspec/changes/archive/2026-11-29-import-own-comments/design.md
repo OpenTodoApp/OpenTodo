@@ -8,7 +8,7 @@
 
 ### D1. Whose comments
 
-A comment row is imported when its `author_id` is the importing account, which is exactly what the server accepts. Every other comment is skipped with the reason "comment of another person" and counted. The exporting account is not treated as the importer (unlike time entries, `time-tracking` D11): a time entry is the account's own measurement, while a comment is words shown under a name to other members, so rewriting its author would put one account's words under another. The file-level note gives both counts once: "12 comments imported, 3 by other people not imported" (live comments; tombstones are imported or skipped quietly).
+A comment row is imported when its `author_id` is the importing account, which is exactly what the server accepts. Every other comment is skipped with the reason "comment of another person" and counted. The exporting account is not treated as the importer (unlike time entries, `time-tracking` D11): a time entry is the account's own measurement, while a comment is words shown under a name to other members, so rewriting its author would put one account's words under another. The file-level note gives both counts once, whenever either is not zero: "12 comments imported, 3 by other people not imported" (live comments; tombstones are imported or skipped quietly).
 
 ### D2. What is kept
 
@@ -16,15 +16,15 @@ Ids, `task_id`, `body`, `mentions`, `parent_id`, `created_at`, `edited_at`, `del
 
 ### D3. Replies whose parent is not imported become top-level
 
-A reply whose `parent_id` names a comment that is neither imported by this plan nor in the account is imported with `parent_id` null. Alternative: drop it. Rejected: it is the account's own words, and dropping it loses them because someone else started the thread. Readers already show a reply with a missing parent as its own thread (`ThreadOrder`), so writing null states what devices show and keeps the stored thread honest.
+A reply whose `parent_id` names a comment that is neither imported by this plan nor in the account is imported with `parent_id` null. Alternative: drop it. Rejected: it is the account's own words, and dropping it loses them because someone else started the thread. Readers already show a reply with a missing parent as its own thread (`ThreadOrder`), so writing null states what devices show and keeps the stored thread honest. A parent skipped past the cap (D4) is the exception: the reply keeps its `parent_id`, since importing the file again brings the parent and the thread is whole.
 
 ### D4. Re-import and the cap
 
-A comment whose id the account already has is skipped like any own-export entity (`already exists`, a tombstone is never resurrected, `overwrite` updates the fields that differ, which only the author may). Importing the same file twice creates no duplicate. Import comments do not count against the per-account comment limit; `MaxComments` (5,000 per import, `todoist-notes-comments` D3) bounds them, and the rest are skipped with a note. Importing the file again brings the rest, since the first ones exist by then.
+A comment whose id the account already has is skipped like any own-export entity (`already exists`, a tombstone is never resurrected, `overwrite` updates the fields that differ, which only the author may). Importing the same file twice creates no duplicate. Import comments do not count against the per-account comment limit; `MaxComments` (5,000 per import, `todoist-notes-comments` D3) bounds them, and the rest are skipped with a note. Importing the file again brings the rest, since the first ones exist by then. Reactions are compared as sets, so an `overwrite` import reports no update for the same reactions stored in another order.
 
 ### D5. Guest replies through a task page
 
-A guest's reply (`guest_name`, `page_id`, `task-pages` D4) is authored by the page's publisher. The server accepts `page_id` from the importer only when it names a task page of that task the account published. If that page is not there, the server would refuse `page_id` and `guest_name` but keep the body, and the guest's words would read as the importer's own. So a guest reply is imported only when its page is one of the account's pages for the same task (read from `task_pages` while planning); otherwise it is skipped and counted with the other people's comments.
+A guest's reply (`guest_name`, `page_id`, `task-pages` D4) is authored by the page's publisher. The server accepts `page_id` from the importer only when it names a task page of that task the account published. If that page is not there, the server would refuse `page_id` and `guest_name` but keep the body, and the guest's words would read as the importer's own. So a guest reply is imported only when its page is one of the account's pages for the same task (read from `task_pages` while planning); otherwise it is skipped and counted with the other people's comments. A guest reply the account already has is reported as existing, even when its page was unpublished since.
 
 ### D6. Attachments on comments
 

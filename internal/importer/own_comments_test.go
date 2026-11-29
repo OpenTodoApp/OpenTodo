@@ -164,30 +164,122 @@ func TestOwnExportGuestReplies(t *testing.T) {
 	if len(list) != 1 || str(list[0], "id") != "g-kept" || str(list[0], "guest_name") != "Ann" || str(list[0], "page_id") != "pg1" {
 		t.Fatalf("comments = %v", list)
 	}
+	// Unpublished since: the reply the account has is reported as existing.
+	if _, err := h.db.Exec(`DELETE FROM task_pages WHERE id = 'pg1'`); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := h.svc.Preview(context.Background(), h.uid, []byte(file), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range plan.Rows {
+		if r.SourceID == "g-kept" && (r.Outcome != OutcomeSkip || r.Reason != ReasonExists) {
+			t.Fatalf("g-kept = %+v", r)
+		}
+	}
 }
 
+// Past MaxComments the rest wait for a second import; a reply whose parent is
+// among them keeps its parent_id, so the thread is whole once the parent comes.
 func TestOwnExportCommentCap(t *testing.T) {
 	h := newHarness(t)
 	var b strings.Builder
 	b.WriteString(`{"format": "opentodo-export", "version": 1, "userId": "u1",
   "tasks": [{"id": "t1", "title": "Busy", "priority": 4, "position": 1, "created_at": 5, "labels": []}], "comments": [`)
+	fmt.Fprintf(&b, `{"id": "r", "task_id": "t1", "author_id": "u1", "body": "reply", "mentions": [], "parent_id": "c%d", "created_at": 1}`, MaxComments)
 	for i := 0; i <= MaxComments; i++ {
-		if i > 0 {
-			b.WriteString(",")
-		}
-		fmt.Fprintf(&b, `{"id": "c%d", "task_id": "t1", "author_id": "u1", "body": "n", "mentions": [], "created_at": %d}`, i, i)
+		fmt.Fprintf(&b, `,{"id": "c%d", "task_id": "t1", "author_id": "u1", "body": "n", "mentions": [], "created_at": %d}`, i, i)
 	}
 	b.WriteString(`]}`)
 	plan, err := h.svc.Preview(context.Background(), h.uid, []byte(b.String()), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Totals.Comments != MaxComments || !reflect.DeepEqual(plan.Notes, []string{"1 comment not imported, as an import creates at most 5,000 comments: import the file again for the rest"}) {
+	if plan.Totals.Comments != MaxComments || !reflect.DeepEqual(plan.Notes, []string{
+		"5000 comments imported, 0 by other people not imported",
+		"2 comments not imported, as an import creates at most 5,000 comments: import the file again for the rest",
+	}) {
 		t.Fatalf("totals = %+v notes = %v", plan.Totals, plan.Notes)
 	}
 	for _, r := range plan.Rows {
-		if r.SourceID == fmt.Sprintf("c%d", MaxComments) && (r.Outcome != OutcomeSkip || r.Reason != ReasonCommentCap) {
-			t.Fatalf("last comment = %+v", r)
+		if (r.SourceID == fmt.Sprintf("c%d", MaxComments) || r.SourceID == fmt.Sprintf("c%d", MaxComments-1)) && (r.Outcome != OutcomeSkip || r.Reason != ReasonCommentCap) {
+			t.Fatalf("capped comment = %+v", r)
+		}
+	}
+	found := false
+	for _, c := range plan.changes {
+		if c.id == "r" {
+			found = true
+			if str(opsync.Entity{"p": c.value("parent_id")}, "p") != fmt.Sprintf("c%d", MaxComments) {
+				t.Fatalf("reply parent = %s", c.value("parent_id"))
+			}
+		}
+	}
+	if !found {
+		t.Fatal("the reply is not created")
+	}
+}
+
+// A viewer of a shared project writes their own comments back; mentions keep
+// only the project's current members, as for any comment.
+func TestOwnExportCommentsSharedProject(t *testing.T) {
+	h := newHarness(t)
+	for _, id := range []string{"u-owner", "u-bob", "u-gone"} {
+		h.addUser(id)
+	}
+	h.applyAs("u-owner", "dev", 1, "project", "p-s", map[string]any{"name": "Trip", "created_at": 1})
+	h.applyAs("u-owner", "dev", 2, "task", "t-s", map[string]any{"title": "Flights", "project_id": "p-s", "created_at": 2})
+	ctx := context.Background()
+	if _, err := h.sync.AddMember(ctx, "u-owner", "p-s", "u1", opsync.RoleViewer); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.sync.AddMember(ctx, "u-owner", "p-s", "u-bob", opsync.RoleEditor); err != nil {
+		t.Fatal(err)
+	}
+	const file = `{"format": "opentodo-export", "version": 1, "userId": "u1", "tasks": [],
+  "comments": [
+    {"id": "cs1", "task_id": "t-s", "author_id": "u1", "body": "Ask @Bob and @Gone", "mentions": ["u-bob", "u-gone", "u-bob"], "parent_id": null, "created_at": 3},
+    {"id": "cs2", "task_id": "t-s", "author_id": "u-owner", "body": "Booked", "mentions": [], "parent_id": null, "created_at": 4}
+  ]}`
+	plan, err := h.svc.Preview(ctx, h.uid, []byte(file), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(plan.Notes, []string{"1 comment imported, 1 by another person not imported"}) {
+		t.Fatalf("notes = %v", plan.Notes)
+	}
+	job := h.run(file, Options{})
+	if job.Status != StatusDone || job.Totals.Refused != 0 {
+		t.Fatalf("job = %+v", job)
+	}
+	list := h.list("comment", false)
+	if len(list) != 1 || str(list[0], "id") != "cs1" || string(list[0]["mentions"]) != `["u-bob"]` {
+		t.Fatalf("comments = %v", list)
+	}
+	// The owner sees it in the project too.
+	if c, err := h.sync.Get(ctx, "u-owner", "comment", "cs1"); err != nil || c == nil || str(c, "author_id") != "u1" {
+		t.Fatalf("owner's view = %v %v", c, err)
+	}
+}
+
+// Reactions stored in another order are no update on an overwrite import.
+func TestOwnExportCommentReactionsOrder(t *testing.T) {
+	h := newHarness(t)
+	const file = `{"format": "opentodo-export", "version": 1, "userId": "u1",
+  "tasks": [{"id": "t1", "title": "Plan trip", "priority": 4, "position": 1, "created_at": 5, "labels": []}],
+  "comments": [{"id": "c1", "task_id": "t1", "author_id": "u1", "body": "ok", "mentions": [], "parent_id": null, "created_at": 11, "edited_at": null, "deleted_at": null,
+    "reactions": {"thumbs_up": ["u1"], "eyes": ["u1"]}, "my_reactions": ["thumbs_up", "eyes"]}]}`
+	if job := h.run(file, Options{}); job.Status != StatusDone {
+		t.Fatalf("job = %+v", job)
+	}
+	h.write("dev", 9_000_000_000_000, "comment", "c1", map[string]any{"reactions.u1": []string{"eyes", "thumbs_up"}})
+	plan, err := h.svc.Preview(context.Background(), h.uid, []byte(file), Options{Existing: "overwrite"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range plan.Rows {
+		if r.SourceID == "c1" && (r.Outcome != OutcomeSkip || r.Reason != ReasonUnchanged) {
+			t.Fatalf("c1 = %+v", r)
 		}
 	}
 }

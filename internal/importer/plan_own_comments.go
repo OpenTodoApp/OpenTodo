@@ -27,6 +27,7 @@ const ReasonCommentCap = "over the 5,000 comments an import creates"
 func (pl *planner) planOwnComments(rows []Row, fileTasks map[string]bool) map[string]bool {
 	pl.ownComments = map[string]string{}
 	capped := map[string]bool{}
+	pl.cappedComments = capped
 	for _, row := range rows {
 		if row.Kind != KindComment || row.Err != "" || pl.ownCommentSkip(row, fileTasks) != "" || pl.byKind[KindComment][row.SourceID] != nil {
 			continue
@@ -48,7 +49,10 @@ func (pl *planner) ownCommentSkip(row Row, fileTasks map[string]bool) string {
 	if str(e, "author_id") != pl.st.UserID {
 		return ReasonForeignComment
 	}
-	if !opsync.IsNull(e["guest_name"]) || !opsync.IsNull(e["page_id"]) {
+	// A guest reply the account already has is reported as existing, even when
+	// its page was unpublished since.
+	exists := pl.byKind[KindComment][row.SourceID] != nil
+	if !exists && (!opsync.IsNull(e["guest_name"]) || !opsync.IsNull(e["page_id"])) {
 		// A guest's words: only with the account's page, which says whose they are.
 		if page := str(e, "page_id"); page == "" || pl.st.TaskPages[page] != task {
 			return ReasonForeignComment
@@ -62,7 +66,9 @@ func (pl *planner) ownCommentSkip(row Row, fileTasks map[string]bool) string {
 
 // ownComment adapts an own comment's fields: a reply whose parent does not come
 // back is top-level (D3), and only the importing account's reactions are kept,
-// from the export's folded `reactions` (D2).
+// from the export's folded `reactions` (D2). A reply whose parent is past
+// MaxComments keeps it: importing the file again brings the parent, and the
+// thread with it (D4).
 func (pl *planner) ownComment(row Row, fields []field) []field {
 	out := fields[:0]
 	own := false
@@ -75,26 +81,46 @@ func (pl *planner) ownComment(row Row, fields []field) []field {
 		}
 		if f.name == "parent_id" {
 			var parent string
-			if json.Unmarshal(f.value, &parent) == nil && parent != "" && !pl.commentBack(parent) {
+			if json.Unmarshal(f.value, &parent) == nil && parent != "" && !pl.commentBack(parent) && !pl.cappedComments[parent] {
 				f.value = json.RawMessage("null")
 			}
 		}
 		out = append(out, f)
 	}
 	var folded map[string][]string
-	if own || json.Unmarshal(row.Entity["reactions"], &folded) != nil {
-		return out
-	}
-	var mine []string
-	for _, name := range opsync.ReactionNames {
-		if slices.Contains(folded[name], pl.st.UserID) {
-			mine = append(mine, name)
+	if !own && json.Unmarshal(row.Entity["reactions"], &folded) == nil {
+		var mine []string
+		for _, name := range opsync.ReactionNames {
+			if slices.Contains(folded[name], pl.st.UserID) {
+				mine = append(mine, name)
+			}
+		}
+		if len(mine) > 0 {
+			out = append(out, field{opsync.ReactionPrefix + pl.st.UserID, raw(mine)})
 		}
 	}
-	if len(mine) > 0 {
-		out = append(out, field{opsync.ReactionPrefix + pl.st.UserID, raw(mine)})
+	// The same reactions in another order are no change (an overwrite import
+	// reports no update for them).
+	key := opsync.ReactionPrefix + pl.st.UserID
+	if stored := pl.byKind[KindComment][row.SourceID][key]; stored != nil {
+		for i := range out {
+			if out[i].name == key && sameNames(out[i].value, stored) {
+				out[i].value = stored
+			}
+		}
 	}
 	return out
+}
+
+// sameNames says whether two JSON lists of names hold the same names.
+func sameNames(a, b json.RawMessage) bool {
+	var x, y []string
+	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
+		return false
+	}
+	slices.Sort(x)
+	slices.Sort(y)
+	return slices.Equal(slices.Compact(x), slices.Compact(y))
 }
 
 // commentBack says whether comment id exists after the import: the plan
@@ -119,11 +145,11 @@ func (pl *planner) keepsComment(id, task string) bool {
 }
 
 // ownCommentsNote is the file-level note on an own export's comments: how many
-// come back and how many by other people do not, and how many wait for a second
+// come back and how many by other people do not (both, whenever either is), and how many wait for a second
 // import past MaxComments.
 func (pl *planner) ownCommentsNote(imported int) []string {
 	var notes []string
-	if n := pl.foreignComments; n > 0 {
+	if n := pl.foreignComments; n > 0 || imported > 0 {
 		notes = append(notes, fmt.Sprintf("%d %s imported, %d by %s not imported", imported, plural(imported, "comment", "comments"), n, plural(n, "another person", "other people")))
 	}
 	if capped := pl.ownCapped; capped > 0 {

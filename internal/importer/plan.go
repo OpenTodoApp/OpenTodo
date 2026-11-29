@@ -277,6 +277,7 @@ type planner struct {
 	// each comment the plan creates; foreignComments counts the live comments of
 	// other people it skips.
 	ownComments                map[string]string
+	cappedComments             map[string]bool // own comments past MaxComments
 	foreignComments, ownCapped int
 
 	// createdBySource maps a project row's source id to the id of the project this
