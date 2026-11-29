@@ -6,7 +6,7 @@
 // a token at the end of the line, a Notes tool that opens the notes field
 // (quick-add-notes D2), and the send button. The buttons never take focus from the
 // fields, so the keyboard stays up.
-import { logicalToday, quickChoices } from '../../lib/dates'
+import { distinctChoices, logicalToday, quickChoices } from '../../lib/dates'
 import { findLabel, type Chip, type LabelRef, type ProjectRef } from '../../lib/nlp'
 import type { Due } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -53,7 +53,7 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
   const set = new Set(chips.map((c) => fieldOf(c.kind)))
   const placeholders = (['project', 'label'] as const).filter((k) => !set.has(k))
   const { resolved } = useDateTimeFormat()
-  const dates = date && !set.has('when') ? quickChoices('due', logicalToday(), resolved).filter((c) => DATE_CHIPS.has(c.id)) : []
+  const dates = date && !set.has('when') ? distinctChoices(quickChoices('due', logicalToday(), resolved).filter((c) => DATE_CHIPS.has(c.id))) : []
   return (
     <div data-quick-add-sheet-bar>
       {date?.open && <LineDatePicker id={date.id} due={date.due} onPick={date.pick} onKeyDown={date.escape} />}
