@@ -2,8 +2,8 @@
 // compact mode; the detail wraps beside it when expanded and, in the icon rail, is
 // announced and shown in a toast on tap; other states keep the quiet pill.
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useSyncExternalStore } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, useSyncExternalStore } from 'react'
 import { render, waitFor } from '../ui/test-utils'
 
 let status = {
@@ -27,7 +27,7 @@ vi.mock('../lib/sync', async (importOriginal) => {
     requestSync: () => {},
   }
 })
-const { SyncStatus, syncStale, STALE_SYNC_MS } = await import('./SyncStatus')
+const { SyncStatus, syncStale, STALE_SYNC_MS, PENDING_GRACE_MS } = await import('./SyncStatus')
 const { ToastActionHost: Toast } = await import('./ToastActionHost')
 const { bulkToast, hideActionToast, hideBulkToast, showBulkToast } = await import('./bulk/toastStore')
 
@@ -114,12 +114,54 @@ describe('SyncStatus while a routine sync runs', () => {
     }
     expect(button().querySelector('.animate-pulse')).toBeTruthy()
     expect(button().getAttribute('aria-label')).toMatch(/^Syncing…/)
-    // With changes pending the words stay "1 pending" through the sync and after it.
+    await r.unmount()
+  })
+})
+
+// sync-pending-grace (#1941): an edit publishes one pending change and uploads a moment later;
+// the words wait PENDING_GRACE_MS, so quick uploads keep the quiet dot and waiting changes are named.
+describe('SyncStatus while changes are pending online', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }) })
+  afterEach(() => { vi.useRealTimers() })
+  const button = () => document.querySelector<HTMLElement>('[data-sync-status]')!
+  const set = (patch: Partial<typeof status>) => act(() => setState(patch))
+  const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+
+  it('an edit that uploads within the grace keeps the quiet dot, with "1 pending" in its name', async () => {
+    const r = await render(<SyncStatus />)
+    for (let edit = 0; edit < 5; edit++) {
+      set({ state: 'syncing', pending: 1, lastSyncedAt: Date.now() })
+      expect(button().textContent).toBe('')
+      expect(button().getAttribute('aria-label')).toMatch(/^1 pending/)
+      advance(PENDING_GRACE_MS - 1_000)
+      expect(button().textContent).toBe('')
+      set({ state: 'idle', pending: 0, lastSyncedAt: Date.now() })
+      expect(button().textContent).toBe('')
+      // The grace starts again with the next edit, not from the first one.
+      advance(2_000)
+    }
+    await r.unmount()
+  })
+
+  it('changes still waiting after the grace show "1 pending" and keep it through each sync', async () => {
+    const r = await render(<SyncStatus />)
+    set({ state: 'syncing', pending: 1, lastSyncedAt: Date.now() })
+    expect(button().textContent).toBe('')
+    advance(PENDING_GRACE_MS)
+    expect(button().textContent).toBe('1 pending')
     for (const state of ['idle', 'syncing', 'idle']) {
-      setState({ state, pending: 1 })
-      await waitFor(() => button().dataset.syncStatus === state, `${state} with a pending change`)
+      set({ state, pending: 1 })
       expect(button().textContent).toBe('1 pending')
     }
+    set({ state: 'idle', pending: 0 })
+    expect(button().textContent).toBe('')
+    await r.unmount()
+  })
+
+  it('offline with changes pending names them at once', async () => {
+    const r = await render(<SyncStatus />)
+    set({ state: 'offline', pending: 2 })
+    expect(button().textContent).toBe('Offline · 2 pending')
     await r.unmount()
   })
 })
@@ -129,8 +171,11 @@ describe('SyncStatus words on touch', () => {
   const words = () => document.querySelector('[data-sync-status] .ui-whole')
 
   it('a running sync with a change pending keeps "1 pending" on touch too', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const r = await render(<SyncStatus />)
-    setState({ state: 'syncing', pending: 1 })
+    act(() => setState({ state: 'syncing', pending: 1 }))
+    act(() => { vi.advanceTimersByTime(PENDING_GRACE_MS) })
+    vi.useRealTimers()
     await waitFor(() => words() !== null, 'the words')
     expect(words()!.textContent).toBe('1 pending')
     expect(words()!.className).not.toContain('pointer-coarse:hidden')
