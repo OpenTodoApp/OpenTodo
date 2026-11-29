@@ -2,13 +2,13 @@
 // can take their data away"): on a hosted service the owner downloads the whole
 // server as one backup archive, the format `opentodo restore` reads, so moving
 // to a self-hosted server takes one download.
-import { useState } from 'react'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
 import { Button, Notice, SettingRow, SettingsSection } from '../ui'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 
 export function ServerArchiveView({ online, busy, error, onDownload }: {
   online: boolean
@@ -34,19 +34,10 @@ export function archiveErrorMessage(err: unknown): string {
 
 export function ServerArchivePanel() {
   const online = useOnline()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  async function download() {
-    setBusy(true)
-    setError(null)
-    try {
-      const { blob, filename } = await api.downloadServerArchive()
-      await (await import('../lib/saveFile')).saveFile(blob, filename)
-    } catch (err) {
-      setError(archiveErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, error, run } = useAction({ describe: archiveErrorMessage })
+  const download = () => run(async () => {
+    const { blob, filename } = await api.downloadServerArchive()
+    await (await import('../lib/saveFile')).saveFile(blob, filename)
+  })
   return <ServerArchiveView online={online} busy={busy} error={error} onDownload={() => void download()} />
 }

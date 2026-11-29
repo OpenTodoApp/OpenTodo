@@ -8,6 +8,7 @@ import { formatInstant } from '../../lib/dates'
 import { useEncryption } from '../../lib/e2ee'
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { onRelayChange, relaySnapshot, routinesOptIn, routinesOptOut, type RecentRoutineRun, type RelayDevice } from '../../lib/relay'
 import { rowCopy } from '../../lib/settingsCopy'
 import { Badge, Button, Notice, SettingRow, StatusIndicator, Switch } from '../../ui'
@@ -100,13 +101,8 @@ export function RoutinesDeviceSettings() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, refresh] = useRoutineDevices(relay.routines)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const act = (p: Promise<void>) => {
-    setBusy(true)
-    setError(null)
-    void p.then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const { busy, error, run } = useAction({ describe: messageOf })
+  const act = (p: Promise<void>) => void run(() => p.then(refresh))
   return (
     <RoutinesDeviceView unlocked={enc.unlocked} on={relay.routines} connected={relay.connected} running={relay.running?.name ?? null}
       devices={devices} recent={relay.routineRecent} busy={busy} error={error}
@@ -147,12 +143,7 @@ export function EncryptedRoutineNote() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, refresh] = useRoutineDevices(relay.routines)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const onTurnOn = () => {
-    setBusy(true)
-    setError(null)
-    void routinesOptIn().then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const { busy, error, run } = useAction({ describe: messageOf })
+  const onTurnOn = () => void run(() => routinesOptIn().then(refresh))
   return <EncryptedRoutineNoteView on={relay.routines} devices={devices} unlocked={enc.unlocked} busy={busy} error={error} onTurnOn={onTurnOn} />
 }

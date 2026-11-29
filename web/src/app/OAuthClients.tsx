@@ -6,6 +6,7 @@ import { describeAssistantsError, oauthClientApp, type McpOAuthClient, type McpO
 import { t } from '../lib/i18n'
 import { copyText } from '../lib/clipboard'
 import { rowCopy } from '../lib/settingsCopy'
+import { useAction } from '../lib/useAction'
 
 /** The App choice for a custom redirect address. */
 const CUSTOM = 'custom'
@@ -26,8 +27,7 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
   const [name, setName] = useState('')
   const [scope, setScope] = useState<'read' | 'agent'>('read')
   const [created, setCreated] = useState<{ client: McpOAuthClient; secret: string } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: describeAssistantsError })
   const [copied, setCopied] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -39,7 +39,7 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
     } catch (err) {
       if (!isNetworkError(err)) setError(describeAssistantsError(err))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     void load()
   }, [load])
@@ -55,33 +55,18 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
     // A platform's addresses, or the one exact address typed; before the list
     // has loaded, the server's default (Google's preset).
     const target: McpOAuthTarget | undefined = custom ? { redirect_uris: [address] } : platform ? { platform: platform.id } : undefined
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await api.createMcpOAuthClient(name.trim() || platform?.name || '', scope, target)
-      setCreated(res)
+    await run(async () => {
+      setCreated(await api.createMcpOAuthClient(name.trim() || platform?.name || '', scope, target))
       setName('')
       setRedirect('')
       await load()
-    } catch (err) {
-      setError(describeAssistantsError(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
-  const remove = async (id: string) => {
-    setBusy(true)
-    setError(null)
-    try {
-      await api.deleteMcpOAuthClient(id)
-      if (created?.client.id === id) setCreated(null)
-      await load()
-    } catch (err) {
-      setError(describeAssistantsError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const remove = (id: string) => run(async () => {
+    await api.deleteMcpOAuthClient(id)
+    if (created?.client.id === id) setCreated(null)
+    await load()
+  })
   const copy = (what: string, text: string) => {
     copyText(text).then(
       () => setCopied(what),
