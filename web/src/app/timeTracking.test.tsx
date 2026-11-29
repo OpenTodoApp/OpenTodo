@@ -18,6 +18,7 @@ import { TaskRow } from './TaskRow'
 import { TrackingIndicator, TrackingPill } from './TrackingIndicator'
 import { navigate } from './router'
 import { breakSession, pauseSession, startSession } from '../lib/focus/session'
+import { BreakReminder } from './focus/BreakReminder'
 import { readFocus, writeFocus } from '../lib/focus/state'
 import { FOCUS_DEFAULTS } from '../lib/focus/prefs'
 import { TriageView } from './TriageView'
@@ -271,7 +272,7 @@ describe('a Focus break in the running indicator (focus-break-visible)', () => {
     return id
   }
 
-  it('Break elsewhere: the footer pill reads Break 4:32, named for Focus, and its body opens the Focus screen', async () => {
+  it('Break elsewhere: the footer pill reads Break 4:32, named for Focus in minutes, and its body opens the Focus screen', async () => {
     navigate({ view: 'today' }, { replace: true })
     await onBreak()
     const r = await render(<TrackingIndicator />)
@@ -279,7 +280,8 @@ describe('a Focus break in the running indicator (focus-break-visible)', () => {
     expect(visibleText(r.container.querySelector('[data-break-text]')!)).toBe('Break 4:32')
     expect(r.container.querySelector('[data-tracking-indicator]')).toBeNull()
     const open = r.container.querySelector<HTMLButtonElement>('[data-break-open]')!
-    expect(open.getAttribute('aria-label')).toBe('Go to Focus: Break 4:32')
+    // The name changes once a minute; the ticking seconds are only in the hidden text.
+    expect(open.getAttribute('aria-label')).toBe('Go to Focus: Break · 5 min')
     expect(r.container.querySelector('[data-break-end]')!.getAttribute('aria-label')).toBe('End the break')
     await click(open)
     await waitFor(() => location.pathname === '/focus', 'the Focus screen')
@@ -308,7 +310,7 @@ describe('a Focus break in the running indicator (focus-break-visible)', () => {
     const r = await render(<TrackingIndicator collapsed />)
     await waitFor(() => !!r.container.querySelector('[data-break-open]'), 'the rail control')
     expect(visibleText(r.container.querySelector('[data-break-text]')!)).toBe('4:32')
-    expect(r.container.querySelector('[data-break-open]')!.getAttribute('aria-label')).toBe('Break 4:32')
+    expect(r.container.querySelector('[data-break-open]')!.getAttribute('aria-label')).toBe('Focus')
     await click(r.container.querySelector('[data-break-open]')!)
     const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
     await waitFor(() => items().some((x) => x.textContent?.includes('End the break')), 'the menu')
@@ -325,10 +327,39 @@ describe('a Focus break in the running indicator (focus-break-visible)', () => {
     await waitFor(() => !!r.container.querySelector('[data-break-pill]'), 'the bar pill')
     const pill = r.container.querySelector<HTMLButtonElement>('[data-break-pill]')!
     expect(visibleText(pill)).toBe('Break 4:32')
-    expect(pill.getAttribute('aria-label')).toBe('Go to Focus: Break 4:32')
+    expect(pill.getAttribute('aria-label')).toBe('Go to Focus: Break · 5 min')
     await click(pill)
     await waitFor(() => location.pathname === '/focus', 'the Focus screen')
     expect(document.querySelector('[data-testid="tracking-sheet"]')).toBeNull()
+  })
+
+  it('A break that runs out on another screen: the pill goes, and nothing starts on its own', async () => {
+    navigate({ view: 'today' }, { replace: true })
+    await onBreak()
+    const r = await render(<><BreakReminder /><TrackingIndicator /></>)
+    await waitFor(() => visibleText(r.container.querySelector('[data-break-text]') ?? document.body) === 'Break 4:32', 'the break pill')
+    vi.setSystemTime(NOW.getTime() + 5 * 60000)
+    window.dispatchEvent(new Event('focus'))
+    await waitFor(() => !r.container.querySelector('[data-break-pill]'), 'the pill goes')
+    const s = (await readFocus())!
+    expect(s.phase).toBe('done')
+    expect(s.ended?.kind).toBe('break')
+    expect(r.container.querySelector('[data-tracking-indicator]')).toBeNull()
+  })
+
+  it('A paused break: the pill reads Break paused 4:32 and holds still', async () => {
+    navigate({ view: 'today' }, { replace: true })
+    await onBreak()
+    await pauseSession(NOW.getTime())
+    const r = await render(<TrackingIndicator />)
+    await waitFor(() => !!r.container.querySelector('[data-break-text]'), 'the break pill')
+    expect(visibleText(r.container.querySelector('[data-break-text]')!)).toBe('Break paused 4:32')
+    expect(r.container.querySelector('[data-break-open]')!.getAttribute('aria-label')).toBe('Go to Focus: Break · 5 min · Paused')
+    vi.setSystemTime(NOW.getTime() + 2 * 60000)
+    window.dispatchEvent(new Event('focus'))
+    // eslint-disable-next-line test-hygiene/no-fixed-wait -- a paused break shows no change; give a wrong tick time to show
+    await flush(60)
+    expect(visibleText(r.container.querySelector('[data-break-text]')!)).toBe('Break paused 4:32')
   })
 
   it('A tracked entry during the break keeps its own pill', async () => {

@@ -2735,6 +2735,9 @@
     "web/src/app/focus/useFocusTimer.ts",
     "web/src/lib/focus/timer.ts"
   ],
+  "Break paused {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
   "Break reminder": [
     "web/src/app/focus/BreakReminder.tsx",
     "web/src/app/focus/FocusSettings.tsx",
@@ -2747,6 +2750,7 @@
     "web/src/app/TrackingIndicator.tsx"
   ],
   "Break · {n} min": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx"
   ],
   "Brief me": [
@@ -13640,6 +13644,7 @@
     "web/src/app/away/AwayDialog.tsx"
   ],
   "Paused": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx",

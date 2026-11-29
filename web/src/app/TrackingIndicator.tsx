@@ -14,7 +14,7 @@ import { useTask } from '../lib/localData'
 import { useFocusPrefs } from '../lib/focus/prefs'
 import { breakSession } from '../lib/focus/session'
 import { useFocusState } from '../lib/focus/state'
-import { clockText, isRunning, remaining, type FocusState } from '../lib/focus/timer'
+import { breakMinutes, clockText, isRunning, remaining, type FocusState } from '../lib/focus/timer'
 import { keysOf } from '../lib/shortcuts'
 import { elapsedText, minutesOf, spokenMinutes } from '../lib/time'
 import { stopTracking, useMinuteNow, useRunningEntry } from '../lib/timeEntries'
@@ -22,7 +22,7 @@ import type { TimeEntry } from '../lib/types'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { openTaskPanel } from './panel'
-import { navigate, useRoute } from './router'
+import { navigate, useRoute, type Route } from './router'
 import { useFocusClock } from './focus/useFocusTimer'
 
 /** After this many minutes the elapsed time takes the caution tone (a forgotten entry). */
@@ -121,17 +121,27 @@ export function RunningPill({ running: r, collapsed = false }: { running: Runnin
  * way, no entry runs (a tracked entry keeps its pill) and the Focus screen, which
  * shows the break itself, is not the current one.
  */
-export function useBreakShown(running: Running | null): FocusState | null {
+export function useBreakShown(running: Running | null, route: Route): FocusState | null {
   const s = useFocusState()
-  const focusScreen = useRoute().view === 'focus'
-  return !running && s?.phase === 'break' && !focusScreen ? s : null
+  return !running && s?.phase === 'break' && route.view !== 'focus' ? s : null
 }
 
-/** The break's time left as "Break 4:32", ticking every second while it runs; only the pill re-renders per tick. */
-function useBreakText(s: FocusState): { time: string; text: string } {
+/**
+ * The break's time left: the visible "Break 4:32" ("Break paused 4:32" while paused),
+ * ticking every second while it runs, and the accessible name in minutes ("Go to
+ * Focus: Break · 5 min"), which changes at most once a minute. Only the pill
+ * re-renders per tick.
+ */
+function useBreakText(s: FocusState): { time: string; text: string; name: string } {
   const now = useFocusClock(isRunning(s))
   const time = clockText(remaining(s, now) ?? 0)
-  return { time, text: t('Break {time}', { time }) }
+  const paused = !isRunning(s)
+  const minutes = t('Break · {n} min', { n: breakMinutes(s, now) })
+  return {
+    time,
+    text: paused ? t('Break paused {time}', { time }) : t('Break {time}', { time }),
+    name: t('Go to Focus: {text}', { text: paused ? [minutes, t('Paused')].join(' · ') : minutes }),
+  }
 }
 
 const goToFocus = () => navigate({ view: 'focus' })
@@ -144,12 +154,13 @@ const goToFocus = () => navigate({ view: 'focus' })
  */
 export function BreakPill({ session, collapsed = false }: { session: FocusState; collapsed?: boolean }) {
   const prefs = useFocusPrefs()
-  const { time, text } = useBreakText(session)
+  const { time, text, name } = useBreakText(session)
   const end = () => act(breakSession(prefs))
   if (collapsed) {
     return (
       <div data-break-pill className="w-full">
-        <Menu kind="menu" label={text} title={text} tip={text} tipSide="right" align="start" width="sm:w-56"
+        {/* A stable name: the ticking time stays in the hidden text. */}
+        <Menu kind="menu" label={t('Focus')} title={t('Focus')} tip={t('Focus')} tipSide="right" align="start" width="sm:w-56"
           triggerProps={{ 'data-break-open': true }}
           triggerClassName="flex min-h-8 w-full items-center justify-center rounded-full bg-accent-soft px-1 text-hint font-semibold tabular-nums text-strong max-md:min-h-11"
           trigger={<span aria-hidden="true" data-break-text>{time}</span>}>
@@ -161,7 +172,7 @@ export function BreakPill({ session, collapsed = false }: { session: FocusState;
   }
   return (
     <div role="group" aria-label={t('Focus')} data-break-pill className="flex min-w-0 flex-1 items-center rounded-full bg-accent-soft">
-      <button type="button" aria-label={t('Go to Focus: {text}', { text })} onClick={goToFocus} data-break-open
+      <button type="button" aria-label={name} onClick={goToFocus} data-break-open
         className="flex min-h-8 min-w-0 flex-1 items-center rounded-full py-1 ps-2.5 text-start text-meta max-md:min-h-11">
         <span aria-hidden="true" className="min-w-0 truncate font-semibold tabular-nums text-on-accent-soft" data-break-text>{text}</span>
       </button>
@@ -172,9 +183,9 @@ export function BreakPill({ session, collapsed = false }: { session: FocusState;
 
 /** The phone bar's pill during a Focus break: the same control, "Break 4:32", opening the Focus screen, which holds End the break. */
 function BreakBarPill({ session }: { session: FocusState }) {
-  const { text } = useBreakText(session)
+  const { text, name } = useBreakText(session)
   return (
-    <button type="button" aria-label={t('Go to Focus: {text}', { text })} onClick={goToFocus} data-tracking-pill data-break-pill
+    <button type="button" aria-label={name} onClick={goToFocus} data-tracking-pill data-break-pill
       className="touch-target inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-meta font-medium tabular-nums text-on-accent-soft">
       <Icon name="timer" size="xs" />
       <span aria-hidden="true">{text}</span>
@@ -185,14 +196,14 @@ function BreakBarPill({ session }: { session: FocusState }) {
 /** The announcer and the pill together, for a footer that does not need the running entry itself. */
 export function TrackingIndicator({ collapsed = false }: { collapsed?: boolean }) {
   const r = useRunning()
-  const resting = useBreakShown(r)
+  const resting = useBreakShown(r, useRoute())
   return <><TrackingAnnouncer running={r} />{r && <RunningPill running={r} collapsed={collapsed} />}{resting && <BreakPill session={resting} collapsed={collapsed} />}</>
 }
 
 /** The phone bar's pill (below 768 px): the elapsed time, opening a sheet with the title, Open and Stop, or the Focus screen for a Focus session's entry or break. */
 export function TrackingPill() {
   const r = useRunning()
-  const resting = useBreakShown(r)
+  const resting = useBreakShown(r, useRoute())
   const [open, setOpen] = useState(false)
   useEffect(() => { if (!r) setOpen(false) }, [r])
   return (

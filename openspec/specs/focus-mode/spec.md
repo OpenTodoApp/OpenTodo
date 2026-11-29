@@ -10,8 +10,8 @@ The app SHALL offer a Focus screen at `/focus` and `/focus/<task id>`, reachable
 1. the task's project, small and muted;
 2. its title, large, clamped to three lines with the whole title in its accessible name;
 3. its next open subtask as one line that can be ticked, when it has one;
-4. a large timer;
-5. one state line naming the mode where it matters, the phase and the cycle position;
+4. a large timer (during a break, "Break · N min" in its place, as "Break in sight" says);
+5. one state line naming the mode where it matters, the phase and the cycle position (none while a break runs);
 6. the session's controls.
 
 The notes and the full subtask checklist SHALL be behind one "Notes and subtasks" disclosure under the controls, closed by default, its state remembered on the device only. There SHALL be no task list, no card around the timer and no printed shortcut line on screen (unless the user's "Show shortcut hints" preference is on). It reads local rows only, works offline, and follows changes to the task from other devices as they sync. No op is written for showing it.
@@ -526,7 +526,7 @@ A person SHALL have one Focus session across their devices. Its shared state (th
 ### Requirement: Break in sight
 While a break runs, the Focus screen SHALL show it in place of the timer's digits as "Break · N min": the minutes left, rounded up and without seconds, so it changes once a minute and never reads 0 while the break runs. It SHALL NOT be hidden from assistive technology, and the announcements of "Accessible timer" are unchanged. A paused break SHALL show the same line with "Paused" under it.
 
-On every other screen, while the user's Focus session is on a break (running or paused) and no time entry runs, the running indicator SHALL show the break in the pill a running entry uses: "Break 4:32", the time left in minutes and seconds in tabular figures, ticking every second while the break runs. From 768 px the pill SHALL take the account name's place in the sidebar footer, its body SHALL open the Focus screen with the break, and an "End the break" control inside it SHALL end the break exactly as the Focus screen's End the break does; on the icon rail the pill SHALL show the time alone, with "Go to Focus" and "End the break" in its menu. Below 768 px the bar's pill SHALL read "Break 4:32" and open the Focus screen. The body's and the bar's accessible names SHALL be "Go to Focus" followed by their visible text, and the ticks SHALL never be announced. A running entry keeps its own pill. The Focus screen itself shows no break pill.
+On every other screen, while the user's Focus session is on a break (running or paused) and no time entry runs, the running indicator SHALL show the break in the pill a running entry uses: "Break 4:32", the time left in minutes and seconds in tabular figures, ticking every second while the break runs; a paused break SHALL read "Break paused 4:32" and hold still. From 768 px the pill SHALL take the account name's place in the sidebar footer, its body SHALL open the Focus screen with the break, and an "End the break" control inside it SHALL end the break exactly as the Focus screen's End the break does; on the icon rail the pill SHALL show the time alone, named "Focus", with "Go to Focus" and "End the break" in its menu. Below 768 px the bar's pill SHALL read "Break 4:32" and open the Focus screen. The body's and the bar's accessible names SHALL be "Go to Focus" followed by the break in minutes ("Go to Focus: Break · 5 min", with "· Paused" for a paused break), so no name changes more than once a minute; the seconds are visible only, and the ticks SHALL never be announced. A running entry keeps its own pill. The Focus screen itself shows no break pill.
 
 Ending a break by hand, from the screen or the pill, SHALL show the break's done state ("Break over", with "Start the next session" first) and start nothing on its own. The pill reads the device's Focus session and its clock, works offline, and follows a break started or ended on another device after sync; ending the break writes the session like any other change of it, through the outbox, converging by last-writer-wins.
 
@@ -536,7 +536,7 @@ Ending a break by hand, from the screen or the pill, SHALL show the break's done
 
 #### Scenario: Break elsewhere
 - **WHEN** the break has 4 minutes 32 seconds left and the user is on Today at 1280 px
-- **THEN** the sidebar footer shows the pill "Break 4:32" in the account name's place, named "Go to Focus: Break 4:32", with "End the break" inside it, and activating its body opens the Focus screen with the break, where no pill is shown
+- **THEN** the sidebar footer shows the pill "Break 4:32" in the account name's place, named "Go to Focus: Break · 5 min", with "End the break" inside it, and activating its body opens the Focus screen with the break, where no pill is shown
 
 #### Scenario: End the break from the pill
 - **WHEN** the user activates "End the break" inside the pill on Today
@@ -545,6 +545,14 @@ Ending a break by hand, from the screen or the pill, SHALL show the break's done
 #### Scenario: Break on a phone
 - **WHEN** the same break runs on a 390 px screen and the user taps the bar's "Break 4:32"
 - **THEN** the Focus screen opens with the break and its "End the break" button
+
+#### Scenario: Break runs out elsewhere
+- **WHEN** the break runs out while the user is on Today
+- **THEN** the pill gives way to the account name, and the Focus screen shows "Break over" (or, with "Start the next session automatically" on, the next session, as before)
+
+#### Scenario: Paused break
+- **WHEN** the user pauses the break on the Focus screen and goes to Today
+- **THEN** the stage showed "Break · 5 min" with "Paused" under it and Resume first, and the pill reads "Break paused 4:32" without ticking
 
 #### Scenario: An entry tracked during the break
 - **WHEN** the user starts tracking a task with `y` during the break

@@ -11,7 +11,7 @@ order: 22
 
 <picture><source srcset="images/focus-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/focus-light.webp" alt="The Focus screen: a task of the sample data with its project above it, a large timer at 24:58, Pomodoro · Work · 1 of 4 under it, Pause and Complete, the Next task and Take a break buttons, and Notes and subtasks closed below."></picture>
 
-Focus shows the one task you are working on now, the time left, and the button to start or pause.
+Focus shows the one task you are working on now, the time left, and the button to start or pause. Everything else is in the **⋯** menu or one click away.
 
 ## Open it
 
@@ -30,7 +30,7 @@ Without a task chosen, Focus takes the first open task of **today's focus**, pic
 
 From the top: the project, the title, the next open subtask (tick it there), the timer, and a line such as **Pomodoro · Work · 2 of 4**. Under it: **Start**, **Pause** or **Resume**, **Complete**, and small buttons for the next task and a break. **Notes and subtasks** opens the notes, the due date and the checklist, and stays open on this device.
 
-A break keeps the same screen, quieter: **Break · 4 min** and **End the break**. Elsewhere, the timer pill reads **Break 4:32**, with **End the break**. The **⋯** menu holds the timer, **Change task**, the noise and **Today's sessions**: today's sessions with their length and the total.
+Breaks show **Break · 4 min** and **End the break**; elsewhere the pill shows **Break 4:32**. The **⋯** menu holds the timer, **Change task**, the noise and **Today's sessions**: today's sessions with their length and the total.
 
 ## The three timers
 

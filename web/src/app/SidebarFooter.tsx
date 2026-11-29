@@ -45,7 +45,7 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
   const current = route.view === 'settings' || route.view === 'import' || route.view === 'help'
   const running = useRunning()
   // A Focus break takes the same place while no entry runs (focus-break-visible D2).
-  const resting = useBreakShown(running)
+  const resting = useBreakShown(running, route)
   // The name shows unless the pill has its place; the menu stays named by the person.
   const named = !collapsed && !running && !resting
   return (

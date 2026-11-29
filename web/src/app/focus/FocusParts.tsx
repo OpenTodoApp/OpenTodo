@@ -8,7 +8,7 @@ import { formatDueLong } from '../../lib/dates'
 import { createStoredValue } from '../../lib/deviceStorage'
 import { useProjects } from '../../lib/localData'
 import { COUNTDOWN_BOUNDS, modeName, type FocusMode, type FocusPrefs } from '../../lib/focus/prefs'
-import { clockText, displayMs, inRun, isRunning, remaining, type FocusState } from '../../lib/focus/timer'
+import { breakMinutes, clockText, displayMs, inRun, isRunning, type FocusState } from '../../lib/focus/timer'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Markdown } from '../Markdown'
@@ -40,9 +40,6 @@ export function stateLine(s: FocusState | null, mode: FocusMode, prefs: FocusPre
   if (s.mode === 'countdown') return [name, t('{n} min', { n: Math.round((s.plannedMs ?? s.lengthMinutes * 60_000) / 60_000) })].join(' · ')
   return name
 }
-
-/** A break's minutes left, counted up to the next whole minute, so the calm line reads "Break · 5 min" until the last minute (focus-break-visible D1). */
-export const breakMinutes = (s: FocusState, now: number): number => Math.ceil((remaining(s, now) ?? 0) / 60_000)
 
 /** What ended and what comes next: the done state's line and its one primary step first (focus-redesign D4). */
 export interface DoneAction { key: string; label: string; run: () => void }

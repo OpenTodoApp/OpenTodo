@@ -352,6 +352,21 @@ describe('the stage (focus-redesign)', () => {
     await r.unmount()
   })
 
+  it('A paused break: the same minutes line, "Paused" under it, and Resume first (focus-break-visible)', async () => {
+    await focusList('A')
+    const r = await shell()
+    await waitFor(() => shownTask() === 'A')
+    await key(document.body, ' ')
+    await waitFor(() => !!q('[data-running]'))
+    await key(document.body, 'b')
+    await waitFor(() => q('[data-focus-break-left]')?.textContent === 'Break · 5 min', 'break')
+    await key(document.body, ' ')
+    await waitFor(() => q('[data-focus-phase]')?.textContent === 'Paused', 'paused')
+    expect(q('[data-focus-break-left]')?.textContent).toBe('Break · 5 min')
+    expect(primary().map((b) => b.textContent)).toEqual(['Resume'])
+    await r.unmount()
+  })
+
   it('End the break on the stage: the break\'s done state follows and no session starts on its own (focus-break-visible)', async () => {
     await focusList('A')
     const r = await shell()
