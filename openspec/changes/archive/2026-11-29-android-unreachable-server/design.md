@@ -1,17 +1,21 @@
 # Design
 
-## D1. A deadline on the page, not a reachability probe
+## D1. A deadline on the page under the launch screen, not a reachability probe
 
-The web view has no connect timeout of its own; Android's TCP gives up on an address that drops packets after about two minutes. The shell already sees every request of the server's origin in `shouldInterceptRequest`, so a page (a main-frame request) that goes to the network gets a ticket (`AnswerWatch`). Anything that comes back voids it: the page becoming visible (`onPageCommitVisible`), its load finishing, a redirect, an error or a certificate failure, and so does a newer page. A ticket still due at the deadline means the server never answered: the shell stops the load and decides with `ShellCache.whenUnanswered`.
+The web view has no connect timeout of its own; Android's TCP gives up on an address that drops packets after about two minutes. The shell already sees every request of the server's origin in `shouldInterceptRequest`, so a page (a main-frame request) that goes to the network while the launch screen holds (a cold start, a new server, Try again) gets a ticket (`AnswerWatch`). Anything that comes back voids it: the page becoming visible (`onPageCommitVisible`), its load finishing, a redirect, an error, a certificate failure, a download, and a newer page. A ticket still due at the deadline means the server never answered: the shell stops the load and decides with `ShellCache.whenUnanswered`.
+
+Only pages under the launch screen are watched. A navigation, a download or an export later in the app keeps waiting for the network as before, so a slow export is never cut short and a slow page inside the app never flips to the copy.
+
+Answers carry no identity: a late answer of an older page voids a newer ticket. That errs towards waiting, which is the old behaviour, never towards cutting a load short.
 
 A probe before every load (a health request, a private-address check against the current network) was rejected: it adds a round trip to every open at home, and a private address can be reachable through a VPN.
 
-## D2. Two deadlines
+## D2. Deadlines
 
-- **With a copy: 3 seconds**, under the launch screen's 5-second cap, so the launch screen goes straight to the app and never shows an empty web view. Opening the copy of a server that was only slow loses nothing: the web app is local-first and syncs when the server answers, and the next open loads from the server again.
-- **Without a copy: 10 seconds**, then the error screen. This only happens on the first open after setup, which just reached the server, so the longer wait gives a slow first answer its chance.
+- **With a copy: 3 seconds.** The shell opens the copy and extends the same launch-screen hold (`LaunchHold.extend`) by another cap, so the launch screen goes with the copy's page and never shows an empty web view. It is the same object, because on Android 12 and later the cold start's pre-draw listener holds the first frame only while `hold === h`. A page the copy does not hold (`/t/…`, `/api/…`) opens the app's start from the copy instead of going back to the network. Opening the copy for a server that was only slow loses nothing: the web app is local-first and syncs when the server answers, and the next open loads from the server again.
+- **Without a copy: the launch screen's cap (5 seconds).** At the cap, a page still waiting is unreachable and the error screen replaces the launch screen directly. The shell has no copy on the first open after setup (which just reached the server), after Change server, and whenever the copy could not be stored (a server whose `/sw.js` lists no app shell, a refresh that failed or ran out of space).
 
-A page the copy does not hold (a task page) that goes unanswered while the copy is served shows the error screen, so the copy is never reopened in a loop.
+A page the copy does not hold that goes unanswered while the copy is already served shows the error screen, so the copy is never reopened in a loop.
 
 ## D3. Data
 

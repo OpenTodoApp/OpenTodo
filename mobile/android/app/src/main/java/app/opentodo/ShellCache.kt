@@ -48,19 +48,22 @@ object ShellCache {
     enum class Unanswered { OPEN_COPY, SHOW_ERROR }
 
     /**
-     * How long the server may leave the app's page unanswered before it counts as unreachable
-     * (android-unreachable-server). A home address from another network often never answers,
-     * and the system gives up only after minutes. With a copy the app opens from it before the
-     * launch screen's cap; without one the error screen follows a little later.
+     * How long the server may leave the app's page unanswered under the launch screen before
+     * the shell opens its copy (android-unreachable-server). A home address seen from another
+     * network often never answers, and the system gives up only after minutes. Without a copy
+     * the launch screen's cap is the deadline, and the error screen follows it.
      */
-    fun answerDeadline(hasCopy: Boolean) = if (hasCopy) COPY_DEADLINE_MS else ERROR_DEADLINE_MS
+    const val COPY_DEADLINE_MS = 3_000L
 
     /** What follows an unanswered page: the copy, unless there is none or it is already the one served. */
     fun whenUnanswered(hasCopy: Boolean, servingCopy: Boolean) =
         if (hasCopy && !servingCopy) Unanswered.OPEN_COPY else Unanswered.SHOW_ERROR
 
-    const val COPY_DEADLINE_MS = 3_000L
-    const val ERROR_DEADLINE_MS = 10_000L
+    /** The page the copy opens for unanswered [url]: that page when the copy holds it, else the app's start. */
+    fun copyUrl(url: String, base: String, cached: Set<String>): String {
+        val path = try { URI(url).rawPath } catch (e: Exception) { null } ?: return "$base/"
+        return if (serve("GET", path, cached) == Serve.PASS) "$base/" else url
+    }
 
     /** https, and http on localhost: the origins where a service worker can install. */
     fun serviceWorkerOrigin(origin: String): Boolean {

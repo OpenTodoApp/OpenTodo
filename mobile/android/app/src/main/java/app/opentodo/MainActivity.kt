@@ -147,6 +147,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         errorText = findViewById(R.id.error_text)
         findViewById<Button>(R.id.retry).setOnClickListener {
             errorView.visibility = View.GONE
+            // The launch screen again while the server is asked, so its answer or the copy follows it.
+            holdLaunchScreen(firstFrame = false)
             offlineRetried = false
             serveOffline = false
             web.url?.let { flow?.started(it) }
@@ -262,7 +264,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The launch screen never outlasts its hold, whatever the page does. */
     private fun revealWhenDue(h: LaunchHold) {
         findViewById<View>(R.id.root).postDelayed({
-            if (hold === h && !h.holds(SystemClock.uptimeMillis())) reveal()
+            if (hold === h && !h.holds(SystemClock.uptimeMillis())) {
+                // The cap is also the deadline of a page the server never answered: the copy or
+                // the error screen follows the launch screen, never an empty web view.
+                val waiting = answer.waiting()
+                if (waiting != null) unanswered(web, waiting) else reveal()
+            }
         }, h.remaining(SystemClock.uptimeMillis()))
     }
 
@@ -316,6 +323,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             web.webChromeClient = Chrome()
             // A download: a file of the server is fetched and saved; another site's is a foreign link.
             web.setDownloadListener { url, userAgent, disposition, mimeType, _ ->
+                answer.answered()
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             Bridge(this, server, this).install(web)
@@ -460,13 +468,13 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             val url = request.url
             // The main frame stays on the server, and on another origin only inside a sign-in
             // flow (a login wall, single sign-on: SignInFlow); everything else opens outside.
+            // A redirect is the server's answer; its target is a request of its own.
+            if (request.isForMainFrame && request.isRedirect) answer.answered()
             val base = origin
             if (request.isForMainFrame && base != null && SystemSignIn.isStart(url.toString(), base)) {
                 beginSystemSignIn(url.toString(), base)
                 return true
             }
-            // A redirect is the server's answer; its target is a request of its own.
-            if (request.isForMainFrame && request.isRedirect) answer.answered()
             val f = flow
             val stays = if (request.isForMainFrame && f != null) f.decide(url.toString(), request.isRedirect, request.hasGesture()) == SignInFlow.Decision.STAY
             else Bridge.originOf(url) == origin
@@ -701,28 +709,37 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /**
      * android-unreachable-server: a page of the server went to the network (called off the main
-     * thread). A home address from another network may never answer, and the system gives up only
-     * after minutes; past the deadline the app opens from the copy, or the error screen says the
-     * server can't be reached.
+     * thread). Only while the launch screen holds: a home address seen from another network may
+     * never answer, and the system gives up only after minutes. With a copy the app opens from it
+     * after [ShellCache.COPY_DEADLINE_MS]; the launch screen's cap is the deadline in any case.
      */
     private fun watchAnswer(view: WebView, url: String) {
         val hasCopy = shell?.hasShell() == true
         mainThread.post {
-            val t = answer.asked()
-            mainThread.postDelayed({ if (answer.due(t)) unanswered(view, url) }, ShellCache.answerDeadline(hasCopy))
+            if (hold == null) return@post
+            val t = answer.asked(url)
+            if (hasCopy) mainThread.postDelayed({ if (answer.due(t)) unanswered(view, url) }, ShellCache.COPY_DEADLINE_MS)
         }
     }
 
     private fun unanswered(view: WebView, url: String) {
         if (isDestroyed || view !== web) return
         answer.answered()
-        view.stopLoading()
+        // Before the stop: the stopped load's own callbacks must not end the launch screen.
         mainFrameFailed = true
-        when (ShellCache.whenUnanswered(hasCopy = shell?.hasShell() == true, servingCopy = serveOffline)) {
+        view.stopLoading()
+        val store = shell
+        val base = origin
+        when (ShellCache.whenUnanswered(hasCopy = store?.hasShell() == true, servingCopy = serveOffline)) {
             ShellCache.Unanswered.OPEN_COPY -> {
                 offlineRetried = true
                 serveOffline = true
-                view.loadUrl(url)
+                // The same hold, so the pre-draw listener of a cold start keeps holding the first frame.
+                hold?.let { h ->
+                    h.extend(SystemClock.uptimeMillis())
+                    revealWhenDue(h)
+                }
+                view.loadUrl(if (store != null && base != null) ShellCache.copyUrl(url, base, store.paths()) else url)
             }
             ShellCache.Unanswered.SHOW_ERROR -> showError(getString(R.string.error_offline))
         }

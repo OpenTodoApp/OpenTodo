@@ -20,7 +20,7 @@ A native shell SHALL load the web app from the server address the user entered, 
 - **THEN** the shell accepts it after showing that the connection is not encrypted on the way to that address
 
 ### Requirement: Offline start
-Once the web app has been loaded once, a shell SHALL open offline and show the app with the local data, like the installed web app. The Android app SHALL open from its own verified copy, online or offline. On a self-built server, or where the origin cannot install a service worker (plain http other than localhost), it SHALL keep the same files itself after a successful load and open from that copy offline. Other shells open from the service worker's set. An Android shell SHALL count a server that does not answer at all (a home address seen from another network) as unreachable after a few seconds: it SHALL then open from its copy before its launch screen goes, or show its error screen when it has none, and SHALL NOT leave an empty web view while the system waits for the connection. The first start SHALL need the network and SHALL say so when it is missing.
+Once the web app has been loaded once, a shell SHALL open offline and show the app with the local data, like the installed web app. The Android app SHALL open from its own verified copy, online or offline. On a self-built server, or where the origin cannot install a service worker (plain http other than localhost), it SHALL keep the same files itself after a successful load and open from that copy offline. Other shells open from the service worker's set. The Android shell SHALL count a server that does not answer at all while its launch screen shows (a home address seen from another network) as unreachable after a few seconds, and at the latest when the launch screen's cap is reached: it SHALL then open from its copy, with the launch screen staying until the copy's page can be drawn, or show its error screen when it has none, and SHALL NOT leave an empty web view while the system waits for the connection. The first start SHALL need the network and SHALL say so when it is missing.
 
 #### Scenario: Opened in flight mode
 - **WHEN** the user has used the Android app before and opens it with no network
@@ -35,8 +35,8 @@ Once the web app has been loaded once, a shell SHALL open offline and show the a
 - **THEN** within a few seconds the launch screen gives way to the Today list with the locally stored tasks, the sync indicator reads offline, and no empty screen shows in between
 
 #### Scenario: Home address away from home without a copy
-- **WHEN** the app has no copy of the web app and its server's address does not answer
-- **THEN** after a few seconds the screen says the server can't be reached, with Try again and Change server
+- **WHEN** the Android app has no copy of the web app and its server's address does not answer
+- **THEN** when the launch screen's five seconds are up, the screen says the server can't be reached, with Try again and Change server
 
 #### Scenario: First start offline
 - **WHEN** the app is opened for the first time with no network
