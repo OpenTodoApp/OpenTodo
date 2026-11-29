@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.12.0",
+   "date": "2026-11-29",
+   "body": "Mostly fixes, first among them the calendar on a computer, whose Day and Week views show their days again. Moving a task to the Inbox puts it there, Done on a repeating task's notification completes the occurrence that is due, and dragging a task keeps the list where you let go. New are completing a task from the iPhone's Today widget, a readable copy of your tasks and notes, your comments back when you import your own export, and finishing touches to the phone screens. End-to-end encrypted devices now notice when the server serves an older version of their key record."
+  },
+  {
    "version": "1.11.0",
    "date": "2026-11-28",
    "body": "A new look on a phone and a complete Habits. On a phone the tab bar floats with the add button beside it, Today opens with what is done, up next and late, and Upcoming with the week ahead. Habits gets a week board on a computer and a habit app's screen on a phone. The phone screens are now the only screens below 768 px: the switch back to the earlier ones is gone."
