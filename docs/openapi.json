@@ -10795,6 +10795,7 @@
                     "status": "example",
                     "totals": {
                       "attachments": 1,
+                      "comments": 1,
                       "create": 1,
                       "deadlines": 1,
                       "entities": 1,
@@ -10903,6 +10904,9 @@
                         "totals": {
                           "properties": {
                             "attachments": {
+                              "type": "number"
+                            },
+                            "comments": {
                               "type": "number"
                             },
                             "create": {
@@ -11058,6 +11062,7 @@
                       "status": "example",
                       "totals": {
                         "attachments": 1,
+                        "comments": 1,
                         "create": 1,
                         "deadlines": 1,
                         "entities": 1,
@@ -11168,6 +11173,9 @@
                           "totals": {
                             "properties": {
                               "attachments": {
+                                "type": "number"
+                              },
+                              "comments": {
                                 "type": "number"
                               },
                               "create": {
@@ -11331,6 +11339,7 @@
                     "status": "example",
                     "totals": {
                       "attachments": 1,
+                      "comments": 1,
                       "create": 1,
                       "deadlines": 1,
                       "entities": 1,
@@ -11439,6 +11448,9 @@
                         "totals": {
                           "properties": {
                             "attachments": {
+                              "type": "number"
+                            },
+                            "comments": {
                               "type": "number"
                             },
                             "create": {
@@ -11603,6 +11615,7 @@
                     "status": "example",
                     "totals": {
                       "attachments": 1,
+                      "comments": 1,
                       "create": 1,
                       "deadlines": 1,
                       "entities": 1,
@@ -11711,6 +11724,9 @@
                         "totals": {
                           "properties": {
                             "attachments": {
+                              "type": "number"
+                            },
+                            "comments": {
                               "type": "number"
                             },
                             "create": {
@@ -11886,6 +11902,7 @@
                   },
                   "totals": {
                     "attachments": 1,
+                    "comments": 1,
                     "create": 1,
                     "deadlines": 1,
                     "entities": 1,
@@ -12044,6 +12061,9 @@
                     "totals": {
                       "properties": {
                         "attachments": {
+                          "type": "number"
+                        },
+                        "comments": {
                           "type": "number"
                         },
                         "create": {

@@ -50,4 +50,4 @@ Every import appears under **Past imports**. **Undo** removes everything that im
 
 ## Good to know
 
-Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Comments aren't imported (the export lists their reactions); the members a task's notes mention come back with the task. Time entries come back from your own export, except entries another member tracked. Workspaces come back by name; their members and groups don't. The [full list](import-steps.md#good-to-know) covers the rest.
+Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Your own export brings back your comments and reactions, not other people's; note mentions come back with the task. Time entries come back from your own export, except entries another member tracked. Workspaces come back by name; their members and groups don't. The [full list](import-steps.md#good-to-know) covers the rest.

@@ -25856,6 +25856,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "{n, plural, one {# member} other {# members}}": [
+    "web/src/app/ProjectHeader.tsx",
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "{n, plural, one {# member} other {# members}} · {role}": [

@@ -2188,6 +2188,8 @@ export interface ImportTotals {
   timeEntries?: number
   /** Created custom field definitions (more-importers); absent on older jobs. */
   fields?: number
+  /** Created live comments (import-own-comments); absent on older jobs. */
+  comments?: number
   entities: number
   written: number
   ops: number
