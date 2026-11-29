@@ -69,6 +69,11 @@ const (
 	// InviteDeclined: the person declined an earlier invitation that has not
 	// expired yet, so nothing was stored.
 	InviteDeclined
+	// InviteAddressed: the open invitation for the address was a placeholder
+	// and the address now names an account (it signed up, signed on, or
+	// confirmed its address since). The invitation now goes to that account,
+	// keeping its dates, and the caller announces it as a new one (#2174).
+	InviteAddressed
 )
 
 // InviteMember stores an invitation to targetID of kind for email on behalf
@@ -93,11 +98,22 @@ func (s *Service) InviteMember(ctx context.Context, kind, targetID, inviterID st
 	}
 	inv := &MemberInvitation{Kind: kind, TargetID: targetID, Role: role, InviterID: inviterID, InviteeID: inviteeID.String}
 	var declined sql.NullInt64
-	err = tx.QueryRowContext(ctx, `SELECT id, created_at, expires_at, declined_at FROM member_invitations WHERE kind = ? AND target_id = ? AND email = ?`,
-		kind, targetID, email).Scan(&inv.ID, &inv.CreatedAt, &inv.ExpiresAt, &declined)
+	var stored sql.NullString
+	err = tx.QueryRowContext(ctx, `SELECT id, created_at, expires_at, declined_at, invitee_id FROM member_invitations WHERE kind = ? AND target_id = ? AND email = ?`,
+		kind, targetID, email).Scan(&inv.ID, &inv.CreatedAt, &inv.ExpiresAt, &declined, &stored)
 	switch {
 	case err == nil && declined.Valid:
 		return inv, InviteDeclined, nil
+	case err == nil && !stored.Valid && inviteeID.Valid:
+		// Nobody was told about the placeholder: it becomes the account's
+		// invitation and is announced. Its dates stay, exactly as for a
+		// refresh, so the pending list owners and admins see never shows that
+		// the address has gained an account (member-add-consent D2).
+		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ? WHERE id = ?`,
+			role, inviterID, inviteeID, inv.ID); err != nil {
+			return nil, 0, err
+		}
+		return inv, InviteAddressed, tx.Commit()
 	case err == nil:
 		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ? WHERE id = ?`,
 			role, inviterID, inviteeID, inv.ID); err != nil {
