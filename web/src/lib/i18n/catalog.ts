@@ -7,8 +7,8 @@
 // missing falls back to the English source text.
 //
 // Pure helpers in web/src/lib read the module-level catalog, the way the date
-// formatters read their snapshot; components re-render through useT() or because
-// the LanguageProvider re-renders the tree.
+// formatters read their snapshot; components re-render through useLanguageVersion()
+// or because the LanguageProvider re-renders the tree.
 import { createElement, Fragment, type ReactNode } from 'react'
 import type { LanguageCode } from '../../locales'
 import { compile, formatNumberIn, render, type TagFn, type Values } from './format'
@@ -37,7 +37,7 @@ export function setCurrentPreference(pref: string): void { preference = pref }
 export function currentLanguage(): LanguageCode { return language }
 /** The BCP 47 locale for Intl (the language with the browser's region where it matches). */
 export function currentLocale(): string { return locale }
-/** Bumped on every language change; React subscribes through useT(). */
+/** Bumped on every language change; React subscribes through useLanguageVersion(). */
 export function languageVersion(): number { return version }
 export const onLanguageChange = changes.subscribe
 

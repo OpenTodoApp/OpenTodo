@@ -7,7 +7,7 @@ import { PageHeader } from '../../ui'
 import { render, waitFor } from '../../ui/test-utils'
 import { parseRoute, routePath } from '../router'
 import { HelpContent } from './HelpContent'
-import { HelpHeading, HelpLink } from './HelpLink'
+import { HelpLink } from './HelpLink'
 import { HELP_TASKS, HelpView } from './HelpView'
 import { closeHelp, openHelp } from '../../lib/helpRequest'
 import { applyLanguagePreference } from '../../lib/i18n'
@@ -66,10 +66,9 @@ describe('Help entry points', () => {
     expect(SHORTCUTS.some((s) => s.keys.includes('g ?'))).toBe(true)
   })
   it('renders Help links with the screen id and an accessible name', () => {
-    const html = renderToStaticMarkup(<><HelpLink screen="share-dialog" topic="Sharing" /><HelpHeading screen="settings/password">Password</HelpHeading></>)
+    const html = renderToStaticMarkup(<HelpLink screen="share-dialog" topic="Sharing" />)
     expect(html).toContain('data-help-screen="share-dialog"')
     expect(html).toContain('aria-label="Help: Sharing"')
-    expect(html).toContain('<h2 class="font-semibold">Password</h2>')
   })
   it('opens and closes contextual help through the store', () => {
     openHelp('filter')

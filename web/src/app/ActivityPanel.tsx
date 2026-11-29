@@ -3,8 +3,8 @@ import { Button, EmptyState, Icon, type IconName, Notice, SettingsSection, Skele
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { todayISO, relativeTime } from '../lib/dates'
 import { useOnline } from '../lib/online'
-import type { AuditEvent, User } from '../lib/types'
-import { AuditPanel, type LogStatus, NeedsConnection } from './AuditPanel'
+import type { AuditEvent } from '../lib/types'
+import { type LogStatus, NeedsConnection } from './AuditPanel'
 import { type ActivityDay, activityDayHeading, AUDIT_LABELS, eventSummary, firstLines, groupActivity, lineCount, shortAgent } from './auditFormat'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
@@ -121,15 +121,5 @@ function ActivityDayList({ day, now }: { day: ActivityDay; now: number }) {
         })}
       </ul>
     </section>
-  )
-}
-
-/** Recent activity for everyone and the audit log for the owner (Settings → Account). @internal */
-export function SecuritySettings({ user }: { user: User }) {
-  return (
-    <>
-      <ActivityPanel />
-      {user.role === 'owner' && <AuditPanel />}
-    </>
   )
 }

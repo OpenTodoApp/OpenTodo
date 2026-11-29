@@ -34,7 +34,12 @@ function knip(web, ...args) {
     process.stderr.write(run.stderr || String(run.error))
     process.exit(2)
   }
-  return findings(JSON.parse(run.stdout))
+  try {
+    return findings(JSON.parse(run.stdout))
+  } catch (err) {
+    process.stderr.write(`knip: unreadable JSON report (${err.message})\n${run.stdout}\n${run.stderr}`)
+    process.exit(2)
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

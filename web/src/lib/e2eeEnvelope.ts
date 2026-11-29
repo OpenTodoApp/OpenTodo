@@ -95,7 +95,7 @@ export async function sealValue(key: CryptoKey, entity: Entity, entityId: string
  * The device value of a wire value: decrypted when it is an envelope (throws
  * DecryptError when it is not authentic, StampMismatchError when a v2 value was
  * sealed for another timestamp than `ts`, the op's).
- * @internal
+ * Read by the Obsidian plugin (obsidian/src/crypt.ts). @public
  */
 export async function openValue(key: CryptoKey, entity: Entity, entityId: string, field: string, value: unknown, ts?: number): Promise<unknown> {
   if (!isEnvelope(value)) return value

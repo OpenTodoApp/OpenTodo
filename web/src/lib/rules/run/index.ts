@@ -7,7 +7,7 @@
 // planRoutine(world, rule, opts) plans every step and writes nothing; the
 // caller decides what the plan becomes: a commit of plan.changes (with the
 // completion companions of plan.completing), or, for a routine with AI steps
-// not in effective auto mode or when autoCheck refuses, a proposal of
+// not in effective auto mode or when the server's autoCheck refuses, a proposal of
 // proposalItems(world, plan). Created ids are the server's (client_request_id
 // seeds of the routine caller rule:<rule-id>), so the device and the server
 // name the same entities for the same run. Pure: no Dexie, no network; AI
