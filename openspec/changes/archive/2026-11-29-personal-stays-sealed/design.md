@@ -17,9 +17,9 @@ Alternatives considered: marking ops at write time (the generalisation of the im
 A project joins on evidence that it is personal under the account key:
 
 - **Created here.** `prepareOutgoing` adds a project whose creation (`created_at`) it uploads in the person's own scope.
-- **Turned on here.** When the person turns encryption on on this device (`commitEnable`), it adds every project it holds without a membership: the person's own action, with the scopes of the last exchange.
-- **Received sealed.** `decryptIncoming` adds the project of every incoming content value of a project, task or section that is an envelope and authenticates under the account key. This runs before the response's scopes are stored. Notes and time entries do not count: older clients sealed some of them in shared projects.
-- **Held on the device already.** Once per list, the device adds every project whose own, task or section content it holds marked as ciphertext the server stores (`_e2ee.wire` `c`), so a device that updates keeps its existing projects.
+- **Turned on.** When encryption turns on for this device (`setEnabled` from off to on: the person's own choice here, or the account's state adopted from another device), it adds every project it holds without a membership, with the memberships stored before that answer. A membership that names another owner for a project this device created (`_clock.created_at.device` is this device) does not count here. A device without the key yet keeps these ids in `e2ee.sealedProjectsPending` and adds them at its next unlock (`storeKey`).
+- **Received sealed.** `decryptIncoming` adds the project of every incoming content value of a project, task, section, comment, note or time entry that is an envelope and authenticates under the account key. A note's or time entry's value counts only while it is the field's current value in the batch and the stored row: older clients sealed some superseded ones in shared projects. This runs before the response's scopes are stored. The project of a task, section, note, comment or time entry is the one the batch and the stored rows give it; a project named that way that is shared with the person would be sealed on this device, which keeps its content readable on this device and affects only how it is uploaded from here.
+- **Held on the device already.** Once per device, it adds every project whose own, task or section content it holds marked as ciphertext the server stores (`_e2ee.wire` `c`), so a device that updates keeps its existing projects.
 - **Import content.** A seal-marked import op is sealed whatever its target's scope, and adds its project (D5).
 
 ### D3. Scopes before rows
@@ -28,11 +28,15 @@ A project joins on evidence that it is personal under the account key:
 
 ### D4. Bound to the key, forgotten only by the person
 
-The list carries `check`, a value sealed with the account key under the entity `meta`, id `sealedProjects`. When the device stores a newly unlocked key, it opens `check`; a list whose check does not open with that key is discarded, and the next addition starts a new one. The record's `createdAt` is not used. `setEnabled(false)`, reached only from the person's own choices (Turn off encryption, Turn off after a missing key record, Turn off without the key), writes `e2ee.enabled = false` and deletes the list in one `meta` transaction. The screen offered after a missing key record says that this device's projects are then written in plaintext.
+The list carries `check`, a value sealed with the account key under the entity `meta`, id `sealedProjects`. When the device stores a newly unlocked key, it opens `check`; a list whose check does not open with that key is discarded, and the next addition starts a new one. That is the only place a list is discarded on a key change; every scope decision reads the ids, locked or not. The record's `createdAt` is not used. `setEnabled(false)`, reached only from the person's own choices (Turn off encryption, Turn off after a missing key record, Turn off without the key), writes `e2ee.enabled = false` and deletes the list in one `meta` transaction. The screen offered after a missing key record says that this device's projects are then written in plaintext.
 
 ### D5. Hold sealed, never drop
 
 A value for a held project is sealed with the account key like any personal value. The server accepts a content envelope in any scope (`checkStamp` checks only the stamp), so nothing server-side changes. The encrypted import's marked ops (`encrypted-reimport` D4) are sealed and their project joins the list: the local value and the server's value stay the same, the outbox needs no revert, and the import's count of written values stays true.
+
+### D6. The re-write job only encrypts while the account encrypts
+
+The encrypt job and its catch-up re-write values only into ciphertext, and only in the person's own scope. They never write a value back as plaintext while the account encrypts; the decrypt job, which runs after the person turns encryption off, is the one path from ciphertext to plaintext.
 
 ## Data model impact
 

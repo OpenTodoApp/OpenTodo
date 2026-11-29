@@ -2,8 +2,7 @@
 // personal-stays-sealed): once a device of an encrypted account has held a
 // project as personal, its content leaves the device only as ciphertext, until
 // the person turns encryption off there. One in-memory server stores ops as
-// received and sends the memberships it is given with every answer, through
-// the real sync loop and real encryption.
+// received, through the real sync loop and real encryption.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KeyRecord } from './crypto'
 import type { Membership, Op } from './types'
@@ -74,8 +73,8 @@ vi.mock('./sharing', async (original) => {
 })
 
 import { decryptValue, isEnvelope, ITERATION_LIMITS } from './crypto'
-import { db, useDatabase } from './db'
-import { currentKey, disableEncryption, enableEncryption, isContentField, loadEncryptionState, unlock } from './e2ee'
+import { db, setMeta, useDatabase } from './db'
+import { currentKey, disableEncryption, enableEncryption, isContentField, loadEncryptionState, refreshFromServer, unlock } from './e2ee'
 import { prepareOutgoing, startMigration } from './e2eeSync'
 import { createProject, mutate, resetDeviceId } from './ops'
 import { syncNow } from './sync'
@@ -84,6 +83,7 @@ import { BATCH } from './outboxBatches'
 ITERATION_LIMITS.min = 1000
 const PASS = 'correct horse battery staple'
 const HOME = 'p-home'
+const ME = 'me'
 let run = 0
 
 const shared = (projectId: string): Membership => ({ projectId, role: 'editor', ownerId: 'other', members: [] })
@@ -94,6 +94,7 @@ const plaintext = (ops: Op[]) => ops.filter((o) => isContentField(o.entity, o.fi
 async function device(name: string) {
   useDatabase(`sealed-${run}-${name}`)
   resetDeviceId()
+  await setMeta('userId', ME)
   await loadEncryptionState()
 }
 
@@ -257,6 +258,71 @@ describe('a project held as personal', () => {
     expect(sentSince(n).find((o) => o.entityId === 't1' && o.field === 'title')?.value).toBe('Shared with the family')
   })
 
+  it('a new device holds a project from its notes and comments, and its catch-up only encrypts', async () => {
+    await encryptedWithHome()
+    // Only structure, notes and comments of "Home" reach the new device.
+    server.log = server.log.filter((o) => !(['project', 'task', 'section'].includes(o.entity) && isContentField(o.entity, o.field)))
+    server.memberships = [shared(HOME)]
+    await device('B')
+    await unlock(PASS, 'passphrase')
+    const n = server.calls.length
+    await syncNow()
+    await syncNow()
+    expect((await db.notes.get('n1'))?.title).toBe('Boiler model')
+    expect(plaintext(sentSince(n))).toEqual([])
+    await mutate('note', 'n1', { title: 'Boiler model 2' })
+    await mutate('comment', 'c1', { body: 'Call on Tuesday' })
+    await syncNow()
+    expect(sentSince(n).filter((o) => o.entityId === 'n1' || o.entityId === 'c1').filter((o) => isContentField(o.entity, o.field)).length).toBeGreaterThanOrEqual(2)
+    expect(plaintext(sentSince(n))).toEqual([])
+  })
+
+  it('a device that held "Home" before encryption was turned on elsewhere keeps it sealed', async () => {
+    await device('A')
+    await mutate('project', HOME, { name: 'Home', position: 1, archived: false, parent_id: null, created_at: 1, deleted_at: null })
+    await mutate('task', 't1', { title: 'Fix the boiler', project_id: HOME, parent_id: null, position: 1, created_at: 1, completed_at: null, deleted_at: null })
+    await syncNow()
+    await device('P')
+    await syncNow()
+    expect(await db.projects.get(HOME)).toBeTruthy()
+    // Device A turns encryption on.
+    useDatabase(`sealed-${run}-A`)
+    resetDeviceId()
+    await loadEncryptionState()
+    await enableEncryption(PASS, { iterations: 1000 })
+    await startMigration('encrypt')
+    await syncNow()
+    // P learns that the account encrypts, then unlocks; the next answers carry another scope for "Home".
+    useDatabase(`sealed-${run}-P`)
+    resetDeviceId()
+    await loadEncryptionState()
+    await refreshFromServer()
+    await unlock(PASS, 'passphrase')
+    server.log = server.log.filter((o) => !isEnvelope(o.value))
+    server.memberships = [shared(HOME)]
+    await syncNow()
+    const n = server.calls.length
+    await mutate('task', 't1', { title: 'Fix the boiler today' })
+    await syncNow()
+    expect(sentSince(n).find((o) => o.entityId === 't1' && o.field === 'title')?.value).toSatisfy(isEnvelope)
+  })
+
+  it('holds a project it created when encryption is turned on, whatever owner its membership names', async () => {
+    await device('A')
+    await mutate('project', HOME, { name: 'Home', position: 1, archived: false, parent_id: null, created_at: 1, deleted_at: null })
+    await mutate('task', 't1', { title: 'Fix the boiler', project_id: HOME, parent_id: null, position: 1, created_at: 1, completed_at: null, deleted_at: null })
+    await syncNow()
+    server.memberships = [shared(HOME)]
+    await syncNow()
+    await enableEncryption(PASS, { iterations: 1000 })
+    await startMigration('encrypt')
+    await syncNow()
+    const n = server.calls.length
+    await mutate('task', 't1', { title: 'Fix the boiler today' })
+    await syncNow()
+    expect(sentSince(n).find((o) => o.entityId === 't1' && o.field === 'title')?.value).toSatisfy(isEnvelope)
+  })
+
   it('never puts the list on the wire', async () => {
     await encryptedWithHome()
     expect(JSON.stringify(server.calls)).not.toContain('sealedProjects')
@@ -302,7 +368,7 @@ describe('shared projects and the person\'s own choice', () => {
 
   it('returns to plaintext only when the person turns encryption off on the device', async () => {
     await encryptedWithHome()
-    server.memberships = [shared(HOME)]
+    server.memberships = [{ ...shared(HOME), role: 'owner', ownerId: ME }]
     await syncNow()
     await disableEncryption()
     await startMigration('decrypt')

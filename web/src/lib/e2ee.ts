@@ -64,6 +64,8 @@ export const K_DISCARD = 'e2ee.discardUndecryptable'
 const K_SEALED = 'e2ee.sealedProjects'
 /** The device added the projects it already held sealed once (personal-stays-sealed D2). */
 const K_SEALED_SEEDED = 'e2ee.sealedProjectsSeeded'
+/** Projects held when encryption turned on before this device had the key: added at the next unlock (D2). */
+const K_SEALED_PENDING = 'e2ee.sealedProjectsPending'
 
 /** 5 failed unlock attempts within a minute delay the next one (design D5). */
 export const MAX_FAILURES = 5
@@ -143,7 +145,7 @@ async function storeKey(key: CryptoKey | null, record?: KeyRecord): Promise<void
   if (key && key.extractable) throw new Error('refusing to store an extractable account key')
   if (key) {
     // A list built under another account key starts again (personal-stays-sealed D4).
-    if (!(await sealedListOf(key))) await db.meta.delete(K_SEALED)
+    if (!(await listFitsKey(key))) await db.meta.delete(K_SEALED)
     await setMeta(K_KEY, key)
     await setMeta(K_KEY_FOR, record?.createdAt ?? null)
   } else {
@@ -151,6 +153,12 @@ async function storeKey(key: CryptoKey | null, record?: KeyRecord): Promise<void
   }
   memKeys.set(db.name, key)
   publishEncryption({ unlocked: !!key })
+  // Projects held when encryption turned on before this device had the key.
+  const pending = key ? await getMeta<string[] | null>(K_SEALED_PENDING, null) : null
+  if (pending) {
+    await keepSealed(pending)
+    await db.meta.delete(K_SEALED_PENDING)
+  }
 }
 
 export async function isEnabled(): Promise<boolean> {
@@ -163,6 +171,7 @@ export async function cachedRecord(): Promise<KeyRecord | null> {
 }
 
 async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<void> {
+  const was = await isEnabled()
   // Encryption turned off: a key stored behind the device's biometrics is worthless (native-shells).
   if (!enabled) await forgetBiometric()
   // A key kept after disabling belongs to the old record; a new record (encryption
@@ -181,8 +190,9 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
   // plaintext (personal-stays-sealed D4): the mode and the list change together.
   await db.transaction('rw', db.meta, async () => {
     await setMeta(K_ENABLED, enabled)
-    if (!enabled) await db.meta.delete(K_SEALED)
+    if (!enabled) await db.meta.bulkDelete([K_SEALED, K_SEALED_PENDING])
   })
+  if (enabled && !was) await holdOnTurnOn()
   if (record) {
     await setMeta(K_RECORD, record)
     await setMeta(K_RECORD_HW, { createdAt: record.createdAt ?? 0, version: record.version })
@@ -201,49 +211,40 @@ async function sharedIds(): Promise<Set<string>> {
 
 interface SealedList { check: string; ids: string[] }
 const CHECK_TEXT = 'held'
-/** Checks already opened with a key, so each list is verified once per key. */
-const openedChecks = new WeakMap<CryptoKey, string>()
 
-async function opens(key: CryptoKey, check: string): Promise<boolean> {
-  if (openedChecks.get(key) === check) return true
+/**
+ * Whether the stored list may stay with `key` (personal-stays-sealed D4): none
+ * is stored, or its check opens with the key.
+ */
+async function listFitsKey(key: CryptoKey): Promise<boolean> {
+  const list = await getMeta<SealedList | null>(K_SEALED, null)
+  if (!list) return true
   try {
-    if ((await decryptValue(key, 'meta', 'sealedProjects', 'check', check)) !== CHECK_TEXT) return false
+    return (await decryptValue(key, 'meta', 'sealedProjects', 'check', list.check)) === CHECK_TEXT
   } catch {
     return false
   }
-  openedChecks.set(key, check)
-  return true
-}
-
-/** The stored list when it was built under `key` (personal-stays-sealed D4); an empty list when none is stored. */
-async function sealedListOf(key: CryptoKey): Promise<SealedList | null> {
-  const list = await getMeta<SealedList | null>(K_SEALED, null)
-  if (!list) return { check: '', ids: [] }
-  return typeof list.check === 'string' && Array.isArray(list.ids) && (await opens(key, list.check)) ? list : null
 }
 
 /**
- * Hold projects as personal (personal-stays-sealed D2): each id is one whose
- * content passed through this device sealed under the account key. Needs the
- * key; writes only when the list grows.
+ * Hold projects as personal (personal-stays-sealed D2). A new list gets a
+ * check sealed with the current key, so it needs the key; writes only when the
+ * list grows.
  */
 export async function keepSealed(ids: Iterable<string>): Promise<void> {
   const want = [...new Set(ids)]
   if (want.length === 0 || !(await isEnabled())) return
   const key = await currentKey()
   if (!key) return
-  const read = await getMeta<SealedList | null>(K_SEALED, null)
-  const valid = await sealedListOf(key)
-  const check = valid?.check || (await encryptValue(key, 'meta', 'sealedProjects', 'check', CHECK_TEXT))
-  openedChecks.set(key, check)
+  const fresh = (await getMeta<SealedList | null>(K_SEALED, null)) ? null : await encryptValue(key, 'meta', 'sealedProjects', 'check', CHECK_TEXT)
   await db.transaction('rw', db.meta, async () => {
     const now = await getMeta<SealedList | null>(K_SEALED, null)
-    // This key's list, or one another write stored since it was read: added to.
-    // Otherwise (none, or one of another key) a new list starts.
-    const base = now && (now.check === check || now.check !== read?.check) ? now : { check, ids: [] }
+    const base = now ?? (fresh ? { check: fresh, ids: [] } : null)
+    // Another write removed the list meanwhile (encryption turned off): nothing to add to.
+    if (!base) return
     const seen = new Set(base.ids)
     const add = want.filter((id) => !seen.has(id))
-    if (add.length || base !== now) await setMeta(K_SEALED, { check: base.check, ids: [...base.ids, ...add] })
+    if (add.length || !now) await setMeta(K_SEALED, { check: base.check, ids: [...base.ids, ...add] })
   })
 }
 
@@ -263,10 +264,32 @@ export async function seedSealedProjects(): Promise<void> {
   await setMeta(K_SEALED_SEEDED, true)
 }
 
-/** The person turns encryption on: every project this device holds without a membership is personal (personal-stays-sealed D2). */
-async function holdOnEnable(): Promise<void> {
-  const [shared, ids] = await Promise.all([sharedIds(), db.projects.toCollection().primaryKeys() as Promise<string[]>])
-  await keepSealed(ids.filter((id) => !shared.has(id)))
+/** Encryption turns on for this device outside setEnabled (an answer it cannot use yet). */
+async function turnOnHere(): Promise<void> {
+  await setMeta(K_ENABLED, true)
+  await holdOnTurnOn()
+}
+
+/**
+ * Encryption turns on for this device (personal-stays-sealed D2): it holds
+ * every project it has without a membership, before any later answer's scopes
+ * are stored. A membership that names another owner for a project this device
+ * created is not taken as its scope here. Without the key yet, the list waits
+ * for the next unlock.
+ */
+async function holdOnTurnOn(): Promise<void> {
+  const [memberships, projects, device, me] = await Promise.all([
+    db.memberships.toArray(), db.projects.toArray(), getMeta<string | null>('device', null), getMeta<string | null>('userId', null),
+  ])
+  const byId = new Map(memberships.map((m) => [m.projectId, m]))
+  const ids = projects.filter((p) => {
+    const m = byId.get(p.id)
+    if (!m) return true
+    const createdHere = !!device && (p as unknown as EntityRow)._clock?.created_at?.device === device
+    return createdHere && !!me && m.ownerId !== me
+  }).map((p) => p.id)
+  if (await currentKey()) await keepSealed(ids)
+  else if (ids.length) await setMeta(K_SEALED_PENDING, [...new Set([...(await getMeta<string[]>(K_SEALED_PENDING, [])), ...ids])])
   await setMeta(K_SEALED_SEEDED, true)
 }
 
@@ -275,8 +298,7 @@ async function holdOnEnable(): Promise<void> {
  * (Inbox), a project this device holds as personal, or one without a membership.
  */
 export async function personalProjects(): Promise<(projectId: string | null | undefined) => boolean> {
-  const key = await currentKey()
-  const [shared, list] = await Promise.all([sharedIds(), key ? sealedListOf(key) : null])
+  const [shared, list] = await Promise.all([sharedIds(), getMeta<SealedList | null>(K_SEALED, null)])
   const sealed = new Set(list?.ids ?? [])
   return (pid) => !pid || sealed.has(pid) || !shared.has(pid)
 }
@@ -328,7 +350,7 @@ export async function refreshFromServer(): Promise<KeyRecord | null> {
       // The account encrypts, but this record is not used or cached: a device
       // without the key stays locked with this reason.
       if (!(await isEnabled())) {
-        await setMeta(K_ENABLED, true)
+        await turnOnHere()
         publishEncryption({ enabled: true })
       }
       throw err
@@ -461,7 +483,7 @@ export async function adoptProfile(status: EncryptionStatus | undefined, minClie
     await refreshFromServer()
   } catch {
     // Offline or a transient error: the next sync re-checks.
-    if (status.enabled && !(await isEnabled())) await setMeta(K_ENABLED, true)
+    if (status.enabled && !(await isEnabled())) await turnOnHere()
   }
 }
 
@@ -564,7 +586,6 @@ export async function commitEnable({ record, key }: PreparedEnable): Promise<{ d
   await storeKey(key, stored)
   await setEnabled(true, stored)
   await db.meta.delete(K_DISCARD)
-  await holdOnEnable()
   return { digestDisabled, issueConnectionsStopped }
 }
 

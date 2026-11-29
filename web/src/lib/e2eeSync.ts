@@ -193,7 +193,7 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
   const res: Incoming = { ops: [], wire: new Map(), ciphertext: false, plaintext: false, needsKey: false, refused: [] }
   if (ops.length === 0) return res
   const key = await currentKey()
-  let personal: Resolver | null = null
+  let personal: ((e: Entity, id: string) => Promise<boolean>) | null = null
   const sealedIn: Op[] = []
   // Fields held as v2, with their clock: read once per entity kind for the
   // batch's ciphertext ops (one bulkGet each), then moved by its own winners.
@@ -259,25 +259,42 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
       res.wire.set(op.id, { kind: 'p' })
     }
   }
-  if (sealedIn.length) {
-    personal ??= await personalResolver(ops)
-    const held = new Set<string>()
-    for (const op of sealedIn) {
-      const pid = await personal.projectOf(op.entity, op.entityId)
-      if (pid) held.add(pid)
-    }
-    res.held = [...held]
-  }
+  if (sealedIn.length) res.held = await heldBy(sealedIn, ops, rows)
   // Recorded for Settings even when the batch waits for an unlock: once per op.
   await recordOlderVersions(res.refused)
   return res
 }
 
+/** Kinds whose sealed content shows that their project is personal (personal-stays-sealed D2). */
+const EVIDENCE: ReadonlySet<Entity> = new Set<Entity>(['project', 'task', 'section', 'comment', 'note', 'time_entry'])
+/** Kinds that count only while the sealed value is the field's current one: older clients sealed some in shared projects. */
+const CURRENT_ONLY: ReadonlySet<Entity> = new Set<Entity>(['note', 'time_entry'])
+
 /**
- * Kinds whose sealed content shows that their project is personal. Notes and
- * time entries are left out: older clients sealed some in shared projects.
+ * The projects that sealed, authenticated values of a batch belong to: a
+ * project's own value names it by its bound id; other kinds follow their
+ * project as the batch and the stored rows give it.
  */
-const EVIDENCE: ReadonlySet<Entity> = new Set<Entity>(['project', 'task', 'section'])
+async function heldBy(sealed: Op[], batch: Op[], rows: Map<string, EntityRow | undefined>): Promise<string[]> {
+  const latest = new Map<string, { ts: number; device: string }>()
+  for (const op of batch) {
+    const k = `${op.entity}:${op.entityId}:${op.field}`
+    const cur = latest.get(k) ?? rows.get(`${op.entity}:${op.entityId}`)?._clock?.[op.field]
+    if (wins(op.ts, op.device, cur)) latest.set(k, { ts: op.ts, device: op.device })
+    else if (cur && !latest.has(k)) latest.set(k, cur)
+  }
+  const { projectOf } = await personalResolver(batch)
+  const held = new Set<string>()
+  for (const op of sealed) {
+    if (CURRENT_ONLY.has(op.entity)) {
+      const top = latest.get(`${op.entity}:${op.entityId}:${op.field}`)
+      if (!top || top.ts !== op.ts || top.device !== op.device) continue
+    }
+    const pid = await projectOf(op.entity, op.entityId)
+    if (pid) held.add(pid)
+  }
+  return [...held]
+}
 
 /**
  * Hold the projects an incoming batch showed sealed (personal-stays-sealed D2),
@@ -448,10 +465,6 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       return
     }
     const patch: Record<string, unknown> = {}
-    // Ciphertext in a shared project: never right (shared projects stay plaintext),
-    // left by clients that encrypted notes and time entries there before
-    // encryption-rewrite-coverage. The encrypt job writes it back as plaintext.
-    const misplaced: Record<string, unknown> = {}
     // A task's custom field values are content too (custom-fields D4): one entry each.
     // So are pending appends (notes-overview D13).
     const keys = entity === 'task' ? [...fields, ...Object.keys((row.fields ?? {}) as object).map((id) => FIELD_VALUE_PREFIX + id)] : [...fields]
@@ -459,17 +472,13 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
     for (const f of keys) {
       const v = readField(row, f)
       if (!contentToString(entity, f, v) || row._e2ee?.raw?.[f]) continue
-      if (row._e2ee?.wire?.[f] === target) {
-        if (mode === 'encrypt') misplaced[f] = v
-        continue
-      }
+      if (row._e2ee?.wire?.[f] === target) continue
       patch[f] = v
     }
-    const hasPatch = Object.keys(patch).length > 0
-    if (!hasPatch && Object.keys(misplaced).length === 0) return
-    const mine = await personal(entity, row.id as string)
-    if (mine && hasPatch) out.push({ id: row.id as string, patch })
-    else if (!mine && Object.keys(misplaced).length) out.push({ id: row.id as string, patch: misplaced })
+    if (Object.keys(patch).length === 0) return
+    // The encrypt job only ever encrypts: it never writes a value back as
+    // plaintext while the account encrypts (personal-stays-sealed D6).
+    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch })
   }
   const page = Number.isFinite(limit) ? Math.max(1, limit) : SCAN_PAGE
   let cursor = after

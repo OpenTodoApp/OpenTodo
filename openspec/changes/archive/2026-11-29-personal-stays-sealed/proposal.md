@@ -6,8 +6,9 @@ End-to-end encryption seals the person's own projects and leaves shared projects
 
 ## What Changes
 
-- **Projects stay sealed.** The device keeps a local list of the projects it holds as personal: those it creates, those whose content (the project's, a task's or a section's) it receives sealed and authenticated under the account key, those it sealed import content for, and those it holds when the person turns encryption on there. Every scope decision of end-to-end encryption reads it: the upload, a new file's bytes, the re-write job and its catch-up, and incoming values.
+- **Projects stay sealed.** The device keeps a local list of the projects it holds as personal: those it creates, those whose content it receives sealed and authenticated under the account key, those it sealed import content for, and those it holds when encryption turns on for it. Every scope decision of end-to-end encryption reads it: the upload, a new file's bytes, the re-write job and its catch-up, and incoming values.
 - **Bound to the account key.** The list carries a check value sealed with the key it was built under; a device that unlocks with another account key starts a new list.
+- **The re-write job only encrypts** while the account encrypts.
 - **Scopes before rows.** A sync response's project scopes are stored before its operations are applied, in one step.
 - **The person decides.** Turning encryption off on the device forgets the list, so a project the person shares afterwards is plaintext for its members, and the screen offering it says so. Projects shared before encryption, or shared by others, stay plaintext as before.
 - **Import content is held sealed.** An import value is sealed with the account key at upload and its project joins the list, so the device and the server stay in step.
