@@ -332,14 +332,21 @@ func allBlank(rec []string) bool {
 
 // unDefuse undoes the formula guard of spreadsheet writers, OpenTodo's readable
 // copy among them (OpenSpec change readable-export, design D3): a cell that
-// starts with ' and then any number of ' and one of = + @ tab CR loses one '.
-// Any other leading ' is text and stays.
+// starts with ' and then any number of ' and one of = + @ tab CR, or a "-" not
+// followed by a space, a tab or a digit, loses one '. Any other leading ' is
+// text and stays ("'- item", "'-30", "'quoted'").
 func unDefuse(s string) string {
 	if !strings.HasPrefix(s, "'") {
 		return s
 	}
 	rest := strings.TrimLeft(s, "'")
-	if rest != "" && strings.ContainsRune("=+@\t\r", rune(rest[0])) {
+	if rest == "" {
+		return s
+	}
+	switch c := rest[0]; {
+	case strings.IndexByte("=+@\t\r", c) >= 0:
+		return s[1:]
+	case c == '-' && len(rest) > 1 && strings.IndexByte(" \t0123456789", rest[1]) < 0:
 		return s[1:]
 	}
 	return s
@@ -355,9 +362,9 @@ func splitLabelCell(s string) []string {
 	r := csv.NewReader(strings.NewReader(s))
 	r.TrimLeadingSpace = true
 	r.LazyQuotes = true
-	rec, err := r.Read()
-	if err != nil {
+	recs, err := r.ReadAll()
+	if err != nil || len(recs) != 1 {
 		return splitList(s)
 	}
-	return dedupeNames(rec)
+	return dedupeNames(recs[0])
 }

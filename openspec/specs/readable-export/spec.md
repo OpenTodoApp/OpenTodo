@@ -6,7 +6,7 @@ Lets a person take a copy of their tasks and notes that people and spreadsheets 
 ## Requirements
 
 ### Requirement: Readable JSON built on the device
-On an unlocked device of an account with end-to-end encryption, Settings → Data SHALL offer a readable JSON file. The device SHALL read the export document the server already serves (`GET /api/v1/export`, unchanged) and replace every content value (custom field values, pending appends and object-valued content included), whatever form the server serves it in, ciphertext or plaintext, with the value the device holds for that entity and field in its local data, which it decrypted and checked when the value arrived: the server's copy of a content value SHALL never reach the file. A value the device holds only as undecryptable, or for an entity it does not hold, SHALL be left out of the file and counted, and so SHALL any ciphertext still left anywhere in the document (a routine's literals, for one); the count SHALL be shown after a saved download. Rows the device holds that the export lacks SHALL be counted, and the person told to sync first. The file SHALL keep the own-format shape (`"format":"opentodo-export"`, `"version":1`, the same collections and fields), with `encryption` set to null, so the importer reads it like any export. Values that are not content (dates, ids, numbers, structure) SHALL stay as the server serves them. The download needs the connection the export needs; offline the action is disabled. Building the file writes no operation, so offline behaviour and convergence are unaffected.
+On an unlocked device of an account with end-to-end encryption, Settings → Data SHALL offer a readable JSON file. The device SHALL read the export document the server already serves (`GET /api/v1/export`, unchanged) and replace every content value (custom field values, pending appends and object-valued content included), whatever form the server serves it in, ciphertext or plaintext, with the value the device holds for that entity and field in its local data, which it decrypted and checked when the value arrived: the server's copy of a content value SHALL never reach the file. A routine's `steps`, `actions` and `condition`, whose text literals are not content fields, SHALL likewise come from the device's row when the device holds the routine. A value the device holds only as undecryptable SHALL always be left out and counted, whatever the server serves for it; a value of an entity the device does not hold SHALL be left out and counted unless the server's value carries no text; and any ciphertext still left anywhere in the document SHALL be removed and counted (a routine step then has an empty literal). The count SHALL be shown after a saved download. Rows that wait to upload from this device and are not in the export SHALL be counted, and the person told to sync first; rows the export never includes and nothing waits to upload for (a shared project the person left) SHALL NOT be counted. Workspace and theme names are not encrypted and SHALL come from the server like other plaintext. The file SHALL keep the own-format shape (`"format":"opentodo-export"`, `"version":1`, the same collections and fields), with `encryption` set to null, so the importer reads it like any export. Values that are not content (dates, ids, numbers, structure) SHALL stay as the server serves them. The download needs the connection the export needs; offline the action is disabled. Building the file writes no operation, so offline behaviour and convergence are unaffected.
 
 #### Scenario: Titles and notes in plaintext
 - **WHEN** an unlocked device of an encrypted account downloads the readable JSON of an account with the task "Dentist" and its note "Bring the X-rays"
@@ -21,8 +21,16 @@ On an unlocked device of an account with end-to-end encryption, Settings → Dat
 - **THEN** the file carries "Real title"
 
 #### Scenario: A routine literal
-- **WHEN** a routine's steps hold a ciphertext literal the device holds no field for
-- **THEN** the literal is removed from the file and counted
+- **WHEN** the server serves a routine whose steps hold the plaintext literal "Server text" and the device holds the routine with "Tidy up"
+- **THEN** the file carries "Tidy up"
+
+#### Scenario: Ciphertext the device does not explain
+- **WHEN** a routine the device does not hold has a ciphertext literal in its steps
+- **THEN** the literal is removed, the step stays with an empty literal, and it is counted
+
+#### Scenario: Undecryptable behind an empty value
+- **WHEN** the device holds a task's note only as undecryptable and the server serves an empty note
+- **THEN** the note is left out and counted
 
 #### Scenario: Not synced yet
 - **WHEN** the device holds a task the server's export does not have yet
@@ -37,15 +45,15 @@ On an unlocked device of an account with end-to-end encryption, Settings → Dat
 - **THEN** the readable JSON action is disabled and nothing is requested
 
 ### Requirement: Spreadsheet files of tasks and notes
-Settings → Data SHALL offer, for every account, a tasks CSV and a notes CSV built on the device the same way. Each file SHALL be UTF-8 with a byte order mark, lines ending in CRLF, a header row, and each field quoted when it holds a comma, a quote, a carriage return or a line feed, a quote inside doubled. A cell that starts with `=`, `+`, `@`, a tab or a carriage return, after any number of `'`, SHALL get one more `'` in front, so spreadsheet apps do not run it as a formula; a leading `-` SHALL stay. The tasks file SHALL have the columns `id`, `title`, `description`, `project`, `section`, `parent`, `priority`, `due_date`, `due_time`, `labels`, `completed_at`, `created_at`, `recurrence`, `reminder`, `deadline` and `start` (names where the export holds ids, label names joined with ", " and a name holding a comma or quote quoted inside the cell, times in ISO 8601 UTC, pending reminders as minutes before or an instant), so the CSV importer reads it again. A task without a title SHALL be left out and counted. The notes file SHALL have `id`, `title`, `project`, `labels`, `created_at` and `description`. Rows in the Trash SHALL be left out. On an account without encryption the files carry what the server serves; on an encrypted account the content comes from the device as for the readable JSON.
+Settings → Data SHALL offer, for every account, a tasks CSV and a notes CSV built on the device the same way. Each file SHALL be UTF-8 with a byte order mark, lines ending in CRLF, a header row, and each field quoted when it holds a comma, a quote, a carriage return or a line feed, a quote inside doubled. A cell that starts with `=`, `+`, `@`, a tab or a carriage return, or with `-` not followed by a space, a tab or a digit, after any number of `'`, SHALL get one more `'` in front, so spreadsheet apps do not run it as a formula; a Markdown list item (`- item`) and a negative number (`-30`) SHALL stay as they are. The tasks file SHALL have the columns `id`, `title`, `description`, `project`, `section`, `parent`, `priority`, `due_date`, `due_time`, `labels`, `completed_at`, `created_at`, `recurrence`, `reminder`, `deadline` and `start` (names where the export holds ids, label names joined with ", " and a name holding a comma or quote quoted inside the cell, times in ISO 8601 UTC, pending reminders as minutes before or an instant), so the CSV importer reads it again. A task without a title SHALL be left out and counted. The notes file SHALL have `id`, `title`, `project`, `labels`, `created_at` and `description`. Rows in the Trash SHALL be left out. On an account without encryption the files carry what the server serves; on an encrypted account the content comes from the device as for the readable JSON.
 
 #### Scenario: Quoting
 - **WHEN** a task is titled `Buy "milk", eggs` and its note has two lines
 - **THEN** the title field is written `"Buy ""milk"", eggs"`, the note field is quoted with its line break kept, and every row ends in CRLF
 
 #### Scenario: A formula-looking title
-- **WHEN** a task is titled `=1+1 is two`, and another note line starts with `- `
-- **THEN** the title cell is `'=1+1 is two` and the list line is written as it is
+- **WHEN** a task is titled `=1+1 is two`, another `-A1*2`, and a note starts with `- gloves`
+- **THEN** the title cells are `'=1+1 is two` and `'-A1*2`, and the note is written as it is
 
 #### Scenario: Opens in a spreadsheet
 - **WHEN** the tasks file is opened in a spreadsheet app

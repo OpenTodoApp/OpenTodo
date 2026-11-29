@@ -18,17 +18,17 @@ The export includes your [automation rules](automations.md) (`rules`), and impor
 
 ## Download everything
 
-Open **Settings → Data** and select **Download export (JSON)** in the **Export** row. You get one file with all your projects, sections, tasks, labels, reminders, saved views, [saved locations](locations-and-places.md), [time entries](time-tracking.md) and their [workspaces](workspaces.md), the Trash included. Shared projects you're a member of are included too.
+Open **Settings → Data** and select **Download export (JSON)** in the **Export** row. You get one file with all your projects, sections, tasks, labels, reminders, saved views, [saved locations](locations-and-places.md), [time entries](time-tracking.md) and their [workspaces](workspaces.md), the Trash included. Shared projects are included too.
 
 The file is plain JSON: keep it as a backup or load it into another OpenTodo server. Every 1.x server imports a file written by any earlier version ([stability and compatibility](stability.md)).
 
 The JSON file lists your [attachments](attachments.md) but doesn't contain the files. To take the files with you, select **Download export with files (ZIP)** instead: you get the same JSON file plus every attached file, in one ZIP. Importing the JSON file alone brings back links and the names of files, but not the files themselves.
 
-The person who runs your server can also set up automatic [backups](backups.md) of the whole server. A [Markdown vault](vault.md) is not an export: it leaves out comments, attachments and time entries.
+Your server's owner can also set up automatic [backups](backups.md) of the whole server. A [Markdown vault](vault.md) is not an export: it leaves out comments, attachments and time entries.
 
 ## Readable copy
 
-**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. A cell starting with `=`, `+` or `@` gets a `'` in front so spreadsheets don't run it as a formula; import removes it. With [end-to-end encryption](e2ee.md#exports) on, the row also offers **JSON**: the export with your text decrypted on this device, never sent to the server. It imports like any export. These files aren't encrypted, so OpenTodo asks first. Sync first: items not on the server yet are left out.
+**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. A cell starting with `=`, `+`, `@` or a `-` that doesn't begin a list or a number gets a `'` in front so spreadsheets don't run it as a formula; import removes it. With [end-to-end encryption](e2ee.md#exports) on, the row also offers **JSON**: the export with your text decrypted on this device, never sent to the server. It imports like any export. These files aren't encrypted, so OpenTodo asks first. Sync first: items not on the server yet are left out.
 
 ## Import from another app
 

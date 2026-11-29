@@ -69,7 +69,7 @@ export function ReadableCopyRow({ encrypted, unlocked, offline }: ReadableState)
     setNote(null)
     try {
       const { downloadReadable } = await import('../lib/readableExport')
-      const { result, missing, unsynced, untitled } = await downloadReadable(kind)
+      const { result, missing, unsynced, untitled } = await downloadReadable(kind, { encrypted })
       if (result !== 'saved') return
       const lines = [
         missing ? t('{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}', { n: missing }) : '',

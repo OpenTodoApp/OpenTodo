@@ -187,6 +187,8 @@ func TestUnDefuse(t *testing.T) {
 	for in, want := range map[string]string{
 		"'=1+1": "=1+1", "'+31": "+31", "'@home": "@home", "'\tx": "\tx", "''=x": "'=x",
 		"'quoted'": "'quoted'", "it's": "it's", "- list": "- list", "=raw": "=raw", "'": "'",
+		"'@john": "@john", "'-A1": "-A1", "'--x": "--x", "''-x": "'-x",
+		"'- item": "'- item", "'-30": "'-30", "'-\tx": "'-\tx", "'-": "'-",
 	} {
 		if got := unDefuse(in); got != want {
 			t.Errorf("unDefuse(%q) = %q, want %q", in, got, want)

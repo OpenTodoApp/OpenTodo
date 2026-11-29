@@ -38,11 +38,13 @@ const T5 = 'a5a5a5a5-0000-4000-8000-000000000005'
 const T6 = 'a6a6a6a6-0000-4000-8000-000000000006'
 const T7 = 'a7a7a7a7-0000-4000-8000-000000000007'
 const T8 = 'a8a8a8a8-0000-4000-8000-000000000008'
+const T9 = 'a9a9a9a9-0000-4000-8000-000000000009'
 const R1 = 'b1b1b1b1-0000-4000-8000-000000000001'
 const N1 = 'e4f5a6b7-1c2d-4e3f-8a9b-0c1d2e3f4a5b'
 const C1 = '218571a2-30f3-4aea-bced-6546a6cf6fdd'
 const A1 = 'f1e2d3c4-b5a6-4978-8a6b-5c4d3e2f1a0b'
 const TS = 1795682337000
+const ENC = { encrypted: true }
 
 /** What the device holds, decrypted (as decryptIncoming left it). */
 const plain = {
@@ -132,6 +134,9 @@ async function seedDevice() {
       await tableOf(entity).put(row as never)
     }
   }
+  // T8 waits to upload; T9 is a stale row the export never includes (a shared project the person left).
+  await db.outbox.add({ id: 'o1', entity: 'task', entityId: T8, field: 'title', value: 'Made offline', ts: TS, device: 'd1' } as never)
+  await tableOf('task').put({ id: T9, title: 'From a project I left', project_id: 'gone', deleted_at: null, _clock: {} } as never)
 }
 
 let run = 0
@@ -151,7 +156,7 @@ function envelopes(v: unknown): string[] {
 describe('readableDocument', () => {
   it('gives an encrypted account plaintext titles and note bodies from this device', async () => {
     await seedDevice()
-    const { doc, missing, unsynced } = await readableDocument(await serverExport())
+    const { doc, missing, unsynced } = await readableDocument(await serverExport(), ENC)
     const tasks = doc.tasks as Record<string, unknown>[]
     expect(tasks[0].title).toBe('Prune the roses')
     expect(tasks[0].description).toBe('Before the frost.\n\n- gloves\n- shears')
@@ -176,7 +181,7 @@ describe('readableDocument', () => {
 
   it('takes the device value over plaintext the server serves', async () => {
     await seedDevice()
-    const { doc } = await readableDocument(await serverExport())
+    const { doc } = await readableDocument(await serverExport(), ENC)
     const forged = (doc.tasks as Record<string, unknown>[]).find((t) => t.id === T6)!
     expect(forged.title).toBe('Real title')
     expect(JSON.stringify(doc)).not.toContain('Forged by server')
@@ -186,23 +191,40 @@ describe('readableDocument', () => {
     await seedDevice()
     const exported = await serverExport()
     expect(envelopes(exported.rules)).toHaveLength(2)
-    const { doc } = await readableDocument(exported)
+    const { doc } = await readableDocument(exported, ENC)
     const rule = (doc.rules as Record<string, unknown>[])[0]
     expect(rule.steps).toEqual([{ id: 's1', kind: 'add_comment', in: [{ name: 'text', lit: {} }] }])
     expect(envelopes(doc)).toEqual([])
   })
 
-  it('keeps a plaintext account as the device holds it, apart from the key record', async () => {
-    const doc: ExportDoc = { format: 'opentodo-export', version: 1, encryption: null, tasks: [{ id: T1, title: 'Plain', description: 'x', priority: 2 }] }
-    const read = async (entity: Entity) => (entity === 'task' ? [{ id: T1, title: 'Plain', description: 'x' }] : [])
-    const { doc: out, missing, unsynced } = await readableDocument(doc, read)
+  it('carries what the server serves for an account without encryption', async () => {
+    const doc: ExportDoc = { format: 'opentodo-export', version: 1, encryption: null, tasks: [{ id: T1, title: 'From the server', description: 'x', priority: 2 }] }
+    const read = async (entity: Entity) => (entity === 'task' ? [{ id: T1, title: 'Device copy', description: 'y' }] : [])
+    const { doc: out, missing, unsynced } = await readableDocument(doc, { encrypted: false, read, pending: async () => new Set() })
     expect(out).toEqual(doc)
     expect(missing).toBe(0)
     expect(unsynced).toBe(0)
   })
 
+  it('takes a routine\'s steps, actions and condition from the device, not plaintext the server sends', async () => {
+    const doc: ExportDoc = { format: 'opentodo-export', version: 1, rules: [{ id: R1, name: 'Tidy', steps: [{ id: 's1', in: [{ lit: { text: 'Server text' } }] }], actions: { comment: { text: 'Server comment' } }, condition: null }] }
+    const local = { id: R1, name: 'Tidy', steps: [{ id: 's1', in: [{ lit: { text: 'Tidy up' } }] }], actions: { comment: { text: 'Noted' } }, condition: null }
+    const read = async (entity: Entity) => (entity === 'rule' ? [local] : [])
+    const { doc: out } = await readableDocument(doc, { encrypted: true, read, pending: async () => new Set() })
+    expect((out.rules as Record<string, unknown>[])[0]).toMatchObject({ steps: local.steps, actions: local.actions })
+    expect(JSON.stringify(out)).not.toContain('Server')
+  })
+
+  it('counts a value the device holds as undecryptable even when the server serves no text', async () => {
+    const doc: ExportDoc = { format: 'opentodo-export', version: 1, tasks: [{ id: T1, title: 'x', description: '' }] }
+    const read = async (entity: Entity) => (entity === 'task' ? [{ id: T1, title: 'Mine', description: UNDECRYPTABLE, _e2ee: { raw: { description: 'enc:v2:AAAA' } } }] : [])
+    const { doc: out, missing } = await readableDocument(doc, { encrypted: true, read, pending: async () => new Set() })
+    expect((out.tasks as Record<string, unknown>[])[0]).toEqual({ id: T1, title: 'Mine' })
+    expect(missing).toBe(1)
+  })
+
   it('leaves out the content of a row the device does not hold', async () => {
-    const { doc, missing } = await readableDocument(await serverExport())
+    const { doc, missing } = await readableDocument(await serverExport(), ENC)
     expect(envelopes(doc)).toEqual([])
     expect(JSON.stringify(doc)).not.toContain('Forged by server')
     expect(missing).toBeGreaterThan(10)
@@ -230,6 +252,12 @@ describe('CSV', () => {
     expect(defuse('\rx')).toBe("'\rx")
     expect(defuse("'=already")).toBe("''=already")
     expect(defuse('- gloves')).toBe('- gloves')
+    expect(defuse('-\tgloves')).toBe('-\tgloves')
+    expect(defuse('-30')).toBe('-30')
+    expect(defuse('-')).toBe('-')
+    expect(defuse('-A1*2')).toBe("'-A1*2")
+    expect(defuse('--x')).toBe("'--x")
+    expect(defuse("'-x")).toBe("''-x")
     expect(defuse("it's fine")).toBe("it's fine")
     expect(csvField('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`)
   })
@@ -241,7 +269,7 @@ describe('CSV', () => {
 
   it('writes tasks with the importer columns and names, without the Trash or untitled tasks', async () => {
     await seedDevice()
-    const { doc } = await readableDocument(await serverExport())
+    const { doc } = await readableDocument(await serverExport(), ENC)
     const { text: csv, untitled } = tasksCsv(doc)
     const lines = csv.slice(1).split('\r\n')
     expect(lines[0]).toBe('id,title,description,project,section,parent,priority,due_date,due_time,labels,completed_at,created_at,recurrence,reminder,deadline,start')
@@ -258,7 +286,7 @@ describe('CSV', () => {
 
   it('writes notes', async () => {
     await seedDevice()
-    const { doc } = await readableDocument(await serverExport())
+    const { doc } = await readableDocument(await serverExport(), ENC)
     expect(notesCsv(doc).slice(1)).toBe(`id,title,project,labels,created_at,description\r\n${N1},Ideas,Garden,Home,${new Date(TS).toISOString()},"First idea\nSecond, with ""quotes"""\r\n`)
   })
 })
@@ -273,7 +301,7 @@ describe('downloadReadable', () => {
       return new Response(JSON.stringify(exported), { status: 200, headers: { 'Content-Type': 'application/json' } })
     }))
     const before = await db.outbox.count()
-    for (const kind of ['json', 'tasks', 'notes'] as const) await downloadReadable(kind)
+    for (const kind of ['json', 'tasks', 'notes'] as const) await downloadReadable(kind, ENC)
     vi.unstubAllGlobals()
     expect(calls.map((c) => [c.url, c.init?.method ?? 'GET', c.init?.body])).toEqual([
       ['/api/v1/export', 'GET', undefined], ['/api/v1/export', 'GET', undefined], ['/api/v1/export', 'GET', undefined],
@@ -292,7 +320,7 @@ describe('downloadReadable', () => {
 describe('importer fixture', () => {
   it('is current', async () => {
     await seedDevice()
-    const { doc } = await readableDocument(await serverExport())
+    const { doc } = await readableDocument(await serverExport(), ENC)
     const files = { 'export.json': JSON.stringify(doc, null, 2) + '\n', 'tasks.csv': tasksCsv(doc).text }
     for (const [name, body] of Object.entries(files)) {
       const path = join(FIXTURES, name)

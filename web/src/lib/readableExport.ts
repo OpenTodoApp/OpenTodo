@@ -11,7 +11,7 @@
 // so it stays out of the first load.
 import { api } from './api'
 import { isEnvelope } from './crypto'
-import { tableOf, type EntityRow } from './db'
+import { db, tableOf, type EntityRow } from './db'
 import { isContentField, UNDECRYPTABLE } from './e2ee'
 import { readField } from './ops'
 import { saveFile, type SaveResult } from './saveFile'
@@ -25,7 +25,7 @@ export const COLLECTIONS: Readonly<Record<string, Entity>> = {
   places: 'place', themes: 'theme', user_prefs: 'user_prefs', review: 'review', project_prefs: 'project_prefs', memory: 'memory',
 }
 
-/** The kinds whose rows this device holds but the server's export lacks are counted: sync first (design D2). */
+/** The kinds whose rows wait to upload and are not in the server's export yet are counted: sync first (design D2). */
 const UNSYNCED_KINDS: readonly Entity[] = ['project', 'section', 'label', 'view', 'field', 'task', 'note']
 
 export type ExportDoc = Record<string, unknown>
@@ -36,21 +36,40 @@ export type LocalRows = (entity: Entity) => Promise<EntityRow[]>
 
 const localRows: LocalRows = (entity) => tableOf(entity).toArray()
 
+/** The entities with operations waiting in the outbox, as `entity:id`. */
+async function outboxEntities(): Promise<Set<string>> {
+  return new Set((await db.outbox.toArray()).map((o) => `${o.entity}:${o.entityId}`))
+}
+
+export interface ReadableOptions {
+  /** The account encrypts: content comes from this device. Otherwise the file carries what the server serves. */
+  encrypted: boolean
+  read?: LocalRows
+  /** `entity:id` of every entity with an op waiting to upload (default: this device's outbox). */
+  pending?: () => Promise<Set<string>>
+}
+
 export interface Readable {
   doc: ExportDoc
-  /** Values left out: this device could not read them, or ciphertext no device field explains. */
+  /** Values left out: this device could not read them, or ciphertext nothing on the device explains. */
   missing: number
-  /** Rows this device holds that the server's export does not have yet. */
+  /** Rows waiting to upload that the server's export does not have yet. */
   unsynced: number
 }
 
-/** The value this device holds for a field, or undefined when it has none it can read (design D2). */
+/**
+ * The value this device holds for a field: `undecryptable` when it holds it only
+ * as ciphertext it could not open, undefined when it holds nothing (design D2).
+ */
 function readable(local: EntityRow | undefined, field: string): unknown {
-  if (!local || local._e2ee?.raw?.[field]) return undefined
+  if (!local) return undefined
+  if (local._e2ee?.raw?.[field]) return UNREADABLE
   const v = readField(local, field)
-  if (v === undefined || v === UNDECRYPTABLE || isEnvelope(v)) return undefined
+  if (v === UNDECRYPTABLE || isEnvelope(v)) return UNREADABLE
   return v
 }
+
+const UNREADABLE = Symbol('unreadable')
 
 /** A skeleton value that carries no text at any depth (null, '', a number, [] …): kept when the device has nothing for it. */
 function textless(v: unknown): boolean {
@@ -60,13 +79,19 @@ function textless(v: unknown): boolean {
   return true
 }
 
+/** A routine's text literals live in these whole values, not in content fields: taken from the device's row (design D2). */
+const RULE_VALUES = ['steps', 'actions', 'condition'] as const
+
 /**
- * The export document with every content value taken from this device,
- * `encryption` null, and any ciphertext left anywhere (a routine's literals,
- * for one) removed. Counts what was left out and what the device holds that the
- * export lacks. The input is not changed.
+ * The export document for reading: on an encrypted account every content value
+ * (and a routine's steps, actions and condition) taken from this device; on any
+ * account `encryption` null and any ciphertext left anywhere removed. Counts what
+ * was left out and the rows waiting to upload that the export lacks. The input
+ * is not changed.
  */
-export async function readableDocument(doc: ExportDoc, read: LocalRows = localRows): Promise<Readable> {
+export async function readableDocument(doc: ExportDoc, opts: ReadableOptions): Promise<Readable> {
+  const read = opts.read ?? localRows
+  const pending = await (opts.pending ?? outboxEntities)()
   const out: ExportDoc = { ...doc, encryption: null }
   let missing = 0
   let unsynced = 0
@@ -74,20 +99,26 @@ export async function readableDocument(doc: ExportDoc, read: LocalRows = localRo
     const list = doc[key]
     if (!Array.isArray(list)) continue
     const rows = list as Row[]
+    const counts = UNSYNCED_KINDS.includes(entity)
+    if (!opts.encrypted && !counts) continue
     const locals = new Map((await read(entity)).map((r) => [r.id, r]))
-    if (UNSYNCED_KINDS.includes(entity)) {
+    if (counts) {
+      // Only rows with an op waiting: a row the export never includes (a shared
+      // project the person left) must not ask to sync forever.
       const exported = new Set(rows.map((r) => String(r?.id ?? '')))
-      for (const [id, r] of locals) if (!exported.has(id) && r.deleted_at == null) unsynced++
+      for (const [id, r] of locals) if (!exported.has(id) && r.deleted_at == null && pending.has(`${entity}:${id}`)) unsynced++
     }
+    if (!opts.encrypted) continue
     out[key] = rows.map((row) => {
       if (!row || typeof row !== 'object') return row
       const local = locals.get(String(row.id ?? ''))
       const next: Row = { ...row }
-      // The device's value, whatever the skeleton holds; nothing readable here: left out and counted.
+      // The device's value, whatever the skeleton holds. Held but unreadable here:
+      // always left out and counted. Not held: the skeleton's value only when it carries no text.
       const fill = (field: string, skeleton: unknown, set: (v: unknown) => void, drop: () => void) => {
         const v = readable(local, field)
-        if (v !== undefined) set(v)
-        else if (textless(skeleton)) set(skeleton)
+        if (v !== undefined && v !== UNREADABLE) set(v)
+        else if (v === undefined && textless(skeleton)) set(skeleton)
         else {
           drop()
           missing++
@@ -107,6 +138,8 @@ export async function readableDocument(doc: ExportDoc, read: LocalRows = localRo
           next.appends = kept
         } else if (isContentField(entity, field)) {
           fill(field, value, (x) => { next[field] = x }, () => { delete next[field] })
+        } else if (entity === 'rule' && local && (RULE_VALUES as readonly string[]).includes(field) && field in local) {
+          next[field] = local[field]
         }
       }
       return next
@@ -146,13 +179,16 @@ function scrub(value: unknown): { value: unknown; removed: number } {
 // ---- CSV (design D3) ----
 
 /**
- * A cell spreadsheet apps would run as a formula (=, +, @, a tab or CR first)
- * starts with one ' more; so does one that already starts with ' and then such
- * a character, so the CSV importer's unescape (one ' off) gives back the text.
- * "-" is left alone: Markdown lists start with it.
+ * A cell spreadsheet apps would run as a formula (=, +, @, a tab or CR first, or
+ * "-" not followed by a space, a tab or a digit) starts with one ' more; so does
+ * one that already starts with ' and then such a character, so the CSV
+ * importer's unescape (one ' off) gives back the text. "- item" (a Markdown
+ * list) and "-30" (a reminder offset, a number) stay as they are.
  */
+const FORMULA_START = /^'*(?:[=+@\t\r]|-(?![ \t\d]|$))/
+
 export function defuse(s: string): string {
-  return /^'*[=+@\t\r]/.test(s) ? `'${s}` : s
+  return FORMULA_START.test(s) ? `'${s}` : s
 }
 
 /** One CSV field: defused, then quoted when it holds a comma, quote, CR or LF, quotes doubled (RFC 4180). */
@@ -254,8 +290,8 @@ export interface ReadableDownload {
 }
 
 /** Build one readable file from the server's export and this device's data, and save it. */
-export async function downloadReadable(kind: ReadableKind, read: LocalRows = localRows): Promise<ReadableDownload> {
-  const { doc, missing, unsynced } = await readableDocument(await api.exportDocument(), read)
+export async function downloadReadable(kind: ReadableKind, opts: ReadableOptions): Promise<ReadableDownload> {
+  const { doc, missing, unsynced } = await readableDocument(await api.exportDocument(), opts)
   let untitled = 0
   let blob: Blob
   if (kind === 'json') blob = new Blob([JSON.stringify(doc, null, 2) + '\n'], { type: 'application/json' })
