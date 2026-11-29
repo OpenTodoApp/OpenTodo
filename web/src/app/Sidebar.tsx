@@ -68,7 +68,7 @@ import { inlineKey } from '../lib/direction'
 import { composing } from '../lib/composeKey'
 
 /** The Notes space's groups (notes-space D1), loaded when the space is first shown. */
-const NotesSidebar = lazy(() => import('./notes/NotesSidebar'))
+const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
 
 
 /**

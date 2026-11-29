@@ -1,32 +1,42 @@
-// The knip wrapper (scripts/knip.mjs): what fails outright and the unused-export ratchet.
+// The knip wrapper (scripts/knip.mjs): every finding of a knip 6 JSON report, one line each.
 import { describe, expect, it } from 'vitest'
-import { findings, problems } from './knip.mjs'
+import { findings } from './knip.mjs'
 
+// The knip 6 reporter: no root `files`, one row per file with every issue type as an array.
+const row = (file, issues) => ({
+  file, binaries: [], dependencies: [], devDependencies: [], duplicates: [], enumMembers: [], exports: [], files: [],
+  namespaceMembers: [], optionalPeerDependencies: [], types: [], unlisted: [], unresolved: [], ...issues,
+})
 const report = {
-  files: ['src/app/Dead.tsx'],
   issues: [
-    { file: 'package.json', owners: [], dependencies: [{ name: 'left-pad' }], exports: [] },
-    { file: 'src/a.ts', exports: [{ name: 'one', line: 1 }, { name: 'two', line: 2 }], duplicates: [[{ name: 'A' }, { name: 'default' }]], classMembers: { K: [{ name: 'm' }] } },
+    row('src/app/Dead.tsx', { files: [{ name: 'src/app/Dead.tsx' }] }),
+    row('package.json', { owners: [{ name: '@web' }], dependencies: [{ name: 'left-pad', line: 3, col: 6, pos: 40 }] }),
+    row('scripts/x.mjs', { binaries: [{ name: 'knip' }] }),
+    row('src/a.ts', {
+      exports: [{ name: 'one', line: 1 }, { name: 'two', line: 2 }],
+      types: [{ name: 'Three', line: 3 }],
+      duplicates: [[{ name: 'A' }, { name: 'default' }]],
+      enumMembers: [{ namespace: 'Kind', name: 'Old', line: 4 }],
+    }),
   ],
 }
 
 describe('knip wrapper', () => {
-  it('lists every finding', () => {
+  it('lists every finding of a knip 6 report', () => {
     expect(findings(report)).toEqual([
       'files: src/app/Dead.tsx',
       'dependencies: package.json: left-pad',
+      'binaries: scripts/x.mjs: knip',
+      'duplicates: src/a.ts: A = default',
+      'enumMembers: src/a.ts: Kind.Old',
       'exports: src/a.ts: one',
       'exports: src/a.ts: two',
-      'duplicates: src/a.ts: A = default',
-      'classMembers: src/a.ts: m',
+      'types: src/a.ts: Three',
     ])
   })
 
-  it('fails on anything but unused exports, and on exports off the ratchet', () => {
-    const lines = findings(report)
-    expect(problems(lines, 2)).toEqual(lines.filter((l) => !l.startsWith('exports: ')))
-    expect(problems(['exports: a: x'], 1)).toEqual([])
-    expect(problems(['exports: a: x', 'exports: a: y'], 1).at(-1)).toMatch(/^unused exports: 2, more than 1/)
-    expect(problems([], 1)).toEqual(['unused exports: 0, fewer than 1; lower MAX_UNUSED_EXPORTS in web/scripts/knip.mjs to 0'])
+  it('finds nothing in a clean report', () => {
+    expect(findings({ issues: [] })).toEqual([])
+    expect(findings({ issues: [row('src/b.ts', {})] })).toEqual([])
   })
 })

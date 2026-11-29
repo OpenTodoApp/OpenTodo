@@ -9,7 +9,8 @@ import { splitAnswer } from '../lib/assistantBlocks'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanel, AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanel } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 
 const noop = () => {}
 const status: AssistantStatus = {

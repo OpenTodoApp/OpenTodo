@@ -13,12 +13,12 @@ export function resettable<T extends () => void>(name: string, reset: T): T {
   return reset
 }
 
-/** Puts every registered module back in its initial state. Tests only. */
+/** Puts every registered module back in its initial state. Tests only. @internal */
 export function resetModuleState(): void {
   for (const reset of resets.values()) reset()
 }
 
-/** The registered names, for the guard test. */
+/** The registered names, for the guard test. @internal */
 export function resettableNames(): string[] {
   return [...resets.keys()]
 }

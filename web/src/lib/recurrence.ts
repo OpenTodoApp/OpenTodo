@@ -79,7 +79,7 @@ export function parseRule(input: string): ParseResult {
   }
 }
 
-/** The canonical form of a valid rule, or null when it does not parse. */
+/** The canonical form of a valid rule, or null when it does not parse. @internal */
 export function canonicalRule(input: string): string | null {
   const r = parseRule(input)
   return r.ok ? r.canonical : null

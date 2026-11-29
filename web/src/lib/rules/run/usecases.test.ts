@@ -8,7 +8,8 @@ import suite from '../usecases.json'
 import templates from '../../../generated/templates.json'
 import { parseSteps } from '../steps'
 import type { RoutineStep } from '../../types'
-import { planRoutine, type AIAnswer, type LibraryTemplate, type Row, type RunPlan, type RunWorld } from '.'
+import { planRoutine, type RunPlan, type RunWorld } from '.'
+import type { AIAnswer, LibraryTemplate, Row } from './types'
 
 interface UcTask { id: string; title?: string; due?: string; completed_on?: string; labels?: string[]; priority?: number; project_id?: string; parent_id?: string; description?: string; changed_on?: string; deleted?: boolean }
 interface UcSeed { tasks?: UcTask[]; projects?: { id: string; name: string; description?: string; archived?: boolean; deleted?: boolean }[]; labels?: { id: string; name: string }[]; views?: { id: string; name: string; query: string }[]

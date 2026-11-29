@@ -28,7 +28,7 @@ import type {
 } from './types'
 import { createSignal } from './store'
 
-export { fetchWithTimeout, FileReadError, isTransientNetworkError, NetworkError, RequestTimeoutError, setRequestTimeouts, transferTimeoutMs } from './http'
+export { FileReadError } from './http'
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */

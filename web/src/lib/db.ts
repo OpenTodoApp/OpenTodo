@@ -509,7 +509,7 @@ const openDatabase = (name?: string): OpenTodoDB => {
 
 export let db = openDatabase()
 
-/** Replace the database instance (tests use this to get an isolated store; the app opens one per account). */
+/** Replace the database instance (tests use this to get an isolated store; the app opens one per account). @internal */
 export function useDatabase(name: string): OpenTodoDB {
   db = openDatabase(name)
   return db

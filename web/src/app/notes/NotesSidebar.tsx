@@ -69,5 +69,3 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
     </div>
   )
 }
-
-export default NotesSidebar

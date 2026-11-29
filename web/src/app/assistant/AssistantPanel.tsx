@@ -14,9 +14,7 @@ import { useAssistantConversation, type ConversationOptions } from './useAssista
 import { JumpToLatest, useFollowStream } from './useFollowStream'
 import { focusComposer } from './focusComposer'
 
-export { AssistantSheet } from './AssistantSheet'
-export { AssistantPanelBody, ENCRYPTED_MESSAGE, EncryptionOffHint, OFFLINE_MESSAGE, type PanelViewProps } from './AssistantPanelBody'
-export { Composer } from './AssistantComposer'
+export { EncryptionOffHint } from './AssistantPanelBody'
 
 type Conversation = ReturnType<typeof useAssistantConversation>
 

@@ -19,6 +19,7 @@ export interface FocusLogger {
   running(entryId: string): Promise<boolean>
 }
 
+/** @internal */
 export const noopLogger: FocusLogger = {
   start: async () => null,
   stop: async () => undefined,

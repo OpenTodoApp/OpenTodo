@@ -39,6 +39,7 @@ export interface AskComposerProps {
 /** Pasted text longer than this, or with line breaks, is kept as material. */
 export const PASTE_MATERIAL_CHARS = 280
 
+/** @internal */
 export function AskComposer({ skills, onAsk, examples = true, autoFocus, disabled, placeholder = t('Ask about your tasks, or pick a skill…') }: AskComposerProps) {
   const [text, setText] = useState('')
   const [pasted, setPasted] = useState<string | null>(null)

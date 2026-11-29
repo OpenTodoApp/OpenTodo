@@ -134,6 +134,7 @@ export function StageControls({ children }: { children: ReactNode }) {
 // "Notes and subtasks" (focus-redesign D3): closed by default, remembered on this device only.
 export const DETAILS_KEY = 'opentodo.focusDetails'
 const details = createStoredValue<boolean>(DETAILS_KEY, { parse: (raw) => raw === '1', serialize: (on) => (on ? '1' : null) })
+/** @internal */
 export const setFocusDetailsOpen = details.set
 
 /** The task's due, notes (read-only; Edit opens the panel) and the whole checklist, behind one disclosure. */

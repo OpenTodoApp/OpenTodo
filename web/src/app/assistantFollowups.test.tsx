@@ -10,7 +10,8 @@ import { answerFollowups, followupsOf } from '../lib/assistantBlocks'
 import { db, type AssistantMessage } from '../lib/db'
 import { resetDeviceId } from '../lib/ops'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanel, AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanel } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { hideBulkToast } from './bulk/toastStore'
 
 const noop = () => {}

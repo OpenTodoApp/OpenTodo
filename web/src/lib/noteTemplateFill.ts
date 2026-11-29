@@ -29,7 +29,7 @@ const WEEKDAYS: Record<string, string[]> = {
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
 }
 
-/** The {{name}} placeholders of a text that are not one of the four. */
+/** The {{name}} placeholders of a text that are not one of the four. @internal */
 export function unknownPlaceholders(text: string): string[] {
   return [...text.matchAll(ANY_PLACEHOLDER)].filter((m) => !['date', 'weekday', 'time', 'title'].includes(m[1])).map((m) => m[0])
 }

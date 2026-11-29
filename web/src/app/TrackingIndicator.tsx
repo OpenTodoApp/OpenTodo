@@ -193,7 +193,7 @@ function BreakBarPill({ session }: { session: FocusState }) {
   )
 }
 
-/** The announcer and the pill together, for a footer that does not need the running entry itself. */
+/** The announcer and the pill together, for a footer that does not need the running entry itself. @internal */
 export function TrackingIndicator({ collapsed = false }: { collapsed?: boolean }) {
   const r = useRunning()
   const resting = useBreakShown(r, useRoute())

@@ -40,7 +40,6 @@ import { UpcomingEventsNote } from './calendar/UpcomingAgenda'
 import { RoutinesInboxSlot } from './routines/InboxSlot'
 import { isReusable } from '../lib/reusable'
 
-export { BLOCKED_OPEN_KEY } from '../lib/listGroups'
 
 
 /**

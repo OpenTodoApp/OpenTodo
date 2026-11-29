@@ -25,7 +25,7 @@ export function demoBannerLead(info: Pick<DemoInfo, 'sandboxHours'> | null | und
   return t('Demo: private sandbox, deleted after {idle} h of inactivity.', { idle: hoursOf(info).idle })
 }
 
-/** The banner's one line: the lead and "Don't store anything personal." */
+/** The banner's one line: the lead and "Don't store anything personal." @internal */
 export function demoBannerText(info: Pick<DemoInfo, 'sandboxHours'> | null | undefined): string {
   return `${demoBannerLead(info)} ${t(DEMO_NOTHING_PERSONAL)}`
 }
@@ -57,7 +57,7 @@ export function dismissBanner(): void {
   dismissed.set(true)
 }
 
-/** Re-reads the session's dismissal (a cleared session storage shows the banner again); for tests and a new session. */
+/** Re-reads the session's dismissal (a cleared session storage shows the banner again); for tests and a new session. @internal */
 export function reloadBannerDismissed(): void {
   dismissed.set(readDismissed())
 }
@@ -71,7 +71,7 @@ export const DEMO_RESTRICTED_NOTE = msg('Disabled on this demo instance.')
 /** Shown when the sandbox's write budget is used up (429 demo_limit). */
 export const DEMO_LIMIT_NOTICE = msg('This demo sandbox reached its limit of changes. Your latest edits stay on this device and are saved when the limit allows.')
 
-export { getDemo, setDemo, useDemo } from './demoState'
+export { setDemo, useDemo } from './demoState'
 
 
 /**

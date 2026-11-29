@@ -24,8 +24,3 @@ export function openNote(ref: NoteRef): void {
     requestProjectNote(ref.id)
   } else navigate({ view: 'notes', id: ref.id })
 }
-
-/** Starts a new note: the Notes page creates it and opens it (/notes?new=1). */
-export function newNote(): void {
-  navigate({ view: 'notes', create: true })
-}

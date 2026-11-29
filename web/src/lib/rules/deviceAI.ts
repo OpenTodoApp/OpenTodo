@@ -14,6 +14,7 @@ import { manifest } from '../assistantDevice/manifest'
 import { getDeviceSetup } from '../assistantDevice/settings'
 import type { RunBlock } from './run/types'
 
+/** @internal */
 export const ROUTINE_SYSTEM = manifest.routine.system
 
 export const UNTRUSTED_NOTE = manifest.untrusted_note

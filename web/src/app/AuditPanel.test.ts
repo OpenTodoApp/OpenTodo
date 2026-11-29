@@ -3,9 +3,11 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ActivityView, SecuritySettings } from './ActivityPanel'
+import { ActivityView } from './ActivityPanel'
 import { AuditTable } from './AuditPanel'
 import { EMPTY_FORM, eventSummary, shortAgent, toFilters } from './auditFormat'
+import { SettingsPageContent } from './settingsPages'
+import { resolvePage, resolveSection } from './settingsSections'
 import type { AuditEvent, User } from '../lib/types'
 
 const owner: User = { id: 'o', email: 'owner@example.com', name: 'Owner', role: 'owner', createdAt: 0 }
@@ -18,17 +20,24 @@ const ev = (over: Partial<AuditEvent>): AuditEvent => ({
 })
 
 describe('Security settings visibility', () => {
+  // As Settings mounts them: the section and page a role can open, rendered by SettingsPageContent.
+  const render = (user: User, sectionId: 'account' | 'server', pageId: string) => {
+    const section = resolveSection(user, sectionId)
+    const page = section && resolvePage(user, section, pageId)
+    return section && page ? renderToStaticMarkup(createElement(SettingsPageContent, { section, page, user, onLogout: () => {} })) : null
+  }
+
   it('shows the owner both the audit log and their recent activity', () => {
-    const html = renderToStaticMarkup(createElement(SecuritySettings, { user: owner }))
-    expect(html).toContain('Audit log')
-    expect(html).toContain('Recent activity')
+    expect(render(owner, 'server', 'audit')).toContain('Audit log')
+    expect(render(owner, 'account', 'activity')).toContain('Recent activity')
   })
 
   it('hides the audit log from members but keeps their recent activity', () => {
-    const html = renderToStaticMarkup(createElement(SecuritySettings, { user: member }))
+    expect(resolveSection(member, 'server')).toBeNull()
+    const html = render(member, 'account', 'activity')
+    expect(html).toContain('Recent activity')
     expect(html).not.toContain('Audit log')
     expect(html).not.toContain('/api/v1/audit')
-    expect(html).toContain('Recent activity')
   })
 })
 

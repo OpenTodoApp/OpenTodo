@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { HORIZONS, METHOD_NAME, MOVES, PLACES, PRINCIPLES, RHYTHMS, methodScreen, move } from '.'
+import { METHOD_NAME, MOVES, RHYTHMS, move, type Term } from '.'
+import vocabulary from './vocabulary.json'
+
+const PRINCIPLES: Term[] = vocabulary.principles
+const PLACES: Term[] = vocabulary.places
+const HORIZONS: Term[] = vocabulary.horizons
 
 describe('Open Loops vocabulary (open-loops "One method vocabulary")', () => {
   const groups = { moves: MOVES, principles: PRINCIPLES, places: PLACES, rhythms: RHYTHMS, horizons: HORIZONS }
@@ -22,13 +27,12 @@ describe('Open Loops vocabulary (open-loops "One method vocabulary")', () => {
     }
   })
 
-  it('every move names the screen and keys that serve it, and a Help screen', () => {
+  it('every move names the screen and keys that serve it', () => {
     for (const m of MOVES) {
       expect(m.route).toMatch(/^\//)
       expect(m.keys).toBeTruthy()
     }
     expect(move('clarify').route).toBe('/triage')
-    expect(methodScreen('do')).toBe('method/do')
     expect(METHOD_NAME).toBe('Open Loops')
   })
 })

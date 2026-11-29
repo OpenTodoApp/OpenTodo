@@ -33,7 +33,7 @@ export function descendantIds(id: string, projects: Project[]): Set<string> {
   return descendants(id, projects)
 }
 
-/** True when `candidate` is `ancestor` itself or sits somewhere below it. */
+/** True when `candidate` is `ancestor` itself or sits somewhere below it. @internal */
 export function isDescendant(candidate: string, ancestor: string, projects: Project[]): boolean {
   return isTreeDescendant(candidate, ancestor, projects)
 }

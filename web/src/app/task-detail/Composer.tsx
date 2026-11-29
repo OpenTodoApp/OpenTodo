@@ -28,6 +28,7 @@ type RichFieldHandle = import('./RichComposerField').RichFieldHandle
 
 // The rich editor is on by default; a test of the plain field turns it off.
 let richComposer = true
+/** @internal */
 export function setRichComposer(on: boolean): void {
   richComposer = on
 }
