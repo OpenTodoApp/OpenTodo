@@ -89,3 +89,18 @@ func FuzzTodoistDateChinese(f *testing.F) {
 		}
 	})
 }
+
+// Weekday names are read with their letters folded like the vocabulary, so a
+// Polish "środa" or a Turkish "Çarşamba" is Wednesday.
+func TestTodoistWeekdayFolded(t *testing.T) {
+	for lang, words := range map[string][]string{
+		"pl": {"środa", "Środę", "piątek", "poniedziałek"},
+		"tr": {"Çarşamba", "perşembe"},
+	} {
+		for _, w := range words {
+			if _, ok := nlpVocabs[lang].weekday(foldWord(w)); !ok {
+				t.Errorf("%s %q: not read as a weekday", lang, w)
+			}
+		}
+	}
+}
