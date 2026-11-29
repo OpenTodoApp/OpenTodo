@@ -13,14 +13,14 @@ class AnswerWatchTest {
 
     @Test fun anUnansweredRequestIsDue() {
         val watch = AnswerWatch()
-        val t = watch.asked("$base/")
+        val t = watch.asked("$base/", holding = true)!!
         assertTrue(watch.due(t))
         assertEquals("$base/", watch.waiting())
     }
 
     @Test fun anAnswerVoidsTheDeadline() {
         val watch = AnswerWatch()
-        val t = watch.asked("$base/")
+        val t = watch.asked("$base/", holding = true)!!
         watch.answered()
         assertFalse(watch.due(t))
         assertNull(watch.waiting())
@@ -28,10 +28,56 @@ class AnswerWatchTest {
 
     @Test fun aNewerRequestVoidsTheOlderDeadline() {
         val watch = AnswerWatch()
-        val first = watch.asked("$base/")
-        val second = watch.asked("$base/today")
+        val first = watch.asked("$base/", holding = true)!!
+        val second = watch.asked("$base/today", holding = true)!!
         assertFalse(watch.due(first))
         assertTrue(watch.due(second))
+    }
+
+    @Test fun onlyAPageUnderTheLaunchScreenGetsADeadline() {
+        val watch = AnswerWatch()
+        // A navigation, a download or an export later in the app waits for the network as before.
+        assertNull(watch.asked("$base/export", holding = false))
+        assertNull(watch.waiting())
+    }
+
+    @Test fun theTicketIsTakenAtTheRequestBeforeItsAnswer() {
+        // The web view asks on its network thread; the answer comes on another one afterwards.
+        val watch = AnswerWatch()
+        var t: Int? = null
+        val asking = Thread { t = watch.asked("$base/", holding = true) }
+        asking.start()
+        asking.join()
+        assertTrue(watch.due(t!!))
+        watch.answered()
+        assertFalse(watch.due(t!!))
+    }
+
+    @Test fun manyAnswersAndRequestsAtOnceNeverLeaveAStaleTicketDue() {
+        val watch = AnswerWatch()
+        val threads = (1..8).map { i ->
+            Thread { repeat(1_000) { if (i % 2 == 0) watch.asked("$base/", holding = true) else watch.answered() } }
+        }
+        threads.forEach { it.start() }
+        threads.forEach { it.join() }
+        watch.answered()
+        assertNull(watch.waiting())
+    }
+
+    @Test fun tryAgainOpensThePageThatFailed() {
+        assertEquals("$base/today", ShellCache.retryUrl("$base/today", null, base))
+        assertEquals("$base/today", ShellCache.retryUrl("$base/today", "$base/inbox", base))
+    }
+
+    @Test fun tryAgainAfterAStoppedFirstLoadOpensTheAppsStart() {
+        // The stopped first load left the web view on no page, or on about:blank.
+        assertEquals("$base/", ShellCache.retryUrl(null, null, base))
+        assertEquals("$base/", ShellCache.retryUrl(null, "about:blank", base))
+        assertEquals("$base/inbox", ShellCache.retryUrl(null, "$base/inbox", base))
+    }
+
+    @Test fun tryAgainNeverOpensAnotherOrigin() {
+        assertEquals("$base/", ShellCache.retryUrl("https://login.example.com/authorize", "https://login.example.com/", base))
     }
 
     @Test fun theLaunchScreenCoversTheCopysLoad() {

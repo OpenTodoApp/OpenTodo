@@ -75,6 +75,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** A page of the server that nothing answered yet opens from the copy or the error screen (android-unreachable-server). */
     private val answer = AnswerWatch()
     private val mainThread = Handler(Looper.getMainLooper())
+    /** The page whose failure the error screen shows: Try again opens it. */
+    private var retryUrl: String? = null
     private var pendingShare: Intent? = null
     private var pendingFilesScript: String? = null
     /** Single sign-on running in the browser (app-sso-system-browser), and its redeem script for the next server page. */
@@ -89,7 +91,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private val saver = FileSaver(this)
     private val completionSound = CompletionSound()
     /** The launch screen stays until the page can be drawn (shell-first-paint); null once it went. */
-    private var hold: LaunchHold? = null
+    @Volatile private var hold: LaunchHold? = null
     /** The bars asked for while the launch screen is up: they come with the page. */
     private var heldBars: SystemBars? = null
 
@@ -151,8 +153,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             holdLaunchScreen(firstFrame = false)
             offlineRetried = false
             serveOffline = false
-            web.url?.let { flow?.started(it) }
-            web.reload()
+            val base = origin
+            val failed = retryUrl
+            retryUrl = null
+            if (base != null) load(ShellCache.retryUrl(failed, web.url, base)) else web.reload()
         }
         findViewById<Button>(R.id.sign_in).setOnClickListener { errorView.visibility = View.GONE; backToServer() }
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
@@ -492,6 +496,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val url = request.url.toString()
             if (SignInFlow.originOf(url) != origin) return null
+            // A file of the page means the server answered its document. Unlike the page becoming
+            // visible, it needs no drawing, which the cold start's pre-draw listener holds back.
+            if (!request.isForMainFrame) answer.answered()
             val copy = fromCopy(request)
             if (copy == null && request.isForMainFrame) watchAnswer(view, url)
             return copy
@@ -564,6 +571,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 view.post { if (!isDestroyed) view.loadUrl(url) }
                 return
             }
+            retryUrl = url
             showError(getString(R.string.error_offline))
         }
 
@@ -592,6 +600,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         val params = web.layoutParams
         parent.removeView(web)
         web.destroy()
+        // The dead view's page is no longer asked for.
+        answer.answered()
         web = WebView(this).apply { layoutParams = params }
         parent.addView(web, index)
         // A new web view: re-run the one-time setup (settings, clients, the bridge), then the page
@@ -714,12 +724,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
      * after [ShellCache.COPY_DEADLINE_MS]; the launch screen's cap is the deadline in any case.
      */
     private fun watchAnswer(view: WebView, url: String) {
-        val hasCopy = shell?.hasShell() == true
-        mainThread.post {
-            if (hold == null) return@post
-            val t = answer.asked(url)
-            if (hasCopy) mainThread.postDelayed({ if (answer.due(t)) unanswered(view, url) }, ShellCache.COPY_DEADLINE_MS)
-        }
+        val t = answer.asked(url, holding = hold != null) ?: return
+        if (shell?.hasShell() != true) return
+        mainThread.postDelayed({ if (hold != null && answer.due(t)) unanswered(view, url) }, ShellCache.COPY_DEADLINE_MS)
     }
 
     private fun unanswered(view: WebView, url: String) {
@@ -741,7 +748,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 }
                 view.loadUrl(if (store != null && base != null) ShellCache.copyUrl(url, base, store.paths()) else url)
             }
-            ShellCache.Unanswered.SHOW_ERROR -> showError(getString(R.string.error_offline))
+            ShellCache.Unanswered.SHOW_ERROR -> {
+                retryUrl = url
+                showError(getString(R.string.error_offline))
+            }
         }
     }
 

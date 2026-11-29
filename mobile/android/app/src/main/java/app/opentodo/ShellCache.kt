@@ -65,6 +65,17 @@ object ShellCache {
         return if (serve("GET", path, cached) == Serve.PASS) "$base/" else url
     }
 
+    /**
+     * What Try again opens: the page that failed, else the server's page the web view shows, else
+     * the app's start. A first load stopped before it committed leaves the web view on no page,
+     * so a plain reload would open nothing.
+     */
+    fun retryUrl(failed: String?, shown: String?, base: String): String {
+        if (failed != null && SignInFlow.originOf(failed) == base) return failed
+        if (shown != null && SignInFlow.originOf(shown) == base) return shown
+        return "$base/"
+    }
+
     /** https, and http on localhost: the origins where a service worker can install. */
     fun serviceWorkerOrigin(origin: String): Boolean {
         val uri = try { URI(origin) } catch (e: Exception) { return false }
