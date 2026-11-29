@@ -56,7 +56,8 @@ func newOIDCEnvWith(t *testing.T, allowSignup bool, opts ...Option) *oidcEnv {
 	set.OIDC = svc
 	authSvc.SetSSOOnly(svc.SSOOnly)
 	var server *Server
-	h := New(set, nil, append(opts, func(s *Server) { server = s })...)
+	// The server reads the same controllable clock as the auth service.
+	h := New(set, nil, append([]Option{WithClock(clk.now)}, append(opts, func(s *Server) { server = s })...)...)
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)

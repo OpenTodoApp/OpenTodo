@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/mail/smtptest"
 	"github.com/OpenTodoApp/opentodo/internal/oidc/oidctest"
@@ -69,6 +70,14 @@ func TestSSOAccountConfirmsAddressAndGetsInvitation(t *testing.T) {
 		}
 	}
 
+	// Most of a day later the person confirms it's them through the provider
+	// again (the change needs a recent sign-in) and confirms the address; the
+	// invitation keeps the placeholder's expiry.
+	o.clock.advance(20 * time.Hour)
+	if resp := o.ssoLoginBehindBase(member, testBaseURL); location(resp) != "/settings/account/security?reauthenticated=1" {
+		t.Fatalf("second sign-on = %q", location(resp))
+	}
+
 	// The provider manages the address: no change, but a confirmation link.
 	resp, out = member.do("POST", "/api/v1/me/email", map[string]string{"email": "other@example.com"})
 	if resp.StatusCode != 403 || errCode(out) != "forbidden" {
@@ -121,6 +130,10 @@ func TestSSOAccountConfirmsAddressAndGetsInvitation(t *testing.T) {
 	msgs = srv.Messages()[before:]
 	if len(msgs) != 1 || msgs[0].To[0] != "nas@example.com" || !strings.Contains(mailBody(t, msgs[0]), testBaseURL+"/settings/account/invitations") {
 		t.Fatalf("invitation messages = %+v", msgs)
+	}
+	// The email states the time left (14 days less 20 hours), not a fresh 14 days.
+	if body := mailBody(t, msgs[0]); !strings.Contains(body, "13 days") || strings.Contains(body, "14 days") {
+		t.Fatalf("invitation expiry in %q", body)
 	}
 	// The audit names the account for the invitation it now has.
 	if n := o.auditCount("name = 'member_invitation.created' AND target_id = ? AND details LIKE ?", member.userID(), "%"+mine[0]["id"].(string)+"%"); n != 1 {

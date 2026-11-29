@@ -6,6 +6,7 @@ import (
 	"net/http"
 	netmail "net/mail"
 	"strings"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
@@ -121,7 +122,7 @@ func (s *Server) mailInvitation(ctx context.Context, inv *auth.MemberInvitation,
 		return
 	}
 	msg := mail.Message{Kind: mail.KindMemberInvitation, To: invitee.Email, Lang: lang, Origin: origin, UserID: invitee.ID, ActorID: inviter.ID,
-		Vars: mail.Vars{Inviter: inviter.Name, Role: inv.Role, Link: origin + "/settings/account/invitations", Expiry: auth.MemberInvitationTTL}}
+		Vars: mail.Vars{Inviter: inviter.Name, Role: inv.Role, Link: origin + "/settings/account/invitations", Expiry: time.UnixMilli(inv.ExpiresAt).Sub(s.now())}}
 	if s.mail.Limited(ctx, msg) {
 		return
 	}
