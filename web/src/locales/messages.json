@@ -2743,6 +2743,12 @@
   "Break this down": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
+  "Break {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
+  "Break · {n} min": [
+    "web/src/app/focus/FocusParts.tsx"
+  ],
   "Brief me": [
     "web/src/app/task-list/ListMenu.tsx"
   ],
@@ -6108,6 +6114,7 @@
     "web/src/lib/dates.ts"
   ],
   "End the break": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx"
   ],
   "End the run here": [
@@ -7147,6 +7154,7 @@
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/Sidebar.tsx",
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -9949,7 +9957,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Long break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Long break after": [
@@ -16629,7 +16636,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Short break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Shortcuts": [

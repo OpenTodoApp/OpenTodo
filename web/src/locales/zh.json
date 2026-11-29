@@ -753,6 +753,8 @@
   "Break over": "休息结束",
   "Break reminder": "休息提醒",
   "Break this down": "拆解此任务",
+  "Break {time}": "休息 {time}",
+  "Break · {n} min": "休息 · {n} 分钟",
   "Briefing": "简报",
   "Bring back {title} from Someday": "将 {title} 从“将来某天”移回",
   "Bring in tasks from a file or another app": "从文件或其他应用导入任务",

@@ -838,6 +838,8 @@
   "Break over": "Pause vorbei",
   "Break reminder": "Pausenerinnerung",
   "Break this down": "In Schritte aufteilen",
+  "Break {time}": "Pause {time}",
+  "Break · {n} min": "Pause · {n} Min.",
   "Briefing": "Tagesüberblick",
   "Bring back {title} from Someday": "{title} aus Irgendwann zurückholen",
   "Bring in tasks from a file or another app": "Aufgaben aus einer Datei oder einer anderen App übernehmen",
