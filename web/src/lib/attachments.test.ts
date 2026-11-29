@@ -208,7 +208,7 @@ describe('attachment data layer', () => {
 
 // personal-stays-sealed D1: a project the device held as personal keeps its files encrypted.
 describe('files of a project the device keeps sealed', () => {
-  it('encrypts a file of a project held as personal, also after a membership arrives, and not of one first received as shared', async () => {
+  it('encrypts a file of a held project, and not of a shared one', async () => {
     await enableEncryption('correct horse battery staple', { iterations: 1000 })
     try {
       await mutate('project', 'home', { name: 'Home', position: 1, created_at: 1, deleted_at: null })

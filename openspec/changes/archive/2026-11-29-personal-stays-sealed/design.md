@@ -2,31 +2,36 @@
 
 ## Context
 
-Every scope decision of end-to-end encryption on the device goes through one predicate: a project is personal when the device holds no membership for it (`personalResolver` in `web/src/lib/e2eeSync.ts`, `encryptsTask` and `filesToMigrate` in `web/src/lib/attachments.ts`). Memberships are replaced from every sync response (`storeMemberships`, applied after the response's ops). While the account encrypts, the server refuses every way of sharing a project the account owns, so a project the device holds as personal stays personal until the person turns encryption off.
+Every scope decision of end-to-end encryption on the device goes through one predicate: a project is personal when the device holds no membership for it (`personalResolver` in `web/src/lib/e2eeSync.ts`, `encryptsTask` and `filesToMigrate` in `web/src/lib/attachments.ts`). Memberships are replaced from every sync response (`storeMemberships`). While the account encrypts, the server refuses every way of sharing a project the account owns, so a project the device holds as personal stays personal until the person turns encryption off.
 
 ## Decisions
 
-### D1. A local list of sealed projects
+### D1. A local list of held projects
 
-The device keeps `e2ee.sealedProjects` (a list of project ids) in its `meta` table. The predicate becomes: a project is personal when it has no id, is on the list, or has no membership. Every decision above reads it, so the upload, new files, the file migration, the re-write job, its catch-up (which would otherwise write ciphertext of a "shared" project back as plaintext) and `decryptIncoming`/`normalizeOnSight` agree. Tasks, sections, notes, custom fields, routines, comments, time entries and attachments follow their project as today, so one id covers all of a project's content.
+The device keeps `e2ee.sealedProjects` (`{check, ids}`) in its `meta` table. The predicate becomes: a project is personal when it has no id, is on the list, or has no membership. Every decision above reads it, so the upload, new files, the file migration, the re-write job, its catch-up and `decryptIncoming`/`normalizeOnSight` agree. Tasks, sections, notes, custom fields, routines, comments, time entries and attachments follow their project as today, so one id covers all of a project's content.
 
 Alternatives considered: marking ops at write time (the generalisation of the import's `seal` mark) covers the edits queued at that moment; the list covers every later edit as well. A per-row mark would need a schema or index change and still needs a project-level answer for new rows. The list is one key, read once per batch.
 
 ### D2. When a project joins the list
 
-`prepareOutgoing` adds every project in the local `projects` table that has no membership, right before it prepares each batch, while the account encrypts. Each sync request is preceded by this step, so a project the device held as personal is on the list before any response that could carry a membership for it. The step writes only when the list grows.
+A project joins on evidence that it is personal under the account key:
 
-The rows of a response are applied before its memberships are stored, so recording at that point would put a project first received with its membership (a new device joining a shared project) on the list. Recording before the upload sees only rows from earlier exchanges, whose memberships are already stored: such a project stays plaintext.
+- **Uploaded sealed.** `prepareOutgoing` adds the project of every content value of a project, task or section it seals.
+- **Received sealed.** `decryptIncoming` adds the project of every incoming content value of a project, task or section that is an envelope and authenticates under the account key. This runs before the response's scopes are stored. Notes and time entries do not count: older clients sealed some of them in shared projects.
+- **Held on the device already.** Once per list, the device adds every project whose own, task or section content it holds marked as ciphertext the server stores (`_e2ee.wire` `c`), so a device that updates keeps its existing projects.
+- **Import content.** A seal-marked import op is sealed whatever its target's scope, and adds its project (D5).
 
-A seal-marked import op whose target is no longer personal is sealed anyway and adds its project (D4).
+### D3. Scopes before rows
 
-### D3. Only the person's action returns to plaintext
+`sync.ts` stores a response's memberships before it applies the response's operations, so an exchange that stops part way never leaves rows of a shared project without their scope. The rows of a project the person no longer belongs to are purged first, as before; the server sends no operations for such a project.
 
-`setEnabled(false)` in `web/src/lib/e2ee.ts`, reached only from the person's own choices (Turn off encryption, Turn off after a missing key record, Turn off without the key), deletes the list. A key record that goes missing pauses sync instead (encryption-state-integrity), so the list stays. Turning encryption on again starts from an empty list, and projects shared meanwhile have memberships, so they stay plaintext.
+### D4. Bound to the key, forgotten only by the person
 
-### D4. Hold sealed, never drop
+The list carries `check`, a value sealed with the account key under the entity `meta`, id `sealedProjects`. When the device stores a newly unlocked key, it opens `check`; a list whose check does not open with that key is discarded, and the next addition starts a new one. The record's `createdAt` is not used. `setEnabled(false)`, reached only from the person's own choices (Turn off encryption, Turn off after a missing key record, Turn off without the key), writes `e2ee.enabled = false` and deletes the list in one `meta` transaction. The screen offered after a missing key record says that this device's projects are then written in plaintext.
 
-A value for a project on the list is sealed with the account key like any personal value. The server accepts a content envelope in any scope (it never decides on scope for ciphertext; `checkStamp` checks only the stamp), so nothing server-side changes. The encrypted import's marked ops (`encrypted-reimport` D4) are sealed instead of dropped, and their project joins the list: the local value and the server's value stay the same, the outbox needs no revert, and the import's count of written values stays true.
+### D5. Hold sealed, never drop
+
+A value for a held project is sealed with the account key like any personal value. The server accepts a content envelope in any scope (`checkStamp` checks only the stamp), so nothing server-side changes. The encrypted import's marked ops (`encrypted-reimport` D4) are sealed and their project joins the list: the local value and the server's value stay the same, the outbox needs no revert, and the import's count of written values stays true.
 
 ## Data model impact
 
@@ -34,10 +39,9 @@ One local `meta` key, never synced. No op field, `TestGeneratedOpSchema` unchang
 
 ## Risks / Trade-offs
 
-- [A project first received together with its membership is plaintext] → as for every shared project; on an honest server only projects of other accounts arrive that way.
-- [One more read of the project keys and memberships per batch] → a few hundred ids at most; the list is written only when it grows.
-- [A project shared by the person on another device while this one still encrypts] → this device pauses on the missing key record until the person turns encryption off here (D3).
+- [One more read of the list per batch, one decryption per unlock] → a few hundred ids at most; the list is written only when it grows.
+- [A project shared by the person on another device while this one still encrypts] → this device pauses on the missing key record until the person turns encryption off here, or starts a new list when it unlocks with a new key (D4).
 
 ## Interface budget
 
-No screen changes.
+One sentence added to an existing confirmation; no other screen change.

@@ -225,7 +225,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - The server reading encrypted content fields, the passphrase, the recovery key or the account key.
 - Moving a ciphertext to another field, item or entity: it fails authentication.
 - Turning encryption off on devices by "forgetting" the key record: devices pause sync instead of uploading plaintext.
-- Personal projects stay sealed: a project the device holds as personal keeps its content sealed, whatever memberships later arrive, until the person turns encryption off on the device.
+- A project's scope is decided on the device; personal projects stay sealed until the person turns encryption off there.
 - Serving a key record with a derivation weaker than the 600,000 PBKDF2 iterations the app writes, or one that would hang the device.
 - Serving a `v2` ciphertext inside an operation with another timestamp than the one it was sealed for: devices, `ot vault` and the Obsidian plugin refuse it and keep their value, and Settings says how many items were kept.
 - Serving changed or older web app files to an installed app: the app checks every update against a file list signed by a key it trusts, with every file's hash. **Report-only for now:** the app checks and records the result in Settings → About, but still installs an update that fails. Refusal is switched on in a later release ([Signed app code](signed-app.md)).
@@ -247,7 +247,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - `TestGeneratedOpSchema` keeps the content list in step with the schema.
 - Rollback (`e2ee-rollback`): the `contentV2` and `refusedV2` vectors of `web/src/lib/e2ee.vectors.json` (`TestVectors`, `TestStamp`, `TestV2Vectors`, `web/src/lib/cryptoV2.test.ts`); the server's stamp rule (`TestV2StampMustEqualTS`, `TestV2NeverClamped`, `TestCiphertextStampIsTimestamp`, `TestImportV2Stamp`, `TestStaleCiphertext`, `TestUndoSkipsEncryptedFields`); devices (`web/src/lib/e2eeRollback.test.ts`, `TestStoreRefusesOlderCiphertext`, `obsidian/src/vault/store.test.ts`, `TestKeyRecordHighWater`).
 - `TestSharingRefusedForEncryptedAccount`, `TestNotificationsNeverShowCiphertext`.
-- Personal projects stay sealed: `web/src/lib/personalStaysSealed.test.ts` (edits, files, batch boundaries, the re-write job, the re-send after a restore, shared projects and turning encryption off), `web/src/lib/importContent.test.ts` ("uploads the content sealed when a membership arrives between the write and the push").
+- Personal projects stay sealed: `web/src/lib/personalStaysSealed.test.ts` (edits, files, batch boundaries, a new device and its catch-up, the re-write job, the re-send after a restore, shared projects, another account key and turning encryption off), `web/src/lib/importContent.test.ts` ("uploads the import content sealed").
 - `TestServerDoesNotLinkCrypt`: the server binary never links the CLI's crypto.
 - The signed file list (report-only for now): the shared vectors `internal/websign/testdata/manifest.vectors.json` (`TestVectors`, `web/src/lib/appCode.test.ts`), the worker's checks in `web/src/lib/appInstall.test.ts`, `TestServerDoesNotLinkSign` and `scripts/e2e-signed.mjs`; see [Signed app code](signed-app.md#tests).
 

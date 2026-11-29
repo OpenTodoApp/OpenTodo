@@ -481,26 +481,34 @@ An unlocked device SHALL be able to make a readable copy of the account's conten
 - **THEN** it says that a readable JSON is imported with its text encrypted on the device, and that other formats still send their text to the server in plaintext
 
 ### Requirement: Personal projects stay sealed on the device
-For an encrypted account, a device SHALL keep sealing the content of every project it holds as personal: the project's own fields and those of its tasks, sections, notes, custom fields, routines, comments, time entries and attachments, file bytes included. Once the device has held a project as personal while the account encrypts, or has sealed content for it, the project SHALL stay personal on that device whatever memberships later sync responses carry: at upload, when it encrypts a new file, in the re-write job and in its catch-up. The device SHALL remember these projects in its local data only, never in an operation or a request, and SHALL record every project it holds as personal before each upload. Only the person's own action on the device SHALL return them to plaintext: turning encryption off there (also after a missing key record, or without the key) SHALL forget the list, and turning encryption on again SHALL start a new one. A project the device first receives together with its membership, a project shared before encryption was turned on, and a project another account shares with the person SHALL stay plaintext for every member as before.
+For an encrypted account, a device SHALL keep sealing the content of every project it holds as personal: the project's own fields and those of its tasks, sections, notes, custom fields, routines, comments, time entries and attachments, file bytes included. A device SHALL hold a project as personal once content of the project, of one of its tasks or of one of its sections has passed through it sealed under the account key, uploaded by the device or received and authenticated, and once it has sealed import content for the project. A held project SHALL stay personal on that device at upload, when it encrypts a new file, in the re-write job and in its catch-up. The device SHALL keep the list of held projects in its local data only, never in an operation or a request, bound to the account key it was built under: a device that unlocks with another account key SHALL start a new list. Only the person's own action on the device SHALL return held projects to plaintext: turning encryption off there (also after a missing key record, or without the key) SHALL forget the list, and the screen offering it SHALL say that this device's projects are then written in plaintext. A device SHALL take the project scopes a sync response carries into account before it applies that response's operations. Projects shared before encryption was turned on and projects another account shares with the person SHALL stay plaintext for every member as before.
 
 Offline, the list is kept with the device's other local data and edits are sealed when they are uploaded. Sealed values converge under per-field last-writer-wins like any other ciphertext, and every unlocked device of the account decrypts them.
 
-#### Scenario: A membership between the edit and the upload
-- **WHEN** a device holds the project "Home" as personal, the person edits a task title, a note, a section name and a comment there, and the next sync response lists a membership for "Home" before those edits are uploaded
+#### Scenario: Seals edits of a held project
+- **WHEN** a device holds the project "Home" as personal, the person edits a task title, a note, a section name and a comment there, and the project's scope changes in a sync response before those edits are uploaded
 - **THEN** every one of those operations is uploaded as a ciphertext envelope and the device shows the text as written
 
-#### Scenario: Later edits stay sealed
-- **WHEN** the device has received a membership for "Home" and the person then edits a task, attaches a file and adds a comment there
-- **THEN** the content operations are ciphertext, the file's bytes are encrypted, and neither the re-write job nor its catch-up writes any of "Home"'s content back as plaintext
+#### Scenario: Seals after a scope change
+- **WHEN** "Home"'s scope has changed in a sync response and the person then edits a task, attaches a file and adds a comment there
+- **THEN** the content operations are ciphertext and the file's bytes are uploaded encrypted
 
-#### Scenario: A project first received as shared
-- **WHEN** a new device of an encrypted account syncs a project another account shares with the person
+#### Scenario: The re-write job keeps held projects sealed
+- **WHEN** a new device of the account syncs "Home", whose content arrives sealed, and runs the catch-up of the re-write job, whatever scope the sync response gives "Home"
+- **THEN** the device holds "Home" as personal and uploads none of its content in plaintext
+
+#### Scenario: Shared projects stay plaintext
+- **WHEN** a device of an encrypted account syncs a project another account shares with the person, also when an exchange stops after the project's rows arrived
 - **THEN** the project's content stays plaintext on every member's device and in every upload from this device
 
 #### Scenario: The person turns encryption off
 - **WHEN** the person turns encryption off on the device and later shares "Home"
 - **THEN** the device forgets its list, "Home"'s content is uploaded in plaintext for every member, and turning encryption on again later keeps "Home" plaintext while it is shared
 
-#### Scenario: Re-sending after a server restore
-- **WHEN** the device re-sends its local fields after a server restore and the restored server lists a membership for "Home"
+#### Scenario: A list built under another key
+- **WHEN** encryption was turned off and on again on another device while this one was offline, and this device unlocks with the new account key
+- **THEN** it starts a new list, and a project shared meanwhile stays plaintext
+
+#### Scenario: Re-sending keeps held projects sealed
+- **WHEN** the device re-sends its local fields after a server restore and the restored server gives "Home" another scope
 - **THEN** every content value of "Home" in the re-send is a ciphertext envelope

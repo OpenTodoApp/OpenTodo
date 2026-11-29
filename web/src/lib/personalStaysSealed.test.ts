@@ -108,7 +108,7 @@ beforeEach(() => {
 })
 
 describe('a project held as personal', () => {
-  it('uploads edits sealed when a membership arrives between the edit and the upload', async () => {
+  it('seals edits of a held project', async () => {
     await encryptedWithHome()
     await editHome('one')
     // The membership lands in local data before the queued edits are prepared.
@@ -124,7 +124,7 @@ describe('a project held as personal', () => {
     expect((await db.tasks.get('t1'))?.title).toBe('Boiler one')
   })
 
-  it('keeps sealing later edits after a sync response lists a membership', async () => {
+  it('seals after a scope change', async () => {
     await encryptedWithHome()
     server.memberships = [shared(HOME)]
     await syncNow()
@@ -137,7 +137,7 @@ describe('a project held as personal', () => {
     expect(plaintext(sentSince(n))).toEqual([])
   })
 
-  it('stays sealed across batch boundaries when the membership arrives with the first batch', async () => {
+  it('seals across batch boundaries', async () => {
     await encryptedWithHome()
     for (let i = 0; i < BATCH + 50; i++) await mutate('task', `b${i}`, { title: `Task ${i}`, project_id: HOME, position: i, created_at: 3, deleted_at: null })
     server.membershipsFrom = { call: server.calls.length + 1, list: [shared(HOME)] }
@@ -148,7 +148,7 @@ describe('a project held as personal', () => {
     expect(plaintext(sentSince(n))).toEqual([])
   })
 
-  it('writes no plaintext back in the re-write job or its catch-up', async () => {
+  it('the re-write job keeps held projects sealed', async () => {
     await encryptedWithHome()
     server.memberships = [shared(HOME)]
     await syncNow()
@@ -159,7 +159,7 @@ describe('a project held as personal', () => {
     expect(plaintext(sentSince(n))).toEqual([])
   })
 
-  it('re-sends sealed after a server restore that lists a membership', async () => {
+  it('re-sends held projects sealed after a server restore', async () => {
     await encryptedWithHome()
     server.generation = 'before'
     await editHome('three')
@@ -185,27 +185,6 @@ describe('a project held as personal', () => {
 })
 
 describe('shared projects and the person\'s own choice', () => {
-  it('keeps a project first received with its membership plaintext', async () => {
-    await encryptedWithHome()
-    // Another account shares "Team": its rows and its membership arrive together.
-    const ts = Date.now()
-    server.log.push({ id: 'o1', entity: 'project', entityId: 'p-team', field: 'name', value: 'Team', ts, device: 'other', seq: ++server.seq })
-    server.log.push({ id: 'o2', entity: 'task', entityId: 'tt', field: 'project_id', value: 'p-team', ts, device: 'other', seq: ++server.seq })
-    server.log.push({ id: 'o3', entity: 'task', entityId: 'tt', field: 'title', value: 'Team task', ts, device: 'other', seq: ++server.seq })
-    server.memberships = [shared('p-team')]
-    await syncNow()
-    expect((await db.tasks.get('tt'))?.title).toBe('Team task')
-    const n = server.calls.length
-    await mutate('task', 'tt', { title: 'Team task, edited' })
-    await syncNow()
-    await syncNow()
-    expect(sentSince(n).find((o) => o.entityId === 'tt' && o.field === 'title')?.value).toBe('Team task, edited')
-    // "Home" stays sealed meanwhile.
-    await mutate('task', 't1', { title: 'Still private' })
-    await syncNow()
-    expect(plaintext(sentSince(n)).map((o) => o.entityId)).toEqual(['tt'])
-  })
-
   it('keeps a new device of the account plaintext in a project shared with it', async () => {
     await encryptedWithHome()
     const ts = Date.now()

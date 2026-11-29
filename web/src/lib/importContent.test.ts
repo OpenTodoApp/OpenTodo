@@ -362,7 +362,7 @@ describe('a hostile server (design D4)', () => {
     expect(wrote('project', P)).toBe(false)
   })
 
-  it('uploads the content sealed when a membership arrives between the write and the push', async () => {
+  it('uploads the import content sealed', async () => {
     await setUp()
     const res = await writeImportContent('job1')
     expect(res.written).toBeGreaterThan(5)
@@ -383,7 +383,7 @@ describe('a hostile server (design D4)', () => {
     expect(uploadedOps().some((o) => o.entity === 'label' && o.field === 'name' && isEnvelope(o.value))).toBe(true)
   })
 
-  it('seals a marked op whose target turned shared, and keeps its project sealed (prepareOutgoing)', async () => {
+  it('seals a marked op and keeps its project sealed (prepareOutgoing)', async () => {
     await setUp()
     await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
     const op = { id: 'x1', entity: 'task' as const, entityId: T1, field: 'title', value: 'Prune the roses', ts: Date.now(), device: 'd' }
