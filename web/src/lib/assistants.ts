@@ -101,7 +101,7 @@ export interface AgentAccess {
   owner_allows_writes: boolean
 }
 
-/** Label for a token's scope in the token list. */
+/** Label for a token's scope in the token list. @internal */
 export function scopeLabel(scope: TokenScope | undefined): string {
   if (scope === 'agent') return t('assistant, can make changes')
   if (scope === 'admin') return t('admin')

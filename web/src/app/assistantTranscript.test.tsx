@@ -9,7 +9,8 @@ import { openAssistantWith, resetAssistantStatus, setAssistantStatus, type Assis
 import { db } from '../lib/db'
 import { createTask, mutate, resetDeviceId } from '../lib/ops'
 import { click, key, render, type, waitFor } from '../ui/test-utils'
-import { AssistantPanel, AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanel } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 
 const noop = () => {}
 const status: AssistantStatus = {

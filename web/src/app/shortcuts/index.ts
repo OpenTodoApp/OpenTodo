@@ -6,10 +6,8 @@ import { useEffect, useRef } from 'react'
 import type { ShortcutScope } from '../../lib/shortcuts'
 import { installShortcutDispatcher, registerShortcutScope, type ScopeFrame, type ShortcutHandler } from './dispatch'
 
-export { activeScopes, armGPrefix, clearPrefix, dispatch, hasScope, holdPrefix, installShortcutDispatcher, isActivationTarget, isPrefixPending, isTypingTarget, pendingContinuations, pendingPrefix, registerShortcutScope, resetShortcutScopes, subscribePrefix } from './dispatch'
-export type { Continuation, ScopeFrame, ShortcutHandler } from './dispatch'
-export { setShortcutHints, useShortcutHints, shortcutHintsOn } from './hints'
-export { setSingleKeys, useSingleKeys, singleKeysOn } from './singleKeys'
+export { hasScope, isActivationTarget, isTypingTarget } from './dispatch'
+export type { ShortcutHandler } from './dispatch'
 
 export interface ScopeOptions {
   /** The route view, for the `view` scope. */

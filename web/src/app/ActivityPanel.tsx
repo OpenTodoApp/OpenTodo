@@ -124,7 +124,7 @@ function ActivityDayList({ day, now }: { day: ActivityDay; now: number }) {
   )
 }
 
-/** Recent activity for everyone and the audit log for the owner (Settings → Account). */
+/** Recent activity for everyone and the audit log for the owner (Settings → Account). @internal */
 export function SecuritySettings({ user }: { user: User }) {
   return (
     <>

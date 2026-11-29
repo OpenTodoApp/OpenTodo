@@ -19,7 +19,7 @@ export function HelpLink({ screen, topic, className = '' }: { screen: string; to
   )
 }
 
-/** A settings section heading with its Help link on the right. */
+/** A settings section heading with its Help link on the right. @internal */
 export function HelpHeading({ screen, children, id, level = 2, className = 'font-semibold' }: { screen: string; children: ReactNode; id?: string; level?: 2 | 3; className?: string }) {
   const H = level === 2 ? 'h2' : 'h3'
   const topic = typeof children === 'string' ? children : undefined

@@ -172,5 +172,3 @@ function OptionRow({ label, children }: { label: string; children: ReactNode }) 
     </div>
   )
 }
-
-export default DisplayOptionsBody

@@ -870,6 +870,7 @@ export async function planNewTasks(inputs: readonly NewTaskInput[], placement: P
  * Creates several tasks as one batch (a pasted list, paste-to-tasks D3): applied
  * locally first and uploaded together; a title too long to encrypt refuses the whole
  * batch before any op exists. Returns the new ids in input order.
+ * @internal
  */
 export async function createTasks(inputs: readonly NewTaskInput[], placement: Placement = 'bottom', now = new Date()): Promise<string[]> {
   const { ids, changes } = await planNewTasks(inputs, placement, now)
@@ -1387,7 +1388,7 @@ export function planRecurrence(
   return { ok: true, rule, patch: Object.keys(patch).length ? patch : null }
 }
 
-/** Deleting a task tombstones its whole subtree, one op per task, in one batch. */
+/** Deleting a task tombstones its whole subtree, one op per task, in one batch. @internal */
 export async function deleteTask(id: string): Promise<void> {
   const now = Date.now()
   const all = await liveTasks()

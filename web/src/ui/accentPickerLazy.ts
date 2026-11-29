@@ -3,5 +3,4 @@
 // render it inside Suspense.
 import { lazy } from '../lib/lazy'
 
-export type { AccentPickerProps } from './AccentPicker'
 export const LazyAccentPicker = lazy(() => import('./AccentPicker').then((m) => ({ default: m.AccentPicker })))

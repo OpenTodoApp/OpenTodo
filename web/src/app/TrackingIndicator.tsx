@@ -111,7 +111,7 @@ export function RunningPill({ running: r, collapsed = false }: { running: Runnin
   )
 }
 
-/** The announcer and the pill together, for a footer that does not need the running entry itself. */
+/** The announcer and the pill together, for a footer that does not need the running entry itself. @internal */
 export function TrackingIndicator({ collapsed = false }: { collapsed?: boolean }) {
   const r = useRunning()
   return <><TrackingAnnouncer running={r} />{r && <RunningPill running={r} collapsed={collapsed} />}</>

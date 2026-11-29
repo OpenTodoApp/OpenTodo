@@ -137,7 +137,7 @@ const WaitingView = lazy(() => import('./method/MethodListView').then((m) => ({ 
 // Focus (focus-mode D6): its own chunk; the engine that ends a session on time is the break reminder, always mounted.
 const FocusView = lazy(() => import('./focus/FocusView').then((m) => ({ default: m.FocusView })))
 // Notes (notes-overview D7): the page, its search and the note panel are one chunk, fetched on first visit.
-const NotesPage = lazy(() => import('./notes/NotesPage'))
+const NotesPage = lazy(() => import('./notes/NotesPage').then((m) => ({ default: m.NotesPage })))
 const LoopHome = lazy(() => import('./method/LoopHome').then((m) => ({ default: m.LoopHome })))
 // The start guide (lean-chrome D5): its own chunk; it opens over the Inbox once per account, or from Settings.
 const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.FirstRunGuide })))

@@ -516,8 +516,6 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   )
 }
 
-export default NotesPage
-
 /** From template… (note-templates): the split part of New note, and Shift+Q; the new note opens with the caret in its body. */
 function useFromTemplate(projectOf: () => string | null | undefined) {
   const anchor = useRef<HTMLElement>(null)

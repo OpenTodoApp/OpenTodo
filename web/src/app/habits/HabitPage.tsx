@@ -41,7 +41,6 @@ import { AmountHost } from './AmountDialog'
 import { useHabitOptions } from './useHabitOptions'
 
 
-
 type Undoable = Promise<{ entry: { id: string } | null; label: string } | null>
 const undo = (p: Undoable) => act(p.then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) }))
 
@@ -179,5 +178,3 @@ export function HabitPage({ id }: { id: string }) {
     </PageBody>
   )
 }
-
-export default HabitPage

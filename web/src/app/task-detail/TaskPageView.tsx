@@ -31,7 +31,7 @@ import { useFooterKeepsScroll } from './pinnedFooterScroll'
 import { useTaskDetail } from './useTaskDetail'
 import type { TaskPageViewProps } from './taskPageProps'
 
-export type { TaskPageNav, TaskPageViewProps } from './taskPageProps'
+export type { TaskPageViewProps } from './taskPageProps'
 
 export function TaskPageView({ taskId, userId, readOnly: viewer, projects, labelMap, nav, onOpen }: TaskPageViewProps) {
   const root = useRef<HTMLDivElement>(null)

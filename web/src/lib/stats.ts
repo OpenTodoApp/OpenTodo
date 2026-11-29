@@ -10,7 +10,7 @@ import { t, msg, translatedMap } from './i18n'
 import { minutesOf, type EntryLike } from './time'
 import { countedTasks, overdueOf, type StatProject, type StatTask } from './statsCounted'
 
-export { countedTasks, isMine, overdueOf } from './statsCounted'
+export { countedTasks, overdueOf } from './statsCounted'
 
 /**
  * The periods Statistics offers (stats-dashboard D3), plus `4-weeks`, which the
@@ -273,6 +273,7 @@ function trackedOf<T extends StatTask>(input: StatsInput<T>, period: Pick<Period
  * `dayStart` (minutes after midnight, day-boundary D2) it is the logical day in that
  * zone: the previous date while the zone's wall time is before the day start, the
  * rule `logicalDay` applies in the device's zone.
+ * @internal
  */
 export function dayInZone(zone: string, dayStart = 0): (ms: number) => string {
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })

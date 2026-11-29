@@ -3,7 +3,6 @@
 // RunOptions) and what it plans (RunPlan). Values are plaintext: the device
 // holds its decrypted copy; the runner encrypts before it commits.
 import type { Membership, RoutineRunBlock, RoutineStep, RuleCondition, Workspace } from '../../types'
-import type { StepValue } from '../stepData'
 
 /** A stored row: field name to value (JSON-decoded). */
 export type Row = Record<string, unknown>
@@ -245,4 +244,3 @@ export interface RunPlan {
   previews?: Record<string, unknown>
 }
 
-export type { StepValue }

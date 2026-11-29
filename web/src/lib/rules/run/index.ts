@@ -19,11 +19,9 @@ import { Ended, RunState, StepFail, str, tasksVal } from './state'
 import type { RunOptions, RunPlan, RunRoutine, RunWorld } from './types'
 import type { StepValue } from '../stepData'
 
-export { autoCheck, mergeChanges, proposalItems } from './review'
-export { planActions, parseActions, parseStepActions } from './actions'
+export { proposalItems } from './review'
 export { AIError } from './types'
-export { MAX_RUN_BLOCKS } from './types'
-export type { AIAnswer, AICall, RunBlock, Change, LibraryTemplate, MergedChange, ProposalItem, Row, RunEnv, RunOptions, RunPlan, RunRoutine, RunWorld, SideSpec, StepRecord } from './types'
+export type { MergedChange, RunOptions, RunPlan, RunRoutine, RunWorld, SideSpec, StepRecord } from './types'
 
 /** The trigger's output for an occurrence (internal/rules triggerValue). */
 export function triggerValue(st: RunState, taskId?: string): StepValue {

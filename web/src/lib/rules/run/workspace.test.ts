@@ -4,7 +4,8 @@
 // what it creates without a project lands in its Inbox.
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { planRoutine, type Row, type RunWorld } from '.'
+import { planRoutine, type RunWorld } from '.'
+import type { Row } from './types'
 import { inWorkspace } from './load'
 import type { RoutineStep } from '../../types'
 

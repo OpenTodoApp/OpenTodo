@@ -25,8 +25,8 @@ test('a phrase without a two-letter word and a template under a shown key fail (
   assert.deepEqual(untranslatedProblems(file, src).map((p) => p.split(': ')[1]), ['e.g. 45m, 1h30', 'done'])
 })
 
-test('t(), t.rich() and <T> pass', () => {
-  const src = `export const X = () => <div title={t('Save')}>{t('Save')}{t.rich('Read the <a>guide</a>', { a: (c) => <a>{c}</a>, code: <code>extension/</code> })}<T>{'Hi'}</T></div>`
+test('t() and t.rich() pass', () => {
+  const src = `export const X = () => <div title={t('Save')}>{t('Save')}{t.rich('Read the <a>guide</a>', { a: (c) => <a>{c}</a>, code: <code>extension/</code> })}</div>`
   assert.deepEqual(untranslatedProblems(file, src), [])
 })
 

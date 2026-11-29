@@ -11,7 +11,7 @@ import { createNoteUndoable, type Converted } from './noteOps'
 import { membershipMap, roleOf } from './sharing'
 import type { Note } from './types'
 
-export { fillTemplate, formatPlaceholderDate, formatPlaceholderTime, unknownPlaceholders, type FillContext } from './noteTemplateFill'
+export { fillTemplate, type FillContext } from './noteTemplateFill'
 import type { FillContext } from './noteTemplateFill'
 import { fillTemplate } from './noteTemplateFill'
 

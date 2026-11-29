@@ -2645,9 +2645,6 @@
   "Bind the link to one address.": [
     "web/src/app/WorkspaceInvites.tsx"
   ],
-  "Block quote (``` and Enter: code block)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
     "web/src/app/UrgencyChip.tsx",
@@ -2703,8 +2700,7 @@
   ],
   "Bold": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Bold|weight": [
     "web/src/app/themes/EditorSections.tsx"
@@ -2786,8 +2782,7 @@
   ],
   "Bullet list": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Busy": [
     "web/src/app/CalendarEvents.tsx",
@@ -3254,9 +3249,6 @@
   "Check": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
-  "Check / uncheck item": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Check for changes": [
     "web/src/app/IssueEditor.tsx"
   ],
@@ -3276,9 +3268,6 @@
   "Check in {title} early ({date})": [
     "web/src/app/habits/HabitRow.tsx"
   ],
-  "Check list": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Check your email": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/EmailScreens.tsx"
@@ -3292,9 +3281,6 @@
   "Check-ins": [
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/habits/HabitPage.tsx"
-  ],
-  "Check-list lines to subtasks (a task's note) or tasks": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Checkbox": [
     "web/src/lib/fields.ts"
@@ -3802,9 +3788,6 @@
   ],
   "Command": [
     "web/src/app/vim/VimLayer.tsx"
-  ],
-  "Command menu: headings, lists, table, quote, code, image, date, mention": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Commands": [
     "web/src/app/EditorChrome.tsx",
@@ -7982,9 +7965,6 @@
   "Heading 1": [
     "web/src/app/editorCommands.ts"
   ],
-  "Heading 1 (2, 3 for smaller)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Heading 2": [
     "web/src/app/editorCommands.ts"
   ],
@@ -8745,9 +8725,6 @@
   "Indent": [
     "web/src/app/editorCommands.ts"
   ],
-  "Indent list item, or next table cell (Shift-Tab: back)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Indent the selected task under the previous sibling": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8762,9 +8739,6 @@
   ],
   "Inherited fields are edited in the project that defines them.": [
     "web/src/app/FieldsDialog.tsx"
-  ],
-  "Inline code": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Input border": [
     "web/src/app/themes/tokenNames.ts"
@@ -8967,8 +8941,7 @@
   ],
   "Italic": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Items that already exist": [
     "web/src/app/ImportScreen.tsx"
@@ -9481,9 +9454,6 @@
   "Leave it empty to remove the link.": [
     "web/src/app/LinkDialog.tsx"
   ],
-  "Leave the notes": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Leave the shared page without saving it as a task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9582,9 +9552,6 @@
   "Limits": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
-  "Line break": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Line {line}: {message}": [
     "web/src/lib/theme/files.ts"
   ],
@@ -9606,7 +9573,6 @@
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
-    "web/src/lib/richtextEditor.ts",
     "web/src/ui/AccentPicker.tsx"
   ],
   "Link address": [
@@ -10161,9 +10127,6 @@
     "web/src/app/ProjectNote.tsx",
     "web/src/app/editor/MarkdownSource.tsx"
   ],
-  "Markdown source of the note (again: rich text)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Markdown typing becomes formatting (``` and Enter starts a code block); Shift+Enter is a line break, Esc leaves the notes": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -10261,8 +10224,7 @@
   ],
   "Mention a member": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/task-detail/Composer.tsx",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/task-detail/Composer.tsx"
   ],
   "Mention someone": [
     "web/src/app/task-detail/Composer.tsx"
@@ -11791,9 +11753,6 @@
   "None|priority": [
     "web/src/lib/priority.ts"
   ],
-  "Normal text": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -12337,8 +12296,7 @@
     "web/src/app/filter/ConditionEditor.tsx"
   ],
   "Numbered list": [
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Numbers on Inbox and Today only, or on every project, label and view": [
     "web/src/app/settingsIndex.ts"
@@ -13417,9 +13375,6 @@
   "Outline": [
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/editor/NoteOutline.tsx"
-  ],
-  "Outline of the headings (3 or more)": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Outlook was not connected: Microsoft did not complete the sign-in. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -17775,8 +17730,7 @@
     "web/src/app/habits/HabitSection.tsx"
   ],
   "Strikethrough": [
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Strong line": [
     "web/src/app/themes/tokenNames.ts"
@@ -21150,9 +21104,6 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/themes/ThemeEditor.tsx"
-  ],
-  "Undo (Mod-Shift-z: redo)": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Undo import": [
     "web/src/app/ImportScreen.tsx"

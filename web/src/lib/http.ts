@@ -46,7 +46,7 @@ const DEFAULT_TIMEOUT_MS = 30_000
 const TRANSFER_TIMEOUT_MS = 10 * 60_000
 export const timeouts = { request: DEFAULT_TIMEOUT_MS, transfer: TRANSFER_TIMEOUT_MS }
 
-/** Test hook: shorten (or restore, with no argument) the request timeouts. */
+/** Test hook: shorten (or restore, with no argument) the request timeouts. @internal */
 export function setRequestTimeouts(next?: Partial<typeof timeouts>): void {
   timeouts.request = next?.request ?? DEFAULT_TIMEOUT_MS
   timeouts.transfer = next?.transfer ?? TRANSFER_TIMEOUT_MS

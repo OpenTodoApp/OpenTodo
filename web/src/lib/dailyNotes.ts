@@ -23,7 +23,7 @@ export { dailyNoteId } from './dailyNoteId'
 /** The day `n` days from `day`. */
 export const shiftDay = (day: string, n: number): string => addDaysISO(day, n)
 
-/** Whether `day` is a calendar date written YYYY-MM-DD. */
+/** Whether `day` is a calendar date written YYYY-MM-DD. @internal */
 export function isDay(day: string | null | undefined): day is string {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false
   const d = new Date(`${day}T00:00:00Z`)

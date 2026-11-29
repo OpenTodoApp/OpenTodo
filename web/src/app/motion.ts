@@ -120,6 +120,7 @@ export function useDeparture(id: string): Departure | undefined {
  * A number that changes when a departure ends (or Undo turns it into a restore): what
  * a list that draws ghost rows waits for to drop them. A departure that starts does
  * not change it; the list puts the ghost in when the task leaves its data.
+ * @internal
  */
 export function useDepartureEnds(): number {
   return useSyncExternalStore(ends.subscribe, () => endsVersion, () => endsVersion)
@@ -297,7 +298,7 @@ export async function withListTransition<T>(affected: number, update: () => Prom
 
 // ---- haptics (motion-v2 D6; the player is lib/haptics.ts) ----
 
-export { canVibrate, resetHaptics } from '../lib/haptics'
+export { canVibrate } from '../lib/haptics'
 
 /** A short tick when a long press lifts a row or a drag snaps, unless haptics are off. */
 export function tick(): void {
