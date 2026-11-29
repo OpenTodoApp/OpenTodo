@@ -1,0 +1,1 @@
+- **A closed day in Upcoming shows its first tasks.** A day you collapse by hand, Today and Tomorrow included, now lists its first titles after the count, as the later days already did. Other lists keep the count only.
