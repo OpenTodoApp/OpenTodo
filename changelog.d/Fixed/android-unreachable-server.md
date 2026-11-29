@@ -1,0 +1,1 @@
+- **The Android app opens away from home instead of showing a black screen.** With a server that only answers on your home network, the app waited minutes for it on mobile data with an empty screen. It now opens its offline copy with your tasks after three seconds, or says the server can't be reached when it has no copy yet (#2221).
