@@ -139,6 +139,8 @@ func setOption(o *importer.Options, name, v string) bool {
 		o.Workspace = v
 	case "content":
 		o.Content = v
+	case "clientToken":
+		o.ClientToken = v
 	default:
 		return false
 	}

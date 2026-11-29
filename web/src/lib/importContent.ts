@@ -14,7 +14,7 @@
 // local table and is cleared at sign-out.
 import { api } from './api'
 import { isEnvelope } from './crypto'
-import { getMeta, setMeta, tableOf, type EntityRow } from './db'
+import { db, getMeta, setMeta, tableOf, type EntityRow } from './db'
 import { uuid } from './ids'
 import { membershipMap } from './sharing'
 import { contentToString, isContentField } from './e2eeEnvelope'
@@ -214,36 +214,35 @@ export interface PreparedImport {
   options: ImportOptions
   /** Set when this device writes the content (encrypted account, own JSON export). */
   split: SplitExport | null
+  /** The random id sent as `options.clientToken` with such an import (D5). */
+  token: string | null
 }
 
 export async function prepareImport(file: File, options: ImportOptions, encrypted: boolean): Promise<PreparedImport> {
   const device = encrypted ? await deviceUpload(file) : null
-  if (!device) return { file, options, split: null }
-  return { file: device.file, options: { ...options, format: 'opentodo', content: 'device' }, split: device.split }
+  if (!device) return { file, options, split: null, token: null }
+  const token = uuid()
+  return { file: device.file, options: { ...options, format: 'opentodo', content: 'device', clientToken: token }, split: device.split, token }
 }
 
 // ---- the content phase (design D4, D5, D6) ----
 
 const META_KEY = 'importContent'
-/** A record saved before the start request answers waits under this prefix until it learns its job (D5). */
-const DRAFT_PREFIX = 'draft:'
-/** How long a draft may wait for its job before it is dropped. */
-const DRAFT_LIFE_MS = 10 * 60_000
-/** How far a job's creation time may lie before its draft's (clock skew between device and server). */
-const DRAFT_SKEW_MS = 60_000
+/** A record whose start request never answered is dropped after a day without its job (only a clean-up). */
+const DRAFT_LIFE_MS = 24 * 60 * 60_000
 
-/** Content of a job still to be written on this device. */
+/** Content of an import still to be written on this device, keyed by its client token. */
 export interface Pending {
-  /** The job's id, or `draft:<id>` while the start request has not answered. */
-  jobId: string
+  /** The random id this device sent with the import (`options.clientToken`). */
+  token: string
+  /** The job, once known: from the start request's answer, or the job that carries the token. */
+  jobId: string | null
   values: ContentValue[]
   /** The project or task each row of the file belongs to (`entity:id`). */
   refs: Record<string, Refs>
-  /** `entity:id` of the file's rows this device already held before the import started. */
-  existed: string[]
   /** When the record was saved (device clock). */
   savedAt: number
-  /** Values not written so far: the job did not write their item, or the item was not the one the file names. */
+  /** Values not written so far: the job did not write their item, or the item was not one to write to. */
   notImported: number
   /** Values that could not be written (too large once encrypted). */
   failed: number
@@ -251,74 +250,60 @@ export interface Pending {
 
 type PendingMap = Record<string, Pending>
 
+/** Reads and changes the pending records in one transaction, so two writers never lose each other's change. */
+function updatePending<T>(fn: (all: PendingMap) => T): Promise<T> {
+  return db.transaction('rw', db.meta, async () => {
+    const all = { ...(await getMeta<PendingMap>(META_KEY, {})) }
+    const out = fn(all)
+    await setMeta(META_KEY, all)
+    return out
+  })
+}
+
 const readPending = () => getMeta<PendingMap>(META_KEY, {})
 
-async function putPending(p: Pending | null, jobId: string): Promise<void> {
-  const all = { ...(await readPending()) }
-  if (p) all[jobId] = p
-  else delete all[jobId]
-  await setMeta(META_KEY, all)
+/** Keeps an import's content on this device before the start request is sent (D5). */
+export async function saveDraft(split: SplitExport, token: string): Promise<void> {
+  await updatePending((all) => {
+    all[token] = { token, jobId: null, values: split.values, refs: split.refs, savedAt: Date.now(), notImported: 0, failed: 0 }
+  })
+}
+
+/** The start request answered: the record belongs to that job. */
+export async function attachJob(token: string, jobId: string): Promise<void> {
+  await updatePending((all) => {
+    if (all[token]) all[token] = { ...all[token], jobId }
+  })
 }
 
 /**
- * Keeps an import's content on this device before the start request is sent
- * (D5), with the rows of the file this device already holds: a "created" item
- * the device held before is never written (a server could replay an old job's
- * list). Returns the draft key to pass to `claimDraft` once the job is known.
+ * The records whose content waits on this device. A record whose start request
+ * never answered here (a reload) takes the job that carries its token, and only
+ * that one: no other job can claim it.
  */
-export async function saveDraft(split: SplitExport): Promise<string> {
-  const keys = [...new Set(split.values.map((v) => `${v.entity}:${v.id}`))]
-  const existed: string[] = []
-  for (const k of keys) {
-    const [entity, id] = splitKey(k)
-    if (await tableOf(entity).get(id)) existed.push(k)
-  }
-  const draft = `${DRAFT_PREFIX}${uuid()}`
-  await putPending({ jobId: draft, values: split.values, refs: split.refs, existed, savedAt: Date.now(), notImported: 0, failed: 0 }, draft)
-  return draft
-}
-
-/** The draft now belongs to its job. */
-export async function claimDraft(draft: string, jobId: string): Promise<void> {
-  const p = (await readPending())[draft]
-  await putPending(null, draft)
-  if (p) await putPending({ ...p, jobId }, jobId)
-}
-
-/**
- * Drafts whose start request never answered on this device (a reload in that
- * window) find their job: the earliest content-on-device job created after the
- * draft that no record holds yet. A draft with no such job is dropped after
- * DRAFT_LIFE_MS.
- */
-async function claimDrafts(): Promise<void> {
-  const all = await readPending()
-  const drafts = Object.values(all).filter((p) => p.jobId.startsWith(DRAFT_PREFIX)).sort((a, b) => a.savedAt - b.savedAt)
-  if (drafts.length === 0) return
-  const { jobs } = await api.listImportJobs()
-  const taken = new Set(Object.keys(all))
-  for (const d of drafts) {
-    const job = jobs
-      .filter((j) => j.options?.content === 'device' && !taken.has(j.id) && j.createdAt >= d.savedAt - DRAFT_SKEW_MS)
-      .sort((a, b) => a.createdAt - b.createdAt)[0]
-    if (job) {
-      taken.add(job.id)
-      await claimDraft(d.jobId, job.id)
-    } else if (Date.now() - d.savedAt > DRAFT_LIFE_MS) {
-      await putPending(null, d.jobId)
-    }
-  }
-}
-
-/** The jobs whose content waits on this device (a draft that found its job included). */
 export async function pendingJobs(): Promise<Pending[]> {
-  await claimDrafts()
-  return Object.values(await readPending()).filter((p) => !p.jobId.startsWith(DRAFT_PREFIX))
+  let all = await readPending()
+  if (Object.values(all).some((p) => !p.jobId)) {
+    const { jobs } = await api.listImportJobs()
+    const byToken = new Map(jobs.filter((j) => j.options?.clientToken).map((j) => [j.options.clientToken!, j.id]))
+    all = await updatePending((cur) => {
+      for (const p of Object.values(cur)) {
+        if (p.jobId) continue
+        const id = byToken.get(p.token)
+        if (id) cur[p.token] = { ...p, jobId: id }
+        else if (Date.now() - p.savedAt > DRAFT_LIFE_MS) delete cur[p.token]
+      }
+      return cur
+    })
+  }
+  return Object.values(all).filter((p) => p.jobId)
 }
 
-/** Forgets a job's content (the job was undone, or its start request failed). */
-export async function discardPending(jobId: string): Promise<void> {
-  await putPending(null, jobId)
+/** Forgets a record: by its token, or every record of a job (undone). */
+export async function discardPending(tokenOrJob: string): Promise<void> {
+  await updatePending((all) => {
+    for (const p of Object.values(all)) if (p.token === tokenOrJob || p.jobId === tokenOrJob) delete all[p.token]
+  })
 }
 
 export interface ContentResult {
@@ -335,12 +320,9 @@ export interface ContentResult {
   waiting: number
 }
 
-const CHUNK = 200
 
-const splitKey = (k: string): [Entity, string] => {
-  const i = k.indexOf(':')
-  return [k.slice(0, i) as Entity, k.slice(i + 1)]
-}
+
+const CHUNK = 200
 
 function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
@@ -384,7 +366,7 @@ export function writeImportContent(jobId: string): Promise<ContentResult> {
 
 async function writeContent(jobId: string): Promise<ContentResult> {
   const result: ContentResult = { state: 'none', written: 0, notImported: 0, failed: 0, waiting: 0 }
-  const pending = (await readPending())[jobId]
+  const pending = Object.values(await readPending()).find((p) => p.jobId === jobId)
   if (!pending) return result
   result.notImported = pending.notImported
   result.failed = pending.failed
@@ -395,13 +377,12 @@ async function writeContent(jobId: string): Promise<ContentResult> {
   }
   if (job.status === 'running') return { ...result, state: 'running', waiting: pending.values.length }
   const overwrite = job.options?.existing === 'overwrite'
-  const existed = new Set(pending.existed ?? [])
   const { items } = await api.importJobItems(jobId)
   const qualified = new Map<string, ImportItem['action']>()
   for (const it of items) {
     const k = `${it.entity}:${it.entityId}`
     if (it.entityId !== it.sourceId) continue
-    if (it.action === 'created' && !existed.has(k)) qualified.set(k, 'created')
+    if (it.action === 'created') qualified.set(k, 'created')
     else if (it.action === 'updated' && overwrite) qualified.set(k, 'updated')
   }
   const groups = new Map<string, ContentValue[]>()
@@ -418,7 +399,12 @@ async function writeContent(jobId: string): Promise<ContentResult> {
     const { entity, id } = list[0]
     const row = await tableOf(entity).get(id)
     if (!row) { waiting.push(...list); continue }
-    if (!(await placedAsInFile(entity, row, pending.refs?.[k] ?? {}, personalProject))) {
+    const created = qualified.get(k) === 'created'
+    // A created item is written only where it is sealed: an honest server can't
+    // create one in a shared project while encryption is on. An overwritten one
+    // keeps the app's rule (shared projects are plaintext) where the file puts it.
+    const placed = created ? await personal(entity, row, personalProject) : (await personal(entity, row, personalProject)) || (await asInFile(row, pending.refs?.[k] ?? {}))
+    if (!placed) {
       result.notImported += list.length
       continue
     }
@@ -426,14 +412,20 @@ async function writeContent(jobId: string): Promise<ContentResult> {
     for (const v of list) {
       // Only a value prepareOutgoing can seal is ever written: anything else could leave in plaintext.
       if (contentToString(entity, v.field, v.value) === null) { result.failed++; continue }
-      if (qualified.get(k) === 'updated' && sameValue(readField(row, v.field), v.value)) continue
+      const local = readField(row, v.field)
+      // A created item's field is written only while it is still empty: a replayed
+      // list or a later edit is never overwritten with the file. An append folds
+      // into the note, so it counts as written once the note holds anything.
+      const filled = (x: unknown) => x != null && x !== ''
+      const held = filled(local) || (v.field.startsWith('appends.') && (filled(row.notes_doc) || filled(row.description)))
+      if (created ? held : sameValue(local, v.value)) { if (created) result.notImported++; continue }
       patch[v.field] = v.value
     }
     if (Object.keys(patch).length > 0) changes.push({ entity, entityId: id, patch })
   }
   let left = changes
-  const save = async (values: ContentValue[]) =>
-    putPending({ ...pending, values, notImported: result.notImported, failed: result.failed }, jobId)
+  const save = (values: ContentValue[]) =>
+    updatePending((all) => { all[pending.token] = { ...pending, values, notImported: result.notImported, failed: result.failed } })
   while (left.length > 0) {
     // Undone meanwhile: stop, and drop what is not written.
     if ((await api.getImportJob(jobId)).job.status === 'undone') {
@@ -468,23 +460,22 @@ async function writeContent(jobId: string): Promise<ContentResult> {
   return { ...result, state: 'done' }
 }
 
-/**
- * Whether the row this device holds is where the file puts it: the same
- * project or task, or else a personal place (a project of the person's own, or
- * a task in one), so the text is sealed. A row the server moved into a shared
- * project is not written to.
- */
-async function placedAsInFile(entity: Entity, row: EntityRow, refs: Refs, personalProject: (pid: unknown) => boolean): Promise<boolean> {
-  if ('project_id' in refs) {
-    const local = (row.project_id as string | null | undefined) ?? null
-    return local === (refs.project_id ?? null) || personalProject(local)
-  }
-  if ('task_id' in refs) {
-    const local = (row.task_id as string | null | undefined) ?? null
-    if (local === (refs.task_id ?? null)) return true
-    const task = local ? await tableOf('task').get(local) : undefined
-    return !local || (!!task && personalProject(task.project_id))
-  }
+/** Whether the row this device holds is in the person's own scope: a project of their own, or a task in one. */
+async function personal(entity: Entity, row: EntityRow, personalProject: (pid: unknown) => boolean): Promise<boolean> {
   if (entity === 'project') return personalProject(row.id)
+  if (PROJECT_CHILD.includes(entity)) return personalProject(row.project_id)
+  if (TASK_CHILD.includes(entity)) {
+    const taskId = row.task_id as string | null | undefined
+    if (!taskId) return true
+    const task = await tableOf('task').get(taskId)
+    return !!task && personalProject(task.project_id)
+  }
   return true
+}
+
+/** Whether the row is in the project or under the task the file names. */
+async function asInFile(row: EntityRow, refs: Refs): Promise<boolean> {
+  if ('project_id' in refs) return ((row.project_id as string | null | undefined) ?? null) === (refs.project_id ?? null)
+  if ('task_id' in refs) return ((row.task_id as string | null | undefined) ?? null) === (refs.task_id ?? null)
+  return false
 }

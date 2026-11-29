@@ -22,7 +22,7 @@ import { readJSON, writeJSON } from '../lib/deviceStorage'
 import { isEnabled, useEncryption } from '../lib/e2ee'
 import { SWITCH_APPS, type SwitchApp } from '../lib/switchApps'
 import { SwitchFromPicker } from './import/SwitchFromPicker'
-import { claimDraft, discardPending, pendingJobs, prepareImport, saveDraft, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
+import { attachJob, discardPending, pendingJobs, prepareImport, saveDraft, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
 
 /** Last fetched job list, kept per device so past summaries stay readable offline. */
 const JOBS_CACHE_KEY = 'opentodo.importJobs'
@@ -105,7 +105,7 @@ function cacheJobs(jobs: ImportJob[]) {
   writeJSON(JOBS_CACHE_KEY, jobs) // storage may be unavailable (private mode); the list is only a convenience
 }
 
-export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content'>> = {
+export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content' | 'clientToken'>> = {
   timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip',
 }
 
@@ -484,7 +484,7 @@ function useImportContent(offline: boolean, setError: (e: string | null) => void
   // Content left from an earlier visit (a reload, the screen left meanwhile) is written now.
   useEffect(() => {
     if (offline) return
-    void pendingJobs().then((list) => list.forEach((p) => void runContent(p.jobId)))
+    void pendingJobs().then((list) => list.forEach((p) => { if (p.jobId) void runContent(p.jobId) }))
   }, [offline, runContent])
   return { content, setContent, runContent }
 }
@@ -616,15 +616,18 @@ export function ImportScreen() {
     await run(async () => {
       const prep = await upload(file, requestOptions())
       // Kept on this device before the request: a reload while it runs loses nothing.
-      const draft = prep.split ? await saveDraft(prep.split) : null
+      if (prep.split && prep.token) await saveDraft(prep.split, prep.token)
       let j: ImportJob
       try {
         j = (await api.startImport(prep.file, file.name, prep.options)).job
       } catch (err) {
-        if (draft && !isNetworkError(err)) await discardPending(draft)
+        // Refused: no job carries the token. Lost on the way: a job may, and pendingJobs finds it.
+        if (prep.token && !isNetworkError(err)) await discardPending(prep.token)
         throw err
       }
-      if (draft) await claimDraft(draft, j.id)
+      if (prep.token) await attachJob(prep.token, j.id)
+      // A new start makes a new token, so a retry is never mistaken for this job.
+      prepared.current = null
       setContent(null)
       await applyImportViewHints(j.viewHints)
       setJob(j)

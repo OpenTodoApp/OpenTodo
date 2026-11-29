@@ -46,8 +46,8 @@ The option is stored in the job's `options` like the others, so a device knows t
 `writeImportContent(pending)` runs when the job is no longer running:
 
 1. Read the job. `undone`: discard the pending values. `running`: wait.
-2. Read the items. An item qualifies when its entity is the value's entity, its entity id equals its source id, which is the id the file names (own exports keep ids), and either its action is `created` and the device did not hold the row before the import started (recorded when the values are saved: a server replaying an old list cannot reach rows the person already had), or its action is `updated` and the job's `existing` is `overwrite`. The server's list can only narrow what is written, never point the file's text at another entity. Values of items that do not qualify are counted as not imported.
-3. Values of an item whose row the device does not hold yet wait for sync (the screen syncs and retries with back-off from 1.5 s to 30 s). The device's row must be in the project (or under the task) the file names, or else in a project of the person's own; a row the server moved into a shared project is not written to and counted, so the server can't lure the text into plaintext. `prepareOutgoing` then seals it as usual.
+2. Read the items. An item qualifies when its entity is the value's entity, its entity id equals its source id, which is the id the file names (own exports keep ids), and either its action is `created`, or its action is `updated` and the job's `existing` is `overwrite`. For a `created` item a field is written only while the device's value is still null or empty (an append: while the note is empty), so a replayed list or a leftover record never overwrites a later edit. The server's list can only narrow what is written, never point the file's text at another entity. Values of items that do not qualify are counted as not imported.
+3. Values of an item whose row the device does not hold yet wait for sync (the screen syncs and retries with back-off from 1.5 s to 30 s). A `created` item's row must be in the person's own scope (no membership for its project, or its task's): an honest server can't create one in a shared project while encryption is on, because sharing is refused with 409, so a membership there means the server is luring the text into plaintext, also for the file's own project. An `updated` item (overwrite) may also be where the file puts it, the app's rule that shared projects are plaintext. Anything else is counted and not written. `prepareOutgoing` then seals it as usual.
 4. For an `updated` item, values equal to the local value are skipped.
 5. Writes go through `mutateMany` in chunks of 200 changes. A chunk that throws (the 48,000-byte limit) is retried change by change and a change that still throws is counted. The pending record shrinks after each chunk.
 
@@ -57,7 +57,7 @@ Rejected: sealing on the device and uploading ciphertext with the structure. Cip
 
 ### D5. Pending values and resume
 
-The pending record (`{jobId, values, left}`) is kept in the device's `meta` table under `importContent`, keyed by job: the values are saved under a draft key before `POST /api/v1/import` is sent and claimed by the job id when it answers; a draft left by a reload in between claims the earliest content-on-device job created after it that no record holds, or is dropped after ten minutes. One screen or tab writes a job at a time (a Web Lock per job, and a per-page guard). The local database already holds plaintext (design D4 of `e2ee`: the device is the trust boundary), and sign-out clears it. The Import screen resumes every pending record on open and while it is open, and shows one status line: "Writing the text of your import on this device…", then the result ("Text written", or how many values were not written). On another device nothing is pending: the person imports the file again there with **Overwrite changed fields**, which reports every existing item as updated (D2) so the device writes what differs.
+The pending record (`{jobId, values, left}`) is kept in the device's `meta` table under `importContent`, keyed by a random client token: the values are saved under it before `POST /api/v1/import` is sent, the request carries it as `options.clientToken` (stored with the job), and the record takes the job id when the request answers. After a reload in between, the record takes the job that carries its token and no other; one whose job never appears is dropped after a day. Each start makes a new token. The record map is changed in one IndexedDB transaction, and one screen or tab writes a job at a time (a Web Lock per job, and a per-page guard). The local database already holds plaintext (design D4 of `e2ee`: the device is the trust boundary), and sign-out clears it. The Import screen resumes every pending record on open and while it is open, and shows one status line: "Writing the text of your import on this device…", then the result ("Text written", or how many values were not written). On another device nothing is pending: the person imports the file again there with **Overwrite changed fields**, which reports every existing item as updated (D2) so the device writes what differs.
 
 ### D6. Undo
 
@@ -69,7 +69,7 @@ No new control. On an encrypted account with an own JSON export, the preview's t
 
 ## Data model impact
 
-None in the op log: no op field, `TestGeneratedOpSchema` unchanged. One additive import option (`options.content`), one additive route. No table change.
+None in the op log: no op field, `TestGeneratedOpSchema` unchanged. Two additive import options (`options.content`, `options.clientToken`), one additive route. No table change.
 
 ## Size and performance
 

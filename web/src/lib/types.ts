@@ -2167,6 +2167,8 @@ export interface ImportOptions {
    * itself once the job is done (encrypted-reimport D2). Omitted: the server imports it.
    */
   content?: 'device'
+  /** A random id the device sends with such an import and finds its job by (encrypted-reimport D5). */
+  clientToken?: string
 }
 
 /** One entity an import job wrote (GET /api/v1/import/jobs/{id}/items). */

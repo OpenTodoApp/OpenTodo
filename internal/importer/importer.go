@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -462,6 +463,9 @@ type Options struct {
 	// the importing device writes itself once the job is done (OpenSpec change
 	// encrypted-reimport, design D2); empty: the server imports the content.
 	Content string `json:"content,omitempty"`
+	// ClientToken is a random id the importing device chose and stored with the
+	// job, so it finds its own job again after a reload (encrypted-reimport D5).
+	ClientToken string `json:"clientToken,omitempty"`
 
 	loc *time.Location
 	// Set by the Service for one preview or job, never by the client:
@@ -479,6 +483,8 @@ type Options struct {
 	// ownFiles are the attachment files of an own ZIP export, by attachment id.
 	ownFiles map[string][]byte
 }
+
+var clientToken = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
 // DefaultMaxBytes is the upload limit when the Service was not told another.
 const DefaultMaxBytes = 20 << 20
@@ -529,6 +535,9 @@ func (o *Options) Normalize() error {
 	case ContentDevice:
 	default:
 		return &OptionError{fmt.Sprintf("content: must be %q or %q", ContentServer, ContentDevice)}
+	}
+	if o.ClientToken != "" && !clientToken.MatchString(o.ClientToken) {
+		return &OptionError{"clientToken: 1 to 64 letters, digits, - or _"}
 	}
 	o.TargetProject = strings.TrimSpace(o.TargetProject)
 	o.Workspace = strings.TrimSpace(o.Workspace)

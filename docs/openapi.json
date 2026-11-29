@@ -10782,6 +10782,7 @@
                     "id": "00000000-0000-4000-8000-000000000001",
                     "message": "example",
                     "options": {
+                      "clientToken": "ot_example_token",
                       "columns": {},
                       "content": "example",
                       "duplicates": "example",
@@ -10869,6 +10870,9 @@
                         },
                         "options": {
                           "properties": {
+                            "clientToken": {
+                              "type": "string"
+                            },
                             "columns": {
                               "type": "object"
                             },
@@ -11053,6 +11057,7 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "message": "example",
                       "options": {
+                        "clientToken": "ot_example_token",
                         "columns": {},
                         "content": "example",
                         "duplicates": "example",
@@ -11142,6 +11147,9 @@
                           },
                           "options": {
                             "properties": {
+                              "clientToken": {
+                                "type": "string"
+                              },
                               "columns": {
                                 "type": "object"
                               },
@@ -11334,6 +11342,7 @@
                     "id": "00000000-0000-4000-8000-000000000001",
                     "message": "example",
                     "options": {
+                      "clientToken": "ot_example_token",
                       "columns": {},
                       "content": "example",
                       "duplicates": "example",
@@ -11421,6 +11430,9 @@
                         },
                         "options": {
                           "properties": {
+                            "clientToken": {
+                              "type": "string"
+                            },
                             "columns": {
                               "type": "object"
                             },
@@ -11688,6 +11700,7 @@
                     "id": "00000000-0000-4000-8000-000000000001",
                     "message": "example",
                     "options": {
+                      "clientToken": "ot_example_token",
                       "columns": {},
                       "content": "example",
                       "duplicates": "example",
@@ -11775,6 +11788,9 @@
                         },
                         "options": {
                           "properties": {
+                            "clientToken": {
+                              "type": "string"
+                            },
                             "columns": {
                               "type": "object"
                             },
@@ -11962,6 +11978,7 @@
                     "example"
                   ],
                   "options": {
+                    "clientToken": "ot_example_token",
                     "columns": {},
                     "content": "example",
                     "duplicates": "example",
@@ -12070,6 +12087,9 @@
                     },
                     "options": {
                       "properties": {
+                        "clientToken": {
+                          "type": "string"
+                        },
                         "columns": {
                           "type": "object"
                         },

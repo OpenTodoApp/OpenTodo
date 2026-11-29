@@ -341,3 +341,18 @@ func TestDeviceContentStructureFixture(t *testing.T) {
 		t.Errorf("%d comments, want 1", got)
 	}
 }
+
+// The device finds its job by the token it chose (encrypted-reimport D5).
+func TestClientTokenStoredWithJob(t *testing.T) {
+	h := newHarness(t)
+	job := h.run(`{"format":"opentodo-export","version":1,"tasks":[{"id":"t1","priority":1}]}`, Options{Content: ContentDevice, ClientToken: "tok_123-A"})
+	jobs, err := h.svc.Jobs(context.Background(), h.uid)
+	if err != nil || len(jobs) != 1 || jobs[0].Options.ClientToken != "tok_123-A" || job.Options.ClientToken != "tok_123-A" {
+		t.Fatalf("jobs %+v %v", jobs, err)
+	}
+	for _, bad := range []string{"has space", strings.Repeat("a", 65), "é"} {
+		if err := (&Options{ClientToken: bad}).Normalize(); err == nil {
+			t.Errorf("token %q accepted", bad)
+		}
+	}
+}
