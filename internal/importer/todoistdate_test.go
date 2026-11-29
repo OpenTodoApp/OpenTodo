@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence/recurrence10"
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Shared vectors for Todoist's localised date strings (named-importers D7).
@@ -98,7 +99,7 @@ func TestTodoistWeekdayFolded(t *testing.T) {
 		"tr": {"Çarşamba", "perşembe"},
 	} {
 		for _, w := range words {
-			if _, ok := nlpVocabs[lang].weekday(foldWord(w)); !ok {
+			if _, ok := nlpVocabs[lang].weekday(textutil.FoldWord(w)); !ok {
 				t.Errorf("%s %q: not read as a weekday", lang, w)
 			}
 		}

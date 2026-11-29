@@ -124,25 +124,17 @@ func TestVectorCounts(t *testing.T) {
 	// web/src/lib/noteSearch.test.ts pins the same counts.
 	v := load(t)
 	got := []int{len(v.Normalize), len(v.Strip), len(v.Query), len(v.Groups), len(v.Match), len(v.Rank), len(v.Snippet)}
-	if want := []int{12, 19, 10, 10, 18, 4, 13}; !reflect.DeepEqual(got, want) {
+	if want := []int{21, 19, 10, 10, 18, 4, 14}; !reflect.DeepEqual(got, want) {
 		t.Errorf("vector counts %v, want %v", got, want)
 	}
 }
 
-// TestFoldIsFinal checks the table is a full decomposition: no value holds a combining mark or
-// a code point the table maps again (the web test checks the values against NFKD).
-func TestFoldIsFinal(t *testing.T) {
-	for r, d := range fold {
-		for _, x := range d {
-			if _, again := fold[x]; again || unicode.Is(unicode.M, x) {
-				t.Errorf("fold %U: %q holds %U", r, d, x)
-			}
-		}
-	}
-}
-
+// Normalize is final: folding folded text changes nothing, for every code point.
 func TestNormalizeIsIdempotent(t *testing.T) {
-	for r := range fold {
+	for r := rune(0); r <= unicode.MaxRune; r++ {
+		if r >= 0xD800 && r <= 0xDFFF {
+			continue
+		}
 		once := Normalize(string(r))
 		if twice := Normalize(once); twice != once {
 			t.Errorf("%U: %q then %q", r, once, twice)

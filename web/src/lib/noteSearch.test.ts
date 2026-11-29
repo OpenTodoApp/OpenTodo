@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import vectors from '../../../internal/notesearch/testdata/vectors.json'
 import { matchNote, matchPrepared, normalizeText, parseQuery, parseSearch, prepareNote, rankNotes, snippet, snippetPlain, stripMarkdown } from './noteSearch'
@@ -7,7 +6,7 @@ describe('note search (shared vectors.json with internal/notesearch)', () => {
   it('has the same cases as the Go test', () => {
     // internal/notesearch/notesearch_test.go TestVectorCounts pins the same counts.
     const counts = [vectors.normalize, vectors.strip, vectors.query, vectors.groups, vectors.match, vectors.rank, vectors.snippet].map((v) => v.length)
-    expect(counts).toEqual([12, 19, 10, 10, 18, 4, 13])
+    expect(counts).toEqual([21, 19, 10, 10, 18, 4, 14])
   })
   for (const c of vectors.normalize) it(`normalize: ${c.name}`, () => expect(normalizeText(c.in)).toBe(c.out))
   for (const c of vectors.strip) it(`strip: ${c.name}`, () => expect(stripMarkdown(c.in)).toBe(c.out))
@@ -59,30 +58,6 @@ describe('note search details', () => {
     expect(stripMarkdown('\n\nOne line\n\n')).toBe('One line')
     expect(stripMarkdown('a\n\nb **c**')).toBe('a b c')
     expect(stripMarkdown('\n \n')).toBe('')
-  })
-})
-
-// The Go port has no NFKD of its own: internal/notesearch/fold.go is a table of the code points
-// in these blocks whose NFKD without combining marks differs. Check it against the platform.
-describe('the Go fold table', () => {
-  const blocks: Array<[number, number]> = [
-    [0xa0, 0x24f], [0x370, 0x3ff], [0x400, 0x4ff], [0x1e00, 0x1fff], [0x2000, 0x206f], [0x2070, 0x209f],
-    [0x2100, 0x218f], [0x2460, 0x24ff], [0x3000, 0x3000], [0xfb00, 0xfb06], [0xff01, 0xff5e],
-  ]
-  const src = readFileSync(new URL('../../../internal/notesearch/fold.go', import.meta.url), 'utf8')
-  const table = new Map<number, string>()
-  for (const m of src.matchAll(/0x([0-9A-F]{4,5}): ("(?:[^"\\]|\\.)*")/g)) table.set(parseInt(m[1], 16), JSON.parse(m[2]) as string)
-  it('maps exactly the code points NFKD changes, to what NFKD gives', () => {
-    const want = new Map<number, string>()
-    for (const [a, b] of blocks)
-      for (let c = a; c <= b; c++) {
-        const ch = String.fromCodePoint(c)
-        if (/\p{M}/u.test(ch)) continue
-        const d = ch.normalize('NFKD').replace(/\p{M}/gu, '')
-        if (d !== ch) want.set(c, d)
-      }
-    expect(table.size).toBe(want.size)
-    for (const [c, d] of want) expect([c.toString(16), table.get(c)]).toEqual([c.toString(16), d])
   })
 })
 

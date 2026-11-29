@@ -18,6 +18,8 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Segment is a piece of a snippet: plain text, marked when it is a match. It is never HTML.
@@ -86,36 +88,10 @@ func isASCIIPunct(r rune) bool {
 	return r < 0x80 && strings.ContainsRune("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", r)
 }
 
-// Normalize is text for comparison: each code point decomposed (fold), lower-cased, combining
-// marks removed and "ς" written "σ".
+// Normalize is text for comparison: textutil.Fold (NFKD, lower-cased, combining marks
+// removed) with "ς" written "σ".
 func Normalize(s string) string {
-	var b strings.Builder
-	b.Grow(len(s))
-	for _, r := range s {
-		writeFolded(&b, r)
-	}
-	return b.String()
-}
-
-func writeFolded(b *strings.Builder, r rune) {
-	if r < 0x80 {
-		b.WriteRune(unicode.ToLower(r))
-		return
-	}
-	d, ok := fold[r]
-	if !ok {
-		d = string(r)
-	}
-	for _, x := range d {
-		if unicode.Is(unicode.M, x) {
-			continue
-		}
-		x = unicode.ToLower(x)
-		if x == 'ς' {
-			x = 'σ'
-		}
-		b.WriteRune(x)
-	}
+	return strings.ReplaceAll(textutil.Fold(s), "ς", "σ")
 }
 
 // stripLinePrefix removes the block markers at the start of a line: quotes, headings, list
@@ -572,13 +548,13 @@ func max3(a, b, c int) int { return max(a, max(b, c)) }
 func findRanges(p []rune, terms []string) [][2]int {
 	var norm []rune
 	var orig []int
-	var b strings.Builder
 	for i, c := range p {
-		b.Reset()
-		writeFolded(&b, c)
-		for _, n := range b.String() {
-			norm = append(norm, n)
-			orig = append(orig, i)
+		if c < 0x80 {
+			norm, orig = append(norm, unicode.ToLower(c)), append(orig, i)
+			continue
+		}
+		for _, n := range Normalize(string(c)) {
+			norm, orig = append(norm, n), append(orig, i)
 		}
 	}
 	var ranges [][2]int
