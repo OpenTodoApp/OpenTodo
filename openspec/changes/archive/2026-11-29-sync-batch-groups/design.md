@@ -18,7 +18,7 @@ Before a child (`task`, `section`, `field`, `note`, `rule`) the plan places the 
 
 ### D3. One read of the outbox per plan
 
-The loop plans once from one read of the outbox and sends the planned requests one per round, reading each by its `local` keys (`bulkGet`; rows gone meanwhile are skipped). Ops queued meanwhile go in the next plan, which is safe: an entity of the plan goes whole, and an entity first queued later goes whole in the next plan. The plan is dropped when a response refuses anything (held, restamped and forgotten ops rewrite the outbox, and a restamped op goes again in the next round as before) and on a re-seed. Reading the whole outbox per request instead would make a re-seed of a large account quadratic.
+The loop plans once from one read of the outbox and sends the planned requests one per round, reading each by its `local` keys (`bulkGet`; rows gone meanwhile are skipped). Ops queued meanwhile go in the next plan, which is safe: an entity of the plan goes whole, and an entity first queued later goes whole in the next plan. The loop plans again when a response refuses anything (held, restamped and forgotten ops rewrite the outbox, and a restamped op goes again in the next round as before) and on a re-seed. Reading the whole outbox per request instead would make a re-seed of a large account quadratic.
 
 ## Data model
 
