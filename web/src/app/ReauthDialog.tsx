@@ -2,6 +2,7 @@ import { Dialog } from '../ui'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_LINK_URL, setReauthHandler } from '../lib/api'
 import { t } from '../lib/i18n'
+import { rememberForResume, returnPage } from './reauthResume'
 
 // Step-up re-authentication (OpenSpec `mfa-totp`). Sensitive actions answer
 // `reauth_required` when the session has not proved its identity in the last
@@ -10,7 +11,8 @@ import { t } from '../lib/i18n'
 // is repeated once by the client. When single sign-on is on, the dialog also
 // offers the provider: an account that signs in only with it has no password
 // to type, and completing the provider flow again re-authenticates the session
-// (credential-freshness). That leaves the page, so the action is repeated by hand.
+// (credential-freshness). That leaves the page: the provider returns to the
+// Settings page it started on, where a resumable action runs again (reauthResume).
 
 export interface ReauthDialogViewProps {
   mode: 'password' | 'code'
@@ -55,11 +57,16 @@ export function ReauthDialogView(p: ReauthDialogViewProps) {
         </form>
         {p.provider && (
           <p className="mt-3 text-meta text-muted">
-            <a className="text-accent underline" href={OIDC_LINK_URL}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
+            <a className="text-accent underline" href={ssoReauthUrl()} onClick={rememberForResume}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
           </p>
         )}
     </Dialog>
   )
+}
+
+/** The provider flow, asked to come back to this Settings page (sso-reauth-resume). */
+export function ssoReauthUrl(page = returnPage()): string {
+  return page ? `${OIDC_LINK_URL}&return=${encodeURIComponent(page)}` : OIDC_LINK_URL
 }
 
 export function reauthMessage(err: unknown): string {

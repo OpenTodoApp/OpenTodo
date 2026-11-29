@@ -99,7 +99,13 @@ func raw(c *env, u string, headers ...string) *http.Response {
 // authorize runs start and the provider step for c and returns the callback URL.
 func (o *oidcEnv) authorize(c *env) string {
 	o.t.Helper()
-	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start")
+	return o.authorizeWith(c, "")
+}
+
+// authorizeWith is authorize with a query for the start route.
+func (o *oidcEnv) authorizeWith(c *env, query string) string {
+	o.t.Helper()
+	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start"+query)
 	if resp.StatusCode != http.StatusFound {
 		o.t.Fatalf("start = %d", resp.StatusCode)
 	}

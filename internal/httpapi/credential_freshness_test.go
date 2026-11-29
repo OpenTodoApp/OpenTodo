@@ -1,7 +1,9 @@
 package httpapi
 
 import (
+	"fmt"
 	"net/http"
+	"net/url"
 	"testing"
 	"time"
 
@@ -103,4 +105,78 @@ func TestOIDCLinkNeedsRecentSignIn(t *testing.T) {
 	}
 	r, out = o.do("POST", "/api/v1/tokens", map[string]string{"name": "x"})
 	o.mustStatus(r, 201, out)
+}
+
+// sso-reauth-resume: a provider re-authentication started from a Settings page
+// goes back to that page, so the action there resumes. The return target is
+// only a Settings path of this app, and it never stands in for the fresh proof.
+func TestOIDCReauthReturnsToStartingPage(t *testing.T) {
+	o := newOIDCEnv(t, false)
+	o.configure(nil)
+	o.idp.SetUser(oidctest.User{Subject: "owner-sub", Email: "", EmailVerified: false})
+	const tokens = "/settings/integrations/tokens"
+	start := "?mode=link&return=" + url.QueryEscape(tokens)
+
+	// A stale session whose identity is not linked yet stays stale, and the
+	// refusal goes back to Security, whatever the return target.
+	o.clock.advance(FreshWindow + time.Second)
+	if resp := raw(o.env, o.authorizeWith(o.env, start), "Accept", "text/html"); location(resp) != "/settings/account/security?error=reauth_required" {
+		t.Fatalf("stale link with a return target = %q", location(resp))
+	}
+	if r, out := o.do("POST", "/api/v1/tokens", map[string]string{"name": "x"}); r.StatusCode != 403 || errCode(out) != "reauth_required" {
+		t.Fatalf("token after a refused link = %d %v", r.StatusCode, out)
+	}
+	r, out := o.do("POST", "/api/v1/auth/reauth", map[string]string{"password": "correct horse battery"})
+	o.mustStatus(r, 200, out)
+	if resp := raw(o.env, o.authorizeWith(o.env, start)); location(resp) != "/settings/account/security?linked=1" {
+		t.Fatalf("a new link with a return target = %q", location(resp))
+	}
+
+	// Confirming the linked identity from the tokens page goes back there,
+	// and the repeated request passes the server's own freshness check.
+	o.clock.advance(FreshWindow + time.Second)
+	if resp := raw(o.env, o.authorizeWith(o.env, start)); resp.StatusCode != http.StatusSeeOther || location(resp) != tokens+"?reauthenticated=1" {
+		t.Fatalf("re-authentication from the tokens page = %d %q", resp.StatusCode, location(resp))
+	}
+	r, out = o.do("POST", "/api/v1/tokens", map[string]string{"name": "x"})
+	o.mustStatus(r, 201, out)
+
+	// No lasting bypass: once the window has passed the route asks again.
+	o.clock.advance(FreshWindow + time.Second)
+	if r, out := o.do("POST", "/api/v1/tokens", map[string]string{"name": "y"}); r.StatusCode != 403 || errCode(out) != "reauth_required" {
+		t.Fatalf("token after the window = %d %v", r.StatusCode, out)
+	}
+
+	// Anything but a Settings path of this app falls back to Security.
+	for i, bad := range []string{
+		"https://evil.example/settings/integrations/tokens", "//evil.example/settings/x", "/\\evil.example",
+		"/settings/../api/v1/tokens", "/settings/integrations/tokens?next=//evil.example", "/settings/Integrations",
+		"/settings", "/settings/a/b/c", "/api/v1/tokens", "/", "javascript:alert(1)", "/settings/integrations/tokens/",
+		"/settings/%2e%2e/x", "/settings/integrations\r\nLocation: //evil.example",
+	} {
+		// The same browser from another address, so the sign-in rate limit is not hit.
+		c := *o.env
+		c.ip = fmt.Sprintf("203.0.113.%d", 100+i)
+		if resp := raw(&c, o.authorizeWith(&c, "?mode=link&return="+url.QueryEscape(bad))); location(resp) != "/settings/account/security?reauthenticated=1" {
+			t.Fatalf("return %q = %q", bad, location(resp))
+		}
+	}
+}
+
+func TestReauthReturn(t *testing.T) {
+	for in, want := range map[string]string{
+		"/settings/integrations/tokens": "/settings/integrations/tokens",
+		"/settings/account":             "/settings/account",
+		"/settings/data/backups-2":      "/settings/data/backups-2",
+		"":                              securityPage,
+		"//evil.example":                securityPage,
+		"/settings//evil.example":       securityPage,
+		"/settings/-x":                  securityPage,
+		"/settings/a.b":                 securityPage,
+		"/settings/a b":                 securityPage,
+	} {
+		if got := reauthReturn(in); got != want {
+			t.Errorf("reauthReturn(%q) = %q, want %q", in, got, want)
+		}
+	}
 }
