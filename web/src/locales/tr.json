@@ -6438,7 +6438,7 @@
   "Your content is not re-encrypted; other devices keep working.": "İçeriğiniz yeniden şifrelenmez; diğer cihazlar çalışmaya devam eder.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "İçeriğiniz yeniden şifrelenmez; diğer cihazlar çalışmaya devam eder. Yeni cihazlar yeni parola ifadesini kullanır.",
   "Your content is synced in plaintext again.": "İçeriğiniz yeniden düz metin olarak eşitlenir.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "İçeriğiniz sunucuya yeniden düz metin olarak yüklenecektir. Bunu yalnızca şifrelemeyi bilerek kapattıysanız yapın.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Bu cihazdaki her proje, içindeki her şeyle birlikte sunucuya yeniden düz metin olarak yüklenecektir. Bunu yalnızca şifrelemeyi bilerek kapattıysanız yapın.",
   "Your current password is not correct.": "Mevcut parolanız doğru değil.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Mevcut kurtarma kodlarınız artık çalışmaz. Yeni seti güvenli bir yerde saklayın.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Günlük kapasiteniz; planlanan iş bunu aştığında Gün görünümü uyarır.",

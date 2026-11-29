@@ -238,7 +238,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - Turning encryption on rewrites existing content of every kind (`web/src/lib/e2eeSync.ts`).
 - A missing key record locks devices instead (`web/src/lib/e2ee.ts`).
 - Shared projects are refused while encryption is on.
-- The device keeps the projects it has held as personal in a local list that every scope decision reads (`personalProjects` and `holdPersonalProjects` in `web/src/lib/e2ee.ts`, used by `web/src/lib/e2eeSync.ts` and `web/src/lib/attachments.ts`); only turning encryption off on the device clears it.
+- The device keeps the projects it has held as personal in a local list that every scope decision reads (`personalProjects`, `keepSealed` and `seedSealedProjects` in `web/src/lib/e2ee.ts`, used by `web/src/lib/e2eeSync.ts`, `web/src/lib/sync.ts` and `web/src/lib/attachments.ts`), bound to the account key by a sealed check value; only turning encryption off on the device clears it.
 
 **Verified by.**
 - Known-answer vectors shared by the web client, the server's checks and the CLI: `web/src/lib/e2ee.vectors.json`, read by `TestVectors` (`internal/e2ee/vectors_test.go`), `TestContentVectors` and `TestPassphraseAndRecoveryVectors` (`internal/e2ee/crypt/crypt_test.go`), and the "known-answer vectors" suite of `web/src/lib/crypto.test.ts`.

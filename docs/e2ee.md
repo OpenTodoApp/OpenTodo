@@ -47,7 +47,7 @@ Empty values (`""`) and `null` are not encrypted. The length of a ciphertext rev
 
 **Shared projects are never encrypted.** A project that was shared before you enabled encryption, and projects other people share with you, stay plaintext for every member. While encryption is on you cannot share a project that is not shared yet (409 `encryption_enabled`): the members would hold no key.
 
-**Your own projects stay encrypted on your devices.** Once a device holds a project as yours while encryption is on, because it has encrypted or decrypted the project's content with your key, it keeps encrypting everything in it (its tasks, sections, notes, comments, time entries, routines and files). The device keeps this list in its own storage, tied to your key, and never sends it. Only turning encryption off on that device returns the projects to plaintext; projects other people share with you stay plaintext.
+**Your own projects stay encrypted on your devices.** Once a device holds a project as yours while encryption is on, because you turned encryption on or created the project there, or it decrypted the project's content with your key, it keeps encrypting everything in it (its tasks, sections, notes, comments, time entries, routines and files). The device keeps this list in its own storage, tied to your key, and never sends it. Only turning encryption off on that device returns the projects to plaintext; projects other people share with you stay plaintext.
 
 ## Threat model
 

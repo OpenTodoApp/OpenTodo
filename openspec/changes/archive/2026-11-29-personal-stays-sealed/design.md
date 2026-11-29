@@ -16,14 +16,15 @@ Alternatives considered: marking ops at write time (the generalisation of the im
 
 A project joins on evidence that it is personal under the account key:
 
-- **Uploaded sealed.** `prepareOutgoing` adds the project of every content value of a project, task or section it seals.
+- **Created here.** `prepareOutgoing` adds a project whose creation (`created_at`) it uploads in the person's own scope.
+- **Turned on here.** When the person turns encryption on on this device (`commitEnable`), it adds every project it holds without a membership: the person's own action, with the scopes of the last exchange.
 - **Received sealed.** `decryptIncoming` adds the project of every incoming content value of a project, task or section that is an envelope and authenticates under the account key. This runs before the response's scopes are stored. Notes and time entries do not count: older clients sealed some of them in shared projects.
 - **Held on the device already.** Once per list, the device adds every project whose own, task or section content it holds marked as ciphertext the server stores (`_e2ee.wire` `c`), so a device that updates keeps its existing projects.
 - **Import content.** A seal-marked import op is sealed whatever its target's scope, and adds its project (D5).
 
 ### D3. Scopes before rows
 
-`sync.ts` stores a response's memberships before it applies the response's operations, so an exchange that stops part way never leaves rows of a shared project without their scope. The rows of a project the person no longer belongs to are purged first, as before; the server sends no operations for such a project.
+`sync.ts` stores a response's memberships before it applies the response's operations, so an exchange that stops part way never leaves rows of a shared project without their scope. The rows of a project the person no longer belongs to are purged first, as before; the server sends no operations for such a project. Encrypt-on-sight (`normalizeOnSight`) reads the scope again once the response's memberships are stored, so it re-writes plaintext only in a personal project.
 
 ### D4. Bound to the key, forgotten only by the person
 

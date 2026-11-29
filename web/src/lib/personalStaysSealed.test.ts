@@ -24,6 +24,8 @@ const { server, MockApiError } = vi.hoisted(() => {
     /** Memberships from this call on (1-based), to land between two requests of one exchange. */
     membershipsFrom: null as { call: number; list: Membership[] } | null,
     generation: undefined as string | undefined,
+    /** The next exchange stops after its rows were applied. */
+    stopAfterRows: false,
   }
   return { server, MockApiError }
 })
@@ -56,11 +58,26 @@ vi.mock('./api', () => ({
   },
 }))
 
+// An exchange that stops part way: the step right after the rows are applied throws once.
+vi.mock('./sharing', async (original) => {
+  const m = await original<typeof import('./sharing')>()
+  return {
+    ...m,
+    dropUnconfirmed: async (keys: string[]) => {
+      if (server.stopAfterRows) {
+        server.stopAfterRows = false
+        throw new TypeError('network down')
+      }
+      return m.dropUnconfirmed(keys)
+    },
+  }
+})
+
 import { decryptValue, isEnvelope, ITERATION_LIMITS } from './crypto'
 import { db, useDatabase } from './db'
 import { currentKey, disableEncryption, enableEncryption, isContentField, loadEncryptionState, unlock } from './e2ee'
 import { prepareOutgoing, startMigration } from './e2eeSync'
-import { mutate, resetDeviceId } from './ops'
+import { createProject, mutate, resetDeviceId } from './ops'
 import { syncNow } from './sync'
 import { BATCH } from './outboxBatches'
 
@@ -104,7 +121,7 @@ async function editHome(tag: string) {
 
 beforeEach(() => {
   run++
-  Object.assign(server, { log: [], seq: 0, record: null, calls: [], memberships: undefined, membershipsFrom: null, generation: undefined })
+  Object.assign(server, { log: [], seq: 0, record: null, calls: [], memberships: undefined, membershipsFrom: null, generation: undefined, stopAfterRows: false })
 })
 
 describe('a project held as personal', () => {
@@ -178,6 +195,68 @@ describe('a project held as personal', () => {
     expect(plaintext(resent)).toEqual([])
   })
 
+  it('holds a project it creates while encrypting', async () => {
+    await encryptedWithHome()
+    const garden = await createProject({ name: 'Garden' })
+    await mutate('task', 'g1', { title: 'Prune', project_id: garden, position: 1, created_at: 2, deleted_at: null })
+    await syncNow()
+    server.memberships = [shared(garden)]
+    await syncNow()
+    const n = server.calls.length
+    await mutate('task', 'g1', { title: 'Prune the roses' })
+    await syncNow()
+    expect(sentSince(n).find((o) => o.entityId === 'g1' && o.field === 'title')?.value).toSatisfy(isEnvelope)
+  })
+
+  it('the re-write job keeps held projects sealed on a new device', async () => {
+    await encryptedWithHome()
+    // A new device: "Home" arrives sealed, with another scope from the start.
+    server.memberships = [shared(HOME)]
+    await device('B')
+    await unlock(PASS, 'passphrase')
+    const n = server.calls.length
+    await syncNow()
+    await syncNow()
+    await startMigration('encrypt')
+    await syncNow()
+    expect((await db.tasks.get('t1'))?.title).toBe('Fix the boiler')
+    expect(plaintext(sentSince(n))).toEqual([])
+    await editHome('new device')
+    await syncNow()
+    expect(plaintext(sentSince(n))).toEqual([])
+  })
+
+  it('starts a new list when it unlocks with another account key', async () => {
+    await encryptedWithHome()
+    const before = ((await db.meta.get('e2ee.sealedProjects'))?.value as { check: string; ids: string[] })
+    expect(before.ids).toContain(HOME)
+    // Another device turns encryption off, shares "Home" and turns it on again
+    // while this one is offline.
+    await device('B')
+    await unlock(PASS, 'passphrase')
+    await syncNow()
+    await disableEncryption()
+    await startMigration('decrypt')
+    await syncNow()
+    server.memberships = [shared(HOME)]
+    await syncNow()
+    await enableEncryption(PASS, { iterations: 1000 })
+    await startMigration('encrypt')
+    await syncNow()
+    // Back on the first device: the new record locks it until it unlocks with the new key.
+    useDatabase(`sealed-${run}-A`)
+    resetDeviceId()
+    await loadEncryptionState()
+    await syncNow()
+    await unlock(PASS, 'passphrase')
+    expect((await db.meta.get('e2ee.sealedProjects'))?.value).toBeUndefined()
+    await syncNow()
+    const n = server.calls.length
+    await mutate('task', 't1', { title: 'Shared with the family' })
+    await syncNow()
+    expect(sentSince(n).find((o) => o.entityId === 't1' && o.field === 'title')?.value).toBe('Shared with the family')
+  })
+
   it('never puts the list on the wire', async () => {
     await encryptedWithHome()
     expect(JSON.stringify(server.calls)).not.toContain('sealedProjects')
@@ -199,6 +278,26 @@ describe('shared projects and the person\'s own choice', () => {
     await mutate('task', 'tt', { title: 'From the new device' })
     await syncNow()
     expect(sentSince(n).find((o) => o.entityId === 'tt' && o.field === 'title')?.value).toBe('From the new device')
+  })
+
+  it('keeps another account\'s project plaintext when an exchange stops after its rows arrived', async () => {
+    await encryptedWithHome()
+    const ts = Date.now()
+    server.log.push({ id: 'o1', entity: 'project', entityId: 'p-team', field: 'name', value: 'Team', ts, device: 'other', seq: ++server.seq })
+    server.log.push({ id: 'o2', entity: 'task', entityId: 'tt', field: 'project_id', value: 'p-team', ts, device: 'other', seq: ++server.seq })
+    server.log.push({ id: 'o3', entity: 'task', entityId: 'tt', field: 'title', value: 'Team task', ts, device: 'other', seq: ++server.seq })
+    server.memberships = [shared('p-team')]
+    server.stopAfterRows = true
+    const n = server.calls.length
+    await syncNow()
+    expect(server.stopAfterRows).toBe(false)
+    expect((await db.tasks.get('tt'))?.title).toBe('Team task')
+    await mutate('task', 'tt', { title: 'Team task, edited' })
+    await syncNow()
+    await syncNow()
+    const team = sentSince(n).filter((o) => o.entityId === 'tt' || o.entityId === 'p-team')
+    expect(team.filter((o) => isEnvelope(o.value))).toEqual([])
+    expect(team.find((o) => o.entityId === 'tt' && o.field === 'title')?.value).toBe('Team task, edited')
   })
 
   it('returns to plaintext only when the person turns encryption off on the device', async () => {
