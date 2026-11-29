@@ -419,12 +419,12 @@ async function writeContent(jobId: string): Promise<ContentResult> {
     const chunk = left.slice(0, CHUNK)
     left = left.slice(CHUNK)
     try {
-      await mutateMany(chunk)
+      await mutateMany(chunk, { seal: true })
       result.written += chunk.reduce((n, c) => n + Object.keys(c.patch).length, 0)
     } catch {
       for (const c of chunk) {
         try {
-          await mutateMany([c])
+          await mutateMany([c], { seal: true })
           result.written += Object.keys(c.patch).length
         } catch {
           result.failed += Object.keys(c.patch).length

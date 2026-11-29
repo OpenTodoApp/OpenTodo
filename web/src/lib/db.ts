@@ -8,6 +8,11 @@ import { createStore } from './store'
 export interface OutboxOp extends Op {
   /** Local insertion order; used to acknowledge sent ops. */
   local?: number
+  /**
+   * Written by an encrypted import's content phase (encrypted-reimport D4):
+   * content that may only leave this device sealed. Local only, never sent.
+   */
+  seal?: true
 }
 
 /**

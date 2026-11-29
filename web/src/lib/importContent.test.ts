@@ -61,6 +61,7 @@ import { db, useDatabase } from './db'
 import { currentKey, enableEncryption, isContentField, loadEncryptionState } from './e2ee'
 import { resetDeviceId } from './ops'
 import { syncNow } from './sync'
+import { prepareOutgoing } from './e2eeSync'
 import { attachJob, discardPending, pendingJobs, prepareImport, saveDraft, splitOwnExport, writeImportContent } from './importContent'
 import type { Entity } from './types'
 
@@ -359,6 +360,35 @@ describe('a hostile server (design D4)', () => {
     expect(plainOps(uploadedOps())).toEqual([])
     expect(wrote('task', T1)).toBe(false)
     expect(wrote('project', P)).toBe(false)
+  })
+
+  it('never sends the content in plaintext when a membership arrives between the write and the push', async () => {
+    await setUp()
+    const res = await writeImportContent('job1')
+    expect(res.written).toBeGreaterThan(5)
+    const queued = (await db.outbox.toArray()).filter((o) => isContentField(o.entity, o.field))
+    expect(queued.length).toBeGreaterThan(5)
+    expect(queued.every((o) => o.seal === true)).toBe(true)
+    // The server makes the file's project shared before this device uploads.
+    await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
+    await syncNow()
+    expect(plainOps(uploadedOps())).toEqual([])
+    expect(wrote('task', T1)).toBe(false)
+    // The mark is local: it never goes on the wire.
+    expect(uploadedOps().some((o) => 'seal' in o)).toBe(false)
+    // Content still personal (a label) went up sealed.
+    expect(uploadedOps().some((o) => o.entity === 'label' && o.field === 'name' && isEnvelope(o.value))).toBe(true)
+  })
+
+  it('drops a marked op in a batch whose target turned shared (prepareOutgoing)', async () => {
+    await setUp()
+    await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
+    const op = { id: 'x1', entity: 'task' as const, entityId: T1, field: 'title', value: 'Prune the roses', ts: Date.now(), device: 'd' }
+    const out = await prepareOutgoing([{ ...op, seal: true }, { ...op, id: 'x2', entity: 'label' as const, entityId: 'l1', field: 'color', value: '#fff' }])
+    expect(out.map((o) => o.id)).toEqual(['x2'])
+    expect('seal' in out[0]).toBe(false)
+    // An ordinary edit of a shared project is unchanged: plaintext, as shared projects are.
+    expect((await prepareOutgoing([op]))[0].value).toBe('Prune the roses')
   })
 
   it('writes an "updated" item\'s differing values under overwrite', async () => {

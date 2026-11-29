@@ -1,7 +1,7 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
 import { OP_DEFAULTS } from '../generated/opSchema'
-import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow } from './db'
+import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
 import { dueToInstant, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
@@ -315,6 +315,8 @@ export interface MutateOptions {
   restore?: boolean
   /** When to push the batch: 'deferred' only for the note editor's timed save (default 'now'). */
   push?: PushTiming
+  /** The batch is an encrypted import's content: its ops leave the device only sealed (encrypted-reimport D4). */
+  seal?: boolean
 }
 
 /** The op device of a batch with this origin. */
@@ -465,7 +467,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
         .primaryKeys()
       if (stale.length) await db.outbox.bulkDelete(stale)
     }
-    await db.outbox.bulkAdd(ops)
+    await db.outbox.bulkAdd(opts.seal ? ops.map((o): OutboxOp => ({ ...o, seal: true })) : ops)
     await db.meta.put({ key: HLC_META, value: ts })
   })
   const info = { push: opts.push ?? 'now' }
