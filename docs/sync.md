@@ -426,7 +426,7 @@ Response:
 
 Client loop (`web/src/lib/sync.ts`):
 
-1. Plan requests from the outbox (`web/src/lib/outboxBatches.ts`): every queued op of one entity goes in one request, in outbox order, about 500 ops per request and never more than 1,000, a project no later than the children whose `project_id` names it. An entity with more than 1,000 queued ops goes alone over several requests, its `project_id` in the first. The server places a new task, section, field, note or routine from the request that first carries it, so its `project_id` must travel with it (see [Sharing scopes](#sharing-scopes)).
+1. Plan requests from the outbox (`web/src/lib/outboxBatches.ts`): every queued op of one entity goes in one request, each request's ops in outbox order, about 500 ops or 2 MB per request and never more than 1,000 ops. A comment, attachment, time entry or tally goes no later than the task, comment, note or series it names. An entity with more than 1,000 queued ops goes alone over several requests, its fields outside the `fields.`, `appends.` and `reactions.` families in the first. The server places a new task, section, field, note or routine by the request that first carries it (see [Sharing scopes](#sharing-scopes)) and checks some of an entity's fields together within one request. The loop plans again after a `clock_skew` refusal and a re-seed; ops queued meanwhile go in the next plan.
 2. Send the next planned request with the stored cursor; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
 3. Repeat while `hasMore` or the outbox is not empty.
 

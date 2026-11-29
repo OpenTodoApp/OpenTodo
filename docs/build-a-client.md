@@ -218,7 +218,7 @@ Content-Type: application/json
 {"device":"obsidian:6f1c…","cursor":0,"ops":[ …],"features":["push_only","clock_skew"]}
 ```
 
-`cursor` is required by the documented request shape and ignored by a push-only exchange; send `0`. Limits are 1,000 ops per request, 64 KB per value and 4 MB per request body ([limits](sync.md#limits)). Split by whole outbox entries, not in the middle of a logical change, so a task never leaves the device without its labels, and keep every op of a new task, section, field, note or routine with its `project_id`: the server places it from the request that first carries it. The Obsidian plugin sends whole entries up to 500 ops per batch ([`obsidian/src/outbox.ts`](../obsidian/src/outbox.ts)).
+`cursor` is required by the documented request shape and ignored by a push-only exchange; send `0`. Limits are 1,000 ops per request, 64 KB per value and 4 MB per request body ([limits](sync.md#limits)). Split by whole outbox entries, not in the middle of a logical change, so a task never leaves the device without its labels, and send every op of one entity in one request: the server places a new task, section, field, note or routine by the request that first carries it, and checks some of an entity's fields together. The Obsidian plugin sends whole entries up to 500 ops per batch ([`obsidian/src/outbox.ts`](../obsidian/src/outbox.ts)).
 
 `tzOffset` is optional and only matters to the server's REST reminder recalculation; a push-only client can omit it.
 

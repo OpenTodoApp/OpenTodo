@@ -2,14 +2,14 @@
 
 ## Why
 
-The web client uploads its outbox 500 ops per request, cut at a fixed count. The server places a new child of a project (a task, section, custom field, note or routine) from the request that first carries it: with its `project_id` in that request it goes to the shared project's scope, without one to the author's personal scope, and once placed it never changes scope (`scope_change`). When the cut falls inside one entity's ops, a new child of a shared project can reach the server before its `project_id` does, so it lands in the author's personal scope and the rest of its fields are refused. Uploads should keep each entity's changes together, so where a new item lives never depends on where a request was cut.
+The server places an entity by the request that first carries it: a task, section, custom field, note or routine goes to the scope its `project_id` in that request names, and keeps that scope. It also checks some fields of one entity together within one request, and accepts a new comment, attachment, time entry or tally only with its parent stored or in the same request. The web client cut its outbox at a fixed 500 ops per request, without regard to entities. Uploads should send each item's changes together, so every request meets those rules whatever the size of the outbox.
 
 ## What Changes
 
-- The client plans its requests from the outbox so every queued op of one entity travels in one request, in outbox order, about 500 ops per request and never more than the server's 1,000.
-- A child's project goes no later than the child: its queued project ops are planned first.
-- An entity with more than 1,000 queued ops is sent alone over several requests, its `project_id` in the first.
-- `docs/sync.md` describes the client loop's batches.
+- The client plans its requests from the outbox so every queued op of one entity travels in one request, in outbox order, about 500 ops or 2 MB per request and never more than the server's 1,000.
+- A comment, attachment, time entry or tally goes no later than the task, comment, note or series it names, when that parent is queued too.
+- An entity with more than 1,000 queued ops is sent alone over several requests, its plain fields (`project_id`, `series_id`, `author_id` …) in the first and its field families after.
+- `docs/sync.md` and `docs/build-a-client.md` describe the batches.
 
 Out of scope: any server change (the scope rules stay as they are, see design D1), the Obsidian plugin (already sends whole entries) and REST, CalDAV and MCP writes (applied in one batch on the server).
 

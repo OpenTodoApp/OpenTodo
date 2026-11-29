@@ -1,20 +1,20 @@
 ## ADDED Requirements
 
 ### Requirement: Uploads keep an entity's changes together
-The client SHALL send every queued operation of one entity in the same sync request, in outbox order, with about 500 operations per request and never more than the server's 1,000. The queued operations of a project SHALL be sent no later than those of a task, section, custom field, note or routine whose `project_id` names it. An entity with more than 1,000 queued operations SHALL be sent alone over consecutive requests, its `project_id` in the first. Offline, nothing changes: the outbox keeps the operations until a request is answered. Convergence is unchanged, since the server resolves every field by its clock whatever request carries it.
+The client SHALL send every queued operation of one entity in the same sync request, with about 500 operations or 2 MB per request and never more than the server's 1,000 operations, each request's operations in outbox order. A comment, attachment, time entry or habit tally SHALL be sent no later than the task, comment, note or series it names when that parent is queued too. The one exception is an entity with more than 1,000 queued operations: it SHALL be sent alone over consecutive requests, its fields outside the `fields.`, `appends.` and `reactions.` families (its project, series, author and the like) in the first. Offline, nothing changes: the outbox keeps the operations until a request is answered. Convergence is unchanged, since the server resolves every field by its clock whatever request carries it.
 
-#### Scenario: A new section of a shared project at the end of a request
+#### Scenario: A new section of a shared project after 499 queued operations
 - **WHEN** a member of a shared project adds a section while 499 other operations are queued before it
-- **THEN** the section's name, project, position and the rest of its fields arrive in one request, the section is stored in the shared project, and the other members see it
+- **THEN** the section's name, project, position and the rest of its fields go in one request, and the other members see the section in the project
 
 #### Scenario: More than 1,000 queued operations
 - **WHEN** 70 tasks with 17 queued operations each are waiting
-- **THEN** no request carries more than 1,000 operations and each task's operations arrive in one request
+- **THEN** no request carries more than 1,000 operations and each task's operations go in one request
 
 #### Scenario: One entity with more than 1,000 operations
-- **WHEN** one note of a shared project has 1,200 queued operations
-- **THEN** they go in two requests of 1,000 and 200, and the first carries the note's project
+- **WHEN** one task has 1,100 queued custom field values besides its occurrence date, project and series
+- **THEN** they go in two requests, and the first carries the occurrence date, the project and the series
 
-#### Scenario: A project queued after its child
-- **WHEN** a task was queued before the project its `project_id` names
-- **THEN** the project's queued operations are sent in the same request as the task's or an earlier one
+#### Scenario: An attachment queued before its note
+- **WHEN** a re-seed queues a note's attachment before the note
+- **THEN** the note's operations go in the same request as the attachment's or an earlier one

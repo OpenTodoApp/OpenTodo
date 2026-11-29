@@ -2,11 +2,11 @@ package sync
 
 import "testing"
 
-// A new child of a shared project is placed from the request that first
-// carries it: by its project_id in that request, or in the author's personal
-// scope without one. The server cannot know a project it was not told, so a
-// device sends every queued op of one entity in one request
-// (web/src/lib/outboxBatches.ts, OpenSpec change sync-batch-groups).
+// An entity is placed by the request that first carries it: a new child of
+// a project goes to the scope that request's project_id names, the author's
+// personal scope when it names none, and keeps that scope. Devices send every
+// queued op of one entity in one request (web/src/lib/outboxBatches.ts,
+// OpenSpec change sync-batch-groups).
 
 // childCreate is the creation of one child of project "p", with the field
 // that names it first, as a device's outbox holds it.
@@ -23,7 +23,10 @@ func (f *sharingFixture) childCreate(entity, id string) []Op {
 	}
 }
 
-func TestNewSharedChildSplitAcrossRequests(t *testing.T) {
+// TestNewSharedChildPlacementByFirstRequest: a request without the child's
+// project_id places it in the author's scope, and a later project_id keeps it
+// there (scope_change) with the rest of that request's ops for it.
+func TestNewSharedChildPlacementByFirstRequest(t *testing.T) {
 	t.Parallel()
 	for _, entity := range []string{"task", "section", "field", "note", "rule"} {
 		t.Run(entity, func(t *testing.T) {
@@ -31,9 +34,6 @@ func TestNewSharedChildSplitAcrossRequests(t *testing.T) {
 			f := newSharing(t)
 			f.add("alice", "bob", RoleEditor)
 			ops := f.childCreate(entity, "c1")
-
-			// The first request ends after the name: the child is placed
-			// without a project, and the rest of it is refused.
 			if r := f.apply("alice", "A", ops[0]); len(r.Rejected) != 0 {
 				t.Fatalf("first request refused: %v", rejectedIDs(r))
 			}
@@ -50,13 +50,15 @@ func TestNewSharedChildSplitAcrossRequests(t *testing.T) {
 				}
 			}
 			if got := f.field("bob", entity, "c1", "project_id"); got != "<none>" {
-				t.Fatalf("bob sees project_id %s of a child placed in alice's scope", got)
+				t.Fatalf("bob reads project_id %s of an entity in alice's scope", got)
 			}
 		})
 	}
 }
 
-func TestNewSharedChildInOneRequest(t *testing.T) {
+// TestNewSharedChildPlacementInOneRequest: with its project_id in the same
+// request, in any order, the child is placed in the shared project.
+func TestNewSharedChildPlacementInOneRequest(t *testing.T) {
 	t.Parallel()
 	for _, entity := range []string{"task", "section", "field", "note", "rule"} {
 		t.Run(entity, func(t *testing.T) {
