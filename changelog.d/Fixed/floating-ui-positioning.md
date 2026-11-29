@@ -1,0 +1,1 @@
+- **The `/`, `@` and `[[` lists in notes and the year view's day tip stay on the screen.** Near the bottom of the window the editor's list now opens above the line you are typing on, and a day's tip at the edge of the year view no longer runs past it.

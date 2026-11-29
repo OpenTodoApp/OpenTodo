@@ -199,8 +199,8 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
   })
 
   it('moves back inside the viewport when its own size changes after it opened (a web font arriving)', async () => {
-    let resized: (() => void) | null = null
-    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb } observe() {} disconnect() {} })
+    let resized: ((entries: unknown[]) => void) | null = null
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: (entries: unknown[]) => void) { resized = cb } observe() {} unobserve() {} disconnect() {} })
     Object.defineProperty(document.documentElement, 'clientWidth', { value: 375, configurable: true })
     let width = 70
     const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
@@ -214,7 +214,7 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
       expect(tip()!.style.left).toBe('297px')
       // The font arrives and the tip grows; without a new placement it would run past the edge.
       width = 82
-      await act(async () => { resized?.() })
+      await act(async () => { resized?.([]) })
       expect(tip()!.style.left).toBe('285px')
       await r.unmount()
     } finally {

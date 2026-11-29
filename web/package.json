@@ -33,6 +33,7 @@
     "ui:check": "node ../scripts/ui-check.mjs"
   },
   "dependencies": {
+    "@floating-ui/dom": "1.8.0",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
     "maplibre-gl": "6.18.0",

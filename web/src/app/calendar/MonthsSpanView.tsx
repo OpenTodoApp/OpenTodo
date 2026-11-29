@@ -4,8 +4,8 @@
 // going from it to a month or a day. It reads local rows only, writes nothing and works
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
 // target (D6). QuarterView and YearView pick the span.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, PageBody, useMediaQuery } from '../../ui'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -77,14 +77,14 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const openMonth = useCallback((m: string) => go('month', focused.slice(0, 7) === m ? focused : `${m}-01`), [go, focused])
 
   const gridRef = useRef<HTMLDivElement>(null)
-  const [tip, setTip] = useState<{ date: string; top: number; left: number } | null>(null)
+  const [tip, setTip] = useState<{ date: string; day: HTMLElement } | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(hoverTimer.current), [])
   const showTip = useCallback((el: HTMLElement | null, delay: number) => {
     clearTimeout(hoverTimer.current)
     const d = el?.dataset.yearDay
     if (!el || !d) { setTip(null); return }
-    const place = () => { const r = el.getBoundingClientRect(); setTip({ date: d, top: r.bottom + 6, left: r.left + r.width / 2 }) }
+    const place = () => setTip({ date: d, day: el })
     if (delay) hoverTimer.current = setTimeout(place, delay)
     else place()
   }, [])
@@ -117,6 +117,11 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const tipDay = tip ? dayOf(tip.date) : null
   const eventsOf = (d: string) => eventCounts.get(d) ?? 0
   const tipEvents = tip ? eventsOf(tip.date) : 0
+  // The day's tip, when it has something to say: centred below the day, kept inside the screen.
+  const tipShown = tip && tipDay && (tipDay.count > 0 || tipEvents > 0) && !narrow ? tip : null
+  const tipPanel = useRef<HTMLDivElement>(null)
+  const tipAnchor = useMemo(() => ({ current: tip?.day ?? null }), [tip])
+  const tipPos = useAnchored(tipShown, tipAnchor, tipPanel, { placement: 'bottom', gap: 6, padding: 8 })
   // How fresh the calendars are, after the filter chip, as in Day and Week.
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
@@ -172,10 +177,10 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
           })}
         </div>
       </div>
-      {tip && tipDay && (tipDay.count > 0 || tipEvents > 0) && !narrow && (
-        <div role="tooltip" id={`${mode}-day-tip`} data-tooltip {...{ [`data-${mode}-tip`]: tip.date }}
-          className="overlay-fade-in pointer-events-none fixed z-[70] max-w-64 -translate-x-1/2 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
-          style={{ /* physical: centred on the measured day */ top: tip.top, left: tip.left }}>
+      {tipShown && tipDay && (
+        <div ref={tipPanel} role="tooltip" id={`${mode}-day-tip`} data-tooltip {...{ [`data-${mode}-tip`]: tipShown.date }}
+          className="overlay-fade-in pointer-events-none fixed z-[70] max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
+          style={{ /* physical: viewport coordinates */ top: tipPos?.top ?? 0, left: tipPos?.left ?? 0, opacity: tipPos ? 1 : 0 }}>
           {tipText(tipDay, tipEvents).map((line, i) => <span key={i} className={`block truncate ${i === 0 ? 'font-medium' : ''}`}>{line}</span>)}
         </div>
       )}
