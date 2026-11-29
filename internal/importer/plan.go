@@ -408,43 +408,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 			p.Totals.Warnings++
 		}
 	}
-	for _, c := range p.changes {
-		if c.created && c.entity == KindProject {
-			p.Totals.NewProjects++
-		}
-		if c.created && c.entity == KindLabel {
-			p.Totals.NewLabels++
-		}
-		live := opsync.IsNull(c.value("deleted_at"))
-		switch {
-		case c.created && c.entity == KindField && live:
-			p.Totals.Fields++
-		case c.created && c.entity == KindSection && live:
-			p.Totals.NewSections++
-		case c.entity == KindTask && live && !opsync.IsNull(c.value("recurrence")):
-			p.Totals.Recurring++
-		case c.created && c.entity == KindReminder && live:
-			p.Totals.Reminders++
-		}
-		if c.entity == KindTask && live && !opsync.IsNull(c.value("deadline")) {
-			p.Totals.Deadlines++
-		}
-		if c.created && c.entity == KindAttachment && live {
-			p.Totals.Attachments++
-		}
-		if c.created && c.entity == KindTimeEntry {
-			p.Totals.TimeEntries++
-		}
-		if c.created && c.entity == KindPlace && live {
-			p.Totals.Places++
-		}
-		if c.created && c.entity == KindNote && live {
-			p.Totals.Notes++
-		}
-		if c.created && c.entity == KindComment && live {
-			p.Totals.Comments++
-		}
-	}
+	countChanges(&p.Totals, p.changes)
 	p.Totals.Entities = len(p.changes)
 	if parsed.Format == "opentodo" {
 		p.Notes = append(p.Notes, pl.ownCommentsNote(p.Totals.Comments)...)
@@ -458,6 +422,49 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 	}
 	p.Rows, p.Truncated = previewRows(pl.results)
 	return p
+}
+
+// countChanges adds what the planned changes create to t: new projects,
+// labels and sections, recurring tasks, deadlines, reminders and the other
+// created live entities.
+func countChanges(t *Totals, changes []change) {
+	for _, c := range changes {
+		if c.created && c.entity == KindProject {
+			t.NewProjects++
+		}
+		if c.created && c.entity == KindLabel {
+			t.NewLabels++
+		}
+		live := opsync.IsNull(c.value("deleted_at"))
+		switch {
+		case c.created && c.entity == KindField && live:
+			t.Fields++
+		case c.created && c.entity == KindSection && live:
+			t.NewSections++
+		case c.entity == KindTask && live && !opsync.IsNull(c.value("recurrence")):
+			t.Recurring++
+		case c.created && c.entity == KindReminder && live:
+			t.Reminders++
+		}
+		if c.entity == KindTask && live && !opsync.IsNull(c.value("deadline")) {
+			t.Deadlines++
+		}
+		if c.created && c.entity == KindAttachment && live {
+			t.Attachments++
+		}
+		if c.created && c.entity == KindTimeEntry {
+			t.TimeEntries++
+		}
+		if c.created && c.entity == KindPlace && live {
+			t.Places++
+		}
+		if c.created && c.entity == KindNote && live {
+			t.Notes++
+		}
+		if c.created && c.entity == KindComment && live {
+			t.Comments++
+		}
+	}
 }
 
 func nonNil(s []string) []string {
