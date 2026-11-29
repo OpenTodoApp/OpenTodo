@@ -157,8 +157,8 @@ The server cannot decrypt. Each feature that needs content degrades explicitly:
 | REST API reads | Return the ciphertext string in content fields, plaintext elsewhere. Scripts need the key to decrypt (format above). |
 | REST API writes | Accepted in plaintext; encrypted on sight by the next unlocked device. |
 | Occurrences of repeating tasks | A device copies and encrypts the content into an [occurrence record](recurrence.md#one-occurrence-alone) itself, since a ciphertext belongs to one task id. The records the server writes (a REST completion, the occurrence routes, assistants) carry no title or notes; the next unlocked device fills them in from the series. |
-| Export (`GET /api/v1/export`) | Ciphertext content, plaintext scheduling fields, and the wrapped key record under `encryption`, enough to decrypt elsewhere with the passphrase. Importing it into another account keeps the ids (so the binding still matches), but that account needs the same key record to decrypt. |
-| Import | Writes plaintext like REST; duplicate detection by name/title cannot match encrypted labels and projects, so an import may create duplicates. |
+| Export (`GET /api/v1/export`) | Ciphertext content, plaintext scheduling fields, and the wrapped key record under `encryption`, enough to decrypt elsewhere with the passphrase. Importing it into another account keeps the ids (so the binding still matches), but that account needs the same key record to decrypt. For a file you can read, use the [readable copy](#exports). |
+| Import | Runs on the server, so the file's text reaches it in plaintext and is written like REST, then encrypted on sight; duplicate detection by name/title cannot match encrypted labels and projects, so an import may create duplicates. |
 | Backups | Hold ciphertext and the wrapped key record (plus any plaintext not yet purged). |
 | CalDAV | Refused: `/dav/` answers 403 for the account and creating an app password answers 409 `encryption_enabled`. Calendar clients can neither read ciphertext nor write it back, and placeholders would overwrite real titles. |
 | Calendar feed URL | Encrypted titles appear as "Encrypted item" in calendar apps; dates, times, estimates and recurrence are served as stored. |
@@ -174,6 +174,12 @@ The server cannot decrypt. Each feature that needs content degrades explicitly:
 | Sharing | First share of a project refused with 409 `encryption_enabled`. |
 | Filters | Evaluated on the device on plaintext; nothing server-side. |
 | Markdown vault | [`ot vault`](vault.md) decrypts on your computer with the key stored by `ot encryption unlock` and encrypts what it sends, so the server sees ciphertext; the vault's files hold plaintext. It refuses to sync without the key (`encryption_enabled`). |
+
+## Exports
+
+The server's export is ciphertext (see the table). An unlocked device makes a readable copy in **Settings → Data → Readable copy**: **JSON** in the export's own format, and **Tasks (CSV)** and **Notes (CSV)** for spreadsheets. The device reads the server's export for the structure and puts in the text it decrypted when that text arrived, so a value the server rolled back is not used. It uploads nothing and writes no operation; the server never receives the plaintext. A value this device can't decrypt is left out, and the page says how many. The files are not encrypted, so the app asks before each download, and they need a connection, like the export.
+
+The readable JSON imports like any export. Importing it into an encrypted account sends its text to the server in plaintext, because the import runs there; a device then encrypts it on sight, and **Purge plaintext history** removes the plaintext operations. To keep the server from ever seeing it, import into an account without encryption, or wait for an import that encrypts on the device.
 
 ## API
 

@@ -7947,5 +7947,16 @@
   "{planned} planned": "{planned} planlandı",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}; {r, plural, one {# tekrarlanan görev planlı kalıyor} other {# tekrarlanan görev planlı kalıyor}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {“{title}” tekrarlandığı için planlı kalıyor} one {# tekrarlanan görev planlı kalıyor} other {# tekrarlanan görev planlı kalıyor}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {{target} hedefine taşındı; “{title}” tekrarlandığı için planlı kalıyor} one {{target} hedefine taşındı; # tekrarlanan görev planlı kalıyor} other {{target} hedefine taşındı; # tekrarlanan görev planlı kalıyor}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {{target} hedefine taşındı; “{title}” tekrarlandığı için planlı kalıyor} one {{target} hedefine taşındı; # tekrarlanan görev planlı kalıyor} other {{target} hedefine taşındı; # tekrarlanan görev planlı kalıyor}}",
+  "Readable copy": "Okunabilir kopya",
+  "Decrypted on this device, for reading or a spreadsheet.": "Bu cihazda şifresi çözüldü; okumak ya da tablo için.",
+  "Your tasks and notes for a spreadsheet.": "Görevlerin ve notların, tablo için.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "Görevler (CSV)",
+  "Notes (CSV)": "Notlar (CSV)",
+  "Needs a connection.": "Bağlantı gerekir.",
+  "Unlock this device first.": "Önce bu cihazın kilidini aç.",
+  "Download an unencrypted file?": "Şifrelenmemiş dosya indirilsin mi?",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Bu dosya şifreli değil. Dosyaya sahip olan herkes görevlerini ve notlarını okuyabilir.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# değer bu cihazda okunamadı ve dışarıda bırakıldı.} other {# değer bu cihazda okunamadı ve dışarıda bırakıldı.}}"
 }

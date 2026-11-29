@@ -7947,5 +7947,16 @@
   "Upload this device’s key record": "رفع سجل مفتاح هذا الجهاز",
   "Upload this device’s key record?": "رفع سجل مفتاح هذا الجهاز؟",
   "Reschedule": "إعادة الجدولة",
-  "{planned} planned": "{planned} مخطط"
+  "{planned} planned": "{planned} مخطط",
+  "Readable copy": "نسخة مقروءة",
+  "Decrypted on this device, for reading or a spreadsheet.": "مفكوكة التشفير على هذا الجهاز، للقراءة أو لجدول بيانات.",
+  "Your tasks and notes for a spreadsheet.": "مهامك وملاحظاتك لجدول بيانات.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "المهام (CSV)",
+  "Notes (CSV)": "الملاحظات (CSV)",
+  "Needs a connection.": "يحتاج إلى اتصال.",
+  "Unlock this device first.": "افتح قفل هذا الجهاز أولًا.",
+  "Download an unencrypted file?": "هل تريد تنزيل ملف غير مشفّر؟",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "هذا الملف غير مشفّر. يستطيع كل من يملكه قراءة مهامك وملاحظاتك.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, zero {لم تُترك أي قيمة.} one {تعذّرت قراءة قيمة واحدة على هذا الجهاز فتُركت.} two {تعذّرت قراءة قيمتين على هذا الجهاز فتُركتا.} few {تعذّرت قراءة # قيم على هذا الجهاز فتُركت.} many {تعذّرت قراءة # قيمة على هذا الجهاز فتُركت.} other {تعذّرت قراءة # قيمة على هذا الجهاز فتُركت.}}"
 }

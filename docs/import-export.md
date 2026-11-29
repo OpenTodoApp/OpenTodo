@@ -3,7 +3,7 @@ title: Import and export
 summary: Download everything you have as one file, and bring tasks in from a spreadsheet, another OpenTodo server or other task apps.
 audience: user
 section: Guides
-specs: [data-import]
+specs: [data-import, readable-export]
 screens: [settings/data#download-everything]
 order: 120
 card: import
@@ -24,13 +24,15 @@ The file is plain JSON, so you can open it in any text editor, keep it as a back
 
 The JSON file lists your [attachments](attachments.md) but doesn't contain the files. To take the files with you, select **Download export with files (ZIP)** instead: you get the same JSON file plus every attached file, in one ZIP. Importing the JSON file alone brings back links and the names of files, but not the files themselves.
 
-The person who runs your server can also set up automatic [backups](backups.md) of the whole server.
+The person who runs your server can also set up automatic [backups](backups.md) of the whole server. A [Markdown vault](vault.md) is not an export: it leaves out comments, attachments and time entries.
 
-A [Markdown vault](vault.md) is not an export: it keeps your projects as files in two-way sync, but leaves out comments, attachments and time entries. Use the JSON file to keep everything.
+## Readable copy
+
+**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. With [end-to-end encryption](e2ee.md#exports) on, the export holds only ciphertext, so this row also offers **JSON**: the export with your text in plaintext, decrypted on this device and never sent to the server. It imports like any export. These files aren't encrypted, so OpenTodo asks first.
 
 ## Import from another app
 
-Open **Settings → Data**, select **Import data** (or press <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>I</kbd>) and choose a file: an **OpenTodo export**, a **CSV file** with a `title` column, or a **JSON export from another task app**. Nothing is written straight away. You check the format OpenTodo detected, choose the options, read a preview that says what will happen to each row, and then import. The tasks reach all your devices on their next sync.
+Open **Settings → Data**, select **Import data** (or press <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>I</kbd>) and choose a file: an **OpenTodo export**, a **CSV file** with a `title` column, or a **JSON export from another task app**. You check the detected format, choose the options and read a preview before anything is written.
 
 [Import step by step](import-steps.md) walks through the preview and the options; the [import formats reference](import.md) has each format and how fields are mapped.
 
@@ -48,4 +50,4 @@ Every import appears under **Past imports**. **Undo** removes everything that im
 
 ## Good to know
 
-Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Comments aren't imported (the export lists each comment's reactions); the members a task's notes mention come back with the task. Time entries come back from your own export; entries another member tracked on a shared task are left out, with a note in the preview. Workspaces come back by name, and one you don't have is created for you; their members and groups aren't imported. The [full list](import-steps.md#good-to-know) covers attachments, CSV dates and JSON files that aren't recognised.
+Import needs a connection to your server. Files can be up to 20 MB and 50,000 rows, unless your server allows more. Comments aren't imported. Time entries come back from your own export, except entries another member tracked. Workspaces come back by name; their members and groups don't. The [full list](import-steps.md#good-to-know) covers the rest.

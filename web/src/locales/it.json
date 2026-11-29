@@ -7947,5 +7947,16 @@
   "{planned} planned": "{planned} pianificato",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}; {r, plural, one {# attività ricorrente resta pianificata} other {# attività ricorrenti restano pianificate}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {«{title}» si ripete, quindi resta pianificata} one {# attività ricorrente resta pianificata} other {# attività ricorrenti restano pianificate}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Spostata in {target}; «{title}» si ripete, quindi resta pianificata} one {Spostata in {target}; # attività ricorrente resta pianificata} other {Spostata in {target}; # attività ricorrenti restano pianificate}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Spostata in {target}; «{title}» si ripete, quindi resta pianificata} one {Spostata in {target}; # attività ricorrente resta pianificata} other {Spostata in {target}; # attività ricorrenti restano pianificate}}",
+  "Readable copy": "Copia leggibile",
+  "Decrypted on this device, for reading or a spreadsheet.": "Decifrata su questo dispositivo, da leggere o per un foglio di calcolo.",
+  "Your tasks and notes for a spreadsheet.": "Le tue attività e note per un foglio di calcolo.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "Attività (CSV)",
+  "Notes (CSV)": "Note (CSV)",
+  "Needs a connection.": "Serve una connessione.",
+  "Unlock this device first.": "Prima sblocca questo dispositivo.",
+  "Download an unencrypted file?": "Scaricare un file non cifrato?",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Questo file non è cifrato. Chiunque lo abbia può leggere le tue attività e note.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# valore non è leggibile su questo dispositivo ed è stato omesso.} other {# valori non sono leggibili su questo dispositivo e sono stati omessi.}}"
 }

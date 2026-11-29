@@ -7947,5 +7947,16 @@
   "{planned} planned": "{planned} gepland",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}; {r, plural, one {# herhalende taak blijft gepland} other {# herhalende taken blijven gepland}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {“{title}” herhaalt zich, dus blijft gepland} one {# herhalende taak blijft gepland} other {# herhalende taken blijven gepland}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Verplaatst naar {target}; “{title}” herhaalt zich, dus blijft gepland} one {Verplaatst naar {target}; # herhalende taak blijft gepland} other {Verplaatst naar {target}; # herhalende taken blijven gepland}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Verplaatst naar {target}; “{title}” herhaalt zich, dus blijft gepland} one {Verplaatst naar {target}; # herhalende taak blijft gepland} other {Verplaatst naar {target}; # herhalende taken blijven gepland}}",
+  "Readable copy": "Leesbare kopie",
+  "Decrypted on this device, for reading or a spreadsheet.": "Ontsleuteld op dit apparaat, om te lezen of voor een spreadsheet.",
+  "Your tasks and notes for a spreadsheet.": "Je taken en notities voor een spreadsheet.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "Taken (CSV)",
+  "Notes (CSV)": "Notities (CSV)",
+  "Needs a connection.": "Heeft een verbinding nodig.",
+  "Unlock this device first.": "Ontgrendel eerst dit apparaat.",
+  "Download an unencrypted file?": "Onversleuteld bestand downloaden?",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Dit bestand is niet versleuteld. Iedereen die het heeft, kan je taken en notities lezen.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# waarde kon op dit apparaat niet worden gelezen en is weggelaten.} other {# waarden konden op dit apparaat niet worden gelezen en zijn weggelaten.}}"
 }

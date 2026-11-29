@@ -7947,5 +7947,16 @@
   "{planned} planned": "zaplanowano {planned}",
   "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{changes}; {r, plural, one {# powtarzające się zadanie zostaje zaplanowane} few {# powtarzające się zadania zostają zaplanowane} many {# powtarzających się zadań zostaje zaplanowanych} other {# powtarzającego się zadania zostaje zaplanowane}}",
   "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": "{n, plural, =1 {„{title}” powtarza się, więc zostaje zaplanowane} one {# powtarzające się zadanie zostaje zaplanowane} few {# powtarzające się zadania zostają zaplanowane} many {# powtarzających się zadań zostaje zaplanowanych} other {# powtarzającego się zadania zostaje zaplanowane}}",
-  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Przeniesiono do: {target}; „{title}” powtarza się, więc zostaje zaplanowane} one {Przeniesiono do: {target}; # powtarzające się zadanie zostaje zaplanowane} few {Przeniesiono do: {target}; # powtarzające się zadania zostają zaplanowane} many {Przeniesiono do: {target}; # powtarzających się zadań zostaje zaplanowanych} other {Przeniesiono do: {target}; # powtarzającego się zadania zostaje zaplanowane}}"
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": "{n, plural, =1 {Przeniesiono do: {target}; „{title}” powtarza się, więc zostaje zaplanowane} one {Przeniesiono do: {target}; # powtarzające się zadanie zostaje zaplanowane} few {Przeniesiono do: {target}; # powtarzające się zadania zostają zaplanowane} many {Przeniesiono do: {target}; # powtarzających się zadań zostaje zaplanowanych} other {Przeniesiono do: {target}; # powtarzającego się zadania zostaje zaplanowane}}",
+  "Readable copy": "Czytelna kopia",
+  "Decrypted on this device, for reading or a spreadsheet.": "Odszyfrowana na tym urządzeniu, do czytania lub arkusza kalkulacyjnego.",
+  "Your tasks and notes for a spreadsheet.": "Twoje zadania i notatki do arkusza kalkulacyjnego.",
+  "JSON": "JSON",
+  "Tasks (CSV)": "Zadania (CSV)",
+  "Notes (CSV)": "Notatki (CSV)",
+  "Needs a connection.": "Wymaga połączenia.",
+  "Unlock this device first.": "Najpierw odblokuj to urządzenie.",
+  "Download an unencrypted file?": "Pobrać niezaszyfrowany plik?",
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": "Ten plik nie jest zaszyfrowany. Każdy, kto go ma, może przeczytać Twoje zadania i notatki.",
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": "{n, plural, one {# wartości nie udało się odczytać na tym urządzeniu i ją pominięto.} few {# wartości nie udało się odczytać na tym urządzeniu i je pominięto.} many {# wartości nie udało się odczytać na tym urządzeniu i je pominięto.} other {# wartości nie udało się odczytać na tym urządzeniu i je pominięto.}}"
 }
