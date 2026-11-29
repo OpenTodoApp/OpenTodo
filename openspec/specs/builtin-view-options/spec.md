@@ -172,6 +172,8 @@ While Summarised is chosen:
 - Dropping a dragged task on a closed bar SHALL move the task to that day.
 - A day's calendar events, when shown, SHALL count toward neither the three days nor the bar's count.
 
+With either choice, every closed day bar in Upcoming SHALL read the same, whether the summary closed it or the user collapsed it (Today, Tomorrow and Today's parts included): the day, its task count and the faint, ellipsis-cut titles of its first tasks.
+
 Everything is presentation only: nothing is written by opening or closing a day.
 
 #### Scenario: A full fortnight
@@ -185,6 +187,10 @@ Everything is presentation only: nothing is written by opening or closing a day.
 #### Scenario: Everything in full
 - **WHEN** the user chooses In full in Upcoming's display panel on the laptop
 - **THEN** every day is listed in full there at once and on the phone after sync
+
+#### Scenario: A day closed by hand
+- **WHEN** the user collapses Tomorrow, which holds "Dentist", "Pay rent" and "Call Ana" and one more task, in Upcoming, or collapses any day while Later days is In full
+- **THEN** its bar reads "Tomorrow · 4 · Dentist, Pay rent, Call Ana…", as a summarised day's bar does
 
 #### Scenario: Drop on a closed day
 - **WHEN** the user drags a task from Tomorrow onto the closed bar of Monday
