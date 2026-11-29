@@ -8,12 +8,12 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.12.0] - 2026-11-29
 
-Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and Week views showed only their header on a window 768 px or wider, and they show their days again. Moving a task to the Inbox now puts it there, Done on a repeating task's notification completes the occurrence that is due, dragging a task keeps the list where you let go, and a Focus break is easy to see. New are completing a task from the iPhone's Today widget, a readable copy of your tasks and notes (also on an encrypted account), your comments back when you import your own export, and finishing touches to the phone screens. End-to-end encrypted devices now notice when the server serves an older version of their key record.
+Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and Week views showed only their header on a window 768 px or wider, and they show their days again. The Android app opens its offline copy instead of a black screen when the server can't be reached, moving a task to the Inbox now puts it there, Done on a repeating task's notification completes the occurrence that is due, dragging a task keeps the list where you let go, and a Focus break is easy to see. New are completing a task from the iPhone's Today widget, a readable copy of your tasks and notes (also on an encrypted account), your comments back when you import your own export, and finishing touches to the phone screens. End-to-end encrypted devices now notice when the server serves an older version of their key record.
 
 ### Upgrade notes
 
 - **Replace the image or the binary and restart; back up first.** One migration runs at start (`0077`): it adds a table for iPhone push registrations, and only adds. One new optional variable, `OPENTODO_APPLE_RELAY`, sets the push relay's address; it never turns the relay on. iPhone push through the relay is off by default, and nothing contacts a relay while it is off.
-- **The phone screens need no new app:** they come with the server. Completing a task from the iPhone's Today widget needs the new iPhone app.
+- **The phone screens need no new app:** they come with the server. Completing a task from the iPhone's Today widget, and the Android app opening without its server, need the new apps.
 
 ### Security
 
@@ -39,6 +39,7 @@ Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and
 ### Fixed
 
 - **The calendar shows its days on a computer again.** Since 1.11.0 the calendar's Day and Week views on a window 768 px or wider showed only their header, because room meant for the phone's tab bar was kept under the page. Lists also had a window's height of empty space at their end.
+- **The Android app opens away from home instead of showing a black screen.** With a server that only answers on your home network, the app waited minutes for it on mobile data with an empty screen. It now opens its offline copy with your tasks after three seconds, or says the server can't be reached when it has no copy yet (#2221).
 - **Moving a task to the Inbox puts it in the Inbox.** Dragging a task onto Inbox in the sidebar, or choosing No project for it in the task panel, the list's edit bar or Move to project, now also clears its date, so a task added while Today was open (and given today's date) can be sent back to the Inbox. Before, the drop did nothing for such a task. A repeating task keeps its date, and the message says so. A task without a project that is not in the Inbox now reads "No project", in its panel and as the group heading in Today, Upcoming, Someday, Completed, label pages and saved views grouped by project ([#2137](https://github.com/OpenTodoApp/OpenTodo/issues/2137)).
 - **Done on a repeating task's notification completes the occurrence that is due.** In the Android and iPhone apps and in web push, Done on a notification could complete an occurrence already done on another device and leave the due one open, with its reminder back. Done now waits for the first sync (offline it applies at once), and leaves alone an occurrence already completed elsewhere.
 - **Dragging a task no longer scrolls the list back to where it started.** After a drop the list stays where you let go, with the task selected in its new place, in lists and in saved views.
