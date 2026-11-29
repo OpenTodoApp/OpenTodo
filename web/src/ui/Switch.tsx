@@ -19,7 +19,8 @@ export interface SwitchProps {
 export function Switch({ checked, onChange, label, description, disabled, hideLabel, id, describedBy }: SwitchProps) {
   const press = useTouchPress()
   return (
-    <label className={`inline-flex items-start gap-3 ${disabled ? '' : 'cursor-pointer'}`}>
+    // A label alone sits level with the 44 px touch target, not at its top (phone-ease D5).
+    <label className={`inline-flex items-start gap-3 ${description ? '' : 'pointer-coarse:items-center'} ${disabled ? '' : 'cursor-pointer'}`}>
       {/* precision-settings D4: a 32 × 18 px track inside the button, so a touch screen's
           44 px minimum grows the hit area around it, never the track itself. */}
       <button
