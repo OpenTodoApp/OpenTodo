@@ -8,7 +8,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.12.0] - 2026-11-29
 
-Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and Week views showed only their header on a window 768 px or wider, and they show their days again. The Android app opens its offline copy instead of a black screen when the server can't be reached, moving a task to the Inbox now puts it there, Done on a repeating task's notification completes the occurrence that is due, dragging a task keeps the list where you let go, and a Focus break is easy to see. New are completing a task from the iPhone's Today widget, a readable copy of your tasks and notes (also on an encrypted account), your comments back when you import your own export, and finishing touches to the phone screens. End-to-end encrypted devices now notice when the server serves an older version of their key record.
+Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and Week views showed only their header on a window 768 px or wider, and they show their days again. The Android app opens its offline copy instead of a black screen when the server can't be reached, moving a task to the Inbox now puts it there, Done on a repeating task's notification completes the occurrence that is due, dragging a task keeps the list where you let go, and a Focus break is easy to see. New are completing a task from the iPhone's Today widget, a readable copy of your tasks and notes that an encrypted account can also import again without its text reaching the server, your comments back when you import your own export, and finishing touches to the phone screens. End-to-end encrypted devices now notice when the server serves an older version of their key record.
 
 ### Upgrade notes
 
@@ -17,8 +17,8 @@ Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and
 
 ### Security
 
-
 - **End-to-end encryption: devices keep their own value when the server sends an older one they can recognise.** A device and `ot` notice an encryption key record older than the one they use when the server serves it unchanged (for example after a restore from a backup): they keep their own, Settings says so and offers to upload it again, and sync goes on. A device, `ot` and the Obsidian plugin read a new ciphertext format, `enc:v2:`, that binds each value to the time it was written. A device refuses a `v2` value served inside an operation with another time, keeps its own value, and Settings → End-to-end encryption says how many items it kept. Apps still write the current format; a later release switches to `v2` ([#969](https://github.com/OpenTodoApp/OpenTodo/issues/969)).
+- **Importing a readable copy into an encrypted account no longer sends its text to the server.** Your device uploads only the file's structure and writes the titles, notes and comments itself, encrypted. Routines, attachments and guest replies in the file are left out and counted; keep the Import screen open until it says **Text written on this device.** Other formats still go through the server in plaintext.
 - **The installed web app is ready to refuse unchecked code.** Reminder notifications are now part of the checked service worker. Once a release turns refusal on, the app also refuses files no signed list names, opens task and note pages from its checked files, runs no script in pages from the server's own addresses, and warns when the server swaps the service worker. Checks still only report for now.
 
 ### Added
@@ -44,6 +44,7 @@ Mostly fixes, first among them the calendar on a computer: in 1.11.0 its Day and
 - **Done on a repeating task's notification completes the occurrence that is due.** In the Android and iPhone apps and in web push, Done on a notification could complete an occurrence already done on another device and leave the due one open, with its reminder back. Done now waits for the first sync (offline it applies at once), and leaves alone an occurrence already completed elsewhere.
 - **Dragging a task no longer scrolls the list back to where it started.** After a drop the list stays where you let go, with the task selected in its new place, in lists and in saved views.
 - **A Focus break is easy to see.** The Focus screen reads **Break · 4 min** with **End the break**, and on every other screen the timer pill shows **Break 4:32** with **End the break** inside it.
+- **New note opens the note on a computer.** Choosing New note on the Notes page created an "Untitled note" and went straight back to the list instead of opening it beside the list. The new note now opens in the panel, ready to write; a deleted note still goes back to the list.
 - **Close the day leaves out tasks assigned to someone else from its first frame.** Opened from Today in a shared project, it could briefly count another member's tasks before it had read who you are. Like Today, it now lists only your tasks and unassigned ones.
 - **What's new shows the release's notes.** Settings → About → What's new said "Nothing new in this version yet" on every release, because no release had written its entry. The notes start with 1.11.0, and a release can no longer ship without its entry (#2140).
 - **Note links and routine email stop links open their page.** In a browser where the web app was installed, they opened the app instead.
