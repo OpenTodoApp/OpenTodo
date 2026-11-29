@@ -18,7 +18,8 @@ import (
 // openapi-description): generated from the route table, the v1 surface's
 // static analysis, docs/api.md and the op schema, never edited by hand.
 // UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription
-// writes docs/openapi.json and the compressed copy the server embeds.
+// writes docs/openapi.json and the compressed copy the server embeds; make
+// openapi-types then rewrites the web app's REST types from it.
 
 const (
 	openAPIDocFile   = "../../docs/openapi.json"
@@ -583,7 +584,7 @@ func TestOpenAPIDescription(t *testing.T) {
 	}
 	got, err := os.ReadFile(openAPIDocFile)
 	if err != nil || !bytes.Equal(got, want) {
-		t.Fatalf("docs/openapi.json is stale; run UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription")
+		t.Fatalf("docs/openapi.json is stale; run UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription, then make openapi-types")
 	}
 	zr, err := gzip.NewReader(bytes.NewReader(openAPIEmbedded))
 	if err != nil {

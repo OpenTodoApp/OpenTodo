@@ -2,6 +2,7 @@
 // listed with the sessions in Settings → Account. Only the lazily loaded
 // consent and settings screens import this module.
 import { request } from './api'
+import type { Reply } from './rest'
 
 /** One signed-in app, as `GET /api/v1/me/apps` lists it. */
 export interface AppSession {
@@ -23,7 +24,7 @@ export const revokeAppSession = (id: string) => request<void>('DELETE', `/api/v1
 
 /** Confirms or cancels a sign-in request; the answer is the app address to open. */
 export const answerAppSignIn = (query: string, allow: boolean) =>
-  request<{ redirect: string }>('POST', '/api/v1/me/app-sign-in', { query, allow })
+  request<Reply<'/api/v1/me/app-sign-in', 'post'>>('POST', '/api/v1/me/app-sign-in', { query, allow })
 
 /** The device name the app sent with its sign-in request. */
 export function appDevice(query: string): string {

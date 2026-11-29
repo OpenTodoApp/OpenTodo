@@ -18,7 +18,7 @@ import type {
   SpeechSettingsInput,
   ConfigWarning,
   AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
-  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
+  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, OidcSettings, OidcSettingsInput, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
@@ -26,6 +26,7 @@ import type {
   AutomationsSetting, RuleRun, RulesStatus, RoutineCatalogueEntry, RoutineInboxRun, RoutineRun, RoutineTestResult, RoutineStep, RuleCondition, RuleTrigger,
   RoutineAIUsage, RoutineProposal, RoutineProposalApplied,
 } from './types'
+import type { Body, Reply } from './rest'
 import { createSignal } from './store'
 
 export { FileReadError } from './http'
@@ -56,21 +57,10 @@ export class ApiError extends Error {
 export type ReauthHandler = () => Promise<boolean>
 
 /** One address the map proxy found (task-locations "Setting a location"). */
-export interface MapResult {
-  name: string
-  address: string
-  lat: number
-  lon: number
-}
+export type MapResult = Reply<'/api/v1/maps/search', 'get'>['results'][number]
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
-export interface MapsSetting {
-  enabled: boolean
-  tiles_url: string
-  geocoder_url: string
-  locked: string[]
-  defaults: { tiles_url: string; geocoder_url: string }
-}
+export type MapsSetting = Reply<'/api/v1/settings/maps', 'get'>
 let reauthHandler: ReauthHandler | null = null
 let reauthInFlight: Promise<boolean> | null = null
 const enrolment = createSignal()
@@ -316,15 +306,15 @@ export const api = {
     }),
   /** Proves identity again (password or code) so sensitive actions work for ten minutes. */
   reauth: (input: { password: string } | { code: string }) =>
-    request<{ reauthAt: number; validForMs: number }>('POST', '/api/v1/auth/reauth', input, true),
+    request<Reply<'/api/v1/auth/reauth', 'post'>>('POST', '/api/v1/auth/reauth', input, true),
   /** `config_warnings` is present for the owner's session only (trusted-proxies-lenient). */
   me: () => request<{ user: User; mfa: MfaStatus; config_warnings?: ConfigWarning[]; attachments?: AttachmentLimits; maps?: boolean; agent_excluded_projects?: string[]; speech?: SpeechService }>('GET', '/api/v1/me'),
   mfaStatus: () => request<{ mfa: MfaStatus }>('GET', '/api/v1/mfa'),
-  enrollTotp: () => request<{ secret: string; uri: string; expiresAt: number }>('POST', '/api/v1/mfa/totp/enroll', {}),
+  enrollTotp: () => request<Reply<'/api/v1/mfa/totp/enroll', 'post'>>('POST', '/api/v1/mfa/totp/enroll', {}),
   confirmTotp: (code: string) => request<{ recoveryCodes: string[]; mfa: MfaStatus }>('POST', '/api/v1/mfa/totp/confirm', { code }),
   disableTotp: () => request<void>('DELETE', '/api/v1/mfa/totp'),
-  regenerateRecoveryCodes: () => request<{ recoveryCodes: string[] }>('POST', '/api/v1/mfa/recovery-codes/regenerate', {}),
-  listTrustedDevices: () => request<{ devices: TrustedDevice[] }>('GET', '/api/v1/mfa/trusted-devices'),
+  regenerateRecoveryCodes: () => request<Reply<'/api/v1/mfa/recovery-codes/regenerate', 'post'>>('POST', '/api/v1/mfa/recovery-codes/regenerate', {}),
+  listTrustedDevices: () => request<Reply<'/api/v1/mfa/trusted-devices', 'get'>>('GET', '/api/v1/mfa/trusted-devices'),
   forgetTrustedDevices: () => request<void>('DELETE', '/api/v1/mfa/trusted-devices'),
   forgetTrustedDevice: (id: string) => request<void>('DELETE', `/api/v1/mfa/trusted-devices/${encodeURIComponent(id)}`),
   getMfaPolicy: () => request<{ required: MfaPolicy }>('GET', '/api/v1/settings/mfa'),
@@ -337,7 +327,7 @@ export const api = {
   saveOidcSettings: (input: OidcSettingsInput) => request<OidcSettings>('PUT', '/api/v1/settings/oidc', input),
   /** Runs discovery against `issuer`, or the saved issuer when omitted. */
   testOidc: (issuer?: string) => request<OidcTestResult>('POST', '/api/v1/settings/oidc/test', issuer ? { issuer } : {}),
-  listIdentities: () => request<{ identities: LinkedIdentity[]; provider: OidcStatus }>('GET', '/api/v1/me/identities'),
+  listIdentities: () => request<Reply<'/api/v1/me/identities', 'get'>>('GET', '/api/v1/me/identities'),
   unlinkIdentity: (id: string) => request<void>('DELETE', `/api/v1/me/identities/${encodeURIComponent(id)}`),
   /** `tzOffset` (minutes east of UTC) lets REST writes recompute relative reminders in this zone. */
   // `features` tells the server which protocol additions this client handles
@@ -349,8 +339,8 @@ export const api = {
     }, false, { signal }),
   // Project sharing: membership is server-side authorization data, changed only through these routes.
   // Keep a project away from AI assistants (agent-planning-fields D9).
-  getProjectAgentAccess: (projectId: string) => request<{ kept_away: boolean; inherited_from: string | null }>('GET', `/api/v1/projects/${encodeURIComponent(projectId)}/agent-access`),
-  setProjectAgentAccess: (projectId: string, keptAway: boolean) => request<{ kept_away: boolean; inherited_from: string | null }>('PUT', `/api/v1/projects/${encodeURIComponent(projectId)}/agent-access`, { kept_away: keptAway }),
+  getProjectAgentAccess: (projectId: string) => request<Reply<'/api/v1/projects/{id}/agent-access', 'get'>>('GET', `/api/v1/projects/${encodeURIComponent(projectId)}/agent-access`),
+  setProjectAgentAccess: (projectId: string, keptAway: boolean) => request<Reply<'/api/v1/projects/{id}/agent-access', 'put'>>('PUT', `/api/v1/projects/${encodeURIComponent(projectId)}/agent-access`, { kept_away: keptAway }),
   listMembers: (projectId: string) => request<Membership>('GET', `/api/v1/projects/${encodeURIComponent(projectId)}/members`),
   /** 201 with the membership, or 202 `{pending: true}` when the person is asked first (member-add-consent). */
   addMember: (projectId: string, email: string, role: ProjectRole) =>
@@ -439,7 +429,7 @@ export const api = {
     wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery,
   }),
   deleteEncryptionKeys: () => request<void>('DELETE', '/api/v1/encryption/keys'),
-  purgeEncryptionHistory: () => request<{ purged: number; notice: string }>('POST', '/api/v1/encryption/purge-history'),
+  purgeEncryptionHistory: () => request<Reply<'/api/v1/encryption/purge-history', 'post'>>('POST', '/api/v1/encryption/purge-history'),
   caldavSwitch: ownerSwitch<CaldavSetting>('caldav'),
   // Push to calendar apps (OpenSpec change caldav-push); available is false without web push.
   caldavPushSwitch: ownerSwitch<{ enabled: boolean; available: boolean }>('caldav/push'),
@@ -463,7 +453,7 @@ export const api = {
   passkeyRegisterOptions: () => request<{ publicKey: CreationOptionsJSON }>('POST', '/api/v1/passkeys/register/options', {}),
   passkeyRegister: (name: string, credential: RegistrationJSON) =>
     request<{ passkey: Passkey }>('POST', '/api/v1/passkeys/register', { name, credential }),
-  listPasskeys: () => request<{ passkeys: Passkey[] }>('GET', '/api/v1/passkeys'),
+  listPasskeys: () => request<Reply<'/api/v1/passkeys', 'get'>>('GET', '/api/v1/passkeys'),
   renamePasskey: (id: string, name: string) => request<{ passkey: Passkey }>('PATCH', `/api/v1/passkeys/${encodeURIComponent(id)}`, { name }),
   deletePasskey: (id: string) => request<void>('DELETE', `/api/v1/passkeys/${encodeURIComponent(id)}`),
 
@@ -495,7 +485,7 @@ export const api = {
   putTaskPageSnapshot: (taskId: string, input: { ciphertext: string; version: number; wrappedKey?: string }) =>
     request<{ ok: true }>('PUT', `/api/v1/tasks/${encodeURIComponent(taskId)}/page/snapshot`, input),
   taskPageReplies: (taskId: string) =>
-    request<{ replies: { id: string; ciphertext: string; createdAt: number }[] }>('GET', `/api/v1/tasks/${encodeURIComponent(taskId)}/page/replies`),
+    request<Reply<'/api/v1/tasks/{id}/page/replies', 'get'>>('GET', `/api/v1/tasks/${encodeURIComponent(taskId)}/page/replies`),
   confirmTaskPageReply: (taskId: string, replyId: string) =>
     request<void>('DELETE', `/api/v1/tasks/${encodeURIComponent(taskId)}/page/replies/${encodeURIComponent(replyId)}`),
   previewProjectInvite: (token: string) => request<ProjectInvitePreview>('GET', `/api/v1/project-invites/${encodeURIComponent(token)}`),
@@ -550,10 +540,10 @@ export const api = {
   saveBackupSettings: (settings: BackupSettings, secrets: BackupSecretUpdate) =>
     request<{ settings: BackupSettings; secrets: BackupSecretFlags }>('PUT', '/api/v1/backups/settings', { settings, secrets }),
   runBackup: () => request<{ status: string }>('POST', '/api/v1/backups/run'),
-  testBackupDestination: () => request<{ ok: boolean }>('POST', '/api/v1/backups/test'),
+  testBackupDestination: () => request<Reply<'/api/v1/backups/test', 'post'>>('POST', '/api/v1/backups/test'),
   // Web restore (backup-restore-web). Confirm and safety-copy delete are fresh
   // routes: a stale session gets the re-authentication prompt, then one retry.
-  backupArchives: () => request<{ destination: string; archives: RestoreArchive[] }>('GET', '/api/v1/backups/archives'),
+  backupArchives: () => request<Reply<'/api/v1/backups/archives', 'get'>>('GET', '/api/v1/backups/archives'),
   restoreState: () => request<RestoreState>('GET', '/api/v1/backups/restore'),
   prepareRestore: (source: RestoreSource, passphrase?: string) =>
     request<StagedRestore>('POST', '/api/v1/backups/restore/prepare', { source, ...(passphrase ? { passphrase } : {}) }),
@@ -573,11 +563,11 @@ export const api = {
   deleteBrandingLogo: () => request<Branding>('DELETE', '/api/v1/settings/branding/logo'),
   // The instance's default theme and themes (theme-instance-default D2); members read them in lib/theme/instance.ts.
   instanceThemes: () => request<unknown>('GET', '/api/v1/themes/instance'),
-  putThemeDefault: (d: { light: string; dark: string }) => request<unknown>('PUT', '/api/v1/settings/themes/default', d),
+  putThemeDefault: (d: Body<'/api/v1/settings/themes/default', 'put'>) => request<unknown>('PUT', '/api/v1/settings/themes/default', d),
   putInstanceTheme: (id: string, doc: unknown) => request<unknown>('PUT', `/api/v1/settings/themes/instance/${encodeURIComponent(id)}`, doc),
   deleteInstanceTheme: (id: string) => request<unknown>('DELETE', `/api/v1/settings/themes/instance/${encodeURIComponent(id)}`),
   // The server's "Click a task to" default (click-default D2); members read it in auth/status.
-  putRowClickDefault: (value: 'select' | 'open') => request<{ default: string }>('PUT', '/api/v1/settings/row-click', { default: value }),
+  putRowClickDefault: (value: 'select' | 'open') => request<Reply<'/api/v1/settings/row-click', 'put'>>('PUT', '/api/v1/settings/row-click', { default: value }),
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
@@ -597,7 +587,7 @@ export const api = {
     request<void>('DELETE', `${eventPath(connectionId, eventId)}?rev=${encodeURIComponent(rev)}`),
   undoCalendarEvent: (connectionId: string, eventId: string) =>
     request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
-  calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
+  calendarFeed: () => request<Reply<'/api/v1/calendar-feeds/feed', 'get'>>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
   // Calendar sync (OpenSpec change calendar-two-way): connections are server data, never ops.
@@ -613,18 +603,18 @@ export const api = {
   syncCalendarConnection: (id: string) =>
     request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
   startGoogleCalendar: (connectionId?: string) =>
-    request<{ url: string }>('POST', '/api/v1/calendar-sync/google/start', connectionId ? { connection_id: connectionId } : {}),
+    request<Reply<'/api/v1/calendar-sync/google/start', 'post'>>('POST', '/api/v1/calendar-sync/google/start', connectionId ? { connection_id: connectionId } : {}),
   getMicrosoftClient: () => request<MicrosoftClientSetting>('GET', '/api/v1/settings/calendar-sync/microsoft'),
   putMicrosoftClient: (body: { client_id: string; tenant: string; client_secret?: string }) =>
     request<MicrosoftClientSetting>('PUT', '/api/v1/settings/calendar-sync/microsoft', body),
   startMicrosoftCalendar: (connectionId?: string) =>
-    request<{ url: string }>('POST', '/api/v1/calendar-sync/microsoft/start', connectionId ? { connection_id: connectionId } : {}),
+    request<Reply<'/api/v1/calendar-sync/microsoft/start', 'post'>>('POST', '/api/v1/calendar-sync/microsoft/start', connectionId ? { connection_id: connectionId } : {}),
   // Issue import (OpenSpec issue-connections): connections are server data, never ops.
   /** Maps (task-locations): address search and reverse search through the server's map proxy. */
   mapSearch: (q: string, lang: string) =>
-    request<{ results: MapResult[] }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5`),
+    request<Reply<'/api/v1/maps/search', 'get'>>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5`),
   mapReverse: (lat: number, lon: number, lang: string) =>
-    request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
+    request<Reply<'/api/v1/maps/reverse', 'get'>>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
   putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
@@ -641,7 +631,7 @@ export const api = {
   routinesDeviceOptIn: (device: string, label: string) => request<void>('PUT', `/api/v1/relay/devices/${encodeURIComponent(device)}/routines`, { label }),
   routinesDeviceOptOut: (device: string) => request<void>('DELETE', `/api/v1/relay/devices/${encodeURIComponent(device)}/routines`),
   undoRoutineRun: (id: string, runId: string) =>
-    request<{ restored: number; kept: number; not_undoable: string[] }>('POST', `/api/v1/rules/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/undo`, {}),
+    request<Reply<'/api/v1/rules/{id}/runs/{run}/undo', 'post'>>('POST', `/api/v1/rules/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/undo`, {}),
   /** Routines (routines-editor): the catalogue, tests of drafts, one run, all runs, the Inbox card. */
   routineCatalogue: () => request<{ steps: RoutineCatalogueEntry[] }>('GET', '/api/v1/me/rules/catalogue'),
   /** Describe it (routines-describe-it): the assistant drafts a routine from one sentence; nothing is saved. */
@@ -666,7 +656,7 @@ export const api = {
   dismissRoutineProposal: (id: string) => request<void>('DELETE', `/api/v1/me/rules/proposals/${encodeURIComponent(id)}`),
   routineAIUsage: (id: string) => request<RoutineAIUsage>('GET', `/api/v1/rules/${encodeURIComponent(id)}/ai-usage`),
   dismissRoutineRun: (id: string, runId: string) => request<void>('POST', `/api/v1/rules/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/dismiss`, {}),
-  pauseRules: (paused: boolean) => request<{ enabled: boolean; paused: boolean }>('PUT', '/api/v1/me/rules/paused', { paused }),
+  pauseRules: (paused: boolean) => request<Reply<'/api/v1/me/rules/paused', 'put'>>('PUT', '/api/v1/me/rules/paused', { paused }),
   automationsSwitch: ownerSwitch<AutomationsSetting>('automations'),
   issuesSwitch: ownerSwitch('issues'),
   listIssueConnections: () => request<{ connections: IssueConnection[] }>('GET', '/api/v1/issues/connections'),
@@ -702,7 +692,7 @@ export const api = {
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),
   testSpeechSettings: (draft: SpeechSettingsInput) => request<{ ok: boolean; text?: string; error?: string }>('POST', '/api/v1/settings/stt/test', draft),
   transcribe: (phrase: Blob, language: string, seconds: number) =>
-    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}`, phrase, 40_000),
+    sendRaw<Reply<'/api/v1/voice/transcribe', 'post'>>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}`, phrase, 40_000),
 
   // Import runs on the server (docs/import.md): preview is a dry run, start returns a running job.
   previewImport: (file: Blob, filename: string, options: ImportOptions) =>
@@ -732,9 +722,9 @@ export const api = {
       'POST', `/api/v1/webhooks/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}/redeliver`,
     ),
   // Owner-only policy: allow webhook targets on private networks (Home Assistant, n8n on the LAN).
-  getWebhookPolicy: () => request<{ allowPrivate: boolean }>('GET', '/api/v1/settings/webhooks'),
+  getWebhookPolicy: () => request<Reply<'/api/v1/settings/webhooks', 'get'>>('GET', '/api/v1/settings/webhooks'),
   setWebhookPolicy: (allowPrivate: boolean) =>
-    request<{ allowPrivate: boolean }>('PUT', '/api/v1/settings/webhooks', { allowPrivate }),
+    request<Reply<'/api/v1/settings/webhooks', 'put'>>('PUT', '/api/v1/settings/webhooks', { allowPrivate }),
   // In-app assistant (OpenSpec `in-app-assistant`): owner settings (keys go in,
   // only presence flags come back), the user's consent and own key, usage.
   getAssistantSettings: () => request<AssistantOwnerSettings | AssistantMemberSettings>('GET', '/api/v1/settings/assistant'),

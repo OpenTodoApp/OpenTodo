@@ -4,6 +4,7 @@
 import type { AttachmentFields, CommentFields, FieldDefFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
+import type { Reply } from './rest'
 
 export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally'
 export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally']
@@ -1241,10 +1242,7 @@ export interface AdminUser extends User {
 }
 
 /** What a reset link reveals to its holder. */
-export interface ResetPreview {
-  email: string
-  expiresAt: number
-}
+export type ResetPreview = Reply<'/api/v1/password-resets/{token}', 'get'>
 
 export interface AuthStatus {
   setupRequired: boolean
@@ -1319,10 +1317,7 @@ export interface SmtpSettingsInput {
 export type SmtpTestResult = { outcome: 'sent'; to: string } | { outcome: 'failed'; to: string; stage: SmtpStage; reply: string }
 
 /** A pending sign-up waiting for its emailed confirmation. */
-export interface PendingSignup {
-  email: string
-  expiresAt: number
-}
+export type PendingSignup = Reply<'/api/v1/auth/verify/{token}', 'get'>
 
 /**
  * A demo instance (OpenSpec `demo-sandboxes`): a short-lived, single-use token
@@ -1491,24 +1486,14 @@ export interface CalendarConnection {
 }
 
 /** The owner's Google client for calendar sync; never the secret. */
-export interface GoogleClientSetting {
-  client_id: string
-  secret_set: boolean
-  from_env: boolean
-  redirect_uri: string
-}
+export type GoogleClientSetting = Reply<'/api/v1/settings/calendar-sync/google', 'get'>
 
-/** The owner's Microsoft app registration for calendar sync (outlook-calendar-sync D2). */
-export interface MicrosoftClientSetting {
-  client_id: string
-  /** common, organizations, consumers, a tenant id or a domain. */
-  tenant: string
-  secret_set: boolean
-  from_env: boolean
-  redirect_uri: string
-  /** When Microsoft last refused the secret (Unix ms), null otherwise. */
-  refused_at: number | null
-}
+/**
+ * The owner's Microsoft app registration for calendar sync (outlook-calendar-sync D2). `tenant`:
+ * common, organizations, consumers, a tenant id or a domain; `refused_at`: when Microsoft last
+ * refused the secret (Unix ms), null otherwise.
+ */
+export type MicrosoftClientSetting = Reply<'/api/v1/settings/calendar-sync/microsoft', 'get'>
 
 /** The body of changing a calendar connection. */
 export interface CalendarConnectionPatch {
@@ -1608,12 +1593,8 @@ export interface IssueActionResult {
 }
 
 /** The user's task feed URL, without the secret. */
-export interface CalendarFeed {
-  createdAt: number
-  lastUsedAt: number | null
-}
+export type CalendarFeed = NonNullable<Reply<'/api/v1/calendar-feeds/feed', 'get'>['feed']>
 
-/** The owner's attachment settings (Settings → People → Attachments). */
 /** One notes compaction run, or a complete pass (GET /api/v1/settings/storage, op-log-compaction). */
 export interface CompactionReport {
   at: number
@@ -1636,12 +1617,8 @@ export interface StorageStatus {
   conversion_needed_bytes?: number
 }
 
-export interface AttachmentSettings {
-  enabled: boolean
-  max_file_mb: number
-  /** 0 = no total. */
-  quota_mb: number
-}
+/** The owner's attachment settings (Settings → People → Attachments); `quota_mb` 0 = no total. */
+export type AttachmentSettings = Reply<'/api/v1/settings/attachments', 'get'>
 
 /** The profile's view of end-to-end encryption (OpenSpec `e2ee`). */
 export interface EncryptionStatus {
@@ -1663,13 +1640,11 @@ export interface RowEncryption {
   v2?: Record<string, true>
 }
 
-/** Whether a provider is configured, as the sign-in screen needs it. */
-export interface OidcStatus {
-  enabled: boolean
-  displayName: string
-  /** Members must use the provider; the owner keeps local sign-in (`?owner=1`). */
-  ssoOnly: boolean
-}
+/**
+ * Whether a provider is configured, as the sign-in screen needs it. `ssoOnly`: members must use
+ * the provider; the owner keeps local sign-in (`?owner=1`).
+ */
+export type OidcStatus = Reply<'/api/v1/me/identities', 'get'>['provider']
 
 /** Owner view of the provider configuration. The secret is never returned, only masked. */
 export interface OidcSettings {
@@ -1710,13 +1685,7 @@ export interface OidcTestResult {
 }
 
 /** A provider identity linked to the account. Server account data, never synced. */
-export interface LinkedIdentity {
-  id: string
-  issuer: string
-  email: string
-  createdAt: number
-  lastLoginAt: number | null
-}
+export type LinkedIdentity = Reply<'/api/v1/me/identities', 'get'>['identities'][number]
 
 /** Owner policy for the second factor (OpenSpec `mfa-totp`). */
 export type MfaPolicy = 'none' | 'owner' | 'all'
@@ -1747,26 +1716,13 @@ export interface MfaStatus {
 }
 
 /** A browser remembered for 30 days after the second step. */
-export interface TrustedDevice {
-  id: string
-  userAgent: string
-  createdAt: number
-  expiresAt: number
-  lastUsedAt: number | null
-}
+export type TrustedDevice = Reply<'/api/v1/mfa/trusted-devices', 'get'>['devices'][number]
 
 /** Answer of the password (or passkey) step: a session, or a second-step challenge. */
 export type LoginResult = { user: User; mfaRequired?: undefined } | { mfaRequired: true; challenge: string; expiresAt: number; user?: undefined }
 
 /** A registered passkey as listed by GET /api/v1/passkeys. Server-only account data, never synced. */
-export interface Passkey {
-  id: string
-  name: string
-  createdAt: number
-  lastUsedAt: number | null
-  suspiciousAt: number | null
-  backedUp: boolean
-}
+export type Passkey = Reply<'/api/v1/passkeys', 'get'>['passkeys'][number]
 
 export type InvitationStatus = 'pending' | 'accepted' | 'expired' | 'revoked'
 
@@ -1786,11 +1742,7 @@ export interface Invitation {
 }
 
 /** What an anonymous invitee may learn about an invitation before accepting. */
-export interface InvitationPreview {
-  inviterName: string
-  email: string | null
-  expiresAt: number
-}
+export type InvitationPreview = Reply<'/api/v1/invitations/{id}', 'get'>
 
 /** A pending project invite link as the project's owner and admins see it (OpenSpec `project-invite-links`). Never carries the secret. */
 export interface ProjectInvite {
@@ -1864,17 +1816,12 @@ export interface EmailDigest {
 
 export type EmailDigestInput = Partial<Pick<EmailDigest, 'enabled' | 'weekday' | 'hour' | 'timeZone' | 'language'>>
 
-/** Settings → Email to task (OpenSpec `email-to-task`): the account's secret inbox address. */
-export interface EmailInbox {
-  /** False when the operator has not configured OPENTODO_EMAIL_*; then address is null. */
-  enabledByOperator: boolean
-  address: string | null
-  enabled: boolean
-  /** Sender addresses allowed to create tasks; empty means anyone who knows the address. */
-  allowlist: string[]
-  /** Most tasks created from email per rolling hour. */
-  hourlyLimit: number
-}
+/**
+ * Settings → Email to task (OpenSpec `email-to-task`): the account's secret inbox address.
+ * `enabledByOperator` is false without OPENTODO_EMAIL_* (then `address` is null); an empty
+ * `allowlist` lets anyone who knows the address in; `hourlyLimit` caps tasks per rolling hour.
+ */
+export type EmailInbox = Reply<'/api/v1/email-inbox', 'get'>
 
 export interface CaldavSetting {
   enabled: boolean
@@ -1981,12 +1928,7 @@ export interface BackupStatus {
 }
 // ---- web restore (backup-restore-web; owner only, never synced) ----
 
-export interface RestoreArchive {
-  name: string
-  size: number
-  createdAt: number
-  encrypted: boolean
-}
+export type RestoreArchive = Reply<'/api/v1/backups/archives', 'get'>['archives'][number]
 
 export interface BackupManifest {
   appVersion: string
@@ -2115,10 +2057,7 @@ export interface AuditFilters {
   to?: number
 }
 
-export interface AuditSettings {
-  retentionDays: number
-  logIp: boolean
-}
+export type AuditSettings = Reply<'/api/v1/settings/audit', 'get'>
 
 // ---- Import (server-side jobs, never synced; see docs/import.md) ----
 

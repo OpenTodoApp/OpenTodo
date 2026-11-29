@@ -4,13 +4,10 @@
 // Without branding the app shows its own mark and the name OpenTodo.
 import { createStore } from './store'
 import { readJSON, writeString } from './deviceStorage'
+import type { Reply } from './rest'
 
-export interface Branding {
-  /** The instance name shown in place of "OpenTodo"; empty for the default. */
-  name: string
-  /** Above 0, a logo is served at /branding/logo-<size>.png?v=<version>. */
-  logoVersion: number
-}
+/** `name` replaces "OpenTodo" (empty for the default); above 0, `logoVersion` serves /branding/logo-<size>.png?v=<version>. */
+export type Branding = Reply<'/api/v1/settings/branding', 'get'>
 
 const KEY = 'opentodo.branding'
 const NONE: Branding = { name: '', logoVersion: 0 }

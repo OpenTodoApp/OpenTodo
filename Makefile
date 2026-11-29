@@ -288,6 +288,15 @@ news-check:
 	node --test scripts/news-check.test.mjs
 	node scripts/news-build.mjs --check
 
+## The web app's REST types (web/src/generated/openapi.ts) from docs/openapi.json, with
+## openapi-typescript; run after UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription.
+openapi-types:
+	cd web && node scripts/openapi-types.mjs
+
+## The committed REST types current with docs/openapi.json.
+openapi-types-check:
+	cd web && node scripts/openapi-types.mjs --check
+
 ## Every template valid (templates/README.md), its tests, and the compiled file current.
 templates-check:
 	node --test scripts/templates-check.test.mjs
@@ -370,11 +379,11 @@ bundle-budget:
 brand-icons:
 	node scripts/brand-icons.mjs
 
-check: lint web-lint staticcheck deadcode test fmt-check ui-lint i18n-check docs-check templates-check news-check openspec-validate deploy-check repo-check
+check: lint web-lint staticcheck deadcode test fmt-check ui-lint i18n-check docs-check templates-check news-check openapi-types-check openspec-validate deploy-check repo-check
 
 ## The parts of `make check` that CI runs in its Checks job (the others run in the web,
 ## server and extension jobs; scripts/repo-checks.test.mjs keeps the two lists whole).
-ci-checks: fmt-check ui-lint i18n-check templates-check news-check openspec-validate deploy-check repo-check
+ci-checks: fmt-check ui-lint i18n-check templates-check news-check openapi-types-check openspec-validate deploy-check repo-check
 
 ## gofmt gate: no Go file may need formatting.
 fmt-check:
