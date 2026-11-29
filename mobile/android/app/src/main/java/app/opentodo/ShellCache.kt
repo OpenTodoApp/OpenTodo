@@ -45,6 +45,23 @@ object ShellCache {
      */
     fun networkError(code: Int) = code == -1 || code == -2 || code == -6 || code == -7 || code == -8
 
+    enum class Unanswered { OPEN_COPY, SHOW_ERROR }
+
+    /**
+     * How long the server may leave the app's page unanswered before it counts as unreachable
+     * (android-unreachable-server). A home address from another network often never answers,
+     * and the system gives up only after minutes. With a copy the app opens from it before the
+     * launch screen's cap; without one the error screen follows a little later.
+     */
+    fun answerDeadline(hasCopy: Boolean) = if (hasCopy) COPY_DEADLINE_MS else ERROR_DEADLINE_MS
+
+    /** What follows an unanswered page: the copy, unless there is none or it is already the one served. */
+    fun whenUnanswered(hasCopy: Boolean, servingCopy: Boolean) =
+        if (hasCopy && !servingCopy) Unanswered.OPEN_COPY else Unanswered.SHOW_ERROR
+
+    const val COPY_DEADLINE_MS = 3_000L
+    const val ERROR_DEADLINE_MS = 10_000L
+
     /** https, and http on localhost: the origins where a service worker can install. */
     fun serviceWorkerOrigin(origin: String): Boolean {
         val uri = try { URI(origin) } catch (e: Exception) { return false }
