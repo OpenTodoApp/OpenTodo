@@ -85,11 +85,11 @@ describe('ImportView', () => {
       format: 'opentodo', options: {}, truncated: false, version: 1,
       totals: totals({ rows: 6, create: 6, newSections: 2, recurring: 1, reminders: 3, deadlines: 2, fields: 1 }),
       rows: [{ kind: 'section', title: 'Doing', outcome: 'create' }],
-      notes: ['4 comments are not imported: a comment keeps its author'],
+      notes: ['2 comments imported, 4 by other people not imported'],
     }
     const html = render({ preview, fileName: 'opentodo-export.json' })
     expect(html).toContain('2 new sections · 1 recurring · 3 reminders · 2 with deadlines · 1 new field')
-    expect(html).toContain('4 comments are not imported')
+    expect(html).toContain('2 comments imported, 4 by other people not imported')
     expect(html).toContain('Keep as sections')
     expect(html).toMatch(/<option value="section" selected="">Keep as sections/)
   })

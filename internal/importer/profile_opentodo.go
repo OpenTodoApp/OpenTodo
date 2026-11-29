@@ -15,7 +15,7 @@ type opentodoProfile struct{}
 
 func (opentodoProfile) Name() string { return "opentodo" }
 func (opentodoProfile) Description() string {
-	return "OpenTodo JSON export (exact round trip: ids, labels, sub-projects, sections, subtasks, notes, recurrence, reminders, views, tombstones)"
+	return "OpenTodo JSON export (exact round trip: ids, labels, sub-projects, sections, subtasks, notes, recurrence, reminders, views, your comments, tombstones)"
 }
 
 func (opentodoProfile) Detect(data []byte) bool {
@@ -45,8 +45,10 @@ func (opentodoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 		Views     []map[string]json.RawMessage `json:"views"`
 		// Rules are automation rules (automation-rules); ids of labels,
 		// projects, sections and webhooks are kept as exported.
-		Rules    []map[string]json.RawMessage `json:"rules"`
-		Comments []json.RawMessage            `json:"comments"`
+		Rules []map[string]json.RawMessage `json:"rules"`
+		// Comments with reactions folded (editor-everywhere D8); only the
+		// importing account's are imported (import-own-comments D1).
+		Comments []map[string]json.RawMessage `json:"comments"`
 		// Attachments are file and link metadata (OpenSpec attachments, design D12).
 		Attachments []map[string]json.RawMessage `json:"attachments"`
 		// TimeEntries are the entries the exporting account could read
@@ -127,6 +129,7 @@ func (opentodoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 	add(KindField, "name", doc.Fields)
 	add(KindTask, "title", doc.Tasks)
 	add(KindNote, "title", doc.Notes)
+	add(KindComment, "", doc.Comments) // before attachments, which may name them
 	add(KindReminder, "", doc.Reminders)
 	add(KindView, "name", doc.Views)
 	add(KindRule, "name", doc.Rules)
@@ -142,11 +145,7 @@ func (opentodoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 	if files := countFileAttachments(doc.Attachments); files > 0 && opts.ownFiles == nil {
 		out.Notes = append(out.Notes, fmt.Sprintf("%d file %s not imported: the files are in the ZIP export (Settings → Data → Export with files)", files, plural(files, "attachment is", "attachments are")))
 	}
-	out.Files = opts.ownFiles // Comments cannot be imported faithfully (design D3 of import-completeness):
-	// author_id must be the submitting account and creation is rate limited.
-	if n := len(doc.Comments); n > 0 {
-		out.Notes = append(out.Notes, fmt.Sprintf("%d %s not imported: a comment keeps its author, and the authors in this file are accounts of the exporting instance", n, plural(n, "comment is", "comments are")))
-	}
+	out.Files = opts.ownFiles
 	return out, nil
 }
 
@@ -164,6 +163,11 @@ func kindRow(row *Row, e map[string]json.RawMessage, taskTitles map[string]strin
 	}
 	if row.Kind == KindReview {
 		row.Title = "Last weekly review"
+	}
+	if row.Kind == KindComment {
+		var task string
+		_ = json.Unmarshal(e["task_id"], &task)
+		row.Title = "Comment: " + taskTitles[task]
 	}
 	if row.Kind == KindTimeEntry {
 		var task string

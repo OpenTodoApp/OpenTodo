@@ -238,6 +238,15 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		}
 		*dst = list
 	}
+	if profile == "opentodo" { // only an own export carries comments with ids
+		var err error
+		if st.Comments, err = s.sync.List(ctx, uid, KindComment, true); err != nil {
+			return nil, err
+		}
+		if st.TaskPages, err = s.taskPages(ctx, uid); err != nil {
+			return nil, err
+		}
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT i.source_id, i.entity_id FROM import_items i JOIN import_jobs j ON j.id = i.job_id
 		WHERE j.user_id = ? AND j.profile = ? AND j.undone_at IS NULL AND i.source_id != '' AND i.action = 'created'
 		ORDER BY j.created_at DESC, j.id`, uid, profile)
@@ -253,6 +262,26 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		st.Remembered[src] = append(st.Remembered[src], id)
 	}
 	return st, rows.Err()
+}
+
+// taskPages maps the ids of uid's task pages to their task: the pages an own
+// export's guest replies may name (import-own-comments D5), the same rows the
+// sync engine checks a comment's page_id against.
+func (s *Service) taskPages(ctx context.Context, uid string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, task_id FROM task_pages WHERE user_id = ?`, uid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, task string
+		if err := rows.Scan(&id, &task); err != nil {
+			return nil, err
+		}
+		out[id] = task
+	}
+	return out, rows.Err()
 }
 
 // Preview is the dry run: nothing is written.
