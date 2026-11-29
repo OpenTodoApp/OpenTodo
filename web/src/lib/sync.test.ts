@@ -1058,3 +1058,115 @@ describe('default reminders offline (default-reminders 3.2)', () => {
     expect(await db.reminders.count()).toBe(0)
   })
 })
+
+describe('upload batches keep an entity together (sync-batch-groups)', () => {
+  type Sent = { entity: string; entityId: string; field: string }
+  const requests = () => syncCalls.mock.calls.map((c) => (c as unknown as [string, number, Sent[]])[2])
+  const queue = (entity: string, entityId: string, fields: string[], value: (f: string) => unknown = () => 'x') =>
+    db.outbox.bulkAdd(fields.map((field, i) => ({ id: uuid(), entity, entityId, field, value: value(field), ts: 1000 + i, device: 'me' }) as never))
+  const uuid = () => `op-${Math.random().toString(36).slice(2)}-${n++}`
+  /** The requests that carried each entity. */
+  const requestsOf = () => {
+    const seen = new Map<string, Set<number>>()
+    requests().forEach((ops, i) => ops.forEach((o) => {
+      const k = `${o.entity}:${o.entityId}`
+      seen.set(k, (seen.get(k) ?? new Set()).add(i))
+    }))
+    return seen
+  }
+
+  it('sends a new section of a shared project in one request across the batch size', async () => {
+    for (let i = 0; i < 499; i++) await queue('task', `t${i}`, ['title'])
+    await queue('section', 's1', ['name', 'project_id', 'position', 'created_at', 'deleted_at'], (f) => (f === 'project_id' ? 'p' : 1))
+    await syncNow()
+    const s1 = requestsOf().get('section:s1')
+    expect(s1?.size).toBe(1)
+    const req = requests()[[...(s1 as Set<number>)][0]]
+    expect(req.filter((o) => o.entityId === 's1').map((o) => o.field)).toEqual(['name', 'project_id', 'position', 'created_at', 'deleted_at'])
+    for (const ops of requests()) expect(ops.length).toBeLessThanOrEqual(1000)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('keeps every entity whole when the outbox holds more than 1,000 ops', async () => {
+    for (let i = 0; i < 70; i++) await queue('task', `t${i}`, Array.from({ length: 17 }, (_, j) => (j === 16 ? 'project_id' : `f${j}`)), (f) => (f === 'project_id' ? 'p' : 1))
+    await syncNow()
+    expect(requests().flat()).toHaveLength(70 * 17)
+    for (const ops of requests()) expect(ops.length).toBeLessThanOrEqual(1000)
+    for (const [k, reqs] of requestsOf()) expect([k, reqs.size]).toEqual([k, 1])
+  })
+
+  type Wire = Sent & { id: string }
+  const respond = (fn: (ops: Wire[], call: number) => Record<string, unknown> | Promise<Record<string, unknown>>) => {
+    let call = 0
+    syncCalls.mockImplementation((async (...args: unknown[]) => ({
+      applied: 0, ops: [], cursor: serverCursor.value, hasMore: false, serverTime: Date.now(), ...(await fn(args[2] as Wire[], call++)),
+    })) as never)
+  }
+  const ids = (ops: Wire[]) => ops.map((o) => o.id)
+
+  it('plans again after a clock refusal, so the restamped ops go next', async () => {
+    for (let i = 0; i < 600; i++) await queue('task', `t${i}`, ['title'])
+    let refused: string[] = []
+    respond((ops, call) => {
+      if (call !== 0) return {}
+      refused = ids(ops).slice(0, 50)
+      return { rejected: refused.map((id) => ({ id, reason: 'clock_skew', serverTime: Date.now() })) }
+    })
+    await syncNow()
+    // The plan was 500 + 100; after the refusal the 100 and the 50 restamped share the next request.
+    expect(requests().map((ops) => ops.length)).toEqual([500, 150])
+    expect(ids(requests()[1] as Wire[])).toEqual(expect.arrayContaining(refused))
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('plans again after a restore re-seed', async () => {
+    await applyOps([{ id: 'r1', entity: 'project', entityId: 'p1', field: 'name', value: 'Home', ts: 100, device: 'devA' }])
+    await setMeta('generation', 'gen-before')
+    await setMeta('cursor', 42)
+    for (let i = 0; i < 600; i++) await queue('task', `t${i}`, ['title'])
+    respond(() => ({ generation: 'gen-after' }))
+    await syncNow()
+    const reqs = requests()
+    expect(reqs[0]).toHaveLength(500)
+    // The 100 still waiting and the re-seeded project go in one new plan.
+    expect(reqs[1].map((o) => `${o.entity}:${o.entityId}`)).toEqual(expect.arrayContaining(['task:t599', 'project:p1']))
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('skips planned rows removed before they are sent and sends rows queued meanwhile', async () => {
+    for (let i = 0; i < 600; i++) await queue('task', `t${i}`, ['title'])
+    respond(async (_ops, call) => {
+      if (call === 0) {
+        await db.outbox.filter((o) => o.entityId === 't550').delete()
+        await queue('task', 'late', ['title'])
+      }
+      return {}
+    })
+    await syncNow()
+    const sent = requests().flat().map((o) => o.entityId)
+    expect(sent).not.toContain('t550')
+    expect(sent).toContain('late')
+    expect(sent.filter((id) => id === 't599')).toHaveLength(1)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('ends when a server limit refuses every request', async () => {
+    for (let i = 0; i < 1200; i++) await queue('task', `t${i}`, ['title'])
+    respond((ops) => ({ rejected: ids(ops).map((id) => ({ id, reason: 'limit_storage' })) }))
+    const reads = vi.spyOn(db.outbox, 'orderBy')
+    await syncNow()
+    // One plan for the whole outbox: a limit refusal does not read it again.
+    expect(reads.mock.calls.filter(([index]) => index === 'local')).toHaveLength(1)
+    expect(requests().map((ops) => ops.length)).toEqual([500, 500, 200])
+    expect(await db.outbox.count()).toBe(0)
+    expect(syncSnapshot().state).toBe('limited')
+  })
+
+  it('sends an entity with more than 1,000 queued ops with its project_id in the first request', async () => {
+    await queue('note', 'n1', [...Array.from({ length: 1199 }, (_, j) => `appends.a${j}`), 'project_id'], (f) => (f === 'project_id' ? 'p' : 'line'))
+    await syncNow()
+    const reqs = requests().filter((ops) => ops.length > 0)
+    expect(reqs.map((ops) => ops.length)).toEqual([1000, 200])
+    expect(reqs[0].some((o) => o.field === 'project_id')).toBe(true)
+  })
+})
