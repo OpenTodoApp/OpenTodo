@@ -1,1 +1,0 @@
-- **A Focus break is easy to see.** The Focus screen reads **Break · 4 min** with **End the break**, and on every other screen the timer pill shows **Break 4:32** with **End the break** inside it.

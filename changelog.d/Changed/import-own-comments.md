@@ -1,1 +1,0 @@
-- **Importing your own export brings your comments back.** Restoring an OpenTodo export (JSON or ZIP) into your account now recreates the comments you wrote, with their threads, edits and your reactions, and links attachments to them again. Comments by other people are still left out, and the preview says how many: "12 comments imported, 3 by other people not imported" (#2181).
