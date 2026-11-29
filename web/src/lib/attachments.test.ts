@@ -27,7 +27,8 @@ import { openAttachment } from './attachmentOpen'
 import { decryptFile } from './crypto'
 import { currentKey, enableEncryption, encryptionSnapshot, forgetMemoryKeys, onEncryptionChange } from './e2ee'
 import { db, setMeta, useDatabase } from './db'
-import { applyOps, createTask, resetDeviceId } from './ops'
+import { applyOps, createTask, mutate, resetDeviceId } from './ops'
+import { prepareOutgoing } from './e2eeSync'
 import { removeLocally } from './trash'
 import type { Op } from './types'
 import { nextMillisecond } from '../test/clock'
@@ -200,6 +201,31 @@ describe('attachment data layer', () => {
       expect(opened!.type).toBe('text/plain')
     } finally {
       vi.unstubAllGlobals()
+      forgetMemoryKeys()
+    }
+  })
+})
+
+// personal-stays-sealed D1: a project the device held as personal keeps its files encrypted.
+describe('files of a project the device keeps sealed', () => {
+  it('encrypts a file of a project held as personal, also after a membership arrives, and not of one first received as shared', async () => {
+    await enableEncryption('correct horse battery staple', { iterations: 1000 })
+    try {
+      await mutate('project', 'home', { name: 'Home', position: 1, created_at: 1, deleted_at: null })
+      const mine = await createTask({ title: 'Boiler', project_id: 'home' })
+      // Before an upload the device records the projects it holds as personal.
+      await prepareOutgoing([])
+      await db.memberships.bulkPut([
+        { projectId: 'home', role: 'editor', ownerId: 'other', members: [] },
+        { projectId: 'team', role: 'editor', ownerId: 'other', members: [] },
+      ])
+      const [a] = await queueFiles(mine, [file('plan.txt', 'the plan')])
+      expect((await db.attachments.get(a))!.encrypted).toBe(true)
+      await mutate('project', 'team', { name: 'Team', position: 2, created_at: 1, deleted_at: null })
+      const theirs = await createTask({ title: 'Agenda', project_id: 'team' })
+      const [b] = await queueFiles(theirs, [file('agenda.txt', 'the agenda')])
+      expect((await db.attachments.get(b))!.encrypted).toBe(false)
+    } finally {
       forgetMemoryKeys()
     }
   })

@@ -11,8 +11,8 @@ import { db, getMeta, setMeta, type AttachmentBlob } from './db'
 import { mutateMany, type Change } from './ops'
 import { platform } from './platform'
 import { decryptFile, encryptFile } from './crypto'
-import { currentKey, isEnabled, publishEncryption } from './e2ee'
-import { currentUserId, membershipMap } from './sharing'
+import { currentKey, isEnabled, personalProjects, publishEncryption } from './e2ee'
+import { currentUserId } from './sharing'
 import { applyBatch } from './undo'
 import type { Attachment, AttachmentLimits } from './types'
 import { t } from './i18n'
@@ -226,7 +226,7 @@ async function encryptsTask(taskId: AttachParent, projectId?: string | null): Pr
   if (!(await isEnabled())) return false
   const note = parentNote(taskId)
   const project = projectId !== undefined ? projectId : note ? (await db.notes.get(note))?.project_id : (await db.tasks.get(taskId))?.project_id
-  return !project || !(await membershipMap()).has(project)
+  return (await personalProjects())(project)
 }
 
 async function pendingBytes(): Promise<number> {
@@ -430,12 +430,12 @@ export type FileMigrationMode = 'encrypt' | 'decrypt'
 /** Personal file attachments of this account still in the other form, oldest first. */
 async function filesToMigrate(mode: FileMigrationMode): Promise<Attachment[]> {
   const me = await currentUserId()
-  const memberships = await membershipMap()
+  const personal = await personalProjects()
   const rows = await db.attachments.filter((a) => !a.deleted_at && !a.url && a.author_id === me && a.encrypted !== (mode === 'encrypt')).toArray()
   const out: Attachment[] = []
   for (const a of rows) {
     const owner = a.note_id ? await db.notes.get(a.note_id) : await db.tasks.get(a.task_id)
-    if (owner && !owner.deleted_at && (!owner.project_id || !memberships.has(owner.project_id))) out.push(a)
+    if (owner && !owner.deleted_at && personal(owner.project_id)) out.push(a)
   }
   return out.sort((a, b) => a.created_at - b.created_at || (a.id < b.id ? -1 : 1))
 }

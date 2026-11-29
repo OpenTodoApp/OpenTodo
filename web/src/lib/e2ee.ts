@@ -56,6 +56,12 @@ const K_OLDER = 'e2ee.olderVersions'
 export const MAX_OLDER_VERSIONS = 200
 /** Set by the "both lost" path: undecryptable content is tombstoned on sight. */
 export const K_DISCARD = 'e2ee.discardUndecryptable'
+/**
+ * The projects this device keeps sealed (personal-stays-sealed D1): every
+ * project it held as personal while the account encrypts, and every project it
+ * sealed import content for. Local only; turning encryption off here forgets it.
+ */
+const K_SEALED = 'e2ee.sealedProjects'
 
 /** 5 failed unlock attempts within a minute delay the next one (design D5). */
 export const MAX_FAILURES = 5
@@ -168,6 +174,8 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
     else await storeKey(null)
   }
   await setMeta(K_ENABLED, enabled)
+  // Only the person's own choice to stop encrypting here returns projects to plaintext (personal-stays-sealed D3).
+  if (!enabled) await db.meta.delete(K_SEALED)
   if (record) {
     await setMeta(K_RECORD, record)
     await setMeta(K_RECORD_HW, { createdAt: record.createdAt ?? 0, version: record.version })
@@ -177,6 +185,42 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
   // Either the server has a record again or the user turned encryption off here.
   await db.meta.delete(K_MISSING)
   publishEncryption({ enabled, keyVersion: record?.version ?? 0, recordMissing: false })
+}
+
+/** The projects the device holds a membership for (the memberships table is keyed by project id). */
+async function sharedIds(): Promise<Set<string>> {
+  return new Set((await db.memberships.toCollection().primaryKeys()) as string[])
+}
+
+/** Add projects to the sealed list (personal-stays-sealed D1); writes only when it grows. */
+export async function keepSealed(ids: Iterable<string>): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const list = await getMeta<string[]>(K_SEALED, [])
+    const seen = new Set(list)
+    const add = [...ids].filter((id) => !seen.has(id) && seen.add(id))
+    if (add.length) await setMeta(K_SEALED, [...list, ...add])
+  })
+}
+
+/**
+ * Record every project this device holds as personal while the account
+ * encrypts (personal-stays-sealed D2). Runs before each upload, so the list is
+ * complete before any response that could carry a membership for one of them.
+ */
+export async function holdPersonalProjects(): Promise<void> {
+  if (!(await isEnabled())) return
+  const [shared, ids] = await Promise.all([sharedIds(), db.projects.toCollection().primaryKeys() as Promise<string[]>])
+  await keepSealed(ids.filter((id) => !shared.has(id)))
+}
+
+/**
+ * Whether a project's content is sealed for an encrypted account: no project
+ * (Inbox), a project this device keeps sealed, or one without a membership.
+ */
+export async function personalProjects(): Promise<(projectId: string | null | undefined) => boolean> {
+  const [shared, list] = await Promise.all([sharedIds(), getMeta<string[]>(K_SEALED, [])])
+  const sealed = new Set(list)
+  return (pid) => !pid || sealed.has(pid) || !shared.has(pid)
 }
 
 /** The server reported no key record while this device encrypts. */
