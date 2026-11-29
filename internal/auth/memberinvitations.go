@@ -71,8 +71,8 @@ const (
 	InviteDeclined
 	// InviteAddressed: the open invitation for the address was a placeholder
 	// and the address now names an account (it signed up, signed on, or
-	// confirmed its address since). The invitation now goes to that account
-	// and starts afresh, so the caller announces it as a new one (#2174).
+	// confirmed its address since). The invitation now goes to that account,
+	// keeping its dates, and the caller announces it as a new one (#2174).
 	InviteAddressed
 )
 
@@ -106,10 +106,11 @@ func (s *Service) InviteMember(ctx context.Context, kind, targetID, inviterID st
 		return inv, InviteDeclined, nil
 	case err == nil && !stored.Valid && inviteeID.Valid:
 		// Nobody was told about the placeholder: it becomes the account's
-		// invitation, with a fresh expiry, as if it were new.
-		inv.CreatedAt, inv.ExpiresAt = now.UnixMilli(), now.Add(MemberInvitationTTL).UnixMilli()
-		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ?, created_at = ?, expires_at = ? WHERE id = ?`,
-			role, inviterID, inviteeID, inv.CreatedAt, inv.ExpiresAt, inv.ID); err != nil {
+		// invitation and is announced. Its dates stay, exactly as for a
+		// refresh, so the pending list owners and admins see never shows that
+		// the address has gained an account (member-add-consent D2).
+		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ? WHERE id = ?`,
+			role, inviterID, inviteeID, inv.ID); err != nil {
 			return nil, 0, err
 		}
 		return inv, InviteAddressed, tx.Commit()

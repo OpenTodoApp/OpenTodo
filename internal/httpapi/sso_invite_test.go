@@ -122,6 +122,10 @@ func TestSSOAccountConfirmsAddressAndGetsInvitation(t *testing.T) {
 	if len(msgs) != 1 || msgs[0].To[0] != "nas@example.com" || !strings.Contains(mailBody(t, msgs[0]), testBaseURL+"/settings/account/invitations") {
 		t.Fatalf("invitation messages = %+v", msgs)
 	}
+	// The audit names the account for the invitation it now has.
+	if n := o.auditCount("name = 'member_invitation.created' AND target_id = ? AND details LIKE ?", member.userID(), "%"+mine[0]["id"].(string)+"%"); n != 1 {
+		t.Fatalf("created events naming the account = %d", n)
+	}
 	// Asking a third time only refreshes: no second notification or email.
 	resp, out = o.do("POST", project+"/members", map[string]any{"email": "nas@example.com", "role": "viewer"})
 	o.mustStatus(resp, 202, out)

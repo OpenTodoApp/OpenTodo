@@ -80,18 +80,23 @@ func (s *Server) inviteMember(w http.ResponseWriter, r *http.Request, kind, targ
 		s.internal(w, err)
 		return
 	}
-	if outcome == auth.InviteCreated {
-		s.audit.Record(ctx, audit.MemberInvitationCreated(inviter.ID, inv.InviteeID, inv.ID, kind, targetID, role))
-	}
-	// A placeholder that now names an account (#2174) is announced like a new
-	// invitation: the person was never told about it.
+	// A placeholder that now names an account (#2174) is recorded, with that
+	// account, and announced like a new invitation: the person was never told
+	// about it. The audit log is the server owner's only.
 	if outcome == auth.InviteCreated || outcome == auth.InviteAddressed {
+		s.audit.Record(ctx, audit.MemberInvitationCreated(inviter.ID, inv.InviteeID, inv.ID, kind, targetID, role))
 		if invitee != nil {
 			// The notification is one insert, in line so it exists before the
 			// invitee can answer; the email waits for the answer to be sent.
 			name, _ := s.invitationTargetName(ctx, inv.Kind, inv.TargetID)
+			// An addressed placeholder keeps its creation date (the inviter's
+			// view must not change); the invitee is told about it now.
+			at := inv.CreatedAt
+			if outcome == auth.InviteAddressed {
+				at = s.now().UnixMilli()
+			}
 			s.sync.EmitMemberInvited(ctx, notify.MemberInvited{RecipientID: invitee.ID, InvitationID: inv.ID, Target: inv.Kind, TargetID: inv.TargetID,
-				TargetName: name, InviterID: inviter.ID, InviterName: inviter.Name, Role: inv.Role, At: inv.CreatedAt})
+				TargetName: name, InviterID: inviter.ID, InviterName: inviter.Name, Role: inv.Role, At: at})
 			s.sync.NotifyMembership([]string{invitee.ID})
 			lang := mail.LangFrom(r.Header.Get("Accept-Language"))
 			bg := context.WithoutCancel(ctx)

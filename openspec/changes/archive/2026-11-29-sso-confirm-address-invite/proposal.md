@@ -9,7 +9,7 @@ A second gap made it worse: sharing again once the address names an account foun
 ## What Changes
 
 - An account whose email the sign-in provider manages can confirm its **current**, unconfirmed address through the existing mailed link (**Send a confirmation link** on the Profile card). It still cannot change the address.
-- Adding by email an address whose open invitation is a placeholder, when the address now names an account, turns the placeholder into that account's invitation with a fresh 14-day expiry and announces it like a new one: in the app and by email.
+- Adding by email an address whose open invitation is a placeholder, when the address now names an account, turns the placeholder into that account's invitation and announces it like a new one: in the app and by email. Its dates stay, so owners and admins see no difference from an address that still has no account.
 
 No new route, no new field, no new environment variable, nothing in the op log.
 
