@@ -114,6 +114,7 @@ export function createVoiceController<V extends VoiceView>(opts: {
     const mine = ++round
     const r = opts.round(scope, retried)
     let error: VoiceError | null = null
+    let ended = false
     set({ status: 'starting', message: null, announcement: '', ...r.starting })
     // The shell asks the phone before the page records, so the first tap shows Android's
     // prompt rather than a refusal about a browser address bar the app does not have.
@@ -121,7 +122,7 @@ export function createVoiceController<V extends VoiceView>(opts: {
       if (disposed || mine !== round) return
       if (!ok) return set({ status: 'idle', message: MESSAGES.denied, announcement: MESSAGES.denied })
       const cleanup = r.listen?.()
-      session = opts.recognize({
+      const s = opts.recognize({
         lang: r.lang,
         onActivity: r.onActivity,
         onStart: () => set({ status: 'listening', announcement: 'Listening' }),
@@ -131,6 +132,7 @@ export function createVoiceController<V extends VoiceView>(opts: {
         },
         onError: (kind, raw) => { error ??= { kind, raw } },
         onEnd: () => {
+          ended = true
           session = null
           cleanup?.()
           const quiet = r.end(error)
@@ -139,6 +141,8 @@ export function createVoiceController<V extends VoiceView>(opts: {
           set({ status: 'idle', message: failure ?? quiet, announcement: failure ?? 'Stopped' })
         },
       })
+      // A recogniser that could not start has already ended.
+      if (!ended) session = s
     })
   }
 

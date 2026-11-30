@@ -43,9 +43,10 @@ export const recording = (chunks: Blob[], rec: RecorderLike, type: string) => ne
 /**
  * Opens the microphone for a recorder. Without a recorder, or when the
  * microphone is refused or missing, the error arrives through `onError`
- * followed by `onEnd`.
+ * followed by `onEnd`. A stream that arrives after the session stopped is
+ * released at once.
  */
-export function openMicrophone(win: unknown, cb: Pick<RecognitionCallbacks, 'onError' | 'onEnd'>, onStream: (stream: MediaStream, Ctor: RecorderCtor) => void): void {
+export function openMicrophone(win: unknown, cb: Pick<RecognitionCallbacks, 'onError' | 'onEnd'>, stopped: () => boolean, onStream: (stream: MediaStream, Ctor: RecorderCtor) => void): void {
   const w = win as { MediaRecorder?: RecorderCtor; navigator?: Navigator }
   const Ctor = w.MediaRecorder
   const media = w.navigator?.mediaDevices
@@ -53,7 +54,10 @@ export function openMicrophone(win: unknown, cb: Pick<RecognitionCallbacks, 'onE
     cb.onError('unavailable', 'unsupported')
     return cb.onEnd()
   }
-  void media.getUserMedia({ audio: true }).then((s) => onStream(s, Ctor), (err: { name?: string }) => {
+  void media.getUserMedia({ audio: true }).then((s) => {
+    if (stopped()) s.getTracks().forEach((t) => t.stop())
+    else onStream(s, Ctor)
+  }, (err: { name?: string }) => {
     cb.onError(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable', err?.name ?? 'error')
     cb.onEnd()
   })
@@ -88,9 +92,8 @@ export function startServerRecognition(
       else if (!recorder) end()
     },
   }
-  openMicrophone(win, { onError: opts.onError, onEnd: end }, (s, Ctor) => {
+  openMicrophone(win, { onError: opts.onError, onEnd: end }, () => stopped, (s, Ctor) => {
     stream = s
-    if (stopped) return end()
     const type = recordingType(Ctor)
     const rec = new Ctor(s, type ? { mimeType: type } : undefined)
     recorder = rec

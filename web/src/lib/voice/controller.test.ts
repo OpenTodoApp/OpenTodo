@@ -73,12 +73,57 @@ describe('createVoiceController', () => {
   })
 
   it('no-speech stops quietly with the round’s own message', async () => {
-    const { c, ends, view } = setup({ round: { end: () => 'Notice' } })
+    const ends: unknown[] = []
+    const { c, view } = setup({ round: { end: (error) => { ends.push(error); return 'Notice' } } })
     c.start()
     await flush()
     FakeRecognition.last.fail('no-speech')
+    expect(ends).toEqual([{ kind: 'no-speech', raw: 'no-speech' }])
     expect(view()).toEqual({ status: 'idle', message: 'Notice', announcement: 'Stopped' })
-    expect(ends).toEqual([])
+  })
+
+  it('starts again after a recogniser that ended at once, and clears the old message', async () => {
+    let win: Record<string, unknown> = {}
+    const views: VoiceView[] = []
+    const c = createVoiceController<VoiceView>({
+      view: { status: 'idle', announcement: '', message: null },
+      update: (v) => views.push(v),
+      recognize: (o) => startRecognition(o, win),
+      allow: async () => true,
+      round: () => ({ onResult: () => {}, end: () => null }),
+    })
+    c.start()
+    await flush()
+    expect(views.at(-1)).toMatchObject({ status: 'idle', message: MESSAGES.unavailable })
+    win = fakeWindow()
+    c.start()
+    expect(views.at(-1)).toEqual({ status: 'starting', announcement: '', message: null })
+    await flush()
+    expect(FakeRecognition.instances).toHaveLength(1)
+    expect(views.at(-1)?.status).toBe('listening')
+    c.toggle()
+    expect(FakeRecognition.last.stopped).toBe(true)
+    expect(views.at(-1)?.status).toBe('idle')
+  })
+
+  it('is idle once disposed, even before a late engine ends', async () => {
+    const views: VoiceView[] = []
+    let onEnd: (() => void) | null = null
+    const c = createVoiceController<VoiceView>({
+      view: { status: 'idle', announcement: '', message: null },
+      update: (v) => views.push(v),
+      recognize: (o) => { onEnd = o.onEnd; queueMicrotask(() => o.onStart?.()); return { local: false, stop: () => {} } },
+      allow: async () => true,
+      round: () => ({ onResult: () => {}, end: () => null }),
+    })
+    c.start()
+    await flush()
+    expect(c.status).toBe('listening')
+    c.dispose()
+    expect(c.status).toBe('idle')
+    const n = views.length
+    onEnd!()
+    expect(views).toHaveLength(n)
   })
 
   it('runs the listen cleanup when the session ends, and a retried round starts again', async () => {

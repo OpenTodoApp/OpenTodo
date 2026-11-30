@@ -241,9 +241,8 @@ export function startServerPieces(
     cutTimer = setTimeout(cut, timing.pieceMs)
     rec.start()
   }
-  openMicrophone(win, { onError: opts.onError, onEnd: finish }, (s, Ctor) => {
+  openMicrophone(win, { onError: opts.onError, onEnd: finish }, () => stopped, (s, Ctor) => {
     stream = s
-    if (stopped) { finish(); return }
     levels = (meter ?? ((st) => audioMeter(win, st)))(s)
     record(Ctor, recordingType(Ctor))
     opts.onStart?.()
