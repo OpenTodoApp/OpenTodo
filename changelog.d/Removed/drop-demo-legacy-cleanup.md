@@ -1,0 +1,1 @@
+- **The demo server no longer looks for the shared accounts of the first demo version.** Every demo instance has deleted them already; one that skipped every sandbox release keeps them until its data directory is reset.
