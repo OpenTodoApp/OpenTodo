@@ -3,13 +3,14 @@
 // [ and ] outside text fields) to the previous and next day. A day without one
 // shows its draft, the filled template, and writes the note only at the first
 // change (D3): the key typed or the text pasted is applied once the editor opens.
-import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import type { ClipboardEvent, KeyboardEvent } from 'react'
 import { dailyDraft, dailyNoteId, dailyTemplateOf, dailyTitle, ensureDailyNote, shiftDay, type DailyDraft } from '../../lib/dailyNotes'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
 import { useNoteRow, useNoteRows } from '../../lib/noteRows'
 import { useMe } from '../../lib/sharing'
 import { useAction } from '../../lib/useAction'
+import { useLoaded } from '../../lib/useLoaded'
 import { IconButton, PageBody, PageHeader } from '../../ui'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
@@ -46,14 +47,9 @@ function useDaily(day: string) {
   const notes = useNoteRows()
   const id = me ? dailyNoteId(me, day) : null
   const note = useNoteRow(id)
-  const [draft, setDraft] = useState<DailyDraft | null>(null)
   const template = dailyTemplateOf(prefs, notes)
   const key = JSON.stringify(template)
-  useEffect(() => {
-    let live = true
-    void dailyDraft(day, template).then((d) => { if (live) setDraft(d) })
-    return () => { live = false }
-  }, [day, key]) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content
+  const { data: draft } = useLoaded<DailyDraft | null>(() => dailyDraft(day, template), [day, key], { initial: null }) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content
   const live = note && !note.deleted_at ? note : null
   return { id, note: live, loading: note === undefined, draft, prefs }
 }

@@ -14,7 +14,7 @@
 // and the tiles are not offered (D7).
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { readMethodMode } from '../lib/method/mode'
-import { type DragEvent, type KeyboardEvent, Suspense, useEffect, useRef, useState } from 'react'
+import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
@@ -36,6 +36,7 @@ import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
+import { useLoaded } from '../lib/useLoaded'
 import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
@@ -342,15 +343,10 @@ function usePrefsRow(): Partial<UserPrefs> | null {
  * on this device at once, else from the derivation, which loads on first use.
  */
 function useCustomValues(hex: string | undefined): CustomAccentValues | null {
-  const [got, setGot] = useState<{ hex: string; values: CustomAccentValues } | null>(null)
   const cached = cachedCustom(hex)
   const hasCached = !!cached
-  useEffect(() => {
-    if (!hex || hasCached) return
-    let live = true
-    deriveCustom(hex).then((values) => { if (live) setGot({ hex, values }) }, () => {})
-    return () => { live = false }
-  }, [hex, hasCached])
+  const { data: got } = useLoaded<{ hex: string; values: CustomAccentValues } | null>(
+    async () => (hex ? { hex, values: await deriveCustom(hex) } : null), [hex], { initial: null, when: !!hex && !hasCached })
   if (!hex) return null
   return cached ?? (got?.hex === hex ? got.values : null)
 }

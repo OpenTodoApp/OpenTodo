@@ -18,6 +18,7 @@ import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from
 import { itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
+import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
@@ -357,13 +358,7 @@ async function labelToggle(ids: readonly string[], labelId: string) {
 
 /** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
-  const [edges, setEdges] = useState<{ id: string; at: { first: boolean; last: boolean } | null } | null>(null)
-  useEffect(() => {
-    if (!id || !reorder) return
-    let live = true
-    void reorder.edges(id).then((at) => { if (live) setEdges({ id, at }) })
-    return () => { live = false }
-  }, [id, reorder])
+  const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
   return edges?.id === id && reorder ? edges.at : null
 }
 

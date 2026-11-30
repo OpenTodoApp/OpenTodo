@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog, Switch } from '../ui'
 import { ApiError } from '../lib/api'
 import { getProjectAgentAccess, setProjectAgentAccess, useAgentExclusions, useProjectName } from '../lib/agentAccess'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 
 /**
  * The "AI assistants" row of the share dialog (OpenSpec change
@@ -45,16 +46,11 @@ export function AgentAccessRow({ projectId, projectName, canChange }: {
   canChange: boolean
 }) {
   const cached = useAgentExclusions()
-  const [state, setState] = useState<{ kept_away: boolean; inherited_from: string | null } | null>(null)
+  const { data: state, setData: setState } = useLoaded<{ kept_away: boolean; inherited_from: string | null } | null>(() => getProjectAgentAccess(projectId), [projectId], { initial: null })
   const [asking, setAsking] = useState<boolean | null>(null)
   const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Changing this needs a connection.')) })
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
 
-  useEffect(() => {
-    let cancelled = false
-    getProjectAgentAccess(projectId).then((s) => { if (!cancelled) setState(s) }, () => undefined)
-    return () => { cancelled = true }
-  }, [projectId])
 
   const keptAway = state ? state.kept_away : cached.has(projectId)
   const parent = useProjectName(state?.inherited_from)
