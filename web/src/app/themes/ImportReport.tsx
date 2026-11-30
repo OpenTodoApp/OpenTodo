@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { t } from '../../lib/i18n'
 import type { ContrastFailure } from '../../lib/theme/check'
 import type { VsCodeReport } from '../../lib/theme/vscode'
-import { Button, Checkbox, Dialog, LazyContrastBadge as ContrastBadge, Notice } from '../../ui'
+import { Button, Checkbox, Dialog, DialogFooter, LazyContrastBadge as ContrastBadge, Notice } from '../../ui'
 import { tokenName } from './tokenNames'
 
 export interface ImportReportProps {
@@ -75,10 +75,10 @@ export function ImportReport({ report, failures, onCancel, onOpen }: ImportRepor
           </details>
         )}
         <p className="text-meta text-muted" role="note">{t('The licence is set to unknown. Check the theme\'s licence before you share this file.')}</p>
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button variant="primary" onClick={() => onOpen(fix && failing > 0)} data-vscode-open>{t('Open in the editor')}</Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )

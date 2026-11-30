@@ -107,11 +107,7 @@ func TestWriteTransactionsTakeTheLockUpFront(t *testing.T) {
 }
 
 func TestOptimizeRuns(t *testing.T) {
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	if err := Optimize(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}

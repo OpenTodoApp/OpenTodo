@@ -32,7 +32,7 @@ func TestImportedRulesReadBy10(t *testing.T) {
 			Date string `json:"date"`
 		}
 		_ = json.Unmarshal(task["due"], &due)
-		if rule := str(task, "recurrence"); rule != want {
+		if rule := task.String("recurrence"); rule != want {
 			t.Errorf("%s (due %s): %q, want %q", title, due.Date, rule, want)
 		} else if err := recurrence10.Check(rule, due.Date); err != nil {
 			t.Errorf("%s: %v", title, err)

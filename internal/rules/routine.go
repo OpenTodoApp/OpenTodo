@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -215,12 +216,8 @@ func (e *Engine) newRun(ctx context.Context, w *world, r *rule, key, runID strin
 			st.deadline = st.deadline.Add(AIStepTime)
 		}
 	})
-	for id, t := range w.tasks {
-		st.tasks[id] = t
-	}
-	for id, p := range w.projectRows {
-		st.projects[id] = p
-	}
+	maps.Copy(st.tasks, w.tasks)
+	maps.Copy(st.projects, w.projectRows)
 	st.caller = agenttools.Caller{UserID: w.uid, TokenID: Device(r.ID), TokenName: "routine", Scope: agenttools.ScopeRoutine, Encrypted: w.encrypted}
 	if e.Env != nil {
 		st.env = e.Env(ctx, w.uid)
@@ -432,12 +429,7 @@ func isList(t ruleval.Type) bool {
 }
 
 func acceptsType(def *ruleval.Input, t ruleval.Type) bool {
-	for _, a := range def.Accepts {
-		if a == t {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(def.Accepts, t)
 }
 
 // elements splits a list into single values.
@@ -561,21 +553,21 @@ func (st *runState) preview(v ruleval.Value) any {
 	case ruleval.TDate:
 		return v.Date
 	case ruleval.TTask:
-		return map[string]string{"id": v.ID, "title": str(st.tasks[v.ID], "title")}
+		return map[string]string{"id": v.ID, "title": st.tasks[v.ID].String("title")}
 	case ruleval.TTasks:
 		out := []map[string]string{}
 		for _, id := range v.IDs {
-			out = append(out, map[string]string{"id": id, "title": str(st.tasks[id], "title")})
+			out = append(out, map[string]string{"id": id, "title": st.tasks[id].String("title")})
 		}
 		return out
 	case ruleval.TProject:
-		return map[string]string{"id": v.ID, "name": str(st.projects[v.ID], "name")}
+		return map[string]string{"id": v.ID, "name": st.projects[v.ID].String("name")}
 	case ruleval.TNote:
-		return map[string]string{"id": v.ID, "title": str(st.note(v.ID), "title")}
+		return map[string]string{"id": v.ID, "title": st.note(v.ID).String("title")}
 	case ruleval.TNotes:
 		out := []map[string]string{}
 		for _, id := range v.IDs {
-			out = append(out, map[string]string{"id": id, "title": str(st.note(id), "title")})
+			out = append(out, map[string]string{"id": id, "title": st.note(id).String("title")})
 		}
 		return out
 	}
@@ -618,21 +610,21 @@ func (st *runState) render(v ruleval.Value) string {
 	case ruleval.TDate:
 		return v.Date
 	case ruleval.TTask:
-		return str(st.tasks[v.ID], "title")
+		return st.tasks[v.ID].String("title")
 	case ruleval.TTasks:
 		titles := make([]string, 0, len(v.IDs))
 		for _, id := range v.IDs {
-			titles = append(titles, str(st.tasks[id], "title"))
+			titles = append(titles, st.tasks[id].String("title"))
 		}
 		return strings.Join(titles, "\n")
 	case ruleval.TProject:
-		return str(st.projects[v.ID], "name")
+		return st.projects[v.ID].String("name")
 	case ruleval.TNote:
-		return str(st.note(v.ID), "title")
+		return st.note(v.ID).String("title")
 	case ruleval.TNotes:
 		titles := make([]string, 0, len(v.IDs))
 		for _, id := range v.IDs {
-			titles = append(titles, str(st.note(id), "title"))
+			titles = append(titles, st.note(id).String("title"))
 		}
 		return strings.Join(titles, "\n")
 	}

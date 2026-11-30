@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -254,9 +255,7 @@ func mergeChanges(cs agenttools.ChangeSet) []merged {
 			out = append(out, merged{entity: c.Entity, id: c.EntityID, patch: map[string]json.RawMessage{}})
 		}
 		out[i].create = out[i].create || c.Create
-		for f, v := range c.Patch {
-			out[i].patch[f] = v
-		}
+		maps.Copy(out[i].patch, c.Patch)
 	}
 	return out
 }

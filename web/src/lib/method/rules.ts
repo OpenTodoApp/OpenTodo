@@ -179,7 +179,7 @@ export class MethodRules {
   }
 }
 
-/** The working projects without a next action, in sidebar order (the review, the Loop home and the digest). */
+/** The working projects without a next action, in sidebar order (the review, the Loop home and the digest). @internal */
 export function withoutNextAction(input: MethodInput): Project[] {
   const rules = new MethodRules(input)
   return rules.working.filter((p) => rules.needsNextAction(p.id))

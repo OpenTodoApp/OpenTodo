@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -18,9 +19,10 @@ import (
 // version wrote still imports. The upgrade fixtures keep each minor version's
 // own export (internal/store/testdata/upgrade/<minor>/export.json, written by
 // scripts/release/upgrade-fixture.sh); each is imported into an empty account
-// and everything in it must arrive through the operation log. Comments are the
-// one exception data-import makes on purpose (a comment keeps its author, an
-// account of the exporting server): the import names them in its notes.
+// and everything in it must arrive through the operation log. Comments arrive
+// when the importing account wrote them (import-own-comments D1); the fixtures'
+// comments are another account's, so the preview counts them instead, and the
+// same file with its comments rewritten to the importing account brings them back.
 
 func TestReleasedExportsImport(t *testing.T) {
 	files, err := filepath.Glob("../store/testdata/upgrade/*/export.json")
@@ -53,8 +55,13 @@ func checkReleasedExport(t *testing.T, file string) {
 	if err != nil {
 		t.Fatalf("%s: preview: %v", file, err)
 	}
-	if n := liveIn(t, doc["comments"]); n > 0 && !slices.ContainsFunc(plan.Notes, func(s string) bool { return strings.Contains(s, fmt.Sprintf("%d comments are not imported", n)) }) {
+	if n := liveIn(t, doc["comments"]); n > 0 && !slices.ContainsFunc(plan.Notes, func(s string) bool {
+		return strings.HasSuffix(s, fmt.Sprintf(", %d by %s not imported", n, plural(n, "another person", "other people")))
+	}) {
 		t.Errorf("%s: the preview does not report the %d comments it leaves out: %v", file, n, plan.Notes)
+	}
+	if n := liveIn(t, doc["comments"]); n > 0 {
+		checkOwnComments(t, file, doc, n)
 	}
 	job := h.run(string(raw), Options{})
 	if job.Status != "done" {
@@ -92,6 +99,35 @@ func checkReleasedExport(t *testing.T, file string) {
 			if h.count(`SELECT COUNT(*) FROM ops WHERE entity = ? AND entity_id = ?`, entity, idOf(e)) == 0 {
 				t.Errorf("%s: %s %s has no ops", filepath.Dir(file), entity, idOf(e))
 			}
+		}
+	}
+}
+
+// checkOwnComments imports the export with its comments written by the
+// importing account: the n live comments arrive, with their ops.
+func checkOwnComments(t *testing.T, file string, doc map[string]json.RawMessage, n int) {
+	t.Helper()
+	h := newHarness(t)
+	var comments []map[string]any
+	if err := json.Unmarshal(doc["comments"], &comments); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range comments {
+		c["author_id"] = h.uid
+	}
+	own := maps.Clone(doc)
+	own["comments"], _ = json.Marshal(comments)
+	raw, _ := json.Marshal(own)
+	if job := h.run(string(raw), Options{}); job.Status != StatusDone {
+		t.Fatalf("%s: import with own comments %s: %+v", file, job.Status, job)
+	}
+	got := h.list("comment", false)
+	if len(got) != n {
+		t.Errorf("%s: %d own comments imported, the file has %d", filepath.Dir(file), len(got), n)
+	}
+	for _, c := range got {
+		if h.count(`SELECT COUNT(*) FROM ops WHERE entity = 'comment' AND entity_id = ?`, idOf(c)) == 0 {
+			t.Errorf("%s: comment %s has no ops", filepath.Dir(file), idOf(c))
 		}
 	}
 }

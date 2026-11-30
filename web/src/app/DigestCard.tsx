@@ -12,6 +12,7 @@ import { useDemo } from '../lib/demo'
 import type { EmailDigest, EmailDigestInput } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { isSimplifiedChineseTag, t, currentLocale, preferredLanguages } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { MAINTAINED } from '../locales'
 import { useSettingsPending } from './settingsPending'
@@ -166,10 +167,9 @@ export function DigestCard() {
   const demo = !!useDemo()
   const [state, setState] = useState<DigestState>({ kind: 'loading' })
   useSettingsPending(state.kind === 'loading')
-  const [busy, setBusy] = useState(false)
+  const { busy, error, run } = useAction({ describe: failure })
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState({ weekday: 5, hour: 7 })
-  const [error, setError] = useState<string | null>(null)
   const capture = { timeZone: browserTimeZone(), language: browserDigestLanguage() }
 
   useEffect(() => {
@@ -180,19 +180,11 @@ export function DigestCard() {
         : { kind: 'error', message: (err as ApiError).message }))
   }, [])
 
-  const save = async (patch: EmailDigestInput) => {
-    setBusy(true)
-    setError(null)
-    try {
-      const digest = await api.updateEmailDigest({ ...patch, timeZone: capture.timeZone, language: capture.language })
-      setState({ kind: 'ready', digest })
-      setEditing(false)
-    } catch (err) {
-      setError(failure(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const save = (patch: EmailDigestInput) => run(async () => {
+    const digest = await api.updateEmailDigest({ ...patch, timeZone: capture.timeZone, language: capture.language })
+    setState({ kind: 'ready', digest })
+    setEditing(false)
+  })
   const current = state.kind === 'ready' ? state.digest : null
   return (
     <DigestView state={state} demo={demo} busy={busy} editing={editing} draft={draft} capture={capture} error={error}

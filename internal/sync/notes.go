@@ -2,6 +2,7 @@ package sync
 
 import (
 	"encoding/json"
+	"maps"
 	"strconv"
 	"strings"
 )
@@ -31,9 +32,7 @@ func NoteToTask(note Entity, now int64, override map[string]json.RawMessage) (ta
 			task[f] = v
 		}
 	}
-	for f, v := range override {
-		task[f] = v
-	}
+	maps.Copy(task, override)
 	if _, ok := task["title"]; !ok {
 		task["title"] = json.RawMessage(`""`)
 	}

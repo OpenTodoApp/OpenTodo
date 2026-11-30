@@ -1,7 +1,9 @@
-import { Dialog } from '../ui'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { Button, Dialog } from '../ui'
+import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_LINK_URL, setReauthHandler } from '../lib/api'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
+import { rememberForResume, resumePage } from './reauthResume'
 
 // Step-up re-authentication (OpenSpec `mfa-totp`). Sensitive actions answer
 // `reauth_required` when the session has not proved its identity in the last
@@ -10,7 +12,8 @@ import { t } from '../lib/i18n'
 // is repeated once by the client. When single sign-on is on, the dialog also
 // offers the provider: an account that signs in only with it has no password
 // to type, and completing the provider flow again re-authenticates the session
-// (credential-freshness). That leaves the page, so the action is repeated by hand.
+// (credential-freshness). That leaves the page: the provider returns to the
+// Settings page it started on, where a resumable action runs again (reauthResume).
 
 export interface ReauthDialogViewProps {
   mode: 'password' | 'code'
@@ -46,20 +49,32 @@ export function ReauthDialogView(p: ReauthDialogViewProps) {
           )}
           {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <button className="ui-btn ui-btn--primary ui-btn--md" disabled={p.busy}>{p.busy ? t('Checking…') : t('Continue')}</button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={p.onCancel}>{t('Cancel')}</button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm ms-auto text-meta" onClick={() => p.onMode(p.mode === 'password' ? 'code' : 'password')}>
+            <Button variant="primary" type="submit" disabled={p.busy}>{p.busy ? t('Checking…') : t('Continue')}</Button>
+            <Button variant="ghost" onClick={p.onCancel}>{t('Cancel')}</Button>
+            <Button variant="ghost" size="sm" className="ms-auto text-meta" onClick={() => p.onMode(p.mode === 'password' ? 'code' : 'password')}>
               {p.mode === 'password' ? t('Use an app code instead') : t('Use my password instead')}
-            </button>
+            </Button>
           </div>
         </form>
         {p.provider && (
           <p className="mt-3 text-meta text-muted">
-            <a className="text-accent underline" href={OIDC_LINK_URL}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
+            <a className="text-accent underline" href={ssoReauthUrl(resumePage())} onClick={chooseProvider}>{t('Confirm with {provider} instead', { provider: p.provider })}</a>
           </p>
         )}
     </Dialog>
   )
+}
+
+/** The provider flow, asked to come back to `page` when an action there resumes (sso-reauth-resume). */
+export function ssoReauthUrl(page: string | null): string {
+  return page ? `${OIDC_LINK_URL}&return=${encodeURIComponent(page)}` : OIDC_LINK_URL
+}
+
+/** Remembers the running action; when it cannot, the flow returns to the Security page instead. */
+function chooseProvider(e: MouseEvent<HTMLAnchorElement>) {
+  if (rememberForResume() || e.currentTarget.getAttribute('href') === OIDC_LINK_URL) return
+  e.preventDefault()
+  location.assign(OIDC_LINK_URL)
 }
 
 export function reauthMessage(err: unknown): string {
@@ -83,8 +98,7 @@ export function ReauthHost() {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<'password' | 'code'>('password')
   const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: reauthMessage })
   const [provider, setProvider] = useState<string | undefined>(undefined)
   const resolver = useRef<((ok: boolean) => void) | null>(null)
 
@@ -95,7 +109,7 @@ export function ReauthHost() {
     setOpen(true)
     // Best effort: without the status the dialog offers password and code only.
     api.authStatus().then((st) => setProvider(st.oidc?.enabled ? st.oidc.displayName || 'SSO' : undefined), () => setProvider(undefined))
-  })), [])
+  })), [setError])
 
   function finish(ok: boolean) {
     setOpen(false)
@@ -104,18 +118,10 @@ export function ReauthHost() {
     resolver.current = null
   }
 
-  async function submit() {
-    setBusy(true)
-    setError(null)
-    try {
-      await api.reauth(mode === 'password' ? { password: value } : { code: value })
-      finish(true)
-    } catch (err) {
-      setError(reauthMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const submit = () => run(async () => {
+    await api.reauth(mode === 'password' ? { password: value } : { code: value })
+    finish(true)
+  })
 
   if (!open) return null
   return (

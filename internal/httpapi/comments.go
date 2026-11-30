@@ -135,22 +135,8 @@ func (s *Server) handleCreateComment(w http.ResponseWriter, r *http.Request) {
 	s.writeComment(w, r, id, body, http.StatusCreated)
 }
 
-// existingComment loads a live comment the caller can see, answering 404 otherwise.
-func (s *Server) existingComment(w http.ResponseWriter, r *http.Request) (opsync.Entity, bool) {
-	c, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, "comment", r.PathValue("id"))
-	if err != nil {
-		s.internal(w, err)
-		return nil, false
-	}
-	if c == nil || c.Deleted() {
-		writeError(w, http.StatusNotFound, "not_found", "comment not found")
-		return nil, false
-	}
-	return c, true
-}
-
 func (s *Server) handlePatchComment(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.existingComment(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "comment", "comment not found"); !ok {
 		return
 	}
 	in, msg := readCommentInput(r, false)
@@ -174,7 +160,7 @@ func (s *Server) handlePatchComment(w http.ResponseWriter, r *http.Request) {
 // handlePutReactions replaces the caller's reactions on a comment with
 // {reactions: [names]} (editor-everywhere D8): an empty list removes them.
 func (s *Server) handlePutReactions(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.existingComment(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "comment", "comment not found"); !ok {
 		return
 	}
 	var in struct {
@@ -204,7 +190,7 @@ func (s *Server) handlePutReactions(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteComment(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.existingComment(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "comment", "comment not found"); !ok {
 		return
 	}
 	body := map[string]json.RawMessage{"deleted_at": json.RawMessage(strconv.FormatInt(s.now().UnixMilli(), 10))}
@@ -251,21 +237,6 @@ type apiEvent struct {
 	ProjectName string `json:"projectName,omitempty"`
 }
 
-// activityLimit reads the optional limit parameter of the activity routes; ok
-// is false after it wrote the 400.
-func activityLimit(w http.ResponseWriter, r *http.Request) (int, bool) {
-	v := r.URL.Query().Get("limit")
-	if v == "" {
-		return ActivityPageSize, true
-	}
-	n, err := strconv.Atoi(v)
-	if err != nil || n < 1 || n > ActivityMaxPageSize {
-		writeError(w, http.StatusBadRequest, "invalid_input", "limit must be an integer from 1 to "+strconv.Itoa(ActivityMaxPageSize))
-		return 0, false
-	}
-	return n, true
-}
-
 func toActivityOps(ops []opsync.Op) []activity.Op {
 	in := make([]activity.Op, len(ops))
 	for i, o := range ops {
@@ -308,7 +279,7 @@ func (s *Server) activityHandler(entity string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		uid := userFrom(ctx).ID
-		limit, ok := activityLimit(w, r)
+		limit, ok := queryLimit(w, r, ActivityPageSize, ActivityMaxPageSize)
 		if !ok {
 			return
 		}

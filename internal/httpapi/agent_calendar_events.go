@@ -94,8 +94,7 @@ func (e calendarEventEditor) Update(ctx context.Context, c agenttools.Caller, u 
 	}
 	res, err := e.s.calsync.EditEvent(ctx, calsync.EditRequest{UserID: c.UserID, ConnID: u.ConnectionID, EventID: u.EventID, Rev: u.Rev, Edit: edit,
 		Assistant: &calsync.Assistant{TokenID: c.TokenID, TokenName: c.TokenName}})
-	var ee *calsync.EventError
-	if errors.As(err, &ee) {
+	if ee, ok := errors.AsType[*calsync.EventError](err); ok {
 		return agenttools.EventItem{}, &agenttools.ToolError{Code: ee.Code, Message: eventText(ee)}
 	}
 	if err != nil {

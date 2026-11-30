@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, FileReadError, NetworkError } from './api'
+import { api, ApiError, FileReadError } from './api'
+import { NetworkError } from './http'
 
 type Call = { url: string; init: RequestInit }
 let calls: Call[]

@@ -207,12 +207,7 @@ func never(Row) bool { return false }
 func MentionsState(n *Node) bool {
 	switch n.Kind {
 	case KindOr, KindAnd:
-		for _, x := range n.Items {
-			if MentionsState(x) {
-				return true
-			}
-		}
-		return false
+		return slices.ContainsFunc(n.Items, MentionsState)
 	case KindNot:
 		return MentionsState(n.Item)
 	case KindKeyword:
@@ -250,10 +245,8 @@ type compiler struct {
 }
 
 func (k *compiler) warn(msg string) {
-	for _, w := range k.warnings {
-		if w == msg {
-			return
-		}
+	if slices.Contains(k.warnings, msg) {
+		return
 	}
 	k.warnings = append(k.warnings, msg)
 }
@@ -446,10 +439,8 @@ func listOf(raw json.RawMessage) []string {
 
 func anyIn(list, ids []string) bool {
 	for _, a := range list {
-		for _, b := range ids {
-			if a == b {
-				return true
-			}
+		if slices.Contains(ids, a) {
+			return true
 		}
 	}
 	return false

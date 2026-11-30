@@ -8,6 +8,7 @@ export function onTestTeardown(fn: () => unknown): void {
   hooks.add(fn)
 }
 
+/** @internal */
 export async function runTestTeardown(): Promise<void> {
   for (const fn of hooks) await fn()
 }

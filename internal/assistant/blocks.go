@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -241,12 +242,7 @@ func displayOffered(name string, skill *agenttools.Skill, view string) bool {
 	if skill == nil {
 		return isDisplay(name)
 	}
-	for _, n := range append(append(skillDisplay[skill.ID], viewDisplay[view]...), alwaysDisplay...) {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(append(append(skillDisplay[skill.ID], viewDisplay[view]...), alwaysDisplay...), name)
 }
 
 // SkillDisplayTools lists a skill's display tools (the device manifest).

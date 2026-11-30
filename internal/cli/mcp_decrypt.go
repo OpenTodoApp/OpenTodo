@@ -280,7 +280,7 @@ func (d *decrypter) row(ctx context.Context, entity, id string) map[string]json.
 			}
 		case "time_entry":
 			cursor := ""
-			for page := 0; page < 50; page++ {
+			for range 50 {
 				var out struct {
 					Entries    []map[string]json.RawMessage `json:"entries"`
 					NextCursor string                       `json:"nextCursor"`
@@ -475,7 +475,7 @@ func (d *decrypter) fix(ctx context.Context, obj, u map[string]any, key string) 
 		if opts, ok := u["options"].([]any); ok && len(opts) == 1 && isPlaceholder(opts[0]) {
 			if pt, ok := d.open(ctx, "field", id, "options"); ok {
 				var list []any
-				for _, l := range strings.Split(pt, "\n") {
+				for l := range strings.SplitSeq(pt, "\n") {
 					if l = strings.TrimSpace(l); l != "" {
 						list = append(list, l)
 					}

@@ -153,8 +153,7 @@ func TestThingsOpenerTruncatedFile(t *testing.T) {
 	}
 	tmp := t.TempDir()
 	_, err = parseWith(t, data[:4096], func(o *Options) { o.tempDir = tmp })
-	var fe *FileError
-	if !errors.As(err, &fe) {
+	if _, ok := errors.AsType[*FileError](err); !ok {
 		t.Fatalf("truncated database: want a FileError, got %v", err)
 	}
 	if left, _ := os.ReadDir(tmp); len(left) != 0 {

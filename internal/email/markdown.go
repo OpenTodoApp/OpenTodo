@@ -4,18 +4,19 @@ package email
 // becomes the Markdown subset the notes editor renders (web/src/lib/richtext.ts:
 // headings, **bold**, _italic_, ~~strike~~, [text](url), - and 1. lists, a
 // newline as a line break), so a newsletter keeps its structure and its long
-// tracking links hide behind their text. It is plain string scanning: nothing in
-// the HTML is fetched or run, and only http(s) links survive.
+// tracking links hide behind their text. The golang.org/x/net/html tokenizer
+// reads the tags: nothing in the HTML is fetched or run, and only http(s) links
+// survive.
 
 import (
-	"html"
 	"net/url"
 	"regexp"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 var (
-	reAttr = regexp.MustCompile(`([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?`)
 	// Styles that hide an element: the preview text and spacers of newsletters.
 	reHiddenStyle = regexp.MustCompile(`(?i)display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|max-height\s*:\s*0(?:px)?\s*(?:;|$|!)`)
 	// Characters that render as nothing: the filler newsletters put after their preview text.
@@ -25,14 +26,20 @@ var (
 	// A line the notes would read as a heading or a list item.
 	reBlockStart = regexp.MustCompile(`^(?:#|[-+] )`)
 	reOrdered    = regexp.MustCompile(`^(\d{1,9})([.)] )`)
-	// Elements whose content is never text.
-	dropped = map[string]bool{"script": true, "style": true, "head": true, "title": true, "noscript": true, "template": true, "svg": true, "object": true, "iframe": true, "select": true, "textarea": true}
+	// Elements whose text a browser shows as written, tags and entities included.
+	rawText = map[string]bool{"xmp": true, "plaintext": true}
 	void    = map[string]bool{"area": true, "base": true, "br": true, "col": true, "embed": true, "hr": true, "img": true, "input": true, "link": true, "meta": true, "source": true, "track": true, "wbr": true}
 	// Blocks that end a line (div, rows) or a paragraph (the rest).
 	lineBlocks = map[string]bool{"div": true, "tr": true, "dt": true, "dd": true, "center": true}
 	paraBlocks = map[string]bool{"p": true, "table": true, "blockquote": true, "pre": true, "section": true, "article": true, "header": true, "footer": true, "main": true, "aside": true, "nav": true, "hr": true, "dl": true, "figure": true, "address": true, "form": true}
 	inlineMark = map[string]string{"b": "**", "strong": "**", "i": "_", "em": "_", "s": "~~", "strike": "~~", "del": "~~"}
 )
+
+// Dropped are the elements whose content is never shown as text: email and the
+// Microsoft To Do import (internal/importer) leave them out with their content.
+var Dropped = map[string]bool{"script": true, "style": true, "head": true, "title": true, "template": true,
+	"noscript": true, "noembed": true, "noframes": true, "iframe": true, "object": true, "svg": true,
+	"select": true, "textarea": true}
 
 // maxHrefLen drops links longer than this (their text stays).
 const maxHrefLen = 2048
@@ -67,99 +74,71 @@ type mdWriter struct {
 // HTMLToMarkdown turns an HTML mail body into notes Markdown.
 func HTMLToMarkdown(s string) string {
 	w := &mdWriter{spans: []*mdSpan{{}}}
-	quotes := true
-	for i := 0; i < len(s); {
-		lt := strings.IndexByte(s[i:], '<')
-		if lt < 0 {
-			w.text(s[i:])
-			break
-		}
-		w.text(s[i : i+lt])
-		i += lt
-		if strings.HasPrefix(s[i:], "<!--") {
-			end := strings.Index(s[i+4:], "-->")
-			if end < 0 {
-				break
+	z := html.NewTokenizer(strings.NewReader(s))
+	skip, skipped := 0, "" // depth inside a dropped or hidden element, and its name
+	raw := false           // the next text is the content of xmp or plaintext
+	for {
+		tt := z.Next()
+		switch tt {
+		case html.ErrorToken:
+			if skip == 0 {
+				w.text(string(z.Raw())) // a tag the end of the body cut off stays as text
 			}
-			i += 4 + end + 3
-			continue
-		}
-		if i+1 >= len(s) || !(isLetter(s[i+1]) || s[i+1] == '/' || s[i+1] == '!' || s[i+1] == '?') {
-			w.text("<")
-			i++
-			continue
-		}
-		end := -1
-		if quotes {
-			end = tagEnd(s, i)
-		}
-		if end < 0 {
-			// A quote that never closes made the scan reach the end. Scanning
-			// with quotes again from every later '<' would be quadratic (a
-			// hostile message of "<a" pairs takes hours), so from here on a tag
-			// ends at the next '>' whatever the quotes, as in a browser that
-			// gave up on the attribute.
-			quotes = false
-			end = strings.IndexByte(s[i:], '>')
-			if end < 0 {
-				w.text(s[i:]) // no tag can end any more: the rest is text
-				break
+			for len(w.spans) > 1 {
+				w.closeSpan()
 			}
-			end += i
+			w.line()
+			return normalizeText(w.out.String())
+		case html.TextToken:
+			if skip == 0 && raw {
+				w.write(string(z.Raw()))
+			} else if skip == 0 {
+				w.text(string(z.Raw()))
+			}
+			continue
+		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
+		default:
+			continue // comments and doctypes
 		}
-		name, attrs, closing := parseTag(s[i+1 : end])
-		i = end + 1
-		if closing {
+		name, attrs := tag(z)
+		raw = false
+		switch {
+		case skip > 0:
+			if name == skipped && tt == html.EndTagToken {
+				skip--
+			} else if name == skipped && tt == html.StartTagToken {
+				skip++
+			}
+		case tt == html.EndTagToken:
 			w.end(name)
-			continue
+		case Dropped[name] || (!void[name] && hidden(attrs)):
+			skip, skipped = 1, name
+		default:
+			raw = rawText[name] && tt == html.StartTagToken
+			w.start(name, attrs)
 		}
-		if dropped[name] || (!void[name] && hidden(attrs)) {
-			i = skipElement(s, i, name)
-			continue
-		}
-		w.start(name, attrs)
 	}
-	for len(w.spans) > 1 {
-		w.closeSpan()
-	}
-	w.line()
-	return normalizeText(w.out.String())
 }
 
-func isLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
-
-// tagEnd is the index of the '>' closing the tag at i, outside quoted attribute values.
-func tagEnd(s string, i int) int {
-	var quote byte
-	for j := i + 1; j < len(s); j++ {
-		switch c := s[j]; {
-		case quote != 0:
-			if c == quote {
-				quote = 0
-			}
-		case c == '"' || c == '\'':
-			quote = c
-		case c == '>':
-			return j
+// tag is the current tag's lower-case name, cut at its first character that is
+// not a letter, digit, '-' or ':' (so "<b<i>" is a "b"), and its attributes
+// with their values unescaped.
+func tag(z *html.Tokenizer) (string, map[string]string) {
+	n, more := z.TagName()
+	if i := strings.IndexFunc(string(n), func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-' || r == ':')
+	}); i >= 0 {
+		n = n[:i]
+	}
+	attrs := map[string]string{}
+	for more {
+		var k, v []byte
+		k, v, more = z.TagAttr()
+		if _, seen := attrs[string(k)]; !seen { // a repeated attribute keeps its first value
+			attrs[string(k)] = string(v)
 		}
 	}
-	return -1
-}
-
-func parseTag(t string) (name string, attrs map[string]string, closing bool) {
-	t = strings.TrimSpace(t)
-	if strings.HasPrefix(t, "/") {
-		closing, t = true, t[1:]
-	}
-	n := 0
-	for n < len(t) && (isLetter(t[n]) || t[n] >= '0' && t[n] <= '9' || t[n] == '-' || t[n] == ':') {
-		n++
-	}
-	name, attrs = strings.ToLower(t[:n]), map[string]string{}
-	for _, m := range reAttr.FindAllStringSubmatch(t[n:], -1) {
-		attrs[strings.ToLower(m[1])] = html.UnescapeString(m[2] + m[3] + m[4])
-	}
-	return name, attrs, closing
+	return string(n), attrs
 }
 
 func hidden(attrs map[string]string) bool {
@@ -169,40 +148,17 @@ func hidden(attrs map[string]string) bool {
 	return reHiddenStyle.MatchString(attrs["style"])
 }
 
-// skipElement returns the index after the end tag that closes the element named
-// name whose start tag ended just before i (nesting of the same name counted).
-func skipElement(s string, i int, name string) int {
-	depth := 1
-	for depth > 0 {
-		next := strings.IndexByte(s[i:], '<')
-		if next < 0 {
-			return len(s)
-		}
-		i += next
-		end := tagEnd(s, i)
-		if end < 0 {
-			return len(s)
-		}
-		if n, _, closing := parseTag(s[i+1 : end]); n == name {
-			if closing {
-				depth--
-			} else if !strings.HasSuffix(strings.TrimSpace(s[i+1:end]), "/") {
-				depth++
-			}
-		}
-		i = end + 1
-	}
-	return i
-}
-
 func (w *mdWriter) top() *mdSpan { return w.spans[len(w.spans)-1] }
 
-// text appends decoded, escaped text to the open span.
-func (w *mdWriter) text(raw string) {
-	if raw == "" {
+// text appends the text of raw, its entities decoded, to the open span.
+func (w *mdWriter) text(raw string) { w.write(html.UnescapeString(raw)) }
+
+// write appends t, escaped, to the open span.
+func (w *mdWriter) write(t string) {
+	if t == "" {
 		return
 	}
-	t := invisible.Replace(html.UnescapeString(raw))
+	t = invisible.Replace(t)
 	if w.pre > 0 {
 		for i, l := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n") {
 			if i > 0 {

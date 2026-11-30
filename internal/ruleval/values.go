@@ -791,7 +791,7 @@ func CheckNoteTrigger(t Trigger, condition json.RawMessage, hasSteps bool) error
 	if !t.IsNote() {
 		return nil
 	}
-	if len(condition) > 0 && !isNull(condition) {
+	if len(condition) > 0 && !isNullIgnoringSpace(condition) {
 		var m map[string]json.RawMessage
 		if json.Unmarshal(condition, &m) == nil {
 			keys := make([]string, 0, len(m))

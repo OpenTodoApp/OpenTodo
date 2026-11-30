@@ -57,7 +57,7 @@ import { LANE_REGION_MAX, useCompactLane } from './calendar/laneFold'
 // The re-plan bar and sheet load only when someone re-plans (replan-the-day).
 const ReplanPreview = lazy(() => import('./calendar/ReplanPreview'))
 // Span bars load when a span is on screen (multi-day-tasks).
-const SpanBand = lazy(() => import('./calendar/SpanBand'))
+const SpanBand = lazy(() => import('./calendar/SpanBand').then((m) => ({ default: m.SpanBand })))
 
 /** Live preferences of this device (Dexie meta, never synced); MonthView and the settings read them too. */
 export { useGridPrefs }

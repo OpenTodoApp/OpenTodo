@@ -124,8 +124,7 @@ func (s *Server) handleRoutineDraft(w http.ResponseWriter, r *http.Request) {
 
 // draftError is the status, code and message of a draft turn that failed.
 func (s *Server) draftError(err error, own bool) (int, string, string) {
-	var re *assistant.RoutineError
-	if errors.As(err, &re) {
+	if re, ok := errors.AsType[*assistant.RoutineError](err); ok {
 		return http.StatusUnprocessableEntity, re.Code, re.Msg
 	}
 	if _, ok := assistant.AsProviderError(err); ok || errors.Is(err, context.DeadlineExceeded) {

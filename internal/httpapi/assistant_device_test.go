@@ -30,7 +30,7 @@ func pageCSP(e *env) string {
 }
 
 func connectSrc(csp string) string {
-	for _, part := range strings.Split(csp, ";") {
+	for part := range strings.SplitSeq(csp, ";") {
 		if v, ok := strings.CutPrefix(strings.TrimSpace(part), "connect-src "); ok {
 			return v
 		}

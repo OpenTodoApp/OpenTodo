@@ -26,7 +26,7 @@ func TestLimitsSurviveRestart(t *testing.T) {
 	if code, out := c.do("POST", "/api/v1/auth/register", creds); code != http.StatusCreated {
 		t.Fatalf("register: %d %v", code, out)
 	}
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if code, out := newClient(t, srv.URL).do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "wrong password!"}); code != http.StatusUnauthorized {
 			t.Fatalf("failure %d: %d %v", i+1, code, out)
 		}

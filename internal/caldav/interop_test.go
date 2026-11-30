@@ -161,7 +161,7 @@ func TestMitraFixtures(t *testing.T) {
 }
 
 func TestAlarmEncode(t *testing.T) {
-	due := &Due{Date: "2026-10-13", Time: strp("09:30")}
+	due := &Due{Date: "2026-10-13", Time: new("09:30")}
 	out := string(Encode(Task{UID: "u", Title: "Call", Priority: 4, Due: due, Reminders: []Reminder{
 		{ID: "r1", Kind: "relative", Offset: -30},
 		{ID: "r2", Kind: "absolute", FireAt: 1_791_828_000_000}, // 2026-10-12 18:00 UTC

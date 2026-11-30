@@ -149,7 +149,7 @@ func TestRelayErrors(t *testing.T) {
 func TestRelayMinuteLimitAndQueue(t *testing.T) {
 	h := NewHub()
 	h.mu.Lock()
-	for i := 0; i < MaxPerMinute; i++ {
+	for i := range MaxPerMinute {
 		if err := h.admit("u1"); err != nil {
 			t.Fatalf("call %d: %v", i, err)
 		}
@@ -164,7 +164,7 @@ func TestRelayMinuteLimitAndQueue(t *testing.T) {
 	h2 := NewHub()
 	h2.mu.Lock()
 	defer h2.mu.Unlock()
-	for i := 0; i < MaxQueued; i++ {
+	for range MaxQueued {
 		_ = h2.admit("u2")
 	}
 	if err := h2.admit("u2"); !errors.As(err, &re) || re.Code != CodeBusy {
@@ -182,7 +182,7 @@ func TestRelayStreamsReplaceAndCap(t *testing.T) {
 		t.Fatal("same device's old stream stays open")
 	}
 	var streams []*Stream
-	for i := 0; i < MaxStreamsPerAccount+1; i++ {
+	for i := range MaxStreamsPerAccount + 1 {
 		s, _ := h.Open("u1", "d"+string(rune('a'+i)), "s", newFakeDevice(t).pub())
 		streams = append(streams, s)
 	}

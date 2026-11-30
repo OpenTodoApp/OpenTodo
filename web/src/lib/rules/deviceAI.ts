@@ -14,8 +14,6 @@ import { manifest } from '../assistantDevice/manifest'
 import { getDeviceSetup } from '../assistantDevice/settings'
 import type { RunBlock } from './run/types'
 
-export const ROUTINE_SYSTEM = manifest.routine.system
-
 export const UNTRUSTED_NOTE = manifest.untrusted_note
 
 export const MAX_ROUTINE_LINES = 500

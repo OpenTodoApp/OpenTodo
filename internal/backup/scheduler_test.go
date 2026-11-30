@@ -171,7 +171,7 @@ func TestRetentionAppliedAfterRun(t *testing.T) {
 	set.Retention.KeepLast = 3
 	e.svc.SaveSettings(ctx, set, SecretUpdate{})
 	var last Run
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		e.clock.Advance(24 * time.Hour)
 		r, err := e.svc.RunNow(ctx, KindManual)
 		if err != nil || r.Status != StatusSucceeded || r.Error != "" {

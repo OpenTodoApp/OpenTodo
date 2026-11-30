@@ -77,7 +77,7 @@ func (f *sharingFixture) field(user, entity, id, field string) string {
 func (f *sharingFixture) pullAll(user, device string, cursor int64) ([]Op, int64) {
 	f.t.Helper()
 	var all []Op
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		ops, next, more, err := f.s.Pull(f.ctx, user, cursor, device, 3)
 		if err != nil {
 			f.t.Fatal(err)
@@ -378,7 +378,7 @@ func TestNewMemberReplaysHistoryBehindCursor(t *testing.T) {
 	t.Parallel()
 	f := newSharing(t)
 	// Bob's two devices are already up to date with his own data.
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		f.apply("bob", "B", f.op("task", fmt.Sprintf("b%d", i), "title", `"mine"`))
 	}
 	_, c1 := f.pullAll("bob", "B1", 0)
@@ -461,7 +461,7 @@ func TestDowngradeWhileOfflineIsDeterministic(t *testing.T) {
 	f.add("alice", "carol", RoleAdmin)
 	// Bob edits five tasks offline (queued ops carry timestamps from before the downgrade).
 	var queued []Op
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		id := fmt.Sprintf("q%d", i)
 		f.apply("alice", "A", f.op("task", id, "title", `"orig"`), f.op("task", id, "project_id", `"p"`))
 		queued = append(queued, f.op("task", id, "title", `"bob offline"`))

@@ -8,7 +8,7 @@ import { useDatabase } from '../../lib/db'
 import { readHapticsPref } from '../../lib/haptics'
 import { mutate, resetDeviceId } from '../../lib/ops'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
-import { resetHaptics } from '../motion'
+import { resetHaptics } from '../../lib/haptics'
 import { holdSelect } from './RowSwipe'
 
 let n = 0

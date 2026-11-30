@@ -68,7 +68,7 @@ func hotp(newHash func() hash.Hash, key []byte, counter int64, digits int) strin
 	off := sum[len(sum)-1] & 0x0f
 	bin := (uint32(sum[off])&0x7f)<<24 | uint32(sum[off+1])<<16 | uint32(sum[off+2])<<8 | uint32(sum[off+3])
 	mod := uint32(1)
-	for i := 0; i < digits; i++ {
+	for range digits {
 		mod *= 10
 	}
 	return fmt.Sprintf("%0*d", digits, bin%mod)

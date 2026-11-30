@@ -15,8 +15,8 @@ func TestMapsConfig(t *testing.T) {
 		err  string
 	}{
 		{name: "unset"},
-		{name: "on", env: map[string]string{"OPENTODO_MAPS": "on"}, on: ptr(true)},
-		{name: "off", env: map[string]string{"OPENTODO_MAPS": "OFF"}, on: ptr(false)},
+		{name: "on", env: map[string]string{"OPENTODO_MAPS": "on"}, on: new(true)},
+		{name: "off", env: map[string]string{"OPENTODO_MAPS": "OFF"}, on: new(false)},
 		{name: "invalid", env: map[string]string{"OPENTODO_MAPS": "sometimes"}, err: "OPENTODO_MAPS"},
 		{name: "tiles url", env: map[string]string{"OPENTODO_MAPS_TILES_URL": "https://tiles.example.com/styles/liberty"}},
 		{name: "bad tiles url", env: map[string]string{"OPENTODO_MAPS_TILES_URL": "ftp://x"}, err: "OPENTODO_MAPS_TILES_URL"},

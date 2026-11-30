@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -56,9 +57,7 @@ func planningProps() map[string]any {
 
 // addPlanningProps merges the five fields into a tool's item properties.
 func addPlanningProps(props map[string]any) map[string]any {
-	for k, v := range planningProps() {
-		props[k] = v
-	}
+	maps.Copy(props, planningProps())
 	return props
 }
 
@@ -113,9 +112,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 				return argErr(p + "day_part: must be morning, afternoon, evening or null")
 			}
 		}
-		for f, val := range daypart.Fields(part) {
-			patch[f] = val
-		}
+		maps.Copy(patch, daypart.Fields(part))
 	}
 	// The energy (OpenSpec change task-energy): a level, or null or "" for none.
 	if v, ok := it["energy"]; ok {
@@ -267,7 +264,7 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 					missing = append(missing, id)
 					continue
 				}
-				proj = rawStr(t, "project_id")
+				proj = t.String("project_id")
 			}
 			if snap.scopeKey(proj) != snap.scopeKey(e.project) {
 				return argErr(fmt.Sprintf("%sblocked_by: task %s is in a project shared differently; a task can only wait for tasks of the same sharing", e.prefix, id))
@@ -297,9 +294,9 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 		}
 		// Planned edits earlier in the turn (in-app overlay) are in the snapshot.
 		for _, t := range snap.tasks {
-			if snap.scopeKey(rawStr(t, "project_id")) == key {
+			if snap.scopeKey(t.String("project_id")) == key {
 				if l := stringList(t, "blocked_by"); len(l) > 0 {
-					g[rawStr(t, "id")] = l
+					g[t.String("id")] = l
 				}
 			}
 		}
@@ -315,31 +312,12 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 	for _, e := range entries {
 		g := graphs[snap.scopeKey(e.project)]
 		for _, id := range e.list {
-			if reaches(g, []string{id}, e.taskID) {
+			if opsync.Reaches(g, []string{id}, e.taskID) {
 				return argErr(fmt.Sprintf("%sblocked_by: waiting for %s would close a cycle (that task already waits for this one, directly or through others)", e.prefix, id))
 			}
 		}
 	}
 	return nil
-}
-
-// reaches reports whether target is reachable from any of start (the sync rule).
-func reaches(graph map[string][]string, start []string, target string) bool {
-	seen := map[string]bool{}
-	stack := append([]string(nil), start...)
-	for len(stack) > 0 {
-		id := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if id == target {
-			return true
-		}
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		stack = append(stack, graph[id]...)
-	}
-	return false
 }
 
 // blockedNow reports whether any blocker is a live open task (task-dependencies

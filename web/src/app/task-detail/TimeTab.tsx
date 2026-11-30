@@ -7,7 +7,7 @@ import { type FormEvent, useId, useMemo, useState } from 'react'
 import { PersonAvatar } from '../PersonAvatar'
 import { Button, Field, Icon, Input, Menu, MenuItem } from '../../ui'
 import { formatMinutes, parseDuration } from '../../lib/duration'
-import { formatDate, formatTime, logicalToday } from '../../lib/dates'
+import { formatDate, formatTime, hhmmOf, logicalToday, todayISO } from '../../lib/dates'
 import { keysOf } from '../../lib/shortcuts'
 import { memberName } from '../../lib/sharing'
 import { isRunning, minutesOf, entryDay } from '../../lib/time'
@@ -18,16 +18,15 @@ import { act } from '../actionError'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useMembershipMap } from '../../lib/localData'
 
-const pad = (n: number) => String(n).padStart(2, '0')
 /** The local wall time HH:MM of an instant. */
-export const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}` }
+export const hhmm = (ms: number) => hhmmOf(new Date(ms))
 /** An instant from a local day and HH:MM. */
 export function at(day: string, clock: string): number {
   const [y, m, d] = day.split('-').map(Number)
   const [h, min] = clock.split(':').map(Number)
   return new Date(y, m - 1, d, h, min).getTime()
 }
-const localDay = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+const localDay = (ms: number) => todayISO(new Date(ms))
 
 /** The Start or Stop item of the panel's task menu (design D5). */
 export function TrackMenuItem({ task }: { task: Task }) {

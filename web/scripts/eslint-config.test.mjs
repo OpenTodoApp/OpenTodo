@@ -161,4 +161,58 @@ export function A() {
       expect(await lint(code)).toEqual([])
     })
   })
+
+  // design-system "Buttons": a button is a <Button>, a link drawn as a button a <LinkButton>.
+  describe('the kit draws buttons', () => {
+    it('refuses an <a> with the ui-btn classes in a screen, in a literal, a template or a condition', async () => {
+      const code = `export function A({ on }: { on: boolean }) {
+  return <><a className="ui-btn ui-btn--secondary ui-btn--md" href="/">Back</a><a className={\`ui-btn ui-btn--ghost \${on ? 'x' : ''}\`} href="/">Back</a><a className={on ? 'ui-btn ui-btn--primary' : 'underline'} href="/">Go</a></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('refuses a <button> with the ui-btn classes, also through a constant of the file', async () => {
+      const code = `const SMALL = 'ui-btn ui-btn--sm px-2'
+export function A({ on }: { on: boolean }) {
+  return <><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button><button type="button" className={\`ui-btn ui-btn--sm \${on ? 'ui-btn--primary' : 'ui-btn--ghost'}\`}>Go</button><button type="button" className={\`\${SMALL} ui-btn--primary\`}>Go</button><a className={SMALL} href="/">Go</a></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('sees through `as const`, `satisfies` and a non-null `!`', async () => {
+      const asConst = `const SMALL = 'ui-btn ui-btn--sm' as const
+export function A() { return <button type="button" className={SMALL}>Go</button> }`
+      const satisfies = `const SMALL = 'ui-btn ui-btn--sm' satisfies string
+export function A() { return <button type="button" className={SMALL}>Go</button> }`
+      const nonNull = `const SMALL: string | undefined = 'ui-btn ui-btn--sm'
+export function A() { return <button type="button" className={SMALL!}>Go</button> }`
+      for (const code of [asConst, satisfies, nonNull]) expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2'])
+    })
+
+    it('refuses the classes in a clsx call, as an argument or as an object key', async () => {
+      const code = `import clsx from 'clsx'
+export function A({ on }: { on: boolean }) {
+  return <><button type="button" className={clsx('ui-btn ui-btn--ghost', on && 'text-accent')}>Go</button><button type="button" className={clsx({ 'ui-btn ui-btn--primary': on, underline: !on })}>Go</button><a className={clsx({ ['ui-btn ui-btn--sm']: on })} href="/">Go</a></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('leaves out the end-to-end encryption screens until their own change', async () => {
+      const code = `export function A() { return <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button> }`
+      expect(await lint(code, 'src/app/UnlockScreen.tsx')).toEqual([])
+      expect(await lint(code, 'src/app/encryptionShared.tsx')).toEqual([])
+      expect(await lint(code, 'src/app/OtherScreen.tsx')).toEqual(['kit/no-raw-button-class: 2'])
+    })
+
+    it('accepts other classes, a constant without them, the kit itself and the phone UI', async () => {
+      const screen = `const ROW = 'flex items-center'
+export function A({ cls }: { cls: string }) {
+  return <><a className="ui-btn-like underline" href="/">Back</a><button type="button" className={ROW}>Go</button><button type="button" className={cls}>Go</button></>
+}`
+      const raw = `export function A() { return <><a className="ui-btn ui-btn--ghost ui-btn--sm" href="/">Back</a><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button></> }`
+      expect(await lint(screen)).toEqual([])
+      expect(await lint(raw, 'src/ui/Fixture.tsx')).toEqual([])
+      expect(await lint(raw, 'src/phone/Fixture.tsx')).toEqual([])
+    })
+  })
 })

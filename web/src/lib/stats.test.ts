@@ -4,8 +4,9 @@
 // server's digest evaluates too.
 import { afterEach, describe, expect, it } from 'vitest'
 import fixture from '../../../internal/digest/testdata/stats_fixture.json'
-import { runFilter } from './filter'
-import { comparisonOf, compute, dayInZone, periodFor, type PeriodKind } from './stats'
+import { runFilter } from './filter/evaluate'
+import { comparisonOf, compute, periodFor, type PeriodKind } from './stats'
+import { entryDay } from './time'
 import type { Project, Task } from './types'
 import { logicalToday, setDayStart } from './dates'
 import { readDayStart } from './userPrefs'
@@ -204,7 +205,8 @@ describe('shared fixture (same numbers as the server digest)', () => {
   for (const c of fixture.cases) {
     it(c.name, () => {
       // A case with a day start (day-boundary D6) counts instants by the logical day in the fixture's zone.
-      const dayOf = dayInZone(fixture.timeZone, readDayStart({ day_start: (c as { dayStart?: string }).dayStart ?? '' }))
+      const dayStart = readDayStart({ day_start: (c as { dayStart?: string }).dayStart ?? '' })
+      const dayOf = (ms: number) => entryDay(ms, fixture.timeZone, dayStart)
       const period = periodFor(c.period as PeriodKind, fixture.today, c.weekStart)
       expect([period.start, period.end]).toEqual([c.start, c.end])
       const s = compute({

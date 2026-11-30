@@ -62,6 +62,7 @@ export function loadRichText(): Promise<RichText> {
 /**
  * Forget the loaded module, as a fresh page load would, and optionally stand in
  * for the network fetch that brings it (tests only).
+ * @internal
  */
 export function resetRichTextForTests(load?: () => Promise<RichText>): void {
   loaded = null

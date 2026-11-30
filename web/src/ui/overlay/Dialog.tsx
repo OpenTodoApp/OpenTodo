@@ -1,5 +1,6 @@
+import { Button } from '../Button'
 import { Icon } from '../Icon'
-import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+import { type HTMLAttributes, type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { clearExits, playExit } from './exit'
 import { useSheetDrag } from './sheetDrag'
@@ -99,7 +100,7 @@ export function Dialog({ title, onClose, children, size = 'sm', actions, dismiss
           {draggable && <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint sm:hidden" />}
           <h2 id={titleId} className={`min-w-0 flex-1 py-2 text-body font-semibold ${placement === 'palette' ? 'sm:sr-only' : ''}`}>{title}</h2>
           {actions}
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></button>
+          <Button variant="ghost" size="sm" className="touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></Button>
         </div>
         <div className={`${placement === 'palette' ? 'pb-[var(--safe-bottom)]' : 'p-4 pb-[max(1rem,var(--safe-bottom))]'} ${className}`}>{children}</div>
       </div>
@@ -108,4 +109,14 @@ export function Dialog({ title, onClose, children, size = 'sm', actions, dismiss
   // Rendered inline on the server (tests render to static markup), in a portal in the
   // browser so no ancestor's overflow or transform clips it.
   return typeof document === 'undefined' ? tree : createPortal(tree, document.body)
+}
+
+/**
+ * A dialog's row of actions, last in its body: the way back (Cancel) first and the
+ * primary action last, at the end of the line, so right to left mirrors it, and on
+ * the next line when they do not fit. Inside a form it holds the submit button, so
+ * Enter submits; Escape and Close are the dialog's. Spacing above it is the body's.
+ */
+export function DialogFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={`flex flex-wrap justify-end gap-2${className ? ` ${className}` : ''}`} {...rest}>{children}</div>
 }

@@ -114,7 +114,7 @@ func TestAuditFiltersAndCursor(t *testing.T) {
 	ownerID := e.userID()
 	m, memberID := e.member("member@example.com", "10.2.0.1")
 	bad := newClientAt(e, "10.2.0.9")
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		resp, out := bad.do("POST", "/api/v1/auth/login", map[string]string{"email": "member@example.com", "password": "wrong wrong wrong"})
 		bad.mustStatus(resp, 401, out)
 	}
@@ -187,7 +187,7 @@ func TestAuditFiltersAndCursor(t *testing.T) {
 func TestAuditExportRecordsItself(t *testing.T) {
 	e := ownerEnv(t)
 	bad := newClientAt(e, "10.3.0.9")
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		bad.do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "wrong wrong wrong"})
 	}
 	req, _ := http.NewRequest("GET", e.srv.URL+"/api/v1/audit/export?name=login.failed", nil)
@@ -418,7 +418,7 @@ func TestAuditDocumentedShape(t *testing.T) {
 func TestAuditVerifyRoute(t *testing.T) {
 	e := ownerEnv(t)
 	bad := newClientAt(e, "10.3.0.8")
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		bad.do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "wrong wrong wrong"})
 	}
 	resp, out := e.do("GET", "/api/v1/audit/verify", nil)

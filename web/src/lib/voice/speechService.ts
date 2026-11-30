@@ -38,9 +38,6 @@ export function useSpeechService(refresh = true): SpeechService {
   return store.use()
 }
 
-/** The current answer without subscribing. */
-export const speechService = store.get
-
 /** Whether this browser can record a phrase for the server's service. */
 export function canRecord(win: unknown = globalThis): boolean {
   const w = win as { MediaRecorder?: unknown; navigator?: { mediaDevices?: { getUserMedia?: unknown } } }

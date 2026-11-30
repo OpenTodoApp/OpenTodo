@@ -6,9 +6,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useRef, useState } from 'react'
 import { Button } from '../Button'
+import { Field, Input } from '../Field'
 import { Icon } from '../Icon'
 import { MenuItem } from '../Menu'
-import { Dialog } from './Dialog'
+import { Dialog, DialogFooter } from './Dialog'
 import { Menu } from './Menu'
 import { Popover } from './Popover'
 import { ToastRegion } from './Toasts'
@@ -21,6 +22,34 @@ function DialogDemo() {
       {open && (
         <Dialog title="Rename project" onClose={() => setOpen(false)}>
           <p className="text-body text-muted">A centred card from 640 px up, a full-screen sheet below.</p>
+        </Dialog>
+      )}
+    </>
+  )
+}
+
+/**
+ * DialogFooter: Cancel first, the primary action last, at the end of the line. In a form
+ * the primary is the submit button, so Enter submits; a busy one ignores repeated presses.
+ */
+function FooterDemo({ tone }: { tone: 'primary' | 'danger' }) {
+  const [open, setOpen] = useState(true)
+  const [name, setName] = useState('Groceries')
+  const danger = tone === 'danger'
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open dialog</Button>
+      {open && (
+        <Dialog title={danger ? 'Delete Groceries?' : 'Rename project'} onClose={() => setOpen(false)} role={danger ? 'alertdialog' : 'dialog'} dismissable={!danger}>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setOpen(false) }}>
+            {danger
+              ? <p className="text-body text-default">Its 12 tasks move to the trash.</p>
+              : <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus /></Field>}
+            <DialogFooter>
+              <Button variant="secondary" onClick={() => setOpen(false)} data-autofocus={danger || undefined}>Cancel</Button>
+              <Button type="submit" variant={danger ? 'danger' : 'primary'} className={danger ? 'border border-current' : undefined} disabled={!danger && !name.trim()}>{danger ? 'Delete project' : 'Save'}</Button>
+            </DialogFooter>
+          </form>
         </Dialog>
       )}
     </>
@@ -92,6 +121,8 @@ function MenuDemo() {
 const meta: Meta = { title: 'UI/Overlay', parameters: { layout: 'padded' }, tags: ['no-visual'] }
 export default meta
 export const DialogOpen: StoryObj = { render: () => <DialogDemo /> }
+export const DialogWithFooter: StoryObj = { name: 'Dialog/Footer', render: () => <FooterDemo tone="primary" /> }
+export const DialogDangerFooter: StoryObj = { name: 'Dialog/Footer, danger', render: () => <FooterDemo tone="danger" /> }
 // Recorded at 375 and 1280 px like the patterns, so the sheet has its own baselines.
 export const DialogSheet: StoryObj = { name: 'Dialog/Sheet', tags: ['!no-visual'], render: () => <SheetDemo /> }
 export const DialogBottom: StoryObj = { name: 'Dialog/Bottom', tags: ['!no-visual'], render: () => <BottomDemo /> }

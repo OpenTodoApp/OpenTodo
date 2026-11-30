@@ -97,7 +97,7 @@ func TestCompactFieldsCoverDocFields(t *testing.T) {
 		}
 	}
 	for name := range DocFields {
-		entity := strings.SplitN(name, ".", 2)[0]
+		entity, _, _ := strings.Cut(name, ".")
 		if !listed[name] || !listed[entity+".description"] {
 			t.Errorf("%s: missing from CompactFields with its description", name)
 		}
@@ -111,7 +111,7 @@ func TestCompactionWindowAndWinners(t *testing.T) {
 	old := e.now.Add(-90 * day).UnixMilli()
 	// t1: three saves now; their superseded ones will be 31 days old.
 	e.apply("u1", e.op("task", "t1", "title", `"a"`, "A", 0), e.op("task", "t1", "title", `"b"`, "A", 0), e.op("task", "t1", "due", `{"date":"2026-09-02"}`, "A", 0))
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		e.apply("u1", e.op("task", "t1", "notes_doc", doc(fmt.Sprint(i)), "A", 0))
 	}
 	// p1: one save a year ago would be the winner forever; here a single op.
@@ -236,7 +236,7 @@ func TestCompactionThinsDescriptionsPerUTCDay(t *testing.T) {
 // TestCompactionRecentRevisionsUntouched: twenty edits yesterday all stay.
 func TestCompactionRecentRevisionsUntouched(t *testing.T) {
 	e := newCompactEnv(t)
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		e.apply("u1", e.op("task", "t1", "description", quoted(fmt.Sprint(i)), "A", 0), e.op("task", "t1", "notes_doc", doc(fmt.Sprint(i)), "A", 0))
 	}
 	e.advance(day)
@@ -332,7 +332,7 @@ func TestCompactionCursorsAndBudget(t *testing.T) {
 	e := newCompactEnv(t)
 	e.s.compactChunk = 3
 	e.apply("u1", e.op("task", "t0", "title", `"before"`, "A", 0))
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		e.apply("u1", e.op("task", "t1", "notes_doc", doc(fmt.Sprint(i)), "A", 0))
 	}
 	e.apply("u1", e.op("task", "t9", "title", `"after"`, "A", 0))
@@ -361,7 +361,7 @@ func TestCompactionCursorsAndBudget(t *testing.T) {
 		t.Fatalf("removed %d over the pass, want 9", res.OpsRemoved)
 	}
 	var got []string
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		page, next, more, err := e.s.Pull(e.ctx, "u1", cursor, "X", 1)
 		if err != nil {
 			t.Fatal(err)
@@ -388,9 +388,9 @@ func TestCompactionCursorsAndBudget(t *testing.T) {
 func TestCompactionListsFieldsInPages(t *testing.T) {
 	e := newCompactEnv(t)
 	e.s.SetCompactChunk(2) // two fields per listing, two ops per transaction
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		id := fmt.Sprintf("t%d", i)
-		for j := 0; j < 3; j++ {
+		for j := range 3 {
 			e.apply("u1", e.op("task", id, "notes_doc", doc(fmt.Sprint(j)), "A", 0), e.op("task", id, "title", quoted(fmt.Sprint(j)), "A", 0))
 		}
 	}
@@ -471,7 +471,7 @@ func (d *noteDevice) save() {
 // sync pushes the outbox, pulls everything after the cursor, merges, and
 // republishes the union once if the winner lacks something.
 func (d *noteDevice) sync() {
-	for round := 0; round < 2; round++ {
+	for range 2 {
 		if len(d.outbox) > 0 {
 			d.e.apply(d.user, d.outbox...)
 			d.outbox = nil
@@ -569,7 +569,7 @@ func TestCompactionLongOfflineDevice(t *testing.T) {
 	a.sync()
 	b.sync()
 	b.edit("written on the plane") // B goes offline here
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		a.edit(fmt.Sprintf("A day %d", i))
 		a.sync()
 		e.advance(day)
@@ -635,7 +635,7 @@ func TestCompactionKeepsUnpulledInsideWindow(t *testing.T) {
 // the superseded append text goes (notes-overview D10, D13).
 func TestCompactionStandaloneNotesAndAppends(t *testing.T) {
 	e := newCompactEnv(t)
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		e.apply("u1", e.op("note", "n1", "notes_doc", doc(fmt.Sprint(i)), "A", 0))
 	}
 	e.apply("u1", e.op("note", "n1", "appends.a1", `"later"`, "server", 0), e.op("task", "t1", "appends.a1", `"pending"`, "server", 0))

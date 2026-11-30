@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -17,7 +17,6 @@ import { t, msg, translatedMap, currentLanguage } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { cacheMfa, readCachedMfa } from './mfaCache'
 import { relativeTime } from '../lib/dates'
-import { copyText } from '../lib/clipboard'
 
 // Settings → Two-factor authentication and the enrolment wizard (OpenSpec
 // `mfa-totp`). The server is authoritative; the last known status is cached
@@ -78,26 +77,26 @@ export function RecoveryCodesView(p: RecoveryCodesViewProps) {
         {p.codes.map((c) => <li key={c}>{c}</li>)}
       </ol>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--md" onClick={p.onCopy}>{p.copied ? t('Copied') : t('Copy codes')}</button>
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--md" onClick={p.onDownload}>{t('Download as text')}</button>
+        <Button onClick={p.onCopy}>{p.copied ? t('Copied') : t('Copy codes')}</Button>
+        <Button onClick={p.onDownload}>{t('Download as text')}</Button>
       </div>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={p.acknowledged} onChange={(e) => p.onAcknowledge(e.target.checked)} />
         {t('I have saved my recovery codes')}
       </label>
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--md" disabled={!p.acknowledged} onClick={p.onDone}>{t('Done')}</button>
+      <Button variant="primary" disabled={!p.acknowledged} onClick={p.onDone}>{t('Done')}</Button>
     </div>
   )
 }
 
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const [acknowledged, setAcknowledged] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied } = useCopy()
   const text = `${t.plain('OpenTodo recovery codes ({host})', { host: location.host })}\n${t('Each code works once.')}\n\n${codes.join('\n')}\n`
   return (
     <RecoveryCodesView
       codes={codes} acknowledged={acknowledged} copied={copied} onAcknowledge={setAcknowledged} onDone={onDone}
-      onCopy={() => void copyText(text).then(() => setCopied(true), () => setCopied(false))}
+      onCopy={() => void copy(text)}
       onDownload={() => void import('../lib/saveFile').then((m) => m.saveFile(new Blob([text], { type: 'text/plain' }), 'opentodo-recovery-codes.txt'))}
     />
   )
@@ -146,8 +145,8 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} disabled={p.disabled} aria-label={t('Code from the app')}
           />
         </label>
-        <button className="ui-btn ui-btn--primary ui-btn--md" disabled={p.disabled || p.busy}>{p.busy ? t('Checking…') : t('Turn on')}</button>
-        {p.onCancel && <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={p.onCancel}>{t('Cancel')}</button>}
+        <Button variant="primary" type="submit" disabled={p.disabled || p.busy}>{p.busy ? t('Checking…') : t('Turn on')}</Button>
+        {p.onCancel && <Button variant="ghost" onClick={p.onCancel}>{t('Cancel')}</Button>}
       </form>
       {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
     </div>
@@ -162,8 +161,7 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null)
   const [code, setCode] = useState('')
   const [codes, setCodes] = useState<string[] | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: mfaMessage, onError: () => setCode('') })
 
   const start = useCallback(async () => {
     setError(null)
@@ -172,25 +170,16 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
     } catch (err) {
       setError(mfaMessage(err))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     if (online && !enrollment && !codes) void start()
   }, [online, enrollment, codes, start])
 
-  async function confirm() {
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await api.confirmTotp(code)
-      cacheMfa(res.mfa)
-      setCodes(res.recoveryCodes)
-    } catch (err) {
-      setError(mfaMessage(err))
-      setCode('')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const confirm = () => run(async () => {
+    const res = await api.confirmTotp(code)
+    cacheMfa(res.mfa)
+    setCodes(res.recoveryCodes)
+  })
 
   if (codes) return <RecoveryCodes codes={codes} onDone={onEnrolled} />
   if (!enrollment) {
@@ -198,8 +187,8 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
       <div className="space-y-2 text-body">
         {error ? <p className="text-danger" role="alert">{error}</p> : <p className="text-muted">{online ? t('Preparing…') : t('Setting up two-factor authentication needs a connection.')}</p>}
         <div className="flex gap-2">
-          {error && <button type="button" className="ui-btn ui-btn--primary ui-btn--md" disabled={!online} onClick={() => void start()}>{t('Try again')}</button>}
-          {onCancel && <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={onCancel}>{t('Cancel')}</button>}
+          {error && <Button variant="primary" disabled={!online} onClick={() => void start()}>{t('Try again')}</Button>}
+          {onCancel && <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>}
         </div>
       </div>
     )
@@ -317,7 +306,7 @@ export function EnrolmentGate({ user, onEnrolled, onLogout }: { user: User; onEn
           </p>
         </div>
         <EnrolmentWizard online={online} onEnrolled={onEnrolled} />
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={onLogout}>{t('Sign out')}</button>
+        <Button variant="ghost" size="sm" className="text-meta" onClick={onLogout}>{t('Sign out')}</Button>
       </div>
     </div>
   )
@@ -426,8 +415,7 @@ export function MfaPolicyPanel() {
   const online = useOnline()
   const [policy, setPolicy] = useState<MfaPolicy | null>(null)
   const [enrolled, setEnrolled] = useState<boolean | null>(readCachedMfa()?.enrolled ?? null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: (err) => (err instanceof ApiError && err.code === 'reauth_required' ? null : mfaMessage(err)) })
   // A policy that binds the owner too waits for an in-app confirmation.
   const [pending, setPending] = useState<MfaPolicy | null>(null)
   useEffect(() => {
@@ -440,14 +428,8 @@ export function MfaPolicyPanel() {
         if (!isNetworkError(err)) setError(mfaMessage(err))
       }
     })()
-  }, [online])
-  const apply = (p: MfaPolicy) => {
-    setBusy(true)
-    setError(null)
-    void api.setMfaPolicy(p).then((r) => setPolicy(r.required), (err) => {
-      if (!(err instanceof ApiError && err.code === 'reauth_required')) setError(mfaMessage(err))
-    }).finally(() => setBusy(false))
-  }
+  }, [online, setError])
+  const apply = (p: MfaPolicy) => void run(async () => setPolicy((await api.setMfaPolicy(p)).required))
   return (
     <>
       <MfaPolicyPanelView policy={policy} online={online} busy={busy} error={error}

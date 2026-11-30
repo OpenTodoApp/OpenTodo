@@ -161,7 +161,6 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 	// body version — a read's precondition, not data — is dropped, keeping the
 	// pending appends (notes-overview D13).
 	for plural, entity := range opsync.Plural {
-		entity := entity
 		members = append(members, exportMember{key: plural, entity: entity, prep: func(page []opsync.Entity) ([]any, error) {
 			if err := s.annotateProjects(ctx, entity, page...); err != nil {
 				return nil, err

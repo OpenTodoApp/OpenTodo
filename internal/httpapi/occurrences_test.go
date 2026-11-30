@@ -88,7 +88,7 @@ func TestTaskOccurrencesCountsCompletedRecords(t *testing.T) {
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
 	// Complete twice: records for the 10th and the next occurrence.
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		resp, out = e.do("PATCH", "/api/v1/tasks/"+id, map[string]any{"completed_at": e.now.Now().UnixMilli()})
 		e.mustStatus(resp, 200, out)
 	}

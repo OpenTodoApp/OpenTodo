@@ -1,6 +1,7 @@
 package importer
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,9 +26,7 @@ func TestDetectEveryFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := map[string]string{}
-	for k, v := range generic {
-		cases[k] = v
-	}
+	maps.Copy(cases, generic)
 	known := map[string]bool{}
 	for _, n := range ProfileNames() {
 		known[n] = true

@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Invitation expiry bounds (OpenSpec `invitations`): one hour to 30 days, default seven days.
@@ -113,32 +114,25 @@ func (s *Service) CreateInvitation(ctx context.Context, creator *User, email str
 // ListInvitations returns every invitation, newest first (two created in the same
 // millisecond in reverse insertion order), with derived status.
 func (s *Service) ListInvitations(ctx context.Context) ([]Invitation, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT i.id, i.email, i.role, i.created_by, c.name, i.created_at, i.expires_at,
-			i.accepted_at, i.revoked_at, a.id, a.email, a.name
-		FROM invitations i
-		JOIN users c ON c.id = i.created_by
-		LEFT JOIN users a ON a.id = i.accepted_by
-		ORDER BY i.created_at DESC, i.rowid DESC`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
 	now := s.clock().UnixMilli()
-	out := []Invitation{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []Invitation{}, func(row store.Scanner) (Invitation, error) {
 		var inv Invitation
 		var acceptedID, acceptedEmail, acceptedName sql.NullString
-		if err := rows.Scan(&inv.ID, &inv.Email, &inv.Role, &inv.CreatedBy, &inv.CreatedByName, &inv.CreatedAt, &inv.ExpiresAt,
+		if err := row.Scan(&inv.ID, &inv.Email, &inv.Role, &inv.CreatedBy, &inv.CreatedByName, &inv.CreatedAt, &inv.ExpiresAt,
 			&inv.AcceptedAt, &inv.RevokedAt, &acceptedID, &acceptedEmail, &acceptedName); err != nil {
-			return nil, err
+			return inv, err
 		}
 		if acceptedID.Valid {
 			inv.AcceptedBy = &AccountRef{ID: acceptedID.String, Email: acceptedEmail.String, Name: acceptedName.String}
 		}
 		inv.Status = invitationStatus(inv.RevokedAt, inv.AcceptedAt, inv.ExpiresAt, now)
-		out = append(out, inv)
-	}
-	return out, rows.Err()
+		return inv, nil
+	}, `SELECT i.id, i.email, i.role, i.created_by, c.name, i.created_at, i.expires_at,
+			i.accepted_at, i.revoked_at, a.id, a.email, a.name
+		FROM invitations i
+		JOIN users c ON c.id = i.created_by
+		LEFT JOIN users a ON a.id = i.accepted_by
+		ORDER BY i.created_at DESC, i.rowid DESC`)
 }
 
 // RevokeInvitation marks an invitation revoked on behalf of actorID. Accepted

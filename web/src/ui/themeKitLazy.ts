@@ -4,9 +4,6 @@
 // render them inside Suspense.
 import { lazy } from '../lib/lazy'
 
-export type { ColourFieldProps } from './ColourField'
-export type { TokenRowProps } from './TokenRow'
-export type { ContrastBadgeProps } from './ContrastBadge'
 export const LazyColourField = lazy(() => import('./themeKit').then((m) => ({ default: m.ColourField })))
 export const LazyTokenRow = lazy(() => import('./themeKit').then((m) => ({ default: m.TokenRow })))
 export const LazyContrastBadge = lazy(() => import('./themeKit').then((m) => ({ default: m.ContrastBadge })))

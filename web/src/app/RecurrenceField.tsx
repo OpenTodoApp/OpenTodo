@@ -1,4 +1,4 @@
-import { Icon } from '../ui'
+import { Button, Icon } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { Tooltip } from '../ui'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -125,7 +125,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
           }}
         />
         {task.recurrence && (
-          <button className="ui-btn ui-btn--ghost ui-btn--md" aria-label={t('Stop repeating')} onClick={() => { setDraft(''); act(recurrenceUndoable(task.id, null)) }}><Icon name="x" /></button>
+          <Button variant="ghost" aria-label={t('Stop repeating')} onClick={() => { setDraft(''); act(recurrenceUndoable(task.id, null)) }}><Icon name="x" /></Button>
         )}
       </div>
       <datalist id="recurrence-suggestions">
@@ -144,10 +144,10 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
       {recurring && (
         <div className="flex flex-wrap gap-2 pt-1">
           <Tooltip label={skipDoes()} shortcut={keysOf('list.skip')}>
-            <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => act(skip())}>{t('⤼ Skip')}</button>
+            <Button variant="ghost" size="sm" className="text-meta" onClick={() => act(skip())}>{t('⤼ Skip')}</Button>
           </Tooltip>
           <Tooltip label={detachDoes()} shortcut={keysOf('list.detach')}>
-            <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => void detach()}>{t('This occurrence only')}</button>
+            <Button variant="ghost" size="sm" className="text-meta" onClick={() => void detach()}>{t('This occurrence only')}</Button>
           </Tooltip>
         </div>
       )}

@@ -232,15 +232,23 @@ From 768 px wide the shell SHALL have no bar above the content column; search SH
 - **THEN** the bar starts with Back, named "Back to the list", and has no menu button
 
 ### Requirement: Sync status is quiet
-Sync status SHALL be a dot in the sidebar footer, green when synced, animated while syncing, grey when offline and red on error, with the text ("Synced", "3 pending", "Offline") in its tooltip and announced to assistive technology. The text SHALL be visible beside the dot only while offline, on error, while changes are pending, or while the sync is stale. The sync SHALL count as stale when the dot would otherwise read synced or syncing but the last successful sync is more than 15 minutes old (or the page has been open for 15 minutes without one): the dot SHALL then be amber and read "Not synced since {time}" ("Not synced yet"), and a click SHALL sync now.
+Sync status SHALL be a dot in the sidebar footer, green when synced, animated while syncing, grey when offline and red on error, with the text ("Synced", "3 pending", "Offline") in its tooltip and announced to assistive technology. The text SHALL be visible beside the dot only while offline, on error, while changes are pending, or while the sync is stale. While the device is online (synced or syncing) and not stale, pending changes SHALL show their text beside the dot only once they have been pending for 5 seconds without a break; before that the dot alone SHALL show, with "{n} pending" in its tooltip and accessible name, so an edit that uploads within a few seconds does not flash words. The sync SHALL count as stale when the dot would otherwise read synced or syncing but the last successful sync is more than 15 minutes old (or the page has been open for 15 minutes without one): the dot SHALL then be amber and read "Not synced since {time}" ("Not synced yet"), and a click SHALL sync now.
 
 #### Scenario: Synced
 - **WHEN** the device is online, live and has no pending changes
 - **THEN** only the dot is shown, and hovering or focusing it reads "Synced · live updates connected"
 
+#### Scenario: An edit that uploads at once
+- **WHEN** the device is online and the user renames a task, and the change reaches the server within a second
+- **THEN** only the pulsing dot is shown throughout, its accessible name reads "1 pending" until the upload lands, and no words appear beside it
+
+#### Scenario: Changes that keep waiting
+- **WHEN** the device is online and a change is still pending 5 seconds after it was made
+- **THEN** the footer reads "1 pending" beside the dot until the change is on the server
+
 #### Scenario: Pending offline
 - **WHEN** the device is offline with two unsynced changes
-- **THEN** the footer reads "Offline · 2 pending" beside the grey dot
+- **THEN** the footer reads "Offline · 2 pending" beside the grey dot at once
 
 #### Scenario: Data stopped arriving
 - **WHEN** the device is online and its last successful sync was an hour ago without an error
@@ -540,7 +548,7 @@ A sidebar group header SHALL show its label at the hint size in uppercase with i
 - **THEN** it announces "Projects, 12 items" with no count drawn, and after the group is collapsed the header shows "12" and announces the same
 
 ### Requirement: Running entry pill in the footer
-While the user has a running time entry on a screen 768 px or wider, the sidebar footer SHALL stay one row: a pill in the accent-soft tint SHALL take the place of the account name beside the avatar, holding a timer icon, the elapsed time in tabular figures (`h:mm` from one hour, ticking every minute), the task's title truncated, and a Stop control inside the pill. Activating the pill SHALL open the task, or, when the entry is the running work stretch of the user's Focus session, the Focus screen with that session; activating Stop SHALL end the entry without opening the task. The avatar SHALL stay and the account menu SHALL still open from it with the person's name as the menu's name. On the icon rail the pill SHALL show the elapsed time alone, with the title and Stop in its tooltip and menu, and the menu SHALL offer "Go to Focus" in place of "Open the tracked task" for a Focus session's entry. When no entry runs the account name SHALL be shown as before. The pill SHALL be announced once when tracking starts and once when it stops, never per tick. The elapsed time is computed from the local entry, so it is right offline and follows a stop made on another device after sync.
+While the user has a running time entry on a screen 768 px or wider, the sidebar footer SHALL stay one row: a pill in the accent-soft tint SHALL take the place of the account name beside the avatar, holding a timer icon, the elapsed time in tabular figures (`h:mm` from one hour, ticking every minute), the task's title truncated, and a Stop control inside the pill. Activating the pill SHALL open the task, or, when the entry is the running work stretch of the user's Focus session, the Focus screen with that session; activating Stop SHALL end the entry without opening the task. The avatar SHALL stay and the account menu SHALL still open from it with the person's name as the menu's name. On the icon rail the pill SHALL show the elapsed time alone, with the title and Stop in its tooltip and menu, and the menu SHALL offer "Go to Focus" in place of "Open the tracked task" for a Focus session's entry. During a Focus break with no entry running, the pill SHALL show the break instead, as focus-mode's "Break in sight" says. When no entry runs and no break is shown, the account name SHALL be shown as before. The pill SHALL be announced once when tracking starts and once when it stops, never per tick. The elapsed time is computed from the local entry, so it is right offline and follows a stop made on another device after sync.
 
 #### Scenario: Pill replaces the name
 - **WHEN** an entry on "Write the report" has run for 1 hour and 5 minutes on a 1280 px screen

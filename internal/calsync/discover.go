@@ -106,7 +106,7 @@ func googleAccount(principal string) string {
 	if err != nil || !strings.HasPrefix(u.Path, "/caldav/v2/") {
 		return ""
 	}
-	seg := strings.Split(strings.Trim(strings.TrimPrefix(u.Path, "/caldav/v2/"), "/"), "/")[0]
+	seg, _, _ := strings.Cut(strings.Trim(strings.TrimPrefix(u.Path, "/caldav/v2/"), "/"), "/")
 	if s, err := url.PathUnescape(seg); err == nil && strings.Contains(s, "@") {
 		return calfeed.Address(s)
 	}

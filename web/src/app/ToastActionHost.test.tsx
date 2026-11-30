@@ -8,7 +8,7 @@ import { ToastActionHost } from './ToastActionHost'
 import { reportEntryFailure } from '../lib/focus/failures'
 import { actionToast, hideActionToast, hideBulkToast, showActionToast, showBulkToast } from './bulk/toastStore'
 
-beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }) })
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] }) })
 afterEach(() => {
   act(() => hideActionToast())
   vi.useRealTimers()
@@ -65,7 +65,7 @@ describe('the action toast host', () => {
     await r.unmount()
   })
 
-  it('hover holds the message', async () => {
+  it('hover holds the message, and the window goes on from where it paused', async () => {
     const r = await render(<ToastActionHost />)
     act(() => showActionToast('first failure'))
     advance(4_000)
@@ -74,7 +74,10 @@ describe('the action toast host', () => {
     advance(6_000)
     expect(toastEl()).not.toBeNull()
     await act(async () => { el.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: document.body })) })
-    advance(5_100)
+    // 1 s of the 5 s window was left at the hover: not a fresh window.
+    advance(900)
+    expect(toastEl()).not.toBeNull()
+    advance(200)
     expect(toastEl()).toBeNull()
     await r.unmount()
   })

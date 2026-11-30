@@ -92,8 +92,8 @@ export function TrashView() {
           <span className="flex-1">
             {confirm === 'all' ? t('{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}', { n: items.length }) : confirm.entity === 'project' ? t('Permanently delete “{title}” and its tasks? This cannot be undone.', { title: confirm.title }) : t('Permanently delete “{title}”? This cannot be undone.', { title: confirm.title })}
           </span>
-          <button className="ui-btn ui-btn--primary ui-btn--sm bg-danger text-meta hover:bg-danger/90" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</button>
-          <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</button>
+          <Button variant="primary" size="sm" className="bg-danger text-meta hover:bg-danger/90" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
+          <Button variant="ghost" size="sm" className="text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</Button>
         </div>
       )}
       {items.length === 0 ? (
@@ -125,8 +125,8 @@ export function TrashView() {
                 </span>
                 {ok && (
                   <span className="flex gap-1">
-                    <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" onClick={() => void restore(it)}>{t('Restore')}</button>
-                    <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta text-danger" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</button>
+                    <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" onClick={() => void restore(it)}>{t('Restore')}</Button>
+                    <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta text-danger" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</Button>
                   </span>
                 )}
               </li>

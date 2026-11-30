@@ -10,19 +10,17 @@ import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, MenuSeparator, Tooltip, useMediaQuery, useNarrow } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, MenuSeparator, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
 import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
-import { LabelPicker } from '../LabelPicker'
-import type { ActionGroup, ActionItem } from '../menus/ActionMenu'
+import { LabelPickerDialog } from '../LabelPicker'
 import { Dialog, Menu } from '../../ui'
 import { navigate } from '../router'
 import { requestProjectNote } from '../ProjectNote'
 import { FilterQueryChip } from '../calendar/queryFilter'
 import { RowScheduleHost } from './RowSwipe'
-import { Kbd } from '../shortcuts/Kbd'
 import type { ListRoute } from './useListModel'
 
 /** The project layouts, in `v` order (month-and-timeline-views). */
@@ -94,14 +92,14 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
         <Tooltip label={t('Process the Inbox one task at a time')} shortcut={keysOf('inbox.process')}>
           <Button variant="primary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start aria-keyshortcuts="p">
             {/* A phone with a large text size keeps the icon, so the page title still fits beside it. */}
-            <span className="max-[21rem]:sr-only">{t('Process')}</span> <kbd className="ui-kbd ms-1 max-[21rem]:hidden" aria-hidden="true">P</kbd>
+            <span className="max-[21rem]:sr-only">{t('Process')}</span> <Kbd className="ms-1 max-[21rem]:hidden" aria-hidden="true" k="P" only />
           </Button>
         </Tooltip>
       )}
       {route.view !== 'completed' && rowCount > 0 && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm hidden px-2 py-1 text-body pointer-coarse:inline-flex" aria-pressed={selectMode} onClick={onSelectMode} data-select-mode>
+        <Button variant="ghost" size="sm" className="hidden px-2 py-1 text-body pointer-coarse:inline-flex" aria-pressed={selectMode} onClick={onSelectMode} data-select-mode>
           {selectMode ? t('Close') : t('Select')}
-        </button>
+        </Button>
       )}
       {queryFilter?.query && <FilterQueryChip query={queryFilter.query} onOpen={queryFilter.onOpen} onClear={queryFilter.onClear} />}
       {filterKey && <DurationFilterControl active={duration} onChange={onDuration} onQuery={queryFilter?.onOpen} />}
@@ -403,8 +401,8 @@ export function CompleteParentPrompt({ parent, onAccept, onDismiss }: { parent: 
     <div role="status" className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       <div className="flex flex-wrap items-center gap-3 rounded-control border border-default bg-surface px-4 py-2 text-body shadow-2">
         <span className="user-text min-w-0">{t.rich('All subtasks done. Complete <b>{title}</b> too?', { title: parent.title || t('Untitled'), b: (chunks) => <strong>{chunks}</strong> })}</span>
-        <button className="ui-btn ui-btn--primary ui-btn--sm text-meta" onClick={onAccept}>{t('Complete')} <Kbd k="Enter" only className="ms-1 border-on-accent/40 bg-accent-hover text-on-accent" /></button>
-        <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={onDismiss}>{t('Keep open')} <Kbd k="Esc" only className="ms-1" /></button>
+        <Button variant="primary" size="sm" className="text-meta" onClick={onAccept}>{t('Complete')} <Kbd hint k="Enter" only className="ms-1 border-on-accent/40 bg-accent-hover text-on-accent" /></Button>
+        <Button variant="ghost" size="sm" className="text-meta" onClick={onDismiss}>{t('Keep open')} <Kbd hint k="Esc" only className="ms-1" /></Button>
       </div>
     </div>
   )
@@ -428,12 +426,7 @@ export function RowPickerDialogs({ assignFor, pickerFor, userId, onCloseAssign, 
           <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Type to filter · Enter assigns · Esc closes')}</p>
         </Dialog>
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={onClosePicker}>
-          <LabelPicker taskId={pickerFor} onClose={onClosePicker} />
-          <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Enter toggles or creates · Esc closes')}</p>
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={onClosePicker} hint />
     </>
   )
 }

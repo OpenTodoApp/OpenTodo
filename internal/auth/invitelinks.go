@@ -12,6 +12,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Invite links to a project or a workspace (projectinvites.go,
@@ -109,24 +110,17 @@ func (s *Service) createLink(ctx context.Context, k linkKind, creator *User, tar
 // targetID, newest first. A creator without a name is shown by their display
 // name, as when the link is opened.
 func (s *Service) listLinks(ctx context.Context, k linkKind, targetID string) ([]inviteLink, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT i.id, i.`+k.col+`, i.role, i.email, i.created_by, c.name, i.created_at, i.expires_at
+	return store.AppendRows(ctx, s.db, []inviteLink{}, func(row store.Scanner) (inviteLink, error) {
+		var inv inviteLink
+		if err := row.Scan(&inv.ID, &inv.TargetID, &inv.Role, &inv.Email, &inv.CreatedBy, &inv.CreatedByName, &inv.CreatedAt, &inv.ExpiresAt); err != nil {
+			return inv, err
+		}
+		inv.CreatedByName = displayName(inv.CreatedByName)
+		return inv, nil
+	}, `SELECT i.id, i.`+k.col+`, i.role, i.email, i.created_by, c.name, i.created_at, i.expires_at
 		FROM `+k.table+` i JOIN users c ON c.id = i.created_by
 		WHERE i.`+k.col+` = ? AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > ?
 		ORDER BY i.created_at DESC, i.id DESC`, targetID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []inviteLink{}
-	for rows.Next() {
-		var inv inviteLink
-		if err := rows.Scan(&inv.ID, &inv.TargetID, &inv.Role, &inv.Email, &inv.CreatedBy, &inv.CreatedByName, &inv.CreatedAt, &inv.ExpiresAt); err != nil {
-			return nil, err
-		}
-		inv.CreatedByName = displayName(inv.CreatedByName)
-		out = append(out, inv)
-	}
-	return out, rows.Err()
 }
 
 // revokeLink revokes a link of targetID on behalf of actorID. A link of another

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createDictation, type DictationHost, type DictationView, insertTranscript, microphoneBlocked, MESSAGES, resetLanguageFallbacks } from './dictation'
+import { createDictation, type DictationHost, type DictationView, insertTranscript, resetLanguageFallbacks } from './dictation'
+import { microphoneBlocked, MESSAGES } from './controller'
 import { FakeRecognition, fakeWindow, flush } from './fakeRecognition'
 import { startRecognition } from './recognition'
 import { normalizeSpoken } from './spoken'

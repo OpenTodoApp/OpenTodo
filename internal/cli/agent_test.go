@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -995,7 +996,7 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 	mentioned := 0
 	for _, m := range skillCodeRe.FindAllStringSubmatch(out, -1) {
 		code := m[1] + m[2]
-		for _, line := range strings.Split(code, "\n") {
+		for line := range strings.SplitSeq(code, "\n") {
 			line = strings.TrimSpace(line)
 			if !strings.HasPrefix(line, "ot ") {
 				continue
@@ -1049,10 +1050,5 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }

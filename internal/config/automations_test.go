@@ -14,8 +14,8 @@ func TestAutomationsConfig(t *testing.T) {
 		err       bool
 	}{
 		{name: "unset"},
-		{name: "on", env: "on", on: ptr(true)},
-		{name: "off", env: "OFF", on: ptr(false)},
+		{name: "on", env: "on", on: new(true)},
+		{name: "off", env: "OFF", on: new(false)},
 		{name: "invalid", env: "sometimes", err: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {

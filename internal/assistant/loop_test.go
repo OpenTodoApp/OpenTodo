@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"strings"
 	"testing"
 	"time"
@@ -62,9 +63,7 @@ func (f *fixture) put(uid, entity, id string, fields map[string]any) {
 
 func (f *fixture) task(uid, id, title string, extra map[string]any) {
 	fields := map[string]any{"title": title, "project_id": nil, "priority": 4, "labels": []string{}, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "task", id, fields)
 }
 
@@ -201,7 +200,7 @@ func run(f *fixture, p Provider, question string) (Result, []string, string) {
 func TestLoopProposesWithoutWriting(t *testing.T) {
 	f := newFixture(t)
 	var overdue []string
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		id := fmt.Sprintf("t%02d", i)
 		overdue = append(overdue, id)
 		f.task("u1", id, fmt.Sprintf("Task %d", i), map[string]any{"due": map[string]any{"date": "2026-10-0" + fmt.Sprint(1+i%9)}})
@@ -280,7 +279,7 @@ func TestLoopProposesWithoutWriting(t *testing.T) {
 func TestLoopCapsChangeSetAt50(t *testing.T) {
 	f := newFixture(t)
 	var all []string
-	for i := 0; i < 70; i++ {
+	for i := range 70 {
 		id := fmt.Sprintf("t%02d", i)
 		all = append(all, id)
 		f.task("u1", id, "x", map[string]any{"due": map[string]any{"date": "2026-10-01"}})

@@ -11,7 +11,7 @@
 // moving past the month's edge turns the month. One cell holds the tab stop.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon, IconButton, type IconName } from '../ui'
-import { addDaysISO, logicalToday, weekday, monthName } from '../lib/dates'
+import { addDaysISO, daysInMonth, logicalToday, weekday, monthName } from '../lib/dates'
 import { editableDay, monthGrid, type DayState, type HabitOptions } from '../lib/habits'
 import { noteDatesOf } from '../lib/habitNotes'
 import type { DayChoice } from '../lib/habitActions'
@@ -58,7 +58,7 @@ function shiftMonth(iso: string, n: number): string {
   const idx = year * 12 + (month - 1) + n
   const y = Math.floor(idx / 12)
   const m = idx - y * 12 + 1
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  const last = daysInMonth(y, m)
   const d = Math.min(Number(iso.slice(8, 10)), last)
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }

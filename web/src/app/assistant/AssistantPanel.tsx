@@ -13,10 +13,9 @@ import { stopActiveRamble } from './useRamble'
 import { useAssistantConversation, type ConversationOptions } from './useAssistantConversation'
 import { JumpToLatest, useFollowStream } from './useFollowStream'
 import { focusComposer } from './focusComposer'
+import { Button } from '../../ui'
 
-export { AssistantSheet } from './AssistantSheet'
-export { AssistantPanelBody, ENCRYPTED_MESSAGE, EncryptionOffHint, OFFLINE_MESSAGE, type PanelViewProps } from './AssistantPanelBody'
-export { Composer } from './AssistantComposer'
+export { EncryptionOffHint } from './AssistantPanelBody'
 
 type Conversation = ReturnType<typeof useAssistantConversation>
 
@@ -101,8 +100,8 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
   const { skill } = composer
   const headerExtra = status?.enabled && status.reason !== 'encryption_enabled' ? (
     <>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1 px-2 text-meta" onClick={() => void c.toggleThreads()} aria-expanded={!!c.threads}>{t('History')}</button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1 px-2 text-meta" onClick={c.startNew}>{t('New chat')}</button>
+      <Button variant="ghost" size="sm" className="touch-target gap-1 px-2 text-meta" onClick={() => void c.toggleThreads()} aria-expanded={!!c.threads}>{t('History')}</Button>
+      <Button variant="ghost" size="sm" className="touch-target gap-1 px-2 text-meta" onClick={c.startNew}>{t('New chat')}</Button>
     </>
   ) : null
   return (
@@ -115,7 +114,7 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
             context={contextName(ctx.view, composer.selection?.length ?? ctx.selected?.length ?? 0)} {...captureProps(c, ready)} />
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">
             <span data-testid="assistant-hint">{keptAway ? t('This project is kept away from assistants') : !connected ? t(OFFLINE_MESSAGE) : status ? `${status.provider === 'compatible' ? t('Model server') : status.provider_label}${status.model ? ` · ${status.model}` : ''}` : ''}</span>
-            {c.threads && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</button>}
+            {c.threads && <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</Button>}
           </div>
         </div>
       )}>

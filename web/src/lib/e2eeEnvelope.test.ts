@@ -11,9 +11,10 @@ const imports = (text: string) => [...text.matchAll(/^import\s.*?from\s+'([^']+)
 describe('e2eeEnvelope', () => {
   it('imports only the generated field list, the crypto primitives and types', () => {
     expect(imports(source('./e2eeEnvelope.ts'))).toEqual(['../generated/opSchema', './crypto', './types'])
-    // crypto.ts uses Web Crypto and the i18n `t` for its error messages only;
-    // the plugin replaces `./i18n` at build time (obsidian/esbuild.config.mjs).
-    expect(imports(source('./crypto.ts'))).toEqual(['./i18n'])
+    // crypto.ts uses Web Crypto, base64.ts and the i18n `t` for its error messages
+    // only; the plugin replaces `./i18n` at build time (obsidian/esbuild.config.mjs).
+    expect(imports(source('./crypto.ts'))).toEqual(['./base64', './i18n'])
+    expect(imports(source('./base64.ts'))).toEqual([])
     expect(source('../generated/opSchema.ts')).toMatch(/^import type \{/m)
     expect(source('../generated/opSchema.ts')).not.toMatch(/^import \{/m)
   })

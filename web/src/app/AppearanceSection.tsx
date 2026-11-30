@@ -14,14 +14,13 @@
 // and the tiles are not offered (D7).
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { readMethodMode } from '../lib/method/mode'
-import { type DragEvent, type KeyboardEvent, Suspense, useEffect, useRef, useState } from 'react'
+import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
-import { ActionMenu } from './menus/ActionMenu'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
-import { Icon, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch } from '../ui'
+import { Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
 import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
@@ -36,6 +35,7 @@ import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
+import { useLoaded } from '../lib/useLoaded'
 import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
@@ -305,10 +305,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
                 tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
                 className={`flex items-center gap-2 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
-                  <button type="button" data-destination-handle disabled={arranged} aria-label={t('Move {name} (Alt+Up or Alt+Down)', { name })} onKeyDown={(e) => onHandleKey(e, id)}
-                    className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon shrink-0 cursor-grab">
-                    <Icon name="grip-vertical" />
-                  </button>
+                  <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" tooltip={false} className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
                 {promotable
                   ? <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
@@ -342,15 +339,10 @@ function usePrefsRow(): Partial<UserPrefs> | null {
  * on this device at once, else from the derivation, which loads on first use.
  */
 function useCustomValues(hex: string | undefined): CustomAccentValues | null {
-  const [got, setGot] = useState<{ hex: string; values: CustomAccentValues } | null>(null)
   const cached = cachedCustom(hex)
   const hasCached = !!cached
-  useEffect(() => {
-    if (!hex || hasCached) return
-    let live = true
-    deriveCustom(hex).then((values) => { if (live) setGot({ hex, values }) }, () => {})
-    return () => { live = false }
-  }, [hex, hasCached])
+  const { data: got } = useLoaded<{ hex: string; values: CustomAccentValues } | null>(
+    async () => (hex ? { hex, values: await deriveCustom(hex) } : null), [hex], { initial: null, when: !!hex && !hasCached })
   if (!hex) return null
   return cached ?? (got?.hex === hex ? got.values : null)
 }

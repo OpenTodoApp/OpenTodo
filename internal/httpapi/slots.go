@@ -79,12 +79,6 @@ func slotDTO(e opsync.Entity) map[string]any {
 	return out
 }
 
-func entityString(e opsync.Entity, f string) string {
-	var v string
-	_ = json.Unmarshal(e[f], &v)
-	return v
-}
-
 func (s *Server) handleListSlots(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	from, to := q.Get("from"), q.Get("to")
@@ -101,7 +95,7 @@ func (s *Server) handleListSlots(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(list))
 	for _, e := range list {
-		d := entityString(e, "date")
+		d := e.String("date")
 		if (from != "" && d < from) || (to != "" && d > to) {
 			continue
 		}
@@ -120,22 +114,8 @@ func slotKey(m map[string]any) string {
 	return string(d) + string(st)
 }
 
-// liveSlot reads a slot of the caller, answering 404 when it is unknown or deleted.
-func (s *Server) liveSlot(w http.ResponseWriter, r *http.Request) (opsync.Entity, bool) {
-	e, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, "slot", r.PathValue("id"))
-	if err != nil {
-		s.internal(w, err)
-		return nil, false
-	}
-	if e == nil || e.Deleted() {
-		writeError(w, http.StatusNotFound, "not_found", "not found")
-		return nil, false
-	}
-	return e, true
-}
-
 func (s *Server) handleGetSlot(w http.ResponseWriter, r *http.Request) {
-	if e, ok := s.liveSlot(w, r); ok {
+	if e, ok := s.liveEntity(w, r, "slot", "not found"); ok {
 		writeJSON(w, http.StatusOK, slotDTO(e))
 	}
 }
@@ -176,7 +156,7 @@ func (s *Server) handlePatchSlot(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "no fields to update")
 		return
 	}
-	existing, ok := s.liveSlot(w, r)
+	existing, ok := s.liveEntity(w, r, "slot", "not found")
 	if !ok || !s.checkSlot(w, r, body, existing) {
 		return
 	}
@@ -184,7 +164,7 @@ func (s *Server) handlePatchSlot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteSlot(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.liveSlot(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "slot", "not found"); !ok {
 		return
 	}
 	body := map[string]json.RawMessage{"deleted_at": json.RawMessage(strconv.FormatInt(s.now().UnixMilli(), 10))}
@@ -273,8 +253,8 @@ func (s *Server) slotMoveOps(w http.ResponseWriter, r *http.Request, id string, 
 		return nil, false
 	}
 	for _, o := range others {
-		oid := entityString(o, "id")
-		if oid == id || entityString(o, "date") != date {
+		oid := o.String("id")
+		if oid == id || o.String("date") != date {
 			continue
 		}
 		var theirs []string

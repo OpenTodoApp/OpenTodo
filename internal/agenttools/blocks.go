@@ -72,7 +72,7 @@ func (r *Registry) BlockTasks(ctx context.Context, userID string, ids []string) 
 	byID := map[string]opsync.Entity{}
 	for _, t := range snap.tasks {
 		if snap.visible(t, true) {
-			byID[rawStr(t, "id")] = t
+			byID[t.String("id")] = t
 		}
 	}
 	out := []BlockRow{}

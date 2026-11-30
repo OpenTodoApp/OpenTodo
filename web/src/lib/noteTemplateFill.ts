@@ -14,7 +14,6 @@ export interface FillContext {
 }
 
 const PLACEHOLDER = /\{\{(date|weekday|time|title)\}\}/g
-const ANY_PLACEHOLDER = /\{\{([A-Za-z0-9_]+)\}\}/g
 
 const WEEKDAYS: Record<string, string[]> = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -27,11 +26,6 @@ const WEEKDAYS: Record<string, string[]> = {
   zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
   ja: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
-}
-
-/** The {{name}} placeholders of a text that are not one of the four. */
-export function unknownPlaceholders(text: string): string[] {
-  return [...text.matchAll(ANY_PLACEHOLDER)].filter((m) => !['date', 'weekday', 'time', 'title'].includes(m[1])).map((m) => m[0])
 }
 
 export function formatPlaceholderDate(day: string, order: FillContext['order']): string {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
@@ -32,12 +33,8 @@ func (rt routineTools) Check(ctx context.Context, uid string, body map[string]js
 		}
 	}
 	row := opsync.Entity{}
-	for k, v := range existing {
-		row[k] = v
-	}
-	for k, v := range body {
-		row[k] = v
-	}
+	maps.Copy(row, existing)
+	maps.Copy(row, body)
 	return s.routineWarnings(ctx, uid, row), nil
 }
 

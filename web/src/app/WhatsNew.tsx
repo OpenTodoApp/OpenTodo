@@ -3,7 +3,7 @@
 // the person read it when it leaves the screen; the dots stay until then.
 import { useEffect, useRef } from 'react'
 import news from '../generated/news.json'
-import { Icon, Switch, SettingRow, SettingsSection } from '../ui'
+import { LinkButton, Switch, SettingRow, SettingsSection } from '../ui'
 import { currentLanguage, t, useLanguageVersion } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { newsNotices, newsSeen, newsVersionToRecord, releaseUrl, useNewsDot } from '../lib/whatsNew'
@@ -22,13 +22,11 @@ interface Props {
   entries?: readonly NewsEntry[]
 }
 
-const LINK = 'ui-btn ui-btn--secondary ui-btn--sm inline-flex items-center gap-1.5 whitespace-nowrap'
-
 function ReleaseLink({ version }: { version: string }) {
   return (
-    <a href={releaseUrl(version)} target="_blank" rel="noopener noreferrer" className={LINK} data-whats-new-release={version}>
-      {t('Release notes on GitHub')}<Icon name="external-link" size="xs" />
-    </a>
+    <LinkButton size="sm" external className="inline-flex items-center gap-1.5 whitespace-nowrap" href={releaseUrl(version)} data-whats-new-release={version}>
+      {t('Release notes on GitHub')}
+    </LinkButton>
   )
 }
 

@@ -3,7 +3,8 @@
 // to the shared recurrence vectors.
 import { describe, expect, it } from 'vitest'
 import { occurrenceId } from './ids'
-import { columnEntries, eventMinutes, followAnchor, formatPlanLoad, MAX_PLAN_DAYS, MIN_PLAN_DAYS, PLAN_SPANS, planLoad, planLoadTooltip, planSeries, projectedOccurrences, spanDates, validPlanDays } from './plan'
+import { columnEntries, eventMinutes, followAnchor, formatPlanLoad, MAX_PLAN_DAYS, MIN_PLAN_DAYS, PLAN_SPANS, planLoad, planLoadTooltip, planSeries, projectedOccurrences, spanDates } from './plan'
+import { validPlanDays } from './calendar'
 import vectors from './recurrence.vectors.json'
 import type { CalendarEvent, Task } from './types'
 

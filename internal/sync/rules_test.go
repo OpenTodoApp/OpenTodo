@@ -73,7 +73,7 @@ func TestRoutineStepsShapeAndLWW(t *testing.T) {
 		op("s3", "rule", "rl1", "steps", steps, 100, "A"),
 	)
 	many := "["
-	for i := 0; i < 21; i++ {
+	for i := range 21 {
 		if i > 0 {
 			many += ","
 		}

@@ -9,10 +9,14 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
+import noRawButtonClass from './eslint/no-raw-button-class.js'
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
 const reactLazy = { name: 'react', importNames: ['lazy'], message: "Import lazy from src/lib/lazy: React's keeps a failed import (lazy-retry-online)." }
+// Floating UI sits behind one hook, so the positioning engine can be swapped in one file.
+const floatingUi = { name: '@floating-ui/dom', message: 'Place a panel next to its trigger with useAnchored (src/ui/overlay/anchored.ts), the one file that imports Floating UI.' }
+const uiApart = { regex: '(^|/)app(/|$)', message: 'src/ui must not import from src/app (web-layering); move what it needs into src/ui or src/lib.' }
 
 // What the phone UI may import from src/app (phone-ui-trial D1, D4): the hooks and
 // models both sets of screens run on, and the editors and sections the phone task
@@ -43,13 +47,19 @@ export default [
     plugins: { 'react-hooks': reactHooks, a11y: { rules: { 'no-generic-aria-label': noGenericAriaLabel } } },
     // Only the two classic hook rules. The plugin's React Compiler diagnostics
     // (refs, purity, set-state-in-effect, ...) target code compiled by the React
-    // Compiler, which this app does not use; see the change's design.md.
+    // Compiler, which this app does not use; see the change's design.md. Except
+    // react-hooks/refs for src/lib/useLoaded.ts, below.
     rules: {
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/exhaustive-deps': ['error', { additionalHooks: '^useLoaded$' }],
       'a11y/no-generic-aria-label': 'error',
-      'no-restricted-imports': ['error', { paths: [reactLazy] }],
+      'no-restricted-imports': ['error', { paths: [reactLazy, floatingUi] }],
     },
+  },
+  {
+    // useLoaded never writes refs during render.
+    files: ['src/lib/useLoaded.ts'],
+    rules: { 'react-hooks/refs': 'error' },
   },
   {
     // Function size (OpenSpec web-component-structure): a component or hook longer
@@ -67,7 +77,6 @@ export default [
     ['src/app/AuthScreen.tsx', 320], // AuthScreen (309): sign-in, setup, second factor and SSO steps
     ['src/app/TimelineView.tsx', 270], // TimelineView (263): bars, drag and keyboard of the project timeline
     ['src/app/App.tsx', 270], // App (256): boot, auth state and routing
-    ['src/app/FilterView.tsx', 260], // FilterView (254): query editor, saved views and results
     ['src/lib/db.ts', 290], // the Dexie constructor (277): one schema version per release, kept together on purpose
   ].map(([file, max]) => ({ files: [file], rules: { 'max-lines-per-function': ['error', { max, IIFEs: true }] } })),
   {
@@ -95,13 +104,26 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
+    // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
+    // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
+    // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
+    // UI (src/phone) is not checked yet. Still raw, in a follow-up of their own: the
+    // end-to-end encryption screens.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx'],
+    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
+    rules: { 'kit/no-raw-button-class': 'error' },
+  },
+  {
     // The design system stands alone (web-layering): primitives are tested and shown
     // in the workbench without the screens, so nothing under src/ui imports src/app.
     files: ['src/ui/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [reactLazy], patterns: [{ regex: '(^|/)app(/|$)', message: 'src/ui must not import from src/app (web-layering); move what it needs into src/ui or src/lib.' }] }],
+      'no-restricted-imports': ['error', { paths: [reactLazy, floatingUi], patterns: [uiApart] }],
     },
   },
+  // The one file that imports Floating UI.
+  { files: ['src/ui/overlay/anchored.ts'], rules: { 'no-restricted-imports': ['error', { paths: [reactLazy], patterns: [uiApart] }] } },
   // Screens read local data through src/lib (web-layering, AGENTS.md "data access
   // only via src/lib"): lib/localData.ts and lib/liveTasks.ts hold the shared live
   // snapshots and the one visibility rule. Only the sign-out and storage lifecycle
@@ -126,7 +148,7 @@ export default [
         }, ...extra],
         // Every live read is a named hook in src/lib (wave 4, M5): shared snapshots
         // where one exists (lib/localData.ts), else a hook beside its query.
-        paths: [reactLazy, { name: 'dexie-react-hooks', message: 'Screens read live data through a named hook in src/lib (lib/localData.ts or beside the query), not useLiveQuery.' }],
+        paths: [reactLazy, floatingUi, { name: 'dexie-react-hooks', message: 'Screens read live data through a named hook in src/lib (lib/localData.ts or beside the query), not useLiveQuery.' }],
       }],
       'no-restricted-syntax': ['error', {
         selector: "MemberExpression[object.name='db']",

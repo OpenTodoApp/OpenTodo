@@ -116,11 +116,9 @@ func (w *Worker) RunOnce(ctx context.Context) {
 	var wg sync.WaitGroup
 	for i := range due {
 		c := due[i]
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			_, _ = w.Cycle(ctx, &c)
-		}()
+		})
 	}
 	wg.Wait()
 }
@@ -236,11 +234,11 @@ func (w *Worker) Client(ctx context.Context, c *Connection) (*DAV, error) {
 		if err != nil {
 			return nil, err
 		}
-		return NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version), nil
+		return NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.clock), nil
 	}
 	user := c.Username
 	basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+secret))
-	return NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version), nil
+	return NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version, w.clock), nil
 }
 
 // accessToken returns a Google access token, refreshing it when it expires

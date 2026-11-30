@@ -7,11 +7,11 @@
 // a tap focuses the button after the finger lifted, so the page's last input
 // decides (touch-no-tooltips, issues 169 and 1362). Icon-only
 // buttons use it by default; screens never use the native `title` attribute.
-import { cloneElement, type ReactElement, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { cloneElement, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { focusFromKeyboard } from '../lib/focusSource'
-import { t } from '../lib/i18n'
-import { inlineArrows, isRtl } from '../lib/direction'
+import { useAnchored } from './overlay/anchored'
+import { KeySequence } from './Kbd'
 
 export interface TooltipProps {
   /** What the control does, in a few words. */
@@ -28,8 +28,6 @@ export interface TooltipProps {
   disabled?: boolean
 }
 
-const GAP = 6
-
 /** True on a touch-first device (a coarse pointer): a phone, where `geo:` also opens the maps app. */
 export function coarsePointer(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
@@ -42,31 +40,12 @@ function isControl(el: HTMLElement | null): boolean {
   return !el || !!el.closest(CONTROL)
 }
 
-/**
- * A shortcut as keys: a sequence like "g t" reads "G then T" (precision-shell D4); a
- * chord or a single key is one badge.
- */
-export function KeySequence({ keys }: { keys: string }) {
-  const steps = /^\S+( \S+)+$/.test(keys) && !keys.includes('+') ? keys.split(' ') : [keys]
-  return (
-    <span className="inline-flex items-center gap-1" data-key-sequence data-kbd-hint>
-      {steps.map((k, i) => (
-        <span key={i} className="inline-flex items-center gap-1">
-          {i > 0 && <span className="text-muted">{t('then')}</span>}
-          <kbd className="ui-kbd">{k.length === 1 ? k.toUpperCase() : inlineArrows(k)}</kbd>
-        </span>
-      ))}
-    </span>
-  )
-}
-
 export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 400, disabled = false }: TooltipProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLElement | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
 
   const show = useCallback((immediate: boolean) => {
     clearTimeout(timer.current)
@@ -104,40 +83,12 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 40
 
   // Placed when it opens, and again whenever its own size changes: a tip that opened
   // before the web font arrived grows with it, and against the viewport's edge its
-  // first place would leave it running past that edge.
-  useLayoutEffect(() => {
-    if (!open) { setPos(null); return }
-    const t = tip.current
-    if (!t) return
-    place()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => place())
-    ro.observe(t)
-    return () => ro.disconnect()
-  }, [open, side]) // eslint-disable-line react-hooks/exhaustive-deps -- place reads the refs and the side
-
-  function place() {
-    const a = anchor.current, t = tip.current
-    if (!a || !t) return
-    const r = a.getBoundingClientRect()
-    const w = t.offsetWidth, h = t.offsetHeight
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight
-    if (side === 'right') {
-      // Beside the control (the collapsed sidebar's icon rail); falls back below it at the viewport's edge.
-      // Right to left the rail is on the right and the tip goes to its left (arabic-rtl D3).
-      const rtl = isRtl(a)
-      const fits = rtl ? r.left - GAP - w >= 8 : r.right + GAP + w <= vw - 8
-      const top = fits ? Math.max(8, Math.min(vh - h - 8, r.top + r.height / 2 - h / 2)) : r.bottom + GAP
-      const left = fits ? (rtl ? r.left - GAP - w : r.right + GAP) : Math.max(8, Math.min(vw - w - 8, r.left))
-      setPos({ top, left })
-      return
-    }
-    let top = side === 'bottom' ? r.bottom + GAP : r.top - h - GAP
-    if (side === 'bottom' && top + h > vh) top = r.top - h - GAP
-    if (side === 'top' && top < 0) top = r.bottom + GAP
-    const left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2))
-    setPos({ top: Math.max(0, top), left })
-  }
+  // first place would leave it running past that edge. Beside the control (the collapsed
+  // sidebar's icon rail; to its left right to left, arabic-rtl D3), it goes below it at the viewport's edge.
+  const pos = useAnchored(open, anchor, tip, {
+    placement: side, gap: 6, padding: 8, logical: true,
+    fallback: side === 'right' ? ['bottom-start'] : undefined,
+  })
 
   const child = children
   const described = [child.props['aria-describedby'] as string | undefined, open ? id : undefined].filter(Boolean).join(' ') || undefined

@@ -165,7 +165,7 @@ func TestSMTPSettingsRoutes(t *testing.T) {
 		t.Fatalf("failed audit %d, messages %d", n, len(srv.Messages()))
 	}
 	// Five tests per ten minutes.
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		e.do("POST", "/api/v1/settings/smtp/test", nil)
 	}
 	resp, out = e.do("POST", "/api/v1/settings/smtp/test", nil)
@@ -316,7 +316,7 @@ func TestPasswordResetLimitsAndFailures(t *testing.T) {
 	e, srv := mailEnv(t, false)
 	e.configureMail(srv)
 	// Six requests for the owner's address from different clients: five messages.
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		c := newClientAt(e, "10.1.0."+strconv.Itoa(i+1))
 		resp, out := c.do("POST", "/api/v1/auth/password-reset", map[string]string{"email": "owner@example.com"})
 		c.mustStatus(resp, 202, out)
@@ -556,7 +556,7 @@ func TestVerifyRateLimit(t *testing.T) {
 	e, _ := mailEnv(t, true)
 	c := newClientAt(e, "10.7.0.1")
 	var last int
-	for i := 0; i < 11; i++ {
+	for range 11 {
 		resp, _ := c.do("GET", "/api/v1/auth/verify/otv_x", nil)
 		last = resp.StatusCode
 	}

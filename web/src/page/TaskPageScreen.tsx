@@ -3,7 +3,7 @@
 // encrypted one is decrypted here with the key after `#` in the link (design D3).
 // The page keeps no copy of the task: it refreshes every 30 seconds while visible
 // and after each action, and only the guest's typed name is stored in the browser.
-import { type FormEvent, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type FormEvent, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { MarkdownView as Markdown } from '../app/MarkdownView'
 import { formatDate, formatDueLong, formatInstant } from '../lib/dates'
@@ -17,10 +17,11 @@ import { Field, Input, Textarea } from '../ui/Field'
 import { Icon } from '../ui/Icon'
 import { Notice } from '../ui/patterns/Notice'
 import { readString, writeString } from '../lib/deviceStorage'
+import { useRefreshWhileVisible } from '../lib/useRefreshWhileVisible'
 
 const MapView = lazy(() => import('../app/locations/MapView'))
 // A note page opened through a task page's address (note-public-links D1: the secret decides).
-const NotePageScreen = lazy(() => import('./NotePageScreen'))
+const NotePageScreen = lazy(() => import('./NotePageScreen').then((m) => ({ default: m.NotePageScreen })))
 
 /** How often the page refreshes while visible. */
 export const REFRESH_MS = 30_000
@@ -83,18 +84,7 @@ export function TaskPageScreen({ secret, fragment }: { secret: string; fragment:
     }
   }, [secret, fragment])
 
-  useEffect(() => {
-    void load()
-    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, REFRESH_MS)
-    const again = () => { if (document.visibilityState === 'visible') void load() }
-    window.addEventListener('online', again)
-    document.addEventListener('visibilitychange', again)
-    return () => {
-      window.clearInterval(tick)
-      window.removeEventListener('online', again)
-      document.removeEventListener('visibilitychange', again)
-    }
-  }, [load])
+  useRefreshWhileVisible(load, REFRESH_MS)
 
   if (state.kind === 'note') return <Suspense fallback={null}><NotePageScreen secret={secret} fragment={fragment} /></Suspense>
   // data-story-pending: the workbench waits for the first answer before capturing.
@@ -200,19 +190,7 @@ export function TaskPageScreen({ secret, fragment }: { secret: string; fragment:
             </ul>
           </section>
         )}
-        {(content.links.length > 0 || content.files.length > 0) && (
-          <section aria-labelledby="page-attachments" className="space-y-1">
-            <h2 id="page-attachments" className="text-meta font-medium text-muted">{t('Attachments')}</h2>
-            <ul className="space-y-1">
-              {content.links.map((l) => (
-                <li key={l.id}><a className="inline-flex min-h-11 items-center gap-2 text-body text-accent underline" href={l.url} target="_blank" rel="nofollow noopener noreferrer"><Icon name="link" />{l.name || l.url}</a></li>
-              ))}
-              {content.files.map((f) => (
-                <li key={f.id}><a className="inline-flex min-h-11 items-center gap-2 text-body text-accent underline" href={pageApi.fileUrl(secret, f.id)} download={f.name}><Icon name="paperclip" />{f.name}</a></li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <Attachments links={content.links} files={content.files} fileHref={(id) => pageApi.fileUrl(secret, id)} />
         {content.location && <Place secret={secret} location={content.location} />}
         {canTick && (
           <div>
@@ -270,6 +248,21 @@ export function Ended({ title, body }: { title: string; body: string }) {
       <h1 className="text-h1 font-semibold text-default">{title}</h1>
       <p className="text-body text-muted">{body}</p>
     </div>
+  )
+}
+
+/** A page's links and files; `fileHref` gives a file's address, `breakNames` wraps long file names anywhere. */
+export function Attachments({ links, files, fileHref, breakNames }: Pick<TaskPageContent, 'links' | 'files'> & { fileHref: (id: string) => string; breakNames?: boolean }) {
+  if (links.length === 0 && files.length === 0) return null
+  const link = 'inline-flex min-h-11 items-center gap-2 text-body text-accent underline'
+  return (
+    <section aria-labelledby="page-attachments" className="space-y-1">
+      <h2 id="page-attachments" className="text-meta font-medium text-muted">{t('Attachments')}</h2>
+      <ul className="space-y-1">
+        {links.map((l) => <li key={l.id}><a className={link} href={l.url} target="_blank" rel="nofollow noopener noreferrer"><Icon name="link" />{l.name || l.url}</a></li>)}
+        {files.map((f) => <li key={f.id}><a className={`${link}${breakNames ? ' break-all' : ''}`} href={fileHref(f.id)} download={f.name}><Icon name="paperclip" />{f.name}</a></li>)}
+      </ul>
+    </section>
   )
 }
 

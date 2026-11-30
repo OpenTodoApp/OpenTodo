@@ -33,6 +33,21 @@ export async function serveStatic(root) {
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
 }
 
+/**
+ * A story's page in the static build, for the UI checks. `a11y.manual` keeps the a11y
+ * addon's own axe pass (it runs after every render) off these pages: the a11y gate runs
+ * axe once itself, and the other checks do not read it. The addon panel still scans on
+ * its own when someone browses the workbench.
+ */
+export const storyPath = (id, globals) => `/iframe.html?id=${id}&viewMode=story&globals=${globals};a11y.manual:!true`
+
+/**
+ * The stories with visual checks: every story but those tagged `no-visual` (for example
+ * every accent theme, OpenSpec theming), which the a11y gate checks alone. visual.spec.ts
+ * captures these and baselines.mjs prunes the baselines of any other.
+ */
+export const visualStoryIds = (entries) => Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id)
+
 /** Story entries from the workbench index (docs pages are skipped). */
 export async function storyIds(root) {
   const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'))

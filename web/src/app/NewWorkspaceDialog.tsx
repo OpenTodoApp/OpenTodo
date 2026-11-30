@@ -3,7 +3,7 @@
 // device to the new workspace on success. Opened from the switcher, the
 // palette and Settings → Workspaces through requestNewWorkspace().
 import { type FormEvent, useState } from 'react'
-import { Dialog, Field, HUES, hueFor } from '../ui'
+import { Button, Dialog, DialogFooter, Field, HUES, hueFor } from '../ui'
 import { actionErrorMessage } from './actionError'
 import { hueName } from '../lib/colourNames'
 import { t } from '../lib/i18n'
@@ -13,6 +13,7 @@ import { switchTo } from '../lib/workspaces'
 import { navigate, type Route } from './router'
 import { useWorkspaceFollow } from './workspaceNav'
 import { createStore } from '../lib/store'
+import { useAction } from '../lib/useAction'
 
 const requested = createStore('newWorkspaceDialog', false)
 
@@ -45,26 +46,21 @@ export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
   const online = useOnline()
   const [name, setName] = useState('')
   const [color, setColor] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  async function submit(e: FormEvent) {
+  // Busy until the dialog closes on success; a failure ends it and shows under the name.
+  const { busy, error, setError, run } = useAction({ describe: actionErrorMessage, holdOnSuccess: true })
+  function submit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) return setError(t('Please enter a name'))
-    setBusy(true)
-    try {
+    void run(async () => {
       const ws = await workspaceApi.create({ name: name.trim(), ...(color ? { color } : {}) })
       await switchTo(ws.id)
       navigate({ view: 'inbox' })
       onDone()
-    } catch (err) {
-      setError(actionErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   return (
     <Dialog title={t('New workspace')} onClose={onDone} testId="new-workspace">
-      <form onSubmit={(e) => void submit(e)} className="space-y-3">
+      <form onSubmit={submit} className="space-y-3">
         <p className="text-meta text-muted">{t('A workspace has its own projects, labels and views, and its own people. Projects stay private until you share them.')}</p>
         <Field label={t('Name')} error={error ?? undefined}>
           <input className="ui-input" autoFocus maxLength={60} value={name} disabled={!online} onChange={(e) => { setName(e.target.value); setError(null) }} />
@@ -73,10 +69,10 @@ export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
           <WorkspaceColours value={color} onPick={setColor} />
         </Field>
         {!online && <p role="status" className="text-meta text-muted" data-offline-note>{t('Creating a workspace needs a connection to your server.')}</p>}
-        <div className="flex justify-end gap-2">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--md text-body" onClick={onDone}>{t('Cancel')}</button>
-          <button type="submit" className="ui-btn ui-btn--primary ui-btn--md text-body" disabled={!online || busy}>{t('Create')}</button>
-        </div>
+        <DialogFooter>
+          <Button variant="ghost" className="text-body" onClick={onDone}>{t('Cancel')}</Button>
+          <Button variant="primary" type="submit" className="text-body" disabled={!online || busy}>{t('Create')}</Button>
+        </DialogFooter>
       </form>
     </Dialog>
   )

@@ -157,7 +157,7 @@ func inProjects(p *ProjectPred, t Task, ctx Context) bool {
 	}
 	// Walk up the tree (bounded, so a cycle in synced data ends).
 	cur := t.ProjectID
-	for i := 0; i < 64; i++ {
+	for range 64 {
 		parent, ok := ctx.Parent[cur]
 		if !ok || parent == "" {
 			return false

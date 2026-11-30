@@ -488,10 +488,9 @@ const shots = [
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
-    await p.getByRole('button', { name: 'New note' }).first().click(); await settle(p, 800)
+    // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
+    await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
     const title = p.locator('input[data-note-title-field]')
-    // The new note is first in the list: open it when it did not open by itself.
-    if (!(await title.count())) await p.locator('[data-note-key]').first().click()
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })

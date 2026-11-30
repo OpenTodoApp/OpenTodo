@@ -817,6 +817,10 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/data',
     rows: {
       export: { label: msg('Export'), description: msg('Everything you can see as one JSON file, including the Trash.') },
+      readable: {
+        label: msg('Readable copy'),
+        description: { encrypted: msg('Decrypted on this device, for reading or a spreadsheet.'), plain: msg('Your tasks and notes for a spreadsheet.') },
+      },
       attachments: {
         label: msg('Attachments'),
         description: { on: msg('Files may be up to {bytes} each.'), off: msg('Adding files is turned off on this server.') },

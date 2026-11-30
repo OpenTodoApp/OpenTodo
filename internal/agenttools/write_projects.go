@@ -166,7 +166,7 @@ func (r *Registry) planAddComment(ctx context.Context, c Caller, a args, overlay
 		if err != nil {
 			return Plan{}, err
 		}
-		if pc == nil || pc.Deleted() || rawStr(pc, "task_id") != taskID {
+		if pc == nil || pc.Deleted() || pc.String("task_id") != taskID {
 			return Plan{}, argErr("parent_id: must be a comment on the same task")
 		}
 		parent = raw(pid)

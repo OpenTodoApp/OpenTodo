@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { findLabel, formatMinutes, type LabelRef } from '../../lib/nlp'
 import type { Due } from '../../lib/types'
 import { msg, t, translatedMap } from '../../lib/i18n'
-import { Icon } from '../../ui'
+import { Icon, Kbd } from '../../ui'
 import { priorityName } from '../../lib/priority'
 import { chipText } from '../ParseChips'
 import { ProjectMark } from '../ProjectMark'
@@ -79,7 +79,7 @@ export function FieldRows({ rows, highlight, chipHighlight, projects, labels, li
                   <Icon name="x" size="xs" />
                 </button>
               )}
-              {key && <kbd className="ui-kbd" aria-hidden="true">{key}</kbd>}
+              {key && <Kbd aria-hidden="true" k={key} only />}
             </span>
           </div>
         )
@@ -106,12 +106,12 @@ export function QuickAddFooter({ title, empty, escape }: { title: string | null;
           : <><Icon name="arrow-right" size="xs" /><span className="sr-only">{t('Title:')}{' '}</span>{empty ? <em>{t('Type a title')}</em> : <span className="truncate text-default">{title}</span>}</>}
       </span>
       <span className="hidden items-center gap-3.5 pointer-fine:flex">
-        <KeyHint keys={<kbd className="ui-kbd">{KEYS.enter}</kbd>}>{t('Add')}</KeyHint>
-        <KeyHint keys={<kbd className="ui-kbd">{KEYS.shiftEnter}</kbd>}>{t('Add and open')}</KeyHint>
+        <KeyHint keys={<Kbd k={KEYS.enter} only />}>{t('Add')}</KeyHint>
+        <KeyHint keys={<Kbd k={KEYS.shiftEnter} only />}>{t('Add and open')}</KeyHint>
       </span>
       {escape && (
         <button type="button" className="inline-flex items-center gap-1.5 rounded-chip px-1 hover:text-default" onClick={escape.run} data-quick-add-escape>
-          <kbd className="ui-kbd">{KEYS.esc}</kbd>{escape.label}
+          <Kbd k={KEYS.esc} only />{escape.label}
         </button>
       )}
     </div>

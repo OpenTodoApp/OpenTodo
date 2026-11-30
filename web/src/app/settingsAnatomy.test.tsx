@@ -29,7 +29,7 @@ describe('settings cards', () => {
     const offenders: string[] = []
     for (const [path, src] of panels) {
       for (const m of src.matchAll(/<SettingsSection\b[^>]*?(?:\sactions=|\shelpId=)/gs)) offenders.push(`${path}: ${m[0].slice(0, 60)}…`)
-      if (/<HelpLink\b|<HelpHeading\b/.test(src)) offenders.push(`${path}: renders a help link; the page header carries Help`)
+      if (/<HelpLink\b/.test(src)) offenders.push(`${path}: renders a help link; the page header carries Help`)
     }
     expect(offenders).toEqual([])
   })

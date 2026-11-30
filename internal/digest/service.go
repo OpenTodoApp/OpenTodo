@@ -285,8 +285,7 @@ func (s *Service) handle(ctx context.Context, st Settings, act action, date stri
 		return false, nil
 	}
 	stage := mail.StageSend
-	var se *mail.SendError
-	if errors.As(err, &se) {
+	if se, ok := errors.AsType[*mail.SendError](err); ok {
 		stage = se.Stage
 	}
 	// Retried at the next pass until the window closes (mail.Send audited it).
@@ -310,7 +309,7 @@ func (s *Service) awayQuiet(ctx context.Context, st Settings, now time.Time) (bo
 			loc = reported
 		}
 	}
-	return opsync.QuietOn(str(prefs, "away"), LogicalDay(now, loc, DayStart(str(prefs, "day_start")))), nil
+	return opsync.QuietOn(prefs.String("away"), LogicalDay(now, loc, DayStart(prefs.String("day_start")))), nil
 }
 
 // recipient is the account's address and whether it may receive mail
@@ -341,11 +340,11 @@ func (s *Service) Build(ctx context.Context, st Settings, to string, now time.Ti
 	}
 	// The day start (day-boundary D6) moves both "today" and the day each
 	// completion counts for, so the digest matches the Statistics screen.
-	in, err := s.input(ctx, st.UserID, loc, DayStart(str(prefs, "day_start")), now)
+	in, err := s.input(ctx, st.UserID, loc, DayStart(prefs.String("day_start")), now)
 	if err != nil {
 		return mail.Message{}, err
 	}
-	week := WeekPeriod(in.Today, WeekStart(str(prefs, "week_start")), -1)
+	week := WeekPeriod(in.Today, WeekStart(prefs.String("week_start")), -1)
 	stats := Compute(in, week)
 	names := map[string]string{}
 	for _, p := range in.Projects {
@@ -375,7 +374,7 @@ func (s *Service) Build(ctx context.Context, st Settings, to string, now time.Ti
 	if err != nil {
 		return mail.Message{}, err
 	}
-	if ms := int64(num(review, "completed_at")); ms > 0 {
+	if ms := int64(review.Number("completed_at")); ms > 0 {
 		d.LastReview = LogicalDay(time.UnixMilli(ms), loc, in.DayStart)
 	}
 	origin := s.origin
