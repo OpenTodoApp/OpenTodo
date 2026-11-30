@@ -194,6 +194,38 @@ func TestEmptyTrashActsOnItsSnapshot(t *testing.T) {
 	}
 }
 
+// TestEmptyTrashKeepsARetrashedItem: an item restored and trashed again between
+// two batches is a new deletion, so it stays in the Trash.
+func TestEmptyTrashKeepsARetrashedItem(t *testing.T) {
+	ctx := context.Background()
+	s := newTestService(t)
+	ids := seedImportedTrash(t, s, "u1", purgeBatch+100)
+	// The last top-level task, in the second batch (its subtasks stay trashed and go).
+	last := ids[len(ids)-10]
+	s.betweenPurgeBatches = func() {
+		ops := []Op{
+			{ID: "restore-" + last, Entity: "task", EntityID: last, Field: "deleted_at", Value: []byte("null"), TS: 30, Device: "phone"},
+			{ID: "retrash-" + last, Entity: "task", EntityID: last, Field: "deleted_at", Value: []byte("50"), TS: 31, Device: "phone"},
+		}
+		for _, op := range ops {
+			if _, err := s.Apply(ctx, "u1", []Op{op}); err != nil {
+				t.Error(err)
+			}
+		}
+		s.betweenPurgeBatches = nil
+	}
+	res, err := s.PurgeTrash(ctx, "u1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Tasks != purgeBatch+99 {
+		t.Fatalf("purged %d tasks, want %d", res.Tasks, purgeBatch+99)
+	}
+	if n := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity = 'task' AND entity_id = ? AND field = 'deleted_at' AND value = '50'`, last); n != 1 {
+		t.Fatal("the task trashed again during Empty Trash was purged")
+	}
+}
+
 // TestEmptyTrashBatchBoundary: a parent and its subtasks that fall on both
 // sides of a batch boundary are purged together, and nothing is left behind.
 func TestEmptyTrashBatchBoundary(t *testing.T) {

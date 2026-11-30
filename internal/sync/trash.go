@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -326,7 +325,10 @@ func stillPurgeable(ctx context.Context, tx *sql.Tx, acc *access, items []trashe
 		if err != nil {
 			return nil, err
 		}
-		if ms, err := strconv.ParseFloat(value, 64); err == nil && ms > 0 {
+		// Still trashed by the same deletion: restored and trashed again since
+		// the snapshot is a new deletion, which this run leaves in the Trash.
+		var ms float64
+		if json.Unmarshal([]byte(value), &ms) == nil && ms > 0 && int64(ms) == t.deletedAt {
 			out = append(out, t.purgeTarget)
 		}
 	}
