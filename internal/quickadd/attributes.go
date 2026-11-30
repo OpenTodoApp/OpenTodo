@@ -3,6 +3,7 @@ package quickadd
 import (
 	"math"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -251,8 +252,8 @@ func matchProjectPath(token string, projects []Project) *Project {
 	}
 	fits := func(p Project) bool {
 		cur, ok := p, true
-		for i := len(parts) - 1; i >= 0; i-- {
-			if !ok || foldName(cur.Name) != parts[i] {
+		for i, part := range slices.Backward(parts) {
+			if !ok || foldName(cur.Name) != part {
 				return false
 			}
 			if i > 0 {

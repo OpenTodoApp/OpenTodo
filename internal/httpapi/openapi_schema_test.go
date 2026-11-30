@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	gotoken "go/token"
+	"maps"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -27,9 +28,7 @@ func ref(name string) schema { return schema{"$ref": "#/components/schemas/" + n
 func nullable(s schema) schema {
 	if t, ok := s["type"].(string); ok {
 		out := schema{}
-		for k, v := range s {
-			out[k] = v
-		}
+		maps.Copy(out, s)
 		out["type"] = []any{t, "null"}
 		return out
 	}
@@ -264,9 +263,7 @@ func typeSchema(typ string) (schema, bool) {
 
 func copySchema(s schema) schema {
 	out := schema{}
-	for k, v := range s {
-		out[k] = v
-	}
+	maps.Copy(out, s)
 	return out
 }
 
@@ -380,7 +377,7 @@ func (n *bodyNode) schema(unknown *int) schema {
 // entityName is an entity's component schema name: "time_entry" → "TimeEntry".
 func entityName(entity string) string {
 	var b strings.Builder
-	for _, p := range strings.Split(entity, "_") {
+	for p := range strings.SplitSeq(entity, "_") {
 		if p != "" {
 			b.WriteString(strings.ToUpper(p[:1]) + p[1:])
 		}

@@ -421,7 +421,7 @@ func checkWeekdays(raw json.RawMessage) error {
 		return nil
 	}
 	seen := map[string]bool{}
-	for _, d := range strings.Split(w, ",") {
+	for d := range strings.SplitSeq(w, ",") {
 		if len(d) != 1 || d[0] < '1' || d[0] > '7' || seen[d] {
 			return errors.New(`must be "" or a comma list of distinct weekdays 1 to 7`)
 		}

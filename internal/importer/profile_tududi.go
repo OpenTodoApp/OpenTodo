@@ -568,10 +568,7 @@ var tududiWeekdays = []string{"sunday", "monday", "tuesday", "wednesday", "thurs
 // recurrence maps Tududi's recurrence columns onto the rule grammar; what the
 // grammar cannot say is dropped with a warning.
 func (t *tududiReader) recurrence(row *Row, k tududiTask) {
-	n := k.interval.Int64
-	if n < 1 {
-		n = 1
-	}
+	n := max(k.interval.Int64, 1)
 	every := func(unit string) string {
 		if n == 1 {
 			return "every " + unit

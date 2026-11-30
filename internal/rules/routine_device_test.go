@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,12 +28,7 @@ type fakeDevices struct {
 func (f *fakeDevices) Opted(context.Context, string) (bool, bool, error) { return f.opted, f.ai, nil }
 
 func (f *fakeDevices) Online(_, device string) bool {
-	for _, d := range f.online {
-		if d == device {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(f.online, device)
 }
 
 func (f *fakeDevices) Send(_ string, _ bool, prefer string, run relay.RoutineRun) (relay.Sent, error) {

@@ -233,7 +233,7 @@ func TestUndoForeignJob404(t *testing.T) {
 	if len(out["tasks"].([]any)) != 1 {
 		t.Fatalf("tasks = %v", out)
 	}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		resp, out = e.do("POST", "/api/v1/import/jobs/"+id+"/undo", nil)
 		e.mustStatus(resp, 200, out)
 		if out["job"].(map[string]any)["status"] != "undone" {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -19,9 +20,7 @@ import (
 
 func (f *fixture) note(uid, id, title, desc string, extra map[string]any) {
 	fields := map[string]any{"title": title, "description": desc, "project_id": nil, "labels": []string{}, "position": f.ts, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "note", id, fields)
 }
 
@@ -377,7 +376,7 @@ func TestNoteWriteLimits(t *testing.T) {
 	f := newFixture(t)
 	f.note("u1", "n1", "Retro", "x", nil)
 	c := agent("u1")
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		f.mustCall(c, "update_note", map[string]any{"id": "n1", "title": "Retro " + string(rune('a'+i%26))})
 	}
 	before := f.opCount()

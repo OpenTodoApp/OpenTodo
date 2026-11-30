@@ -3,6 +3,8 @@ package habits
 import (
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 	"sort"
 	"time"
 
@@ -211,8 +213,7 @@ func DaysView(id string, row opsync.Entity, tasks []opsync.Entity, from, to, tod
 		amounts = AmountsOf(ids, opts.Tallies)
 	}
 	out := []DayOut{}
-	for i := len(days) - 1; i >= 0; i-- {
-		d := days[i]
+	for _, d := range slices.Backward(days) {
 		if d.State == Blank {
 			continue
 		}
@@ -308,9 +309,7 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 		}
 	}
 	rec := opsync.HabitRecordFields(src, piece, date, now)
-	for k, v := range patch {
-		rec[k] = v
-	}
+	maps.Copy(rec, patch)
 	return []Write{{ID: rid, Create: true, Patch: rec}}, nil
 }
 

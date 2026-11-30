@@ -332,7 +332,7 @@ func openAPIDoc(method, path string, docs []docRoute) docRoute {
 func operationID(method, path string) string {
 	var b strings.Builder
 	b.WriteString(strings.ToLower(method))
-	for _, seg := range strings.Split(strings.TrimPrefix(path, "/api/v1/"), "/") {
+	for seg := range strings.SplitSeq(strings.TrimPrefix(path, "/api/v1/"), "/") {
 		if m := openAPIParam.FindStringSubmatch(seg); m != nil {
 			b.WriteString("By" + camel(m[1]))
 			continue
@@ -510,7 +510,7 @@ func docHeadingText(t *testing.T) map[string]string {
 	}
 	out := map[string]string{}
 	heading, fence := "", false
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		if strings.HasPrefix(line, "```") {
 			fence = !fence
 			continue

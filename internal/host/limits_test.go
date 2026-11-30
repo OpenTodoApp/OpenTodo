@@ -104,7 +104,7 @@ func TestRequestLimit(t *testing.T) {
 	f := newFixture(t, nil)
 	f.create("chatty", config.Limits{RequestsPerMinute: 3})
 	c := f.client("chatty")
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if code, _ := c.do("GET", "/api/v1/auth/status", nil); code != http.StatusOK {
 			t.Fatalf("request %d: %d", i, code)
 		}
@@ -135,7 +135,7 @@ func TestRequestLimitPerClient(t *testing.T) {
 		resp.Body.Close()
 		return resp.StatusCode
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if code := from("198.51.100.7"); code != http.StatusOK {
 			t.Fatalf("request %d: %d", i, code)
 		}
@@ -182,7 +182,7 @@ func TestCompactionLowersOperationTotal(t *testing.T) {
 	c.register("notes@example.com", f.create("notes", config.Limits{OpsTotal: 6}))
 	now := time.Now().UnixMilli()
 	var notes []any
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		notes = append(notes, map[string]any{"id": fmt.Sprintf("n%d", i), "entity": "task", "entityId": "t0", "field": "notes_doc",
 			"value": "ydoc:v1:" + strings.Repeat("QUJD", i+1), "ts": now + int64(i), "device": "dev"})
 	}

@@ -316,7 +316,7 @@ func normalizeWeekdays(s string) (string, bool) {
 		return "", true
 	}
 	var days []string
-	for _, p := range strings.Split(s, ",") {
+	for p := range strings.SplitSeq(s, ",") {
 		p = strings.TrimSpace(p)
 		if len(p) != 1 || p[0] < '1' || p[0] > '7' || slices.Contains(days, p) {
 			return "", false

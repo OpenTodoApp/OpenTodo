@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -78,8 +79,7 @@ func (s *Server) handlePushTest(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"outcome": "gone", "subscription": nil})
 	default:
 		out := map[string]any{"outcome": "failed", "error": "push service unreachable"}
-		var serr *push.StatusError
-		if errors.As(err, &serr) {
+		if serr, ok := errors.AsType[*push.StatusError](err); ok {
 			out["status"] = serr.Code
 			out["error"] = serr.Error()
 		} else if err != nil {
@@ -299,12 +299,8 @@ func locationReminderBody(body, merged map[string]json.RawMessage) string {
 // rejected (an unknown or deleted task).
 func (s *Server) completeReminderBody(ctx context.Context, uid string, body map[string]json.RawMessage, existing opsync.Entity) (string, error) {
 	merged := opsync.Entity{}
-	for k, v := range existing {
-		merged[k] = v
-	}
-	for k, v := range body {
-		merged[k] = v
-	}
+	maps.Copy(merged, existing)
+	maps.Copy(merged, body)
 	if existing == nil {
 		for _, f := range []string{"delivered_at", "dismissed_at", "deleted_at", "offset_minutes"} {
 			if _, has := body[f]; !has {

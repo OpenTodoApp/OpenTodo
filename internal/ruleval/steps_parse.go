@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"slices"
@@ -478,9 +479,7 @@ func checkLiteral(def *Input, raw json.RawMessage) string {
 // item inside a Repeat. Templates' placeholders are references too.
 func checkRefs(list []Step, visible map[string]bool, inRepeat bool) error {
 	vis := map[string]bool{}
-	for k, v := range visible {
-		vis[k] = v
-	}
+	maps.Copy(vis, visible)
 	ok := func(ref string) bool {
 		return ref == RefTrigger || (ref == RefItem && inRepeat) || vis[ref]
 	}

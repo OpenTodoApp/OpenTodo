@@ -149,8 +149,7 @@ func (s *Server) handleMFALogin(w http.ResponseWriter, r *http.Request) {
 // recordMFAFailure writes mfa.challenge_failed with the reason, never the code,
 // and counts the failure against the account.
 func (s *Server) recordMFAFailure(r *http.Request, err error) {
-	var f *auth.MFAFailure
-	if errors.As(err, &f) {
+	if f, ok := errors.AsType[*auth.MFAFailure](err); ok {
 		s.accountLimiter.hit(accountKey(f.UserID))
 		s.audit.Record(r.Context(), audit.MFAChallengeFailed(f.UserID, f.Reason))
 	}

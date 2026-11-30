@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -124,9 +125,7 @@ func newOwnProviderEnv(t *testing.T, extra map[string]any) *ownProviderEnv {
 	resp, out := me.owner.do("POST", "/api/v1/auth/register", map[string]string{"email": "owner@example.com", "name": "Owner", "password": "correct horse battery"})
 	me.owner.mustStatus(resp, 201, out)
 	settings := map[string]any{"allow_member_keys": true}
-	for k, v := range extra {
-		settings[k] = v
-	}
+	maps.Copy(settings, extra)
 	me.owner.enableAssistant(settings)
 	me.member = newClientAt(me.owner, "10.0.0.21")
 	resp, out = me.member.do("POST", "/api/v1/auth/register", map[string]string{"email": "member@example.com", "name": "Member", "password": "correct horse battery"})
@@ -345,7 +344,7 @@ func TestMemberKeyCap(t *testing.T) {
 	if err := me.svc.Store.AddUsage(context.Background(), mid, assistant.Tokens{Input: 900, Output: 100}, false); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if code, body, _ := me.member.turn(ask("hi")); code != 200 {
 			t.Fatalf("own-key turn %d at the cap: %d %v", i, code, body)
 		}
@@ -451,7 +450,7 @@ func TestMemberConnectionTest(t *testing.T) {
 		t.Fatalf("anonymous: %d", resp.StatusCode)
 	}
 	// Rate limit: 5 per 10 minutes per account (3 used above).
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		resp, out = me.member.do("POST", "/api/v1/me/assistant/test", nil)
 		me.member.mustStatus(resp, 200, out)
 	}

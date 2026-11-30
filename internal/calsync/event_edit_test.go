@@ -96,8 +96,7 @@ func (f *editFix) edit(r calfeed.EventRow, e EventEdit, by *Assistant) (*EventRe
 }
 
 func code(err error) string {
-	var e *EventError
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*EventError](err); ok {
 		return e.Code + ":" + e.Reason
 	}
 	if err == nil {
@@ -503,12 +502,10 @@ func TestEditEventNeverInterleaves(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make([]error, 2)
 	for i := range errs {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			name := []string{"One", "Two"}[i]
 			_, errs[i] = f.edit(r, EventEdit{Summary: &name}, nil)
-		}()
+		})
 	}
 	wg.Wait()
 	ok, changed := 0, 0

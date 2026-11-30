@@ -131,8 +131,7 @@ type issueConnInput struct {
 // while the owner allows private targets, no private address unless allowed.
 func (s *Server) checkIssueHost(w http.ResponseWriter, ctx context.Context, raw string) (string, bool) {
 	host, err := issues.NormalizeHost(raw)
-	var fe *issues.FieldError
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*issues.FieldError](err); ok {
 		writeFieldError(w, fe.Field, fe.Msg)
 		return "", false
 	}

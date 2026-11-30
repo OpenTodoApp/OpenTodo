@@ -210,7 +210,7 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 // acceptedLanguages lists the language tags of an Accept-Language header in its order.
 func acceptedLanguages(h string) []string {
 	var out []string
-	for _, part := range strings.Split(h, ",") {
+	for part := range strings.SplitSeq(h, ",") {
 		tag := strings.TrimSpace(strings.SplitN(part, ";", 2)[0])
 		if tag != "" && tag != "*" {
 			out = append(out, tag)
@@ -303,7 +303,7 @@ func parseLine(line string, a parseAccountData, today, now string) parseResponse
 // that do not exist (a quoted #name is literal and stays out).
 func unmatchedOf(title string) []string {
 	out := []string{}
-	for _, w := range strings.Fields(title) {
+	for w := range strings.FieldsSeq(title) {
 		if len(w) > 1 && w[0] == '#' {
 			out = append(out, w)
 		}

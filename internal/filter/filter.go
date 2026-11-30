@@ -10,6 +10,7 @@ package filter
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -284,10 +285,8 @@ func energyText(text string, pos int) (string, error) {
 // case (OpenSpec change time-sectors); anything else is refused naming it.
 func sectorText(text string, pos int) (string, error) {
 	w := strings.ToLower(strings.Join(strings.FieldsFunc(text, func(r rune) bool { return r == ' ' || r == '-' || r == '_' }), "-"))
-	for _, word := range sector.Words {
-		if w == word {
-			return w, nil
-		}
+	if slices.Contains(sector.Words, w) {
+		return w, nil
 	}
 	if p := strings.ToUpper(strings.TrimSpace(text)); sector.Valid(p) {
 		return p, nil

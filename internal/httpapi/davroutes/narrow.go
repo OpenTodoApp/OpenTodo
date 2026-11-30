@@ -2,6 +2,7 @@ package davroutes
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -123,9 +124,7 @@ func (d *davRequest) addRows(v *davView, rows []opsync.Entity) error {
 	if err != nil {
 		return err
 	}
-	for id, ts := range mod {
-		v.modified[id] = ts
-	}
+	maps.Copy(v.modified, mod)
 	values := make([]json.RawMessage, len(live))
 	for i, id := range live {
 		values[i] = mustJSON(id)

@@ -118,7 +118,7 @@ func TestPushTestRefusals(t *testing.T) {
 	}
 
 	// 5 tests per account per window; the 6th is refused before any outbound request.
-	for i := 0; i < pushTestLimit; i++ {
+	for range pushTestLimit {
 		resp, out = e.do("POST", "/api/v1/push/test", map[string]any{"deviceId": "laptop"})
 		e.mustStatus(resp, 200, out)
 	}

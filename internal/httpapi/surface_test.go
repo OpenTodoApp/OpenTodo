@@ -245,7 +245,7 @@ func unflattenSurface(flat map[string]string) map[string]any {
 	root := &node{children: map[string]*node{}}
 	for path, v := range flat {
 		n := root
-		for _, part := range strings.Split(path, surfaceSep) {
+		for part := range strings.SplitSeq(path, surfaceSep) {
 			if n.children == nil {
 				n.children = map[string]*node{}
 			}

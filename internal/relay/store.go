@@ -109,7 +109,7 @@ func scanDevice(sc interface{ Scan(...any) error }) (Device, error) {
 
 func splitCaps(s string) []string {
 	out := []string{}
-	for _, c := range strings.Split(s, ",") {
+	for c := range strings.SplitSeq(s, ",") {
 		if c = strings.TrimSpace(c); c != "" && !slices.Contains(out, c) {
 			out = append(out, c)
 		}

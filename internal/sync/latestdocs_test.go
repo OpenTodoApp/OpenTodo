@@ -45,7 +45,7 @@ func fieldsOf(ops []Op) []string {
 // the log and paging keeps the same result.
 func TestLatestDocsLeavesOutNoteHistory(t *testing.T) {
 	e := newCompactEnv(t)
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		ts := e.now.UnixMilli() + int64(10*i)
 		e.apply("u1", e.op("task", "t1", "notes_doc", doc(fmt.Sprint(i)), "A", ts), e.op("task", "t1", "description", quoted(fmt.Sprint(i)), "A", ts),
 			e.op("task", "t1", "title", quoted(fmt.Sprint(i)), "A", ts))
@@ -115,7 +115,7 @@ func TestLatestDocsConvergence(t *testing.T) {
 	a.edit("start")
 	a.sync()
 	b.sync()
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		a.edit(fmt.Sprintf("A %d", i))
 	}
 	b.edit("B offline")
@@ -189,9 +189,9 @@ func TestLatestDocsByteBudget(t *testing.T) {
 	e := newCompactEnv(t)
 	e.s.pullBudget = 3000
 	big := func(i int) string { return doc(fmt.Sprintf("%04d", i), string(make([]byte, 1000))) }
-	for n := 0; n < 4; n++ {
+	for n := range 4 {
 		id := fmt.Sprintf("t%d", n)
-		for i := 0; i < 20; i++ {
+		for i := range 20 {
 			e.apply("u1", e.op("task", id, "notes_doc", big(i), "A", 0))
 		}
 	}

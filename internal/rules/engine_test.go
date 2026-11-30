@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -87,9 +88,7 @@ func (h *harness) rule(user, id, name string, trigger, condition, actions string
 func (h *harness) task(user, id string, fields map[string]any) {
 	h.t.Helper()
 	base := map[string]any{"title": id, "labels": []string{}, "priority": 4, "created_at": 1, "deleted_at": nil, "completed_at": nil}
-	for k, v := range fields {
-		base[k] = v
-	}
+	maps.Copy(base, fields)
 	h.write(user, "phone", "task", id, base)
 }
 

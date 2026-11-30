@@ -66,7 +66,7 @@ func TestMemberInvitationStore(t *testing.T) {
 	}
 
 	// At most 50 open per target.
-	for i := 0; i < MaxOpenMemberInvitations; i++ {
+	for i := range MaxOpenMemberInvitations {
 		if _, _, err := s.InviteMember(ctx, InvitationWorkspace, "w1", owner.ID, nil, fmt.Sprintf("p%d@example.com", i), "member"); err != nil {
 			t.Fatal(err)
 		}

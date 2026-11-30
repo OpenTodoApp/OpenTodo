@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -19,9 +20,7 @@ import (
 func (h *harness) note(user, id, title, text string, fields map[string]any) {
 	h.t.Helper()
 	base := map[string]any{"title": title, "description": text, "labels": []string{}, "position": 1, "created_at": h.clock.UnixMilli(), "deleted_at": nil, "project_id": nil}
-	for k, v := range fields {
-		base[k] = v
-	}
+	maps.Copy(base, fields)
 	h.write(user, "phone", "note", id, base)
 }
 

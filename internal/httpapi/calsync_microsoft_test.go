@@ -231,7 +231,7 @@ func TestMicrosoftCallbackRefusals(t *testing.T) {
 	// A stale session cannot start; three connections are the limit.
 	uid := userIDOf(t, e)
 	state := msStart(t, e, nil)
-	for i := 0; i < calsync.MaxConnections; i++ {
+	for range calsync.MaxConnections {
 		if _, err := srv.calsync.Store.Create(context.Background(), &calsync.Connection{UserID: uid, Provider: calsync.ProviderCalDAV, ServerURL: "https://x.example"}); err != nil {
 			t.Fatal(err)
 		}

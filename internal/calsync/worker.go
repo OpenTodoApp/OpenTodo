@@ -116,11 +116,9 @@ func (w *Worker) RunOnce(ctx context.Context) {
 	var wg sync.WaitGroup
 	for i := range due {
 		c := due[i]
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			_, _ = w.Cycle(ctx, &c)
-		}()
+		})
 	}
 	wg.Wait()
 }

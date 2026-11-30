@@ -328,7 +328,7 @@ func (l *Loop) Run(ctx context.Context, prov Provider, in TurnInput, ev Events) 
 	conv := prov.Start(Request{System: SystemPrompt(in, now()), Messages: foldUntrusted(in.Messages), Tools: tools, MaxTokens: MaxOutputTokens})
 	var res Result
 	paused := false
-	for round := 0; round < MaxRounds; round++ {
+	for round := range MaxRounds {
 		r, err := conv.Next(ctx, text.write)
 		res.Add(r.Tokens)
 		if err != nil {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	maps0 "maps"
 	"net"
 	"net/http"
 	"strings"
@@ -303,9 +304,7 @@ func (m *matrixEnv) publicPass(t *testing.T, routes []matrixRoute, checked map[s
 func mergeAnswers(maps ...map[string]answer) map[string]answer {
 	out := map[string]answer{}
 	for _, mp := range maps {
-		for k, v := range mp {
-			out[k] = v
-		}
+		maps0.Copy(out, mp)
 	}
 	return out
 }

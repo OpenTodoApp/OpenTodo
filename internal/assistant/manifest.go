@@ -1,6 +1,7 @@
 package assistant
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
@@ -247,9 +248,7 @@ func DeviceManifest(reg *agenttools.Registry) Manifest {
 
 func copyMap(in map[string]any) map[string]any {
 	out := make(map[string]any, len(in))
-	for k, v := range in {
-		out[k] = v
-	}
+	maps.Copy(out, in)
 	return out
 }
 

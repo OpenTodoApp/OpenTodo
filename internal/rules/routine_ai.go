@@ -252,8 +252,7 @@ func (st *runState) aiStep(s *ruleval.Step, in map[string]ruleval.Value, at int)
 		}
 	}
 	if err != nil {
-		var ae *AIError
-		if errors.As(err, &ae) {
+		if ae, ok := errors.AsType[*AIError](err); ok {
 			return empty, "", failf(ae.Code, "%s", ae.Msg)
 		}
 		return empty, "", err

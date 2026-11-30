@@ -34,7 +34,7 @@ func TestAwayLongPeriodOverSeveralSeries(t *testing.T) {
 
 func TestAwayRefusesTooManyChanges(t *testing.T) {
 	e := ownerEnv(t)
-	for i := 0; i < 25; i++ {
+	for range 25 {
 		e.newTask(map[string]any{"title": "Daily", "due": map[string]any{"date": "2030-01-01"}, "recurrence": "every day", "habit": true})
 	}
 	resp, out := e.do("POST", "/api/v1/away", map[string]any{"from": "2030-01-01", "to": "2030-03-31"})

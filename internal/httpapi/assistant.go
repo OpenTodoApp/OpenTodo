@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -197,9 +198,7 @@ func (s *Server) handlePutAssistantSettings(w http.ResponseWriter, r *http.Reque
 	in.Settings = cur
 	// Provider objects are replaced as a whole, so start from a fresh map.
 	in.Settings.Providers = map[string]assistant.ProviderSettings{}
-	for k, v := range cur.Providers {
-		in.Settings.Providers[k] = v
-	}
+	maps.Copy(in.Settings.Providers, cur.Providers)
 	if err := readJSONLimit(r, &in, 64<<10); err != nil {
 		badBodyWith(w, err, "invalid_input", err.Error())
 		return
@@ -618,8 +617,7 @@ func (s *Server) handleTestMyAssistant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	route, err := s.assistant.Store.MemberTestRoute(ctx, u.ID, assistant.MemberDraft{Provider: in.Provider, Model: in.Model, Key: in.Key})
-	var inv *assistant.InvalidError
-	if errors.As(err, &inv) {
+	if inv, ok := errors.AsType[*assistant.InvalidError](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", inv.Error())
 		return
 	}
@@ -873,8 +871,7 @@ func (s *Server) readTurn(w http.ResponseWriter, r *http.Request) (turnRequest, 
 	// 16 MB, while the conversation's text keeps its 256 KB limit.
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, turnMaxImageBody))
 	if err != nil {
-		var tooBig *http.MaxBytesError
-		if errors.As(err, &tooBig) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			writeError(w, http.StatusRequestEntityTooLarge, "too_large", "a turn with photos is at most 16 MB; send fewer or smaller photos")
 			return turnRequest{}, nil, nil, false
 		}

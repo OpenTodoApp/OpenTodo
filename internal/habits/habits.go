@@ -10,6 +10,7 @@ package habits
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
@@ -332,8 +333,8 @@ func ComputeWith(id string, series opsync.Entity, tasks []opsync.Entity, today s
 		}
 	}
 	current := 0
-	for i := len(past) - 1; i >= 0; i-- {
-		r := m.records[past[i]]
+	for _, p := range slices.Backward(past) {
+		r := m.records[p]
 		if !marks(r) {
 			break
 		}

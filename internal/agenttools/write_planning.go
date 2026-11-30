@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -56,9 +57,7 @@ func planningProps() map[string]any {
 
 // addPlanningProps merges the five fields into a tool's item properties.
 func addPlanningProps(props map[string]any) map[string]any {
-	for k, v := range planningProps() {
-		props[k] = v
-	}
+	maps.Copy(props, planningProps())
 	return props
 }
 
@@ -113,9 +112,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 				return argErr(p + "day_part: must be morning, afternoon, evening or null")
 			}
 		}
-		for f, val := range daypart.Fields(part) {
-			patch[f] = val
-		}
+		maps.Copy(patch, daypart.Fields(part))
 	}
 	// The energy (OpenSpec change task-energy): a level, or null or "" for none.
 	if v, ok := it["energy"]; ok {

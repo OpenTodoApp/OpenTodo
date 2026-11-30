@@ -192,7 +192,7 @@ func TestExistingEventIsAdoptedAndServerWithoutETags(t *testing.T) {
 	}
 	// Without an ETag from PUT, the next cycles learn it and change nothing.
 	puts := h.srv.Count("PUT")
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if n := h.cycle(h.conn(c.ID)); n.Moved != 0 || n.Written != 0 || n.Conflicts != 0 {
 			t.Fatalf("cycle %d = %+v", i, n)
 		}

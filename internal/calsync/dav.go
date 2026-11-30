@@ -336,8 +336,7 @@ func (e *statusErr) Error() string { return fmt.Sprintf("calendar sync: status %
 
 // asStatus returns the status of a statusErr, 0 otherwise.
 func asStatus(err error) int {
-	var se *statusErr
-	if errors.As(err, &se) {
+	if se, ok := errors.AsType[*statusErr](err); ok {
 		return se.status
 	}
 	return 0

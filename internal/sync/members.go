@@ -65,7 +65,7 @@ func viaOf(raw string) []GroupRef {
 	if raw == "" {
 		return out
 	}
-	for _, id := range strings.Split(raw, ",") {
+	for id := range strings.SplitSeq(raw, ",") {
 		out = append(out, GroupRef{ID: id})
 	}
 	return out

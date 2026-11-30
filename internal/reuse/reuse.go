@@ -8,6 +8,7 @@ package reuse
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -20,12 +21,7 @@ var Aisles = []string{"produce", "bakery", "dairy", "meat", "frozen", "pantry", 
 
 // ValidAisle reports whether key is one of Aisles.
 func ValidAisle(key string) bool {
-	for _, a := range Aisles {
-		if a == key {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Aisles, key)
 }
 
 func isSpace(r rune) bool { return unicode.IsSpace(r) || r == 0xFEFF }

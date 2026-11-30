@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"regexp"
 	"strconv"
 	"strings"
@@ -85,9 +86,7 @@ func (m *marker) markOne(entity string, e opsync.Entity) opsync.Entity {
 		}
 		if cp == nil {
 			cp = make(opsync.Entity, len(e))
-			for k2, v2 := range e {
-				cp[k2] = v2
-			}
+			maps.Copy(cp, e)
 		}
 		cp[k], _ = json.Marshal(m.mark(entity, id, k, v))
 	}

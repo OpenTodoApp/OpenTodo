@@ -299,7 +299,7 @@ func (s *Service) routineRounds(ctx context.Context, prov Provider, c RoutineCal
 // or list markers, at most MaxRoutineLines.
 func AnswerLines(text string) []string {
 	out := []string{}
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		l = strings.TrimSpace(l)
 		for _, p := range []string{"- ", "* ", "• "} {
 			l = strings.TrimSpace(strings.TrimPrefix(l, p))

@@ -409,11 +409,9 @@ func (s *Server) handleRequestPasswordReset(w http.ResponseWriter, r *http.Reque
 	ctx := context.WithoutCancel(r.Context())
 	msg := mail.Message{Kind: mail.KindPasswordReset, To: strings.ToLower(addr.Address), Lang: mail.LangFrom(r.Header.Get("Accept-Language")),
 		Origin: origin, Vars: mail.Vars{Expiry: auth.DefaultResetTTL}}
-	s.background.Add(1)
-	go func() {
-		defer s.background.Done()
+	s.background.Go(func() {
 		s.sendPasswordReset(ctx, msg, addr.Address, origin)
-	}()
+	})
 }
 
 // sendPasswordReset issues and mails a self-service reset link, revoking it

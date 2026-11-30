@@ -293,7 +293,7 @@ func TestCommitBatchesLargeImports(t *testing.T) {
 	h := newHarness(t)
 	var b strings.Builder
 	b.WriteString("title,project\n")
-	for i := 0; i < 450; i++ { // ~7 ops per task: several batches of at most 1,000 ops
+	for i := range 450 { // ~7 ops per task: several batches of at most 1,000 ops
 		fmt.Fprintf(&b, "Task %d,Bulk\n", i)
 	}
 	batches := 0

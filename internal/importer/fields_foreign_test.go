@@ -148,7 +148,7 @@ func TestImportedFieldReusesSameTypeByName(t *testing.T) {
 func TestImportedFieldLimitReached(t *testing.T) {
 	docs := []string{`{"id":"web","name":"Website"}`}
 	var defs []string
-	for i := 0; i < opsync.MaxFieldsPerProject; i++ {
+	for i := range opsync.MaxFieldsPerProject {
 		defs = append(defs, fmt.Sprintf(`{"id":"f%d","project_id":"web","name":"F%d","type":"text","options":""}`, i, i))
 	}
 	st := &State{Projects: entities(docs...), Fields: entities(defs...)}
@@ -181,7 +181,7 @@ func TestImportedFieldInboxTask(t *testing.T) {
 
 func TestImportedChoiceTooManyOptionsBecomesText(t *testing.T) {
 	rows := []Row{project("p:web", "Website")}
-	for i := 0; i < maxImportedOptions+1; i++ {
+	for i := range maxImportedOptions + 1 {
 		rows = append(rows, task(fmt.Sprintf("t:%d", i), fmt.Sprintf("T%d", i), "p:web", FieldValue{"Owner", FieldChoice, fmt.Sprintf("value %d", i)}))
 	}
 	p := planRows(t, &State{}, rows...)

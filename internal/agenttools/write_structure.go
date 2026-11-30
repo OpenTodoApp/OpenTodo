@@ -406,7 +406,7 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 func FavouriteEntries(s string) []string {
 	var out []string
 	seen := map[string]bool{}
-	for _, part := range strings.Split(s, ",") {
+	for part := range strings.SplitSeq(s, ",") {
 		e := strings.TrimSpace(part)
 		if e != "" && strings.Contains(e, ":") && !seen[e] {
 			seen[e] = true

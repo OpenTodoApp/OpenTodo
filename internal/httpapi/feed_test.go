@@ -32,7 +32,7 @@ func TestFeedRouteAuthFiltersAndIsolation(t *testing.T) {
 	se.bob.mustStatus(resp, 200, out)
 	resp, out = se.bob.do("POST", "/api/v1/tasks/"+se.task+"/comments", map[string]any{"body": "done"})
 	se.bob.mustStatus(resp, 201, out)
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		resp, out = se.bob.do("POST", "/api/v1/tasks", map[string]any{"title": fmt.Sprintf("Bob %d", i), "project_id": se.project})
 		se.bob.mustStatus(resp, 201, out)
 	}

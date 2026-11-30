@@ -298,7 +298,7 @@ func StripMarkdown(md string) string {
 	md = strings.ReplaceAll(md, "\r\n", "\n")
 	md = strings.ReplaceAll(md, "\r", "\n")
 	var lines []string
-	for _, raw := range strings.Split(md, "\n") {
+	for raw := range strings.SplitSeq(md, "\n") {
 		line := []rune(raw)
 		if dropLine(line) {
 			continue

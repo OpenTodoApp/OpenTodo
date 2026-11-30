@@ -2,6 +2,7 @@ package filter
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"slices"
 	"testing"
@@ -65,9 +66,7 @@ func (p vectorPlace) Owns(ws string) bool { return p.owned[ws] }
 func taskRow(m map[string]json.RawMessage) Row {
 	r := Row{"labels": json.RawMessage("[]"), "priority": json.RawMessage("4"), "created_at": json.RawMessage("1792454400000"),
 		"completed_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null"), "due": json.RawMessage("null"), "description": json.RawMessage(`""`)}
-	for k, v := range m {
-		r[k] = v
-	}
+	maps.Copy(r, m)
 	return r
 }
 

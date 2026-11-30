@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/notify"
@@ -260,10 +261,5 @@ func isNullRaw(v json.RawMessage) bool {
 }
 
 func containsID(list []string, id string) bool {
-	for _, x := range list {
-		if x == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, id)
 }

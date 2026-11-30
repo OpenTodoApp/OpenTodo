@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -95,9 +96,7 @@ func NewAPNs(cfg APNsConfig) (*APNs, error) {
 		cfg.Now = time.Now
 	}
 	hosts := map[Environment]string{Production: ProductionHost, Development: DevelopmentHost}
-	for e, h := range cfg.Hosts {
-		hosts[e] = h
-	}
+	maps.Copy(hosts, cfg.Hosts)
 	cfg.Hosts = hosts
 	allowed := map[string]bool{}
 	for _, h := range hosts {

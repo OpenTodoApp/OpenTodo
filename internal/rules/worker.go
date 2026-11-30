@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -261,8 +262,7 @@ func (e *Engine) applyTask(ctx context.Context, w *world, r *rule, t map[string]
 	if len(ops) > 0 {
 		res, err := e.Sync.ApplyStrict(withDepth(ctx, depth), w.uid, ops)
 		if err != nil {
-			var rej *opsync.RejectedError
-			if errors.As(err, &rej) {
+			if rej, ok := errors.AsType[*opsync.RejectedError](err); ok {
 				return nil, nil, errors.New(rej.Reason)
 			}
 			return nil, nil, errors.New("write failed")
@@ -346,9 +346,7 @@ func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]j
 		}
 	}
 	body := map[string]json.RawMessage{}
-	for f, v := range p.Patch {
-		body[f] = v
-	}
+	maps.Copy(body, p.Patch)
 	var changes []change
 	if p.Completing {
 		recID, record, ok, err := e.Sync.RecurringCompletion(ctx, w.uid, taskID, body, t, w.today)

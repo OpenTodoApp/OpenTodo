@@ -103,8 +103,7 @@ func (w *Worker) fail(ctx context.Context, r *cycle, err error) error {
 		w.log().Debug("calendar sync: cycle failed", "connection", r.c.ID, "reason", reason)
 	}
 	var until time.Time
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		until = e.Until
 	}
 	if reason == ReasonUnauthorized {

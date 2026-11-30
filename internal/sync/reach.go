@@ -229,9 +229,7 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 				return &RejectedError{Op: op, Reason: ReasonOutOfReach}
 			}
 			e = Entity{"id": json.RawMessage(QuoteJSON(op.EntityID))}
-			for f, v := range cur {
-				e[f] = v
-			}
+			maps.Copy(e, cur)
 			after[k], first[k] = e, op
 			order = append(order, k)
 		}

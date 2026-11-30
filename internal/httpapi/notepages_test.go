@@ -15,11 +15,11 @@ func publishNote(t *testing.T, by *env, noteID string, body map[string]any) (str
 	resp, out := by.do("POST", "/api/v1/notes/"+noteID+"/page", body)
 	by.mustStatus(resp, 201, out)
 	link := out["link"].(string)
-	i := strings.Index(link, "/n/")
-	if i < 0 {
+	_, after, ok := strings.Cut(link, "/n/")
+	if !ok {
 		t.Fatalf("link = %q", link)
 	}
-	secret, _, _ := strings.Cut(link[i+3:], "/")
+	secret, _, _ := strings.Cut(after, "/")
 	return secret, out
 }
 
@@ -220,7 +220,7 @@ func TestNotePageLifecycleAndLimits(t *testing.T) {
 	if _, err := se.alice.db.Exec(`DELETE FROM task_pages`); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 99; i++ {
+	for range 99 {
 		if _, err := se.alice.db.Exec(`INSERT INTO task_pages(id,task_id,user_id,secret_hash,rights,published_at) VALUES(?,?,?,?,?,?)`,
 			ids.New(), ids.New(), se.ids["alice"], ids.New(), "view", time.Now().UnixMilli()); err != nil {
 			t.Fatal(err)

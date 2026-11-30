@@ -41,7 +41,7 @@ func TestCompactionJob(t *testing.T) {
 	}
 	now := time.Now().UnixMilli()
 	var ops []opsync.Op
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		v, _ := json.Marshal(fmt.Sprintf("ydoc:v1:QUJD%04d", i))
 		ops = append(ops, opsync.Op{ID: fmt.Sprintf("n%d", i), Entity: "task", EntityID: "t1", Field: "notes_doc", Value: v, TS: now + int64(i), Device: "phone"})
 	}

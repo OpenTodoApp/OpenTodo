@@ -258,16 +258,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, auth.ErrInvalidCredentials) {
 		s.limiter.hit(ip)
 		s.accountLimiter.hit(key)
-		var f *auth.LoginFailure
-		if errors.As(err, &f) {
+		if f, ok := errors.AsType[*auth.LoginFailure](err); ok {
 			s.audit.Record(r.Context(), audit.LoginFailed(f.UserID, f.Email, f.Reason))
 		}
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", err.Error())
 		return
 	}
 	if errors.Is(err, auth.ErrAccountDeactivated) {
-		var d *auth.DeactivatedLogin
-		if errors.As(err, &d) {
+		if d, ok := errors.AsType[*auth.DeactivatedLogin](err); ok {
 			s.audit.Record(r.Context(), audit.LoginFailed(d.UserID, d.Email, audit.ReasonDeactivated))
 		}
 		writeError(w, http.StatusForbidden, "account_deactivated", "this account has been deactivated; ask the server owner or an admin")

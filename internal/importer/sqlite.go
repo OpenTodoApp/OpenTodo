@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -54,8 +55,8 @@ func openSQLiteCopy(data, wal []byte, opts Options, app string) (*sqliteCopy, er
 	}
 	cleanup := []func(){func() { os.RemoveAll(dir) }}
 	closeAll := func() {
-		for i := len(cleanup) - 1; i >= 0; i-- {
-			cleanup[i]()
+		for _, c := range slices.Backward(cleanup) {
+			c()
 		}
 	}
 	file := filepath.Join(dir, "main.sqlite")

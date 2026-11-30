@@ -252,8 +252,7 @@ func TestDeviceContentKeepsEnvelopesAndNumbers(t *testing.T) {
 func TestDeviceContentNeedsOwnFormat(t *testing.T) {
 	h := newHarness(t)
 	_, err := h.svc.Start(context.Background(), h.uid, []byte("title\nSecret\n"), Options{Content: ContentDevice})
-	var oe *OptionError
-	if !errors.As(err, &oe) {
+	if _, ok := errors.AsType[*OptionError](err); !ok {
 		t.Fatalf("err %v, want an option error", err)
 	}
 	if h.count(`SELECT COUNT(*) FROM import_jobs`) != 0 {

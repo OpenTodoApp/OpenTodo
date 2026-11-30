@@ -116,8 +116,6 @@ func (h *harness) open(allowPrivate bool) {
 		PushoverURL: h.recv.srv.URL + "/1/messages.json", BaseOrigin: "https://todo.example.com"})
 }
 
-func ptr[T any](v T) *T { return &v }
-
 func (h *harness) create(userID string, in Input) *Channel {
 	h.t.Helper()
 	c, _, err := h.svc.Create(context.Background(), userID, in)
@@ -136,7 +134,7 @@ func ntfyInput(server string, events ...string) Input {
 	if len(events) == 0 {
 		events = Events
 	}
-	return Input{Kind: ptr(KindNtfy), URL: ptr(server), Topic: ptr("ana-tasks"), Events: &events}
+	return Input{Kind: new(KindNtfy), URL: new(server), Topic: new("ana-tasks"), Events: &events}
 }
 
 func TestValidation(t *testing.T) {
@@ -146,15 +144,15 @@ func TestValidation(t *testing.T) {
 		in    Input
 		field string
 	}{
-		{Input{Kind: ptr("telegram")}, "kind:"},
-		{Input{Kind: ptr(KindNtfy), URL: ptr("https://ntfy.example.com"), Topic: ptr("my topic!")}, "topic:"},
-		{Input{Kind: ptr(KindNtfy), URL: ptr("ftp://x"), Topic: ptr("t")}, "url:"},
-		{Input{Kind: ptr(KindPushover), Token: ptr("azGDORePK8gMaC0QOYAMyEEuzJnyUi")}, "userKey:"},
-		{Input{Kind: ptr(KindPushover), UserKey: ptr("uQiRzpo4DXghDmr9QzzfQu27cmVRsG")}, "token:"},
-		{Input{Kind: ptr(KindGotify), URL: ptr("https://gotify.example.com")}, "token:"},
-		{Input{Kind: ptr(KindWebhook)}, "url:"},
-		{Input{Kind: ptr(KindWebhook), URL: ptr("https://h.example.com"), Events: &[]string{}}, "events:"},
-		{Input{Kind: ptr(KindWebhook), URL: ptr("https://h.example.com"), Name: ptr(strings.Repeat("x", 61))}, "name:"},
+		{Input{Kind: new("telegram")}, "kind:"},
+		{Input{Kind: new(KindNtfy), URL: new("https://ntfy.example.com"), Topic: new("my topic!")}, "topic:"},
+		{Input{Kind: new(KindNtfy), URL: new("ftp://x"), Topic: new("t")}, "url:"},
+		{Input{Kind: new(KindPushover), Token: new("azGDORePK8gMaC0QOYAMyEEuzJnyUi")}, "userKey:"},
+		{Input{Kind: new(KindPushover), UserKey: new("uQiRzpo4DXghDmr9QzzfQu27cmVRsG")}, "token:"},
+		{Input{Kind: new(KindGotify), URL: new("https://gotify.example.com")}, "token:"},
+		{Input{Kind: new(KindWebhook)}, "url:"},
+		{Input{Kind: new(KindWebhook), URL: new("https://h.example.com"), Events: &[]string{}}, "events:"},
+		{Input{Kind: new(KindWebhook), URL: new("https://h.example.com"), Name: new(strings.Repeat("x", 61))}, "name:"},
 	}
 	for _, c := range cases {
 		_, _, err := h.svc.Create(ctx, "u1", c.in)
@@ -164,7 +162,7 @@ func TestValidation(t *testing.T) {
 	}
 	// A kind cannot change; a channel is the account's alone.
 	c := h.create("u1", ntfyInput("https://ntfy.example.com"))
-	if _, _, _, err := h.svc.Update(ctx, "u1", c.ID, Input{Kind: ptr(KindGotify)}); !errors.Is(err, ErrInvalid) {
+	if _, _, _, err := h.svc.Update(ctx, "u1", c.ID, Input{Kind: new(KindGotify)}); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("kind change: %v", err)
 	}
 	if _, err := h.svc.Get(ctx, "u2", c.ID); !errors.Is(err, ErrNotFound) {
@@ -208,8 +206,8 @@ func TestPrivateTargetRefusedAtCreation(t *testing.T) {
 func TestSecretsNeverInTheDatabaseOrReads(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
-	g := h.create("u1", Input{Kind: ptr(KindGotify), URL: ptr(h.recv.srv.URL), Token: ptr("gotify-secret-token")})
-	w, secret, err := h.svc.Create(ctx, "u1", Input{Kind: ptr(KindWebhook), URL: ptr(h.recv.srv.URL + "/hook")})
+	g := h.create("u1", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL), Token: new("gotify-secret-token")})
+	w, secret, err := h.svc.Create(ctx, "u1", Input{Kind: new(KindWebhook), URL: new(h.recv.srv.URL + "/hook")})
 	if err != nil || !strings.HasPrefix(secret, webhook.SecretPrefix) || !w.SecretSet {
 		t.Fatalf("webhook secret: %v %q %+v", err, secret, w)
 	}
@@ -355,7 +353,7 @@ func TestSinkQueuesOncePerChannelAndEvent(t *testing.T) {
 	a := h.create("u1", ntfyInput(h.recv.srv.URL, EventAssigned))
 	h.create("u1", ntfyInput(h.recv.srv.URL, EventReminder))
 	off := h.create("u1", ntfyInput(h.recv.srv.URL, EventAssigned))
-	if _, _, _, err := h.svc.Update(ctx, "u1", off.ID, Input{Enabled: ptr(false)}); err != nil {
+	if _, _, _, err := h.svc.Update(ctx, "u1", off.ID, Input{Enabled: new(false)}); err != nil {
 		t.Fatal(err)
 	}
 	e := notify.Assigned{AssigneeID: "u1", ActorID: "u2", ActorName: "Ben", TaskID: "t1", TaskTitle: "Fix the lamp", At: 10}
@@ -379,7 +377,7 @@ func TestSinkQueuesOncePerChannelAndEvent(t *testing.T) {
 func TestEncryptedAccountSendsNoContent(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
-	h.create("u1", Input{Kind: ptr(KindNtfy), URL: ptr(h.recv.srv.URL), Topic: ptr("t"), IncludeTitles: ptr(true), Events: &[]string{EventAssigned}})
+	h.create("u1", Input{Kind: new(KindNtfy), URL: new(h.recv.srv.URL), Topic: new("t"), IncludeTitles: new(true), Events: &[]string{EventAssigned}})
 	h.encrypted["u1"] = true
 	h.svc.Assigned(ctx, notify.Assigned{AssigneeID: "u1", ActorName: "Ben", TaskID: "t1", TaskTitle: "Secret plan", At: 1})
 	h.drain()
@@ -393,10 +391,10 @@ func TestKindsRequestShapes(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
 	evs := &[]string{EventReminder}
-	h.create("u1", Input{Kind: ptr(KindNtfy), URL: ptr(h.recv.srv.URL), Topic: ptr("t"), Token: ptr("tk_ntfy"), Events: evs, IncludeTitles: ptr(true)})
-	h.create("u1", Input{Kind: ptr(KindPushover), UserKey: ptr("uQiRzpo4DXghDmr9QzzfQu27cmVRsG"), Token: ptr("azGDORePK8gMaC0QOYAMyEEuzJnyUi"), Events: evs})
-	h.create("u1", Input{Kind: ptr(KindGotify), URL: ptr(h.recv.srv.URL + "/gotify"), Token: ptr("gotifytoken"), Events: evs})
-	_, secret, err := h.svc.Create(ctx, "u1", Input{Kind: ptr(KindWebhook), URL: ptr(h.recv.srv.URL + "/hook"), Events: evs})
+	h.create("u1", Input{Kind: new(KindNtfy), URL: new(h.recv.srv.URL), Topic: new("t"), Token: new("tk_ntfy"), Events: evs, IncludeTitles: new(true)})
+	h.create("u1", Input{Kind: new(KindPushover), UserKey: new("uQiRzpo4DXghDmr9QzzfQu27cmVRsG"), Token: new("azGDORePK8gMaC0QOYAMyEEuzJnyUi"), Events: evs})
+	h.create("u1", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL + "/gotify"), Token: new("gotifytoken"), Events: evs})
+	_, secret, err := h.svc.Create(ctx, "u1", Input{Kind: new(KindWebhook), URL: new(h.recv.srv.URL + "/hook"), Events: evs})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -473,7 +471,7 @@ func TestRetryThenSuccessAndAutoDisable(t *testing.T) {
 		t.Fatalf("not disabled: %+v", got)
 	}
 	// Switching it on again resets the count.
-	got, _, _, _ = h.svc.Update(ctx, "u1", c.ID, Input{Enabled: ptr(true)})
+	got, _, _, _ = h.svc.Update(ctx, "u1", c.ID, Input{Enabled: new(true)})
 	if !got.Enabled || got.Failures != 0 || got.DisabledReason != "" {
 		t.Fatalf("re-enabled: %+v", got)
 	}
@@ -535,7 +533,7 @@ func TestQueueSurvivesRestartWithoutDuplicates(t *testing.T) {
 func TestSendTest(t *testing.T) {
 	h := newHarness(t, 400)
 	ctx := context.Background()
-	c := h.create("u1", Input{Kind: ptr(KindPushover), UserKey: ptr("uQiRzpo4DXghDmr9QzzfQu27cmVRsG"), Token: ptr("azGDORePK8gMaC0QOYAMyEEuzJnyUi")})
+	c := h.create("u1", Input{Kind: new(KindPushover), UserKey: new("uQiRzpo4DXghDmr9QzzfQu27cmVRsG"), Token: new("azGDORePK8gMaC0QOYAMyEEuzJnyUi")})
 	res, err := h.svc.Test(ctx, "u1", c.ID)
 	if err != nil || res.Delivered || res.StatusCode != 400 || strings.Contains(res.Error, "azGDORe") {
 		t.Fatalf("failed test: %+v %v", res, err)
@@ -556,7 +554,7 @@ func TestSendTest(t *testing.T) {
 func TestMissingSecretAfterRestoreDoesNotSend(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
-	c := h.create("u1", Input{Kind: ptr(KindGotify), URL: ptr(h.recv.srv.URL), Token: ptr("tok"), Events: &[]string{EventReminder}})
+	c := h.create("u1", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL), Token: new("tok"), Events: &[]string{EventReminder}})
 	if err := os.Remove(h.svc.SecretsPath()); err != nil {
 		t.Fatal(err)
 	}
@@ -668,7 +666,7 @@ func TestStatusReachesChannelsWithTheEvent(t *testing.T) {
 	if !got["A task assigned to you was completed"] || !got["A task assigned to you was reopened"] {
 		t.Fatalf("messages: %v", got)
 	}
-	ch := h.create("u1", Input{Kind: ptr(KindNtfy), URL: ptr(h.recv.srv.URL), Topic: ptr("d")})
+	ch := h.create("u1", Input{Kind: new(KindNtfy), URL: new(h.recv.srv.URL), Topic: new("d")})
 	for _, ev := range ch.Events {
 		if ev == EventStatus {
 			t.Fatalf("status is a default event: %v", ch.Events)

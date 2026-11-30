@@ -21,7 +21,8 @@ func anthropicOn() Settings {
 	return s
 }
 
-func strp(s string) *string { return &s }
+//go:fix inline
+func strp(s string) *string { return new(s) }
 
 // TestAssistantSecretsNeverSerialised: keys live in secrets/assistant.json
 // (0600) and never appear in JSON, slog, %v or the audit log.
@@ -83,10 +84,10 @@ func TestKeyAuditSetUnset(t *testing.T) {
 	ctx := context.Background()
 	s := Defaults()
 	s.AllowMemberKeys = true
-	if _, err := st.SaveSettings(ctx, "owner", s, KeyChange{OpenAI: strp("sk-1")}, nil, rec); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", s, KeyChange{OpenAI: new("sk-1")}, nil, rec); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.SaveSettings(ctx, "owner", s, KeyChange{OpenAI: strp("")}, nil, rec); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", s, KeyChange{OpenAI: new("")}, nil, rec); err != nil {
 		t.Fatal(err)
 	}
 	rows, err := f.sync.DB().Query(`SELECT details FROM audit_events WHERE name = 'settings.changed' ORDER BY id`)
@@ -137,7 +138,7 @@ func TestUserKeysAndRemoval(t *testing.T) {
 	ctx := context.Background()
 	s := anthropicOn()
 	s.AllowMemberKeys = true
-	if _, err := st.SaveSettings(ctx, "o", s, KeyChange{Anthropic: strp("operator")}, nil, nil); err != nil {
+	if _, err := st.SaveSettings(ctx, "o", s, KeyChange{Anthropic: new("operator")}, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	_ = st.SetUserKey(ctx, "u1", Anthropic, "mine", nil)

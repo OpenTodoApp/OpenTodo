@@ -7,6 +7,7 @@ package rules
 
 import (
 	"encoding/json"
+	"maps"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
@@ -111,9 +112,7 @@ func dateOf(a *ruleval.DueAction, ctx PlanContext) string {
 // Plan plans a rule's actions on one task row (a map of its stored fields).
 func Plan(a ruleval.Actions, task map[string]json.RawMessage, ctx PlanContext) Planned {
 	cur := map[string]json.RawMessage{}
-	for k, v := range task {
-		cur[k] = v
-	}
+	maps.Copy(cur, task)
 	patch := map[string]json.RawMessage{}
 	set := func(f string, v json.RawMessage) { patch[f] = v; cur[f] = v }
 	var out Planned
