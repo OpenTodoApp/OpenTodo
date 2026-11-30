@@ -3,13 +3,9 @@ import type { Due } from './types'
 import type { DateTimePrefs } from './userPrefs'
 import { createSignal } from './store'
 import { onPageVisibility, platform } from './platform'
+import { addDaysISO, daysInMonth, pad, todayISO } from './dateParts'
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
-/** Local calendar date as YYYY-MM-DD. */
-export function todayISO(now = new Date()): string {
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
+export { addDaysISO, daysInMonth, todayISO } from './dateParts'
 
 // ---- the logical day (OpenSpec change day-boundary, design D2) ----
 //
@@ -49,21 +45,6 @@ export function logicalDay(ms: number, dayStart: number = dayStartMinutes): stri
 /** The logical today: the day the person is living in now (see `logicalDay`). */
 export function logicalToday(dayStart: number = dayStartMinutes, now: number = Date.now()): string {
   return logicalDay(now, dayStart)
-}
-
-/** `iso` plus `days` calendar days (overflow normalises: `2026-01-31` + 1 is `2026-02-01`). */
-export function addDaysISO(iso: string, days: number): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const dt = new Date(y, m - 1, d + days)
-  return todayISO(dt)
-}
-
-/**
- * The number of days in month `m` (1–12) of year `y`. Counted in UTC: a local Date
- * gives 1 where a zone skipped a month's last day (Pacific/Kiritimati, December 1994).
- */
-export function daysInMonth(y: number, m: number): number {
-  return new Date(Date.UTC(y, m, 0)).getUTCDate()
 }
 
 /** The local wall time of a Date as `HH:MM`. */

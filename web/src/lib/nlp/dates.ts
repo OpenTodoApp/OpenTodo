@@ -1,6 +1,6 @@
 // Date and time phrase grammar and resolver for quick add. Pure: the result depends
 // only on the tokens, the reference date/time and the vocabularies passed in.
-import { addDaysISO, daysInMonth, todayISO } from '../dates'
+import { addDaysISO, daysInMonth, todayISO } from '../dateParts'
 import { nthWeekdayDate } from '../recurrence'
 import type { Token } from './tokenize'
 import type { SectorWord } from '../sectors'
