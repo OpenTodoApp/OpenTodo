@@ -178,25 +178,12 @@ func switchStatic(p *staticPkg, call *ast.CallExpr, routes map[string]*staticRou
 		if method == "PUT" {
 			r.request[field], r.body = "boolean", "required"
 		}
-		w := &walker{p: p, seen: map[ast.Node]bool{}, route: r, accurate: true}
+		w := &walker{p: p, seen: map[ast.Node]bool{}, route: r}
 		shape, legacy := fieldSet{}, fieldSet{}
 		if fn := w.funcBody(more[extra]); fn != nil {
-			var shapes []fieldSet
-			ast.Inspect(fn, func(n ast.Node) bool {
-				if _, ok := n.(*ast.FuncLit); ok && n != ast.Node(fn) {
-					return false
-				}
-				if ret, ok := n.(*ast.ReturnStmt); ok && len(ret.Results) == 1 {
-					w.accurate = false
-					w.encoded(ret.Results[0], fn, "", legacy, 0)
-					w.accurate = true
-					sh := fieldSet{}
-					w.encoded(ret.Results[0], fn, "", sh, 0)
-					shapes = append(shapes, sh)
-				}
-				return true
-			})
-			shape = mergeShapes(shapes)
+			legacy = w.returnShape(fn, "", 0)
+			w.accurate = true
+			shape = w.returnShape(fn, "", 0)
 		}
 		shape[field], legacy[field] = "boolean", "boolean"
 		r.shapes = []fieldSet{shape}
@@ -309,7 +296,10 @@ func (w *walker) call(c *ast.CallExpr, scope *ast.BlockStmt) {
 		} else {
 			w.paramStatuses(c.Args[1], scope)
 		}
-		// The v1 surface keeps the types it recorded; the description reads the shapes.
+		// Two passes over the same answer. The legacy one keeps the types the v1
+		// surface recorded (testdata/v1_surface.json may only grow, so a type it
+		// holds cannot become more precise there); the accurate one (nil as null,
+		// "?" for keys that may be absent) feeds the OpenAPI description.
 		legacy := fieldSet{}
 		w.encoded(c.Args[2], scope, "", legacy, 0)
 		for k, v := range legacy {
@@ -472,22 +462,28 @@ func (w *walker) returned(c *ast.CallExpr, prefix string, out fieldSet, depth in
 	if m, ok := fn.Signature().Results().At(0).Type().Underlying().(*types.Map); !ok || !isString(m.Key()) {
 		return false
 	}
+	maps.Copy(out, w.returnShape(fd.Body, prefix, depth+1))
+	return true
+}
+
+// returnShape is what a function body returns, each return statement one
+// answer (mergeShapes); function literals inside it are not its returns.
+func (w *walker) returnShape(body *ast.BlockStmt, prefix string, depth int) fieldSet {
 	var shapes []fieldSet
-	ast.Inspect(fd.Body, func(n ast.Node) bool {
+	ast.Inspect(body, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.FuncLit:
 			return false
 		case *ast.ReturnStmt:
 			if len(n.Results) == 1 {
 				shape := fieldSet{}
-				w.encoded(n.Results[0], fd.Body, prefix, shape, depth+1)
+				w.encoded(n.Results[0], body, prefix, shape, depth)
 				shapes = append(shapes, shape)
 			}
 		}
 		return true
 	})
-	maps.Copy(out, mergeShapes(shapes))
-	return true
+	return mergeShapes(shapes)
 }
 
 // mergeShapes is one field set for several answers: a field is required ("?"
@@ -536,7 +532,8 @@ func (w *walker) member(path string, v ast.Expr, scope *ast.BlockStmt, out field
 	case typ == "null" && prev != "":
 		typ = prev + "|null"
 	}
-	if maybe || strings.HasSuffix(out[path], "?") {
+	// A key is optional only while every place that sets it is conditional.
+	if prev, seen := out[path]; maybe && (!seen || strings.HasSuffix(prev, "?")) {
 		typ += "?"
 	}
 	out[path] = typ
@@ -566,9 +563,14 @@ func (w *walker) localMap(obj *types.Var, scope *ast.BlockStmt, prefix string, o
 				break
 			}
 			if id, ok := lhs.(*ast.Ident); ok && w.p.info.ObjectOf(id) == obj {
-				if lit, ok := ast.Unparen(as.Rhs[i]).(*ast.CompositeLit); ok {
-					w.encoded(lit, scope, prefix, out, depth)
+				switch rhs := ast.Unparen(as.Rhs[i]).(type) {
+				case *ast.CompositeLit:
+					w.encoded(rhs, scope, prefix, out, depth)
 					found = true
+				case *ast.CallExpr: // body := s.caldavSettingBody(r)
+					if w.returned(rhs, prefix, out, depth) {
+						found = true
+					}
 				}
 			}
 			if ix, ok := lhs.(*ast.IndexExpr); ok {

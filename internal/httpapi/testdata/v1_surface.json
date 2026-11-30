@@ -5389,16 +5389,34 @@
     "GET /api/v1/me/assistant/usage": {
       "policy": "signed-in",
       "response": {
+        "cache_write_tokens": "number",
+        "cached_tokens": "number",
+        "cap": "number",
+        "cap_member_keys": "boolean",
+        "counted_tokens": "number",
         "drafts": "object",
         "drafts.calls": "number",
         "drafts.input_tokens": "number",
         "drafts.output_tokens": "number",
         "drafts.total_tokens": "number",
+        "input_tokens": "number",
+        "month": "string",
+        "output_tokens": "number",
+        "own_key": "object",
+        "own_key.cache_write_tokens": "number",
+        "own_key.cached_tokens": "number",
+        "own_key.input_tokens": "number",
+        "own_key.output_tokens": "number",
+        "own_key.total_tokens": "number",
+        "own_key.turns": "number",
+        "resets_at": "string",
         "routines": "object",
         "routines.calls": "number",
         "routines.input_tokens": "number",
         "routines.output_tokens": "number",
-        "routines.total_tokens": "number"
+        "routines.total_tokens": "number",
+        "total_tokens": "number",
+        "turns": "number"
       },
       "statuses": [
         "200"
@@ -5504,6 +5522,8 @@
     "GET /api/v1/me/rules": {
       "policy": "signed-in",
       "response": {
+        "enabled": "boolean",
+        "paused": "boolean",
         "rules": "object"
       },
       "statuses": [
@@ -6688,7 +6708,9 @@
       "policy": "signed-in",
       "response": {
         "enabled": "boolean",
-        "encryption": "boolean"
+        "encryption": "boolean",
+        "secure": "boolean",
+        "url": "string"
       },
       "statuses": [
         "200"

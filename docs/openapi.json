@@ -8345,7 +8345,10 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "type": "object"
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "read": {
                     "items": {
@@ -17254,21 +17257,55 @@
             "content": {
               "application/json": {
                 "example": {
+                  "cache_write_tokens": 1,
+                  "cached_tokens": 1,
+                  "cap": 1,
+                  "cap_member_keys": false,
+                  "counted_tokens": 1,
                   "drafts": {
                     "calls": 1,
                     "input_tokens": 1,
                     "output_tokens": 1,
                     "total_tokens": 1
                   },
+                  "input_tokens": 1,
+                  "month": "example",
+                  "output_tokens": 1,
+                  "own_key": {
+                    "cache_write_tokens": 1,
+                    "cached_tokens": 1,
+                    "input_tokens": 1,
+                    "output_tokens": 1,
+                    "total_tokens": 1,
+                    "turns": 1
+                  },
+                  "resets_at": "example",
                   "routines": {
                     "calls": 1,
                     "input_tokens": 1,
                     "output_tokens": 1,
                     "total_tokens": 1
-                  }
+                  },
+                  "total_tokens": 1,
+                  "turns": 1
                 },
                 "schema": {
                   "properties": {
+                    "cache_write_tokens": {
+                      "type": "number"
+                    },
+                    "cached_tokens": {
+                      "type": "number"
+                    },
+                    "cap": {
+                      "type": "number"
+                    },
+                    "cap_member_keys": {
+                      "type": "boolean"
+                    },
+                    "counted_tokens": {
+                      "type": "number"
+                    },
                     "drafts": {
                       "properties": {
                         "calls": {
@@ -17292,6 +17329,49 @@
                       ],
                       "type": "object"
                     },
+                    "input_tokens": {
+                      "type": "number"
+                    },
+                    "month": {
+                      "type": "string"
+                    },
+                    "output_tokens": {
+                      "type": "number"
+                    },
+                    "own_key": {
+                      "properties": {
+                        "cache_write_tokens": {
+                          "type": "number"
+                        },
+                        "cached_tokens": {
+                          "type": "number"
+                        },
+                        "input_tokens": {
+                          "type": "number"
+                        },
+                        "output_tokens": {
+                          "type": "number"
+                        },
+                        "total_tokens": {
+                          "type": "number"
+                        },
+                        "turns": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "cache_write_tokens",
+                        "cached_tokens",
+                        "input_tokens",
+                        "output_tokens",
+                        "total_tokens",
+                        "turns"
+                      ],
+                      "type": "object"
+                    },
+                    "resets_at": {
+                      "type": "string"
+                    },
                     "routines": {
                       "properties": {
                         "calls": {
@@ -17314,8 +17394,28 @@
                         "total_tokens"
                       ],
                       "type": "object"
+                    },
+                    "total_tokens": {
+                      "type": "number"
+                    },
+                    "turns": {
+                      "type": "number"
                     }
                   },
+                  "required": [
+                    "cache_write_tokens",
+                    "cached_tokens",
+                    "cap",
+                    "cap_member_keys",
+                    "counted_tokens",
+                    "input_tokens",
+                    "month",
+                    "output_tokens",
+                    "own_key",
+                    "resets_at",
+                    "total_tokens",
+                    "turns"
+                  ],
                   "type": "object"
                 }
               }
@@ -18973,14 +19073,26 @@
             "content": {
               "application/json": {
                 "example": {
+                  "enabled": false,
+                  "paused": false,
                   "rules": {}
                 },
                 "schema": {
                   "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
                     "rules": {
                       "type": "object"
                     }
                   },
+                  "required": [
+                    "enabled",
+                    "paused"
+                  ],
                   "type": "object"
                 }
               }
@@ -20820,6 +20932,9 @@
                       "type": "number"
                     }
                   },
+                  "required": [
+                    "runs"
+                  ],
                   "type": "object"
                 }
               }
@@ -30091,7 +30206,7 @@
                   "createdByName": "Ada",
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
-                  "lastUsedAt": null,
+                  "lastUsedAt": 1794906000000,
                   "layout": "example",
                   "link": "example",
                   "name": "Ada",
@@ -30119,7 +30234,10 @@
                       "type": "string"
                     },
                     "lastUsedAt": {
-                      "type": "null"
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "layout": {
                       "type": "string"
@@ -30967,6 +31085,11 @@
                           "type": "boolean"
                         }
                       },
+                      "required": [
+                        "error",
+                        "protocol",
+                        "reached"
+                      ],
                       "type": "object"
                     }
                   },
@@ -37722,10 +37845,18 @@
                     },
                     "encryption": {
                       "type": "boolean"
+                    },
+                    "secure": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "enabled"
+                    "enabled",
+                    "secure",
+                    "url"
                   ],
                   "type": "object"
                 }
@@ -39970,7 +40101,8 @@
                   },
                   "required": [
                     "enabled",
-                    "url"
+                    "url",
+                    "urlFixedBy"
                   ],
                   "type": "object"
                 }
@@ -40044,7 +40176,8 @@
                   },
                   "required": [
                     "enabled",
-                    "url"
+                    "url",
+                    "urlFixedBy"
                   ],
                   "type": "object"
                 }
@@ -40115,7 +40248,8 @@
                     }
                   },
                   "required": [
-                    "url"
+                    "url",
+                    "urlFixedBy"
                   ],
                   "type": "object"
                 }
@@ -40288,6 +40422,7 @@
                     "configured",
                     "from",
                     "host",
+                    "lastTest",
                     "managedBy",
                     "passwordSet",
                     "port",
@@ -40455,6 +40590,7 @@
                     "configured",
                     "from",
                     "host",
+                    "lastTest",
                     "managedBy",
                     "passwordSet",
                     "port",

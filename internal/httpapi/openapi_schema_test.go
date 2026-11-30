@@ -192,6 +192,9 @@ func withFieldTypes(route string, fields map[string]any) map[string]any {
 		out[k] = v
 		typ, _ := v.(string)
 		bare, optional := strings.CutSuffix(typ, "?")
+		if bare == "null" { // a key set to nil only (surfaceStatic's accurate pass): the "any" of the surface
+			bare = "any"
+		}
 		ft, ok := fieldTypes[k[strings.LastIndex(k, ".")+1:]]
 		if !ok || bare != ft.when {
 			continue
@@ -359,7 +362,7 @@ func (n *bodyNode) schema(unknown *int) schema {
 			}
 			cs = schema{"type": "array", "items": items}
 		}
-		if strings.Contains(c.typ, "null") && len(c.children) > 0 {
+		if strings.Contains(c.typ, "null") && (len(c.children) > 0 || c.mapOf) {
 			cs = nullable(cs)
 		}
 		props[name] = cs
