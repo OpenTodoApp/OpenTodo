@@ -275,11 +275,11 @@ func isContent(s *Step, trigger Type, types map[string]Type) bool {
 // step over the trigger's output whose changes are `actions` (legacy true);
 // with `steps` a list, those steps, and `actions` is ignored.
 func ReadRoutine(actions, steps json.RawMessage) ([]Step, bool, error) {
-	if len(steps) > 0 && !isNull(steps) {
+	if len(steps) > 0 && !isNullIgnoringSpace(steps) {
 		list, err := ParseSteps(steps)
 		return list, false, err
 	}
-	if len(actions) == 0 || isNull(actions) {
+	if len(actions) == 0 || isNullIgnoringSpace(actions) {
 		return nil, true, fmt.Errorf("a rule needs actions or steps")
 	}
 	if _, err := ParseActions(actions); err != nil {

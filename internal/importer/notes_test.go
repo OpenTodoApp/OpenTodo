@@ -33,16 +33,16 @@ func TestOwnExportNotes(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	n1, _ := h.sync.Get(ctx, h.uid, "note", "n1")
-	if str(n1, "title") != "Packing list" || str(n1, "description") != "- passport" || str(n1, "project_id") != "p1" ||
-		string(n1["labels"]) != `["l1"]` || string(n1["position"]) != "5" || str(n1, "appends.b1") != "- charger" {
+	if n1.String("title") != "Packing list" || n1.String("description") != "- passport" || n1.String("project_id") != "p1" ||
+		string(n1["labels"]) != `["l1"]` || string(n1["position"]) != "5" || n1.String("appends.b1") != "- charger" {
 		t.Fatalf("n1 = %v", n1)
 	}
 	n2, _ := h.sync.Get(ctx, h.uid, "note", "n2")
-	if n2 == nil || !n2.Deleted() || str(n2, "title") != "Old" {
+	if n2 == nil || !n2.Deleted() || n2.String("title") != "Old" {
 		t.Fatalf("n2 = %v", n2)
 	}
 	task, _ := h.sync.Get(ctx, h.uid, "task", "t1")
-	if str(task, "appends.a1") != "- socks" {
+	if task.String("appends.a1") != "- socks" {
 		t.Fatalf("task = %v", task)
 	}
 	if _, has := task["appends.a2"]; has {

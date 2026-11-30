@@ -43,7 +43,7 @@ type OccurrenceRecord struct {
 // RecordDate is the occurrence date a task stands for: occurrence_date, or the
 // due date of a record written before the field ("" when it has neither).
 func RecordDate(t Entity) string {
-	if d := idValue(t["occurrence_date"]); d != "" {
+	if d := StringOf(t["occurrence_date"]); d != "" {
 		return d
 	}
 	if due := decodeRecurringDue(t["due"]); due != nil {
@@ -54,11 +54,11 @@ func RecordDate(t Entity) string {
 
 // IsRecordOf reports whether t is an occurrence record of the series id.
 func IsRecordOf(id string, t Entity) bool {
-	if idValue(t["series_id"]) != id {
+	if StringOf(t["series_id"]) != id {
 		return false
 	}
 	date := RecordDate(t)
-	return date != "" && idValue(t["id"]) == OccurrenceID(id, date)
+	return date != "" && StringOf(t["id"]) == OccurrenceID(id, date)
 }
 
 func recordState(t Entity) string {
@@ -80,7 +80,7 @@ func RecordsOf(id string, tasks []Entity) []OccurrenceRecord {
 		if t.Deleted() || !IsRecordOf(id, t) {
 			continue
 		}
-		out = append(out, OccurrenceRecord{Task: t, ID: idValue(t["id"]), Date: RecordDate(t), State: recordState(t)})
+		out = append(out, OccurrenceRecord{Task: t, ID: StringOf(t["id"]), Date: RecordDate(t), State: recordState(t)})
 	}
 	return out
 }
@@ -204,10 +204,10 @@ func movedDates(row Entity, from, to string) map[string]json.RawMessage {
 		due.Time, due.TZ = cur.Time, cur.TZ
 	}
 	out["due"] = JSONOf(due)
-	if d := idValue(row["deadline"]); d != "" {
+	if d := StringOf(row["deadline"]); d != "" {
 		out["deadline"] = JSONOf(recurrence.ShiftDate(d, from, to))
 	}
-	if st := idValue(row["start"]); st != "" && st != "someday" {
+	if st := StringOf(row["start"]); st != "" && st != "someday" {
 		out["start"] = JSONOf(recurrence.ShiftDate(st, from, to))
 	}
 	return out
@@ -268,7 +268,7 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	// Only sent when set, like the client: the column (board-view), the part of
 	// the day (day-parts D2), the energy (task-energy), the assignee and the place.
 	for _, f := range []string{"section_id", "day_part", "energy", "assignee_id"} {
-		if v := idValue(row[f]); v != "" {
+		if v := StringOf(row[f]); v != "" {
 			rec[f] = JSONOf(v)
 		}
 	}
@@ -282,7 +282,7 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	if string(row["span"]) == "true" {
 		rec["span"] = json.RawMessage("true")
 	}
-	if idValue(row["start"]) == "someday" {
+	if StringOf(row["start"]) == "someday" {
 		rec["start"] = JSONOf("someday")
 	}
 	maps.Copy(rec, movedDates(row, from, date))

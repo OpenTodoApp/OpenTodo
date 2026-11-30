@@ -7,7 +7,7 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
+import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -30,8 +30,7 @@ import { navigate } from '../router'
 import { TaskRow } from '../TaskRow'
 import { useListKeys } from '../useListKeys'
 import { t } from '../../lib/i18n'
-import { Kbd } from '../shortcuts/Kbd'
-import { useShortcutHints } from '../shortcuts/hints'
+import { useShortcutHints } from '../../lib/shortcutHints'
 import { act } from '../actionError'
 import { ProjectWalk } from './ProjectWalk'
 import { ReviewProgress } from './ReviewProgress'
@@ -284,7 +283,7 @@ function StepIntro({ step, steps }: { step: StepId; steps: ReviewSteps }) {
       return (
         <p className="mb-3 text-body text-muted" data-step-intro>
           {question}
-          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd k="r" />, q: <Kbd k="q" />, e: <Kbd k="e" /> })}</span>}
+          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd hint k="r" />, q: <Kbd hint k="q" />, e: <Kbd hint k="e" /> })}</span>}
         </p>
       )
     case 'someday':

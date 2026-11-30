@@ -1,6 +1,6 @@
 import { SettingsPendingGate } from './settingsPending'
 import { PersonAvatar } from './PersonAvatar'
-import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead } from '../ui'
+import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead, Kbd } from '../ui'
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../lib/types'
 import { LEGACY_SETTINGS_IDS, navigate, routePath, type SettingsSectionId } from './router'
@@ -359,7 +359,7 @@ function SettingsSearch({ user, compact = false }: { user: User; compact?: boole
         <Input ref={inputRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
           placeholder={t('Search settings')} aria-label={t('Search settings')} autoComplete="off" aria-keyshortcuts={slash}
           className={compact ? 'min-h-8 py-1 pe-8 ps-8 text-body' : 'ps-8'} />
-        {!query && slash && <kbd aria-hidden="true" className="ui-kbd pointer-events-none absolute top-1/2 inset-e-2 -translate-y-1/2">{slash}</kbd>}
+        {!query && slash && <Kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 inset-e-2 -translate-y-1/2" k={slash} only />}
       </div>
       {query.trim() && (
         <ul ref={listRef} className="rounded-card border border-default bg-surface p-1 shadow-1" aria-label={t('Matching settings')} data-settings-results>{/* surface-lint-allow: search results, not a section */}

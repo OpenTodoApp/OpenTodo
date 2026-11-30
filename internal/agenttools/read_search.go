@@ -71,7 +71,7 @@ func (snap *snapshot) searchItems(needle, ws string, includeCompleted bool, loc 
 		if ws != "" && snap.partition().Task(str(t, "id")) != ws {
 			continue
 		}
-		if !textMatches(rawStr(t, "title"), needle) && !textMatches(rawStr(t, "description"), needle) && !hasAny(stringList(t, "labels"), labels) {
+		if !textMatches(t.String("title"), needle) && !textMatches(t.String("description"), needle) && !hasAny(stringList(t, "labels"), labels) {
 			continue
 		}
 		items = append(items, keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id"), v: snap.render(t, loc, today, true)})
@@ -123,7 +123,7 @@ func (r *Registry) searchReader(userID, needle, workspace string) taskReader {
 		for _, v := range vals {
 			switch v.Field {
 			case "title", "description":
-				if textMatches(rawText(v.Value), needle) {
+				if textMatches(opsync.StringOf(v.Value), needle) {
 					matched[v.EntityID] = true
 				}
 			case "labels":
@@ -144,7 +144,7 @@ func (r *Registry) searchReader(userID, needle, workspace string) taskReader {
 		parents := map[string]string{}
 		for _, v := range vals {
 			if v.Field == "parent_id" {
-				parents[v.EntityID] = rawText(v.Value)
+				parents[v.EntityID] = opsync.StringOf(v.Value)
 			}
 		}
 		for id := range matched {
@@ -163,7 +163,7 @@ func (r *Registry) searchReader(userID, needle, workspace string) taskReader {
 					}
 				}
 			case "series_id":
-				if matched[rawText(v.Value)] {
+				if matched[opsync.StringOf(v.Value)] {
 					need[v.EntityID] = true
 				}
 			}
@@ -174,11 +174,4 @@ func (r *Registry) searchReader(userID, needle, workspace string) taskReader {
 		tasks, err := r.sync.ListIDs(ctx, userID, "task", false, slices.Collect(maps.Keys(need)))
 		return tasks, err == nil, err
 	}
-}
-
-// rawText is a stored value read as a string, like rawStr ("" when it is not one).
-func rawText(raw json.RawMessage) string {
-	var v string
-	_ = json.Unmarshal(raw, &v)
-	return v
 }

@@ -236,16 +236,16 @@ func TestProjectNoteTool(t *testing.T) {
 	c := agent("u1")
 	f.put("u1", "project", "client", map[string]any{"name": "Client X", "position": 1, "created_at": 1, "description": "", "notes_doc": ""})
 	f.mustCall(c, "update_project", map[string]any{"id": "client", "append_description": "## 2026-10-28\nKick-off."})
-	if got := rawStr(f.entity("u1", "project", "client"), "description"); got != "## 2026-10-28\nKick-off." {
+	if got := f.entity("u1", "project", "client").String("description"); got != "## 2026-10-28\nKick-off." {
 		t.Fatalf("append to empty = %q", got)
 	}
 	f.mustCall(c, "update_project", map[string]any{"id": "client", "append_description": "## 2026-10-29\nCall notes: budget approved."})
 	p := f.entity("u1", "project", "client")
-	if got := rawStr(p, "description"); got != "## 2026-10-28\nKick-off.\n\n## 2026-10-29\nCall notes: budget approved." {
+	if got := p.String("description"); got != "## 2026-10-28\nKick-off.\n\n## 2026-10-29\nCall notes: budget approved." {
 		t.Fatalf("append = %q", got)
 	}
 	f.mustCall(c, "update_project", map[string]any{"id": "client", "description": "Budget approved."})
-	if got := rawStr(f.entity("u1", "project", "client"), "description"); got != "Budget approved." {
+	if got := f.entity("u1", "project", "client").String("description"); got != "Budget approved." {
 		t.Fatalf("replace = %q", got)
 	}
 	var docOps int
@@ -301,7 +301,7 @@ func TestProjectNoteEncrypted(t *testing.T) {
 	fr := &fakeRelay{}
 	c.Relay = fr
 	f.mustCall(c, "update_project", map[string]any{"id": "q", "append_description": "Second line."})
-	if got := rawStr(f.entity("u1", "project", "q"), "description"); got != fakeSeal("project", "q", "description", "First line.\n\nSecond line.") {
+	if got := f.entity("u1", "project", "q").String("description"); got != fakeSeal("project", "q", "description", "First line.\n\nSecond line.") {
 		t.Fatalf("relayed append stored %q", got)
 	}
 	var n int
@@ -334,11 +334,11 @@ func TestArchiveProjects(t *testing.T) {
 		t.Fatalf("webhook events = %v, want one project.archived per project", events)
 	}
 	for _, id := range []string{"a", "b", "c"} {
-		if !boolean(f.entity("u1", "project", id), "archived") {
+		if !f.entity("u1", "project", id).Bool("archived") {
 			t.Fatalf("%s not archived", id)
 		}
 	}
-	if boolean(f.entity("u1", "project", "z"), "archived") {
+	if f.entity("u1", "project", "z").Bool("archived") {
 		t.Fatal("an unrelated project was archived")
 	}
 	var n int
@@ -347,7 +347,7 @@ func TestArchiveProjects(t *testing.T) {
 		t.Fatalf("%d archive ops, want one per project", n)
 	}
 	f.mustCall(c, "archive_projects", map[string]any{"id": "a", "archived": false})
-	if boolean(f.entity("u1", "project", "a"), "archived") || !boolean(f.entity("u1", "project", "b"), "archived") {
+	if f.entity("u1", "project", "a").Bool("archived") || !f.entity("u1", "project", "b").Bool("archived") {
 		t.Fatal("unarchive must bring back the project alone")
 	}
 	if _, err := f.call(c, "archive_projects", map[string]any{"id": "a"}); !isArgErr(err) {
@@ -373,7 +373,7 @@ func TestUpdateLabels(t *testing.T) {
 	if f.opsOn("task") != before || f.opsOn("label") != beforeLabel+1 {
 		t.Fatalf("rename wrote %d task ops and %d label ops", f.opsOn("task")-before, f.opsOn("label")-beforeLabel)
 	}
-	if rawStr(f.entity("u1", "label", "errand"), "name") != "errands" {
+	if f.entity("u1", "label", "errand").String("name") != "errands" {
 		t.Fatal("not renamed")
 	}
 	// The name is taken in the default workspace (another workspace's label does not count).
@@ -381,7 +381,7 @@ func TestUpdateLabels(t *testing.T) {
 		t.Fatalf("taken name: %v", err)
 	}
 	f.mustCall(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "home", "color": "#16A34A", "position": 0.5}}})
-	if l := f.entity("u1", "label", "home"); rawStr(l, "color") != "#16a34a" || num(l, "position") != 0.5 {
+	if l := f.entity("u1", "label", "home"); l.String("color") != "#16a34a" || l.Number("position") != 0.5 {
 		t.Fatalf("recolour = %v", l)
 	}
 	if _, err := f.call(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "nope", "name": "x"}}}); toolCode(err) != "not_found" {
@@ -398,7 +398,7 @@ func TestTimeEntryTools(t *testing.T) {
 	out := f.mustCall(c, "log_time", map[string]any{"items": []any{map[string]any{"task_id": "report", "started_at": nine.Format(time.RFC3339), "ended_at": nine.Add(25 * time.Minute).Format(time.RFC3339), "note": "Pomodoro"}}})
 	logged := firstResult(out)["id"].(string)
 	e := f.entity("u1", "time_entry", logged)
-	if rawStr(e, "device_id") != "agent:tok-u1" || rawStr(e, "user_id") != "u1" || num(e, "ended_at")-num(e, "started_at") != 25*60_000 {
+	if e.String("device_id") != "agent:tok-u1" || e.String("user_id") != "u1" || e.Number("ended_at")-e.Number("started_at") != 25*60_000 {
 		t.Fatalf("logged entry = %v", e)
 	}
 	// Invalid ranges are argument errors and write nothing.
@@ -429,7 +429,7 @@ func TestTimeEntryTools(t *testing.T) {
 	// Explicit takeover ends A at B's start.
 	out = f.mustCall(c, "start_timer", map[string]any{"task_id": "report", "stop_running": true})
 	started := firstResult(out)["id"].(string)
-	if num(f.entity("u1", "time_entry", "person"), "ended_at") != num(f.entity("u1", "time_entry", started), "started_at") {
+	if f.entity("u1", "time_entry", "person").Number("ended_at") != f.entity("u1", "time_entry", started).Number("started_at") {
 		t.Fatal("A did not end at B's start")
 	}
 	// Editing the person's entry is not permitted; the token's own is.
@@ -437,7 +437,7 @@ func TestTimeEntryTools(t *testing.T) {
 		t.Fatalf("edit person's entry: %v", err)
 	}
 	f.mustCall(c, "update_time_entries", map[string]any{"updates": []any{map[string]any{"id": logged, "note": "Pomodoro 1", "ended_at": nine.Add(20 * time.Minute).Format(time.RFC3339)}}})
-	if e := f.entity("u1", "time_entry", logged); rawStr(e, "note") != "Pomodoro 1" || num(e, "ended_at")-num(e, "started_at") != 20*60_000 {
+	if e := f.entity("u1", "time_entry", logged); e.String("note") != "Pomodoro 1" || e.Number("ended_at")-e.Number("started_at") != 20*60_000 {
 		t.Fatalf("updated = %v", e)
 	}
 	if _, err := f.call(c, "update_time_entries", map[string]any{"updates": []any{map[string]any{"id": logged, "ended_at": "2026-10-12T08:00:00Z"}}}); !isArgErr(err) {

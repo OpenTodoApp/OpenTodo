@@ -248,7 +248,7 @@ func (p *stepParser) step(raw json.RawMessage, depth int) (Step, error) {
 	}
 	for _, b := range k.Blocks {
 		raw, has := m[b]
-		if !has || isNull(raw) {
+		if !has || isNullIgnoringSpace(raw) {
 			continue
 		}
 		if depth+1 > MaxBlockDepth {
@@ -270,11 +270,14 @@ func (p *stepParser) step(raw json.RawMessage, depth int) (Step, error) {
 	return s, nil
 }
 
-func isNull(raw json.RawMessage) bool { return string(bytes.TrimSpace(raw)) == "null" }
+// isNullIgnoringSpace reports whether raw is JSON null with any surrounding
+// space; unlike opsync.IsNull, an empty value is not null (callers check len).
+// It stays: ruleval sits below sync and cannot import it.
+func isNullIgnoringSpace(raw json.RawMessage) bool { return string(bytes.TrimSpace(raw)) == "null" }
 
 func (p *stepParser) inputs(k *StepKind, id string, raw json.RawMessage) (map[string]Arg, error) {
 	out := map[string]Arg{}
-	if len(raw) > 0 && !isNull(raw) {
+	if len(raw) > 0 && !isNullIgnoringSpace(raw) {
 		m, err := members(raw, "in")
 		if err != nil {
 			return nil, stepErr(id, "", CodeInvalid, "step %s: in must be an object", id)

@@ -18,7 +18,7 @@ import { FocusDetails, setFocusDetailsOpen } from './FocusParts'
 import { writeFocus } from '../../lib/focus/state'
 import { FOCUS_DEFAULTS } from '../../lib/focus/prefs'
 import { idleState, start } from '../../lib/focus/timer'
-import { setShortcutHints } from '../shortcuts/hints'
+import { setShortcutHints } from '../../lib/shortcutHints'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const T0 = new Date(2026, 9, 14, 9, 0).getTime()

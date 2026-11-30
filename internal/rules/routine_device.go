@@ -228,7 +228,7 @@ func (e *Engine) missWaiting(ctx context.Context) error {
 		}
 		r := &rule{ID: m.ruleID}
 		if row, err := e.Sync.Get(ctx, m.uid, "rule", m.ruleID); err == nil && row != nil {
-			r.Name = str(row, "name")
+			r.Name = row.String("name")
 		}
 		e.alertFailure(ctx, m.uid, r, run)
 	}

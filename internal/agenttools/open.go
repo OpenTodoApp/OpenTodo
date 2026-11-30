@@ -31,7 +31,7 @@ func (r *Registry) OpenProposal(ctx context.Context, userID string, items Change
 	visible := map[string]map[string]bool{"task": {}, "project": {}, "section": {}, "label": {}, "note": {}}
 	for _, t := range snap.tasks {
 		if snap.visible(t, true) {
-			visible["task"][rawStr(t, "id")] = true
+			visible["task"][t.String("id")] = true
 		}
 	}
 	for id := range snap.projects {
@@ -48,7 +48,7 @@ func (r *Registry) OpenProposal(ctx context.Context, userID string, items Change
 		return nil, 0, err
 	}
 	for _, n := range notes {
-		visible["note"][rawStr(n, "id")] = true
+		visible["note"][n.String("id")] = true
 	}
 	var kept ChangeSet
 	seen := map[string]bool{}

@@ -1,7 +1,7 @@
 import { type FormEvent, forwardRef, useCallback, type KeyboardEvent, type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
-import { useShortcutHints } from './shortcuts/hints'
+import { useShortcutHints } from '../lib/shortcutHints'
 import { Icon } from '../ui'
 import { hhmmOf, logicalToday } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'

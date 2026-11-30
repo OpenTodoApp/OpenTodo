@@ -105,8 +105,8 @@ func TestDeadlineImportAndOwnRoundTrip(t *testing.T) {
 	}
 	var withDeadline string
 	for _, task := range h.list("task", false) {
-		if str(task, "title") == "Report" {
-			withDeadline = str(task, "deadline")
+		if task.String("title") == "Report" {
+			withDeadline = task.String("deadline")
 		} else if !opsync.IsNull(task["deadline"]) {
 			t.Fatalf("plain task got a deadline: %v", task)
 		}
@@ -121,7 +121,7 @@ func TestDeadlineImportAndOwnRoundTrip(t *testing.T) {
 		t.Fatalf("own job = %+v", job)
 	}
 	e, err := h.sync.Get(context.Background(), h.uid, "task", "t-own")
-	if err != nil || e == nil || str(e, "deadline") != "2026-12-01" {
+	if err != nil || e == nil || e.String("deadline") != "2026-12-01" {
 		t.Fatalf("own export task = %v %v", e, err)
 	}
 }

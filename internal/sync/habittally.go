@@ -101,10 +101,10 @@ func (r *resolver) resolveTally(op Op) (scope, reason string, err error) {
 		return st.scope, "", nil
 	}
 	b := r.batchTally[op.EntityID]
-	if b == nil || idValue([]byte(b[0])) == "" || keyChanged(op, *b) {
+	if b == nil || StringOf([]byte(b[0])) == "" || keyChanged(op, *b) {
 		return "", ReasonForbidden, nil
 	}
-	series := idValue([]byte(b[0]))
+	series := StringOf([]byte(b[0]))
 	scope, found, err := r.existingTaskScope(series)
 	if err != nil {
 		return "", "", err

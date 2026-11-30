@@ -9,6 +9,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
+import noRawButtonClass from './eslint/no-raw-button-class.js'
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -75,7 +76,6 @@ export default [
     ['src/app/AuthScreen.tsx', 320], // AuthScreen (309): sign-in, setup, second factor and SSO steps
     ['src/app/TimelineView.tsx', 270], // TimelineView (263): bars, drag and keyboard of the project timeline
     ['src/app/App.tsx', 270], // App (256): boot, auth state and routing
-    ['src/app/FilterView.tsx', 260], // FilterView (254): query editor, saved views and results
     ['src/lib/db.ts', 290], // the Dexie constructor (277): one schema version per release, kept together on purpose
   ].map(([file, max]) => ({ files: [file], rules: { 'max-lines-per-function': ['error', { max, IIFEs: true }] } })),
   {
@@ -101,6 +101,16 @@ export default [
     ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.testkit.{ts,tsx}', 'src/**/*.stories.tsx'],
     plugins: { 'input-method': { rules: { 'composition-guard': compositionGuard } } },
     rules: { 'input-method/composition-guard': 'error' },
+  },
+  {
+    // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
+    // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
+    // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
+    // elements with the classes are the next step, area by area.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**'],
+    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
+    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }] },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown
