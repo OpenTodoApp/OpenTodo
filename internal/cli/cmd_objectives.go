@@ -225,22 +225,7 @@ func (s *noteSession) resolveObjective(ctx context.Context, ref string) (*object
 	if err != nil {
 		return nil, err
 	}
-	var hit *objectiveRow
-	for i := range rows {
-		if rows[i].ID == ref {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one objective; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no objective %q (see `ot objectives`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "objective", "ot objectives", func(o *objectiveRow) string { return o.ID }, nil, false)
 }
 
 func (a *App) objectivePatch(ctx context.Context, g *globalFlags, s *noteSession, o *objectiveRow, patch map[string]any, verb string) error {

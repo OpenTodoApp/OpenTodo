@@ -225,22 +225,7 @@ func framesAdd(a *App, ctx context.Context, g *globalFlags, args []string) error
 
 // resolveFrame finds a frame by id, unique id prefix or exact title.
 func resolveFrame(rows []frameRow, ref string) (*frameRow, error) {
-	var hit *frameRow
-	for i := range rows {
-		if rows[i].ID == ref || strings.EqualFold(rows[i].Title, ref) {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one frame; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no frame %q (see `ot frames`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "frame", "ot frames", func(f *frameRow) string { return f.ID }, func(f *frameRow) string { return f.Title }, false)
 }
 
 func framesRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
