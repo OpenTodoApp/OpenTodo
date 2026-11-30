@@ -4,25 +4,13 @@
 // completed tasks and row properties, and live results from the view runner. A
 // dashboard is rendered by DashboardView instead.
 import { useDropSelect, useRevealSelected } from './task-list/useDropSelect'
-import { blockedMap } from '../lib/dependencies'
-import { useFlowView } from '../lib/useFlow'
-import { Button, EmptyState, IconButton, PageBody, PageHeader, Dialog } from '../ui'
+import { Button, EmptyState, IconButton, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
-import { resolveLabels } from '../lib/labels'
-import { hasTimeColumn } from '../lib/rowTime'
-import { listSlotsOff } from '../lib/rowSlots'
-import { completeWithUndo } from './undoable'
-import { breadcrumbOf, progressMap } from '../lib/subtasks'
 import { GROUP_BY_OPTIONS, SORT_BY_OPTIONS, type View } from '../lib/types'
 import { displayOptions, runView, updateView, viewOptions, type ViewPatch } from '../lib/views'
 import { setFavourite } from '../lib/favourites'
 import { DashboardView } from './DashboardView'
-import { LabelPicker } from './LabelPicker'
-import { setPanelTaskId, usePanelTaskId } from './panel'
-import { openFromRow } from './sidePanel'
-import { openTaskPage } from './taskTrail'
-import { TaskRow } from './TaskRow'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { useListKeys, type KeyRow } from './useListKeys'
 import type { ViewStep } from '../lib/viewOrder'
@@ -31,10 +19,8 @@ import { stepInView } from './viewOrderActions'
 import { groupOfKey, useViewOrderDrag, viewRowTarget, type ProjectGroups } from './views/useViewOrderDrag'
 import { useMembershipMap } from '../lib/localData'
 import { canEditTasks, roleOf, scopeOf } from '../lib/sharing'
-import { useBulkList } from './bulk/useBulkList'
 import { placeInDay } from './signals'
 import { logicalToday } from '../lib/dates'
-import { habitStatsMap } from '../lib/habits'
 import { useViewData, type ViewData } from './useViews'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
@@ -46,13 +32,14 @@ import { ViewsCrumb } from './views/ViewsCrumb'
 import { FilterPanel, ViewToolbar } from './views/ViewToolbar'
 import { BOARD_COLOR_BY_KEY } from '../lib/colorBy'
 import { useColorBy } from './calendar/colorByControls'
-import { useFoldedGroups, ViewResults } from './views/ViewResults'
+import { useFoldedGroups } from './views/ViewResults'
+import { QueryInput, QueryResults, useQueryList, useRowFacts } from './views/QueryResults'
 import type { ViewDisplay } from './views/DisplayPanel'
 import type { Task } from '../lib/types'
 import { useDisplayKeys } from './views/useDisplayKeys'
 import { rowLayoutOf, useAccountRowLayout } from '../lib/rowLayout'
 import { LIST_READY, perfMark } from '../lib/perfMarks'
-import { UrgencyChip, UrgencyContext } from './useUrgency'
+import { UrgencyContext } from './useUrgency'
 import { useCollapsedRows } from './task-list/collapsedRows'
 import { nestGroup, type NestedRow } from '../lib/viewNest'
 import { composing } from '../lib/composeKey'
@@ -123,13 +110,8 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   const result = useMemo(() => runView(view, ctx), [view, ctx])
   // The view's rows are on screen (performance-10k D4): once per view opened.
   useEffect(() => { perfMark(LIST_READY, { view: 'view' }) }, [view.id])
-  const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
-  const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
-  const taskMap = useMemo(() => new Map(tasks.map((tk) => [tk.id, tk])), [tasks])
-  const progress = useMemo(() => progressMap(tasks), [tasks])
-  const blocked = useMemo(() => blockedMap(tasks), [tasks])
-  const flow = useFlowView(tasks, ctx.today)
-  const habits = useMemo(() => habitStatsMap(tasks, ctx.today), [tasks, ctx.today])
+  const facts = useRowFacts(tasks, projects, labels, ctx.today)
+  const { projectMap } = facts
 
   // ---- query editing: the input holds a draft; Enter (or Save) confirms it ----
   const [draft, setDraft] = useState(view.query)
@@ -183,18 +165,8 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   const { resultGroups, nested, toggleCollapsed } = useNestedResults(result, nest)
   // Groups collapsed or folded on this device (board-polish D1) keep their tasks off screen and out of the keyboard's rows.
   const { groups, shown: shownGroups } = useFoldedGroups(`view:${view.id}`, resultGroups)
-  const rows = useMemo(() => shownGroups.flatMap((g) => g.tasks.map((item) => ({ key: `${g.key}:${item.id}`, task: item }))), [shownGroups])
-  // The time column (rows-v2 D2): one fact of the whole view.
-  const timeColumn = useMemo(() => hasTimeColumn(rows.map((r) => r.task)), [rows])
-  const slotsOff = useMemo(() => listSlotsOff(rows.map((r) => r.task)), [rows])
-  const [selected, setSelected] = useState<string | null>(null)
-  const openId = usePanelTaskId()
-  const setOpenId = setPanelTaskId
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
-  // The one row (by key) whose details are shown under it (row-expand D4); a board layout has none.
-  const [expanded, setExpanded] = useState<string | null>(null)
-  const bulkTasks = useMemo(() => rows.map((r) => r.task), [rows])
-  const bulk = useBulkList(bulkTasks)
+  const list = useQueryList(shownGroups)
+  const { rows, selected, setSelected, bulk, tasks: bulkTasks } = list
   // The view's own manual order (view-manual-order): drag within a group and Alt+arrows, with Undo.
   const host = useMemo<OrderHost>(() => ({ entity: 'view', id: view.id }), [view.id])
   // With Nest subtasks, the view's order moves top-level rows; a subtask keeps its place under its parent.
@@ -241,8 +213,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   const drag = useViewOrderDrag(host, rows, { projectGroups, ticked: bulk.ticked, openRowMenu: (tk, x, y, el) => bulk.rowProps(tk).onRowMenu(x, y, el), onDropped: selectDropped })
 
   useListKeys({
-    rows, selected, setSelected, openId, setOpenId, pickerFor, setPickerFor, bulk, sidePanel: true,
-    expanded, setExpanded: display.layout === 'board' ? undefined : setExpanded,
+    ...list.keys(display.layout),
     onIdleEscape: () => setSelected(null), moveBy,
     extra: {
       'list.schedule': () => {
@@ -281,8 +252,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
               builder={<FilterBuilder query={draft} onChange={(q) => { setDraft(q); setDraftError(null) }} labels={labels} projects={projects} sections={ctx.sections ?? []} fields={ctx.fields ?? []} workspaces={ctx.workspaces} members={ctx.members} />}
               formula={(
                 <div className="flex items-center gap-2">
-                  <input ref={inputRef} className="ui-input border-transparent bg-transparent font-mono" aria-label={t('View query')} aria-invalid={!!message} aria-describedby="view-message"
-                    autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+                  <QueryInput inputRef={inputRef} label={t('View query')} describedBy="view-message" invalid={!!message}
                     value={draft} onChange={(e) => { setDraft(e.target.value); setDraftError(null) }} onKeyDown={onInputKey} />
                   {dirty && <Button variant="primary" size="sm" className="shrink-0" onClick={() => void saveQuery()}>{t('Save')}</Button>}
                 </div>
@@ -307,51 +277,22 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
             </div>
           )}
 
-          {bulk.render(rows.find((r) => r.key === selected)?.task.id ?? null)}
-          <div ref={listRef} tabIndex={-1} className="outline-none" role="region" aria-label={t('View results')}>
-            <ViewResults groups={groups} layout={display.layout} foldScope={`view:${view.id}`} projectOf={opts.groupBy === 'project' ? (key) => projectMap.get(key) : undefined} selectedGroup={selected ? groupOfKey(selected) : null}
-              isNested={(key) => !!nested.get(key)?.depth} renderTask={(tk, key, shape, groupSeparator) => (
-              <TaskRow
-                key={key} shape={shape} groupSeparator={groupSeparator}
-                task={tk}
-                project={tk.project_id ? projectMap.get(tk.project_id) : undefined}
-                labels={resolveLabels(tk.labels, labelMap)}
-                showProject={opts.groupBy !== 'project'}
-                timeColumn={timeColumn} slotsOff={slotsOff}
-                hidden={display.hidden}
-                layout={display.rowLayout}
-                edge={shape === 'card' && boardColor.mode !== 'project' ? boardColor.hueOf(tk) : undefined}
-                notes={shape === 'card' && display.cardNotes}
-                onMore={(from) => { setSelected(key); bulk.openActions(null, from) }}
-                selected={key === selected}
-                progress={progress.get(tk.id)}
-                blockedBy={blocked.get(tk.id)}
-                waitsFor={flow.waitsFor(tk.id)}
-                habit={habits.get(tk.id)}
-                breadcrumb={tk.parent_id && !nested.get(key)?.depth ? breadcrumbOf(tk, taskMap) : null}
-                depth={nested.get(key)?.depth ?? 0}
-                hasChildren={nested.get(key)?.hasChildren}
-                collapsed={nested.get(key)?.collapsed}
-                onToggleCollapse={nested.get(key)?.hasChildren ? () => toggleCollapsed(tk.id) : undefined}
-                onToggle={() => act(completeWithUndo(tk.id, !tk.completed_at))}
-                selectOnClick onOpen={(e, intent) => { setSelected(key); openFromRow(tk.id, e, intent) }}
-                onOpenPage={() => openTaskPage(tk.id)}
-                onExpand={() => { setSelected(key); setExpanded((cur) => (cur === key ? null : key)) }}
-                {...bulk.rowProps(tk)}
-                onPointerDown={(e) => drag.startDrag(e, key, tk)}
-                dropKey={viewRowTarget(key)}
-                {...drag.feedback(key)}
-                dragging={drag.draggingKey === key}
-                expanded={!drag.draggingKey && expanded === key}
-                score={urgency && shape !== 'card' ? <UrgencyChip of={urgency} task={tk} /> : undefined}
-              />
-            )} />
-          </div>
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+          <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope={`view:${view.id}`} label={t('View results')} listRef={listRef} urgency={urgency}
+            projectOf={opts.groupBy === 'project' ? (key) => projectMap.get(key) : undefined} isNested={(key) => !!nested.get(key)?.depth}
+            rowProps={(tk, key, shape) => {
+              const n = nested.get(key)
+              return {
+                edge: shape === 'card' && boardColor.mode !== 'project' ? boardColor.hueOf(tk) : undefined,
+                ...(n?.depth ? { breadcrumb: null } : {}),
+                depth: n?.depth ?? 0, hasChildren: n?.hasChildren, collapsed: n?.collapsed,
+                onToggleCollapse: n?.hasChildren ? () => toggleCollapsed(tk.id) : undefined,
+                onPointerDown: (e) => drag.startDrag(e, key, tk),
+                dropKey: viewRowTarget(key),
+                ...drag.feedback(key),
+                dragging: drag.draggingKey === key,
+                ...(drag.draggingKey ? { expanded: false } : {}),
+              }
+            }} />
     </PageBody>
     </UrgencyContext.Provider></ListReorderContext.Provider>
   )

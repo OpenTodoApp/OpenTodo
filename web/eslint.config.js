@@ -70,7 +70,6 @@ export default [
     ['src/app/AuthScreen.tsx', 320], // AuthScreen (309): sign-in, setup, second factor and SSO steps
     ['src/app/TimelineView.tsx', 270], // TimelineView (263): bars, drag and keyboard of the project timeline
     ['src/app/App.tsx', 270], // App (256): boot, auth state and routing
-    ['src/app/FilterView.tsx', 260], // FilterView (254): query editor, saved views and results
     ['src/lib/db.ts', 290], // the Dexie constructor (277): one schema version per release, kept together on purpose
   ].map(([file, max]) => ({ files: [file], rules: { 'max-lines-per-function': ['error', { max, IIFEs: true }] } })),
   {
