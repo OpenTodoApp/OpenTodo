@@ -1,0 +1,1 @@
+- **Changing the device's clock no longer cuts a sync short.** Setting the clock forward during a sync could give it up as stalled and show a sync error, and setting it back could leave a stalled sync waiting longer before it ran again. Routines run on this device also time their steps by elapsed time now.
