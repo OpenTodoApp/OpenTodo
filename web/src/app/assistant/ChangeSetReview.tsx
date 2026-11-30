@@ -1,11 +1,10 @@
 import { Suspense, useEffect, useId, useState, type KeyboardEvent, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Kbd } from '../shortcuts/Kbd'
 import type { Review, ReviewItem } from '../../lib/assistant'
 import { editableFields, shapeOf, type ItemEdits, type ProposalShape } from '../../lib/assistantShape'
 import { t } from '../../lib/i18n'
 import { useMapsOn } from '../../lib/locations'
-import { Icon, IconButton, SegmentedControl, Skeleton } from '../../ui'
+import { Icon, IconButton, SegmentedControl, Skeleton, Kbd } from '../../ui'
 
 // The calendar, outline and map shapes load with the first proposal that has one (assistant-generative-ui D5).
 const ProposalShapeView = lazy(() => import('./blocks/ProposalShapes'))
@@ -172,7 +171,7 @@ export function ChangeSetReview(p: ChangeSetReviewProps) {
           {t('{n, plural, one {Apply # change} other {Apply # changes}}', { n: checked })}
         </button>
         <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={p.onDiscard}>{t('Discard')}</button>
-        <span className="ms-auto text-meta text-faint">{t.rich('{enter} applies, {esc} discards. Each change shows in its task’s history.', { enter: <Kbd k="Enter" />, esc: <Kbd k="Esc" /> })}</span>
+        <span className="ms-auto text-meta text-faint">{t.rich('{enter} applies, {esc} discards. Each change shows in its task’s history.', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}</span>
       </div>
     </div>
   )

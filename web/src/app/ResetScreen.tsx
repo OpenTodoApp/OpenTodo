@@ -5,6 +5,7 @@ import type { ResetPreview, User } from '../lib/types'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { LinkCard as Card, LinkStateCard, type LinkState } from './LinkCard'
+import { LinkButton } from '../ui'
 
 export type ResetState = LinkState<ResetPreview>
 
@@ -106,7 +107,7 @@ export function ResetView({ state, user, form, onRetry, onLogout }: {
         </p>
         <div className="flex gap-2">
           <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out and continue')}</button>
-          <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+          <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
         </div>
       </Card>
     )

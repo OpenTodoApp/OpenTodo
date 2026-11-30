@@ -1,10 +1,9 @@
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Skeleton } from '../ui'
+import { Skeleton, Kbd } from '../ui'
 import { Tooltip } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
 import { api, ApiError, auditExportUrl, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
-import { Button } from '../ui'
+import { Button, LinkButton } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input, Select } from '../ui'
 import { Icon } from '../ui'
@@ -173,9 +172,9 @@ export function AuditPanel() {
               <Button variant="ghost" size="sm" icon="filter" className="md:hidden" aria-expanded={filtersOpen} aria-controls="audit-filters"
                 onClick={() => setFiltersOpen(!filtersOpen)} data-audit-filters-toggle>{t('Filters')}</Button>
               <ActiveFilterChips form={form} onRemove={update} />
-              <a ref={exportLink} className="ui-btn ui-btn--secondary ui-btn--sm ms-auto" href={exportHref} download data-audit-export>
-                <Icon name="download" /> {t('Export')}
-              </a>
+              <LinkButton ref={exportLink} size="sm" icon="download" className="ms-auto" href={exportHref} download data-audit-export>
+                {t('Export')}
+              </LinkButton>
             </div>
             <AuditFilters id="audit-filters" open={filtersOpen} form={form} accounts={accounts} onUpdate={update} onForm={setForm} onApplyAccount={applyAccount} />
             {error && <Notice tone="danger">{error}</Notice>}
@@ -185,7 +184,7 @@ export function AuditPanel() {
                 {loadingMore ? t('Fetching more…') : t('Load more')}
               </Button>
             )}
-            <p className="text-meta text-muted" data-kbd-hint>{t.rich('Keyboard: export with the current filters by pressing {kbd} while the table has focus.', { kbd: <Kbd k="e" /> })}</p>
+            <p className="text-meta text-muted" data-kbd-hint>{t.rich('Keyboard: export with the current filters by pressing {kbd} while the table has focus.', { kbd: <Kbd hint k="e" /> })}</p>
           </div>
         )}
       </SettingsSection>
