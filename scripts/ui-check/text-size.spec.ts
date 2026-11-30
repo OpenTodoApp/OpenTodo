@@ -4,6 +4,7 @@
 // control inside the viewport, no two controls overlap, the page never scrolls sideways
 // and the tab bar's names are whole. The root scale is the one src/lib/textSize.ts writes.
 import { expect, test, type Page } from '@playwright/test'
+import { storyPath } from './serve.mjs'
 
 const WIDTH = 360
 const LARGEST = 1.5
@@ -16,7 +17,7 @@ const STORIES = [
 
 async function open(page: Page, id: string, ready: string) {
   await page.setViewportSize({ width: WIDTH, height: 740 })
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`)
+  await page.goto(storyPath(id, 'theme:light'))
   await page.locator(ready).first().waitFor()
   // After the story's decorators have set up the root, as the app's hook does after start.
   await page.evaluate((s) => { document.documentElement.style.setProperty('--ot-text-scale', String(s)) }, LARGEST)
