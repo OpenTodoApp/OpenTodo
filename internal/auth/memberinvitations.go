@@ -163,7 +163,10 @@ func scanInvitation(sc interface{ Scan(...any) error }) (*MemberInvitation, erro
 func (s *Service) MemberInvitations(ctx context.Context, userID string) ([]MemberInvitation, error) {
 	return store.AppendRows(ctx, s.db, []MemberInvitation{}, func(row store.Scanner) (MemberInvitation, error) {
 		inv, err := scanInvitation(row)
-		return *inv, err
+		if err != nil {
+			return MemberInvitation{}, err
+		}
+		return *inv, nil
 	}, `SELECT `+invitationColumns+` FROM member_invitations i JOIN users u ON u.id = i.inviter_id
 		WHERE i.invitee_id = ? AND i.declined_at IS NULL AND i.expires_at > ? ORDER BY i.created_at DESC, i.id`, userID, s.clock().UnixMilli())
 }

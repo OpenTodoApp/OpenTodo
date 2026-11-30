@@ -217,7 +217,10 @@ func (s *Service) adminTx(ctx context.Context, actorID, targetID string, action 
 func (s *Service) ListUsers(ctx context.Context) ([]AdminUser, error) {
 	return store.AppendRows(ctx, s.db, []AdminUser{}, func(row store.Scanner) (AdminUser, error) {
 		a, err := scanAccount(row)
-		return *a.admin(), err
+		if err != nil {
+			return AdminUser{}, err
+		}
+		return *a.admin(), nil
 	}, "SELECT "+accountColumns+" ORDER BY u.created_at, u.id")
 }
 
