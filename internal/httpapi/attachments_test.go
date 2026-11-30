@@ -230,7 +230,7 @@ func TestAttachmentQuotaHoldsOnRestoreAndUploadsInProgress(t *testing.T) {
 	resp, out := e.do("PUT", "/api/v1/settings/attachments", map[string]any{"enabled": true, "max_file_mb": 1, "quota_mb": 2})
 	e.mustStatus(resp, 200, out)
 	file := func(i int) []byte { return append([]byte{byte(i)}, bytes.Repeat([]byte{3}, 1<<20-1)...) }
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		id := "t" + strconv.Itoa(i)
 		queueRow(e, "laptop", id, task, uid, id+".bin", "application/octet-stream", file(i))
 		if resp, body := e.raw("PUT", "/api/v1/attachments/"+id+"/content", file(i)); resp.StatusCode != 204 {

@@ -93,7 +93,7 @@ func TestUpdateProjectStructure(t *testing.T) {
 		}
 	}
 	f.mustCall(c, "update_project", map[string]any{"id": "garden", "parent_id": "home", "position": 5})
-	if g := f.entity("u1", "project", "garden"); rawStr(g, "parent_id") != "home" || num(g, "position") != 5 {
+	if g := f.entity("u1", "project", "garden"); g.String("parent_id") != "home" || g.Number("position") != 5 {
 		t.Fatalf("moved garden = %v", g)
 	}
 	f.mustCall(c, "update_project", map[string]any{"id": "garden", "parent_id": nil, "icon": nil})
@@ -183,7 +183,7 @@ func TestSections(t *testing.T) {
 	}})
 	res := out["results"].([]map[string]any)
 	buy, plant, done := res[0]["id"].(string), res[1]["id"].(string), res[2]["id"].(string)
-	if s := f.entity("u1", "section", plant); str(s, "icon") != "shovel" || num(s, "position") <= 10 {
+	if s := f.entity("u1", "section", plant); str(s, "icon") != "shovel" || s.Number("position") <= 10 {
 		t.Fatalf("to plant = %v", s)
 	}
 	f.task("u1", "t1", "Seeds", map[string]any{"project_id": "garden", "section_id": buy})
@@ -199,14 +199,14 @@ func TestSections(t *testing.T) {
 	if got := strings.Join(order(), ","); got != "Done,To buy,To plant,Ideas" {
 		t.Fatalf("order = %s", got)
 	}
-	if rawStr(f.get("u1", "t1"), "section_id") != buy {
+	if f.get("u1", "t1").String("section_id") != buy {
 		t.Fatal("reordering moved a task out of its section")
 	}
 	f.mustCall(c, "update_sections", map[string]any{"updates": []any{map[string]any{"id": done, "name": "Harvested", "color": nil, "icon": "check"}}})
 	// A phone reordered the same section offline at the same time.
 	f.later()
 	f.put("u1", "section", done, map[string]any{"position": 99999})
-	if s := f.entity("u1", "section", done); str(s, "name") != "Harvested" || string(s["color"]) != "null" || str(s, "icon") != "check" || num(s, "position") != 99999 {
+	if s := f.entity("u1", "section", done); str(s, "name") != "Harvested" || string(s["color"]) != "null" || str(s, "icon") != "check" || s.Number("position") != 99999 {
 		t.Fatalf("done = %v", s)
 	}
 	if _, err := f.call(c, "update_sections", map[string]any{"updates": []any{map[string]any{"id": "nope", "name": "x"}}}); toolCode(err) != "not_found" {
@@ -231,7 +231,7 @@ func TestEncryptedStructure(t *testing.T) {
 	f.put("u1", "section", "s1", map[string]any{"name": envelope("Cd"), "project_id": "p1", "position": 1})
 
 	f.mustCall(c, "update_project", map[string]any{"id": "p1", "color": "#16a34a", "icon": "sprout"})
-	if p := f.entity("u1", "project", "p1"); str(p, "color") != "#16a34a" || rawStr(p, "name") != name {
+	if p := f.entity("u1", "project", "p1"); str(p, "color") != "#16a34a" || p.String("name") != name {
 		t.Fatalf("recoloured = %v", p)
 	}
 	if _, err := f.call(c, "update_project", map[string]any{"id": "p1", "name": "Garden"}); toolCode(err) != "encryption_enabled" {
@@ -239,14 +239,14 @@ func TestEncryptedStructure(t *testing.T) {
 	}
 	renamed := envelope("Ef")
 	f.mustCall(c, "update_sections", map[string]any{"updates": []any{map[string]any{"id": "s1", "name": renamed}}})
-	if s := f.entity("u1", "section", "s1"); rawStr(s, "name") != renamed {
+	if s := f.entity("u1", "section", "s1"); s.String("name") != renamed {
 		t.Fatalf("envelope not stored as given: %v", s)
 	}
 	// A long title's envelope is longer than the plaintext cap; still accepted.
 	long := envelope(strings.Repeat("x", 30))
 	out := f.mustCall(c, "create_tasks", map[string]any{"items": []any{map[string]any{"title": long}}})
 	id := out["results"].([]map[string]any)[0]["id"].(string)
-	if rawStr(f.get("u1", id), "title") != long {
+	if f.get("u1", id).String("title") != long {
 		t.Fatal("encrypted title not stored unchanged")
 	}
 	for _, bad := range []map[string]any{

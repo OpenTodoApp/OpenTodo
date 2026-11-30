@@ -130,7 +130,7 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false, si
   return (
     <>
     {/* The content fades into the page under the bar, so a row's text does not show through it (phone-calm D8). */}
-    <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
+    <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-panel h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar data-minimised={minimised || undefined} data-drag-id="bottom-tab-sidebar" onPointerDown={startSidebarSwipe}
       className={tabBarFrame(withAdd && !minimised)}>
       {tabs.map((item, i) => {
@@ -171,7 +171,7 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={note ? t('New note') : t('Add task')} aria-haspopup={note ? undefined : 'dialog'} aria-expanded={note ? undefined : open} data-add-button data-focus-key="add-button"
       data-away={away || undefined} tabIndex={away ? -1 : undefined} aria-hidden={away || undefined}
-      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-40 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover transition-transform duration-(--duration-ui) md:hidden ${away ? 'pointer-events-none translate-y-[calc(100%+6rem)]' : ''}`}
+      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover transition-transform duration-(--duration-ui) md:hidden ${away ? 'pointer-events-none translate-y-[calc(100%+6rem)]' : ''}`}
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />
     </button>

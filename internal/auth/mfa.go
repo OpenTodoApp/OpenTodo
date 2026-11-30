@@ -11,6 +11,8 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/settings"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -269,7 +271,7 @@ func policyOrNone(v string) Policy {
 
 // MFAPolicy returns the owner's policy (default none).
 func (s *Service) MFAPolicy(ctx context.Context) (Policy, error) {
-	v, err := readSettingValue(ctx, s.db, KeyMFARequired)
+	v, err := settings.ReadString(ctx, s.db, KeyMFARequired)
 	return policyOrNone(v), err
 }
 
@@ -284,7 +286,7 @@ func (s *Service) SetMFAPolicy(ctx context.Context, actorID string, p Policy) (P
 		return "", err
 	}
 	defer tx.Rollback()
-	v, err := readSettingValue(ctx, tx, KeyMFARequired)
+	v, err := settings.ReadString(ctx, tx, KeyMFARequired)
 	if err != nil {
 		return "", err
 	}
@@ -292,9 +294,7 @@ func (s *Service) SetMFAPolicy(ctx context.Context, actorID string, p Policy) (P
 	if cur == p {
 		return p, nil
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO settings(key,value,updated_at) VALUES(?,?,?)
-		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-		KeyMFARequired, string(p), s.clock().UnixMilli()); err != nil {
+	if err := settings.WriteString(ctx, tx, KeyMFARequired, string(p), s.clock()); err != nil {
 		return "", err
 	}
 	if err := s.audit.RecordTx(ctx, tx, audit.SettingsChanged(actorID, KeyMFARequired, string(cur), string(p))); err != nil {
@@ -305,15 +305,6 @@ func (s *Service) SetMFAPolicy(ctx context.Context, actorID string, p Policy) (P
 
 type rowQuerier interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
-}
-
-func readSettingValue(ctx context.Context, q rowQuerier, key string) (string, error) {
-	var v sql.NullString // the shared table allows NULL values
-	err := q.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&v)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
-	}
-	return v.String, err
 }
 
 // ---- status ----
@@ -764,21 +755,12 @@ func (s *Service) TrustedDeviceValid(ctx context.Context, userID, secret string)
 
 // ListTrustedDevices returns the unexpired remembered browsers of an account.
 func (s *Service) ListTrustedDevices(ctx context.Context, userID string) ([]TrustedDevice, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,user_agent,created_at,expires_at,last_used_at FROM trusted_devices WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
-		userID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []TrustedDevice{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []TrustedDevice{}, func(row store.Scanner) (TrustedDevice, error) {
 		var d TrustedDevice
-		if err := rows.Scan(&d.ID, &d.UserAgent, &d.CreatedAt, &d.ExpiresAt, &d.LastUsedAt); err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+		err := row.Scan(&d.ID, &d.UserAgent, &d.CreatedAt, &d.ExpiresAt, &d.LastUsedAt)
+		return d, err
+	}, "SELECT id,user_agent,created_at,expires_at,last_used_at FROM trusted_devices WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
+		userID, s.clock().UnixMilli())
 }
 
 // DeleteTrustedDevice forgets one remembered browser of the account.

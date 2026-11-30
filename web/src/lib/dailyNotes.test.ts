@@ -5,7 +5,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { logicalToday, setDateTime, setDayStart } from './dates'
 import { db, useDatabase } from './db'
-import { dailyDraft, dailyNoteId, dailyTemplateOf, ensureDailyNote, isDay, planDailyNote, shiftDay } from './dailyNotes'
+import { dailyDraft, dailyNoteId, dailyTemplateOf, ensureDailyNote, planDailyNote, shiftDay } from './dailyNotes'
 import { createNote } from './noteOps'
 import { createProject, mutate, resetDeviceId } from './ops'
 import { setCurrentUserId } from './sharing'
@@ -33,12 +33,9 @@ describe('the day and its id', () => {
     expect(logicalToday(undefined, new Date(2026, 10, 13, 1, 30).getTime())).toBe('2026-11-13')
   })
 
-  it('moves between days and checks dates', () => {
+  it('moves between days', () => {
     expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28')
     expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01')
-    expect(isDay('2026-11-12')).toBe(true)
-    expect(isDay('2026-02-30')).toBe(false)
-    expect(isDay('12/11/2026')).toBe(false)
   })
 })
 

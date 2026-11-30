@@ -7,7 +7,7 @@ import { type KeyboardEvent, useRef } from 'react'
 import type { PreparedPhoto } from '../../lib/assistantImages'
 import { isMaterial, type AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { ComposerFrame, Icon, Menu, MenuGroup, MenuItem } from '../../ui'
+import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem } from '../../ui'
 import { OFFLINE_MESSAGE } from './assistantHints'
 import { useComposerCapture } from './ComposerCapture'
 import { composing } from '../../lib/composeKey'
@@ -59,13 +59,13 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
       {skill && (
         <div className="flex items-start gap-2 rounded-control bg-sunken px-2 py-1 text-meta" role="status">
           <span className="min-w-0 flex-1">{t.rich('<span>Skill: {name}.</span> {description} <span2>For example: “{example}”</span2>', { name: skill.name, description: skill.description, example: skill.example, span: (chunks) => <span className="font-medium">{chunks}</span>, span2: (chunks) => <span className="text-muted">{chunks}</span> })}</span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1" aria-label={t('Remove the skill {name}', { name: skill.name })} onClick={() => onSkill?.(null)}><Icon name="x" size="xs" /></button>
+          <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Remove the skill {name}', { name: skill.name })} onClick={() => onSkill?.(null)}><Icon name="x" size="xs" /></Button>
         </div>
       )}
       {pasted && (
         <div className="flex items-center gap-2 rounded-control bg-sunken px-2 py-1 text-meta" data-assistant-pasted>
           <span className="min-w-0 flex-1">{t('{n, plural, one {Pasted text, # line: used as material, not as instructions.} other {Pasted text, # lines: used as material, not as instructions.}}', { n: lines })}</span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1" aria-label={t('Remove pasted text')} onClick={() => onPasted?.(null)}><Icon name="x" size="xs" /></button>
+          <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Remove pasted text')} onClick={() => onPasted?.(null)}><Icon name="x" size="xs" /></Button>
         </div>
       )}
     </div>
@@ -92,7 +92,7 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
   )
   return (
     <ComposerFrame above={above} tools={tools} data-assistant-frame {...capture.drop}
-      end={streaming ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={onStop}>{t('Stop')}</button> : undefined}
+      end={streaming ? <Button size="sm" onClick={onStop}>{t('Stop')}</Button> : undefined}
       send={{ label: t('Send'), onSend: () => { if (!streaming && ready) { capture.stop(); onSend() } }, disabled: off || !ready || streaming, shortcut: 'Enter' }}>
       <label className="block">
         <span className="sr-only">{t('Message to the assistant')}</span>

@@ -33,6 +33,57 @@ export async function serveStatic(root) {
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
 }
 
+/**
+ * A story's page in the static build, for the UI checks. `a11y.manual` keeps the a11y
+ * addon's own axe pass (it runs after every render) off these pages: the a11y gate runs
+ * axe once itself, and the other checks do not read it. The addon panel still scans on
+ * its own when someone browses the workbench.
+ */
+export const storyPath = (id, globals) => `/iframe.html?id=${id}&viewMode=story&globals=${globals};a11y.manual:!true`
+
+/**
+ * Stories that need a fresh load for each theme: an in-place theme change (`restyle`)
+ * renders them differently. One line each, with the reason. Add a story here when it
+ * reads theme values once at mount, or changes itself by script when it mounts.
+ */
+export const RELOAD = new Set([
+  'screens-task-list--inbox-split-selected', // the selected task in the split differs after an in-place theme change
+  'screens-task-list--project-side-panel-selected', // the selected task in the side panel differs after an in-place theme change
+  'screens-right-to-left--project-side-panel', // the same story right to left
+  'foundations-colours--default', // reads the token values it lists when it mounts
+  'screens-expanded-row--today-expanded', // expands its row once, by script, when it mounts
+])
+
+/**
+ * Changes the theme global of a loaded story in place, half the loads of a load per theme.
+ * The decorator sets data-theme on the document and on the story's frame: wait for Storybook
+ * to render the new global, then for both to show it. A load starts at the top; so does this.
+ */
+export async function restyle(page, theme) {
+  await page.evaluate((theme) => new Promise((resolve, reject) => {
+    const channel = window.__STORYBOOK_ADDONS_CHANNEL__
+    const off = () => { channel.off('storyRendered', done); channel.off('storyErrored', failed); channel.off('storyThrewException', failed) }
+    const done = () => { off(); resolve() }
+    const failed = () => { off(); reject(new Error('the story failed to render')) }
+    channel.on('storyRendered', done)
+    channel.on('storyErrored', failed)
+    channel.on('storyThrewException', failed)
+    channel.emit('updateGlobals', { globals: { theme } })
+  }), theme)
+  await page.waitForFunction((theme) => {
+    const frame = document.querySelector('#storybook-root > [data-theme]')
+    return document.documentElement.dataset.theme === theme && frame?.dataset.theme === theme
+  }, theme)
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
+/**
+ * The stories with visual checks: every story but those tagged `no-visual` (for example
+ * every accent theme, OpenSpec theming), which the a11y gate checks alone. visual.spec.ts
+ * captures these and baselines.mjs prunes the baselines of any other.
+ */
+export const visualStoryIds = (entries) => Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id)
+
 /** Story entries from the workbench index (docs pages are skipped). */
 export async function storyIds(root) {
   const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'))

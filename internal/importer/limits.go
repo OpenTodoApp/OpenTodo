@@ -79,8 +79,7 @@ func checkCSVRecord(rec []string, line func() int) error {
 // error into the error a profile returns: a limit error as it is, anything
 // else as a file error about the CSV "file" or "header".
 func csvFailure(err error, what string) error {
-	var le *LimitError
-	if errors.As(err, &le) {
+	if le, ok := errors.AsType[*LimitError](err); ok {
 		return le
 	}
 	return &FileError{fmt.Sprintf("cannot read the CSV %s: %v", what, err)}
@@ -97,8 +96,7 @@ func (r *csvReader) eachRecord(col map[string]int, bad *[]Row, fn func(line int,
 			return nil
 		}
 		if err != nil {
-			var pe *csv.ParseError
-			if errors.As(err, &pe) {
+			if pe, ok := errors.AsType[*csv.ParseError](err); ok {
 				*bad = append(*bad, Row{Line: pe.StartLine, Kind: KindTask, Err: fmt.Sprintf("unreadable CSV record: %v", pe.Err)})
 				continue
 			}

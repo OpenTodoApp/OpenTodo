@@ -48,8 +48,7 @@ func (s *Server) handleSharePost(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
-		var maxErr *http.MaxBytesError
-		if errors.As(err, &maxErr) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			lost = true
 		}
 	}

@@ -101,8 +101,14 @@ function plaintextOf(op: Op): string | null {
  * the server lost the key record (encryption-state-integrity): nothing is
  * uploaded until the user restores the record or turns encryption off here.
  */
-export async function prepareOutgoing(ops: Op[]): Promise<Op[]> {
-  if (ops.length === 0 || !(await isEnabled())) return ops
+export async function prepareOutgoing(ops: (Op & { seal?: true })[]): Promise<Op[]> {
+  // The import's local mark never goes on the wire.
+  const wire = (o: Op & { seal?: true }): Op => {
+    if (!('seal' in o)) return o
+    const { seal: _seal, ...rest } = o
+    return rest
+  }
+  if (ops.length === 0 || !(await isEnabled())) return ops.map(wire)
   const key = await currentKey()
   if (!key || (await isRecordMissing())) throw new LockedError()
   const personal = await personalResolver(ops)
@@ -110,9 +116,13 @@ export async function prepareOutgoing(ops: Op[]): Promise<Op[]> {
   for (const op of ops) {
     const text = plaintextOf(op)
     if (text !== null && (await personal(op.entity, op.entityId))) {
-      out.push({ ...op, value: await sealText(key, op.entity, op.entityId, op.field, text, op.ts) })
+      out.push({ ...wire(op), value: await sealText(key, op.entity, op.entityId, op.field, text, op.ts) })
+    } else if (text !== null && op.seal) {
+      // An encrypted import's content whose target is no longer personal is
+      // never sent in plaintext: it is dropped (encrypted-reimport D4).
+      continue
     } else {
-      out.push(op)
+      out.push(wire(op))
     }
   }
   return out
@@ -261,7 +271,8 @@ export async function reconcileMode(inc: Incoming): Promise<'ok' | 'locked'> {
  */
 export async function markSent(original: Op[], sent: Op[]): Promise<void> {
   const byId = new Map(sent.map((o) => [o.id, o]))
-  const relevant = original.filter((o) => isContentField(o.entity, o.field))
+  // An op prepareOutgoing dropped was never sent: its row keeps what it had.
+  const relevant = original.filter((o) => isContentField(o.entity, o.field) && byId.has(o.id))
   if (relevant.length === 0) return
   await db.transaction('rw', entityTables(), async () => {
     for (const op of relevant) {

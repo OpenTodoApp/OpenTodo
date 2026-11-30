@@ -73,8 +73,8 @@ func (h *harness) inboxTasks(n int) {
 func (h *harness) priorities() []int {
 	h.t.Helper()
 	var out []int
-	for _, r := range h.live("alice", func(e opsync.Entity) bool { return strings.HasPrefix(strOf(e["id"]), "t") }) {
-		out = append(out, int(num(r, "priority")))
+	for _, r := range h.live("alice", func(e opsync.Entity) bool { return strings.HasPrefix(opsync.StringOf(e["id"]), "t") }) {
+		out = append(out, int(r.Number("priority")))
 	}
 	slices.Sort(out)
 	return out

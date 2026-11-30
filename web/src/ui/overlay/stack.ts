@@ -47,7 +47,7 @@ export function pushOverlay(onEscape: () => void, target: Pick<Window, 'addEvent
   }
 }
 
-/** Topmost overlay's Escape handler, for tests and for a manual dispatch. */
+/** Topmost overlay's Escape handler, for tests and for a manual dispatch. @internal */
 export function escapeTop(): boolean {
   const top = stack[stack.length - 1]
   if (!top) return false

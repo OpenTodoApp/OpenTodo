@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/mail"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Settings are one user's digest settings (design D5).
@@ -120,20 +121,8 @@ func (st *Store) Disable(ctx context.Context, userID string) (bool, error) {
 
 // Enabled lists every enabled row.
 func (st *Store) Enabled(ctx context.Context) ([]Settings, error) {
-	rows, err := st.db.QueryContext(ctx, `SELECT `+columns+` FROM email_digests WHERE enabled = 1 ORDER BY user_id`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []Settings
-	for rows.Next() {
-		s, err := scan(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, s)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, st.db, nil, scan,
+		`SELECT `+columns+` FROM email_digests WHERE enabled = 1 ORDER BY user_id`)
 }
 
 // MarkAttempt records that a send starts now.

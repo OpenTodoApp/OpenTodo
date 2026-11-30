@@ -87,8 +87,7 @@ func planUpdateEvent(r *Registry, ctx context.Context, c Caller, a args, _ Chang
 	return Plan{Result: map[string]any{}, Count: 1, execWrites: true, exec: func(ctx context.Context, maxWrites int) (map[string]any, int, error) {
 		ev, err := r.eventEditor.Update(ctx, c, u)
 		if err != nil {
-			var te *ToolError
-			if errors.As(err, &te) {
+			if te, ok := errors.AsType[*ToolError](err); ok {
 				return nil, 0, te
 			}
 			return nil, 0, err

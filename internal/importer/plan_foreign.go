@@ -191,7 +191,7 @@ func (fp *foreignPlan) sections() {
 			continue
 		}
 		key := sectionKey(projectID, row.Title)
-		if id, ok := pl.rememberedWhere(KindSection, row.SourceID, func(e opsync.Entity) bool { return str(e, "project_id") == projectID }); ok {
+		if id, ok := pl.rememberedWhere(KindSection, row.SourceID, func(e opsync.Entity) bool { return e.String("project_id") == projectID }); ok {
 			res.Outcome, res.Reason = OutcomeSkip, ReasonAlreadyImported
 			if _, ok := pl.sectionByKey[key]; !ok {
 				pl.sectionByKey[key] = id
@@ -259,7 +259,7 @@ func (fp *foreignPlan) resolve(i int) {
 	tp.projectID = projectID
 	if id, ok := pl.remembered(KindTask, row.SourceID); ok {
 		res.Outcome, res.Reason = OutcomeSkip, ReasonAlreadyImported
-		tp.entityID, tp.projectID = id, str(pl.byKind[KindTask][id], "project_id")
+		tp.entityID, tp.projectID = id, pl.byKind[KindTask][id].String("project_id")
 		return
 	}
 	dueDate := ""
@@ -330,7 +330,7 @@ func (fp *foreignPlan) taskPlace(i int, res *RowResult) (projectID, parentID str
 				}
 			}
 		} else if id, ok := pl.remembered(KindTask, row.ParentSourceID); ok {
-			parentID, parentProject = id, str(pl.byKind[KindTask][id], "project_id")
+			parentID, parentProject = id, pl.byKind[KindTask][id].String("project_id")
 		} else {
 			res.Warnings = append(res.Warnings, fmt.Sprintf("parent %q not found; imported as a top-level task", displaySource(row.ParentSourceID)))
 		}

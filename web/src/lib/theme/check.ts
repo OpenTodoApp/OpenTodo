@@ -70,7 +70,7 @@ export function checkTheme(t: ResolvedTheme, pairs: readonly Pair[] = [...PAIRS,
   return out
 }
 
-/** One line per failure: theme, pair, measured and required ratio. */
+/** One line per failure: theme, pair, measured and required ratio. @internal */
 export function describeFailure(f: ContrastFailure): string {
   return `${f.theme}: ${f.fg} on ${f.bg} (${f.kind}) ${f.ratio.toFixed(2)}:1, needs ${f.min}:1`
 }

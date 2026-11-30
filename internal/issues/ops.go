@@ -124,7 +124,7 @@ func FollowOps(c *Connection, is Issue, l *Link, task opsync.Entity, mapped []st
 	}
 	var fields []field
 	title := strings.TrimSpace(origin.CutTitle(is.Title))
-	if is.Title != l.Title && str(task["title"]) != title {
+	if is.Title != l.Title && opsync.StringOf(task["title"]) != title {
 		fields = append(fields, field{"title", opsync.JSONOf(title)})
 		ch.Renamed = true
 	}
@@ -181,12 +181,12 @@ func NewLabelIndex(userID, connID string, labels []opsync.Entity) *LabelIndex {
 		if !opsync.IsNull(l["deleted_at"]) {
 			continue
 		}
-		name := strings.ToLower(strings.TrimSpace(str(l["name"])))
+		name := strings.ToLower(strings.TrimSpace(opsync.StringOf(l["name"])))
 		if name == "" {
 			continue
 		}
 		if _, ok := ix.byName[name]; !ok {
-			ix.byName[name] = str(l["id"])
+			ix.byName[name] = opsync.StringOf(l["id"])
 		}
 	}
 	return ix
@@ -236,12 +236,6 @@ func Matches(f Filter, is Issue) bool {
 		}
 	}
 	return true
-}
-
-func str(v json.RawMessage) string {
-	var s string
-	_ = json.Unmarshal(v, &s)
-	return s
 }
 
 func sameSet(a, b []string) bool {

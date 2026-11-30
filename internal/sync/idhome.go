@@ -211,9 +211,9 @@ func (r *resolver) pairHome(entity, id, f1, f2 string) (found bool, scope, v1, v
 		}
 		switch field {
 		case f1:
-			v[0] = idValue(json.RawMessage(value.String))
+			v[0] = StringOf(json.RawMessage(value.String))
 		case f2:
-			v[1] = idValue(json.RawMessage(value.String))
+			v[1] = StringOf(json.RawMessage(value.String))
 		}
 	}
 	if err := rows.Err(); err != nil {

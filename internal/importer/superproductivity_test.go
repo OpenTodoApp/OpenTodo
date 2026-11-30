@@ -32,8 +32,8 @@ func TestSuperProductivityBackup(t *testing.T) {
 	}
 	tasks := map[string]map[string]string{}
 	for _, task := range h.list("task", false) {
-		tasks[str(task, "title")] = map[string]string{"id": str(task, "id"), "recurrence": str(task, "recurrence"),
-			"project": str(task, "project_id"), "estimate": string(task["estimate_minutes"])}
+		tasks[task.String("title")] = map[string]string{"id": task.String("id"), "recurrence": task.String("recurrence"),
+			"project": task.String("project_id"), "estimate": string(task["estimate_minutes"])}
 	}
 	if got := tasks["Weekly sync"]; got["recurrence"] != "every monday, thursday" {
 		t.Fatalf("weekly = %v", got)

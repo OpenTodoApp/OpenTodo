@@ -2,15 +2,15 @@
 // the database file's size, the free space inside it and what the last notes compaction
 // removed and reclaimed. Read from the server when the page opens; offline it says so
 // and shows no numbers. Only the owner sees it (the route answers no one else).
-import { useEffect, useState } from 'react'
-import { api, isNetworkError } from '../lib/api'
+import { api, isUnreachable } from '../lib/api'
 import { formatBytes } from '../lib/backups'
 import { messageOf } from '../lib/errorText'
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import type { StorageStatus } from '../lib/types'
-import { Notice } from '../ui'
+import { useLoaded } from '../lib/useLoaded'
+import { ErrorText, Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 
@@ -26,7 +26,7 @@ export function DatabaseStorageView({ status, offline, error }: DatabaseStorageV
   return (
     <SettingsSection {...cardCopy('database-storage')} testId="database-storage">
       {offline && <div className="py-3"><Notice>{noticeCopy('database-storage', 'offline')}</Notice></div>}
-      {!offline && error && <p className="py-3 text-meta text-danger" role="alert">{error}</p>}
+      {!offline && error && <ErrorText className="py-3">{error}</ErrorText>}
       {!offline && status && (
         <>
           <SettingRow {...rowCopy('database-storage', 'size')}
@@ -50,25 +50,9 @@ export function DatabaseStorageView({ status, offline, error }: DatabaseStorageV
 /** Container: reads GET /api/v1/settings/storage while online; nothing for anyone but the owner. */
 export function DatabaseStoragePanel({ isOwner }: { isOwner: boolean }) {
   const online = useOnline()
-  const [status, setStatus] = useState<StorageStatus | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    if (!isOwner || !online) return
-    let live = true
-    setError(null)
-    api.storageStatus().then((s) => {
-      if (!live) return
-      setStatus(s)
-      setUnreachable(false)
-    }, (err) => {
-      if (!live) return
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(messageOf(err))
-    })
-    return () => { live = false }
-  }, [isOwner, online])
+  const { data: status, error, loading } = useLoaded<StorageStatus | null>((signal) => api.storageStatus(signal), [], { initial: null, when: isOwner && online })
   if (!isOwner) return null
+  const unreachable = isUnreachable(error)
   const offline = !online || unreachable
-  return <DatabaseStorageView status={offline ? null : status} offline={offline} error={error} />
+  return <DatabaseStorageView status={offline ? null : status} offline={offline} error={error !== null && !unreachable && !loading ? messageOf(error) : null} />
 }

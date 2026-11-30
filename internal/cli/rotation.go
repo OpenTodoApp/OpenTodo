@@ -93,7 +93,7 @@ func (a *App) rotationIDs(ctx context.Context, c *client, t *task, refs string) 
 	}
 	var out []string
 	seen := map[string]bool{}
-	for _, ref := range strings.Split(refs, ",") {
+	for ref := range strings.SplitSeq(refs, ",") {
 		if strings.TrimSpace(ref) == "" {
 			continue
 		}

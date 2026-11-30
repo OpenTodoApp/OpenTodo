@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react'
 import { useSettingsPending } from './settingsPending'
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { formatBytes, refreshLimits, useAttachmentLimits } from '../lib/attachments'
 import { useSyncStatus } from '../lib/sync'
+import { useEncryption } from '../lib/e2ee'
+import { useOnline } from '../lib/online'
+import type { ReadableKind } from '../lib/readableExport'
 import { DEMO_RESTRICTED_NOTE } from '../lib/demo'
 import type { AttachmentLimits, SyncState } from '../lib/types'
-import { Button, StatusIndicator, toneForHue } from '../ui'
-import { Icon } from '../ui'
+import { Button, ConfirmDialog, LinkButton, StatusIndicator, toneForHue, Kbd } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
@@ -36,15 +37,70 @@ export interface SyncSummary {
   error: string | null
 }
 
-const linkButton = 'ui-btn ui-btn--secondary ui-btn--sm'
-
 /** Pure rendering of Settings → Data; `sync` comes from the live sync status. */
 /** "230 MB of 1 GB used", "12 MB used (no total)". */
 export function usageText(l: AttachmentLimits): string {
   return l.quota_bytes > 0 ? t('{used} of {total} used', { used: formatBytes(l.used_bytes), total: formatBytes(l.quota_bytes) }) : t('{used} used (no total)', { used: formatBytes(l.used_bytes) })
 }
 
-export function YourDataView({ demo, isOwner, sync, attachments = null }: { demo: boolean; isOwner: boolean; sync: SyncSummary; attachments?: AttachmentLimits | null }) {
+/** What the readable copy needs to know about this device (OpenSpec change readable-export, design D4). */
+export interface ReadableState {
+  encrypted: boolean
+  unlocked: boolean
+  offline: boolean
+}
+
+const PLAIN_ONLINE: ReadableState = { encrypted: false, unlocked: false, offline: false }
+
+/**
+ * Settings → Data → Readable copy: JSON (encrypted accounts, whose export is
+ * ciphertext) and CSV of tasks and notes, built on this device. On an encrypted
+ * account each file is confirmed first: it is not encrypted.
+ */
+export function ReadableCopyRow({ encrypted, unlocked, offline }: ReadableState) {
+  const [asking, setAsking] = useState<ReadableKind | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const locked = encrypted && !unlocked
+  const download = async (kind: ReadableKind) => {
+    setNote(null)
+    try {
+      const { downloadReadable } = await import('../lib/readableExport')
+      const { result, missing, unsynced, untitled } = await downloadReadable(kind, { encrypted })
+      if (result !== 'saved') return
+      const lines = [
+        missing ? t('{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}', { n: missing }) : '',
+        untitled ? t('{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}', { n: untitled }) : '',
+        unsynced ? t('{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}', { n: unsynced }) : '',
+      ].filter(Boolean)
+      if (lines.length) setNote(lines.join(' '))
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : String(err))
+    }
+  }
+  const pick = (kind: ReadableKind) => (encrypted ? setAsking(kind) : download(kind))
+  const disabled = offline || locked
+  return (
+    <>
+      <SettingRow {...rowCopy('data', 'readable', { variant: encrypted ? 'encrypted' : 'plain' })}
+        status={offline ? <span className="text-muted">{t('Needs a connection.')}</span> : locked ? <span className="text-muted">{t('Unlock this device first.')}</span> : undefined}
+        control={(
+          <span className="flex flex-wrap gap-2" data-testid="readable-copy">
+            {encrypted && <Button size="sm" variant="secondary" icon="download" disabled={disabled} onClick={() => pick('json')}>{t('JSON')}</Button>}
+            <Button size="sm" variant="secondary" icon="download" disabled={disabled} onClick={() => pick('tasks')}>{t('Tasks (CSV)')}</Button>
+            <Button size="sm" variant="secondary" icon="download" disabled={disabled} onClick={() => pick('notes')}>{t('Notes (CSV)')}</Button>
+          </span>
+        )} />
+      {note && <div className="pb-3"><Notice tone="warning">{note}</Notice></div>}
+      {asking && (
+        <ConfirmDialog tone="default" title={t('Download an unencrypted file?')} confirmLabel={t('Download')}
+          consequence={t('This file is not encrypted. Anyone who has it can read your tasks and notes.')}
+          onConfirm={() => download(asking)} onCancel={() => setAsking(null)} />
+      )}
+    </>
+  )
+}
+
+export function YourDataView({ demo, isOwner, sync, attachments = null, readable = PLAIN_ONLINE }: { demo: boolean; isOwner: boolean; sync: SyncSummary; attachments?: AttachmentLimits | null; readable?: ReadableState }) {
   const dt = useDateTimeFormat()
   const s = SYNC[sync.state] ?? { label: sync.state, hue: 'slate' as HueName }
   return (
@@ -52,22 +108,23 @@ export function YourDataView({ demo, isOwner, sync, attachments = null }: { demo
       <SettingRow {...rowCopy('data', 'export')}
         control={(
           <>
-            <a className={linkButton} href="/api/v1/export" download="opentodo-export.json"><Icon name="download" size="sm" />{t('Download export (JSON)')}</a>
+            <LinkButton size="sm" icon="download" href="/api/v1/export" download="opentodo-export.json">{t('Download export (JSON)')}</LinkButton>
             {!demo && attachments && (attachments.enabled || attachments.used_bytes > 0) && (
-              <a className={linkButton} href="/api/v1/export?format=zip" download="opentodo-export.zip"><Icon name="paperclip" size="sm" />{t('Download export with files (ZIP)')}</a>
+              <LinkButton size="sm" icon="paperclip" href="/api/v1/export?format=zip" download="opentodo-export.zip">{t('Download export with files (ZIP)')}</LinkButton>
             )}
           </>
         )} />
+      <ReadableCopyRow {...readable} />
       {!demo && attachments && (attachments.enabled || attachments.used_bytes > 0) && (
         <SettingRow {...rowCopy('data', 'attachments', { variant: attachments.enabled ? 'on' : 'off', values: { bytes: formatBytes(attachments.max_file_bytes) } })}
           status={<span data-testid="attachment-usage">{usageText(attachments)}</span>} />
       )}
       <SettingRow label={rowCopy('data', 'import').label}
-        description={<>{t.rich(SETTINGS_COPY.data.rows.import.description, { kbd: <Kbd k={keysOf('go.import')} /> })}</>}
+        description={<>{t.rich(SETTINGS_COPY.data.rows.import.description, { kbd: <Kbd hint k={keysOf('go.import')} /> })}</>}
         status={demo ? <span id="demo-import-note" className="text-muted">{t('Import: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</span> : undefined}
         control={demo
           ? <Button size="sm" disabled aria-describedby="demo-import-note">{t('Import data')}</Button>
-          : <a className={linkButton} href="/settings/import" onClick={(e) => followLink(e, { view: 'import' })}><Icon name="upload" size="sm" />{t('Import data')}</a>} />
+          : <LinkButton size="sm" icon="upload" href="/settings/import" onClick={(e) => followLink(e, { view: 'import' })}>{t('Import data')}</LinkButton>} />
       <SettingRow {...rowCopy('data', 'sync')}
         status={(
           // The badge on its own line: its word changes while syncing and must not rewrap the sentence (motion-polish D2).
@@ -95,9 +152,11 @@ export function YourDataView({ demo, isOwner, sync, attachments = null }: { demo
 export function YourDataSection({ demo, isOwner }: { demo: boolean; isOwner: boolean }) {
   const sync = useSyncStatus()
   const attachments = useAttachmentLimits()
+  const { enabled, unlocked } = useEncryption()
+  const online = useOnline()
   // The export row gains its attachments button from the server's answer: the section waits for it (motion-polish D3).
   const [refreshed, setRefreshed] = useState(false)
   useEffect(() => { void refreshLimits().finally(() => setRefreshed(true)) }, [])
   useSettingsPending(!refreshed)
-  return <YourDataView demo={demo} isOwner={isOwner} sync={sync} attachments={attachments} />
+  return <YourDataView demo={demo} isOwner={isOwner} sync={sync} attachments={attachments} readable={{ encrypted: enabled, unlocked, offline: !online }} />
 }

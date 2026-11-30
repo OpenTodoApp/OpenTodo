@@ -22,7 +22,7 @@ const HELP_SCREENS: Partial<Record<Route['view'], string>> = {
  * task-list-presentation "Nothing between the header and the list"): title, meta, actions,
  * Help. On a phone the actions are the bar's slots and the rest joins its menu (phone-v2 D1).
  */
-export function ListHeader({ route, title, label, meta, subtitle, briefing, actions, phone, agenda, upcomingEvents }: {
+export function ListHeader({ route, title, label, meta, subtitle, briefing, briefBriefing = false, actions, phone, agenda, upcomingEvents }: {
   route: ListRoute
   title: string
   label?: Label
@@ -30,6 +30,8 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, acti
   subtitle: ReactNode
   /** A day page's briefing, read before the list is shown (today-no-shift). */
   briefing: Briefing | null
+  /** Upcoming's briefing without its filler and tomorrow sentence (the phone, phone-ease D3). */
+  briefBriefing?: boolean
   actions: ReactNode
   phone: { slots: ReactNode; items: PhoneItem[] } | null
   /** Today's calendar events option (today-agenda D2): undefined when not offered, else whether it is on. */
@@ -45,7 +47,7 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, acti
         overflow={overflow}
         leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
         meta={meta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
-        briefing={briefing && <BriefingText briefing={briefing} />} />
+        briefing={briefing && <BriefingText briefing={briefing} brief={briefBriefing} />} />
       {route.view === 'today' && <AwayHost />}
     </>
   )

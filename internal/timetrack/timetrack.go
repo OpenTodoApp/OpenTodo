@@ -91,10 +91,7 @@ func StartBatch(entries []Entry, userID string, at int64) []Repair {
 	if keep == nil {
 		return nil
 	}
-	end := at
-	if end < keep.StartedAt {
-		end = keep.StartedAt
-	}
+	end := max(at, keep.StartedAt)
 	return append(Repairs(entries, userID), Repair{ID: keep.ID, EndedAt: end})
 }
 

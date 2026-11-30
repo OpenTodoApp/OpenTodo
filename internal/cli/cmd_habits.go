@@ -84,22 +84,7 @@ func (c *client) habits(ctx context.Context, query string) ([]habitRow, error) {
 
 // resolveHabit finds a habit by id, unique id prefix or title (case-insensitive).
 func resolveHabit(rows []habitRow, ref string) (*habitRow, error) {
-	var hit *habitRow
-	for i := range rows {
-		if rows[i].ID == ref || strings.EqualFold(rows[i].Untrusted.Title, ref) {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one habit; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no habit %q (see `ot habits`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "habit", "ot habits", func(h *habitRow) string { return h.ID }, func(h *habitRow) string { return h.Untrusted.Title }, false)
 }
 
 func keptLabel(h habitRow) string {

@@ -211,13 +211,11 @@ func TestMCPOAuthConcurrentRefreshLeavesOneToken(t *testing.T) {
 	_, refresh := e.connectOAuth(id, secret)
 	var wg gosync.WaitGroup
 	for range 6 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			e.oauthForm(mcpTokenPath, url.Values{
 				"grant_type": {"refresh_token"}, "refresh_token": {refresh}, "client_id": {id}, "client_secret": {secret},
 			})
-		}()
+		})
 	}
 	wg.Wait()
 	if n := e.mcpTokenCount(); n != 1 {

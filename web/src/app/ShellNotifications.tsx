@@ -9,6 +9,7 @@ import { has, openAlarmSettings, shell, testNotification, type ShellPermission }
 import { publishReminders, setShellNotifications, setShellTitles, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { disableShellPush, enableShellPush, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { useAction } from '../lib/useAction'
 
 export interface ShellNotificationsState {
   enabled: boolean
@@ -27,8 +28,13 @@ export function shellPushErrorText(reason: ShellPushReason): string | null {
 
 export function ShellNotifications() {
   const [state, setState] = useState<ShellNotificationsState | null>(null)
-  const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
+  // A shell call that fails ends the wait and says so in the card's message.
+  const { busy, run } = useAction({
+    onStart: () => setMessage(null),
+    describe: () => null,
+    onError: () => setMessage({ kind: 'error', text: t('The change could not be saved.') }),
+  })
   // Delivery through UnifiedPush (shell-push): only where the shell lists `push`.
   const [push, setPush] = useState<ShellPushView | null>(null)
   const readPush = () => (has('push') ? shellPushState().then(setPush, () => undefined) : Promise.resolve())
@@ -46,21 +52,15 @@ export function ShellNotifications() {
   }, [])
   const ios = shell()?.platform === 'ios'
 
-  const enable = async (on: boolean) => {
-    if (!state) return
-    setBusy(true)
-    setMessage(null)
+  const enable = (on: boolean) => state && run(async () => {
     const permission = await setShellNotifications(on)
     const enabled = on && permission !== 'denied'
     setState({ ...state, enabled, permission })
     if (on && enabled) setMessage({ kind: 'info', text: t('Notifications enabled on this device.') })
     // Turning notifications off turns push delivery off too.
     await readPush()
-    setBusy(false)
-  }
-  const deliverByPush = async (on: boolean) => {
-    setBusy(true)
-    setMessage(null)
+  })
+  const deliverByPush = (on: boolean) => run(async () => {
     if (on) {
       const res = await enableShellPush()
       const text = res.ok ? null : shellPushErrorText(res.reason)
@@ -69,24 +69,20 @@ export function ShellNotifications() {
       await disableShellPush()
     }
     await readPush()
-    setBusy(false)
-  }
-  const includeContent = async (on: boolean) => {
-    if (!state) return
+  })
+  const includeContent = (on: boolean) => state && run(async () => {
     await setShellTitles(on)
     setState({ ...state, includeContent: on })
-  }
-  const test = async () => {
-    setBusy(true)
-    setMessage(null)
-    const shown = await testNotification()
+  })
+  const test = () => run(async () => {
+    // A shell that fails to answer did not show one either.
+    const shown = await testNotification().catch(() => false)
     setMessage(shown
       ? { kind: 'info', text: t('The app showed a test notification on this device.') }
       : { kind: 'error', text: ios
         ? t('The app could not show a notification. Allow notifications for OpenTodo in the iPhone\'s Settings.')
         : t('The app could not show a notification. Allow notifications for OpenTodo in Android\'s settings.') })
-    setBusy(false)
-  }
+  })
   return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
 }

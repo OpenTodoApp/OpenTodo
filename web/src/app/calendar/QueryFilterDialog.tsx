@@ -9,7 +9,7 @@ import { splitLabels, withLabels } from '../../lib/filter/labelTerms'
 import { literalName } from '../../lib/filter/names'
 import { t } from '../../lib/i18n'
 import { activeLabels } from '../../lib/labels'
-import { Button, Dialog, Field, hueFor, Input } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, hueFor, Input } from '../../ui'
 import { queryError } from './queryFilter'
 
 export default function QueryFilterDialog({ title, query, ctx, onApply, onClose }: {
@@ -62,10 +62,10 @@ export default function QueryFilterDialog({ title, query, ctx, onApply, onClose 
             </ul>
           </fieldset>
         )}
-        <div className="flex items-center justify-end gap-2">
+        <DialogFooter className="items-center">
           {query && <Button variant="ghost" onClick={() => { onApply(''); onClose() }} data-query-filter-remove>{t('Clear filter')}</Button>}
           <Button type="submit" variant="primary" disabled={!!error}>{t('Done')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

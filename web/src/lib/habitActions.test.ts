@@ -3,8 +3,9 @@
 // the device writes and how two devices converge.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
-import { runFilter } from './filter'
-import { checkIn, createHabit, graduate, makeHabit, planGraduate, planMakeHabit, planPastDay, resume, setPastDay, type HabitInput } from './habitActions'
+import { runFilter } from './filter/evaluate'
+import { checkIn, createHabit, graduate, makeHabit, planGraduate, planMakeHabit, resume, setPastDay, type HabitInput } from './habitActions'
+import { planPastDay } from './habitLog'
 import { habitsChoice, habitsEnabled, habitStats, isGraduated, keptDays, monthGrid } from './habits'
 import { occurrenceId } from './ids'
 import { lineageRows } from './lineageRows'

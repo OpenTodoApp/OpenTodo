@@ -2,6 +2,7 @@ package mail
 
 import (
 	"bytes"
+	"cmp"
 	"embed"
 	"errors"
 	"fmt"
@@ -9,7 +10,7 @@ import (
 	"mime/quotedprintable"
 	"net/url"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -178,10 +179,7 @@ var units = map[string][2][2]string{ // lang → {hours {one, many}, days {one, 
 // formatExpiry writes a duration in hours up to two days and in whole days beyond.
 func formatExpiry(d time.Duration, lang string) string {
 	u := units[lang]
-	h := int((d + 30*time.Minute) / time.Hour)
-	if h < 1 {
-		h = 1
-	}
+	h := max(int((d+30*time.Minute)/time.Hour), 1)
 	if h > 48 {
 		days := (h + 12) / 24
 		if days == 1 {
@@ -210,70 +208,82 @@ var roleNames = map[string]map[string]string{
 // someone stands in for an inviter without a display name (the address is never shown).
 var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
 
-// langTag is the shipped language of one Accept-Language tag. Simplified Chinese
-// (zh, zh-Hans, zh-CN, zh-SG) is zh. Traditional Chinese and any other zh tag
-// match nothing, so the next preference or English is used.
+// langTag is the shipped language of one lowercase Accept-Language tag, as the
+// web app resolves it (web/src/lib/i18n/locale.ts resolveLanguage): the primary
+// subtag, and for zh only Simplified Chinese.
 func langTag(tag string) string {
-	if strings.HasPrefix(tag, "zh") {
-		if strings.Contains(tag, "hant") {
-			return ""
-		}
-		parts := strings.Split(tag, "-")
-		if len(parts) > 1 && (parts[1] == "tw" || parts[1] == "hk" || parts[1] == "mo") {
-			return ""
-		}
-		if len(parts) == 1 || parts[1] == "hans" || parts[1] == "cn" || parts[1] == "sg" {
+	primary, _, _ := strings.Cut(strings.ReplaceAll(tag, "_", "-"), "-")
+	if primary == "zh" {
+		if simplifiedChineseTag(tag) {
 			return "zh"
-		}
-		for _, p := range parts[1:] {
-			if p == "hans" || p == "cn" || p == "sg" {
-				return "zh"
-			}
 		}
 		return ""
 	}
-	primary, _, _ := strings.Cut(tag, "-")
 	return primary
+}
+
+// simplifiedChineseTag is the web app's isSimplifiedChineseTag
+// (simplified-chinese D2): zh, zh-Hans, zh-CN, zh-SG and any zh tag in the
+// Hans script; Traditional tags and unknown regions are not simplified.
+func simplifiedChineseTag(tag string) bool {
+	parts := strings.FieldsFunc(tag, func(r rune) bool { return r == '-' || r == '_' })
+	if len(parts) == 0 || parts[0] != "zh" || slices.Contains(parts, "hant") {
+		return false
+	}
+	if len(parts) > 1 && (parts[1] == "tw" || parts[1] == "hk" || parts[1] == "mo") {
+		return false
+	}
+	if slices.Contains(parts, "hans") || len(parts) == 1 {
+		return true
+	}
+	return parts[1] == "cn" || parts[1] == "sg"
 }
 
 // LangFrom picks the first supported language of an Accept-Language header,
 // honouring q values; English when none matches.
 func LangFrom(header string) string {
+	for _, tag := range AcceptLanguage(header) {
+		if l := langTag(tag); slices.Contains(Languages, l) {
+			return l
+		}
+	}
+	return "en"
+}
+
+// AcceptLanguage lists the lowercase tags of an Accept-Language header by q
+// value, header order among equals, without q=0 tags. Q is read in any case
+// (RFC 9110) and other parameters are ignored.
+func AcceptLanguage(header string) []string {
 	type pref struct {
-		lang string
-		q    float64
-		i    int
+		tag string
+		q   float64
 	}
 	var prefs []pref
-	for i, part := range strings.Split(header, ",") {
-		fields := strings.Split(strings.TrimSpace(part), ";")
+	for part := range strings.SplitSeq(header, ",") {
+		fields := strings.Split(part, ";")
 		tag := strings.ToLower(strings.TrimSpace(fields[0]))
 		if tag == "" {
 			continue
 		}
 		q := 1.0
 		for _, f := range fields[1:] {
-			f = strings.TrimSpace(f)
-			if v, ok := strings.CutPrefix(f, "q="); ok {
-				if n, err := strconv.ParseFloat(v, 64); err == nil {
+			key, value, _ := strings.Cut(f, "=")
+			if strings.EqualFold(strings.TrimSpace(key), "q") {
+				if n, err := strconv.ParseFloat(strings.TrimSpace(value), 64); err == nil {
 					q = n
 				}
 			}
 		}
-		prefs = append(prefs, pref{langTag(tag), q, i})
-	}
-	sort.SliceStable(prefs, func(a, b int) bool { return prefs[a].q > prefs[b].q })
-	for _, p := range prefs {
-		if p.q <= 0 {
-			continue
-		}
-		for _, l := range Languages {
-			if p.lang == l {
-				return l
-			}
+		if q > 0 {
+			prefs = append(prefs, pref{tag, q})
 		}
 	}
-	return "en"
+	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
+	tags := make([]string, len(prefs))
+	for i, p := range prefs {
+		tags[i] = p.tag
+	}
+	return tags
 }
 
 // ErrHeader is a header value with a line break (header injection).

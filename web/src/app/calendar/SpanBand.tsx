@@ -146,5 +146,3 @@ function ProjectedSpan({ piece, hue, variant }: { piece: SpanPiece<Extract<DaySp
     </div>
   )
 }
-
-export default SpanBand

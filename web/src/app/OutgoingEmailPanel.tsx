@@ -1,10 +1,11 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Button, Field, Input, Notice, Select, SettingRow, SettingsSection, StatusIndicator } from '../ui'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { setOutgoingEmail } from '../lib/outgoingEmail'
 import type { SmtpSecurity, SmtpSettings, SmtpSettingsInput, SmtpStage, SmtpTestResult } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -185,30 +186,25 @@ export function OutgoingEmailView(p: OutgoingEmailViewProps) {
 /** Loads and saves the owner's outgoing email settings. */
 export function OutgoingEmailPanel() {
   const online = useOnline()
-  const [settings, setSettings] = useState<SmtpSettings | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
-  const { busy, error, setError, run } = useAction({ onError: (err) => { if (isNetworkError(err)) setUnreachable(true) } })
+  const { busy, error, setError, run } = useAction({ onError: (err) => { if (isNetworkError(err)) loaded.setError(err) } })
   const [draft, setDraft] = useState<SmtpDraft | null>(null)
   const [test, setTest] = useState<SmtpTestResult | null>(null)
 
-  const load = useCallback(async () => {
+  const loaded = useLoaded<SmtpSettings | null>(async () => {
     try {
       const next = await api.smtpSettings()
-      setSettings(next)
       // The email actions elsewhere follow the configuration without a reload.
       setOutgoingEmail(next.configured)
-      setUnreachable(false)
+      return next
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(errorText(err))
+      if (!isNetworkError(err)) setError(errorText(err))
+      throw err
     }
-  }, [setError])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
+  }, [setError], { initial: null, when: online })
+  const { data: settings, setData: setSettings } = loaded
 
   return (
-    <OutgoingEmailView settings={settings} offline={!online || unreachable} busy={busy} error={error} draft={draft} test={test}
+    <OutgoingEmailView settings={settings} offline={!online || isUnreachable(loaded.error)} busy={busy} error={error} draft={draft} test={test}
       onConfigure={() => { if (settings) { setError(null); setDraft(draftFrom(settings)) } }}
       onDraft={(d) => { setDraft(d); if (!d) setError(null) }}
       onSave={() => void run(async () => {
@@ -222,7 +218,7 @@ export function OutgoingEmailPanel() {
       onTest={() => void run(async () => {
         const res = await api.testSmtp()
         setTest(res)
-        await load()
+        await loaded.reload()
       })} />
   )
 }

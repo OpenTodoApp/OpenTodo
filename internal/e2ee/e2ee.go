@@ -17,6 +17,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -94,10 +95,8 @@ func AllContentFields() map[string][]string {
 
 // IsContentField reports whether entity.field is encrypted for encrypted accounts.
 func IsContentField(entity, field string) bool {
-	for _, f := range ContentFields[entity] {
-		if f == field {
-			return true
-		}
+	if slices.Contains(ContentFields[entity], field) {
+		return true
 	}
 	for _, p := range ContentPrefixes[entity] {
 		if strings.HasPrefix(field, p) && len(field) > len(p) {

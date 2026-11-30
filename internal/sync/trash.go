@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Trash and history (OpenSpec change `trash-and-history`).
@@ -274,27 +276,69 @@ func (s *Service) Purge(ctx context.Context, userID, entity string, ids []string
 
 // PurgeTrash empties the user's Trash: every tombstoned task and project in a
 // scope the user can see and is allowed to delete in. Items of shared projects
-// the user's role cannot delete are left alone.
+// the user's role cannot delete are left alone. It acts on the items in the
+// Trash when it starts: the list is read once, and each batch purges only those
+// of its slice that are still trashed and that the user may still delete, so an
+// item trashed while it runs stays in the Trash.
 func (s *Service) PurgeTrash(ctx context.Context, userID string) (PurgeResult, error) {
-	return s.purgeTx(ctx, userID, func(tx *sql.Tx, acc *access) ([]purgeTarget, error) {
-		all, err := trashed(ctx, tx, acc.scopes())
+	acc, err := loadAccess(ctx, s.reader(), userID)
+	if err != nil {
+		return PurgeResult{}, err
+	}
+	all, err := trashed(ctx, s.reader(), acc.scopes())
+	if err != nil {
+		return PurgeResult{}, err
+	}
+	var total PurgeResult
+	first := true
+	for chunk := range slices.Chunk(all, purgeBatch) {
+		if !first && s.betweenPurgeBatches != nil {
+			s.betweenPurgeBatches()
+		}
+		first = false
+		res, err := s.purgeTx(ctx, userID, func(tx *sql.Tx, acc *access) ([]purgeTarget, error) {
+			return stillPurgeable(ctx, tx, acc, chunk)
+		})
+		total.add(res)
+		if err != nil {
+			return total, err
+		}
+	}
+	return total, nil
+}
+
+// stillPurgeable keeps the items of one Empty Trash batch that are still
+// trashed in their scope (not restored, not purged with an earlier batch's
+// project or parent) and that the user's current role may delete.
+func stillPurgeable(ctx context.Context, tx *sql.Tx, acc *access, items []trashedEntity) ([]purgeTarget, error) {
+	var out []purgeTarget
+	for _, t := range items {
+		if !acc.canSee(t.scope) || !CanWrite(acc.roleIn(t.scope), t.entity, "deleted_at") {
+			continue
+		}
+		var value string
+		err := tx.QueryRowContext(ctx, `SELECT value FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = 'deleted_at'`,
+			t.scope, t.entity, t.id).Scan(&value)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
 		if err != nil {
 			return nil, err
 		}
-		var out []purgeTarget
-		for _, t := range all {
-			if CanWrite(acc.roleIn(t.scope), t.entity, "deleted_at") {
-				out = append(out, t.purgeTarget)
-			}
+		// Still trashed by the same deletion: restored and trashed again since
+		// the snapshot is a new deletion, which this run leaves in the Trash.
+		var ms float64
+		if json.Unmarshal([]byte(value), &ms) == nil && ms > 0 && int64(ms) == t.deletedAt {
+			out = append(out, t.purgeTarget)
 		}
-		return out, nil
-	})
+	}
+	return out, nil
 }
 
 // PurgeExpired is the retention job (design D7): it purges every tombstoned task
 // and project, in every scope, whose deletion time is before cutoff.
 func (s *Service) PurgeExpired(ctx context.Context, cutoff time.Time) (PurgeResult, error) {
-	return s.purgeTx(ctx, "", func(tx *sql.Tx, _ *access) ([]purgeTarget, error) {
+	return s.purgeInBatches(ctx, "", func(tx *sql.Tx, _ *access) ([]purgeTarget, error) {
 		all, err := trashed(ctx, tx, nil)
 		if err != nil {
 			return nil, err
@@ -386,10 +430,11 @@ func (s *Service) RetentionPass(ctx context.Context, days int) (PurgeResult, err
 		return PurgeResult{}, nil
 	}
 	res, err := s.PurgeExpired(ctx, s.now().Add(-time.Duration(days)*24*time.Hour))
+	// Batches committed before an error are purged: their devices must hear of it.
+	s.NotifyMembership(res.Audience)
 	if err != nil {
 		return res, err
 	}
-	s.NotifyMembership(res.Audience)
 	if res.Orphans, err = s.SweepOrphans(ctx); err != nil {
 		return res, err
 	}
@@ -430,6 +475,51 @@ func trashed(ctx context.Context, q querier, scopes []string) ([]trashedEntity, 
 		out = append(out, t)
 	}
 	return out, rows.Err()
+}
+
+// purgeBatch is how many picked items one transaction of Empty Trash or the
+// retention job purges (with their cascades), so a Trash of thousands of items
+// lets other writes in between and keeps what it purged if it is interrupted.
+const purgeBatch = 500
+
+// purgeInBatches runs purgeTx until pick finds nothing more, at most
+// purgeBatch picked items per transaction (the retention job: its cutoff is
+// fixed, so an item trashed meanwhile is never picked). Every purged item
+// leaves the fields pick reads, so each round picks new ones.
+func (s *Service) purgeInBatches(ctx context.Context, actor string, pick func(tx *sql.Tx, acc *access) ([]purgeTarget, error)) (PurgeResult, error) {
+	var total PurgeResult
+	for {
+		more := false
+		res, err := s.purgeTx(ctx, actor, func(tx *sql.Tx, acc *access) ([]purgeTarget, error) {
+			targets, err := pick(tx, acc)
+			if len(targets) > purgeBatch {
+				targets, more = targets[:purgeBatch], true
+			}
+			return targets, err
+		})
+		total.add(res)
+		if err != nil || !more {
+			return total, err
+		}
+	}
+}
+
+// add sums one batch into r: its counts, and its audience without duplicates.
+func (r *PurgeResult) add(o PurgeResult) {
+	for _, u := range o.Audience {
+		if !slices.Contains(r.Audience, u) {
+			r.Audience = append(r.Audience, u)
+		}
+	}
+	r.Tasks += o.Tasks
+	r.Projects += o.Projects
+	r.Reminders += o.Reminders
+	r.Sections += o.Sections
+	r.Fields += o.Fields
+	r.Comments += o.Comments
+	r.Attachments += o.Attachments
+	r.TimeEntries += o.TimeEntries
+	r.Notes += o.Notes
 }
 
 // purgeTx resolves the targets inside one transaction, expands cascades, removes
@@ -614,24 +704,14 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 	for _, t := range tasks {
 		// A reminder belongs to the purged task unless its own scope holds
 		// another task with that id (a copy that predates entity-id-ownership).
-		rows, err := tx.QueryContext(ctx, `SELECT r.scope_id, r.entity_id FROM scope_fields r WHERE r.entity = 'reminder' AND r.field = 'task_id' AND r.value = ?
+		rs, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (purgeTarget, error) {
+			r := purgeTarget{entity: "reminder"}
+			err := row.Scan(&r.scope, &r.id)
+			return r, err
+		}, `SELECT r.scope_id, r.entity_id FROM scope_fields r WHERE r.entity = 'reminder' AND r.field = 'task_id' AND r.value = ?
 			AND (r.scope_id = ? OR NOT EXISTS (SELECT 1 FROM scope_fields o WHERE o.scope_id = r.scope_id AND o.entity = 'task' AND o.entity_id = ?))`,
 			QuoteJSON(t.id), t.scope, t.id)
 		if err != nil {
-			return nil, err
-		}
-		var rs []purgeTarget
-		for rows.Next() {
-			var r purgeTarget
-			if err := rows.Scan(&r.scope, &r.id); err != nil {
-				rows.Close()
-				return nil, err
-			}
-			r.entity = "reminder"
-			rs = append(rs, r)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return nil, err
 		}
 		for _, r := range rs {
@@ -688,39 +768,13 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 
 // scopesHolding lists the scopes that hold fields of one entity.
 func scopesHolding(ctx context.Context, q querier, entity, id string) ([]string, error) {
-	rows, err := q.QueryContext(ctx, `SELECT DISTINCT scope_id FROM scope_fields WHERE entity = ? AND entity_id = ? ORDER BY scope_id`, entity, id)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var sc string
-		if err := rows.Scan(&sc); err != nil {
-			return nil, err
-		}
-		out = append(out, sc)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT DISTINCT scope_id FROM scope_fields WHERE entity = ? AND entity_id = ? ORDER BY scope_id`, entity, id)
 }
 
 // commentIDsOf lists the comments of a task inside a scope.
 func commentIDsOf(ctx context.Context, q querier, scope, taskID string) ([]string, error) {
-	rows, err := q.QueryContext(ctx, `SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'comment' AND field = 'task_id' AND value = ? ORDER BY entity_id`,
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'comment' AND field = 'task_id' AND value = ? ORDER BY entity_id`,
 		scope, QuoteJSON(taskID))
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
-			return nil, err
-		}
-		out = append(out, s)
-	}
-	return out, rows.Err()
 }
 
 // taskIDsWhere lists the tasks of a scope whose reference field (project_id or
@@ -731,46 +785,47 @@ func taskIDsWhere(ctx context.Context, q querier, scope, field, id string, delet
 
 // childIDsWhere is taskIDsWhere for any entity (sections of a project).
 func childIDsWhere(ctx context.Context, q querier, scope, entity, field, id string, deletedOnly bool) ([]string, error) {
-	query := `SELECT f.entity_id FROM scope_fields f WHERE f.scope_id = ? AND f.entity = ? AND f.field = ? AND f.value = ?`
-	args := []any{scope, entity, field, QuoteJSON(id)}
-	if deletedOnly {
-		query += ` AND EXISTS (SELECT 1 FROM scope_fields d WHERE d.scope_id = f.scope_id AND d.entity = f.entity AND d.entity_id = f.entity_id AND d.field = 'deleted_at' AND d.value != 'null')`
-	}
-	rows, err := q.QueryContext(ctx, query+` ORDER BY f.entity_id`, args...)
+	query, err := childIDsQuery(field, deletedOnly)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
-			return nil, err
-		}
-		out = append(out, s)
+	return store.AppendRows(ctx, q, nil, store.ScanString, query, scope, entity, QuoteJSON(id))
+}
+
+// childIDsQuery is childIDsWhere's query (arguments: scope, entity, quoted id).
+// The field is written into it, not bound, so SQLite can use the partial
+// indexes on project_id, parent_id and task_id (scope_fields_project,
+// scope_fields_parent, scope_fields_task): with a bound field each lookup
+// scanned every field of the entity in the scope, and emptying a Trash of
+// thousands of tasks grew with the square of their number (#2347). Other
+// fields (note_id, series_id) have no such index and read the primary key's
+// (scope_id, entity) prefix.
+func childIDsQuery(field string, deletedOnly bool) (string, error) {
+	if !isFieldName(field) {
+		return "", fmt.Errorf("%w: field %q", ErrInvalidOp, field)
 	}
-	return out, rows.Err()
+	query := `SELECT f.entity_id FROM scope_fields f WHERE f.scope_id = ? AND f.entity = ? AND f.field = '` + field + `' AND f.value = ?`
+	if deletedOnly {
+		query += ` AND EXISTS (SELECT 1 FROM scope_fields d WHERE d.scope_id = f.scope_id AND d.entity = f.entity AND d.entity_id = f.entity_id AND d.field = 'deleted_at' AND d.value != 'null')`
+	}
+	return query + ` ORDER BY f.entity_id`, nil
+}
+
+// isFieldName: a field childIDsWhere may write into its query (lowercase and underscores).
+func isFieldName(field string) bool {
+	return field != "" && strings.Trim(field, "abcdefghijklmnopqrstuvwxyz_") == ""
 }
 
 // purgeOne removes one entity's ops, scope labels and fields inside a scope and
 // records its marker.
 func purgeOne(ctx context.Context, tx *sql.Tx, actor string, t purgeTarget, now int64) error {
-	rows, err := tx.QueryContext(ctx, `SELECT o.seq FROM ops o JOIN op_scopes s ON s.seq = o.seq
+	seqs, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (any, error) {
+		var seq int64
+		err := row.Scan(&seq)
+		return seq, err
+	}, `SELECT o.seq FROM ops o JOIN op_scopes s ON s.seq = o.seq
 		WHERE o.entity_id = ? AND o.entity = ? AND s.scope_id = ?`, t.id, t.entity, t.scope)
 	if err != nil {
-		return err
-	}
-	var seqs []any
-	for rows.Next() {
-		var seq int64
-		if err := rows.Scan(&seq); err != nil {
-			rows.Close()
-			return err
-		}
-		seqs = append(seqs, seq)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return err
 	}
 	for len(seqs) > 0 {

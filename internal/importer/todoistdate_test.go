@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence/recurrence10"
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Shared vectors for Todoist's localised date strings (named-importers D7).
@@ -88,4 +89,19 @@ func FuzzTodoistDateChinese(f *testing.F) {
 			t.Fatalf("%q gave %+v", s, d)
 		}
 	})
+}
+
+// Weekday names are read with their letters folded like the vocabulary, so a
+// Polish "środa" or a Turkish "Çarşamba" is Wednesday.
+func TestTodoistWeekdayFolded(t *testing.T) {
+	for lang, words := range map[string][]string{
+		"pl": {"środa", "Środę", "piątek", "poniedziałek"},
+		"tr": {"Çarşamba", "perşembe"},
+	} {
+		for _, w := range words {
+			if _, ok := nlpVocabs[lang].weekday(textutil.FoldWord(w)); !ok {
+				t.Errorf("%s %q: not read as a weekday", lang, w)
+			}
+		}
+	}
 }

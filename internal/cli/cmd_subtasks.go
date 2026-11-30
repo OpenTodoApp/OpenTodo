@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -113,8 +114,7 @@ func withSubtasks(all []task, targets []*task, refOf map[string]string, keep fun
 	for _, t := range targets {
 		sub := descendants(all, t.ID)
 		var add []*task
-		for i := len(sub) - 1; i >= 0; i-- {
-			d := sub[i]
+		for _, d := range slices.Backward(sub) {
 			if seen[d.ID] || !keep(d) {
 				continue
 			}

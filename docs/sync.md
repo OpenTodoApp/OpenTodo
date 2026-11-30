@@ -426,8 +426,8 @@ Response:
 
 Client loop (`web/src/lib/sync.ts`):
 
-1. Read up to 500 ops from the outbox and the stored cursor.
-2. Send; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
+1. Plan requests from the outbox (`web/src/lib/outboxBatches.ts`): every queued op of one entity goes in one request, each request's ops in outbox order, about 500 ops per request and never more than 1,000 ops or 2 MB (each value counted in UTF-8 and grown by a third and 100 bytes for encryption, so a request stays under the 4 MB body limit). A comment, attachment, time entry or tally goes no later than the task, comment, note or series it names. An entity with more than 1,000 queued ops or 2 MB goes alone over several requests within both limits, its fields outside the `fields.`, `appends.` and `reactions.` families in the first. The server places a new task, section, field, note or routine by the request that first carries it (see [Sharing scopes](#sharing-scopes)) and checks some of an entity's fields together within one request. The loop plans again after a `clock_skew` refusal and a re-seed; ops queued meanwhile go in the next plan.
+2. Send the next planned request with the stored cursor; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
 3. Repeat while `hasMore` or the outbox is not empty.
 
 Before storing the cursor the client compares `generation` with the one it stored; see [Log generation](#log-generation).
@@ -523,7 +523,7 @@ Deleting a project writes only the project's tombstone (plus moving its direct s
 
 ## Purge
 
-Purge is the one operation that removes data from the log, and it is not an op (an op would live in the log it removes). An authenticated request (`DELETE /api/v1/{tasks|projects}/{id}/purge`, `POST /api/v1/trash/purge`, or the server's retention job) deletes the entity's rows from `ops`, `op_scopes` and `scope_fields` and inserts a marker into `purges` (`scope_id`, `entity`, `entity_id`, `seq`). Only entities whose `deleted_at` is set can be purged. Purging a project purges every task, section and custom field definition that references it in the same scope; purging a task purges its deleted descendants; reminders of purged tasks (every member's), their comments and their attachments (with the files, after commit) are purged too, and so are every member's `project_prefs` of a purged project.
+Purge is the one operation that removes data from the log, and it is not an op (an op would live in the log it removes). An authenticated request (`DELETE /api/v1/{tasks|projects}/{id}/purge`, `POST /api/v1/trash/purge`, or the server's retention job) deletes the entity's rows from `ops`, `op_scopes` and `scope_fields` and inserts a marker into `purges` (`scope_id`, `entity`, `entity_id`, `seq`). Only entities whose `deleted_at` is set can be purged. Purging a project purges every task, section and custom field definition that references it in the same scope; purging a task purges its deleted descendants; reminders of purged tasks (every member's), their comments and their attachments (with the files, after commit) are purged too, and so are every member's `project_prefs` of a purged project. Empty Trash and the retention job commit in batches of 500 items, each with its cascades, so other writes go in between; Empty Trash acts on the items in the Trash when it starts.
 
 Three rules keep replicas convergent:
 

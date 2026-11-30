@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, StatusIndicator } from '../ui'
+import { Button, Dialog, StatusIndicator, useCopy } from '../ui'
 import { Field, Input } from '../ui'
 import { Checkbox } from '../ui'
 import { ConfirmDialog } from '../ui'
@@ -18,7 +18,6 @@ import { requestSync } from '../lib/sync'
 import { t, msg } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { useAction } from '../lib/useAction'
-import { copyText } from '../lib/clipboard'
 import { encryptionMessage, LostKeysConfirm } from './encryptionShared'
 // Loaded with the Encryption page only (routines-ai-step: Run my routines on this device).
 const OlderVersionsDialog = lazy(() => import('./OlderVersionsDialog').then((m) => ({ default: m.OlderVersionsDialog })))
@@ -36,10 +35,10 @@ export const ENCRYPTED_FIELDS = msg('task titles, descriptions and calendar extr
 export type Mode =
   | { kind: 'idle' }
   | { kind: 'passphrase' }
-  | { kind: 'recovery'; recoveryKey: string; copied: boolean; acknowledged: boolean }
+  | { kind: 'recovery'; recoveryKey: string; acknowledged: boolean }
   | { kind: 'change' }
   | { kind: 'reset' }
-  | { kind: 'newRecovery'; recoveryKey: string; copied: boolean }
+  | { kind: 'newRecovery'; recoveryKey: string }
   | { kind: 'confirmPurge' }
   | { kind: 'confirmDisable' }
   | { kind: 'confirmLost' }
@@ -54,6 +53,8 @@ export interface EncryptionViewProps {
   notice: string | null
   onMode: (m: Mode) => void
   onSubmitPassphrase: (passphrase: string, confirm: string) => void
+  /** The recovery key shown is on the clipboard. */
+  copied?: boolean
   onCopy: () => void
   onDownload: () => void
   onAcknowledge: (v: boolean) => void
@@ -176,7 +177,7 @@ export function EncryptionView(p: EncryptionViewProps) {
 
       {mode.kind === 'recovery' && (
         <div className="space-y-3 py-3">
-          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={mode.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
+          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={!!p.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
           <Checkbox checked={mode.acknowledged} onChange={(e) => p.onAcknowledge(e.target.checked)}
             label={t('I saved the recovery key. I understand that if I lose both my passphrase and the recovery key, my encrypted content cannot be recovered by anyone, including the server owner.')} />
           <div className="flex justify-end gap-2">
@@ -241,7 +242,7 @@ export function EncryptionView(p: EncryptionViewProps) {
       {mode.kind === 'newRecovery' && (
         <div className="space-y-3 py-3">
           <Notice tone="success">{t('Passphrase reset. Your old recovery key no longer works.')}</Notice>
-          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={mode.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
+          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={!!p.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
           <div className="flex justify-end"><Button variant="primary" onClick={idle}>{t('I saved it')}</Button></div>
         </div>
       )}
@@ -276,6 +277,11 @@ export function EncryptionPanel() {
   const [notice, setNotice] = useState<string | null>(null)
   const { busy, error, setError, run } = useAction({ describe: encryptionMessage, onStart: () => setNotice(null) })
   const [prepared, setPrepared] = useState<PreparedEnable | null>(null)
+  // Only whether the copy worked: the key itself stays in `mode` (no copy target).
+  const recoveryCopy = useCopy()
+  // Bumped by every step the user picks (Cancel included): a key derivation that
+  // settles after it is dropped instead of showing its recovery key.
+  const step = useRef(0)
 
   const checkNew = (next: string, confirm: string) => {
     if (next.length < MIN_PASSPHRASE_LENGTH) throw new Error(t('The passphrase needs at least {n} characters.', { n: MIN_PASSPHRASE_LENGTH }))
@@ -285,20 +291,26 @@ export function EncryptionPanel() {
 
   return (
     <EncryptionView
-      state={state} mode={mode} busy={busy} error={error} notice={notice} routines={<Suspense fallback={null}><RoutinesDeviceSettings /></Suspense>}
-      onMode={(m) => { setError(null); setMode(m) }}
+      state={state} mode={mode} busy={busy} error={error} notice={notice} copied={recoveryCopy.copied} routines={<Suspense fallback={null}><RoutinesDeviceSettings /></Suspense>}
+      onMode={(m) => {
+        step.current++
+        // Leaving the recovery step forgets the key material prepared for it.
+        setPrepared(null)
+        recoveryCopy.reset()
+        setError(null)
+        setMode(m)
+      }}
       onSubmitPassphrase={(next, confirm) => void run(async () => {
         checkNew(next, confirm)
+        const mine = ++step.current
         const prep = await prepareEnable(next)
+        if (mine !== step.current) return
         setPrepared(prep)
-        setMode({ kind: 'recovery', recoveryKey: prep.recoveryKey, copied: false, acknowledged: false })
+        recoveryCopy.reset()
+        setMode({ kind: 'recovery', recoveryKey: prep.recoveryKey, acknowledged: false })
       })}
-      onCopy={() => {
-        // "Copied" only once the key is really on the clipboard (issue 525).
-        void copyText(recoveryText).then(() => {
-          if (mode.kind === 'recovery' || mode.kind === 'newRecovery') setMode({ ...mode, copied: true })
-        }, () => undefined)
-      }}
+      // "Copied" only once the key is really on the clipboard (issue 525).
+      onCopy={() => void recoveryCopy.copy(recoveryText)}
       onDownload={() => download(recoveryText)}
       onAcknowledge={(v) => mode.kind === 'recovery' && setMode({ ...mode, acknowledged: v })}
       onEnable={() => void run(async () => {
@@ -331,7 +343,8 @@ export function EncryptionPanel() {
       onReset={(recovery, next, confirm) => void run(async () => {
         checkNew(next, confirm)
         const { recoveryKey } = await resetPassphrase(recovery, next)
-        setMode({ kind: 'newRecovery', recoveryKey, copied: false })
+        recoveryCopy.reset()
+        setMode({ kind: 'newRecovery', recoveryKey })
         requestSync(0)
       })}
       onPurge={() => void run(async () => {

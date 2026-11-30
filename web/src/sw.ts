@@ -41,7 +41,7 @@ const env: InstallEnv = {
 // The trust record is read once per worker start and after every write; a read
 // that fails is not kept, and the refusal mode is remembered beside the page
 // policy so a worker that cannot read its record still fails closed.
-const state: { running: Promise<CheckOutcome | null> | null; lastCheck: number } = { running: null, lastCheck: 0 }
+const state: { running: Promise<CheckOutcome | null> | null; lastCheck: number } = { running: null, lastCheck: -Infinity }
 // The page's policy follows the owner's settings only in connect-src (the
 // on-device assistant's provider origins, assistant-on-device D4): the latest
 // policy the server sent, refreshed in the background on every navigation.
@@ -84,8 +84,8 @@ const CHECK_EVERY_MS = 60_000
 /** One update check at a time; a network failure records nothing and the next check retries. */
 function check(force = false): Promise<CheckOutcome | null> {
   if (state.running) return state.running
-  if (!force && Date.now() - state.lastCheck < CHECK_EVERY_MS) return Promise.resolve(null)
-  state.lastCheck = Date.now()
+  if (!force && performance.now() - state.lastCheck < CHECK_EVERY_MS) return Promise.resolve(null)
+  state.lastCheck = performance.now()
   state.running = (async () => {
     try {
       const outcome = await checkForUpdate(env)

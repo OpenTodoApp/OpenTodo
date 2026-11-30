@@ -16,7 +16,7 @@ import {
   canDeleteComment, canEditComment, commentCounts, createComment, deleteComment, editComment, mentionAt, mentionCandidates, mentionsInBody, mentionToken,
   threadOrder, threadVisible,
 } from './comments'
-import { visibleTasks } from './trash'
+import { visibleTaskSets } from './trash'
 import { projectFlowOf, sectionFlowOf } from './flow'
 import { projectStatusOf, reviewEveryOf } from './reviewCadence'
 import { publishEncryption } from './e2ee'
@@ -502,12 +502,12 @@ describe('projects', () => {
     await deleteProject(garden)
     const ops = await db.outbox.toArray()
     expect(ops.filter((o) => o.entity === 'task')).toHaveLength(0)
-    const visible = (await visibleTasks()).map((t) => t.id)
+    const visible = (await visibleTaskSets()).every.map((t) => t.id)
     expect(visible).toContain(inbox)
     expect(visible).not.toContain(open)
     // Not in the Inbox either, and not counted.
     expect((await db.tasks.get(open))?.deleted_at).toBeNull()
-    expect((await visibleTasks()).filter((t) => t.project_id === null).map((t) => t.id)).toEqual([inbox])
+    expect((await visibleTaskSets()).every.filter((t) => t.project_id === null).map((t) => t.id)).toEqual([inbox])
   })
 })
 

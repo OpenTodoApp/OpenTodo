@@ -281,7 +281,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
         <div key={l.task.id} {...row} className={`relative border-b border-default ${selected ? 'bg-selected-row' : ''}`} style={{ height, width }}>
           <div role="rowheader" className="absolute inset-0">
             <button data-drag-id="timeline-unscheduled" {...name} className="absolute inset-0" onPointerDown={place} />
-            <span aria-hidden data-timeline-name className={`pointer-events-none sticky inset-s-0 z-20 block w-fit truncate px-2 text-body leading-5 ${blocked ? 'text-muted' : 'text-default'} ${selected ? 'bg-selected-row' : 'bg-canvas'}`}
+            <span aria-hidden data-timeline-name className={`pointer-events-none sticky inset-s-0 z-sticky block w-fit truncate px-2 text-body leading-5 ${blocked ? 'text-muted' : 'text-default'} ${selected ? 'bg-selected-row' : 'bg-canvas'}`}
               style={{ marginLeft: indent, marginTop: l.span ? 4 : (height - 20) / 2, maxWidth: `calc(100cqw - ${indent}px)` }}>{text}</span>
           </div>
           <div role="gridcell" className="pointer-events-none absolute bottom-0 inset-s-0" style={{ width, height: ROW_PX }}>
@@ -292,7 +292,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
     }
     return (
       <div key={l.task.id} {...row} className={`flex border-b border-default ${selected ? 'bg-selected-row' : ''}`} style={{ height: rowPx }}>
-        <div role="rowheader" className={`sticky inset-s-0 z-10 flex w-[40vw] max-w-64 shrink-0 items-center gap-1 border-e border-default px-2 sm:w-64 ${selected ? 'bg-selected-row' : 'bg-surface'}`}
+        <div role="rowheader" className={`sticky inset-s-0 z-raised flex w-[40vw] max-w-64 shrink-0 items-center gap-1 border-e border-default px-2 sm:w-64 ${selected ? 'bg-selected-row' : 'bg-surface'}`}
           style={{ paddingLeft: 8 + l.depth * 14 }}>
           <button data-drag-id="timeline-unscheduled" {...name} className={`min-w-0 flex-1 truncate text-start text-body ${blocked ? 'text-muted' : 'text-default'}`} onPointerDown={place}>{text}</button>
         </div>
@@ -306,7 +306,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   // A section heading is the list's group bar (D5): sentence case, the name and its number of rows.
   const heading = (key: string, text: string, count: number) => (
     <div key={`h:${key}`} role="row" data-timeline-group={key} className="flex border-b border-default bg-raised" style={{ height: ROW_PX }}>
-      <div role="rowheader" className={`sticky inset-s-0 z-10 flex shrink-0 items-center gap-1.5 bg-raised px-2 ${stacked ? 'max-w-[100cqw]' : 'w-[40vw] max-w-64 border-e border-default sm:w-64'}`}>
+      <div role="rowheader" className={`sticky inset-s-0 z-raised flex shrink-0 items-center gap-1.5 bg-raised px-2 ${stacked ? 'max-w-[100cqw]' : 'w-[40vw] max-w-64 border-e border-default sm:w-64'}`}>
         <span className="min-w-0 truncate text-meta font-medium text-default">{text}</span>
         <span className="text-meta tabular-nums text-faint" data-group-count><ReadAs label={t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>
       </div>
@@ -344,8 +344,8 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
         className="@container relative max-w-full overflow-x-auto rounded-card border border-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
         <div className="relative" style={{ width: `calc(${names} + ${width}px)` }}>
           {/* Axis */}
-          <div role="row" className="sticky top-0 z-20 flex border-b border-default bg-surface" style={{ height: ROW_PX }}>
-            <div role="columnheader" className={stacked ? 'sr-only' : 'sticky inset-s-0 z-10 w-[40vw] max-w-64 shrink-0 border-e border-default bg-surface px-2 text-hint leading-8 text-muted sm:w-64'}>{t('Task')}</div>
+          <div role="row" className="sticky top-0 z-sticky flex border-b border-default bg-surface" style={{ height: ROW_PX }}>
+            <div role="columnheader" className={stacked ? 'sr-only' : 'sticky inset-s-0 z-raised w-[40vw] max-w-64 shrink-0 border-e border-default bg-surface px-2 text-hint leading-8 text-muted sm:w-64'}>{t('Task')}</div>
             <div ref={axisRef} className="relative shrink-0" style={{ width }}>
               <AxisColumns columns={ax.columns} zoom={zoom} px={px} from={ax.from} today={today} />
             </div>
@@ -364,7 +364,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
           </div>
           {/* Today line and dependency arrows */}
           {dayOffset(ax.from, today) >= 0 && dayOffset(ax.from, today) < totalDays && (
-            <div data-today-line className="pointer-events-none absolute bottom-0 z-10 w-0.5 -translate-x-1/2 bg-accent" style={{ top: ROW_PX, left: `calc(${names} + ${(dayOffset(ax.from, today) + 0.5) * px}px)` }} />
+            <div data-today-line className="pointer-events-none absolute bottom-0 z-raised w-0.5 -translate-x-1/2 bg-accent" style={{ top: ROW_PX, left: `calc(${names} + ${(dayOffset(ax.from, today) + 0.5) * px}px)` }} />
           )}
           {arrows.length > 0 && (
             <TimelineArrows left={names} width={width} height={headCount * ROW_PX + scheduled * rowPx + unscheduled.length * laterPx}
@@ -403,7 +403,7 @@ function TimelineArrows({ arrows, left, width, height }: {
   height: number
 }) {
   return (
-    <svg data-arrows className="pointer-events-none absolute z-10 overflow-visible" style={{ top: ROW_PX, left, width, height }} aria-hidden>
+    <svg data-arrows className="pointer-events-none absolute z-raised overflow-visible" style={{ top: ROW_PX, left, width, height }} aria-hidden>
       {arrows.map((a) => {
         const x1 = Math.min(width, Math.max(0, a.x1)), x2 = Math.min(width, Math.max(0, a.x2))
         const mid = Math.max(x1 + 6, (x1 + x2) / 2)

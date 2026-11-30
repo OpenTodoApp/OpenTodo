@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createSubtask, createTask, resetDeviceId, setTaskCompleted } from './ops'
 import {
-  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects, isDescendant as isProjectDescendant,
+  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects,
   rollUpCounts, setCollapsedProjects, toggleCollapsedProject, type ProjectTree,
 } from './projects'
 import { breadcrumbOf, buildTaskTree, progressOf } from './subtasks'
@@ -202,9 +202,9 @@ describe('buildProjectTree', () => {
   it('answers descendant questions over the raw pointers', () => {
     const items = [project('work', null), project('clientA', 'work'), project('q4', 'clientA'), project('home', null)]
     expect([...descendantIds('work', items)].sort()).toEqual(['clientA', 'q4'])
-    expect(isProjectDescendant('q4', 'work', items)).toBe(true)
-    expect(isProjectDescendant('work', 'work', items)).toBe(true)
-    expect(isProjectDescendant('home', 'work', items)).toBe(false)
+    expect(isDescendant('q4', 'work', items)).toBe(true)
+    expect(isDescendant('work', 'work', items)).toBe(true)
+    expect(isDescendant('home', 'work', items)).toBe(false)
   })
 
   it('concurrent moves form a cycle: identical output for both op orders, newest parent clock on top', async () => {

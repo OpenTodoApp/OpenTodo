@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -101,12 +102,7 @@ func Discover(ctx context.Context, c *http.Client, issuer string) (*Metadata, er
 }
 
 func contains(list []string, v string) bool {
-	for _, x := range list {
-		if x == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, v)
 }
 
 func getJSON(ctx context.Context, c *http.Client, u string, dst any) error {

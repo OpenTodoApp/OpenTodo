@@ -89,6 +89,16 @@ func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"users": list})
 }
 
+// writeAdminUser answers an admin change of one account: the account, or the
+// error userError maps.
+func (s *Server) writeAdminUser(w http.ResponseWriter, u *auth.AdminUser, err error) {
+	if err != nil {
+		s.userError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+}
+
 func (s *Server) handleSetRole(w http.ResponseWriter, r *http.Request) {
 	actor := s.adminActor(w, r)
 	if actor == nil {
@@ -102,11 +112,7 @@ func (s *Server) handleSetRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.auth.SetRole(r.Context(), actor.ID, r.PathValue("id"), in.Role)
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleDeactivate(w http.ResponseWriter, r *http.Request) {
@@ -133,11 +139,7 @@ func (s *Server) handleReactivate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.auth.Reactivate(r.Context(), actor.ID, r.PathValue("id"))
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
@@ -271,11 +273,7 @@ func (s *Server) handleTransferOwnership(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	u, err := s.auth.TransferOwnership(r.Context(), actor.ID, r.PathValue("id"), in.Password)
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
@@ -322,8 +320,7 @@ func (s *Server) handleSignOutEverywhere(w http.ResponseWriter, r *http.Request)
 // handlePreviewReset is public: the holder of a reset link is not signed in.
 // It has the reset limiter and every failure is the same 404.
 func (s *Server) handlePreviewReset(w http.ResponseWriter, r *http.Request) {
-	if !s.resetLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.resetLimiter) {
 		return
 	}
 	p, err := s.auth.PreviewPasswordReset(r.Context(), r.PathValue("token"))
@@ -335,8 +332,7 @@ func (s *Server) handlePreviewReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleUseReset(w http.ResponseWriter, r *http.Request) {
-	if !s.resetLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.resetLimiter) {
 		return
 	}
 	if !s.originAllowed(r) {
@@ -409,11 +405,9 @@ func (s *Server) handleRequestPasswordReset(w http.ResponseWriter, r *http.Reque
 	ctx := context.WithoutCancel(r.Context())
 	msg := mail.Message{Kind: mail.KindPasswordReset, To: strings.ToLower(addr.Address), Lang: mail.LangFrom(r.Header.Get("Accept-Language")),
 		Origin: origin, Vars: mail.Vars{Expiry: auth.DefaultResetTTL}}
-	s.background.Add(1)
-	go func() {
-		defer s.background.Done()
+	s.background.Go(func() {
 		s.sendPasswordReset(ctx, msg, addr.Address, origin)
-	}()
+	})
 }
 
 // sendPasswordReset issues and mails a self-service reset link, revoking it

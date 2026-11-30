@@ -1,7 +1,7 @@
 // The Month view's calendar math (OpenSpec `month-and-timeline-views`, design D1):
 // pure functions over ISO dates and tasks; the view only renders them.
 import { weekDates } from './calendar'
-import { viewedTask } from './dates'
+import { addDaysISO, daysInMonth, viewedTask } from './dates'
 import type { Task } from './types'
 
 /** Six weeks of seven ISO dates covering the month of `anchor`, starting on `weekStart` (0 = Sunday). */
@@ -12,9 +12,7 @@ export function monthGrid(anchor: string, weekStart = 1): string[][] {
   for (let r = 0; r < 6; r++) {
     const week = weekDates(start, weekStart)
     rows.push(week)
-    const [y, m, d] = week[6].split('-').map(Number)
-    const next = new Date(y, m - 1, d + 1)
-    start = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
+    start = addDaysISO(week[6], 1)
   }
   return rows
 }
@@ -43,7 +41,7 @@ export function cellTasks<T extends Pick<Task, 'due' | 'priority' | 'position'>>
 export function addMonthsISO(iso: string, months: number): string {
   const [y, m, d] = iso.split('-').map(Number)
   const first = new Date(y, m - 1 + months, 1)
-  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  const last = daysInMonth(first.getFullYear(), first.getMonth() + 1)
   const day = Math.min(d, last)
   return `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }

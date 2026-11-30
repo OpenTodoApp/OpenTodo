@@ -19,7 +19,7 @@ func TestMemoryRoundTrip(t *testing.T) {
 	}
 	ctx := context.Background()
 	me1, err := h.sync.Get(ctx, h.uid, "memory", "me1")
-	if err != nil || me1 == nil || str(me1, "text") != "Does not work on Fridays" {
+	if err != nil || me1 == nil || me1.String("text") != "Does not work on Fridays" {
 		t.Fatalf("me1 = %v, %v", me1, err)
 	}
 	if me2, _ := h.sync.Get(ctx, h.uid, "memory", "me2"); me2 == nil || !me2.Deleted() {

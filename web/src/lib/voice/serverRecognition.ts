@@ -6,7 +6,7 @@
 // comes back as the final result. Same interface as the browser recogniser, so
 // the dictation state machine is unchanged.
 import { api, ApiError, isNetworkError } from '../api'
-import type { RecognitionCallbacks, RecognitionSession, VoiceErrorKind } from './recognition'
+import type { RecognitionCallbacks, RecognitionSession } from './recognition'
 
 /** Longest phrase, in milliseconds. */
 export const MAX_PHRASE_MS = 60_000
@@ -18,12 +18,15 @@ export function recordingType(rec: { isTypeSupported?: (t: string) => boolean } 
   return TYPES.find((t) => rec?.isTypeSupported?.(t)) ?? ''
 }
 
-/** What a failed request means for the dictation: the service did not answer, or the server could not be reached. */
-export function transcribeError(err: unknown): VoiceErrorKind {
-  return isNetworkError(err) ? 'unavailable' : 'service'
+/** Reports a failed transcription: the service did not answer, or the server could not be reached. */
+export function transcribeFailed(onError: RecognitionCallbacks['onError'], err: unknown): void {
+  onError(isNetworkError(err) ? 'unavailable' : 'service', err instanceof ApiError ? err.code : 'network')
 }
 
-interface RecorderLike {
+/** The service's language: the language subtag of a BCP 47 tag. */
+export const serviceLanguage = (lang: string | undefined) => (lang ?? 'en').split('-')[0].toLowerCase()
+
+export interface RecorderLike {
   state: string
   mimeType: string
   ondataavailable: ((e: { data: Blob }) => void) | null
@@ -32,7 +35,33 @@ interface RecorderLike {
   stop(): void
 }
 
-type RecorderCtor = (new (stream: MediaStream, opts?: { mimeType?: string }) => RecorderLike) & { isTypeSupported?: (t: string) => boolean }
+export type RecorderCtor = (new (stream: MediaStream, opts?: { mimeType?: string }) => RecorderLike) & { isTypeSupported?: (t: string) => boolean }
+
+/** The recorded chunks as one file of the recorder's type. */
+export const recording = (chunks: Blob[], rec: RecorderLike, type: string) => new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
+
+/**
+ * Opens the microphone for a recorder. Without a recorder, or when the
+ * microphone is refused or missing, the error arrives through `onError`
+ * followed by `onEnd`. A stream that arrives after the session stopped is
+ * released at once.
+ */
+export function openMicrophone(win: unknown, cb: Pick<RecognitionCallbacks, 'onError' | 'onEnd'>, stopped: () => boolean, onStream: (stream: MediaStream, Ctor: RecorderCtor) => void): void {
+  const w = win as { MediaRecorder?: RecorderCtor; navigator?: Navigator }
+  const Ctor = w.MediaRecorder
+  const media = w.navigator?.mediaDevices
+  if (!Ctor || !media?.getUserMedia) {
+    cb.onError('unavailable', 'unsupported')
+    return cb.onEnd()
+  }
+  void media.getUserMedia({ audio: true }).then((s) => {
+    if (stopped()) s.getTracks().forEach((t) => t.stop())
+    else onStream(s, Ctor)
+  }, (err: { name?: string }) => {
+    cb.onError(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable', err?.name ?? 'error')
+    cb.onEnd()
+  })
+}
 
 /**
  * Start one phrase. `lang` is a BCP 47 tag; its language subtag goes to the
@@ -43,7 +72,6 @@ export function startServerRecognition(
   win: unknown = globalThis,
   transcribe: (phrase: Blob, language: string, seconds: number) => Promise<{ text: string }> = api.transcribe,
 ): RecognitionSession {
-  const w = win as { MediaRecorder?: RecorderCtor; navigator?: Navigator }
   let recorder: RecorderLike | null = null
   let stream: MediaStream | null = null
   let stopped = false
@@ -64,39 +92,27 @@ export function startServerRecognition(
       else if (!recorder) end()
     },
   }
-  const Ctor = w.MediaRecorder
-  const media = w.navigator?.mediaDevices
-  if (!Ctor || !media?.getUserMedia) {
-    opts.onError('unavailable', 'unsupported')
-    end()
-    return session
-  }
-  void media.getUserMedia({ audio: true }).then((s) => {
+  openMicrophone(win, { onError: opts.onError, onEnd: end }, () => stopped, (s, Ctor) => {
     stream = s
-    if (stopped) return end()
     const type = recordingType(Ctor)
     const rec = new Ctor(s, type ? { mimeType: type } : undefined)
     recorder = rec
     const chunks: Blob[] = []
-    const startedAt = Date.now()
+    const startedAt = performance.now()
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
     rec.onstop = () => {
       stream?.getTracks().forEach((t) => t.stop())
-      const phrase = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
+      const phrase = recording(chunks, rec, type)
       chunks.length = 0
       if (!phrase.size) return end()
-      const language = (opts.lang ?? 'en').split('-')[0].toLowerCase()
-      transcribe(phrase, language, (Date.now() - startedAt) / 1000)
+      transcribe(phrase, serviceLanguage(opts.lang), (performance.now() - startedAt) / 1000)
         .then(({ text }) => { if (text) opts.onResult({ final: text, interim: '' }) })
-        .catch((err) => opts.onError(transcribeError(err), err instanceof ApiError ? err.code : 'network'))
+        .catch((err) => transcribeFailed(opts.onError, err))
         .finally(end)
     }
     rec.start()
     opts.onStart?.()
     timer = setTimeout(() => { if (rec.state === 'recording') rec.stop() }, MAX_PHRASE_MS)
-  }, (err: { name?: string }) => {
-    opts.onError(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable', err?.name ?? 'error')
-    end()
   })
   return session
 }

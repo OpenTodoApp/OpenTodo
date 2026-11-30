@@ -22,8 +22,8 @@ const src = (file: string) => sources[`./${file}`] ?? ''
 // use: a direct op write, or the completion without a step.
 const PLAIN = /\b(mutate|mutateMany|setTaskCompletedWithFeedback|setTaskCompleted|completeTask|planTask(Move|Step|ToSection)|planDelete(Section|Label)|planMergeLabels)\(/
 const SURFACES: Record<string, RegExp> = {
-  'FilterView.tsx': /\bcompleteWithUndo\(tk\.id/,
-  'SavedViewView.tsx': /\bcompleteWithUndo\(tk\.id/,
+  // The rows of the New view page and of a saved view (FilterView, SavedViewView).
+  'views/QueryResults.tsx': /\bcompleteWithUndo\(tk\.id/,
   'DashboardView.tsx': /\bcompleteWithUndo\(f\.tasks\[f\.cur\]\.id/,
   'useListKeys.ts': /toggleComplete: \(id, completed\) => completeWithUndo\(id, completed\)/,
   'review/ReviewView.tsx': /\bcompleteWithUndo\(item\.id/,

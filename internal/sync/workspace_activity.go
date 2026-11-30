@@ -77,7 +77,7 @@ func (s *Service) WorkspaceReader(ctx context.Context, userID, workspaceID strin
 // projectOfTask is the project a task's events belong to: its own, else its
 // parent's, "" for the Inbox.
 func projectOfTask(p *Partition, id string) string {
-	for i := 0; i < maxDepth; i++ {
+	for range maxDepth {
 		t, ok := p.Tasks[id]
 		if !ok {
 			return ""

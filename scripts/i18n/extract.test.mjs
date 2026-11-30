@@ -7,7 +7,7 @@ const ids = (list) => list.map((m) => m.id)
 
 test('collects plain, context, rich, plain-text, plural, msg() and conditional messages', () => {
   const src = `
-    import { t, msg, T } from '../lib/i18n'
+    import { t, msg } from '../lib/i18n'
     const LABEL = msg('Inbox')
     export function X({ n, ok }) {
       return <div title={t('Open', { context: 'verb' })}>
@@ -15,13 +15,12 @@ test('collects plain, context, rich, plain-text, plural, msg() and conditional m
         {t.rich('Read the <a>guide</a>', { a: (c) => <a>{c}</a> })}
         {t('{n, plural, one {# task} other {# tasks}}', { n })}
         {t(ok ? 'Yes' : 'No')}
-        <T>{'Press <b>Save</b>'}</T>
         {t(LABEL)}
         {t.plain('{name} (copy)', { name: 'x' })}
       </div>
     }`
   assert.deepEqual(ids(messagesIn('fixture.tsx', src)).sort(), [
-    'Inbox', 'No', 'Open|verb', 'Press <b>Save</b>', 'Read the <a>guide</a>', 'Save', 'Yes', '{n, plural, one {# task} other {# tasks}}', '{name} (copy)',
+    'Inbox', 'No', 'Open|verb', 'Read the <a>guide</a>', 'Save', 'Yes', '{n, plural, one {# task} other {# tasks}}', '{name} (copy)',
   ].sort())
 })
 

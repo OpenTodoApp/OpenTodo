@@ -48,6 +48,7 @@ export function setSidebarCollapsed(collapsed: boolean): void {
 
 export const toggleSidebarCollapsed = (): void => setSidebarCollapsed(!layout.get().collapsed)
 
+/** @internal */
 export const sidebarLayout = layout.get
 export const useSidebarLayout = layout.use
 
@@ -70,7 +71,7 @@ export function foldForRoom(folded: boolean, docked: boolean, frameRem: number, 
   return frameRem - (widthRem - SIDEBAR_COLLAPSED_REM) < LIST_ROOM_REM
 }
 
-/** Tests: back to the defaults. */
+/** Tests: back to the defaults. @internal */
 export function resetSidebarLayout(): void {
   removeItem(WIDTH_KEY)
   removeItem(COLLAPSED_KEY)

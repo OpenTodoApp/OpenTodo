@@ -9,7 +9,7 @@ import type { AssistantStatus } from '../lib/assistantStatus'
 import { applyLanguagePreference } from '../lib/i18n'
 import it_ from '../locales/it.json'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { DisclosureNotice, DisclosureNoticeView } from './assistant/DisclosureNotice'
 
 const api = vi.hoisted(() => ({

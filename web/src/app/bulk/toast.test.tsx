@@ -9,7 +9,7 @@ import { ACTION_TOAST_MS, hideBulkToast, showBulkToast, showUndoToast } from './
 import { TRASH_TOAST_MS } from './BulkActions'
 import { TOAST_MS, UndoToast } from './UndoToast'
 
-beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }) })
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] }) })
 afterEach(() => {
   act(() => hideBulkToast())
   vi.useRealTimers()

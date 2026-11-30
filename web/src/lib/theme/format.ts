@@ -210,7 +210,7 @@ export function validateTheme(value: unknown): ThemeResult {
   }
 }
 
-/** Reads a document from its text: the size limit, then JSON, then the rules. */
+/** Reads a document from its text: the size limit, then JSON, then the rules. @internal */
 export function parseTheme(source: string): ThemeResult {
   if (new TextEncoder().encode(source).length > MAX_THEME_BYTES) return { ok: false, error: 'size', path: '' }
   let value: unknown

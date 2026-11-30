@@ -135,7 +135,7 @@ func habitPatch(p string, it args, c Caller, patch map[string]json.RawMessage, c
 	}
 	rule := ""
 	if current != nil {
-		rule = rawStr(current, "recurrence")
+		rule = current.String("recurrence")
 	}
 	if r, planned := patch["recurrence"]; planned {
 		rule = ""
@@ -300,7 +300,7 @@ func (r *Registry) planLogAmount(ctx context.Context, c Caller, snap *snapshot, 
 	}
 	byID := map[string]opsync.Entity{}
 	for _, x := range tallies {
-		byID[rawStr(x, "id")] = x
+		byID[x.String("id")] = x
 	}
 	var cs ChangeSet
 	for _, w := range writes {

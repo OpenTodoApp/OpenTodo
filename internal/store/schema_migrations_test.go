@@ -17,11 +17,7 @@ import (
 func TestMigrateRecordsAppliedNames(t *testing.T) {
 	ctx := context.Background()
 	byVersion, latest := embeddedMigrations(t)
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	if n := count(t, db, `SELECT COUNT(*) FROM schema_migrations`); n != len(byVersion) {
 		t.Fatalf("recorded = %d, want %d", n, len(byVersion))
 	}
@@ -65,11 +61,7 @@ func TestMigrateRecordsAppliedNames(t *testing.T) {
 // passing silently (sync-convergence).
 func TestMigrateReportsSkippedMigration(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	if _, err := db.ExecContext(ctx, `DELETE FROM schema_migrations WHERE name = '0019_caldav.sql'`); err != nil {
 		t.Fatal(err)
 	}
@@ -89,11 +81,7 @@ func TestMigrateReportsSkippedMigration(t *testing.T) {
 // api_token_expiry". 0058 creates it on upgrade (mcp-oauth).
 func TestMigrateAddsTokenExpiryToALegacyDatabase(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	// The database as the earlier body of 0057 left it: every table but this one,
 	// the file recorded, and the schema version at 57.
 	for _, q := range []string{
@@ -135,18 +123,8 @@ func count(t *testing.T, db *sql.DB, q string) int {
 // and loses its row with the member_backfills row (sync-convergence).
 func TestMigrationBackfillConfirm(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	body, err := migrations.ReadFile("migrations/0037_backfill_confirm.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("re-run: %v", err)
-	}
+	db := openTest(t)
+	rerunMigration(t, db, "0037_backfill_confirm.sql")
 	if _, err := db.ExecContext(ctx, `INSERT INTO member_backfills(project_id,user_id,device,upto_seq,done_seq) VALUES('p','u','d',9,0);
 		INSERT INTO member_backfill_served(project_id,user_id,device,served_seq) VALUES('p','u','d',5);
 		DELETE FROM member_backfills WHERE project_id = 'p'`); err != nil {

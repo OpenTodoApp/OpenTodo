@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { mutate, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
-import { resetHaptics } from './motion'
+import { resetHaptics } from '../lib/haptics'
 import { addManyToList, addToList } from './reuseAdd'
 
 beforeEach(async () => {

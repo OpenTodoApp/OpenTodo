@@ -1,0 +1,1 @@
+- **Drag handles show their name in a tooltip.** Hovering a handle in Appearance, Custom fields or Labels (also in the sidebar) shows what it moves and its keys. Trash's and a comment's delete buttons take the danger button style, and Trash's confirm button now matches the confirm dialog's.

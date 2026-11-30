@@ -2,7 +2,6 @@ package push
 
 import (
 	"context"
-	"encoding/json"
 )
 
 // maxProjectDepth bounds the ancestor walk; the seen set already stops cycles.
@@ -49,9 +48,7 @@ func (s *Service) inQuietProject(ctx context.Context, userID, id string, cache m
 		if err != nil || p == nil {
 			return projectLink{}, false, err
 		}
-		var archived bool
-		_ = json.Unmarshal(p["archived"], &archived)
-		return projectLink{Parent: jsonString(p["parent_id"]), Deleted: p.Deleted(), Archived: archived}, true, nil
+		return projectLink{Parent: p.String("parent_id"), Deleted: p.Deleted(), Archived: p.Bool("archived")}, true, nil
 	})
 	if err != nil {
 		return false, err

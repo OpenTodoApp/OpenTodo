@@ -3,10 +3,11 @@
 // Task actions and Help on the line its short sibling uses, the title is cut inside the path,
 // and the steps up (the project, the parent) keep their whole names.
 import { expect, test, type Page } from '@playwright/test'
+import { storyPath } from './serve.mjs'
 
 async function header(page: Page, id: string, width: number) {
   await page.setViewportSize({ width, height: 800 })
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`)
+  await page.goto(storyPath(id, 'theme:light'))
   await page.locator('[data-page-header] [data-crumb="task"]').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   return page.evaluate(() => {

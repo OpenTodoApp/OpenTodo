@@ -14,8 +14,7 @@ import (
 func TestJobsStartAfterLeaderExits(t *testing.T) {
 	dir := t.TempDir()
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	var first, second atomic.Int32
 	firstStarted, releaseFirst := runJobsWhenLeader(ctx, dir, log, 10*time.Millisecond, func() { first.Add(1) })

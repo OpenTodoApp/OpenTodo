@@ -6,9 +6,10 @@ import { occurrenceId } from './ids'
 import { applyOps, completeTask, createProject, createTask, getDeviceId, mutate, resetDeviceId, updateTask } from './ops'
 import {
   countValues, createField, FieldError, fieldBadges, formatValue, liveFields, matchesType, MAX_FIELDS, parseLocaleNumber,
-  parseOptions, renameField, reorderField, setFieldOptions, setFieldValue, validateValue, applicableFields, fieldDescendants, type FieldProject,
-  createWorkspaceField, workspaceFieldsOf, fieldPlace,
+  parseOptions, renameField, reorderField, setFieldOptions, setFieldValue, validateValue, fieldDescendants,
+  createWorkspaceField, workspaceFieldsOf,
 } from './fields'
+import { applicableFields, fieldPlace, type FieldProject } from './fieldTree'
 import { deleteFieldUndoable as deleteField } from './undoActions'
 import vectors from './fields.vectors.json'
 import { isContentField } from './e2ee'

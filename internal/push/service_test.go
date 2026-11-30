@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	gosync "sync"
 	"testing"
@@ -417,10 +418,8 @@ func TestAllFailedSendsAreRetried(t *testing.T) {
 
 // The key file must travel with backup archives (spec: restore keeps subscriptions working).
 func TestKeyFileIsBackedUp(t *testing.T) {
-	for _, f := range backup.ExtraFiles {
-		if f == KeyFile {
-			return
-		}
+	if slices.Contains(backup.ExtraFiles, KeyFile) {
+		return
 	}
 	t.Fatalf("backup.ExtraFiles %v does not include %s", backup.ExtraFiles, KeyFile)
 }

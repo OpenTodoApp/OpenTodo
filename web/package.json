@@ -1,7 +1,7 @@
 {
   "name": "opentodo-web",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.12.0",
   "type": "module",
   "scripts": {
     "predev": "npm run --silent help",
@@ -33,6 +33,7 @@
     "ui:check": "node ../scripts/ui-check.mjs"
   },
   "dependencies": {
+    "@floating-ui/dom": "1.8.0",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
     "maplibre-gl": "6.18.0",
@@ -66,7 +67,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "fake-indexeddb": "6.2.8",
     "happy-dom": "21.0.4",
-    "knip": "5.88.1",
+    "knip": "6.44.0",
     "marked": "18.2.0",
     "openapi-typescript": "7.13.0",
     "storybook": "10.6.7",

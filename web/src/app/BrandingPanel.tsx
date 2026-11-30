@@ -13,7 +13,7 @@ import { type Branding, logoUrl, setBranding, useBranding } from '../lib/brandin
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { Button, Input, Notice, SettingRow, SettingsSection, Skeleton, useDraft } from '../ui'
+import { Button, ErrorText, Input, Notice, SettingRow, SettingsSection, Skeleton, useDraft } from '../ui'
 import { BrandMark } from '../ui'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
@@ -68,7 +68,7 @@ export function BrandingView({ value, online, busy, error, savingName, nameError
   }
   const logoProblem = fileError ?? error
   const nameRow = rowCopy('branding', 'name')
-  const nameProblem = <span className="text-danger" role="alert">{t('The name is at most {max} characters.', { max: NAME_MAX })}</span>
+  const nameProblem = <ErrorText inline size="inherit">{t('The name is at most {max} characters.', { max: NAME_MAX })}</ErrorText>
   const logoRow = rowCopy('branding', 'logo')
   return (
     <SettingsSection {...cardCopy('branding')} testId="branding-panel">
@@ -78,7 +78,7 @@ export function BrandingView({ value, online, busy, error, savingName, nameError
         control={<Input id="branding-name" className="w-56 max-w-full" value={name.draft.name} placeholder="OpenTodo" maxLength={NAME_MAX + 10} disabled={!online || !value}
           aria-invalid={tooLong || undefined} onChange={(e) => name.set({ name: e.target.value })} autoComplete="off" />} />
       <SettingRow label={logoRow.label}
-        description={logoProblem ? <span className="text-danger" role="alert" data-branding-error>{logoProblem}</span> : logoRow.description}
+        description={logoProblem ? <ErrorText inline size="inherit" data-branding-error>{logoProblem}</ErrorText> : logoRow.description}
         status={<span className="inline-flex items-center gap-2" data-branding-preview>
           {logo ? <img src={logo} width={32} height={32} alt={t('Current logo')} className="rounded-control" /> : <BrandMark size={32} variant="colour" />}
         </span>}

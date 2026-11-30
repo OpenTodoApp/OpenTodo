@@ -2,8 +2,7 @@
 // One shape for everything the box lists: tasks, projects, labels, saved views,
 // Settings sections, commands and filter-query results. Built on the device from
 // the local tables, never persisted and never sent anywhere.
-import type { ConfirmSpec, PickerSpec } from '../menus/ActionMenu'
-import type { IconName } from '../../ui'
+import type { IconName, ConfirmSpec, PickerSpec } from '../../ui'
 import { msg, stripIsolates, translatedMap } from '../../lib/i18n'
 
 export type EntryKind = 'command' | 'task' | 'project' | 'label' | 'view' | 'settings' | 'filter' | 'note'

@@ -42,14 +42,14 @@ function OpenFirst({ children }: { children: ReactNode }) {
   const [done, setDone] = useState(false)
   useEffect(() => {
     let stop = false
-    const started = Date.now()
+    const started = performance.now()
     const tick = () => {
       if (stop) return
       if (document.querySelector('[data-urgency-breakdown]')) { setDone(true); return }
       const chip = root.current?.querySelector<HTMLButtonElement>('[data-urgency-chip]')
       if (chip && chip.offsetParent !== null) chip.click()
       // A phone draws no score: the list itself is the picture.
-      else if (root.current?.querySelector('[data-task-id]') && (matchMedia('(max-width: 639px)').matches || Date.now() - started > 3000)) { setDone(true); return }
+      else if (root.current?.querySelector('[data-task-id]') && (matchMedia('(max-width: 639px)').matches || performance.now() - started > 3000)) { setDone(true); return }
       setTimeout(tick, 50)
     }
     tick()

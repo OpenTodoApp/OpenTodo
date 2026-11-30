@@ -7,7 +7,7 @@ import { type FormEvent, useState } from 'react'
 import { safeHref } from '../lib/markdown'
 import { isAppLink } from '../lib/appLinkGrammar'
 import { t } from '../lib/i18n'
-import { Button, Field, Input, Dialog } from '../ui'
+import { Button, Field, Input, Dialog, DialogFooter } from '../ui'
 
 export function LinkDialog({ current, onSubmit, onCancel }: {
   /** The selection's link, or '' when it has none. */
@@ -34,10 +34,10 @@ export function LinkDialog({ current, onSubmit, onCancel }: {
           <Input type="url" inputMode="url" autoComplete="off" spellCheck={false} value={value} data-autofocus
             onChange={(e) => { setValue(e.target.value); setError(null) }} />
         </Field>
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit">{value.trim() === '' && current ? t('Remove link') : t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

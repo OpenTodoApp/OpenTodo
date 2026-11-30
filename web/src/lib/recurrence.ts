@@ -79,12 +79,6 @@ export function parseRule(input: string): ParseResult {
   }
 }
 
-/** The canonical form of a valid rule, or null when it does not parse. */
-export function canonicalRule(input: string): string | null {
-  const r = parseRule(input)
-  return r.ok ? r.canonical : null
-}
-
 function parseOrThrow(input: string): Rule {
   if (input.length > MAX_RULE_LENGTH) throw new RuleError(t('longer than {n} characters', { n: MAX_RULE_LENGTH }))
   const toks = input.toLowerCase().replaceAll(',', ' , ').split(/\s+/).filter(Boolean)

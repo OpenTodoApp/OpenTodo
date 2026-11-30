@@ -49,8 +49,7 @@ func (s *Server) readImport(w http.ResponseWriter, r *http.Request) ([]byte, imp
 			break
 		}
 		if err != nil {
-			var mbe *http.MaxBytesError
-			if errors.As(err, &mbe) {
+			if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 				tooLarge()
 			} else {
 				writeError(w, http.StatusBadRequest, "bad_request", "malformed multipart body: "+err.Error())
@@ -65,8 +64,7 @@ func (s *Server) readImport(w http.ResponseWriter, r *http.Request) ([]byte, imp
 				return nil, opts, false
 			}
 			if err != nil {
-				var mbe *http.MaxBytesError
-				if errors.As(err, &mbe) {
+				if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 					tooLarge()
 				} else {
 					writeError(w, http.StatusBadRequest, "bad_request", "cannot read the file: "+err.Error())
@@ -137,6 +135,10 @@ func setOption(o *importer.Options, name, v string) bool {
 		o.Existing = v
 	case "workspace":
 		o.Workspace = v
+	case "content":
+		o.Content = v
+	case "clientToken":
+		o.ClientToken = v
 	default:
 		return false
 	}
@@ -211,6 +213,17 @@ func (s *Server) handleImportJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"job": job})
+}
+
+// handleImportItems lists what a job wrote, ids and kinds only: the device of an
+// encrypted account writes the file's content to them (encrypted-reimport D3).
+func (s *Server) handleImportItems(w http.ResponseWriter, r *http.Request) {
+	items, err := s.importer.Items(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.importError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
 func (s *Server) handleImportUndo(w http.ResponseWriter, r *http.Request) {

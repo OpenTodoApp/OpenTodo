@@ -9,6 +9,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
+import { Button, ErrorText, LinkButton } from '../ui'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 import { rememberPendingInvite, takePendingInvite } from './pendingInvite'
@@ -163,27 +164,27 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
         {already ? (
           <>
             <p className="text-body text-muted" role="status">{t('You are on this project already, so the link stays unused. Forward it to the person it was meant for, or ignore it.')}</p>
-            <a className="ui-btn ui-btn--primary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+            <LinkButton variant="primary" href="/">{t('Back to my tasks')}</LinkButton>
           </>
         ) : join.kind === 'not-in-workspace' ? (
           <>
             <p className="text-body text-warning" role="alert" data-not-in-workspace>{t('This project belongs to a workspace you are not part of. Ask the workspace owner to add you first, then open the link again.')}</p>
-            <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+            <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
           </>
         ) : mismatch ? (
           <>
             <p className="text-body text-warning" role="alert">{t('This link was issued for {email}, but you are signed in as {email2}. Sign out and sign in with that address to join.', { email: p.email, email2: user.email })}</p>
             <div className="flex flex-wrap gap-2">
-              <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out')}</button>
-              <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+              <Button variant="primary" onClick={onLogout}>{t('Sign out')}</Button>
+              <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
             </div>
           </>
         ) : (
           <>
-            {join.kind === 'error' && <p className="text-body text-danger" role="alert">{join.message}</p>}
+            {join.kind === 'error' && <ErrorText size="body">{join.message}</ErrorText>}
             <div className="flex flex-wrap gap-2">
-              <button className="ui-btn ui-btn--primary ui-btn--md" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</button>
-              <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Not now')}</a>
+              <Button variant="primary" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</Button>
+              <LinkButton href="/">{t('Not now')}</LinkButton>
             </div>
             <p className="text-meta text-muted">{t.rich('Not you? <a>Sign out</a> and use another account.', { a: (chunks) => <button type="button" className="underline" onClick={onLogout}>{chunks}</button> })}</p>
           </>
@@ -195,9 +196,9 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
     <Card title={<>{t.rich('Join <span>{projectName}</span>', { projectName: p.projectName, span: (chunks) => <span className="user-text">{chunks}</span> })}</>}>
       {summary}
       <div className="flex flex-col gap-2">
-        <button className="ui-btn ui-btn--primary ui-btn--md w-full" autoFocus onClick={onSignIn}>{t('I have an account: sign in to join')}</button>
+        <Button variant="primary" className="w-full" autoFocus onClick={onSignIn}>{t('I have an account: sign in to join')}</Button>
         {p.canCreateAccount && (
-          <button className="ui-btn ui-btn--ghost ui-btn--md w-full border border-input" onClick={onRegister}>{t('Create an account')}</button>
+          <Button variant="ghost" className="w-full border border-input" onClick={onRegister}>{t('Create an account')}</Button>
         )}
       </div>
       {!p.canCreateAccount && (

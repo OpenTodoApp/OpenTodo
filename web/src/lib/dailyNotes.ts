@@ -23,13 +23,6 @@ export { dailyNoteId } from './dailyNoteId'
 /** The day `n` days from `day`. */
 export const shiftDay = (day: string, n: number): string => addDaysISO(day, n)
 
-/** Whether `day` is a calendar date written YYYY-MM-DD. */
-export function isDay(day: string | null | undefined): day is string {
-  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false
-  const d = new Date(`${day}T00:00:00Z`)
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day
-}
-
 /** A daily note's title: its weekday and date in the user's date order, as the server writes it. */
 export function dailyTitle(day: string): string {
   return fillTemplate(DAILY_TITLE, '', { ...fillContextNow(), date: day }).title

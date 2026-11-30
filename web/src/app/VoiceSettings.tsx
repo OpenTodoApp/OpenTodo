@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter, Kbd } from '../ui'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
@@ -57,12 +56,12 @@ export function VoiceConsentDialog({ confirming, host, encrypted, onCancel, onCo
   return (
     <Dialog title={confirming.enable ? t('Turn on voice capture?') : t('Change who recognises speech?')} onClose={onCancel} size="md" testId="voice-statement">
       {confirming.recognizer === 'server' ? <ServerSpeechStatement host={host} encrypted={encrypted} /> : <VoicePrivacyStatement />}
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter className="mt-4">
         <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
         <Button variant="primary" data-autofocus data-voice-confirm onClick={onConfirm}>
           {confirming.enable ? t('Turn on') : t('Use it')}
         </Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }
@@ -91,7 +90,7 @@ export function VoiceSettingsSection() {
       <SettingRow label={rowCopy('voice-settings', 'dictate', { variant: 'supported' }).label} description={
         <span id="voice-settings-note">
           {supported
-            ? <>{t.rich(SETTINGS_COPY['voice-settings'].rows.dictate.description.supported, { kbd: <Kbd k={keysOf('list.dictate')} /> })}</>
+            ? <>{t.rich(SETTINGS_COPY['voice-settings'].rows.dictate.description.supported, { kbd: <Kbd hint k={keysOf('list.dictate')} /> })}</>
             : rowCopy('voice-settings', 'dictate', { variant: 'unsupported' }).description}
         </span>
       } control={

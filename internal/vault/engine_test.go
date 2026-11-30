@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,9 +48,7 @@ func row(entity, id string, fields map[string]any) []Op {
 
 func task(id, title, project string, extra map[string]any) []Op {
 	f := map[string]any{"title": title, "project_id": nullable(project), "priority": 4, "position": 1000, "deleted_at": nil, "completed_at": nil}
-	for k, v := range extra {
-		f[k] = v
-	}
+	maps.Copy(f, extra)
 	return row("task", id, f)
 }
 

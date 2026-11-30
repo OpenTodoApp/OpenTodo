@@ -1,6 +1,7 @@
 // Buttons (OpenSpec change ui-primitives, design D3): four emphasis levels, three
-// sizes, icon-only, and a busy state that ignores repeated activation.
-import { forwardRef, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+// sizes, icon-only, and a busy state that ignores repeated activation. `LinkButton`
+// is a link drawn as a button: it navigates, so it has no busy state.
+import { forwardRef, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
 
@@ -98,4 +99,38 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     </button>
   )
   return tooltip ? <Tooltip label={label} shortcut={shortcut}>{button}</Tooltip> : button
+})
+
+export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  icon?: IconName
+  iconEnd?: IconName
+  /**
+   * Opens in a new tab without handing the page a reference to this one
+   * (`target="_blank" rel="noopener noreferrer"`); a link with text ends in the
+   * external-link icon. An icon-only link names itself with `aria-label`.
+   */
+  external?: boolean
+  children?: ReactNode
+}
+
+export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(function LinkButton(
+  { variant = 'secondary', size = 'md', icon, iconEnd, external = false, className, children, ...rest },
+  ref,
+) {
+  const iconOnly = children == null || children === false
+  return (
+    <a
+      ref={ref}
+      className={`ui-btn${iconOnly ? ' ui-btn--icon' : ''} ui-btn--${variant} ui-btn--${size}${className ? ` ${className}` : ''}`}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...rest}
+    >
+      {icon && <Icon name={icon} size={iconSize(size)} />}
+      {children}
+      {iconEnd && <Icon name={iconEnd} size={iconSize(size)} />}
+      {external && !iconOnly && <Icon name="external-link" size="xs" />}
+    </a>
+  )
 })

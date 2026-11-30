@@ -187,9 +187,9 @@ describe('one tab syncs', () => {
     const answer = vi.mocked(fetch)
     let pages = 0
     // Each page takes about 75 ms of the watchdog's clock: under its 150 ms, six pages well over it.
-    const real = Date.now.bind(Date)
+    const real = performance.now.bind(performance)
     let skew = 0
-    vi.spyOn(Date, 'now').mockImplementation(() => real() + skew)
+    vi.spyOn(performance, 'now').mockImplementation(() => real() + skew)
     answer.mockImplementation(async (url) => {
       if (url !== '/api/v1/sync') return new Response('{}', { status: 200 })
       skew += 40
@@ -206,6 +206,33 @@ describe('one tab syncs', () => {
     await until(() => a.syncSnapshot().state === 'idle' && a.syncSnapshot().lastSyncedAt !== null, 'the long pull to finish', 3_000)
     expect(pages).toBeGreaterThanOrEqual(6)
     expect(skew).toBeGreaterThan(150)
+  })
+
+  // The watchdog counts elapsed time: setting the device's clock forward does not cut an exchange that answers.
+  it('an exchange that answers is not given up when the wall clock jumps forward', async () => {
+    const answer = vi.mocked(fetch)
+    let pages = 0
+    const real = Date.now.bind(Date)
+    let jump = 0
+    vi.spyOn(Date, 'now').mockImplementation(() => real() + jump)
+    answer.mockImplementation(async (url) => {
+      if (url !== '/api/v1/sync') return new Response('{}', { status: 200 })
+      // The clock is set an hour forward during the first page, far past the 150 ms limit.
+      jump = 3_600_000
+      let ticks = 0
+      await until(() => ticks++ > 2, 'the server to answer')
+      pages++
+      return new Response(JSON.stringify({ applied: 0, ops: [], cursor: pages, hasMore: pages < 3, serverTime: Date.now() }), { status: 200 })
+    })
+    const a = await tab()
+    tabs.push(a)
+    Object.assign(a.EXCHANGE_STALL, { ms: 150, checkMs: 10 })
+    const states: string[] = []
+    a.onSyncStatus(() => { states.push(a.syncSnapshot().state) })
+    a.startSync()
+    await until(() => a.syncSnapshot().state === 'idle' && a.syncSnapshot().lastSyncedAt !== null, 'the pull to finish', 3_000)
+    expect(pages).toBe(3)
+    expect(states).not.toContain('error')
   })
 
   it('without Web Locks every tab syncs on its own', async () => {

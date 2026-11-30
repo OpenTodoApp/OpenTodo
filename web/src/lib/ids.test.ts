@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detachedId, nameId, occurrenceId, sha256 } from './ids'
+import { nameId, occurrenceId, sha256 } from './ids'
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 
@@ -25,9 +25,8 @@ describe('nameId', () => {
     expect(nameId('', '')).toBe('e7ac0786-668e-8ff0-b02b-62bd04f45ff6')
   })
 
-  it('derives distinct completion and detach ids per series and date', () => {
+  it('derives distinct completion ids per series and date', () => {
     expect(occurrenceId('series-1', '2026-10-12')).toBe('7106e6f1-b1b0-89c3-a9dc-81493398a2bd')
-    expect(detachedId('series-1', '2026-10-12')).toBe('8f193c71-c00d-879f-a1fa-51a7b4ff2974')
     expect(occurrenceId('series-1', '2026-10-13')).not.toBe(occurrenceId('series-1', '2026-10-12'))
     expect(occurrenceId('series-2', '2026-10-12')).not.toBe(occurrenceId('series-1', '2026-10-12'))
     expect(occurrenceId('s', '2026-10-12')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)

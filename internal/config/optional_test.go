@@ -12,9 +12,9 @@ func TestOptionalBool(t *testing.T) {
 	}{
 		{"", nil, ""},
 		{"  ", nil, ""},
-		{"true", ptr(true), ""},
-		{" false ", ptr(false), ""},
-		{"1", ptr(true), ""},
+		{"true", new(true), ""},
+		{" false ", new(false), ""},
+		{"1", new(true), ""},
 		{"maybe", nil, `OPENTODO_TEST_FLAG must be true or false, got "maybe"`},
 	} {
 		t.Setenv("OPENTODO_TEST_FLAG", c.value)
@@ -30,5 +30,3 @@ func TestOptionalBool(t *testing.T) {
 		}
 	}
 }
-
-func ptr(b bool) *bool { return &b }

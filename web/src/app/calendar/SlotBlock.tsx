@@ -92,7 +92,7 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
         else onDragStart(e, { taskId: view.key, kind: 'move', grabOffset: e.clientY - rect.top })
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onSelect(view.key) }}
-      className={`ui-block absolute z-10 flex cursor-grab touch-manipulation flex-col overflow-hidden px-1 ${past ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${dropTarget ? 'ring-2 ring-accent ring-offset-1' : ''} ${dragging ? 'opacity-40' : ''}`} // tone-lint-allow: the dragged slot's ghost
+      className={`ui-block absolute z-raised flex cursor-grab touch-manipulation flex-col overflow-hidden px-1 ${past ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${dropTarget ? 'ring-2 ring-accent ring-offset-1' : ''} ${dragging ? 'opacity-40' : ''}`} // tone-lint-allow: the dragged slot's ghost
       style={{ top, height, insetInlineStart: `calc(${(b.lane / b.lanes) * 100}% + 2px)`, width: `calc(${100 / b.lanes}% - 4px)` }}
     >
       <div className="flex min-h-[22px] shrink-0 items-center gap-1" onClick={() => onSelect(view.key)}>

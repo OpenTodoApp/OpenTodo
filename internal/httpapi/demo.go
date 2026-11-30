@@ -34,7 +34,7 @@ func (s *Server) handleDemoSandbox(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	u, err := s.demo.CreateSandbox(r.Context(), in.Token, demoAddrKey(clientIP(r)))
+	u, err := s.demo.CreateSandbox(r.Context(), in.Token, prefixKey(clientIP(r), 48))
 	switch {
 	case errors.Is(err, demo.ErrBadToken):
 		writeError(w, http.StatusForbidden, "demo_token", err.Error())
