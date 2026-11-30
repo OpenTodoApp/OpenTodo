@@ -43,7 +43,7 @@ var kindSchemas = map[string]schema{
 	"clock":    {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
 	"weekdays": {"type": "string", "description": "Weekdays as a string of ISO weekday numbers (1 Monday … 7 Sunday)."},
 	// A task's energy and sector: REST answers null for none and takes null or
-	// "" to clear (presentEnergy, checkEnergy, presentSector, checkSector).
+	// "" to clear (presentOptional, checkEnergy, checkSector).
 	"energy":           {"type": []any{"string", "null"}, "description": "The energy a task needs: deep, medium or low; null for none (a write also takes \"\")."},
 	"sector":           {"type": []any{"string", "null"}, "description": "A time sector: a week (2026-W45), a month (2026-11) or a quarter (2026-Q4); null for none (a write also takes \"\")."},
 	"objective_title":  {"type": "string"},
