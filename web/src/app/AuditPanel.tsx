@@ -17,6 +17,7 @@ import { AUDIT_EVENT_NAMES, type AuditEvent, type AuditFilters, type AuditSettin
 import { AUDIT_LABELS, EMPTY_FORM, eventAccount, eventSummary, type FilterForm, shortAgent, toFilters } from './auditFormat'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { relativeTime } from '../lib/dates'
 import { composing } from '../lib/composeKey'
@@ -214,8 +215,7 @@ function RetentionRow({ days, onSave }: { days: number; onSave: (days: number) =
   const d = useDraft({ days })
   const { setValid } = d
   const valid = useCallback((ok: boolean) => setValid('days', ok), [setValid])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction()
   return (
     <>
       <SettingRow {...rowCopy('audit', 'retention')} control={
@@ -223,11 +223,7 @@ function RetentionRow({ days, onSave }: { days: number; onSave: (days: number) =
           value={d.draft.days} onValidityChange={valid} onChange={(v) => d.set({ days: v ?? 7 })} />
       } />
       <SettingsSaveBar dirty={d.dirty} invalid={d.invalid} busy={busy} error={error} onDiscard={d.reset}
-        onSave={() => {
-          setBusy(true)
-          setError(null)
-          void onSave(d.draft.days).then((problem) => { setBusy(false); setError(problem) })
-        }} />
+        onSave={() => void run(async () => setError(await onSave(d.draft.days)))} />
     </>
   )
 }

@@ -9,6 +9,7 @@ import type { ProjectInvite, ProjectRole } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 import { copyText } from '../lib/clipboard'
@@ -167,8 +168,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
   const [created, setCreated] = useState<CreatedLink | null>(null)
   const [copied, setCopied] = useState(false)
   const [unreachable, setUnreachable] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: describeLinkError })
   const [revoking, setRevoking] = useState<ProjectInvite | null>(null)
 
   const load = useCallback(async () => {
@@ -186,22 +186,14 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     if (online) void load()
   }, [online, load])
 
-  async function create() {
-    setError(null)
-    setBusy(true)
-    try {
-      const to = email.trim()
-      const res = await api.createProjectInvite(projectId, { role, expiresInHours: hours, ...(to ? { email: to } : {}), ...(to && mail && send ? { send: true } : {}) })
-      setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
-      setCopied(false)
-      setEmail('')
-      await load()
-    } catch (err) {
-      setError(describeLinkError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const create = () => run(async () => {
+    const to = email.trim()
+    const res = await api.createProjectInvite(projectId, { role, expiresInHours: hours, ...(to ? { email: to } : {}), ...(to && mail && send ? { send: true } : {}) })
+    setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
+    setCopied(false)
+    setEmail('')
+    await load()
+  })
 
   async function copy() {
     if (!created) return

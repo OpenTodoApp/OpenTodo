@@ -20,6 +20,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { useSettingsPending } from './settingsPending'
 import { resumable, useResume } from './reauthResume'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 import { copyText } from '../lib/clipboard'
 
 /**
@@ -182,9 +183,8 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
   const [only, setOnly] = useState<string[] | null>(null)
   const workspaces = useWorkspaceChoices()
   const [secret, setSecret] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: messageOf })
   const [creating, setCreating] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [revoking, setRevoking] = useState<ApiToken | null>(null)
   const online = useOnline()
 
@@ -194,27 +194,19 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('You are offline. Tokens are managed on your server.'))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     void load()
   }, [load, reloadKey])
 
-  async function create(tokenName: string, tokenScope: TokenScope, tokenOnly: string[] | null) {
-    setError(null)
-    setBusy(true)
-    try {
-      if (tokenOnly && tokenOnly.length === 0) throw new Error(t('Choose at least one workspace.'))
-      const res = await resumable('api-token', { name: tokenName, scope: tokenScope, only: tokenOnly },
-        () => api.createToken(tokenName || 'API token', tokenScope, tokenOnly ?? undefined))
-      setSecret(res.secret)
-      setName('')
-      await load()
-    } catch (err) {
-      setError(messageOf(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const create = (tokenName: string, tokenScope: TokenScope, tokenOnly: string[] | null) => run(async () => {
+    if (tokenOnly && tokenOnly.length === 0) throw new Error(t('Choose at least one workspace.'))
+    const res = await resumable('api-token', { name: tokenName, scope: tokenScope, only: tokenOnly },
+      () => api.createToken(tokenName || 'API token', tokenScope, tokenOnly ?? undefined))
+    setSecret(res.secret)
+    setName('')
+    await load()
+  })
 
   // Back from "Confirm with SSO": the dialog opens again and the token is created (sso-reauth-resume).
   useResume('api-token', (input) => {

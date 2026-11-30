@@ -3,6 +3,7 @@ import { api, ApiError, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
 import type { ResetPreview, User } from '../lib/types'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { LinkCard as Card, LinkStateCard, type LinkState } from './LinkCard'
 
 export type ResetState = LinkState<ResetPreview>
@@ -25,8 +26,11 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
   const online = useOnline()
   const [state, setState] = useState<ResetState>({ kind: 'loading' })
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: (err) => {
+    if (err instanceof ApiError && err.code === 'invalid_input') return err.message
+    setState(stateFor(err))
+    return null
+  } })
 
   const load = useCallback(async () => {
     setState({ kind: 'loading' })
@@ -50,16 +54,10 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
       setError(t('The new password needs at least 10 characters.'))
       return
     }
-    setBusy(true)
-    try {
+    await run(async () => {
       await api.resetPassword(token, password)
       onDone()
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'invalid_input') setError(err.message)
-      else setState(stateFor(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   return (
