@@ -135,12 +135,12 @@ func (w *Worker) DiscoverCalDAV(ctx context.Context, start, username, password s
 
 func basicDAV(w *Worker, base, username, password string) *DAV {
 	auth := "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+password))
-	return NewDAV(w.HTTP, base, func(h http.Header) { h.Set("Authorization", auth) }, w.Version)
+	return NewDAV(w.HTTP, base, func(h http.Header) { h.Set("Authorization", auth) }, w.Version, w.clock)
 }
 
 // DiscoverGoogle runs discovery for a Google account with a fresh access token.
 func (w *Worker) DiscoverGoogle(ctx context.Context, access string) (*Discovery, error) {
-	dav := NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version)
+	dav := NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.clock)
 	return dav.Discover(ctx, w.GoogleBase)
 }
 
