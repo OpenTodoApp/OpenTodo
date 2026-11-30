@@ -13,7 +13,7 @@ import type { User } from '../lib/types'
 import { click, minWidthPx, render, type, waitFor } from '../ui/test-utils'
 import { navigate, type Route } from './router'
 import { Shell } from './Shell'
-import { setShortcutHints } from './shortcuts/hints'
+import { setShortcutHints } from '../lib/shortcutHints'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, Kbd } from '../ui'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
@@ -91,7 +90,7 @@ export function VoiceSettingsSection() {
       <SettingRow label={rowCopy('voice-settings', 'dictate', { variant: 'supported' }).label} description={
         <span id="voice-settings-note">
           {supported
-            ? <>{t.rich(SETTINGS_COPY['voice-settings'].rows.dictate.description.supported, { kbd: <Kbd k={keysOf('list.dictate')} /> })}</>
+            ? <>{t.rich(SETTINGS_COPY['voice-settings'].rows.dictate.description.supported, { kbd: <Kbd hint k={keysOf('list.dictate')} /> })}</>
             : rowCopy('voice-settings', 'dictate', { variant: 'unsupported' }).description}
         </span>
       } control={

@@ -10,9 +10,8 @@
 import { cloneElement, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { focusFromKeyboard } from '../lib/focusSource'
-import { t } from '../lib/i18n'
-import { inlineArrows } from '../lib/direction'
 import { useAnchored } from './overlay/anchored'
+import { KeySequence } from './Kbd'
 
 export interface TooltipProps {
   /** What the control does, in a few words. */
@@ -39,24 +38,6 @@ const CONTROL = 'a[href], button, input, select, textarea, summary, [role="butto
 /** Whether a tap on the element already does something: it is a control, or sits inside one. */
 function isControl(el: HTMLElement | null): boolean {
   return !el || !!el.closest(CONTROL)
-}
-
-/**
- * A shortcut as keys: a sequence like "g t" reads "G then T" (precision-shell D4); a
- * chord or a single key is one badge.
- */
-export function KeySequence({ keys }: { keys: string }) {
-  const steps = /^\S+( \S+)+$/.test(keys) && !keys.includes('+') ? keys.split(' ') : [keys]
-  return (
-    <span className="inline-flex items-center gap-1" data-key-sequence data-kbd-hint>
-      {steps.map((k, i) => (
-        <span key={i} className="inline-flex items-center gap-1">
-          {i > 0 && <span className="text-muted">{t('then')}</span>}
-          <kbd className="ui-kbd">{k.length === 1 ? k.toUpperCase() : inlineArrows(k)}</kbd>
-        </span>
-      ))}
-    </span>
-  )
 }
 
 export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 400, disabled = false }: TooltipProps) {

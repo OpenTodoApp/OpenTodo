@@ -10,6 +10,7 @@ import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark, PoweredBy } from './InstanceBrand'
 import { roleName } from '../lib/roleNames'
+import { LinkButton } from '../ui'
 import { inviterName } from '../lib/inviterName'
 
 /** When set, the screen is the acceptance form of an invitation (OpenSpec `invitations`). */
@@ -353,10 +354,9 @@ export function DemoPanel({ hours, busy, error, onTry }: { hours?: { idle: numbe
 /** "Sign in with <provider>": a plain link, so the browser navigates to the provider. */
 export function ProviderSignIn({ name, primary }: { name: string; primary: boolean }) {
   return (
-    <a href={OIDC_START_URL} className={`${primary ? 'ui-btn ui-btn--primary ui-btn--md' : 'ui-btn ui-btn--secondary ui-btn--md'} flex w-full justify-center`}
-      data-testid="sso-sign-in">
+    <LinkButton href={OIDC_START_URL} variant={primary ? 'primary' : 'secondary'} className="flex w-full justify-center" data-testid="sso-sign-in">
       {t('Sign in with {name}', { name })}
-    </a>
+    </LinkButton>
   )
 }
 

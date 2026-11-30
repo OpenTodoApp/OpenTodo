@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { useSettingsPending } from './settingsPending'
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { formatBytes, refreshLimits, useAttachmentLimits } from '../lib/attachments'
 import { useSyncStatus } from '../lib/sync'
 import { useEncryption } from '../lib/e2ee'
@@ -10,7 +9,7 @@ import { useOnline } from '../lib/online'
 import type { ReadableKind } from '../lib/readableExport'
 import { DEMO_RESTRICTED_NOTE } from '../lib/demo'
 import type { AttachmentLimits, SyncState } from '../lib/types'
-import { Button, ConfirmDialog, StatusIndicator, toneForHue } from '../ui'
+import { Button, ConfirmDialog, StatusIndicator, toneForHue, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
@@ -124,7 +123,7 @@ export function YourDataView({ demo, isOwner, sync, attachments = null, readable
           status={<span data-testid="attachment-usage">{usageText(attachments)}</span>} />
       )}
       <SettingRow label={rowCopy('data', 'import').label}
-        description={<>{t.rich(SETTINGS_COPY.data.rows.import.description, { kbd: <Kbd k={keysOf('go.import')} /> })}</>}
+        description={<>{t.rich(SETTINGS_COPY.data.rows.import.description, { kbd: <Kbd hint k={keysOf('go.import')} /> })}</>}
         status={demo ? <span id="demo-import-note" className="text-muted">{t('Import: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</span> : undefined}
         control={demo
           ? <Button size="sm" disabled aria-describedby="demo-import-note">{t('Import data')}</Button>

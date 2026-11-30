@@ -2,7 +2,7 @@
 // hints live in tooltips and menus"): a device-local switch in Settings → General →
 // Keyboard. Off, no key badge is printed in the chrome (quick add, section headers,
 // prompts); tooltips, menus, the palette and the cheat sheet show shortcuts always.
-import { createStoredValue } from '../../lib/deviceStorage'
+import { createStoredValue } from './deviceStorage'
 
 export const HINTS_KEY = 'opentodo.shortcutHints'
 

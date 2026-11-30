@@ -24267,7 +24267,7 @@
   "or": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/palette/BarParts.tsx",
-    "web/src/app/shortcuts/Kbd.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "orange": [
     "web/src/lib/colourNames.ts"
@@ -24907,10 +24907,10 @@
     "web/src/app/settingsSections.ts"
   ],
   "then": [
-    "web/src/ui/Tooltip.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "then|keys": [
-    "web/src/app/shortcuts/Kbd.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "this device": [
     "web/src/lib/history.ts"

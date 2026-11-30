@@ -7,7 +7,7 @@ import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useLabels, useMemberships, useProjects } from '../../lib/localData'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { t } from '../../lib/i18n'
-import { Icon, KeySequence, Switch } from '../../ui'
+import { Icon, Kbd, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
 import { openAssistantWith } from '../../lib/assistantStatus'
@@ -55,14 +55,14 @@ export function ModeSwitch({ modes, mode, onMode }: { modes: BarMode[]; mode: Ba
 
 /** Search and Commands' footer: the keys that choose and run, the prefixes and Help (palette-quick-add D6). */
 export function BarFooter({ ask: withAsk }: { ask: boolean }) {
-  const key = (k: string) => <kbd className="ui-kbd">{k}</kbd>
+  const key = (k: string) => <Kbd k={k} />
   return (
     <div className="flex items-center gap-3.5 border-t border-default bg-raised px-3.5 py-2 text-meta text-muted" data-bar-hint>
       <span className="hidden items-center gap-3.5 sm:pointer-fine:flex">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <kbd className="ui-kbd"><Icon name="arrow-up" size="xs" /><span className="sr-only">{t('Up')}</span></kbd><kbd className="ui-kbd"><Icon name="arrow-down" size="xs" /><span className="sr-only">{t('Down')}</span></kbd>{t('Choose')}
+          <Kbd only><Icon name="arrow-up" size="xs" /><span className="sr-only">{t('Up')}</span></Kbd><Kbd only><Icon name="arrow-down" size="xs" /><span className="sr-only">{t('Down')}</span></Kbd>{t('Choose')}
         </span>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{key('Enter')}{t('Run')}</span>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Kbd k="Enter" only />{t('Run')}</span>
       </span>
       <span className="hidden min-w-0 flex-1 truncate text-end sm:pointer-fine:block">
         {withAsk
