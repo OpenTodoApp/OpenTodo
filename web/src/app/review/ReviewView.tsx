@@ -71,6 +71,12 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   // The screen opens on the first step that is not done (weekly-review "Review screen"),
   // and keeps following it while rows are still arriving (a first sync), until the user picks a step.
   const chosen = useRef(!!initial)
+  useEffect(() => {
+    if (initial) {
+      chosen.current = true
+      setStep(initial)
+    }
+  }, [initial])
   useEffect(() => { if (steps && !chosen.current) setStep(firstUnfinished(steps.done)) }, [steps])
   // Changing step (and opening the screen) puts focus on the step's title, which names it and its position.
   const title = useRef<HTMLHeadingElement>(null)
@@ -125,7 +131,11 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
     setFinished(at)
     focusTitle()
   }
-  const go = (s: StepId) => { chosen.current = true; setStep(s) }
+  const go = (s: StepId) => {
+    chosen.current = true
+    setStep(s)
+    navigate({ view: 'review', step: s }, { replace: true })
+  }
   const index = step ? STEP_IDS.indexOf(step) : 0
   const prev = index > 0 ? STEP_IDS[index - 1] : null
   const next = index < STEP_IDS.length - 1 ? STEP_IDS[index + 1] : null
