@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { ConfirmDialog, Select } from '../ui'
+import { ConfirmDialog, Select, useCopy } from '../ui'
 import { Tooltip } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
@@ -13,7 +13,6 @@ import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
-import { copyText } from '../lib/clipboard'
 
 // "Invite with a link" in the share dialog (OpenSpec `project-invite-links`):
 // the project's owner and admins create single-use links that add whoever
@@ -166,7 +165,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
   const mail = useOutgoingEmail()
   const [send, setSend] = useState(true)
   const [created, setCreated] = useState<CreatedLink | null>(null)
-  const [copied, setCopied] = useState(false)
+  const { copy: copyLink, copied, reset: resetCopied } = useCopy()
   const { busy, error, setError, run } = useAction({ describe: describeLinkError })
   const [revoking, setRevoking] = useState<ProjectInvite | null>(null)
   const { data: invites, error: loadError, reload } = useLoaded<ProjectInvite[] | null>(async () => {
@@ -183,19 +182,14 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     const to = email.trim()
     const res = await api.createProjectInvite(projectId, { role, expiresInHours: hours, ...(to ? { email: to } : {}), ...(to && mail && send ? { send: true } : {}) })
     setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
-    setCopied(false)
+    resetCopied()
     setEmail('')
     await reload()
   })
 
   async function copy() {
     if (!created) return
-    try {
-      await copyText(created.link)
-      setCopied(true)
-    } catch {
-      setError(t('Could not access the clipboard; select the link and copy it manually.'))
-    }
+    if (!(await copyLink(created.link))) setError(t('Could not access the clipboard; select the link and copy it manually.'))
   }
 
   async function revoke(inv: ProjectInvite) {

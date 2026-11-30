@@ -3,7 +3,7 @@ import { Skeleton, StatusIndicator, toneForHue } from '../ui'
 import { Button } from '../ui'
 import { Notice, RadioGroup } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
-import { Switch } from '../ui'
+import { Switch, useCopy } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { RelaySettings } from './RelaySettings'
 import { OAuthClients } from './OAuthClients'
@@ -18,7 +18,6 @@ import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 import { resumable, useResume } from './reauthResume'
 
 export type CopyTarget = 'endpoint' | 'token' | 'snippet'
@@ -215,7 +214,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
     onError: (err) => { if (isNetworkError(err)) statusRead.setError(err) },
   })
   const [secret, setSecret] = useState<string | null>(null)
-  const [copied, setCopied] = useState<CopyTarget | null>(null)
+  const { copy, copied, target, reset: resetCopied } = useCopy()
 
   // Offline: what this device kept from the last load.
   const cached = useLoaded(async () => ({ status: await loadCachedStatus(), access: await loadCachedAccess() }), [], { initial: { status: null, access: null } }).data
@@ -242,7 +241,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
     const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope))
     setSecret(res.secret)
     setSecretScope(scope)
-    setCopied(null)
+    resetCopied()
     onTokenCreated?.()
   })
   // Back from "Confirm with SSO": the token is created (sso-reauth-resume).
@@ -253,7 +252,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
   return (
     <AssistantsView
       isOwner={isOwner} encrypted={encryption.enabled} connected={connected} status={status} access={access} busy={busy} error={error}
-      secret={secret} secretScope={secretScope} copied={copied}
+      secret={secret} secretScope={secretScope} copied={copied ? target as CopyTarget : null}
       oauthClients={(disabled) => <OAuthClients disabled={disabled} />}
       onToggle={(enabled) => void run(async () => {
         const s = await api.setMcpSettings(enabled)
@@ -275,15 +274,12 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         void cacheAccess(a)
       })}
       onCreateToken={createToken}
-      onCopy={(target, text) => {
-        copyText(text).then(
-          () => setCopied(target),
-          () => setError(t('Could not access the clipboard; select the text and copy it manually.')),
-        )
+      onCopy={(item, text) => {
+        void copy(text, item).then((ok) => ok || setError(t('Could not access the clipboard; select the text and copy it manually.')))
       }}
       onDismissSecret={() => {
         setSecret(null)
-        setCopied(null)
+        resetCopied()
       }}
     />
   )

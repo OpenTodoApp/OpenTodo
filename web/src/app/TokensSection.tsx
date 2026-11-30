@@ -8,7 +8,7 @@ import { Icon } from '../ui'
 import { ConfirmDialog } from '../ui'
 import { EmptyState } from '../ui'
 import { ListRow } from '../ui'
-import { Notice, RadioGroup } from '../ui'
+import { Notice, RadioGroup, useCopy } from '../ui'
 import { useWorkspaceChoices, WorkspaceChoice } from './WorkspaceChoice'
 import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
@@ -21,30 +21,21 @@ import { useSettingsPending } from './settingsPending'
 import { resumable, useResume } from './reauthResume'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
-import { copyText } from '../lib/clipboard'
 
 /**
  * A secret shown once, with a copy action (API tokens, app passwords). The parent
  * keeps it until the user is done; it is never shown again (web-app "Token shown once").
  */
 export function SecretReveal({ what, secret, testId }: { what: string; secret: string; testId?: string }) {
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
-  async function copy() {
-    try {
-      await copyText(secret)
-      setCopied('yes')
-    } catch {
-      setCopied('failed')
-    }
-  }
+  const { copy, copied, failed } = useCopy()
   return (
     <div className="space-y-2" data-testid="secret-reveal">
       <Notice tone="success">{t('Copy this {what} now. It will not be shown again.', { what })}</Notice>
       <div className="flex items-center gap-2">
         <code tabIndex={0} data-testid={testId} className="min-w-0 flex-1 break-all rounded-control border border-default bg-sunken px-3 py-2 font-mono text-meta text-default">{secret}</code>
-        <Button size="sm" icon="copy" onClick={() => void copy()}>{copied === 'yes' ? t('Copied') : t('Copy')}</Button>
+        <Button size="sm" icon="copy" onClick={() => void copy(secret)}>{copied ? t('Copied') : t('Copy')}</Button>
       </div>
-      {copied === 'failed' && <p className="text-meta text-muted">{t('Copying is blocked here; select the text above and copy it.')}</p>}
+      {failed && <p className="text-meta text-muted">{t('Copying is blocked here; select the text above and copy it.')}</p>}
     </div>
   )
 }
