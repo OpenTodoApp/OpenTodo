@@ -38,22 +38,12 @@ func EnsureDefaultWorkspace(ctx context.Context, q Execer, userID string, nowMs 
 }
 
 // migrateWorkspaces is the part of migration 0045_workspaces that SQL cannot
-// do, run on every open once the tables exist: it adds project_members.via
-// when missing and gives every account without one its default workspace.
-// Both steps are idempotent and cost one query each when there is nothing to do.
+// do, run on every open once the tables exist: it gives every account without
+// one its default workspace. One query when there is nothing to do.
 func migrateWorkspaces(ctx context.Context, db *sql.DB) error {
 	var hasTable int
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'workspaces'`).Scan(&hasTable); err != nil || hasTable == 0 {
 		return err
-	}
-	var hasVia int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM pragma_table_info('project_members') WHERE name = 'via'`).Scan(&hasVia); err != nil {
-		return err
-	}
-	if hasVia == 0 {
-		if _, err := db.ExecContext(ctx, `ALTER TABLE project_members ADD COLUMN via TEXT NOT NULL DEFAULT ''`); err != nil {
-			return fmt.Errorf("add project_members.via: %w", err)
-		}
 	}
 	rows, err := db.QueryContext(ctx, `SELECT u.id FROM users u
 		WHERE NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.owner_id = u.id AND w.kind = 'default') ORDER BY u.id`)

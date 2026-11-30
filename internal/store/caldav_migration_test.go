@@ -2,9 +2,7 @@ package store
 
 import (
 	"context"
-	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -13,33 +11,17 @@ import (
 // the migration can run again (it is idempotent).
 func TestMigrationAppPasswords(t *testing.T) {
 	ctx := context.Background()
-	var name string
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_caldav.sql") {
-			name = e.Name()
-			version, _ = strconv.Atoi(strings.SplitN(name, "_", 2)[0])
-		}
-	}
-	if name == "" {
-		t.Fatal("no *_caldav.sql migration embedded")
-	}
+	name, version := migrationFile(t, "_caldav.sql")
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{
+	execAll(t, db,
 		"DROP TABLE app_passwords",
 		"DROP TABLE caldav_resources",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
-		"INSERT INTO settings(key,value,updated_at) VALUES('other','1',1)",
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
+		"INSERT INTO settings(key,value,updated_at) VALUES('other','1',1)")
 	db.Close()
 	db, err = Open(dir)
 	if err != nil {
@@ -59,10 +41,7 @@ func TestMigrationAppPasswords(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = 'other'`).Scan(&v); err != nil || v != "1" {
 		t.Fatalf("settings lost: %v %v", v, err)
 	}
-	body, _ := migrations.ReadFile("migrations/" + name)
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("migration not idempotent: %v", err)
-	}
+	rerunMigration(t, db, name)
 	// Deleting the account removes its app passwords.
 	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE id = 'u1'`); err != nil {
 		t.Fatal(err)
