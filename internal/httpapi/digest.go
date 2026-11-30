@@ -126,8 +126,7 @@ func (s *Server) handlePutDigest(w http.ResponseWriter, r *http.Request) {
 	}
 	st.Origin = s.publicOrigin(r)
 	saved, err := store.Put(ctx, st)
-	var ie *digest.InvalidError
-	if errors.As(err, &ie) {
+	if ie, ok := errors.AsType[*digest.InvalidError](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", ie.Error())
 		return
 	}

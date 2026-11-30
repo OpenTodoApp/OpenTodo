@@ -11,7 +11,7 @@ import { mutateMany } from '../lib/ops'
 import { workspaceFields } from '../lib/workspaces'
 import { countTasks, downloadJSON, duplicateProject, fileFromTree, planTree, summarise, TemplateFileError, TemplateTooLargeError, templateFileName, treeFromFile, type TemplateTree, useProjectTree } from '../lib/templates'
 import type { Project } from '../lib/types'
-import { Button, Field, IconButton, Input, Notice, Dialog } from '../ui'
+import { Button, Field, IconButton, Input, Notice, Dialog, DialogFooter } from '../ui'
 import { DateField } from './datetime/DateField'
 import { HelpLink } from './help/HelpLink'
 import { loadLibrary, startLibraryTemplate, type LibraryTemplate } from '../lib/templateLibrary'
@@ -22,6 +22,7 @@ import { ProjectPickerField } from './ProjectPickerField'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 
 function Summary({ tree }: { tree: TemplateTree }) {
   const s = summarise(tree)
@@ -71,11 +72,11 @@ export function DuplicateProjectDialog({ project, shared, onClose }: { project: 
         </div>
         <p className="text-body text-muted" data-duplicate-count>{t('{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}', { n: count })}</p>
         {error && <p role="alert" className="text-body text-danger">{error}</p>}
-        <div className="flex items-center justify-end gap-2">
+        <DialogFooter className="items-center">
           <HelpLink screen="templates" topic={t('Duplicate a project')} />
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" disabled={!name.trim() || !tree}>{t('Duplicate')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -96,11 +97,11 @@ export function SaveTemplateDialog({ project, onClose }: { project: Project; onC
         <p className="text-body">{t('A file with “{name}”, its sections and open tasks, to start new projects from later or share.', { name: project.name })}</p>
         {tree && <Summary tree={tree} />}
         {enc.enabled && <Notice tone="warning">{t('The file is not encrypted: anyone who has it can read your task titles and notes.')}</Notice>}
-        <div className="flex items-center justify-end gap-2">
+        <DialogFooter className="items-center">
           <HelpLink screen="templates" topic={t('Templates')} />
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" icon="download" onClick={save} disabled={!tree}>{t('Download')}</Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )
@@ -120,26 +121,18 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [startDay, setStartDay] = useState<string | null>(logicalToday())
   const [parentId, setParentId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useAction({ describe: messageOf, holdOnSuccess: true })
   useEffect(() => {
     let live = true
     loadLibrary().then((l) => { if (live) setLibrary(l.templates) }, (err: unknown) => { if (live) { setLibrary([]); setError(messageOf(err)) } })
     return () => { live = false }
-  }, [])
+  }, [setError])
   const back = () => { setError(null); setView({ kind: 'library' }) }
-  async function createFromLibrary(tpl: LibraryTemplate) {
-    setBusy(true)
-    setError(null)
-    try {
-      const plan = await startLibraryTemplate(tpl, { startDay, parentId })
-      onClose()
-      if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
-    } catch (err) {
-      setError(messageOf(err))
-      setBusy(false)
-    }
-  }
+  const createFromLibrary = (tpl: LibraryTemplate) => run(async () => {
+    const plan = await startLibraryTemplate(tpl, { startDay, parentId })
+    onClose()
+    if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
+  })
   return (
     <Dialog title={t('From a template')} onClose={onClose} onEscape={view.kind === 'library' ? onClose : back} size="lg" testId="template-dialog">
       <Suspense fallback={<p className="text-body text-muted" role="status">{t('Loading templates…')}</p>}>
@@ -166,8 +159,7 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
   const [fileName, setFileName] = useState('')
   const [startDay, setStartDay] = useState<string | null>(logicalToday())
   const [parentId, setParentId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useAction({ describe: messageOf, holdOnSuccess: true })
   async function read(file: File) {
     setError(null)
     setTree(null)
@@ -187,18 +179,13 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
   }
   async function create() {
     if (!tree) return
-    setBusy(true)
-    setError(null)
-    try {
+    await run(async () => {
       const plan = planTree(tree, { ...(await projectsAndLabels()), parentId, startDay, workspace: await workspaceFields() })
       await mutateMany(plan.changes)
       onClose()
       if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
       else navigate({ view: 'inbox' })
-    } catch (err) {
-      setError(messageOf(err))
-      setBusy(false)
-    }
+    })
   }
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void create() }} data-template-file-form>
@@ -227,10 +214,10 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
         </>
       )}
       {error && <p role="alert" className="text-body text-danger" data-template-error>{error}</p>}
-      <div className="flex items-center justify-end gap-2">
+      <DialogFooter className="items-center">
         <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
         <Button variant="primary" type="submit" disabled={!tree} busy={busy}>{t('Create')}</Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }

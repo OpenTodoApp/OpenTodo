@@ -130,8 +130,7 @@ func (s *Server) oidcError(w http.ResponseWriter, r *http.Request, status int, c
 }
 
 func (s *Server) handleOIDCStart(w http.ResponseWriter, r *http.Request) {
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	c, ok := s.oidcConfig(w, r)
@@ -171,8 +170,7 @@ func (s *Server) handleOIDCStart(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	c, ok := s.oidcConfig(w, r)
@@ -355,8 +353,7 @@ func toApp(w http.ResponseWriter, r *http.Request, f *oidc.FlowState, q url.Valu
 // account signed in on that web view (and needs one), a sign-in flow signs in.
 // A session alone never turns a sign-in into a link.
 func (s *Server) handleOIDCAppSession(w http.ResponseWriter, r *http.Request) {
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	// A browser page of another site may not redeem a code: holding its own
@@ -526,8 +523,7 @@ func (s *Server) handlePutOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	changes, err := s.oidc.Save(r.Context(), oidc.Update{Issuer: in.Issuer, ClientID: in.ClientID, ClientSecret: in.ClientSecret,
 		DisplayName: in.DisplayName, Scopes: in.Scopes, AllowProvision: in.AllowProvision, SSOOnly: in.SSOOnly, ProviderLogout: in.ProviderLogout,
 		SyncPictures: in.SyncPictures, TrustMissingEmailVerified: in.TrustMissingEmailVerified})
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}
@@ -558,8 +554,7 @@ func (s *Server) handleTestOIDC(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	m, err := s.oidc.Test(r.Context(), strings.TrimSpace(in.Issuer))
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}

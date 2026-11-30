@@ -2,7 +2,8 @@
 // picker, dialog and toast goes through it; see CONTRIBUTING.md. It lives in the
 // design system (OpenSpec change `web-layering`), so primitives such as the
 // Combobox and ConfirmDialog use it without importing from src/app.
-export { Dialog } from './Dialog'
+export { Dialog, DialogFooter } from './Dialog'
+export { useAnchored } from './anchored'
 export { playExit } from './exit'
 export { Menu } from './Menu'
 export { Popover } from './Popover'

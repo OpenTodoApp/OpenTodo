@@ -22,7 +22,7 @@ import { commitTitleEdit } from '../titleEdit'
 import { completeWithUndo, deleteWithUndo } from '../undoable'
 import { useTaskPageStatus } from './taskPageStatus'
 import { useResetOnChange } from '../../lib/useResetOnChange'
-import { copyText } from '../../lib/clipboard'
+import { useCopy } from '../../ui'
 import { priorityUndoable, skipOccurrence } from '../../lib/undoActions'
 
 /** The panel and page title grow with the text up to this many lines, then scroll. */
@@ -68,7 +68,7 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
   const live = useTask(taskId)
   const task = live === undefined && initial?.id === taskId ? initial : live
   const [title, setTitle] = useState('')
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, reset: resetCopied } = useCopy()
   const children = useSubtasks(taskId)
   const parent = useTask(task?.parent_id)
   const parents = useParentChain(task)
@@ -97,7 +97,7 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
     titleBase.current = task.title
     setTitle(task.title)
   }, [task?.id, task?.title]) // eslint-disable-line react-hooks/exhaustive-deps -- reacts to the stored title only; the draft is read, not a trigger
-  useResetOnChange([taskId], () => setCopied(false))
+  useResetOnChange([taskId], resetCopied)
   // The title grows with its text (up to eight lines). Widening the panel reflows it.
   useLayoutEffect(() => {
     const el = titleField.current
@@ -151,7 +151,7 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
   const toggle = (tk: Task) => (onToggleComplete ? onToggleComplete(tk) : act(completeWithUndo(tk.id, !tk.completed_at)))
   const remove = () => { if (task) { act(deleteWithUndo(task.id)); onClose() } }
   const copyLink = () => {
-    if (task) void copyText(taskLink(task.id)).then(() => setCopied(true), () => {})
+    if (task) void copy(taskLink(task.id))
   }
   // assistant-skills: "Break this down" runs the skill with this task as its subject.
   const breakDown = () => { if (task) openAssistantWith({ skill: 'break-down', text: t.plain('Break down “{title}”', { title: task.title }), selected: [task.id] }) }

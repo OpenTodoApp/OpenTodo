@@ -1,14 +1,15 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useState } from 'react'
 import { Skeleton, StatusIndicator, toneForHue } from '../ui'
 import { Button } from '../ui'
 import { Notice, RadioGroup } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
-import { Switch } from '../ui'
+import { Switch, useCopy } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { RelaySettings } from './RelaySettings'
 import { OAuthClients } from './OAuthClients'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import {
   cacheAccess, cacheStatus, connectionSnippet, describeAssistantsError, loadCachedAccess, loadCachedStatus, writesAllowed,
   type AgentAccess, type McpStatus,
@@ -17,7 +18,6 @@ import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 import { resumable, useResume } from './reauthResume'
 
 export type CopyTarget = 'endpoint' | 'token' | 'snippet'
@@ -208,44 +208,40 @@ export function AssistantsView(p: AssistantsViewProps) {
 export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean; onTokenCreated?: () => void }) {
   const online = useOnline()
   const encryption = useEncryption()
-  const [status, setStatus] = useState<McpStatus | null>(null)
-  const [access, setAccess] = useState<AgentAccess | null>(null)
   const [secretScope, setSecretScope] = useState<'read' | 'agent'>('read')
-  const [unreachable, setUnreachable] = useState(false)
   const { busy, error, setError, run } = useAction({
     describe: describeAssistantsError,
-    onError: (err) => { if (isNetworkError(err)) setUnreachable(true) },
+    onError: (err) => { if (isNetworkError(err)) statusRead.setError(err) },
   })
   const [secret, setSecret] = useState<string | null>(null)
-  const [copied, setCopied] = useState<CopyTarget | null>(null)
+  const { copy, copied, target, reset: resetCopied } = useCopy()
 
-  const load = useCallback(async () => {
-    try {
-      const s = await api.getMcpSettings()
-      setStatus(s)
-      setUnreachable(false)
-      void cacheStatus(s)
-      const a = await api.getAgentAccess()
-      setAccess(a)
-      void cacheAccess(a)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeAssistantsError(err))
-    }
+  // Offline: what this device kept from the last load.
+  const cached = useLoaded(async () => ({ status: await loadCachedStatus(), access: await loadCachedAccess() }), [], { initial: { status: null, access: null } }).data
+  // A read the server refuses shows its text; one that cannot reach it marks the panel offline.
+  const report = useCallback((err: unknown): never => {
+    if (!isNetworkError(err)) setError(describeAssistantsError(err))
+    throw err
   }, [setError])
-  useEffect(() => {
-    void loadCachedStatus().then((cached) => setStatus((cur) => cur ?? cached))
-    void loadCachedAccess().then((cached) => setAccess((cur) => cur ?? cached))
-  }, [])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
+  const statusRead = useLoaded<McpStatus | null>(async () => {
+    const s = await api.getMcpSettings().catch(report)
+    void cacheStatus(s)
+    return s
+  }, [report], { initial: null, when: online })
+  const accessRead = useLoaded<AgentAccess | null>(async () => {
+    const a = await api.getAgentAccess().catch(report)
+    void cacheAccess(a)
+    return a
+  }, [report], { initial: null, when: online })
+  const status = statusRead.data ?? cached.status
+  const access = accessRead.data ?? cached.access
+  const connected = online && !isUnreachable(statusRead.error) && !isUnreachable(accessRead.error)
 
   const createToken = (scope: 'read' | 'agent') => void run(async () => {
     const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope))
     setSecret(res.secret)
     setSecretScope(scope)
-    setCopied(null)
+    resetCopied()
     onTokenCreated?.()
   })
   // Back from "Confirm with SSO": the token is created (sso-reauth-resume).
@@ -255,35 +251,35 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
 
   return (
     <AssistantsView
-      isOwner={isOwner} encrypted={encryption.enabled} connected={online && !unreachable} status={status} access={access} busy={busy} error={error}
-      secret={secret} secretScope={secretScope} copied={copied}
+      isOwner={isOwner} encrypted={encryption.enabled} connected={connected} status={status} access={access} busy={busy} error={error}
+      secret={secret} secretScope={secretScope} copied={copied ? target as CopyTarget : null}
       oauthClients={(disabled) => <OAuthClients disabled={disabled} />}
       onToggle={(enabled) => void run(async () => {
         const s = await api.setMcpSettings(enabled)
-        setStatus(s)
+        statusRead.setData(s)
         void cacheStatus(s)
       })}
       onToggleWrites={(enabled) => void run(async () => {
         const s = await api.setMcpWrites(enabled)
-        setStatus(s)
+        statusRead.setData(s)
         void cacheStatus(s)
-        setAccess((a) => (a ? { ...a, owner_allows_writes: !!s.writes_enabled } : a))
+        accessRead.setData((a) => {
+          const cur = a ?? cached.access
+          return cur ? { ...cur, owner_allows_writes: !!s.writes_enabled } : null
+        })
       })}
       onToggleAccess={(allow) => void run(async () => {
         const a = await api.setAgentAccess(allow)
-        setAccess(a)
+        accessRead.setData(a)
         void cacheAccess(a)
       })}
       onCreateToken={createToken}
-      onCopy={(target, text) => {
-        copyText(text).then(
-          () => setCopied(target),
-          () => setError(t('Could not access the clipboard; select the text and copy it manually.')),
-        )
+      onCopy={(item, text) => {
+        void copy(text, item).then((ok) => ok || setError(t('Could not access the clipboard; select the text and copy it manually.')))
       }}
       onDismissSecret={() => {
         setSecret(null)
-        setCopied(null)
+        resetCopied()
       }}
     />
   )

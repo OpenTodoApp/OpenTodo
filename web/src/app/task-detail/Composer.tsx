@@ -7,18 +7,19 @@
 import { flushSync } from 'react-dom'
 import { forwardRef, type KeyboardEvent, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Kbd } from '../shortcuts/Kbd'
 import { planFiles, type PlannedFile } from '../../lib/attachments'
 import { mentionAt, mentionCandidates, mentionsInBody, mentionToken, type MentionTarget } from '../../lib/comments'
 import { MentionOption } from './MentionOption'
 import { uuid } from '../../lib/ids'
-import { Button, ComposerFrame, IconButton, Popover } from '../../ui'
+import { Button, ComposerFrame, IconButton, Popover, Kbd } from '../../ui'
 import { filesFrom } from '../../lib/pastedFiles'
 import { PendingFiles } from '../quickadd/PendingFiles'
 import { t } from '../../lib/i18n'
 import { composing } from '../../lib/composeKey'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { FormattingToggle, useFormattingToggle } from '../FormattingToggle'
+import { useAction } from '../../lib/useAction'
+import { reportActionError } from '../actionError'
 
 const MAX_LINES = 10
 const LINE_PX = 20
@@ -68,7 +69,7 @@ export interface ComposerProps {
   /** People, then workspace groups, to mention (group-mentions D4). */
   members: MentionTarget[]
   me: string | null
-  /** Resolves false (or rejects inside) when the comment was not stored; the text is then kept. */
+  /** Resolves false when the comment was not stored; the text is then kept. A rejection keeps it too, and shows as a toast. */
   onSubmit: (body: string, mentions: string[], files: File[], extras: ComposedExtras) => Promise<unknown>
   /** The task, for images embedded in a new comment (the main composer only). */
   taskId?: string
@@ -102,7 +103,8 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   const [caret, setCaret] = useState(initial.length)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState(false)
-  const [busy, setBusy] = useState(false)
+  // The composer has no error line of its own: a rejected send shows as a toast.
+  const { busy, act } = useAction({ onError: reportActionError, describe: () => null })
   const area = useRef<HTMLTextAreaElement | null>(null)
   // Focus goes to the editor once it is there, else to the plain field.
   useImperativeHandle(ref, () => ({
@@ -178,12 +180,11 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   const canSend = !!body.trim() || files.length > 0
   async function submit() {
     const text = bodyRef.current
-    if ((!text.trim() && files.length === 0) || busy) return
-    setBusy(true)
+    if (!text.trim() && files.length === 0) return
     const mentions = richMentions.current ?? mentionsInBody(text, picked)
-    const ok = await onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })
-    setBusy(false)
-    if (ok !== false && !onCancel) {
+    // Sent unless onSubmit resolves false; a send while one is in flight is ignored (undefined).
+    const ok = await act(async () => (await onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })) !== false).catch(() => false)
+    if (ok && !onCancel) {
       setBody('')
       setPicked(new Map())
       setFiles([])
@@ -281,7 +282,7 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   )
   const end = (
     <>
-      <span id={`${id}-hint`} className="hidden text-hint text-faint sm:inline" data-kbd-hint>{t.rich('Send with {keys}', { keys: <Kbd k={`${key}+Enter`} /> })}</span>
+      <span id={`${id}-hint`} className="hidden text-hint text-faint sm:inline" data-kbd-hint>{t.rich('Send with {keys}', { keys: <Kbd hint k={`${key}+Enter`} /> })}</span>
       {onCancel && <Button variant="ghost" size="sm" onClick={onCancel}>{t('Cancel')}</Button>}
     </>
   )

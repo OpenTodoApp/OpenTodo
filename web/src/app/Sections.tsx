@@ -1,9 +1,8 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery } from '../ui'
+import { CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { hueName } from '../lib/colourNames'
-import { ActionMenu, type ActionGroup, type ActionItem } from './menus/ActionMenu'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
 import { useProjects } from '../lib/localData'

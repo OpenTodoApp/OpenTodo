@@ -2159,8 +2159,7 @@
   ],
   "Ask": [
     "web/src/app/assistant/AskEntry.tsx",
-    "web/src/app/palette/modes.ts",
-    "web/src/ui/patterns/AskComposer.tsx"
+    "web/src/app/palette/modes.ts"
   ],
   "Ask AI": [
     "web/src/lib/rules/sentence.ts"
@@ -2168,14 +2167,8 @@
   "Ask AI {instruction} using {context}": [
     "web/src/lib/rules/sentence.ts"
   ],
-  "Ask OpenTodo": [
-    "web/src/ui/patterns/AskComposer.tsx"
-  ],
   "Ask about your tasks or ask for changes. Changes are proposed for you to review; nothing changes until you apply them.": [
     "web/src/app/assistant/AssistantWelcome.tsx"
-  ],
-  "Ask about your tasks, or pick a skill…": [
-    "web/src/ui/patterns/AskComposer.tsx"
   ],
   "Ask about your tasks, or tell me what to plan…": [
     "web/src/app/assistant/AssistantPage.tsx"
@@ -2487,10 +2480,10 @@
     "web/src/app/LabelsView.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
-    "web/src/app/menus/ActionMenu.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/CloseDay.tsx",
-    "web/src/app/review/StepCard.tsx"
+    "web/src/app/review/StepCard.tsx",
+    "web/src/ui/ActionMenu.tsx"
   ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
@@ -6577,9 +6570,6 @@
   ],
   "Exact alarms are not allowed for OpenTodo, so reminders may arrive a few minutes late. Allow \"Alarms & reminders\" for the app in Android's settings.": [
     "web/src/app/ShellNotifications.tsx"
-  ],
-  "Examples": [
-    "web/src/ui/patterns/AskComposer.tsx"
   ],
   "Exit": [
     "web/src/app/display/DisplayScreen.tsx"
@@ -14923,8 +14913,7 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "Remove pasted text": [
-    "web/src/app/assistant/AssistantComposer.tsx",
-    "web/src/ui/patterns/AskComposer.tsx"
+    "web/src/app/assistant/AssistantComposer.tsx"
   ],
   "Remove photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -17104,8 +17093,7 @@
     "web/src/app/assistant/AssistantPanelBody.tsx"
   ],
   "Skills": [
-    "web/src/app/assistant/AssistantComposer.tsx",
-    "web/src/ui/patterns/AskComposer.tsx"
+    "web/src/app/assistant/AssistantComposer.tsx"
   ],
   "Skip": [
     "web/src/app/FirstRun.tsx",
@@ -18571,6 +18559,8 @@
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "The change could not be saved.": [
+    "web/src/app/LocationRemindersSettings.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/app/actionError.ts"
   ],
   "The chosen model does not read photos. Remove them to send the message.": [
@@ -24277,7 +24267,7 @@
   "or": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/palette/BarParts.tsx",
-    "web/src/app/shortcuts/Kbd.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "orange": [
     "web/src/lib/colourNames.ts"
@@ -24917,10 +24907,10 @@
     "web/src/app/settingsSections.ts"
   ],
   "then": [
-    "web/src/ui/Tooltip.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "then|keys": [
-    "web/src/app/shortcuts/Kbd.tsx"
+    "web/src/ui/Kbd.tsx"
   ],
   "this device": [
     "web/src/lib/history.ts"
@@ -26277,9 +26267,6 @@
   ],
   "{n, plural, one {Pasted text, # line: used as material, not as instructions.} other {Pasted text, # lines: used as material, not as instructions.}}": [
     "web/src/app/assistant/AssistantComposer.tsx"
-  ],
-  "{n, plural, one {Pasted text, # line: used as material, not as instructions} other {Pasted text, # lines: used as material, not as instructions}}": [
-    "web/src/ui/patterns/AskComposer.tsx"
   ],
   "{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}": [
     "web/src/app/TrashView.tsx"

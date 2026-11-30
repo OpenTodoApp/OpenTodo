@@ -8,7 +8,7 @@ import { applyOps, createTask, mutate, resetDeviceId, updateTask } from './ops'
 import { compute, periodFor } from './stats'
 import { undoBatch } from './undo'
 import { closeLabel, closeTheDay, seedFocus, tomorrowsTasks, daySummary, planCarryOver, type CarryDecision, type CarryTask } from './closeDay'
-import { areasOf, carryOverOf, closeDay, closedDayOf, reopenDay, dailyDue, dayClosed, yesterdaysNote, finishDailyCheck, finishReview, firstUnfinished, focusTasks, markProjectReviewed, monthlyDue, reviewAgo, reviewDue, reviewSteps, toggleFocus, walkCandidates, pausedCount, type ReviewInput } from './review'
+import { areasOf, carryOverOf, closeDay, closedDayOf, reopenDay, dailyDue, dayClosed, yesterdaysNote, finishDailyCheck, finishReview, firstUnfinished, focusTasks, markProjectReviewed, monthlyDue, reviewAgo, reviewDue, reviewSteps, walkCandidates, pausedCount, type ReviewInput } from './review'
 import { reviewDate, reviewEveryOf, reviewIsDue } from './reviewCadence'
 import type { Membership, Project, Task } from './types'
 import { nextMillisecond } from '../test/clock'
@@ -210,15 +210,13 @@ describe('rhythms (open-loops-method D5)', () => {
     expect([row?.daily_at, row?.completed_at]).toEqual([100, 200])
   })
 
-  it('Pick a focus: three at most; a completed task frees its place; a focus from yesterday is empty', async () => {
+  it('Focus: a completed task frees its place; a focus from yesterday is empty', async () => {
     const tasks = ['a', 'b', 'c', 'd'].map((id) => task(id))
-    let row = await db.review.get('me')
-    for (const id of ['a', 'b', 'c']) { expect(await toggleFocus(row, TODAY, tasks, id)).toBe('added'); row = await db.review.get('me') }
-    expect(await toggleFocus(row, TODAY, tasks, 'd')).toBe('full')
+    await mutate('review', 'me', { focus_date: TODAY, focus: 'a,b,c' })
+    const row = await db.review.get('me')
     expect(focusTasks(row, TODAY, tasks).map((x) => x.id)).toEqual(['a', 'b', 'c'])
     const done = tasks.map((x) => (x.id === 'b' ? { ...x, completed_at: 5 } : x))
     expect(focusTasks(row, TODAY, done).map((x) => x.id)).toEqual(['a', 'c'])
-    expect(await toggleFocus(row, TODAY, done, 'd')).toBe('added')
     expect(focusTasks(row, '2026-10-15', tasks)).toEqual([])
   })
 

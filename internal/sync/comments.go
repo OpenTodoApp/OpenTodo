@@ -84,11 +84,11 @@ func (r *resolver) noteComment(op Op) {
 	}
 	switch op.Field {
 	case "task_id":
-		b.task = idValue(op.Value)
+		b.task = StringOf(op.Value)
 	case "page_id":
-		b.page = idValue(op.Value)
+		b.page = StringOf(op.Value)
 	default:
-		b.author = idValue(op.Value)
+		b.author = StringOf(op.Value)
 	}
 }
 
@@ -110,7 +110,7 @@ func (r *resolver) guestFieldsOK(op Op) (bool, error) {
 		same := string(stored) == string(op.Value) || (IsNull(op.Value) && (stored == nil || IsNull(stored)))
 		return err == nil && same, err
 	}
-	page := idValue(op.Value)
+	page := StringOf(op.Value)
 	if op.Field == "guest_name" {
 		if IsNull(op.Value) {
 			return true, nil
@@ -190,7 +190,7 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 	if b == nil || b.task == "" || b.author != r.acc.userID {
 		return "", ReasonForbidden, nil
 	}
-	if (op.Field == "author_id" && idValue(op.Value) != b.author) || (op.Field == "task_id" && idValue(op.Value) != b.task) {
+	if (op.Field == "author_id" && StringOf(op.Value) != b.author) || (op.Field == "task_id" && StringOf(op.Value) != b.task) {
 		return "", ReasonForbidden, nil
 	}
 	if account, ok := ReactionAccount(op.Field); ok && account != r.acc.userID {
@@ -343,7 +343,7 @@ func (s *Service) emitMentions(ctx context.Context, author string, at int64, cha
 			continue
 		}
 		recipients, groupNames := s.newlyMentioned(ctx, c.ScopeID, author, fc)
-		taskID := idValue(json.RawMessage(s.rawField(ctx, c.ScopeID, "comment", c.EntityID, "task_id")))
+		taskID := StringOf(json.RawMessage(s.rawField(ctx, c.ScopeID, "comment", c.EntityID, "task_id")))
 		for _, id := range recipients {
 			if !actorLoaded {
 				actorName = s.userName(ctx, author)
@@ -492,38 +492,38 @@ func (s *Service) TaskComments(ctx context.Context, userID, taskID string) ([]En
 func ThreadOrder(list []Entity) []Entity {
 	byID := map[string]Entity{}
 	for _, e := range list {
-		byID[e.str("id")] = e
+		byID[e.String("id")] = e
 	}
 	// root walks parent links to the thread starter; a missing parent, a parent
 	// on another task or a cycle makes the comment its own root.
 	root := func(e Entity) string {
-		id := e.str("id")
+		id := e.String("id")
 		seen := map[string]bool{id: true}
 		cur := e
 		for {
-			p := cur.str("parent_id")
+			p := cur.String("parent_id")
 			pe, ok := byID[p]
 			if ok && seen[p] {
 				return id // a cycle: the comment starts its own thread
 			}
-			if p == "" || !ok || pe.str("task_id") != e.str("task_id") {
-				return cur.str("id")
+			if p == "" || !ok || pe.String("task_id") != e.String("task_id") {
+				return cur.String("id")
 			}
 			seen[p] = true
 			cur = pe
 		}
 	}
 	less := func(a, b Entity) bool {
-		if a.number("created_at") != b.number("created_at") {
-			return a.number("created_at") < b.number("created_at")
+		if a.Number("created_at") != b.Number("created_at") {
+			return a.Number("created_at") < b.Number("created_at")
 		}
-		return a.str("id") < b.str("id")
+		return a.String("id") < b.String("id")
 	}
 	threads := map[string][]Entity{}
 	var roots []Entity
 	for _, e := range list {
 		r := root(e)
-		if r == e.str("id") {
+		if r == e.String("id") {
 			roots = append(roots, e)
 		} else {
 			threads[r] = append(threads[r], e)
@@ -533,17 +533,9 @@ func ThreadOrder(list []Entity) []Entity {
 	out := make([]Entity, 0, len(list))
 	for _, r := range roots {
 		out = append(out, r)
-		replies := threads[r.str("id")]
+		replies := threads[r.String("id")]
 		sort.Slice(replies, func(i, j int) bool { return less(replies[i], replies[j]) })
 		out = append(out, replies...)
 	}
 	return out
-}
-
-func (e Entity) str(field string) string {
-	var v string
-	if raw, ok := e[field]; ok {
-		_ = json.Unmarshal(raw, &v)
-	}
-	return v
 }

@@ -12,7 +12,7 @@ import { undoBatch } from '../../lib/undo'
 import { key, render, waitFor } from '../../ui/test-utils'
 import { projectMenuGroups } from '../ProjectHeader'
 import { commands, type PaletteContext } from '../palette/registry'
-import { ActionMenu, flatItems } from './ActionMenu'
+import { ActionMenu, flatItems } from '../../ui'
 import { projectFlowItem, sectionFlowItem } from './flowMenu'
 import { undoEntry } from '../../test/undoEntry'
 

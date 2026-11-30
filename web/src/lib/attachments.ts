@@ -521,12 +521,12 @@ export async function resumeFileMigration(): Promise<void> {
  * confirmed). Resolves false when it did not happen within `ms`.
  */
 export async function waitForUploads(ms = 120_000): Promise<boolean> {
-  const until = Date.now() + ms
+  const until = performance.now() + ms
   for (;;) {
     await runUploader()
     const left = await db.attachmentBlobs.filter((b) => !b.reason).count()
     if (left === 0) return true
-    if (Date.now() > until || !platform.network.online()) return false
+    if (performance.now() > until || !platform.network.online()) return false
     requestUpload()
     await new Promise((r) => setTimeout(r, 1000))
   }

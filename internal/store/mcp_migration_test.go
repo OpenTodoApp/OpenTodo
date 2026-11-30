@@ -3,32 +3,8 @@ package store
 import (
 	"context"
 	"fmt"
-	"io/fs"
-	"strconv"
-	"strings"
 	"testing"
 )
-
-// mcpMigration returns the embedded mcp-server migration's file name and
-// version (numbers are assigned at merge time, so it is found by name).
-func mcpMigration(t *testing.T) (string, int) {
-	t.Helper()
-	entries, err := fs.ReadDir(migrations, "migrations")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_mcp.sql") {
-			v, err := strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-			if err != nil {
-				t.Fatal(err)
-			}
-			return e.Name(), v
-		}
-	}
-	t.Fatal("no *_mcp.sql migration embedded")
-	return "", 0
-}
 
 // TestMigrationTokenScopeDefaultsFull upgrades a database from before the
 // change that already holds an API token: the token keeps full access (no scope
@@ -36,12 +12,8 @@ func mcpMigration(t *testing.T) (string, int) {
 // can run again.
 func TestMigrationTokenScopeDefaultsFull(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	name, version := mcpMigration(t)
+	db := openTest(t)
+	name, version := migrationFile(t, "_mcp.sql")
 	if _, err := db.ExecContext(ctx, "DROP TABLE api_token_scopes"); err != nil {
 		t.Fatal(err)
 	}
@@ -80,10 +52,7 @@ func TestMigrationTokenScopeDefaultsFull(t *testing.T) {
 		t.Fatal("unknown scope accepted")
 	}
 	// Idempotent: the migration body can run again over the upgraded schema.
-	body, _ := migrations.ReadFile("migrations/" + name)
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("re-run: %v", err)
-	}
+	rerunMigration(t, db, name)
 	if _, err := db.ExecContext(ctx, `DELETE FROM api_tokens WHERE id = 'new'`); err != nil {
 		t.Fatal(err)
 	}

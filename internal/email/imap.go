@@ -9,7 +9,7 @@ import (
 	"io"
 	"net"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -219,7 +219,7 @@ func (c *imapConn) Unseen(ctx context.Context) ([]Message, error) {
 	if len(uids) == 0 {
 		return nil, nil
 	}
-	sort.Slice(uids, func(i, j int) bool { return uids[i] < uids[j] })
+	slices.Sort(uids)
 	if len(uids) > MaxPerPoll {
 		uids = uids[:MaxPerPoll]
 	}
@@ -419,8 +419,8 @@ func (c *imapConn) run(args ...any) ([]resp, error) {
 		if err != nil {
 			return nil, fmt.Errorf("imap %s: %w", verb, err)
 		}
-		if strings.HasPrefix(r.line, tag+" ") {
-			status := strings.TrimPrefix(r.line, tag+" ")
+		if after, ok := strings.CutPrefix(r.line, tag+" "); ok {
+			status := after
 			if strings.HasPrefix(strings.ToUpper(status), "OK") {
 				return untagged, nil
 			}

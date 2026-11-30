@@ -68,7 +68,6 @@ export function minutesOf(e: Pick<EntryLike, 'started_at' | 'ended_at'>, now: nu
  */
 export function entryDay(startedAt: number, zone?: string, dayStart = currentDayStart()): string {
   if (!zone) return logicalDay(startedAt, dayStart)
-  // The rule of stats.ts dayInZone, kept here so the two modules do not import each other.
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(startedAt)).map((p) => [p.type, p.value]))
   const iso = `${parts.year}-${parts.month}-${parts.day}`

@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/notify"
@@ -168,7 +169,7 @@ func (s *Service) emitUnblocked(ctx context.Context, author string, at int64, ch
 			continue
 		}
 		fc, ok := c.Fields["completed_at"]
-		if !ok || !isNullRaw(fc.From) || isNullRaw(fc.To) {
+		if !ok || !IsNull(fc.From) || IsNull(fc.To) {
 			continue
 		}
 		completed[c.ScopeID] = append(completed[c.ScopeID], c.EntityID)
@@ -196,7 +197,7 @@ func (s *Service) emitUnblocked(ctx context.Context, author string, at int64, ch
 						break
 					}
 				}
-				assignee := idValue(json.RawMessage(s.rawField(ctx, scope, "task", task, "assignee_id")))
+				assignee := StringOf(json.RawMessage(s.rawField(ctx, scope, "task", task, "assignee_id")))
 				if !ready || assignee == "" || assignee == author {
 					continue
 				}
@@ -251,19 +252,10 @@ func (s *Service) isOpenTask(ctx context.Context, scope, id string) bool {
 	if s.rawField(ctx, scope, "task", id, "title") == "" && s.rawField(ctx, scope, "task", id, "created_at") == "" {
 		return false
 	}
-	return isNullRaw(json.RawMessage(s.rawField(ctx, scope, "task", id, "completed_at"))) &&
-		isNullRaw(json.RawMessage(s.rawField(ctx, scope, "task", id, "deleted_at")))
-}
-
-func isNullRaw(v json.RawMessage) bool {
-	return len(v) == 0 || string(v) == "null"
+	return IsNull(json.RawMessage(s.rawField(ctx, scope, "task", id, "completed_at"))) &&
+		IsNull(json.RawMessage(s.rawField(ctx, scope, "task", id, "deleted_at")))
 }
 
 func containsID(list []string, id string) bool {
-	for _, x := range list {
-		if x == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, id)
 }

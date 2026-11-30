@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -142,9 +143,7 @@ func (e *ToolError) Error() string {
 // Payload is the structured form of a coded ToolError.
 func (e *ToolError) Payload() map[string]any {
 	out := map[string]any{"error": e.Code, "message": e.Message}
-	for k, v := range e.Data {
-		out[k] = v
-	}
+	maps.Copy(out, e.Data)
 	return out
 }
 

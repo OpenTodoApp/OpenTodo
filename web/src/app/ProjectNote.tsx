@@ -8,14 +8,13 @@
 import { resettable } from '../lib/moduleState'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Icon, IconButton, useMediaQuery } from '../ui'
+import { Button, Icon, IconButton, useMediaQuery, Kbd } from '../ui'
 import { setProjectNoteFolded, useMembership, useProjectNoteFolded } from '../lib/localData'
 import { canEditProjectNote, roleOf } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import type { Project } from '../lib/types'
 import { Markdown } from './Markdown'
 import { useShortcutScope } from './shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { t } from '../lib/i18n'
 import { OUTLINE_MIN } from '../lib/noteOutline'
 import type { OutlineEntry } from './editor/NoteOutline'
@@ -110,7 +109,7 @@ export function ProjectNote({ project, phone = false }: { project: Project; phon
     return (
       <div className="mb-3" data-project-note="empty">
         <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-7 items-center gap-1.5 rounded-control px-1.5 py-1 text-meta text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised">
-          <Icon name="pencil" size="xs" />{t('Add a note')} <Kbd k={keysOf('project.note')} only className="ms-1" />
+          <Icon name="pencil" size="xs" />{t('Add a note')} <Kbd hint k={keysOf('project.note')} only className="ms-1" />
         </button>
       </div>
     )

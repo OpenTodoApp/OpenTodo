@@ -2,6 +2,7 @@ import { Dialog } from '../ui'
 import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_LINK_URL, setReauthHandler } from '../lib/api'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { rememberForResume, resumePage } from './reauthResume'
 
 // Step-up re-authentication (OpenSpec `mfa-totp`). Sensitive actions answer
@@ -97,8 +98,7 @@ export function ReauthHost() {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<'password' | 'code'>('password')
   const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: reauthMessage })
   const [provider, setProvider] = useState<string | undefined>(undefined)
   const resolver = useRef<((ok: boolean) => void) | null>(null)
 
@@ -109,7 +109,7 @@ export function ReauthHost() {
     setOpen(true)
     // Best effort: without the status the dialog offers password and code only.
     api.authStatus().then((st) => setProvider(st.oidc?.enabled ? st.oidc.displayName || 'SSO' : undefined), () => setProvider(undefined))
-  })), [])
+  })), [setError])
 
   function finish(ok: boolean) {
     setOpen(false)
@@ -118,18 +118,10 @@ export function ReauthHost() {
     resolver.current = null
   }
 
-  async function submit() {
-    setBusy(true)
-    setError(null)
-    try {
-      await api.reauth(mode === 'password' ? { password: value } : { code: value })
-      finish(true)
-    } catch (err) {
-      setError(reauthMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const submit = () => run(async () => {
+    await api.reauth(mode === 'password' ? { password: value } : { code: value })
+    finish(true)
+  })
 
   if (!open) return null
   return (

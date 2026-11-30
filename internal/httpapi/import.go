@@ -49,8 +49,7 @@ func (s *Server) readImport(w http.ResponseWriter, r *http.Request) ([]byte, imp
 			break
 		}
 		if err != nil {
-			var mbe *http.MaxBytesError
-			if errors.As(err, &mbe) {
+			if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 				tooLarge()
 			} else {
 				writeError(w, http.StatusBadRequest, "bad_request", "malformed multipart body: "+err.Error())
@@ -65,8 +64,7 @@ func (s *Server) readImport(w http.ResponseWriter, r *http.Request) ([]byte, imp
 				return nil, opts, false
 			}
 			if err != nil {
-				var mbe *http.MaxBytesError
-				if errors.As(err, &mbe) {
+				if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 					tooLarge()
 				} else {
 					writeError(w, http.StatusBadRequest, "bad_request", "cannot read the file: "+err.Error())

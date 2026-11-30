@@ -13,7 +13,7 @@ func TestFeedSpan(t *testing.T) {
 	now := time.Date(2026, 10, 31, 9, 0, 0, 0, time.UTC)
 	tasks := []FeedTask{
 		{ID: "t-trip", Title: "Lisbon trip", Date: "2026-11-05", Start: "2026-11-03"},
-		{ID: "t-conf", Title: "Conference", Date: "2026-11-12", Time: sp("17:00"), TZ: sp("Europe/Berlin"), Start: "2026-11-10"},
+		{ID: "t-conf", Title: "Conference", Date: "2026-11-12", Time: new("17:00"), TZ: new("Europe/Berlin"), Start: "2026-11-10"},
 		{ID: "t-away", Title: "Weekend away", Date: "2026-11-09", Start: "2026-11-08", RRULE: "FREQ=WEEKLY;BYDAY=SU"},
 		{ID: "t-month", Title: "Retreat", Date: "2026-11-15", Start: "2026-11-14", RDates: []string{"2026-12-14", "2027-01-14"}},
 	}

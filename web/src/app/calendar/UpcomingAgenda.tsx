@@ -24,19 +24,19 @@ export const UPCOMING_EVENT_DAYS = 92
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/
 
 /** When Upcoming's last fetch failed on this device: no new attempt for STALE_MS. */
-let lastMiss = 0
+let lastMiss = -Infinity
 
 /** Tests start without a remembered failure. */
 export function resetUpcomingAgendaFetch(): void {
-  lastMiss = 0
+  lastMiss = -Infinity
 }
 resettable('upcomingAgenda', resetUpcomingAgendaFetch)
 
 async function askForUpcoming(range: DayRange): Promise<void> {
-  if (Date.now() - lastMiss < STALE_MS) return
+  if (performance.now() - lastMiss < STALE_MS) return
   const win = await cachedWindow()
   if (covers(win, range) && Date.now() - win!.fetchedAt < STALE_MS) return
-  if (!(await refreshEvents(range))) lastMiss = Date.now()
+  if (!(await refreshEvents(range))) lastMiss = performance.now()
 }
 
 /** The days Upcoming shows events for: the day after today through the last listed day, at most UPCOMING_EVENT_DAYS ahead. */

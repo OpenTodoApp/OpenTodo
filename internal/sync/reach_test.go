@@ -16,7 +16,7 @@ func TestReachLimitsReadsAndWrites(t *testing.T) {
 	if _, err := s.db.Exec(`INSERT INTO users(id,email,name,password_hash,created_at) VALUES('u1','u1@example.com','u1','h',1)`); err != nil {
 		t.Fatal(err)
 	}
-	work, err := s.CreateWorkspace(ctx, "u1", WorkspaceInput{Name: strp("Work")})
+	work, err := s.CreateWorkspace(ctx, "u1", WorkspaceInput{Name: new("Work")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestReachLimitsReadsAndWrites(t *testing.T) {
 		}
 		out := map[string]bool{}
 		for _, e := range list {
-			out[e.str("id")] = true
+			out[e.String("id")] = true
 		}
 		return out
 	}

@@ -227,14 +227,14 @@ func taskEvent(cal *caldav.Component, zones map[string]bool, t FeedTask, opts Fe
 		ev.Props = append(ev.Props, caldav.Prop{Name: "RDATE", Params: []caldav.Param{{Name: "VALUE", Values: []string{"DATE"}}}, Value: strings.Join(dates, ",")})
 	}
 	if len(t.Labels) > 0 && !opts.Encrypted {
-		esc := ""
+		var esc strings.Builder
 		for i, l := range t.Labels {
 			if i > 0 {
-				esc += ","
+				esc.WriteString(",")
 			}
-			esc += caldav.EscapeText(l)
+			esc.WriteString(caldav.EscapeText(l))
 		}
-		add(ev, "CATEGORIES", esc)
+		add(ev, "CATEGORIES", esc.String())
 	}
 	if t.Priority > 0 {
 		add(ev, "X-OPENTODO-PRIORITY", strconv.Itoa(t.Priority))

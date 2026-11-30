@@ -164,7 +164,7 @@ func lookupAt[T any](tokens []token, i int, m map[string]T) (int, T, bool) {
 }
 
 func weekdayAt(tokens []token, i int, v *Vocab) int {
-	for wd := 0; wd < 7; wd++ {
+	for wd := range 7 {
 		if phraseAt(tokens, i, v.Weekdays[wd]) > 0 {
 			if guardedAt(tokens, i, v) {
 				return -1
@@ -220,7 +220,7 @@ func guardedAt(tokens []token, i int, v *Vocab) bool {
 }
 
 func monthAt(tokens []token, i int, v *Vocab, allowAbbr bool) int {
-	for m := 0; m < 12; m++ {
+	for m := range 12 {
 		if phraseAt(tokens, i, v.Months[m].Names) > 0 {
 			return m + 1
 		}

@@ -1,5 +1,7 @@
 package agenttools
 
+import "slices"
+
 import "fmt"
 
 // Built-in assistant skills (OpenSpec change assistant-skills, design D1, D6):
@@ -251,12 +253,7 @@ func SkillByID(id string) (Skill, bool) {
 
 // Allows reports whether the skill may use the named tool.
 func (s Skill) Allows(tool string) bool {
-	for _, t := range s.Tools {
-		if t == tool {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(s.Tools, tool)
 }
 
 // SlotDayNote is find-slot's working day (assistant-in-context): the hours

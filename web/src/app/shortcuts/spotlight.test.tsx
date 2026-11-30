@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { click, flush, render, waitFor } from '../../ui/test-utils'
 import { installShortcutDispatcher, isPrefixPending, registerShortcutScope, resetShortcutScopes } from './dispatch'
-import { Keys } from './Kbd'
+import { Keys } from '../../ui'
 import { Spotlight, SPOTLIGHT_DELAY_MS } from './Spotlight'
 
 async function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body) {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -764,21 +765,12 @@ func (s *Service) TrustedDeviceValid(ctx context.Context, userID, secret string)
 
 // ListTrustedDevices returns the unexpired remembered browsers of an account.
 func (s *Service) ListTrustedDevices(ctx context.Context, userID string) ([]TrustedDevice, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,user_agent,created_at,expires_at,last_used_at FROM trusted_devices WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
-		userID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []TrustedDevice{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []TrustedDevice{}, func(row store.Scanner) (TrustedDevice, error) {
 		var d TrustedDevice
-		if err := rows.Scan(&d.ID, &d.UserAgent, &d.CreatedAt, &d.ExpiresAt, &d.LastUsedAt); err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+		err := row.Scan(&d.ID, &d.UserAgent, &d.CreatedAt, &d.ExpiresAt, &d.LastUsedAt)
+		return d, err
+	}, "SELECT id,user_agent,created_at,expires_at,last_used_at FROM trusted_devices WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
+		userID, s.clock().UnixMilli())
 }
 
 // DeleteTrustedDevice forgets one remembered browser of the account.

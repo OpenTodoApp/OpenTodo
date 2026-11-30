@@ -161,7 +161,7 @@ func TestCalendarConnectionLimitsAndFreshness(t *testing.T) {
 	e, srv := calsyncEnv(t)
 	calsyncOn(t, e)
 	uid := userIDOf(t, e)
-	for i := 0; i < calsync.MaxConnections; i++ {
+	for range calsync.MaxConnections {
 		if _, err := srv.calsync.Store.Create(context.Background(), &calsync.Connection{UserID: uid, Provider: calsync.ProviderCalDAV, ServerURL: "https://x.example"}); err != nil {
 			t.Fatal(err)
 		}

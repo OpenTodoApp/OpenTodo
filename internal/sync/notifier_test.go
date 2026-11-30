@@ -74,7 +74,7 @@ func TestNotifierCoalescesSlowSubscriber(t *testing.T) {
 func TestNotifierEvictsOldestOverCap(t *testing.T) {
 	n := NewNotifier()
 	subs := make([]*Subscription, 0, MaxStreamsPerUser+1)
-	for i := 0; i < MaxStreamsPerUser; i++ {
+	for range MaxStreamsPerUser {
 		subs = append(subs, n.Subscribe("u1", "d"))
 	}
 	if got := n.Count("u1"); got != MaxStreamsPerUser {

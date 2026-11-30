@@ -31,7 +31,7 @@ func (s *Service) NotePageData(ctx context.Context, publisherID, noteID string) 
 		return np, false, err
 	}
 	np.Note = note
-	ps, ok, err := s.pageScope(ctx, publisherID, idValue(note["project_id"]))
+	ps, ok, err := s.pageScope(ctx, publisherID, StringOf(note["project_id"]))
 	if err != nil || !ok {
 		return np, false, err
 	}
@@ -47,12 +47,12 @@ func (s *Service) NotePageData(ctx context.Context, publisherID, noteID string) 
 		return np, false, err
 	}
 	for _, a := range list {
-		if !a.deleted() && idValue(a["note_id"]) == noteID {
+		if !a.deleted() && StringOf(a["note_id"]) == noteID {
 			np.Attachments = append(np.Attachments, a)
 		}
 	}
 	sort.SliceStable(np.Attachments, func(i, j int) bool {
-		return np.Attachments[i].number("created_at") < np.Attachments[j].number("created_at")
+		return np.Attachments[i].Number("created_at") < np.Attachments[j].Number("created_at")
 	})
 	return np, true, nil
 }

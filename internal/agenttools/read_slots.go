@@ -94,11 +94,11 @@ func (r *Registry) slotsOut(ctx context.Context, userID, from, to string) ([]slo
 	}
 	out := []slotOut{}
 	for _, e := range rows {
-		date := rawStr(e, "date")
+		date := e.String("date")
 		if date == "" || (from != "" && date < from) || (to != "" && date > to) {
 			continue
 		}
-		s := slotOut{ID: rawStr(e, "id"), Untrusted: slotText{Title: slotTitle(e)}, Date: date, Start: rawStr(e, "start"), Color: rawStr(e, "color"), Tasks: []slotTaskOut{}}
+		s := slotOut{ID: e.String("id"), Untrusted: slotText{Title: slotTitle(e)}, Date: date, Start: e.String("start"), Color: e.String("color"), Tasks: []slotTaskOut{}}
 		_ = json.Unmarshal(e["minutes"], &s.Minutes)
 		var ids []string
 		_ = json.Unmarshal(e["task_ids"], &ids)
@@ -108,7 +108,7 @@ func (r *Registry) slotsOut(ctx context.Context, userID, from, to string) ([]slo
 			if err != nil {
 				return nil, err
 			}
-			if t == nil || t.Deleted() || keptAway[rawStr(t, "project_id")] {
+			if t == nil || t.Deleted() || keptAway[t.String("project_id")] {
 				continue
 			}
 			var due struct {

@@ -13,6 +13,7 @@ import { isRecordOf, recordDate } from './recurring'
 import type { HabitTally, Task, UserPrefs } from './types'
 import type { TaskChange } from './taskDelta'
 import { t } from './i18n'
+import { daysInMonth } from './dates'
 
 export type DayState = 'blank' | 'done' | 'tiny' | 'partial' | 'skipped' | 'missed' | 'rest' | 'pending' | 'upcoming'
 
@@ -114,10 +115,6 @@ function civil(z: number): [number, number, number] {
   return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]
 }
 
-function monthLen(y: number, m: number): number {
-  return new Date(Date.UTC(y, m, 0)).getUTCDate()
-}
-
 /** ISO weekday, 1 = Monday … 7 = Sunday. */
 function isoWeekday(z: number): number {
   return ((((z % 7) + 7 + 3) % 7) + 1)
@@ -155,14 +152,14 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
       if (rule.interval > 1 && !dueDate) return false
       return weeklyInPhase(rule, dueDate ? dayOf(dueDate) : z, z)
     case 'monthDay':
-      return d === Math.min(rule.monthDay, monthLen(y, m))
+      return d === Math.min(rule.monthDay, daysInMonth(y, m))
     case 'lastDay':
-      return d === monthLen(y, m)
+      return d === daysInMonth(y, m)
     case 'workday': {
       if (isoWeekday(z) > 5) return false
       if (rule.ordinal < 0) {
         // No weekday follows z in its month.
-        for (let k = d + 1; k <= monthLen(y, m); k++) if (isoWeekday(z + k - d) <= 5) return false
+        for (let k = d + 1; k <= daysInMonth(y, m); k++) if (isoWeekday(z + k - d) <= 5) return false
         return true
       }
       let n = 0
@@ -171,7 +168,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
     }
     case 'nthWeekday': {
       if (isoWeekday(z) !== rule.weekday || (rule.month && m !== rule.month)) return false
-      if (rule.ordinal < 0) return d + 7 > monthLen(y, m)
+      if (rule.ordinal < 0) return d + 7 > daysInMonth(y, m)
       return Math.ceil(d / 7) === rule.ordinal
     }
     case 'interval': {
@@ -184,7 +181,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
       const [ay, am, ad] = civil(a)
       const months = (y * 12 + m) - (ay * 12 + am)
       const step = rule.unit === 'year' ? 12 * rule.interval : rule.interval
-      return months % step === 0 && d === Math.min(ad, monthLen(y, m))
+      return months % step === 0 && d === Math.min(ad, daysInMonth(y, m))
     }
   }
 }
@@ -253,7 +250,7 @@ export function periodEnd(date: string, period: TargetPeriod, weekStart = 1): st
   const start = periodStart(date, period, weekStart)
   if (period === 'week') return isoOf(dayOf(start) + 6)
   const [y, m] = start.split('-').map(Number)
-  return `${start.slice(0, 8)}${String(monthLen(y, m)).padStart(2, '0')}`
+  return `${start.slice(0, 8)}${String(daysInMonth(y, m)).padStart(2, '0')}`
 }
 
 /** Whether the habit's schedule (one series, or the pieces of a split lineage) has a date. */
@@ -332,24 +329,6 @@ function firstDay(dueDate: string, records: Map<string, unknown>): string {
 /** A record proves its day was scheduled, even when the rule changed since. */
 function isScheduled(sched: Schedule, records: Map<string, unknown>, date: string): boolean {
   return records.has(date) || sched(date)
-}
-
-/**
- * The latest scheduled date strictly before `before`, or null when the habit's
- * history (from its first record) has none.
- * @internal
- */
-export function previousScheduled(rule: Rule, dueDate: string, before: string, records: Map<string, unknown>): string | null {
-  return previousIn((d) => scheduled(rule, dueDate, d), dueDate, before, records)
-}
-
-function previousIn(sched: Schedule, dueDate: string, before: string, records: Map<string, unknown>): string | null {
-  const first = dayOf(firstDay(dueDate, records))
-  for (let z = dayOf(before) - 1; z >= first; z--) {
-    const date = isoOf(z)
-    if (isScheduled(sched, records, date)) return date
-  }
-  return null
 }
 
 /** Scheduled dates from the first record up to, not including, the current occurrence, oldest first. */
@@ -565,7 +544,7 @@ export function streakLabel(stats: HabitStats): string {
  */
 export function monthGrid(series: Task, tasks: Iterable<Task>, year: number, month: number, today: string, opts?: HabitOptions): DayCell[] {
   const prefix = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-`
-  return habitDays(series, tasks, `${prefix}01`, prefix + String(monthLen(year, month)).padStart(2, '0'), today, opts)
+  return habitDays(series, tasks, `${prefix}01`, prefix + String(daysInMonth(year, month)).padStart(2, '0'), today, opts)
 }
 
 /** The days from `from` to `to` (inclusive) with their state, as in monthGrid: the thread's seven days (habits-home D8). */

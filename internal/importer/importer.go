@@ -569,10 +569,8 @@ func oneOf(v *string, name string, allowed ...string) error {
 		*v = allowed[0]
 		return nil
 	}
-	for _, a := range allowed {
-		if *v == a {
-			return nil
-		}
+	if slices.Contains(allowed, *v) {
+		return nil
 	}
 	return &OptionError{fmt.Sprintf("%s: must be one of %s", name, strings.Join(allowed, ", "))}
 }

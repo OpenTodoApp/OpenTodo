@@ -71,14 +71,14 @@ func TestOwnExportComments(t *testing.T) {
 	}
 	got := map[string]opsync.Entity{}
 	for _, c := range h.list("comment", true) {
-		got[str(c, "id")] = c
+		got[c.String("id")] = c
 	}
 	if len(got) != 4 || got["c-bob"] != nil || got["c-guest"] != nil {
 		t.Fatalf("comments = %v", got)
 	}
 	c1 := got["c1"]
 	// Only u1's reactions come back; mentions are filtered at receipt (a personal task keeps none).
-	if str(c1, "author_id") != "u1" || str(c1, "body") != "Ask @Bob" || string(c1["edited_at"]) != "12" || string(c1["created_at"]) != "11" ||
+	if c1.String("author_id") != "u1" || c1.String("body") != "Ask @Bob" || string(c1["edited_at"]) != "12" || string(c1["created_at"]) != "11" ||
 		string(c1["mentions"]) != "[]" || !jsonEqual(c1["reactions.u1"], json.RawMessage(`["thumbs_up","eyes"]`)) || c1["reactions.u-bob"] != nil {
 		t.Fatalf("c1 = %v", c1)
 	}
@@ -86,7 +86,7 @@ func TestOwnExportComments(t *testing.T) {
 	if !opsync.IsNull(got["c2"]["parent_id"]) {
 		t.Fatalf("c2 parent = %s", got["c2"]["parent_id"])
 	}
-	if str(got["c3"], "parent_id") != "c1" || got["c3"]["reactions.u-bob"] != nil {
+	if got["c3"].String("parent_id") != "c1" || got["c3"]["reactions.u-bob"] != nil {
 		t.Fatalf("c3 = %v", got["c3"])
 	}
 	if !got["c4"].Deleted() {
@@ -95,9 +95,9 @@ func TestOwnExportComments(t *testing.T) {
 	// An attachment keeps its comment only for an own comment of the same task.
 	atts := map[string]opsync.Entity{}
 	for _, a := range h.list("attachment", false) {
-		atts[str(a, "id")] = a
+		atts[a.String("id")] = a
 	}
-	if str(atts["a-own"], "comment_id") != "c1" || !opsync.IsNull(atts["a-bob"]["comment_id"]) || !opsync.IsNull(atts["a-other-task"]["comment_id"]) {
+	if atts["a-own"].String("comment_id") != "c1" || !opsync.IsNull(atts["a-bob"]["comment_id"]) || !opsync.IsNull(atts["a-other-task"]["comment_id"]) {
 		t.Fatalf("attachments = %v", atts)
 	}
 	if n := h.count(`SELECT COUNT(*) FROM ops WHERE entity = 'comment' AND entity_id IN ('c-bob', 'c-guest', 'c-orphan')`); n != 0 {
@@ -161,7 +161,7 @@ func TestOwnExportGuestReplies(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	list := h.list("comment", false)
-	if len(list) != 1 || str(list[0], "id") != "g-kept" || str(list[0], "guest_name") != "Ann" || str(list[0], "page_id") != "pg1" {
+	if len(list) != 1 || list[0].String("id") != "g-kept" || list[0].String("guest_name") != "Ann" || list[0].String("page_id") != "pg1" {
 		t.Fatalf("comments = %v", list)
 	}
 	// Unpublished since: the reply the account has is reported as existing.
@@ -210,7 +210,7 @@ func TestOwnExportCommentCap(t *testing.T) {
 	for _, c := range plan.changes {
 		if c.id == "r" {
 			found = true
-			if str(opsync.Entity{"p": c.value("parent_id")}, "p") != fmt.Sprintf("c%d", MaxComments) {
+			if opsync.StringOf(c.value("parent_id")) != fmt.Sprintf("c%d", MaxComments) {
 				t.Fatalf("reply parent = %s", c.value("parent_id"))
 			}
 		}
@@ -253,11 +253,11 @@ func TestOwnExportCommentsSharedProject(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	list := h.list("comment", false)
-	if len(list) != 1 || str(list[0], "id") != "cs1" || string(list[0]["mentions"]) != `["u-bob"]` {
+	if len(list) != 1 || list[0].String("id") != "cs1" || string(list[0]["mentions"]) != `["u-bob"]` {
 		t.Fatalf("comments = %v", list)
 	}
 	// The owner sees it in the project too.
-	if c, err := h.sync.Get(ctx, "u-owner", "comment", "cs1"); err != nil || c == nil || str(c, "author_id") != "u1" {
+	if c, err := h.sync.Get(ctx, "u-owner", "comment", "cs1"); err != nil || c == nil || c.String("author_id") != "u1" {
 		t.Fatalf("owner's view = %v %v", c, err)
 	}
 }

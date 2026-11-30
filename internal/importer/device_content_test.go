@@ -152,7 +152,7 @@ func TestDeviceContentStoresNoPlaintext(t *testing.T) {
 	}
 	// The structure arrived: projects, sections and labels keep their links.
 	task := byID(h.list(KindTask, false))["507cacc3-af8f-4efd-ba15-62cdb90a1626"]
-	if str(task, "project_id") != "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c" || str(task, "title") != "" {
+	if task.String("project_id") != "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c" || task.String("title") != "" {
 		t.Errorf("task %v", task)
 	}
 	items, err := h.svc.Items(context.Background(), h.uid, job.ID)
@@ -218,7 +218,7 @@ func TestDeviceContentEverySchemaField(t *testing.T) {
 func byID(list []opsync.Entity) map[string]opsync.Entity {
 	out := map[string]opsync.Entity{}
 	for _, e := range list {
-		out[str(e, "id")] = e
+		out[e.String("id")] = e
 	}
 	return out
 }
@@ -235,7 +235,7 @@ func TestDeviceContentKeepsEnvelopesAndNumbers(t *testing.T) {
 		t.Fatalf("job %+v", job)
 	}
 	task := byID(h.list(KindTask, false))["t1"]
-	if str(task, "title") != env || string(task["fields.f1"]) != "3" || task["fields.f2"] != nil || str(task, "description") != "" || string(task["priority"]) != "2" {
+	if task.String("title") != env || string(task["fields.f1"]) != "3" || task["fields.f2"] != nil || task.String("description") != "" || string(task["priority"]) != "2" {
 		t.Errorf("task %v", task)
 	}
 	if o := task["origin"]; o != nil && string(o) != "null" {
@@ -252,8 +252,7 @@ func TestDeviceContentKeepsEnvelopesAndNumbers(t *testing.T) {
 func TestDeviceContentNeedsOwnFormat(t *testing.T) {
 	h := newHarness(t)
 	_, err := h.svc.Start(context.Background(), h.uid, []byte("title\nSecret\n"), Options{Content: ContentDevice})
-	var oe *OptionError
-	if !errors.As(err, &oe) {
+	if _, ok := errors.AsType[*OptionError](err); !ok {
 		t.Fatalf("err %v, want an option error", err)
 	}
 	if h.count(`SELECT COUNT(*) FROM import_jobs`) != 0 {

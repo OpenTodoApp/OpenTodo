@@ -2,22 +2,32 @@
 // Enter in the filter query moves focus to the results, also when it is pressed
 // before the view has read the tasks (the e2e saved-views check on a slow runner).
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDatabase } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
-import type { Task } from '../lib/types'
 import { key, render, type, waitFor } from '../ui/test-utils'
 import { FilterView } from './FilterView'
 
-// The first read of the tasks waits for `release`, like a slow device.
-const gate = vi.hoisted(() => ({ release: () => {}, held: true }))
-vi.mock('../lib/trash', async (load) => {
-  const real = await load<typeof import('../lib/trash')>()
+// The view's tasks read as not loaded until `release`, like a slow device.
+const gate = vi.hoisted(() => {
+  const listeners = new Set<() => void>()
+  return {
+    held: true,
+    listeners,
+    release() { this.held = false; for (const l of [...listeners]) l() },
+  }
+})
+vi.mock('../lib/liveTasks', async (load) => {
+  const real = await load<typeof import('../lib/liveTasks')>()
+  const { useSyncExternalStore } = await import('react')
+  const subscribe = (fn: () => void) => { gate.listeners.add(fn); return () => { gate.listeners.delete(fn) } }
   return {
     ...real,
-    visibleTasks: async (): Promise<Task[]> => {
-      if (gate.held) await new Promise<void>((r) => { gate.release = () => { gate.held = false; r() } })
-      return real.visibleTasks()
+    useLiveTasks: () => {
+      const held = useSyncExternalStore(subscribe, () => gate.held)
+      const tasks = real.useLiveTasks()
+      return held ? undefined : tasks
     },
   }
 })
@@ -30,13 +40,14 @@ beforeEach(() => {
 })
 
 describe('filter query Enter', () => {
-  it('focuses the results once the tasks arrive', async () => {
+  it('pressed before the tasks arrive, focuses the results once they do', async () => {
     await createTask({ title: 'Plan sprint', priority: 1 })
     const r = await render(<FilterView />)
     const input = r.container.querySelector('input[aria-label="Filter query"]') as HTMLInputElement
     await type(input, 'p1')
     await key(input, 'Enter')
-    gate.release()
+    expect(r.container.textContent).not.toContain('Plan sprint')
+    await act(async () => gate.release())
     await waitFor(() => r.container.textContent?.includes('Plan sprint') ?? false, 'the result')
     await waitFor(() => document.activeElement?.getAttribute('aria-label') === 'Filter results', 'focus on the results')
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Filter results')

@@ -4,6 +4,7 @@
 // control inside the viewport, no two controls overlap, the page never scrolls sideways
 // and the tab bar's names are whole. The root scale is the one src/lib/textSize.ts writes.
 import { expect, test, type Page } from '@playwright/test'
+import { storyPath } from './serve.mjs'
 
 const WIDTH = 360
 const LARGEST = 1.5
@@ -16,12 +17,18 @@ const STORIES = [
 
 async function open(page: Page, id: string, ready: string) {
   await page.setViewportSize({ width: WIDTH, height: 740 })
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`)
+  await page.goto(storyPath(id, 'theme:light'))
   await page.locator(ready).first().waitFor()
   // After the story's decorators have set up the root, as the app's hook does after start.
   await page.evaluate((s) => { document.documentElement.style.setProperty('--ot-text-scale', String(s)) }, LARGEST)
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
   await page.evaluate(() => document.fonts.ready)
+  // Measure the settled layout: the new scale starts transitions sized in rem (the tab bar's
+  // end inset, beside the add button, eases to its new place), and a box read mid-way
+  // overlaps its neighbour. Finite animations only; a pulse that loops never ends.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+    .map((a) => a.finished.catch(() => {}))))
 }
 
 /** Every visible control: its box and a name for the failure message. */

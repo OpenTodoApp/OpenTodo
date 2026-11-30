@@ -66,7 +66,7 @@ func TestAgentPlanningFieldsWriteAndRead(t *testing.T) {
 
 	// Park five tasks in Someday in one call; the Someday view lists them.
 	var five []any
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		id := e.newTask(map[string]any{"title": "Idea", "due": map[string]any{"date": "2026-11-09"}})
 		five = append(five, map[string]any{"id": id, "start": "someday"})
 	}

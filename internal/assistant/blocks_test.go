@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -31,12 +32,7 @@ func offered(p *scripted) []string {
 }
 
 func has(list []string, name string) bool {
-	for _, n := range list {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, name)
 }
 
 func result(t *testing.T, r ToolResult) map[string]any {
@@ -243,7 +239,7 @@ func mustJSON(v any) json.RawMessage {
 func TestDisplayBlockLimit(t *testing.T) {
 	f := newFixture(t)
 	var calls []ToolCall
-	for i := 0; i < MaxBlocks+1; i++ {
+	for range MaxBlocks + 1 {
 		calls = append(calls, call("c", "show_calendar", map[string]any{"date": "2026-10-12", "span": "day"}))
 	}
 	var blocks []Block

@@ -8,11 +8,7 @@ import (
 // TestMigrationAuditLog checks the audit_events table and the shared settings
 // table (with its agreed shape) after migrating.
 func TestMigrationAuditLog(t *testing.T) {
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	ctx := context.Background()
 	var version int
 	if err := db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {

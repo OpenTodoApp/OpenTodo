@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Trash and history (OpenSpec change `trash-and-history`).
@@ -614,24 +616,14 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 	for _, t := range tasks {
 		// A reminder belongs to the purged task unless its own scope holds
 		// another task with that id (a copy that predates entity-id-ownership).
-		rows, err := tx.QueryContext(ctx, `SELECT r.scope_id, r.entity_id FROM scope_fields r WHERE r.entity = 'reminder' AND r.field = 'task_id' AND r.value = ?
+		rs, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (purgeTarget, error) {
+			r := purgeTarget{entity: "reminder"}
+			err := row.Scan(&r.scope, &r.id)
+			return r, err
+		}, `SELECT r.scope_id, r.entity_id FROM scope_fields r WHERE r.entity = 'reminder' AND r.field = 'task_id' AND r.value = ?
 			AND (r.scope_id = ? OR NOT EXISTS (SELECT 1 FROM scope_fields o WHERE o.scope_id = r.scope_id AND o.entity = 'task' AND o.entity_id = ?))`,
 			QuoteJSON(t.id), t.scope, t.id)
 		if err != nil {
-			return nil, err
-		}
-		var rs []purgeTarget
-		for rows.Next() {
-			var r purgeTarget
-			if err := rows.Scan(&r.scope, &r.id); err != nil {
-				rows.Close()
-				return nil, err
-			}
-			r.entity = "reminder"
-			rs = append(rs, r)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return nil, err
 		}
 		for _, r := range rs {
@@ -688,39 +680,13 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 
 // scopesHolding lists the scopes that hold fields of one entity.
 func scopesHolding(ctx context.Context, q querier, entity, id string) ([]string, error) {
-	rows, err := q.QueryContext(ctx, `SELECT DISTINCT scope_id FROM scope_fields WHERE entity = ? AND entity_id = ? ORDER BY scope_id`, entity, id)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var sc string
-		if err := rows.Scan(&sc); err != nil {
-			return nil, err
-		}
-		out = append(out, sc)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT DISTINCT scope_id FROM scope_fields WHERE entity = ? AND entity_id = ? ORDER BY scope_id`, entity, id)
 }
 
 // commentIDsOf lists the comments of a task inside a scope.
 func commentIDsOf(ctx context.Context, q querier, scope, taskID string) ([]string, error) {
-	rows, err := q.QueryContext(ctx, `SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'comment' AND field = 'task_id' AND value = ? ORDER BY entity_id`,
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'comment' AND field = 'task_id' AND value = ? ORDER BY entity_id`,
 		scope, QuoteJSON(taskID))
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
-			return nil, err
-		}
-		out = append(out, s)
-	}
-	return out, rows.Err()
 }
 
 // taskIDsWhere lists the tasks of a scope whose reference field (project_id or
@@ -736,41 +702,19 @@ func childIDsWhere(ctx context.Context, q querier, scope, entity, field, id stri
 	if deletedOnly {
 		query += ` AND EXISTS (SELECT 1 FROM scope_fields d WHERE d.scope_id = f.scope_id AND d.entity = f.entity AND d.entity_id = f.entity_id AND d.field = 'deleted_at' AND d.value != 'null')`
 	}
-	rows, err := q.QueryContext(ctx, query+` ORDER BY f.entity_id`, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
-			return nil, err
-		}
-		out = append(out, s)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, query+` ORDER BY f.entity_id`, args...)
 }
 
 // purgeOne removes one entity's ops, scope labels and fields inside a scope and
 // records its marker.
 func purgeOne(ctx context.Context, tx *sql.Tx, actor string, t purgeTarget, now int64) error {
-	rows, err := tx.QueryContext(ctx, `SELECT o.seq FROM ops o JOIN op_scopes s ON s.seq = o.seq
+	seqs, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (any, error) {
+		var seq int64
+		err := row.Scan(&seq)
+		return seq, err
+	}, `SELECT o.seq FROM ops o JOIN op_scopes s ON s.seq = o.seq
 		WHERE o.entity_id = ? AND o.entity = ? AND s.scope_id = ?`, t.id, t.entity, t.scope)
 	if err != nil {
-		return err
-	}
-	var seqs []any
-	for rows.Next() {
-		var seq int64
-		if err := rows.Scan(&seq); err != nil {
-			rows.Close()
-			return err
-		}
-		seqs = append(seqs, seq)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return err
 	}
 	for len(seqs) > 0 {

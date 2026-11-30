@@ -85,22 +85,14 @@ func (c *client) routines(ctx context.Context) ([]routineRow, error) {
 	return out, nil
 }
 
-// resolveRoutine finds a routine by id, unique id prefix or exact name.
+// resolveRoutine finds a routine by id, unique id prefix or exact name; an
+// ambiguous prefix reads as no routine too.
 func resolveRoutine(rows []routineRow, ref string) (*routineRow, error) {
-	plainRows := make([]ruleRow, len(rows))
-	for i, r := range rows {
-		plainRows[i] = ruleRow{ID: r.ID, Name: r.Name}
-	}
-	hit, err := resolveRule(plainRows, ref)
+	r, err := resolveRef(rows, ref, "routine", "ot routine list", func(r *routineRow) string { return r.ID }, func(r *routineRow) string { return r.Name }, false)
 	if err != nil {
 		return nil, usageErr("no routine %q (see `ot routine list`)", ref)
 	}
-	for i := range rows {
-		if rows[i].ID == hit.ID {
-			return &rows[i], nil
-		}
-	}
-	return nil, usageErr("no routine %q", ref)
+	return r, nil
 }
 
 // routineArgs parses a routine command without flags of its own; done is true
@@ -607,46 +599,23 @@ func routineWrite(a *App, ctx context.Context, g *globalFlags, verb string, args
 }
 
 func routineRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("routine rm", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "routine rm", args)
-	if err != nil {
-		return a.helpOr("routine", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot routine rm <id|name> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	rows, err := c.routines(ctx)
-	if err != nil {
-		return err
-	}
-	r, err := resolveRoutine(rows, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], r.ID, r.Name, "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete routine %q? What it already did stays.", r.Name))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/rules/"+r.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(r.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(r.ID), r.Name)
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "routine rm", help: "routine", usage: "ot routine rm <id|name> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			rows, err := c.routines(ctx)
+			if err != nil {
+				return nil, err
+			}
+			r, err := resolveRoutine(rows, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: r.ID, name: r.Name, path: "/rules/" + r.ID, raw: r.Raw,
+				prompt: fmt.Sprintf("Delete routine %q? What it already did stays.", r.Name)}, nil
+		}})
 }
 
 func routineUndo(a *App, ctx context.Context, g *globalFlags, args []string) error {

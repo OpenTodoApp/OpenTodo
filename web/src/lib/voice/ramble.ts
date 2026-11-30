@@ -236,14 +236,14 @@ export function startServerPieces(
     const rec = new Ctor(stream, type ? { mimeType: type } : undefined)
     recorder = rec
     const chunks: Blob[] = []
-    const startedAt = Date.now()
+    const startedAt = performance.now()
     let spoke = levels === null // without a meter every piece is sent
     let lastLoud = startedAt
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
     rec.onstop = () => {
       clearTimeout(cutTimer)
       const piece = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
-      if (piece.size && spoke && !failed) send(piece, (Date.now() - startedAt) / 1000)
+      if (piece.size && spoke && !failed) send(piece, (performance.now() - startedAt) / 1000)
       if (!stopped && !failed) record(type)
       else finish()
     }
@@ -253,7 +253,7 @@ export function startServerPieces(
       const meterOf = levels
       ticker = setInterval(() => {
         const v = meterOf.level()
-        const now = Date.now()
+        const now = performance.now()
         if (v !== null && v > timing.threshold) {
           spoke = true
           lastLoud = now
@@ -306,7 +306,7 @@ export interface Clock {
   clearInterval(id: ReturnType<typeof setInterval>): void
 }
 
-const realClock: Clock = { now: () => Date.now(), setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (id) => clearInterval(id) }
+const realClock: Clock = { now: () => performance.now(), setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (id) => clearInterval(id) }
 
 export const RAMBLE_MESSAGES = {
   get limit() { return t('Stopped at 5:00, the longest recording. The text so far is in the field.') },

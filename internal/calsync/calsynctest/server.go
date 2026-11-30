@@ -309,19 +309,20 @@ func (s *Server) principal(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) calProps(id string, c *Calendar) string {
-	comps := ""
+	var comps strings.Builder
 	for _, n := range c.Comps {
-		comps += `<c:comp name="` + n + `"/>`
+		comps.WriteString(`<c:comp name="` + n + `"/>`)
 	}
-	priv := `<d:privilege><d:read/></d:privilege>`
+	var priv strings.Builder
+	priv.WriteString(`<d:privilege><d:read/></d:privilege>`)
 	if !c.ReadOnly && c.Privileges == nil {
-		priv += `<d:privilege><d:write/></d:privilege>`
+		priv.WriteString(`<d:privilege><d:write/></d:privilege>`)
 	}
 	for _, p := range c.Privileges {
-		priv += `<d:privilege><d:` + p + `/></d:privilege>`
+		priv.WriteString(`<d:privilege><d:` + p + `/></d:privilege>`)
 	}
 	p := `<d:resourcetype><d:collection/><c:calendar/></d:resourcetype><d:displayname>` + caldav.Esc(c.Name) + `</d:displayname>` +
-		`<c:supported-calendar-component-set>` + comps + `</c:supported-calendar-component-set><d:current-user-privilege-set>` + priv + `</d:current-user-privilege-set>` +
+		`<c:supported-calendar-component-set>` + comps.String() + `</c:supported-calendar-component-set><d:current-user-privilege-set>` + priv.String() + `</d:current-user-privilege-set>` +
 		`<ic:calendar-color>` + c.Color + `</ic:calendar-color><cs:getctag>` + s.ctag(c) + `</cs:getctag>`
 	if c.TimeZone != "" {
 		p += `<c:calendar-timezone>BEGIN:VCALENDAR&#13;
@@ -352,7 +353,8 @@ func (s *Server) token(c *Calendar) string {
 }
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
-	inner := response(s.Prefix+"/calendars/me/", `<d:resourcetype><d:collection/></d:resourcetype>`)
+	var inner strings.Builder
+	inner.WriteString(response(s.Prefix+"/calendars/me/", `<d:resourcetype><d:collection/></d:resourcetype>`))
 	if r.Header.Get("Depth") == "1" {
 		ids := make([]string, 0, len(s.cals))
 		for id := range s.cals {
@@ -360,10 +362,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		}
 		sort.Strings(ids)
 		for _, id := range ids {
-			inner += response(s.Prefix+"/calendars/me/"+id+"/", s.calProps(id, s.cals[id]))
+			inner.WriteString(response(s.Prefix+"/calendars/me/"+id+"/", s.calProps(id, s.cals[id])))
 		}
 	}
-	s.multistatus(w, inner)
+	s.multistatus(w, inner.String())
 }
 
 func (s *Server) collection(w http.ResponseWriter, r *http.Request, id string, c *Calendar, body []byte) {
@@ -451,7 +453,7 @@ func inRange(data, from, to string) bool {
 	if from == "" && to == "" || strings.Contains(data, "\nRRULE:") {
 		return true
 	}
-	for _, line := range strings.Split(data, "\n") {
+	for line := range strings.SplitSeq(data, "\n") {
 		if strings.HasPrefix(line, "DTSTART") {
 			_, v, _ := strings.Cut(line, ":")
 			d := datePart(strings.TrimSpace(v))
@@ -613,7 +615,7 @@ func (s *Server) uidTaken(c *Calendar, uid string) bool {
 
 // uidOf is the first UID of a calendar object.
 func uidOf(data string) string {
-	for _, line := range strings.Split(data, "\n") {
+	for line := range strings.SplitSeq(data, "\n") {
 		if v, ok := strings.CutPrefix(strings.TrimRight(line, "\r"), "UID:"); ok {
 			return v
 		}

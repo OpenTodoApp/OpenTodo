@@ -264,7 +264,7 @@ func (s *Server) issueAppAccess(w http.ResponseWriter, r *http.Request, g mcpoau
 		s.internal(w, err)
 		return "", false
 	}
-	for attempt := 0; attempt < oauthSwapAttempts; attempt++ {
+	for range oauthSwapAttempts {
 		swapped, err := s.mcpOAuth.SwapAppToken(ctx, g.ID, g.TokenID, tok.ID)
 		if err != nil {
 			_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)

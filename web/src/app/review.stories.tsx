@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import type { DashboardPeriod } from '../lib/stats'
 import { createProject, createTask, mutate, REVIEW_DEFAULTS, setTaskCompleted, updateProject } from '../lib/ops'
 import { db } from '../lib/db'
 import { addDaysISO } from '../lib/dates'
@@ -11,7 +13,7 @@ import { DoneForToday } from './review/DoneForToday'
 import { PageBody, PageHeader } from '../ui'
 import { ReviewView } from './review/ReviewView'
 import { StatTile } from './review/charts'
-import { StatsContent } from './review/StatsView'
+import { PeriodChooser, StatsContent } from './review/StatsView'
 import { HEX, project, seeded, task, TODAY, withClock, withSeed } from './stories/fixtures'
 
 // Statistics, the weekly review and the digest card (OpenSpec changes
@@ -269,3 +271,14 @@ export const DigestChange: StoryObj = { decorators: [withClock], render: () => c
 export const DigestUnavailable: StoryObj = { decorators: [withClock], render: () => card({ kind: 'ready', digest: { ...digest, available: false } }) }
 export const DigestEncrypted: StoryObj = { decorators: [withClock], render: () => card({ kind: 'ready', digest: { ...digest, encryption: true } }) }
 export const DigestOffline: StoryObj = { decorators: [withClock], render: () => card({ kind: 'offline' }) }
+
+/** The Statistics period chooser at the narrowest column that keeps the row (51 rem less the page's padding): every label whole; at 375 px the period menu button. */
+function Periods() {
+  const [value, setValue] = useState<DashboardPeriod>('this-month')
+  return <div className="w-[47rem] max-w-full bg-surface"><PeriodChooser value={value} onChange={setValue} /></div>
+}
+
+export const FivePeriods: StoryObj = { name: 'Five periods (Statistics)', render: () => <Periods /> }
+
+/** The same in French, the longest locale. */
+export const FivePeriodsFrench: StoryObj = { name: 'Five periods (Statistics), French', globals: { locale: 'fr' }, render: () => <Periods /> }

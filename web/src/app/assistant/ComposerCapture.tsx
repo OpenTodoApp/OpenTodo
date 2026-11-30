@@ -6,6 +6,7 @@
 import { type DragEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { addPhotos, confirmPhotoNote, MAX_PHOTOS, PHOTO_MESSAGES, photoNoteConfirmed, photoType, releasePhoto, type PreparedPhoto } from '../../lib/assistantImages'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { elapsedLabel } from '../../lib/voice/ramble'
 import { Button, Icon, Tooltip } from '../../ui'
 import { rambleAnnouncement, useRamble } from './useRamble'
@@ -43,7 +44,8 @@ export function useComposerCapture(p: CaptureProps): Capture {
   const photos = p.photos ?? []
   const [pending, setPending] = useState<File[] | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  // Concurrent: a paste or drop while photos are added still adds its own.
+  const { busy, act } = useAction({ concurrent: true })
   const picker = useRef<HTMLInputElement>(null)
   const latestPhotos = useRef(photos)
   latestPhotos.current = photos
@@ -62,14 +64,12 @@ export function useComposerCapture(p: CaptureProps): Capture {
     if (!files.some((f) => photoType(f))) { setPhotoError(PHOTO_MESSAGES.type); return }
     // The first photo on a device waits for the note to be confirmed (design D6).
     if (!photoNoteConfirmed()) { setPending(files); return }
-    setBusy(true)
-    try {
+    const onPhotos = p.onPhotos
+    await act(async () => {
       const r = await addPhotos(latestPhotos.current, files)
-      p.onPhotos(r.photos)
+      onPhotos(r.photos)
       setPhotoError(r.error)
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   const remove = (id: string) => {
     const gone = photos.find((x) => x.id === id)

@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { BOARD_TEMPLATES, type BoardTemplate } from '../lib/boardTemplates'
 import { createBoardFromTemplate, createView } from '../lib/views'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { NamePrompt } from './NamePrompt'
 import { t } from '../lib/i18n'
 
@@ -40,10 +40,10 @@ export function NewBoardDialog({ onCancel, onCreated }: { onCancel: () => void; 
             </label>
           ))}
         </fieldset>
-        <div className="mt-3 flex justify-end gap-2">
+        <DialogFooter className="mt-3">
           <Button type="button" variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary">{t('Next')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

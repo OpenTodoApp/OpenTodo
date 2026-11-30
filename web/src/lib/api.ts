@@ -565,7 +565,7 @@ export const api = {
   // owner's settings travel over these routes.
   uploadAttachment: (id: string, blob: Blob, onProgress?: (fraction: number) => void) => uploadAttachmentContent(id, blob, onProgress),
   attachmentSettings: () => request<AttachmentSettings>('GET', '/api/v1/settings/attachments'),
-  storageStatus: () => request<StorageStatus>('GET', '/api/v1/settings/storage'),
+  storageStatus: (signal?: AbortSignal) => request<StorageStatus>('GET', '/api/v1/settings/storage', undefined, false, { signal }),
   // Instance branding (instance-branding): the owner's name and logo.
   brandingSettings: () => request<Branding>('GET', '/api/v1/settings/branding'),
   putBrandingName: (name: string) => request<Branding>('PUT', '/api/v1/settings/branding', { name }),
@@ -787,6 +787,9 @@ export const OIDC_LINK_URL = `${OIDC_START_URL}?mode=link`
 export function isNetworkError(err: unknown): boolean {
   return !(err instanceof ApiError)
 }
+
+/** A load's error (null when there is none) that means the server could not be reached. */
+export const isUnreachable = (err: unknown): boolean => err !== null && isNetworkError(err)
 
 /**
  * The guest side of a public link (OpenSpec `public-links`, design D8): no

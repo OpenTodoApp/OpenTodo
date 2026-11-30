@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -227,9 +228,7 @@ func TestIssueConnectionValidation(t *testing.T) {
 	gh := newFakeGitHub(t)
 	base := func(over map[string]any) map[string]any {
 		b := map[string]any{"provider": "github", "host": gh.srv.URL, "token": "ghp_valid"}
-		for k, v := range over {
-			b[k] = v
-		}
+		maps.Copy(b, over)
 		return b
 	}
 	repos21 := []string{}

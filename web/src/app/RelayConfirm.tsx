@@ -5,7 +5,7 @@
 // described them, and lists the text: what a write would encrypt, or what a
 // read would send, decrypted here for the sheet only.
 import { useSyncExternalStore } from 'react'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { t } from '../lib/i18n'
 import { onRelayChange, relaySnapshot, type RelayItem } from '../lib/relay'
 
@@ -51,10 +51,10 @@ export function RelayConfirmView(p: RelayConfirmViewProps) {
         ))}
       </ul>
       {rest > 0 && <p className="mb-3 text-meta text-muted">{t('{n, plural, one {and # more value} other {and # more values}}', { n: rest })}</p>}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={p.onDecline} data-relay-decline>{t('Decline')}</Button>
         <Button variant="primary" onClick={p.onApply} data-relay-apply>{read ? t('Allow') : t('Apply')}</Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }

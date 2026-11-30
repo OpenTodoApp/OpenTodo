@@ -3,6 +3,7 @@ package calfeed
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -164,12 +165,7 @@ func ExpandContext(ctx context.Context, events []Event, win Window, limit int) (
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 func title(e Event) string {
@@ -259,7 +255,7 @@ var unsupportedParts = []string{"BYHOUR", "BYMINUTE", "BYSECOND", "BYYEARDAY", "
 // parseRule reads an RRULE; ok is false (with the reason) for parts outside the supported set.
 func parseRule(v string, start Point) (rule, string, bool) {
 	r := rule{interval: 1, wkst: time.Monday}
-	for _, part := range strings.Split(v, ";") {
+	for part := range strings.SplitSeq(v, ";") {
 		k, val, _ := strings.Cut(strings.TrimSpace(part), "=")
 		k = strings.ToUpper(k)
 		val = strings.ToUpper(strings.TrimSpace(val))
@@ -281,7 +277,7 @@ func parseRule(v string, start Point) (rule, string, bool) {
 				r.until = &p
 			}
 		case "BYDAY":
-			for _, d := range strings.Split(val, ",") {
+			for d := range strings.SplitSeq(val, ",") {
 				d = strings.TrimSpace(d)
 				if len(d) < 2 {
 					continue
@@ -307,10 +303,8 @@ func parseRule(v string, start Point) (rule, string, bool) {
 				r.wkst = wd
 			}
 		default:
-			for _, u := range unsupportedParts {
-				if k == u {
-					return r, k, false
-				}
+			if slices.Contains(unsupportedParts, k) {
+				return r, k, false
 			}
 		}
 	}
@@ -326,7 +320,7 @@ func parseRule(v string, start Point) (rule, string, bool) {
 
 func ints(v string) []int {
 	var out []int
-	for _, s := range strings.Split(v, ",") {
+	for s := range strings.SplitSeq(v, ",") {
 		if n, err := strconv.Atoi(strings.TrimSpace(s)); err == nil && n != 0 {
 			out = append(out, n)
 		}
@@ -405,7 +399,7 @@ func expandRule(r rule, start Point, win Window, from time.Time, x *expansion) [
 			if len(wanted) == 0 {
 				wanted = []weekdayN{{0, start.T.Weekday()}}
 			}
-			for k := 0; k < 7; k++ {
+			for k := range 7 {
 				day := at(ws.Year(), ws.Month(), ws.Day()+k)
 				for _, wd := range wanted {
 					if day.Weekday() == wd.day && r.matchMonth(day) {

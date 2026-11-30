@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -275,8 +276,7 @@ func (tb *trelloBoard) addComments(row *Row, cs []trelloComment) {
 		b.WriteString("\n\n")
 	}
 	b.WriteString("Comments")
-	for i := len(cs) - 1; i >= 0; i-- { // the export lists the newest first
-		c := cs[i]
+	for _, c := range slices.Backward(cs) { // the export lists the newest first
 		day := c.date
 		if t, err := time.Parse(time.RFC3339Nano, c.date); err == nil {
 			day = t.In(tb.loc).Format("2006-01-02")

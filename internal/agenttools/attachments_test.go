@@ -3,6 +3,7 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"testing"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
@@ -15,9 +16,7 @@ import (
 func (f *fixture) attachment(uid, id string, fields map[string]any) {
 	base := map[string]any{"task_id": "t1", "comment_id": nil, "name": "file", "mime": nil, "size": nil, "sha256": nil, "url": nil,
 		"encrypted": false, "author_id": uid, "created_at": 5, "uploaded_at": nil, "deleted_at": nil}
-	for k, v := range fields {
-		base[k] = v
-	}
+	maps.Copy(base, fields)
 	f.put(uid, "attachment", id, base)
 }
 

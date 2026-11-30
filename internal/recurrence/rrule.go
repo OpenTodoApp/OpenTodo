@@ -131,7 +131,7 @@ func SameRRULE(a, b string) bool {
 
 func rruleParts(s string) (map[string]string, error) {
 	out := map[string]string{}
-	for _, part := range strings.Split(strings.TrimSpace(s), ";") {
+	for part := range strings.SplitSeq(strings.TrimSpace(s), ";") {
 		if part == "" {
 			continue
 		}
@@ -329,7 +329,7 @@ func dayIndex(s string) int {
 
 func parseDayMask(s string) (uint8, bool) {
 	var mask uint8
-	for _, d := range strings.Split(s, ",") {
+	for d := range strings.SplitSeq(s, ",") {
 		wd := dayIndex(d)
 		if wd == 0 {
 			return 0, false

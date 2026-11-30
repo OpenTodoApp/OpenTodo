@@ -44,7 +44,7 @@ func TestHandoffsSingleUseAndExpiry(t *testing.T) {
 	}
 
 	now = now.Add(HandoffTTL + time.Second)
-	for i := 0; i < maxHandoffs; i++ {
+	for i := range maxHandoffs {
 		if s.Hold(Handoff{Claims: Claims{Subject: fmt.Sprint(i)}}) == "" {
 			t.Fatalf("store full after %d", i)
 		}

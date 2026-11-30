@@ -2,7 +2,7 @@
 // (anchored popovers). CSS reads the tokens --safe-top/-right/-bottom/-left
 // (index.css); getComputedStyle does not resolve env() inside a custom property, so
 // one hidden probe padded by the tokens is read instead.
-import type { Insets } from './position'
+interface Insets { top: number; right: number; bottom: number; left: number }
 
 // The probe, created on first use; a document that replaced its body gets a new one.
 const held: { probe: HTMLElement | null } = { probe: null }

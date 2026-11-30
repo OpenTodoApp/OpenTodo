@@ -44,7 +44,7 @@ func (r *Registry) planUpdateLabels(ctx context.Context, c Caller, a args, overl
 	byID := map[string]opsync.Entity{}
 	for _, l := range snap.labelList {
 		if !deleted(l) {
-			byID[rawStr(l, "id")] = l
+			byID[l.String("id")] = l
 		}
 	}
 	// Names after this call, so two renames in one call are checked together.
@@ -124,9 +124,9 @@ func (r *Registry) planUpdateLabels(ctx context.Context, c Caller, a args, overl
 		if _, renamed := ch.Patch["name"]; !renamed || names[ch.EntityID] == "" {
 			continue
 		}
-		ws := rawStr(byID[ch.EntityID], "workspace_id")
+		ws := byID[ch.EntityID].String("workspace_id")
 		for other, name := range names {
-			if other != ch.EntityID && strings.EqualFold(name, names[ch.EntityID]) && rawStr(byID[other], "workspace_id") == ws {
+			if other != ch.EntityID && strings.EqualFold(name, names[ch.EntityID]) && byID[other].String("workspace_id") == ws {
 				return Plan{}, &ToolError{Code: "invalid", Message: "another label of this workspace (existing_id) already has that name; nothing was changed",
 					Data: map[string]any{"id": ch.EntityID, "existing_id": other}}
 			}

@@ -247,8 +247,7 @@ func anthropicError(ctx context.Context, err error, images bool) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	var apiErr *anthropic.Error
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*anthropic.Error](err); ok {
 		if images && imageRefusal(apiErr.StatusCode, apiErr.RawJSON()) {
 			return imagesUnsupported(apiErr.StatusCode, string(apiErr.Type()))
 		}

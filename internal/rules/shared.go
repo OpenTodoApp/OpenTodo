@@ -311,7 +311,7 @@ func (w *world) bound(pid string) *world {
 	b.tracked, b.changed = nil, nil
 	b.notes, b.noteDates, b.noteMs = nil, nil, nil
 	for id, t := range w.tasks {
-		if str(t, "project_id") == pid {
+		if t.String("project_id") == pid {
 			b.tasks[id] = t
 		}
 	}
@@ -482,7 +482,7 @@ func (st *runState) outsideProject() string {
 	}
 	taskIn := func(id string) bool {
 		if t, ok := st.tasks[id]; ok {
-			return str(t, "project_id") == pid
+			return t.String("project_id") == pid
 		}
 		return false
 	}
@@ -490,7 +490,7 @@ func (st *runState) outsideProject() string {
 		switch c.Entity {
 		case "task":
 			if raw, ok := c.Patch["project_id"]; ok {
-				if strOf(raw) != pid {
+				if opsync.StringOf(raw) != pid {
 					return "task"
 				}
 				continue
@@ -499,7 +499,7 @@ func (st *runState) outsideProject() string {
 				return "task"
 			}
 		case "section":
-			if raw, ok := c.Patch["project_id"]; ok && strOf(raw) != pid {
+			if raw, ok := c.Patch["project_id"]; ok && opsync.StringOf(raw) != pid {
 				return "section"
 			}
 			if _, ok := c.Patch["project_id"]; !ok && st.w.sections[c.EntityID] != pid {
@@ -515,11 +515,11 @@ func (st *runState) outsideProject() string {
 				}
 			}
 		case "comment":
-			if !taskIn(strOf(c.Patch["task_id"])) {
+			if !taskIn(opsync.StringOf(c.Patch["task_id"])) {
 				return "comment"
 			}
 		case "note":
-			if raw, ok := c.Patch["project_id"]; ok && strOf(raw) != pid {
+			if raw, ok := c.Patch["project_id"]; ok && opsync.StringOf(raw) != pid {
 				return "note"
 			}
 		default:

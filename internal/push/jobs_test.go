@@ -68,7 +68,7 @@ func TestStaleRemindersAreDismissed(t *testing.T) {
 		"task:open":    {"title": "Open", "completed_at": nil, "deleted_at": nil},
 	})
 	const stale = 1200 // more than two pages of candidates
-	for i := 0; i < stale; i++ {
+	for i := range stale {
 		e.reminder(t, "u1", fmt.Sprintf("r-stale-%04d", i), "done", now-int64(10*60_000-i))
 	}
 	e.reminder(t, "u1", "r-trash", "deleted", now-2000)

@@ -27,6 +27,7 @@ COPY internal/sync/testdata/workspaces_fixture.json /src/internal/sync/testdata/
 COPY internal/sync/testdata/reserved_devices.json /src/internal/sync/testdata/reserved_devices.json
 COPY internal/filter/testdata/limits.json /src/internal/filter/testdata/limits.json
 COPY internal/notesearch/testdata/vectors.json /src/internal/notesearch/testdata/vectors.json
+COPY internal/textutil/testdata/fold.vectors.json /src/internal/textutil/testdata/fold.vectors.json
 COPY internal/notelinks/testdata/links.vectors.json /src/internal/notelinks/testdata/links.vectors.json
 COPY internal/templatelib/testdata/placeholders.vectors.json /src/internal/templatelib/testdata/placeholders.vectors.json
 COPY internal/templatelib/testdata/builtins.filled.json /src/internal/templatelib/testdata/builtins.filled.json

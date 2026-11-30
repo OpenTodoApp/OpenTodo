@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"bufio"
-	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -120,7 +119,7 @@ func syncAll(c *env, device string, cursor float64) ([]any, float64, map[string]
 	c.t.Helper()
 	var all []any
 	var last map[string]any
-	for i := 0; i < 50; i++ {
+	for range 50 {
 		last = syncOnce(c, device, cursor, nil)
 		all = append(all, last["ops"].([]any)...)
 		cursor = last["cursor"].(float64)
@@ -413,8 +412,7 @@ func TestSyncReportsRejectionsAndMemberships(t *testing.T) {
 
 func TestMembershipChangeWakesMemberDevices(t *testing.T) {
 	se := newShareEnv(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	req, _ := http.NewRequestWithContext(ctx, "GET", se.bob.srv.URL+"/api/v1/sync/events?device=B", nil)
 	resp, err := se.bob.client.Do(req)
 	if err != nil {
@@ -432,8 +430,8 @@ func TestMembershipChangeWakesMemberDevices(t *testing.T) {
 			if err != nil {
 				return
 			}
-			if strings.HasPrefix(line, "data:") {
-				got <- strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+			if after, ok := strings.CutPrefix(line, "data:"); ok {
+				got <- strings.TrimSpace(after)
 			}
 		}
 	}()

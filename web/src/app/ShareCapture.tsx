@@ -13,13 +13,12 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { IconButton } from '../ui'
+import { IconButton, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { navigate, type Route } from './router'
 import { useShortcutDispatcher, useShortcutScope } from './shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { composing } from '../lib/composeKey'
@@ -254,7 +253,7 @@ export function ShareCapture() {
         {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
         <div className="mt-4 flex items-center justify-end gap-2">
           <span className="me-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
-            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd k="Enter" />, esc: <Kbd k="Esc" /> })}
+            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}
           </span>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => leave({ view: 'inbox' })}>{t('Cancel')}</button>
           <button type="submit" form="share-capture" className="ui-btn ui-btn--primary ui-btn--md" disabled={saving || !ready}>{saving ? t('Saving…') : t('Save')}</button>

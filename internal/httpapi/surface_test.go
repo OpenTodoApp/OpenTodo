@@ -82,7 +82,11 @@ func surfaceRoutes(t *testing.T, static map[string]*staticRoute, elems bool) map
 			if req := surfaceFields(s.request, elems); len(req) > 0 {
 				r["request"] = toAny(req)
 			}
-			if res := surfaceFields(s.response, elems); len(res) > 0 {
+			res := surfaceFields(s.response, elems)
+			if elems {
+				res = mergeShapes(s.shapes)
+			}
+			if len(res) > 0 {
 				r["response"] = toAny(res)
 			}
 			if elems && s.body != "" {
@@ -120,7 +124,7 @@ func surfaceFields(fs fieldSet, elems bool) fieldSet {
 		switch {
 		case elems:
 			out[k] = v
-		case strings.HasSuffix(k, "[]"):
+		case strings.HasSuffix(k, "[]"), strings.Contains(k, "{}"):
 		case strings.Contains(k, "[]"):
 			out[k] = strings.TrimSuffix(v, "?")
 		default:
@@ -241,7 +245,7 @@ func unflattenSurface(flat map[string]string) map[string]any {
 	root := &node{children: map[string]*node{}}
 	for path, v := range flat {
 		n := root
-		for _, part := range strings.Split(path, surfaceSep) {
+		for part := range strings.SplitSeq(path, surfaceSep) {
 			if n.children == nil {
 				n.children = map[string]*node{}
 			}

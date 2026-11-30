@@ -19,21 +19,21 @@ const accept = (v: unknown): Catalogue | null => (v && typeof v === 'object' && 
 
 export const cachedCatalogue = (): Catalogue | null => readJSON<Catalogue | null>(KEY, null, accept)
 
-let fetchedAt = 0
+let fetchedAt = -Infinity
 let inflight: Promise<Catalogue | null> | null = null
 
 /** Forgets when the catalogue was fetched (tests, sign-out). */
-export function resetCatalogueCache(): void { fetchedAt = 0; inflight = null }
+export function resetCatalogueCache(): void { fetchedAt = -Infinity; inflight = null }
 resettable('routineCatalogue', resetCatalogueCache)
 
 /** Fetches the catalogue (at most once a minute) and caches it. */
 export function refreshCatalogue(force = false): Promise<Catalogue | null> {
-  if (!force && (inflight || Date.now() - fetchedAt < REFRESH_MS)) return inflight ?? Promise.resolve(cachedCatalogue())
+  if (!force && (inflight || performance.now() - fetchedAt < REFRESH_MS)) return inflight ?? Promise.resolve(cachedCatalogue())
   inflight = api.routineCatalogue().then((r) => {
     const out: Catalogue = {}
     for (const e of r.steps) out[e.kind] = { kind: e.kind, group: e.group, available: e.available, ...(e.reason ? { reason: e.reason } : {}), ...(e.setting ? { setting: e.setting } : {}) }
     writeJSON(KEY, out)
-    fetchedAt = Date.now()
+    fetchedAt = performance.now()
     return out
   }, () => cachedCatalogue()).finally(() => { inflight = null })
   return inflight

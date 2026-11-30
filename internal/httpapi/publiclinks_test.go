@@ -151,7 +151,7 @@ func TestPublicListRead(t *testing.T) {
 	// the same address is not (trusted-client-identity).
 	guesser := newClientAt(se.alice, "10.9.0.3")
 	var last int
-	for i := 0; i < 11; i++ {
+	for i := range 11 {
 		resp, _ := guesser.do("GET", "/api/v1/public/otl_guess"+strings.Repeat("x", i), nil)
 		last = resp.StatusCode
 	}
@@ -230,7 +230,7 @@ func TestPublicLinkEncryptedCreator(t *testing.T) {
 
 func TestPublicLinkLimits(t *testing.T) {
 	se := newShareEnv(t)
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		publicLink(t, se.alice, se.project, map[string]any{"rights": "view"})
 	}
 	if resp, out := se.alice.do("POST", "/api/v1/projects/"+se.project+"/public-links", map[string]any{"rights": "view"}); resp.StatusCode != 429 || errCode(out) != "rate_limited" {
@@ -239,7 +239,7 @@ func TestPublicLinkLimits(t *testing.T) {
 	se2 := newShareEnv(t)
 	tick, _ := publicLink(t, se2.alice, se2.project, map[string]any{"rights": "tick"})
 	var last int
-	for i := 0; i < 61; i++ {
+	for i := range 61 {
 		c := newClientAt(se2.alice, "10.8."+string(rune('0'+i/10))+"."+string(rune('0'+i%10)))
 		resp, _ := c.do("POST", "/api/v1/public/"+tick+"/tick", map[string]any{"taskId": se2.task, "completed": i%2 == 0})
 		last = resp.StatusCode
