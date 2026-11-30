@@ -178,20 +178,8 @@ func (r *Registry) Get(ctx context.Context, name string) (Record, error) {
 
 // List returns every tenant, tombstones included, by name.
 func (r *Registry) List(ctx context.Context) ([]Record, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT `+recordColumns+` FROM tenants ORDER BY name`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Record{}
-	for rows.Next() {
-		rec, err := scanRecord(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, rec)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, r.db, []Record{}, func(rows *sql.Rows, rec *Record) (err error) { *rec, err = scanRecord(rows); return err },
+		`SELECT `+recordColumns+` FROM tenants ORDER BY name`)
 }
 
 // SetState moves a tenant between active and suspended; from is the state it

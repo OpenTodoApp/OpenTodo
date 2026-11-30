@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -270,20 +271,8 @@ func (s *Service) Delete(ctx context.Context, userID, id string) error {
 
 // ListByUser returns every subscription of a user.
 func (s *Service) ListByUser(ctx context.Context, userID string) ([]*Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM push_subscriptions WHERE user_id=? ORDER BY created_at`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []*Subscription
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, sub)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, sub **Subscription) (err error) { *sub, err = scanSub(rows); return err },
+		`SELECT `+subColumns+` FROM push_subscriptions WHERE user_id=? ORDER BY created_at`, userID)
 }
 
 // recordOK notes a successful send.

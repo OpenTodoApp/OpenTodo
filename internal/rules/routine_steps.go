@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/filter"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -355,20 +357,7 @@ func (st *runState) assigneeMembers() ([]filter.Member, error) {
 			WHERE m.project_id = ?`
 		args = []any{st.w.project}
 	}
-	rows, err := st.e.db.QueryContext(st.ctx, q, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []filter.Member
-	for rows.Next() {
-		var m filter.Member
-		if err := rows.Scan(&m.UserID, &m.Name, &m.Email); err != nil {
-			return nil, err
-		}
-		out = append(out, m)
-	}
-	return out, rows.Err()
+	return store.AppendRows(st.ctx, st.e.db, nil, func(rows *sql.Rows, m *filter.Member) error { return rows.Scan(&m.UserID, &m.Name, &m.Email) }, q, args...)
 }
 
 // clientID derives a create tool's client_request_id from the run, the step

@@ -22,6 +22,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/outbound"
 	"github.com/OpenTodoApp/opentodo/internal/pushrelay"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
@@ -345,20 +346,8 @@ func (a *Apple) DeviceForCaller(ctx context.Context, uid, deviceID string) (*App
 // Devices lists the user's registrations whose session is live (the ones a
 // wake may go to).
 func (a *Apple) Devices(ctx context.Context, uid string) ([]*AppleDevice, error) {
-	rows, err := a.db.QueryContext(ctx, `SELECT `+appleColumns+` FROM apple_devices WHERE user_id = ?`+liveSession+` ORDER BY created_at, id`, uid, a.now().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []*AppleDevice
-	for rows.Next() {
-		d, err := scanApple(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, a.db, nil, func(rows *sql.Rows, d **AppleDevice) (err error) { *d, err = scanApple(rows); return err },
+		`SELECT `+appleColumns+` FROM apple_devices WHERE user_id = ?`+liveSession+` ORDER BY created_at, id`, uid, a.now().UnixMilli())
 }
 
 // ReportSchedule records that the device's local schedule reflects the op log

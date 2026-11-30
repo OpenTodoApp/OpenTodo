@@ -14,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -202,21 +203,9 @@ func scanProposal(sc interface{ Scan(...any) error }) (Proposal, error) {
 
 // Proposals lists a user's waiting proposals, newest first.
 func (s *Store) Proposals(ctx context.Context, uid string) ([]Proposal, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+proposalColumns+` FROM routine_proposals WHERE user_id = ? AND state = 'waiting' AND expires_at > ?
+	return store.AppendRows(ctx, s.db, []Proposal{}, func(rows *sql.Rows, p *Proposal) (err error) { *p, err = scanProposal(rows); return err },
+		`SELECT `+proposalColumns+` FROM routine_proposals WHERE user_id = ? AND state = 'waiting' AND expires_at > ?
 		ORDER BY created_at DESC LIMIT 100`, uid, s.now().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Proposal{}
-	for rows.Next() {
-		p, err := scanProposal(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, p)
-	}
-	return out, rows.Err()
 }
 
 // proposal reads one of a user's proposals with its body.

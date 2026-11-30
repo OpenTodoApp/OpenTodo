@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // TickInterval is the scheduler's pace (design D5).
@@ -39,20 +40,7 @@ func (e *Engine) Tick(ctx context.Context) {
 }
 
 func (e *Engine) users(ctx context.Context) ([]string, error) {
-	rows, err := e.db.QueryContext(ctx, `SELECT id FROM users`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, e.db, nil, store.ScanString, `SELECT id FROM users`)
 }
 
 // tickUser queues one user's time-trigger occurrences.

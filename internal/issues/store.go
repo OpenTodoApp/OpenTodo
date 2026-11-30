@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Connection limits (spec "Connection fields", "Filter", design D4).
@@ -287,20 +288,14 @@ func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
 }
 
 func (s *Store) query(ctx context.Context, where string, args ...any) ([]Connection, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+connColumns+` FROM issue_connections c WHERE `+where, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Connection{}
-	for rows.Next() {
-		c, err := scanConn(rows)
+	return store.AppendRows(ctx, s.db, []Connection{}, func(rows *sql.Rows, c *Connection) error {
+		x, err := scanConn(rows)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		out = append(out, *c)
-	}
-	return out, rows.Err()
+		*c = *x
+		return nil
+	}, `SELECT `+connColumns+` FROM issue_connections c WHERE `+where, args...)
 }
 
 func (s *Store) one(ctx context.Context, where string, args ...any) (*Connection, error) {

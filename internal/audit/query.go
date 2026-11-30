@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Page size bounds of GET /api/v1/audit.
@@ -63,24 +65,12 @@ func (r *Recorder) List(ctx context.Context, f Filter) ([]Entry, int64, error) {
 	}
 	where, args := f.where()
 	args = append(args, f.Limit+1)
-	rows, err := r.db.QueryContext(ctx, `SELECT e.id, e.ts, e.name, e.outcome, e.actor_id, a.email, e.target_id, t.email,
-			e.ip, e.user_agent, e.details, e.hash
-		FROM audit_events e
-		LEFT JOIN users a ON a.id = e.actor_id
-		LEFT JOIN users t ON t.id = e.target_id
-		WHERE `+where+` ORDER BY e.id DESC LIMIT ?`, args...)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer rows.Close()
-	out := []Entry{}
-	for rows.Next() {
-		var e Entry
+	out, err := store.AppendRows(ctx, r.db, []Entry{}, func(rows *sql.Rows, e *Entry) error {
 		var details string
 		var actorEmail, targetEmail sql.NullString
 		if err := rows.Scan(&e.ID, &e.TS, &e.Name, &e.Outcome, &e.ActorID, &actorEmail, &e.TargetID, &targetEmail,
 			&e.IP, &e.UserAgent, &details, &e.Hash); err != nil {
-			return nil, 0, err
+			return err
 		}
 		e.Details = map[string]string{}
 		_ = json.Unmarshal([]byte(details), &e.Details)
@@ -89,9 +79,14 @@ func (r *Recorder) List(ctx context.Context, f Filter) ([]Entry, int64, error) {
 		snapshot := e.Details["email"]
 		e.ActorEmail = pick(actorEmail, e.ActorID, snapshot)
 		e.TargetEmail = pick(targetEmail, e.TargetID, snapshot)
-		out = append(out, e)
-	}
-	if err := rows.Err(); err != nil {
+		return nil
+	}, `SELECT e.id, e.ts, e.name, e.outcome, e.actor_id, a.email, e.target_id, t.email,
+			e.ip, e.user_agent, e.details, e.hash
+		FROM audit_events e
+		LEFT JOIN users a ON a.id = e.actor_id
+		LEFT JOIN users t ON t.id = e.target_id
+		WHERE `+where+` ORDER BY e.id DESC LIMIT ?`, args...)
+	if err != nil {
 		return nil, 0, err
 	}
 	var next int64

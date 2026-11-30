@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/syncscope"
 )
 
@@ -74,20 +75,14 @@ func jsonText(v any) string {
 }
 
 func (s *Store) many(ctx context.Context, q string, args ...any) ([]Connection, error) {
-	rows, err := s.db.QueryContext(ctx, q, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Connection{}
-	for rows.Next() {
-		c, err := scanConn(rows)
+	return store.AppendRows(ctx, s.db, []Connection{}, func(rows *sql.Rows, c *Connection) error {
+		x, err := scanConn(rows)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		out = append(out, *c)
-	}
-	return out, rows.Err()
+		*c = *x
+		return nil
+	}, q, args...)
 }
 
 // List returns the user's connections in creation order.

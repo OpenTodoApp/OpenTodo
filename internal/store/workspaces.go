@@ -45,22 +45,9 @@ func migrateWorkspaces(ctx context.Context, db *sql.DB) error {
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'workspaces'`).Scan(&hasTable); err != nil || hasTable == 0 {
 		return err
 	}
-	rows, err := db.QueryContext(ctx, `SELECT u.id FROM users u
+	missing, err := AppendRows(ctx, db, nil, ScanString, `SELECT u.id FROM users u
 		WHERE NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.owner_id = u.id AND w.kind = 'default') ORDER BY u.id`)
-	if err != nil {
-		return err
-	}
-	var missing []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return err
-		}
-		missing = append(missing, id)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil || len(missing) == 0 {
+	if err != nil || len(missing) == 0 {
 		return err
 	}
 	tx, err := db.BeginTx(ctx, nil)

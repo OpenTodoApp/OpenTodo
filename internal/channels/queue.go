@@ -11,6 +11,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/deliveryq"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/webhook"
 )
 
@@ -341,19 +342,11 @@ func (s *Service) Deliveries(ctx context.Context, userID, channelID string) ([]D
 	if _, err := s.Get(ctx, userID, channelID); err != nil {
 		return nil, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT id, event, status, attempts, next_attempt_at, last_status_code, COALESCE(last_error,''), created_at, delivered_at
-		FROM notification_deliveries WHERE channel_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?`, channelID, LogLimit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Delivery{}
-	for rows.Next() {
-		var d Delivery
+	return store.AppendRows(ctx, s.db, []Delivery{}, func(rows *sql.Rows, d *Delivery) error {
 		var next, delivered sql.NullInt64
 		var code sql.NullInt64
 		if err := rows.Scan(&d.ID, &d.Event, &d.Status, &d.Attempts, &next, &code, &d.LastError, &d.CreatedAt, &delivered); err != nil {
-			return nil, err
+			return err
 		}
 		if next.Valid {
 			d.NextAttemptAt = &next.Int64
@@ -365,9 +358,9 @@ func (s *Service) Deliveries(ctx context.Context, userID, channelID string) ([]D
 			c := int(code.Int64)
 			d.LastStatusCode = &c
 		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+		return nil
+	}, `SELECT id, event, status, attempts, next_attempt_at, last_status_code, COALESCE(last_error,''), created_at, delivered_at
+		FROM notification_deliveries WHERE channel_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?`, channelID, LogLimit)
 }
 
 // TestResult is the outcome of Send test.

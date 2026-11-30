@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/importer"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -225,20 +226,14 @@ func scanWebhook(sc interface{ Scan(...any) error }) (*Webhook, error) {
 
 // List returns the user's webhooks, oldest first.
 func (s *Service) List(ctx context.Context, userID string) ([]Webhook, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+webhookCols+` FROM webhooks WHERE user_id = ? ORDER BY created_at, id`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Webhook{}
-	for rows.Next() {
-		w, err := scanWebhook(rows)
+	return store.AppendRows(ctx, s.db, []Webhook{}, func(rows *sql.Rows, w *Webhook) error {
+		x, err := scanWebhook(rows)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		out = append(out, *w)
-	}
-	return out, rows.Err()
+		*w = *x
+		return nil
+	}, `SELECT `+webhookCols+` FROM webhooks WHERE user_id = ? ORDER BY created_at, id`, userID)
 }
 
 // Get returns one of the user's webhooks or ErrNotFound (also for other users' ids).
@@ -436,21 +431,15 @@ func (s *Service) Deliveries(ctx context.Context, userID, webhookID string) ([]D
 	if _, err := s.Get(ctx, userID, webhookID); err != nil {
 		return nil, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT `+deliveryCols+` FROM webhook_deliveries WHERE webhook_id = ?
-		ORDER BY created_at DESC, rowid DESC LIMIT ?`, webhookID, LogLimit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Delivery{}
-	for rows.Next() {
-		d, err := scanDelivery(rows)
+	return store.AppendRows(ctx, s.db, []Delivery{}, func(rows *sql.Rows, d *Delivery) error {
+		x, err := scanDelivery(rows)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		out = append(out, *d)
-	}
-	return out, rows.Err()
+		*d = *x
+		return nil
+	}, `SELECT `+deliveryCols+` FROM webhook_deliveries WHERE webhook_id = ?
+		ORDER BY created_at DESC, rowid DESC LIMIT ?`, webhookID, LogLimit)
 }
 
 func (s *Service) delivery(ctx context.Context, id string) (*Delivery, error) {
@@ -700,24 +689,13 @@ func (s *Service) enqueueImport(ctx context.Context, sum importer.Summary) error
 }
 
 func (s *Service) subscriptions(ctx context.Context, userID string) ([]subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, events, COALESCE(project_id,'') FROM webhooks WHERE user_id = ? AND enabled = 1`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []subscription
-	for rows.Next() {
-		var sub subscription
+	return store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, sub *subscription) error {
 		var events string
 		if err := rows.Scan(&sub.id, &events, &sub.projectID); err != nil {
-			return nil, err
+			return err
 		}
-		if err := json.Unmarshal([]byte(events), &sub.events); err != nil {
-			return nil, err
-		}
-		out = append(out, sub)
-	}
-	return out, rows.Err()
+		return json.Unmarshal([]byte(events), &sub.events)
+	}, `SELECT id, events, COALESCE(project_id,'') FROM webhooks WHERE user_id = ? AND enabled = 1`, userID)
 }
 
 // matchesProject applies a webhook's project filter. A project event matches its

@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Run statuses.
@@ -56,27 +58,19 @@ func (s *Service) finishRun(ctx context.Context, r *Run) error {
 
 // History returns the most recent runs, newest first.
 func (s *Service) History(ctx context.Context, limit int) ([]Run, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, kind, started_at, finished_at, status, bytes, destination, archive_name, error
-		FROM backup_runs ORDER BY started_at DESC, rowid DESC LIMIT ?`, limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Run{}
-	for rows.Next() {
-		var r Run
+	return store.AppendRows(ctx, s.db, []Run{}, func(rows *sql.Rows, r *Run) error {
 		var fin sql.NullInt64
 		if err := rows.Scan(&r.ID, &r.Kind, &r.StartedAt, &fin, &r.Status, &r.Bytes, &r.Destination, &r.ArchiveName, &r.Error); err != nil {
-			return nil, err
+			return err
 		}
 		if fin.Valid {
 			f := fin.Int64
 			d := f - r.StartedAt
 			r.FinishedAt, r.DurationMs = &f, &d
 		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
+		return nil
+	}, `SELECT id, kind, started_at, finished_at, status, bytes, destination, archive_name, error
+		FROM backup_runs ORDER BY started_at DESC, rowid DESC LIMIT ?`, limit)
 }
 
 // lastScheduledStart is when the most recent scheduled run began (0 if none).
