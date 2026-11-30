@@ -80,9 +80,8 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
             {often === 'days' && (
               <div className="flex flex-wrap gap-1" role="group" aria-label={t('Days of the week')}>
                 {DAYS.map((d) => (
-                  <button key={d} type="button" aria-pressed={days.includes(d)} data-habit-day={d}
-                    onClick={() => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]))}
-                    className={`ui-btn ui-btn--sm min-w-11 ${days.includes(d) ? 'ui-btn--primary' : 'ui-btn--secondary'}`}>{DAY_LABEL[d]()}</button>
+                  <Button key={d} variant={days.includes(d) ? 'primary' : 'secondary'} size="sm" className="min-w-11" aria-pressed={days.includes(d)} data-habit-day={d}
+                    onClick={() => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]))}>{DAY_LABEL[d]()}</Button>
                 ))}
               </div>
             )}

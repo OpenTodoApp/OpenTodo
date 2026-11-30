@@ -6,6 +6,7 @@ import { requestSync } from '../lib/sync'
 import { encryptionMessage, LostKeysConfirm } from './encryptionShared'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
+import { Button } from '../ui'
 
 // The unlock screen (OpenSpec `e2ee`, design D5, task 4.2): shown instead of the
 // app while the account encrypts and this device holds no key (a new device
@@ -52,18 +53,18 @@ export function UnlockView(p: UnlockViewProps) {
             </label>
           )}
           {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
-          <button className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={p.busy}>{p.busy ? t('Unlocking…') : t('Unlock')}</button>
+          <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Unlocking…') : t('Unlock')}</Button>
         </form>
         {p.biometric?.enabled && (
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--md w-full" disabled={p.busy} onClick={p.onBiometric} data-biometric-unlock>
+          <Button className="w-full" disabled={p.busy} onClick={p.onBiometric} data-biometric-unlock>
             {t('Unlock with fingerprint or face')}
-          </button>
+          </Button>
         )}
         <div className="flex flex-wrap justify-between gap-2 text-body">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => p.onKind(p.kind === 'passphrase' ? 'recovery' : 'passphrase')}>
+          <Button variant="ghost" onClick={() => p.onKind(p.kind === 'passphrase' ? 'recovery' : 'passphrase')}>
             {p.kind === 'passphrase' ? t('Use the recovery key instead') : t('Use the passphrase instead')}
-          </button>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={p.onLogout}>{t('Sign out')}</button>
+          </Button>
+          <Button variant="ghost" onClick={p.onLogout}>{t('Sign out')}</Button>
         </div>
         {p.lost
           ? <LostKeysConfirm busy={p.busy} onConfirm={p.onConfirmLost} onCancel={() => p.onLost(false)} />
@@ -141,9 +142,9 @@ export function RecordMissingView(p: RecordMissingViewProps) {
         </p>
         {p.unlocked ? (
           <div className="space-y-2">
-            <button type="button" className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={p.busy} onClick={() => p.onRestore()}>
+            <Button variant="primary" className="w-full" disabled={p.busy} onClick={() => p.onRestore()}>
               {p.busy ? t('Restoring…') : t('Restore the key record from this device')}
-            </button>
+            </Button>
             <p className="text-meta text-muted">{t('Uploads the copy of the key record kept on this device. Your passphrase and recovery key stay the same.')}</p>
           </div>
         ) : (
@@ -154,7 +155,7 @@ export function RecordMissingView(p: RecordMissingViewProps) {
             <label className="block text-body">{t('Re-enter your passphrase to restore the key record from this device')}
               <input className="ui-input mt-1" name="secret" type="password" autoComplete="current-password" spellCheck={false} autoFocus required />
             </label>
-            <button className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={p.busy}>{p.busy ? t('Restoring…') : t('Restore the key record')}</button>
+            <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Restoring…') : t('Restore the key record')}</Button>
           </form>
         )}
         {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
@@ -162,14 +163,14 @@ export function RecordMissingView(p: RecordMissingViewProps) {
           <div className="space-y-2 rounded-control border border-danger p-3">
             <p className="text-body">{t('Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.')}</p>
             <div className="flex gap-2">
-              <button type="button" className="ui-btn ui-btn--danger ui-btn--md" disabled={p.busy} onClick={p.onTurnOff}>{t('Turn off encryption')}</button>
-              <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => p.onConfirmOff(false)}>{t('Cancel')}</button>
+              <Button variant="danger" disabled={p.busy} onClick={p.onTurnOff}>{t('Turn off encryption')}</Button>
+              <Button variant="ghost" onClick={() => p.onConfirmOff(false)}>{t('Cancel')}</Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap justify-between gap-2 text-body">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => p.onConfirmOff(true)}>{t('Turn off encryption on this device…')}</button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={p.onLogout}>{t('Sign out')}</button>
+            <Button variant="ghost" onClick={() => p.onConfirmOff(true)}>{t('Turn off encryption on this device…')}</Button>
+            <Button variant="ghost" onClick={p.onLogout}>{t('Sign out')}</Button>
           </div>
         )}
       </div>

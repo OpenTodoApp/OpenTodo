@@ -1,3 +1,4 @@
+import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { type HTMLAttributes, type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -99,7 +100,7 @@ export function Dialog({ title, onClose, children, size = 'sm', actions, dismiss
           {draggable && <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint sm:hidden" />}
           <h2 id={titleId} className={`min-w-0 flex-1 py-2 text-body font-semibold ${placement === 'palette' ? 'sm:sr-only' : ''}`}>{title}</h2>
           {actions}
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></button>
+          <Button variant="ghost" size="sm" className="touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></Button>
         </div>
         <div className={`${placement === 'palette' ? 'pb-[var(--safe-bottom)]' : 'p-4 pb-[max(1rem,var(--safe-bottom))]'} ${className}`}>{children}</div>
       </div>

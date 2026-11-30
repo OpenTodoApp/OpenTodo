@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { BrandMark, Skeleton } from '../../ui'
+import { BrandMark, Button, Skeleton } from '../../ui'
 import type { AssistantSkill } from '../../lib/assistantSkills'
 import { AssistantWelcome } from './AssistantWelcome'
 import type { Review } from '../../lib/assistant'
@@ -107,10 +107,10 @@ export function AssistantPanelBody(p: PanelViewProps) {
             <ul className="space-y-1">
               {p.threads.map((item) => (
                 <li key={item.id}>
-                  <button type="button" className="ui-btn ui-btn--ghost ui-btn--md w-full justify-start text-start" onClick={() => p.onPickThread(item.id)}>
+                  <Button variant="ghost" className="w-full justify-start text-start" onClick={() => p.onPickThread(item.id)}>
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
                     <span className="text-meta text-faint">{dt.formatInstant(item.updated_at, 'date')}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

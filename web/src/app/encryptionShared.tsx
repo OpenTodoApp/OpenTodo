@@ -6,6 +6,7 @@ import { RecoveryKeyFormatError, WrongSecretError } from '../lib/crypto'
 import { EncryptionConflictError, UnlockThrottledError } from '../lib/e2ee'
 import { messageOf } from '../lib/errorText'
 import { t } from '../lib/i18n'
+import { Button } from '../ui'
 
 export function encryptionMessage(err: unknown): string {
   if (err instanceof WrongSecretError || err instanceof RecoveryKeyFormatError || err instanceof UnlockThrottledError || err instanceof EncryptionConflictError) return err.message
@@ -23,8 +24,8 @@ export function LostKeysConfirm({ busy, onConfirm, onCancel }: { busy: boolean; 
         {t('Without your passphrase or recovery key, encrypted content cannot be recovered: not by you, not by the server owner. The only way forward is to turn encryption off and delete the encrypted content (it moves to the Trash). Plaintext data (due dates, structure) is kept.')}
       </p>
       <div className="flex gap-2">
-        <button type="button" className="ui-btn ui-btn--danger ui-btn--md" disabled={busy} onClick={onConfirm}>{busy ? t('Deleting…') : t('Turn off and delete encrypted content')}</button>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={onCancel}>{t('Cancel')}</button>
+        <Button variant="danger" disabled={busy} onClick={onConfirm}>{busy ? t('Deleting…') : t('Turn off and delete encrypted content')}</Button>
+        <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
       </div>
     </div>
   )

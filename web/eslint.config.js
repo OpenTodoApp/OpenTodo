@@ -12,6 +12,9 @@ import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
 import noRawKbd from './eslint/no-raw-kbd.js'
 
+// The kit's own rules: buttons and keycaps are drawn by src/ui, never by hand.
+const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd } }
+
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
 const reactLazy = { name: 'react', importNames: ['lazy'], message: "Import lazy from src/lib/lazy: React's keeps a failed import (lazy-retry-online)." }
@@ -105,14 +108,22 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
-    // Screens use the kit's buttons and keycaps (design-system "Buttons"): a link drawn
-    // as a button is a <LinkButton>, never an <a className="ui-btn …">, and a key is a
-    // <Kbd>, never a <kbd>. The kit itself (src/ui) renders the classes; the phone UI
-    // (src/phone) is not checked yet. Raw <button> elements are the next step.
+    // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
+    // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
+    // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
+    // UI (src/phone) is not checked yet. Still raw, in a follow-up of their own: the
+    // end-to-end encryption screens.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-button-class': 'error' },
+  },
+  {
+    // A key is a <Kbd> (src/ui/Kbd.tsx), never a <kbd> or a ui-kbd class by hand.
     files: ['src/**/*.tsx'],
     ignores: ['src/ui/**', 'src/phone/**'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }], 'kit/no-raw-kbd': 'error' },
+    plugins: { kit },
+    rules: { 'kit/no-raw-kbd': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown

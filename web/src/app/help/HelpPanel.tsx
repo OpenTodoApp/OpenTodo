@@ -1,4 +1,4 @@
-import { Icon, trapTab, isolate, useOverlay } from '../../ui'
+import { Button, Icon, trapTab, isolate, useOverlay } from '../../ui'
 import { EnglishGuideNote } from './EnglishGuideNote'
 import { Skeleton } from '../../ui'
 import { useEffect, useRef, useState } from 'react'
@@ -39,11 +39,11 @@ export function HelpPanel({ screen, trigger, onClose }: { screen: string; trigge
         <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-default bg-surface ps-4 pe-1 pt-[var(--safe-top)]">
           <p className="min-w-0 flex-1 truncate py-2 text-body font-semibold">{page ? page.title : t('Help')}</p>
           {page && (
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-meta" onClick={() => { onClose(); navigate({ view: 'help', page: page.slug }) }}>
+            <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => { onClose(); navigate({ view: 'help', page: page.slug }) }}>
               {t('Open in Help')}
-            </button>
+            </Button>
           )}
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></button>
+          <Button variant="ghost" size="sm" className="touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></Button>
         </div>
         <div className="px-4 pb-[max(1.5rem,var(--safe-bottom))] pt-3">
           {failed && <p className="text-body text-muted">{t('Help could not be loaded. Reload the app and try again.')}</p>}

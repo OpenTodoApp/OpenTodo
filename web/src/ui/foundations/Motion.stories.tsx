@@ -150,7 +150,7 @@ function ToastDemo() {
         <ToastRegion label="Last action">
           <div key={run} className="ui-toast pointer-events-auto flex items-center gap-3 rounded-control border border-default bg-surface px-3 py-2 text-body shadow-2">
             <p role="status" className="min-w-0 flex-1">Task completed</p>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-accent">Undo</button>
+            <Button variant="ghost" size="sm" className="px-2 py-1 text-accent">Undo</Button>
           </div>
         </ToastRegion>
       )}
