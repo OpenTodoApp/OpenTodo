@@ -5,7 +5,7 @@
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
 // target (D6). QuarterView and YearView pick the span.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
+import { Button, Kbd, PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -186,7 +186,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
       )}
       <p className="mt-4 hidden text-meta text-faint sm:block" data-kbd-keep={span.kbdKeep ? '' : undefined}>
         {t.rich('Arrows move the focused day, {pgup} / {pgdn} a month, {open} opens it in Day. Marks count open tasks, repeating occurrences while shown and every day of a multi-day task.', {
-          pgup: <span className="ui-kbd">Page Up</span>, pgdn: <span className="ui-kbd">Page Down</span>, open: <span className="ui-kbd">Enter</span>,
+          pgup: <Kbd k="Page Up" only />, pgdn: <Kbd k="Page Down" only />, open: <Kbd k="Enter" only />,
         })}
         {feeds.visibleEvents.length > 0 ? ` ${t('A small ring marks a day with calendar events.')}` : ''}
       </p>

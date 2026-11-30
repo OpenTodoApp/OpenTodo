@@ -116,6 +116,26 @@ func (e *env) revokeBeforeSwap(tokenName, revoke string) {
 		WHEN NEW.name LIKE '` + tokenName + `%' BEGIN ` + revoke + `; END`)
 }
 
+// recordMinted keeps the id of every token named tokenName% in minted, so a
+// test can follow a token the response never hands out.
+func (e *env) recordMinted(tokenName string) {
+	e.exec(`CREATE TABLE minted(id TEXT)`)
+	e.exec(`CREATE TRIGGER record_minted AFTER INSERT ON api_tokens
+		WHEN NEW.name LIKE '` + tokenName + `%' BEGIN INSERT INTO minted VALUES(NEW.id); END`)
+}
+
+// wantMintedGone checks that every token recorded by recordMinted was deleted,
+// so none of them authenticates.
+func (e *env) wantMintedGone(name string) {
+	e.t.Helper()
+	if e.count(`SELECT COUNT(*) FROM minted`) == 0 {
+		e.t.Fatalf("%s: no token was minted", name)
+	}
+	if n := e.count(`SELECT COUNT(*) FROM api_tokens WHERE id IN (SELECT id FROM minted)`); n != 0 {
+		e.t.Fatalf("%s: %d minted tokens were kept", name, n)
+	}
+}
+
 // reuseBeforeRotate stages another request exchanging the refresh token between
 // the lookup and the rotation: the rotation's UPDATE of refresh_hash changes
 // nothing, so rotate answers ErrReused. rotate rolls its transaction back
@@ -267,6 +287,21 @@ func TestMCPOAuthRefreshAnswers(t *testing.T) {
 		}
 		e.wantAudit("revoked during the swap", before, map[audit.Name]int{audit.TokenCreatedName: 1, audit.TokenRevokedName: 1})
 	})
+
+	t.Run("grant deleted during the swap", func(t *testing.T) {
+		e, id, secret, refresh := setup(t)
+		held := e.count(mcpTokens)
+		e.recordMinted("MCP: ")
+		e.revokeBeforeSwap("MCP: ", `DELETE FROM mcp_oauth_grant`)
+		before := e.auditCounts()
+		status, out := e.refreshOAuth(id, secret, refresh)
+		e.wantAnswer("deleted during the swap", status, out, mcpSwapLost)
+		e.wantMintedGone("deleted during the swap")
+		if n := e.count(mcpTokens); n != held {
+			t.Fatalf("%d MCP tokens, want %d", n, held)
+		}
+		e.wantAudit("deleted during the swap", before, map[audit.Name]int{audit.TokenCreatedName: 1, audit.TokenRevokedName: 1})
+	})
 }
 
 func TestAppRefreshAnswers(t *testing.T) {
@@ -373,14 +408,20 @@ func TestAppRefreshAnswers(t *testing.T) {
 	t.Run("grant revoked during the swap", func(t *testing.T) {
 		e := ownerEnv(t)
 		_, refresh := e.appSignIn("iPhone")
-		// The app tokens left behind are not counted here on purpose: which
-		// token the swap's cleanup deletes in this case is a known follow-up.
+		held := e.count(appTokens)
+		e.recordMinted("OpenTodo app")
 		e.revokeBeforeSwap("OpenTodo app", `DELETE FROM app_sign_in_grant`)
+		before := e.auditCounts()
 		status, out := e.appRefresh(refresh)
 		e.wantAnswer("revoked during the swap", status, out, appSwapLost)
 		if e.count(`SELECT COUNT(*) FROM app_sign_in_grant`) != 0 {
 			t.Fatal("the grant came back")
 		}
+		e.wantMintedGone("revoked during the swap")
+		if n := e.count(appTokens); n != held {
+			t.Fatalf("%d app tokens, want %d", n, held)
+		}
+		e.wantAudit("revoked during the swap", before, map[audit.Name]int{audit.TokenCreatedName: 1, audit.TokenRevokedName: 1})
 	})
 
 	// Concurrent refreshes with one token are a reuse: at most one gets
