@@ -255,7 +255,9 @@ func TestLangFrom(t *testing.T) {
 		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en",
 		// Chinese by script and region, as the web app decides (localization spec):
 		// other Chinese languages and other zh tags are not zh.
-		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zh-cmn-Hans": "en", "zha": "en", "zhx": "en",
+		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zha": "en", "zhx": "en", "zh-min-nan": "en",
+		// zh-cmn-Hans is a zh tag in the Hans script, though x/text reads it as cmn-Hans.
+		"zh-cmn-Hans": "zh", "ZH-cmn-hans": "zh", "zh-cmn-Hant": "en", "zh-cmn": "en",
 		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
 		// ISO 639-2 codes and the names some clients send are read as their language.
 		"deu": "de", "ger": "de", "fre": "fr", "deutsch": "de", "und-DE": "en", "pl-Cyrl": "pl"} {

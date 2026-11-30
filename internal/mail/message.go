@@ -217,13 +217,13 @@ var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'u
 // other Chinese languages (cmn, yue), match nothing, so the next preference or
 // English is used.
 func LangFrom(header string) string {
-	for _, tag := range AcceptLanguage(header) {
-		base, conf := tag.Base()
+	for _, e := range acceptEntries(header) {
+		base, conf := e.tag.Base()
 		if conf != language.Exact {
 			continue
 		}
-		if b := base.String(); b == "zh" {
-			if simplifiedChinese(tag) {
+		if b := base.String(); b == "zh" || e.zh {
+			if simplifiedChinese(e.tag) {
 				return "zh"
 			}
 		} else if slices.Contains(Languages, b) {
@@ -250,26 +250,38 @@ func simplifiedChinese(tag language.Tag) bool {
 // it cannot read is skipped, not the whole header; parameters other than q
 // are ignored, and q is matched in any case (RFC 9110).
 func AcceptLanguage(header string) []language.Tag {
-	type pref struct {
-		tag language.Tag
-		q   float64
+	entries := acceptEntries(header)
+	out := make([]language.Tag, len(entries))
+	for i, e := range entries {
+		out[i] = e.tag
 	}
-	var prefs []pref
+	return out
+}
+
+// acceptEntry is one readable Accept-Language entry. zh records that it was
+// written as a zh tag: x/text turns zh-cmn-Hans into cmn-Hans, which is still
+// a zh tag for the localization spec.
+type acceptEntry struct {
+	tag language.Tag
+	zh  bool
+	q   float64
+}
+
+func acceptEntries(header string) []acceptEntry {
+	var entries []acceptEntry
 	for part := range strings.SplitSeq(header, ",") {
 		name, params, _ := strings.Cut(part, ";")
+		name = strings.TrimSpace(name)
 		// ParseAcceptLanguage rather than Parse: it also knows the names some
 		// clients send ("english", "deutsch").
 		tags, _, err := language.ParseAcceptLanguage(name)
 		if q, ok := weight(params); err == nil && len(tags) == 1 && ok && q > 0 {
-			prefs = append(prefs, pref{tags[0], q})
+			zh := len(name) > 2 && strings.EqualFold(name[:2], "zh") && (name[2] == '-' || name[2] == '_')
+			entries = append(entries, acceptEntry{tags[0], zh, q})
 		}
 	}
-	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
-	out := make([]language.Tag, len(prefs))
-	for i, p := range prefs {
-		out[i] = p.tag
-	}
-	return out
+	slices.SortStableFunc(entries, func(a, b acceptEntry) int { return cmp.Compare(b.q, a.q) })
+	return entries
 }
 
 // weight is the q parameter of an Accept-Language entry, 1 without one; false
