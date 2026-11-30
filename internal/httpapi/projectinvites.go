@@ -251,37 +251,21 @@ func (s *Server) projectInviteError(w http.ResponseWriter, err error) {
 }
 
 func (s *Server) handleAcceptProjectInvite(w http.ResponseWriter, r *http.Request) {
-	secret := r.PathValue("token")
 	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
+	u := userFrom(r.Context())
+	secret := r.PathValue("token")
 	if _, _, ok := s.resolveProjectInvite(w, r, secret); !ok {
 		return
 	}
-	inv, audience, err := s.auth.AcceptProjectInvite(r.Context(), secret, userFrom(r.Context()), s.projectJoiner)
-	if s.joined(w, audience, err, s.projectInviteError) {
-		writeJSON(w, http.StatusOK, map[string]any{"projectId": inv.ProjectID, "role": inv.Role})
-	}
-}
-
-// joined answers a failed acceptance through errMap, or tells the members'
-// devices about the new membership; it reports whether the join succeeded.
-func (s *Server) joined(w http.ResponseWriter, audience []string, err error, errMap func(http.ResponseWriter, error)) bool {
+	inv, audience, err := s.auth.AcceptProjectInvite(r.Context(), secret, u, s.projectJoiner)
 	if err != nil {
-		errMap(w, err)
-		return false
+		s.projectInviteError(w, err)
+		return
 	}
 	s.sync.NotifyMembership(audience)
-	return true
-}
-
-// signedInAfterJoin starts the session of an account an invite link created.
-func (s *Server) signedInAfterJoin(w http.ResponseWriter, r *http.Request, u *auth.User) bool {
-	if _, ok := s.issueSession(w, r, u, false); !ok {
-		return false
-	}
-	s.audit.Record(r.Context(), audit.LoginSucceeded(u.ID, u.Email, "register"))
-	return true
+	writeJSON(w, http.StatusOK, map[string]any{"projectId": inv.ProjectID, "role": inv.Role})
 }
 
 // registerWithProjectInvite is POST /api/v1/auth/register with a projectInvite
@@ -293,9 +277,16 @@ func (s *Server) registerWithProjectInvite(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	u, inv, audience, err := s.auth.RegisterWithProjectInvite(ctx, c.Email, c.Name, c.Password, c.ProjectInvite, s.membersMayInvite(ctx), s.projectJoiner)
-	if s.joined(w, audience, err, s.projectInviteError) && s.signedInAfterJoin(w, r, u) {
-		writeJSON(w, http.StatusCreated, map[string]any{"user": u, "projectId": inv.ProjectID, "role": inv.Role})
+	if err != nil {
+		s.projectInviteError(w, err)
+		return
 	}
+	s.sync.NotifyMembership(audience)
+	if _, ok := s.issueSession(w, r, u, false); !ok {
+		return
+	}
+	s.audit.Record(ctx, audit.LoginSucceeded(u.ID, u.Email, "register"))
+	writeJSON(w, http.StatusCreated, map[string]any{"user": u, "projectId": inv.ProjectID, "role": inv.Role})
 }
 
 // redactPath keeps link secrets out of the request log: a path segment that

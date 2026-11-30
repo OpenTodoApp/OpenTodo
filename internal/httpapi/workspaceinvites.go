@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/mail"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -177,17 +178,21 @@ func (s *Server) workspaceInviteError(w http.ResponseWriter, err error) {
 }
 
 func (s *Server) handleAcceptWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
-	secret := r.PathValue("token")
 	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
+	u := userFrom(r.Context())
+	secret := r.PathValue("token")
 	if _, _, ok := s.resolveWorkspaceInvite(w, r, secret); !ok {
 		return
 	}
-	inv, audience, err := s.auth.AcceptWorkspaceInvite(r.Context(), secret, userFrom(r.Context()), s.workspaceJoiner)
-	if s.joined(w, audience, err, s.workspaceInviteError) {
-		writeJSON(w, http.StatusOK, map[string]any{"workspaceId": inv.WorkspaceID, "role": inv.Role})
+	inv, audience, err := s.auth.AcceptWorkspaceInvite(r.Context(), secret, u, s.workspaceJoiner)
+	if err != nil {
+		s.workspaceInviteError(w, err)
+		return
 	}
+	s.sync.NotifyMembership(audience)
+	writeJSON(w, http.StatusOK, map[string]any{"workspaceId": inv.WorkspaceID, "role": inv.Role})
 }
 
 // registerWithWorkspaceInvite is POST /api/v1/auth/register with a
@@ -199,7 +204,14 @@ func (s *Server) registerWithWorkspaceInvite(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	u, inv, audience, err := s.auth.RegisterWithWorkspaceInvite(ctx, c.Email, c.Name, c.Password, c.WorkspaceInvite, s.membersMayInvite(ctx), s.workspaceJoiner)
-	if s.joined(w, audience, err, s.workspaceInviteError) && s.signedInAfterJoin(w, r, u) {
-		writeJSON(w, http.StatusCreated, map[string]any{"user": u, "workspaceId": inv.WorkspaceID, "role": inv.Role})
+	if err != nil {
+		s.workspaceInviteError(w, err)
+		return
 	}
+	s.sync.NotifyMembership(audience)
+	if _, ok := s.issueSession(w, r, u, false); !ok {
+		return
+	}
+	s.audit.Record(ctx, audit.LoginSucceeded(u.ID, u.Email, "register"))
+	writeJSON(w, http.StatusCreated, map[string]any{"user": u, "workspaceId": inv.WorkspaceID, "role": inv.Role})
 }

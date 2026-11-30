@@ -79,7 +79,8 @@ func (s *Server) handleRevokeInvitation(w http.ResponseWriter, r *http.Request) 
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// inviteRequest is the body that creates a project or workspace invite link.
+// inviteRequest is the body that creates a project or workspace invite link
+// (owner invitations take no role and keep their own).
 type inviteRequest struct {
 	Role           string   `json:"role"`
 	Email          string   `json:"email"`
