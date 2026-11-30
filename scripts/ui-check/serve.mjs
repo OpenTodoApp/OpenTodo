@@ -43,7 +43,8 @@ export const storyPath = (id, globals) => `/iframe.html?id=${id}&viewMode=story&
 
 /**
  * Stories that need a fresh load for each theme: an in-place theme change (`restyle`)
- * renders them differently. One line each, with the reason.
+ * renders them differently. One line each, with the reason. Add a story here when it
+ * reads theme values once at mount, or changes itself by script when it mounts.
  */
 export const RELOAD = new Set([
   'screens-task-list--inbox-split-selected', // the selected task in the split differs after an in-place theme change

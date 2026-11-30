@@ -9,7 +9,7 @@
 //   cd web && npm run build-storybook && node ../scripts/ui-check/a11y.mjs
 //
 // Env: STORYBOOK_DIR (default web/storybook-static), ONLY (comma-separated story ids),
-// CONCURRENCY (stories checked at once, default 4; every story gets its own page),
+// CONCURRENCY (stories checked at once, default 4; a story gets one page, a RELOAD story one per theme),
 // SHARD ("i/n": only every n-th story starting at the i-th, so n jobs share the work;
 // the Screens stories, which also get the focus walk, are spread over all of them).
 import { readFileSync } from 'node:fs'
@@ -52,8 +52,9 @@ async function check(id) {
     }, TAGS)
     for (const v of violations) failures.push(`${id} [${theme}]: ${v}`)
   }
-  // The focus walk runs once, in light: whether a focused element shows a ring is its outline
-  // or shadow, which no theme changes; the ring's colour, like all contrast, is axe's, per theme.
+  // The focus walk runs once, in light: no focus style has a dark-only outline, ring or shadow
+  // today, so dark adds nothing to it. The ring's colour against each surface, in every theme,
+  // is the token contrast test's (web/src/ui/tokens/pairs.ts, focus); axe does not focus.
   if (id.startsWith('screens-')) {
     if (!(page = await show(page, id, 'light'))) return
     await installHelpers(page)
