@@ -25,8 +25,9 @@ func charsetReader(charset string, r io.Reader) (io.Reader, error) {
 }
 
 // charsets are the labels of the WHATWG Encoding standard, the one browsers read,
-// by encoding (UTF-8 and the "replacement" labels take the fallback), followed on
-// each line by the mail labels the standard leaves out.
+// by encoding, followed on each line by the mail labels the standard leaves out.
+// UTF-8, the "replacement" labels and x-user-defined are not listed: they take
+// the UTF-8 fallback.
 var charsets = func() map[string]encoding.Encoding {
 	m := map[string]encoding.Encoding{}
 	for _, c := range []struct {
