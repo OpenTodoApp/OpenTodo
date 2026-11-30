@@ -76,7 +76,7 @@ func TestSearchReadsOnlyMatches(t *testing.T) {
 	}
 	ids := map[string]bool{}
 	for _, task := range tasks {
-		ids[rawStr(task, "id")] = true
+		ids[task.String("id")] = true
 	}
 	for _, id := range []string{"z1", "z2", "z3", "z5", "r1", "b-open", "b-done", opsync.OccurrenceID("r1", "2030-01-09")} {
 		if !ids[id] {

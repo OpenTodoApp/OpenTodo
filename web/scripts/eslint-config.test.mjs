@@ -161,4 +161,24 @@ export function A() {
       expect(await lint(code)).toEqual([])
     })
   })
+
+  // design-system "Buttons": a link drawn as a button is a <LinkButton>.
+  describe('the kit draws buttons', () => {
+    it('refuses an <a> with the ui-btn classes in a screen, in a literal, a template or a condition', async () => {
+      const code = `export function A({ on }: { on: boolean }) {
+  return <><a className="ui-btn ui-btn--secondary ui-btn--md" href="/">Back</a><a className={\`ui-btn ui-btn--ghost \${on ? 'x' : ''}\`} href="/">Back</a><a className={on ? 'ui-btn ui-btn--primary' : 'underline'} href="/">Go</a></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('accepts other classes, a raw <button> for now, the kit itself and the phone UI', async () => {
+      const screen = `export function A() {
+  return <><a className="ui-btn-like underline" href="/">Back</a><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button></>
+}`
+      const anchor = `export function A() { return <a className="ui-btn ui-btn--ghost ui-btn--sm" href="/">Back</a> }`
+      expect(await lint(screen)).toEqual([])
+      expect(await lint(anchor, 'src/ui/Fixture.tsx')).toEqual([])
+      expect(await lint(anchor, 'src/phone/Fixture.tsx')).toEqual([])
+    })
+  })
 })

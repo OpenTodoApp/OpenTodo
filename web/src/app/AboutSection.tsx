@@ -7,7 +7,7 @@
 // runs (signed-web-app).
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Badge, Icon, Notice, SettingRow, SettingsSection } from '../ui'
+import { Badge, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
@@ -25,10 +25,9 @@ export const DOCS_URL = 'https://open-todo.app/docs/'
 
 function ExternalLink({ href, label, testId }: { href: string; label: string; testId: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-about-link={testId}
-      className="ui-btn ui-btn--secondary ui-btn--sm inline-flex items-center gap-1.5 whitespace-nowrap">
-      {label}<Icon name="external-link" size="xs" />
-    </a>
+    <LinkButton href={href} external size="sm" className="gap-1.5 whitespace-nowrap" data-about-link={testId}>
+      {label}
+    </LinkButton>
   )
 }
 

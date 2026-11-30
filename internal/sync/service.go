@@ -926,7 +926,7 @@ func sortByPosition(out []Entity) {
 	}
 	ks := make([]keyed, len(out))
 	for i, e := range out {
-		ks[i] = keyed{e, e.number("position"), e.number("created_at")}
+		ks[i] = keyed{e, e.Number("position"), e.Number("created_at")}
 	}
 	sort.SliceStable(ks, func(i, j int) bool {
 		if ks[i].pos != ks[j].pos {
@@ -1067,11 +1067,3 @@ func (e Entity) deleted() bool {
 
 // Deleted reports whether the entity carries a tombstone.
 func (e Entity) Deleted() bool { return e.deleted() }
-
-func (e Entity) number(field string) float64 {
-	var f float64
-	if v, ok := e[field]; ok {
-		_ = json.Unmarshal(v, &f)
-	}
-	return f
-}

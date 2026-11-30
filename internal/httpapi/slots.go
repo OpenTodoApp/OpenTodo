@@ -79,12 +79,6 @@ func slotDTO(e opsync.Entity) map[string]any {
 	return out
 }
 
-func entityString(e opsync.Entity, f string) string {
-	var v string
-	_ = json.Unmarshal(e[f], &v)
-	return v
-}
-
 func (s *Server) handleListSlots(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	from, to := q.Get("from"), q.Get("to")
@@ -101,7 +95,7 @@ func (s *Server) handleListSlots(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(list))
 	for _, e := range list {
-		d := entityString(e, "date")
+		d := e.String("date")
 		if (from != "" && d < from) || (to != "" && d > to) {
 			continue
 		}
@@ -273,8 +267,8 @@ func (s *Server) slotMoveOps(w http.ResponseWriter, r *http.Request, id string, 
 		return nil, false
 	}
 	for _, o := range others {
-		oid := entityString(o, "id")
-		if oid == id || entityString(o, "date") != date {
+		oid := o.String("id")
+		if oid == id || o.String("date") != date {
 			continue
 		}
 		var theirs []string

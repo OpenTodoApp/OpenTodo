@@ -76,7 +76,7 @@ func TestRoundTripKeepsTimeEntries(t *testing.T) {
 	if deleted != 1 || running != 1 {
 		t.Fatalf("deleted %d running %d", deleted, running)
 	}
-	if e, _ := h.sync.Get(context.Background(), h.uid, "time_entry", "e5"); str(e, "note") != "n5" || string(e["started_at"]) != "1792414800000" {
+	if e, _ := h.sync.Get(context.Background(), h.uid, "time_entry", "e5"); e.String("note") != "n5" || string(e["started_at"]) != "1792414800000" {
 		t.Fatalf("e5 = %v", e)
 	}
 }

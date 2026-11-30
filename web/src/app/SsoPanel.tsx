@@ -1,7 +1,7 @@
 import { Icon, Menu, StatusIndicator, toneForHue } from '../ui'
 import { Tooltip } from '../ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button } from '../ui'
+import { Button, LinkButton } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Checkbox } from '../ui'
@@ -334,7 +334,7 @@ export function LinkedAccountsView(p: LinkedAccountsViewProps) {
   const disabled = !p.online || p.busy
   const link = p.provider.enabled && (disabled
     ? <Button variant="secondary" disabled>{t('Link {name}', { name })}</Button>
-    : <a className="ui-btn ui-btn--secondary ui-btn--md" href={OIDC_LINK_URL}>{t('Link {name}', { name })}</a>)
+    : <LinkButton href={OIDC_LINK_URL}>{t('Link {name}', { name })}</LinkButton>)
   return (
     <SettingsSection {...cardCopy('linked', { variant: p.provider.enabled ? 'on' : 'off', values: { name } })} testId="linked-accounts">
       {!p.online && <Notice>{noticeCopy('linked', 'offline')}</Notice>}

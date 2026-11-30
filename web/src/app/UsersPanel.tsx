@@ -1,6 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
+import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useOnline } from '../lib/online'
@@ -324,7 +323,7 @@ export function UsersView(p: UsersViewProps) {
       {p.users && p.users.length === 0 && <EmptyState icon="users" title={t('No accounts')} body={t('Invite someone below to give them an account on this server.')} />}
       {p.users === null && !p.offline && <Skeleton shape="row" count={3} label={t('Loading users')} />}
       <p className="pt-2 text-meta text-faint" data-kbd-hint>
-        {t.rich('Keyboard, with a row focused: deactivate or reactivate with {kbd}, create a reset link with {kbd2}, delete with {kbd3}; each asks for confirmation.', { kbd: <Kbd k="d" />, kbd2: <Kbd k="r" />, kbd3: <Kbd k="Delete" /> })}
+        {t.rich('Keyboard, with a row focused: deactivate or reactivate with {kbd}, create a reset link with {kbd2}, delete with {kbd3}; each asks for confirmation.', { kbd: <Kbd hint k="d" />, kbd2: <Kbd hint k="r" />, kbd3: <Kbd hint k="Delete" /> })}
       </p>
 
       {p.dialog?.kind === 'delete' && (

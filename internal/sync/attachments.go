@@ -56,19 +56,19 @@ func (r *resolver) noteAttachment(op Op) {
 	}
 	switch op.Field {
 	case "task_id":
-		b.task = idValue(op.Value)
+		b.task = StringOf(op.Value)
 	case "note_id":
-		b.note = idValue(op.Value)
+		b.note = StringOf(op.Value)
 	case "file_id":
-		b.file = idValue(op.Value)
+		b.file = StringOf(op.Value)
 	case "sha256":
-		b.sha = idValue(op.Value)
+		b.sha = StringOf(op.Value)
 	case "uploaded_at":
 		b.uploaded = string(op.Value) != "null"
 	case "author_id":
-		b.author = idValue(op.Value)
+		b.author = StringOf(op.Value)
 	case "comment_id":
-		b.comment = idValue(op.Value)
+		b.comment = StringOf(op.Value)
 	case "size":
 		_ = json.Unmarshal(op.Value, &b.size)
 	}
@@ -140,7 +140,7 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 		case attachmentImmutable[op.Field]:
 			// Fixed at creation (task and author were checked above): only a repeat of a
 			// standalone note's own note_id is harmless.
-			if !(op.Field == "note_id" && st.task == "" && idValue(op.Value) != "" && r.storedAttachmentNote(st.scope, op.EntityID) == idValue(op.Value)) {
+			if !(op.Field == "note_id" && st.task == "" && StringOf(op.Value) != "" && r.storedAttachmentNote(st.scope, op.EntityID) == StringOf(op.Value)) {
 				return "", ReasonForbidden, nil
 			}
 		}
@@ -151,7 +151,7 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 	if b == nil || (b.task == "") == (b.note == "") || b.author != r.acc.userID || (b.note != "" && b.comment != "") {
 		return "", ReasonForbidden, nil
 	}
-	if (op.Field == "author_id" && idValue(op.Value) != b.author) || (op.Field == "task_id" && idValue(op.Value) != b.task) || (op.Field == "note_id" && idValue(op.Value) != b.note) {
+	if (op.Field == "author_id" && StringOf(op.Value) != b.author) || (op.Field == "task_id" && StringOf(op.Value) != b.task) || (op.Field == "note_id" && StringOf(op.Value) != b.note) {
 		return "", ReasonForbidden, nil
 	}
 	if r.attachmentLimit > 0 && b.size > float64(r.attachmentLimit) {
@@ -227,7 +227,7 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 func (r *resolver) storedAttachmentNote(scope, id string) string {
 	var v sql.NullString
 	_ = r.tx.QueryRowContext(r.ctx, `SELECT value FROM scope_fields WHERE scope_id = ? AND entity = 'attachment' AND entity_id = ? AND field = 'note_id'`, scope, id).Scan(&v)
-	return idValue(json.RawMessage(v.String))
+	return StringOf(json.RawMessage(v.String))
 }
 
 // checkSharedFile allows a row to share another attachment's stored file
@@ -250,7 +250,7 @@ func (r *resolver) checkSharedFile(b *batchAttachment) (string, error) {
 		}
 		return v.String
 	}
-	if idValue(json.RawMessage(field("file_id"))) != "" || b.sha == "" || idValue(json.RawMessage(field("sha256"))) != b.sha {
+	if StringOf(json.RawMessage(field("file_id"))) != "" || b.sha == "" || StringOf(json.RawMessage(field("sha256"))) != b.sha {
 		return ReasonForbidden, nil
 	}
 	if up := field("uploaded_at"); b.uploaded && (up == "" || up == "null") {
@@ -274,7 +274,7 @@ func fileReferenced(ctx context.Context, q querier, id string) (bool, error) {
 func sharedFileOf(ctx context.Context, q querier, scope, id string) string {
 	var v sql.NullString
 	_ = q.QueryRowContext(ctx, `SELECT value FROM scope_fields WHERE scope_id = ? AND entity = 'attachment' AND entity_id = ? AND field = 'file_id'`, scope, id).Scan(&v)
-	return idValue(json.RawMessage(v.String))
+	return StringOf(json.RawMessage(v.String))
 }
 
 // SharedFileCopies lists the attachments that share the stored file id, by
@@ -293,7 +293,7 @@ func (s *Service) SharedFileCopies(ctx context.Context, id string) (map[string]s
 		if err := rows.Scan(&cid, &author); err != nil {
 			return nil, err
 		}
-		out[cid] = idValue(json.RawMessage(author))
+		out[cid] = StringOf(json.RawMessage(author))
 	}
 	return out, rows.Err()
 }

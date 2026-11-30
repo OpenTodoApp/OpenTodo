@@ -3,7 +3,7 @@ import { projectFinishedBy, runAutoArchive, unarchiveProject } from '../lib/arch
 import { archiveProject } from '../lib/ops'
 import type { Project } from '../lib/types'
 import { useShortcutScope } from './shortcuts'
-import { Kbd } from './shortcuts/Kbd'
+import { Kbd } from '../ui'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { createStore } from '../lib/store'
@@ -55,7 +55,7 @@ export function ArchivePrompt() {
       style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       {project && (
         <div role="alert" className="flex items-center gap-2 rounded-control border border-accent/40 bg-surface px-3 py-2 text-body shadow-2">
-          <span className="user-text min-w-0 flex-1">{t.rich('Archive <strong>{name}</strong>? {kbd}', { name: project.name, kbd: <Kbd k="Enter" only />, strong: (chunks) => <strong>{chunks}</strong> })}</span>
+          <span className="user-text min-w-0 flex-1">{t.rich('Archive <strong>{name}</strong>? {kbd}', { name: project.name, kbd: <Kbd hint k="Enter" only />, strong: (chunks) => <strong>{chunks}</strong> })}</span>
           <button className="ui-btn ui-btn--primary ui-btn--sm px-2 py-0.5 text-meta" onClick={() => { setOffered(null); act(archiveProject(project.id)) }}>{t('Archive')}</button>
           <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" onClick={() => setOffered(null)}>{t('Not now')}</button>
         </div>

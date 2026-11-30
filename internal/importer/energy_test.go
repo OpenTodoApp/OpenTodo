@@ -34,7 +34,7 @@ func TestEnergyImportAndOwnRoundTrip(t *testing.T) {
 	}
 	got := map[string]string{}
 	for _, task := range h.list("task", false) {
-		got[str(task, "title")] = str(task, "energy")
+		got[task.String("title")] = task.String("energy")
 	}
 	if got["Draft"] != "deep" || got["Climb"] != "" {
 		t.Fatalf("tasks = %v", got)
@@ -44,7 +44,7 @@ func TestEnergyImportAndOwnRoundTrip(t *testing.T) {
 		t.Fatalf("own job = %+v", job)
 	}
 	e, err := h.sync.Get(context.Background(), h.uid, "task", "t-own")
-	if err != nil || e == nil || str(e, "energy") != "medium" {
+	if err != nil || e == nil || e.String("energy") != "medium" {
 		t.Fatalf("own export task = %v %v", e, err)
 	}
 }

@@ -480,7 +480,7 @@ func (s *Service) ownStoredFile(ctx context.Context, uid, id string, want blobs.
 	if err != nil {
 		return false, err
 	}
-	if row == nil || opsync.IsNull(row["uploaded_at"]) || str(row, "sha256") != want.SHA256 {
+	if row == nil || opsync.IsNull(row["uploaded_at"]) || row.String("sha256") != want.SHA256 {
 		return false, nil
 	}
 	var size int64
@@ -662,7 +662,7 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 			return nil, err
 		}
 		for _, e := range list {
-			eid := str(e, "id")
+			eid := e.String("id")
 			if created[kind][eid] {
 				writes = append(writes, write{kind, eid, "deleted_at", raw(now)})
 				tl.count(kind, "deleted")
@@ -670,17 +670,17 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 				case KindProject:
 					tl.project(eid)
 				case KindTask, KindNote:
-					tl.project(str(e, "project_id"))
+					tl.project(e.String("project_id"))
 				}
 				continue
 			}
 			if kind != KindTask && kind != KindNote {
 				continue
 			}
-			if pid := str(e, "project_id"); pid != "" && created[KindProject][pid] && opsync.IsNull(e["completed_at"]) {
+			if pid := e.String("project_id"); pid != "" && created[KindProject][pid] && opsync.IsNull(e["completed_at"]) {
 				writes = append(writes, write{kind, eid, "project_id", json.RawMessage("null")})
 			}
-			if sid := str(e, "section_id"); sid != "" && created[KindSection][sid] && opsync.IsNull(e["completed_at"]) {
+			if sid := e.String("section_id"); sid != "" && created[KindSection][sid] && opsync.IsNull(e["completed_at"]) {
 				writes = append(writes, write{kind, eid, "section_id", json.RawMessage("null")})
 			}
 			var labels []string

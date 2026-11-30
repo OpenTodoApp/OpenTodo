@@ -7,12 +7,11 @@
 import { flushSync } from 'react-dom'
 import { forwardRef, type KeyboardEvent, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Kbd } from '../shortcuts/Kbd'
 import { planFiles, type PlannedFile } from '../../lib/attachments'
 import { mentionAt, mentionCandidates, mentionsInBody, mentionToken, type MentionTarget } from '../../lib/comments'
 import { MentionOption } from './MentionOption'
 import { uuid } from '../../lib/ids'
-import { Button, ComposerFrame, IconButton, Popover } from '../../ui'
+import { Button, ComposerFrame, IconButton, Popover, Kbd } from '../../ui'
 import { filesFrom } from '../../lib/pastedFiles'
 import { PendingFiles } from '../quickadd/PendingFiles'
 import { t } from '../../lib/i18n'
@@ -283,7 +282,7 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   )
   const end = (
     <>
-      <span id={`${id}-hint`} className="hidden text-hint text-faint sm:inline" data-kbd-hint>{t.rich('Send with {keys}', { keys: <Kbd k={`${key}+Enter`} /> })}</span>
+      <span id={`${id}-hint`} className="hidden text-hint text-faint sm:inline" data-kbd-hint>{t.rich('Send with {keys}', { keys: <Kbd hint k={`${key}+Enter`} /> })}</span>
       {onCancel && <Button variant="ghost" size="sm" onClick={onCancel}>{t('Cancel')}</Button>}
     </>
   )

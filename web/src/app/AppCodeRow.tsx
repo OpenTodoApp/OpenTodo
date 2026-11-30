@@ -8,7 +8,7 @@ import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
 import { t } from '../lib/i18n'
 import { useLoaded } from '../lib/useLoaded'
-import { Badge, CopyButton, Icon, Notice, SettingRow } from '../ui'
+import { Badge, CopyButton, LinkButton, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
 
 export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
@@ -48,10 +48,9 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         control={
           <>
             {signed && (
-              <a href={VERIFY_URL} target="_blank" rel="noopener noreferrer" data-app-code-verify
-                className="ui-btn ui-btn--secondary ui-btn--sm inline-flex items-center gap-1.5 whitespace-nowrap">
-                {t('Verify key')}<Icon name="external-link" size="xs" />
-              </a>
+              <LinkButton href={VERIFY_URL} external size="sm" className="gap-1.5 whitespace-nowrap" data-app-code-verify>
+                {t('Verify key')}
+              </LinkButton>
             )}
             <CopyButton size="sm" text={diagnosticsLine(record)} copiedLabel={t('Copied.')} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
           </>

@@ -4,6 +4,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark } from './InstanceBrand'
+import { LinkButton } from '../ui'
 
 /** A link screen's state: its preview once the server accepted the token. */
 export type LinkState<P> =
@@ -73,7 +74,7 @@ export function LinkStateCard({ state, checking, offline, invalidTitle, invalid,
       return (
         <Card title={invalidTitle}>
           <p className="text-body text-muted">{invalid}</p>
-          <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{back}</a>
+          <LinkButton href="/">{back}</LinkButton>
         </Card>
       )
     case 'rate-limited':

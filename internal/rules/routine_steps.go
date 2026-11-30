@@ -192,14 +192,14 @@ func (st *runState) tasksWhere(keep func(opsync.Entity) bool) []opsync.Entity {
 		}
 	}
 	slices.SortFunc(out, func(a, b opsync.Entity) int {
-		pa, pb := num(a, "position"), num(b, "position")
+		pa, pb := a.Number("position"), b.Number("position")
 		if pa != pb {
 			if pa < pb {
 				return -1
 			}
 			return 1
 		}
-		return strings.Compare(str(a, "id"), str(b, "id"))
+		return strings.Compare(a.String("id"), b.String("id"))
 	})
 	return out
 }
@@ -210,16 +210,10 @@ func projectScope(projects map[string]opsync.Entity) map[string]bool {
 	out := make(map[string]bool, len(projects))
 	for id, p := range projects {
 		if opsync.IsNull(p["deleted_at"]) {
-			out[id] = boolOf(p, "archived")
+			out[id] = isTrue(p, "archived")
 		}
 	}
 	return out
-}
-
-func num(e opsync.Entity, f string) float64 {
-	var n float64
-	_ = json.Unmarshal(e[f], &n)
-	return n
 }
 
 func (st *runState) matchCond(c *ruleval.Condition, t opsync.Entity) bool {
@@ -264,14 +258,14 @@ func (st *runState) findTasks(s *ruleval.Step) (ruleval.Value, string, error) {
 	var out []string
 	status := ""
 	for _, t := range rows {
-		if !ruleval.InFindScope(false, str(t, "project_id"), scope, archived) || !match(t) {
+		if !ruleval.InFindScope(false, t.String("project_id"), scope, archived) || !match(t) {
 			continue
 		}
 		if len(out) == limit {
 			status = StepTruncated
 			break
 		}
-		out = append(out, str(t, "id"))
+		out = append(out, t.String("id"))
 	}
 	return tasksVal(out), status, nil
 }
@@ -285,7 +279,7 @@ func (st *runState) queryMatcher(s *ruleval.Step) (func(opsync.Entity) bool, err
 		if err != nil || v == nil || v.Deleted() {
 			return nil, failf(ErrCodeNotFound, "saved view %s not found", view)
 		}
-		q = str(v, "query")
+		q = v.String("query")
 	}
 	if st.e.Query != nil {
 		m, err := st.e.Query(st.ctx, st.w.uid, q, st.tasks)
@@ -326,7 +320,7 @@ func (st *runState) filterContext() (filter.Context, error) {
 			return c, err
 		}
 		for _, r := range rows {
-			if st.w.project != "" && str(r, "project_id") != st.w.project {
+			if st.w.project != "" && r.String("project_id") != st.w.project {
 				continue
 			}
 			*dst = append(*dst, r)
@@ -575,7 +569,7 @@ func (st *runState) changeTasks(s *ruleval.Step, in map[string]ruleval.Value, _ 
 			if e == "clear" {
 				e = ""
 			}
-			if str(t, "energy") != e {
+			if t.String("energy") != e {
 				patch["energy"] = raw(e)
 			}
 		}
@@ -622,7 +616,7 @@ func (st *runState) findProject(s *ruleval.Step, in map[string]ruleval.Value) (r
 	name = strings.TrimSpace(name)
 	best := ""
 	for id, p := range st.projects {
-		if !opsync.IsNull(p["deleted_at"]) || !strings.EqualFold(strings.TrimSpace(str(p, "name")), name) {
+		if !opsync.IsNull(p["deleted_at"]) || !strings.EqualFold(strings.TrimSpace(p.String("name")), name) {
 			continue
 		}
 		if best == "" || id < best {
@@ -722,7 +716,7 @@ func (st *runState) projectStep(s *ruleval.Step, in map[string]ruleval.Value, at
 // labelExists reports a live label of that name (ignoring case), planned ones included.
 func (st *runState) labelExists(name string) bool {
 	for _, c := range st.overlay {
-		if c.Entity == "label" && strings.EqualFold(strOf(c.Patch["name"]), name) {
+		if c.Entity == "label" && strings.EqualFold(opsync.StringOf(c.Patch["name"]), name) {
 			return true
 		}
 	}
@@ -744,10 +738,10 @@ func (st *runState) noteText(s *ruleval.Step, in map[string]ruleval.Value) (rule
 	if !ok {
 		return none(), "", failf(ErrCodeNotFound, "%s %s not found", of.Type, of.ID)
 	}
-	kind, title := "task", str(row, "title")
+	kind, title := "task", row.String("title")
 	switch of.Type {
 	case ruleval.TProject:
-		kind, title = "project", str(row, "name")
+		kind, title = "project", row.String("name")
 	case ruleval.TNote:
 		kind = "note"
 	}
@@ -759,7 +753,7 @@ func (st *runState) noteText(s *ruleval.Step, in map[string]ruleval.Value) (rule
 	if field, _ := lit[string](s, "field"); field == "title" {
 		return st.textOut(title)
 	}
-	return st.textOut(str(row, "description"))
+	return st.textOut(row.String("description"))
 }
 
 // NoteLinkLine is a link to a task, project or note in the form of note-links, the
@@ -866,7 +860,7 @@ func (st *runState) listStep(s *ruleval.Step, in map[string]ruleval.Value) (rule
 			if d := dueOf(t["due"]); d != nil {
 				due = d.Date
 			}
-			rows = append(rows, ruleval.SortTask{ID: id, Title: str(t, "title"), Due: due, Deadline: str(t, "deadline"), Priority: prio, Created: int64(num(t, "created_at"))})
+			rows = append(rows, ruleval.SortTask{ID: id, Title: t.String("title"), Due: due, Deadline: t.String("deadline"), Priority: prio, Created: int64(t.Number("created_at"))})
 		}
 		var out []string
 		for _, r := range ruleval.SortTasks(rows, by, dir == "desc") {

@@ -17,8 +17,8 @@ import (
 // readRule decodes a rule row; ok is false for a rule this server cannot read
 // (made by a newer version).
 func readRule(row opsync.Entity) (rule, bool) {
-	r := rule{ID: str(row, "id"), Name: str(row, "name"), Enabled: boolOf(row, "enabled"), AIApply: str(row, "ai_apply"), AIBudget: AIBudget(num(row, "ai_budget")),
-		ProjectID: str(row, "project_id"), WorkspaceID: str(row, "workspace_id")}
+	r := rule{ID: row.String("id"), Name: row.String("name"), Enabled: isTrue(row, "enabled"), AIApply: row.String("ai_apply"), AIBudget: AIBudget(row.Number("ai_budget")),
+		ProjectID: row.String("project_id"), WorkspaceID: row.String("workspace_id")}
 	var err error
 	if r.Trigger, err = ruleval.ParseTrigger(row["trigger"]); err != nil {
 		return r, false
@@ -57,7 +57,7 @@ func (e *Engine) triggerValue(ctx context.Context, w *world, r *rule, taskID str
 		var ids []string
 		scope := projectScope(w.projectRows)
 		for id, t := range w.tasks {
-			if opsync.IsNull(t["deleted_at"]) && opsync.IsNull(t["completed_at"]) && ruleval.InFindScope(false, str(t, "project_id"), scope, false) && e.matches(ctx, w, r, t) {
+			if opsync.IsNull(t["deleted_at"]) && opsync.IsNull(t["completed_at"]) && ruleval.InFindScope(false, t.String("project_id"), scope, false) && e.matches(ctx, w, r, t) {
 				ids = append(ids, id)
 			}
 		}

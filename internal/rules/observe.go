@@ -112,7 +112,7 @@ func Derive(c opsync.Change) []Event {
 			}
 		}
 	}
-	if f, ok := c.Fields["assignee_id"]; ok && strOf(f.To) != "" && strOf(f.To) == c.UserID {
+	if f, ok := c.Fields["assignee_id"]; ok && opsync.StringOf(f.To) != "" && opsync.StringOf(f.To) == c.UserID {
 		out = append(out, ev(ruleval.AssignedToMe))
 	}
 	_, project := c.Fields["project_id"]
@@ -120,10 +120,10 @@ func Derive(c opsync.Change) []Event {
 	if project || section {
 		x := ev(ruleval.TaskMoved)
 		if f, ok := c.Fields["project_id"]; ok {
-			x.ProjectID = strOf(f.To)
+			x.ProjectID = opsync.StringOf(f.To)
 		}
 		if f, ok := c.Fields["section_id"]; ok {
-			x.SectionID = strOf(f.To)
+			x.SectionID = opsync.StringOf(f.To)
 		}
 		out = append(out, x)
 	}

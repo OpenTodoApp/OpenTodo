@@ -2,7 +2,6 @@
 // (OpenSpec change labels-and-menus, group 5). Every write goes through lib/labels,
 // so it works offline and converges like any other edit.
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { beginDrag } from '../lib/dnd'
@@ -16,7 +15,7 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec } from '../ui'
+import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd } from '../ui'
 import { ComboboxPanel } from '../ui'
 import { Icon } from '../ui'
 import { EmptyState } from '../ui'
@@ -212,8 +211,8 @@ export function LabelEditPanel({ label, labels, anchor, onClose }: { label: Labe
         <section className="space-y-1">
           <h3 className="text-hint font-semibold uppercase tracking-wide text-faint">{t('Organize')}</h3>
           <div className="grid grid-cols-2 gap-1">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, -1))}>{t('Move up')} <kbd className="ui-kbd">Alt+↑</kbd></button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 1))}>{t('Move down')} <kbd className="ui-kbd">Alt+↓</kbd></button>
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, -1))}>{t('Move up')} <Kbd k="Alt+↑" only /></button>
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 1))}>{t('Move down')} <Kbd k="Alt+↓" only /></button>
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'top'))}>{t('To the top')}</button>
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'bottom'))}>{t('To the bottom')}</button>
           </div>
@@ -443,7 +442,7 @@ export function LabelsView({ route }: { route: Route }) {
         {labels.map((l) => <LabelRow key={l.id} label={l} labels={labels} count={counts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={drop} onDragStart={start} />)}
       </div>
       {labels.length === 0 && !adding && (
-        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd k={keysOf('list.labels')} /> })}</>}
+        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd hint k={keysOf('list.labels')} /> })}</>}
           control={<button className="ui-btn ui-btn--primary ui-btn--sm text-meta" onClick={() => setAdding(true)}><Icon name="plus" /> {t('New label')}</button>} />
       )}
       {confirm.element}

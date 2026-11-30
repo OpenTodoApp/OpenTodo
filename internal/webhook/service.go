@@ -704,7 +704,7 @@ func (s *Service) matchesProject(ctx context.Context, userID, filter string, c o
 	if c.Entity == "comment" {
 		return s.commentInProject(ctx, userID, filter, c, entity, loaded)
 	}
-	if fc, ok := c.Fields["project_id"]; ok && (idValue(fc.From) == filter || idValue(fc.To) == filter) {
+	if fc, ok := c.Fields["project_id"]; ok && (opsync.StringOf(fc.From) == filter || opsync.StringOf(fc.To) == filter) {
 		return true
 	}
 	if !*loaded {
@@ -715,7 +715,7 @@ func (s *Service) matchesProject(ctx context.Context, userID, filter string, c o
 		}
 		*entity, *loaded = e, true
 	}
-	return *entity != nil && idValue((*entity)["project_id"]) == filter
+	return *entity != nil && opsync.StringOf((*entity)["project_id"]) == filter
 }
 
 // commentInProject matches a project filter against the comment's task.
@@ -733,7 +733,7 @@ func (s *Service) commentInProject(ctx context.Context, userID, filter string, c
 		s.log.Error("webhooks: load comment task", "err", err)
 		return false
 	}
-	return task != nil && idValue(task["project_id"]) == filter
+	return task != nil && opsync.StringOf(task["project_id"]) == filter
 }
 
 // commentTask is the task a comment belongs to, or nil when it cannot be read.
@@ -741,18 +741,9 @@ func (s *Service) commentTask(ctx context.Context, userID string, comment opsync
 	if comment == nil {
 		return nil, nil
 	}
-	tid := idValue(comment["task_id"])
+	tid := opsync.StringOf(comment["task_id"])
 	if tid == "" {
 		return nil, nil
 	}
 	return s.sync.Get(ctx, userID, "task", tid)
-}
-
-func idValue(raw json.RawMessage) string {
-	var v string
-	if len(raw) == 0 || string(raw) == "null" {
-		return ""
-	}
-	_ = json.Unmarshal(raw, &v)
-	return v
 }
