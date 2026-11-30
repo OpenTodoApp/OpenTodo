@@ -23,6 +23,12 @@ async function open(page: Page, id: string, ready: string) {
   await page.evaluate((s) => { document.documentElement.style.setProperty('--ot-text-scale', String(s)) }, LARGEST)
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
   await page.evaluate(() => document.fonts.ready)
+  // Measure the settled layout: the new scale starts transitions sized in rem (the tab bar's
+  // end inset, beside the add button, eases to its new place), and a box read mid-way
+  // overlaps its neighbour. Finite animations only; a pulse that loops never ends.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+    .map((a) => a.finished.catch(() => {}))))
 }
 
 /** Every visible control: its box and a name for the failure message. */
