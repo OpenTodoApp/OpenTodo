@@ -5,11 +5,10 @@
 // sheet and the page's conversation stay in the lazy assistant chunk.
 import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
-import { openAssistant, openAssistantWith, useAssistantStatus, type AssistantStatus } from '../../lib/assistantStatus'
+import { openAssistant, openAssistantWith, useAssistantStatus, type AssistantPrefill, type AssistantStatus } from '../../lib/assistantStatus'
 import type { AccountRole } from '../../lib/types'
 import { Button, PageBody, PageHeader, Tooltip } from '../../ui'
 import { keysOf } from '../../lib/shortcuts'
-import type { AskRequest } from '../../ui'
 import { Notice } from '../../ui'
 import { navigate } from '../router'
 import { EncryptionOffHint } from './assistantHints'
@@ -25,7 +24,7 @@ export function askMode(s: AssistantStatus | null, role: AccountRole | undefined
   return role === 'owner' ? 'owner-hint' : 'none'
 }
 
-export function ask(r: AskRequest): void {
+export function ask(r: Pick<AssistantPrefill, 'skill' | 'pasted'> & { text: string; send: boolean }): void {
   openAssistantWith({ text: r.text, ...(r.skill ? { skill: r.skill } : {}), ...(r.pasted ? { pasted: r.pasted } : {}), send: r.send })
 }
 
