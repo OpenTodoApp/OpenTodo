@@ -201,8 +201,7 @@ func vaultErr(dir string, err error) error {
 		}
 		return &exitError{code: code, jsonCode: he.Code, msg: he.Error()}
 	}
-	var ee *exitError
-	if errors.As(err, &ee) {
+	if ee, ok := errors.AsType[*exitError](err); ok {
 		return ee
 	}
 	return serverErr("%v", err)
@@ -476,10 +475,7 @@ func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOve
 				fmt.Fprintln(a.Stderr, "ot: sync failed: "+err.Error())
 			}
 			fail++
-			wait := watchPoll << min(fail, 5)
-			if wait > watchMaxWait {
-				wait = watchMaxWait
-			}
+			wait := min(watchPoll<<min(fail, 5), watchMaxWait)
 			retryAt = time.Now().Add(wait)
 			fmt.Fprintf(a.Stderr, "ot: retrying in %s\n", wait.Round(time.Second))
 			return

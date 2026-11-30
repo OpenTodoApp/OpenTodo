@@ -34,7 +34,7 @@ func Listed(p string) bool {
 	if Unlisted[p] {
 		return false
 	}
-	for _, part := range strings.Split(p, "/") {
+	for part := range strings.SplitSeq(p, "/") {
 		if strings.HasPrefix(part, ".") {
 			return false
 		}

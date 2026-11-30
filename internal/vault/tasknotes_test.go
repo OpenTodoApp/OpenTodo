@@ -73,10 +73,10 @@ func (n *notesT) idOf(t *testing.T, name string) string {
 // diffLines lists the lines of b that are not in a and the lines of a not in b.
 func diffLines(a, b string) (added, removed []string) {
 	count := map[string]int{}
-	for _, l := range strings.Split(a, "\n") {
+	for l := range strings.SplitSeq(a, "\n") {
 		count[l]++
 	}
-	for _, l := range strings.Split(b, "\n") {
+	for l := range strings.SplitSeq(b, "\n") {
 		if count[l] > 0 {
 			count[l]--
 			continue
@@ -533,7 +533,7 @@ func TestTaskNotesFenceAndLimits(t *testing.T) {
 	if stored, err := LinkTaskNotes(v.dir, folder, true); err != nil || stored != "TaskNotes" {
 		t.Fatalf("inside: %q %v", stored, err)
 	}
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		v.write(t, filepath.Join("TaskNotes", "Note "+string(rune('A'+i%26))+string(rune('a'+i/26))+".md"), "---\nstatus: open\ntags:\n  - task\n---\n")
 	}
 	rep := v.sync(t)

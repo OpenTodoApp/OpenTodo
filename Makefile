@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -234,7 +234,7 @@ lint:
 ## with the go.mod toolchain (not the minimum Go it asks for), because it must read the
 ## standard library of the Go that compiles the code.
 STATICCHECK_VERSION := v0.8.2
-staticcheck: deadcode
+staticcheck: deadcode modernize
 	GOTOOLCHAIN=$$(go env GOVERSION) go run honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION) ./...
 
 ## Dead Go code, a ratchet at zero: no function may be unreachable from the commands and
@@ -246,6 +246,13 @@ DEADCODE_VERSION := v0.52.0
 deadcode:
 	@out=$$(GOTOOLCHAIN=$$(go env GOVERSION) go run golang.org/x/tools/cmd/deadcode@$(DEADCODE_VERSION) -test $$(go list ./... | grep -v /node_modules/)) || exit 1; \
 	if [ -n "$$out" ]; then echo "$$out"; echo "deadcode: the functions above are unreachable; delete them"; exit 1; fi
+
+## The modernize analyzer (golang.org/x/tools), a ratchet at zero like deadcode: it exits
+## non-zero on any finding, in production and test code. The same command with -fix
+## applies them. Built with the go.mod toolchain; CI runs it through `make staticcheck`.
+MODERNIZE_VERSION := v0.52.0
+modernize:
+	GOTOOLCHAIN=$$(go env GOVERSION) go run golang.org/x/tools/go/analysis/passes/modernize/cmd/modernize@$(MODERNIZE_VERSION) $$(go list ./... | grep -v /node_modules/)
 
 ## gosec, security static analysis of the Go code, pinned like staticcheck. Two rule
 ## classes are left out as false positives for this code base (2026-10 audit): G101
@@ -370,7 +377,7 @@ bundle-budget:
 brand-icons:
 	node scripts/brand-icons.mjs
 
-check: lint web-lint staticcheck deadcode test fmt-check ui-lint i18n-check docs-check templates-check news-check openspec-validate deploy-check repo-check
+check: lint web-lint staticcheck deadcode modernize test fmt-check ui-lint i18n-check docs-check templates-check news-check openspec-validate deploy-check repo-check
 
 ## The parts of `make check` that CI runs in its Checks job (the others run in the web,
 ## server and extension jobs; scripts/repo-checks.test.mjs keeps the two lists whole).

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -215,11 +216,9 @@ func (d *decrypter) listAllNotes(ctx context.Context, filters map[string]any) ([
 	var notes []map[string]any
 	var serverTime any
 	cursor := ""
-	for page := 0; page < searchPages; page++ {
+	for page := range searchPages {
 		args := map[string]any{"limit": 200}
-		for k, v := range filters {
-			args[k] = v
-		}
+		maps.Copy(args, filters)
 		if cursor != "" {
 			args["cursor"] = cursor
 		}

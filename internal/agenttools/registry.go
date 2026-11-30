@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -349,10 +350,8 @@ func (r *Registry) Plan(ctx context.Context, c Caller, name string, rawArgs json
 		return Plan{Result: res}, err
 	}
 	if c.Encrypted && !c.relayed() {
-		for _, f := range d.ContentFields {
-			if a.plainContent(f) {
-				return Plan{}, encryptionErr()
-			}
+		if slices.ContainsFunc(d.ContentFields, a.plainContent) {
+			return Plan{}, encryptionErr()
 		}
 	}
 	return t.plan(r, ctx, c, a, overlay)
