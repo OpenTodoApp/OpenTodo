@@ -157,9 +157,7 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 	if l := idOf(prefs["language"]); l != "" && l != "system" {
 		langs = append(langs, l)
 	}
-	for _, t := range mail.AcceptLanguage(acceptLanguage) {
-		langs = append(langs, t.String())
-	}
+	langs = append(langs, mail.AcceptLanguage(acceptLanguage)...)
 	a.ctx.Languages = quickadd.ActiveLanguages(langs)
 	a.lang = a.ctx.Languages[0]
 	switch idOf(prefs["date_format"]) {

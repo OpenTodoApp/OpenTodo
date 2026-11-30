@@ -246,21 +246,20 @@ func TestLangFrom(t *testing.T) {
 		// q in any case (RFC 9110); other parameters, before or after q, are ignored.
 		"de;Q=0.5, fr;q=0.6": "fr", "de; q = 0.5 , fr;q=0.6": "fr", "de;level=1": "de",
 		"de;q=0.5;level=1, fr;q=0.4": "de", "fr;q=0.9;level=1,de;q=0.5": "fr", "fr;q=0.5;level=1, de": "de",
-		// Malformed entries are skipped, not the whole header.
-		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "de;q=abc, fr": "fr", "de-,fr": "fr", "de--DE, it": "it",
-		// A header with more than 1000 hyphens still honours its readable entries,
-		// and one over-long entry is skipped.
+		// Malformed entries cost only themselves; a q that is not a number counts
+		// as 1, and a tag is read by its primary subtag, as the web app does.
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "de;q=abc, fr": "de", "de-,fr": "de", "de--DE, it": "de",
+		// A long header still honours its entries.
 		strings.Repeat("ja-JP-x-a, ", 400) + "de": "de", strings.Repeat("x-a-", 600) + "b, de": "de",
 		// Underscores read as hyphens.
 		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en",
-		// Chinese by script and region, as the web app decides (localization spec):
-		// other Chinese languages and other zh tags are not zh.
+		// Chinese by script and region, the web app's isSimplifiedChineseTag
+		// (localization spec): other Chinese languages and other zh tags are not zh.
 		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zha": "en", "zhx": "en", "zh-min-nan": "en",
-		// zh-cmn-Hans is a zh tag in the Hans script, though x/text reads it as cmn-Hans.
-		"zh-cmn-Hans": "zh", "ZH-cmn-hans": "zh", "zh-cmn-Hant": "en", "zh-cmn": "en",
+		"zh-Latn-CN": "en", "zh-cmn-Hans": "zh", "ZH-cmn-hans": "zh", "zh-cmn-Hant": "en", "zh-cmn": "en",
 		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
-		// ISO 639-2 codes and the names some clients send are read as their language.
-		"deu": "de", "ger": "de", "fre": "fr", "deutsch": "de", "und-DE": "en", "pl-Cyrl": "pl"} {
+		// Only two-letter codes name a language, as in the web app.
+		"deu": "en", "ger": "en", "fre": "en", "deutsch": "en", "und-DE": "en", "pl-Cyrl": "pl"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}
@@ -668,11 +667,8 @@ func TestSendRefusesUnconfirmedAddress(t *testing.T) {
 }
 
 func TestAcceptLanguage(t *testing.T) {
-	var got []string
-	for _, tag := range AcceptLanguage("fr;q=0.1, de-CH, es;q=0, !!, it;q=0.5, en_GB;q=0.5") {
-		got = append(got, tag.String())
-	}
-	if want := "de-CH it en-GB fr"; strings.Join(got, " ") != want {
+	got := AcceptLanguage("fr;q=0.1, de-CH, es;q=0, it;Q=0.5;level=1, en_GB;q=0.5, , *;q=0.05")
+	if want := "de-ch it en_gb fr *"; strings.Join(got, " ") != want {
 		t.Fatalf("AcceptLanguage = %v, want %s", got, want)
 	}
 }

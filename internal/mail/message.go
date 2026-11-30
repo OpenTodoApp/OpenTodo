@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
-	"golang.org/x/text/language"
 )
 
 // Kind is one of the closed set of messages the server sends (design D3).
@@ -209,92 +208,82 @@ var roleNames = map[string]map[string]string{
 // someone stands in for an inviter without a display name (the address is never shown).
 var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
 
-// LangFrom picks the first supported language of an Accept-Language header,
-// honouring q values; English when none matches. A region or variant of a
-// shipped language matches it (de-CH is de). Chinese is matched by script and
-// region (localization spec): zh, zh-Hans, zh-CN, zh-SG and any zh tag in the
-// Hans script are zh; zh-TW, zh-HK, zh-Hant and every other zh tag, and the
-// other Chinese languages (cmn, yue), match nothing, so the next preference or
-// English is used.
-func LangFrom(header string) string {
-	for _, e := range acceptEntries(header) {
-		base, conf := e.tag.Base()
-		if conf != language.Exact {
-			continue
+// langTag is the shipped language of one lowercase Accept-Language tag, as the
+// web app resolves it (web/src/lib/i18n/locale.ts resolveLanguage): the primary
+// subtag, and for zh only Simplified Chinese.
+func langTag(tag string) string {
+	primary, _, _ := strings.Cut(strings.ReplaceAll(tag, "_", "-"), "-")
+	if primary == "zh" {
+		if simplifiedChineseTag(tag) {
+			return "zh"
 		}
-		if b := base.String(); b == "zh" || e.zh {
-			if simplifiedChinese(e.tag) {
-				return "zh"
-			}
-		} else if slices.Contains(Languages, b) {
-			return b
+		return ""
+	}
+	return primary
+}
+
+// simplifiedChineseTag is the web app's isSimplifiedChineseTag
+// (simplified-chinese D2): zh, zh-Hans, zh-CN, zh-SG and any zh tag in the
+// Hans script; Traditional tags and unknown regions are not simplified.
+func simplifiedChineseTag(tag string) bool {
+	parts := strings.FieldsFunc(tag, func(r rune) bool { return r == '-' || r == '_' })
+	if len(parts) == 0 || parts[0] != "zh" || slices.Contains(parts, "hant") {
+		return false
+	}
+	if len(parts) > 1 && (parts[1] == "tw" || parts[1] == "hk" || parts[1] == "mo") {
+		return false
+	}
+	if slices.Contains(parts, "hans") || len(parts) == 1 {
+		return true
+	}
+	return parts[1] == "cn" || parts[1] == "sg"
+}
+
+// LangFrom picks the first supported language of an Accept-Language header,
+// honouring q values; English when none matches.
+func LangFrom(header string) string {
+	for _, tag := range AcceptLanguage(header) {
+		if l := langTag(tag); slices.Contains(Languages, l) {
+			return l
 		}
 	}
 	return "en"
 }
 
-// simplifiedChinese reports whether a zh tag is Simplified Chinese: the Hans
-// script, else the region CN or SG, else zh alone (as the web app decides).
-func simplifiedChinese(tag language.Tag) bool {
-	if script, conf := tag.Script(); conf == language.Exact {
-		return script.String() == "Hans"
+// AcceptLanguage lists the lowercase tags of an Accept-Language header by q
+// value, header order among equals, without q=0 tags. Q is read in any case
+// (RFC 9110) and other parameters are ignored.
+func AcceptLanguage(header string) []string {
+	type pref struct {
+		tag string
+		q   float64
 	}
-	if region, conf := tag.Region(); conf == language.Exact {
-		return region.String() == "CN" || region.String() == "SG"
-	}
-	return tag == language.Chinese
-}
-
-// AcceptLanguage lists the tags of an Accept-Language header by q value, header
-// order among equals, without q=0 tags. Each entry is read on its own, so one
-// it cannot read is skipped, not the whole header; parameters other than q
-// are ignored, and q is matched in any case (RFC 9110).
-func AcceptLanguage(header string) []language.Tag {
-	entries := acceptEntries(header)
-	out := make([]language.Tag, len(entries))
-	for i, e := range entries {
-		out[i] = e.tag
-	}
-	return out
-}
-
-// acceptEntry is one readable Accept-Language entry. zh records that it was
-// written as a zh tag: x/text turns zh-cmn-Hans into cmn-Hans, which is still
-// a zh tag for the localization spec.
-type acceptEntry struct {
-	tag language.Tag
-	zh  bool
-	q   float64
-}
-
-func acceptEntries(header string) []acceptEntry {
-	var entries []acceptEntry
+	var prefs []pref
 	for part := range strings.SplitSeq(header, ",") {
-		name, params, _ := strings.Cut(part, ";")
-		name = strings.TrimSpace(name)
-		// ParseAcceptLanguage rather than Parse: it also knows the names some
-		// clients send ("english", "deutsch").
-		tags, _, err := language.ParseAcceptLanguage(name)
-		if q, ok := weight(params); err == nil && len(tags) == 1 && ok && q > 0 {
-			zh := len(name) > 2 && strings.EqualFold(name[:2], "zh") && (name[2] == '-' || name[2] == '_')
-			entries = append(entries, acceptEntry{tags[0], zh, q})
+		fields := strings.Split(part, ";")
+		tag := strings.ToLower(strings.TrimSpace(fields[0]))
+		if tag == "" {
+			continue
+		}
+		q := 1.0
+		for _, f := range fields[1:] {
+			key, value, _ := strings.Cut(f, "=")
+			if strings.EqualFold(strings.TrimSpace(key), "q") {
+				if n, err := strconv.ParseFloat(strings.TrimSpace(value), 64); err == nil {
+					q = n
+				}
+			}
+		}
+		if q > 0 {
+			prefs = append(prefs, pref{tag, q})
 		}
 	}
-	slices.SortStableFunc(entries, func(a, b acceptEntry) int { return cmp.Compare(b.q, a.q) })
-	return entries
-}
-
-// weight is the q parameter of an Accept-Language entry, 1 without one; false
-// when its value is not a number.
-func weight(params string) (float64, bool) {
-	for p := range strings.SplitSeq(params, ";") {
-		key, value, _ := strings.Cut(p, "=")
-		if strings.EqualFold(strings.TrimSpace(key), "q") {
-			q, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
-			return q, err == nil
-		}
+	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
+	tags := make([]string, len(prefs))
+	for i, p := range prefs {
+		tags[i] = p.tag
 	}
-	return 1, true
+	return tags
 }
 
 // ErrHeader is a header value with a line break (header injection).
