@@ -1,7 +1,7 @@
 import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { Tooltip } from '../ui'
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Button } from '../ui'
 import { Field, Input, Select } from '../ui'
 import { Icon } from '../ui'
@@ -14,8 +14,9 @@ import { SettingRow, SettingsSection } from '../ui'
 import { Checkbox, Switch } from '../ui'
 import type { HueName } from '../ui'
 import { SecretReveal } from './TokensSection'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { useProjects } from '../lib/localData'
 import { useOnline } from '../lib/online'
 import type { Webhook, WebhookDelivery, WebhookEvent } from '../lib/types'
@@ -223,14 +224,28 @@ export function WebhooksView(p: WebhooksViewProps) {
 export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   const { enabled: encrypted } = useEncryption()
   const online = useOnline()
-  const [webhooks, setWebhooks] = useState<Webhook[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [allowPrivate, setAllowPrivate] = useState<boolean | null>(null)
-  useSettingsPending(webhooks === null)
   const { busy, error, setError, run } = useAction({
     describe: describeWebhookError,
-    onError: (err) => { if (isNetworkError(err)) setUnreachable(true) },
+    onError: (err) => { if (isNetworkError(err)) list.setError(err) },
   })
+  // Offline: the webhooks this device kept from the last load.
+  const cached = useLoaded(() => loadCachedWebhooks(), [], { initial: null }).data
+  const list = useLoaded<Webhook[] | null>(async () => {
+    const res = await api.listWebhooks().catch((err: unknown) => {
+      if (!isNetworkError(err)) setError(describeWebhookError(err))
+      throw err
+    })
+    void cacheWebhooks(res.webhooks)
+    // The list stays fresh when only the policy fails, unless the server is gone.
+    if (isOwner) await api.getWebhookPolicy().then((p) => setAllowPrivate(p.allowPrivate), (err: unknown) => {
+      if (isNetworkError(err)) throw err
+      setError(describeWebhookError(err))
+    })
+    return res.webhooks
+  }, [isOwner, setError], { initial: null, when: online })
+  const webhooks = list.data ?? cached
+  useSettingsPending(webhooks === null)
   const [draft, setDraft] = useState<WebhookDraft | null>(null)
   const [secret, setSecret] = useState<{ webhookId: string; value: string } | null>(null)
   const [deleting, setDeleting] = useState<Webhook | null>(null)
@@ -238,32 +253,12 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   const [log, setLog] = useState<{ webhookId: string; deliveries: WebhookDelivery[] | null } | null>(null)
   const projects = useProjects()
 
-  const fail = useCallback((err: unknown) => {
-    if (isNetworkError(err)) setUnreachable(true)
+  function fail(err: unknown) {
+    if (isNetworkError(err)) list.setError(err)
     setError(describeWebhookError(err))
-  }, [setError])
+  }
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.listWebhooks()
-      setWebhooks(res.webhooks)
-      setUnreachable(false)
-      void cacheWebhooks(res.webhooks)
-      if (isOwner) setAllowPrivate((await api.getWebhookPolicy()).allowPrivate)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeWebhookError(err))
-    }
-  }, [isOwner, setError])
-
-  useEffect(() => {
-    void loadCachedWebhooks().then((cached) => setWebhooks((cur) => cur ?? cached))
-  }, [])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
-
-  const connected = online && !unreachable
+  const connected = online && !isUnreachable(list.error)
 
   async function loadLog(webhookId: string) {
     setLog({ webhookId, deliveries: null })
@@ -293,12 +288,12 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
         if (res.webhook.secret) setSecret({ webhookId: res.webhook.id, value: res.webhook.secret })
       }
       setDraft(null)
-      await load()
+      await list.reload()
     }),
     onDismissSecret: () => setSecret(null),
     onToggleEnabled: (h) => void run(async () => {
       await api.updateWebhook(h.id, { enabled: !h.enabled })
-      await load()
+      await list.reload()
     }),
     onTest: (h) => void run(async () => {
       setTestResults((r) => ({ ...r, [h.id]: { ok: true, text: t('Sending ping…') } }))
@@ -332,7 +327,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
           onConfirm={async () => {
             await api.deleteWebhook(deleting.id)
             if (log?.webhookId === deleting.id) setLog(null)
-            await load()
+            await list.reload()
           }}
           onCancel={() => setDeleting(null)} />
       )}

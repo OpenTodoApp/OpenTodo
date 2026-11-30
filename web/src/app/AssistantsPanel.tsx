@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Skeleton, StatusIndicator, toneForHue } from '../ui'
 import { Button } from '../ui'
 import { Notice, RadioGroup } from '../ui'
@@ -7,8 +7,9 @@ import { Switch } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { RelaySettings } from './RelaySettings'
 import { OAuthClients } from './OAuthClients'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { type Loaded, useLoaded } from '../lib/useLoaded'
 import {
   cacheAccess, cacheStatus, connectionSnippet, describeAssistantsError, loadCachedAccess, loadCachedStatus, writesAllowed,
   type AgentAccess, type McpStatus,
@@ -204,42 +205,40 @@ export function AssistantsView(p: AssistantsViewProps) {
   )
 }
 
+/** What the server answered; a read not answered yet is absent. */
+type Answer = { status?: McpStatus; access?: AgentAccess }
+
 /** Settings → Integrations → AI assistants: the owner's switches, the user's switch, the endpoint and token shortcuts. */
 export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean; onTokenCreated?: () => void }) {
   const online = useOnline()
   const encryption = useEncryption()
-  const [status, setStatus] = useState<McpStatus | null>(null)
-  const [access, setAccess] = useState<AgentAccess | null>(null)
   const [secretScope, setSecretScope] = useState<'read' | 'agent'>('read')
-  const [unreachable, setUnreachable] = useState(false)
   const { busy, error, setError, run } = useAction({
     describe: describeAssistantsError,
-    onError: (err) => { if (isNetworkError(err)) setUnreachable(true) },
+    onError: (err) => { if (isNetworkError(err)) loaded.setError(err) },
   })
   const [secret, setSecret] = useState<string | null>(null)
   const [copied, setCopied] = useState<CopyTarget | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      const s = await api.getMcpSettings()
-      setStatus(s)
-      setUnreachable(false)
-      void cacheStatus(s)
-      const a = await api.getAgentAccess()
-      setAccess(a)
-      void cacheAccess(a)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeAssistantsError(err))
+  // Offline: what this device kept from the last load.
+  const cached = useLoaded(async () => ({ status: await loadCachedStatus(), access: await loadCachedAccess() }), [], { initial: { status: null, access: null } }).data
+  const loaded: Loaded<Answer> = useLoaded<Answer>(async () => {
+    // A failure other than an unreachable server shows its text; the status stays fresh when only the access read fails.
+    const report = (err: unknown) => {
+      if (isNetworkError(err)) throw err
+      setError(describeAssistantsError(err))
     }
-  }, [setError])
-  useEffect(() => {
-    void loadCachedStatus().then((cached) => setStatus((cur) => cur ?? cached))
-    void loadCachedAccess().then((cached) => setAccess((cur) => cur ?? cached))
-  }, [])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
+    const s = await api.getMcpSettings().catch((err: unknown) => { report(err); throw err })
+    void cacheStatus(s)
+    const a = await api.getAgentAccess().catch(report)
+    if (a) void cacheAccess(a)
+    return { ...loaded.data, status: s, ...(a ? { access: a } : {}) }
+  }, [setError], { initial: {}, when: online })
+  const { setData } = loaded
+  const status = loaded.data.status ?? cached.status
+  const access = loaded.data.access ?? cached.access
+  const setStatus = (s: McpStatus) => setData((d) => ({ ...d, status: s }))
+  const setAccess = (a: AgentAccess | null) => setData((d) => ({ ...d, access: a ?? undefined }))
 
   const createToken = (scope: 'read' | 'agent') => void run(async () => {
     const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope))
@@ -255,7 +254,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
 
   return (
     <AssistantsView
-      isOwner={isOwner} encrypted={encryption.enabled} connected={online && !unreachable} status={status} access={access} busy={busy} error={error}
+      isOwner={isOwner} encrypted={encryption.enabled} connected={online && !isUnreachable(loaded.error)} status={status} access={access} busy={busy} error={error}
       secret={secret} secretScope={secretScope} copied={copied}
       oauthClients={(disabled) => <OAuthClients disabled={disabled} />}
       onToggle={(enabled) => void run(async () => {
@@ -267,7 +266,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         const s = await api.setMcpWrites(enabled)
         setStatus(s)
         void cacheStatus(s)
-        setAccess((a) => (a ? { ...a, owner_allows_writes: !!s.writes_enabled } : a))
+        setAccess(access ? { ...access, owner_allows_writes: !!s.writes_enabled } : null)
       })}
       onToggleAccess={(allow) => void run(async () => {
         const a = await api.setAgentAccess(allow)

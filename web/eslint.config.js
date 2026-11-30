@@ -55,6 +55,11 @@ export default [
     },
   },
   {
+    // The shared load hook keeps refs out of render: a discarded render must not leave its load behind.
+    files: ['src/lib/useLoaded.ts'],
+    rules: { 'react-hooks/refs': 'error' },
+  },
+  {
     // Function size (OpenSpec web-component-structure): a component or hook longer
     // than 250 lines is split into hooks, pure functions in src/lib and smaller
     // bodies. Tests, stories and test kits are exempt (a describe block is long).

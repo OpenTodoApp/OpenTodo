@@ -1,7 +1,7 @@
-import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, useState } from 'react'
 import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
 import { Kbd } from './shortcuts/Kbd'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
@@ -19,6 +19,7 @@ import type { HueName } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { copyText } from '../lib/clipboard'
 
@@ -44,9 +45,15 @@ const STATUS: Record<InvitationStatus, { label: string; hue: HueName }> = {
  */
 export function MembersPanel() {
   const online = useOnline()
-  const [invitations, setInvitations] = useState<Invitation[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { data: invitations, error: loadError, reload } = useLoaded<Invitation[] | null>(async () => {
+    try {
+      return (await api.listInvitations()).invitations
+    } catch (err) {
+      if (!isNetworkError(err)) setError((err as ApiError).message)
+      throw err
+    }
+  }, [], { initial: null, when: online })
   const { busy, error: dialogError, setError: setDialogError, run } = useAction({ describe })
   // Links are only ever known in the session that created them (the server keeps a hash).
   const [links, setLinks] = useState<Record<string, string>>({})
@@ -56,20 +63,6 @@ export function MembersPanel() {
   const mail = useOutgoingEmail()
   const [sentTo, setSentTo] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      setInvitations((await api.listInvitations()).invitations)
-      setUnreachable(false)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError((err as ApiError).message)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
-
   const create = ({ email, hours, send }: { email: string; hours: number; send: boolean }) => run(async () => {
     const input: { email?: string; expiresInHours: number; send?: boolean } = { expiresInHours: hours }
     if (email.trim()) input.email = email.trim()
@@ -78,7 +71,7 @@ export function MembersPanel() {
     setSentTo(res.sent ? input.email ?? null : null)
     setLinks((prev) => ({ ...prev, [res.invitation.id]: res.link }))
     setCreating({ id: res.invitation.id })
-    await load()
+    await reload()
   })
 
   async function copy(id: string) {
@@ -97,13 +90,13 @@ export function MembersPanel() {
     setError(null)
     try {
       await api.revokeInvitation(inv.id)
-      await load()
+      await reload()
     } catch (err) {
       setError(describe(err))
     }
   }
 
-  const offline = !online || unreachable
+  const offline = !online || isUnreachable(loadError)
   return (
     <>
       <MembersView invitations={invitations} offline={offline} busy={busy} error={error} links={links} copied={copied}
