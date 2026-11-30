@@ -7,7 +7,7 @@ import { api, ApiError, isNetworkError } from '../lib/api'
 import { formatBytes } from '../lib/backups'
 import { markRestoring, needsPassphrase, restoreErrorMessage, waitForRestart } from '../lib/restore'
 import type { RestoreArchive, RestoreSource, RestoreState, StagedRestore } from '../lib/types'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
@@ -165,10 +165,10 @@ export function RestoreDialog(p: RestoreDialogProps) {
               <Input type="password" name="restore-passphrase" autoComplete="off" autoFocus value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
             </Field>
             {p.error && <p role="alert" className="text-meta text-danger">{p.error}</p>}
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="secondary" onClick={p.onCancel}>{t('Cancel')}</Button>
               <Button type="submit" variant="primary" disabled={passphrase === '' || p.busy} busy={p.busy}>{t('Verify')}</Button>
-            </div>
+            </DialogFooter>
           </form>
         )}
         {s && (
@@ -193,10 +193,10 @@ export function RestoreDialog(p: RestoreDialogProps) {
               <Input name="restore-confirm" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={word} onChange={(e) => setWord(e.target.value)} />
             </Field>
             {p.error && <p role="alert" className="text-meta text-danger">{p.error}</p>}
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="secondary" onClick={p.onCancel} data-autofocus>{t('Cancel')}</Button>
               <Button type="submit" variant="danger" className="border border-current" disabled={word !== 'RESTORE' || p.busy} busy={p.busy}>{t('Restore and restart')}</Button>
-            </div>
+            </DialogFooter>
           </form>
         )}
       </div>
