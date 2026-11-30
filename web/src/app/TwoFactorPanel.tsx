@@ -162,8 +162,7 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null)
   const [code, setCode] = useState('')
   const [codes, setCodes] = useState<string[] | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: mfaMessage, onError: () => setCode('') })
 
   const start = useCallback(async () => {
     setError(null)
@@ -172,25 +171,16 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
     } catch (err) {
       setError(mfaMessage(err))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     if (online && !enrollment && !codes) void start()
   }, [online, enrollment, codes, start])
 
-  async function confirm() {
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await api.confirmTotp(code)
-      cacheMfa(res.mfa)
-      setCodes(res.recoveryCodes)
-    } catch (err) {
-      setError(mfaMessage(err))
-      setCode('')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const confirm = () => run(async () => {
+    const res = await api.confirmTotp(code)
+    cacheMfa(res.mfa)
+    setCodes(res.recoveryCodes)
+  })
 
   if (codes) return <RecoveryCodes codes={codes} onDone={onEnrolled} />
   if (!enrollment) {
@@ -426,8 +416,7 @@ export function MfaPolicyPanel() {
   const online = useOnline()
   const [policy, setPolicy] = useState<MfaPolicy | null>(null)
   const [enrolled, setEnrolled] = useState<boolean | null>(readCachedMfa()?.enrolled ?? null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: (err) => (err instanceof ApiError && err.code === 'reauth_required' ? null : mfaMessage(err)) })
   // A policy that binds the owner too waits for an in-app confirmation.
   const [pending, setPending] = useState<MfaPolicy | null>(null)
   useEffect(() => {
@@ -440,14 +429,8 @@ export function MfaPolicyPanel() {
         if (!isNetworkError(err)) setError(mfaMessage(err))
       }
     })()
-  }, [online])
-  const apply = (p: MfaPolicy) => {
-    setBusy(true)
-    setError(null)
-    void api.setMfaPolicy(p).then((r) => setPolicy(r.required), (err) => {
-      if (!(err instanceof ApiError && err.code === 'reauth_required')) setError(mfaMessage(err))
-    }).finally(() => setBusy(false))
-  }
+  }, [online, setError])
+  const apply = (p: MfaPolicy) => void run(async () => setPolicy((await api.setMfaPolicy(p)).required))
   return (
     <>
       <MfaPolicyPanelView policy={policy} online={online} busy={busy} error={error}

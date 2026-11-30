@@ -12,6 +12,7 @@ import { Notice, NumberInput, SettingRow, SettingsSection, Switch, useDraft } fr
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 import { SettingsSaveBar } from './SettingsSaveBar'
 
 export const MAX_FILE_MB = 2048
@@ -76,13 +77,12 @@ const describe = (err: unknown) => (err instanceof ApiError && err.code === 'rea
 export function AttachmentSettingsPanel() {
   const online = useOnline()
   const [value, setValue] = useState<AttachmentSettings | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe })
   const [toggleError, setToggleError] = useState<string | null>(null)
   useEffect(() => {
     if (!online) return
     void api.attachmentSettings().then(setValue, (err) => { if (!isNetworkError(err)) setError(messageOf(err)) })
-  }, [online])
+  }, [online, setError])
   return (
     <AttachmentSettingsView value={value} online={online} busy={busy} error={error} toggleError={toggleError}
       onToggle={(enabled) => {
@@ -100,12 +100,10 @@ export function AttachmentSettingsPanel() {
       }}
       onSave={(s) => {
         if (validateAttachmentSettings(s)) return
-        setBusy(true)
-        setError(null)
-        void api.saveAttachmentSettings(s).then((next) => {
-          setValue(next)
+        void run(async () => {
+          setValue(await api.saveAttachmentSettings(s))
           void refreshLimits()
-        }, (err) => setError(describe(err))).finally(() => setBusy(false))
+        })
       }} />
   )
 }

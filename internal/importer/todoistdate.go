@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Todoist writes a task's date into its CSV export as the text the user saw, in
@@ -88,22 +90,6 @@ var inWords = map[string][]string{
 }
 
 var englishWeekdays = []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-
-// diacritics folds the accented letters of the bundled vocabularies (no Unicode
-// normalisation dependency; the vocabularies are written in these scripts only).
-var diacritics = strings.NewReplacer(
-	"à", "a", "á", "a", "â", "a", "ã", "a", "ä", "a", "å", "a", "ç", "c",
-	"è", "e", "é", "e", "ê", "e", "ë", "e", "ì", "i", "í", "i", "î", "i", "ï", "i",
-	"ñ", "n", "ò", "o", "ó", "o", "ô", "o", "õ", "o", "ö", "o",
-	"ù", "u", "ú", "u", "û", "u", "ü", "u", "ý", "y", "ÿ", "y", "ß", "ss",
-	"‘", "'", "’", "'", "ʼ", "'",
-)
-
-// foldWord matches web/src/lib/nlp/vocab normalize(): lower case, no diacritics,
-// "ß" → "ss", trailing commas and semicolons dropped.
-func foldWord(s string) string {
-	return strings.TrimRight(diacritics.Replace(strings.ToLower(s)), ",;")
-}
 
 var (
 	clockRe    = regexp.MustCompile(`^(\d{1,2})(?::(\d{2}))?$`)
@@ -261,7 +247,7 @@ func (v *nlpVocab) clock(toks []string) (string, bool) {
 func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	var toks []string
 	for _, f := range strings.Fields(s) {
-		toks = append(toks, foldWord(f))
+		toks = append(toks, textutil.FoldWord(f))
 	}
 	if len(toks) == 0 {
 		return nil, false
@@ -327,15 +313,15 @@ func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 // recurring translates a localised "every …" phrase into the English recurrence
 // grammar and canonicalises it.
 func (v *nlpVocab) recurring(code, s string) (string, bool) {
-	low := strings.Join(strings.Fields(foldWord(s)), " ")
+	low := strings.Join(strings.Fields(textutil.FoldWord(s)), " ")
 	var rest string
 	found := false
 	for _, w := range everyWords[code] {
-		if r, ok := strings.CutPrefix(low, foldWord(w)+" "); ok {
+		if r, ok := strings.CutPrefix(low, textutil.FoldWord(w)+" "); ok {
 			rest, found = r, true
 			break
 		}
-		if r, ok := strings.CutPrefix(low, foldWord(w)+"! "); ok && code == "en" {
+		if r, ok := strings.CutPrefix(low, textutil.FoldWord(w)+"! "); ok && code == "en" {
 			rest, found = "! "+r, true
 			break
 		}

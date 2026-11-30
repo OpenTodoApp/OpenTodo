@@ -3,6 +3,7 @@ import { ConfirmDialog, Switch } from '../ui'
 import { ApiError } from '../lib/api'
 import { getProjectAgentAccess, setProjectAgentAccess, useAgentExclusions, useProjectName } from '../lib/agentAccess'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 
 /**
  * The "AI assistants" row of the share dialog (OpenSpec change
@@ -46,8 +47,7 @@ export function AgentAccessRow({ projectId, projectName, canChange }: {
   const cached = useAgentExclusions()
   const [state, setState] = useState<{ kept_away: boolean; inherited_from: string | null } | null>(null)
   const [asking, setAsking] = useState<boolean | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Changing this needs a connection.')) })
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
 
   useEffect(() => {
@@ -62,15 +62,7 @@ export function AgentAccessRow({ projectId, projectName, canChange }: {
 
   async function change(keep: boolean) {
     setAsking(null)
-    setBusy(true)
-    setError(null)
-    try {
-      setState(await setProjectAgentAccess(projectId, keep))
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('Changing this needs a connection.'))
-    } finally {
-      setBusy(false)
-    }
+    await run(async () => setState(await setProjectAgentAccess(projectId, keep)))
   }
 
   return (

@@ -95,5 +95,13 @@
   {"lang": "zh", "text": "每年11月21日", "ref": "2026-11-16", "error": true},
   {"lang": "zh", "text": "下个月某天", "ref": "2026-11-16", "error": true},
   {"lang": "zh", "text": "13月1日", "ref": "2026-11-16", "error": true},
-  {"lang": "zh", "text": "2月30日", "ref": "2026-11-16", "error": true}
+  {"lang": "zh", "text": "2月30日", "ref": "2026-11-16", "error": true},
+  {"lang": "pl", "text": "12 października", "ref": "2026-09-19", "date": "2026-10-12"},
+  {"lang": "pl", "text": "12 października 2027 15:00", "ref": "2026-09-19", "date": "2027-10-12", "time": "15:00"},
+  {"lang": "pl", "text": "3 września", "ref": "2026-09-19", "date": "2026-09-03"},
+  {"lang": "pl", "text": "dziś", "ref": "2026-09-19", "date": "2026-09-19"},
+  {"lang": "pl", "text": "pojutrze", "ref": "2026-09-19", "date": "2026-09-21"},
+  {"lang": "tr", "text": "3 Şubat", "ref": "2026-09-19", "date": "2026-02-03"},
+  {"lang": "tr", "text": "21 Ağustos", "ref": "2026-09-19", "date": "2026-08-21"},
+  {"lang": "tr", "text": "bugün", "ref": "2026-09-19", "date": "2026-09-19"}
 ]

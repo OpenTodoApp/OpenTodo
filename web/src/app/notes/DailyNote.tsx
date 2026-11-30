@@ -9,6 +9,7 @@ import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
 import { useNoteRow, useNoteRows } from '../../lib/noteRows'
 import { useMe } from '../../lib/sharing'
+import { useAction } from '../../lib/useAction'
 import { IconButton, PageBody, PageHeader } from '../../ui'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
@@ -60,11 +61,9 @@ function useDaily(day: string) {
 /** The draft: the filled template, ready to type; nothing is written until the first change (D3). */
 export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   const prefs = useUserPrefsRow()
-  const [busy, setBusy] = useState(false)
+  const { busy, act: track } = useAction()
   const start = (text: string) => {
-    if (busy) return
-    setBusy(true)
-    act(ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) }).finally(() => setBusy(false)))
+    if (!busy) act(track(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return

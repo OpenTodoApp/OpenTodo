@@ -192,6 +192,9 @@ func withFieldTypes(route string, fields map[string]any) map[string]any {
 		out[k] = v
 		typ, _ := v.(string)
 		bare, optional := strings.CutSuffix(typ, "?")
+		if bare == "null" { // a key set to nil only (surfaceStatic's accurate pass): the "any" of the surface
+			bare = "any"
+		}
 		ft, ok := fieldTypes[k[strings.LastIndex(k, ".")+1:]]
 		if !ok || bare != ft.when {
 			continue
@@ -217,6 +220,8 @@ func typeSchema(typ string) (schema, bool) {
 	switch typ {
 	case "boolean":
 		return schema{"type": "boolean"}, true
+	case "null":
+		return schema{"type": "null"}, true
 	case "object":
 		return schema{"type": "object"}, true
 	case "array":
@@ -272,12 +277,13 @@ type bodyNode struct {
 	children map[string]*bodyNode
 	array    bool   // the path continued with "[]": an array of the children
 	elem     string // the type of a list's elements ("tags[]"), when they are not objects
+	mapOf    bool   // the path continued with "{}": a map, its values the children or elem
 }
 
 // buildBody turns a surface field set into a schema. In a request, a field
-// without "?" is required; a response lists its fields without requiring them.
+// without "?" is required, in a response as in a request.
 // It returns the number of fields whose type is unknown.
-func buildBody(fields map[string]any, request bool) (schema, int) {
+func buildBody(fields map[string]any) (schema, int) {
 	root := &bodyNode{children: map[string]*bodyNode{}}
 	keys := make([]string, 0, len(fields))
 	for k := range fields {
@@ -290,6 +296,7 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 		segs := strings.Split(path, ".")
 		for i, seg := range segs {
 			name, isArray := strings.CutSuffix(seg, "[]")
+			name, isMap := strings.CutSuffix(name, "{}")
 			if name == "(type)" {
 				break
 			}
@@ -301,8 +308,11 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 			if isArray {
 				child.array = true
 			}
+			if isMap {
+				child.mapOf = true
+			}
 			switch {
-			case i == len(segs)-1 && isArray:
+			case i == len(segs)-1 && (isArray || isMap):
 				child.elem = strings.TrimSuffix(typ, "?")
 			case i == len(segs)-1:
 				child.typ, child.optional = strings.CutSuffix(typ, "?")
@@ -311,10 +321,10 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 		}
 	}
 	unknown := 0
-	return root.schema(request, &unknown), unknown
+	return root.schema(&unknown), unknown
 }
 
-func (n *bodyNode) schema(request bool, unknown *int) schema {
+func (n *bodyNode) schema(unknown *int) schema {
 	if len(n.children) == 0 {
 		s, ok := typeSchema(n.typ)
 		if !ok {
@@ -332,8 +342,18 @@ func (n *bodyNode) schema(request bool, unknown *int) schema {
 	sort.Strings(names)
 	for _, name := range names {
 		c := n.children[name]
-		cs := c.schema(request, unknown)
-		if c.array && len(c.children) > 0 {
+		cs := c.schema(unknown)
+		if c.mapOf {
+			var values any = cs
+			if len(c.children) == 0 {
+				if v, known := typeSchema(c.elem); known {
+					values = v
+				} else {
+					values = true // any value
+				}
+			}
+			cs = schema{"type": "object", "additionalProperties": values}
+		} else if c.array && len(c.children) > 0 {
 			cs = schema{"type": "array", "items": cs}
 		} else if c.array {
 			items, ok := typeSchema(c.elem)
@@ -342,11 +362,11 @@ func (n *bodyNode) schema(request bool, unknown *int) schema {
 			}
 			cs = schema{"type": "array", "items": items}
 		}
-		if strings.Contains(c.typ, "null") && len(c.children) > 0 {
+		if strings.Contains(c.typ, "null") && (len(c.children) > 0 || c.mapOf) {
 			cs = nullable(cs)
 		}
 		props[name] = cs
-		if request && !c.optional {
+		if !c.optional {
 			required = append(required, name)
 		}
 	}

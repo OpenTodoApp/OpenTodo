@@ -7,6 +7,7 @@ import type { AwayInput } from '../../lib/awayActions'
 import type { AwaySeriesRow } from '../../lib/awayPlan'
 import { addDaysISO, formatDueLong } from '../../lib/dates'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { useLabels, useProjects } from '../../lib/localData'
 import { Combobox, Dialog, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
 import { showUndoToast } from '../bulk/toastStore'
@@ -35,7 +36,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
   const [details, setDetails] = useState(false)
   const detailsId = useId()
   const zone = useViewerZone()
-  const [busy, setBusy] = useState(false)
+  const { busy, act } = useAction()
   const projects = useProjects()
   const labels = useLabels()
   const source = useMemo<Pick[]>(() => [
@@ -62,14 +63,11 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (error || busy) return
-    setBusy(true)
-    try {
+    await act(async () => {
       const r = await (await actions()).setAway(input, { today })
       if (r.entry) showUndoToast(r.label, r.entry.id)
       onDone()
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   const chosen = source.filter((s) => picked.includes(s.id))

@@ -85,22 +85,14 @@ func (c *client) routines(ctx context.Context) ([]routineRow, error) {
 	return out, nil
 }
 
-// resolveRoutine finds a routine by id, unique id prefix or exact name.
+// resolveRoutine finds a routine by id, unique id prefix or exact name; an
+// ambiguous prefix reads as no routine too.
 func resolveRoutine(rows []routineRow, ref string) (*routineRow, error) {
-	plainRows := make([]ruleRow, len(rows))
-	for i, r := range rows {
-		plainRows[i] = ruleRow{ID: r.ID, Name: r.Name}
-	}
-	hit, err := resolveRule(plainRows, ref)
+	r, err := resolveRef(rows, ref, "routine", "ot routine list", func(r *routineRow) string { return r.ID }, func(r *routineRow) string { return r.Name }, false)
 	if err != nil {
 		return nil, usageErr("no routine %q (see `ot routine list`)", ref)
 	}
-	for i := range rows {
-		if rows[i].ID == hit.ID {
-			return &rows[i], nil
-		}
-	}
-	return nil, usageErr("no routine %q", ref)
+	return r, nil
 }
 
 // routineArgs parses a routine command without flags of its own; done is true

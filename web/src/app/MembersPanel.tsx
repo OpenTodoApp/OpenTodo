@@ -18,6 +18,7 @@ import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { copyText } from '../lib/clipboard'
 
@@ -46,8 +47,7 @@ export function MembersPanel() {
   const [invitations, setInvitations] = useState<Invitation[] | null>(null)
   const [unreachable, setUnreachable] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [dialogError, setDialogError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error: dialogError, setError: setDialogError, run } = useAction({ describe })
   // Links are only ever known in the session that created them (the server keeps a hash).
   const [links, setLinks] = useState<Record<string, string>>({})
   const [creating, setCreating] = useState<{ id: string | null } | null>(null)
@@ -70,24 +70,16 @@ export function MembersPanel() {
     if (online) void load()
   }, [online, load])
 
-  async function create({ email, hours, send }: { email: string; hours: number; send: boolean }) {
-    setDialogError(null)
-    setBusy(true)
-    try {
-      const input: { email?: string; expiresInHours: number; send?: boolean } = { expiresInHours: hours }
-      if (email.trim()) input.email = email.trim()
-      if (input.email && send && mail) input.send = true
-      const res = await api.createInvitation(input)
-      setSentTo(res.sent ? input.email ?? null : null)
-      setLinks((prev) => ({ ...prev, [res.invitation.id]: res.link }))
-      setCreating({ id: res.invitation.id })
-      await load()
-    } catch (err) {
-      setDialogError(describe(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const create = ({ email, hours, send }: { email: string; hours: number; send: boolean }) => run(async () => {
+    const input: { email?: string; expiresInHours: number; send?: boolean } = { expiresInHours: hours }
+    if (email.trim()) input.email = email.trim()
+    if (input.email && send && mail) input.send = true
+    const res = await api.createInvitation(input)
+    setSentTo(res.sent ? input.email ?? null : null)
+    setLinks((prev) => ({ ...prev, [res.invitation.id]: res.link }))
+    setCreating({ id: res.invitation.id })
+    await load()
+  })
 
   async function copy(id: string) {
     const link = links[id]

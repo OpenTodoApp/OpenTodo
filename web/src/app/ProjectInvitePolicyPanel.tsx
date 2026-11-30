@@ -4,6 +4,7 @@ import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { api, ApiError } from '../lib/api'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 
 // Settings → People, owner only (OpenSpec `project-invite-links`):
@@ -33,8 +34,7 @@ export function ProjectInvitePolicyView({ value, busy, error, onChange }: {
 
 export function ProjectInvitePolicyPanel() {
   const [value, setValue] = useState<boolean | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('The server could not be reached; try again when you are online.')) })
 
   useEffect(() => {
     let cancelled = false
@@ -42,17 +42,7 @@ export function ProjectInvitePolicyPanel() {
     return () => { cancelled = true }
   }, [])
 
-  async function change(on: boolean) {
-    setBusy(true)
-    setError(null)
-    try {
-      setValue((await api.projectInvitesSwitch.put(on)).membersCanInviteNewPeople)
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('The server could not be reached; try again when you are online.'))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const change = (on: boolean) => run(async () => setValue((await api.projectInvitesSwitch.put(on)).membersCanInviteNewPeople))
 
   return <ProjectInvitePolicyView value={value} busy={busy} error={error} onChange={(on) => void change(on)} />
 }

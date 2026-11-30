@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Project is the slice of a project #name matching needs.
@@ -22,7 +24,7 @@ const MaxEstimateMinutes = 10080
 
 var foldSep = regexp.MustCompile(`[\s_-]+`)
 
-func foldName(s string) string { return foldSep.ReplaceAllString(normalize(s), "") }
+func foldName(s string) string { return foldSep.ReplaceAllString(textutil.FoldWord(s), "") }
 
 func depthOf(p Project, byID map[string]Project) int {
 	depth := 0

@@ -27,6 +27,7 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { EncryptionOffHint } from './AssistantPanel'
 import { deviceDraftFrom, deviceInputFrom, DeviceUserRows, OwnerDeviceGroup, type OwnerDeviceDraft } from './AssistantDevice'
 import { t, msg, translatedMap } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../../lib/settingsCopy'
 
 const LABEL = translatedMap<ProviderName>({ anthropic: 'Anthropic (Claude)', openai: 'OpenAI', gemini: 'Google Gemini', compatible: msg('Compatible endpoint (Ollama, LM Studio, OpenRouter, …)') })
@@ -549,10 +550,9 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
   const [usage, setUsage] = useState<AssistantUsage | null>(null)
   const [autoApply, setAuto] = useState(false)
   const [suggest, setSuggest] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [userError, setUserError] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: message, onStart: () => setMsg(null) })
   const [tests, setTests] = useState<OwnerViewProps['tests']>({})
   const [testedWith, setTestedWith] = useState<NonNullable<OwnerViewProps['testedWith']>>({})
   const [cleared, setCleared] = useState(false)
@@ -573,7 +573,7 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
       setError(message(err))
       setStatus(await refreshAssistantStatus())
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     void load()
     void getAutoApply().then(setAuto)
@@ -582,21 +582,14 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
 
   const save = async () => {
     if (!draft) return
-    setBusy(true)
-    setError(null)
-    setMsg(null)
-    try {
+    await run(async () => {
       const s = await api.saveAssistantSettings(inputFrom(draft))
       setSettings(s)
       setDraft(draftFrom(s))
       setStatus(await refreshAssistantStatus())
       setMsg(t('Saved.'))
       setConfiguring(false)
-    } catch (err) {
-      setError(message(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   const test = async (p: ProviderName) => {
     if (!draft || !settings || !isOwnerSettings(settings)) return
