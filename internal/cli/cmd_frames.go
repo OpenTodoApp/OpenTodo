@@ -229,44 +229,21 @@ func resolveFrame(rows []frameRow, ref string) (*frameRow, error) {
 }
 
 func framesRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("frames rm", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "frames rm", args)
-	if err != nil {
-		return a.helpOr("frames", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot frames rm <id> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	rows, err := c.frames(ctx)
-	if err != nil {
-		return err
-	}
-	f, err := resolveFrame(rows, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], f.ID, f.Title, "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete frame %q?", f.Title))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/frames/"+f.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(f.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(f.ID), f.Title)
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "frames rm", help: "frames", usage: "ot frames rm <id> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			rows, err := c.frames(ctx)
+			if err != nil {
+				return nil, err
+			}
+			f, err := resolveFrame(rows, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: f.ID, name: f.Title, path: "/frames/" + f.ID, raw: f.Raw,
+				prompt: fmt.Sprintf("Delete frame %q?", f.Title)}, nil
+		}})
 }

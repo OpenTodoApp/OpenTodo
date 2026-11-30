@@ -25,22 +25,7 @@ type workspaceEntry struct {
 }
 
 func (c *client) workspaces(ctx context.Context) ([]workspaceEntry, error) {
-	var out struct {
-		Workspaces []json.RawMessage `json:"workspaces"`
-	}
-	if err := c.getJSON(ctx, "/workspaces", &out); err != nil {
-		return nil, err
-	}
-	list := make([]workspaceEntry, 0, len(out.Workspaces))
-	for _, raw := range out.Workspaces {
-		var w workspaceEntry
-		if err := json.Unmarshal(raw, &w); err != nil {
-			return nil, serverErr("unexpected workspace shape: %v", err)
-		}
-		w.Raw = raw
-		list = append(list, w)
-	}
-	return list, nil
+	return listRows(ctx, c, "/workspaces", "workspaces", "workspace", func(w *workspaceEntry, raw json.RawMessage) { w.Raw = raw })
 }
 
 // wsScope is the workspace one command acts on.
