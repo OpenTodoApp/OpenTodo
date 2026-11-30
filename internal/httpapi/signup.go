@@ -62,8 +62,7 @@ func (s *Server) registerWithVerification(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) handlePreviewSignup(w http.ResponseWriter, r *http.Request) {
-	if !s.registerLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.registerLimiter) {
 		return
 	}
 	p, err := s.auth.PreviewSignup(r.Context(), r.PathValue("token"))
@@ -79,8 +78,7 @@ func (s *Server) handlePreviewSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCompleteSignup(w http.ResponseWriter, r *http.Request) {
-	if !s.registerLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.registerLimiter) {
 		return
 	}
 	if !s.originAllowed(r) {
