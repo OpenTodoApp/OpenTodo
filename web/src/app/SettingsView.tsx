@@ -53,9 +53,9 @@ function revealSetting(el: HTMLElement): void {
  */
 function whenSettled(el: HTMLElement, fn: () => void): () => void {
   let frame = 0
-  const started = Date.now()
+  const started = performance.now()
   const tick = () => {
-    if (!el.closest('[data-settings-settling]') || Date.now() - started > 2000) fn()
+    if (!el.closest('[data-settings-settling]') || performance.now() - started > 2000) fn()
     else frame = requestAnimationFrame(tick)
   }
   tick()

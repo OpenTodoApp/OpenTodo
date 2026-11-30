@@ -78,7 +78,7 @@ export function startServerRecognition(
     const rec = new Ctor(s, type ? { mimeType: type } : undefined)
     recorder = rec
     const chunks: Blob[] = []
-    const startedAt = Date.now()
+    const startedAt = performance.now()
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
     rec.onstop = () => {
       stream?.getTracks().forEach((t) => t.stop())
@@ -86,7 +86,7 @@ export function startServerRecognition(
       chunks.length = 0
       if (!phrase.size) return end()
       const language = (opts.lang ?? 'en').split('-')[0].toLowerCase()
-      transcribe(phrase, language, (Date.now() - startedAt) / 1000)
+      transcribe(phrase, language, (performance.now() - startedAt) / 1000)
         .then(({ text }) => { if (text) opts.onResult({ final: text, interim: '' }) })
         .catch((err) => opts.onError(transcribeError(err), err instanceof ApiError ? err.code : 'network'))
         .finally(end)

@@ -131,7 +131,7 @@ function rememberUploaded(pageId: string, hash: string): void {
 }
 
 let running: Promise<void> | null = null
-let lastRun = 0
+let lastRun = -Infinity
 let again = false
 let deferred: ReturnType<typeof setTimeout> | null = null
 /** At most one pass per this many ms (the spec allows a minute). */
@@ -149,7 +149,7 @@ export function maintainTaskPages(opts: { force?: boolean } = {}): Promise<void>
     again = true
     return running
   }
-  const wait = MAINTAIN_INTERVAL_MS - (Date.now() - lastRun)
+  const wait = MAINTAIN_INTERVAL_MS - (performance.now() - lastRun)
   if (!opts.force && wait > 0) {
     deferred ??= setTimeout(() => {
       deferred = null
@@ -161,7 +161,7 @@ export function maintainTaskPages(opts: { force?: boolean } = {}): Promise<void>
     clearTimeout(deferred)
     deferred = null
   }
-  lastRun = Date.now()
+  lastRun = performance.now()
   running = maintain().catch(() => undefined).finally(() => {
     running = null
     if (again) {
@@ -178,7 +178,7 @@ onTestTeardown(async () => {
   deferred = null
   again = false
   await running
-  lastRun = 0
+  lastRun = -Infinity
 })
 
 async function maintain(): Promise<void> {

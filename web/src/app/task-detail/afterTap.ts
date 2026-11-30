@@ -4,12 +4,12 @@
 // More needed a second tap on phones). Shared by the composer and its rich field.
 
 /** When the last pointer press began (ms), to tell a tap's blur from a keyboard one. */
-let lastPress = 0
-if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { lastPress = Date.now() }, true)
+let lastPress = -Infinity
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { lastPress = performance.now() }, true)
 
 /** Runs `fn` after the click of the tap that moved focus away (at most 600 ms on); a keyboard move runs it at once. */
 export function afterTap(fn: () => void) {
-  if (Date.now() - lastPress > 1000) { fn(); return }
+  if (performance.now() - lastPress > 1000) { fn(); return }
   let done = false
   const run = () => { if (done) return; done = true; window.removeEventListener('click', onClick, true); clearTimeout(timer); requestAnimationFrame(fn) }
   const onClick = () => run()
