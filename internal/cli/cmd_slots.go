@@ -251,44 +251,21 @@ func slotsPut(a *App, ctx context.Context, g *globalFlags, args []string) error 
 }
 
 func slotsRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("slots rm", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "slots rm", args)
-	if err != nil {
-		return a.helpOr("slots", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot slots rm <id> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	rows, err := c.slots(ctx, "", "")
-	if err != nil {
-		return err
-	}
-	s, err := resolveSlot(rows, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], s.ID, s.name(), "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete slot %q? Its tasks stay on %s without a time.", s.name(), s.Date))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/slots/"+s.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(s.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(s.ID), s.name())
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "slots rm", help: "slots", usage: "ot slots rm <id> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			rows, err := c.slots(ctx, "", "")
+			if err != nil {
+				return nil, err
+			}
+			s, err := resolveSlot(rows, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: s.ID, name: s.name(), path: "/slots/" + s.ID, raw: s.Raw,
+				prompt: fmt.Sprintf("Delete slot %q? Its tasks stay on %s without a time.", s.name(), s.Date)}, nil
+		}})
 }

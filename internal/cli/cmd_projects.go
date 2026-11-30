@@ -241,45 +241,21 @@ func projectArchive(a *App, ctx context.Context, g *globalFlags, args []string) 
 }
 
 func projectRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("project rm", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "project rm", args)
-	if err != nil {
-		return a.helpOr("project", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot project rm <ref> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	projects, err := c.projects(ctx)
-	if err != nil {
-		return err
-	}
-	p, err := findProject(projects, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], p.ID, p.Name, "deleted")
-	// Off a terminal or with --json, a.parse already refused without --yes.
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete project %q? Its tasks stay and move to the Inbox view only after you reassign them.", p.Name))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/projects/"+p.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(p.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(p.ID), p.Name)
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "project rm", help: "project", usage: "ot project rm <ref> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			projects, err := c.projects(ctx)
+			if err != nil {
+				return nil, err
+			}
+			p, err := findProject(projects, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: p.ID, name: p.Name, path: "/projects/" + p.ID, raw: p.Raw,
+				prompt: fmt.Sprintf("Delete project %q? Its tasks stay and move to the Inbox view only after you reassign them.", p.Name)}, nil
+		}})
 }
