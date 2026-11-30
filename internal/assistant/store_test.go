@@ -21,9 +21,6 @@ func anthropicOn() Settings {
 	return s
 }
 
-//go:fix inline
-func strp(s string) *string { return new(s) }
-
 // TestAssistantSecretsNeverSerialised: keys live in secrets/assistant.json
 // (0600) and never appear in JSON, slog, %v or the audit log.
 func TestAssistantSecretsNeverSerialised(t *testing.T) {
@@ -33,7 +30,7 @@ func TestAssistantSecretsNeverSerialised(t *testing.T) {
 	rec := audit.New(f.sync.DB(), nil)
 	ctx := context.Background()
 	const key = "sk-ant-SUPER-SECRET-123"
-	if _, err := st.SaveSettings(ctx, "owner", anthropicOn(), KeyChange{Anthropic: strp(key)}, nil, rec); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", anthropicOn(), KeyChange{Anthropic: new(key)}, nil, rec); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.SetUserKey(ctx, "u1", Anthropic, "sk-user-OWN-456", rec); err != nil {
