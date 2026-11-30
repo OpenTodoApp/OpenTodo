@@ -81,7 +81,7 @@ function Demo(args: Args) {
     return () => cancelAnimationFrame(frame)
   }, [args.open, args.opens, args.pending])
   return (
-    <div className={`flex ${args.align === 'end' ? 'justify-end' : 'justify-start'}`} style={{ minHeight: 480 }}>
+    <div className={`flex items-start ${args.align === 'end' ? 'justify-end' : 'justify-start'}`} style={{ minHeight: 560 }}>
       <ActionMenu label="Project actions" groups={groups(args)} align={args.align} open={open} onOpenChange={setOpen} pending={args.pending}
         startPicker={args.opens === 'picker' ? 'move' : null}
         header={args.header ? <p className="px-2 py-1 text-meta text-muted">Work · 12 open tasks</p> : undefined} />
