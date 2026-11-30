@@ -36,8 +36,14 @@ function writePeriod(p: DashboardPeriod): void {
  * The period chooser: a radio group with roving focus; the arrow keys change the period.
  * Below 768 px it is one button with the period's name that opens the five as a menu
  * (phone-stats-period), as the calendar's views are, so it shares its row with the page's menu.
- * `narrow`: the same button in a column narrower than 40 rem (tablet-header-room).
+ * `narrow`: the same button in a column narrower than `PERIOD_ROW_REM` (tablet-header-room).
  */
+/**
+ * The column the five periods need side by side, each label whole: French, the longest
+ * locale, needs 743 px of row plus the page's 64 px of padding.
+ */
+const PERIOD_ROW_REM = 51
+
 export function PeriodChooser({ value, onChange, narrow = false }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void; narrow?: boolean }) {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   if (!desktop || narrow) {
@@ -308,13 +314,13 @@ export function StatsView() {
   // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard").
   useEffect(() => { title.current?.focus() }, [])
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const [room, narrow] = useNarrow<HTMLDivElement>()
+  const [room, narrow] = useNarrow<HTMLDivElement>(undefined, PERIOD_ROW_REM)
   const inRow = desktop && narrow
   const chooser = <PeriodChooser value={period} narrow={narrow} onChange={(p) => { setPeriod(p); writePeriod(p) }} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
     <PageBody ref={room} width="full" className="max-w-5xl" data-stats-page>
-      {/* A header's own row narrower than 40 rem holds the period button and the menu beside the title: one row (tablet-header-room). */}
+      {/* A header's own row narrower than PERIOD_ROW_REM holds the period button and the menu beside the title: one row (tablet-header-room). */}
       <PageHeader title={t('Statistics')} icon="chart-column" titleRef={title} titleTabIndex={-1}
         actions={inRow ? chooser : undefined} overflow={inRow ? exportItem : undefined}>
         {!inRow && (

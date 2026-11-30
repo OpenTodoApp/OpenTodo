@@ -127,9 +127,9 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
-  it('In a column narrower than 40 rem the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
+  it('In a column narrower than 51 rem, where a period label would be cut, the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
     const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
-    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 400 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
     try {
       await seedWeek()
       const r = await render(<StatsView />)

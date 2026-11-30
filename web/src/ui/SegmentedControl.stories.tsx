@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { SegmentedControl } from './SegmentedControl'
+import { PERIOD_KINDS, PERIOD_LABELS, type DashboardPeriod } from '../lib/stats'
 
 const meta: Meta = { title: 'UI/Segmented control' }
 export default meta
@@ -46,3 +47,18 @@ export const ThreeAndDisabled: StoryObj = {
     </div>
   ),
 }
+
+/** The Statistics period chooser at the narrowest column that keeps it (51 rem less the page's padding): every label whole. */
+function Periods() {
+  const [value, setValue] = useState<DashboardPeriod>('this-month')
+  return (
+    <div className="w-[47rem] bg-surface">
+      <SegmentedControl label="Period" value={value} onChange={setValue} options={PERIOD_KINDS.map((p) => ({ id: p, label: PERIOD_LABELS[p] }))} />
+    </div>
+  )
+}
+
+export const FivePeriods: StoryObj = { name: 'Five periods (Statistics)', render: () => <Periods /> }
+
+/** The same in French, the longest locale. */
+export const FivePeriodsFrench: StoryObj = { name: 'Five periods (Statistics), French', globals: { locale: 'fr' }, render: () => <Periods /> }
