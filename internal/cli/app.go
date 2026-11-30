@@ -540,9 +540,19 @@ func (a *App) defaultReadPassword(prompt string) (string, error) {
 	defer fmt.Fprintln(a.Stderr)
 	f, ok := a.Stdin.(*os.File)
 	if ok && isTerminal(f) {
+		// Listen before echo goes off, so a Ctrl-C in between is not lost.
+		interrupt := make(chan os.Signal, 1)
+		signal.Notify(interrupt, os.Interrupt)
 		if restore, err := disableEcho(f); err == nil {
+			// Deferred in this order, the terminal is restored before Ctrl-C
+			// stops being caught.
+			defer a.restoreOnInterrupt(interrupt, restore)()
 			defer restore()
-			defer a.restoreOnInterrupt(restore)()
+		} else {
+			signal.Stop(interrupt)
+			if len(interrupt) > 0 {
+				os.Exit(130)
+			}
 		}
 	}
 	line, err := a.in.ReadString('\n')
@@ -552,12 +562,11 @@ func (a *App) defaultReadPassword(prompt string) (string, error) {
 	return strings.TrimRight(line, "\r\n"), nil
 }
 
-// restoreOnInterrupt makes Ctrl-C restore the terminal, end the prompt line and
-// exit 130 (the status of a process killed by SIGINT) until the returned stop is
-// called; without it, ot would die with echo still off.
-func (a *App) restoreOnInterrupt(restore func()) (stop func()) {
-	interrupt := make(chan os.Signal, 1)
-	signal.Notify(interrupt, os.Interrupt)
+// restoreOnInterrupt makes a Ctrl-C caught on interrupt restore the terminal,
+// end the prompt line and exit 130 (the status of a process killed by SIGINT)
+// until the returned stop is called; without it, ot would die with echo still
+// off.
+func (a *App) restoreOnInterrupt(interrupt chan os.Signal, restore func()) (stop func()) {
 	done := make(chan struct{})
 	go func() {
 		select {
