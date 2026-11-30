@@ -152,9 +152,9 @@ export function ViewsView() {
           <span className="flex-1" />
           {s && (s.ok ? <span className="text-meta text-faint">{s.count}</span> : <Tooltip label={s.error}><span className="text-meta text-danger">{t('error')}</span></Tooltip>)}
         </button>
-        <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-meta" onClick={() => act(setFavourite('view', v.id, !v.pinned))} aria-label={v.pinned ? t('Unpin {name}', { name: v.name }) : t('Pin {name}', { name: v.name })}>
+        <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={() => act(setFavourite('view', v.id, !v.pinned))} aria-label={v.pinned ? t('Unpin {name}', { name: v.name }) : t('Pin {name}', { name: v.name })}>
           {v.pinned ? t('Unpin') : t('Pin')}
-        </button>
+        </Button>
         <ViewMenu view={v} />
       </li>
     )

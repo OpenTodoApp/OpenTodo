@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd } from '../ui'
+import { Button, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -106,7 +106,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
             <select className="ui-input w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
               {roles.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
-            <button className="ui-btn ui-btn--primary ui-btn--md" disabled={busy || !email.trim()}>{t('Share')}</button>
+            <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
           </form>
         )}
         {invited && !directory && roles.length > 0 && (
@@ -139,20 +139,20 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                   <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleName(m.role)}</span></Tooltip>
                 )}
                 {manage && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
-                    onClick={() => void run(async () => { await api.removeMember(project.id, m.userId); return api.listMembers(project.id) })}>{t('Remove')}</button>
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
+                    onClick={() => void run(async () => { await api.removeMember(project.id, m.userId); return api.listMembers(project.id) })}>{t('Remove')}</Button>
                 )}
                 {!locked && myRole === 'owner' && !self && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
                     onClick={() => setAsking({ kind: 'transfer', userId: m.userId, name: m.name || m.email })}>
                     {t('Make owner')}
-                  </button>
+                  </Button>
                 )}
                 {!locked && self && m.role !== 'owner' && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy}
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy}
                     onClick={() => setAsking({ kind: 'leave' })}>
                     {t('Leave')}
-                  </button>
+                  </Button>
                 )}
               </li>
             )
@@ -166,7 +166,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
           <span>{t('Adding by email works for accounts on this server; invite anyone else with a link. Labels stay personal.')}</span>
           <HelpLink screen="share-dialog" topic={t('Sharing projects')} />
         </p>
-        <button className="ui-btn ui-btn--ghost ui-btn--md mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd hint k="Esc" only className="ms-1" /></button>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd hint k="Esc" only className="ms-1" /></Button>
         {asking?.kind === 'transfer' && (
           <ConfirmDialog title={t('Make {name} the owner?', { name: asking.name })} confirmLabel={t('Make owner')}
             consequence={t('Make {name} the owner of “{project}”? You become an admin.', { name: asking.name, project: project.name })}
