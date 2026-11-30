@@ -4,8 +4,7 @@
 // so there the item is left out.
 import { t } from '../../lib/i18n'
 import { shell } from '../../lib/shell'
-import { MenuItem } from '../../ui'
-import type { ActionItem } from './ActionMenu'
+import { MenuItem, type ActionItem } from '../../ui'
 
 /** Whether this window can print (a browser or the installed app, not a native shell). */
 export function canPrint(): boolean {

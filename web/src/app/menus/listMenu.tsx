@@ -10,7 +10,7 @@ import { updateProject } from '../../lib/ops'
 import { isReusable, sortsIntoAisles } from '../../lib/reusable'
 import type { Project } from '../../lib/types'
 import { act } from '../actionError'
-import type { ActionItem, PickerSpec } from './ActionMenu'
+import type { ActionItem, PickerSpec } from '../../ui'
 
 // The step's content, with the aisle sections it can add, loads on first open.
 const ListModeStep = lazy(() => import('./ListModeStep').then((m) => ({ default: m.ListModeStep })))

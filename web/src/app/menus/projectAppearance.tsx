@@ -1,10 +1,9 @@
-import { HUES, IconPicker, TOUCH_GRID, hueFor } from '../../ui'
+import { HUES, IconPicker, TOUCH_GRID, hueFor, type ActionItem } from '../../ui'
 import { hueName } from '../../lib/colourNames'
 import { t } from '../../lib/i18n'
 import { projectEditUndoable, projectRenameUndoable } from '../../lib/undoActions'
 import type { Project } from '../../lib/types'
 import { act } from '../actionError'
-import type { ActionItem } from './ActionMenu'
 import { iconPickerSpec } from './stylePickers'
 
 export async function renameProject(project: Project, value: string) {

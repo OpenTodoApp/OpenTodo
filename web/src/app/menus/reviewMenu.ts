@@ -11,7 +11,7 @@ import { inMaintenance, REVIEW_EVERY, REVIEW_EVERY_NAMES, reviewEveryOf, type Re
 import type { Project } from '../../lib/types'
 import { projectStatusUndoable, reviewEveryUndoable } from '../../lib/undoActions'
 import { showUndoToast } from '../bulk/toastStore'
-import type { ActionItem, PickerSpec } from './ActionMenu'
+import type { ActionItem, PickerSpec } from '../../ui'
 
 export async function setReviewEvery(projectId: string, every: ReviewEvery): Promise<void> {
   const r = await reviewEveryUndoable(projectId, every, every === 'paused' ? t('Reviews paused') : t('Review interval: {every}', { every: REVIEW_EVERY_NAMES[every] }))

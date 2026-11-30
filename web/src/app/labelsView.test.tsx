@@ -9,7 +9,7 @@ import { createTask, resetDeviceId } from '../lib/ops'
 import type { Label } from '../lib/types'
 import { click, flush, key, render, spokenText, visibleText, waitFor } from '../ui/test-utils'
 import { LabelEditPanel, LabelsView, duplicatePair, labelDropAt, labelMenuGroups } from './LabelsView'
-import { ActionMenu } from './menus/ActionMenu'
+import { ActionMenu } from '../ui'
 
 beforeEach(async () => { await db.delete(); await db.open(); resetDeviceId() })
 

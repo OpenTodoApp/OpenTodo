@@ -2480,10 +2480,10 @@
     "web/src/app/LabelsView.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
-    "web/src/app/menus/ActionMenu.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/CloseDay.tsx",
-    "web/src/app/review/StepCard.tsx"
+    "web/src/app/review/StepCard.tsx",
+    "web/src/ui/ActionMenu.tsx"
   ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
@@ -18559,6 +18559,8 @@
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "The change could not be saved.": [
+    "web/src/app/LocationRemindersSettings.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/app/actionError.ts"
   ],
   "The chosen model does not read photos. Remove them to send the message.": [
