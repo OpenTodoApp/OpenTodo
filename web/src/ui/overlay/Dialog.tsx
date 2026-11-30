@@ -1,5 +1,5 @@
 import { Icon } from '../Icon'
-import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+import { type HTMLAttributes, type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { clearExits, playExit } from './exit'
 import { useSheetDrag } from './sheetDrag'
@@ -108,4 +108,14 @@ export function Dialog({ title, onClose, children, size = 'sm', actions, dismiss
   // Rendered inline on the server (tests render to static markup), in a portal in the
   // browser so no ancestor's overflow or transform clips it.
   return typeof document === 'undefined' ? tree : createPortal(tree, document.body)
+}
+
+/**
+ * A dialog's row of actions, last in its body: the way back (Cancel) first and the
+ * primary action last, at the end of the line, so right to left mirrors it, and on
+ * the next line when they do not fit. Inside a form it holds the submit button, so
+ * Enter submits; Escape and Close are the dialog's. Spacing above it is the body's.
+ */
+export function DialogFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={`flex flex-wrap justify-end gap-2${className ? ` ${className}` : ''}`} {...rest}>{children}</div>
 }

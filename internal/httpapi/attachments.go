@@ -137,21 +137,6 @@ func attachmentView(a opsync.Entity) map[string]any {
 	return out
 }
 
-// liveAttachment loads an attachment the caller can see and that is not removed;
-// it answers 404 otherwise (an id never reveals anything).
-func (s *Server) liveAttachment(w http.ResponseWriter, r *http.Request) (opsync.Entity, bool) {
-	a, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, "attachment", r.PathValue("id"))
-	if err != nil {
-		s.internal(w, err)
-		return nil, false
-	}
-	if a == nil || a.Deleted() {
-		writeError(w, http.StatusNotFound, "not_found", "attachment not found")
-		return nil, false
-	}
-	return a, true
-}
-
 func (s *Server) handleListAttachments(w http.ResponseWriter, r *http.Request) {
 	s.listAttachments(w, r, "task")
 }
@@ -304,7 +289,7 @@ func (s *Server) markUploaded(ctx context.Context, uid, id string) error {
 func (s *Server) handleUploadAttachment(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	uid := userFrom(ctx).ID
-	a, ok := s.liveAttachment(w, r)
+	a, ok := s.liveEntity(w, r, "attachment", "attachment not found")
 	if !ok {
 		return
 	}
@@ -396,7 +381,7 @@ func (s *Server) markCopiesUploaded(ctx context.Context, id string) {
 }
 
 func (s *Server) handleAttachmentContent(w http.ResponseWriter, r *http.Request) {
-	a, ok := s.liveAttachment(w, r)
+	a, ok := s.liveEntity(w, r, "attachment", "attachment not found")
 	if !ok {
 		return
 	}
@@ -435,7 +420,7 @@ func (s *Server) handleAttachmentContent(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) handleRenameAttachment(w http.ResponseWriter, r *http.Request) {
-	a, ok := s.liveAttachment(w, r)
+	a, ok := s.liveEntity(w, r, "attachment", "attachment not found")
 	if !ok {
 		return
 	}
@@ -454,7 +439,7 @@ func (s *Server) handleRenameAttachment(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleRemoveAttachment(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.liveAttachment(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "attachment", "attachment not found"); !ok {
 		return
 	}
 	s.writeAttachment(w, r, r.PathValue("id"), map[string]json.RawMessage{"deleted_at": json.RawMessage(strconv.FormatInt(s.now().UnixMilli(), 10))}, http.StatusNoContent)

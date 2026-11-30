@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Dialog } from './Dialog'
+import { Dialog, DialogFooter } from './Dialog'
 import { ToastRegion } from './Toasts'
 
 describe('Dialog', () => {
@@ -26,6 +26,13 @@ describe('Dialog', () => {
     const html = renderToStaticMarkup(<Dialog title={<b>Share</b>} label="Share Home" role="alertdialog" onClose={() => {}}>x</Dialog>)
     expect(html).toContain('role="alertdialog"')
     expect(html).toContain('aria-label="Share Home"')
+  })
+})
+
+describe('DialogFooter', () => {
+  it('keeps its actions in source order at the end of the line, wrapping when they do not fit', () => {
+    const html = renderToStaticMarkup(<DialogFooter className="mt-4" data-x=""><button>Cancel</button><button type="submit">Save</button></DialogFooter>)
+    expect(html).toBe('<div class="flex flex-wrap justify-end gap-2 mt-4" data-x=""><button>Cancel</button><button type="submit">Save</button></div>')
   })
 })
 

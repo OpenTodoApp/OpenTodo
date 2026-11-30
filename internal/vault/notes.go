@@ -3,10 +3,12 @@ package vault
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -623,15 +625,13 @@ func (e *engine) mergeNote(m *mergeRun, n *noteFile, id string) error {
 	instance := e.noteInstance(n, id, body)
 	if len(body) > 0 {
 		dst := e.body("task", id)
-		for k, v := range body {
-			dst[k] = v
-		}
+		maps.Copy(dst, body)
 		switch {
 		case e.recurring(m, id, dst):
 			e.rep.event("completed", disp, id, "completed %q; the next one is in the note", title)
-		case fileP["done"] == "true" && appP["done"] == "false" && contains(changed, "done"):
+		case fileP["done"] == "true" && appP["done"] == "false" && slices.Contains(changed, "done"):
 			e.rep.event("completed", disp, id, "completed %q", title)
-		case fileP["done"] == "false" && appP["done"] == "true" && contains(changed, "done"):
+		case fileP["done"] == "false" && appP["done"] == "true" && slices.Contains(changed, "done"):
 			e.rep.event("reopened", disp, id, "reopened %q", title)
 		default:
 			what := strings.Join(changed, ", ")
@@ -643,15 +643,6 @@ func (e *engine) mergeNote(m *mergeRun, n *noteFile, id string) error {
 		e.rep.Updated++
 	}
 	return e.mergeTimeEntries(m, n, id)
-}
-
-func contains(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // noteInstance completes the current occurrence of a recurring task when the
@@ -738,9 +729,9 @@ func (e *engine) noteSet(m *mergeRun, b map[string]any, f string, fileP map[stri
 		b["recurrence"] = nullable(v)
 	case "labels":
 		out := []string{}
-		for _, id := range strings.Split(v, ",") {
-			if strings.HasPrefix(id, "new:") {
-				id = e.labelFor(m, strings.TrimPrefix(id, "new:"))
+		for id := range strings.SplitSeq(v, ",") {
+			if after, ok := strings.CutPrefix(id, "new:"); ok {
+				id = e.labelFor(m, after)
 			}
 			if id != "" {
 				out = append(out, id)

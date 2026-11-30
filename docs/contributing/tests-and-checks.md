@@ -17,8 +17,9 @@ order: 4
 | --- | --- |
 | `make lint` | `go vet` and the web type check |
 | `make web-lint` | ESLint: Rules of Hooks, effect dependencies, functions over 250 lines, no fixed waits in tests; then knip (`npm run knip`, config `web/knip.json`) in production and default mode: no unused files, exports, types or dependencies and no duplicate exports; an export only tests or stories read carries `/** @internal */` |
-| `make staticcheck` | Go static analysis, after `make deadcode` |
+| `make staticcheck` | Go static analysis, after `make deadcode` and `make modernize` |
 | `make deadcode` | no Go function unreachable from the commands and tests (`deadcode -test`) |
+| `make modernize` | no finding from Go's `modernize` analyzer; the same command with `-fix` applies them |
 | `make test` | `go test ./...`, the web tests (vitest), the extension and the Obsidian plugin |
 | `make fmt-check` | `gofmt` |
 | `make ui-lint` | design-system rules: tokens, `<Icon>`, no untranslated English in JSX |

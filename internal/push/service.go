@@ -22,6 +22,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/habits"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/webhook"
@@ -459,24 +460,18 @@ func (s *Service) candidates(ctx context.Context, maxFireMs int64, limit int, af
 		q += ` AND (CAST(f.value AS REAL), f.scope_id, f.entity_id) > (?, ?, ?)`
 		args = append(args, float64(a.FireAt), opsync.PersonalScope(a.UserID), a.ID)
 	}
-	rows, err := s.db.QueryContext(ctx, q+dueOrder+" LIMIT ?", append(args, limit)...)
+	cands, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (d dueReminder, err error) {
+		var scope string
+		var fire float64
+		err = row.Scan(&scope, &d.ID, &fire, &d.TaskID)
+		d.UserID = strings.TrimPrefix(scope, "user:")
+		d.FireAt = int64(fire)
+		return d, err
+	}, q+dueOrder+" LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, fmt.Errorf("scan due reminders: %w", err)
 	}
-	defer rows.Close()
-	var cands []dueReminder
-	for rows.Next() {
-		var d dueReminder
-		var scope string
-		var fire float64
-		if err := rows.Scan(&scope, &d.ID, &fire, &d.TaskID); err != nil {
-			return nil, err
-		}
-		d.UserID = strings.TrimPrefix(scope, "user:")
-		d.FireAt = int64(fire)
-		cands = append(cands, d)
-	}
-	return cands, rows.Err()
+	return cands, nil
 }
 
 // eligible reports whether a candidate fires: only reminders on an open task

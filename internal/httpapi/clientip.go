@@ -48,7 +48,7 @@ func ConfigureClientIdentity(cfg config.Config) {
 
 // ClientKey is the rate-limit key of the request's client, the same address
 // every limiter of a server uses (IPv6 grouped by /64).
-func ClientKey(r *http.Request) string { return addrKey(clientIP(r)) }
+func ClientKey(r *http.Request) string { return prefixKey(clientIP(r), 64) }
 
 // trusted returns the prefixes whose X-Forwarded-* headers are believed: the
 // configured list, or the default when none is configured.
@@ -175,10 +175,13 @@ func isLocalSetup(r *http.Request) bool {
 	return true
 }
 
-// demoAddrKey is the key of the demo's sandbox-creation limit: IPv6 addresses
-// grouped by their /48, the usual size of one site's allocation, so one site
-// cannot hold the live cap with addresses from its own range.
-func demoAddrKey(ip string) string {
+// prefixKey is the rate-limit key for a client address: IPv6 addresses are
+// grouped by their /bits, IPv4 and IPv4-mapped addresses stay as they are,
+// anything else is returned unchanged. Limits per address use /64 (one
+// subscriber usually holds a whole /64); the demo's sandbox-creation limit
+// uses /48, the usual size of one site's allocation, so one site cannot hold
+// the live cap with addresses from its own range.
+func prefixKey(ip string, bits int) string {
 	a, err := netip.ParseAddr(ip)
 	if err != nil {
 		return ip
@@ -187,26 +190,7 @@ func demoAddrKey(ip string) string {
 	if a.Is4() {
 		return a.String()
 	}
-	p, err := a.WithZone("").Prefix(48)
-	if err != nil {
-		return ip
-	}
-	return p.String()
-}
-
-// addrKey is the rate-limit key for a client address: IPv6 addresses are
-// grouped by their /64 (one subscriber usually holds a whole /64), IPv4 and
-// IPv4-mapped addresses stay as they are, anything else is returned unchanged.
-func addrKey(ip string) string {
-	a, err := netip.ParseAddr(ip)
-	if err != nil {
-		return ip
-	}
-	a = a.Unmap()
-	if a.Is4() {
-		return a.String()
-	}
-	p, err := a.WithZone("").Prefix(64)
+	p, err := a.WithZone("").Prefix(bits)
 	if err != nil {
 		return ip
 	}

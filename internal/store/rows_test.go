@@ -60,3 +60,21 @@ func TestAppendRows(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestStringSet(t *testing.T) {
+	db := openTest(t)
+	ctx := context.Background()
+	execAll(t, db, `CREATE TABLE t(id TEXT)`, `INSERT INTO t(id) VALUES ('a'), ('b'), ('a')`)
+
+	got, err := StringSet(ctx, db, `SELECT id FROM t WHERE id != ?`, "z")
+	if err != nil || len(got) != 2 || !got["a"] || !got["b"] {
+		t.Fatalf("set = %v, %v; want {a b}", got, err)
+	}
+	none, err := StringSet(ctx, db, `SELECT id FROM t WHERE id = 'z'`)
+	if err != nil || none == nil || len(none) != 0 {
+		t.Fatalf("no rows = %#v, %v; want an empty set", none, err)
+	}
+	if got, err := StringSet(ctx, db, `SELECT nope FROM t`); err == nil || got != nil {
+		t.Fatalf("query error = %v, %v; want nil, an error", got, err)
+	}
+}

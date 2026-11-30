@@ -89,6 +89,16 @@ func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"users": list})
 }
 
+// writeAdminUser answers an admin change of one account: the account, or the
+// error userError maps.
+func (s *Server) writeAdminUser(w http.ResponseWriter, u *auth.AdminUser, err error) {
+	if err != nil {
+		s.userError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+}
+
 func (s *Server) handleSetRole(w http.ResponseWriter, r *http.Request) {
 	actor := s.adminActor(w, r)
 	if actor == nil {
@@ -102,11 +112,7 @@ func (s *Server) handleSetRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.auth.SetRole(r.Context(), actor.ID, r.PathValue("id"), in.Role)
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleDeactivate(w http.ResponseWriter, r *http.Request) {
@@ -133,11 +139,7 @@ func (s *Server) handleReactivate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.auth.Reactivate(r.Context(), actor.ID, r.PathValue("id"))
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
@@ -271,11 +273,7 @@ func (s *Server) handleTransferOwnership(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	u, err := s.auth.TransferOwnership(r.Context(), actor.ID, r.PathValue("id"), in.Password)
-	if err != nil {
-		s.userError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	s.writeAdminUser(w, u, err)
 }
 
 func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
