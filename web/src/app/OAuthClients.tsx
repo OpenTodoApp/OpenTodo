@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Button, Field, Input, Notice, Select, SettingRow } from '../ui'
+import { Button, CopyButton, Field, Input, Notice, Select, SettingRow } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { api, isNetworkError } from '../lib/api'
 import { describeAssistantsError, oauthClientApp, type McpOAuthClient, type McpOAuthPlatform, type McpOAuthTarget } from '../lib/assistants'
 import { t } from '../lib/i18n'
-import { copyText } from '../lib/clipboard'
 import { rowCopy } from '../lib/settingsCopy'
 import { useAction } from '../lib/useAction'
 
@@ -28,7 +27,6 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
   const [scope, setScope] = useState<'read' | 'agent'>('read')
   const [created, setCreated] = useState<{ client: McpOAuthClient; secret: string } | null>(null)
   const { busy, error, setError, run } = useAction({ describe: describeAssistantsError })
-  const [copied, setCopied] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -67,12 +65,6 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
     if (created?.client.id === id) setCreated(null)
     await load()
   })
-  const copy = (what: string, text: string) => {
-    copyText(text).then(
-      () => setCopied(what),
-      () => setError(t('Could not access the clipboard; select the text and copy it manually.')),
-    )
-  }
 
   return (
     <div className="space-y-3 border-t border-default pt-3" data-mcp-oauth>
@@ -117,7 +109,8 @@ export function OAuthClients({ disabled }: { disabled: boolean }) {
           <SettingRow {...rowCopy('assistants', 'oauthClient')}
             control={<div className="flex items-center gap-2">
               <code className="max-w-64 truncate rounded-control border border-default bg-sunken px-2 py-1 font-mono text-meta text-default">{created.client.id}</code>
-              <Button size="sm" icon="copy" onClick={() => copy('id', created.client.id)}>{copied === 'id' ? t('Copied') : t('Copy')}</Button>
+              <CopyButton size="sm" icon="copy" text={created.client.id}
+                onCopy={(ok) => ok || setError(t('Could not access the clipboard; select the text and copy it manually.'))}>{t('Copy')}</CopyButton>
             </div>} />
           <SecretReveal what={t('client secret')} secret={created.secret} />
           <div className="flex justify-end"><Button size="sm" variant="ghost" onClick={() => setCreated(null)}>{t('Done')}</Button></div>

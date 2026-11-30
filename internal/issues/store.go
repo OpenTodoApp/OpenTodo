@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
 	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
@@ -55,13 +56,13 @@ const (
 const (
 	ReasonUnauthorized   = "unauthorized_provider"
 	ReasonTokenMissing   = "token_missing"
-	ReasonPrivateTarget  = "private_target"
+	ReasonPrivateTarget  = ob.ReasonPrivateTarget
 	ReasonRedirect       = "redirect_refused"
 	ReasonTooLarge       = "too_large"
 	ReasonRateLimited    = "provider_rate_limited"
 	ReasonEncrypted      = "encrypted_account"
-	ReasonTimeout        = "timeout"
-	ReasonConnection     = "connection_failed"
+	ReasonTimeout        = ob.ReasonTimeout
+	ReasonConnection     = ob.ReasonConnection
 	ReasonInvalidAnswer  = "invalid_response"
 	ReasonNotFoundRemote = "provider_not_found"
 )

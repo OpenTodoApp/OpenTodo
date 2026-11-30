@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -31,18 +30,23 @@ type DAV struct {
 	// Auth sets the credentials of a request (Basic or Bearer).
 	Auth      func(h http.Header)
 	UserAgent string
+	now       func() time.Time
 	// home is the host credentials were typed for; redirects and hrefs may
 	// leave it only for a host under the same parent domain.
 	home string
 }
 
-// NewDAV builds a client whose credentials belong to base's host.
-func NewDAV(client *http.Client, base string, auth func(h http.Header), version string) *DAV {
+// NewDAV builds a client whose credentials belong to base's host; now is the
+// clock a Retry-After counts from (nil: the system clock).
+func NewDAV(client *http.Client, base string, auth func(h http.Header), version string, now func() time.Time) *DAV {
+	if now == nil {
+		now = time.Now
+	}
 	host := ""
 	if u, err := url.Parse(base); err == nil {
 		host = strings.ToLower(u.Hostname())
 	}
-	return &DAV{HTTP: client, Auth: auth, UserAgent: "OpenTodo/" + version, home: host}
+	return &DAV{HTTP: client, Auth: auth, UserAgent: "OpenTodo/" + version, home: host, now: now}
 }
 
 // sameSite reports whether host may receive the credentials: the typed host,
@@ -138,48 +142,29 @@ func (d *DAV) send(ctx context.Context, method, target string, header map[string
 	}
 	resp, err := d.HTTP.Do(req)
 	if err != nil {
-		return nil, nil, &Error{Reason: transportReason(err)}
+		return nil, nil, &Error{Reason: ob.Reason(err)}
 	}
 	data, rerr := io.ReadAll(io.LimitReader(resp.Body, MaxBody+1))
 	resp.Body.Close()
 	if rerr != nil {
-		return nil, nil, &Error{Reason: transportReason(rerr)}
+		return nil, nil, &Error{Reason: ob.Reason(rerr)}
 	}
 	if len(data) > MaxBody {
 		return nil, nil, &Error{Reason: ReasonTooLarge}
 	}
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return nil, nil, &Error{Reason: ReasonRateLimited, Until: retryAfter(resp.Header, time.Now())}
+		return nil, nil, &Error{Reason: ReasonRateLimited, Until: retryAfter(resp.Header, d.now())}
 	}
 	return &Response{Status: resp.StatusCode, Header: resp.Header, Body: data, URL: u.String()}, u, nil
 }
 
+// retryAfter is when a throttled request may be tried again: the server's
+// Retry-After (an HTTP date as given), else one minute from now.
 func retryAfter(h http.Header, now time.Time) time.Time {
-	ra := strings.TrimSpace(h.Get("Retry-After"))
-	if s, err := strconv.Atoi(ra); err == nil && s >= 0 {
-		return now.Add(time.Duration(s) * time.Second)
-	}
-	if t, err := http.ParseTime(ra); err == nil {
+	if t, _, ok := ob.RetryAfter(h, now); ok {
 		return t
 	}
 	return now.Add(time.Minute)
-}
-
-// transportReason maps a transport error to a stored reason.
-func transportReason(err error) string {
-	var ue *url.Error
-	var ne net.Error
-	switch {
-	case errors.Is(err, ob.ErrPrivateTarget):
-		return ReasonPrivateTarget
-	case errors.Is(err, context.DeadlineExceeded):
-		return ReasonTimeout
-	case errors.As(err, &ue) && ue.Timeout():
-		return ReasonTimeout
-	case errors.As(err, &ne) && ne.Timeout():
-		return ReasonTimeout
-	}
-	return ReasonConnection
 }
 
 // statusError maps a failed status to an error.
@@ -188,7 +173,7 @@ func statusError(status int) error {
 	case http.StatusUnauthorized, http.StatusForbidden:
 		return &Error{Reason: ReasonUnauthorized, Status: status}
 	}
-	return &Error{Reason: fmt.Sprintf("http_%d", status)}
+	return &Error{Reason: ob.StatusReason(status)}
 }
 
 // ---- multistatus ----

@@ -1,0 +1,1 @@
+- **Copy diagnostics works on a server opened over plain http.** In Settings → About, **Copy diagnostics** now falls back the way every other Copy button does when the browser offers no Clipboard API.
