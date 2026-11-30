@@ -2,7 +2,7 @@
 // handlers for j / k, Enter, c, 1–4, Shift+L, Delete, e, d, n, Shift+N, Shift+E, → / ←
 // and Esc (the shortcut registry names them; the shell's dispatcher resolves the keys).
 import { useFeature } from '../lib/features'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { unparkTask } from '../lib/ops'
 import type { Priority, Task } from '../lib/types'
 import { blockedByFocus, deadlineFocus, deferFocus, estimateFocus } from './signals'
@@ -13,7 +13,7 @@ import { runBulk, trashTicked } from './bulk/BulkActions'
 import { act } from './actionError'
 import { completeWithUndo, deleteWithUndo, parkWithUndo } from './undoable'
 import { toggleTracking } from '../lib/timeEntries'
-import { panelTaskId, sidePanelDocks } from './panel'
+import { panelTaskId, setPanelTaskId, sidePanelDocks, usePanelTaskId } from './panel'
 import { closeSidePanelFrom, useSidePanel } from './sidePanel'
 import { openTaskPage } from './taskTrail'
 import { eveningUndoable, priorityUndoable } from '../lib/undoActions'
@@ -46,6 +46,13 @@ export interface ListKeys {
   sidePanel?: boolean
   /** A saved view's own order (view-manual-order D4): one step of the row's task within its group; false at the edge. */
   moveBy?: (row: KeyRow, step: -1 | 1 | 'top' | 'bottom') => Promise<boolean>
+}
+
+/** A list screen's cursor row and label picker, and the task the side panel shows. */
+export function useListState() {
+  const [selected, setSelected] = useState<string | null>(null)
+  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  return { selected, setSelected, pickerFor, setPickerFor, openId: usePanelTaskId(), setOpenId: setPanelTaskId }
 }
 
 export function useListKeys(opts: ListKeys): void {

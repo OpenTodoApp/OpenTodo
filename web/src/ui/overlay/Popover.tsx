@@ -1,3 +1,4 @@
+import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -105,8 +106,8 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
           <div className="relative flex shrink-0 touch-none items-center gap-2 border-b border-default ps-4 pe-1 pt-2" data-sheet-grip>
             <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint" />
             <h2 className="min-w-0 flex-1 truncate text-body font-semibold">{label}</h2>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
-              onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></button>
+            <Button variant="ghost" size="sm" className="touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
+              onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></Button>
           </div>
           <div role={ariaRole === 'menu' ? 'menu' : undefined} aria-label={ariaRole === 'menu' ? label : undefined}
             className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(0.5rem,var(--safe-bottom))] ${className}`}>{children}</div>

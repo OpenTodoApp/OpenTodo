@@ -10,7 +10,7 @@ import { t } from '../../../lib/i18n'
 import { resolveLabels } from '../../../lib/labels'
 import { useAllLabels, useAllProjects, useMembershipMap } from '../../../lib/localData'
 import { canEditTask, memberName, useMe } from '../../../lib/sharing'
-import { Icon, ProgressRing } from '../../../ui'
+import { Button, Icon, ProgressRing } from '../../../ui'
 import { act } from '../../actionError'
 import { useDateTimeFormat } from '../../DateTimePrefsProvider'
 import { Markdown } from '../../Markdown'
@@ -76,9 +76,7 @@ export default function TaskBlock({ block }: { block: Extract<AssistantBlock, { 
             </ol>
           </section>
         )}
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -ms-2 gap-1" onClick={() => openTaskPanel(task.id)}>
-          <Icon name="arrow-right" size="sm" />{t('Open task')}
-        </button>
+        <Button variant="ghost" size="sm" icon="arrow-right" className="-ms-2 gap-1" onClick={() => openTaskPanel(task.id)}>{t('Open task')}</Button>
       </div>
     </div>
   )

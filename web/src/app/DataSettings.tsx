@@ -9,8 +9,7 @@ import { useOnline } from '../lib/online'
 import type { ReadableKind } from '../lib/readableExport'
 import { DEMO_RESTRICTED_NOTE } from '../lib/demo'
 import type { AttachmentLimits, SyncState } from '../lib/types'
-import { Button, ConfirmDialog, StatusIndicator, toneForHue, Kbd } from '../ui'
-import { Icon } from '../ui'
+import { Button, ConfirmDialog, LinkButton, StatusIndicator, toneForHue, Kbd } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
@@ -37,8 +36,6 @@ export interface SyncSummary {
   lastSyncedAt: number | null
   error: string | null
 }
-
-const linkButton = 'ui-btn ui-btn--secondary ui-btn--sm'
 
 /** Pure rendering of Settings → Data; `sync` comes from the live sync status. */
 /** "230 MB of 1 GB used", "12 MB used (no total)". */
@@ -111,9 +108,9 @@ export function YourDataView({ demo, isOwner, sync, attachments = null, readable
       <SettingRow {...rowCopy('data', 'export')}
         control={(
           <>
-            <a className={linkButton} href="/api/v1/export" download="opentodo-export.json"><Icon name="download" size="sm" />{t('Download export (JSON)')}</a>
+            <LinkButton size="sm" icon="download" href="/api/v1/export" download="opentodo-export.json">{t('Download export (JSON)')}</LinkButton>
             {!demo && attachments && (attachments.enabled || attachments.used_bytes > 0) && (
-              <a className={linkButton} href="/api/v1/export?format=zip" download="opentodo-export.zip"><Icon name="paperclip" size="sm" />{t('Download export with files (ZIP)')}</a>
+              <LinkButton size="sm" icon="paperclip" href="/api/v1/export?format=zip" download="opentodo-export.zip">{t('Download export with files (ZIP)')}</LinkButton>
             )}
           </>
         )} />
@@ -127,7 +124,7 @@ export function YourDataView({ demo, isOwner, sync, attachments = null, readable
         status={demo ? <span id="demo-import-note" className="text-muted">{t('Import: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</span> : undefined}
         control={demo
           ? <Button size="sm" disabled aria-describedby="demo-import-note">{t('Import data')}</Button>
-          : <a className={linkButton} href="/settings/import" onClick={(e) => followLink(e, { view: 'import' })}><Icon name="upload" size="sm" />{t('Import data')}</a>} />
+          : <LinkButton size="sm" icon="upload" href="/settings/import" onClick={(e) => followLink(e, { view: 'import' })}>{t('Import data')}</LinkButton>} />
       <SettingRow {...rowCopy('data', 'sync')}
         status={(
           // The badge on its own line: its word changes while syncing and must not rewrap the sentence (motion-polish D2).

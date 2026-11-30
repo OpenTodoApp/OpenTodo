@@ -209,9 +209,9 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
     <>
     {page && (
       <Tooltip label={t('This note has a page anyone with its link can read')}>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm shrink-0 gap-1 text-meta" onClick={() => setPageDialog(true)} data-page-marker>
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-meta" onClick={() => setPageDialog(true)} data-page-marker>
           <Icon name="globe" size="xs" />{t('Published')}
-        </button>
+        </Button>
       </Tooltip>
     )}
     {note.template && (

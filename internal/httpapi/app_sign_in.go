@@ -191,7 +191,7 @@ func (s *Server) appRefresh(w http.ResponseWriter, r *http.Request, plain string
 		if used, uerr := s.mcpOAuth.AppGrantByUsedRefresh(r.Context(), plain); uerr == nil {
 			s.revokeAppGrant(r, used, true)
 		}
-		writeError(w, http.StatusBadRequest, "invalid_grant", "the refresh token is unknown, revoked or was already used; sign in again")
+		appGrantFlow.invalidGrant(w, appGrantFlow.gone)
 		return
 	}
 	if err != nil {
@@ -202,18 +202,10 @@ func (s *Server) appRefresh(w http.ResponseWriter, r *http.Request, plain string
 		writeError(w, http.StatusBadRequest, "invalid_grant", "the refresh token has expired; sign in again")
 		return
 	}
-	next, err := s.mcpOAuth.RotateAppRefresh(r.Context(), g.ID, plain)
-	switch {
-	case errors.Is(err, mcpoauth.ErrReused):
-		// Another request exchanged this token between the read and the rotation.
-		s.revokeAppGrant(r, g, true)
-		writeError(w, http.StatusBadRequest, "invalid_grant", "the refresh token was already used; sign in again")
-		return
-	case errors.Is(err, mcpoauth.ErrNotFound), errors.Is(err, mcpoauth.ErrRevoked):
-		writeError(w, http.StatusBadRequest, "invalid_grant", "the refresh token is unknown, revoked or was already used; sign in again")
-		return
-	case err != nil:
-		s.internal(w, err)
+	next, ok := s.rotateRefresh(w, appGrantFlow,
+		func() (string, error) { return s.mcpOAuth.RotateAppRefresh(r.Context(), g.ID, plain) },
+		func() { s.revokeAppGrant(r, g, true) })
+	if !ok {
 		return
 	}
 	access, ok := s.issueAppAccess(w, r, g)
@@ -256,7 +248,7 @@ func appTokenName(device string) string {
 // issueAppAccess mints an access token of the `app` scope that expires after
 // AccessTTL and swaps it onto the grant, then retires the token the grant held.
 // Like issueOAuthAccess, a swap that loses a race is retried on the grant as it
-// now is, and a grant revoked meanwhile drops the minted token.
+// now is, and a grant revoked meanwhile drops the minted token (swapAccess).
 func (s *Server) issueAppAccess(w http.ResponseWriter, r *http.Request, g mcpoauth.AppGrant) (string, bool) {
 	ctx := r.Context()
 	tok, plain, err := s.auth.CreateAppToken(ctx, g.UserID, appTokenName(g.Device), s.now().Add(mcpoauth.AccessTTL))
@@ -264,26 +256,15 @@ func (s *Server) issueAppAccess(w http.ResponseWriter, r *http.Request, g mcpoau
 		s.internal(w, err)
 		return "", false
 	}
-	for range oauthSwapAttempts {
-		swapped, err := s.mcpOAuth.SwapAppToken(ctx, g.ID, g.TokenID, tok.ID)
-		if err != nil {
-			_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)
-			s.internal(w, err)
-			return "", false
-		}
-		if swapped {
-			if g.TokenID != "" {
-				_ = s.auth.DeleteToken(ctx, g.UserID, g.TokenID)
-			}
-			return plain, true
-		}
-		if g, err = s.mcpOAuth.AppGrantByID(ctx, g.ID); err != nil {
-			break
-		}
+	if !s.swapAccess(ctx, w, appGrantFlow, g.UserID, g.TokenID, tok.ID,
+		func(previous, next string) (bool, error) { return s.mcpOAuth.SwapAppToken(ctx, g.ID, previous, next) },
+		func() (string, string, bool) {
+			now, err := s.mcpOAuth.AppGrantByID(ctx, g.ID)
+			return now.UserID, now.TokenID, err == nil
+		}) {
+		return "", false
 	}
-	_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)
-	writeError(w, http.StatusBadRequest, "invalid_grant", "the sign-in was revoked while this request ran; sign in again")
-	return "", false
+	return plain, true
 }
 
 // writeAppTokens is the token response, in the shape of RFC 6749 §5.1.

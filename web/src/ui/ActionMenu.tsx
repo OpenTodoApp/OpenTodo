@@ -6,6 +6,7 @@
 // (Priority, Date), so a long list of choices costs the menu one row.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { Button } from './Button'
 import { Icon, type IconName } from './Icon'
 import { Menu } from './overlay/Menu'
 import { Tooltip } from './Tooltip'
@@ -160,9 +161,9 @@ function PickerStep({ picker, onBack, onDone, onConfirm }: { picker: PickerSpec<
     <div className="space-y-1 p-1" data-picker-step>
       <div className="flex items-center gap-1">
         <Tooltip label={t('Back')} shortcut="Esc">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
+          <Button variant="ghost" size="sm" className="touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
             <Icon name="arrow-left" />
-          </button>
+          </Button>
         </Tooltip>
         <span className="text-meta font-semibold text-muted">{title}</span>
       </div>
@@ -182,9 +183,9 @@ function StepFrame({ step, onBack, onDone }: { step: StepSpec; onBack: () => voi
     <div className="space-y-1 p-1" data-menu-step>
       <div className="flex items-center gap-1">
         <Tooltip label={t('Back')} shortcut="Esc">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
+          <Button variant="ghost" size="sm" className="touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
             <Icon name="arrow-left" />
-          </button>
+          </Button>
         </Tooltip>
         <span className="text-meta font-semibold text-muted">{step.title}</span>
       </div>

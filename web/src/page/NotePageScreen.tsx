@@ -3,16 +3,16 @@
 // encrypted one is decrypted here with the key after `#` in the link (design D4).
 // The page keeps no copy of the note and refreshes every 60 seconds while visible.
 // Links to other notes, tasks and projects arrive as their text and lead nowhere.
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import { MarkdownView, type MarkdownEmbeds } from '../app/MarkdownView'
 import { relativeTime } from '../lib/dates'
+import { useRefreshWhileVisible } from '../lib/useRefreshWhileVisible'
 import { t } from '../lib/i18n'
 import { PageError, pageApi } from '../lib/taskPageApi'
 import { decryptSnapshot, shareKeyFromFragment } from '../lib/taskPageCrypto'
 import type { NotePageContent } from '../lib/types'
-import { Icon } from '../ui/Icon'
 import { Notice } from '../ui/patterns/Notice'
-import { Ended, Shell, TaskPageScreen } from './TaskPageScreen'
+import { Attachments, Ended, Shell, TaskPageScreen } from './TaskPageScreen'
 
 /** How often the page refreshes while visible. */
 export const NOTE_REFRESH_MS = 60_000
@@ -54,18 +54,7 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
     }
   }, [secret, fragment])
 
-  useEffect(() => {
-    void load()
-    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, NOTE_REFRESH_MS)
-    const again = () => { if (document.visibilityState === 'visible') void load() }
-    window.addEventListener('online', again)
-    document.addEventListener('visibilitychange', again)
-    return () => {
-      window.clearInterval(tick)
-      window.removeEventListener('online', again)
-      document.removeEventListener('visibilitychange', again)
-    }
-  }, [load])
+  useRefreshWhileVisible(load, NOTE_REFRESH_MS)
 
   const embeds = useMemo<MarkdownEmbeds | undefined>(() => {
     if (state.kind !== 'ready') return undefined
@@ -100,19 +89,7 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
         {offline && <Notice tone="warning">{t('Could not refresh. Showing the note as it was last loaded.')}</Notice>}
         {content.text.trim() && <section aria-label={t('Note')} className="min-w-0 break-words"><MarkdownView source={content.text} className="text-body text-default" embeds={embeds} /></section>}
         {encrypted && content.omitted && !embedded.size && <p className="text-meta text-muted" data-page-omitted>{t('Images and files are not shown on encrypted pages')}</p>}
-        {(content.links.length > 0 || files.length > 0) && (
-          <section aria-labelledby="page-attachments" className="space-y-1">
-            <h2 id="page-attachments" className="text-meta font-medium text-muted">{t('Attachments')}</h2>
-            <ul className="space-y-1">
-              {content.links.map((l) => (
-                <li key={l.id}><a className="inline-flex min-h-11 items-center gap-2 text-body text-accent underline" href={l.url} target="_blank" rel="nofollow noopener noreferrer"><Icon name="link" />{l.name || l.url}</a></li>
-              ))}
-              {files.map((f) => (
-                <li key={f.id}><a className="inline-flex min-h-11 items-center gap-2 break-all text-body text-accent underline" href={`${pageApi.fileUrl(secret, f.id)}?download=1`} download={f.name}><Icon name="paperclip" />{f.name}</a></li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <Attachments links={content.links} files={files} fileHref={(id) => `${pageApi.fileUrl(secret, id)}?download=1`} breakNames />
       </article>
     </Shell>
   )
