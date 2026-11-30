@@ -263,7 +263,7 @@ func (s *Server) listTimeEntries(w http.ResponseWriter, r *http.Request, tq time
 		_, _ = w.Write([]byte(body))
 		return
 	}
-	limit, ok := timeLimit(w, r)
+	limit, ok := queryLimit(w, r, TimeEntryPageSize, TimeEntryMaxPageSize)
 	if !ok {
 		return
 	}
@@ -320,19 +320,6 @@ func (s *Server) handleRunningTimeEntry(w http.ResponseWriter, r *http.Request) 
 		entry = &out
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entry": entry, "serverTime": now})
-}
-
-func timeLimit(w http.ResponseWriter, r *http.Request) (int, bool) {
-	v := r.URL.Query().Get("limit")
-	if v == "" {
-		return TimeEntryPageSize, true
-	}
-	n, err := strconv.Atoi(v)
-	if err != nil || n < 1 || n > TimeEntryMaxPageSize {
-		writeError(w, http.StatusBadRequest, "invalid_input", "limit: must be an integer from 1 to "+strconv.Itoa(TimeEntryMaxPageSize))
-		return 0, false
-	}
-	return n, true
 }
 
 func parseTimeCursor(c string) (int64, string, bool) {

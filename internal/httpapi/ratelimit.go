@@ -9,7 +9,7 @@ import (
 )
 
 // rateLimiter is a fixed-window per-key counter, enough to blunt password
-// guessing. Keys that are IPv6 addresses count per /64 (addrKey). Expired
+// guessing. Keys that are IPv6 addresses count per /64 (prefixKey). Expired
 // windows are removed by a background sweep, never while counting a hit
 // (trusted-client-identity). A limiter made with Server.limit is kept by the
 // tenant's ratelimit.Store, so its windows survive a restart
@@ -55,7 +55,7 @@ func (s *Server) limitStore() *ratelimit.Store {
 }
 
 // key is the map key of a caller's key: its /64 for IPv6, hashed when stored.
-func (l *rateLimiter) key(key string) string { return l.store.Key(addrKey(key)) }
+func (l *rateLimiter) key(key string) string { return l.store.Key(prefixKey(key, 64)) }
 
 // changed marks key's window for the store (l.mu held).
 func (l *rateLimiter) changed(k string) {

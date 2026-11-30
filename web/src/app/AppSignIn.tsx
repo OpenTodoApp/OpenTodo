@@ -4,7 +4,7 @@
 // app's client id), which shows this; only Confirm asks the server for a code,
 // which the app receives at its own address.
 import { useState } from 'react'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { answerAppSignIn, appDevice, APP_REDIRECT } from '../lib/appSessions'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
@@ -22,10 +22,10 @@ export function AppSignInView({ device, busy, onConfirm, onCancel }: AppSignInVi
   return (
     <Dialog title={title} onClose={onCancel} dismissable={false} size="sm" testId="app-sign-in">
       <p className="text-body text-muted">{t('Only confirm if you started signing in from the app just now.')}</p>
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter className="mt-4">
         <Button variant="ghost" onClick={onCancel} disabled={busy}>{t('Cancel')}</Button>
         <Button variant="primary" onClick={onConfirm} disabled={busy}>{t('Sign in')}</Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }

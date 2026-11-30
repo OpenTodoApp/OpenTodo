@@ -3,7 +3,7 @@
 // device to the new workspace on success. Opened from the switcher, the
 // palette and Settings → Workspaces through requestNewWorkspace().
 import { type FormEvent, useState } from 'react'
-import { Dialog, Field, HUES, hueFor } from '../ui'
+import { Dialog, DialogFooter, Field, HUES, hueFor } from '../ui'
 import { actionErrorMessage } from './actionError'
 import { hueName } from '../lib/colourNames'
 import { t } from '../lib/i18n'
@@ -69,10 +69,10 @@ export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
           <WorkspaceColours value={color} onPick={setColor} />
         </Field>
         {!online && <p role="status" className="text-meta text-muted" data-offline-note>{t('Creating a workspace needs a connection to your server.')}</p>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md text-body" onClick={onDone}>{t('Cancel')}</button>
           <button type="submit" className="ui-btn ui-btn--primary ui-btn--md text-body" disabled={!online || busy}>{t('Create')}</button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

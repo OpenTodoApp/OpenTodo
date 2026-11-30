@@ -6,7 +6,7 @@ import { changeAmount } from '../../lib/habitActions'
 import { formatDate } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useLiveTasks } from '../../lib/liveTasks'
-import { Button, Dialog, Field, Input } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday } from '../useViews'
@@ -34,10 +34,10 @@ export function AmountDialog({ seriesId, date, onClose }: { seriesId: string; da
         <Field label={series.habit_unit ? t('Amount ({unit})', { unit: series.habit_unit }) : t('Amount')}>
           <Input autoFocus type="number" inputMode="decimal" min={0} value={value} onChange={(e) => setValue(e.target.value)} placeholder={String(series.habit_amount ?? '')} data-habit-set-amount />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={value === '' || !(n >= 0)} data-habit-amount-save>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

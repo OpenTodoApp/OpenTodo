@@ -3,7 +3,7 @@
 // fetched: a door opens a new GitHub issue or a mail message, and the person sends it there. Loaded
 // lazily by FeedbackHost, so the first load does not carry it.
 import { useRef, useState } from 'react'
-import { Button, Dialog, Field, Textarea } from '../ui'
+import { Button, Dialog, DialogFooter, Field, Textarea } from '../ui'
 import { currentLanguage, t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { useServerVersion } from '../lib/serverVersion'
@@ -49,7 +49,7 @@ export default function FeedbackDialog() {
             onChange={(e) => { setText(e.target.value); setNotice(null) }} />
         </Field>
         {notice && <p role="status" className="text-meta text-muted" data-feedback-notice>{notice}</p>}
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={closeFeedback}>{t('Cancel')}</Button>
           {FEEDBACK_EMAIL && (
             <Button variant="secondary" icon="mail" onClick={() => open((body) => mailtoUrl(FEEDBACK_EMAIL, title, body))} data-feedback-email>
@@ -59,7 +59,7 @@ export default function FeedbackDialog() {
           <Button variant="primary" icon="messages-square" onClick={() => open((body) => githubUrl(title, body))} data-feedback-github>
             {t('Open on GitHub')}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )
