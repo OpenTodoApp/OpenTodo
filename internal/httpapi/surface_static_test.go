@@ -8,6 +8,7 @@ import (
 	gotoken "go/token"
 	"go/types"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -99,6 +100,9 @@ func loadStatic(t *testing.T) []*staticPkg {
 type staticRoute struct {
 	request  fieldSet
 	response fieldSet
+	// shapes are the answers one by one, a field an answer may leave out
+	// marked "?" (omitempty, a key set conditionally); see optional.
+	shapes   []fieldSet
 	statuses map[string]bool
 	// body is how the handler reads its body: "required" when it decodes one
 	// with a reader that refuses an empty body, "optional" when any reader it
@@ -121,6 +125,10 @@ func staticRoutes(pkgs []*staticPkg) map[string]*staticRoute {
 					return true
 				}
 				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if ok && sel.Sel.Name == "switchRoutes" {
+					switchStatic(p, call, routes)
+					return true
+				}
 				if !ok || (sel.Sel.Name != "handle" && sel.Sel.Name != "Handle" && sel.Sel.Name != "handler") {
 					return true
 				}
@@ -143,11 +151,89 @@ func staticRoutes(pkgs []*staticPkg) map[string]*staticRoute {
 	return routes
 }
 
+// switchStatic records the GET and PUT routes of an owner switch
+// (s.switchRoutes(mux, path, switchRoute{...}), switch.go): the value as
+// {"<field>": boolean} in the PUT body and both answers, plus the fields of
+// the answers' more and putMore functions.
+func switchStatic(p *staticPkg, call *ast.CallExpr, routes map[string]*staticRoute) {
+	tv := p.info.Types[call.Args[1]]
+	lit, ok := ast.Unparen(call.Args[2]).(*ast.CompositeLit)
+	if tv.Value == nil || tv.Value.Kind() != constant.String || !ok {
+		return
+	}
+	path, field := constant.StringVal(tv.Value), "enabled"
+	more := map[string]ast.Expr{}
+	for _, el := range lit.Elts {
+		if kv, ok := el.(*ast.KeyValueExpr); ok {
+			if key, ok := kv.Key.(*ast.Ident); ok {
+				more[key.Name] = kv.Value
+				if v, ok := constString(p.info, kv.Value); ok && key.Name == "field" {
+					field = v
+				}
+			}
+		}
+	}
+	for method, extra := range map[string]string{"GET": "more", "PUT": "putMore"} {
+		r := &staticRoute{request: fieldSet{}, response: fieldSet{}, statuses: map[string]bool{"200": true}}
+		if method == "PUT" {
+			r.request[field], r.body = "boolean", "required"
+		}
+		w := &walker{p: p, seen: map[ast.Node]bool{}, route: r, accurate: true}
+		shape, legacy := fieldSet{}, fieldSet{}
+		if fn := w.funcBody(more[extra]); fn != nil {
+			var shapes []fieldSet
+			ast.Inspect(fn, func(n ast.Node) bool {
+				if _, ok := n.(*ast.FuncLit); ok && n != ast.Node(fn) {
+					return false
+				}
+				if ret, ok := n.(*ast.ReturnStmt); ok && len(ret.Results) == 1 {
+					w.accurate = false
+					w.encoded(ret.Results[0], fn, "", legacy, 0)
+					w.accurate = true
+					sh := fieldSet{}
+					w.encoded(ret.Results[0], fn, "", sh, 0)
+					shapes = append(shapes, sh)
+				}
+				return true
+			})
+			shape = mergeShapes(shapes)
+		}
+		shape[field], legacy[field] = "boolean", "boolean"
+		r.shapes = []fieldSet{shape}
+		for k, v := range legacy {
+			r.response[k] = strings.TrimSuffix(v, "?")
+		}
+		routes[method+" "+path] = r
+	}
+}
+
+// funcBody is the body of a function literal or of the same-package function
+// an expression names, or nil.
+func (w *walker) funcBody(e ast.Expr) *ast.BlockStmt {
+	switch e := ast.Unparen(e).(type) {
+	case *ast.FuncLit:
+		return e.Body
+	case *ast.Ident, *ast.SelectorExpr:
+		id, ok := e.(*ast.Ident)
+		if sel, isSel := e.(*ast.SelectorExpr); isSel {
+			id, ok = sel.Sel, true
+		}
+		if fn, isFn := w.p.info.Uses[id].(*types.Func); ok && isFn {
+			if fd := w.p.decls[fn]; fd != nil {
+				return fd.Body
+			}
+		}
+	}
+	return nil
+}
+
 // walker follows a handler through the functions of its package it refers to.
 type walker struct {
 	p     *staticPkg
 	seen  map[ast.Node]bool
 	route *staticRoute
+	// accurate types a key set to nil as null, for the description only.
+	accurate bool
 }
 
 // expr walks a handler expression: a method value, a function, a factory
@@ -223,7 +309,17 @@ func (w *walker) call(c *ast.CallExpr, scope *ast.BlockStmt) {
 		} else {
 			w.paramStatuses(c.Args[1], scope)
 		}
-		w.encoded(c.Args[2], scope, "", w.route.response, 0)
+		// The v1 surface keeps the types it recorded; the description reads the shapes.
+		legacy := fieldSet{}
+		w.encoded(c.Args[2], scope, "", legacy, 0)
+		for k, v := range legacy {
+			w.route.response[k] = strings.TrimSuffix(v, "?")
+		}
+		w.accurate = true
+		shape := fieldSet{}
+		w.encoded(c.Args[2], scope, "", shape, 0)
+		w.accurate = false
+		w.route.shapes = append(w.route.shapes, shape)
 	}
 }
 
@@ -331,7 +427,7 @@ func (w *walker) encoded(e ast.Expr, scope *ast.BlockStmt, prefix string, out fi
 					continue
 				}
 				if key, ok := constString(w.p.info, kv.Key); ok {
-					w.member(prefix+key, kv.Value, scope, out, depth)
+					w.member(prefix+key, kv.Value, scope, out, depth, false)
 				}
 			}
 			return
@@ -376,27 +472,74 @@ func (w *walker) returned(c *ast.CallExpr, prefix string, out fieldSet, depth in
 	if m, ok := fn.Signature().Results().At(0).Type().Underlying().(*types.Map); !ok || !isString(m.Key()) {
 		return false
 	}
+	var shapes []fieldSet
 	ast.Inspect(fd.Body, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.FuncLit:
 			return false
 		case *ast.ReturnStmt:
 			if len(n.Results) == 1 {
-				w.encoded(n.Results[0], fd.Body, prefix, out, depth+1)
+				shape := fieldSet{}
+				w.encoded(n.Results[0], fd.Body, prefix, shape, depth+1)
+				shapes = append(shapes, shape)
 			}
 		}
 		return true
 	})
+	maps.Copy(out, mergeShapes(shapes))
 	return true
 }
 
+// mergeShapes is one field set for several answers: a field is required ("?"
+// absent) only when every answer that has its parent object has the field and
+// does not mark it "?".
+func mergeShapes(shapes []fieldSet) fieldSet {
+	out := fieldSet{}
+	for _, sh := range shapes {
+		for k, v := range sh {
+			out[k] = strings.TrimSuffix(v, "?")
+		}
+	}
+	for k := range out {
+		parent := ""
+		if i := strings.LastIndex(k, "."); i >= 0 {
+			parent = k[:i]
+		}
+		for _, sh := range shapes {
+			if _, has := sh[parent]; parent != "" && !has {
+				continue
+			}
+			if v, has := sh[k]; !has || strings.HasSuffix(v, "?") {
+				out[k] += "?"
+				break
+			}
+		}
+	}
+	return out
+}
+
 // member records one key of an answered map and its value.
-func (w *walker) member(path string, v ast.Expr, scope *ast.BlockStmt, out fieldSet, depth int) {
+func (w *walker) member(path string, v ast.Expr, scope *ast.BlockStmt, out fieldSet, depth int, maybe bool) {
 	t := w.p.info.TypeOf(v)
 	if t == nil {
 		return
 	}
-	out[path] = jsonType(t)
+	typ := jsonType(t)
+	if b, ok := t.(*types.Basic); ok && b.Kind() == types.UntypedNil && w.accurate {
+		typ = "null"
+	}
+	// A key set twice ({"k": nil}, then out["k"] = "x") holds either value.
+	switch prev := strings.TrimSuffix(out[path], "?"); {
+	case !w.accurate:
+	case prev == "null" && typ != "null":
+		typ += "|null"
+	case typ == "null" && prev != "":
+		typ = prev + "|null"
+	}
+	if maybe || strings.HasSuffix(out[path], "?") {
+		typ += "?"
+	}
+	out[path] = typ
 	switch u := t.Underlying().(type) {
 	case *types.Map, *types.Struct, *types.Pointer:
 		w.encoded(v, scope, path+".", out, depth+1)
@@ -431,7 +574,7 @@ func (w *walker) localMap(obj *types.Var, scope *ast.BlockStmt, prefix string, o
 			if ix, ok := lhs.(*ast.IndexExpr); ok {
 				if id, ok := ix.X.(*ast.Ident); ok && w.p.info.ObjectOf(id) == obj {
 					if key, ok := constString(w.p.info, ix.Index); ok {
-						w.member(prefix+key, as.Rhs[i], scope, out, depth)
+						w.member(prefix+key, as.Rhs[i], scope, out, depth, true)
 						found = true
 					}
 				}
@@ -478,16 +621,23 @@ func describeType(t types.Type, prefix string, out fieldSet, request bool, seen 
 			if !ok {
 				continue
 			}
-			if name == "" { // embedded struct: inlined
-				describeType(f.Type(), prefix, out, request, seen, depth+1)
+			if name == "" { // embedded struct: inlined; a nil embedded pointer leaves its fields out
+				inner := fieldSet{}
+				describeType(f.Type(), prefix, inner, request, seen, depth+1)
+				_, isPtr := f.Type().(*types.Pointer)
+				for k, v := range inner {
+					if isPtr && !strings.Contains(strings.TrimPrefix(k, join(prefix, "")), ".") && !strings.HasSuffix(v, "?") {
+						v += "?"
+					}
+					out[k] = v
+				}
 				continue
 			}
 			path := join(prefix, name)
 			typ := jsonType(f.Type())
-			if request {
-				if _, isPtr := f.Type().(*types.Pointer); isPtr || strings.Contains(opts, "omitempty") || strings.Contains(opts, "omitzero") {
-					typ += "?"
-				}
+			_, isPtr := f.Type().(*types.Pointer)
+			if strings.Contains(opts, "omitempty") || strings.Contains(opts, "omitzero") || (request && isPtr) {
+				typ += "?"
 			}
 			out[path] = typ
 			describeType(f.Type(), path, out, request, seen, depth+1)
@@ -501,6 +651,12 @@ func describeType(t types.Type, prefix string, out fieldSet, request bool, seen 
 			return
 		}
 		describeElemType(u.Elem(), "[]", out, request, seen)
+	case *types.Map:
+		// A map's values under "path{}", for the description's additionalProperties.
+		if prefix != "" && isString(u.Key()) && !customJSON(u.Elem()) {
+			out[prefix+"{}"] = elemJSONType(u.Elem())
+			describeType(u.Elem(), prefix+"{}", out, request, seen, depth+1)
+		}
 	}
 }
 

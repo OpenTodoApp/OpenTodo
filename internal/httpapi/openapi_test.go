@@ -221,7 +221,7 @@ func openAPIOperation(method, path string, r map[string]any, docs []docRoute, en
 	}
 	unknown := 0
 	if req, ok := r["request"].(map[string]any); ok && len(req) > 0 && method != "GET" {
-		body, n := buildBody(withFieldTypes(method+" "+path, req), true)
+		body, n := buildBody(withFieldTypes(method+" "+path, req))
 		unknown += n
 		// A handler whose reader refuses an empty body needs one (surfaceRoutes "body").
 		op["requestBody"] = schema{"required": r["body"] == "required", "content": schema{"application/json": schema{"schema": body}}}
@@ -229,7 +229,7 @@ func openAPIOperation(method, path string, r map[string]any, docs []docRoute, en
 	var resBody schema
 	if res, ok := r["response"].(map[string]any); ok && len(res) > 0 {
 		var n int
-		resBody, n = buildBody(withFieldTypes(method+" "+path, res), false)
+		resBody, n = buildBody(withFieldTypes(method+" "+path, res))
 		unknown += n
 		resBody = useEntities(resBody, entities)
 	}
