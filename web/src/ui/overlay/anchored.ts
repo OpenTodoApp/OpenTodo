@@ -40,6 +40,8 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
     if (!open || !a || !el) { setPos(null); return }
     let live = true
     const update = () => {
+      // A trigger that left the page (a row re-rendered) keeps the panel where it was.
+      if (a instanceof Element && !a.isConnected) return
       const { gap, fallback, fit, logical } = opts.current
       const rtl = !!logical && a instanceof Element && isRtl(a)
       const padding = typeof opts.current.padding === 'function' ? opts.current.padding() : opts.current.padding

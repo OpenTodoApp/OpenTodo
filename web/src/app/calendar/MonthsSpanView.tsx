@@ -179,7 +179,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
       </div>
       {tipShown && tipDay && (
         <div ref={tipPanel} role="tooltip" id={`${mode}-day-tip`} data-tooltip {...{ [`data-${mode}-tip`]: tipShown.date }}
-          className="overlay-fade-in pointer-events-none fixed z-[70] max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
+          className={`${tipPos ? 'overlay-fade-in ' : ''}pointer-events-none fixed z-[70] max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2`}
           style={{ /* physical: viewport coordinates */ top: tipPos?.top ?? 0, left: tipPos?.left ?? 0, opacity: tipPos ? 1 : 0 }}>
           {tipText(tipDay, tipEvents).map((line, i) => <span key={i} className={`block truncate ${i === 0 ? 'font-medium' : ''}`}>{line}</span>)}
         </div>
