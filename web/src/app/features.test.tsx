@@ -18,7 +18,7 @@ import { startSession } from '../lib/focus/session'
 import { FOCUS_DEFAULTS } from '../lib/focus/prefs'
 import { readFocus } from '../lib/focus/state'
 import { ROUTE_FEATURES, ROUTE_SCREENS } from './screens'
-import { moreEntriesOf } from './Sidebar'
+import { moreEntriesOf } from './sidebarDestinations'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const entry = (id: string, extra: Partial<WorkspaceEntry> = {}): WorkspaceEntry =>

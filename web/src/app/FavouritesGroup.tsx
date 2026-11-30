@@ -18,7 +18,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import { LabelMenu } from './LabelsView'
 import { ProjectRowMenu } from './ProjectRowMenu'
 import { navigate, type Route } from './router'
-import { openTasksLabel } from './Sidebar'
+import { openTasksLabel } from './useSidebarCounts'
 import { ProjectMark } from './ProjectMark'
 import { ViewMark, ViewMenu } from './ViewsView'
 
