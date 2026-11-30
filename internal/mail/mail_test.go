@@ -233,7 +233,18 @@ func TestLangFrom(t *testing.T) {
 		"fr;q=0.3, pt-BR;q=0.9": "pt", "es;q=0, en": "en", "EN-gb": "en",
 		"zh-CN": "zh", "zh-Hans": "zh", "zh": "zh", "zh-SG": "zh",
 		"zh-TW": "en", "zh-HK": "en", "zh-Hant": "en", "zh-TW, zh-CN;q=0.8": "zh",
-		"tr": "tr", "tr-TR": "tr"} {
+		"tr": "tr", "tr-TR": "tr",
+		// Regions, scripts and variants of a shipped language.
+		"fr-CA": "fr", "pt-PT": "pt", "es-419": "es", "de-CH-1996": "de", "ja, de-AT;q=0.2": "de",
+		"zh-MO": "en", "zh-Hant-CN": "en", "zh-Hans-TW": "zh", "zh-Latn": "en", "zh-yue": "en",
+		// Only the same language counts: Catalan, Galician and Afrikaans are not Spanish or Dutch.
+		"ca": "en", "ca, es;q=0.5": "es", "gl": "en", "af": "en",
+		// Wildcards and unknown tags match nothing; the next preference does.
+		"*": "en", "*, de": "de", "de;q=0, *": "en", "fr, *;q=0.5": "fr", "xx": "en", "x-klingon, de": "de",
+		// Equal q values keep header order; a q above 1 is still the first choice.
+		"de;q=0.1, en;q=0.1": "de", "it;q=1.5, de": "it",
+		// Malformed entries are skipped, not the whole header.
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "fr;q=0.5;level=1, de": "de"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}
