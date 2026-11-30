@@ -2,9 +2,10 @@ package importer
 
 import (
 	"context"
-	"encoding/json"
 	"strings"
 	"testing"
+
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // Task dependencies in imports (OpenSpec change task-dependencies, task 7.2).
@@ -18,7 +19,7 @@ func TestOwnExportCarriesBlockedBy(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	for _, e := range h.list("task", false) {
-		if str(e, "id") == "t-b" && string(e["blocked_by"]) != `["t-a"]` {
+		if e.String("id") == "t-b" && string(e["blocked_by"]) != `["t-a"]` {
 			t.Fatalf("t-b blocked_by = %s", e["blocked_by"])
 		}
 	}
@@ -44,11 +45,11 @@ func TestCSVBlockedByRelations(t *testing.T) {
 	if job.Status != StatusDone || job.Totals.Refused != 0 {
 		t.Fatalf("job = %+v", job)
 	}
-	byTitle := map[string]map[string]json.RawMessage{}
+	byTitle := map[string]opsync.Entity{}
 	for _, e := range h.list("task", false) {
-		byTitle[str(e, "title")] = e
+		byTitle[e.String("title")] = e
 	}
-	id := func(title string) string { return str(byTitle[title], "id") }
+	id := func(title string) string { return byTitle[title].String("id") }
 	if got := string(byTitle["Book flights"]["blocked_by"]); got != `["`+id("Confirm dates")+`"]` {
 		t.Fatalf("Book flights = %s", got)
 	}
@@ -91,16 +92,16 @@ func TestLinearBlockedBy(t *testing.T) {
 	if job.Status != StatusDone {
 		t.Fatalf("job = %+v", job)
 	}
-	var design, build map[string]json.RawMessage
+	var design, build opsync.Entity
 	for _, e := range h.list("task", false) {
-		switch str(e, "title") {
+		switch e.String("title") {
 		case "Design":
 			design = e
 		case "Build":
 			build = e
 		}
 	}
-	if build == nil || string(build["blocked_by"]) != `["`+str(design, "id")+`"]` {
+	if build == nil || string(build["blocked_by"]) != `["`+design.String("id")+`"]` {
 		t.Fatalf("Build blocked_by = %s", build["blocked_by"])
 	}
 }

@@ -61,12 +61,12 @@ describe('EncryptionView', () => {
   })
 
   it('recovery step shows the key once and needs the acknowledgement', () => {
-    const mode: Mode = { kind: 'recovery', recoveryKey: 'ABCD-EFGH', copied: false, acknowledged: false }
+    const mode: Mode = { kind: 'recovery', recoveryKey: 'ABCD-EFGH', acknowledged: false }
     let html = render(off, mode)
     expect(html).toContain('ABCD-EFGH')
     expect(html).toContain('cannot be recovered by anyone')
     expect(button(html, 'Turn on encryption')).toContain('disabled')
-    html = render(off, { ...mode, acknowledged: true, copied: true })
+    html = render(off, { ...mode, acknowledged: true }, { copied: true })
     expect(button(html, 'Turn on encryption')).not.toContain('disabled')
     expect(labels(html)).toContain('Copied')
   })
@@ -90,7 +90,7 @@ describe('EncryptionView', () => {
     expect(render(on, { kind: 'confirmPurge' })).toContain('Backups made before now')
     expect(render(on, { kind: 'change' })).toContain('Current passphrase')
     expect(render(on, { kind: 'reset' })).toContain('Recovery key')
-    expect(render(on, { kind: 'newRecovery', recoveryKey: 'WXYZ-2345', copied: false })).toContain('old recovery key no longer works')
+    expect(render(on, { kind: 'newRecovery', recoveryKey: 'WXYZ-2345' })).toContain('old recovery key no longer works')
     expect(render(on, { kind: 'confirmDisable' })).toContain('plaintext again')
   })
 

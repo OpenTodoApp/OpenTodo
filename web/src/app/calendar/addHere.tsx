@@ -20,7 +20,7 @@ export interface AddPlace {
   start?: number
 }
 
-/** How long a finger rests on an empty place before the menu opens (design D2). */
+/** How long a finger rests on an empty place before the menu opens (design D2). @internal */
 export const ADD_HOLD_MS = HOLD_MS
 
 /** Things on the grid that have their own meaning under the pointer: never an empty place. */

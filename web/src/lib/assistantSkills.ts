@@ -61,7 +61,7 @@ export function useAssistantSkills(enabled = true): AssistantSkill[] {
   return enabled ? skills : []
 }
 
-/** Test hook. */
+/** Test hook. @internal */
 export function resetSkills(list: AssistantSkill[] | null = null): void {
   cache = list
 }

@@ -1,7 +1,7 @@
 import { dismissRefusal, dismissWorkerChange, type Refusal } from '../lib/appUpdate'
 import { causeMessage, REFUSED, SIGNED_UPDATES_PAGE, WHAT_TO_DO, WORKER_CHANGED } from '../lib/appCodeCopy'
 import { t } from '../lib/i18n'
-import { Icon, ToastRegion } from '../ui'
+import { Button, Icon, ToastRegion } from '../ui'
 import { UPDATE_NOTICE_CLASS } from './UpdateBanner'
 import { navigate } from './router'
 
@@ -27,7 +27,7 @@ export default function RefusedBanner({ refused, workerChanged = false }: { refu
             </>
           )}
         </p>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -me-1 px-1 py-1" aria-label={t('Dismiss')} onClick={dismiss}><Icon name="x" size="xs" /></button>
+        <Button variant="ghost" size="sm" className="-me-1 px-1 py-1" aria-label={t('Dismiss')} onClick={dismiss}><Icon name="x" size="xs" /></Button>
       </div>
     </ToastRegion>
   )

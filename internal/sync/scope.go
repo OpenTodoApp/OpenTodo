@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Scopes (OpenSpec change `project-sharing`, design D1): every op and every
@@ -160,14 +162,14 @@ type resolver struct {
 	// batchNotes: the notes this batch writes (a note attachment may arrive with its note).
 	batchNotes   map[string]bool
 	batchComment map[string]*batchComment
-	comments     map[string]*commentState
+	comments     map[string]*childState
 	// allowComment counts one comment creation against the author's rate limit;
 	// nil means unlimited.
 	allowComment func() bool
 	// Attachments (attachments.go): creation fields per new attachment, what is
 	// known about each attachment id, and the per-file size limit (0 = none).
 	batchAttachment map[string]*batchAttachment
-	attachments     map[string]*attachmentState
+	attachments     map[string]*childState
 	attachmentLimit int64
 	// attachmentQuota is the per-account quota in bytes (0 = none), checked when
 	// a removed attachment is restored (attachment_quota.go).
@@ -180,7 +182,7 @@ type resolver struct {
 	// Time entries (timeentries.go): creation fields per new entry and what is
 	// known about each entry id.
 	batchTimeEntry map[string]*batchTimeEntry
-	timeEntries    map[string]*timeEntryState
+	timeEntries    map[string]*childState
 	// Habit tallies (habittally.go): the key fields per new tally, and
 	// what is known about each tally id.
 	batchTally map[string]*tallyKey
@@ -210,9 +212,9 @@ type resolver struct {
 func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolver {
 	r := &resolver{ctx: ctx, tx: tx, acc: acc, shared: map[string]bool{}, childScope: map[string]string{}, batchProject: map[string]Op{}, assignable: map[string]bool{},
 		claims: map[string]bool{}, misplaced: map[string]bool{}, workspaces: map[string]bool{},
-		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*commentState{},
-		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*attachmentState{},
-		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*timeEntryState{},
+		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*childState{},
+		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*childState{},
+		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*childState{},
 		batchTally: map[string]*tallyKey{}, tallies: map[string]*tallyState{}}
 	for _, op := range ops {
 		r.noteComment(op)
@@ -261,7 +263,7 @@ func (r *resolver) projectShared(pid string) (bool, error) {
 // scopeOfProject is where a project's data lives: its own scope once shared,
 // otherwise the author's personal scope (null = Inbox = personal).
 func (r *resolver) scopeOfProject(raw json.RawMessage) (string, error) {
-	pid := idValue(raw)
+	pid := StringOf(raw)
 	if pid == "" {
 		return r.acc.personal, nil
 	}
@@ -416,7 +418,7 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		}
 	}
 	if op.Entity == "task" && op.Field == "assignee_id" {
-		if assignee := idValue(op.Value); assignee != "" {
+		if assignee := StringOf(op.Value); assignee != "" {
 			ok, err := r.canBeAssigned(scope, assignee)
 			if err != nil {
 				return "", "", err
@@ -552,32 +554,10 @@ func scopeUsers(ctx context.Context, q querier, scope string) ([]string, error) 
 		return []string{uid}, nil
 	}
 	pid, _ := strings.CutPrefix(scope, "project:")
-	rows, err := q.QueryContext(ctx, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var u string
-		if err := rows.Scan(&u); err != nil {
-			return nil, err
-		}
-		out = append(out, u)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
 }
 
 // ScopeUsers lists the users who can see a scope (webhooks fan out per member).
 func (s *Service) ScopeUsers(ctx context.Context, scope string) ([]string, error) {
 	return scopeUsers(ctx, s.db, scope)
-}
-
-func idValue(raw json.RawMessage) string {
-	if len(raw) == 0 || string(raw) == "null" {
-		return ""
-	}
-	var v string
-	_ = json.Unmarshal(raw, &v)
-	return v
 }

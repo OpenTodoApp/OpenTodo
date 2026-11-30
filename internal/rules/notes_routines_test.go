@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -19,9 +20,7 @@ import (
 func (h *harness) note(user, id, title, text string, fields map[string]any) {
 	h.t.Helper()
 	base := map[string]any{"title": title, "description": text, "labels": []string{}, "position": 1, "created_at": h.clock.UnixMilli(), "deleted_at": nil, "project_id": nil}
-	for k, v := range fields {
-		base[k] = v
-	}
+	maps.Copy(base, fields)
 	h.write(user, "phone", "note", id, base)
 }
 
@@ -80,7 +79,7 @@ func TestNoteTriggers(t *testing.T) {
 	if !h.getNote("alice", "n1").Deleted() {
 		t.Fatal("the note is not in the Trash")
 	}
-	tasks := h.live("alice", func(e opsync.Entity) bool { return strOf(e["title"]) == "Call the bank about the card" })
+	tasks := h.live("alice", func(e opsync.Entity) bool { return opsync.StringOf(e["title"]) == "Call the bank about the card" })
 	if len(tasks) != 1 {
 		t.Fatalf("tasks %v", tasks)
 	}
@@ -159,11 +158,11 @@ func TestNoteSteps(t *testing.T) {
 	}
 	var week opsync.Entity
 	for _, n := range h.notes("alice") {
-		if strOf(n["title"]) == "Week 2026-10-21" {
+		if opsync.StringOf(n["title"]) == "Week 2026-10-21" {
 			week = n
 		}
 	}
-	if week == nil || strOf(week["project_id"]) != "reviews" || !slices.Equal(listOf(week["labels"]), []string{"review"}) {
+	if week == nil || opsync.StringOf(week["project_id"]) != "reviews" || !slices.Equal(listOf(week["labels"]), []string{"review"}) {
 		t.Fatalf("week note %v", week)
 	}
 
@@ -201,7 +200,7 @@ func TestNoteSteps(t *testing.T) {
 	var appends []string
 	for f, v := range n {
 		if _, ok := opsync.AppendID(f); ok {
-			appends = append(appends, strOf(v))
+			appends = append(appends, opsync.StringOf(v))
 		}
 	}
 	slices.Sort(appends)
@@ -214,7 +213,7 @@ func TestNoteSteps(t *testing.T) {
 	if err != nil || u.Restored == 0 {
 		t.Fatalf("undo %+v %v", u, err)
 	}
-	if !h.getNote("alice", strOf(week["id"])).Deleted() {
+	if !h.getNote("alice", opsync.StringOf(week["id"])).Deleted() {
 		t.Fatal("the created note is not in the Trash")
 	}
 }
@@ -241,7 +240,7 @@ func TestNoteRunNow(t *testing.T) {
 	}
 	titles := []string{}
 	for _, e := range h.live("alice", inProject("work")) {
-		titles = append(titles, strOf(e["title"]))
+		titles = append(titles, opsync.StringOf(e["title"]))
 	}
 	slices.Sort(titles)
 	if !slices.Equal(titles, []string{"book room", "send agenda"}) {
@@ -291,11 +290,11 @@ func TestNoteFromTemplateStep(t *testing.T) {
 	}
 	var made opsync.Entity
 	for _, n := range h.notes("alice") {
-		if strOf(n["title"]) == "Stand-up 11/16/2026" {
+		if opsync.StringOf(n["title"]) == "Stand-up 11/16/2026" {
 			made = n
 		}
 	}
-	if made == nil || strOf(made["project_id"]) != "work" || boolOf(made, "template") || len(appendedOf(made)) != 1 {
+	if made == nil || opsync.StringOf(made["project_id"]) != "work" || isTrue(made, "template") || len(appendedOf(made)) != 1 {
 		t.Fatalf("made %v", made)
 	}
 	h.write("alice", "phone", "note", "tpl", map[string]any{"deleted_at": 5})

@@ -31,13 +31,12 @@ func TestRefreshSharesTheInFlightBound(t *testing.T) {
 	})
 	w := &Worker{Store: s, Fetcher: localFetcher()}
 	var wg sync.WaitGroup
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		sub, err := s.Create(ctx, "u1", srv.URL+"/"+string(rune('a'+i)), "", "")
 		if err != nil {
 			t.Fatal(err)
 		}
-		wg.Add(1)
-		go func() { defer wg.Done(); _, _ = w.Refresh(ctx, sub) }()
+		wg.Go(func() { _, _ = w.Refresh(ctx, sub) })
 	}
 	wg.Wait()
 	if m := most.Load(); m > InFlight {
@@ -50,7 +49,7 @@ func TestRefreshSharesTheInFlightBound(t *testing.T) {
 func TestRefreshWaitingGivesUpWithTheRequest(t *testing.T) {
 	s, _ := newStore(t)
 	w := &Worker{Store: s, Fetcher: localFetcher()}
-	for i := 0; i < InFlight; i++ {
+	for range InFlight {
 		if err := w.acquire(context.Background()); err != nil {
 			t.Fatal(err)
 		}

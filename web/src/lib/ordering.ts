@@ -59,6 +59,7 @@ export function positionBetween(before: number | null, after: number | null, fal
 /**
  * True when no distinct number fits between the two neighbours: they are equal, out
  * of order, or so close that their midpoint rounds onto one of them (design D2).
+ * @internal
  */
 export function needsRenumber(before: number | null, after: number | null): boolean {
   if (before === null || after === null) return false
@@ -77,6 +78,7 @@ export interface PositionChange {
  * Even positions for a whole list, `GAP` apart, starting at its smallest position
  * (design D2), in the list's current order. Returns only the items whose position
  * changes.
+ * @internal
  */
 export function renumber<T extends Positioned>(list: T[], start?: number): PositionChange[] {
   const sorted = [...list].sort(compareByPosition)

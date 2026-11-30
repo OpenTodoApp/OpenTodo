@@ -1,6 +1,6 @@
 // The untranslated-string pass of `make ui-lint` (OpenSpec change app-localization,
 // design D8): user-facing text in web/src/app, web/src/phone and web/src/ui must go through the
-// message layer (t(), t.rich(), <T>, or msg() for text defined at module level).
+// message layer (t(), t.rich(), or msg() for text defined at module level).
 //
 // Reported, as file:line:
 //   - JSX text with a word of three or more letters,
@@ -61,7 +61,6 @@ export function untranslatedProblems(path, text, allow = new Set()) {
   const inMessageCall = (n) => {
     for (let p = n.parent; p; p = p.parent) {
       if (ts.isCallExpression(p) && ['t', 't.rich', 't.plain', 'msg'].includes(calleeName(p))) return true
-      if (ts.isJsxElement(p) && p.openingElement.tagName.getText(sf) === 'T') return true
       if (ts.isFunctionLike(p)) return false
     }
     return false
@@ -78,11 +77,7 @@ export function untranslatedProblems(path, text, allow = new Set()) {
     return acc
   }
   const visit = (n) => {
-    if (ts.isJsxText(n) && WORD.test(n.text) && !inMessageCall(n)) {
-      const parent = n.parent
-      const inT = ts.isJsxElement(parent) && parent.openingElement.tagName.getText(sf) === 'T'
-      if (!inT) report(n, n.text)
-    }
+    if (ts.isJsxText(n) && WORD.test(n.text) && !inMessageCall(n)) report(n, n.text)
     if (ts.isJsxAttribute(n) && n.initializer && PROPS.has(n.name.getText(sf))) {
       const init = n.initializer
       if (ts.isStringLiteral(init)) { if (isText(init.text)) report(init, init.text) }

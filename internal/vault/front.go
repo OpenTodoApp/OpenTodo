@@ -319,11 +319,11 @@ func stripComment(v string) string {
 	if strings.HasPrefix(v, "#") {
 		return ""
 	}
-	if i := strings.Index(v, " #"); i >= 0 {
-		return v[:i]
+	if before, _, ok := strings.Cut(v, " #"); ok {
+		return before
 	}
-	if i := strings.Index(v, "\t#"); i >= 0 {
-		return v[:i]
+	if before, _, ok := strings.Cut(v, "\t#"); ok {
+		return before
 	}
 	return v
 }

@@ -155,7 +155,7 @@ function lookUp(q: string): Promise<void> {
       const [first] = await searchAddress(q)
       found.set(q, { geo: first ? { lat: first.lat, lon: first.lon } : null })
     } catch {
-      found.set(q, { geo: null, failed: true, until: Date.now() + FAILED_MS })
+      found.set(q, { geo: null, failed: true, until: performance.now() + FAILED_MS })
     }
   }).finally(() => inFlight.delete(q))
   inFlight.set(q, p)
@@ -180,7 +180,7 @@ export interface MapLookup {
 export function useMapLookup(items: MapItem[] | undefined, mapsOn: boolean): MapLookup {
   const [, setVersion] = useState(0)
   const online = useOnline()
-  const now = Date.now()
+  const now = performance.now()
   const missing = [...new Set((items ?? []).filter((it) => it.lat === undefined && queryOf(it)).map(queryOf))]
   const ask = mapsOn && online ? missing.filter((q) => !known(q, now)) : []
   const key = ask.join('\u0000')

@@ -3,7 +3,7 @@
 // user's personal `user_prefs` row, so it applies at once, offline too, and
 // reaches the user's other devices with the next sync.
 import { useMemo } from 'react'
-import { addDaysISO, formatDate, formatInstant, formatTime, resolveDateTime, systemDateTime, logicalToday, weekDays, type ResolvedDateTime, formatDateParts, weekdayName } from '../lib/dates'
+import { addDaysISO, formatDate, formatInstant, formatTime, hhmmOfMinutes, resolveDateTime, systemDateTime, logicalToday, weekDays, type ResolvedDateTime, formatDateParts, weekdayName } from '../lib/dates'
 import { DATE_FORMATS, DAY_STARTS, setUserPref, TIME_FORMATS, WEEK_STARTS, type DateTimePrefs, type DayStartPref } from '../lib/userPrefs'
 import type { DateFormatPref, TimeFormatPref, WeekStartPref } from '../lib/types'
 import { Select } from '../ui'
@@ -18,9 +18,6 @@ const DATE_NAMES = translatedMap<DateFormatPref>({ system: msg('System'), 'day-m
 const TIME_NAMES = translatedMap<TimeFormatPref>({ system: msg('System'), '12h': msg('12-hour'), '24h': msg('24-hour') })
 const WEEK_NAMES = translatedMap<WeekStartPref>({ system: msg('System'), mon: msg('Monday'), sun: msg('Sunday'), sat: msg('Saturday') })
 const DEFAULTS: DateTimePrefs = { date_format: 'system', time_format: 'system', week_start: 'system' }
-
-/** Minutes after midnight as the stored `HH:MM`. */
-const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 
 export function DateTimeSection() {
   const { prefs, resolved, dayStart } = useDateTimeFormat()
@@ -78,9 +75,9 @@ export function DateTimeView({ prefs, resolved, onChange, today = logicalToday()
         </Select>
       } />
       <SettingRow {...rowCopy('date-time', 'dayStart')} htmlFor="day-start-select" control={
-        <Select id="day-start-select" className="sm:w-56" value={hhmm(dayStart)} onChange={(e) => onDayStartChange?.(e.target.value as DayStartPref)}>
+        <Select id="day-start-select" className="sm:w-56" value={hhmmOfMinutes(dayStart)} onChange={(e) => onDayStartChange?.(e.target.value as DayStartPref)}>
           {/* A value with minutes from a newer client is shown as it is, so the select never misstates it. */}
-          {(DAY_STARTS as readonly string[]).includes(hhmm(dayStart)) ? null : <option value={hhmm(dayStart)}>{formatTime(hhmm(dayStart), resolved)}</option>}
+          {(DAY_STARTS as readonly string[]).includes(hhmmOfMinutes(dayStart)) ? null : <option value={hhmmOfMinutes(dayStart)}>{formatTime(hhmmOfMinutes(dayStart), resolved)}</option>}
           {DAY_STARTS.map((v) => <option key={v} value={v}>{v === '00:00' ? t('Midnight (default)') : formatTime(v, resolved)}</option>)}
         </Select>
       } />

@@ -45,7 +45,7 @@ func seedScale(tb testing.TB, db *sql.DB, users, opsPerUser int) {
 	}
 	// Interleave users so each scope's ops spread over the whole log, as on a
 	// real server.
-	for n := 0; n < opsPerUser; n++ {
+	for n := range opsPerUser {
 		for _, u := range names {
 			task := fmt.Sprintf("%s-t%d", u, n/len(fields))
 			f := fields[n%len(fields)]
@@ -59,7 +59,7 @@ func seedScale(tb testing.TB, db *sql.DB, users, opsPerUser int) {
 	}
 	// carol has little data of her own and joined the shared project.
 	exec(`INSERT INTO users(id,email,name,password_hash,created_at) VALUES('carol','carol@example.com','carol','h',1)`)
-	for n := 0; n < 10; n++ {
+	for n := range 10 {
 		addOp("carol", PersonalScope("carol"), "task", fmt.Sprintf("carol-t%d", n/len(fields)), fields[n%len(fields)], `"x"`)
 	}
 	exec(`INSERT INTO project_scopes(project_id,owner_id,created_at) VALUES('p1','bob',1)`)

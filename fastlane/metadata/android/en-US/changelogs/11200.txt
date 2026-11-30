@@ -1,0 +1,4 @@
+The app opens its offline copy after three seconds instead of a black screen when your server can't be reached, for example away from home.
+Finishing touches to the phone screens: Today's cards are redone, the tabs show their counts, quick add offers Today, Tomorrow and Next week in one tap.
+Done on a repeating task's notification completes the occurrence that is due.
+Moving a task to the Inbox puts it there, and dragging a task keeps the list where you let go.

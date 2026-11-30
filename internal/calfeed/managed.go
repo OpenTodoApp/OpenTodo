@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Managed subscriptions (OpenSpec change calendar-two-way, design D10): the
@@ -42,20 +43,8 @@ type ManagedCalendar struct {
 // One sync cycle creates several in the same millisecond, so the name breaks the
 // tie before the random id and the order is the same on every server.
 func (s *Store) Managed(ctx context.Context, userID string) ([]Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ?`+kindFilter("", false, true)+` ORDER BY created_at, name, id`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Subscription{}
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *sub)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
+		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ?`+kindFilter("", false, true)+` ORDER BY created_at, name, id`, userID)
 }
 
 // ManagedOf lists a connection's managed subscriptions by calendar URL.

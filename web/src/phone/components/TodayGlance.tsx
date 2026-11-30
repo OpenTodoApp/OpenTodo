@@ -4,7 +4,7 @@
 // today whose time has not passed, is the wide card on top: its time large, how soon,
 // and its title; it opens the task. Under it Done today, a ring of the tasks completed
 // today out of those and the day's open ones, and Late, the tasks from earlier days,
-// which scrolls to them; either takes the whole row when the other is not shown. The
+// which scrolls to them. Up next shows only while two open tasks or more are listed (phone-ease D1); either takes the whole row when the other is not shown. The
 // open tasks are the ones Today lists, so the cards agree with the list under them,
 // also while Done today is hidden.
 import { type ReactNode, useId, useMemo } from 'react'
@@ -35,7 +35,7 @@ export function glanceOf(listed: readonly Task[], all: readonly Task[], late: nu
   const next = timed ?? open.find((x) => x.due?.date === today && !x.due.time) ?? null
   // The earlier tasks are in the list too; the ring counts the day's own.
   const total = done + open.filter((x) => x.due?.date === today || !x.due).length
-  return { done, total, next, late }
+  return { done, total, next, late, open: open.length }
 }
 
 /** The day's progress as a ring that moves to a new value (phone-delight D1); `small` is the bar's 20 px one (D9). */
@@ -95,7 +95,8 @@ export function TodayGlance({ listed, all, late, today, onLate, onDone, at }: {
   const left = Math.max(0, g.total - g.done)
   return (
     <div data-today-glance className="mb-5 grid grid-cols-2 gap-2.5">
-      {g.next && (
+      {/* With one open task the row under the cards is the same task (phone-ease D1). */}
+      {g.next && g.open > 1 && (
         <button type="button" data-glance="next" onClick={() => openTaskFromList(g.next!.id)}
           className={`${CARD} press-selected col-span-2 items-center gap-4 bg-linear-to-b from-accent-soft via-surface to-surface dark:via-raised dark:to-raised`}>
           <span className="flex shrink-0 flex-col items-start">

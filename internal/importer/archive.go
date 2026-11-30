@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"slices"
 	"strings"
 	"time"
 )
@@ -85,12 +86,7 @@ func readArchive(data []byte, maxBytes int64) ([]archiveEntry, error) {
 }
 
 func containsDotDot(name string) bool {
-	for _, part := range strings.Split(name, "/") {
-		if part == ".." {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(strings.Split(name, "/"), "..")
 }
 
 // expandInner replaces ZIP entries by their own entries, one level deep: a

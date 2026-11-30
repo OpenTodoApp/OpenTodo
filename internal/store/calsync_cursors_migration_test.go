@@ -4,7 +4,6 @@ import (
 	"context"
 	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -13,33 +12,17 @@ import (
 // again, and deleting a connection removes its cursors.
 func TestMigrationCalsyncCursors(t *testing.T) {
 	ctx := context.Background()
-	var name string
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_calsync_cursors.sql") {
-			name = e.Name()
-			version, _ = strconv.Atoi(strings.SplitN(name, "_", 2)[0])
-		}
-	}
-	if name == "" {
-		t.Fatal("no *_calsync_cursors.sql migration embedded")
-	}
+	name, version := migrationFile(t, "_calsync_cursors.sql")
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{
+	execAll(t, db,
 		"DROP TABLE calsync_cursors",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
 		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u1','a@b.c','','x','member',1)`,
-		`INSERT INTO calsync_connections(id,user_id,provider,server_url,next_sync_at,created_at,updated_at) VALUES('c1','u1','microsoft','https://graph.microsoft.com/v1.0',0,1,1)`,
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		`INSERT INTO calsync_connections(id,user_id,provider,server_url,next_sync_at,created_at,updated_at) VALUES('c1','u1','microsoft','https://graph.microsoft.com/v1.0',0,1,1)`)
 	db.Close()
 	db, err = Open(dir)
 	if err != nil {

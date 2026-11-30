@@ -2,7 +2,6 @@
 // (OpenSpec change labels-and-menus, group 5). Every write goes through lib/labels,
 // so it works offline and converges like any other edit.
 import { keysOf } from '../lib/shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { beginDrag } from '../lib/dnd'
@@ -16,12 +15,11 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, PageBody, PageHeader, ReadAs, Popover } from '../ui'
+import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd, ErrorText } from '../ui'
 import { ComboboxPanel } from '../ui'
-import { Icon } from '../ui'
+import { Icon, Tooltip } from '../ui'
 import { EmptyState } from '../ui'
 import { HUES, hueFor } from '../ui'
-import { ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec } from './menus/ActionMenu'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { navigate, type Route } from './router'
 import { t } from '../lib/i18n'
@@ -194,7 +192,7 @@ export function LabelEditPanel({ label, labels, anchor, onClose }: { label: Labe
             <input className="ui-input" value={name} aria-invalid={!!error} aria-describedby={error ? `label-name-error-${label.id}` : undefined}
               onChange={(e) => { setName(e.target.value); setError(null) }}
               onBlur={() => void saveName()} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') { e.preventDefault(); void saveName() } }} />
-            {error && <span id={`label-name-error-${label.id}`} role="alert" className="mt-1 block text-meta text-danger">{t('{error}. The name stays “{name}”.', { error, name: label.name })}</span>}
+            {error && <ErrorText inline className="mt-1 block" id={`label-name-error-${label.id}`}>{t('{error}. The name stays “{name}”.', { error, name: label.name })}</ErrorText>}
           </label>
           <div ref={swatches} role="radiogroup" aria-label={t('Colour')} className="flex flex-wrap gap-1" onKeyDown={onSwatchKey}>
             {HUES.map((h) => (
@@ -213,24 +211,24 @@ export function LabelEditPanel({ label, labels, anchor, onClose }: { label: Labe
         <section className="space-y-1">
           <h3 className="text-hint font-semibold uppercase tracking-wide text-faint">{t('Organize')}</h3>
           <div className="grid grid-cols-2 gap-1">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, -1))}>{t('Move up')} <kbd className="ui-kbd">Alt+↑</kbd></button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 1))}>{t('Move down')} <kbd className="ui-kbd">Alt+↓</kbd></button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'top'))}>{t('To the top')}</button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'bottom'))}>{t('To the bottom')}</button>
+            <Button variant="ghost" size="sm" className="justify-between text-meta" onClick={() => act(reorderLabel(label.id, -1))}>{t('Move up')} <Kbd k="Alt+↑" only /></Button>
+            <Button variant="ghost" size="sm" className="justify-between text-meta" onClick={() => act(reorderLabel(label.id, 1))}>{t('Move down')} <Kbd k="Alt+↓" only /></Button>
+            <Button variant="ghost" size="sm" className="justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'top'))}>{t('To the top')}</Button>
+            <Button variant="ghost" size="sm" className="justify-between text-meta" onClick={() => act(reorderLabel(label.id, 'bottom'))}>{t('To the bottom')}</Button>
           </div>
         </section>
         <section className="space-y-1 border-t border-default pt-3">
           <h3 className="text-hint font-semibold uppercase tracking-wide text-danger">{t('Danger zone')}</h3>
           {merging ? (
             <div className="space-y-1">
-              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => setMerging(false)}><Icon name="arrow-left" /> {t('Back')}</button>
+              <Button variant="ghost" size="sm" icon="arrow-left" className="text-meta" onClick={() => setMerging(false)}> {t('Back')}</Button>
               <ComboboxPanel label={t('Merge into')} placeholder={t('Find a label…')} source={others} getKey={(l) => l.id} getLabel={(l) => l.name} rankContext="label-merge"
                 onPick={(item) => { setMerging(false); onClose(); confirm.ask(mergeConfirm(label, item)) }} />
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm text-meta" disabled={others.length === 0} onClick={() => setMerging(true)}><Icon name="merge" /> {t('Merge into…')}</button>
-              <button type="button" className="ui-btn ui-btn--danger ui-btn--sm text-meta" onClick={() => { onClose(); confirm.ask(deleteConfirm(label)) }}><Icon name="trash-2" /> {t('Delete label…')}</button>
+              <Button size="sm" icon="merge" className="text-meta" disabled={others.length === 0} onClick={() => setMerging(true)}> {t('Merge into…')}</Button>
+              <Button variant="danger" size="sm" icon="trash-2" className="text-meta" onClick={() => { onClose(); confirm.ask(deleteConfirm(label)) }}> {t('Delete label…')}</Button>
             </div>
           )}
         </section>
@@ -338,10 +336,12 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
       {drop?.id === label.id && <span aria-hidden="true" className={`pointer-events-none absolute inset-x-1 h-0.5 rounded-control bg-accent ${drop.zone === 'before' ? '-top-px' : '-bottom-px'}`} />}
       <div className="flex items-center gap-1 pe-1">
         {onDragStart && (
-          <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:min-h-11 pointer-coarse:px-2" aria-hidden="true"
-            onPointerDown={(e) => onDragStart(e, label)} data-label-handle>
-            <Icon name="grip-vertical" size="xs" />
-          </span>
+          <Tooltip label={t('Move {name}', { name: label.name })} shortcut="Alt+Up / Alt+Down">
+            <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:min-h-11 pointer-coarse:px-2" aria-hidden="true"
+              onPointerDown={(e) => onDragStart(e, label)} data-label-handle>
+              <Icon name="grip-vertical" size="xs" />
+            </span>
+          </Tooltip>
         )}
         {editing ? (
           <input className="ui-input my-0.5 ms-1 py-0.5" autoFocus aria-label={t('Label name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()}
@@ -436,16 +436,16 @@ export function LabelsView({ route }: { route: Route }) {
           <span className="flex-1">
             {t('{size} labels share a name. Merge “{name}” into “{name2}”?', { size: duplicates.size, name: source.name, name2: target.name })}
           </span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => setSwapped((v) => !v)} aria-label={t('Swap which label is kept')}>{t('Swap')}</button>
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm text-meta" onClick={() => confirm.ask(mergeConfirm(source, target))}><Icon name="merge" /> {t('Merge…')}</button>
+          <Button variant="ghost" size="sm" className="text-meta" onClick={() => setSwapped((v) => !v)} aria-label={t('Swap which label is kept')}>{t('Swap')}</Button>
+          <Button size="sm" icon="merge" className="text-meta" onClick={() => confirm.ask(mergeConfirm(source, target))}> {t('Merge…')}</Button>
         </div>
       )}
       <div className="space-y-0.5">
         {labels.map((l) => <LabelRow key={l.id} label={l} labels={labels} count={counts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={drop} onDragStart={start} />)}
       </div>
       {labels.length === 0 && !adding && (
-        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd k={keysOf('list.labels')} /> })}</>}
-          control={<button className="ui-btn ui-btn--primary ui-btn--sm text-meta" onClick={() => setAdding(true)}><Icon name="plus" /> {t('New label')}</button>} />
+        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd hint k={keysOf('list.labels')} /> })}</>}
+          control={<Button variant="primary" size="sm" icon="plus" className="text-meta" onClick={() => setAdding(true)}> {t('New label')}</Button>} />
       )}
       {confirm.element}
     </PageBody>

@@ -172,7 +172,7 @@ describe('All projects table', () => {
   it('on a narrow table the health word says why: a tooltip on focus, the detail on a tap, read aloud always (briefing-links D5)', async () => {
     const original = globalThis.ResizeObserver
     // A table narrower than 36 rem: every observed size reads as 0 px wide.
-    globalThis.ResizeObserver = class { constructor(private cb: () => void) {} observe() { this.cb() } unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver = class { constructor(private cb: (entries: unknown[]) => void) {} observe() { this.cb([]) } unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
     try {
       const reno = await createProject({ name: 'Home renovation' })
       await createTask({ title: 'Tiles', project_id: reno, due: { date: '2020-01-02' } })

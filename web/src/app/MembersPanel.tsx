@@ -1,7 +1,6 @@
-import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { type FormEvent, type KeyboardEvent, useState } from 'react'
+import { Skeleton, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
@@ -18,8 +17,9 @@ import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 
 const EXPIRY_OPTIONS: [number, string][] = [
   [1, '1 hour'],
@@ -43,75 +43,53 @@ const STATUS: Record<InvitationStatus, { label: string; hue: HueName }> = {
  */
 export function MembersPanel() {
   const online = useOnline()
-  const [invitations, setInvitations] = useState<Invitation[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [dialogError, setDialogError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { data: invitations, error: loadError, reload } = useLoaded<Invitation[] | null>(async () => {
+    try {
+      return (await api.listInvitations()).invitations
+    } catch (err) {
+      if (!isNetworkError(err)) setError((err as ApiError).message)
+      throw err
+    }
+  }, [], { initial: null, when: online })
+  const { busy, error: dialogError, setError: setDialogError, run } = useAction({ describe })
   // Links are only ever known in the session that created them (the server keeps a hash).
   const [links, setLinks] = useState<Record<string, string>>({})
   const [creating, setCreating] = useState<{ id: string | null } | null>(null)
-  const [copied, setCopied] = useState<string | null>(null)
+  const { copy: copyLink, copied: anyCopied, target } = useCopy({ resetMs: 1500 })
+  const copied = anyCopied ? target : null
   const [revoking, setRevoking] = useState<Invitation | null>(null)
   const mail = useOutgoingEmail()
   const [sentTo, setSentTo] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      setInvitations((await api.listInvitations()).invitations)
-      setUnreachable(false)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError((err as ApiError).message)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
-
-  async function create({ email, hours, send }: { email: string; hours: number; send: boolean }) {
-    setDialogError(null)
-    setBusy(true)
-    try {
-      const input: { email?: string; expiresInHours: number; send?: boolean } = { expiresInHours: hours }
-      if (email.trim()) input.email = email.trim()
-      if (input.email && send && mail) input.send = true
-      const res = await api.createInvitation(input)
-      setSentTo(res.sent ? input.email ?? null : null)
-      setLinks((prev) => ({ ...prev, [res.invitation.id]: res.link }))
-      setCreating({ id: res.invitation.id })
-      await load()
-    } catch (err) {
-      setDialogError(describe(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const create = ({ email, hours, send }: { email: string; hours: number; send: boolean }) => run(async () => {
+    const input: { email?: string; expiresInHours: number; send?: boolean } = { expiresInHours: hours }
+    if (email.trim()) input.email = email.trim()
+    if (input.email && send && mail) input.send = true
+    const res = await api.createInvitation(input)
+    setSentTo(res.sent ? input.email ?? null : null)
+    setLinks((prev) => ({ ...prev, [res.invitation.id]: res.link }))
+    setCreating({ id: res.invitation.id })
+    await reload()
+  })
 
   async function copy(id: string) {
     const link = links[id]
     if (!link) return
-    try {
-      await copyText(link)
-      setCopied(id)
-      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500)
-    } catch {
-      setError(t('Could not access the clipboard; select the link and copy it manually.'))
-    }
+    if (!(await copyLink(link, id))) setError(t('Could not access the clipboard; select the link and copy it manually.'))
   }
 
   async function revoke(inv: Invitation) {
     setError(null)
     try {
       await api.revokeInvitation(inv.id)
-      await load()
+      await reload()
     } catch (err) {
       setError(describe(err))
     }
   }
 
-  const offline = !online || unreachable
+  const offline = !online || isUnreachable(loadError)
   return (
     <>
       <MembersView invitations={invitations} offline={offline} busy={busy} error={error} links={links} copied={copied}
@@ -200,7 +178,7 @@ export function MembersView(p: MembersViewProps) {
           control={<Button variant="secondary" icon="plus" disabled={disabled} onClick={p.onNew}>{t('New invitation')}</Button>} />
       )}
       {p.invitations === null && (p.offline ? <p className="py-2 text-meta text-faint">{t('Nothing fetched yet.')}</p> : <Skeleton shape="line" count={3} label={t('Loading invitations')} />)}
-      <p className="pt-2 text-meta text-faint" data-kbd-hint>{t.rich('Keyboard, with a row focused: copy a link created in this session with {kbd}, revoke a pending invitation with {kbd2}.', { kbd: <Kbd k="Enter" />, kbd2: <Kbd k="Delete" /> })}</p>
+      <p className="pt-2 text-meta text-faint" data-kbd-hint>{t.rich('Keyboard, with a row focused: copy a link created in this session with {kbd}, revoke a pending invitation with {kbd2}.', { kbd: <Kbd hint k="Enter" />, kbd2: <Kbd hint k="Delete" /> })}</p>
     </SettingsSection>
   )
 }
@@ -237,10 +215,10 @@ export function NewInvitationDialog({ busy, offline, error, mail = false, sentTo
           <Notice tone="success">{t('Copy this link now. It will not be shown again.')}</Notice>
           <code className="block break-all rounded-control bg-sunken p-3 text-meta text-default" tabIndex={0}
             onFocus={(e) => window.getSelection()?.selectAllChildren(e.currentTarget)}>{link}</code>
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="secondary" icon="copy" onClick={onCopy}>{copied ? t('Copied') : t('Copy link')}</Button>
             <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
-          </div>
+          </DialogFooter>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -259,10 +237,10 @@ export function NewInvitationDialog({ busy, offline, error, mail = false, sentTo
             </Select>
           </Field>
           {error && <Notice tone="danger">{error}</Notice>}
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
             <Button type="submit" variant="primary" disabled={offline} busy={busy}>{t('Create invitation')}</Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
     </Dialog>

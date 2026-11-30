@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Todoist writes a task's date into its CSV export as the text the user saw, in
@@ -89,22 +92,6 @@ var inWords = map[string][]string{
 
 var englishWeekdays = []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
 
-// diacritics folds the accented letters of the bundled vocabularies (no Unicode
-// normalisation dependency; the vocabularies are written in these scripts only).
-var diacritics = strings.NewReplacer(
-	"à", "a", "á", "a", "â", "a", "ã", "a", "ä", "a", "å", "a", "ç", "c",
-	"è", "e", "é", "e", "ê", "e", "ë", "e", "ì", "i", "í", "i", "î", "i", "ï", "i",
-	"ñ", "n", "ò", "o", "ó", "o", "ô", "o", "õ", "o", "ö", "o",
-	"ù", "u", "ú", "u", "û", "u", "ü", "u", "ý", "y", "ÿ", "y", "ß", "ss",
-	"‘", "'", "’", "'", "ʼ", "'",
-)
-
-// foldWord matches web/src/lib/nlp/vocab normalize(): lower case, no diacritics,
-// "ß" → "ss", trailing commas and semicolons dropped.
-func foldWord(s string) string {
-	return strings.TrimRight(diacritics.Replace(strings.ToLower(s)), ",;")
-}
-
 var (
 	clockRe    = regexp.MustCompile(`^(\d{1,2})(?::(\d{2}))?$`)
 	clockAmPm  = regexp.MustCompile(`^(\d{1,2})(?::(\d{2}))?(am|pm|a\.m\.|p\.m\.)$`)
@@ -165,10 +152,8 @@ func todoistDate(text, lang string, ref time.Time) (*Due, string, error) {
 func (v *nlpVocab) month(tok string) (int, bool) {
 	t := strings.TrimSuffix(tok, ".")
 	for i, m := range v.Months {
-		for _, n := range m.Names {
-			if t == n {
-				return i + 1, true
-			}
+		if slices.Contains(m.Names, t) {
+			return i + 1, true
 		}
 		for _, a := range m.Abbr {
 			if t == strings.TrimSuffix(a, ".") {
@@ -191,12 +176,7 @@ func (v *nlpVocab) weekday(tok string) (int, bool) {
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 // clock reads the time tokens that may follow a date ("15:00", "3:00 pm", "3pm",
@@ -260,8 +240,8 @@ func (v *nlpVocab) clock(toks []string) (string, bool) {
 // "today" / "morgen" (with an optional time).
 func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	var toks []string
-	for _, f := range strings.Fields(s) {
-		toks = append(toks, foldWord(f))
+	for f := range strings.FieldsSeq(s) {
+		toks = append(toks, textutil.FoldWord(f))
 	}
 	if len(toks) == 0 {
 		return nil, false
@@ -284,7 +264,7 @@ func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	}
 	var day, mon int
 	var ok bool
-	rest := toks
+	var rest []string
 	if m := dayNumRe.FindStringSubmatch(toks[0]); m != nil {
 		at := 1
 		if len(toks) > 2 && contains(v.OfWords, toks[1]) {
@@ -327,15 +307,15 @@ func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 // recurring translates a localised "every …" phrase into the English recurrence
 // grammar and canonicalises it.
 func (v *nlpVocab) recurring(code, s string) (string, bool) {
-	low := strings.Join(strings.Fields(foldWord(s)), " ")
+	low := strings.Join(strings.Fields(textutil.FoldWord(s)), " ")
 	var rest string
 	found := false
 	for _, w := range everyWords[code] {
-		if r, ok := strings.CutPrefix(low, foldWord(w)+" "); ok {
+		if r, ok := strings.CutPrefix(low, textutil.FoldWord(w)+" "); ok {
 			rest, found = r, true
 			break
 		}
-		if r, ok := strings.CutPrefix(low, foldWord(w)+"! "); ok && code == "en" {
+		if r, ok := strings.CutPrefix(low, textutil.FoldWord(w)+"! "); ok && code == "en" {
 			rest, found = "! "+r, true
 			break
 		}
@@ -345,13 +325,13 @@ func (v *nlpVocab) recurring(code, s string) (string, bool) {
 	}
 	if code == "en" {
 		rule, err := parseRecurrence("every "+strings.TrimPrefix(rest, "! "), "")
-		if strings.HasPrefix(rest, "! ") {
-			rule, err = parseRecurrence("every! "+strings.TrimPrefix(rest, "! "), "")
+		if after, ok := strings.CutPrefix(rest, "! "); ok {
+			rule, err = parseRecurrence("every! "+after, "")
 		}
 		return rule, err == nil && rule != ""
 	}
 	var out []string
-	for _, tok := range strings.Fields(rest) {
+	for tok := range strings.FieldsSeq(rest) {
 		tok = strings.TrimRight(tok, ",")
 		switch {
 		case func() bool { _, ok := v.weekday(tok); return ok }():

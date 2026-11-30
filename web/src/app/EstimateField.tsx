@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatMinutes, parseDuration } from '../lib/duration'
 import type { Task } from '../lib/types'
 import { estimateFocus } from './signals'
+import { ErrorText } from '../ui'
 import { t } from '../lib/i18n'
 import { estimateUndoable } from '../lib/undoActions'
 import { act } from './actionError'
@@ -118,7 +119,7 @@ export function EstimateField({ task }: { task: Task }) {
           )
         })}
       </div>
-      {error && <p id={`estimate-error-${task.id}`} role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText id={`estimate-error-${task.id}`}>{error}</ErrorText>}
     </div>
   )
 }

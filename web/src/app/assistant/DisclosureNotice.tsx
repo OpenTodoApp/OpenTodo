@@ -11,7 +11,7 @@ import { disclosureField } from '../../lib/assistantDisclosure'
 import { setAssistantStatus, type AssistantStatus } from '../../lib/assistantStatus'
 import { t } from '../../lib/i18n'
 import { refreshCapabilities } from '../../lib/relay'
-import { Button } from '../../ui'
+import { Button, ErrorText } from '../../ui'
 import { actionErrorMessage } from '../actionError'
 import { RoutinesDisclosure } from './RoutinesDisclosure'
 
@@ -58,7 +58,7 @@ export function DisclosureNoticeView({ fields, device, connected, error, open: i
         <Button size="sm" variant="primary" disabled={!connected} onClick={onSeen} data-disclosure-seen>{t('Got it')}</Button>
       </div>
       {!connected && <p className="text-meta">{t('Closing this notice needs a connection.')}</p>}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </section>
   )
 }

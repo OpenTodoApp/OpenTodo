@@ -153,7 +153,7 @@ func (r *Registry) freeTimeSources(ctx context.Context, userID string, in *freet
 		return err
 	}
 	for _, e := range slotRows {
-		s := freetime.Slot{Date: rawStr(e, "date"), Start: rawStr(e, "start")}
+		s := freetime.Slot{Date: e.String("date"), Start: e.String("start")}
 		_ = json.Unmarshal(e["minutes"], &s.Minutes)
 		in.Slots = append(in.Slots, s)
 	}

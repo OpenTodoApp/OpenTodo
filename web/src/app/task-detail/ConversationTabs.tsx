@@ -19,7 +19,7 @@ import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
 import { readEnum, writeString } from '../../lib/deviceStorage'
 
-const HistoryTab = lazy(() => import('./HistoryTab'))
+const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
 export const TASK_TAB_KEY = 'ot.taskTab'
 export type TaskTab = 'comments' | 'activity' | 'history' | 'time'
@@ -130,7 +130,7 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
           It spans the panel's padding, which the row inside keeps, so a long translation scrolls to the panel's edge. */}
       <Tabs label={t('Task conversation')} value={tab} onChange={(id) => setTab(id as TaskTab)}
         rowRef={(el) => { bar.current = el }} panelStyle={minHeight ? { minHeight, overflowAnchor: 'none' } : { overflowAnchor: 'none' }}
-        rowClassName={`sticky z-[5] -mx-4 [&>[role=tablist]]:px-4 ${page ? 'top-[var(--panel-header-h,0px)] bg-canvas' : 'top-0 bg-surface'}`}
+        rowClassName={`sticky z-5 -mx-4 [&>[role=tablist]]:px-4 ${page ? 'top-[var(--panel-header-h,0px)] bg-canvas' : 'top-0 bg-surface'}`}
         // The row fits the panel (sidebar-brand-and-row-grid D6): icons with their counts when the words do not fit.
         fit
         tabs={[

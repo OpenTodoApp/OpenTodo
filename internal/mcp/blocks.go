@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
@@ -258,12 +259,7 @@ func AnnouncesApps(params json.RawMessage) bool {
 	if !ok {
 		return false
 	}
-	for _, m := range ext.MimeTypes {
-		if m == AppsMIME {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ext.MimeTypes, AppsMIME)
 }
 
 // SessionHeader is the streamable HTTP transport's session header, and

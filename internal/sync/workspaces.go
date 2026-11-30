@@ -453,20 +453,7 @@ func unique(list []string) []string {
 }
 
 func workspaceUserIDs(ctx context.Context, q querier, wsID string) ([]string, error) {
-	rows, err := q.QueryContext(ctx, `SELECT user_id FROM workspace_members WHERE workspace_id = ? ORDER BY user_id`, wsID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var u string
-		if err := rows.Scan(&u); err != nil {
-			return nil, err
-		}
-		out = append(out, u)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT user_id FROM workspace_members WHERE workspace_id = ? ORDER BY user_id`, wsID)
 }
 
 func isWorkspaceMember(ctx context.Context, q querier, wsID, userID string) (bool, error) {
@@ -519,24 +506,11 @@ func workspaceProjectIDs(ctx context.Context, q querier, wsID string) ([]string,
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.QueryContext(ctx, `SELECT DISTINCT f.entity_id FROM scope_fields f WHERE f.entity = 'project' AND f.field = 'workspace_id' AND f.value = ?
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT DISTINCT f.entity_id FROM scope_fields f WHERE f.entity = 'project' AND f.field = 'workspace_id' AND f.value = ?
 		AND `+ownWorkspaceRecord+`
 		AND NOT EXISTS (SELECT 1 FROM scope_fields d WHERE d.scope_id = f.scope_id AND d.entity = 'project' AND d.entity_id = f.entity_id
 			AND d.field = 'deleted_at' AND d.value != 'null')
 		ORDER BY f.entity_id`, string(want))
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
 }
 
 // DeleteWorkspace deletes an empty created workspace (owner only).

@@ -4,7 +4,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { AssistantStatus } from '../lib/assistantStatus'
-import { Composer, contextName } from './assistant/AssistantPanel'
+import { contextName } from './assistant/AssistantPanel'
+import { Composer } from './assistant/AssistantComposer'
 import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { greeting, starterSkills } from './assistant/AssistantWelcome'
 

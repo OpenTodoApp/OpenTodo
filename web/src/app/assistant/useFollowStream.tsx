@@ -5,11 +5,11 @@
 import { useCallback, useEffect } from 'react'
 import { useStickToBottom } from 'use-stick-to-bottom'
 import { t } from '../../lib/i18n'
-import { Icon, useMediaQuery } from '../../ui'
+import { Button, useMediaQuery } from '../../ui'
 
 /** The region the transcript lives in: the sheet's body, or the shell's content column on the page. */
 function scrollerOf(el: HTMLElement | null): HTMLElement | null {
-  return el?.parentElement?.closest<HTMLElement>('[data-assistant-scroll], #content') ?? null
+  return el?.parentElement?.closest<HTMLElement>('[data-overlay-body], #content') ?? null
 }
 
 export interface FollowStream {
@@ -40,9 +40,7 @@ export function JumpToLatest({ follow }: { follow: FollowStream }) {
   if (!follow.away) return null
   return (
     <div className="flex justify-center" data-assistant-jump>
-      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm touch-target gap-1 shadow-1" onClick={follow.jump}>
-        <Icon name="arrow-down" size="sm" />{t('Jump to latest')}
-      </button>
+      <Button size="sm" icon="arrow-down" className="touch-target gap-1 shadow-1" onClick={follow.jump}>{t('Jump to latest')}</Button>
     </div>
   )
 }

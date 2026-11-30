@@ -3,6 +3,7 @@
 // empty-slot menu of calendar-clarity ask for it here; the shell renders the host,
 // which loads the dialog only when it is first asked for.
 import { Suspense } from 'react'
+import { hhmmOfMinutes } from '../../lib/dates'
 import { lazy } from '../../lib/lazy'
 import { createStore } from '../../lib/store'
 import { PanelBoundary } from '../PanelBoundary'
@@ -26,9 +27,8 @@ export function requestFrames(r: FramesRequest = { mode: 'list' }): void {
  * hour later.
  */
 export function requestFrameAt(weekday: number, startMinutes: number): void {
-  const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
   const start = Math.max(0, Math.min(22 * 60 + 45, startMinutes))
-  requested.set({ mode: 'new', prefill: { weekday, start: clock(start), end: clock(Math.min(start + 60, 23 * 60 + 59)) } })
+  requested.set({ mode: 'new', prefill: { weekday, start: hhmmOfMinutes(start), end: hhmmOfMinutes(Math.min(start + 60, 23 * 60 + 59)) } })
 }
 
 const FramesDialog = lazy(() => import('./FramesDialog'))

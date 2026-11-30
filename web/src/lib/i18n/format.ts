@@ -216,12 +216,12 @@ export function render<R = string>(parts: Part[], values: Values, locale: string
   return out
 }
 
-/** Formats a message to a string. */
+/** Formats a message to a string. Read by the Obsidian plugin (obsidian/src/strings.ts, obsidian/src/shims/i18n.ts). @public */
 export function formatMessage(message: string, values: Values = {}, locale = 'en'): string {
   return render<string>(compile(message), values, locale).join('')
 }
 
-/** The names a message uses: placeholders, plural and select arguments and tags, for the catalog check. */
+/** The names a message uses: placeholders, plural and select arguments and tags, for the catalog check (scripts/i18n-check.mjs, scripts/i18n/obsidian.mjs). @public */
 export function messageShape(message: string): { args: string[]; tags: string[]; plurals: Record<string, string[]> } {
   const args = new Set<string>(); const tags = new Set<string>(); const plurals: Record<string, string[]> = {}
   const walk = (ps: Part[]) => {

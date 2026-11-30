@@ -89,7 +89,7 @@ func (r *Registry) planSetTodayFocus(ctx context.Context, c Caller, a args, over
 	if err != nil {
 		return Plan{}, err
 	}
-	fp := ruleval.PlanSetFocus(ids, tasks, rawStr(prefs, "focus_style"), rawStr(prefs, "bento_order"), today)
+	fp := ruleval.PlanSetFocus(ids, tasks, prefs.String("focus_style"), prefs.String("bento_order"), today)
 	patch := map[string]json.RawMessage{"focus_date": raw(fp.FocusDate), "focus": raw(fp.Focus)}
 	if fp.Slots != nil {
 		patch["focus_slots"] = raw(*fp.Slots)
@@ -122,7 +122,7 @@ func (r *Registry) planSetTodayFocus(ctx context.Context, c Caller, a args, over
 	}
 	unchanged := true
 	for f, v := range patch {
-		if rawStr(row, f) != rawStr(opsync.Entity{f: v}, f) {
+		if row.String(f) != opsync.StringOf(v) {
 			unchanged = false
 		}
 	}
@@ -149,7 +149,7 @@ func (r *Registry) todayFocus(ctx context.Context, userID string, a args, snap *
 	if err != nil || row == nil {
 		return out, day
 	}
-	for _, id := range closedlist.IDs(rawStr(row, "focus"), rawStr(row, "focus_date"), day) {
+	for _, id := range closedlist.IDs(row.String("focus"), row.String("focus_date"), day) {
 		if t := snap.task(id); t != nil && !deleted(t) && snap.visible(t, false) {
 			out = append(out, id)
 		}

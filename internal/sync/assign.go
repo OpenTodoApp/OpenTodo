@@ -46,7 +46,7 @@ func (s *Service) emitAssignments(ctx context.Context, author string, at int64, 
 	completed := map[string]bool{}
 	for _, c := range changes {
 		if fc, ok := c.Fields["series_id"]; ok && c.Entity == "task" {
-			if id := idValue(fc.To); id != "" {
+			if id := StringOf(fc.To); id != "" {
 				completed[id] = true
 			}
 		}
@@ -84,7 +84,7 @@ func (s *Service) emitAssigned(ctx context.Context, at int64, changes []Change, 
 			continue
 		}
 		author, turn := who(c)
-		assignee := idValue(fc.To)
+		assignee := StringOf(fc.To)
 		if assignee == "" || assignee == author {
 			continue
 		}
@@ -103,7 +103,7 @@ func (s *Service) emitAssigned(ctx context.Context, at int64, changes []Change, 
 // taskProject is the project of a task for notification text: its id and
 // name, both "" for a task in the Inbox.
 func (s *Service) taskProject(ctx context.Context, scope, taskID string) (id, name string) {
-	id = idValue(json.RawMessage(s.rawField(ctx, scope, "task", taskID, "project_id")))
+	id = StringOf(json.RawMessage(s.rawField(ctx, scope, "task", taskID, "project_id")))
 	if id == "" {
 		if pid, ok := strings.CutPrefix(scope, "project:"); ok {
 			id = pid

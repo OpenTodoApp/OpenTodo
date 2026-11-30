@@ -47,8 +47,7 @@ import { filesFrom } from '../lib/pastedFiles'
 import type { OutlinePlace } from './editor/NoteOutline'
 import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
-import { IconButton, useMediaQuery } from '../ui'
-import { copyText } from '../lib/clipboard'
+import { ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
@@ -539,25 +538,11 @@ function NotesCorner({ frame, formatting, outlinePlace, source, buttons, childre
  */
 function CopyNoteButton({ text, copied, onCopied }: { text: string; copied: boolean; onCopied?: () => void }) {
   // The refusal is only knowable here; a success is the note's to report (`onCopied` → `copied`).
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (!failed) return
-    const id = setTimeout(() => setFailed(false), 2000)
-    return () => clearTimeout(id)
-  }, [failed])
-  const copy = async () => {
-    try {
-      await copyText(text)
-      setFailed(false)
-      onCopied?.()
-    } catch {
-      setFailed(true)
-    }
-  }
+  const { copy, failed } = useCopy({ resetMs: 2000 })
   return (
     <>
       <IconButton icon={failed ? 'x' : 'copy'} size="sm" className="note-copy-action touch-target" data-notes-copy=""
-        label={failed ? t('Could not copy') : t('Copy note')} onClick={() => void copy()} />
+        label={failed ? t('Could not copy') : t('Copy note')} onClick={() => void copy(text).then((ok) => ok && onCopied?.())} />
       <span className="sr-only" aria-live="polite">{copied ? t('Copied') : failed ? t('Could not copy') : ''}</span>
     </>
   )
@@ -568,7 +553,7 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
   return (
     <>
       {size && <p role="status" className="text-meta text-warning">{size}</p>}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </>
   )
 }

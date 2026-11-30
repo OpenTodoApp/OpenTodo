@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/activity"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // ActivityOps returns the operations the activity log of one task or project is
@@ -157,22 +158,13 @@ func (s *Service) FeedReader(ctx context.Context, userID, projectID string, upTo
 // latestByEntity lists the activity entities of a scope with their latest op at
 // or before upTo, leaving out those whose latest op is before from.
 func (s *Service) latestByEntity(ctx context.Context, scope string, from, upTo int64, opaque string, opaqueArgs []any) ([]feedEntity, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT o.entity, o.entity_id, MAX(o.ts) AS latest FROM ops o JOIN op_scopes s ON s.seq = o.seq
+	return store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (feedEntity, error) {
+		e := feedEntity{scope: scope}
+		err := row.Scan(&e.entity, &e.id, &e.latest)
+		return e, err
+	}, `SELECT o.entity, o.entity_id, MAX(o.ts) AS latest FROM ops o JOIN op_scopes s ON s.seq = o.seq
 		WHERE s.scope_id = ? AND o.entity IN `+activityEntities+` AND o.ts <= ?`+opaque+` GROUP BY o.entity, o.entity_id HAVING latest >= ?`,
 		append(append([]any{scope, upTo}, opaqueArgs...), from)...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []feedEntity
-	for rows.Next() {
-		e := feedEntity{scope: scope}
-		if err := rows.Scan(&e.entity, &e.id, &e.latest); err != nil {
-			return nil, err
-		}
-		out = append(out, e)
-	}
-	return out, rows.Err()
 }
 
 // Next reads the whole history (in seq order, opaque fields left out) of at
@@ -229,20 +221,7 @@ func (r *FeedReader) Next(ctx context.Context, n int) (ops map[string][]Op, boun
 }
 
 func (s *Service) readOps(ctx context.Context, query string, args ...any) ([]Op, error) {
-	rows, err := s.db.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []Op
-	for rows.Next() {
-		op, err := scanOp(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, op)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, nil, scanOp, query, args...)
 }
 
 // UserNames resolves account ids to display names (the name, else the email);

@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"database/sql"
-	"io/fs"
 	"strconv"
 	"strings"
 	"testing"
@@ -16,22 +15,13 @@ import (
 // changes nothing.
 func TestMigrationWorkspaces(t *testing.T) {
 	ctx := context.Background()
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_workspaces.sql") {
-			version, _ = strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-		}
-	}
-	if version == 0 {
-		t.Fatal("no *_workspaces.sql migration embedded")
-	}
+	_, version := migrationFile(t, "_workspaces.sql")
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{
+	execAll(t, db,
 		"DROP TABLE project_grants",
 		"DROP TABLE group_members",
 		"DROP TABLE groups",
@@ -39,15 +29,10 @@ func TestMigrationWorkspaces(t *testing.T) {
 		"DROP TABLE workspace_members",
 		"DROP TABLE workspaces",
 		"ALTER TABLE project_members DROP COLUMN via",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
 		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u1','a@x.y','A','x','owner',1),('u2','b@x.y','B','x','member',1),('u3','c@x.y','C','x','member',1)`,
 		`INSERT INTO project_scopes(project_id,owner_id,created_at) VALUES('p1','u1',1)`,
-		`INSERT INTO project_members(project_id,user_id,role,added_by,created_at) VALUES('p1','u1','owner','',1),('p1','u2','editor','u1',2)`,
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		`INSERT INTO project_members(project_id,user_id,role,added_by,created_at) VALUES('p1','u1','owner','',1),('p1','u2','editor','u1',2)`)
 	db.Close()
 	check := func(db *sql.DB) {
 		t.Helper()

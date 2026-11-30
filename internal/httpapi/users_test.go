@@ -200,7 +200,7 @@ func TestResetRoutesPublicAndUniform404(t *testing.T) {
 func TestResetRoutesRateLimited(t *testing.T) {
 	e := ownerEnv(t)
 	anon := newClientAt(e, "10.2.2.2")
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		anon.expect("GET", "/api/v1/password-resets/otr_guess", nil, 404, "reset_invalid")
 	}
 	anon.expect("POST", "/api/v1/password-resets/otr_guess", map[string]string{"password": "a brand new password"}, 429, "rate_limited")
@@ -226,7 +226,7 @@ func TestMePasswordRoute(t *testing.T) {
 func TestAdminRateLimit(t *testing.T) {
 	e := ownerEnv(t)
 	_, memberID := e.joinAs("m@example.com")
-	for i := 0; i < 60; i++ {
+	for range 60 {
 		e.expect("POST", "/api/v1/users/"+memberID+"/password-reset", nil, 201, "")
 	}
 	e.expect("POST", "/api/v1/users/"+memberID+"/deactivate", nil, 429, "rate_limited")
@@ -237,7 +237,7 @@ func TestAdminRateLimit(t *testing.T) {
 
 func TestPasswordChangeRateLimit(t *testing.T) {
 	e := ownerEnv(t)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		e.expect("POST", "/api/v1/me/password", map[string]string{"currentPassword": "wrong password!", "newPassword": "another long password"}, 403, "invalid_credentials")
 	}
 	e.expect("POST", "/api/v1/me/password", map[string]string{"currentPassword": "correct horse battery", "newPassword": "another long password"}, 429, "rate_limited")

@@ -18,14 +18,14 @@ func TestProjectDescriptionImport(t *testing.T) {
 	}
 	var trip string
 	for _, p := range h.list("project", false) {
-		switch str(p, "name") {
+		switch p.String("name") {
 		case "Trip":
-			trip = str(p, "id")
-			if str(p, "description") != "Flights booked, hotel pending" {
+			trip = p.String("id")
+			if p.String("description") != "Flights booked, hotel pending" {
 				t.Fatalf("trip = %v", p)
 			}
 		case "Home":
-			if str(p, "description") != "My own note" {
+			if p.String("description") != "My own note" {
 				t.Fatalf("existing project changed: %v", p)
 			}
 		}

@@ -141,7 +141,7 @@ func TestProfileEmailByLink(t *testing.T) {
 		}
 	}
 	// At most five requests an hour per account.
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		resp, out = e.do("POST", "/api/v1/me/email", map[string]string{"email": "again@example.com"})
 	}
 	if resp.StatusCode != 429 || errCode(out) != "rate_limited" {
@@ -188,7 +188,7 @@ func TestProfileConfirmCurrentEmail(t *testing.T) {
 func avatarPNG(t *testing.T, w, h int) []byte {
 	t.Helper()
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for x := 0; x < w; x++ {
+	for x := range w {
 		img.Set(x, x%h, color.RGBA{R: 200, A: 255})
 	}
 	var b bytes.Buffer

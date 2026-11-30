@@ -139,9 +139,7 @@ func (j *Job) RunOnce(ctx context.Context) {
 	var wg sync.WaitGroup
 	work := make(chan string)
 	for range min(push.SendWorkers, len(users)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for uid := range work {
 				// An account that ran, without an error, counts toward the cap; one
 				// whose changes cannot be read does not take another's place.
@@ -153,7 +151,7 @@ func (j *Job) RunOnce(ctx context.Context) {
 					done.Add(1)
 				}
 			}
-		}()
+		})
 	}
 	for _, uid := range users {
 		if done.Load() >= MaxUsersPerRun || ctx.Err() != nil {

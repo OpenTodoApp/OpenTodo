@@ -41,6 +41,7 @@ const refusal = createStore<Refusal | null>('appRefusal', null)
 
 /** The update the worker refused last, until dismissed; null otherwise. */
 export const useRefusal = refusal.use
+/** @internal */
 export const currentRefusal = refusal.get
 
 /** Hides the refusal banner; Settings → About keeps the state. */
@@ -153,7 +154,7 @@ export function logUnhandledRejections(win: Pick<Window, 'addEventListener'> = w
   })
 }
 
-/** Test hook. */
+/** Test hook. @internal */
 export function resetAppUpdate(): void {
   reason.set(null)
   refusal.set(null)

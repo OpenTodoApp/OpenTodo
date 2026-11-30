@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Run log bounds (spec "Run log"): failed runs are kept longer (routines-engine D10).
@@ -183,22 +184,17 @@ func (s *Store) Enqueue(ctx context.Context, events []Event) error {
 // Take returns up to limit queued events, oldest first (so one user's events
 // keep the order of their batches).
 func (s *Store) Take(ctx context.Context, limit int) ([]Event, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project
+	return store.AppendRows(ctx, s.db, nil, scanEvent, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project
 		FROM rule_events WHERE kind != ? OR created_at <= ? ORDER BY id LIMIT ?`, ruleval.NoteEdited, s.now().Add(-NoteEditQuiet).UnixMilli(), limit)
-	if err != nil {
-		return nil, err
+}
+
+func scanEvent(row store.Scanner) (Event, error) {
+	var e Event
+	if err := row.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject); err != nil {
+		return e, err
 	}
-	defer rows.Close()
-	var out []Event
-	for rows.Next() {
-		var e Event
-		if err := rows.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject); err != nil {
-			return nil, err
-		}
-		e.TaskID, e.NoteID = splitSubject(e.TaskID)
-		out = append(out, e)
-	}
-	return out, rows.Err()
+	e.TaskID, e.NoteID = splitSubject(e.TaskID)
+	return e, nil
 }
 
 // Done removes a processed event.
@@ -283,38 +279,34 @@ func (s *Store) Record(ctx context.Context, userID string, r Run) error {
 	return s.Finish(ctx, id, r.Outcome, r.Reason, nil)
 }
 
-// runColumns are the columns scanRuns reads.
+// runColumns are the columns scanRun reads.
 const runColumns = `id, rule_id, occurrence_key, task_id, at, outcome, reason, changes_json, depth, run_id, source, run_as, test, steps_count, writes, duration_ms, undone_at, failed_step, tokens, ai_auto, device_id, project_id, blocks_json`
 
-func scanRuns(rows *sql.Rows) ([]Run, error) {
-	defer rows.Close()
-	out := []Run{}
-	for rows.Next() {
-		var r Run
-		var changes, blocks string
-		var undone sql.NullInt64
-		if err := rows.Scan(&r.ID, &r.RuleID, &r.OccurrenceKey, &r.TaskID, &r.At, &r.Outcome, &r.Reason, &changes, &r.Depth,
-			&r.RunID, &r.Source, &r.RunAs, &r.Test, &r.StepsCount, &r.Writes, &r.DurationMs, &undone, &r.FailedStep, &r.Tokens, &r.AIAuto, &r.DeviceID, &r.ProjectID, &blocks); err != nil {
-			return nil, err
-		}
-		r.Changes = json.RawMessage(changes)
-		r.TaskID, r.NoteID = splitSubject(r.TaskID)
-		r.Blocks = blocksOf(blocks)
-		if undone.Valid {
-			r.UndoneAt = &undone.Int64
-		}
-		out = append(out, r)
+// runs lists the runs query selects (runColumns), never nil.
+func (s *Store) runs(ctx context.Context, query string, args ...any) ([]Run, error) {
+	return store.AppendRows(ctx, s.db, []Run{}, scanRun, query, args...)
+}
+
+func scanRun(row store.Scanner) (Run, error) {
+	var r Run
+	var changes, blocks string
+	var undone sql.NullInt64
+	if err := row.Scan(&r.ID, &r.RuleID, &r.OccurrenceKey, &r.TaskID, &r.At, &r.Outcome, &r.Reason, &changes, &r.Depth,
+		&r.RunID, &r.Source, &r.RunAs, &r.Test, &r.StepsCount, &r.Writes, &r.DurationMs, &undone, &r.FailedStep, &r.Tokens, &r.AIAuto, &r.DeviceID, &r.ProjectID, &blocks); err != nil {
+		return r, err
 	}
-	return out, rows.Err()
+	r.Changes = json.RawMessage(changes)
+	r.TaskID, r.NoteID = splitSubject(r.TaskID)
+	r.Blocks = blocksOf(blocks)
+	if undone.Valid {
+		r.UndoneAt = &undone.Int64
+	}
+	return r, nil
 }
 
 // Runs lists a rule's runs, newest first.
 func (s *Store) Runs(ctx context.Context, ruleID string, limit int) ([]Run, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE rule_id = ? ORDER BY at DESC, id DESC LIMIT ?`, ruleID, limit)
-	if err != nil {
-		return nil, err
-	}
-	return scanRuns(rows)
+	return s.runs(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE rule_id = ? ORDER BY at DESC, id DESC LIMIT ?`, ruleID, limit)
 }
 
 // Summary is a rule's last run time and its run count for the last 7 days.

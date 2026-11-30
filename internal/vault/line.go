@@ -326,7 +326,7 @@ func ParseLine(indent string, done bool, content string) Line {
 		case "id":
 			l.ID = tok.value
 		case "blocked":
-			for _, id := range strings.Split(tok.value, ",") {
+			for id := range strings.SplitSeq(tok.value, ",") {
 				if id = strings.TrimSpace(id); id != "" {
 					l.Blocked = append(l.Blocked, id)
 				}
@@ -359,8 +359,8 @@ func ParseLine(indent string, done bool, content string) Line {
 		case "sector":
 			l.Sector = tok.value
 		default:
-			if strings.HasPrefix(tok.kind, "ro:") {
-				l.ReadOnly[strings.TrimPrefix(tok.kind, "ro:")] = tok.value
+			if after, ok := strings.CutPrefix(tok.kind, "ro:"); ok {
+				l.ReadOnly[after] = tok.value
 			}
 		}
 	}

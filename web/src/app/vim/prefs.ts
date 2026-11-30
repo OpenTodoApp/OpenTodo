@@ -12,7 +12,7 @@ const vim = createStoredValue<boolean>(VIM_KEY, {
   serialize: (on) => (on ? '1' : null),
 }, { crossTab: true, server: false })
 
-/** Whether Vim keybindings are on for this device (off by default). */
+/** Whether Vim keybindings are on for this device (off by default). @internal */
 export const isVimEnabled = vim.get
 
 /** Turn the layer on or off; takes effect at once, without a reload. Storage refused: it does not stick. */
@@ -23,5 +23,6 @@ export function clearVimPref(): void {
   setVimEnabled(false)
 }
 
+/** @internal */
 export const subscribeVim = vim.subscribe
 export const useVimEnabled = vim.use

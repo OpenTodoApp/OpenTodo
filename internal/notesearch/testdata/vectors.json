@@ -12,7 +12,17 @@
     { "name": "ij ligature", "in": "Ĳssel", "out": "ijssel" },
     { "name": "greek final sigma and tonos", "in": "ΟΔΟΣ οδός", "out": "οδοσ οδοσ" },
     { "name": "cyrillic yo", "in": "Ёлка", "out": "елка" },
-    { "name": "vietnamese", "in": "Nguyễn", "out": "nguyen" }
+    { "name": "vietnamese", "in": "Nguyễn", "out": "nguyen" },
+    { "name": "korean, decomposed like the device", "in": "한국어 메모", "out": "한국어 메모" },
+    { "name": "japanese voiced kana", "in": "がぎぐ", "out": "かきく" },
+    { "name": "halfwidth katakana", "in": "ｶﾞｲﾄﾞ", "out": "カイト" },
+    { "name": "cjk square", "in": "㍿", "out": "株式会社" },
+    { "name": "arabic ligature", "in": "ﻻ", "out": "لا" },
+    { "name": "circled number", "in": "㉑", "out": "21" },
+    { "name": "devanagari vowel signs", "in": "किताब", "out": "कतब" },
+    { "name": "devanagari precomposed nukta letter", "in": "क़लम", "out": "कलम" },
+    { "name": "polish stroked l stays", "in": "Łódź", "out": "łodz" },
+    { "name": "nordic and croatian letters stay", "in": "Øl đak", "out": "øl đak" }
   ],
   "strip": [
     { "name": "bold", "in": "**oat** milk", "out": "oat milk" },
@@ -110,6 +120,7 @@
     { "name": "a text: match is never a title match", "query": "text:ferry", "notes": [{ "key": "a", "title": "Ferry", "text": "ferry times", "updated": 1 }, { "key": "b", "title": "Trip", "text": "the ferry, the ferry", "updated": 5 }], "keys": ["b", "a"] }
   ],
   "snippet": [
+    { "name": "korean highlight", "text": "회의 메모 정리", "query": "메모", "segments": [{ "text": "회의 ", "mark": false }, { "text": "메모", "mark": true }, { "text": " 정리", "mark": false }] },
     { "name": "short text fits", "text": "the ferry leaves at 7", "query": "ferry", "segments": [{ "text": "the ", "mark": false }, { "text": "ferry", "mark": true }, { "text": " leaves at 7", "mark": false }] },
     { "name": "formatting removed", "text": "**oat** milk", "query": "\"oat milk\"", "segments": [{ "text": "oat milk", "mark": true }] },
     { "name": "Markdown blocks removed", "text": "## Plan\n- [ ] book the **ferry**", "query": "ferry", "segments": [{ "text": "Plan book the ", "mark": false }, { "text": "ferry", "mark": true }] },

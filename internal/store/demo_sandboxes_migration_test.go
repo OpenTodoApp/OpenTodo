@@ -2,9 +2,7 @@ package store
 
 import (
 	"context"
-	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -13,33 +11,17 @@ import (
 // untouched, and the migration can run again.
 func TestMigrationDemoSandboxes(t *testing.T) {
 	ctx := context.Background()
-	var name string
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_demo_sandboxes.sql") {
-			name = e.Name()
-			version, _ = strconv.Atoi(strings.SplitN(name, "_", 2)[0])
-		}
-	}
-	if name == "" {
-		t.Fatal("no *_demo_sandboxes.sql migration embedded")
-	}
+	name, version := migrationFile(t, "_demo_sandboxes.sql")
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{
+	execAll(t, db,
 		"DROP TABLE demo_sandboxes",
 		"DROP TABLE demo_token_uses",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
-		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u1','a@example.com','A','x','owner',1)`,
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
+		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u1','a@example.com','A','x','owner',1)`)
 	db.Close()
 	db, err = Open(dir)
 	if err != nil {
@@ -61,8 +43,5 @@ func TestMigrationDemoSandboxes(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM users`).Scan(&users); err != nil || users != 1 {
 		t.Fatalf("users = %d %v", users, err)
 	}
-	body, _ := migrations.ReadFile("migrations/" + name)
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("migration not idempotent: %v", err)
-	}
+	rerunMigration(t, db, name)
 }

@@ -119,6 +119,20 @@ describe('Settings → Notifications → Location reminders', () => {
     })
   }
 
+  it('a shell that fails to answer ends the wait and says so', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '0.21.0', capabilities: ['geofences'], scheduleGeofences: (json) => { if (JSON.parse(json).ask) throw new Error('bridge gone'); return 'granted' } } as OpenTodoShell
+    const { container, unmount } = await render(<LocationRemindersSection />)
+    const toggle = () => container.querySelector<HTMLButtonElement>('[role="switch"]')
+    await waitFor(() => !!toggle(), 'the switch')
+    await click(toggle()!)
+    const proceed = [...container.querySelectorAll<HTMLButtonElement>('[data-location-disclosure] button')].find((b) => b.textContent === 'Continue')!
+    await click(proceed)
+    await waitFor(() => !!container.querySelector('[role="alert"]'), 'the error')
+    expect(container.querySelector('[role="alert"]')!.textContent).toContain('The change could not be saved.')
+    expect(toggle()!.disabled).toBe(false)
+    await unmount()
+  })
+
   it('explains each answer', () => {
     expect(view({ state: { enabled: false, permission: 'foreground-only' } })).toContain('Allow all the time')
     expect(view({ state: { enabled: false, permission: 'foreground-only' } })).toContain('Open settings')

@@ -65,10 +65,6 @@ To force the nightly reset, for example after changing the instance, send `SIGUS
 
 Each sandbox takes about 470 KB in the database before visitor changes; 500 live sandboxes are about 235 MB, which `VACUUM` returns every night.
 
-## Upgrading from the shared demo account
-
-Earlier versions gave every visitor the same account (`demo@example.com` / `opentodo-demo`) and a second member (`sam@example.com`). The first start of this version deletes both accounts with their sessions and data; the hidden owner stays. Visitors with an open tab get `401 demo_expired` and the expiry screen.
-
 ## What is switched off
 
 Every request below is refused with `403 {"error":{"code":"demo_restricted","message":"<feature> is disabled on this demo instance."}}` before authentication, whoever sends it. The web app shows a short note in their place in Settings: **Administration**, **Backups** and **Access policies** show only the note, and the other sections keep their remaining panels.

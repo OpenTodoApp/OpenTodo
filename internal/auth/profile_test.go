@@ -132,6 +132,53 @@ func TestChangeEmailNowAndSSOOnly(t *testing.T) {
 	if _, _, err := s.RequestEmailChange(ctx, sso, "x@example.com"); !errors.Is(err, ErrEmailManaged) {
 		t.Fatalf("sso link = %v", err)
 	}
+	// It may confirm its own unconfirmed address, not a confirmed one (#2174).
+	secret, email, err := s.RequestEmailChange(ctx, sso, "SSO@example.com")
+	if err != nil || email != "sso@example.com" {
+		t.Fatalf("sso confirms its address = %q %v", email, err)
+	}
+	if u, err := s.ConfirmEmailChange(ctx, sso, secret); err != nil || u.Email != "sso@example.com" {
+		t.Fatalf("sso confirmed = %+v %v", u, err)
+	}
+	if p, err := s.Profile(ctx, sso); err != nil || !p.EmailVerified {
+		t.Fatalf("after confirming = %+v %v", p, err)
+	}
+	if _, _, err := s.RequestEmailChange(ctx, sso, "sso@example.com"); !errors.Is(err, ErrSameEmail) {
+		t.Fatalf("confirmed again = %v", err)
+	}
+}
+
+// #2174: a change requested while the account could still change its email
+// is not applied once the provider manages it; only its own address may be
+// confirmed then.
+func TestConfirmEmailChangeRefusedOnceManaged(t *testing.T) {
+	ctx := context.Background()
+	s, db := newService(t, true)
+	_ = mustOwner(t, s)
+	local, err := s.Register(ctx, "local@example.com", "Local", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	secret, _, err := s.RequestEmailChange(ctx, local, "other@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// It becomes SSO-only: an identity and no password.
+	if _, err := db.Exec("INSERT INTO identities(id,user_id,issuer,subject,email,created_at) VALUES('i2',?,'https://id.example.com','sub-2','local@example.com',1)", local.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE users SET password_hash = '' WHERE id = ?", local.ID); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := s.Profile(ctx, local); err != nil || p.EmailManagedBy == "" {
+		t.Fatalf("not managed = %+v %v", p, err)
+	}
+	if _, err := s.ConfirmEmailChange(ctx, local, secret); !errors.Is(err, ErrEmailManaged) {
+		t.Fatalf("confirm once managed = %v", err)
+	}
+	if u, err := s.UserByID(ctx, local.ID); err != nil || u.Email != "local@example.com" {
+		t.Fatalf("email changed = %+v %v", u, err)
+	}
 }
 
 func TestAvatarVersion(t *testing.T) {

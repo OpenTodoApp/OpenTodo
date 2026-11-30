@@ -78,6 +78,8 @@ describe('Fields dialog', () => {
     await add('B')
     await waitFor(() => dialog().querySelectorAll('[data-field-handle]').length === 2)
     const handle = dialog().querySelector('[data-field-handle]') as HTMLButtonElement
+    // Its name is its tooltip, as on every drag handle.
+    expect(handle.getAttribute('data-tip')).toBe(handle.getAttribute('aria-label'))
     handle.focus()
     await key(handle, 'ArrowDown', { altKey: true })
     await waitFor(() => [...dialog().querySelectorAll('[data-field-def]')].map((e) => e.textContent?.includes('B')).at(0) === true)

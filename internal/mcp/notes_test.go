@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"strings"
 	"testing"
 
@@ -13,9 +14,7 @@ import (
 
 func (f *fixture) note(uid, id, title, desc string, extra map[string]any) {
 	fields := map[string]any{"title": title, "description": desc, "project_id": nil, "labels": []string{}, "position": f.ts, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "note", id, fields)
 }
 

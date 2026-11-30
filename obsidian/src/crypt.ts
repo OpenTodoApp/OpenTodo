@@ -2,7 +2,8 @@
 // key on this device with the web app's own code, the key stays in memory until
 // Obsidian closes unless the user asks to remember it, and every content value
 // is sealed before it enters the outbox.
-import { b64url, checkRecordParams, decryptValue, fromB64url, unlockWithPassphrase, unlockWithRecoveryKey, type KeyRecord } from '../../web/src/lib/crypto'
+import { b64url, fromB64url } from '../../web/src/lib/base64'
+import { checkRecordParams, decryptValue, unlockWithPassphrase, unlockWithRecoveryKey, type KeyRecord } from '../../web/src/lib/crypto'
 import { openValue, sealText, sealValue } from '../../web/src/lib/e2eeEnvelope'
 import type { Entity } from '../../web/src/lib/types'
 import { K, type DeviceStorage } from './storage'

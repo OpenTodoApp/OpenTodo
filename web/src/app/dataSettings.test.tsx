@@ -51,4 +51,13 @@ describe('YourDataView', () => {
     expect(render({ demo: true, attachments: { enabled: false, used_bytes: 0, quota_bytes: 0, max_file_bytes: MB } })).not.toContain('format=zip')
     expect(render()).not.toContain('attachment-usage')
   })
+  it('offers the readable copy: CSV for every account, JSON when the account encrypts', () => {
+    const plain = render()
+    expect(plain).toContain('Readable copy')
+    expect(plain).toContain('Tasks (CSV)')
+    expect(plain).not.toContain('>JSON<')
+    const encrypted = render({ readable: { encrypted: true, unlocked: true, offline: false } })
+    expect(encrypted).toContain('>JSON<')
+    expect(encrypted).toContain('Decrypted on this device')
+  })
 })

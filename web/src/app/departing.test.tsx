@@ -14,7 +14,7 @@ import { undoToast } from './bulk/UndoToast'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { departures$, resetDepartures } from './motion'
 import { resetPanel } from './panel'
-import { installShortcutDispatcher } from './shortcuts'
+import { installShortcutDispatcher } from './shortcuts/dispatch'
 import { selectTask } from './signals'
 import { TaskListView } from './TaskListView'
 

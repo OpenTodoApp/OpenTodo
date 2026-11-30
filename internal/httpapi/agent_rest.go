@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -354,9 +355,7 @@ func firstResultStatus(res map[string]any) string {
 // else is refused. fixed arguments come from the path.
 func agentSimpleCall(tool, entity string, body map[string]json.RawMessage, allowed map[string]bool, tolerated map[string]string, fixed map[string]any) ([]agenttools.ToolCall, string) {
 	args := map[string]any{}
-	for k, v := range fixed {
-		args[k] = v
-	}
+	maps.Copy(args, fixed)
 	for k, v := range body {
 		switch {
 		case allowed[k]:

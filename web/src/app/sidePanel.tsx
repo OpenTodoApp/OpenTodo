@@ -174,7 +174,7 @@ export function PanelResizeHandle({ store = TASK_PANEL_WIDTH, label = t('Resize 
       aria-valuetext={t('{n} pixels wide', { n: width ?? Math.round(min) })}
       onPointerDown={onPointerDown} onKeyDown={onKeyDown} data-drag-id="panel-resizer"
       onFocus={(e) => setWidth(measure(e.currentTarget))}
-      className="panel-resize absolute inset-y-0 inset-s-0 z-10 hidden w-2 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize touch-none lg:block"
+      className="panel-resize absolute inset-y-0 inset-s-0 z-raised hidden w-2 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize touch-none lg:block"
       data-panel-resize />
   )
 }

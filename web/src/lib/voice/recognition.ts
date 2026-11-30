@@ -49,7 +49,6 @@ export interface RecognitionSession {
   readonly local: boolean
 }
 
-export { isSupported, recognitionConstructor } from './support'
 
 export function errorKind(code: string): VoiceErrorKind {
   switch (code) {

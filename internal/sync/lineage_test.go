@@ -13,7 +13,7 @@ import (
 func TestLineageCappedAtFiftyPieces(t *testing.T) {
 	var tasks []Entity
 	prev := ""
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		id := fmt.Sprintf("p%02d", i)
 		row := Entity{"id": JSONOf(id), "recurrence": JSONOf("every day"), "due": JSONOf(map[string]string{"date": recurrence.AddDays("2026-01-01", i*2)}),
 			"completed_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null")}

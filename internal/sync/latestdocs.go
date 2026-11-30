@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // A new device's first copy of the account (OpenSpec change
@@ -58,23 +60,16 @@ func (s *Service) pullLatestDocs(ctx context.Context, tx *sql.Tx, scopes []strin
 		op   Op
 		size int // the value's size for a field of CompactFields, else -1
 	}
-	rows, err := tx.QueryContext(ctx, latestQuery(len(scopes)), pullArgs(scopes, cursor, limit+1)...)
-	if err != nil {
-		return nil, cursor, false, err
-	}
-	var page []row
-	for rows.Next() {
+	page, err := store.AppendRows(ctx, tx, nil, func(rs store.Scanner) (row, error) {
 		var r row
 		var value sql.NullString
-		if err := rows.Scan(&r.op.Seq, &r.op.ID, &r.op.Entity, &r.op.EntityID, &r.op.Field, &value, &r.size, &r.op.TS, &r.op.Device, &r.op.Actor); err != nil {
-			rows.Close()
-			return nil, cursor, false, err
+		if err := rs.Scan(&r.op.Seq, &r.op.ID, &r.op.Entity, &r.op.EntityID, &r.op.Field, &value, &r.size, &r.op.TS, &r.op.Device, &r.op.Actor); err != nil {
+			return r, err
 		}
 		r.op.Value = []byte(value.String)
-		page = append(page, r)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+		return r, nil
+	}, latestQuery(len(scopes)), pullArgs(scopes, cursor, limit+1)...)
+	if err != nil {
 		return nil, cursor, false, err
 	}
 	var docs []int64

@@ -7,6 +7,7 @@ import { useOnline } from '../lib/online'
 import type { PendingSignup, User } from '../lib/types'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 
 // The anonymous screens of outgoing email (OpenSpec change outgoing-email,
 // account-access "Forgot password and verification screens"): /forgot asks for
@@ -38,25 +39,21 @@ export function ForgotScreen({ enabled, user }: { enabled: boolean; user: User |
   const online = useOnline()
   const [email, setEmail] = useState('')
   const [state, setState] = useState<ForgotState>(enabled ? 'form' : 'disabled')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, run } = useAction({ describe: (err) => {
+    const next: ForgotState | null = isNetworkError(err) ? 'offline'
+      : err instanceof ApiError && err.code === 'rate_limited' ? 'rate-limited'
+      // base_url_required: the server mails no links without its public address.
+      : err instanceof ApiError && (err.code === 'smtp_disabled' || err.code === 'base_url_required') ? 'disabled' : null
+    if (next) setState(next)
+    return next ? null : err instanceof ApiError ? err.message : t('Something went wrong.')
+  } })
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
-    setBusy(true)
-    try {
+    void run(async () => {
       await api.requestPasswordReset(email.trim())
       setState('sent')
-    } catch (err) {
-      if (isNetworkError(err)) setState('offline')
-      else if (err instanceof ApiError && err.code === 'rate_limited') setState('rate-limited')
-      // base_url_required: the server mails no links without its public address.
-      else if (err instanceof ApiError && (err.code === 'smtp_disabled' || err.code === 'base_url_required')) setState('disabled')
-      else setError(err instanceof ApiError ? err.message : t('Something went wrong.'))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   if (user) {
@@ -101,7 +98,7 @@ export function ForgotScreen({ enabled, user }: { enabled: boolean; user: User |
     case 'form':
       return (
         <Card title={t('Reset your password')}>
-          <form className="space-y-3" onSubmit={(e) => void submit(e)}>
+          <form className="space-y-3" onSubmit={submit}>
             <p className="text-meta text-muted">{t('Enter the email address of your account. We will send you a link to choose a new password.')}</p>
             <Field label={t('Email')}>
               <Input type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -140,7 +137,7 @@ function verifyState(err: unknown): VerifyState {
 export function VerifyScreen({ token, user, onDone, onLogout }: { token: string; user: User | null; onDone: () => void; onLogout: () => void }) {
   const online = useOnline()
   const [state, setState] = useState<VerifyState>({ kind: 'loading' })
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useAction({ describe: (err) => { setState(verifyState(err)); return null } })
 
   const load = useCallback(async () => {
     setState({ kind: 'loading' })
@@ -157,17 +154,10 @@ export function VerifyScreen({ token, user, onDone, onLogout }: { token: string;
     else setState({ kind: 'offline' })
   }, [user, online, load])
 
-  async function complete() {
-    setBusy(true)
-    try {
-      await api.verifyComplete(token)
-      onDone()
-    } catch (err) {
-      setState(verifyState(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const complete = () => run(async () => {
+    await api.verifyComplete(token)
+    onDone()
+  })
 
   return <VerifyView state={state} user={user} busy={busy} online={online} onCreate={() => void complete()} onRetry={() => void load()} onLogout={onLogout} />
 }
@@ -266,21 +256,12 @@ function confirmEmailError(err: unknown): string {
  */
 export function ConfirmEmailScreen({ token, onDone }: { token: string; onDone: () => void }) {
   const online = useOnline()
-  const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  async function confirm() {
-    setBusy(true)
-    setError(null)
-    try {
-      setDone((await api.confirmEmail(token)).user.email)
-      onDone()
-    } catch (err) {
-      setError(confirmEmailError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, error, run } = useAction({ describe: confirmEmailError })
+  const confirm = () => run(async () => {
+    setDone((await api.confirmEmail(token)).user.email)
+    onDone()
+  })
   if (done) {
     return (
       <Card title={t('Email changed')}>

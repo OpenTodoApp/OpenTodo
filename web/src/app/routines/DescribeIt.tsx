@@ -13,6 +13,8 @@ import { refreshAssistantStatus, useAssistantStatus, type AssistantStatus } from
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
 import { useOnline } from '../../lib/online'
+import { useAction } from '../../lib/useAction'
+import { useLoaded } from '../../lib/useLoaded'
 import type { Catalogue } from '../../lib/rules/catalogue'
 import { draftNamesOf, editorDraftOf, MAX_DRAFT_TEXT, type DraftAnswer } from '../../lib/rules/describe'
 import { Button, Field, IconButton, Notice, Textarea } from '../../ui'
@@ -33,15 +35,9 @@ export function describeMode(status: AssistantStatus | null, deviceProvider: str
 /** Whether Describe it is offered here, and where it runs. */
 export function useDescribeMode(): DescribeMode {
   const status = useAssistantStatus()
-  const [deviceProvider, setDeviceProvider] = useState<string | null>(null)
   useEffect(() => { if (!status) void refreshAssistantStatus() }, [status])
   const device = status?.mode === 'device'
-  useEffect(() => {
-    if (!device) return
-    let live = true
-    void getDeviceSetup().then((s) => { if (live) setDeviceProvider(s?.provider ?? null) }, () => {})
-    return () => { live = false }
-  }, [device])
+  const { data: deviceProvider } = useLoaded(async () => (await getDeviceSetup())?.provider ?? null, [], { initial: null, when: device })
   return describeMode(status, deviceProvider)
 }
 
@@ -67,26 +63,22 @@ export function DescribePanel({ mode, catalogue, onClose }: { mode: Exclude<Desc
   const online = useOnline()
   const names = useRoutineNames()
   const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const abort = useRef<AbortController | null>(null)
+  const { busy, error, run } = useAction({ onStart: () => setNote(''), describe: (e) => (abort.current?.signal.aborted ? null : failure(e)) })
   useEffect(() => () => abort.current?.abort(), [])
   const context = useMemo(() => draftNamesOf(names), [names])
   const tooLong = [...text].length > MAX_DRAFT_TEXT
   const submit = async () => {
     const sentence = text.trim()
-    if (!sentence || tooLong || busy || !online) return
-    setBusy(true)
-    setError('')
-    setNote('')
-    abort.current = new AbortController()
-    try {
+    if (!sentence || tooLong || !online) return
+    await run(async () => {
+      const signal = (abort.current = new AbortController()).signal
       let ans: DraftAnswer
       if (mode === 'device') {
         // Encrypted accounts (D5): the device's provider and key, the decrypted names; nothing reaches the server.
         const { draftOnDevice } = await import('../../lib/rules/describeDevice')
-        ans = await draftOnDevice(sentence, context, catalogue, abort.current.signal)
+        ans = await draftOnDevice(sentence, context, catalogue, signal)
       } else {
         ans = await api.draftRoutine(sentence)
       }
@@ -96,11 +88,7 @@ export function DescribePanel({ mode, catalogue, onClose }: { mode: Exclude<Desc
       }
       onClose()
       openDescribedDraft(editorDraftOf(ans.draft), { note: ans.note })
-    } catch (e) {
-      if (!abort.current?.signal.aborted) setError(failure(e))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   return (
     <section ref={panel} id={DESCRIBE_PANEL_ID} className="surface-card mb-3 space-y-3 p-3" aria-labelledby="describe-routine-title" data-testid="describe-routine" data-describe-panel data-overlay="inline"

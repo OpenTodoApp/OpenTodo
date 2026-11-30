@@ -198,10 +198,10 @@ func TestForeignRemindersPlanned(t *testing.T) {
 	rome := mustLoc(t, "Europe/Rome")
 	got := map[string]map[string]string{}
 	for _, r := range h.list("reminder", false) {
-		if str(r, "task_id") != str(deck, "id") {
+		if r.String("task_id") != deck.String("id") {
 			t.Fatalf("reminder on another task: %v", r)
 		}
-		got[str(r, "kind")] = map[string]string{"offset": string(r["offset_minutes"]), "fire": string(r["fire_at"]), "dismissed": string(r["dismissed_at"])}
+		got[r.String("kind")] = map[string]string{"offset": string(r["offset_minutes"]), "fire": string(r["fire_at"]), "dismissed": string(r["dismissed_at"])}
 	}
 	// Relative: 30 minutes before the date-only due (09:00 Rome) on 2026-10-15 —
 	// still ahead of "now", so it fires normally.
@@ -219,11 +219,11 @@ func TestForeignRemindersPlanned(t *testing.T) {
 	h2.fixedNow(time.Date(2026, 10, 14, 10, 0, 0, 0, time.UTC)) // a Wednesday
 	h2.run("title,recurrence,reminder\nBins,every friday,10m before\nLoose,,15\n", Options{})
 	got2 := byTitle(h2.list("task", false))
-	if string(got2["Bins"]["due"]) != `{"date":"2026-10-16"}` || str(got2["Bins"], "recurrence") != "every friday" {
+	if string(got2["Bins"]["due"]) != `{"date":"2026-10-16"}` || got2["Bins"].String("recurrence") != "every friday" {
 		t.Fatalf("bins = %v", got2["Bins"])
 	}
 	for _, r := range h2.list("reminder", false) {
-		if str(r, "task_id") == str(got2["Loose"], "id") && string(r["fire_at"]) != "null" {
+		if r.String("task_id") == got2["Loose"].String("id") && string(r["fire_at"]) != "null" {
 			t.Fatalf("relative reminder without a due fires: %v", r)
 		}
 	}
@@ -247,8 +247,8 @@ func TestForeignSectionsCreatedAndReused(t *testing.T) {
 	h.run(data, Options{})
 	tasks := byTitle(h.list("task", false))
 	sections := byTitle(h.list("section", false))
-	if len(sections) != 2 || str(tasks["A"], "section_id") != "sb" || str(tasks["B"], "section_id") != str(sections["Q4"], "id") ||
-		str(tasks["C"], "section_id") != str(sections["Q4"], "id") || str(sections["Q4"], "project_id") != "pw" || str(tasks["D"], "section_id") != "" {
+	if len(sections) != 2 || tasks["A"].String("section_id") != "sb" || tasks["B"].String("section_id") != sections["Q4"].String("id") ||
+		tasks["C"].String("section_id") != sections["Q4"].String("id") || sections["Q4"].String("project_id") != "pw" || tasks["D"].String("section_id") != "" {
 		t.Fatalf("sections = %v tasks = %v", sections, tasks)
 	}
 	// A target project gives Inbox rows a project, so their section is a section.
@@ -274,7 +274,7 @@ func TestUndoRemovesSectionsAndReminders(t *testing.T) {
 	}
 	// The user later files their own task into an imported section.
 	backlog := byTitle(h.list("section", false))["Backlog"]
-	h.write("web", 1000, "task", "mine", map[string]any{"title": "Mine", "priority": 4, "section_id": str(backlog, "id")})
+	h.write("web", 1000, "task", "mine", map[string]any{"title": "Mine", "priority": 4, "section_id": backlog.String("id")})
 	if _, err := h.svc.Undo(context.Background(), h.uid, job.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -338,12 +338,12 @@ func TestOwnExportReadsAllEntities(t *testing.T) {
 	for _, r := range p.Rows {
 		kinds = append(kinds, r.Kind)
 	}
-	want := []string{"label", "project", "section", "section", "task", "task", "task", "reminder", "reminder", "reminder", "reminder", "reminder", "view", "view"}
+	want := []string{"label", "project", "section", "section", "task", "task", "task", "comment", "comment", "reminder", "reminder", "reminder", "reminder", "reminder", "view", "view"}
 	if !reflect.DeepEqual(kinds, want) {
 		t.Fatalf("kinds = %v", kinds)
 	}
-	if len(p.Notes) != 1 || !strings.HasPrefix(p.Notes[0], "2 comments are not imported") {
-		t.Fatalf("notes = %v", p.Notes)
+	if r := rowBySource(t, p, "c1"); r.Title != "Comment: Water plants" {
+		t.Fatalf("comment title = %q", r.Title)
 	}
 	if r := rowBySource(t, p, "r-future"); r.Title != "Reminder: Water plants" {
 		t.Fatalf("reminder title = %q", r.Title)
@@ -359,7 +359,7 @@ func TestOwnExportRecurrenceAssigneeReminders(t *testing.T) {
 		t.Fatal(err)
 	}
 	if plan.Totals.NewSections != 1 || plan.Totals.Recurring != 1 || plan.Totals.Reminders != 4 || plan.Totals.Error != 1 ||
-		len(plan.Notes) != 1 || plan.Totals.Create != 13 {
+		!reflect.DeepEqual(plan.Notes, []string{"0 comments imported, 2 by other people not imported"}) || plan.Totals.Create != 13 || plan.Totals.Comments != 0 {
 		t.Fatalf("totals = %+v notes = %v", plan.Totals, plan.Notes)
 	}
 	rows := map[string]RowResult{}
@@ -388,7 +388,7 @@ func TestOwnExportRecurrenceAssigneeReminders(t *testing.T) {
 	if job.Status != StatusDone || job.Totals.Written != 13 {
 		t.Fatalf("job = %+v", job)
 	}
-	get := func(entity, id string) map[string]json.RawMessage {
+	get := func(entity, id string) opsync.Entity {
 		e, err := h.sync.Get(context.Background(), h.uid, entity, id)
 		if err != nil || e == nil {
 			t.Fatalf("%s %s: %v %v", entity, id, e, err)
@@ -396,12 +396,12 @@ func TestOwnExportRecurrenceAssigneeReminders(t *testing.T) {
 		return e
 	}
 	t1 := get("task", "t1")
-	if str(t1, "recurrence") != "every monday" || str(t1, "section_id") != "s1" || str(t1, "assignee_id") != "u1" ||
+	if t1.String("recurrence") != "every monday" || t1.String("section_id") != "s1" || t1.String("assignee_id") != "u1" ||
 		!jsonEqual(t1["due"], json.RawMessage(`{"date":"2026-10-19","time":"08:00","tz":"Europe/Rome"}`)) || string(t1["estimate_minutes"]) != "15" ||
-		str(t1, "notes_doc") != "ydoc:v1:AQID" || str(t1, "ical_extra") != "X-FOO:bar" {
+		t1.String("notes_doc") != "ydoc:v1:AQID" || t1.String("ical_extra") != "X-FOO:bar" {
 		t.Fatalf("t1 = %v", t1)
 	}
-	if occ := get("task", "t1-occ"); str(occ, "series_id") != "t1" {
+	if occ := get("task", "t1-occ"); occ.String("series_id") != "t1" {
 		t.Fatalf("occurrence = %v", occ)
 	}
 	if t2 := get("task", "t2"); !opsync.IsNull(t2["assignee_id"]) {

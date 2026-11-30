@@ -7,7 +7,7 @@
 // planRoutine(world, rule, opts) plans every step and writes nothing; the
 // caller decides what the plan becomes: a commit of plan.changes (with the
 // completion companions of plan.completing), or, for a routine with AI steps
-// not in effective auto mode or when autoCheck refuses, a proposal of
+// not in effective auto mode or when the server's autoCheck refuses, a proposal of
 // proposalItems(world, plan). Created ids are the server's (client_request_id
 // seeds of the routine caller rule:<rule-id>), so the device and the server
 // name the same entities for the same run. Pure: no Dexie, no network; AI
@@ -19,11 +19,9 @@ import { Ended, RunState, StepFail, str, tasksVal } from './state'
 import type { RunOptions, RunPlan, RunRoutine, RunWorld } from './types'
 import type { StepValue } from '../stepData'
 
-export { autoCheck, mergeChanges, proposalItems } from './review'
-export { planActions, parseActions, parseStepActions } from './actions'
+export { proposalItems } from './review'
 export { AIError } from './types'
-export { MAX_RUN_BLOCKS } from './types'
-export type { AIAnswer, AICall, RunBlock, Change, LibraryTemplate, MergedChange, ProposalItem, Row, RunEnv, RunOptions, RunPlan, RunRoutine, RunWorld, SideSpec, StepRecord } from './types'
+export type { MergedChange, RunOptions, RunPlan, RunRoutine, RunWorld, SideSpec, StepRecord } from './types'
 
 /** The trigger's output for an occurrence (internal/rules triggerValue). */
 export function triggerValue(st: RunState, taskId?: string): StepValue {

@@ -6,7 +6,7 @@
 // primitive"); its window starts when it is first shown, not when it was raised.
 // Like the offer, it never covers the focused element (useToastClearance).
 import { useEffect, useRef, useState } from 'react'
-import { Icon, ToastRegion, useToastClearance } from '../ui'
+import { Button, Icon, ToastRegion, useToastClearance } from '../ui'
 import { ACTION_TOAST_MS, hideActionToast, showActionToast, useActionToast, useBulkToast, useToastTimer } from './bulk/toastStore'
 import { actionErrorMessage } from './actionError'
 import { onEntryFailure, type EntryFailure } from '../lib/focus/failures'
@@ -61,8 +61,8 @@ export function ToastActionHost() {
         }}>
         <span className="shrink-0 text-danger"><Icon name="circle-alert" /></span>
         <p role="status" className="min-w-0 flex-1">{shown.label}</p>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -me-1 px-1 py-1 text-muted" aria-label={t('Dismiss')}
-          onClick={() => hideActionToast(shown.key)} data-action-toast-dismiss><Icon name="x" size="sm" /></button>
+        <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted" aria-label={t('Dismiss')}
+          onClick={() => hideActionToast(shown.key)} data-action-toast-dismiss><Icon name="x" size="sm" /></Button>
       </div>
     </ToastRegion>
   )

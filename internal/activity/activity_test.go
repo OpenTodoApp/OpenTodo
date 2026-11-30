@@ -118,7 +118,7 @@ func TestPriorValuesAndNewest(t *testing.T) {
 
 func TestPage(t *testing.T) {
 	var list []Event
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		list = append(list, Event{ID: string(rune('a' + i)), TS: int64(10 - i/2)})
 	}
 	Newest(list)

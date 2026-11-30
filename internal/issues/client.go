@@ -2,10 +2,8 @@ package issues
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -63,7 +61,7 @@ func (a *api) get(ctx context.Context, path string, query url.Values, etag strin
 	}
 	resp, err := a.client.Do(req)
 	if err != nil {
-		return nil, &Error{transportReason(err)}
+		return nil, &Error{ob.Reason(err)}
 	}
 	defer resp.Body.Close()
 	switch {
@@ -78,11 +76,11 @@ func (a *api) get(ctx context.Context, path string, query url.Values, etag strin
 	case resp.StatusCode == http.StatusNotFound:
 		return nil, &Error{ReasonNotFoundRemote}
 	case resp.StatusCode < 200 || resp.StatusCode >= 300:
-		return nil, &Error{fmt.Sprintf("http_%d", resp.StatusCode)}
+		return nil, &Error{ob.StatusReason(resp.StatusCode)}
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, MaxBody+1))
 	if err != nil {
-		return nil, &Error{transportReason(err)}
+		return nil, &Error{ob.Reason(err)}
 	}
 	if len(body) > MaxBody {
 		return nil, &Error{ReasonTooLarge}
@@ -97,8 +95,8 @@ func rateLimited(h http.Header) bool {
 }
 
 // resetTime reads when requests may resume: X-RateLimit-Reset or
-// RateLimit-Reset (Unix seconds), else Retry-After (seconds or an HTTP date),
-// else one minute from now.
+// RateLimit-Reset (Unix seconds), else Retry-After (seconds or a future HTTP
+// date), else one minute from now.
 func resetTime(h http.Header, now time.Time) time.Time {
 	for _, k := range []string{"X-RateLimit-Reset", "RateLimit-Reset"} {
 		if v, err := strconv.ParseInt(strings.TrimSpace(h.Get(k)), 10, 64); err == nil && v > 0 {
@@ -107,32 +105,10 @@ func resetTime(h http.Header, now time.Time) time.Time {
 			}
 		}
 	}
-	if ra := strings.TrimSpace(h.Get("Retry-After")); ra != "" {
-		if s, err := strconv.Atoi(ra); err == nil && s >= 0 {
-			return now.Add(time.Duration(s) * time.Second)
-		}
-		if t, err := http.ParseTime(ra); err == nil && t.After(now) {
-			return t
-		}
+	if t, date, ok := ob.RetryAfter(h, now); ok && (!date || t.After(now)) {
+		return t
 	}
 	return now.Add(time.Minute)
-}
-
-// transportReason maps a transport error to a stored reason.
-func transportReason(err error) string {
-	var ue *url.Error
-	var ne net.Error
-	switch {
-	case errors.Is(err, ob.ErrPrivateTarget):
-		return ReasonPrivateTarget
-	case errors.Is(err, context.DeadlineExceeded):
-		return ReasonTimeout
-	case errors.As(err, &ue) && ue.Timeout():
-		return ReasonTimeout
-	case errors.As(err, &ne) && ne.Timeout():
-		return ReasonTimeout
-	}
-	return ReasonConnection
 }
 
 // isoTime is the updated-since parameter: the cursor minus one second, since

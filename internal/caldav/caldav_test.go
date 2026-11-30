@@ -11,8 +11,6 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 )
 
-func strp(s string) *string { return &s }
-
 // toTask stores an inbound VTODO the way the server does and returns the
 // outbound view of the result.
 func toTask(in *Inbound) Task {
@@ -63,7 +61,7 @@ func TestICalRoundTripFixtures(t *testing.T) {
 				t.Fatalf("decode: %v", err)
 			}
 			out := Encode(toTask(first))
-			for _, l := range strings.Split(string(out), "\r\n") {
+			for l := range strings.SplitSeq(string(out), "\r\n") {
 				if len(l) > 75 {
 					t.Fatalf("line not folded (%d octets): %q", len(l), l)
 				}
@@ -190,11 +188,11 @@ func TestDueMapping(t *testing.T) {
 	}{
 		{"DUE;VALUE=DATE:20261011", Due{Date: "2026-10-11"}},
 		{"DUE:20261011", Due{Date: "2026-10-11"}},
-		{"DUE:20261011T093000", Due{Date: "2026-10-11", Time: strp("09:30")}},
-		{"DUE:20261011T093045Z", Due{Date: "2026-10-11", Time: strp("09:30"), TZ: strp("UTC")}},
-		{"DUE;TZID=Europe/Rome:20261011T093000", Due{Date: "2026-10-11", Time: strp("09:30"), TZ: strp("Europe/Rome")}},
-		{"DUE;TZID=/mozilla.org/20050126_1/Europe/Paris:20261011T093000", Due{Date: "2026-10-11", Time: strp("09:30"), TZ: strp("Europe/Paris")}},
-		{`DUE;TZID="W. Europe Standard Time":20261011T093000`, Due{Date: "2026-10-11", Time: strp("09:30")}},
+		{"DUE:20261011T093000", Due{Date: "2026-10-11", Time: new("09:30")}},
+		{"DUE:20261011T093045Z", Due{Date: "2026-10-11", Time: new("09:30"), TZ: new("UTC")}},
+		{"DUE;TZID=Europe/Rome:20261011T093000", Due{Date: "2026-10-11", Time: new("09:30"), TZ: new("Europe/Rome")}},
+		{"DUE;TZID=/mozilla.org/20050126_1/Europe/Paris:20261011T093000", Due{Date: "2026-10-11", Time: new("09:30"), TZ: new("Europe/Paris")}},
+		{`DUE;TZID="W. Europe Standard Time":20261011T093000`, Due{Date: "2026-10-11", Time: new("09:30")}},
 	}
 	for _, c := range cases {
 		in, err := Decode(vtodo(c.line))
@@ -207,7 +205,7 @@ func TestDueMapping(t *testing.T) {
 	}
 	// Outbound forms.
 	enc := func(d Due) string { return string(Encode(Task{UID: "u", Due: &d, Priority: 4})) }
-	if out := enc(Due{Date: "2026-10-11", Time: strp("09:30")}); !strings.Contains(out, "\r\nDUE:20261011T093000\r\n") || strings.Contains(out, "VTIMEZONE") {
+	if out := enc(Due{Date: "2026-10-11", Time: new("09:30")}); !strings.Contains(out, "\r\nDUE:20261011T093000\r\n") || strings.Contains(out, "VTIMEZONE") {
 		t.Fatalf("floating: %s", out)
 	}
 	if out := enc(Due{Date: "2026-10-11"}); !strings.Contains(out, "\r\nDUE;VALUE=DATE:20261011\r\n") {
@@ -215,11 +213,11 @@ func TestDueMapping(t *testing.T) {
 	}
 	// A zoned due is served as its instant in UTC (issue #1028), a repeating
 	// one with its TZID and the zone's definition.
-	out := enc(Due{Date: "2026-10-11", Time: strp("09:30"), TZ: strp("Europe/Berlin")})
+	out := enc(Due{Date: "2026-10-11", Time: new("09:30"), TZ: new("Europe/Berlin")})
 	if !strings.Contains(out, "\r\nDUE:20261011T073000Z\r\n") || strings.Contains(out, "VTIMEZONE") || strings.Contains(out, "TZID") {
 		t.Fatalf("zoned: %s", out)
 	}
-	out = string(Encode(Task{UID: "u", Due: &Due{Date: "2026-10-11", Time: strp("09:30"), TZ: strp("Europe/Berlin")}, Recurrence: "every week", Priority: 4}))
+	out = string(Encode(Task{UID: "u", Due: &Due{Date: "2026-10-11", Time: new("09:30"), TZ: new("Europe/Berlin")}, Recurrence: "every week", Priority: 4}))
 	if !strings.Contains(out, "DUE;TZID=Europe/Berlin:20261011T093000") || !strings.Contains(out, "BEGIN:VTIMEZONE\r\nTZID:Europe/Berlin") ||
 		!strings.Contains(out, "TZOFFSETTO:+0200") || !strings.Contains(out, "TZOFFSETTO:+0100") {
 		t.Fatalf("zoned series: %s", out)

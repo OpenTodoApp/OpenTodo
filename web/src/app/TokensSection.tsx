@@ -1,14 +1,14 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import type { ApiToken, TokenScope } from '../lib/assistants'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
 import { ConfirmDialog } from '../ui'
 import { EmptyState } from '../ui'
 import { ListRow } from '../ui'
-import { Notice, RadioGroup } from '../ui'
+import { Notice, RadioGroup, useCopy } from '../ui'
 import { useWorkspaceChoices, WorkspaceChoice } from './WorkspaceChoice'
 import { SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
@@ -18,31 +18,24 @@ import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { useSettingsPending } from './settingsPending'
+import { resumable, useResume } from './reauthResume'
 import { messageOf } from '../lib/errorText'
-import { copyText } from '../lib/clipboard'
+import { useAction } from '../lib/useAction'
 
 /**
  * A secret shown once, with a copy action (API tokens, app passwords). The parent
  * keeps it until the user is done; it is never shown again (web-app "Token shown once").
  */
 export function SecretReveal({ what, secret, testId }: { what: string; secret: string; testId?: string }) {
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
-  async function copy() {
-    try {
-      await copyText(secret)
-      setCopied('yes')
-    } catch {
-      setCopied('failed')
-    }
-  }
+  const { copy, copied, failed } = useCopy()
   return (
     <div className="space-y-2" data-testid="secret-reveal">
       <Notice tone="success">{t('Copy this {what} now. It will not be shown again.', { what })}</Notice>
       <div className="flex items-center gap-2">
         <code tabIndex={0} data-testid={testId} className="min-w-0 flex-1 break-all rounded-control border border-default bg-sunken px-3 py-2 font-mono text-meta text-default">{secret}</code>
-        <Button size="sm" icon="copy" onClick={() => void copy()}>{copied === 'yes' ? t('Copied') : t('Copy')}</Button>
+        <Button size="sm" icon="copy" onClick={() => void copy(secret)}>{copied ? t('Copied') : t('Copy')}</Button>
       </div>
-      {copied === 'failed' && <p className="text-meta text-muted">{t('Copying is blocked here; select the text above and copy it.')}</p>}
+      {failed && <p className="text-meta text-muted">{t('Copying is blocked here; select the text above and copy it.')}</p>}
     </div>
   )
 }
@@ -160,10 +153,10 @@ export function TokensView(p: TokensViewProps) {
               {(p.workspaces?.length ?? 0) > 1 && <WorkspaceChoice workspaces={p.workspaces!} only={p.only ?? null} onChange={(v) => p.onOnlyChange?.(v)} />}
               {p.scope === 'full' && <p className="text-meta text-muted" data-obsidian-hint>{t('For the Obsidian plugin, create a full token named after the device.')}</p>}
               {p.error && <Notice tone="danger">{p.error}</Notice>}
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={p.onCloseNew}>{t('Cancel')}</Button>
                 <Button variant="primary" type="submit" busy={p.busy}>{t('Create token')}</Button>
-              </div>
+              </DialogFooter>
             </form>
           )}
         </Dialog>
@@ -181,9 +174,8 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
   const [only, setOnly] = useState<string[] | null>(null)
   const workspaces = useWorkspaceChoices()
   const [secret, setSecret] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: messageOf })
   const [creating, setCreating] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [revoking, setRevoking] = useState<ApiToken | null>(null)
   const online = useOnline()
 
@@ -193,10 +185,32 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('You are offline. Tokens are managed on your server.'))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     void load()
   }, [load, reloadKey])
+
+  const create = (tokenName: string, tokenScope: TokenScope, tokenOnly: string[] | null) => run(async () => {
+    if (tokenOnly && tokenOnly.length === 0) throw new Error(t('Choose at least one workspace.'))
+    const res = await resumable('api-token', { name: tokenName, scope: tokenScope, only: tokenOnly },
+      () => api.createToken(tokenName || 'API token', tokenScope, tokenOnly ?? undefined))
+    setSecret(res.secret)
+    setName('')
+    await load()
+  })
+
+  // Back from "Confirm with SSO": the dialog opens again and the token is created (sso-reauth-resume).
+  useResume('api-token', (input) => {
+    const tokenName = typeof input.name === 'string' ? input.name : ''
+    const tokenScope = SCOPES.some((o) => o.scope === input.scope) ? input.scope as TokenScope : 'full'
+    const tokenOnly = Array.isArray(input.only) ? input.only : null
+    setName(tokenName)
+    setScope(tokenScope)
+    setOnly(tokenOnly)
+    setSecret(null)
+    setCreating(true)
+    void create(tokenName, tokenScope, tokenOnly)
+  })
 
   return (
     <>
@@ -205,21 +219,7 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
         onNameChange={setName} onScopeChange={setScope} workspaces={workspaces} only={only} onOnlyChange={setOnly}
         onNew={() => { setError(null); setSecret(null); setCreating(true) }}
         onCloseNew={() => { setCreating(false); setSecret(null); setName(''); setScope('full'); setOnly(null) }}
-        onCreate={() => void (async () => {
-          setError(null)
-          setBusy(true)
-          try {
-            if (only && only.length === 0) throw new Error(t('Choose at least one workspace.'))
-            const res = await api.createToken(name || 'API token', scope, only ?? undefined)
-            setSecret(res.secret)
-            setName('')
-            await load()
-          } catch (err) {
-            setError(messageOf(err))
-          } finally {
-            setBusy(false)
-          }
-        })()}
+        onCreate={() => void create(name, scope, only)}
         onRevoke={setRevoking}
       />
       {revoking && (

@@ -450,7 +450,7 @@ func TestProjectInviteConcurrentAcceptance(t *testing.T) {
 	const n = 8
 	var wg gosync.WaitGroup
 	codes := make([]int, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
@@ -515,7 +515,7 @@ func TestProjectInviteConcurrentAcceptance(t *testing.T) {
 
 func TestProjectInviteCreationRateLimit(t *testing.T) {
 	se := newShareEnv(t)
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		projectLink(se.alice, se.project, map[string]any{"role": "viewer"})
 	}
 	resp, out := se.alice.do("POST", "/api/v1/projects/"+se.project+"/invites", map[string]any{"role": "viewer"})
@@ -528,7 +528,7 @@ func TestProjectInvitePreviewRateLimit(t *testing.T) {
 	se := newShareEnv(t)
 	anon := newClientAt(se.alice, "10.0.4.1")
 	var last int
-	for i := 0; i < 11; i++ {
+	for range 11 {
 		resp, _ := previewLink(anon, "otp_guess")
 		last = resp.StatusCode
 	}

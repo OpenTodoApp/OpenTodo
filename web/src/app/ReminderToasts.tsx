@@ -1,4 +1,4 @@
-import { Icon, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
+import { Button, Icon, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
 import { useEffect, useRef, useState } from 'react'
 import { getTask, touchReminders } from '../lib/localData'
 import { hlcSeed } from '../lib/hlc'
@@ -116,15 +116,15 @@ export function ReminderToasts() {
               <Menu kind="menu" label={t('Snooze')} namedByContent trigger={t('Snooze')} triggerClassName="ui-btn ui-btn--secondary ui-btn--sm" triggerProps={{ 'data-reminder-first': '' }}>
                 {choices.map(([choice, label]) => <MenuItem key={choice} label={label} onSelect={() => void act(d, choice)} />)}
               </Menu>
-              <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</button>
+              <Button variant="primary" size="sm" onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</Button>
             </div>
           ) : (
             <div className="mt-2 flex flex-wrap gap-1">
               {choices.map(([choice, label], c) => (
-                <button key={choice} data-reminder-first={i + c === 0 ? '' : undefined} type="button" className={`${SMALL} ui-btn--secondary`} onClick={() => void act(d, choice)}>{label}</button>
+                <Button key={choice} size="sm" className="px-2 py-0.5 text-meta" data-reminder-first={i + c === 0 ? '' : undefined} onClick={() => void act(d, choice)}>{label}</Button>
               ))}
               <div className="flex-1" />
-              <button type="button" className={`${SMALL} ui-btn--primary`} onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</button>
+              <Button variant="primary" size="sm" className="px-2 py-0.5 text-meta" onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</Button>
             </div>
           )}
         </div>
@@ -133,9 +133,6 @@ export function ReminderToasts() {
     </ToastRegion>
   )
 }
-
-/** The card's small buttons with a mouse. */
-const SMALL = 'ui-btn ui-btn--sm px-2 py-0.5 text-meta'
 
 /** Hidden tab, permission granted, no push on this device: show a local system notification once per firing. */
 async function notifyIfHidden(list: DueReminder[], notified: Set<string>): Promise<void> {

@@ -49,11 +49,6 @@ export function registerShortcutScope(frame: ScopeFrame): () => void {
   }
 }
 
-/** The scopes on screen right now (for the cheat sheet's "here" groups). */
-export function activeScopes(): { scope: ShortcutScope; view?: string }[] {
-  return frames.filter((f) => !f.paused?.()).map((f) => ({ scope: f.scope, view: f.view }))
-}
-
 /** Whether a frame of this scope is registered. */
 export function hasScope(scope: ShortcutScope): boolean {
   return frames.some((f) => f.scope === scope && !f.paused?.())

@@ -4,7 +4,7 @@
 // calendar with the deadline marked. Picking a date hands it to the triage view,
 // which writes it like the panel and moves on; Escape closes without a write.
 import { type KeyboardEvent } from 'react'
-import { Dialog } from '../ui'
+import { Dialog, Kbd } from '../ui'
 import { formatDate, logicalToday, quickChoices } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { relativeDoOn } from '../lib/relativeDoOn'
@@ -60,7 +60,7 @@ export function ScheduleSheet({ task, onPick, onClose }: ScheduleSheetProps) {
                   aria-label={t('{choice}, {date}', { choice: c.label, date: formatDate(c.date, 'long', resolved) })}
                   className="flex min-h-11 items-center gap-2 rounded-control border border-default px-2.5 py-1 text-start text-meta text-default hover:bg-sunken dark:hover:bg-raised"
                   onClick={() => onPick(c.date)}>
-                  <span className="ui-kbd shrink-0">{c.key}</span>
+                  <Kbd k={c.key} only className="shrink-0" />
                   <span className="min-w-0">
                     <span className="block truncate">{c.label}</span>
                     <span className="block truncate text-faint">{formatDate(c.date, 'compact', resolved)}</span>

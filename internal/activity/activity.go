@@ -301,10 +301,7 @@ func finishTime(ev Event, g *group, changed bool, parentTask map[string]string) 
 		return ev, false
 	}
 	if start != nil {
-		m := (*end - *start + 30000) / 60000
-		if m < 0 {
-			m = 0
-		}
+		m := max((*end-*start+30000)/60000, 0)
 		ev.Minutes = &m
 	}
 	ended := g.changes["ended_at"]

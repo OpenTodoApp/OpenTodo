@@ -57,7 +57,7 @@ import { LANE_REGION_MAX, useCompactLane } from './calendar/laneFold'
 // The re-plan bar and sheet load only when someone re-plans (replan-the-day).
 const ReplanPreview = lazy(() => import('./calendar/ReplanPreview'))
 // Span bars load when a span is on screen (multi-day-tasks).
-const SpanBand = lazy(() => import('./calendar/SpanBand'))
+const SpanBand = lazy(() => import('./calendar/SpanBand').then((m) => ({ default: m.SpanBand })))
 
 /** Live preferences of this device (Dexie meta, never synced); MonthView and the settings read them too. */
 export { useGridPrefs }
@@ -350,7 +350,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
       {chrome.element}
       {drag && (dragTask || dragSlot) && (
-        <div className="pointer-events-none fixed z-50 max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
+        <div className="pointer-events-none fixed z-overlay max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
           {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
           {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
           {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
@@ -469,12 +469,12 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
     <div className="min-w-full" style={{ width: mode === 'week' ? 'max(100%, 56rem)' : undefined }}>
       {/* Sticky header: day name, capacity, the span band, the all-day strip and the unscheduled lane of each column. */}
       {spans.length === 0 && !compact ? (
-        <div className="sticky top-0 z-20 flex border-b border-default bg-surface">
+        <div className="sticky top-0 z-sticky flex border-b border-default bg-surface">
           {gutter(true)}
           {days.map((d) => header(d, 'all'))}
         </div>
       ) : (
-        <div className="sticky top-0 z-20 border-b border-default bg-surface" data-span-header={spans.length > 0 ? '' : undefined}>
+        <div className="sticky top-0 z-sticky border-b border-default bg-surface" data-span-header={spans.length > 0 ? '' : undefined}>
           <div className="flex">{gutter(true)}{days.map((d) => header(d, 'head'))}</div>
           {spans.length > 0 && (
             <div className="flex">

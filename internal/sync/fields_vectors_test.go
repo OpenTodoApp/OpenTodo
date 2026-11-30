@@ -72,7 +72,7 @@ func TestFieldVectors(t *testing.T) {
 					p.Known[id] = true
 				}
 				for _, e := range projects {
-					p.Projects[e.str("id")] = PartitionProject{WorkspaceID: e.str("workspace_id"), ParentID: e.str("parent_id")}
+					p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 				}
 				owned := w.Owned
 				if owned == nil {
@@ -89,7 +89,7 @@ func TestFieldVectors(t *testing.T) {
 			}
 			got := []string{}
 			for _, d := range ApplicableFields(project, ProjectsByID(projects), vectorEntities(t, c.Fields), place) {
-				got = append(got, d.str("id"))
+				got = append(got, d.String("id"))
 			}
 			if !reflect.DeepEqual(got, c.Want) {
 				t.Fatalf("ApplicableFields(%q) = %v, want %v", project, got, c.Want)

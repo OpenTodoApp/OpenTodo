@@ -10,7 +10,7 @@ import { layout, neighbourhood, NARROW, type Box, type GraphItem } from '../../l
 import { t } from '../../lib/i18n'
 import { projectName, useLinkIndex, type LinkIndex, type LinkKind, type Reference } from '../../lib/noteLinks'
 import { requestGraphCentre } from '../../lib/notesGraphPrefs'
-import { Dialog, Icon, IconButton, SegmentedControl, useMediaQuery } from '../../ui'
+import { Button, Dialog, Icon, IconButton, SegmentedControl, useMediaQuery } from '../../ui'
 import { ReferenceRow } from '../LinkedReferences'
 import { LINK_ICON } from '../LinkOption'
 import { openNote } from '../notes/openNote'
@@ -212,10 +212,10 @@ export function ConnectionsList({ links, from, focus, onFocused, onCentre, onClo
         {rows.map((r) => (
           <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={r.kind === 'project' ? null : projectName(r.projectId)} onOpen={onClose}
             after={(
-              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target mt-0.5 shrink-0 px-1.5 text-muted" aria-label={t('Centre on {title}', { title: r.title })}
+              <Button variant="ghost" size="sm" className="touch-target mt-0.5 shrink-0 px-1.5 text-muted" aria-label={t('Centre on {title}', { title: r.title })}
                 onClick={() => onCentre(`${r.kind}:${r.id}`)} data-connections-centre={`${r.kind}:${r.id}`}>
                 <Icon name="locate-fixed" size="sm" />
-              </button>
+              </Button>
             )} />
         ))}
       </ul>

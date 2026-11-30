@@ -167,7 +167,7 @@ func TestStatusPushCooldown(t *testing.T) {
 		t.Fatal(err)
 	}
 	ev := notify.StatusChanged{AssigneeID: "u1", ActorName: "Ben", TaskID: "t1", Completed: true}
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		ev.Completed = i%2 == 0
 		s.StatusChanged(ctx, ev)
 	}
