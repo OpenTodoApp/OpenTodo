@@ -1,4 +1,4 @@
-import { Dialog, Skeleton } from '../../ui'
+import { Button, Dialog, Skeleton } from '../../ui'
 import { EnglishGuideNote } from './EnglishGuideNote'
 import { useEffect, useState } from 'react'
 import { loadHelp, type HelpBundle } from '../../lib/help'
@@ -28,9 +28,9 @@ export function HelpPanel({ screen, trigger, onClose }: { screen: string; trigge
   return (
     <Dialog placement="side" size="lg" title={page ? page.title : t('Help')} label={page ? t('Help: {title}', { title: page.title }) : t('Help')} onClose={onClose} trigger={trigger}
       className="pb-[max(1.5rem,var(--safe-bottom))]" data-help-panel actions={page && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target mx-1 px-2 text-meta" onClick={() => { onClose(); navigate({ view: 'help', page: page.slug }) }}>
+        <Button variant="ghost" size="sm" className="touch-target mx-1 px-2 text-meta" onClick={() => { onClose(); navigate({ view: 'help', page: page.slug }) }}>
           {t('Open in Help')}
-        </button>
+        </Button>
       )}>
       {failed && <p className="text-body text-muted">{t('Help could not be loaded. Reload the app and try again.')}</p>}
       {!failed && !page && <Skeleton shape="line" count={6} label={t('Loading the guide')} />}
