@@ -30,7 +30,7 @@ export interface KbdProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> 
 export function Kbd({ k = '', children, only = false, hint = false, className, ...rest }: KbdProps) {
   const hints = useShortcutHints()
   const content = children ?? inlineArrows(k)
-  if (hint && !hints) return only ? null : <span className={className || undefined}>{content}</span>
+  if (hint && !hints) return only ? null : <span className={className || undefined} {...rest}>{content}</span>
   // A key inside a sentence stays on a touch device, or the sentence would break; a
   // line that is only about keys carries `data-kbd-hint` and goes as a whole.
   return <kbd className={className ? `ui-kbd ${className}` : 'ui-kbd'} data-kbd-keep={only ? undefined : ''} {...rest}>{content}</kbd>

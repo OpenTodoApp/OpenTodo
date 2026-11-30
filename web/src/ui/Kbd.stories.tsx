@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { setShortcutHints, shortcutHintsOn } from '../lib/shortcutHints'
 import { Icon } from './Icon'
 import { Kbd, KeySequence, Keys, type KbdProps } from './Kbd'
@@ -42,12 +42,11 @@ export const Alternatives: Story = {
 
 /** Sets "Show shortcut hints" while the story is shown, then puts the device's choice back. */
 function WithHints({ on, children }: { on: boolean; children: ReactNode }) {
-  const [before] = useState(() => {
-    const was = shortcutHintsOn()
+  useEffect(() => {
+    const before = shortcutHintsOn()
     setShortcutHints(on)
-    return was
-  })
-  useEffect(() => () => setShortcutHints(before), [before])
+    return () => setShortcutHints(before)
+  }, [on])
   return <>{children}</>
 }
 
