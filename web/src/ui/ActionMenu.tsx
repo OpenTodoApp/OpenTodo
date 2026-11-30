@@ -6,13 +6,14 @@
 // (Priority, Date), so a long list of choices costs the menu one row.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { Icon, type IconName, Menu } from '../../ui'
-import { Tooltip } from '../../ui'
-import { MenuCloseContext, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
-import { ComboboxPanel } from '../../ui'
-import type { ComboboxConfig } from '../../ui'
-import { ConfirmDialog } from '../../ui'
-import { t } from '../../lib/i18n'
+import { Icon, type IconName } from './Icon'
+import { Menu } from './overlay/Menu'
+import { Tooltip } from './Tooltip'
+import { MenuCloseContext, MenuGroup, MenuItem, MenuSeparator } from './Menu'
+import { ComboboxPanel } from './Combobox/Combobox'
+import type { ComboboxConfig } from './Combobox/useCombobox'
+import { ConfirmDialog } from './patterns/ConfirmDialog'
+import { t } from '../lib/i18n'
 
 interface ItemBase {
   id: string

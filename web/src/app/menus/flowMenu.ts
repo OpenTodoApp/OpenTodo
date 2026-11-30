@@ -9,7 +9,7 @@ import type { MethodMode } from '../../lib/method/mode'
 import type { Project, Section } from '../../lib/types'
 import { flowUndoable } from '../../lib/undoActions'
 import { showUndoToast } from '../bulk/toastStore'
-import type { ActionItem, PickerSpec } from './ActionMenu'
+import type { ActionItem, PickerSpec } from '../../ui'
 
 export function projectFlowName(flow: ProjectFlow): string {
   switch (flow) {

@@ -2,7 +2,7 @@
 // Action menus as data (OpenSpec change labels-and-menus, tasks 1.2–1.4).
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
-import { click, key, render, waitFor } from '../../ui/test-utils'
+import { click, key, render, waitFor } from './test-utils'
 import { ActionMenu, orderGroups, useConfirm, withEllipsis, type ActionGroup } from './ActionMenu'
 
 const targets = [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }, { id: 'c', name: 'Current' }]
