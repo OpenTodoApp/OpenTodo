@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -177,8 +178,8 @@ func BenchmarkPurgeLargeTrash(b *testing.B) {
 			ids := seedImportedTrash(b, s, "u1", n)
 			b.StartTimer()
 			// Parents first, as the Trash lists them; children go with them.
-			for i := len(ids) - 1; i >= 0; i-- {
-				if _, err := s.Purge(ctx, "u1", "task", []string{ids[i]}); err != nil && err != ErrNotFound {
+			for _, id := range slices.Backward(ids) {
+				if _, err := s.Purge(ctx, "u1", "task", []string{id}); err != nil && err != ErrNotFound {
 					b.Fatal(err)
 				}
 			}
