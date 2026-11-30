@@ -2,7 +2,7 @@
 // the database file's size, the free space inside it and what the last notes compaction
 // removed and reclaimed. Read from the server when the page opens; offline it says so
 // and shows no numbers. Only the owner sees it (the route answers no one else).
-import { api, isNetworkError } from '../lib/api'
+import { api, isUnreachable } from '../lib/api'
 import { formatBytes } from '../lib/backups'
 import { messageOf } from '../lib/errorText'
 import { t } from '../lib/i18n'
@@ -52,7 +52,7 @@ export function DatabaseStoragePanel({ isOwner }: { isOwner: boolean }) {
   const online = useOnline()
   const { data: status, error, loading } = useLoaded<StorageStatus | null>((signal) => api.storageStatus(signal), [], { initial: null, when: isOwner && online })
   if (!isOwner) return null
-  const unreachable = error !== null && isNetworkError(error)
+  const unreachable = isUnreachable(error)
   const offline = !online || unreachable
   return <DatabaseStorageView status={offline ? null : status} offline={offline} error={error !== null && !unreachable && !loading ? messageOf(error) : null} />
 }

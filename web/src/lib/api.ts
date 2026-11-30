@@ -788,6 +788,9 @@ export function isNetworkError(err: unknown): boolean {
   return !(err instanceof ApiError)
 }
 
+/** A load's error (null when there is none) that means the server could not be reached. */
+export const isUnreachable = (err: unknown): boolean => err !== null && isNetworkError(err)
+
 /**
  * The guest side of a public link (OpenSpec `public-links`, design D8): no
  * cookies are sent, even from a browser that holds a session, so the answer is
