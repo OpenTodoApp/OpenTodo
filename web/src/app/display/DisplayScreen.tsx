@@ -6,7 +6,7 @@
 // high contrast and no motion are attributes on the document root, set while
 // the display is shown and removed when it leaves (design D4).
 import { useCallback, useMemo } from 'react'
-import { Icon, MenuItem, Menu } from '../../ui'
+import { Button, Icon, MenuItem, Menu } from '../../ui'
 import { useAllLabels, useMemberships, useProjectsLoaded, useSectionRows, useViewRowsLoaded } from '../../lib/localData'
 import { completedOn, groupToday, nextDays, projectOpenList, todayList, withoutArchived } from '../../lib/dayLists'
 import { describeDue, formatTime, localDueOf, logicalDay } from '../../lib/dates'
@@ -197,7 +197,7 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
         {content?.missing ? (
           <div className="display-task space-y-3" role="alert" data-display-missing>
             <p>{content.missing.message}</p>
-            <button type="button" className="ui-btn ui-btn--secondary ui-btn--lg" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</button>
+            <Button size="lg" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</Button>
           </div>
         ) : content ? (
           <div className="display-board" data-split={content.groups.length > 0 && content.columns.length > 0 ? '' : undefined}>
@@ -228,9 +228,9 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
               <MenuItem label={t('Make this the start view on this device')} icon="house" checked={isStart} onSelect={() => act(setStartView(`display:${path}`))} />
               <MenuItem label={t('Exit display mode')} icon="log-out" onSelect={exit} />
             </Menu>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md min-h-11 min-w-11 px-3" onClick={exit} data-display-exit>
+            <Button variant="ghost" className="min-h-11 min-w-11 px-3" onClick={exit} data-display-exit>
               <Icon name="log-out" size="md" />{t('Exit')}
-            </button>
+            </Button>
           </div>
         </footer>}
       </div>

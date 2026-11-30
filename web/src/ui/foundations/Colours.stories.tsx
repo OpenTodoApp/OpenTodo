@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { ACCENTS } from '../tokens/accents'
 import { PAIRS } from '../tokens/pairs'
 import { hex, ratio, Section, useTokenValues } from './tokens'
+import { Button } from '../Button'
 
 const SURFACES = ['canvas', 'surface', 'raised', 'sunken']
 const TONES = ['text-strong', 'text', 'muted', 'faint']
@@ -93,7 +94,7 @@ function Accents() {
             {ACCENTS.map((a) => (
               <div key={a.id} data-accent={a.id} className="space-y-2 rounded-card border border-default bg-surface p-3 text-default">
                 <div className="text-body font-medium">{a.label}</div>
-                <button type="button" className="ui-btn ui-btn--primary ui-btn--sm">Add task</button>
+                <Button variant="primary" size="sm">Add task</Button>
                 <p className="text-meta text-accent">Accent text on surface</p>
                 <p className="rounded-control bg-accent-soft px-2 py-1 text-meta text-on-accent-soft">Selected item</p>
                 <div className="flex gap-1" role="group" aria-label="Derived steps">
@@ -143,8 +144,8 @@ function HighContrast() {
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--md">Primary</button>
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--md">Secondary</button>
+          <Button variant="primary">Primary</Button>
+          <Button>Secondary</Button>
           <span className="rounded-chip bg-accent-soft px-2 py-1 text-meta text-on-accent-soft">Soft tint, outlined</span>
           <span className="rounded-chip bg-warning-soft px-2 py-1 text-meta text-on-warning-soft">Warning</span>
         </div>

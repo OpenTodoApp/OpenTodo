@@ -4,7 +4,7 @@ import type { Review, ReviewItem } from '../../lib/assistant'
 import { editableFields, shapeOf, type ItemEdits, type ProposalShape } from '../../lib/assistantShape'
 import { t } from '../../lib/i18n'
 import { useMapsOn } from '../../lib/locations'
-import { Icon, IconButton, SegmentedControl, Skeleton, Kbd } from '../../ui'
+import { Button, Icon, IconButton, SegmentedControl, Skeleton, Kbd } from '../../ui'
 
 // The calendar, outline and map shapes load with the first proposal that has one (assistant-generative-ui D5).
 const ProposalShapeView = lazy(() => import('./blocks/ProposalShapes'))
@@ -117,7 +117,7 @@ export function ChangeSetReview(p: ChangeSetReviewProps) {
         <Icon name={p.result.discarded ? 'x' : 'check'} size="sm" className="text-muted" />
         <p role="status" className="min-w-0 flex-1">{appliedSummary(p.result)}</p>
         {p.result.undoId && !p.result.undone && !p.result.discarded && (
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={p.onUndo} aria-busy={p.busy}>{t('Undo')}</button>
+          <Button size="sm" onClick={p.onUndo} aria-busy={p.busy}>{t('Undo')}</Button>
         )}
       </div>
     )
@@ -141,8 +141,7 @@ export function ChangeSetReview(p: ChangeSetReviewProps) {
         <span className="text-meta text-muted" data-assistant-selected>{t('{checked} of {count} selected', { checked, count: review.items.length })}</span>
         <span className="ms-auto flex items-center gap-1">
           {p.shapes && (
-            <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)} data-before-after-switch
-              className={`ui-btn ui-btn--sm ${compare ? 'ui-btn--secondary' : 'ui-btn--ghost text-muted'}`}>{t('Before and after')}</button>
+            <Button variant={compare ? 'secondary' : 'ghost'} size="sm" className={compare ? undefined : 'text-muted'} aria-pressed={compare} onClick={() => setCompare(!compare)} data-before-after-switch>{t('Before and after')}</Button>
           )}
           {shape !== 'list' && !compare && (
             <SegmentedControl label={t('Show the proposal as')} value={shown} onChange={(v) => setAsList(v === 'list')}
@@ -166,11 +165,10 @@ export function ChangeSetReview(p: ChangeSetReviewProps) {
         </Suspense>
       )}
       <div className="flex flex-wrap items-center gap-2 border-t border-default px-3 py-2">
-        <button type="button" className="ui-btn ui-btn--primary ui-btn--sm gap-1" onClick={p.onApply} disabled={checked === 0} aria-busy={p.busy} data-assistant-apply>
-          <Icon name="check" size="sm" />
+        <Button variant="primary" size="sm" icon="check" className="gap-1" onClick={p.onApply} disabled={checked === 0} aria-busy={p.busy} data-assistant-apply>
           {t('{n, plural, one {Apply # change} other {Apply # changes}}', { n: checked })}
-        </button>
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={p.onDiscard}>{t('Discard')}</button>
+        </Button>
+        <Button size="sm" onClick={p.onDiscard}>{t('Discard')}</Button>
         <span className="ms-auto text-meta text-faint">{t.rich('{enter} applies, {esc} discards. Each change shows in its task’s history.', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}</span>
       </div>
     </div>
