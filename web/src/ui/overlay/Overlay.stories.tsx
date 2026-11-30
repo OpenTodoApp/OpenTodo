@@ -94,6 +94,22 @@ function BottomDemo() {
   )
 }
 
+/** placement="side" (Help, the assistant): a full-height sheet at the end edge from 640 px, full screen below; the body scrolls above `footer`. */
+function SideDemo() {
+  const [open, setOpen] = useState(true)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open side sheet</Button>
+      {open && (
+        <Dialog title="Assistant" placement="side" size="md" onClose={() => setOpen(false)} actions={<Button size="sm" variant="ghost">New chat</Button>}
+          footer={<Input aria-label="Message" placeholder="Ask about your tasks" />}>
+          <p className="text-body text-muted">You have three tasks due today.</p>
+        </Dialog>
+      )}
+    </>
+  )
+}
+
 function PopoverDemo() {
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(true)
@@ -126,6 +142,7 @@ export const DialogDangerFooter: StoryObj = { name: 'Dialog/Footer, danger', ren
 // Recorded at 375 and 1280 px like the patterns, so the sheet has its own baselines.
 export const DialogSheet: StoryObj = { name: 'Dialog/Sheet', tags: ['!no-visual'], render: () => <SheetDemo /> }
 export const DialogBottom: StoryObj = { name: 'Dialog/Bottom', tags: ['!no-visual'], render: () => <BottomDemo /> }
+export const DialogSide: StoryObj = { name: 'Dialog/Side', render: () => <SideDemo /> }
 export const PopoverOpen: StoryObj = { render: () => <PopoverDemo /> }
 export const MenuOpen: StoryObj = { render: () => <MenuDemo /> }
 export const Toasts: StoryObj = {
