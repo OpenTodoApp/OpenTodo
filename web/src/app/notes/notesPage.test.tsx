@@ -97,7 +97,7 @@ describe('the list', () => {
     await click(container.querySelector('[data-empty-action]')!)
     await waitFor(async () => (await db.notes.count()) === 1, 'a note')
     const note = (await db.notes.toArray())[0]
-    expect(location.pathname).toBe(`/notes/${note.id}`)
+    await waitFor(() => location.pathname === `/notes/${note.id}`, 'the new note opened')
   })
 
   it('/notes?new=1 creates a note, opens it and drops the parameter', async () => {
@@ -463,8 +463,11 @@ describe('writing from the search field', () => {
     await waitFor(() => rows(container).length === 1, 'one row')
     await type(search(container), 'Shopping')
     await key(search(container), 'Enter')
-    await waitFor(async () => (await db.notes.count()) === 2, 'a new note')
+    // The note is stored before its Undo entry and its toast, and the caret is asked for only
+    // after them, just before the page opens it: wait for that opening, not for the row.
+    await waitFor(() => location.pathname.startsWith('/notes/'), 'the new note opened')
     const created = (await db.notes.toArray()).find((n) => n.title === 'Shopping')!
+    expect(location.pathname).toBe(`/notes/${created.id}`)
     await unmount()
     const shown = await page(created.id)
     await waitFor(() => !!document.activeElement?.closest(`[data-note-page="${created.id}"] .notes-editor`), 'the caret in the body', 10_000)
