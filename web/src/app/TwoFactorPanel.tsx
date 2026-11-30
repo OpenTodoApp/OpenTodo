@@ -77,14 +77,14 @@ export function RecoveryCodesView(p: RecoveryCodesViewProps) {
         {p.codes.map((c) => <li key={c}>{c}</li>)}
       </ol>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--md" onClick={p.onCopy}>{p.copied ? t('Copied') : t('Copy codes')}</button>
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--md" onClick={p.onDownload}>{t('Download as text')}</button>
+        <Button onClick={p.onCopy}>{p.copied ? t('Copied') : t('Copy codes')}</Button>
+        <Button onClick={p.onDownload}>{t('Download as text')}</Button>
       </div>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={p.acknowledged} onChange={(e) => p.onAcknowledge(e.target.checked)} />
         {t('I have saved my recovery codes')}
       </label>
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--md" disabled={!p.acknowledged} onClick={p.onDone}>{t('Done')}</button>
+      <Button variant="primary" disabled={!p.acknowledged} onClick={p.onDone}>{t('Done')}</Button>
     </div>
   )
 }
@@ -145,8 +145,8 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} disabled={p.disabled} aria-label={t('Code from the app')}
           />
         </label>
-        <button className="ui-btn ui-btn--primary ui-btn--md" disabled={p.disabled || p.busy}>{p.busy ? t('Checking…') : t('Turn on')}</button>
-        {p.onCancel && <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={p.onCancel}>{t('Cancel')}</button>}
+        <Button variant="primary" type="submit" disabled={p.disabled || p.busy}>{p.busy ? t('Checking…') : t('Turn on')}</Button>
+        {p.onCancel && <Button variant="ghost" onClick={p.onCancel}>{t('Cancel')}</Button>}
       </form>
       {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
     </div>
@@ -187,8 +187,8 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
       <div className="space-y-2 text-body">
         {error ? <p className="text-danger" role="alert">{error}</p> : <p className="text-muted">{online ? t('Preparing…') : t('Setting up two-factor authentication needs a connection.')}</p>}
         <div className="flex gap-2">
-          {error && <button type="button" className="ui-btn ui-btn--primary ui-btn--md" disabled={!online} onClick={() => void start()}>{t('Try again')}</button>}
-          {onCancel && <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={onCancel}>{t('Cancel')}</button>}
+          {error && <Button variant="primary" disabled={!online} onClick={() => void start()}>{t('Try again')}</Button>}
+          {onCancel && <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>}
         </div>
       </div>
     )
@@ -306,7 +306,7 @@ export function EnrolmentGate({ user, onEnrolled, onLogout }: { user: User; onEn
           </p>
         </div>
         <EnrolmentWizard online={online} onEnrolled={onEnrolled} />
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={onLogout}>{t('Sign out')}</button>
+        <Button variant="ghost" size="sm" className="text-meta" onClick={onLogout}>{t('Sign out')}</Button>
       </div>
     </div>
   )
