@@ -67,8 +67,9 @@ function Demo(args: Args) {
   const [settled, setSettled] = useState(!args.open || args.pending)
   useEffect(() => setOpen(args.open), [args.open])
   // Clicks the item that leads to the chosen state, then stays data-story-pending until it shows.
+  // Keyed on the args, not on `open`: a confirm item closes the menu before its dialog shows.
   useEffect(() => {
-    if (!open || args.pending) return
+    if (!args.open || args.pending) return
     let frame = 0
     const click = CLICKS[args.opens]
     const look = () => {
@@ -78,7 +79,7 @@ function Demo(args: Args) {
     }
     frame = requestAnimationFrame(look)
     return () => cancelAnimationFrame(frame)
-  }, [open, args.opens, args.pending])
+  }, [args.open, args.opens, args.pending])
   return (
     <div className={`flex ${args.align === 'end' ? 'justify-end' : 'justify-start'}`} style={{ minHeight: 480 }}>
       <ActionMenu label="Project actions" groups={groups(args)} align={args.align} open={open} onOpenChange={setOpen} pending={args.pending}
