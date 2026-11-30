@@ -66,15 +66,21 @@ function Demo(args: Args) {
   const [open, setOpen] = useState(args.open)
   const [settled, setSettled] = useState(!args.open || args.pending)
   useEffect(() => setOpen(args.open), [args.open])
-  // Clicks the item that leads to the chosen state, then stays data-story-pending until it shows.
-  // Keyed on the args, not on `open`: a confirm item closes the menu before its dialog shows.
+  // Clicks the item that leads to the chosen state, then stays data-story-pending until it shows
+  // and is still there one frame later (as src/app/stories/pendingUntil.tsx does), so a busy
+  // runner never captures a half-drawn overlay. Keyed on the args, not on `open`: a confirm
+  // item closes the menu before its dialog shows.
   useEffect(() => {
+    setSettled(!args.open || args.pending)
     if (!args.open || args.pending) return
     let frame = 0
+    let seen = false
     const click = CLICKS[args.opens]
     const look = () => {
-      if (click) document.querySelector<HTMLElement>(`[data-action="${click}"]`)?.click()
-      if (document.querySelector(SETTLED[args.opens])) return setSettled(true)
+      const found = !!document.querySelector(SETTLED[args.opens])
+      if (found && seen) return setSettled(true)
+      seen = found
+      if (click && !found) document.querySelector<HTMLElement>(`[data-action="${click}"]`)?.click()
       frame = requestAnimationFrame(look)
     }
     frame = requestAnimationFrame(look)
@@ -124,5 +130,5 @@ export const Confirm: Story = { args: { opens: 'confirm' } }
 /** Closed: the default trigger. */
 export const Closed: Story = { args: { open: false } }
 
-/** The groups still wait for data: the open menu is held back until they are final. */
-export const Pending: Story = { args: { pending: true } }
+/** The groups still wait for data: the open menu is held back until they are final. It draws what Closed draws, so only the a11y gate checks it. */
+export const Pending: Story = { args: { pending: true }, tags: ['no-visual'] }
