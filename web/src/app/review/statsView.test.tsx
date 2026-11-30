@@ -147,6 +147,22 @@ describe('Statistics dashboard', () => {
     }
   })
 
+  it('In a column of 51 rem or more the five periods stay a radio group in the header\'s own row (tablet-header-room)', async () => {
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 820 })
+    try {
+      await seedWeek()
+      const r = await render(<StatsView />)
+      await waitFor(() => tile(r.container, 'done') === '3')
+      const group = r.container.querySelector('[data-page-secondary] [role="radiogroup"]')!
+      expect(group.getAttribute('aria-label')).toBe('Period')
+      expect(group.querySelectorAll('[role="radio"]')).toHaveLength(5)
+      await r.unmount()
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
+    }
+  })
+
   it('Stored period no longer offered: "last 4 weeks" opens on this week and nothing is written', async () => {
     localStorage.setItem('ot.stats.period', '4-weeks')
     const r = await render(<StatsView />)

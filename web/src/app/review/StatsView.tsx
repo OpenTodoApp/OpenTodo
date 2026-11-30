@@ -33,17 +33,17 @@ function writePeriod(p: DashboardPeriod): void {
 }
 
 /**
+ * The column the five periods need side by side, each label whole: French, the longest
+ * locale, fits from 51 rem with the page's padding, at any text size (the limit scales with rem).
+ */
+const PERIOD_ROW_REM = 51
+
+/**
  * The period chooser: a radio group with roving focus; the arrow keys change the period.
  * Below 768 px it is one button with the period's name that opens the five as a menu
  * (phone-stats-period), as the calendar's views are, so it shares its row with the page's menu.
  * `narrow`: the same button in a column narrower than `PERIOD_ROW_REM` (tablet-header-room).
  */
-/**
- * The column the five periods need side by side, each label whole: French, the longest
- * locale, needs 743 px of row plus the page's 64 px of padding.
- */
-const PERIOD_ROW_REM = 51
-
 export function PeriodChooser({ value, onChange, narrow = false }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void; narrow?: boolean }) {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   if (!desktop || narrow) {
