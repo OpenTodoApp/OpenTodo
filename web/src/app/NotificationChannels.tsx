@@ -92,7 +92,7 @@ function SecretNotice({ secret, onSeen }: { secret: { name: string; value: strin
         <Input aria-label={t('Signing secret')} readOnly value={secret.value} className="font-mono" onFocus={(e) => e.currentTarget.select()} />
         <CopyButton size="sm" icon="copy" text={secret.value} onCopy={(ok) => setFailed(!ok)}>{t('Copy')}</CopyButton>
       </span>
-      {failed && <span className="mt-2 block text-meta" role="status" data-secret-copy-failed>{t('Copying is blocked here; select the text above and copy it.')}</span>}
+      <span className="mt-2 block text-meta empty:hidden" role="status" data-secret-copy-failed>{failed ? t('Copying is blocked here; select the text above and copy it.') : ''}</span>
     </Notice>
   )
 }

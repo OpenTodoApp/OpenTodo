@@ -22,7 +22,7 @@ export interface CopyState {
   failed: boolean
   /** The `target` of the last copy, for one state shared by several buttons. */
   target: string | null
-  /** Back to the start (a new link replaced the one copied), dropping a copy in flight. Touches only refs and state, so it may run while rendering. */
+  /** Back to the start (a new link replaced the one copied), dropping a copy in flight. It bumps a ref and clears the timer, so call it from an event or an effect, not while rendering. */
   reset: () => void
 }
 

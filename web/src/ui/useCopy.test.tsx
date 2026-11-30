@@ -109,6 +109,18 @@ describe('useCopy', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('ends on the latest copy when an earlier one settles after it', async () => {
+    let settleA!: () => void
+    clipboard.mockImplementationOnce(() => new Promise<void>((ok) => { settleA = ok }))
+    await render(<Probe />)
+    let a!: Promise<boolean>
+    act(() => { a = state.copy('link A', 'A') })
+    await act(async () => { await state.copy('link B', 'B') })
+    expect([state.copied, state.target]).toEqual([true, 'B'])
+    await act(async () => { settleA(); await a })
+    expect([state.copied, state.target]).toEqual([true, 'B'])
+  })
+
   it('keeps copy and reset the same functions across renders', async () => {
     const r = await render(<Probe />)
     const { copy, reset } = state

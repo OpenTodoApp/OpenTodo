@@ -127,10 +127,13 @@ describe('delivery channels', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn(async () => { throw new Error('denied') }) } })
     Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false })
     const r = await render(<ChannelsView {...view({ secret: { name: 'Webhook', value: 'whsec_shown_once' } })} />)
-    expect(r.container.querySelector('[data-secret-copy-failed]')).toBeNull()
+    // The live region is there from the start, empty, so the hint is announced when it appears.
+    const hint = r.container.querySelector('[data-secret-copy-failed]')!
+    expect(hint.getAttribute('role')).toBe('status')
+    expect(hint.textContent).toBe('')
     await click([...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Copy')!)
-    await waitFor(() => !!r.container.querySelector('[data-secret-copy-failed]'), 'the manual-copy hint')
-    expect(r.container.querySelector('[data-secret-copy-failed]')!.textContent).toContain('select the text above')
+    await waitFor(() => hint.textContent?.includes('select the text above') ?? false, 'the manual-copy hint')
+    expect(r.container.querySelector('[data-secret-copy-failed]')).toBe(hint)
   })
 
   it('turns the titles switch off and explains it on an encrypted account', async () => {

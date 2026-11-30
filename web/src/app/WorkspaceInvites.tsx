@@ -49,7 +49,7 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
   }
   return (
     <SettingsSection {...cardCopy('workspace-invites')} id="workspace-invites" level={3}>
-      <div className="space-y-3 pb-3" data-invite-form>
+      <div className="flex flex-col gap-3 pb-3" data-invite-form>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('Role')}>
             <Select value={role} disabled={!online} onChange={(e) => setRole(e.target.value as WorkspaceRole)} data-invite-role>
@@ -76,7 +76,8 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
             <CopyButton icon="copy" text={link} onCopy={(ok) => setCopyFailed(!ok)}>{t('Copy')}</CopyButton>
           </div>
         )}
-        {link && copyFailed && <p className="text-meta text-muted" role="status">{t('Could not access the clipboard; select the link and copy it manually.')}</p>}
+        {/* Always mounted, so a screen reader announces the hint when it appears; flex gap skips it while empty. */}
+        <p className="text-meta text-muted empty:hidden" role="status" data-workspace-link-copy-failed>{link && copyFailed ? t('Could not access the clipboard; select the link and copy it manually.') : ''}</p>
       </div>
       {invites.map((inv) => (
         <SettingRow key={inv.id} label={inv.email ?? t('Anyone with the link')}

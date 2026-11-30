@@ -5,9 +5,9 @@
 import 'fake-indexeddb/auto'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cacheAccess } from '../lib/assistants'
 import { db } from '../lib/db'
-import type { SmtpSettings, User } from '../lib/types'
+import type { SmtpSettings, User, Webhook } from '../lib/types'
+import { loadCachedWebhooks } from '../lib/webhooks'
 import { click, flush, render, waitFor } from '../ui/test-utils'
 import { AssistantsPanel } from './AssistantsPanel'
 import { CalendarFeedsPanel } from './CalendarFeedsPanel'
@@ -31,6 +31,16 @@ const panels: [string, ReactNode, string, number][] = [
   ['CalendarFeeds', <CalendarFeedsPanel isOwner />, 'Changing calendar feeds needs a connection', 1],
   ['Assistants', <AssistantsPanel isOwner />, 'Offline: these settings live on the server', 2],
 ]
+const hook: Webhook = {
+  id: 'w1', url: 'https://n8n.example.com/x', events: ['task.completed'], projectId: null,
+  enabled: true, disabledReason: null, consecutiveFailures: 0, createdAt: 1, updatedAt: 1,
+}
+// The browser's connectivity, as useOnline reads it.
+async function setOnline(on: boolean) {
+  Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => on })
+  window.dispatchEvent(new Event(on ? 'online' : 'offline'))
+  await flush()
+}
 const unreachable = () => vi.fn(async (): Promise<Response> => { throw new TypeError('Failed to fetch') })
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
@@ -38,7 +48,10 @@ beforeEach(async () => {
   await db.delete()
   await db.open()
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
+})
 
 describe('server unreachable panels', () => {
   it.each(panels)('%s says the server is unreachable after its first requests', async (_name, ui, text, requests) => {
@@ -147,27 +160,72 @@ describe('the split reads', () => {
     await r.unmount()
   })
 
-  it('Assistants: turning writes on with the access read refused keeps the user switch', async () => {
-    await cacheAccess({ allow_writes: true, owner_allows_writes: false })
-    const fetch = routes({
-      'GET /api/v1/settings/mcp': async () => json(200, { enabled: true, writes_enabled: false, endpoint: 'https://x/mcp' }),
-      'GET /api/v1/me/agent-access': async () => json(500, { error: { code: 'access_broke', message: 'access broke' } }),
-      'PUT /api/v1/settings/mcp': async () => json(200, { enabled: true, writes_enabled: true, endpoint: 'https://x/mcp' }),
-      'GET /api/v1/settings/mcp/clients': async () => json(200, { clients: [] }),
-    })
-    vi.stubGlobal('fetch', fetch)
+  it('Webhooks: after the list loads again, a later policy refusal shows', async () => {
+    let listAnswer = () => json(403, { error: { code: 'list_refused', message: 'list refused' } })
+    const policy = gated(() => json(500, { error: { code: 'policy_broke', message: 'policy broke' } }))
+    vi.stubGlobal('fetch', routes({
+      'GET /api/v1/webhooks': async () => listAnswer(),
+      'GET /api/v1/settings/webhooks': policy.route,
+      'POST /api/v1/webhooks': async () => json(201, { webhook: hook }),
+    }))
+    const r = await render(<WebhooksPanel isOwner />)
+    await waitFor(() => r.container.textContent?.includes('list refused') ?? false, 'the list refusal')
+    // Creating a webhook reloads the list, which now answers.
+    listAnswer = () => json(200, { webhooks: [hook], events: [] })
+    await click([...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Add webhook')!)
+    const url = document.querySelector<HTMLInputElement>('input[type="url"]')!
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(url, hook.url)
+    url.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Create webhook')!)
+    await waitFor(() => r.container.textContent?.includes(hook.url) ?? false, 'the reloaded list')
+    policy.open()
+    await waitFor(() => r.container.textContent?.includes('policy broke') ?? false, 'the policy refusal')
+    await r.unmount()
+  })
+
+  it('Assistants: after the status loads again, a later access refusal shows', async () => {
+    let statusAnswer = () => json(403, { error: { code: 'status_refused', message: 'status refused' } })
+    let accessAnswer = () => json(200, { allow_writes: false, owner_allows_writes: false })
+    vi.stubGlobal('fetch', routes({
+      'GET /api/v1/settings/mcp': async () => statusAnswer(),
+      'GET /api/v1/me/agent-access': async () => accessAnswer(),
+      'GET /api/v1/settings/mcp/clients': async () => json(200, { clients: [], redirect_uris: [], authorize_url: '' }),
+    }))
     const r = await render(<AssistantsPanel isOwner />)
-    const named = (name: string) => [...r.container.querySelectorAll('label')].find((l) => l.textContent === name)?.querySelector<HTMLButtonElement>('[role="switch"]')
-    const writes = () => named('AI assistants may make changes')
-    const mine = () => named('Allow AI assistants to make changes to my tasks')
-    await waitFor(() => !!writes() && r.container.textContent?.includes('access broke') === true, 'the owner switches and the refusal')
-    await waitFor(() => mine()?.getAttribute('aria-checked') === 'true', 'the kept access')
-    await click(writes()!)
-    await waitFor(() => writes()?.getAttribute('aria-checked') === 'true', 'writes on')
-    expect(fetch.mock.calls.some(([url, init]) => url === '/api/v1/settings/mcp' && init?.method === 'PUT')).toBe(true)
-    // The user's own switch is the kept access, now with the owner's new answer, not blank.
-    expect(mine()?.getAttribute('aria-checked')).toBe('true')
-    expect(mine()?.disabled).toBe(false)
+    await waitFor(() => r.container.textContent?.includes('Only the server owner can change') ?? false, 'the status refusal')
+    // Back online, both are read again: the status answers and the access is refused.
+    statusAnswer = () => json(200, { enabled: true, writes_enabled: false, endpoint: 'https://x/mcp' })
+    accessAnswer = () => json(500, { error: { code: 'access_broke', message: 'access broke' } })
+    await setOnline(false)
+    await setOnline(true)
+    await waitFor(() => r.container.textContent?.includes('access broke') ?? false, 'the access refusal')
+    await r.unmount()
+  })
+
+  it('Webhooks: a read left behind does not write the offline cache', async () => {
+    const list = gated(() => json(200, { webhooks: [hook], events: [] }))
+    vi.stubGlobal('fetch', routes({ 'GET /api/v1/webhooks': list.route }))
+    const r = await render(<WebhooksPanel isOwner={false} />)
+    // Offline before the list answers: that read is aborted, and its late answer is dropped.
+    await setOnline(false)
+    list.open()
+    await waitFor(list.used, 'the answer read')
+    await flush()
+    expect(await loadCachedWebhooks()).toBeNull()
+    await r.unmount()
+  })
+
+  it('Webhooks: a refusal left behind does not show', async () => {
+    const list = gated(() => json(403, { error: { code: 'list_refused', message: 'list refused' } }))
+    vi.stubGlobal('fetch', routes({ 'GET /api/v1/webhooks': list.route }))
+    const r = await render(<WebhooksPanel isOwner={false} />)
+    await setOnline(false)
+    list.open()
+    await waitFor(list.used, 'the answer read')
+    await flush()
+    expect(r.container.textContent).not.toContain('list refused')
     await r.unmount()
   })
 })
+

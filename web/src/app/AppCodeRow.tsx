@@ -33,6 +33,8 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
   const version = record.current?.version
   const differs = !!version && !!serverVersion && compareVersions(serverVersion, '0.0.0') > 0 && compareVersions(version, serverVersion) !== 0
   const signed = record.mode === 'signed' && !!record.signer
+  const line = diagnosticsLine(record)
+  const [copyFailed, setCopyFailed] = useState(false)
   const description = (
     <>
       {signed
@@ -40,11 +42,11 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         : t('Updates are not signature-checked.')}
       {version && <> · {t('Version {version}', { version })}</>}
       {differs && <> · {t('This server runs {version}', { version: serverVersion })}</>}
+      {copyFailed && <code className="mt-1 block select-all break-all font-mono text-default" data-app-code-line>{line}</code>}
+      <span role="status" className="mt-1 block empty:hidden" data-app-code-copy-failed>{copyFailed ? t('Copying is blocked here; select the text above and copy it.') : ''}</span>
     </>
   )
   const check = record.lastCheck
-  const line = diagnosticsLine(record)
-  const [copyFailed, setCopyFailed] = useState(false)
   return (
     <>
       <SettingRow id="about-app-code" label={t('App code')} status={<Badge hue={signed ? 'green' : 'slate'}>{status(record, official)}</Badge>} description={description}
@@ -58,12 +60,6 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
             <CopyButton size="sm" text={line} copiedLabel={t('Copied.')} onCopy={(ok) => setCopyFailed(!ok)} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
           </>
         } />
-      {copyFailed && (
-        <div className="space-y-1" role="status" data-app-code-copy-failed>
-          <code className="block select-all break-all font-mono text-meta text-default">{line}</code>
-          <p className="text-meta text-muted">{t('Copying is blocked here; select the text above and copy it.')}</p>
-        </div>
-      )}
       {check && !check.passed && (
         <Notice tone="warning" action={
           <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => navigate({ view: 'help', page: SIGNED_UPDATES_PAGE })} data-app-code-help>{t(WHAT_TO_DO)}</button>

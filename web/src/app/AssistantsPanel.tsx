@@ -269,10 +269,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         const s = await api.setMcpWrites(enabled)
         statusRead.setData(s)
         void cacheStatus(s)
-        accessRead.setData((a) => {
-          const cur = a ?? cached.access
-          return cur ? { ...cur, owner_allows_writes: !!s.writes_enabled } : null
-        })
+        accessRead.setData((a) => a && { ...a, owner_allows_writes: !!s.writes_enabled })
       })}
       onToggleAccess={(allow) => void run(async () => {
         const a = await api.setAgentAccess(allow)
