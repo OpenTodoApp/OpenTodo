@@ -5,16 +5,12 @@ Defines demo mode: a public instance with shared demo accounts, realistic data w
 
 ## Requirements
 
-### Requirement: Demo accounts
-With demo mode on, the server SHALL keep a hidden owner whose random password is never stored or shown, created on an empty data directory. There SHALL be no shared demo account and no published password: every visitor works in a sandbox account of their own. On the first start of this version an existing shared demo account and its collaborator SHALL be deleted. Startup SHALL be idempotent.
+### Requirement: Hidden owner and sandbox accounts
+With demo mode on, the server SHALL keep a hidden owner whose random password is never stored or shown, created on an empty data directory. There SHALL be no shared demo account and no published password: every visitor works in a sandbox account of their own. Startup SHALL be idempotent.
 
 #### Scenario: First start
 - **WHEN** a server with demo mode on starts on an empty data directory
 - **THEN** only the hidden owner exists and no account can be signed into with a password
-
-#### Scenario: Upgrade from a shared demo account
-- **WHEN** a demo instance with the shared demo account starts this version
-- **THEN** the shared account, its collaborator and their data are deleted
 
 #### Scenario: Restart
 - **WHEN** the server restarts with demo mode on
