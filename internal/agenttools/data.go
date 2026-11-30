@@ -270,12 +270,14 @@ func (snap *snapshot) projectName(pid string) string {
 
 // str reads a string field. An end-to-end encrypted value (OpenSpec `e2ee`)
 // reads as e2ee.Placeholder: the server holds no key, and an assistant must
-// never be handed "enc:v1:…" as if it were a title.
+// never be handed "enc:v1:…" as if it were a title. It stays private: an
+// encryption-aware display helper.
 func str(e opsync.Entity, field string) string {
 	return e2ee.Display(rawStr(e, field))
 }
 
-// rawStr reads a string field as stored (ciphertext included).
+// rawStr reads a string field as stored (ciphertext included). It stays for
+// the encryption sites (str, ciphertext checks); elsewhere use Entity.String.
 func rawStr(e opsync.Entity, field string) string {
 	var v string
 	if raw, ok := e[field]; ok {

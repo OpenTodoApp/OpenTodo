@@ -617,6 +617,7 @@ func (l *Loop) finalise(ctx context.Context, userID string, draft agenttools.Cha
 	return out, nil
 }
 
+// rawString stays for the memory text ciphertext check; elsewhere use opsync.StringOf.
 func rawString(v json.RawMessage) string {
 	var s string
 	if json.Unmarshal(v, &s) != nil {

@@ -476,4 +476,5 @@ func (r *Registry) taskReminders(ctx context.Context, uid, taskID string) ([]rem
 }
 
 // isTrue reads a stored boolean field; absent, null or anything else is false.
+// It stays: only the exact literal true counts, unlike opsync.BoolOf.
 func isTrue(v json.RawMessage) bool { return string(v) == "true" }

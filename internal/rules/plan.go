@@ -56,6 +56,9 @@ func raw(v any) json.RawMessage {
 
 var nullJSON = json.RawMessage("null")
 
+// strOf stays for the encryption site in after (e2ee.Display of a title) and
+// the sweep sort, whose one-line form gofmt keeps only this short; elsewhere
+// use opsync.StringOf.
 func strOf(r json.RawMessage) string {
 	var s string
 	_ = json.Unmarshal(r, &s)

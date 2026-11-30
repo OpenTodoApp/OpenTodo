@@ -169,9 +169,7 @@ func (e *Engine) sweep(ctx context.Context, w *world, r *rule, ev Event) {
 			due = append(due, t)
 		}
 	}
-	slices.SortFunc(due, func(a, b map[string]json.RawMessage) int {
-		return strings.Compare(opsync.StringOf(a["id"]), opsync.StringOf(b["id"]))
-	})
+	slices.SortFunc(due, func(a, b map[string]json.RawMessage) int { return strings.Compare(strOf(a["id"]), strOf(b["id"])) })
 	left := 0
 	if len(due) > PerRun {
 		left = len(due) - PerRun

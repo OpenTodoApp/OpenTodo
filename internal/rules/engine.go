@@ -135,6 +135,8 @@ type rule struct {
 	WorkspaceID string
 }
 
+// str stays for the encryption sites (e2ee.Display of titles and names);
+// elsewhere use Entity.String.
 func str(e opsync.Entity, f string) string {
 	var s string
 	_ = json.Unmarshal(e[f], &s)
@@ -142,7 +144,7 @@ func str(e opsync.Entity, f string) string {
 }
 
 // isTrue reports whether field f is stored as exactly the JSON literal true;
-// unlike Entity.Bool, a padded " true" reads as false.
+// unlike Entity.Bool, a padded " true" reads as false. It stays: a literal reading.
 func isTrue(e opsync.Entity, f string) bool { return string(e[f]) == "true" }
 
 // loadRules decodes a user's live rules; a rule this server cannot read (made

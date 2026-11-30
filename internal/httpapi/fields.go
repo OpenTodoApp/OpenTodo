@@ -192,6 +192,7 @@ func (s *Server) checkTaskFields(ctx context.Context, uid string, body map[strin
 	return "", nil
 }
 
+// rawStr is a field as display text; it stays private: an encryption-aware display helper.
 func rawStr(e opsync.Entity, field string) string {
 	var v string
 	_ = json.Unmarshal(e[field], &v)

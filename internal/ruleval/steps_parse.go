@@ -272,6 +272,7 @@ func (p *stepParser) step(raw json.RawMessage, depth int) (Step, error) {
 
 // isNullIgnoringSpace reports whether raw is JSON null with any surrounding
 // space; unlike opsync.IsNull, an empty value is not null (callers check len).
+// It stays: ruleval sits below sync and cannot import it.
 func isNullIgnoringSpace(raw json.RawMessage) bool { return string(bytes.TrimSpace(raw)) == "null" }
 
 func (p *stepParser) inputs(k *StepKind, id string, raw json.RawMessage) (map[string]Arg, error) {

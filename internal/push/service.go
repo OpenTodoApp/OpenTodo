@@ -589,6 +589,7 @@ func pushedDue(raw json.RawMessage) json.RawMessage {
 	return raw
 }
 
+// jsonString stays for the title ciphertext checks; elsewhere use opsync.StringOf.
 func jsonString(raw json.RawMessage) string {
 	var v string
 	_ = json.Unmarshal(raw, &v)
