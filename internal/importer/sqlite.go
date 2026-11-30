@@ -101,20 +101,8 @@ func openSQLiteCopy(data, wal []byte, opts Options, app string) (*sqliteCopy, er
 
 // tables lists the database's table names.
 func (c *sqliteCopy) tables() (map[string]bool, error) {
-	have := map[string]bool{}
-	rows, err := c.conn.QueryContext(c.ctx, "SELECT name FROM sqlite_master WHERE type = 'table'")
+	have, err := store.StringSet(c.ctx, c.conn, "SELECT name FROM sqlite_master WHERE type = 'table'")
 	if err != nil {
-		return nil, &FileError{fmt.Sprintf("cannot read the database: %v", err)}
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var n string
-		if err := rows.Scan(&n); err != nil {
-			return nil, &FileError{fmt.Sprintf("cannot read the database: %v", err)}
-		}
-		have[n] = true
-	}
-	if err := rows.Err(); err != nil {
 		return nil, &FileError{fmt.Sprintf("cannot read the database: %v", err)}
 	}
 	return have, nil
