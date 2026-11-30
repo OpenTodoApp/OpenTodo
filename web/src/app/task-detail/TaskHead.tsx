@@ -4,7 +4,7 @@
 // viewer's note.
 import type { Project } from '../../lib/types'
 import { t } from '../../lib/i18n'
-import { Icon, Tooltip } from '../../ui'
+import { Button, Icon, Tooltip } from '../../ui'
 import { TitleField } from '../TitleField'
 import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
@@ -49,9 +49,9 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
       {m.copied && <span role="status" className="text-meta text-muted">{t('Link copied')}</span>}
       {m.pageStatus && (
         <Tooltip label={t('This task has a page anyone with its link can open')}>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm shrink-0 gap-1 text-meta" onClick={() => m.setPageDialog(true)} data-page-marker>
+          <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-meta" onClick={() => m.setPageDialog(true)} data-page-marker>
             <Icon name="globe" size="xs" />{t('Published')}
-          </button>
+          </Button>
         </Tooltip>
       )}
     </>

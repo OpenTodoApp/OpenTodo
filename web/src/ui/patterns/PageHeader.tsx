@@ -15,7 +15,7 @@ import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, 
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { IconButton, LinkButton } from '../Button'
+import { Button, IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
@@ -131,10 +131,9 @@ function SidebarToggleButton() {
   const label = toggle.collapsed ? t('Show sidebar') : t('Hide sidebar')
   return (
     <Tooltip label={label} shortcut={toggle.shortcut}>
-      <button type="button" aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}
-        className={`ui-btn ui-btn--ghost ui-btn--sm touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`}>
+      <Button variant="ghost" size="sm" className={`touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`} aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}>
         <Icon name={toggle.collapsed ? 'panel-left-open' : 'panel-left-close'} />
-      </button>
+      </Button>
     </Tooltip>
   )
 }
