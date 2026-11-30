@@ -41,6 +41,13 @@ export async function serveStatic(root) {
  */
 export const storyPath = (id, globals) => `/iframe.html?id=${id}&viewMode=story&globals=${globals};a11y.manual:!true`
 
+/**
+ * The stories with visual checks: every story but those tagged `no-visual` (for example
+ * every accent theme, OpenSpec theming), which the a11y gate checks alone. visual.spec.ts
+ * captures these and baselines.mjs prunes the baselines of any other.
+ */
+export const visualStoryIds = (entries) => Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id)
+
 /** Story entries from the workbench index (docs pages are skipped). */
 export async function storyIds(root) {
   const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'))

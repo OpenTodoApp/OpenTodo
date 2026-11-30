@@ -49,6 +49,10 @@ async function check(id, theme) {
     shown = await page.waitForFunction(() => document.querySelector('#storybook-root')?.childElementCount > 0, null, { timeout: attempt === 1 ? 15000 : 45000 }).then(() => true, () => false)
   }
   if (!shown) { failures.push(`${id} [${theme}]: the story rendered nothing in 15 s, then in 45 s`); await page.close(); return }
+  // A story that scripts its state after mounting (opens a menu, focuses a row) marks itself
+  // data-story-pending until that state is in place; measure that state, as visual.spec.ts does.
+  const settled = await page.waitForFunction(() => !document.querySelector('[data-story-pending]'), null, { timeout: 5000 }).then(() => true, () => false)
+  if (!settled) { failures.push(`${id} [${theme}]: the story stayed data-story-pending for 5 s`); await page.close(); return }
   // A story that changes a control's colour once its data arrives (the review's
   // "Finish review" turns primary when every step is done) is mid-transition for
   // 120 ms; axe would then measure a blended background and report a contrast

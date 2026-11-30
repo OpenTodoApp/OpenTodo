@@ -11,17 +11,19 @@
 //                    (new or rewritten by Playwright) into dir, default web/src/ui/__screenshots__
 //   prune [--dry-run] remove the PNGs of web/.ui-baselines and web/src/ui/__screenshots__
 //                    whose story is gone from the workbench build (web/storybook-static,
-//                    or STORYBOOK_DIR) or no longer has visual checks; --dry-run only lists them
+//                    or STORYBOOK_DIR) or no longer has visual checks; --dry-run only lists them.
+//                    Build the workbench on this branch first (cd web && npm run build-storybook)
 //   commit           prune web/.ui-baselines when a workbench build is present, then write
-//                    it as a parentless commit and print its id
+//                    it as a parentless commit and print its id (fails rather than print nothing)
 //
 // UI_BASELINES_REPO overrides the repository fetched from (a URL or a remote name).
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { visualStoryIds } from './serve.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const TREE = join(root, 'web/src/ui/__screenshots__')
@@ -43,23 +45,31 @@ export const storyOf = (file) => file.match(/^(.+)--(light|dark)-\d+\.png$/)?.[1
 // Baselines with no story to compare them with: the story was renamed or removed, or
 // tagged `no-visual`. A name visual.spec.ts would not write is an orphan too.
 export function orphans(files, entries) {
-  const visual = new Set(Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id))
+  const visual = new Set(visualStoryIds(entries))
   return files.filter((f) => !visual.has(storyOf(f)))
 }
 
-function prune(dryRun = false, dirs = [WORK, TREE]) {
-  const entries = JSON.parse(readFileSync(INDEX, 'utf8')).entries
-  for (const dir of dirs) {
-    const files = pngs(dir)
-    const gone = orphans(files, entries)
-    // A build that lost most of its stories is a broken build, not a mass rename.
-    if (gone.length > files.length / 2) throw new Error(`ui-baselines: ${gone.length} of ${files.length} baselines in ${dir} have no story; is ${INDEX} a full build?`)
+// Lists every folder's orphans first, then removes them (unless dryRun), so a refused
+// prune removes nothing. A build that lost most of its stories is a broken build, not a
+// mass rename: more than half of web/.ui-baselines orphaned is refused. The guard reads
+// only that full set; a few PNGs in web/src/ui/__screenshots__ may all be renamed ones.
+export function prune(dryRun = false, dirs = [WORK, TREE], index = INDEX, work = WORK) {
+  if (!existsSync(index)) throw new Error(`ui-baselines: no workbench build at ${index}; build it on this branch first (cd web && npm run build-storybook)`)
+  const built = statSync(index).mtimeMs / 1000
+  const head = Number(tryGit(['log', '-1', '--format=%ct', 'HEAD']) ?? 0)
+  if (built < head) console.error(`ui-baselines: warning: ${index} is older than this branch's last commit; rebuild the workbench if stories changed since`)
+  const entries = JSON.parse(readFileSync(index, 'utf8')).entries
+  const plan = dirs.map((dir) => { const files = pngs(dir); return { dir, files, gone: orphans(files, entries) } })
+  const full = plan.find((p) => p.dir === work && p.files.length)
+  if (full && full.gone.length > full.files.length / 2) throw new Error(`ui-baselines: ${full.gone.length} of ${full.files.length} baselines in ${full.dir} have no story; is ${index} a full build of this branch? Nothing removed`)
+  for (const { dir, files, gone } of plan) {
     for (const f of gone) {
       console.error(`${dryRun ? 'orphan' : 'pruned'}: ${f}`)
       if (!dryRun) rmSync(join(dir, f))
     }
     if (files.length) console.error(`ui-baselines: ${gone.length} of ${files.length} baselines in ${dir} have no story${dryRun ? ' (dry run, nothing removed)' : ', removed'}`)
   }
+  return plan.map(({ dir, gone }) => ({ dir, gone }))
 }
 
 // Extract `ref:path` (path '' = the whole tree) into dir; true when it held any PNG.
@@ -124,17 +134,33 @@ function commit() {
   const ids = git(['hash-object', '-w', '--stdin-paths'], { input: files.map((f) => join(WORK, f)).join('\n') }).trim().split('\n')
   const tree = git(['mktree'], { input: files.map((f, i) => `100644 blob ${ids[i]}\t${f}\n`).join('') }).trim()
   const id = git(['commit-tree', tree, '-m', `UI baselines (${files.length} images)`]).trim()
+  // The workflows push `$(… commit):refs/heads/ui-baselines`; an empty id would delete the branch.
+  if (!/^[0-9a-f]{40,64}$/.test(id)) throw new Error(`ui-baselines: git commit-tree gave no commit id (${JSON.stringify(id)})`)
   console.log(id)
 }
 
-const [cmd, arg] = process.argv.slice(2)
-if (process.argv[1] !== fileURLToPath(import.meta.url)) {
-  // Imported (by scripts/ui-check.test.mjs): no command.
-} else if (cmd === 'fetch') fetch()
-else if (cmd === 'collect') collect(arg ? resolve(arg) : undefined)
-else if (cmd === 'prune') prune(arg === '--dry-run')
-else if (cmd === 'commit') commit()
-else {
-  console.error('usage: node scripts/ui-check/baselines.mjs fetch | collect [dir] | prune [--dry-run] | commit')
-  process.exit(2)
+const USAGE = 'usage: node scripts/ui-check/baselines.mjs fetch | collect [dir] | prune [--dry-run] | commit\n' +
+  '(prune, and the pruning in commit, read web/storybook-static: build the workbench on this branch first)'
+// Run as a command, also through a symlink; imported (by scripts/ui-check.test.mjs), nothing runs.
+const real = (p) => { try { return realpathSync(p) } catch { return null } }
+const direct = process.argv[1] !== undefined && real(process.argv[1]) === real(fileURLToPath(import.meta.url))
+if (direct) {
+  const [cmd, ...args] = process.argv.slice(2)
+  const ok = (cmd === 'fetch' || cmd === 'commit') ? args.length === 0
+    : cmd === 'collect' ? args.length <= 1 && !args[0]?.startsWith('-')
+    : cmd === 'prune' ? args.length === 0 || (args.length === 1 && args[0] === '--dry-run')
+    : false
+  if (!ok) {
+    console.error(USAGE)
+    process.exit(2)
+  }
+  try {
+    if (cmd === 'fetch') fetch()
+    else if (cmd === 'collect') collect(args[0] ? resolve(args[0]) : undefined)
+    else if (cmd === 'prune') prune(args[0] === '--dry-run')
+    else commit()
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  }
 }

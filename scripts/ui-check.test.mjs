@@ -164,3 +164,56 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
     assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /iframe\.html/, `${f}: open stories through storyPath (serve.mjs)`)
   }
 })
+
+test('prune lists every orphan in a dry run, removes them otherwise, and refuses a build that lost most stories without removing any', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readdirSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { prune } = await import('./ui-check/baselines.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'prune-test-'))
+  const work = join(dir, 'work'), tree = join(dir, 'tree'), index = join(dir, 'index.json')
+  mkdirSync(work); mkdirSync(tree)
+  const put = (d, ...ids) => { for (const id of ids) for (const t of ['light', 'dark']) writeFileSync(join(d, `${id}--${t}-1280.png`), '') }
+  const story = (...ids) => writeFileSync(index, JSON.stringify({ entries: Object.fromEntries(ids.map((id) => [id, { id, type: 'story' }])) }))
+  const silence = console.error; console.error = () => {}
+  try {
+    put(work, 'a--one', 'a--two', 'a--three', 'a--gone')
+    put(tree, 'a--renamed')
+    story('a--one', 'a--two', 'a--three')
+    // Every PNG of the small folder is an orphan: only web/.ui-baselines trips the guard.
+    let plan = prune(true, [work, tree], index, work)
+    assert.deepEqual(plan.map((p) => p.gone.length), [2, 2])
+    assert.equal(readdirSync(work).length + readdirSync(tree).length, 10, 'a dry run removes nothing')
+    // Two of eight stories left: refused, and nothing is removed from any folder.
+    story('a--one')
+    assert.throws(() => prune(false, [tree, work], index, work), /6 of 8 baselines .* Nothing removed/)
+    assert.equal(readdirSync(work).length + readdirSync(tree).length, 10, 'a refused prune removes nothing')
+    story('a--one', 'a--two', 'a--three')
+    plan = prune(false, [work, tree], index, work)
+    assert.deepEqual(readdirSync(work).sort(), ['a--one', 'a--three', 'a--two'].flatMap((id) => [`${id}--dark-1280.png`, `${id}--light-1280.png`]).sort())
+    assert.deepEqual(readdirSync(tree), [])
+  } finally {
+    console.error = silence
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('baselines.mjs runs through a symlink and refuses unknown arguments', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtempSync, symlinkSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const script = fileURLToPath(new URL('./ui-check/baselines.mjs', import.meta.url))
+  const dir = mkdtempSync(join(tmpdir(), 'baselines-link-'))
+  try {
+    symlinkSync(script, join(dir, 'baselines.mjs'))
+    for (const args of [['prune', '--dryrun'], ['prune', '-n'], ['prune', '--dry-run', 'x'], ['commit', 'x'], ['collect', '-x'], ['nope'], []]) {
+      const r = spawnSync(process.execPath, [join(dir, 'baselines.mjs'), ...args], { encoding: 'utf8' })
+      assert.equal(r.status, 2, `${args.join(' ')}: ${r.stderr}`)
+      assert.match(r.stderr, /usage: .*\n.*build the workbench on this branch first/)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
