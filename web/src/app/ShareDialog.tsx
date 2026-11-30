@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Button, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd } from '../ui'
+import { Button, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -118,7 +118,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {!locked && (myRole === 'owner' || myRole === 'admin') && <PublicLinksSection projectId={project.id} focus={section === 'public'} onChange={onPublicLinks} />}
         <AgentAccessRow projectId={project.id} projectName={project.name} canChange={!locked && (myRole === 'owner' || myRole === 'admin')} />
         {locked && <p className="mb-3 text-body text-muted" data-testid="demo-share-note">{t('Sharing changes: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</p>}
-        {error && <p role="alert" className="mb-3 text-body text-danger">{error}</p>}
+        {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
         <ul aria-label={t('Members')} className="space-y-1">
           {members.map((m) => {
             const self = m.userId === userId

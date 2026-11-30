@@ -16,7 +16,7 @@ import { memberName, roleOf, useMe } from '../../lib/sharing'
 import type { Attachment, Comment, ProjectRole, Task } from '../../lib/types'
 import { mentionChipsOf, useMentionTargets } from '../useMentionTargets'
 import { PersonAvatar } from '../PersonAvatar'
-import { Button, Icon, IconButton, Menu, MenuItem } from '../../ui'
+import { Button, ErrorText, Icon, IconButton, Menu, MenuItem } from '../../ui'
 import { ConfirmDialog } from '../../ui'
 import { useTaskPublished } from './taskPageStatus'
 import { Markdown } from '../Markdown'
@@ -265,7 +265,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
           ))}
         </ol>
       )}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {composerHost ? createPortal(composer, composerHost) : composer}
       {deleting && (
         <ConfirmDialog title={t('Delete this comment?')} confirmLabel={t('Delete comment')}

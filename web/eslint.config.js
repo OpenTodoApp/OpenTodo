@@ -10,6 +10,7 @@ import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
+import noRawErrorText from './eslint/no-raw-error-text.js'
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -107,11 +108,17 @@ export default [
     // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
     // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
     // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
-    // elements with the classes are the next step, area by area.
+    // elements with the classes are the next step, area by area. An inline error is an
+    // <ErrorText>, never a <p role="alert" className="… text-danger">.
     files: ['src/**/*.tsx'],
     ignores: ['src/ui/**', 'src/phone/**'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }] },
+    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-error-text': noRawErrorText } } },
+    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }], 'kit/no-raw-error-text': 'error' },
+  },
+  {
+    // Still hand-written while their own pull requests are open.
+    files: ['src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx', 'src/app/EncryptionPanel.tsx'],
+    rules: { 'kit/no-raw-error-text': 'off' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown

@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { BrandMark, Skeleton } from '../../ui'
+import { BrandMark, ErrorText, Skeleton } from '../../ui'
 import type { AssistantSkill } from '../../lib/assistantSkills'
 import { AssistantWelcome } from './AssistantWelcome'
 import type { Review } from '../../lib/assistant'
@@ -143,7 +143,7 @@ export function AssistantPanelBody(p: PanelViewProps) {
           )}
         </>
       )}
-      {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       <div className="sr-only" aria-live="polite" data-assistant-live>{p.announce}</div>
       <div className="sr-only" aria-live="polite" data-assistant-status>{p.statusAnnounce}</div>
     </div>

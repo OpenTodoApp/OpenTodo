@@ -10,7 +10,7 @@ import { useOnline } from '../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import type { StorageStatus } from '../lib/types'
 import { useLoaded } from '../lib/useLoaded'
-import { Notice } from '../ui'
+import { ErrorText, Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 
@@ -26,7 +26,7 @@ export function DatabaseStorageView({ status, offline, error }: DatabaseStorageV
   return (
     <SettingsSection {...cardCopy('database-storage')} testId="database-storage">
       {offline && <div className="py-3"><Notice>{noticeCopy('database-storage', 'offline')}</Notice></div>}
-      {!offline && error && <p className="py-3 text-meta text-danger" role="alert">{error}</p>}
+      {!offline && error && <ErrorText className="py-3">{error}</ErrorText>}
       {!offline && status && (
         <>
           <SettingRow {...rowCopy('database-storage', 'size')}

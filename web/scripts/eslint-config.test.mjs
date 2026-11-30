@@ -181,4 +181,23 @@ export function A() {
       expect(await lint(anchor, 'src/phone/Fixture.tsx')).toEqual([])
     })
   })
+
+  // wave 2 §11: an inline error is an <ErrorText>.
+  describe('the kit draws inline errors', () => {
+    it('refuses a <p> or <span role="alert"> in text-danger in a screen', async () => {
+      const code = `export function A({ e }: { e: string }) {
+  return <><p role="alert" className="mt-1 text-meta text-danger">{e}</p><span className={\`text-danger \${e}\`} role="alert">{e}</span></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-error-text: 2', 'kit/no-raw-error-text: 2'])
+    })
+
+    it('accepts other alerts, other colours and the kit itself', async () => {
+      const screen = `export function A({ e }: { e: string }) {
+  return <><div role="alert" className="text-danger">{e}</div><p role="alert" className="text-warning">{e}</p><p className="text-danger">{e}</p></>
+}`
+      const raw = `export function A({ e }: { e: string }) { return <p role="alert" className="text-danger">{e}</p> }`
+      expect(await lint(screen)).toEqual([])
+      expect(await lint(raw, 'src/ui/Fixture.tsx')).toEqual([])
+    })
+  })
 })

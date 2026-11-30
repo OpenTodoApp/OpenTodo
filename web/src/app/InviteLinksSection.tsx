@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Button, ConfirmDialog, Select, useCopy } from '../ui'
+import { Button, ConfirmDialog, ErrorText, Select, useCopy } from '../ui'
 import { Tooltip } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
@@ -132,7 +132,7 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           </p>
         </div>
       )}
-      {p.error && <p role="alert" className="mt-2 text-meta text-danger">{p.error}</p>}
+      {p.error && <ErrorText className="mt-2">{p.error}</ErrorText>}
       {p.invites && p.invites.length > 0 && (
         <ul aria-label={t('Pending invite links')} className="mt-2 space-y-1">
           {p.invites.map((inv) => (

@@ -13,7 +13,7 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { Button, IconButton, Kbd } from '../ui'
+import { Button, ErrorText, IconButton, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -250,7 +250,7 @@ export function ShareCapture() {
         </div>
         <SharedFiles files={listed} dropped={captured.dropped} demo={!!demo} disabled={limits?.enabled === false} mode={files.mode ?? null}
           onRemove={(key) => setRemoved((r) => new Set(r).add(key))} />
-        {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
+        {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         <div className="mt-4 flex items-center justify-end gap-2">
           <span className="me-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
             {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}

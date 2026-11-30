@@ -4,7 +4,7 @@
 // to a self-hosted server takes one download.
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
-import { Button, Notice, SettingRow, SettingsSection } from '../ui'
+import { Button, ErrorText, Notice, SettingRow, SettingsSection } from '../ui'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
@@ -21,7 +21,7 @@ export function ServerArchiveView({ online, busy, error, onDownload }: {
       {!online && <div className="pb-3"><Notice>{noticeCopy('server-archive', 'offline')}</Notice></div>}
       <SettingRow {...rowCopy('server-archive', 'archive')}
         control={<Button size="sm" disabled={!online} busy={busy} onClick={onDownload}>{t('Download archive')}</Button>} />
-      {error && <p className="pt-2 text-meta text-danger" role="alert">{error}</p>}
+      {error && <ErrorText className="pt-2">{error}</ErrorText>}
     </SettingsSection>
   )
 }

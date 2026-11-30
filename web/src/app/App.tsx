@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
-import { Button, Skeleton } from '../ui'
+import { Button, ErrorText, Skeleton } from '../ui'
 import { AppearanceProvider } from './AppearanceProvider'
 import { DateTimePrefsProvider } from './DateTimePrefsProvider'
 import { LanguageProvider } from './LanguageProvider'
@@ -385,7 +385,7 @@ export function DemoExpiredScreen({ onStarted }: { onStarted: () => void }) {
         <p className="font-medium">{t('Your demo sandbox has expired')}</p>
         <p className="mt-1 text-body text-muted">{t('Sandboxes are deleted after 2 hours of inactivity, a day after they were created, and every night. Its data is gone from the server and from this browser.')}</p>
         <Button variant="primary" className="mt-4" disabled={busy} onClick={() => void start()}>{busy ? t('Please wait…') : t('Start a new sandbox')}</Button>
-        {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
+        {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
       </div>
     </Centered>
   )

@@ -47,7 +47,7 @@ import { filesFrom } from '../lib/pastedFiles'
 import type { OutlinePlace } from './editor/NoteOutline'
 import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
-import { IconButton, useCopy, useMediaQuery } from '../ui'
+import { ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
@@ -553,7 +553,7 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
   return (
     <>
       {size && <p role="status" className="text-meta text-warning">{size}</p>}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </>
   )
 }

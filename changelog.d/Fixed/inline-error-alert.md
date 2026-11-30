@@ -1,0 +1,1 @@
+- **Screen readers announce every inline error.** A field's error, a number outside its range and the "could not be loaded" lines of history and activity are now read out when they appear, like every other inline error.

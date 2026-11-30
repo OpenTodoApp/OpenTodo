@@ -1,6 +1,4 @@
-import { Button, Icon } from '../ui'
-import { Tooltip } from '../ui'
-import { Skeleton } from '../ui'
+import { Button, ErrorText, Icon, Skeleton, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useReferenceNames } from '../lib/localData'
 import { isNetworkError } from '../lib/api'
@@ -103,7 +101,7 @@ export function HistoryPanel({ entity, id, readOnly = false, onRestored, embedde
       {open && (
         <div className="mt-2 text-body">
           {state === 'offline' && <p className="text-meta text-muted">{t('History needs a connection to the server.')}</p>}
-          {state === 'error' && <p className="text-meta text-danger">{t('History could not be loaded.')}</p>}
+          {state === 'error' && <ErrorText>{t('History could not be loaded.')}</ErrorText>}
           {state === 'empty' && <p className="text-meta text-muted">{t('No history on the server yet.')}</p>}
           {state === 'loading' && sets.length === 0 && <Skeleton shape="line" count={4} label={t('Loading history')} />}
           {message && <p role="status" className="mb-1 text-meta text-success">{message}</p>}

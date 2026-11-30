@@ -12,7 +12,7 @@ import { inviterName } from '../lib/inviterName'
 import type { AuthStatus, User } from '../lib/types'
 import { workspaceApi, type WorkspaceInvitePreview } from '../lib/workspaceApi'
 import { switchTo } from '../lib/workspaces'
-import { Button, Field, Input, LinkButton } from '../ui'
+import { Button, ErrorText, Field, Input, LinkButton } from '../ui'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
 import { AuthScreen } from './AuthScreen'
 import { rememberPendingInvite } from './pendingInvite'
@@ -65,7 +65,7 @@ export function WorkspaceInviteScreen({ token, user, status, onAuthenticated }: 
     <WorkspaceInviteView state={state} onRetry={() => void load()}>
       {user
         ? <>
-          {joinError && <p role="alert" className="text-body text-danger">{joinError}</p>}
+          {joinError && <ErrorText size="body">{joinError}</ErrorText>}
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" autoFocus disabled={!!p.alreadyMember} onClick={() => void join()}>{t('Join workspace')}</Button>
             <LinkButton href="/">{t('Not now')}</LinkButton>

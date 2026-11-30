@@ -5,7 +5,7 @@
 // is a drop target: dragging a card onto it, or Shift+← / Shift+→, applies the rule.
 import { blockedMap } from '../lib/dependencies'
 import { beginDrag } from '../lib/dnd'
-import { Badge, Button, EmptyState, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
+import { Badge, Button, EmptyState, ErrorText, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from './collapsedGroups'
 import { useId, useMemo, useRef, useState } from 'react'
 import { resolveLabels } from '../lib/labels'
@@ -147,7 +147,7 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
             <Button variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>{editing ? t('Done') : t('Arrange')}</Button>
           </>}
           menu={<ViewMenu view={dashboard} />} />
-        {error && <p role="alert" className="mb-3 text-meta text-danger">{error}</p>}
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         {editing && (
           <ol className="mb-4 space-y-1 rounded-control border border-default p-2 text-body" aria-label={t('Arrange panels')}>
             {dashboard.panels.map((id, i) => (
@@ -277,7 +277,7 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
         {onFold && <IconButton icon="chevrons-down-up" size="sm" tabIndex={-1} label={t('Fold panel')} aria-expanded onClick={() => onFold(true)} data-panel-fold />}
       </div>
       {!summary.ok ? (
-        <p role="alert" className="text-meta text-danger">{summary.error}</p>
+        <ErrorText>{summary.error}</ErrorText>
       ) : tasks.length === 0 ? (
         // The empty-state pattern with the sentence this panel needs (ux-audit-three-widths F2, F13).
         <EmptyState compact title={t('No tasks match this panel.')} />

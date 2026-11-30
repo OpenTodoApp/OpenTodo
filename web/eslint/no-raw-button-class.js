@@ -8,7 +8,7 @@ const RAW = /(^|\s)ui-btn(\s|--|$)/
 
 // Every string a className expression can produce: literals, template parts,
 // both arms of a condition, and the parts of a concatenation or a call's arguments.
-function strings(node, out = []) {
+export function strings(node, out = []) {
   if (!node) return out
   switch (node.type) {
     case 'Literal': if (typeof node.value === 'string') out.push(node.value); break

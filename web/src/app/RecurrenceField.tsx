@@ -1,4 +1,4 @@
-import { Button, Icon } from '../ui'
+import { Button, ErrorText, Icon } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { Tooltip } from '../ui'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -134,7 +134,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
       {!draft.trim() && !error && (
         <p className="text-meta text-faint" data-recurrence-hint>{t('Type any interval or pattern, such as {examples}.', { examples: 'every 3 months, every 2nd tuesday, every 10 days after completion' })}</p>
       )}
-      {error && <p className="text-meta text-danger" role="alert">{t('Not a rule I understand: {error}. The previous rule is kept.', { error })}</p>}
+      {error && <ErrorText>{t('Not a rule I understand: {error}. The previous rule is kept.', { error })}</ErrorText>}
       {preview.length > 0 && (
         <p className="text-meta text-muted" data-recurrence-preview>
           {t('Next: {join}', { join: preview.map((d) => `${weekday(d).slice(0, 3)} ${formatShort(d)}`).join(' · ') })}

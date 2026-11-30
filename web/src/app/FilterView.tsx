@@ -4,7 +4,7 @@
 // and synced ops update them without a reload, offline too. The grouping and order are
 // the saved view's (lib/views), so what is saved is what was seen.
 import { useRevealSelected } from './task-list/useDropSelect'
-import { Button, EmptyState, PageBody, PageHeader } from '../ui'
+import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAllLabels, useProjects } from '../lib/localData'
 import { addFilterHistory, clearFilterDraft, compile, getFilterDraft, saveFilterDraft, type FilterDraft, fieldSuggestions, getFilterHistory, mentionsState, namesWorkspace, originSuggestions, parse, withCompletedTasks, type Node } from '../lib/filter'
@@ -261,7 +261,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
           message={<QueryHints error={error} warnings={warnings} suggestions={suggestions} origins={origins.length > 0}
             onPick={(q) => { setQuery(q); inputRef.current?.focus() }} />} />
       )}
-      {!filterOpen && error && <p role="alert" className="mb-2 px-1 text-meta text-danger">{error}</p>}
+      {!filterOpen && error && <ErrorText className="mb-2 px-1">{error}</ErrorText>}
 
       {!good.ast && <UsageHint />}
       {result && rows.length === 0 && (
@@ -356,7 +356,7 @@ function QueryHints({ error, warnings, suggestions, origins, onPick }: {
     <>
       <div id="filter-message" className="px-1 text-meta empty:hidden" aria-live="polite">
         {error ? (
-          <p role="alert" className="text-danger">{error}</p>
+          <ErrorText size="inherit">{error}</ErrorText>
         ) : warnings.length > 0 ? (
           <p className="text-warning">{warnings.join(' · ')}</p>
         ) : null}
