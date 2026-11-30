@@ -191,4 +191,13 @@ describe('useLoaded', () => {
     expect(h.renders[0]).toEqual({ arg: 'b', loading: true, data: 'none' })
     expect(h.get()).toMatchObject({ data: 'none', loading: true })
   })
+
+  it('renders once with when false and stable deps', async () => {
+    const d = deferred()
+    const h = await mount(d.load, 'a', { when: false })
+    expect(h.renders).toHaveLength(1)
+    await h.rerender('a', false)
+    expect(h.renders).toHaveLength(2)
+    expect(d.calls).toHaveLength(0)
+  })
 })

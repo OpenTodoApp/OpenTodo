@@ -45,7 +45,8 @@ export function useLoaded<T>(load: (signal: AbortSignal) => Promise<T>, deps: De
   const [attempt, setAttempt] = useState(0)
   // The inputs of the last load that settled: loading is any other inputs while `when`.
   const key: Key = [...deps, when, attempt]
-  const [settled, setSettled] = useState<Key | null>(null)
+  // Mounted with `when` false, nothing is in flight: settled from the start, so it renders once.
+  const [settled, setSettled] = useState<Key | null>(() => (when ? null : key))
   // The latest load and initial, read when a load starts, so callers pass them inline.
   const latest = useRef({ load, initial })
   useLayoutEffect(() => { latest.current = { load, initial } })
@@ -57,7 +58,7 @@ export function useLoaded<T>(load: (signal: AbortSignal) => Promise<T>, deps: De
 
   useEffect(() => {
     const waiters = waiting.splice(0)
-    const answer = () => { setSettled(key); waiters.splice(0).forEach((resolve) => resolve()) }
+    const answer = () => { setSettled((prev) => (same(prev, key) ? prev : key)); waiters.splice(0).forEach((resolve) => resolve()) }
     const inputs = [...deps, when]
     const changed = !same(loadedDeps.current, inputs)
     loadedDeps.current = inputs
@@ -103,7 +104,7 @@ export function useLoaded<T>(load: (signal: AbortSignal) => Promise<T>, deps: De
     if (run) {
       run.controller.abort()
       inflight.current = null
-      setSettled(run.key)
+      setSettled((prev) => (same(prev, run.key) ? prev : run.key))
       run.waiters.splice(0).forEach((resolve) => resolve())
     }
     setState(next)

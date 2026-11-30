@@ -1,7 +1,7 @@
 import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { Tooltip } from '../ui'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useCallback, useState } from 'react'
 import { Button } from '../ui'
 import { Field, Input, Select } from '../ui'
 import { Icon } from '../ui'
@@ -224,26 +224,24 @@ export function WebhooksView(p: WebhooksViewProps) {
 export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   const { enabled: encrypted } = useEncryption()
   const online = useOnline()
-  const [allowPrivate, setAllowPrivate] = useState<boolean | null>(null)
   const { busy, error, setError, run } = useAction({
     describe: describeWebhookError,
     onError: (err) => { if (isNetworkError(err)) list.setError(err) },
   })
   // Offline: the webhooks this device kept from the last load.
   const cached = useLoaded(() => loadCachedWebhooks(), [], { initial: null }).data
+  // A read the server refuses shows its text; one that cannot reach it marks the panel offline.
+  const report = useCallback((err: unknown): never => {
+    if (!isNetworkError(err)) setError(describeWebhookError(err))
+    throw err
+  }, [setError])
   const list = useLoaded<Webhook[] | null>(async () => {
-    const res = await api.listWebhooks().catch((err: unknown) => {
-      if (!isNetworkError(err)) setError(describeWebhookError(err))
-      throw err
-    })
-    void cacheWebhooks(res.webhooks)
-    // The list stays fresh when only the policy fails, unless the server is gone.
-    if (isOwner) await api.getWebhookPolicy().then((p) => setAllowPrivate(p.allowPrivate), (err: unknown) => {
-      if (isNetworkError(err)) throw err
-      setError(describeWebhookError(err))
-    })
-    return res.webhooks
-  }, [isOwner, setError], { initial: null, when: online })
+    const { webhooks } = await api.listWebhooks().catch(report)
+    void cacheWebhooks(webhooks)
+    return webhooks
+  }, [report], { initial: null, when: online })
+  const policy = useLoaded<boolean | null>(async () => (await api.getWebhookPolicy().catch(report)).allowPrivate, [report], { initial: null, when: online && isOwner })
+  const allowPrivate = policy.data
   const webhooks = list.data ?? cached
   useSettingsPending(webhooks === null)
   const [draft, setDraft] = useState<WebhookDraft | null>(null)
@@ -258,7 +256,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
     setError(describeWebhookError(err))
   }
 
-  const connected = online && !isUnreachable(list.error)
+  const connected = online && !isUnreachable(list.error) && !isUnreachable(policy.error)
 
   async function loadLog(webhookId: string) {
     setLog({ webhookId, deliveries: null })
@@ -315,7 +313,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
       await loadLog(d.webhookId)
     }),
     onPolicyChange: (allow) => void run(async () => {
-      setAllowPrivate((await api.setWebhookPolicy(allow)).allowPrivate)
+      policy.setData((await api.setWebhookPolicy(allow)).allowPrivate)
     }),
   }
   return (

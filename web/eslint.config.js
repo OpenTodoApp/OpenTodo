@@ -47,7 +47,8 @@ export default [
     plugins: { 'react-hooks': reactHooks, a11y: { rules: { 'no-generic-aria-label': noGenericAriaLabel } } },
     // Only the two classic hook rules. The plugin's React Compiler diagnostics
     // (refs, purity, set-state-in-effect, ...) target code compiled by the React
-    // Compiler, which this app does not use; see the change's design.md.
+    // Compiler, which this app does not use; see the change's design.md. Except
+    // react-hooks/refs for src/lib/useLoaded.ts, below.
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': ['error', { additionalHooks: '^useLoaded$' }],
@@ -56,7 +57,7 @@ export default [
     },
   },
   {
-    // The shared load hook keeps refs out of render: a discarded render must not leave its load behind.
+    // useLoaded never writes refs during render.
     files: ['src/lib/useLoaded.ts'],
     rules: { 'react-hooks/refs': 'error' },
   },
