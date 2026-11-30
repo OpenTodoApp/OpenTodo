@@ -2,7 +2,7 @@
 // phone's date panel in a bottom sheet, fed and written by what the desktop Do on
 // editor uses: the quick choices, the month grid, the time of day row and the
 // undoable writes. Opened by the task page's Do row and by a row's swipe to the left.
-import { dueFromView, formatDate, localDueOf, monthName, quickChoices, weekdayName } from '../../lib/dates'
+import { distinctChoices, dueFromView, formatDate, localDueOf, monthName, quickChoices, weekdayName } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Button, Dialog, type IconName } from '../../ui'
@@ -28,7 +28,7 @@ export function TaskDateSheet({ task, someday = false, readOnly = false, onClose
   const dt = useDateTimeFormat().resolved
   const today = useToday()
   const view = localDueOf(task.due, zone)
-  const choices: DateChoice[] = quickChoices('due', today, dt).flatMap((c) => (typeof c.date === 'string' && c.date !== 'someday'
+  const choices: DateChoice[] = distinctChoices(quickChoices('due', today, dt)).flatMap((c) => (typeof c.date === 'string' && c.date !== 'someday'
     ? [{ id: c.id, label: c.label, icon: ICON[c.id] ?? 'calendar-days', hint: formatDate(c.date, 'long', dt, today), date: c.date }] : []))
   if (someday) choices.push({ id: 'someday', label: t('Someday'), icon: 'moon', hint: '', date: 'someday' })
 

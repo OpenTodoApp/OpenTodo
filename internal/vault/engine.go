@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -196,9 +197,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 			if base[entity] == nil {
 				base[entity] = map[string]Row{}
 			}
-			for id, row := range rows {
-				base[entity][id] = row
-			}
+			maps.Copy(base[entity], rows)
 		}
 	}
 	st.Held = nil
@@ -337,7 +336,7 @@ func vaultFile(rel string) bool {
 	if !strings.HasSuffix(rel, ".md") || strings.HasSuffix(rel, ".conflict.md") {
 		return false
 	}
-	for _, part := range strings.Split(rel, "/") {
+	for part := range strings.SplitSeq(rel, "/") {
 		if strings.HasPrefix(part, ".") {
 			return false
 		}
@@ -419,7 +418,7 @@ func (e *engine) scan() error {
 			return &LimitError{Msg: fmt.Sprintf("%s is larger than 1 MB, the limit for a vault file", p)}
 		}
 		lines := 0
-		for _, l := range strings.Split(string(b), "\n") {
+		for l := range strings.SplitSeq(string(b), "\n") {
 			if _, _, _, ok := isTaskLine(l); ok {
 				lines++
 			}

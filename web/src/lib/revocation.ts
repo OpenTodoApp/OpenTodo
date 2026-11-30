@@ -8,6 +8,7 @@
 // session, changes nothing (design D3).
 import { msg } from './i18n/catalog'
 import { getMeta, setMeta } from './db'
+import { fromB64url, isB64url } from './base64'
 import type { AuthStatus } from './types'
 
 const K_WIPE = 'wipeKey'
@@ -30,8 +31,8 @@ export async function revokedHere(status: Pick<AuthStatus, 'authenticated' | 're
   if (status.authenticated || !proof) return false
   const stored = await getMeta<string | null>(K_WIPE, null)
   if (!stored) return false
-  const sig = fromBase64url(proof)
-  if (!sig) return false
+  if (!isB64url(proof)) return false
+  const sig = fromB64url(proof)
   const enc = new TextEncoder()
   const key = await crypto.subtle.importKey('raw', enc.encode(stored), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify'])
   return crypto.subtle.verify('HMAC', key, sig, enc.encode(MESSAGE))
@@ -45,12 +46,4 @@ export async function wipeIfRevoked(status: Pick<AuthStatus, 'authenticated' | '
   if (!(await revokedHere(status).catch(() => false))) return false
   await wipe()
   return true
-}
-
-function fromBase64url(s: string): Uint8Array<ArrayBuffer> | null {
-  if (!/^[A-Za-z0-9_-]+$/.test(s)) return null
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4))
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out
 }

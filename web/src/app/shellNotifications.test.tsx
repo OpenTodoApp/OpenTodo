@@ -4,14 +4,15 @@
 import 'fake-indexeddb/auto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db, getMeta } from '../lib/db'
+import { db, getMeta, setMeta } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
 import { addReminder } from '../lib/reminders'
 import type { OpenTodoShell } from '../lib/shell'
 import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { noticeExactAlarms } from './shellExactNotice'
-import { ShellNotificationsView } from './ShellNotifications'
+import { ShellNotifications, ShellNotificationsView } from './ShellNotifications'
+import { click, render, waitFor } from '../ui/test-utils'
 
 function install(answer: 'granted' | 'denied') {
   const scheduleReminders = vi.fn(async () => answer)
@@ -57,6 +58,37 @@ describe('notifications through the Android app', () => {
     const { scheduleReminders } = install('granted')
     await setShellNotifications(false)
     expect(scheduleReminders).toHaveBeenLastCalledWith('[]')
+  })
+})
+
+describe('a shell call that fails', () => {
+  it('turning notifications off: the switch is usable again and the card says it failed', async () => {
+    await setMeta(META_SHELL_NOTIFICATIONS, true)
+    let fail = false
+    const scheduleReminders = vi.fn(async () => { if (fail) throw new Error('bridge gone'); return 'granted' as const })
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.6.0', capabilities: ['reminders'], scheduleReminders } as OpenTodoShell
+    const { container, unmount } = await render(<ShellNotifications />)
+    const toggle = () => container.querySelector<HTMLButtonElement>('[role="switch"]')
+    await waitFor(() => toggle()?.getAttribute('aria-checked') === 'true', 'the switch on')
+    fail = true
+    await click(toggle()!)
+    await waitFor(() => !!container.querySelector('[role="alert"]'), 'the error')
+    expect(container.querySelector('[role="alert"]')!.textContent).toContain('The change could not be saved.')
+    expect(toggle()!.disabled).toBe(false)
+    await unmount()
+  })
+
+  it('a test notification the shell fails to show: the button is usable again', async () => {
+    await setMeta(META_SHELL_NOTIFICATIONS, true)
+    const testNotification = vi.fn(async () => { throw new Error('bridge gone') })
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.6.0', capabilities: ['reminders'], scheduleReminders: async () => 'granted', testNotification } as OpenTodoShell
+    const { container, unmount } = await render(<ShellNotifications />)
+    const button = () => [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Send a test notification')
+    await waitFor(() => !!button() && !button()!.disabled, 'the test button')
+    await click(button()!)
+    await waitFor(() => (container.textContent ?? '').includes('The app could not show a notification.'), 'the explanation')
+    expect(button()!.disabled).toBe(false)
+    await unmount()
   })
 })
 

@@ -6,6 +6,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { composing } from '../lib/composeKey'
+import { ErrorText } from './ErrorText'
 
 export interface NumberInputProps {
   label: ReactNode
@@ -92,7 +93,7 @@ export function NumberInput({ label, description, value, onChange, onValidityCha
         )}
       </div>
       {description && <p id={descId} className="text-meta text-muted">{description}</p>}
-      {invalid && <p id={errId} className="text-meta text-danger">{range}</p>}
+      {invalid && <ErrorText id={errId} role={undefined}>{range}</ErrorText>}
     </div>
   )
 }

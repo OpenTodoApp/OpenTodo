@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -120,12 +121,7 @@ type Roles struct {
 }
 
 func (r Roles) has(c string) bool {
-	for _, x := range r.Caps {
-		if x == c {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(r.Caps, c)
 }
 
 // Events delivers the stream's events; Done is closed when the stream ends.

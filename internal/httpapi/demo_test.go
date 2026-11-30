@@ -203,7 +203,7 @@ func TestSandboxTokenSingleUse(t *testing.T) {
 func TestSandboxCreationLimits(t *testing.T) {
 	d := newDemoServer(t)
 	e := d.anonymous()
-	for i := 0; i < demo.PerAddressPerHour; i++ {
+	for range demo.PerAddressPerHour {
 		resp, out := createSandbox(e, token(e))
 		e.mustStatus(resp, http.StatusCreated, out)
 	}
@@ -302,7 +302,7 @@ func TestSandboxCapEvictsOldestAndLimitsTurnover(t *testing.T) {
 // hosted-demo-limits: the per-address creation limit groups IPv6 by /48.
 func TestSandboxLimitGroupsIPv6Sites(t *testing.T) {
 	d := newDemoServer(t)
-	for i := 0; i < demo.PerAddressPerHour; i++ {
+	for i := range demo.PerAddressPerHour {
 		e := d.anonymous()
 		e.ip = "2001:db8:42:" + strconv.Itoa(i+1) + "::1"
 		resp, out := createSandbox(e, token(e))

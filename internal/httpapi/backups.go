@@ -59,8 +59,7 @@ func (s *Server) handlePutBackupSettings(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	set, err := s.backups.SaveSettings(r.Context(), *in.Settings, in.Secrets)
-	var fe *backup.FieldError
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*backup.FieldError](err); ok {
 		invalidField(w, fe.Field, fe.Error())
 		return
 	}

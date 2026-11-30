@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"strings"
@@ -124,7 +125,7 @@ func TestQuickAddParseInvalidInput(t *testing.T) {
 
 func TestQuickAddParseRateLimit(t *testing.T) {
 	e := ownerEnv(t)
-	for i := 0; i < parsesPerMinute; i++ {
+	for range parsesPerMinute {
 		resp, out := e.do("POST", parsePath, parseBody("Buy milk"))
 		e.mustStatus(resp, 200, out)
 	}
@@ -294,4 +295,18 @@ func TestQuickAddParseLinks(t *testing.T) {
 		}
 	}
 	t.Fatalf("no link chip in %v", out["chips"])
+}
+
+// TestQuickAddParseLanguageOrder: the vocabularies are the language chosen in
+// Settings, then the Accept-Language tags by q value (q=0 left out), then English.
+func TestQuickAddParseLanguageOrder(t *testing.T) {
+	e := ownerEnv(t)
+	e.syncOps("devA", rop("l1", "user_prefs", "me", "language", "it", 1))
+	a, err := e.server.parseAccount(context.Background(), e.userID(), "fr;q=0.5, de-CH, es;q=0, nl;Q=0.8, ja")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(a.ctx.Languages, " "); got != "it de nl fr en" {
+		t.Fatalf("languages = %s, want it de nl fr en", got)
+	}
 }

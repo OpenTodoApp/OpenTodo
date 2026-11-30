@@ -3,7 +3,7 @@
 // ordered list of parts. The words are the list row's (describeDue, the deadline
 // countdown, formatMinutes), expanded where the panel has room, so the row and the
 // panel tell the same story. Pure: everything the words need comes in `ctx`.
-import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, logicalToday, type ResolvedDateTime } from './dates'
+import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
 import { formatMinutes } from './duration'
 import { t } from './i18n'
 import { ruleWords } from './recurrenceWords'
@@ -80,8 +80,7 @@ function deadlineText(deadline: string, ctx: FacetContext, today: string): strin
 /** The end of a block starting at `time` (HH:MM) and lasting `minutes`, kept on its day as the calendar draws it (23:59 at the latest). */
 export function blockEnd(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number)
-  const end = Math.min(h * 60 + m + minutes, 24 * 60 - 1)
-  return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+  return hhmmOfMinutes(Math.min(h * 60 + m + minutes, 24 * 60 - 1))
 }
 
 /** Builds the four facet lines of a task. */

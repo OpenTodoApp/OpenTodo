@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // Proposals that grow over turns (OpenSpec change assistant-proposal-editing, task 1.3).
@@ -48,7 +50,7 @@ func TestOpenProposalGrows(t *testing.T) {
 	}
 	created := 0
 	for _, c := range res.Changes {
-		if c.Create && rawString(c.Patch["title"]) == "Call the plumber" {
+		if c.Create && opsync.StringOf(c.Patch["title"]) == "Call the plumber" {
 			created++
 		}
 	}

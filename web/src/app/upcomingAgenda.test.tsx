@@ -11,6 +11,7 @@ import type { CalendarEvent, CalendarSubscription } from '../lib/types'
 import { setUpcomingEventsShown, upcomingEventsShown } from '../lib/userPrefs'
 import { click, flush, key, render, waitFor } from '../ui/test-utils'
 import { resetUpcomingAgendaFetch } from './calendar/UpcomingAgenda'
+import { resetCollapsedGroups } from './collapsedGroups'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { TaskListView } from './TaskListView'
@@ -155,6 +156,22 @@ describe('the days', () => {
     expect(day('2026-10-24')!.querySelector('[data-task-id]')).toBeNull()
     expect(day('2026-10-24')!.querySelector('[data-group-count]')).toBeNull()
     await r.unmount()
+  })
+
+  it('a day with only a meeting, closed by hand, keeps a plain bar: no titles, no summary bar', async () => {
+    resetCollapsedGroups()
+    await seed([ev('sync', 'Sync', '2026-10-24', '11:00', '12:00')])
+    await setUpcomingEventsShown(true)
+    await createTask({ title: 'Thursday', due: { date: TOMORROW } })
+    await createTask({ title: 'Saturday', due: { date: '2026-10-25' } })
+    const r = await openUpcoming()
+    await waitFor(() => !!day('2026-10-24')?.querySelector('[data-agenda-event="sync"]'))
+    await click(day('2026-10-24')!.querySelector<HTMLButtonElement>('[data-group-toggle]')!)
+    await waitFor(() => !day('2026-10-24')!.querySelector('[data-agenda-event="sync"]'), 'the day closed')
+    expect(day('2026-10-24')!.querySelector('[data-day-summary]')).toBeNull()
+    expect(day('2026-10-24')!.hasAttribute('data-day-summary-bar')).toBe(false)
+    await r.unmount()
+    resetCollapsedGroups()
   })
 
   it('keeps the meeting when the Upcoming filter matches no task', async () => {

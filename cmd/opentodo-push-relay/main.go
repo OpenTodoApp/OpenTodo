@@ -75,7 +75,7 @@ func readConfig(getenv func(string) string) (config, error) {
 	if c.addr == "" {
 		c.addr = ":8080"
 	}
-	for _, v := range strings.Split(getenv("PUSH_RELAY_TRUSTED_PROXIES"), ",") {
+	for v := range strings.SplitSeq(getenv("PUSH_RELAY_TRUSTED_PROXIES"), ",") {
 		if v = strings.TrimSpace(v); v == "" {
 			continue
 		}

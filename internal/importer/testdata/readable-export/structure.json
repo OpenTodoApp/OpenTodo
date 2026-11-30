@@ -1,0 +1,268 @@
+{
+  "format": "opentodo-export",
+  "version": 1,
+  "exportedAt": "2026-11-29T08:00:00Z",
+  "userId": "24395633-2ccf-4839-98ac-459cd1d01192",
+  "workspaces": [
+    {
+      "id": "657c6392-4a08-8463-a94a-35fe8b90f3b8",
+      "name": "Personal",
+      "icon": "",
+      "color": "",
+      "default": true
+    }
+  ],
+  "labels": [
+    {
+      "color": "#16a34a",
+      "created_at": 1795682337000,
+      "id": "45086285-e224-49e0-b52d-bafcac28f63f",
+      "position": 1795682337000,
+      "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
+    },
+    {
+      "color": "#2563eb",
+      "created_at": 1795682337000,
+      "id": "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "position": 1795682337001,
+      "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
+    }
+  ],
+  "places": [
+    {
+      "address": "",
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "id": "d1d1d1d1-0000-4000-8000-000000000001",
+      "position": 1795682337000
+    }
+  ],
+  "projects": [
+    {
+      "aisles": false,
+      "color": "#65a30d",
+      "created_at": 1795682337000,
+      "flow_mode": "",
+      "id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c",
+      "position": 1795682337000,
+      "reusable": false,
+      "status": "active",
+      "workspace_id": "657c6392-4a08-8463-a94a-35fe8b90f3b8"
+    }
+  ],
+  "sections": [
+    {
+      "aisle": null,
+      "color": null,
+      "created_at": 1795682337000,
+      "flow_mode": "",
+      "icon": null,
+      "id": "69aa265d-e902-4381-92e5-85f664abe9e2",
+      "position": 1795682337000,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c"
+    }
+  ],
+  "fields": [
+    {
+      "created_at": 1795682337000,
+      "id": "8f0d61a4-5e0e-4a43-9a52-1f4c7f0e0a11",
+      "options": "",
+      "position": 1795682337000,
+      "project_id": null,
+      "type": "text"
+    }
+  ],
+  "tasks": [
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "due": {
+        "date": "2026-11-20",
+        "time": "09:30"
+      },
+      "energy": null,
+      "fields": {},
+      "id": "507cacc3-af8f-4efd-ba15-62cdb90a1626",
+      "labels": [
+        "45086285-e224-49e0-b52d-bafcac28f63f"
+      ],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 1,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c",
+      "rotation": [],
+      "section_id": "69aa265d-e902-4381-92e5-85f664abe9e2",
+      "sector": null
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "bd6be216-536d-4e11-ada9-b2a6aef965f9",
+      "labels": [
+        "45086285-e224-49e0-b52d-bafcac28f63f",
+        "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+      ],
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c",
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "parent_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626",
+      "completed_at": 1795682338000,
+      "recurrence": "every week",
+      "deadline": "2026-12-01",
+      "start": "2026-11-25"
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "c1a7b0de-3b52-4c3e-9e57-7d4b1b0b7f01",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "d9e3c0f2-7a61-4b8e-8f2d-5b0a7c6e1a02",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "deleted_at": 1795682337005
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a5a5a5a5-0000-4000-8000-000000000005",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c",
+      "rotation": [],
+      "section_id": null,
+      "sector": null
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a6a6a6a6-0000-4000-8000-000000000006",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null
+    },
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "description": "",
+      "due": null,
+      "energy": null,
+      "fields": {},
+      "id": "a7a7a7a7-0000-4000-8000-000000000007",
+      "labels": [],
+      "origin": null,
+      "position": 1795682337000,
+      "priority": 4,
+      "project_id": null,
+      "rotation": [],
+      "section_id": null,
+      "sector": null,
+      "title": ""
+    }
+  ],
+  "notes": [
+    {
+      "appends": [],
+      "created_at": 1795682337000,
+      "id": "e4f5a6b7-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+      "labels": [
+        "45086285-e224-49e0-b52d-bafcac28f63f"
+      ],
+      "position": 1795682337000,
+      "project_id": "2d0e1176-7a5f-49ae-8e4b-690b35b92f2c"
+    }
+  ],
+  "comments": [
+    {
+      "author_id": "24395633-2ccf-4839-98ac-459cd1d01192",
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "id": "218571a2-30f3-4aea-bced-6546a6cf6fdd",
+      "mentions": [],
+      "parent_id": null,
+      "reactions": {
+        "heart": []
+      },
+      "task_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626"
+    }
+  ],
+  "reminders": [
+    {
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "delivered_at": null,
+      "dismissed_at": null,
+      "fire_at": null,
+      "id": "c1c1c1c1-0000-4000-8000-000000000001",
+      "kind": "relative",
+      "offset_minutes": -30,
+      "task_id": "507cacc3-af8f-4efd-ba15-62cdb90a1626"
+    },
+    {
+      "created_at": 1795682337000,
+      "deleted_at": null,
+      "delivered_at": null,
+      "dismissed_at": null,
+      "fire_at": 1795507200000,
+      "id": "c2c2c2c2-0000-4000-8000-000000000002",
+      "kind": "absolute",
+      "offset_minutes": null,
+      "task_id": "bd6be216-536d-4e11-ada9-b2a6aef965f9"
+    }
+  ],
+  "views": [],
+  "rules": [],
+  "themes": [],
+  "objectives": [],
+  "memory": [],
+  "user_prefs": [],
+  "review": [],
+  "project_prefs": [],
+  "attachments": [],
+  "time_entries": []
+}

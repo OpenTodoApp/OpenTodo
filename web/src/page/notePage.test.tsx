@@ -4,7 +4,7 @@
 // note" and "Encrypted note page".
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { b64url } from '../lib/crypto'
+import { b64url } from '../lib/base64'
 import { encryptSnapshot, generateShareKey } from '../lib/taskPageCrypto'
 import type { NotePageContent } from '../lib/types'
 import { render, waitFor } from '../ui/test-utils'

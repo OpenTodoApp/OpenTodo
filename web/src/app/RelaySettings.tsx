@@ -10,6 +10,7 @@ import { formatNumber, t } from '../lib/i18n'
 import { DAY_CAP, HOUR_CAP, onRelayChange, optIn, optOut, relaySnapshot, setConfirmReads, setConfirmWrites, type RecentCall, type RelayDevice } from '../lib/relay'
 import { rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 
 export interface RelayViewProps {
   unlocked: boolean
@@ -97,18 +98,13 @@ export function RelaySettings() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, setDevices] = useState<RelayDevice[]>([])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, run } = useAction({ describe: messageOf })
   const refresh = useCallback(() => {
     // Devices that only run routines (routines-ai-step) are listed under Encryption.
     void api.relayDevices().then((r) => setDevices(r.devices.filter((d) => d.mcp !== false)), () => undefined)
   }, [])
   useEffect(refresh, [refresh, relay.optedIn])
-  const onToggle = (on: boolean) => {
-    setBusy(true)
-    setError(null)
-    void (on ? optIn() : optOut()).then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const onToggle = (on: boolean) => void run(() => (on ? optIn() : optOut()).then(refresh))
   return (
     <RelayView unlocked={enc.unlocked} optedIn={relay.optedIn} connected={relay.connected} confirmWrites={relay.confirmWrites} confirmReads={relay.confirmReads}
       devices={devices} recent={relay.recent} busy={busy} error={error} onToggle={onToggle} onConfirmWrites={(on) => void setConfirmWrites(on)}

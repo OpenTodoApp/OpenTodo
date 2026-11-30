@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"sort"
 	"strings"
 	"testing"
@@ -56,9 +57,7 @@ func readWrites() []readWrite {
 	}
 	project := func(name string, extra map[string]any) map[string]any {
 		f := map[string]any{"name": name, "color": "#2563eb", "position": 1, "archived": false, "parent_id": nil, "created_at": 1, "deleted_at": nil}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	task := func(title, pid string, extra map[string]any) map[string]any {
@@ -66,9 +65,7 @@ func readWrites() []readWrite {
 		if pid != "" {
 			f["project_id"] = pid
 		}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	note := func(title, pid, text string, extra map[string]any) map[string]any {
@@ -76,16 +73,12 @@ func readWrites() []readWrite {
 		if pid != "" {
 			f["project_id"] = pid
 		}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	entry := func(tid string, start int64, end any, extra map[string]any) map[string]any {
 		f := map[string]any{"task_id": tid, "user_id": "u1", "started_at": start, "ended_at": end, "note": "", "created_at": start, "deleted_at": nil}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	return []readWrite{

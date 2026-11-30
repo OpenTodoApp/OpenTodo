@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 	"testing"
@@ -138,9 +139,7 @@ func schemaExample(v any, name string, schemas map[string]any, depth int) any {
 		out := map[string]any{}
 		for _, part := range all {
 			if m, ok := schemaExample(part, name, schemas, depth+1).(map[string]any); ok {
-				for k, x := range m {
-					out[k] = x
-				}
+				maps.Copy(out, m)
 			}
 		}
 		return out

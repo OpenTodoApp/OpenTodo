@@ -106,9 +106,7 @@ func (s *Switch) Set(ctx context.Context, on bool, changed func(tx *sql.Tx, befo
 	if err != nil {
 		return false, err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?)
-		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-		s.key, boolJSON(on), s.now().UnixMilli()); err != nil {
+	if err := WriteString(ctx, tx, s.key, boolJSON(on), s.now()); err != nil {
 		return before, fmt.Errorf("write setting %s: %w", s.key, err)
 	}
 	if changed != nil && before != on {

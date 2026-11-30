@@ -102,7 +102,7 @@ func TestWorkspaceFieldsLimit(t *testing.T) {
 	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Kitchen"})
 	e.mustStatus(resp, 201, out)
 	pid := out["id"].(string)
-	for i := 0; i < 29; i++ {
+	for i := range 29 {
 		resp, out = e.do("POST", "/api/v1/fields", map[string]any{"name": "F" + string(rune('A'+i)), "type": "text", "project_id": pid})
 		e.mustStatus(resp, 201, out)
 	}

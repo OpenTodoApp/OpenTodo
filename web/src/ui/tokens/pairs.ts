@@ -21,6 +21,8 @@ export const PAIRS: Pair[] = [
     ...text(`${s}-soft-text`, [`${s}-soft`]),
   ]),
   ...text('highlight-text', ['highlight']),
+  // A danger button on a danger-soft strip (Trash's confirm).
+  ...text('danger', ['danger-soft']),
   // The Loop home's lit move (loop-home-refresh D5): numerals, secondary text and the
   // rhythm markers on the accent-soft card; the pulse's deltas on a plain card.
   ...text('text-strong', ['accent-soft']),
@@ -71,6 +73,7 @@ export const PAIRS: Pair[] = [
  * measured like tokens: the past calendar block's fill is `.ui-block--past` in
  * index.css (surfaces-v2 D3), the soft fill mixed 55 % towards the surface; a coloured
  * section's header is `.ui-group-tint` (section-tint), the soft fill mixed 50 % towards the surface.
+ * @internal
  */
 export const DERIVED_TOKENS: Record<string, string> = Object.fromEntries(
   HUE_NAMES.flatMap((h) => [
@@ -99,6 +102,7 @@ const HIGH_UI = 3
  * design-system "High-contrast and no-motion presentation"). In high contrast the
  * same pairs are checked with raised minimums, and the priority hues are also
  * text (the display's priority marks), so they need 7:1 on the surfaces too.
+ * @internal
  */
 export const OVERRIDE_PAIRS: Record<'contrast-high', Pair[]> = {
   'contrast-high': [

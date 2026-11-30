@@ -3,6 +3,7 @@ package sync
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"reflect"
 	"testing"
@@ -74,9 +75,7 @@ const fixtureNow = 1000
 
 func copyEntity(e Entity) Entity {
 	out := Entity{}
-	for k, v := range e {
-		out[k] = v
-	}
+	maps.Copy(out, e)
 	return out
 }
 
@@ -87,9 +86,7 @@ func (c seriesFixtureCase) rows() (map[string]Entity, []Entity) {
 		"parent_id": json.RawMessage("null"), "priority": JSONOf(4), "labels": json.RawMessage("[]"), "position": JSONOf(1),
 		"created_at": JSONOf(0), "completed_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null"),
 	}
-	for k, v := range c.Series {
-		series[k] = v
-	}
+	maps.Copy(series, c.Series)
 	byID := map[string]Entity{"s": series}
 	tasks := []Entity{series}
 	for _, p := range c.Pieces {

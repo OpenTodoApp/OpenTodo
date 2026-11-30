@@ -509,7 +509,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
   return { test, warnings }
 }
 
-/** Parse and evaluate in one step; syntax errors are returned, not thrown. */
+/** Parse and evaluate in one step; syntax errors are returned, not thrown. @internal */
 export function runFilter(source: string, tasks: readonly Task[], ctx: FilterContext): FilterResult {
   try {
     const ast = parse(source)

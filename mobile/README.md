@@ -15,8 +15,8 @@ The release build is reproducible (OpenSpec change `play-production`): the same 
 | Tool | Version | Pinned in |
 | --- | --- | --- |
 | JDK | Temurin 21.0.13+9 (F-Droid: its build server's default, Debian's OpenJDK 21) | `java-version` in `.github/workflows/ci.yml` and `android-repro.yml` |
-| Gradle | 9.9.1 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
-| Android Gradle Plugin | 9.5.2 (Kotlin 2.4.21) | `android/build.gradle.kts` |
+| Gradle | 9.9.2 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | 9.5.3 (Kotlin 2.4.21) | `android/build.gradle.kts` |
 | Build tools | 36.0.0 | `buildToolsVersion` in `android/app/build.gradle.kts`; the SDK step in CI |
 
 The APK carries no build-time, machine or checkout metadata: no dependency block (`dependenciesInfo`, which F-Droid refuses) and no commit file (`vcsInfo`); the version comes only from `OPENTODO_VERSION`. `scripts/repo-checks.test.mjs` fails when one of the pins goes missing or this table stops naming it.
@@ -83,7 +83,7 @@ Measured on iOS 27 in the simulator (design D2): without a matching app-bound do
 | File | What it does |
 | --- | --- |
 | `SetupActivity`, `ServerAddress`, `HealthCheck` | first-run screen: https, or http only for local addresses after a warning; `GET /api/v1/health`, then `/healthz` for older servers, names the failure (no network, not OpenTodo, untrusted certificate, refused) |
-| `MainActivity`, `LaunchHold` | the full-screen `WebView` on the configured origin; the launch screen (the icon over `launch_background`: the theme's window background before Android 12, the system's splash screen from 12) kept until the web app says with `painted` that it has drawn, or the page can be drawn, five seconds at most (the web view is transparent meanwhile, so the page runs its frames); other origins open in the browser; file chooser; back; shares; "Change server" (long-press the app icon) |
+| `MainActivity`, `LaunchHold` | the full-screen `WebView` on the configured origin; the launch screen (the icon over `launch_background`: the theme's window background before Android 12, the system's splash screen from 12) kept until the web app says with `painted` that it has drawn, or the page can be drawn, five seconds at most (the web view is transparent meanwhile, so the page runs its frames); a page of the server that nothing answers under the launch screen opens from the phone's copy (`ShellCache`) after 3 seconds, with the launch screen kept until it draws, or shows the error screen at the five seconds without one, whose Try again opens the page that failed (`AnswerWatch`, `android-unreachable-server`); other origins open in the browser; file chooser; back; shares; "Change server" (long-press the app icon) |
 | `Bridge` | the bridge, injected with `WebViewCompat.addWebMessageListener` and `addDocumentStartJavaScript`, both restricted to the configured origin |
 | `ReminderSchedule`, `Reminders.kt` | the handed-over schedule, exact alarms (inexact when refused), notifications with Snooze 10 min and Dismiss, re-arming after a reboot; urgent reminders (`android-urgent-alarms`) as alarm clocks when exact, rung on the `urgent` channel (alarm audio, insistent) with a full-screen `AlarmActivity` over the lock screen, `UrgentAlarms` (the asking rule) |
 | `GeofenceSchedule`, `Geofences.kt` | location reminders: the handed-over regions, at most 19 registered as platform proximity alerts (`LocationManager`, no Play services), the nearest to the last known position, re-ranked on leaving a 1 km region around it; a notification with Done and Dismiss on a crossing in the reminder's direction, at most once an hour per reminder; registered again after a reboot or an update |

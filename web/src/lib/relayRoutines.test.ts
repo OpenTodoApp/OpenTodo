@@ -4,7 +4,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from './db'
-import { b64url, fromB64url, generateAccountKey } from './crypto'
+import { b64url, fromB64url } from './base64'
+import { generateAccountKey } from './crypto'
 
 const key = vi.hoisted(() => ({ current: null as CryptoKey | null }))
 vi.mock('./e2ee', async (orig) => ({ ...(await orig<typeof import('./e2ee')>()), currentKey: async () => key.current }))

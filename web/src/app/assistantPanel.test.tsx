@@ -4,7 +4,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { DEMO_STATUS, showLauncher, type AssistantStatus } from '../lib/assistantStatus'
-import { AssistantPanelBody, AssistantSheet, Composer, ENCRYPTED_MESSAGE, OFFLINE_MESSAGE, type PanelViewProps } from './assistant/AssistantPanel'
+import { Composer } from './assistant/AssistantComposer'
+import { AssistantPanelBody, ENCRYPTED_MESSAGE, OFFLINE_MESSAGE, type PanelViewProps } from './assistant/AssistantPanelBody'
 
 const noop = () => {}
 const status: AssistantStatus = {
@@ -20,26 +21,6 @@ function body(over: Partial<PanelViewProps> = {}) {
   }
   return renderToStaticMarkup(<AssistantPanelBody {...p} />)
 }
-
-describe('AssistantSheet', () => {
-  it('is a labelled modal dialog on the overlay module: side sheet from 640 px, full screen below, close first', () => {
-    const html = renderToStaticMarkup(<AssistantSheet title="Assistant" onClose={noop} footer={<p>composer</p>}><p>content</p></AssistantSheet>)
-    expect(html).toContain('role="dialog"')
-    expect(html).toContain('aria-modal="true"')
-    expect(html).toContain('data-overlay="dialog"')
-    expect(html).toContain('data-overlay-root')
-    // Full width on phones, a right-hand sheet from 640 px.
-    expect(html).toContain('h-full w-full')
-    expect(html).toContain('sm:max-w-md')
-    expect(html).toContain('justify-end')
-    // Above the on-screen keyboard and clear of the notch / home indicator.
-    expect(html).toContain('--vv-bottom')
-    expect(html).toContain('var(--safe-bottom)')
-    expect(html.indexOf('data-overlay-close')).toBeLessThan(html.indexOf('content'))
-    const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1]
-    expect(html).toContain(`id="${id}"`)
-  })
-})
 
 describe('AssistantPanelBody', () => {
   it('announces streamed text in a polite live region and status lines in another', () => {

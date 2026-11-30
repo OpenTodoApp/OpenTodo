@@ -16,7 +16,7 @@ import { navigate } from '../router'
 import { Shell } from '../Shell'
 import { Sidebar } from '../Sidebar'
 import { setMethodMode } from '../../lib/method/mode'
-import { HINTS_KEY, setShortcutHints } from '../shortcuts/hints'
+import { HINTS_KEY, setShortcutHints } from '../../lib/shortcutHints'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 const NOW = new Date(2026, 9, 14, 12, 0) // Wednesday 14 October 2026

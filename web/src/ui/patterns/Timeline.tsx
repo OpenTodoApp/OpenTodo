@@ -37,6 +37,7 @@ function Thread({ item, nested }: { item: Extract<TimelineItem, { kind: 'thread'
   )
 }
 
+/** @internal */
 export function Timeline({ items, label }: { items: TimelineItem[]; label: string }) {
   return (
     <ol aria-label={label} className="space-y-4">

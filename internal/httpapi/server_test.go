@@ -553,7 +553,7 @@ func TestLoginRateLimit(t *testing.T) {
 	e.do("POST", "/api/v1/auth/register", map[string]string{"email": "o@example.com", "password": "correct horse battery"})
 	other := newClientFor(e)
 	var last int
-	for i := 0; i < 12; i++ {
+	for range 12 {
 		resp, _ := other.do("POST", "/api/v1/auth/login", map[string]string{"email": "o@example.com", "password": "wrong password here"})
 		last = resp.StatusCode
 	}
@@ -700,7 +700,7 @@ func TestProjectPatchRejectsCycle(t *testing.T) {
 // millisecond: they share device "server", so equal timestamps would tie.
 func TestRapidPatchesAllApply(t *testing.T) {
 	e, _, clientA, _, home := projectTreeEnv(t)
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		want := any(home)
 		if i%2 == 1 {
 			want = nil

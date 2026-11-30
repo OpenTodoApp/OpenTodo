@@ -4,14 +4,11 @@
 // REST (POST /api/v1/tasks with reuse) and the agent tools use FindMatch; the
 // collapse runs on devices only, and DuplicateLosers is here so both languages
 // are pinned by the same vectors (web/src/lib/reusable.vectors.json).
-//
-// Known difference: decomposition covers the blocks of notesearch's fold table
-// (Latin, Greek, Cyrillic, punctuation, ligatures, fullwidth forms); the web
-// client uses full NFKD.
 package reuse
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -24,12 +21,7 @@ var Aisles = []string{"produce", "bakery", "dairy", "meat", "frozen", "pantry", 
 
 // ValidAisle reports whether key is one of Aisles.
 func ValidAisle(key string) bool {
-	for _, a := range Aisles {
-		if a == key {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Aisles, key)
 }
 
 func isSpace(r rune) bool { return unicode.IsSpace(r) || r == 0xFEFF }

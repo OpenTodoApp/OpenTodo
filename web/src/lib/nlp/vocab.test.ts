@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { languageName, SHIPPED } from '../../locales'
+import foldVectors from '../../../../internal/textutil/testdata/fold.vectors.json'
 import { activeLanguages, BUNDLED_LANGUAGES, normalize, VOCABULARIES } from './vocab'
 
 const target = fileURLToPath(new URL('../../../../internal/quickadd/vocab.json', import.meta.url))
@@ -51,4 +52,9 @@ describe('quick-add vocabulary shared with the Go port', () => {
     if (process.env.UPDATE_QUICKADD_VOCAB) writeFileSync(target, want)
     expect(readFileSync(target, 'utf8')).toBe(want)
   })
+})
+
+// Shared with internal/textutil/fold_test.go: the server folds words as normalize does.
+describe('normalize (shared fold.vectors.json with internal/textutil)', () => {
+  for (const c of foldVectors.word) it(`folds ${c.in}`, () => expect(normalize(c.in)).toBe(c.out))
 })

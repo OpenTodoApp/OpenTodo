@@ -14,7 +14,7 @@ func TestLimiterPerAccount(t *testing.T) {
 
 	// Calls: four tokens together stop at the account's limit, though none of
 	// them reached its own.
-	for i := 0; i < AccountPerMinute; i++ {
+	for i := range AccountPerMinute {
 		if ok, _ := l.AllowCallFor("u1", tokens[i%len(tokens)]); !ok {
 			t.Fatalf("call %d refused", i+1)
 		}
@@ -28,7 +28,7 @@ func TestLimiterPerAccount(t *testing.T) {
 	}
 	// A call refused for the account counts against neither.
 	now = now.Add(61 * time.Second)
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		if ok, _ := l.AllowCallFor("u1", "t5"); !ok {
 			t.Fatalf("t5 call %d refused after the minute passed", i+1)
 		}
@@ -72,7 +72,7 @@ func TestWriteRatePerAccount(t *testing.T) {
 	f.task("u2", "t2", "Water", nil)
 	a, b := agent("u1"), agent("u1")
 	b.TokenID = "tok-u1-second"
-	for i := 0; i < AccountPerMinute; i++ {
+	for i := range AccountPerMinute {
 		c := a
 		if i%2 == 1 {
 			c = b

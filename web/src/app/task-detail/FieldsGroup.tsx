@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useApplicableFields } from '../useFields'
 import { formatValue, matchesType, parseOptions, setFieldValue, taskFields, validateValue } from '../../lib/fields'
 import type { FieldDef, FieldValue, Task } from '../../lib/types'
-import { ComboboxPanel, Icon, Input, Switch, Popover } from '../../ui'
+import { ComboboxPanel, Icon, Input, LinkButton, Switch, Popover, ErrorText } from '../../ui'
 import { DateField } from '../datetime/DateField'
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { composing } from '../../lib/composeKey'
@@ -72,7 +72,7 @@ function FieldRow({ task, def, value, readOnly }: { task: Task; def: FieldDef; v
       <div className="min-w-0 space-y-0.5">
         {editor}
         {mismatch && <p id={noteId} className="text-meta text-faint">({NOT_A[def.type] ?? t('does not match the field')})</p>}
-        {error && <p id={errId} role="alert" className="text-meta text-danger">{error}</p>}
+        {error && <ErrorText id={errId}>{error}</ErrorText>}
       </div>
     </div>
   )
@@ -117,10 +117,8 @@ function TextEditor({ id, def, value, readOnly, describedBy, invalid, onCommit, 
         onChange={(e) => { editing.current = true; setDraft(e.target.value) }}
         onBlur={() => void commit()} onKeyDown={onKeyDown} />
       {link && (
-        <a href={value} target="_blank" rel="noopener noreferrer" aria-label={t('Open {name} link', { name: def.name })}
-          className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon shrink-0" data-field-open>
-          <Icon name="external-link" />
-        </a>
+        <LinkButton href={value} external variant="ghost" size="sm" icon="external-link" aria-label={t('Open {name} link', { name: def.name })}
+          className="shrink-0" data-field-open />
       )}
     </div>
   )

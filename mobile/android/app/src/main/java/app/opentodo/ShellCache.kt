@@ -45,6 +45,37 @@ object ShellCache {
      */
     fun networkError(code: Int) = code == -1 || code == -2 || code == -6 || code == -7 || code == -8
 
+    enum class Unanswered { OPEN_COPY, SHOW_ERROR }
+
+    /**
+     * How long the server may leave the app's page unanswered under the launch screen before
+     * the shell opens its copy (android-unreachable-server). A home address seen from another
+     * network often never answers, and the system gives up only after minutes. Without a copy
+     * the launch screen's cap is the deadline, and the error screen follows it.
+     */
+    const val COPY_DEADLINE_MS = 3_000L
+
+    /** What follows an unanswered page: the copy, unless there is none or it is already the one served. */
+    fun whenUnanswered(hasCopy: Boolean, servingCopy: Boolean) =
+        if (hasCopy && !servingCopy) Unanswered.OPEN_COPY else Unanswered.SHOW_ERROR
+
+    /** The page the copy opens for unanswered [url]: that page when the copy holds it, else the app's start. */
+    fun copyUrl(url: String, base: String, cached: Set<String>): String {
+        val path = try { URI(url).rawPath } catch (e: Exception) { null } ?: return "$base/"
+        return if (serve("GET", path, cached) == Serve.PASS) "$base/" else url
+    }
+
+    /**
+     * What Try again opens: the page that failed, else the server's page the web view shows, else
+     * the app's start. A first load stopped before it committed leaves the web view on no page,
+     * so a plain reload would open nothing.
+     */
+    fun retryUrl(failed: String?, shown: String?, base: String): String {
+        if (failed != null && SignInFlow.originOf(failed) == base) return failed
+        if (shown != null && SignInFlow.originOf(shown) == base) return shown
+        return "$base/"
+    }
+
     /** https, and http on localhost: the origins where a service worker can install. */
     fun serviceWorkerOrigin(origin: String): Boolean {
         val uri = try { URI(origin) } catch (e: Exception) { return false }

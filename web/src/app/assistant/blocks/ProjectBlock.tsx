@@ -4,7 +4,7 @@
 import type { AssistantBlock } from '../../../lib/assistantBlocks'
 import { useProjectOutline } from '../../../lib/assistantBlockData'
 import { t } from '../../../lib/i18n'
-import { Icon } from '../../../ui'
+import { Button, Icon } from '../../../ui'
 import { navigate } from '../../router'
 
 export default function ProjectBlock({ block }: { block: Extract<AssistantBlock, { kind: 'project' }> }) {
@@ -22,9 +22,7 @@ export default function ProjectBlock({ block }: { block: Extract<AssistantBlock,
           </li>
         ))}
       </ul>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -ms-2 gap-1" onClick={() => navigate({ view: 'project', id: block.id })}>
-        <Icon name="arrow-right" size="sm" />{t('Open project')}
-      </button>
+      <Button variant="ghost" size="sm" icon="arrow-right" className="-ms-2 gap-1" onClick={() => navigate({ view: 'project', id: block.id })}>{t('Open project')}</Button>
     </div>
   )
 }

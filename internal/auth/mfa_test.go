@@ -156,7 +156,7 @@ func TestLoginChallengeAttempts(t *testing.T) {
 	ctx := context.Background()
 	s, u, clk, secret, _ := enrolled(t)
 	ch := s.StartMFAChallenge(u.ID, "password")
-	for i := 0; i < LoginChallengeAttempts; i++ {
+	for i := range LoginChallengeAttempts {
 		if _, _, err := s.CompleteMFAChallenge(ctx, ch, "000000", false); !errors.Is(err, ErrMFACodeInvalid) {
 			t.Fatalf("attempt %d: %v", i+1, err)
 		}

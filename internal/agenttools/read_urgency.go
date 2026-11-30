@@ -43,7 +43,7 @@ func urgencyTask(t opsync.Entity) urgency.Task {
 	return urgency.Task{
 		ID: str(t, "id"), Priority: priority(t), Due: zoned.DecodeDue(t["due"]), Deadline: str(t, "deadline"), Start: str(t, "start"),
 		// Tombstoned tasks are never in a snapshot, so a closed task is a completed one.
-		CreatedAt: int64(num(t, "created_at")), Completed: !isOpen(t), BlockedBy: stringList(t, "blocked_by"),
+		CreatedAt: int64(t.Number("created_at")), Completed: !isOpen(t), BlockedBy: stringList(t, "blocked_by"),
 	}
 }
 
@@ -52,7 +52,7 @@ func urgencyTask(t opsync.Entity) urgency.Task {
 func (r *Registry) urgencyScope(ctx context.Context, userID string, snap *snapshot, q taskQuery) (*urgencyScope, error) {
 	dayStart := 0
 	if prefs, err := r.get(ctx, userID, "user_prefs", "me"); err == nil && prefs != nil {
-		dayStart = digest.DayStart(rawStr(prefs, "day_start"))
+		dayStart = digest.DayStart(prefs.String("day_start"))
 	}
 	rows, err := r.list(ctx, userID, "time_entry", false)
 	if err != nil {
@@ -82,7 +82,7 @@ func (s *urgencyScope) score(t opsync.Entity, out *taskOut, dueKey string) strin
 	c := s.ctx
 	c.Blocks, c.Blocked, c.Timer = s.graph.Blocks(ut.ID), s.graph.Blocked(ut), s.running != "" && s.running == ut.ID
 	res, ok := urgency.Score(ut, c)
-	tie := fmt.Sprintf("%s|%d|%s", dueKey, ut.Priority, sortableFloat(num(t, "position")))
+	tie := fmt.Sprintf("%s|%d|%s", dueKey, ut.Priority, sortableFloat(t.Number("position")))
 	if !ok {
 		return "~|" + tie
 	}

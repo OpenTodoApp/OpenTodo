@@ -17,6 +17,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -139,17 +140,13 @@ func (r *vxRec) put(entity, id string, fields map[string]any) {
 
 func (r *vxRec) project(id, name string, extra map[string]any) {
 	f := map[string]any{"name": name, "color": "#22c55e", "archived": false, "parent_id": nil, "position": 1000, "deleted_at": nil, "created_at": vxStart - 7200_000}
-	for k, v := range extra {
-		f[k] = v
-	}
+	maps.Copy(f, extra)
 	r.put("project", id, f)
 }
 
 func (r *vxRec) task(id, title, project string, extra map[string]any) {
 	f := map[string]any{"title": title, "project_id": nullable(project), "priority": 4, "position": 1000, "deleted_at": nil, "completed_at": nil, "labels": []string{}, "created_at": vxStart - 7200_000}
-	for k, v := range extra {
-		f[k] = v
-	}
+	maps.Copy(f, extra)
 	r.put("task", id, f)
 }
 

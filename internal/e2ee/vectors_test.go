@@ -109,8 +109,8 @@ func aesKeyWrap(kek, key []byte) []byte {
 		r[i] = append([]byte(nil), key[i*8:(i+1)*8]...)
 	}
 	buf := make([]byte, 16)
-	for j := 0; j < 6; j++ {
-		for i := 0; i < n; i++ {
+	for j := range 6 {
+		for i := range n {
 			copy(buf, a)
 			copy(buf[8:], r[i])
 			b.Encrypt(buf, buf)

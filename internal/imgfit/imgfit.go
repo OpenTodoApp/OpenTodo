@@ -32,8 +32,8 @@ func Scale(img image.Image, src image.Rectangle, w, h int) *image.RGBA {
 	sw, sh := src.Dx(), src.Dy()
 	px := make([]float64, sw*sh*4)
 	at := rgbaAt(img)
-	for y := 0; y < sh; y++ {
-		for x := 0; x < sw; x++ {
+	for y := range sh {
+		for x := range sw {
 			r, g, b, a := at(src.Min.X+x, src.Min.Y+y)
 			i := (y*sw + x) * 4
 			px[i], px[i+1], px[i+2], px[i+3] = float64(r), float64(g), float64(b), float64(a)
@@ -65,9 +65,9 @@ func boxDown(px []float64, sw, sh int, out *image.RGBA) {
 	acc := make([]float64, w*h*4)
 	weight := make([]float64, w*h)
 	fx, fy := float64(w)/float64(sw), float64(h)/float64(sh)
-	for sy := 0; sy < sh; sy++ {
+	for sy := range sh {
 		y0, y1 := float64(sy)*fy, float64(sy+1)*fy
-		for sx := 0; sx < sw; sx++ {
+		for sx := range sw {
 			x0, x1 := float64(sx)*fx, float64(sx+1)*fx
 			i := (sy*sw + sx) * 4
 			for ty := int(y0); ty < h && float64(ty) < y1; ty++ {
@@ -100,18 +100,18 @@ func overlap(a0, a1, b0, b1 float64) float64 { return max(0, min(a1, b1)-max(a0,
 // bilinear samples the source at the centre of every target pixel.
 func bilinear(px []float64, sw, sh int, out *image.RGBA) {
 	w, h := out.Rect.Dx(), out.Rect.Dy()
-	for ty := 0; ty < h; ty++ {
+	for ty := range h {
 		sy := (float64(ty)+0.5)*float64(sh)/float64(h) - 0.5
 		y0 := int(max(0, sy))
 		y1 := min(y0+1, sh-1)
 		wy := max(0, sy-float64(y0))
-		for tx := 0; tx < w; tx++ {
+		for tx := range w {
 			sx := (float64(tx)+0.5)*float64(sw)/float64(w) - 0.5
 			x0 := int(max(0, sx))
 			x1 := min(x0+1, sw-1)
 			wx := max(0, sx-float64(x0))
 			var c [4]float64
-			for ch := 0; ch < 4; ch++ {
+			for ch := range 4 {
 				p00, p10 := px[(y0*sw+x0)*4+ch], px[(y0*sw+x1)*4+ch]
 				p01, p11 := px[(y1*sw+x0)*4+ch], px[(y1*sw+x1)*4+ch]
 				c[ch] = (p00*(1-wx)+p10*wx)*(1-wy) + (p01*(1-wx)+p11*wx)*wy

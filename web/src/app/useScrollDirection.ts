@@ -13,6 +13,7 @@ export const RESTORE_AFTER_MS = 600
 
 /** Stories only: show the bar minimised without scrolling (the visual gate cannot scroll a list). */
 let forced = false
+/** @internal */
 export function forceMinimisedForStory(on: boolean): void { forced = on }
 
 export function useScrollMinimised(scroller: RefObject<HTMLElement | null>, enabled: boolean): boolean {

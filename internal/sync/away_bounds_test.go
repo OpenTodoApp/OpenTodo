@@ -22,7 +22,7 @@ var nullJSON = []byte("null")
 // awayAccount is n daily habits, each with past done records, and many plain tasks.
 func awayAccount(series, history, plain int) []Entity {
 	var tasks []Entity
-	for i := 0; i < series; i++ {
+	for i := range series {
 		id := fmt.Sprintf("s%d", i)
 		tasks = append(tasks, awaySeries(id, "every day", "2026-12-01"))
 		for d := 1; d <= history; d++ {
@@ -31,7 +31,7 @@ func awayAccount(series, history, plain int) []Entity {
 				"due": JSONOf(map[string]string{"date": date}), "completed_at": JSONOf(1), "skipped": JSONOf(false)})
 		}
 	}
-	for i := 0; i < plain; i++ {
+	for i := range plain {
 		tasks = append(tasks, Entity{"id": JSONOf(fmt.Sprintf("t%d", i)), "title": JSONOf("x"), "completed_at": nullJSON, "labels": JSONOf([]string{})})
 	}
 	return tasks

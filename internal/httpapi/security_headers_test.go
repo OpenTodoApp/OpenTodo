@@ -48,7 +48,7 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 	for _, path := range []string{"/", "/healthz"} {
 		csp := map[string]string{}
-		for _, d := range strings.Split(get(path).Get("Content-Security-Policy"), ";") {
+		for d := range strings.SplitSeq(get(path).Get("Content-Security-Policy"), ";") {
 			if f := strings.Fields(d); len(f) > 0 {
 				csp[f[0]] = strings.Join(f[1:], " ")
 			}

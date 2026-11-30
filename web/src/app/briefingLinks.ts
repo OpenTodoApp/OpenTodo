@@ -14,10 +14,10 @@ const here = (r: Route) => typeof location !== 'undefined' && location.pathname 
 
 /** Run `act` once `ready` holds, checking every frame, for at most WAIT_MS. */
 function whenReady(ready: () => boolean, act: () => void): void {
-  const until = Date.now() + WAIT_MS
+  const until = performance.now() + WAIT_MS
   const step = () => {
     if (ready()) act()
-    else if (Date.now() < until) requestAnimationFrame(step)
+    else if (performance.now() < until) requestAnimationFrame(step)
   }
   step()
 }

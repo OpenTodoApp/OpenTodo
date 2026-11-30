@@ -66,7 +66,7 @@ func TestMemberInvitationStore(t *testing.T) {
 	}
 
 	// At most 50 open per target.
-	for i := 0; i < MaxOpenMemberInvitations; i++ {
+	for i := range MaxOpenMemberInvitations {
 		if _, _, err := s.InviteMember(ctx, InvitationWorkspace, "w1", owner.ID, nil, fmt.Sprintf("p%d@example.com", i), "member"); err != nil {
 			t.Fatal(err)
 		}
@@ -99,5 +99,117 @@ func TestMemberInvitationStore(t *testing.T) {
 	}
 	if pending, _ := s.PendingMembers(ctx, InvitationProject, "p2"); len(pending) != 0 {
 		t.Fatalf("a deactivated inviter's invitations stay: %+v", pending)
+	}
+}
+
+// #2174: a placeholder whose address later names an account becomes that
+// account's invitation and the caller is told to announce it
+// (InviteAddressed); asking again afterwards is a plain refresh.
+func TestMemberInvitationPlaceholderAddressed(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t, true)
+	now := time.Now()
+	s.SetClock(func() time.Time { return now })
+	owner := mustOwner(t, s)
+	placeholder, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "late@example.com", "viewer")
+	if err != nil || outcome != InviteCreated || placeholder.InviteeID != "" {
+		t.Fatalf("placeholder = %+v %v %v", placeholder, outcome, err)
+	}
+	now = now.Add(48 * time.Hour)
+	late, err := s.Register(ctx, "late@example.com", "Late", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mine, _ := s.MemberInvitations(ctx, late.ID); len(mine) != 0 {
+		t.Fatalf("a placeholder reached the new account: %+v", mine)
+	}
+	inv, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, late, "late@example.com", "editor")
+	if err != nil || outcome != InviteAddressed || inv.ID != placeholder.ID || inv.InviteeID != late.ID ||
+		inv.CreatedAt != placeholder.CreatedAt || inv.ExpiresAt != placeholder.ExpiresAt {
+		t.Fatalf("addressed = %+v %v %v", inv, outcome, err)
+	}
+	mine, err := s.MemberInvitations(ctx, late.ID)
+	if err != nil || len(mine) != 1 || mine[0].Role != "editor" || mine[0].ExpiresAt != placeholder.ExpiresAt {
+		t.Fatalf("late's = %+v %v", mine, err)
+	}
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, late, "late@example.com", "viewer"); err != nil || outcome != InviteRefreshed {
+		t.Fatalf("asked again = %v %v", outcome, err)
+	}
+	// An unknown address asked again stays a placeholder.
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "nobody@example.com", "viewer"); err != nil || outcome != InviteCreated {
+		t.Fatal(outcome, err)
+	}
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "p1", owner.ID, nil, "nobody@example.com", "viewer"); err != nil || outcome != InviteRefreshed {
+		t.Fatalf("placeholder asked again = %v %v", outcome, err)
+	}
+}
+
+// #2174, member-add-consent D2: what owners and admins see of an invitation
+// never tells whether its address has gained an account since it was asked,
+// for an open placeholder asked again and for an expired one asked again.
+func TestMemberInvitationAddressedLooksLikePlaceholder(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t, true)
+	now := time.Now()
+	s.SetClock(func() time.Time { return now })
+	owner := mustOwner(t, s)
+	admin, err := s.Register(ctx, "admin@example.com", "Admin", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ask := func(target string, by *User, invitee *User, email string) {
+		t.Helper()
+		if _, _, err := s.InviteMember(ctx, InvitationProject, target, by.ID, invitee, email, "viewer"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The same view without the address, which differs by design.
+	view := func(target string) []PendingMember {
+		t.Helper()
+		pending, err := s.PendingMembers(ctx, InvitationProject, target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range pending {
+			pending[i].ID, pending[i].Email = "", ""
+		}
+		return pending
+	}
+	same := func(step string) {
+		t.Helper()
+		a, b := view("gained"), view("unknown")
+		if fmt.Sprint(a) != fmt.Sprint(b) {
+			t.Fatalf("%s: gained %+v, unknown %+v", step, a, b)
+		}
+	}
+	ask("gained", owner, nil, "late@example.com")
+	ask("unknown", owner, nil, "nobody@example.com")
+	same("placeholders")
+
+	now = now.Add(48 * time.Hour)
+	late, err := s.Register(ctx, "late@example.com", "Late", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Asked again by another admin with another role: only those change.
+	if _, outcome, err := s.InviteMember(ctx, InvitationProject, "gained", admin.ID, late, "late@example.com", "editor"); err != nil || outcome != InviteAddressed {
+		t.Fatalf("addressed = %v %v", outcome, err)
+	}
+	if _, _, err := s.InviteMember(ctx, InvitationProject, "unknown", admin.ID, nil, "nobody@example.com", "editor"); err != nil {
+		t.Fatal(err)
+	}
+	same("asked again while open")
+	if v := view("gained"); len(v) != 1 || v[0].Role != "editor" || v[0].InvitedBy != admin.ID || v[0].CreatedAt != now.Add(-48*time.Hour).UnixMilli() {
+		t.Fatalf("addressed row = %+v", v)
+	}
+
+	// Expired, then asked again: both start afresh the same way.
+	now = now.Add(MemberInvitationTTL)
+	same("expired")
+	ask("gained", owner, late, "late@example.com")
+	ask("unknown", owner, nil, "nobody@example.com")
+	same("asked again after expiry")
+	if v := view("gained"); len(v) != 1 || v[0].CreatedAt != now.UnixMilli() || v[0].ExpiresAt != now.Add(MemberInvitationTTL).UnixMilli() {
+		t.Fatalf("after expiry = %+v", v)
 	}
 }

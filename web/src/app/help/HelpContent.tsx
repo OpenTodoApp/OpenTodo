@@ -14,7 +14,7 @@ export function HelpContent({ page, anchor, onOpen }: { page: HelpPage; anchor?:
     if (!root) return
     const target = anchor ? root.querySelector(`[id="${CSS.escape(anchor)}"]`) : null
     if (target) target.scrollIntoView({ block: 'start' })
-    else root.closest('[data-help-scroll]')?.scrollTo({ top: 0 })
+    else root.closest('[data-help-scroll], [data-overlay-body]')?.scrollTo({ top: 0 })
   }, [page.slug, anchor])
 
   function onClick(e: MouseEvent<HTMLDivElement>) {

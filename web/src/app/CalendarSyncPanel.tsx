@@ -371,7 +371,7 @@ export function CalendarSyncPanel({ isOwner }: { isOwner: boolean }) {
         const res = await api.createCalendarConnection({ server_url: d.server_url, username: d.username, password: d.password, ...(d.name.trim() ? { name: d.name.trim() } : {}) })
         upsert(res.connection)
         return res.connection
-      }).catch(() => null)}
+      }).then((c) => c ?? null, () => null)}
       onConnectGoogle={(c) => void run(async () => {
         try {
           const { url } = await api.startGoogleCalendar(c?.id)

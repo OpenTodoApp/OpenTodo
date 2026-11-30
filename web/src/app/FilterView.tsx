@@ -4,32 +4,18 @@
 // and synced ops update them without a reload, offline too. The grouping and order are
 // the saved view's (lib/views), so what is saved is what was seen.
 import { useRevealSelected } from './task-list/useDropSelect'
-import { Button, EmptyState, PageBody, PageHeader, Dialog } from '../ui'
+import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { blockedMap } from '../lib/dependencies'
-import { useFlowView } from '../lib/useFlow'
 import { useAllLabels, useProjects } from '../lib/localData'
 import { addFilterHistory, clearFilterDraft, compile, getFilterDraft, saveFilterDraft, type FilterDraft, fieldSuggestions, getFilterHistory, mentionsState, namesWorkspace, originSuggestions, parse, withCompletedTasks, type Node } from '../lib/filter'
 import { useWorkspaceFilter } from './useWorkspaceFilter'
 import { useFieldDefs } from './useFields'
-import { resolveLabels } from '../lib/labels'
-import { hasTimeColumn } from '../lib/rowTime'
-import { listSlotsOff } from '../lib/rowSlots'
-import { completeWithUndo } from './undoable'
-import { breadcrumbOf, progressMap } from '../lib/subtasks'
-import { habitStatsMap } from '../lib/habits'
 import { compareTasks, createView, groupTasks } from '../lib/views'
-import { LabelPicker } from './LabelPicker'
 import { navigate } from './router'
 import { setCurrentFilter } from './listActions'
-import { useBulkList } from './bulk/useBulkList'
 import { useListKeys } from './useListKeys'
 import { useShortcutScope } from './shortcuts'
 import { useAssigneeDirectory, useToday, useViewerZone } from './useViews'
-import { setPanelTaskId, usePanelTaskId } from './panel'
-import { openFromRow } from './sidePanel'
-import { openTaskPage } from './taskTrail'
-import { TaskRow } from './TaskRow'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { useTrackedTotals } from '../lib/timeEntries'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -39,7 +25,8 @@ import { FilterBuilder } from './filter/FilterBuilder'
 import { useBuilderOpen } from './filter/builderToggle'
 import { ViewsCrumb } from './views/ViewsCrumb'
 import { FilterPanel, ViewToolbar } from './views/ViewToolbar'
-import { useFoldedGroups, ViewResults } from './views/ViewResults'
+import { useFoldedGroups } from './views/ViewResults'
+import { QueryInput, QueryResults, useQueryList, useRowFacts } from './views/QueryResults'
 import { SaveViewCard } from './views/SaveViewCard'
 import type { ViewDisplay } from './views/DisplayPanel'
 import type { Task } from '../lib/types'
@@ -47,7 +34,7 @@ import { ROW_LAYOUTS, useAccountRowLayout, type RowLayout } from '../lib/rowLayo
 import { useWorkspaceState } from '../lib/localData'
 import { currentWorkspaceId } from '../lib/workspaces'
 import { ACTION_TOAST_MS, showBulkToast } from './bulk/toastStore'
-import { scoreOf, UrgencyChip, UrgencyContext, useUrgencyOf } from './useUrgency'
+import { scoreOf, UrgencyContext, useUrgencyOf } from './useUrgency'
 import { GROUP_BY_OPTIONS, readSortBy, ROW_PROPERTIES, SORT_BY_OPTIONS, SORT_DIR_OPTIONS, VIEW_LAYOUTS, type GroupBy, type RowProperty, type SortBy, type SortDir, type ViewLayout } from '../lib/types'
 import { composing } from '../lib/composeKey'
 
@@ -131,13 +118,8 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
   const projects = (every?.projects ?? hereProjects) as typeof hereProjects
   const labels = (every?.labels ?? hereLabels) as typeof hereLabels
   const allTasks = (every?.tasks ?? loadedTasks ?? NO_TASKS) as Task[]
-  const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
-  const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
-  const taskMap = useMemo(() => new Map(allTasks.map((tk) => [tk.id, tk])), [allTasks])
-  const progress = useMemo(() => progressMap(allTasks), [allTasks])
-  const blocked = useMemo(() => blockedMap(allTasks), [allTasks])
-  const flow = useFlowView(allTasks, today)
-  const habits = useMemo(() => habitStatsMap(allTasks, today), [allTasks, today])
+  const facts = useRowFacts(allTasks, projects, labels, today)
+  const { flow } = facts
 
   useEffect(() => { setCurrentFilter(good.ast ? good.src : null); return () => setCurrentFilter(null) }, [good])
   // Custom field definitions, tracked minutes (time-tracking: `tracked > 1h` follows a running entry live) and the urgency order's scores (urgency-sort).
@@ -168,16 +150,8 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
   const suggestions = useMemo(() => (origins.length ? origins : fieldSuggestions(query, fieldDefs)), [origins, query, fieldDefs])
 
   const { groups, shown } = useFoldedGroups('filter', useMemo(() => (result ? groupTasks(result.tasks, display.groupBy, ctx) : []), [result, display.groupBy, ctx]))
-  const rows = useMemo(() => shown.flatMap((g) => g.tasks.map((task) => ({ key: `${g.key}:${task.id}`, task }))), [shown])
-  // The time column (rows-v2 D2): one fact of the whole result.
-  const [timeColumn, slotsOff] = useMemo(() => { const ts = rows.map((r) => r.task); return [hasTimeColumn(ts), listSlotsOff(ts)] as const }, [rows])
-
-  const [selected, setSelected] = useState<string | null>(null)
-  const openId = usePanelTaskId()
-  const setOpenId = setPanelTaskId
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
-  // The one row (by key) whose details are shown under it (row-expand D4); a board layout has none.
-  const [expanded, setExpanded] = useState<string | null>(null)
+  const list = useQueryList(shown)
+  const { rows, selected, setSelected } = list
   const [saving, setSaving] = useState(false)
   // A view can be saved from any query that parses and is not empty.
   const canSave = query.trim() !== '' && tryParse(query).ok
@@ -212,7 +186,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
     if (rows.length === 0) return
     setSelected(rows[0].key)
     listRef.current?.focus()
-  }, [focusFirst, debounced, query, good, rows, loadedTasks])
+  }, [focusFirst, debounced, query, good, rows, loadedTasks, setSelected])
 
   function onInputKey(e: ReactKeyboardEvent<HTMLInputElement>) {
     if (composing(e)) return
@@ -240,11 +214,8 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
     requestAnimationFrame(() => inputRef.current?.focus())
   }
   // ---- list keyboard navigation (only while focus is outside text fields) ----
-  const bulkTasks = useMemo(() => rows.map((r) => r.task), [rows])
-  const bulk = useBulkList(bulkTasks)
   useListKeys({
-    rows, selected, setSelected, openId, setOpenId, pickerFor, setPickerFor, bulk, sidePanel: true,
-    expanded, setExpanded: display.layout === 'board' ? undefined : setExpanded,
+    ...list.keys(display.layout),
     paused: saving,
     onIdleEscape: () => {
       setSelected(null)
@@ -284,29 +255,13 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
         <FilterPanel count={count} onClose={() => setFilterOpen(false)} inputRef={inputRef} onClear={() => { setHistIdx(-1); draftWs.clear(); focusQuery() }}
           builder={<FilterBuilder query={query} onChange={(q) => { setQuery(q); setHistIdx(-1) }} labels={labels} projects={projects} sections={flow.sections} fields={fieldDefs} workspaces={ws.workspaces} members={directory.members} />}
           formula={(
-            <input
-              ref={inputRef}
-              className="ui-input border-transparent bg-transparent font-mono"
-              placeholder={t('@work & due <= tomorrow & p1')}
-              aria-label={t('Filter query')}
-              aria-invalid={!!error}
-              aria-describedby="filter-message"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setHistIdx(-1)
-              }}
-              onKeyDown={onInputKey}
-            />
+            <QueryInput inputRef={inputRef} label={t('Filter query')} describedBy="filter-message" invalid={!!error} placeholder={t('@work & due <= tomorrow & p1')}
+              value={query} onChange={(e) => { setQuery(e.target.value); setHistIdx(-1) }} onKeyDown={onInputKey} />
           )}
           message={<QueryHints error={error} warnings={warnings} suggestions={suggestions} origins={origins.length > 0}
             onPick={(q) => { setQuery(q); inputRef.current?.focus() }} />} />
       )}
-      {!filterOpen && error && <p role="alert" className="mb-2 px-1 text-meta text-danger">{error}</p>}
+      {!filterOpen && error && <ErrorText className="mb-2 px-1">{error}</ErrorText>}
 
       {!good.ast && <UsageHint />}
       {result && rows.length === 0 && (
@@ -315,39 +270,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
         </div>
       )}
 
-      {bulk.render(rows.find((r) => r.key === selected)?.task.id ?? null)}
-      <div ref={listRef} tabIndex={-1} className="outline-none" role="region" aria-label={t('Filter results')}>
-        <ViewResults groups={groups} layout={display.layout} foldScope="filter" selectedGroup={selected ? selected.slice(0, selected.lastIndexOf(':')) : null} renderTask={(tk, key, shape, groupSeparator) => (
-          <TaskRow
-            key={key}
-            shape={shape} groupSeparator={groupSeparator}
-            task={tk}
-            project={tk.project_id ? projectMap.get(tk.project_id) : undefined}
-            labels={resolveLabels(tk.labels, labelMap)}
-            showProject={display.groupBy !== 'project'} timeColumn={timeColumn} slotsOff={slotsOff}
-            hidden={display.hidden}
-            layout={display.rowLayout} notes={shape === 'card' && !!display.cardNotes}
-            onMore={(from) => { setSelected(key); bulk.openActions(null, from) }}
-            selected={key === selected}
-            progress={progress.get(tk.id)}
-            blockedBy={blocked.get(tk.id)}
-            waitsFor={flow.waitsFor(tk.id)}
-            habit={habits.get(tk.id)}
-            breadcrumb={tk.parent_id ? breadcrumbOf(tk, taskMap) : null}
-            onToggle={() => act(completeWithUndo(tk.id, !tk.completed_at))}
-            selectOnClick onOpen={(e, intent) => { setSelected(key); openFromRow(tk.id, e, intent) }} onOpenPage={() => openTaskPage(tk.id)}
-            expanded={expanded === key}
-            onExpand={() => { setSelected(key); setExpanded((cur) => (cur === key ? null : key)) }} score={urgency && shape !== 'card' ? <UrgencyChip of={urgency} task={tk} /> : undefined}
-            {...bulk.rowProps(tk)}
-          />
-        )} />
-      </div>
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-          <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Enter toggles or creates · Esc closes')}</p>
-        </Dialog>
-      )}
+      <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope="filter" label={t('Filter results')} listRef={listRef} urgency={urgency} pickerHint />
     </PageBody></UrgencyContext.Provider>
   )
 }
@@ -433,7 +356,7 @@ function QueryHints({ error, warnings, suggestions, origins, onPick }: {
     <>
       <div id="filter-message" className="px-1 text-meta empty:hidden" aria-live="polite">
         {error ? (
-          <p role="alert" className="text-danger">{error}</p>
+          <ErrorText size="inherit">{error}</ErrorText>
         ) : warnings.length > 0 ? (
           <p className="text-warning">{warnings.join(' · ')}</p>
         ) : null}

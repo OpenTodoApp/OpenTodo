@@ -10,6 +10,7 @@ import { Button, ConfirmDialog, Field, IconPicker, Input, Menu, Select, SettingR
 import { SettingsSaveBar } from './SettingsSaveBar'
 import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import type { User, Workspace, WorkspaceMember } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { WorkspaceColours } from './NewWorkspaceDialog'
@@ -36,21 +37,10 @@ export function WorkspaceGeneral({ ws, members, user, online }: { ws: Workspace;
 /** The name and colour are one form with the save bar (settings-foundation D8); the icon applies when picked. */
 export function IdentitySection({ ws, online }: { ws: Workspace; online: boolean }) {
   const form = useDraft({ name: ws.name, color: ws.color })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: actionErrorMessage })
   const name = form.draft.name.trim()
   const dirty = name !== ws.name || form.draft.color !== ws.color
-  async function save() {
-    setBusy(true)
-    setError(null)
-    try {
-      await workspaceApi.update(ws.id, { ...(name !== ws.name ? { name } : {}), ...(form.draft.color !== ws.color ? { color: form.draft.color } : {}) })
-    } catch (err) {
-      setError(actionErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const save = () => run(() => workspaceApi.update(ws.id, { ...(name !== ws.name ? { name } : {}), ...(form.draft.color !== ws.color ? { color: form.draft.color } : {}) }))
   return (
     <SettingsSection {...cardCopy('workspace-identity')} id="workspace-identity" level={3}>
       <div className="pb-3">

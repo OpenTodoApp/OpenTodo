@@ -9,8 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase as openDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { listDisplayOf } from '../lib/listDisplay'
-import { applyOps, createTask, resetDeviceId } from '../lib/ops'
+import { setListDisplay } from '../lib/listDisplay'
+import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { Op } from '../lib/types'
+import { setUpcomingStartsWithToday } from '../lib/userPrefs'
 import { click, key, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { resetCollapsedGroups } from './collapsedGroups'
 import { TaskListView } from './TaskListView'
@@ -120,6 +122,57 @@ describe('Calm Upcoming', () => {
     expect(labels).not.toContain('Group by')
     expect(panel()!.querySelector('[data-display-row-layout]')).not.toBeNull()
     expect(panel()!.querySelector('[data-display-subtasks]')).not.toBeNull()
+  })
+})
+
+describe('A closed day reads the same however it was closed (#2203)', () => {
+  const section = (key: string) => document.querySelector<HTMLElement>(`section[data-group="${key}"]`)!
+  const close = (key: string) => click(section(key).querySelector<HTMLButtonElement>('[data-group-toggle]')!)
+
+  it('A day closed by hand: Today and Tomorrow, collapsed in Upcoming, show their count and first titles', async () => {
+    await setUpcomingStartsWithToday(true)
+    await createTask({ title: 'Water the plants', due: { date: day(0) } })
+    for (const title of ['Dentist', 'Pay rent', 'Call Ana', 'Post']) await createTask({ title, due: { date: day(1) } })
+    const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
+    mounted.push(r)
+    await waitFor(() => !!document.querySelector('section[data-group="today"] [data-task-id]') && rowsIn(section(day(1))) === 4, 'Today and Tomorrow')
+    expect(document.querySelector('[data-day-summary]')).toBeNull()
+    await close('today')
+    await close(day(1))
+    await waitFor(() => rowsIn(section('today')) === 0 && rowsIn(section(day(1))) === 0, 'both closed')
+    expect(section('today').querySelector('[data-day-summary]')!.textContent).toBe('Water the plants')
+    expect(section(day(1)).querySelector('[data-day-summary]')!.textContent).toBe('Dentist, Pay rent, Call Ana…')
+    expect(section(day(1)).querySelector('[data-day-summary]')!.className).toContain('text-faint')
+    expect(section(day(1)).hasAttribute('data-day-summary-bar')).toBe(true)
+  })
+
+  it('Today grouped by None under Start with Today, collapsed by hand, shows its first titles', async () => {
+    await setUpcomingStartsWithToday(true)
+    await setListDisplay({ kind: 'today' }, { groupBy: 'none' })
+    for (const title of ['Water the plants', 'Call the bank']) await createTask({ title, due: { date: day(0) } })
+    await createTask({ title: 'Dentist', due: { date: day(1) } })
+    const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
+    mounted.push(r)
+    await waitFor(() => !!document.querySelector('section[data-group="day:all"]') && rowsIn(section('day:all')) === 2, 'Today')
+    await close('day:all')
+    await waitFor(() => rowsIn(section('day:all')) === 0, 'closed')
+    expect(section('day:all').querySelector('[data-day-summary]')!.textContent).toBe('Water the plants, Call the bank')
+    expect(section('day:all').hasAttribute('data-day-summary-bar')).toBe(true)
+  })
+
+  it('A project\'s date group: collapsed, it shows only its count', async () => {
+    const pid = await createProject({ name: 'Home' })
+    for (const title of ['Dentist', 'Pay rent']) await createTask({ title, project_id: pid, due: { date: day(1) } })
+    await setListDisplay({ kind: 'project', id: pid }, { groupBy: 'due' })
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    mounted.push(r)
+    await waitFor(() => sections().some((s) => rowsIn(s) === 2), 'the date group')
+    const group = () => sections().find((s) => s.querySelector('[data-group-count] [aria-hidden]')?.textContent === '2')!
+    await click(group().querySelector<HTMLButtonElement>('[data-group-toggle]')!)
+    await waitFor(() => rowsIn(group()) === 0, 'closed')
+    expect(group().querySelector('[data-group-label]')!.textContent).toBe('Tomorrow')
+    expect(group().querySelector('[data-day-summary]')).toBeNull()
+    expect(group().hasAttribute('data-day-summary-bar')).toBe(false)
   })
 })
 

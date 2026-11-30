@@ -386,8 +386,7 @@ export async function reorderField(id: string, delta: -1 | 1 | 'top' | 'bottom')
   return true
 }
 
-export { fieldValueLabel, rememberFieldNames } from './fieldNames'
-export { applicableFields, applicableFieldsLookup, fieldChain, fieldDescendants, fieldPlace, fieldWorkspace, isWorkspaceField, liveFields, workspaceFields, type FieldPlacement, type FieldProject } from './fieldTree'
+export { fieldDescendants, fieldWorkspace, isWorkspaceField, liveFields, workspaceFields } from './fieldTree'
 
 /** Set one value of a task (null clears); one `fields.<id>` op, nothing else touched. */
 export async function setFieldValue(taskId: string, defId: string, value: FieldValue): Promise<void> {

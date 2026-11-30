@@ -98,7 +98,7 @@ func TestPlanningListOutput(t *testing.T) {
 		t.Fatalf("someday:\n%s", out)
 	}
 	out = h.mustRun("list")
-	header := strings.SplitN(out, "\n", 2)[0]
+	header, _, _ := strings.Cut(out, "\n")
 	if !strings.Contains(header, " BY ") || !strings.Contains(out, "2026-11-06") || !strings.Contains(out, "2026-10-01 overdue") {
 		t.Fatalf("BY column:\n%s", out)
 	}

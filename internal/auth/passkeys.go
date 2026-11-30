@@ -8,6 +8,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/webauthn"
 )
@@ -81,20 +82,14 @@ func (s *Service) BeginPasskeyRegistration(ctx context.Context, u *User) (*Regis
 	if s.rp == nil {
 		return nil, ErrPasskeysUnavailable
 	}
-	rows, err := s.db.QueryContext(ctx, "SELECT credential_id FROM passkeys WHERE user_id = ?", u.ID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	exclude := []CredentialDescriptor{}
-	for rows.Next() {
+	exclude, err := store.AppendRows(ctx, s.db, []CredentialDescriptor{}, func(row store.Scanner) (CredentialDescriptor, error) {
 		var id []byte
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
+		if err := row.Scan(&id); err != nil {
+			return CredentialDescriptor{}, err
 		}
-		exclude = append(exclude, CredentialDescriptor{Type: "public-key", ID: webauthn.EncodeBase64URL(id)})
-	}
-	if err := rows.Err(); err != nil {
+		return CredentialDescriptor{Type: "public-key", ID: webauthn.EncodeBase64URL(id)}, nil
+	}, "SELECT credential_id FROM passkeys WHERE user_id = ?", u.ID)
+	if err != nil {
 		return nil, err
 	}
 	params := make([]map[string]any, 0, len(webauthn.SupportedAlgorithms))
@@ -169,22 +164,15 @@ func (s *Service) FinishPasskeyRegistration(ctx context.Context, userID, name st
 
 // ListPasskeys returns a user's passkeys, newest first.
 func (s *Service) ListPasskeys(ctx context.Context, userID string) ([]Passkey, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,name,created_at,last_used_at,suspicious_at,backed_up FROM passkeys WHERE user_id = ? ORDER BY created_at DESC", userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Passkey{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []Passkey{}, func(row store.Scanner) (Passkey, error) {
 		var p Passkey
 		var backedUp int
-		if err := rows.Scan(&p.ID, &p.Name, &p.CreatedAt, &p.LastUsedAt, &p.SuspiciousAt, &backedUp); err != nil {
-			return nil, err
+		if err := row.Scan(&p.ID, &p.Name, &p.CreatedAt, &p.LastUsedAt, &p.SuspiciousAt, &backedUp); err != nil {
+			return p, err
 		}
 		p.BackedUp = backedUp != 0
-		out = append(out, p)
-	}
-	return out, rows.Err()
+		return p, nil
+	}, "SELECT id,name,created_at,last_used_at,suspicious_at,backed_up FROM passkeys WHERE user_id = ? ORDER BY created_at DESC", userID)
 }
 
 // RenamePasskey changes the name of a passkey owned by the user.

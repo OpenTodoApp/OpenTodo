@@ -32,7 +32,7 @@ func vaultSeeds(f *testing.F) []string {
 // FuzzParseLine: print(parse(x)) keeps every synced field and is stable.
 func FuzzParseLine(f *testing.F) {
 	for _, doc := range vaultSeeds(f) {
-		for _, l := range strings.Split(doc, "\n") {
+		for l := range strings.SplitSeq(doc, "\n") {
 			if _, done, content, ok := isTaskLine(l); ok {
 				f.Add(content, done)
 			}

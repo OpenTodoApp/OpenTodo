@@ -14,7 +14,7 @@ vi.mock('../../lib/undo', () => ({
   undoTaskCount: vi.fn(async () => 1),
 }))
 
-beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }) })
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] }) })
 afterEach(() => {
   act(() => hideBulkToast())
   vi.useRealTimers()

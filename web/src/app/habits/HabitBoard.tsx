@@ -9,9 +9,8 @@ import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { weekday } from '../../lib/dates'
-import { Icon, ListGroupHeader, Tooltip, type HueName } from '../../ui'
+import { Icon, ListGroupHeader, Tooltip, type HueName, ActionMenu } from '../../ui'
 import { act } from '../actionError'
-import { ActionMenu } from '../menus/ActionMenu'
 import { openSetAmount } from './amountStore'
 import { CheckInNote } from './CheckInNote'
 import { DayMark } from './DayMark'
@@ -27,7 +26,7 @@ const COLS = 'grid grid-cols-[minmax(6rem,1fr)_repeat(7,2.25rem)_2.5rem_2.75rem]
 
 function Header({ days, today }: { days: readonly string[]; today: string }) {
   return (
-    <div className={`${COLS} sticky top-0 z-[1] bg-surface pb-1 pt-2`} aria-hidden="true" data-board-head>
+    <div className={`${COLS} sticky top-0 z-1 bg-surface pb-1 pt-2`} aria-hidden="true" data-board-head>
       <span />
       {days.map((d) => (
         <span key={d} className={`flex flex-col items-center leading-tight ${d === today ? 'text-accent' : 'text-muted'}`} data-board-day={d}>

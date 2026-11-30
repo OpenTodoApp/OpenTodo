@@ -337,8 +337,7 @@ func (r *Registry) routineBody(c Caller, a args) (map[string]json.RawMessage, er
 
 // checkError maps the REST check's refusal onto a tool error.
 func checkError(err error) error {
-	var te *ToolError
-	if errors.As(err, &te) {
+	if te, ok := errors.AsType[*ToolError](err); ok {
 		return te
 	}
 	return &ToolError{Code: "invalid_argument", Message: err.Error()}
@@ -585,8 +584,7 @@ func (r *Registry) planRunRoutine(ctx context.Context, c Caller, a args, _ Chang
 	return Plan{Result: map[string]any{}, execWrites: !test, exec: func(ctx context.Context, maxWrites int) (map[string]any, int, error) {
 		res, n, err := r.routines.RunNow(ctx, c.UserID, id, taskID, noteID, test, maxWrites)
 		if err != nil {
-			var te *ToolError
-			if errors.As(err, &te) {
+			if te, ok := errors.AsType[*ToolError](err); ok {
 				return nil, 0, te
 			}
 			return nil, 0, toolErr("run_refused", fmt.Sprint(err))

@@ -63,14 +63,14 @@ func TestLoginLimitCountsFailuresOnly(t *testing.T) {
 	e := newEnv(t, false)
 	registerOwner(e)
 	c := newClientAt(e, "203.0.113.30")
-	for i := 0; i < 15; i++ {
+	for i := range 15 {
 		resp, out := login(c, "owner@example.com", "correct horse battery")
 		if resp.StatusCode != http.StatusOK {
 			t.Fatalf("sign-in %d = %d %v", i+1, resp.StatusCode, out)
 		}
 	}
 	// Failures still count per address.
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		c.ip = "203.0.113.31"
 		if resp, out := login(c, "nobody@example.com", "wrong password!"); resp.StatusCode != http.StatusUnauthorized {
 			t.Fatalf("failure %d = %d %v", i+1, resp.StatusCode, out)
@@ -87,7 +87,7 @@ func TestLimitersPerPurpose(t *testing.T) {
 	e := newEnv(t, false)
 	registerOwner(e)
 	c := newClientAt(e, "203.0.113.40")
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		c.do("GET", "/api/v1/password-resets/not-a-real-token-"+strconv.Itoa(i), nil)
 		c.do("GET", "/api/v1/invitations/not-a-real-token-"+strconv.Itoa(i), nil)
 	}
@@ -100,7 +100,7 @@ func TestLimitersPerPurpose(t *testing.T) {
 func TestAccountLockout(t *testing.T) {
 	e := newEnv(t, false)
 	registerOwner(e)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		c := newClientAt(e, "203.0.113."+strconv.Itoa(100+i))
 		if resp, out := login(c, "Owner@Example.com", "wrong password!"); resp.StatusCode != http.StatusUnauthorized {
 			t.Fatalf("failure %d = %d %v", i+1, resp.StatusCode, out)
@@ -121,8 +121,8 @@ func TestAccountFailuresResetOnSuccess(t *testing.T) {
 	e := newEnv(t, false)
 	registerOwner(e)
 	n := 0
-	for round := 0; round < 3; round++ {
-		for i := 0; i < 9; i++ {
+	for round := range 3 {
+		for i := range 9 {
 			n++
 			c := newClientAt(e, "198.51.100."+strconv.Itoa(n))
 			if resp, out := login(c, "owner@example.com", "wrong password!"); resp.StatusCode != http.StatusUnauthorized {
@@ -140,7 +140,7 @@ func TestAccountFailuresResetOnSuccess(t *testing.T) {
 // account too.
 func TestReauthAccountLockout(t *testing.T) {
 	m := newMFAEnv(t)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		m.ip = "203.0.113." + strconv.Itoa(150+i)
 		if resp, out := m.do("POST", "/api/v1/auth/reauth", map[string]string{"password": "wrong password"}); resp.StatusCode != http.StatusUnauthorized {
 			t.Fatalf("attempt %d = %d %v", i+1, resp.StatusCode, out)

@@ -47,11 +47,11 @@ func TestAccountDeletionHandsOverWorkspaces(t *testing.T) {
 	}
 	f.join("bob", "carol")
 	f.must(f.s.SetWorkspaceMemberRole(f.ctx, "alice", f.ws, "carol", WorkspaceAdmin))
-	empty, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Empty")})
-	noAdmin, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Club")})
+	empty, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Empty")})
+	noAdmin, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Club")})
 	f.must(f.s.AddWorkspaceMember(f.ctx, "alice", noAdmin.ID, "dan", WorkspaceMember))
 	// Bob's own workspace where alice is a member with a grant through a group.
-	bobs, _ := f.s.CreateWorkspace(f.ctx, "bob", WorkspaceInput{Name: strp("Bob's")})
+	bobs, _ := f.s.CreateWorkspace(f.ctx, "bob", WorkspaceInput{Name: new("Bob's")})
 	f.must(f.s.AddWorkspaceMember(f.ctx, "bob", bobs.ID, "alice", WorkspaceMember))
 	g, _, _ := f.s.CreateGroup(f.ctx, "bob", bobs.ID, "Friends")
 	f.must(f.s.SetGroupMember(f.ctx, "bob", bobs.ID, g.ID, "alice", true))

@@ -93,11 +93,12 @@ func foldComments(description string, texts []string) string {
 	if len(texts) == 0 {
 		return description
 	}
-	d := strings.TrimSpace(description+"\n\nComments") + "\n"
+	var d strings.Builder
+	d.WriteString(strings.TrimSpace(description+"\n\nComments") + "\n")
 	for _, t := range texts {
-		d += "\n- " + t
+		d.WriteString("\n- " + t)
 	}
-	return d
+	return d.String()
 }
 
 // commentBody is an imported comment's body: a first line with the original

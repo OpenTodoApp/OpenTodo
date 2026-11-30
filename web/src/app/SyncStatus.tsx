@@ -14,6 +14,11 @@ export const ENROLMENT_EVENT = 'opentodo:mfa-enrolment-required'
  * well past the live channel's five-minute check, so a quiet hour reads as synced.
  */
 export const STALE_SYNC_MS = 15 * 60_000
+/**
+ * How long changes may wait online before "{n} pending" shows beside the dot (sync-pending-grace):
+ * an edit that uploads within it keeps the quiet dot, so the footer does not flash words per edit (#1941).
+ */
+export const PENDING_GRACE_MS = 5_000
 /** When this page started: a tab that never synced says so once this long has passed. */
 const OPENED_AT = Date.now()
 
@@ -25,6 +30,20 @@ function useMinute(): number {
     return () => clearInterval(id)
   }, [])
   return now
+}
+
+/** Whether `waiting` has held for PENDING_GRACE_MS without a break; false again once it ends. */
+function useWaitedPastGrace(waiting: boolean): boolean {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    if (!waiting) return
+    const id = setTimeout(() => setPast(true), PENDING_GRACE_MS)
+    return () => {
+      clearTimeout(id)
+      setPast(false)
+    }
+  }, [waiting])
+  return waiting && past
 }
 
 /**
@@ -70,8 +89,11 @@ export function SyncStatus({ compact = false }: { compact?: boolean } = {}) {
   // Quiet (ux-overhaul, app-shell "Sync status is quiet"): the text is visible only
   // while something needs attention (offline, error, pending, locked…); when synced or
   // syncing the dot alone shows (it pulses while syncing) and the text lives in the
-  // tooltip and the accessible name, so a routine sync does not flash words (#1941).
-  const quiet = (s.state === 'idle' || s.state === 'syncing') && s.pending === 0 && !stale
+  // tooltip and the accessible name, so a routine sync or a quick upload does not flash words (#1941).
+  // Pending changes online keep the quiet dot for their first seconds (sync-pending-grace).
+  const routine = (s.state === 'idle' || s.state === 'syncing') && !stale
+  const pendingShown = useWaitedPastGrace(routine && s.pending > 0)
+  const quiet = routine && (s.pending === 0 || !pendingShown)
   // A sync error is not tooltip-only (compact mode and touch have no hover): the
   // pill keeps its label in compact mode too, so the red dot is always named.
   const failed = s.state === 'error' && !!s.error
@@ -92,8 +114,8 @@ export function SyncStatus({ compact = false }: { compact?: boolean } = {}) {
       className={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-meta text-muted hover:bg-sunken dark:hover:bg-raised pointer-coarse:w-full ${compact ? 'justify-center px-0' : 'px-2 py-1'}`}
     >
       <span className={`h-2 w-2 shrink-0 rounded-full ${map.dot}`} />
-      {/* Words show only where they fit whole (touch-sidebar-names); a sync with changes pending keeps
-          "{n} pending", so the row does not change with every sync (#1941). */}
+      {/* Words show only where they fit whole (touch-sidebar-names); changes still pending after the grace
+          keep "{n} pending" through each sync, so the row does not change with every sync (#1941). */}
       {(!quiet && !compact || failed) && <span className="ui-whole min-w-0 truncate"><span>{map.text}</span></span>}
     </button>
   )

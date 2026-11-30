@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"path"
 	"sort"
 	"strconv"
@@ -219,8 +220,8 @@ func ruleToFile(rule string) string {
 // ruleFromFile reads either phrase back and canonicalises the rule.
 func ruleFromFile(text string) (string, error) {
 	t := strings.TrimSpace(text)
-	if strings.HasSuffix(t, " when done") {
-		t = strings.TrimSuffix(t, " when done") + " after completion"
+	if before, ok := strings.CutSuffix(t, " when done"); ok {
+		t = before + " after completion"
 	}
 	return recurrence.Canonicalize(t)
 }
@@ -276,9 +277,7 @@ func (v *view) line(id string, labels map[string]string, extra string) Line {
 		}
 	}
 	l.Blocked = append(l.Blocked, r.Strs("blocked_by")...)
-	for k, val := range v.readOnly(id) {
-		l.ReadOnly[k] = val
-	}
+	maps.Copy(l.ReadOnly, v.readOnly(id))
 	return l
 }
 

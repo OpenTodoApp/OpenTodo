@@ -52,7 +52,7 @@ func TestConvertIncrementalKeepsData(t *testing.T) {
 		t.Fatalf("old database mode = %d, want none", mode)
 	}
 	big := strings.Repeat("x", 4000)
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		if _, err := db.ExecContext(ctx, `INSERT INTO early(x) VALUES(?)`, fmt.Sprintf("%d %s", i, big)); err != nil {
 			t.Fatal(err)
 		}

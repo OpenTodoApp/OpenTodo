@@ -8,6 +8,7 @@ import (
 	_ "image/jpeg" // the owner's logo may be a JPEG
 	"image/png"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path"
@@ -163,8 +164,7 @@ func (s *Server) handlePutBrandingLogo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, brandingLogoMax))
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
+	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		writeError(w, http.StatusRequestEntityTooLarge, "too_large", "the logo must be at most 2 MB")
 		return
 	}
@@ -345,9 +345,7 @@ func (s *Server) brandedWeb(next http.Handler) http.Handler {
 			}
 		}
 		h := w.Header()
-		for k, v := range cw.header {
-			h[k] = v
-		}
+		maps.Copy(h, cw.header)
 		h.Del("Content-Length")
 		if cw.status == http.StatusOK {
 			h.Set("Content-Length", strconv.Itoa(len(body)))

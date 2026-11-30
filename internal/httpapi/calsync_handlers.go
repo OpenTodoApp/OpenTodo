@@ -546,8 +546,7 @@ func hostWithPort(u *url.URL) string {
 
 // reasonText is an error's stored reason, for the panel's message.
 func reasonText(err error) string {
-	var e *calsync.Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*calsync.Error](err); ok {
 		return e.Reason
 	}
 	return "internal_error"

@@ -6,8 +6,16 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)))
 
 describe('afterTap (a comment\'s More on a phone)', () => {
   it('runs at once when no press started the blur (keyboard)', () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(Date.now() + 5000)
+    const fn = vi.fn()
+    afterTap(fn)
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+
+  it('a press long ago does not hold a blur, even after the wall clock went back', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'performance'] })
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    vi.advanceTimersByTime(5000)
+    vi.setSystemTime(Date.now() - 60_000)
     const fn = vi.fn()
     afterTap(fn)
     expect(fn).toHaveBeenCalledTimes(1)

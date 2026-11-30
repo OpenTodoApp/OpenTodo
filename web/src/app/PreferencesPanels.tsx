@@ -4,7 +4,7 @@ import { dayPartsOn, setDayParts } from '../lib/dayParts'
 import { briefingHidden, readLanguage, setBriefingShown, setUserPref } from '../lib/userPrefs'
 import type { LanguagePref } from '../lib/types'
 import { SHIPPED, isCommunity, nativeName, panelOrder, type ShippedLanguage } from '../locales'
-import { Notice } from '../ui'
+import { Notice, Kbd } from '../ui'
 import { useLanguageStatus, type LanguageStatus } from './LanguageProvider'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
@@ -13,9 +13,8 @@ import { DISPLAY_START_VIEWS, setStartView, type StartView } from '../lib/views'
 import type { View } from '../lib/types'
 import { useStartView, useViews } from './useViews'
 import { setVimEnabled, useVimEnabled } from './vim/prefs'
-import { setShortcutHints, useShortcutHints } from './shortcuts/hints'
+import { setShortcutHints, useShortcutHints } from '../lib/shortcutHints'
 import { setSingleKeys, useSingleKeys } from './shortcuts/singleKeys'
-import { Kbd } from './shortcuts/Kbd'
 import { resolveLanguage, t } from '../lib/i18n'
 import { act } from './actionError'
 import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
@@ -156,7 +155,7 @@ export function KeyboardView({ vim, onVim, hints = false, onHints = () => {}, si
       <SettingRow {...rowCopy('keyboard', 'singleKeys')} id="single-keys"
         control={<span data-single-keys-switch><Switch checked={singleKeys} onChange={onSingleKeys} label={t('Single-key shortcuts (this device)')} hideLabel /></span>} />
       <SettingRow label={rowCopy('keyboard', 'vim').label} description={
-        <>{t.rich(SETTINGS_COPY.keyboard.rows.vim.description, { kbd: <Kbd k="gg" />, kbd2: <Kbd k="dd" />, kbd3: <Kbd k=":" /> })}</>
+        <>{t.rich(SETTINGS_COPY.keyboard.rows.vim.description, { kbd: <Kbd hint k="gg" />, kbd2: <Kbd hint k="dd" />, kbd3: <Kbd hint k=":" /> })}</>
       } control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
     </SettingsSection>
   )

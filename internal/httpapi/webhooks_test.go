@@ -246,7 +246,7 @@ func TestWebhookHandSendsAreLimited(t *testing.T) {
 	rcv := newHookReceiver(t, 200)
 	a := owner.createHook(map[string]any{"url": rcv.srv.URL, "events": []string{"task.created"}})
 	path := "/api/v1/webhooks/" + a["id"].(string) + "/test"
-	for i := 0; i < webhookSendsPerHour-1; i++ {
+	for range webhookSendsPerHour - 1 {
 		resp, out := owner.do("POST", path, nil)
 		owner.mustStatus(resp, 200, out)
 	}

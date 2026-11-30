@@ -189,7 +189,7 @@ export function farFromRed(light: string, dark: string, base: Base = DEFAULT_BAS
   return far('light', light) && far('dark', dark)
 }
 
-/** The smallest distance of a light accent and a dark accent text from the red of their mode (for tests and the guard's constant). */
+/** The smallest distance of a light accent and a dark accent text from the red of their mode (for tests and the guard's constant). @internal */
 export function redDistance(mode: Mode, hex: string, base: Base = DEFAULT_BASE): number {
   const c = hexToRgb(hex)
   return Math.min(deltaE(c, labToRgb(base[mode].danger)), deltaE(c, labToRgb(base[mode].p1)))

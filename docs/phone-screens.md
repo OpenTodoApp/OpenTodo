@@ -38,7 +38,7 @@ Every list shows the same tasks, groups and order as on a computer, and does the
 
 ### Choosing a date
 
-The **Do** row opens a sheet made for a phone: **Today**, **Tomorrow**, **This weekend** and **Next week** with the date each one means, then a month with days large enough for a thumb, then the time of day. A tap on a choice or a day sets the date and closes the sheet; a task keeps its time. **Clear** removes the date. In lists, a full swipe left opens this sheet and also offers **Someday**.
+The **Do** row opens a sheet made for a phone: **Today**, **Tomorrow**, **This weekend** and **Next week** each with its date, never two for one day, then a month with days large enough for a thumb, then the time of day. A tap sets the date and closes the sheet; a task keeps its time. **Clear** removes the date. In lists, a full swipe left opens this sheet and also offers **Someday**.
 
 ## The calendar
 

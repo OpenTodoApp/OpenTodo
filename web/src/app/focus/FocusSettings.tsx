@@ -7,7 +7,7 @@
 // the allowed range and nothing is written. settings-foundation D8: the lengths
 // belong together, so they are one form with the save bar; every other row saves at once.
 import { useCallback, useState } from 'react'
-import { Button, Input, NumberInput, Select, SettingRow, SettingsSection, Switch, useDraft, type Draft } from '../../ui'
+import { Button, Input, NumberInput, Select, SettingRow, SettingsSection, Switch, useDraft, type Draft, ErrorText } from '../../ui'
 import { SettingsSaveBar } from '../SettingsSaveBar'
 import { autoStartValue, COUNTDOWN_BOUNDS, DEFAULT_BREAK_AFTER, FOCUS_BOUNDS, FOCUS_MODES, FOCUS_NOISES, FOCUS_SOUNDS, MAX_PRESETS, modeName, presetInBounds, presetsValue, setFocusPref, setFocusSound, soundChoice, useFocusPrefs, useNoiseVolume, writeNoiseVolume, type FocusMode, type FocusNoise, type FocusNumberField, type FocusSound, type FocusPrefs } from '../../lib/focus/prefs'
 import { msg, t, translatedMap } from '../../lib/i18n'
@@ -62,7 +62,7 @@ function PresetsRow({ presets }: { presets: readonly number[] }) {
   }
   return (
     <SettingRow {...rowCopy('focus', 'presets')} description={invalid ? undefined : rowCopy('focus', 'presets').description}
-      status={invalid ? <span className="text-danger" role="alert" data-focus-range="focus_presets">{t('From {min} to {max} minutes', { min, max })}</span> : undefined} control={
+      status={invalid ? <ErrorText inline size="inherit" data-focus-range="focus_presets">{t('From {min} to {max} minutes', { min, max })}</ErrorText> : undefined} control={
         <div className="flex flex-wrap items-center gap-1.5" data-focus-presets-edit>
           {texts.map((text, i) => (
             <Input key={i} type="number" inputMode="numeric" min={min} max={max} className="w-16" value={text} aria-invalid={bad(text) || undefined}

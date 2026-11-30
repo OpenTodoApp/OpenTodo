@@ -131,7 +131,7 @@ func (h *harness) count(q string, args ...any) int {
 func byTitle(list []opsync.Entity) map[string]opsync.Entity {
 	out := map[string]opsync.Entity{}
 	for _, e := range list {
-		out[str(e, "title")+str(e, "name")] = e
+		out[e.String("title")+e.String("name")] = e
 	}
 	return out
 }
@@ -233,10 +233,10 @@ func TestCommitWritesOnlyOps(t *testing.T) {
 	projects := byTitle(h.list("project", false))
 	labels := byTitle(h.list("label", false))
 	beds, seeds := tasks["Plan the beds"], tasks["Buy seeds"]
-	if str(beds, "project_id") != str(projects["Garden"], "id") || str(projects["Garden"], "parent_id") != str(projects["Home"], "id") {
+	if beds.String("project_id") != projects["Garden"].String("id") || projects["Garden"].String("parent_id") != projects["Home"].String("id") {
 		t.Fatalf("projects not wired: %v %v", beds, projects)
 	}
-	if str(seeds, "parent_id") != str(beds, "id") || str(seeds, "project_id") != str(beds, "project_id") || opsync.IsNull(seeds["completed_at"]) {
+	if seeds.String("parent_id") != beds.String("id") || seeds.String("project_id") != beds.String("project_id") || opsync.IsNull(seeds["completed_at"]) {
 		t.Fatalf("subtask = %v", seeds)
 	}
 	var lbl []string
@@ -246,11 +246,11 @@ func TestCommitWritesOnlyOps(t *testing.T) {
 	}
 	// Sections are real sections of the task's project (sections: section).
 	sections := byTitle(h.list("section", false))
-	if len(sections) != 2 || str(sections["Spring"], "project_id") != str(projects["Garden"], "id") || str(beds, "section_id") != str(sections["Spring"], "id") ||
-		str(tasks["Gym"], "section_id") != str(sections["Routines"], "id") || str(sections["Routines"], "project_id") != str(projects["Home"], "id") {
+	if len(sections) != 2 || sections["Spring"].String("project_id") != projects["Garden"].String("id") || beds.String("section_id") != sections["Spring"].String("id") ||
+		tasks["Gym"].String("section_id") != sections["Routines"].String("id") || sections["Routines"].String("project_id") != projects["Home"].String("id") {
 		t.Fatalf("sections = %v, beds = %v", sections, beds)
 	}
-	if str(tasks["Gym"], "recurrence") != "every monday, thursday" || str(tasks["Call the plumber"], "recurrence") != "every week" || str(tasks["Check sensor"], "recurrence") != "" {
+	if tasks["Gym"].String("recurrence") != "every monday, thursday" || tasks["Call the plumber"].String("recurrence") != "every week" || tasks["Check sensor"].String("recurrence") != "" {
 		t.Fatalf("recurrence not imported: %v", tasks)
 	}
 	reminders := h.list("reminder", false)
@@ -258,15 +258,15 @@ func TestCommitWritesOnlyOps(t *testing.T) {
 		t.Fatalf("reminders = %v, totals = %+v", reminders, job.Totals)
 	}
 	for _, r := range reminders {
-		switch str(r, "task_id") {
-		case str(beds, "id"):
+		switch r.String("task_id") {
+		case beds.String("id"):
 			// 30 minutes before 10:30 Berlin on 2026-11-02.
-			if str(r, "kind") != "relative" || string(r["offset_minutes"]) != "-30" ||
+			if r.String("kind") != "relative" || string(r["offset_minutes"]) != "-30" ||
 				string(r["fire_at"]) != fmt.Sprint(time.Date(2026, 11, 2, 10, 0, 0, 0, mustLoc(t, "Europe/Berlin")).UnixMilli()) {
 				t.Fatalf("relative reminder = %v", r)
 			}
-		case str(tasks["Gym"], "id"):
-			if str(r, "kind") != "absolute" || string(r["fire_at"]) != fmt.Sprint(time.Date(2026, 10, 19, 6, 0, 0, 0, time.UTC).UnixMilli()) {
+		case tasks["Gym"].String("id"):
+			if r.String("kind") != "absolute" || string(r["fire_at"]) != fmt.Sprint(time.Date(2026, 10, 19, 6, 0, 0, 0, time.UTC).UnixMilli()) {
 				t.Fatalf("absolute reminder = %v", r)
 			}
 		default:
@@ -293,7 +293,7 @@ func TestCommitBatchesLargeImports(t *testing.T) {
 	h := newHarness(t)
 	var b strings.Builder
 	b.WriteString("title,project\n")
-	for i := 0; i < 450; i++ { // ~7 ops per task: several batches of at most 1,000 ops
+	for i := range 450 { // ~7 ops per task: several batches of at most 1,000 ops
 		fmt.Fprintf(&b, "Task %d,Bulk\n", i)
 	}
 	batches := 0
@@ -413,7 +413,7 @@ func TestOverwriteKeepsNewerDeviceEdit(t *testing.T) {
 	}
 	// A device edit made after the import (greater timestamp) beats it.
 	h.write("phone", 3_500_000, "task", "t1", map[string]any{"title": "phone title"})
-	if got := str(byTitle(h.list("task", false))["phone title"], "id"); got != "t1" {
+	if got := byTitle(h.list("task", false))["phone title"].String("id"); got != "t1" {
 		t.Fatalf("device edit lost: %v", h.list("task", false))
 	}
 }
@@ -449,10 +449,10 @@ func TestUndoTombstonesCreatedOnly(t *testing.T) {
 	h.svc.now = func() time.Time { return time.UnixMilli(2_000_000) }
 	job := h.run("title,project,labels\nA,Work,x\nB,New,x\n", Options{})
 	tasks := byTitle(h.list("task", false))
-	newProject := str(tasks["B"], "project_id")
+	newProject := tasks["B"].String("project_id")
 	// The user later adds a task to the imported project and tags their own task.
 	h.write("web", 2_500_000, "task", "later", map[string]any{"title": "Later", "priority": 4, "project_id": newProject})
-	lblID := str(byTitle(h.list("label", false))["x"], "id")
+	lblID := byTitle(h.list("label", false))["x"].String("id")
 	h.write("web", 2_500_000, "task", "mine", map[string]any{"labels": []string{lblID}})
 	h.svc.now = func() time.Time { return time.UnixMilli(3_000_000) }
 
@@ -467,7 +467,7 @@ func TestUndoTombstonesCreatedOnly(t *testing.T) {
 	if _, ok := left["A"]; ok || len(left) != 2 {
 		t.Fatalf("tasks after undo = %v", left)
 	}
-	if str(left["Later"], "project_id") != "" || string(left["Mine"]["labels"]) != "[]" {
+	if left["Later"].String("project_id") != "" || string(left["Mine"]["labels"]) != "[]" {
 		t.Fatalf("user's tasks not cleaned: %v", left)
 	}
 	projects := byTitle(h.list("project", false))
@@ -499,7 +499,7 @@ func TestUndoTombstonesCreatedOnly(t *testing.T) {
 	if _, err := h.svc.Undo(context.Background(), h.uid, upd.ID); err != nil {
 		t.Fatal(err)
 	}
-	if e, _ := h.sync.Get(context.Background(), h.uid, "task", "t1"); e.Deleted() || str(e, "title") != "Changed" {
+	if e, _ := h.sync.Get(context.Background(), h.uid, "task", "t1"); e.Deleted() || e.String("title") != "Changed" {
 		t.Fatalf("updated entity touched by undo: %v", e)
 	}
 	// Another user's job is not found.
@@ -562,7 +562,7 @@ func TestStartRejectsInvalidOptions(t *testing.T) {
 	}
 	// A valid target receives unassigned tasks.
 	j := h.run("title\nA\n", Options{TargetProject: "theirs"})
-	if j.Status != StatusDone || str(byTitle(h.list("task", false))["A"], "project_id") != "theirs" {
+	if j.Status != StatusDone || byTitle(h.list("task", false))["A"].String("project_id") != "theirs" {
 		t.Fatalf("target project not applied: %+v", j)
 	}
 }

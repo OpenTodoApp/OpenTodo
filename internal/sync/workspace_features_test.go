@@ -53,7 +53,7 @@ func TestWorkspaceFeaturesMerge(t *testing.T) {
 		t.Fatalf("merged = %v, want %v", got, want)
 	}
 	// Renaming alone leaves the map as it is.
-	f.must(f.s.UpdateWorkspace(f.ctx, "alice", f.ws, WorkspaceInput{Name: strp("Home")}))
+	f.must(f.s.UpdateWorkspace(f.ctx, "alice", f.ws, WorkspaceInput{Name: new("Home")}))
 	if got := read("alice"); len(got) != 2 {
 		t.Fatalf("after rename = %v", got)
 	}
@@ -81,11 +81,11 @@ func TestWorkspaceFeaturesMerge(t *testing.T) {
 func TestWorkspaceFeaturesOnCreate(t *testing.T) {
 	t.Parallel()
 	f := newDir(t)
-	w, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Team"), Features: fs(map[string]bool{"habits": false})})
+	w, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Team"), Features: fs(map[string]bool{"habits": false})})
 	if err != nil || !reflect.DeepEqual(w.Features, map[string]bool{"habits": false}) {
 		t.Fatalf("created = %v %v", w.Features, err)
 	}
-	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Bad"), Features: fs(map[string]bool{"kits": false})}); !errors.Is(err, ErrInvalidInput) {
+	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Bad"), Features: fs(map[string]bool{"kits": false})}); !errors.Is(err, ErrInvalidInput) {
 		t.Fatalf("unknown key on create: %v", err)
 	}
 }

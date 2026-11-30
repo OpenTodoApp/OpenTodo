@@ -3,6 +3,7 @@ package backup
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/url"
 	"path/filepath"
 	"strings"
@@ -218,9 +219,7 @@ func (s *Service) SaveSettings(ctx context.Context, next Settings, upd SecretUpd
 		return prev, err
 	}
 	effective := settings.Secrets{}
-	for k, v := range sec {
-		effective[k] = v
-	}
+	maps.Copy(effective, sec)
 	for k, v := range upd.changes() {
 		if v == nil {
 			continue

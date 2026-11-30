@@ -93,8 +93,7 @@ func Validate(doc []byte) (err error) {
 
 // Code returns the refusal code of an error from Validate, or "" for nil or another error.
 func Code(err error) string {
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		return e.Code
 	}
 	return ""

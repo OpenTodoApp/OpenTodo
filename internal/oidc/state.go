@@ -48,6 +48,9 @@ type FlowState struct {
 	// AppLink: the app started the flow to link an identity to the account
 	// signed in on its web view (Settings), not to sign in.
 	AppLink bool `json:"al,omitempty"`
+	// Return: the Settings page a browser link flow goes back to after a
+	// re-authentication (sso-reauth-resume); the callback validates it again.
+	Return string `json:"r,omitempty"`
 }
 
 // StateCodec signs, verifies and consumes flow states.

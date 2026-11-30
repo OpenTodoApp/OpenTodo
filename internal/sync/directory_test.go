@@ -11,8 +11,6 @@ import (
 
 // Workspace directory, groups and grants (OpenSpec change workspaces, tasks 2.1 to 2.4).
 
-func strp(s string) *string { return &s }
-
 // dirFixture: alice owns project "p" (two tasks) and "secret" in her default
 // workspace; bob, carol, dan and eve have accounts.
 type dirFixture struct {
@@ -28,7 +26,7 @@ func newDir(t *testing.T) *dirFixture {
 			t.Fatal(err)
 		}
 	}
-	w, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Family")})
+	w, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Family")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +92,7 @@ func TestWorkspaceEntityAndLimits(t *testing.T) {
 	if def.Name != "Personal" || def.Role != WorkspaceOwner || fam.Name != "Family" || fam.Role != WorkspaceOwner || len(fam.Groups) != 0 || len(fam.Members) != 1 {
 		t.Fatalf("default %+v family %+v", def, fam)
 	}
-	for _, in := range []WorkspaceInput{{Name: strp("")}, {Name: strp(strings.Repeat("x", 61))}, {Name: strp("ok"), Icon: strp("no-such-icon")}, {Name: strp("ok"), Color: strp("red")}, {}} {
+	for _, in := range []WorkspaceInput{{Name: new("")}, {Name: new(strings.Repeat("x", 61))}, {Name: new("ok"), Icon: new("no-such-icon")}, {Name: new("ok"), Color: new("red")}, {}} {
 		if _, err := f.s.CreateWorkspace(f.ctx, "alice", in); !errors.Is(err, ErrInvalidInput) {
 			t.Fatalf("invalid input %+v: %v", in, err)
 		}
@@ -107,11 +105,11 @@ func TestWorkspaceEntityAndLimits(t *testing.T) {
 	}
 	// Too many workspaces: the default counts.
 	f.s.SetWorkspaceLimits(WorkspaceLimits{Workspaces: 3})
-	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Work")}); err != nil {
+	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Work")}); err != nil {
 		t.Fatal(err)
 	}
 	var le *LimitError
-	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("More")}); !errors.As(err, &le) || le.Limit != "workspaces" || le.Max != 3 {
+	if _, err := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("More")}); !errors.As(err, &le) || le.Limit != "workspaces" || le.Max != 3 {
 		t.Fatalf("limit: %v", err)
 	}
 	// Tenant limit on members: reads keep working.
@@ -368,7 +366,7 @@ func TestClosedDirectory(t *testing.T) {
 		t.Fatalf("link from outside: %v", err)
 	}
 	// A group of another workspace cannot be granted.
-	other, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Work")})
+	other, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Work")})
 	g, _, _ := f.s.CreateGroup(f.ctx, "alice", other.ID, "Team")
 	if _, err := f.s.SetGroupGrant(f.ctx, "alice", "p", g.ID, RoleViewer, true); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("foreign group: %v", err)

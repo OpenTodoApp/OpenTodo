@@ -36,6 +36,7 @@ const store = createPersistedStore<CompletedDisplay>('completed-display', COMPLE
 })
 
 export const useCompletedDisplay = store.use
+/** @internal */
 export const completedDisplay = store.get
 
 export function setCompletedDisplay(patch: Partial<CompletedDisplay>): void {
