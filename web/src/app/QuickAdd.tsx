@@ -3,7 +3,7 @@ import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from './shortcuts/hints'
 import { Icon } from '../ui'
-import { logicalToday } from '../lib/dates'
+import { hhmmOf, logicalToday } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
@@ -49,9 +49,6 @@ function caretIn(field: RefObject<HTMLTextAreaElement | null>, at: number, end =
   })
 }
 
-export function nowHHMM(d = new Date()): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
 
 
 /** The picker's helper; a label created meanwhile (another tab, a sync) is reused. */
@@ -135,7 +132,7 @@ function useParseContext(settings: QuickAddSettings, projects: readonly ProjectR
     const langs = preferredLanguages()
     return {
       today: logicalToday(),
-      now: nowHHMM(),
+      now: hhmmOf(new Date()),
       languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,

@@ -2,7 +2,7 @@
 // one dismissible chip per recognised attribute in the words the task will read, and a
 // grey chip for a #token that names no project. Shared by quick add and the title
 // editors, so a title typed in either place reads the same.
-import { describeDue, formatDate, logicalToday, todayISO } from '../lib/dates'
+import { describeDue, formatDate, hhmmOf, logicalToday, todayISO } from '../lib/dates'
 import { sectorLabel } from '../lib/sectorNames'
 import { type Chip, describeOffset, findLabel, formatMinutes, type LabelRef, type ProjectRef, type ReminderPhrase, resolveReminder } from '../lib/nlp'
 import type { Unmatched } from '../lib/nlp/parse'
@@ -40,9 +40,6 @@ function dueInWords(due: Due): string {
 }
 
 
-function nowHHMM(d = new Date()): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
 
 /** Project name with its parent path for nested projects: "Work › Docs". */
 function projectPath(id: string, projects: readonly ProjectRef[]): string {
@@ -65,7 +62,7 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       const r = chip.value as ReminderPhrase
       // Reminders are instants: the calendar date and clock of now, not the logical day (day-boundary D2).
       const now = new Date()
-      const res = resolveReminder(r, line?.due ?? null, todayISO(now), nowHHMM(now))
+      const res = resolveReminder(r, line?.due ?? null, todayISO(now), hhmmOf(now))
       if (res.kind === 'absolute') return t('Remind {date}, {time}', { date: formatDate(res.date, 'long'), time: res.time })
       return line?.due ? describeOffset(res.offsetMinutes) : `${describeOffset(res.offsetMinutes)} · ${t('needs a due date')}`
     }

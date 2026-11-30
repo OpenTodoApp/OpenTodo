@@ -2,7 +2,7 @@
 // immediately (optimistic, offline-safe) and queued for the server.
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
-import { dueToInstant, logicalToday, todayISO } from './dates'
+import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
@@ -816,7 +816,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
 
 /** The reminder ops for phrases typed in quick add, resolved against the task's due (quick-add-recurrence D3). */
 export function planReminders(taskId: string, due: Task['due'], phrases: readonly ReminderPhrase[] | undefined, now = new Date()): Change[] {
-  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  const hhmm = hhmmOf(now)
   return (phrases ?? []).map((phrase) => {
     const r = resolveReminder(phrase, due, todayISO(now), hhmm)
     const relative = r.kind === 'relative'

@@ -5,7 +5,7 @@
 // internal/templatelib/testdata/placeholders.vectors.json; the built-in ones
 // come from the template library (D4), loaded only when a template list opens.
 import { currentDateTime } from './dates'
-import { logicalToday } from './dates'
+import { hhmmOf, logicalToday } from './dates'
 import { currentLanguage } from './i18n'
 import { createNoteUndoable, type Converted } from './noteOps'
 import { membershipMap, roleOf } from './sharing'
@@ -19,8 +19,7 @@ import { fillTemplate } from './noteTemplateFill'
 export function fillContextNow(now = Date.now()): FillContext {
   const p = currentDateTime()
   const d = new Date(now)
-  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return { date: logicalToday(undefined, now), time, order: p.order, hour12: p.hour12, lang: currentLanguage() }
+  return { date: logicalToday(undefined, now), time: hhmmOf(d), order: p.order, hour12: p.hour12, lang: currentLanguage() }
 }
 
 /** A built-in note template of the library (templates/notes/), text per language. */

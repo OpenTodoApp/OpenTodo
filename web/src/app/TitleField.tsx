@@ -5,7 +5,7 @@
 // `#` and `@` suggestions; on commit it hands the caller the plan to apply. With
 // parsing off, or for viewers, it is a plain field.
 import { type FocusEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { logicalToday } from '../lib/dates'
+import { hhmmOf, logicalToday } from '../lib/dates'
 import { useMe } from '../lib/sharing'
 import { dismissChip, type Chip, type LabelRef, loadQuickAddSettings, onQuickAddSettingsChange, type ProjectRef, rebaseDismissed, resolveDayMonthOrder, resolveLanguages, type Span } from '../lib/nlp'
 import { editPlan, parseEdit, type EditPlan } from '../lib/nlp/edit'
@@ -50,9 +50,6 @@ export interface TitleFieldProps {
   enterKeyHint?: 'done'
 }
 
-function nowHHMM(d = new Date()): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
 
 export function TitleField({ title, value, onChange, onCommit, onCancel, projects, labels, readOnly = false, multiline = false, className = '', placeholder, ariaLabel, autoFocus, fieldRef, dataAttrs = {}, initialCaret, onKeyDownFirst, actions, enterKeyHint }: TitleFieldProps) {
   const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
@@ -79,7 +76,7 @@ export function TitleField({ title, value, onChange, onCommit, onCancel, project
     if (!parsing || !focused || value === base.current) return null
     const langs = preferredLanguages()
     return parseEdit(base.current, value, {
-      today: logicalToday(), now: nowHHMM(), languages: resolveLanguages(settings, langs),
+      today: logicalToday(), now: hhmmOf(new Date()), languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs), weekStart: resolved.weekStart, projects, dismissed, dayParts, energy,
       links: signedIn, // links typed in this edit become attachments (quick-add-links D5)
     })

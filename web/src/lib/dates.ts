@@ -4,12 +4,11 @@ import type { DateTimePrefs } from './userPrefs'
 import { createSignal } from './store'
 import { onPageVisibility, platform } from './platform'
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 /** Local calendar date as YYYY-MM-DD. */
 export function todayISO(now = new Date()): string {
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
 // ---- the logical day (OpenSpec change day-boundary, design D2) ----
@@ -52,10 +51,29 @@ export function logicalToday(dayStart: number = dayStartMinutes, now: number = D
   return logicalDay(now, dayStart)
 }
 
+/** `iso` plus `days` calendar days (overflow normalises: `2026-01-31` + 1 is `2026-02-01`). */
 export function addDaysISO(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number)
   const dt = new Date(y, m - 1, d + days)
   return todayISO(dt)
+}
+
+/**
+ * The number of days in month `m` (1–12) of year `y`. Counted in UTC: a local Date
+ * gives 1 where a zone skipped a month's last day (Pacific/Kiritimati, December 1994).
+ */
+export function daysInMonth(y: number, m: number): number {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate()
+}
+
+/** The local wall time of a Date as `HH:MM`. */
+export function hhmmOf(d: Date): string {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Minutes after midnight as `HH:MM`, unclamped (1440 is `24:00`); callers clamp when they must. */
+export function hhmmOfMinutes(minutes: number): string {
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 }
 
 // ---- zoned due values (OpenSpec change absolute-datetimes, design D2, D3, D5) ----
@@ -522,8 +540,6 @@ export function monthName(iso: string, style: 'long' | 'short' = 'long', withYea
   return formatDateParts(iso.slice(0, 7), { month: style, ...(withYear ? { year: 'numeric' } : {}) })
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 /**
  * A calendar date (`YYYY-MM-DD`) as text.
  * - compact: `14 Oct` / `Oct 14` (a year is added outside the current year)
@@ -613,8 +629,7 @@ export function formatInstant(ms: number, style: InstantStyle, p: ResolvedDateTi
   const d = new Date(ms)
   if (Number.isNaN(d.getTime())) return ''
   const iso = todayISO(d)
-  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const time = p.time === 'system' ? fmt({ hour: 'numeric', minute: '2-digit' }).format(d) : formatTime(hhmm, p)
+  const time = p.time === 'system' ? fmt({ hour: 'numeric', minute: '2-digit' }).format(d) : formatTime(hhmmOf(d), p)
   switch (style) {
     case 'time': return time
     case 'date': return formatDate(iso, 'compact', p, today)
@@ -656,7 +671,7 @@ export function quickChoices(kind: 'due' | 'start' | 'deadline', today = logical
   const dow = dateOf(today).getDay()
   const weekend = dow === 6 || dow === 0 ? today : addDaysISO(today, 6 - dow)
   const [y, m] = today.split('-').map(Number)
-  const endOfMonth = `${today.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`
+  const endOfMonth = `${today.slice(0, 7)}-${pad(daysInMonth(y, m))}`
   switch (kind) {
     case 'due': return [
       { id: 'today', label: t('Today'), date: today },
