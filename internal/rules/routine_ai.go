@@ -145,7 +145,7 @@ func (st *runState) materialOf(v ruleval.Value, ids bool) string {
 	case ruleval.TProject:
 		p := st.projects[v.ID]
 		var b strings.Builder
-		b.WriteString("Project: " + str(p, "name"))
+		b.WriteString("Project: " + p.String("name"))
 		var sections []string
 		for id, pid := range st.w.sections {
 			if pid == v.ID && st.w.sectionName[id] != "" {
@@ -158,7 +158,7 @@ func (st *runState) materialOf(v ruleval.Value, ids bool) string {
 		}
 		var open []string
 		for id, t := range st.tasks {
-			if str(t, "project_id") == v.ID && opsync.IsNull(t["completed_at"]) && opsync.IsNull(t["deleted_at"]) {
+			if t.String("project_id") == v.ID && opsync.IsNull(t["completed_at"]) && opsync.IsNull(t["deleted_at"]) {
 				open = append(open, id)
 			}
 		}
@@ -192,7 +192,7 @@ func (st *runState) taskLine(id string, withID bool) string {
 	if json.Unmarshal(t["due"], &due) == nil && due.Date != "" {
 		parts = append(parts, strings.TrimSpace("due "+due.Date+" "+due.Time))
 	}
-	if p := int(num(t, "priority")); p >= 1 && p <= 3 {
+	if p := int(t.Number("priority")); p >= 1 && p <= 3 {
 		parts = append(parts, "priority "+strconv.Itoa(p))
 	}
 	var labels []string
@@ -206,12 +206,12 @@ func (st *runState) taskLine(id string, withID bool) string {
 	if len(names) > 0 {
 		parts = append(parts, "labels "+strings.Join(names, ", "))
 	}
-	if pid := str(t, "project_id"); pid != "" {
-		if n := str(st.projects[pid], "name"); n != "" {
+	if pid := t.String("project_id"); pid != "" {
+		if n := st.projects[pid].String("name"); n != "" {
 			parts = append(parts, "project "+n)
 		}
 	}
-	line := "- " + str(t, "title")
+	line := "- " + t.String("title")
 	if len(parts) > 0 {
 		line += " (" + strings.Join(parts, ", ") + ")"
 	}
@@ -430,7 +430,7 @@ func (st *runState) autoTaskPatch(m merged) bool {
 		case "section_id":
 			var sid *string
 			_ = json.Unmarshal(v, &sid)
-			if sid != nil && st.w.sections[*sid] != str(base, "project_id") {
+			if sid != nil && st.w.sections[*sid] != base.String("project_id") {
 				return false
 			}
 		case "position":

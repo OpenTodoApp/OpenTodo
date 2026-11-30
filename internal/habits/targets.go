@@ -16,8 +16,8 @@ import (
 // Target is a target habit's target and period ("week" or "month"); ok false
 // for a habit without one.
 func Target(t opsync.Entity) (target int, period string, ok bool) {
-	n := int(math.Floor(num(t, "habit_target")))
-	p := str(t, "habit_period")
+	n := int(math.Floor(t.Number("habit_target")))
+	p := t.String("habit_period")
 	if n <= 0 || (p != "week" && p != "month") {
 		return 0, "", false
 	}
@@ -25,11 +25,11 @@ func Target(t opsync.Entity) (target int, period string, ok bool) {
 }
 
 // Goal is an amount habit's daily goal, 0 for none.
-func Goal(t opsync.Entity) float64 { return max(num(t, "habit_amount"), 0) }
+func Goal(t opsync.Entity) float64 { return max(t.Number("habit_amount"), 0) }
 
 // Step is the check button's step: the habit's, else 1.
 func Step(t opsync.Entity) float64 {
-	if s := num(t, "habit_step"); s > 0 {
+	if s := t.Number("habit_step"); s > 0 {
 		return s
 	}
 	return 1
@@ -39,9 +39,9 @@ func Step(t opsync.Entity) float64 {
 func AmountsOf(ids map[string]bool, tallies []opsync.Entity) map[string]float64 {
 	out := map[string]float64{}
 	for _, x := range tallies {
-		date := str(x, "date")
-		n := num(x, "count")
-		if x.Deleted() || date == "" || !ids[str(x, "series_id")] || n <= 0 {
+		date := x.String("date")
+		n := x.Number("count")
+		if x.Deleted() || date == "" || !ids[x.String("series_id")] || n <= 0 {
 			continue
 		}
 		out[date] += n
@@ -163,14 +163,6 @@ func targetDayState(records map[string]string, first, date, today string, target
 	return Pending
 }
 
-func num(t opsync.Entity, f string) float64 {
-	var n float64
-	if raw, ok := t[f]; ok && !opsync.IsNull(raw) {
-		_ = json.Unmarshal(raw, &n)
-	}
-	return n
-}
-
 // ---- logging an amount (habit-targets D2, web habitAmounts.ts) ----
 
 // ErrNoAmount refuses an amount for a habit without one.
@@ -184,7 +176,7 @@ func TallyID(series, date, device string) string {
 // WeekStart reads user_prefs.week_start: 0 for "sun", 6 for "sat", else
 // Monday (the server cannot know a device's locale for "system").
 func WeekStart(prefs opsync.Entity) int {
-	switch str(prefs, "week_start") {
+	switch prefs.String("week_start") {
 	case "sun":
 		return 0
 	case "sat":
@@ -216,8 +208,8 @@ func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, da
 	tid := TallyID(piece, date, device)
 	own, mine := 0.0, false
 	for _, x := range tallies {
-		if str(x, "id") == tid && !x.Deleted() {
-			own, mine = num(x, "count"), true
+		if x.String("id") == tid && !x.Deleted() {
+			own, mine = x.Number("count"), true
 		}
 	}
 	others := AmountsOf(lineage, tallies)[date] - max(own, 0)
@@ -237,7 +229,7 @@ func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, da
 	done := false
 	rid := opsync.OccurrenceID(piece, date)
 	for _, t := range tasks {
-		if str(t, "id") == rid && !t.Deleted() && !opsync.IsNull(t["completed_at"]) && string(t["skipped"]) != "true" {
+		if t.String("id") == rid && !t.Deleted() && !opsync.IsNull(t["completed_at"]) && string(t["skipped"]) != "true" {
 			done = true
 		}
 	}

@@ -506,7 +506,7 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 			rows.Close()
 			return err
 		}
-		if idValue([]byte(value)) == projectID {
+		if StringOf([]byte(value)) == projectID {
 			children = append(children, c)
 		}
 	}

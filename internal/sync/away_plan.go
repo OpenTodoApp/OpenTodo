@@ -126,7 +126,7 @@ func awayLineages(tasks []Entity) func(id string, row Entity) []Entity {
 		}
 	}
 	for _, t := range tasks {
-		if _, piece := splitOf(t); !piece && named[idValue(t["id"])] && isPieceRow(t) {
+		if _, piece := splitOf(t); !piece && named[StringOf(t["id"])] && isPieceRow(t) {
 			related = append(related, t)
 		}
 	}
@@ -134,7 +134,7 @@ func awayLineages(tasks []Entity) func(id string, row Entity) []Entity {
 		out := []Entity{row}
 		ids := []string{id}
 		for _, t := range related {
-			if tid := idValue(t["id"]); tid != id {
+			if tid := StringOf(t["id"]); tid != id {
 				out = append(out, t)
 				ids = append(ids, tid)
 			}

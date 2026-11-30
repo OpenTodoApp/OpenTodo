@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/relay"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // routines-ai-step 3.3, 3.4: device runs of an encrypted account, with a
@@ -95,7 +96,7 @@ func TestDeviceRunCommit(t *testing.T) {
 		t.Fatalf("commit: %+v %v", done.Run, err)
 	}
 	row := h.get("alice", "new1")
-	if strOf(row["title"]) != sealed(1) {
+	if opsync.StringOf(row["title"]) != sealed(1) {
 		t.Fatalf("task %v", row)
 	}
 	var device string
@@ -253,7 +254,7 @@ func TestDeviceRunAI(t *testing.T) {
 	if err != nil || applied.State != ProposalPartly || applied.Applied != 1 || applied.Skipped != 1 {
 		t.Fatalf("apply: %+v %v", applied, err)
 	}
-	if row := h.get("alice", "n0"); strOf(row["title"]) != sealed(0) {
+	if row := h.get("alice", "n0"); opsync.StringOf(row["title"]) != sealed(0) {
 		t.Fatalf("applied task %v", row)
 	}
 	if _, err := h.e.ApplyEncryptedProposal(h.ctx, "alice", p.ID, EncryptedApply{Changes: create(1)}); !errors.Is(err, ErrProposalClosed) {

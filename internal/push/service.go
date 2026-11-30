@@ -120,7 +120,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if err != nil || prefs == nil {
 		return false, err
 	}
-	away := jsonString(prefs["away"])
+	away := opsync.StringOf(prefs["away"])
 	if away == "" {
 		return false, nil
 	}
@@ -128,7 +128,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if s.zone != nil {
 		loc = s.zone(ctx, uid)
 	}
-	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(jsonString(prefs["day_start"])))), nil
+	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(opsync.StringOf(prefs["day_start"])))), nil
 }
 
 // New wires a Service. Keys are created on first need, not here.
@@ -498,7 +498,7 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 	if !opsync.IsNull(t["completed_at"]) || !recurrence.Available(t["habit_graduated_at"]) {
 		return false, true, nil
 	}
-	waits, err := s.inQuietProject(ctx, d.UserID, jsonString(t["project_id"]), quiet)
+	waits, err := s.inQuietProject(ctx, d.UserID, opsync.StringOf(t["project_id"]), quiet)
 	if err != nil {
 		return false, false, err
 	}
@@ -589,6 +589,7 @@ func pushedDue(raw json.RawMessage) json.RawMessage {
 	return raw
 }
 
+// jsonString stays for the title ciphertext checks; elsewhere use opsync.StringOf.
 func jsonString(raw json.RawMessage) string {
 	var v string
 	_ = json.Unmarshal(raw, &v)

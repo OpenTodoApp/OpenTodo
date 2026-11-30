@@ -371,7 +371,7 @@ func TestThreadOrder(t *testing.T) {
 	list := []Entity{c("r2", 40, "a"), c("b", 20, ""), c("a", 10, ""), c("r1", 30, "a"), c("rr", 50, "r1"), c("orphan", 15, "missing"), c("x", 60, "y"), c("y", 70, "x")}
 	var got []string
 	for _, e := range ThreadOrder(list) {
-		got = append(got, e.str("id"))
+		got = append(got, e.String("id"))
 	}
 	if want := []string{"a", "r1", "r2", "rr", "orphan", "b", "x", "y"}; !slices.Equal(got, want) {
 		t.Fatalf("order = %v, want %v", got, want)

@@ -135,9 +135,9 @@ func (r *Registry) timeState(ctx context.Context, uid string) (*timeState, error
 
 // trackRole refuses tracking on a task whose shared project the caller only views.
 func (snap *snapshot) trackRole(t opsync.Entity) error {
-	pid := rawStr(t, "project_id")
+	pid := t.String("project_id")
 	if role := snap.role(pid); role == opsync.RoleViewer {
-		return forbidden([]map[string]any{{"id": rawStr(t, "id"), "reason": "forbidden", "role": role}})
+		return forbidden([]map[string]any{{"id": t.String("id"), "reason": "forbidden", "role": role}})
 	}
 	return nil
 }
@@ -405,11 +405,11 @@ func (r *Registry) planUpdateTimeEntries(ctx context.Context, c Caller, a args, 
 		}
 		seen[id] = true
 		row, ok := st.rows[id]
-		if !ok || deleted(row) || snap.task(rawStr(row, "task_id")) == nil {
+		if !ok || deleted(row) || snap.task(row.String("task_id")) == nil {
 			missing = append(missing, id)
 			continue
 		}
-		if rawStr(row, "device_id") != c.Device() || rawStr(row, "user_id") != c.UserID {
+		if row.String("device_id") != c.Device() || row.String("user_id") != c.UserID {
 			foreign = append(foreign, id)
 			continue
 		}

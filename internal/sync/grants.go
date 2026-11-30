@@ -230,7 +230,7 @@ func projectWorkspace(ctx context.Context, q querier, projectID string) (string,
 // project to a foreign workspace, block its deletion and change what its
 // directory admits. The author's default workspace is always theirs.
 func (r *resolver) checkWorkspace(op Op) (string, error) {
-	ws := idValue(op.Value)
+	ws := StringOf(op.Value)
 	if op.Field != "workspace_id" || ws == "" || ws == store.DefaultWorkspaceID(r.acc.userID) {
 		return "", nil
 	}
