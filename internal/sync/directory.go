@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Workspace members and groups (OpenSpec change workspaces, "Workspace
@@ -54,20 +55,7 @@ func groupProjects(ctx context.Context, q querier, groupIDs ...string) ([]string
 	for i, g := range groupIDs {
 		args[i] = g
 	}
-	rows, err := q.QueryContext(ctx, `SELECT DISTINCT project_id FROM project_grants WHERE subject_kind = 'group' AND subject_id IN (?`+strings.Repeat(",?", len(groupIDs)-1)+`) ORDER BY project_id`, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT DISTINCT project_id FROM project_grants WHERE subject_kind = 'group' AND subject_id IN (?`+strings.Repeat(",?", len(groupIDs)-1)+`) ORDER BY project_id`, args...)
 }
 
 // AddWorkspaceMember adds an existing account to a created workspace. The
@@ -185,7 +173,7 @@ func (s *Service) RemoveWorkspaceMember(ctx context.Context, actorID, wsID, targ
 // removeFromWorkspace drops targetID's membership, groups and grants in the
 // workspace and recomputes the projects that changed.
 func (s *Service) removeFromWorkspace(ctx context.Context, tx *sql.Tx, actorID, wsID, targetID string, ch *DirectoryChange) error {
-	groupIDs, err := stringsOf(ctx, tx, `SELECT gm.group_id FROM group_members gm JOIN groups g ON g.id = gm.group_id WHERE g.workspace_id = ? AND gm.user_id = ?`, wsID, targetID)
+	groupIDs, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT gm.group_id FROM group_members gm JOIN groups g ON g.id = gm.group_id WHERE g.workspace_id = ? AND gm.user_id = ?`, wsID, targetID)
 	if err != nil {
 		return err
 	}
@@ -222,23 +210,6 @@ func (s *Service) removeFromWorkspace(ctx context.Context, tx *sql.Tx, actorID, 
 		return err
 	}
 	return s.recomputeProjects(ctx, tx, actorID, affected, ch)
-}
-
-func stringsOf(ctx context.Context, q querier, query string, args ...any) ([]string, error) {
-	rows, err := q.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var v string
-		if err := rows.Scan(&v); err != nil {
-			return nil, err
-		}
-		out = append(out, v)
-	}
-	return out, rows.Err()
 }
 
 // groupRow loads a live group of the workspace, ErrNotFound otherwise.

@@ -15,6 +15,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Service persists ops and materializes current field values.
@@ -643,10 +644,10 @@ func pullArgs(scopes []string, cursor int64, limit int) []any {
 	return append(args, limit)
 }
 
-func scanOp(rows *sql.Rows) (Op, error) {
+func scanOp(row store.Scanner) (Op, error) {
 	var op Op
 	var value string
-	if err := rows.Scan(&op.Seq, &op.ID, &op.Entity, &op.EntityID, &op.Field, &value, &op.TS, &op.Device, &op.Actor); err != nil {
+	if err := row.Scan(&op.Seq, &op.ID, &op.Entity, &op.EntityID, &op.Field, &value, &op.TS, &op.Device, &op.Actor); err != nil {
 		return op, err
 	}
 	op.Value = json.RawMessage(value)
@@ -691,35 +692,28 @@ func (s *Service) backfillPage(ctx context.Context, userID, device string, curso
 			return nil, 0, fmt.Errorf("confirm backfill page: %w", err)
 		}
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT m.project_id, b.upto_seq, b.done_seq FROM project_members m
-		LEFT JOIN member_backfills b ON b.project_id = m.project_id AND b.user_id = m.user_id AND b.device = ?
-		WHERE m.user_id = ? AND m.backfill = 1 AND (b.project_id IS NULL OR b.done_seq < b.upto_seq)
-		ORDER BY m.project_id`, device, userID)
-	if err != nil {
-		return nil, 0, err
-	}
 	type pending struct {
 		project    string
 		upto, done int64
 		fresh      bool
 	}
-	var list []pending
-	for rows.Next() {
+	list, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (pending, error) {
 		var p pending
 		var upto, done sql.NullInt64
-		if err := rows.Scan(&p.project, &upto, &done); err != nil {
-			rows.Close()
-			return nil, 0, err
+		if err := row.Scan(&p.project, &upto, &done); err != nil {
+			return p, err
 		}
 		p.fresh = !upto.Valid
 		p.upto, p.done = upto.Int64, done.Int64
 		if p.fresh {
 			p.upto = cursor
 		}
-		list = append(list, p)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+		return p, nil
+	}, `SELECT m.project_id, b.upto_seq, b.done_seq FROM project_members m
+		LEFT JOIN member_backfills b ON b.project_id = m.project_id AND b.user_id = m.user_id AND b.device = ?
+		WHERE m.user_id = ? AND m.backfill = 1 AND (b.project_id IS NULL OR b.done_seq < b.upto_seq)
+		ORDER BY m.project_id`, device, userID)
+	if err != nil {
 		return nil, 0, err
 	}
 	var page []Op

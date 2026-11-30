@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Scopes (OpenSpec change `project-sharing`, design D1): every op and every
@@ -552,20 +554,7 @@ func scopeUsers(ctx context.Context, q querier, scope string) ([]string, error) 
 		return []string{uid}, nil
 	}
 	pid, _ := strings.CutPrefix(scope, "project:")
-	rows, err := q.QueryContext(ctx, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var u string
-		if err := rows.Scan(&u); err != nil {
-			return nil, err
-		}
-		out = append(out, u)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
 }
 
 // ScopeUsers lists the users who can see a scope (webhooks fan out per member).
