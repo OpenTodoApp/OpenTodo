@@ -3,7 +3,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from './db'
-import { decryptValue, encryptValue, fromB64url, generateAccountKey } from './crypto'
+import { fromB64url } from './base64'
+import { decryptValue, encryptValue, generateAccountKey } from './crypto'
 import vectors from './relay.vectors.json'
 
 const key = vi.hoisted(() => ({ current: null as CryptoKey | null }))

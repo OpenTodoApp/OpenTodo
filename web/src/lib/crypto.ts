@@ -1,4 +1,5 @@
 import { t } from './i18n'
+import { b64url, fromB64url } from './base64'
 // End-to-end encryption primitives (OpenSpec change `e2ee`, design D1 and D3).
 // Only the browser's built-in Web Crypto API is used: no dependency, no
 // home-grown primitive. Everything here is pure (no storage, no network) so it
@@ -125,20 +126,6 @@ type Bytes = Uint8Array<ArrayBuffer>
 
 export function utf8(s: string): Bytes {
   return enc.encode(s)
-}
-
-export function b64url(bytes: Uint8Array): string {
-  let bin = ''
-  for (const b of bytes) bin += String.fromCharCode(b)
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-export function fromB64url(s: string): Bytes {
-  if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('not base64url')
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4))
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out
 }
 
 function random(n: number): Bytes {
