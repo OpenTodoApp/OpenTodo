@@ -56,6 +56,12 @@ func raw(v any) json.RawMessage {
 
 var nullJSON = json.RawMessage("null")
 
+func strOf(r json.RawMessage) string {
+	var s string
+	_ = json.Unmarshal(r, &s)
+	return s
+}
+
 func listOf(r json.RawMessage) []string {
 	var l []string
 	_ = json.Unmarshal(r, &l)

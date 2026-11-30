@@ -500,7 +500,7 @@ func relayNoteValues(ctx context.Context, c Caller, n opsync.Entity) (map[string
 		if !e2ee.IsContentField("note", f) || !e2ee.IsCiphertextJSON(n[f]) {
 			continue
 		}
-		items = append(items, relay.Item{Entity: "note", ID: id, Field: f, Value: n.String(f)})
+		items = append(items, relay.Item{Entity: "note", ID: id, Field: f, Value: rawStr(n, f)})
 	}
 	if len(items) == 0 {
 		return nil, nil

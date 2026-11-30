@@ -273,7 +273,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		}
 		// Custom field values (custom-fields D6): checked against the task's project.
 		if it.present("fields") {
-			fp, err := snap.fieldPatch(p, t.String("project_id"), it["fields"], c.Encrypted)
+			fp, err := snap.fieldPatch(p, rawStr(t, "project_id"), it["fields"], c.Encrypted)
 			if err != nil {
 				return Plan{}, err
 			}

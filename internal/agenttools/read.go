@@ -191,7 +191,7 @@ func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) proj
 	id := str(p, "id")
 	out := projectOut{ID: id, Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
 		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
-		Encrypted: e2ee.IsCiphertext(p.String("name")) || e2ee.IsCiphertext(p.String("description"))}
+		Encrypted: e2ee.IsCiphertext(rawStr(p, "name")) || e2ee.IsCiphertext(rawStr(p, "description"))}
 	if acc, ok := snap.shared[id]; ok {
 		out.Shared, out.Role = true, acc.Role
 	}

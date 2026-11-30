@@ -79,7 +79,7 @@ func (r *Registry) objectivesOut(ctx context.Context, userID string, periods ...
 
 func objectiveRow(e opsync.Entity, period string) objectiveOut {
 	o := objectiveOut{ID: e.String("id"), Period: period, Position: e.Number("position")}
-	if title := e.String("title"); e2ee.IsCiphertext(title) {
+	if title := rawStr(e, "title"); e2ee.IsCiphertext(title) {
 		o.Encrypted = true
 	} else {
 		o.Untrusted.Title = &title

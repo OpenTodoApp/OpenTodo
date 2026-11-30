@@ -135,6 +135,12 @@ type rule struct {
 	WorkspaceID string
 }
 
+func str(e opsync.Entity, f string) string {
+	var s string
+	_ = json.Unmarshal(e[f], &s)
+	return s
+}
+
 // isTrue reports whether field f is stored as exactly the JSON literal true;
 // unlike Entity.Bool, a padded " true" reads as false.
 func isTrue(e opsync.Entity, f string) bool { return string(e[f]) == "true" }

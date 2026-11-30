@@ -531,7 +531,7 @@ func (st *runState) outsideProject() string {
 
 // projectName is a shared routine's project name as people see it.
 func (st *runState) projectName() string {
-	return e2ee.Display(st.w.projectRows[st.w.project].String("name"))
+	return e2ee.Display(str(st.w.projectRows[st.w.project], "name"))
 }
 
 // fieldAuthor is the author of a rule field's op written at ts by device.

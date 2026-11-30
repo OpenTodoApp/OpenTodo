@@ -93,7 +93,7 @@ func (l *Loop) memoryRows(ctx context.Context, userID string) ([]memoryRow, map[
 	for _, e := range list {
 		id := opsync.StringOf(e["id"])
 		known[id] = true
-		text := opsync.StringOf(e["text"])
+		text := rawString(e["text"])
 		if e.Deleted() || e2ee.IsCiphertext(text) || strings.TrimSpace(text) == "" {
 			continue
 		}

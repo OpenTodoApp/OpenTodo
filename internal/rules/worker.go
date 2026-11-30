@@ -313,7 +313,7 @@ func (e *Engine) refused(ctx context.Context, uid string, r *rule, now time.Time
 func (e *Engine) after(ctx context.Context, w *world, r *rule, taskID string, changes map[string]opsync.FieldChange, now time.Time) []string {
 	if r.Actions.Notify && e.Notify != nil {
 		e.Notify.RuleFired(ctx, notify.RuleEvent{UserID: w.uid, RuleID: r.ID, RuleName: e2ee.Display(r.Name), TaskID: taskID,
-			TaskTitle: e2ee.Display(opsync.StringOf(w.tasks[taskID]["title"])), At: now.UnixMilli()})
+			TaskTitle: e2ee.Display(strOf(w.tasks[taskID]["title"])), At: now.UnixMilli()})
 	}
 	if r.Actions.WebhookID != "" && e.Webhook != nil {
 		f := Fired{RuleID: r.ID, RuleName: r.Name, TaskID: taskID, Changes: changes, At: now.UnixMilli()}

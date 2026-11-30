@@ -206,7 +206,7 @@ func (r *Registry) noteRowOf(kind, id, titleField string, e opsync.Entity, info 
 	row := noteRow{kind: kind, id: id, title: str(e, titleField), text: opsync.PlainText(str(e, "description"), apps),
 		plainT: plainOrEmpty(e, titleField), plainX: opsync.PlainText(plainOrEmpty(e, "description"), plainAppends(info.Appends)),
 		updated:   versionTS(info.Version),
-		encrypted: encApps || e2ee.IsCiphertext(e.String(titleField)) || e2ee.IsCiphertext(e.String("description"))}
+		encrypted: encApps || e2ee.IsCiphertext(rawStr(e, titleField)) || e2ee.IsCiphertext(rawStr(e, "description"))}
 	if row.updated == 0 {
 		row.updated = int64(e.Number("created_at"))
 	}

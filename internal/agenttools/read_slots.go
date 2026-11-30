@@ -65,7 +65,7 @@ type slotOut struct {
 
 // slotTitle is a slot's title for an assistant: "Slot" when empty, the placeholder when it is ciphertext.
 func slotTitle(e opsync.Entity) string {
-	t := e.String("title")
+	t := rawStr(e, "title")
 	switch {
 	case e2ee.IsCiphertext(t):
 		return EncryptedSlot

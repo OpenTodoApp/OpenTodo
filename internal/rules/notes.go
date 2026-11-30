@@ -219,7 +219,7 @@ func (st *runState) writableNote(n opsync.Entity) error {
 		return err
 	}
 	if !canEdit(role) {
-		return failf("forbidden", "the note %s is in %s, where you can only view", n.String("id"), e2ee.Display(st.projects[pid].String("name")))
+		return failf("forbidden", "the note %s is in %s, where you can only view", str(n, "id"), e2ee.Display(str(st.projects[pid], "name")))
 	}
 	return nil
 }

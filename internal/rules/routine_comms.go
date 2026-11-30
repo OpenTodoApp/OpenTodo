@@ -82,7 +82,7 @@ func (st *runState) notifyStep(s *ruleval.Step, in map[string]ruleval.Value) (ru
 // ruleFiredNotice is a Change tasks step's notify action: the rule_fired notice.
 func (st *runState) ruleFiredNotice(taskID string) sideEffect {
 	ev := notify.RuleEvent{UserID: st.w.uid, RuleID: st.r.ID, RuleName: st.ruleName(), TaskID: taskID,
-		TaskTitle: e2ee.Display(st.tasks[taskID].String("title")), At: st.nowMs}
+		TaskTitle: e2ee.Display(str(st.tasks[taskID], "title")), At: st.nowMs}
 	return st.side(sideSpec{Kind: "fired", Fired: &ev})
 }
 

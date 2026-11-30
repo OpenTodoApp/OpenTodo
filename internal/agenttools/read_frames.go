@@ -69,7 +69,7 @@ type frameOut struct {
 
 // frameTitle is a frame's title for an assistant: the placeholder when it is ciphertext.
 func frameTitle(e opsync.Entity) string {
-	t := e.String("title")
+	t := rawStr(e, "title")
 	if e2ee.IsCiphertext(t) {
 		return EncryptedFrame
 	}

@@ -617,6 +617,14 @@ func (l *Loop) finalise(ctx context.Context, userID string, draft agenttools.Cha
 	return out, nil
 }
 
+func rawString(v json.RawMessage) string {
+	var s string
+	if json.Unmarshal(v, &s) != nil {
+		return ""
+	}
+	return s
+}
+
 func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) error {
 	shared, err := l.Sync.SharedProjects(ctx, userID)
 	if err != nil {

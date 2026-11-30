@@ -68,7 +68,7 @@ func (r *Registry) projectNote(ctx context.Context, c Caller, a args, p opsync.E
 		if err != nil {
 			return nil, false, err
 		}
-		cur := p.String("description")
+		cur := rawStr(p, "description")
 		if c.relayed() && e2ee.IsCiphertext(cur) {
 			res, err := c.Relay.Do(ctx, relay.Decrypt, []relay.Item{{Entity: "project", ID: id, Field: "description", Value: cur}}, relayCall(c, "update_project", true))
 			if err != nil {

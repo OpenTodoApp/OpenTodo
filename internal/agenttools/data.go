@@ -271,7 +271,18 @@ func (snap *snapshot) projectName(pid string) string {
 // str reads a string field. An end-to-end encrypted value (OpenSpec `e2ee`)
 // reads as e2ee.Placeholder: the server holds no key, and an assistant must
 // never be handed "enc:v1:…" as if it were a title.
-func str(e opsync.Entity, field string) string { return e2ee.Display(e.String(field)) }
+func str(e opsync.Entity, field string) string {
+	return e2ee.Display(rawStr(e, field))
+}
+
+// rawStr reads a string field as stored (ciphertext included).
+func rawStr(e opsync.Entity, field string) string {
+	var v string
+	if raw, ok := e[field]; ok {
+		_ = json.Unmarshal(raw, &v)
+	}
+	return v
+}
 
 func strPtr(e opsync.Entity, field string) *string {
 	v := str(e, field)
@@ -283,7 +294,7 @@ func strPtr(e opsync.Entity, field string) *string {
 
 // plainOrEmpty is a string field for matching: "" when it is ciphertext.
 func plainOrEmpty(e opsync.Entity, field string) string {
-	if v := e.String(field); !e2ee.IsCiphertext(v) {
+	if v := rawStr(e, field); !e2ee.IsCiphertext(v) {
 		return v
 	}
 	return ""
@@ -570,7 +581,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		date := opsync.RecordDate(t)
 		out.OccurrenceDate = &date
 	}
-	out.Encrypted = e2ee.IsCiphertext(t.String("title")) || e2ee.IsCiphertext(t.String("description"))
+	out.Encrypted = e2ee.IsCiphertext(rawStr(t, "title")) || e2ee.IsCiphertext(rawStr(t, "description"))
 	pid := str(t, "project_id")
 	out.Untrusted.Project = snap.projectName(pid)
 	_, out.Shared = snap.shared[pid]
@@ -696,7 +707,7 @@ func (snap *snapshot) renderFields(pid string) []fieldOut {
 			f.InheritedFrom = owner
 		}
 		if f.Type == "choice" {
-			if opts := d.String("options"); e2ee.IsCiphertext(opts) {
+			if opts := rawStr(d, "options"); e2ee.IsCiphertext(opts) {
 				f.Untrusted.Options = []string{e2ee.Placeholder}
 			} else {
 				f.Untrusted.Options = opsync.FieldOptions(opts)
