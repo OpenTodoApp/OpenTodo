@@ -317,7 +317,7 @@ func TestPasskeyRoutesAuth(t *testing.T) {
 func TestPasskeyLoginRateLimit(t *testing.T) {
 	e := newEnvWithBase(t, testBase, false)
 	var last int
-	for i := 0; i < 12; i++ {
+	for range 12 {
 		resp, _ := e.do("POST", "/api/v1/auth/passkey", map[string]any{"credential": map[string]any{"rawId": "AAAA"}})
 		last = resp.StatusCode
 	}
@@ -334,7 +334,7 @@ func TestPasskeyLoginRateLimit(t *testing.T) {
 	// Challenge requests are limited too, in their own window, so the sign-in
 	// screen's autofill request never uses up password attempts.
 	fresh := newEnvWithBase(t, testBase, false)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		resp, out := fresh.do("POST", "/api/v1/auth/passkey/options", map[string]any{})
 		fresh.mustStatus(resp, 200, out)
 	}

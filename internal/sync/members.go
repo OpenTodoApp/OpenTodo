@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Membership management (OpenSpec change `project-sharing`, design D5).
@@ -65,7 +66,7 @@ func viaOf(raw string) []GroupRef {
 	if raw == "" {
 		return out
 	}
-	for _, id := range strings.Split(raw, ",") {
+	for id := range strings.SplitSeq(raw, ",") {
 		out = append(out, GroupRef{ID: id})
 	}
 	return out
@@ -104,29 +105,20 @@ func ValidMemberRole(role string) bool {
 
 // Memberships lists every shared project the user belongs to, ordered by project id.
 func (s *Service) Memberships(ctx context.Context, userID string) ([]Membership, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT m.project_id, m.role, p.owner_id FROM project_members m
+	out, err := store.AppendRows(ctx, s.db, []Membership{}, func(row store.Scanner) (Membership, error) {
+		var m Membership
+		err := row.Scan(&m.ProjectID, &m.Role, &m.OwnerID)
+		return m, err
+	}, `SELECT m.project_id, m.role, p.owner_id FROM project_members m
 		JOIN project_scopes p ON p.project_id = m.project_id WHERE m.user_id = ? ORDER BY m.project_id`, userID)
 	if err != nil {
-		return nil, err
-	}
-	out := []Membership{}
-	for rows.Next() {
-		var m Membership
-		if err := rows.Scan(&m.ProjectID, &m.Role, &m.OwnerID); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		out = append(out, m)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	if len(out) == 0 {
 		return out, nil
 	}
 	// Every project's members in one query rather than one per project.
-	rows, err = s.db.QueryContext(ctx, `SELECT m.project_id, m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), m.via FROM project_members m
+	rows, err := s.db.QueryContext(ctx, `SELECT m.project_id, m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), m.via FROM project_members m
 		LEFT JOIN users u ON u.id = m.user_id LEFT JOIN user_profiles up ON up.user_id = m.user_id
 		WHERE m.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?) ORDER BY m.project_id, m.user_id`, userID)
 	if err != nil {
@@ -178,23 +170,20 @@ func (s *Service) Acquainted(ctx context.Context, a, b string) (bool, error) {
 var roleOrder = map[string]int{RoleOwner: 0, RoleAdmin: 1, RoleEditor: 2, RoleViewer: 3}
 
 func members(ctx context.Context, q querier, projectID string) ([]Member, error) {
-	rows, err := q.QueryContext(ctx, `SELECT m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), m.via FROM project_members m
+	out, err := store.AppendRows(ctx, q, []Member{}, func(row store.Scanner) (Member, error) {
+		var m Member
+		var via string
+		if err := row.Scan(&m.UserID, &m.Name, &m.Email, &m.Role, &m.AvatarVersion, &via); err != nil {
+			return m, err
+		}
+		m.Via = viaOf(via)
+		return m, nil
+	}, `SELECT m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), m.via FROM project_members m
 		LEFT JOIN users u ON u.id = m.user_id LEFT JOIN user_profiles up ON up.user_id = m.user_id WHERE m.project_id = ?`, projectID)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	out := []Member{}
-	for rows.Next() {
-		var m Member
-		var via string
-		if err := rows.Scan(&m.UserID, &m.Name, &m.Email, &m.Role, &m.AvatarVersion, &via); err != nil {
-			return nil, err
-		}
-		m.Via = viaOf(via)
-		out = append(out, m)
-	}
-	return sortMembers(out), rows.Err()
+	return sortMembers(out), nil
 }
 
 // sortMembers orders a project's members by role (owner first), then email.
@@ -517,7 +506,7 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 			rows.Close()
 			return err
 		}
-		if idValue([]byte(value)) == projectID {
+		if StringOf([]byte(value)) == projectID {
 			children = append(children, c)
 		}
 	}

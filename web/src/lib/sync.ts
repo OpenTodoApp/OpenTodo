@@ -6,7 +6,7 @@ import { forgetActivity, markLongPull, withDeferredActivity } from './activity'
 import { api, ApiError } from './api'
 import { writesOwnRow } from './authored'
 import { isTransientNetworkError, RequestTimeoutError } from './http'
-import { bumpLocalEpoch, db, entityTables, getMeta, localEpoch, setMeta, tableOf } from './db'
+import { bumpLocalEpoch, db, entityTables, getMeta, localEpoch, setMeta, tableOf, type OutboxOp } from './db'
 import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
@@ -15,7 +15,7 @@ import { followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
 import { storeWorkspacesFromSync } from './workspaces'
-import { flushPendingPurges, removeLocally, RETENTION_KEY } from './trash'
+import { flushPendingPurges, onPurgePull, removeLocally, RETENTION_KEY } from './trash'
 import { onUploadRequest, refreshLimits, resumeFileMigration, runUploader } from './attachments'
 import { refreshMapsAvailable } from './locations'
 import { refreshAgentExclusions } from './agentAccess'
@@ -34,8 +34,8 @@ import { messageOf } from './errorText'
 import { createStore } from './store'
 import { holdLiveSnapshots } from './liveSnapshot'
 import { markFirstSyncIdle, perfMarkAfterPaint, REMOTE_APPLIED } from './perfMarks'
+import { planBatches } from './outboxBatches'
 
-const BATCH = 500
 /** Poll interval while the live channel is disconnected (the historical default). */
 const INTERVAL_MS = 30_000
 /** Poll interval while the live channel is connected: a safety net, not the delivery path. */
@@ -258,15 +258,16 @@ async function runOnce(): Promise<void> {
   // (an await that never settles) is given up: it writes nothing more, and the next
   // exchange runs, so one hung step never stops this tab's sync (sync-exchange-watchdog D1).
   let abandoned = false
-  let progressAt = Date.now()
+  // Elapsed time, not the wall clock: a clock change neither cuts a healthy exchange nor hides a stalled one.
+  let progressAt = performance.now()
   const alive = () => {
     if (abandoned || localEpoch() !== epoch) throw new SessionEnded()
-    progressAt = Date.now()
+    progressAt = performance.now()
   }
   let watch: ReturnType<typeof setInterval> | undefined
   const stalled = new Promise<never>((_, reject) => {
     watch = setInterval(() => {
-      if (Date.now() - progressAt < EXCHANGE_STALL.ms) return
+      if (performance.now() - progressAt < EXCHANGE_STALL.ms) return
       abandoned = true
       reject(new ExchangeStalled())
     }, EXCHANGE_STALL.checkMs)
@@ -328,9 +329,14 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     let received = needNotifications
     let skewRounds = 0
     let seriesOps: Op[] = []
+    // The requests still to send from one read of the outbox (sync-batch-groups):
+    // each carries whole entities, since the server places an entity by the
+    // request that first carries it. Ops queued meanwhile go in the next plan.
+    let planned: number[][] = []
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)
-      const batch = await db.outbox.orderBy('local').limit(BATCH).toArray()
+      if (planned.length === 0) planned = planBatches(await db.outbox.orderBy('local').toArray()).map((b) => b.map((o) => o.local as number))
+      const batch = (await db.outbox.bulkGet(planned.shift() ?? [])).filter((o): o is OutboxOp => o !== undefined)
       // A re-seed re-sends each field with the clock it was last written with. A field
       // written through REST, an AI assistant, CalDAV, a rule … carries a device the
       // server takes only from itself, and refuses the whole batch for it, so it goes
@@ -385,6 +391,9 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         // A refused op never happened: drop it from the local activity log too.
         await forgetActivity(refused.map((r) => r.id))
       })
+      // Restamped ops are queued again as new rows; held and forgotten ones left
+      // with the sent batch. Plan again only for the restamped, which go next.
+      if (skewed.length > 0) planned = []
       if (limited.length > 0) heldReason = limited.find((r) => r.reason === UNKNOWN_FIELD_REASON)?.reason ?? limited[0].reason
       if (notice) addRejected(notice)
       const incoming = await decryptIncoming(res.ops)
@@ -453,6 +462,7 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
           }
         }
         publish({ state: 'reseeding' })
+        planned = []
         alive()
         try {
           await reseedAfterRestore(res.generation as string)
@@ -571,7 +581,7 @@ function reportFailure(err: unknown): void {
 
 // ---- log generation (server restored from a backup) ----
 
-/** Ops per bulkAdd while re-seeding; the exchange itself still sends BATCH per request. */
+/** Ops per bulkAdd while re-seeding; the exchange still sends planned batches (outboxBatches.ts). */
 const RESEED_CHUNK = 1000
 
 /**
@@ -788,6 +798,7 @@ export function startSync(): void {
   }
   started = true
   onUploadRequest(() => requestSync(0))
+  onPurgePull(() => requestSync(0))
   void refreshLimits()
   // Whether the server shows maps (task-locations D6); offline keeps the last answer.
   void refreshMapsAvailable()
@@ -807,7 +818,7 @@ export function startSync(): void {
     clearNotePush()
     requestSync()
   })
-  const offs: (() => void)[] = [offMutation, () => onUploadRequest(null)]
+  const offs: (() => void)[] = [offMutation, () => onUploadRequest(null), () => onPurgePull(null)]
   offs.push(platform.network.onOnline(() => {
     requestSync(0)
     attempts = 0

@@ -19,6 +19,8 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Connection limits (spec "Connection fields", "Filter", design D4).
@@ -54,13 +56,13 @@ const (
 const (
 	ReasonUnauthorized   = "unauthorized_provider"
 	ReasonTokenMissing   = "token_missing"
-	ReasonPrivateTarget  = "private_target"
+	ReasonPrivateTarget  = ob.ReasonPrivateTarget
 	ReasonRedirect       = "redirect_refused"
 	ReasonTooLarge       = "too_large"
 	ReasonRateLimited    = "provider_rate_limited"
 	ReasonEncrypted      = "encrypted_account"
-	ReasonTimeout        = "timeout"
-	ReasonConnection     = "connection_failed"
+	ReasonTimeout        = ob.ReasonTimeout
+	ReasonConnection     = ob.ReasonConnection
 	ReasonInvalidAnswer  = "invalid_response"
 	ReasonNotFoundRemote = "provider_not_found"
 )
@@ -244,7 +246,7 @@ const connColumns = `c.id, c.user_id, c.provider, c.host, c.name, c.project_id, 
 	c.account_login, c.can_read_issues, c.last_run, c.reconciled_at, c.created_at, c.updated_at,
 	(SELECT COUNT(*) FROM issue_links l WHERE l.connection_id = c.id)`
 
-func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
+func scanConn(row interface{ Scan(...any) error }) (Connection, error) {
 	var c Connection
 	var project sql.NullString
 	var filter, etags, lastRun string
@@ -254,7 +256,7 @@ func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
 	if err := row.Scan(&c.ID, &c.UserID, &c.Provider, &c.Host, &c.Name, &project, &filter, &mapLabels, &enabled, &interval, &c.BackoffSeconds,
 		&c.NextPollAt, &lastPoll, &lastSuccess, &c.LastError, &lastErrAt, &c.StoppedReason, &etags, &c.sinceMs, &c.repoIndex, &c.page,
 		&c.AccountLogin, &canRead, &lastRun, &reconciled, &c.CreatedAt, &c.UpdatedAt, &c.TaskCount); err != nil {
-		return nil, err
+		return Connection{}, err
 	}
 	if project.Valid {
 		c.ProjectID = &project.String
@@ -283,24 +285,11 @@ func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
 		c.LastRun = &run
 	}
 	c.State = c.state()
-	return &c, nil
+	return c, nil
 }
 
 func (s *Store) query(ctx context.Context, where string, args ...any) ([]Connection, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+connColumns+` FROM issue_connections c WHERE `+where, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Connection{}
-	for rows.Next() {
-		c, err := scanConn(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *c)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []Connection{}, scanConn, `SELECT `+connColumns+` FROM issue_connections c WHERE `+where, args...)
 }
 
 func (s *Store) one(ctx context.Context, where string, args ...any) (*Connection, error) {
@@ -331,20 +320,7 @@ func (s *Store) ByID(ctx context.Context, id string) (*Connection, error) {
 
 // IDs lists every connection id (secrets housekeeping).
 func (s *Store) IDs(ctx context.Context) (map[string]bool, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id FROM issue_connections`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := map[string]bool{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out[id] = true
-	}
-	return out, rows.Err()
+	return store.StringSet(ctx, s.db, `SELECT id FROM issue_connections`)
 }
 
 // Input is a new connection, already validated by the caller.

@@ -3,7 +3,9 @@ import { api, ApiError, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
 import type { ResetPreview, User } from '../lib/types'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { LinkCard as Card, LinkStateCard, type LinkState } from './LinkCard'
+import { Button, ErrorText, LinkButton } from '../ui'
 
 export type ResetState = LinkState<ResetPreview>
 
@@ -25,8 +27,11 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
   const online = useOnline()
   const [state, setState] = useState<ResetState>({ kind: 'loading' })
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: (err) => {
+    if (err instanceof ApiError && err.code === 'invalid_input') return err.message
+    setState(stateFor(err))
+    return null
+  } })
 
   const load = useCallback(async () => {
     setState({ kind: 'loading' })
@@ -50,16 +55,10 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
       setError(t('The new password needs at least 10 characters.'))
       return
     }
-    setBusy(true)
-    try {
+    await run(async () => {
       await api.resetPassword(token, password)
       onDone()
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'invalid_input') setError(err.message)
-      else setState(stateFor(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   return (
@@ -76,8 +75,8 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
             <span className="mb-1 block text-muted">{t('New password')}</span>
             <input className="ui-input" type="password" autoComplete="new-password" autoFocus minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
-          {error && <p className="text-body text-danger" role="alert">{error}</p>}
-          <button className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={busy || !online}>{busy ? t('Saving…') : t('Set new password')}</button>
+          {error && <ErrorText size="body">{error}</ErrorText>}
+          <Button variant="primary" type="submit" className="w-full" disabled={busy || !online}>{busy ? t('Saving…') : t('Set new password')}</Button>
         </form>
       ) : null}
     />
@@ -107,8 +106,8 @@ export function ResetView({ state, user, form, onRetry, onLogout }: {
           {t.rich('This device is signed in as <b>{name}</b>. Sign out first to use this password reset link.', { name: user.name || user.email, b: (chunks) => <strong>{chunks}</strong> })}
         </p>
         <div className="flex gap-2">
-          <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out and continue')}</button>
-          <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+          <Button variant="primary" onClick={onLogout}>{t('Sign out and continue')}</Button>
+          <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
         </div>
       </Card>
     )

@@ -55,7 +55,7 @@ func sameDates(a, b recurrence.Rule, due string) bool {
 		today = "2026-11-04"
 	}
 	ca, cb := due, due
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		na, okA, errA := a.Following(ca, today, today, i)
 		nb, okB, errB := b.Following(cb, today, today, i)
 		if errA != nil || errB != nil || okA != okB || na != nb {

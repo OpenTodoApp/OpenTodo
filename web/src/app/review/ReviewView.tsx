@@ -7,7 +7,7 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
+import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -22,16 +22,15 @@ import { compute, periodFor, sharedIds } from '../../lib/stats'
 import type { Project, Task } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useWithMethod } from '../help/MethodLink'
-import { LabelPicker } from '../LabelPicker'
+import { LabelPickerDialog } from '../LabelPicker'
 import { useMethodInput } from '../method/useMethodInput'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { setPanelTaskId } from '../panel'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
 import { navigate } from '../router'
 import { TaskRow } from '../TaskRow'
-import { useListKeys } from '../useListKeys'
+import { useListKeys, useListState } from '../useListKeys'
 import { t } from '../../lib/i18n'
-import { Kbd } from '../shortcuts/Kbd'
-import { useShortcutHints } from '../shortcuts/hints'
+import { useShortcutHints } from '../../lib/shortcutHints'
 import { act } from '../actionError'
 import { ProjectWalk } from './ProjectWalk'
 import { ReviewProgress } from './ReviewProgress'
@@ -77,12 +76,11 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   const focusTitle = () => title.current?.focus({ preventScroll: false })
   useEffect(() => { if (step) focusTitle() }, [step])
 
-  const [selected, setSelected] = useState<string | null>(null)
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  const list = useListState()
+  const { selected, setSelected, pickerFor, setPickerFor, openId } = list
   const [addTo, setAddTo] = useState<Project | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [finished, setFinished] = useState<number | null>(null)
-  const openId = usePanelTaskId()
   useResetOnChange([step], () => setSelected(null))
   // Working in a step (a selection, an open task) counts as choosing it.
   useEffect(() => { if (selected) chosen.current = true }, [selected])
@@ -101,7 +99,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   const sectorRows = useMemo(() => (input ? sectorReviewTasks(input.tasks, input.today, weekStart, sectorsOn) : { carried: [], next: [] }), [input, weekStart, sectorsOn])
   const keyRows = useMemo(() => [...taskRows, ...(current === 'ahead' ? [...sectorRows.carried, ...sectorRows.next] : [])].map((tk) => ({ key: tk.id, task: tk })), [taskRows, current, sectorRows])
   useListKeys({
-    rows: keyRows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor,
+    ...list, rows: keyRows,
     paused: !LIST_STEPS.includes(current) || !!addTo,
     onIdleEscape: () => { setSelected(null); focusTitle() },
   })
@@ -198,11 +196,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
             choices={addToChoices.length ? { items: addToChoices, onPick: choose } : undefined} />
         </Dialog>
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </PageBody>
   )
 }
@@ -284,7 +278,7 @@ function StepIntro({ step, steps }: { step: StepId; steps: ReviewSteps }) {
       return (
         <p className="mb-3 text-body text-muted" data-step-intro>
           {question}
-          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd k="r" />, q: <Kbd k="q" />, e: <Kbd k="e" /> })}</span>}
+          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd hint k="r" />, q: <Kbd hint k="q" />, e: <Kbd hint k="e" /> })}</span>}
         </p>
       )
     case 'someday':

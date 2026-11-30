@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiError } from '../api'
 import { FakeRecognition, fakeWindow, flush } from './fakeRecognition'
 import type { RecognitionCallbacks } from './recognition'
-import { appendTranscript, createRamble, elapsedLabel, PIECE_TIMING, RAMBLE_MAX_MS, startLongRecognition, startServerPieces, type Clock, type LongRecognizer, type RambleView } from './ramble'
+import { appendTranscript, createRamble, elapsedLabel, PIECE_TIMING, RAMBLE_MAX_MS, startLongRecognition, startServerPieces, type Clock, type RambleView } from './ramble'
+import type { Recognizer } from './controller'
+import { startServerRecognition } from './serverRecognition'
 
 beforeEach(() => FakeRecognition.reset())
 
@@ -88,6 +90,25 @@ const until = async (cond: () => boolean) => {
   for (let i = 0; i < 50 && !cond(); i++) await flush()
   expect(cond()).toBe(true)
 }
+
+describe('openMicrophone', () => {
+  it('releases a microphone granted after the session stopped', async () => {
+    for (const start of [startServerRecognition, startServerPieces]) {
+      const { win, track } = serverWindow()
+      let grant: (() => void) | null = null
+      const stream = { getTracks: () => [track] }
+      win.navigator.mediaDevices.getUserMedia = () => new Promise((r) => { grant = () => r(stream) })
+      const { out, cb } = callbacks()
+      start({ ...cb }, win).stop()
+      expect(out.ended).toBe(1)
+      grant!()
+      await flush()
+      expect(track.stopped).toBe(true)
+      expect(FakeRecorder.instances).toHaveLength(0)
+      expect(out.ended).toBe(1)
+    }
+  })
+})
 
 describe('startServerPieces', () => {
   it('sends pieces one after another and joins their text in order', async () => {
@@ -181,7 +202,7 @@ function manualClock() {
 function scripted() {
   let cb: (RecognitionCallbacks & { onActivity?: () => void }) | null = null
   let stops = 0
-  const recognize: LongRecognizer = (opts) => {
+  const recognize: Recognizer = (opts) => {
     cb = opts
     queueMicrotask(() => opts.onStart?.())
     return { local: false, stop: () => { stops++; cb?.onEnd() } }

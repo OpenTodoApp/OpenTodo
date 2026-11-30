@@ -158,15 +158,13 @@ func TestMCPOAuthConcurrentRotatingRefreshRevokes(t *testing.T) {
 	var mu gosync.Mutex
 	ok := 0
 	for range 6 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			if status, _ := e.refreshOAuth(id, secret, refresh); status == 200 {
 				mu.Lock()
 				ok++
 				mu.Unlock()
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	if ok > 1 {

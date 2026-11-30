@@ -11,6 +11,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Task pages (OpenSpec change `task-pages`): one task published as a page that
@@ -268,21 +269,14 @@ func (s *Service) activePage(ctx context.Context, kind, item string) (*TaskPage,
 // UserTaskPages lists the active pages a user published, task and note pages,
 // newest first.
 func (s *Service) UserTaskPages(ctx context.Context, userID string) ([]TaskPage, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+taskPageColumns+` FROM task_pages p WHERE p.user_id = ? AND `+activeTaskPage+` ORDER BY p.published_at DESC`,
-		userID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []TaskPage{}
-	for rows.Next() {
-		p, err := scanTaskPage(rows)
+	return store.AppendRows(ctx, s.db, []TaskPage{}, func(row store.Scanner) (TaskPage, error) {
+		p, err := scanTaskPage(row)
 		if err != nil {
-			return nil, err
+			return TaskPage{}, err
 		}
-		out = append(out, *p)
-	}
-	return out, rows.Err()
+		return *p, nil
+	}, `SELECT `+taskPageColumns+` FROM task_pages p WHERE p.user_id = ? AND `+activeTaskPage+` ORDER BY p.published_at DESC`,
+		userID, s.clock().UnixMilli())
 }
 
 // LookupTaskPage resolves a secret to its active page; every failure is
@@ -387,20 +381,11 @@ func (s *Service) AddTaskPageReply(ctx context.Context, pageID, ciphertext strin
 
 // TaskPageReplies lists a page's pending encrypted replies, oldest first.
 func (s *Service) TaskPageReplies(ctx context.Context, pageID string) ([]TaskPageReply, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, ciphertext, created_at FROM task_page_replies WHERE page_id = ? ORDER BY created_at, id`, pageID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []TaskPageReply{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []TaskPageReply{}, func(row store.Scanner) (TaskPageReply, error) {
 		var r TaskPageReply
-		if err := rows.Scan(&r.ID, &r.Ciphertext, &r.CreatedAt); err != nil {
-			return nil, err
-		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
+		err := row.Scan(&r.ID, &r.Ciphertext, &r.CreatedAt)
+		return r, err
+	}, `SELECT id, ciphertext, created_at FROM task_page_replies WHERE page_id = ? ORDER BY created_at, id`, pageID)
 }
 
 // DeleteTaskPageReply confirms an imported reply; ErrNotFound when it is not

@@ -76,18 +76,6 @@ export class Partition {
 /** The entity kinds that belong to a workspace. */
 export type PartitionedKind = 'project' | 'task' | 'label' | 'view'
 
-/** The workspace an entity belongs to under the partition. */
-export function workspaceOf(kind: PartitionedKind, entity: { id: string; workspace_id?: string | null } & Partial<TaskLike>, partition: Partition): string {
-  if (kind === 'project') return partition.project(entity.id)
-  if (kind === 'task') return partition.taskRow(entity)
-  return partition.own(entity.workspace_id)
-}
-
-/** Whether an entity belongs to the workspace `current` (the default when '' or unknown). */
-export function inWorkspace(kind: PartitionedKind, entity: { id: string; workspace_id?: string | null } & Partial<TaskLike>, partition: Partition, current: string): boolean {
-  return workspaceOf(kind, entity, partition) === partition.own(current)
-}
-
 /**
  * The id to write as `workspace_id` for a new entity in `current`: null for the
  * default workspace, so devices from before the change and the default by

@@ -919,7 +919,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           className={`${feedback.line} ${dropIndicator === 'before' ? '-top-px' : '-bottom-px'}`} />
       )}
       {dropIndicator && dropNote && (
-        <span data-drop-note className={`pointer-events-none absolute end-2 z-10 rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
+        <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
       {!card && (
         // Every list reserves the same leading slot ("One row anatomy"), so checkboxes line

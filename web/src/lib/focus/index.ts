@@ -8,7 +8,7 @@ import { startTracking, updateTimeEntry } from '../timeEntries'
 import { isRunning } from '../time'
 import type { FocusLogger } from './logger'
 
-export { noopLogger, type FocusLogger } from './logger'
+export type { FocusLogger } from './logger'
 
 /** Time tracking's binding: start through `startTracking` (it ends any other running entry of the user), stop by ending this one entry only. */
 export const timeTrackingLogger: FocusLogger = {
@@ -32,7 +32,7 @@ export function focusLogger(): FocusLogger {
   return current
 }
 
-/** Replaces the logger (tests; the degraded path); returns the previous one. */
+/** Replaces the logger (tests; the degraded path); returns the previous one. @internal */
 export function setFocusLogger(next: FocusLogger): FocusLogger {
   const prev = current
   current = next

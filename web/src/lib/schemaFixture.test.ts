@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 // The op schema contract shared with the server (internal/sync/schema_fixture_test.go
 // checks the same file against sync.Schema and e2ee.ContentFields).
 import fixture from '../../../internal/sync/testdata/schema_fixture.json'
-import { CONTENT_FIELDS, CONTENT_PREFIXES } from './e2ee'
+import { CONTENT_FIELDS } from './e2ee'
+import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { APPEND_PREFIX, DEFAULTS, FIELD_VALUE_PREFIX, REACTION_PREFIX } from './ops'
 import { ENTITIES } from './types'
 

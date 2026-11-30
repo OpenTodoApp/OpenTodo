@@ -177,7 +177,7 @@ func TestCacheEvictsAtTheCap(t *testing.T) {
 	c := NewCache(t.TempDir(), 1000)
 	body := []byte(strings.Repeat("x", 300))
 	start := time.Now()
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		c.now = func() time.Time { return start.Add(time.Duration(i) * time.Second) }
 		if err := c.Put("u"+string(rune('a'+i)), "x", body, time.Hour); err != nil {
 			t.Fatal(err)

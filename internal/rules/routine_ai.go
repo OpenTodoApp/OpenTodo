@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -144,7 +145,7 @@ func (st *runState) materialOf(v ruleval.Value, ids bool) string {
 	case ruleval.TProject:
 		p := st.projects[v.ID]
 		var b strings.Builder
-		b.WriteString("Project: " + str(p, "name"))
+		b.WriteString("Project: " + p.String("name"))
 		var sections []string
 		for id, pid := range st.w.sections {
 			if pid == v.ID && st.w.sectionName[id] != "" {
@@ -157,7 +158,7 @@ func (st *runState) materialOf(v ruleval.Value, ids bool) string {
 		}
 		var open []string
 		for id, t := range st.tasks {
-			if str(t, "project_id") == v.ID && opsync.IsNull(t["completed_at"]) && opsync.IsNull(t["deleted_at"]) {
+			if t.String("project_id") == v.ID && opsync.IsNull(t["completed_at"]) && opsync.IsNull(t["deleted_at"]) {
 				open = append(open, id)
 			}
 		}
@@ -191,7 +192,7 @@ func (st *runState) taskLine(id string, withID bool) string {
 	if json.Unmarshal(t["due"], &due) == nil && due.Date != "" {
 		parts = append(parts, strings.TrimSpace("due "+due.Date+" "+due.Time))
 	}
-	if p := int(num(t, "priority")); p >= 1 && p <= 3 {
+	if p := int(t.Number("priority")); p >= 1 && p <= 3 {
 		parts = append(parts, "priority "+strconv.Itoa(p))
 	}
 	var labels []string
@@ -205,12 +206,12 @@ func (st *runState) taskLine(id string, withID bool) string {
 	if len(names) > 0 {
 		parts = append(parts, "labels "+strings.Join(names, ", "))
 	}
-	if pid := str(t, "project_id"); pid != "" {
-		if n := str(st.projects[pid], "name"); n != "" {
+	if pid := t.String("project_id"); pid != "" {
+		if n := st.projects[pid].String("name"); n != "" {
 			parts = append(parts, "project "+n)
 		}
 	}
-	line := "- " + str(t, "title")
+	line := "- " + t.String("title")
 	if len(parts) > 0 {
 		line += " (" + strings.Join(parts, ", ") + ")"
 	}
@@ -252,8 +253,7 @@ func (st *runState) aiStep(s *ruleval.Step, in map[string]ruleval.Value, at int)
 		}
 	}
 	if err != nil {
-		var ae *AIError
-		if errors.As(err, &ae) {
+		if ae, ok := errors.AsType[*AIError](err); ok {
 			return empty, "", failf(ae.Code, "%s", ae.Msg)
 		}
 		return empty, "", err
@@ -430,7 +430,7 @@ func (st *runState) autoTaskPatch(m merged) bool {
 		case "section_id":
 			var sid *string
 			_ = json.Unmarshal(v, &sid)
-			if sid != nil && st.w.sections[*sid] != str(base, "project_id") {
+			if sid != nil && st.w.sections[*sid] != base.String("project_id") {
 				return false
 			}
 		case "position":
@@ -475,20 +475,8 @@ type AIUsageDay struct {
 // AIUsage lists a routine's tokens of the last 7 UTC days, oldest first.
 func (s *Store) AIUsage(ctx context.Context, uid, ruleID string) ([]AIUsageDay, error) {
 	from := s.now().UTC().AddDate(0, 0, -6).Format(time.DateOnly)
-	rows, err := s.db.QueryContext(ctx, `SELECT day, tokens FROM rule_ai_usage WHERE rule_id = ? AND user_id = ? AND day >= ? ORDER BY day`, ruleID, uid, from)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []AIUsageDay{}
-	for rows.Next() {
-		var d AIUsageDay
-		if err := rows.Scan(&d.Day, &d.Tokens); err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []AIUsageDay{}, func(row store.Scanner) (d AIUsageDay, err error) { err = row.Scan(&d.Day, &d.Tokens); return d, err },
+		`SELECT day, tokens FROM rule_ai_usage WHERE rule_id = ? AND user_id = ? AND day >= ? ORDER BY day`, ruleID, uid, from)
 }
 
 // aiState reads a routine's fallback and its failed runs in a row.

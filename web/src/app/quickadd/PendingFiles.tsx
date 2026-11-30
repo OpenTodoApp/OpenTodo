@@ -6,7 +6,7 @@ import { useDemo } from '../../lib/demoState'
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
 import { filesFrom, isTextWithPicture } from '../../lib/pastedFiles'
-import { Icon, IconButton } from '../../ui'
+import { ErrorText, Icon, IconButton } from '../../ui'
 
 interface Batch { files: File[]; checks: Promise<void> }
 const newBatch = (): Batch => ({ files: [], checks: Promise.resolve() })
@@ -103,7 +103,7 @@ export function usePastedFiles(field: RefObject<HTMLTextAreaElement | null>, ena
   const view = (className: string) => (
     <>
       <PendingFiles files={files} onRemove={remove} className={className} />
-      {error && <p role="alert" className={`text-meta text-danger ${className}`} data-quick-add-file-error>{error}</p>}
+      {error && <ErrorText className={className} data-quick-add-file-error>{error}</ErrorText>}
       {enabled && <span className="sr-only" role="status">{taken && t('{name} will be attached', { name: taken })}</span>}
     </>
   )

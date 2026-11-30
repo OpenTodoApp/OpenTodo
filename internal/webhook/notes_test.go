@@ -88,7 +88,7 @@ func TestNoteEventsWaitForQuiet(t *testing.T) {
 	// Twelve minutes of writing with pauses under a minute: nothing yet.
 	h.apply("u1", setOp("note", "n1", "created_at", `1`), setOp("note", "n1", "title", `"Trip"`), setOp("note", "n1", "project_id", `"Work"`),
 		setOp("note", "n1", "notes_doc", `""`))
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		h.clock.Advance(time.Minute)
 		h.apply("u1", setOp("note", "n1", "description", `"day `+string(rune('a'+i))+`"`))
 		h.release()
@@ -156,7 +156,7 @@ func TestNoteEventsCapAndRestart(t *testing.T) {
 	h.clock.Advance(NoteQuiet)
 	h.release()
 	// Forty minutes without a five-minute pause: one delivery at the cap.
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		h.clock.Advance(time.Minute)
 		h.apply("u1", setOp("note", "n2", "description", `"line`+strings.Repeat(".", i)+`"`))
 		h.release()

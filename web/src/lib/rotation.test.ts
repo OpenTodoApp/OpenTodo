@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import vectors from './rotation.vectors.json'
-import { activeRotation, canRotate, nextAssignee, turnAfterCompletion, validRotation } from './rotation'
+import { activeRotation, canRotate, nextAssignee, turnAfterCompletion } from './rotation'
 import type { Task } from './types'
 
 describe('rotation vectors (shared with internal/sync/rotation_test.go)', () => {
   for (const v of vectors.next) {
     it(`next: ${v.name}`, () => {
       expect(nextAssignee(v.rotation, v.current, (id) => v.members.includes(id))).toBe(v.next)
-    })
-  }
-  for (const v of vectors.valid) {
-    it(`valid: ${v.name}`, () => {
-      expect(validRotation(v.rotation)).toBe(v.valid)
     })
   }
 })

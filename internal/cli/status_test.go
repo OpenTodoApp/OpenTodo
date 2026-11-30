@@ -14,7 +14,7 @@ func TestProjectListStatus(t *testing.T) {
 	h.put("project", "home0001", map[string]any{"name": "Home", "color": "#64748b", "archived": false})
 	out := h.mustRun("project", "list")
 	var garden, home string
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if strings.Contains(line, "Garden") {
 			garden = line
 		}

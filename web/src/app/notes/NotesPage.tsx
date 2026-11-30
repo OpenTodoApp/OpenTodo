@@ -32,6 +32,7 @@ import type { SnippetSegment } from '../../lib/noteSearch'
 import { readJSON, readString, writeJSON, writeString } from '../../lib/deviceStorage'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { keysOf } from '../../lib/shortcuts'
+import { useAction } from '../../lib/useAction'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, ListGroupHeader, MenuGroup, MenuItem, MenuSeparator, PageBody, PageHeader, Tooltip, useMediaQuery } from '../../ui'
 import type { ReactNode, RefObject } from 'react'
 import { t } from '../../lib/i18n'
@@ -364,14 +365,12 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     const live = new Set(labels.filter((l) => !l.deleted_at).map((l) => l.id))
     return { project_id: project?.id ?? null, labels: tokens.flatMap((x) => (x.key === 'label' && live.has(x.id) ? [x.id] : [])) }
   }
-  const startNote = async () => {
-    const created = await createNote(placeOfNew())
-    navigate({ view: 'notes', id: created })
-  }
+  const startNote = async () => navigate({ view: 'notes', id: await createNote(placeOfNew()) })
   const newNote = () => act(startNote())
   const fromTemplate = useFromTemplate(() => placeOfNew().project_id)
-  // New note "<text>": titled with the words, in the chips' project and labels (D3), one Undo, the caret in its body.
-  const createFromSearch = async () => {
+  // New note "<text>": titled with the words, in the chips' project and labels (D3), one Undo, the caret in its body; a second Enter while it runs creates nothing.
+  const creating = useAction()
+  const createFromSearch = () => creating.act(async () => {
     const title = [...typed].slice(0, TITLE_MAX).join('')
     if (!title) return
     const created = await createNoteWithUndo({ title, ...placeOfNew() })
@@ -380,7 +379,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     setCursor(null)
     focusBodyOnOpen(created)
     navigate({ view: 'notes', id: created })
-  }
+  })
   const togglePin = (noteId: string) => act(setFavourite('note', noteId, !isFavourite(prefs, 'note', noteId)))
   // /notes?new=1 (the palette's New note): create one, open it, drop the parameter.
   useEffect(() => {
@@ -515,8 +514,6 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     </PageBody>
   )
 }
-
-export default NotesPage
 
 /** From template… (note-templates): the split part of New note, and Shift+Q; the new note opens with the caret in its body. */
 function useFromTemplate(projectOf: () => string | null | undefined) {

@@ -4,7 +4,7 @@
 // scripts/ux-audit/drag-alternatives.json links that id to the way to do the same with
 // one click or tap: a menu item (its id must exist in the named file) or a control (a
 // text the named file must contain). The scan looks at the opening tags of intrinsic
-// elements: `draggable` (not `draggable={false}`), `onDragStart`, `onDrag` and
+// elements and of the kit's Button, IconButton and LinkButton: `draggable` (not `draggable={false}`), `onDragStart`, `onDrag` and
 // `onPointerDown` other than a handler that only stops the event; the map's `notDrags`
 // lists the pointer handlers that start no drag, with a reason.
 import { readdirSync, readFileSync } from 'node:fs'
@@ -44,10 +44,10 @@ function tagEnd(text: string, start: number): number {
   return text.length
 }
 
-/** Every intrinsic opening tag of a file, and every MoveHandle (a drag handle with its own menu): [tag text, line]. */
+/** Every intrinsic opening tag of a file, every MoveHandle (a drag handle with its own menu) and every Button, IconButton and LinkButton (they pass `draggable` and pointer handlers through to their element, like the bookmarklet): [tag text, line]. */
 function intrinsicTags(text: string): Array<[string, number]> {
   const out: Array<[string, number]> = []
-  for (const m of text.matchAll(/<([a-z][a-z0-9]*|MoveHandle)[\s>]/g)) {
+  for (const m of text.matchAll(/<([a-z][a-z0-9]*|MoveHandle|Button|IconButton|LinkButton)[\s>]/g)) {
     const end = tagEnd(text, m.index)
     out.push([text.slice(m.index, end + 1), text.slice(0, m.index).split('\n').length])
   }

@@ -15,7 +15,7 @@ import { createSection } from '../lib/sections'
 import { setCurrentUserId } from '../lib/sharing'
 import type { Task } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { panelTaskId } from './panel'
 import { parseRoute } from './router'
 

@@ -159,4 +159,5 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS
 
+/** @internal */
 export const LUCIDE_VERSION = "1.48.0"

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Dialog } from './Dialog'
+import { Dialog, DialogFooter } from './Dialog'
 import { ToastRegion } from './Toasts'
 
 describe('Dialog', () => {
@@ -29,6 +29,13 @@ describe('Dialog', () => {
   })
 })
 
+describe('DialogFooter', () => {
+  it('keeps its actions in source order at the end of the line, wrapping when they do not fit', () => {
+    const html = renderToStaticMarkup(<DialogFooter className="mt-4" data-x=""><button>Cancel</button><button type="submit">Save</button></DialogFooter>)
+    expect(html).toBe('<div class="flex flex-wrap justify-end gap-2 mt-4" data-x=""><button>Cancel</button><button type="submit">Save</button></div>')
+  })
+})
+
 describe('Dialog placement (lean-chrome D3)', () => {
   it('center is a full-screen card below 640 px that enters with the dialog motion from 640 px (motion-v2)', () => {
     const html = renderToStaticMarkup(<Dialog title="Rename" onClose={() => {}}>x</Dialog>)
@@ -45,6 +52,18 @@ describe('Dialog placement (lean-chrome D3)', () => {
     for (const c of ['mt-auto', 'max-h-[66dvh]', 'rounded-t-card', 'overflow-y-auto', 'dialog-sheet', 'sm:my-auto', 'sm:max-h-none', 'sm:surface-overlay']) expect(card).toContain(c)
     expect(card).not.toContain('min-h-full')
     expect(html).toContain('var(--safe-bottom)')
+  })
+
+  it('side is a full-height sheet at the end edge from 640 px, full screen below, above the keyboard, with a pinned footer', () => {
+    const html = renderToStaticMarkup(<Dialog title="Assistant" onClose={() => {}} placement="side" size="md" footer={<p>composer</p>} data-x>content</Dialog>)
+    const card = /<div[^>]*data-overlay="dialog"[^>]*>/.exec(html)![0]
+    for (const c of ['data-placement="side"', 'data-x="true"', 'h-full w-full', 'sm:max-w-md']) expect(card).toContain(c)
+    expect(card).not.toContain('dialog-card')
+    expect(html).toContain('justify-end')
+    expect(html).toContain('--vv-bottom')
+    expect(html).toContain('var(--safe-bottom)')
+    expect(html.indexOf('data-overlay-close')).toBeLessThan(html.indexOf('content'))
+    expect(html.indexOf('content')).toBeLessThan(html.indexOf('composer'))
   })
 })
 

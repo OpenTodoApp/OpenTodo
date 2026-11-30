@@ -7,7 +7,7 @@ package app.opentodo
  * view gets a moment to say it is ready to draw and no more. Times are milliseconds of one
  * monotonic clock.
  */
-class LaunchHold(startedAt: Long, capMs: Long = CAP_MS) {
+class LaunchHold(startedAt: Long, private val capMs: Long = CAP_MS) {
     private var until = startedAt + capMs
 
     /** The shell has something to show: the launch screen goes now. */
@@ -18,6 +18,14 @@ class LaunchHold(startedAt: Long, capMs: Long = CAP_MS) {
     /** The page finished loading at [now]; a second call cannot make the wait longer. */
     fun loaded(now: Long) {
         until = minOf(until, now + AFTER_LOAD_MS)
+    }
+
+    /**
+     * The shell opens its copy at [now] (android-unreachable-server): the launch screen stays
+     * for another cap, so it goes with the copy's page, not before. Nothing revives a shown hold.
+     */
+    fun extend(now: Long) {
+        if (until != Long.MIN_VALUE) until = maxOf(until, now + capMs)
     }
 
     /** True while the launch screen stays up at [now]. */

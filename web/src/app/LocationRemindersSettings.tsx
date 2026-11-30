@@ -12,6 +12,7 @@ import { t } from '../lib/i18n'
 import { geofencesEnabled, setShellGeofences } from '../lib/geofences'
 import { has, shell, type ShellLocationPermission } from '../lib/shell'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { useAction } from '../lib/useAction'
 
 export type LocationRemindersMode = 'shell' | 'play' | 'update' | 'browser'
 
@@ -25,36 +26,34 @@ export function LocationRemindersSection() {
   const mode: LocationRemindersMode = has('geofences') ? 'shell' : shell()?.store === 'play' ? 'play' : shell() ? 'update' : 'browser'
   const [state, setState] = useState<LocationRemindersState | null>(null)
   const [disclosing, setDisclosing] = useState(false)
-  const [busy, setBusy] = useState(false)
+  // A shell that fails to answer ends the wait and says so; the switch stays as it was.
+  const { busy, error, run } = useAction({ describe: () => t('The change could not be saved.') })
   useEffect(() => {
     if (mode === 'shell') void geofencesEnabled().then((enabled) => setState({ enabled, permission: null }))
   }, [mode])
-  const enable = async () => {
-    setBusy(true)
+  const enable = () => run(async () => {
     setDisclosing(false)
     const permission = await setShellGeofences(true)
     setState({ enabled: permission === 'granted', permission })
-    setBusy(false)
-  }
-  const disable = async () => {
-    setBusy(true)
+  })
+  const disable = () => run(async () => {
     await setShellGeofences(false)
     setState({ enabled: false, permission: null })
-    setBusy(false)
-  }
+  })
   return (
-    <LocationRemindersView mode={mode} platform={shell()?.platform ?? 'android'} state={state} disclosing={disclosing} busy={busy}
+    <LocationRemindersView mode={mode} platform={shell()?.platform ?? 'android'} state={state} disclosing={disclosing} busy={busy} error={error}
       onToggle={(on) => (on ? setDisclosing(true) : void disable())} onContinue={() => void enable()} onCancel={() => setDisclosing(false)} />
   )
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function LocationRemindersView({ mode, platform, state: s, disclosing, busy, onToggle, onContinue, onCancel }: {
+export function LocationRemindersView({ mode, platform, state: s, disclosing, busy, error = null, onToggle, onContinue, onCancel }: {
   mode: LocationRemindersMode
   platform: 'android' | 'ios' | 'desktop'
   state: LocationRemindersState | null
   disclosing: boolean
   busy: boolean
+  error?: string | null
   onToggle: (on: boolean) => void
   onContinue: () => void
   onCancel: () => void
@@ -88,6 +87,7 @@ export function LocationRemindersView({ mode, platform, state: s, disclosing, bu
               </div>
             </div>
           )}
+          {error && <Notice tone="danger">{error}</Notice>}
           {!s.enabled && s.permission === 'foreground-only' && (
             <Notice tone="warning" action={<Button size="sm" onClick={onContinue}>{t('Open settings')}</Button>}>
               {ios

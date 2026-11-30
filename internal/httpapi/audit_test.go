@@ -118,7 +118,7 @@ func TestAuthEventsRecorded(t *testing.T) {
 func TestLoginRateLimitRecordsOneEvent(t *testing.T) {
 	e := ownerEnv(t)
 	c := newClientAt(e, "198.51.100.77")
-	for i := 0; i < 25; i++ {
+	for range 25 {
 		c.do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "nope nope nope"})
 	}
 	var limited, wrong int

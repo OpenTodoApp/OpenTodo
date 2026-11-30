@@ -1,7 +1,7 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { ConfirmDialog, Select } from '../ui'
+import { type FormEvent, useState } from 'react'
+import { Button, ConfirmDialog, ErrorText, Select, useCopy } from '../ui'
 import { Tooltip } from '../ui'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
 import { grantableRoles } from '../lib/sharing'
@@ -9,8 +9,10 @@ import type { ProjectInvite, ProjectRole } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { roleName } from '../lib/roleNames'
-import { copyText } from '../lib/clipboard'
+import { inviterName } from '../lib/inviterName'
 
 // "Invite with a link" in the share dialog (OpenSpec `project-invite-links`):
 // the project's owner and admins create single-use links that add whoever
@@ -74,9 +76,9 @@ export function InviteLinksView(p: InviteLinksViewProps) {
     <section aria-labelledby="invite-links-heading" className="mb-4 rounded-control border border-default p-3" data-testid="invite-links">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="invite-links-heading" className="text-body font-medium">{t('Invite with a link')}</h3>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" aria-expanded={p.open} aria-controls="invite-links-form" onClick={p.onToggle}>
+        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" aria-expanded={p.open} aria-controls="invite-links-form" onClick={p.onToggle}>
           {p.open ? t('Hide') : t('Create a link…')}
-        </button>
+        </Button>
       </div>
       <p className="mt-1 text-meta text-muted">{t('One link for one person: whoever opens it joins this project with the role you pick. It works once.')}</p>
       {p.offline && (
@@ -109,7 +111,7 @@ export function InviteLinksView(p: InviteLinksViewProps) {
               {t('Send by email')}
             </label>
           )}
-          <button className="ui-btn ui-btn--primary ui-btn--md col-span-2 sm:col-span-3 sm:justify-self-start" disabled={disabled}>{p.busy ? t('Creating…') : t('Create link')}</button>
+          <Button variant="primary" type="submit" className="col-span-2 sm:col-span-3 sm:justify-self-start" disabled={disabled}>{p.busy ? t('Creating…') : t('Create link')}</Button>
         </form>
       )}
       {p.created && (
@@ -119,9 +121,9 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           <div className="flex flex-wrap items-center gap-2">
             <input className="ui-input min-w-0 flex-1 font-mono text-meta" readOnly value={p.created.link} aria-label={t('Invite link')}
               onFocus={(e) => e.currentTarget.select()} />
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm border border-success/40 text-meta" onClick={p.onCopy}>
+            <Button variant="ghost" size="sm" className="border border-success/40 text-meta" onClick={p.onCopy}>
               {p.copied ? t('Copied') : t('Copy link')}
-            </button>
+            </Button>
           </div>
           <p className="mt-1 text-muted">
             {p.created.newAccounts
@@ -130,7 +132,7 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           </p>
         </div>
       )}
-      {p.error && <p role="alert" className="mt-2 text-meta text-danger">{p.error}</p>}
+      {p.error && <ErrorText className="mt-2">{p.error}</ErrorText>}
       {p.invites && p.invites.length > 0 && (
         <ul aria-label={t('Pending invite links')} className="mt-2 space-y-1">
           {p.invites.map((inv) => (
@@ -140,10 +142,10 @@ export function InviteLinksView(p: InviteLinksViewProps) {
                 {inv.email
                   ? <Tooltip label={inv.email}><span className="min-w-0 flex-1 truncate">{inv.email}</span></Tooltip>
                   : <span className="min-w-0 flex-1 truncate"><span className="text-faint">{t('Anyone with the link')}</span></span>}
-                <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={disabled}
-                  aria-label={(inv.email ? t('Revoke the {role} link for {email}', { role: roleName(inv.role), email: inv.email }) : t('Revoke the {role} link', { role: roleName(inv.role) }))} onClick={() => p.onRevoke(inv)}>{t('Revoke')}</button>
+                <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={disabled}
+                  aria-label={(inv.email ? t('Revoke the {role} link for {email}', { role: roleName(inv.role), email: inv.email }) : t('Revoke the {role} link', { role: roleName(inv.role) }))} onClick={() => p.onRevoke(inv)}>{t('Revoke')}</Button>
               </div>
-              <p className="text-faint">{t('Expires {when} · created by {name}', { when: when(inv.expiresAt), name: inv.createdByName || t('a member') })}</p>
+              <p className="text-faint">{t('Expires {when} · created by {name}', { when: when(inv.expiresAt), name: inviterName(inv.createdByName) })}</p>
             </li>
           ))}
         </ul>
@@ -162,61 +164,39 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
   const [hours, setHours] = useState(168)
   const mail = useOutgoingEmail()
   const [send, setSend] = useState(true)
-  const [invites, setInvites] = useState<ProjectInvite[] | null>(null)
   const [created, setCreated] = useState<CreatedLink | null>(null)
-  const [copied, setCopied] = useState(false)
-  const [unreachable, setUnreachable] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { copy: copyLink, copied, reset: resetCopied } = useCopy()
+  const { busy, error, setError, run } = useAction({ describe: describeLinkError })
   const [revoking, setRevoking] = useState<ProjectInvite | null>(null)
-
-  const load = useCallback(async () => {
+  const { data: invites, error: loadError, reload } = useLoaded<ProjectInvite[] | null>(async () => {
     try {
-      setInvites((await api.listProjectInvites(projectId)).invites)
-      setUnreachable(false)
+      return (await api.listProjectInvites(projectId)).invites
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
       // Not shared yet or no longer a manager: the section simply lists nothing.
-      else setInvites([])
+      if (isNetworkError(err)) throw err
+      return []
     }
-  }, [projectId])
+  }, [projectId], { initial: null, when: online })
 
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
-
-  async function create() {
-    setError(null)
-    setBusy(true)
-    try {
-      const to = email.trim()
-      const res = await api.createProjectInvite(projectId, { role, expiresInHours: hours, ...(to ? { email: to } : {}), ...(to && mail && send ? { send: true } : {}) })
-      setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
-      setCopied(false)
-      setEmail('')
-      await load()
-    } catch (err) {
-      setError(describeLinkError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const create = () => run(async () => {
+    const to = email.trim()
+    const res = await api.createProjectInvite(projectId, { role, expiresInHours: hours, ...(to ? { email: to } : {}), ...(to && mail && send ? { send: true } : {}) })
+    setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
+    resetCopied()
+    setEmail('')
+    await reload()
+  })
 
   async function copy() {
     if (!created) return
-    try {
-      await copyText(created.link)
-      setCopied(true)
-    } catch {
-      setError(t('Could not access the clipboard; select the link and copy it manually.'))
-    }
+    if (!(await copyLink(created.link))) setError(t('Could not access the clipboard; select the link and copy it manually.'))
   }
 
   async function revoke(inv: ProjectInvite) {
     setError(null)
     try {
       await api.revokeProjectInvite(projectId, inv.id)
-      await load()
+      await reload()
     } catch (err) {
       const msg = describeLinkError(err)
       setError(msg)
@@ -228,7 +208,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     <>
     <InviteLinksView
       roles={roles} open={open} role={role} email={email} hours={hours} mail={mail} send={send} onSend={setSend} invites={invites} created={created} copied={copied}
-      offline={!online || unreachable} busy={busy} error={error}
+      offline={!online || isUnreachable(loadError)} busy={busy} error={error}
       onToggle={() => setOpen((o) => !o)} onRole={setRole} onEmail={setEmail} onHours={setHours}
       onCreate={() => void create()} onCopy={() => void copy()} onRevoke={setRevoking}
     />

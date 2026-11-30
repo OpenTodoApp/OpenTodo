@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Subscription limits and refresh pacing (design D3, D4).
@@ -73,14 +74,14 @@ const subColumns = `id, user_id, url, name, color, enabled, etag, last_modified,
 	last_fetch_at, last_success_at, last_error, COALESCE(stopped_reason,''), warnings, event_count, created_at, updated_at,
 	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = calendar_subscriptions.id)`
 
-func scanSub(row interface{ Scan(...any) error }) (*Subscription, error) {
+func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	var s Subscription
 	var enabled int
 	var warns string
 	var refresh, lastFetch, lastSuccess sql.NullInt64
 	if err := row.Scan(&s.ID, &s.UserID, &s.URL, &s.Name, &s.Color, &enabled, &s.ETag, &s.LastModified, &refresh, &s.IntervalSeconds, &s.NextFetchAt,
 		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent); err != nil {
-		return nil, err
+		return Subscription{}, err
 	}
 	s.Enabled = enabled == 1
 	if refresh.Valid {
@@ -96,25 +97,13 @@ func scanSub(row interface{ Scan(...any) error }) (*Subscription, error) {
 	if s.Warnings == nil {
 		s.Warnings = []string{}
 	}
-	return &s, nil
+	return s, nil
 }
 
 // List returns the user's subscriptions in creation order.
 func (s *Store) List(ctx context.Context, userID string) ([]Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY created_at, id`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Subscription{}
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *sub)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
+		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY created_at, id`, userID)
 }
 
 // Get returns one of the user's subscriptions (ErrNotFound for anyone else's).
@@ -123,7 +112,10 @@ func (s *Store) Get(ctx context.Context, userID, id string) (*Subscription, erro
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return sub, err
+	if err != nil {
+		return nil, err
+	}
+	return &sub, nil
 }
 
 // byID loads a subscription for the worker.
@@ -132,7 +124,10 @@ func (s *Store) byID(ctx context.Context, id string) (*Subscription, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return sub, err
+	if err != nil {
+		return nil, err
+	}
+	return &sub, nil
 }
 
 // Create adds a subscription, due at once; ErrLimit beyond MaxSubscriptions.
@@ -314,21 +309,8 @@ func (s *Store) Failure(ctx context.Context, id, reason string) error {
 
 // Due lists the subscriptions to fetch now: enabled, not stopped, next_fetch_at passed.
 func (s *Store) Due(ctx context.Context, limit int) ([]Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions
+	return store.AppendRows(ctx, s.db, nil, scanSub, `SELECT `+subColumns+` FROM calendar_subscriptions
 		WHERE enabled = 1 AND stopped_reason IS NULL AND next_fetch_at <= ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY next_fetch_at LIMIT ?`, s.now().UnixMilli(), limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []Subscription
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *sub)
-	}
-	return out, rows.Err()
 }
 
 func nonNil(l []string) []string {

@@ -2,10 +2,9 @@
 // (OpenSpec change icons-and-section-style). In a menu they render as the icon grid
 // and the colour swatches (step items); the command palette, which lists every menu
 // item as a command, runs them as these Combobox pickers instead.
-import { CatalogueIcon, categoryLabel, HUES, hueFor, loadCatalogue, searchIcons, type CatalogueEntry } from '../../ui'
+import { CatalogueIcon, categoryLabel, HUES, hueFor, loadCatalogue, searchIcons, type CatalogueEntry, type PickerSpec } from '../../ui'
 import { hueName } from '../../lib/colourNames'
 import { t } from '../../lib/i18n'
-import type { PickerSpec } from './ActionMenu'
 
 type IconChoice = { name: string | null; entry?: CatalogueEntry }
 

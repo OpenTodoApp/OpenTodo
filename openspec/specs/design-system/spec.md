@@ -650,7 +650,7 @@ The shared building blocks in `web/src/ui`, overlays (dialogs, menus, popovers, 
 
 #### Scenario: Primitives use overlays from the design system
 
-- **WHEN** the Combobox, ConfirmDialog, AskComposer or PageHeader opens a popover, dialog or menu
+- **WHEN** the Combobox, ConfirmDialog or PageHeader opens a popover, dialog or menu
 - **THEN** it uses the overlay module in `web/src/ui/overlay` and behaves as before on every screen size
 
 ### Requirement: Component size limit

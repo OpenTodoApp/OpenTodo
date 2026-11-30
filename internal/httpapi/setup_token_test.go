@@ -49,7 +49,7 @@ func TestRegisterSetupTokenCountsAgainstLimiter(t *testing.T) {
 	e := newSetupTokenEnv(t, false)
 	body := map[string]string{"email": "owner@example.com", "password": "correct horse battery", "setupToken": "guess-guess-guess"}
 	var last int
-	for i := 0; i < 15; i++ {
+	for range 15 {
 		resp, _ := e.do("POST", "/api/v1/auth/register", body)
 		last = resp.StatusCode
 	}

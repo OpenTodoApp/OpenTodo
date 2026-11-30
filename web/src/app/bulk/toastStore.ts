@@ -70,9 +70,9 @@ export function useToastTimer(key: number | undefined, message: string | undefin
   useEffect(() => { left.current = ttl }, [key, message, ttl])
   useEffect(() => {
     if (key === undefined || held) return
-    const started = Date.now()
+    const started = performance.now()
     const timer = setTimeout(() => hide.current(key), left.current)
-    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (Date.now() - started)) }
+    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (performance.now() - started)) }
   }, [key, message, held])
 }
 

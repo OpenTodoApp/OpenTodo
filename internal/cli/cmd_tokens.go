@@ -147,68 +147,50 @@ func tokenCreate(a *App, ctx context.Context, g *globalFlags, args []string) err
 }
 
 func tokenRevoke(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("token revoke", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "token revoke", args)
-	if err != nil {
-		return a.helpOr("token", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot token revoke <id-or-name> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	tokens, err := c.tokens(ctx)
-	if err != nil {
-		return err
-	}
-	var match *token
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "token revoke", help: "token", usage: "ot token revoke <id-or-name> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			tokens, err := c.tokens(ctx)
+			if err != nil {
+				return nil, err
+			}
+			match, err := findToken(tokens, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: match.ID, name: match.Name, path: "/tokens/" + match.ID, raw: match.Raw, verb: "revoked",
+				prompt: fmt.Sprintf("Revoke token %q? Scripts using it stop working.", match.Name),
+				after: func() {
+					if cur := a.currentTokenOf(ctx, c, tokens); cur != nil && cur.ID == match.ID {
+						fmt.Fprintln(a.Stderr, "That was this client's own token; run `ot login` before the next command.")
+					}
+				}}, nil
+		}})
+}
+
+// findToken matches a token by exact id, else by the one id prefix or name.
+func findToken(tokens []token, ref string) (*token, error) {
 	var candidates []*token
 	for i := range tokens {
 		t := &tokens[i]
-		if t.ID == pos[0] {
-			match = t
-			break
+		if t.ID == ref {
+			return t, nil
 		}
-		if strings.HasPrefix(t.ID, pos[0]) || t.Name == pos[0] {
+		if strings.HasPrefix(t.ID, ref) || t.Name == ref {
 			candidates = append(candidates, t)
 		}
 	}
-	if match == nil {
-		switch len(candidates) {
-		case 0:
-			return usageErr("no token %q (see `ot token list`)", pos[0])
-		case 1:
-			match = candidates[0]
-		default:
-			return usageErr("%q matches %d tokens; use the id", pos[0], len(candidates))
-		}
+	switch len(candidates) {
+	case 0:
+		return nil, usageErr("no token %q (see `ot token list`)", ref)
+	case 1:
+		return candidates[0], nil
+	default:
+		return nil, usageErr("%q matches %d tokens; use the id", ref, len(candidates))
 	}
-	a.target(pos[0], match.ID, match.Name, "revoked")
-	// Off a terminal or with --json, a.parse already refused without --yes.
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Revoke token %q? Scripts using it stop working.", match.Name))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/tokens/"+match.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(match.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "revoked  %s  %s\n", shortID(match.ID), match.Name)
-	if cur := a.currentTokenOf(ctx, c, tokens); cur != nil && cur.ID == match.ID {
-		fmt.Fprintln(a.Stderr, "That was this client's own token; run `ot login` before the next command.")
-	}
-	return nil
 }
 
 func cmdExport(a *App, ctx context.Context, g *globalFlags, args []string) error {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import type { PreparedPhoto } from '../../lib/assistantImages'
-import { MESSAGES } from '../../lib/voice/dictation'
+import { MESSAGES } from '../../lib/voice/controller'
 import { ComposerFrame, Icon } from '../../ui'
 import { Composer } from './AssistantComposer'
 import { CaptureStrip, MicButton } from './ComposerCapture'

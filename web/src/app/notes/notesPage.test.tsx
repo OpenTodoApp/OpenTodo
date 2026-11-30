@@ -97,7 +97,7 @@ describe('the list', () => {
     await click(container.querySelector('[data-empty-action]')!)
     await waitFor(async () => (await db.notes.count()) === 1, 'a note')
     const note = (await db.notes.toArray())[0]
-    expect(location.pathname).toBe(`/notes/${note.id}`)
+    await waitFor(() => location.pathname === `/notes/${note.id}`, 'the new note opened')
   })
 
   it('/notes?new=1 creates a note, opens it and drops the parameter', async () => {
@@ -304,6 +304,33 @@ describe('opening notes', () => {
     expect(container.querySelector('[aria-current="true"]')).toBeTruthy()
   })
 
+  it('A note just created opens its editor in the panel and stays open', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    // The list's snapshot is loaded and reads the table again only after the write.
+    const id = await createNote()
+    navigate({ view: 'notes', id })
+    const panel = await render(<NotePanel id={id} />)
+    await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
+    await flush()
+    expect(location.pathname).toBe(`/notes/${id}`)
+  })
+
+  it('A note that does not exist, or is deleted, goes back to the list', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    navigate({ view: 'notes', id: 'no-such-note' })
+    await render(<NotePanel id="no-such-note" />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+    const id = await createNote({ title: 'Gone' })
+    await trashNote(id)
+    navigate({ view: 'notes', id })
+    await render(<NotePanel id={id} />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+  })
+
   it('A standalone note is a page on a phone, with its title field', async () => {
     width = 390
     const id = await createNote({ title: 'Wi-Fi' })
@@ -436,12 +463,29 @@ describe('writing from the search field', () => {
     await waitFor(() => rows(container).length === 1, 'one row')
     await type(search(container), 'Shopping')
     await key(search(container), 'Enter')
-    await waitFor(async () => (await db.notes.count()) === 2, 'a new note')
+    // The note is stored before its Undo entry and its toast, and the caret is asked for only
+    // after them, just before the page opens it: wait for that opening, not for the row.
+    await waitFor(() => location.pathname.startsWith('/notes/'), 'the new note opened')
     const created = (await db.notes.toArray()).find((n) => n.title === 'Shopping')!
+    expect(location.pathname).toBe(`/notes/${created.id}`)
     await unmount()
     const shown = await page(created.id)
     await waitFor(() => !!document.activeElement?.closest(`[data-note-page="${created.id}"] .notes-editor`), 'the caret in the body', 10_000)
     expect(shown.container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Shopping')
+  })
+
+  it('Enter twice while the note is being created makes one note', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    await type(search(container), 'Groceries')
+    await waitFor(() => !!newRow(container), 'the New note row')
+    // Both presses land before the first creation finishes.
+    await act(async () => {
+      for (let i = 0; i < 2; i++) search(container).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    })
+    await waitFor(() => search(container).value === '' && location.pathname !== '/notes', 'the note open')
+    expect((await db.notes.toArray()).filter((n) => n.title === 'Groceries')).toHaveLength(1)
   })
 
   it('Search still comes first: Enter opens the best match and creates nothing', async () => {

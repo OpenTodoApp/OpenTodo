@@ -3,6 +3,8 @@ package rules
 import (
 	"strings"
 	"testing"
+
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // "Household notes": a shared routine finds only its project's notes.
@@ -53,8 +55,8 @@ func TestWorkspaceRoutineCreatesItsNotesThere(t *testing.T) {
 		t.Fatalf("run %+v %v", res.Run, statuses(res))
 	}
 	for _, n := range h.notes("alice") {
-		if strOf(n["title"]) == "Standup" && strOf(n["workspace_id"]) != work {
-			t.Fatalf("created in %q", strOf(n["workspace_id"]))
+		if opsync.StringOf(n["title"]) == "Standup" && opsync.StringOf(n["workspace_id"]) != work {
+			t.Fatalf("created in %q", opsync.StringOf(n["workspace_id"]))
 		}
 	}
 }

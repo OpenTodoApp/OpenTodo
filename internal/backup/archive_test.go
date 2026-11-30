@@ -39,7 +39,7 @@ func TestSnapshotIsConsistentUnderConcurrentWrites(t *testing.T) {
 	syncSvc := opsync.NewService(e.db)
 	stop := make(chan struct{})
 	var wg sync.WaitGroup
-	for w := 0; w < 3; w++ {
+	for w := range 3 {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
@@ -62,7 +62,7 @@ func TestSnapshotIsConsistentUnderConcurrentWrites(t *testing.T) {
 	}
 	defer func() { close(stop); wg.Wait() }()
 
-	for round := 0; round < 5; round++ {
+	for range 5 {
 		time.Sleep(20 * time.Millisecond)
 		var before int64
 		if err := e.db.QueryRowContext(ctx, `SELECT COALESCE(MAX(seq),0) FROM ops`).Scan(&before); err != nil {

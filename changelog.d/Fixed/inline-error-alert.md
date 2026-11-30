@@ -1,0 +1,1 @@
+- **Screen readers announce more load and save failures.** The "could not be loaded" lines of history, project and workspace activity and the feed, and the error of the reminder edit form, are now read out when they appear.

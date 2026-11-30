@@ -306,7 +306,7 @@ func TestEventsEvictOldestOverCap(t *testing.T) {
 	e := newEnv(t, false)
 	e.register("o@example.com")
 	streams := make([]*stream, 0, opsync.MaxStreamsPerUser+1)
-	for i := 0; i < opsync.MaxStreamsPerUser; i++ {
+	for range opsync.MaxStreamsPerUser {
 		streams = append(streams, e.connected("tab"))
 	}
 	extra := e.connected("tab")

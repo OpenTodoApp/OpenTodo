@@ -4,7 +4,7 @@
 // offline and costs the first screen nothing. A library template becomes an ordinary
 // TemplateTree with its relative offsets resolved from the start day (D3), then goes
 // through the same planner as every copy.
-import { addDaysISO, logicalToday } from './dates'
+import { addDaysISO, daysInMonth, logicalToday } from './dates'
 import { currentLanguage, t } from './i18n'
 import { projectsAndLabels } from './localData'
 import { mutateMany } from './ops'
@@ -93,7 +93,7 @@ export function resolveOffset(offset: string, startDay: string): string {
   const month = mo - 1 + n
   const year = y + Math.floor(month / 12)
   const mm = ((month % 12) + 12) % 12
-  const last = new Date(Date.UTC(year, mm + 1, 0)).getUTCDate()
+  const last = daysInMonth(year, mm + 1)
   return `${year}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
 }
 

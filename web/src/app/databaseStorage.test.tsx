@@ -53,6 +53,18 @@ describe('Database storage card', () => {
     await r.unmount()
   })
 
+  it('says the server is unreachable when it does not answer, and shows its error when it refuses', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
+    const r = await render(<DatabaseStoragePanel isOwner />)
+    await waitFor(() => !!document.querySelector('[data-testid="database-storage"]')?.textContent?.includes('needs a connection'), 'the offline notice')
+    await r.unmount()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: { code: 'internal', message: 'disk read failed' } }), { status: 500 })))
+    const again = await render(<DatabaseStoragePanel isOwner />)
+    await waitFor(() => !!document.querySelector('[data-testid="database-storage"] [role="alert"]'), 'the error')
+    expect(document.querySelector('[data-testid="database-storage"]')!.textContent).not.toContain('needs a connection')
+    await again.unmount()
+  })
+
   it('is never shown to anyone but the owner', async () => {
     const fetchFn = serve(status())
     const r = await render(<DatabaseStoragePanel isOwner={false} />)

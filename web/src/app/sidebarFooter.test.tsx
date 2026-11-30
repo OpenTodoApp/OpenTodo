@@ -8,6 +8,8 @@ import { db } from '../lib/db'
 import { applyOps, createTask, resetDeviceId } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
 import { startTracking } from '../lib/timeEntries'
+import { breakSession, startSession } from '../lib/focus/session'
+import { FOCUS_DEFAULTS } from '../lib/focus/prefs'
 import type { User } from '../lib/types'
 import { click, key, render, spokenText, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
@@ -190,6 +192,25 @@ describe('the running pill', () => {
     await waitFor(() => items().length > 0)
     expect(items().map((b) => b.getAttribute('data-menu-label'))).toEqual(['Open the tracked task', 'Stop'])
     await r.unmount()
+  })
+
+  it('A Focus break takes the name\'s place in the same row, and not on the Focus screen (focus-break-visible)', async () => {
+    await setCurrentUserId('u1')
+    const id = await createTask({ title: 'Write the report' })
+    await startSession(id, FOCUS_DEFAULTS, Date.now() - 10 * 60000)
+    await breakSession(FOCUS_DEFAULTS, Date.now() - 30_000)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
+    await waitFor(() => !!r.container.querySelector('[data-break-pill]'), 'the break pill')
+    expect(rows(r.container)).toHaveLength(1)
+    expect(r.container.querySelector('[data-footer-icons]')!.contains(r.container.querySelector('[data-break-pill]'))).toBe(true)
+    // The name gives way; the menu keeps the person's name.
+    expect(account(r.container).querySelector('.truncate')).toBeNull()
+    expect(account(r.container).getAttribute('aria-label')).toBe('Ada')
+    await r.unmount()
+    const f = await render(<SidebarFooter route={{ view: 'focus' }} user={user} collapsed={false} />)
+    await waitFor(() => !!account(f.container)?.querySelector('.truncate'), 'the name on Focus')
+    expect(f.container.querySelector('[data-break-pill]')).toBeNull()
+    await f.unmount()
   })
 
   it('Stopped on another device: the pill leaves on sync without a reload and the name returns', async () => {

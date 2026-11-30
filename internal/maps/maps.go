@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -278,9 +279,7 @@ func (s *Service) rewrite(ctx context.Context, base string, raw []byte) ([]byte,
 		}
 		up.tiles = tmpl
 		out := map[string]any{"type": "vector", "tiles": []any{TilesPath}}
-		for k, v := range extra {
-			out[k] = v
-		}
+		maps.Copy(out, extra)
 		sources[name] = out
 		kept[name] = true
 	}

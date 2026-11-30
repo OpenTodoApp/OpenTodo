@@ -136,6 +136,10 @@ describe('keeping an encrypted page current', () => {
   })
 
   it('owner edits the description offline: after reconnecting the page gets the new description within a minute', async () => {
+    // The throttle reads performance.now(). A faked one starts at 0 and stands still
+    // until advanced, and each useFakeTimers call starts it at 0 again: faked from the
+    // start, the passes below record 0, so the deferral further down waits one interval.
+    vi.useFakeTimers({ toFake: ['performance'] })
     const share = await published()
     // Nothing changed since publishing: no upload.
     await maintainTaskPages({ force: true })
@@ -148,7 +152,7 @@ describe('keeping an encrypted page current', () => {
     // Back online, the sync's pass comes too soon after the last one; it is deferred,
     // not dropped, so the snapshot still goes out within the interval.
     vi.stubGlobal('navigator', { onLine: true })
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
     await maintainTaskPages()
     expect(uploads()).toHaveLength(0)
     await vi.advanceTimersByTimeAsync(MAINTAIN_INTERVAL_MS)
@@ -161,8 +165,7 @@ describe('keeping an encrypted page current', () => {
 
   it('a change that arrives during a pass gets one more pass', async () => {
     const share = await published()
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
-    vi.setSystemTime(Date.now() + 10 * MAINTAIN_INTERVAL_MS)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
     const first = maintainTaskPages()
     await mutate('task', 't1', { title: 'Paint the gate' })
     await maintainTaskPages()

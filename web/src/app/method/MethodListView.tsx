@@ -2,7 +2,7 @@
 // method-views): derived lists of ordinary task rows with the list keys. A task
 // can be in several Next groups, so a row's key is "<group>:<task>", as in a
 // saved view.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { blockedMap } from '../../lib/dependencies'
 import { t } from '../../lib/i18n'
 import { resolveLabels } from '../../lib/labels'
@@ -11,18 +11,17 @@ import { listSlotsOff } from '../../lib/rowSlots'
 import { useAllLabels } from '../../lib/localData'
 import { nextGroups, waitingGroups, type MethodGroup } from '../../lib/method/groups'
 import { completeWithUndo } from '../undoable'
-import { Dialog, EmptyState, type EmptyStateAction, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
+import { EmptyState, type EmptyStateAction, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
 import { useWithMethod } from '../help/MethodLink'
-import { LabelPicker } from '../LabelPicker'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { LabelPickerDialog } from '../LabelPicker'
 import { openFromRow } from '../sidePanel'
 import { openTaskPage } from '../taskTrail'
 import { keysOf } from '../../lib/shortcuts'
 import { navigate } from '../router'
 import { TaskRow } from '../TaskRow'
-import { useListKeys } from '../useListKeys'
+import { useListKeys, useListState } from '../useListKeys'
 import { useMethodInput } from './useMethodInput'
 
 interface Props {
@@ -66,13 +65,12 @@ function MethodList({ title, icon, move, help, groups, empty }: Props) {
   // The time column (rows-v2 D2): one fact of the whole list.
   const timeColumn = useMemo(() => hasTimeColumn(rows.map((r) => r.task)), [rows])
   const slotsOff = useMemo(() => listSlotsOff(rows.map((r) => r.task)), [rows])
-  const [selected, setSelected] = useState<string | null>(null)
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
-  const openId = usePanelTaskId()
+  const list = useListState()
+  const { selected, setSelected, pickerFor, setPickerFor } = list
   const bulk = useBulkList(useMemo(() => rows.map((r) => r.task), [rows]))
-  useListKeys({ rows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor, bulk, onIdleEscape: () => setSelected(null), sidePanel: true })
+  useListKeys({ ...list, rows, bulk, onIdleEscape: () => setSelected(null), sidePanel: true })
   // A completed or moved task leaves the list: keep a selection only while its row exists.
-  useEffect(() => { if (selected && !rows.some((r) => r.key === selected)) setSelected(null) }, [rows, selected])
+  useEffect(() => { if (selected && !rows.some((r) => r.key === selected)) setSelected(null) }, [rows, selected, setSelected])
   const count = rows.length ? new Set(rows.map((r) => r.task.id)).size : undefined
   const meta = useWithMethod(move, count)
   const subtitle = useWithMethod(move)
@@ -111,11 +109,7 @@ function MethodList({ title, icon, move, help, groups, empty }: Props) {
           </div>
         </>
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </PageBody>
   )
 }

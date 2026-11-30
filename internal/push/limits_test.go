@@ -107,7 +107,7 @@ func TestSlowEndpointDoesNotDelayOthers(t *testing.T) {
 	})
 	fast := newFakePush(t)
 	ctx := context.Background()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		in := fast.input(fmt.Sprintf("slow%d", i), false)
 		in.Endpoint = slow.URL + fmt.Sprintf("/push/%d", i)
 		if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
@@ -156,7 +156,7 @@ func TestUserSendBudget(t *testing.T) {
 	t.Cleanup(slow.Close)
 	f := newFakePush(t)
 	ctx := context.Background()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		in := f.input(fmt.Sprintf("dev%d", i), false)
 		in.Endpoint = slow.URL + fmt.Sprintf("/push/%d", i)
 		if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {

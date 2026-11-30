@@ -17,7 +17,7 @@ import { useOnline } from '../../lib/online'
 import { appliedText, describeItem, type ProposalNames } from '../../lib/rules/proposal'
 import type { RoutineProposal, RoutineProposalApplied } from '../../lib/types'
 import type { ProposalBody } from '../../lib/rules/deviceProposal'
-import { Badge, Button, Dialog, Notice, Skeleton, focusArrived } from '../../ui'
+import { Badge, Button, Dialog, Notice, Skeleton, focusArrived, ErrorText } from '../../ui'
 import { showBulkToast, updateBulkToast } from '../bulk/toastStore'
 import { useRoutineNames } from './data'
 
@@ -61,7 +61,7 @@ export function ProposalView({ proposal, names, online, busy, error, onApply, on
           </li>
         ))}
       </ul>
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary" icon="check" onClick={apply} busy={busy} disabled={!online || !ticked.length} data-proposal-apply>
           {t('{n, plural, one {Apply # change} other {Apply # changes}}', { n: ticked.length })}

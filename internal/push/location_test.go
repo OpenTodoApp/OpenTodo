@@ -33,7 +33,7 @@ func TestLocationRemindersAreNeverScheduled(t *testing.T) {
 	// A merged mix: a location reminder carrying a firing time in the past,
 	// written straight into the store like two devices' LWW could leave it.
 	const mixed = 600 // more than a page of the scan
-	for i := 0; i < mixed; i++ {
+	for i := range mixed {
 		id := fmt.Sprintf("mix-%04d", i)
 		for field, v := range map[string]string{"task_id": `"open"`, "kind": `"leave"`, "radius_m": `150`, "fire_at": fmt.Sprint(now - int64(60_000-i))} {
 			if _, err := e.db.Exec(`INSERT INTO scope_fields(scope_id, entity, entity_id, field, value, ts, device) VALUES(?, 'reminder', ?, ?, ?, 1, 'x')`,

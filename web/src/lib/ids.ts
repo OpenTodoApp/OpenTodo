@@ -72,11 +72,6 @@ export function pieceId(seriesId: string, date: string): string {
   return nameId('series-split', `${seriesId}:${date}`)
 }
 
-/** Id of the "this occurrence only" copy of `seriesId` for the occurrence on `date`. */
-export function detachedId(seriesId: string, date: string): string {
-  return nameId('occurrence', `${seriesId}:detach:${date}`)
-}
-
 /**
  * A random RFC 9562 version 4 UUID. crypto.randomUUID exists only in secure
  * contexts (https, or localhost): on a plain-http LAN install such as

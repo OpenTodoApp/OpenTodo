@@ -37,14 +37,15 @@ func energyOK(w http.ResponseWriter, body map[string]json.RawMessage) bool {
 	return true
 }
 
-// presentEnergy gives a task representation its energy, null when none
-// (task-energy, "Energy through the API, CLI and agent tools").
-func presentEnergy(e opsync.Entity) {
+// presentOptional gives a task representation its string field, null when
+// none: energy (task-energy, "Energy through the API, CLI and agent tools") and
+// sector (time-sectors D9, as the agent tools show it).
+func presentOptional(e opsync.Entity, field string) {
 	if e == nil {
 		return
 	}
 	var v string
-	if raw, ok := e["energy"]; !ok || json.Unmarshal(raw, &v) != nil || v == "" {
-		e["energy"] = json.RawMessage("null")
+	if raw, ok := e[field]; !ok || json.Unmarshal(raw, &v) != nil || v == "" {
+		e[field] = json.RawMessage("null")
 	}
 }

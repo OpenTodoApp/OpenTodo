@@ -12,7 +12,7 @@ import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } 
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
 import type { Attachment, ProjectRole } from '../../lib/types'
-import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu } from '../../ui'
+import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
 import { requestAttach } from './attachRequest'
 import { Tooltip } from '../../ui'
 import { showBulkToast } from '../bulk/toastStore'
@@ -215,7 +215,7 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
           {linking && <LinkForm onCancel={() => setLinking(false)} onAdd={async (url) => { await queueLink(taskId, url); setLinking(false) }} />}
         </div>
       )}
-      {error && <p role="alert" className="mt-1 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="mt-1">{error}</ErrorText>}
       {removing && (
         <ConfirmDialog title={t('Remove attachment?')} consequence={embedded.includes(removing.id)
           // The task's notes show it (editor-everywhere D5): say so before it becomes "Removed image" there.
@@ -233,10 +233,12 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
  * The paperclip beside a task's notes (GitHub issue 342): files or a link, like the row's Attach menu,
  * also on a task without attachments yet. Both ask the task's row through attachRequest.
  */
-export function AttachMenu({ taskId }: { taskId: string }) {
+/** The attach choices behind a paperclip, or behind `chip`'s look with the word (the phone's chips, phone-calm D1). */
+export function AttachMenu({ taskId, chip }: { taskId: string; chip?: string }) {
   return (
-    <Menu kind="menu" label={t('Attach')} align="start" width="sm:w-64" trigger={<Icon name="paperclip" size="sm" />}
-      triggerClassName="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm" triggerProps={{ 'data-attach-menu': true }}>
+    <Menu kind="menu" label={t('Attach')} align="start" width="sm:w-64" namedByContent={!!chip}
+      trigger={chip ? <><Icon name="paperclip" size="sm" className="text-muted" /><span>{t('Attach')}</span></> : <Icon name="paperclip" size="sm" />}
+      triggerClassName={chip ?? 'ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm'} triggerProps={{ 'data-attach-menu': true }}>
       <MenuItem label={t('Choose files…')} icon="upload" description={t('Or paste or drop files on the task')} onSelect={() => requestAttach(taskId)} />
       <MenuItem label={t('Add a link…')} icon="link" onSelect={() => requestAttach(taskId, 'link')} />
     </Menu>
@@ -258,7 +260,7 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
         className="ui-input min-w-0 flex-1 py-1 text-body" />
       <Button type="submit" size="sm">{t('Add')}</Button>
       <Button size="sm" variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
-      {error && <span id="attachment-link-error" role="alert" className="w-full text-meta text-danger">{error}</span>}
+      {error && <ErrorText inline className="w-full" id="attachment-link-error">{error}</ErrorText>}
     </form>
   )
 }

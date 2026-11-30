@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Things 3 has no export, but its database can be copied (Cultured Code's
@@ -58,8 +60,7 @@ func (thingsDBProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		return nil, err
 	}
 	if err := t.read(opts); err != nil {
-		var fe *FileError
-		if errors.As(err, &fe) {
+		if _, ok := errors.AsType[*FileError](err); ok {
 			return nil, err
 		}
 		return nil, &FileError{fmt.Sprintf("cannot read the Things database: %v", err)}
@@ -261,24 +262,14 @@ type thingsTask struct {
 }
 
 func (t *thingsReader) readTasks() ([]thingsTask, error) {
-	var tasks []thingsTask
-	rows, err := t.db.QueryContext(t.ctx, `SELECT uuid, COALESCE(title, ''), COALESCE(notes, ''), type, status, trashed,
+	return store.AppendRows(t.ctx, t.db, nil, func(row store.Scanner) (k thingsTask, err error) {
+		err = row.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
+			&k.startDate, &k.deadline, &k.reminder, &k.created, &k.stopped, &k.area, &k.project, &k.heading, &k.rule)
+		return k, err
+	}, `SELECT uuid, COALESCE(title, ''), COALESCE(notes, ''), type, status, trashed,
 		start, COALESCE(startBucket, 0), startDate, deadline, reminderTime, creationDate, stopDate,
 		COALESCE(area, ''), COALESCE(project, ''), COALESCE(heading, ''), rt1_recurrenceRule
 		FROM TMTask ORDER BY type DESC, "index"`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var k thingsTask
-		if err := rows.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
-			&k.startDate, &k.deadline, &k.reminder, &k.created, &k.stopped, &k.area, &k.project, &k.heading, &k.rule); err != nil {
-			return nil, err
-		}
-		tasks = append(tasks, k)
-	}
-	return tasks, rows.Err()
 }
 
 // thingsTrashed reports whether k, its heading or its project is in the trash.
@@ -443,10 +434,7 @@ func thingsRecurrence(b []byte) (string, bool) {
 	if unit == "" {
 		return "", false
 	}
-	n := d.int("fa")
-	if n < 1 {
-		n = 1
-	}
+	n := max(d.int("fa"), 1)
 	var text string
 	if days := d.weekdays(); unit == "week" && n == 1 && len(days) > 0 {
 		text = "every " + strings.Join(days, " and ")

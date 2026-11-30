@@ -301,7 +301,7 @@ func TestAppRefreshRotationAndReuse(t *testing.T) {
 func TestAppTokenRateLimited(t *testing.T) {
 	e := ownerEnv(t)
 	c := newClientAt(e, "198.51.100.77")
-	for i := 0; i < appTokensPerMinute; i++ {
+	for i := range appTokensPerMinute {
 		if resp, out := c.do("POST", appTokenPath, map[string]any{"grant_type": "refresh_token", "refresh_token": "x"}); resp.StatusCode != 400 {
 			t.Fatalf("attempt %d: %d %v", i, resp.StatusCode, out)
 		}

@@ -2,6 +2,7 @@
 // (sidebar-brand-and-row-grid D7): "Subtasks", "2 of 5" and the progress bar, then
 // borderless 32 px rows with a 16 px checkbox, and the add field as the last row. On the
 // task page the list keeps its bordered block (task-full-page D1) with the same rows.
+// On a phone the count alone says the progress: no bar or percentage (phone-ease D5).
 // With two subtasks or more the head has "One at a time" (subtask-flow): the task's
 // subtasks are then offered in list order, each after the one before. Where the list
 // has its add line, each open subtask has a handle that moves it (subtask-panel-order).
@@ -58,7 +59,7 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
       {(items.length > 0 || boxed) && (
         // The switch sits beside the heading, never inside it, so the heading reads as its name and count.
         <div className={`flex min-h-8 items-center gap-2 text-meta ${boxed ? 'px-3' : 'px-1'}`} data-subtasks-head>
-          <h3 className="flex items-baseline gap-2 font-medium text-default">
+          <h3 className="flex items-baseline gap-2 whitespace-nowrap font-medium text-default">
             {t('Subtasks')}
             {items.length > 0 && <span className="font-normal tabular-nums text-faint" data-subtask-count>{t('{done} of {total}', progress)}</span>}
           </h3>
@@ -68,12 +69,12 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
             </span>
           )}
           {items.length > 0 && (
-            <span className={`${flow ? 'ms-2 ' : 'ms-auto '}h-1 w-16 overflow-hidden rounded-full bg-sunken`} aria-hidden="true" data-subtask-progress>
+            <span className={`${flow ? 'ms-2 ' : 'ms-auto '}h-1 w-16 overflow-hidden rounded-full bg-sunken max-md:hidden`} aria-hidden="true" data-subtask-progress>
               <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
             </span>
           )}
           {/* The share as a percentage after the bar (task-progress D3), in a fixed width so the bar never moves. */}
-          {items.length > 0 && <span className="w-9 shrink-0 text-end tabular-nums text-faint" data-subtask-percent><ReadAs label={t('{n}% done', { n: pct })}>{`${pct}%`}</ReadAs></span>}
+          {items.length > 0 && <span className="w-9 shrink-0 text-end tabular-nums text-faint max-md:hidden" data-subtask-percent><ReadAs label={t('{n}% done', { n: pct })}>{`${pct}%`}</ReadAs></span>}
         </div>
       )}
       <ul className={`empty:hidden ${boxed ? 'pb-1' : ''}`} aria-label={t('Subtasks')} {...order.listProps}>

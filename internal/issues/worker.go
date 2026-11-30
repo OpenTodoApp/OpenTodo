@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -172,12 +173,10 @@ func (w *Worker) pollError(err error) *PollError {
 	case errors.As(err, &rej):
 		return &PollError{Reason: rej.Reason}
 	}
-	var pe *PollError
-	if errors.As(err, &pe) {
+	if pe, ok := errors.AsType[*PollError](err); ok {
 		return pe
 	}
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		return &PollError{Reason: e.Reason}
 	}
 	return &PollError{Reason: "internal_error"}
@@ -203,9 +202,7 @@ func (w *Worker) Poll(ctx context.Context, c *Connection) (RunCounts, error) {
 		return RunCounts{}, &PollError{Reason: firstOf(c.StoppedReason, "connection_disabled")}
 	}
 	r := &run{w: w, c: c, prog: Progress{ETags: map[string]string{}, SinceMs: c.sinceMs, RepoIndex: c.repoIndex, Page: c.page, ReconciledAt: c.reconciledAt}}
-	for k, v := range c.etags {
-		r.prog.ETags[k] = v
-	}
+	maps.Copy(r.prog.ETags, c.etags)
 	if err := w.prepare(ctx, r); err != nil {
 		return r.prog.Counts, w.fail(ctx, r, err)
 	}

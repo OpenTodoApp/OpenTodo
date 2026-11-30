@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -30,9 +31,7 @@ func (s *Server) appBannerWeb(next http.Handler) http.Handler {
 		next.ServeHTTP(cw, get)
 		body := cw.body.Bytes()
 		h := w.Header()
-		for k, v := range cw.header {
-			h[k] = v
-		}
+		maps.Copy(h, cw.header)
 		if cw.status == http.StatusOK && strings.HasPrefix(cw.header.Get("Content-Type"), "text/html") {
 			// The base URL's origin names the server; without one, the banner
 			// still opens the app, at its start (D3).

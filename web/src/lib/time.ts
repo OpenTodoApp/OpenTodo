@@ -68,7 +68,6 @@ export function minutesOf(e: Pick<EntryLike, 'started_at' | 'ended_at'>, now: nu
  */
 export function entryDay(startedAt: number, zone?: string, dayStart = currentDayStart()): string {
   if (!zone) return logicalDay(startedAt, dayStart)
-  // The rule of stats.ts dayInZone, kept here so the two modules do not import each other.
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(startedAt)).map((p) => [p.type, p.value]))
   const iso = `${parts.year}-${parts.month}-${parts.day}`
@@ -196,7 +195,9 @@ export function elapsedText(minutes: number): string {
 
 /** Today's header figures (time-tracking D4): "3h planned · 1h 20m tracked"; null when both are zero. */
 export function dayTotalsText(planned: number, tracked: number): string | null {
-  if (!planned && !tracked) return null
+  // A zero half is left out (phone-calm D9): "3h planned", not "3h planned · 0m tracked".
+  if (!tracked) return planned ? t('{planned} planned', { planned: formatMinutes(planned) }) : null
+  if (!planned) return t('{tracked} tracked', { tracked: formatMinutes(tracked) })
   return t('{planned} planned · {tracked} tracked', { planned: formatMinutes(planned), tracked: formatMinutes(tracked) })
 }
 

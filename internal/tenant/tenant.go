@@ -156,11 +156,9 @@ func (t *Tenant) StartJobs(ctx context.Context, demoSignal func(context.Context,
 	ctx, cancel := context.WithCancel(ctx)
 	var wg sync.WaitGroup
 	spawn := func(f func(context.Context)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			f(ctx)
-		}()
+		})
 	}
 	if !cfg.Demo {
 		// Runs left "running" by a previous process, temp files, the restore

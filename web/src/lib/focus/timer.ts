@@ -189,6 +189,12 @@ export function continuousWork(s: FocusState, now: number): number {
   return s.phase === 'work' ? elapsed(s, now) : 0
 }
 
+/** A break's minutes left, counted up to the next whole minute and at least 1 while the break is on, so "Break · 5 min" never reads 0 (focus-break-visible D1). */
+export function breakMinutes(s: FocusState, now: number): number {
+  const m = Math.ceil((remaining(s, now) ?? 0) / MIN)
+  return s.phase === 'break' ? Math.max(1, m) : m
+}
+
 /** The timer's digits: `24:59`, `1:05:00` from an hour. */
 export function clockText(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))

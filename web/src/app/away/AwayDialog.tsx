@@ -7,8 +7,9 @@ import type { AwayInput } from '../../lib/awayActions'
 import type { AwaySeriesRow } from '../../lib/awayPlan'
 import { addDaysISO, formatDueLong } from '../../lib/dates'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { useLabels, useProjects } from '../../lib/localData'
-import { Combobox, Dialog, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
+import { Button, Combobox, Dialog, DialogFooter, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday, useViewerZone } from '../useViews'
 
@@ -35,7 +36,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
   const [details, setDetails] = useState(false)
   const detailsId = useId()
   const zone = useViewerZone()
-  const [busy, setBusy] = useState(false)
+  const { busy, act } = useAction()
   const projects = useProjects()
   const labels = useLabels()
   const source = useMemo<Pick[]>(() => [
@@ -61,15 +62,12 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (error || busy) return
-    setBusy(true)
-    try {
+    if (error) return
+    await act(async () => {
       const r = await (await actions()).setAway(input, { today })
       if (r.entry) showUndoToast(r.label, r.entry.id)
       onDone()
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   const chosen = source.filter((s) => picked.includes(s.id))
@@ -108,8 +106,8 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
         <div className="flex items-baseline justify-between gap-2">
           <p role="status" className={`text-meta ${error ? 'text-danger' : 'text-muted'}`} data-away-preview>{line}</p>
           {!error && !!preview?.rows.length && (
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta shrink-0" aria-expanded={details} aria-controls={detailsId}
-              onClick={() => setDetails((d) => !d)} data-away-show-details>{details ? t('Hide details') : t('Show details')}</button>
+            <Button variant="ghost" size="sm" className="text-meta shrink-0" aria-expanded={details} aria-controls={detailsId}
+              onClick={() => setDetails((d) => !d)} data-away-show-details>{details ? t('Hide details') : t('Show details')}</Button>
           )}
         </div>
         {details && !error && !!preview?.rows.length && (
@@ -125,10 +123,10 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
             ))}
           </ul>
         )}
-        <div className="flex justify-end gap-2">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--md text-body" onClick={onDone}>{t('Cancel')}</button>
-          <button type="submit" className="ui-btn ui-btn--primary ui-btn--md text-body" disabled={!!error || busy || (only === 'only' && picked.length === 0)} data-away-set>{t('Set away')}</button>
-        </div>
+        <DialogFooter>
+          <Button variant="ghost" className="text-body" onClick={onDone}>{t('Cancel')}</Button>
+          <Button variant="primary" type="submit" className="text-body" disabled={!!error || busy || (only === 'only' && picked.length === 0)} data-away-set>{t('Set away')}</Button>
+        </DialogFooter>
       </form>
     </Dialog>
   )

@@ -125,7 +125,7 @@ func TestDraftInWords(t *testing.T) {
 
 // TestDraftExamples: the instructions' examples check with the shared checker.
 func TestDraftExamples(t *testing.T) {
-	for _, line := range strings.Split(DraftSystem, "\n") {
+	for line := range strings.SplitSeq(DraftSystem, "\n") {
 		if !strings.HasPrefix(line, "name ") {
 			continue
 		}

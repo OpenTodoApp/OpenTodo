@@ -94,7 +94,7 @@ export class RunState {
     this.o = o
     this.test = !!o.test
     this.callAI = !o.test || !!o.callAI
-    this.clock = o.clock ?? Date.now
+    this.clock = o.clock ?? (() => performance.now())
     this.start = this.clock()
     this.deadline = this.start + RUN_TIME_LIMIT
     this.runId = o.runId

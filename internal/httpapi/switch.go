@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"maps"
 	"net/http"
 	"reflect"
 
@@ -71,9 +72,7 @@ func (s *Server) switchRoutes(mux *routes, path string, rt switchRoute) {
 func switchBody(r *http.Request, field string, on bool, more func(r *http.Request) map[string]any) map[string]any {
 	out := map[string]any{field: on}
 	if more != nil {
-		for k, v := range more(r) {
-			out[k] = v
-		}
+		maps.Copy(out, more(r))
 	}
 	return out
 }

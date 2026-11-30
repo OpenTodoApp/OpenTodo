@@ -46,7 +46,7 @@ Every import appears under **Past imports**, with a summary. **Undo** removes ev
 
 - Import needs a connection to your server.
 - Files can be up to 20 MB and 50,000 rows, unless your server allows more.
-- Comments aren't imported. The preview tells you how many there were.
+- Your own export brings back your comments. Other people's aren't imported; the preview counts them.
 - Attachments in a file from another app come across as links when they're web addresses. Anything else, like a file on someone's computer, is listed as a warning.
 - Attached files count towards your attachments total, like files you add yourself. A file over the limit is skipped and listed under the import's errors.
 - In a CSV file, write dates as `2026-10-15` and put a time like `09:30` in a `due_time` column. The [import reference](import.md#csv-csv) lists every column, with an example file.

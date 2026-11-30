@@ -6,7 +6,7 @@
 // and zone. Projections and events are read-only and written nowhere. Works offline.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, hueFor, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, useWide } from '../ui'
+import { Button, Dialog, hueFor, Kbd, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, useWide } from '../ui'
 import { allDayEvents, calendarTasks, deadlineMarkers, eventBlocks, nudgeDue } from '../lib/calendar'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
 import { rememberCalendarMode } from '../lib/calendarMode'
@@ -266,7 +266,7 @@ export function PlanView({ date }: { date?: string }) {
           rowProps={{ ...rowProps, onSelect: (id, d) => { setSelectedId(id); setFocused(d) } }} />
       )}
       <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-hint>
-        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <span className="ui-kbd">j</span>, k: <span className="ui-kbd">k</span>, q: <span className="ui-kbd">q</span> })}
+        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" only />, k: <Kbd k="k" only />, q: <Kbd k="q" only /> })}
       </p>
       {chrome.element}
       {customOpen && <CustomSpanDialog span={span}

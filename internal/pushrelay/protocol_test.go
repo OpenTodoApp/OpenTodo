@@ -20,7 +20,7 @@ func docSection(t *testing.T, doc, heading string) [][]string {
 		rest = rest[:i]
 	}
 	var rows [][]string
-	for _, line := range strings.Split(rest, "\n") {
+	for line := range strings.SplitSeq(rest, "\n") {
 		if !strings.HasPrefix(line, "|") || strings.HasPrefix(line, "| ---") {
 			continue
 		}

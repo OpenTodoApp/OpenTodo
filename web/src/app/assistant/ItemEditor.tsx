@@ -7,7 +7,7 @@ import type { ReviewItem } from '../../lib/assistant'
 import { checkEdit, editableFields, type EditableField, type ItemEdits } from '../../lib/assistantShape'
 import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
-import { Field, Input, Select } from '../../ui'
+import { Button, Field, Input, Select } from '../../ui'
 import { composing } from '../../lib/composeKey'
 
 export type OnEdit = (index: number, edits: ItemEdits) => void
@@ -75,8 +75,8 @@ export function ItemEditor({ item, index, onEdit, onClose, focus }: { item: Revi
         ))}
       </div>
       <div className="flex gap-2">
-        <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={done} data-edit-done>{t('Done')}</button>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={onClose}>{t('Cancel')}</button>
+        <Button variant="primary" size="sm" onClick={done} data-edit-done>{t('Done')}</Button>
+        <Button variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
       </div>
     </div>
   )

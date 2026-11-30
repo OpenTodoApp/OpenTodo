@@ -74,7 +74,7 @@ On first start the app asks for your server's address, the one you open in the b
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
 
-Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off or the phone in flight mode. That includes a server at a plain http address on your own network.
+Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 
 To use another server, long-press the app icon and choose **Change server**. This removes the current server's data from the phone (the offline copy, scheduled reminders, widget data and fingerprint unlock); changes not yet synced are lost.
 
@@ -98,7 +98,7 @@ If you'd rather the app not meet the wall at all, let it bypass these paths for 
 | --- | --- |
 | `/api/v1/health`, `/healthz` | the app's first-run check (`/api/v1/health` first; `/healthz` for servers before 1.0.1) |
 | `/api/*` | everything the web app loads or saves, including sync and sign-in |
-| `/sw.js`, `/registerSW.js`, `/push-sw.js` | service worker updates (offline use, push) |
+| `/sw.js`, `/registerSW.js`, `/app-manifest.json` | service worker updates (offline use, push) |
 | `/manifest.webmanifest`, `/branding/*` | the app's name and icons |
 | `/share` | sharing into the app (a form post) |
 

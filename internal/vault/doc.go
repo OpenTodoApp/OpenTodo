@@ -2,6 +2,7 @@ package vault
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -142,7 +143,7 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 		prose = nil
 	}
 	var stack []frame
-	for k := 0; k < len(body); k++ {
+	for k := range body {
 		line := body[k]
 		if m := headingRe.FindStringSubmatch(line); m != nil {
 			name := strings.TrimSpace(m[1])
@@ -241,8 +242,8 @@ func noteTarget(line string, rest []string, stack []frame) (int, bool) {
 		}
 	}
 	w := widthOf(leadingSpace(probe))
-	for i := len(stack) - 1; i >= 0; i-- {
-		if w > stack[i].width {
+	for i, s := range slices.Backward(stack) {
+		if w > s.width {
 			return i, false
 		}
 	}

@@ -509,7 +509,7 @@ func TestAgentCompleteRecurringConvergesWithDevice(t *testing.T) {
 func TestWriteLimitsOverHTTP(t *testing.T) {
 	e, _, secret, c := agentReady(t)
 	items := []any{}
-	for i := 0; i < 51; i++ {
+	for i := range 51 {
 		items = append(items, map[string]any{"title": fmt.Sprintf("t%d", i)})
 	}
 	out := c.rpc(secret, "tools/call", map[string]any{"name": "create_tasks", "arguments": map[string]any{"items": items}})

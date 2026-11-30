@@ -50,6 +50,3 @@ export function LocationReminderEditor({ kind: startKind, place, point, initial,
     </form>
   )
 }
-
-
-export default LocationReminderEditor

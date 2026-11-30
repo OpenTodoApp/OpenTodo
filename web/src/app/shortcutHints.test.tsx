@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { User } from '../lib/types'
 import { flush, render, waitFor } from '../ui/test-utils'
 import { QuickAdd } from './QuickAdd'
-import { Kbd } from './shortcuts/Kbd'
-import { HINTS_KEY, setShortcutHints, shortcutHintsOn } from './shortcuts/hints'
+import { Kbd } from '../ui'
+import { HINTS_KEY, setShortcutHints, shortcutHintsOn } from '../lib/shortcutHints'
 import { Sidebar } from './Sidebar'
 import { KeyboardView } from './PreferencesPanels'
 
@@ -21,7 +21,7 @@ afterEach(() => { localStorage.removeItem(HINTS_KEY) })
 describe('hints off (the default)', () => {
   it('quick add prints no key badge, and Kbd renders plain text or nothing', async () => {
     expect(shortcutHintsOn()).toBe(false)
-    const r = await render(<><QuickAdd placeholder="Add a task" onAdd={async () => {}} /><p data-plain><Kbd k="Enter" /></p><p data-only><Kbd k="Esc" only /></p></>)
+    const r = await render(<><QuickAdd placeholder="Add a task" onAdd={async () => {}} /><p data-plain><Kbd hint k="Enter" /></p><p data-only><Kbd hint k="Esc" only /></p></>)
     await flush()
     expect(r.container.querySelector('kbd, .ui-kbd')).toBeNull()
     expect(r.container.querySelector('[data-plain]')?.textContent).toBe('Enter')

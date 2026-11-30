@@ -9,7 +9,8 @@ import { openAssistantWith, resetAssistantStatus, setAssistantStatus, type Assis
 import { db } from '../lib/db'
 import { createTask, mutate, resetDeviceId } from '../lib/ops'
 import { click, key, render, type, waitFor } from '../ui/test-utils'
-import { AssistantPanel, AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanel } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 
 const noop = () => {}
 const status: AssistantStatus = {
@@ -106,7 +107,7 @@ describe('following the stream (D8)', () => {
     openAssistantWith({ text: 'plan my week', send: true })
     await panel()
     await waitFor(() => turns.length === 1 && !!document.querySelector('[aria-label="Conversation"] li:nth-child(2)'), 'the answer')
-    const scroller = document.querySelector<HTMLElement>('[data-assistant-scroll]')!
+    const scroller = document.querySelector<HTMLElement>('[data-assistant-panel] [data-overlay-body]')!
     Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 2000 })
     Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 500 })
     expect(document.querySelector('[data-assistant-jump]')).toBeNull()

@@ -24,7 +24,7 @@ import { hasPast } from '../../lib/seriesPast'
 import { splittable } from '../../lib/seriesSplit'
 import { splitFromOccurrence } from '../../lib/seriesSplitActions'
 import type { Task } from '../../lib/types'
-import { Icon, SegmentedControl } from '../../ui'
+import { Button, Icon, SegmentedControl } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { setPanelTaskId, usePanelProjection } from '../panel'
@@ -155,18 +155,10 @@ function OccurrenceActions({ series, date, readOnly }: { series: Task; date: str
   const time = series.due?.time
   return (
     <div className="flex flex-wrap gap-2" data-occurrence-actions>
-      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm touch-target gap-1" data-occurrence-action="complete" onClick={() => run({ kind: 'complete' })}>
-        <Icon name="check" />{t('Complete')}
-      </button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1" data-occurrence-action="skip" onClick={() => run({ kind: 'skip' })}>
-        <Icon name="arrow-right" />{series.habit ? t('Skip this day') : t('Skip')}
-      </button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1" data-occurrence-action="move" onClick={() => setMoving(true)}>
-        <Icon name="calendar-days" />{t('Move to…')}
-      </button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1" data-occurrence-action="edit" onClick={() => run({ kind: 'edit', patch: {} })}>
-        <Icon name="pencil" />{t('Edit this occurrence')}
-      </button>
+      <Button size="sm" icon="check" className="touch-target gap-1" data-occurrence-action="complete" onClick={() => run({ kind: 'complete' })}>{t('Complete')}</Button>
+      <Button variant="ghost" size="sm" icon="arrow-right" className="touch-target gap-1" data-occurrence-action="skip" onClick={() => run({ kind: 'skip' })}>{series.habit ? t('Skip this day') : t('Skip')}</Button>
+      <Button variant="ghost" size="sm" icon="calendar-days" className="touch-target gap-1" data-occurrence-action="move" onClick={() => setMoving(true)}>{t('Move to…')}</Button>
+      <Button variant="ghost" size="sm" icon="pencil" className="touch-target gap-1" data-occurrence-action="edit" onClick={() => run({ kind: 'edit', patch: {} })}>{t('Edit this occurrence')}</Button>
       {moving && (
         <Suspense fallback={null}>
           <MoveOccurrenceDialog p={{ seriesId: series.id, occurrence: date, date, ...(time ? { time } : {}) }} onClose={() => setMoving(false)} />

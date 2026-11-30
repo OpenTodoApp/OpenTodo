@@ -26,6 +26,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/mail"
 	"github.com/OpenTodoApp/opentodo/internal/outbound"
 	"github.com/OpenTodoApp/opentodo/internal/settings"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/webhook"
 )
 
@@ -107,20 +108,20 @@ type Channel struct {
 
 // Input is a create or update. A nil field is left as it is; Token and UserKey
 // replace the stored secret when set. RotateSecret gives a webhook a new
-// signing secret.
+// signing secret. It is also the JSON body of POST and PATCH.
 type Input struct {
-	Kind          *string
-	Name          *string
-	URL           *string
-	Topic         *string
-	Token         *string
-	UserKey       *string
-	Events        *[]string
-	IncludeTitles *bool
-	Enabled       *bool
-	Lang          *string
-	Origin        *string
-	RotateSecret  bool
+	Kind          *string   `json:"kind"`
+	Name          *string   `json:"name"`
+	URL           *string   `json:"url"`
+	Topic         *string   `json:"topic"`
+	Token         *string   `json:"token"`
+	UserKey       *string   `json:"userKey"`
+	Events        *[]string `json:"events"`
+	IncludeTitles *bool     `json:"includeTitles"`
+	Enabled       *bool     `json:"enabled"`
+	Lang          *string   `json:"lang"`
+	Origin        *string   `json:"origin"`
+	RotateSecret  bool      `json:"rotateSecret"`
 }
 
 // Options configure a Service; zero values pick production defaults.
@@ -241,21 +242,15 @@ func scanChannel(row interface{ Scan(...any) error }) (*Channel, error) {
 
 // List returns the user's channels, oldest first.
 func (s *Service) List(ctx context.Context, userID string) ([]Channel, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+columns+` FROM notification_channels WHERE user_id = ? ORDER BY created_at, id`, userID)
+	out, err := store.AppendRows(ctx, s.db, []Channel{}, func(row store.Scanner) (Channel, error) {
+		c, err := scanChannel(row)
+		if err != nil {
+			return Channel{}, err
+		}
+		return *c, nil
+	}, `SELECT `+columns+` FROM notification_channels WHERE user_id = ? ORDER BY created_at, id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list channels: %w", err)
-	}
-	defer rows.Close()
-	out := []Channel{}
-	for rows.Next() {
-		c, err := scanChannel(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
 	}
 	sec, err := s.secrets.Load()
 	if err != nil {
@@ -630,23 +625,9 @@ func (s *Service) Delete(ctx context.Context, userID, id string) (*Channel, erro
 // SweepSecrets removes the secrets of channels that no longer exist (an
 // account deleted, its rows gone by cascade) and reports how many.
 func (s *Service) SweepSecrets(ctx context.Context) (int, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id FROM notification_channels`)
-	if err != nil {
-		return 0, err
-	}
-	live := map[string]bool{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return 0, err
-		}
-		live[id] = true
-	}
 	// Fail closed: a read cut short would make live channels look deleted
 	// and wipe their tokens.
-	err = rows.Err()
-	rows.Close()
+	live, err := store.StringSet(ctx, s.db, `SELECT id FROM notification_channels`)
 	if err != nil {
 		return 0, err
 	}

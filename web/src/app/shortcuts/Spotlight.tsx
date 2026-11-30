@@ -9,9 +9,8 @@ import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { type Chord, chordText, labelMessage, shortcut, spotlightGroup, type Shortcut, type SpotlightGroup } from '../../lib/shortcuts'
 import { t } from '../../lib/i18n'
-import { IconButton } from '../../ui'
+import { IconButton, Kbd } from '../../ui'
 import { clearPrefix, type Continuation, dispatch, hasScope, holdPrefix, pendingContinuations, pendingPrefix, subscribePrefix } from './dispatch'
-import { inlineArrows } from '../../lib/direction'
 
 /** How long a hesitation lasts before the spotlight shows (design D2). */
 export const SPOTLIGHT_DELAY_MS = 250
@@ -81,13 +80,13 @@ export function Spotlight({ delay = SPOTLIGHT_DELAY_MS }: { delay?: number }) {
   const pressed = prefix.map(chordText)
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 p-4" data-overlay-root
+    <div className="fixed inset-0 z-overlay flex items-center justify-center bg-scrim/40 p-4" data-overlay-root
       onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); cancel() } }}>
       <div role="dialog" aria-modal="false" aria-labelledby={titleId} data-spotlight data-overlay="spotlight"
         className="spotlight-in surface-overlay w-[30rem] max-w-full p-4">
         <div className="mb-3 flex items-center gap-2">
           <p id={titleId} className="flex min-w-0 flex-1 items-center gap-2 text-body">
-            {pressed.map((k, i) => <kbd key={i} className="ui-kbd text-meta">{inlineArrows(k)}</kbd>)}
+            {pressed.map((k, i) => <Kbd key={i} className="text-meta" k={k} only />)}
             <span aria-hidden className="text-muted">+</span>
             <span className="truncate text-muted">{t('Press a key')}</span>
           </p>
@@ -103,7 +102,7 @@ export function Spotlight({ delay = SPOTLIGHT_DELAY_MS }: { delay?: number }) {
                   <li key={c.entry.id}>
                     <button type="button" className="flex min-h-8 w-full items-center gap-2 rounded-control px-1.5 text-start text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised"
                       onClick={() => run(c)} data-spotlight-entry={c.entry.id}>
-                      <kbd className="ui-kbd inline-flex min-w-6 justify-center">{inlineArrows(chordText(c.next))}</kbd>
+                      <Kbd className="inline-flex min-w-6 justify-center" k={chordText(c.next)} only />
                       <span className="min-w-0 truncate">{shortcutLabel(c.entry)}</span>
                     </button>
                   </li>

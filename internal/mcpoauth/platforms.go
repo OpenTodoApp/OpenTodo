@@ -3,6 +3,7 @@ package mcpoauth
 import (
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -89,10 +90,8 @@ func (p Platform) Registration() []string {
 // Matches reports whether uri is one of this platform's redirect addresses
 // (design D2).
 func (p Platform) Matches(uri string) bool {
-	for _, e := range p.Exact {
-		if uri == e {
-			return true
-		}
+	if slices.Contains(p.Exact, uri) {
+		return true
 	}
 	for _, pre := range p.Prefixes {
 		if strings.HasPrefix(uri, pre) && opaqueSegment(uri[len(pre):]) {
@@ -105,21 +104,14 @@ func (p Platform) Matches(uri string) bool {
 // holds reports whether entry is one of this platform's stored addresses: an
 // exact address or a prefix itself.
 func (p Platform) holds(entry string) bool {
-	for _, e := range p.Exact {
-		if entry == e {
-			return true
-		}
+	if slices.Contains(p.Exact, entry) {
+		return true
 	}
 	return isPrefixOf(p, entry)
 }
 
 func isPrefixOf(p Platform, entry string) bool {
-	for _, pre := range p.Prefixes {
-		if entry == pre {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(p.Prefixes, entry)
 }
 
 // PlatformOf returns the platform a requested redirect address belongs to.

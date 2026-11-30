@@ -20,7 +20,7 @@ func TestObjectivesRoundTrip(t *testing.T) {
 	}
 	ctx := context.Background()
 	ob1, err := h.sync.Get(ctx, h.uid, "objective", "ob1")
-	if err != nil || ob1 == nil || str(ob1, "title") != "Ship 1.0" || str(ob1, "period") != "2026-Q4" {
+	if err != nil || ob1 == nil || ob1.String("title") != "Ship 1.0" || ob1.String("period") != "2026-Q4" {
 		t.Fatalf("ob1 = %v, %v", ob1, err)
 	}
 	ob2, _ := h.sync.Get(ctx, h.uid, "objective", "ob2")

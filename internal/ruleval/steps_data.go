@@ -36,7 +36,7 @@ func SplitOpenCheckboxes(text string) ([]string, bool) { return splitLines(text,
 
 func splitLines(text string, openOnly bool) ([]string, bool) {
 	out := []string{}
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
 		line = strings.TrimSpace(listMarkerRe.ReplaceAllString(line, ""))
 		if openOnly && !strings.HasPrefix(line, "[ ]") {

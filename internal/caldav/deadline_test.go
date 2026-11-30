@@ -11,7 +11,7 @@ func TestDeadlineEncode(t *testing.T) {
 	enc := func(task Task) string { task.UID, task.Priority = "u", 4; return string(Encode(task)) }
 
 	// Deadline served.
-	out := enc(Task{Due: &Due{Date: "2026-10-13", Time: strp("09:30")}, Deadline: "2026-10-17"})
+	out := enc(Task{Due: &Due{Date: "2026-10-13", Time: new("09:30")}, Deadline: "2026-10-17"})
 	if !strings.Contains(out, "\r\nDTSTART:20261013T093000\r\n") || !strings.Contains(out, "\r\nDUE;VALUE=DATE:20261017\r\n") {
 		t.Fatalf("deadline served: %s", out)
 	}
@@ -22,7 +22,7 @@ func TestDeadlineEncode(t *testing.T) {
 	}
 	// Due date with time, no deadline: a scheduled moment, DTSTART = DUE (issue
 	// #248); a stale copy a client echoed into the remainder is not served twice.
-	out = enc(Task{Due: &Due{Date: "2026-10-11", Time: strp("09:30")}, Extra: "DTSTART:20261001T080000"})
+	out = enc(Task{Due: &Due{Date: "2026-10-11", Time: new("09:30")}, Extra: "DTSTART:20261001T080000"})
 	if !strings.Contains(out, "\r\nDUE:20261011T093000\r\n") || !strings.Contains(out, "\r\nDTSTART:20261011T093000\r\n") || strings.Count(out, "DTSTART") != 1 {
 		t.Fatalf("due with time: %s", out)
 	}
@@ -37,7 +37,7 @@ func TestDeadlineEncode(t *testing.T) {
 		t.Fatalf("recurring anchor: %s", out)
 	}
 	// A zoned planned day is served as its instant in UTC next to the deadline.
-	out = enc(Task{Due: &Due{Date: "2026-10-13", Time: strp("09:30"), TZ: strp("Europe/Berlin")}, Deadline: "2026-10-17"})
+	out = enc(Task{Due: &Due{Date: "2026-10-13", Time: new("09:30"), TZ: new("Europe/Berlin")}, Deadline: "2026-10-17"})
 	if !strings.Contains(out, "\r\nDTSTART:20261013T073000Z\r\n") || strings.Contains(out, "VTIMEZONE") {
 		t.Fatalf("zoned start: %s", out)
 	}

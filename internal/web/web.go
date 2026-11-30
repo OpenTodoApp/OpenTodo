@@ -90,7 +90,7 @@ func handlerFor(sub fs.FS, o Options) http.Handler {
 					if strings.HasPrefix(p, "assets/") {
 						w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
 					} else if strings.HasSuffix(p, ".js") || p == "app-manifest.json" {
-						// Service worker scripts (sw.js, registerSW.js, push-sw.js) and the
+						// Service worker scripts (sw.js, registerSW.js) and the
 						// signed file list must never be cached: a CDN in front (Cloudflare
 						// gives .js a 4 h TTL and rewrites no-cache) would keep phones on the
 						// previous release.
@@ -270,11 +270,11 @@ func writeGzip(w http.ResponseWriter, r *http.Request, p string, gz []byte) {
 func acceptsGzip(values []string) bool {
 	star := false
 	for _, v := range values {
-		for _, part := range strings.Split(v, ",") {
+		for part := range strings.SplitSeq(v, ",") {
 			name, params, _ := strings.Cut(strings.TrimSpace(part), ";")
 			name = strings.ToLower(strings.TrimSpace(name))
 			q := 1.0
-			for _, prm := range strings.Split(params, ";") {
+			for prm := range strings.SplitSeq(params, ";") {
 				k, val, ok := strings.Cut(strings.TrimSpace(prm), "=")
 				if ok && strings.EqualFold(strings.TrimSpace(k), "q") {
 					if f, err := strconv.ParseFloat(strings.TrimSpace(val), 64); err == nil {

@@ -30,13 +30,13 @@ func (r *Registry) Shown(ctx context.Context, userID, kind string, ids []string)
 	case ShownTask:
 		for _, t := range snap.tasks {
 			if snap.visible(t, true) {
-				live[rawStr(t, "id")] = true
+				live[t.String("id")] = true
 			}
 		}
 	case ShownHabit:
 		for _, t := range snap.tasks {
-			if snap.visible(t, true) && boolean(t, "habit") {
-				live[rawStr(t, "id")] = true
+			if snap.visible(t, true) && t.Bool("habit") {
+				live[t.String("id")] = true
 			}
 		}
 	case ShownProject:
@@ -53,7 +53,7 @@ func (r *Registry) Shown(ctx context.Context, userID, kind string, ids []string)
 			return nil, err
 		}
 		for _, n := range notes {
-			live[rawStr(n, "id")] = true
+			live[n.String("id")] = true
 		}
 	default:
 		return nil, fmt.Errorf("shown: unknown kind %q", kind)

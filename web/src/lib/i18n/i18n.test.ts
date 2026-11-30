@@ -10,10 +10,11 @@ import { formatDate, formatTime, setDateLocale, setDateTime } from '../dates'
 import { DEFAULT_QUICK_ADD_SETTINGS, resolveLanguages } from '../nlp/settings'
 import { recognitionLanguage, recognitionTag } from '../voice/settings'
 import {
-  applyLanguagePreference, currentLanguage, currentLocale, errorMessage, formatList, intlLocale, mirroredPreference,
+  applyLanguagePreference, currentLanguage, currentLocale, errorMessage, formatList,
   isSimplifiedChineseTag, preferredLanguages, resolveLanguage, t,
 } from '.'
-import { applyCatalog, fetchCatalog, formatNumber } from './catalog'
+import { applyCatalog, fetchCatalog, formatNumber, mirroredPreference } from './catalog'
+import { intlLocale } from './locale'
 import { ERROR_MESSAGES } from './errors'
 import { KEYWORD_NAME } from '../../app/filter/conditionText'
 import serverCodes from './server-error-codes.json'

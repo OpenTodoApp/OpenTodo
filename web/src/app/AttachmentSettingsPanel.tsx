@@ -8,10 +8,11 @@ import { api, ApiError, isNetworkError } from '../lib/api'
 import { refreshLimits } from '../lib/attachments'
 import { useOnline } from '../lib/online'
 import type { AttachmentSettings } from '../lib/types'
-import { Notice, NumberInput, SettingRow, SettingsSection, Switch, useDraft } from '../ui'
+import { ErrorText, Notice, NumberInput, SettingRow, SettingsSection, Switch, useDraft } from '../ui'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 import { SettingsSaveBar } from './SettingsSaveBar'
 
 export const MAX_FILE_MB = 2048
@@ -54,7 +55,7 @@ export function AttachmentSettingsView({ value, online, busy, error, toggleError
     <SettingsSection {...cardCopy('attachments-settings')} testId="attachment-settings">
       {!online && <div className="pb-3"><Notice>{noticeCopy('attachments-settings', 'offline')}</Notice></div>}
       <SettingRow label={allow.label}
-        description={toggleError ? <span className="text-danger" role="alert" data-attachments-toggle-error>{toggleError}</span> : allow.description}
+        description={toggleError ? <ErrorText inline size="inherit" data-attachments-toggle-error>{toggleError}</ErrorText> : allow.description}
         control={<Switch label={t('Allow attachments')} hideLabel checked={value?.enabled ?? true} disabled={disabled} onChange={onToggle} />} />
       <SettingRow {...size}
         control={<NumberInput key={`size-${limits.epoch}`} id="attachments-max-file" label={size.label} hideLabel unit="MB" min={1} max={MAX_FILE_MB}
@@ -76,13 +77,12 @@ const describe = (err: unknown) => (err instanceof ApiError && err.code === 'rea
 export function AttachmentSettingsPanel() {
   const online = useOnline()
   const [value, setValue] = useState<AttachmentSettings | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe })
   const [toggleError, setToggleError] = useState<string | null>(null)
   useEffect(() => {
     if (!online) return
     void api.attachmentSettings().then(setValue, (err) => { if (!isNetworkError(err)) setError(messageOf(err)) })
-  }, [online])
+  }, [online, setError])
   return (
     <AttachmentSettingsView value={value} online={online} busy={busy} error={error} toggleError={toggleError}
       onToggle={(enabled) => {
@@ -100,12 +100,10 @@ export function AttachmentSettingsPanel() {
       }}
       onSave={(s) => {
         if (validateAttachmentSettings(s)) return
-        setBusy(true)
-        setError(null)
-        void api.saveAttachmentSettings(s).then((next) => {
-          setValue(next)
+        void run(async () => {
+          setValue(await api.saveAttachmentSettings(s))
           void refreshLimits()
-        }, (err) => setError(describe(err))).finally(() => setBusy(false))
+        })
       }} />
   )
 }

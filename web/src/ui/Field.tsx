@@ -4,6 +4,7 @@ import {
   createContext, forwardRef, useContext, useId,
   type AriaAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react'
+import { ErrorText } from './ErrorText'
 import { FieldHint } from './FieldHint'
 
 interface FieldContext {
@@ -40,7 +41,7 @@ export function Field({ label, description, error, hideLabel, hint, className, c
       ) : <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block text-body font-medium text-default'}>{label}</label>}
       <Ctx.Provider value={{ id, describedBy, invalid: !!error }}>{children}</Ctx.Provider>
       {description && <p id={descId} className="text-meta text-muted">{description}</p>}
-      {error && <p id={errId} className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText id={errId} role={undefined}>{error}</ErrorText>}
     </div>
   )
 }
