@@ -1887,6 +1887,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .help-prose h2 { @apply mt-8 mb-2 scroll-mt-16 border-t border-default pt-4 text-h2 font-semibold; }
 .help-prose h3 { @apply mt-6 mb-1.5 scroll-mt-16 text-h3 font-semibold; }
 .help-prose h4 { @apply mt-4 mb-1 font-semibold; }
+/* The panel's header sits outside its scroller, so anchors land at the top. */
+[data-help-panel] .help-prose :is(h2, h3) { @apply scroll-mt-0; }
 .help-prose h1 + p { @apply text-muted; }
 .help-prose p, .help-prose ul, .help-prose ol, .help-prose details { @apply mb-3; }
 .help-prose ul { @apply list-disc ps-5; }

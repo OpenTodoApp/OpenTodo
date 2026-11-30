@@ -1,14 +1,14 @@
 // The in-app assistant's side sheet (in-app-assistant, assistant-skills). Since
-// web-component-structure the state lives in useAssistantConversation and the
-// sheet, the body and the composer in their own files; this component wires them.
+// web-component-structure the state lives in useAssistantConversation, the body and
+// the composer in their own files, in the kit's side Dialog; this component wires them.
 // The Assistant page (assistant-surface D1) wires the same parts in a page.
 import { useEffect } from 'react'
 import { useOnline } from '../../lib/online'
 import { useAgentExclusions } from '../../lib/agentAccess'
 import { t } from '../../lib/i18n'
+import { Dialog } from '../../ui'
 import { Composer } from './AssistantComposer'
 import { AssistantPanelBody, OFFLINE_MESSAGE } from './AssistantPanelBody'
-import { AssistantSheet } from './AssistantSheet'
 import { stopActiveRamble } from './useRamble'
 import { useAssistantConversation, type ConversationOptions } from './useAssistantConversation'
 import { JumpToLatest, useFollowStream } from './useFollowStream'
@@ -105,7 +105,7 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
     </>
   ) : null
   return (
-    <AssistantSheet title={t('Assistant')} onClose={onClose} onEscape={onEscape} headerExtra={headerExtra}
+    <Dialog placement="side" size="md" title={t('Assistant')} onClose={onClose} onEscape={onEscape} actions={headerExtra} className="pb-3" data-assistant-panel
       footer={status?.reason === 'encryption_enabled' || !status?.enabled ? undefined : (
         <div className="space-y-1">
           <JumpToLatest follow={follow} />
@@ -126,6 +126,6 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
         name={name} skills={composer.skills} onStarter={(s) => { composer.chooseSkill(s); focusComposer() }} layout="sheet" device={c.device} onStatus={c.consent.update} followRef={follow.contentRef}
         onRegenerate={c.regenerate} onEditLast={() => { c.editLast(); focusComposer() }} canRedo={c.canRedo} onChoose={(o) => void c.choose(o)}
         onFollowUp={(s) => void c.followUp(s)} />
-    </AssistantSheet>
+    </Dialog>
   )
 }
