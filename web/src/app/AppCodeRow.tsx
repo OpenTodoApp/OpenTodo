@@ -3,13 +3,12 @@
 // the website's Security page, Verify, the last check's result with its cause
 // (D18), and a diagnostics line to copy. Read from the service worker's trust
 // record; without one (no worker yet, a plain-http address, `make dev`), no row.
-import { useState } from 'react'
 import { compareVersions, shortFingerprint } from '../lib/appCode'
 import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from '../lib/appCodeCopy'
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
 import { t } from '../lib/i18n'
 import { useLoaded } from '../lib/useLoaded'
-import { Badge, Icon, Notice, SettingRow } from '../ui'
+import { Badge, CopyButton, Icon, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
 
 export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
@@ -30,7 +29,6 @@ function status(r: TrustRecord, official: boolean): string {
 }
 
 export function AppCodeView({ record, official, serverVersion }: { record: TrustRecord; official: boolean; serverVersion: string | null }) {
-  const [copied, setCopied] = useState(false)
   const version = record.current?.version
   const differs = !!version && !!serverVersion && compareVersions(serverVersion, '0.0.0') > 0 && compareVersions(version, serverVersion) !== 0
   const signed = record.mode === 'signed' && !!record.signer
@@ -43,9 +41,6 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
       {differs && <> · {t('This server runs {version}', { version: serverVersion })}</>}
     </>
   )
-  const copy = () => {
-    navigator.clipboard?.writeText(diagnosticsLine(record)).then(() => setCopied(true), () => {})
-  }
   const check = record.lastCheck
   return (
     <>
@@ -58,9 +53,7 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
                 {t('Verify key')}<Icon name="external-link" size="xs" />
               </a>
             )}
-            <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={copy} data-app-code-copy>
-              {copied ? t('Copied.') : t('Copy diagnostics')}
-            </button>
+            <CopyButton size="sm" text={diagnosticsLine(record)} copiedLabel={t('Copied.')} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
           </>
         } />
       {check && !check.passed && (

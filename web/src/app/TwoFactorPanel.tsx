@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -17,7 +17,6 @@ import { t, msg, translatedMap, currentLanguage } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { cacheMfa, readCachedMfa } from './mfaCache'
 import { relativeTime } from '../lib/dates'
-import { copyText } from '../lib/clipboard'
 
 // Settings → Two-factor authentication and the enrolment wizard (OpenSpec
 // `mfa-totp`). The server is authoritative; the last known status is cached
@@ -92,12 +91,12 @@ export function RecoveryCodesView(p: RecoveryCodesViewProps) {
 
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const [acknowledged, setAcknowledged] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied } = useCopy()
   const text = `${t.plain('OpenTodo recovery codes ({host})', { host: location.host })}\n${t('Each code works once.')}\n\n${codes.join('\n')}\n`
   return (
     <RecoveryCodesView
       codes={codes} acknowledged={acknowledged} copied={copied} onAcknowledge={setAcknowledged} onDone={onDone}
-      onCopy={() => void copyText(text).then(() => setCopied(true), () => setCopied(false))}
+      onCopy={() => void copy(text)}
       onDownload={() => void import('../lib/saveFile').then((m) => m.saveFile(new Blob([text], { type: 'text/plain' }), 'opentodo-recovery-codes.txt'))}
     />
   )

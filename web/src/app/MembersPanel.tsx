@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
 import { Kbd } from './shortcuts/Kbd'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -20,7 +20,6 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 
 const EXPIRY_OPTIONS: [number, string][] = [
   [1, '1 hour'],
@@ -51,7 +50,8 @@ export function MembersPanel() {
   // Links are only ever known in the session that created them (the server keeps a hash).
   const [links, setLinks] = useState<Record<string, string>>({})
   const [creating, setCreating] = useState<{ id: string | null } | null>(null)
-  const [copied, setCopied] = useState<string | null>(null)
+  const { copy: copyLink, copied: anyCopied, target } = useCopy({ resetMs: 1500 })
+  const copied = anyCopied ? target : null
   const [revoking, setRevoking] = useState<Invitation | null>(null)
   const mail = useOutgoingEmail()
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -84,13 +84,7 @@ export function MembersPanel() {
   async function copy(id: string) {
     const link = links[id]
     if (!link) return
-    try {
-      await copyText(link)
-      setCopied(id)
-      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500)
-    } catch {
-      setError(t('Could not access the clipboard; select the link and copy it manually.'))
-    }
+    if (!(await copyLink(link, id))) setError(t('Could not access the clipboard; select the link and copy it manually.'))
   }
 
   async function revoke(inv: Invitation) {

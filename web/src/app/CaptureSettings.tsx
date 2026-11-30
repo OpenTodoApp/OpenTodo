@@ -1,15 +1,14 @@
 // Settings → Capture: bookmarklet and extension (OpenSpec share-capture; settings-redesign D3).
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button } from '../ui'
 import { Tooltip } from '../ui'
 import { Icon } from '../ui'
-import { Notice } from '../ui'
+import { Notice, useCopy } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { bookmarklet } from '../lib/share'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 
 /**
  * Bookmarklet for this server. The href is set through the DOM because React refuses
@@ -19,21 +18,12 @@ import { copyText } from '../lib/clipboard'
 export function CaptureSection() {
   const code = bookmarklet(location.origin)
   const linkRef = useRef<HTMLAnchorElement>(null)
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
+  const { copy, copied, failed } = useCopy()
   useEffect(() => {
     linkRef.current?.setAttribute('href', code)
   }, [code])
 
-  async function copy() {
-    try {
-      await copyText(code)
-      setCopied('yes')
-    } catch {
-      setCopied('failed')
-    }
-  }
-
-  return <CaptureView code={code} linkRef={linkRef} copied={copied} onCopy={() => void copy()} />
+  return <CaptureView code={code} linkRef={linkRef} copied={copied ? 'yes' : failed ? 'failed' : null} onCopy={() => void copy(code)} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
