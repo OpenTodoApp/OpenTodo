@@ -2,7 +2,7 @@
 // project's open tasks for anyone with the link, ticked from here when the link
 // allows it. No sign-in, no sync and no local copy: the list is read from the
 // server, refreshed every 30 seconds while the page is visible and after a tick.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Clock, useNow } from './display/Clock'
 import { DisplayColumn, type DisplayRowData } from './display/DisplayColumn'
 import { parseDisplayOptions, type DisplayOptions } from './display/displayOptions'
@@ -14,6 +14,7 @@ import type { PublicList } from '../lib/types'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { appendTo } from '../lib/collections'
+import { useRefreshWhileVisible } from '../lib/useRefreshWhileVisible'
 
 /** Refresh interval while the page is visible. */
 export const PUBLIC_REFRESH_MS = 30_000
@@ -71,19 +72,7 @@ export function PublicListScreen({ token }: { token: string }) {
     }
   }, [token])
 
-  useEffect(() => {
-    void load()
-    const tick = () => { if (document.visibilityState === 'visible' && busy.current === 0) void load() }
-    const id = setInterval(tick, PUBLIC_REFRESH_MS)
-    const onVisible = () => { if (document.visibilityState === 'visible') void load() }
-    document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('online', onVisible)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('online', onVisible)
-    }
-  }, [load])
+  useRefreshWhileVisible(load, PUBLIC_REFRESH_MS, busy)
 
   async function toggle(item: Task, completed: boolean) {
     setError(null)

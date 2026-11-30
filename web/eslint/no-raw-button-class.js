@@ -12,7 +12,7 @@ const RAW = /(^|\s)ui-btn(\s|--|$)/
 // an object among them (`clsx({ 'ui-btn …': on })`), through `as`, `satisfies` and `!`,
 // and a constant of the same file that holds one (`const SMALL = 'ui-btn …'`). Out of
 // scope: members, `let`, what a helper function returns, `.join` and imported constants.
-function strings(node, resolve, out = [], seen = new Set()) {
+export function strings(node, resolve, out = [], seen = new Set()) {
   if (!node || seen.has(node)) return out
   seen.add(node)
   const next = (n) => strings(n, resolve, out, seen)
@@ -26,7 +26,7 @@ function strings(node, resolve, out = [], seen = new Set()) {
     case 'ArrayExpression': node.elements.forEach(next); break
     case 'ObjectExpression': node.properties.forEach((p) => { if (p.type === 'Property') next(p.computed ? p.key : p.key.type === 'Identifier' ? null : p.key) }); break
     case 'TSAsExpression': case 'TSSatisfiesExpression': case 'TSNonNullExpression': next(node.expression); break
-    case 'Identifier': next(resolve(node)); break
+    case 'Identifier': if (resolve) next(resolve(node)); break
   }
   return out
 }

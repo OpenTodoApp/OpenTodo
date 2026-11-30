@@ -505,9 +505,9 @@ func (s *Server) issueOAuthAccess(w http.ResponseWriter, r *http.Request, c mcpo
 	}
 	if !s.swapAccess(ctx, w, mcpGrantFlow, g.UserID, g.TokenID, tok.ID,
 		func(previous, next string) (bool, error) { return s.mcpOAuth.SwapGrantToken(ctx, g.ID, previous, next) },
-		func() (string, string, bool) {
+		func() (string, bool) {
 			now, err := s.mcpOAuth.GrantByID(ctx, g.ID)
-			return now.UserID, now.TokenID, err == nil && s.mcpOAuth.Live(now) == nil
+			return now.TokenID, err == nil && s.mcpOAuth.Live(now) == nil
 		}) {
 		return "", false
 	}
