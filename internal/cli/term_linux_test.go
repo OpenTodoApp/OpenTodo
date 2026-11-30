@@ -2,19 +2,21 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
-
-	"golang.org/x/sys/unix"
+	"unsafe"
 )
 
 // openPTY opens a pseudo-terminal pair, or skips the test where there is none.
 func openPTY(t *testing.T) (master, tty *os.File) {
 	t.Helper()
-	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR|unix.O_NOCTTY, 0)
+	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
 	if err != nil {
 		t.Skipf("no pseudo-terminal: %v", err)
 	}
@@ -24,18 +26,19 @@ func openPTY(t *testing.T) (master, tty *os.File) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var n int
+	var unlock, n int32
+	var errno syscall.Errno
 	if err := raw.Control(func(fd uintptr) {
-		if err = unix.IoctlSetPointerInt(int(fd), unix.TIOCSPTLCK, 0); err == nil {
-			n, err = unix.IoctlGetInt(int(fd), unix.TIOCGPTN)
+		if _, _, errno = syscall.Syscall(syscall.SYS_IOCTL, fd, syscall.TIOCSPTLCK, uintptr(unsafe.Pointer(&unlock))); errno == 0 {
+			_, _, errno = syscall.Syscall(syscall.SYS_IOCTL, fd, syscall.TIOCGPTN, uintptr(unsafe.Pointer(&n)))
 		}
-	}); err != nil || n < 0 {
+	}); err != nil {
 		t.Fatal(err)
 	}
-	if err != nil {
-		t.Skipf("unlock pseudo-terminal: %v", err)
+	if errno != 0 {
+		t.Skipf("pseudo-terminal: %v", errno)
 	}
-	tty, err = os.OpenFile(fmt.Sprintf("/dev/pts/%d", n), os.O_RDWR|unix.O_NOCTTY, 0)
+	tty, err = os.OpenFile(fmt.Sprintf("/dev/pts/%d", n), os.O_RDWR|syscall.O_NOCTTY, 0)
 	if err != nil {
 		t.Skipf("open pseudo-terminal: %v", err)
 	}
@@ -43,66 +46,93 @@ func openPTY(t *testing.T) (master, tty *os.File) {
 	return master, tty
 }
 
-// TestPasswordPromptOnATerminal types at a real terminal: nothing is echoed,
-// Ctrl-D with nothing typed fails, and the terminal mode is restored.
+// TestPasswordPromptHelper is the ot process of TestPasswordPromptOnATerminal:
+// it reads the password from its terminal and prints what it got on stdout.
+func TestPasswordPromptHelper(t *testing.T) {
+	if os.Getenv("OT_PASSWORD_PROMPT_HELPER") != "1" {
+		t.Skip("run by TestPasswordPromptOnATerminal")
+	}
+	a := &App{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr}
+	a.init()
+	s, err := a.defaultReadPassword("Password: ")
+	fmt.Printf("%q %v\n", s, err)
+	os.Exit(0)
+}
+
+// TestPasswordPromptOnATerminal types at a real terminal, the prompt running in
+// its own process with the terminal as its controlling terminal: nothing is
+// echoed, Ctrl-D with nothing typed is an end of input, Ctrl-D after some
+// characters sends them, Ctrl-C exits 130, and the terminal mode is restored.
 func TestPasswordPromptOnATerminal(t *testing.T) {
-	for _, c := range []struct{ typed, want, err string }{
-		{"hunter2\r", "hunter2", ""},
-		{"\x04", "", "EOF"},
-		{"abc\x04\x04", "abc", ""},
+	for _, c := range []struct {
+		typed string
+		code  int
+		out   string
+	}{
+		{"hunter2\r", 0, `"hunter2" <nil>`},
+		{"\x04", 0, `"" EOF`},
+		{"abc\x04\x04", 0, `"abc" <nil>`},
+		{"hunter\x03", 130, ""},
 	} {
 		master, tty := openPTY(t)
-		before, err := unix.IoctlGetTermios(int(tty.Fd()), unix.TCGETS)
-		if err != nil {
+		before, ok := termios(tty.Fd())
+		if !ok {
+			t.Fatal("not a terminal")
+		}
+		cmd := exec.Command(os.Args[0], "-test.run=^TestPasswordPromptHelper$")
+		cmd.Env = append(os.Environ(), "OT_PASSWORD_PROMPT_HELPER=1")
+		var out bytes.Buffer
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = tty, &out, tty
+		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
+		if err := cmd.Start(); err != nil {
 			t.Fatal(err)
 		}
-		var stderr bytes.Buffer
-		a := &App{Stdin: tty, Stderr: &stderr}
-		a.init()
-		type result struct {
-			s   string
-			err error
-		}
-		done := make(chan result, 1)
-		go func() {
-			s, err := a.defaultReadPassword("Password: ")
-			done <- result{s, err}
-		}()
-		// Wait for raw mode, so the line is not echoed by the terminal itself.
-		for deadline := time.Now().Add(5 * time.Second); ; {
-			now, err := unix.IoctlGetTermios(int(tty.Fd()), unix.TCGETS)
-			if err == nil && now.Lflag&unix.ECHO == 0 {
+		done := make(chan error, 1)
+		go func() { done <- cmd.Wait() }()
+		for deadline := time.Now().Add(30 * time.Second); ; {
+			if now, ok := termios(tty.Fd()); ok && now.Lflag&syscall.ECHO == 0 {
 				break
 			}
 			if time.Now().After(deadline) {
-				t.Fatal("echo never turned off")
+				_ = cmd.Process.Kill()
+				t.Fatalf("%q: echo never turned off", c.typed)
 			}
 			time.Sleep(10 * time.Millisecond)
 		}
 		if _, err := master.WriteString(c.typed); err != nil {
 			t.Fatal(err)
 		}
-		var r result
+		var err error
 		select {
-		case r = <-done:
-		case <-time.After(5 * time.Second):
+		case err = <-done:
+		case <-time.After(30 * time.Second):
+			_ = cmd.Process.Kill()
 			t.Fatalf("%q: the prompt did not return", c.typed)
 		}
-		if r.s != c.want || (r.err == nil) != (c.err == "") || r.err != nil && r.err.Error() != c.err {
-			t.Errorf("%q: got %q, %v; want %q, %s", c.typed, r.s, r.err, c.want, c.err)
-		}
-		after, err := unix.IoctlGetTermios(int(tty.Fd()), unix.TCGETS)
-		if err != nil {
+		code := 0
+		if exit := (*exec.ExitError)(nil); errors.As(err, &exit) {
+			code = exit.ExitCode()
+		} else if err != nil {
 			t.Fatal(err)
 		}
-		if *after != *before {
+		if got := strings.TrimSpace(strings.SplitN(out.String(), "\n", 2)[0]); code != c.code || got != c.out {
+			t.Errorf("%q: exit %d, %q; want exit %d, %q", c.typed, code, got, c.code, c.out)
+		}
+		if after, _ := termios(tty.Fd()); after != before {
 			t.Errorf("%q: terminal mode not restored", c.typed)
 		}
-		_ = master.SetReadDeadline(time.Now().Add(200 * time.Millisecond))
-		echoed := make([]byte, 256)
-		n, _ := master.Read(echoed)
-		if c.want != "" && strings.Contains(string(echoed[:n]), c.want) {
-			t.Errorf("%q: echoed %q", c.typed, echoed[:n])
+		_ = master.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+		var shown []byte
+		buf := make([]byte, 256)
+		for {
+			n, err := master.Read(buf)
+			shown = append(shown, buf[:n]...)
+			if err != nil {
+				break
+			}
+		}
+		if !strings.HasPrefix(string(shown), "Password: \r\n") || strings.Contains(string(shown), "hunt") || strings.Contains(string(shown), "abc") {
+			t.Errorf("%q: the terminal showed %q", c.typed, shown)
 		}
 	}
 }

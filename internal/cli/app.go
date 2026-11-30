@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"sort"
 	"strings"
 	"time"
@@ -537,14 +538,40 @@ func (a *App) defaultReadPassword(prompt string) (string, error) {
 	// Nothing is echoed either way (no echo on a terminal, piped input otherwise),
 	// so end the prompt line ourselves.
 	defer fmt.Fprintln(a.Stderr)
-	if f, ok := a.Stdin.(*os.File); ok && isTerminal(f) {
-		return a.readTerminalPassword(f)
+	f, ok := a.Stdin.(*os.File)
+	if ok && isTerminal(f) {
+		if restore, err := disableEcho(f); err == nil {
+			defer restore()
+			defer a.restoreOnInterrupt(restore)()
+		}
 	}
 	line, err := a.in.ReadString('\n')
 	if err != nil && (err != io.EOF || line == "") {
 		return "", err
 	}
 	return strings.TrimRight(line, "\r\n"), nil
+}
+
+// restoreOnInterrupt makes Ctrl-C restore the terminal, end the prompt line and
+// exit 130 (the status of a process killed by SIGINT) until the returned stop is
+// called; without it, ot would die with echo still off.
+func (a *App) restoreOnInterrupt(restore func()) (stop func()) {
+	interrupt := make(chan os.Signal, 1)
+	signal.Notify(interrupt, os.Interrupt)
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-interrupt:
+			restore()
+			fmt.Fprintln(a.Stderr)
+			os.Exit(130)
+		case <-done:
+		}
+	}()
+	return func() {
+		signal.Stop(interrupt)
+		close(done)
+	}
 }
 
 // sortedNames returns project names for error messages.
