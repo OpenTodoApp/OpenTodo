@@ -43,7 +43,7 @@ type ManagedCalendar struct {
 // One sync cycle creates several in the same millisecond, so the name breaks the
 // tie before the random id and the order is the same on every server.
 func (s *Store) Managed(ctx context.Context, userID string) ([]Subscription, error) {
-	return store.AppendRows(ctx, s.db, []Subscription{}, scanSubInto,
+	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
 		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ?`+kindFilter("", false, true)+` ORDER BY created_at, name, id`, userID)
 }
 

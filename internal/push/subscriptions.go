@@ -271,7 +271,7 @@ func (s *Service) Delete(ctx context.Context, userID, id string) error {
 
 // ListByUser returns every subscription of a user.
 func (s *Service) ListByUser(ctx context.Context, userID string) ([]*Subscription, error) {
-	return store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, sub **Subscription) (err error) { *sub, err = scanSub(rows); return err },
+	return store.AppendRows(ctx, s.db, nil, scanSub,
 		`SELECT `+subColumns+` FROM push_subscriptions WHERE user_id=? ORDER BY created_at`, userID)
 }
 

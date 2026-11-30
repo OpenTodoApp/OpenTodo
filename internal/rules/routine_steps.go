@@ -1,7 +1,6 @@
 package rules
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -357,7 +356,10 @@ func (st *runState) assigneeMembers() ([]filter.Member, error) {
 			WHERE m.project_id = ?`
 		args = []any{st.w.project}
 	}
-	return store.AppendRows(st.ctx, st.e.db, nil, func(rows *sql.Rows, m *filter.Member) error { return rows.Scan(&m.UserID, &m.Name, &m.Email) }, q, args...)
+	return store.AppendRows(st.ctx, st.e.db, nil, func(row store.Scanner) (m filter.Member, err error) {
+		err = row.Scan(&m.UserID, &m.Name, &m.Email)
+		return m, err
+	}, q, args...)
 }
 
 // clientID derives a create tool's client_request_id from the run, the step

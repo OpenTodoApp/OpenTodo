@@ -161,8 +161,9 @@ func (s *Service) releaseHeld(ctx context.Context) error {
 		last                                       int64
 		enabled                                    bool
 	}
-	due, err := store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, h *heldRow) error {
-		return rows.Scan(&h.webhook, &h.note, &h.user, &h.event, &h.fields, &h.origin, &h.last, &h.enabled)
+	due, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (h heldRow, err error) {
+		err = row.Scan(&h.webhook, &h.note, &h.user, &h.event, &h.fields, &h.origin, &h.last, &h.enabled)
+		return h, err
 	}, `SELECT h.webhook_id, h.note_id, h.user_id, h.event, h.fields, h.origin, h.last_at, w.enabled
 		FROM webhook_note_holds h JOIN webhooks w ON w.id = h.webhook_id WHERE h.release_at <= ? ORDER BY h.release_at LIMIT 100`, now)
 	if err != nil {

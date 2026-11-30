@@ -346,7 +346,7 @@ func (a *Apple) DeviceForCaller(ctx context.Context, uid, deviceID string) (*App
 // Devices lists the user's registrations whose session is live (the ones a
 // wake may go to).
 func (a *Apple) Devices(ctx context.Context, uid string) ([]*AppleDevice, error) {
-	return store.AppendRows(ctx, a.db, nil, func(rows *sql.Rows, d **AppleDevice) (err error) { *d, err = scanApple(rows); return err },
+	return store.AppendRows(ctx, a.db, nil, scanApple,
 		`SELECT `+appleColumns+` FROM apple_devices WHERE user_id = ?`+liveSession+` ORDER BY created_at, id`, uid, a.now().UnixMilli())
 }
 

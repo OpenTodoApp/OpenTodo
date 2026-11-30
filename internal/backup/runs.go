@@ -58,17 +58,18 @@ func (s *Service) finishRun(ctx context.Context, r *Run) error {
 
 // History returns the most recent runs, newest first.
 func (s *Service) History(ctx context.Context, limit int) ([]Run, error) {
-	return store.AppendRows(ctx, s.db, []Run{}, func(rows *sql.Rows, r *Run) error {
+	return store.AppendRows(ctx, s.db, []Run{}, func(row store.Scanner) (Run, error) {
+		var r Run
 		var fin sql.NullInt64
-		if err := rows.Scan(&r.ID, &r.Kind, &r.StartedAt, &fin, &r.Status, &r.Bytes, &r.Destination, &r.ArchiveName, &r.Error); err != nil {
-			return err
+		if err := row.Scan(&r.ID, &r.Kind, &r.StartedAt, &fin, &r.Status, &r.Bytes, &r.Destination, &r.ArchiveName, &r.Error); err != nil {
+			return r, err
 		}
 		if fin.Valid {
 			f := fin.Int64
 			d := f - r.StartedAt
 			r.FinishedAt, r.DurationMs = &f, &d
 		}
-		return nil
+		return r, nil
 	}, `SELECT id, kind, started_at, finished_at, status, bytes, destination, archive_name, error
 		FROM backup_runs ORDER BY started_at DESC, rowid DESC LIMIT ?`, limit)
 }

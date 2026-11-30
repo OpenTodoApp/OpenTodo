@@ -65,22 +65,7 @@ func (r *Recorder) List(ctx context.Context, f Filter) ([]Entry, int64, error) {
 	}
 	where, args := f.where()
 	args = append(args, f.Limit+1)
-	out, err := store.AppendRows(ctx, r.db, []Entry{}, func(rows *sql.Rows, e *Entry) error {
-		var details string
-		var actorEmail, targetEmail sql.NullString
-		if err := rows.Scan(&e.ID, &e.TS, &e.Name, &e.Outcome, &e.ActorID, &actorEmail, &e.TargetID, &targetEmail,
-			&e.IP, &e.UserAgent, &details, &e.Hash); err != nil {
-			return err
-		}
-		e.Details = map[string]string{}
-		_ = json.Unmarshal([]byte(details), &e.Details)
-		// Prefer the live account email; fall back to the snapshot taken when the
-		// event was recorded, so history stays readable after an account is gone.
-		snapshot := e.Details["email"]
-		e.ActorEmail = pick(actorEmail, e.ActorID, snapshot)
-		e.TargetEmail = pick(targetEmail, e.TargetID, snapshot)
-		return nil
-	}, `SELECT e.id, e.ts, e.name, e.outcome, e.actor_id, a.email, e.target_id, t.email,
+	out, err := store.AppendRows(ctx, r.db, []Entry{}, scanEntry, `SELECT e.id, e.ts, e.name, e.outcome, e.actor_id, a.email, e.target_id, t.email,
 			e.ip, e.user_agent, e.details, e.hash
 		FROM audit_events e
 		LEFT JOIN users a ON a.id = e.actor_id
@@ -95,6 +80,24 @@ func (r *Recorder) List(ctx context.Context, f Filter) ([]Entry, int64, error) {
 		next = out[len(out)-1].ID
 	}
 	return out, next, nil
+}
+
+func scanEntry(row store.Scanner) (Entry, error) {
+	var e Entry
+	var details string
+	var actorEmail, targetEmail sql.NullString
+	if err := row.Scan(&e.ID, &e.TS, &e.Name, &e.Outcome, &e.ActorID, &actorEmail, &e.TargetID, &targetEmail,
+		&e.IP, &e.UserAgent, &details, &e.Hash); err != nil {
+		return e, err
+	}
+	e.Details = map[string]string{}
+	_ = json.Unmarshal([]byte(details), &e.Details)
+	// Prefer the live account email; fall back to the snapshot taken when the
+	// event was recorded, so history stays readable after an account is gone.
+	snapshot := e.Details["email"]
+	e.ActorEmail = pick(actorEmail, e.ActorID, snapshot)
+	e.TargetEmail = pick(targetEmail, e.TargetID, snapshot)
+	return e, nil
 }
 
 // Activity returns userID's own access events (sign-ins, sign-outs, credentials,

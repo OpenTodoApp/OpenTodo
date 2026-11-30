@@ -184,14 +184,17 @@ func (s *Store) Enqueue(ctx context.Context, events []Event) error {
 // Take returns up to limit queued events, oldest first (so one user's events
 // keep the order of their batches).
 func (s *Store) Take(ctx context.Context, limit int) ([]Event, error) {
-	return store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, e *Event) error {
-		if err := rows.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject); err != nil {
-			return err
-		}
-		e.TaskID, e.NoteID = splitSubject(e.TaskID)
-		return nil
-	}, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project
+	return store.AppendRows(ctx, s.db, nil, scanEvent, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project
 		FROM rule_events WHERE kind != ? OR created_at <= ? ORDER BY id LIMIT ?`, ruleval.NoteEdited, s.now().Add(-NoteEditQuiet).UnixMilli(), limit)
+}
+
+func scanEvent(row store.Scanner) (Event, error) {
+	var e Event
+	if err := row.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject); err != nil {
+		return e, err
+	}
+	e.TaskID, e.NoteID = splitSubject(e.TaskID)
+	return e, nil
 }
 
 // Done removes a processed event.
@@ -284,12 +287,13 @@ func (s *Store) runs(ctx context.Context, query string, args ...any) ([]Run, err
 	return store.AppendRows(ctx, s.db, []Run{}, scanRun, query, args...)
 }
 
-func scanRun(rows *sql.Rows, r *Run) error {
+func scanRun(row store.Scanner) (Run, error) {
+	var r Run
 	var changes, blocks string
 	var undone sql.NullInt64
-	if err := rows.Scan(&r.ID, &r.RuleID, &r.OccurrenceKey, &r.TaskID, &r.At, &r.Outcome, &r.Reason, &changes, &r.Depth,
+	if err := row.Scan(&r.ID, &r.RuleID, &r.OccurrenceKey, &r.TaskID, &r.At, &r.Outcome, &r.Reason, &changes, &r.Depth,
 		&r.RunID, &r.Source, &r.RunAs, &r.Test, &r.StepsCount, &r.Writes, &r.DurationMs, &undone, &r.FailedStep, &r.Tokens, &r.AIAuto, &r.DeviceID, &r.ProjectID, &blocks); err != nil {
-		return err
+		return r, err
 	}
 	r.Changes = json.RawMessage(changes)
 	r.TaskID, r.NoteID = splitSubject(r.TaskID)
@@ -297,7 +301,7 @@ func scanRun(rows *sql.Rows, r *Run) error {
 	if undone.Valid {
 		r.UndoneAt = &undone.Int64
 	}
-	return nil
+	return r, nil
 }
 
 // Runs lists a rule's runs, newest first.

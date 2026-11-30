@@ -476,7 +476,7 @@ type AIUsageDay struct {
 // AIUsage lists a routine's tokens of the last 7 UTC days, oldest first.
 func (s *Store) AIUsage(ctx context.Context, uid, ruleID string) ([]AIUsageDay, error) {
 	from := s.now().UTC().AddDate(0, 0, -6).Format(time.DateOnly)
-	return store.AppendRows(ctx, s.db, []AIUsageDay{}, func(rows *sql.Rows, d *AIUsageDay) error { return rows.Scan(&d.Day, &d.Tokens) },
+	return store.AppendRows(ctx, s.db, []AIUsageDay{}, func(row store.Scanner) (d AIUsageDay, err error) { err = row.Scan(&d.Day, &d.Tokens); return d, err },
 		`SELECT day, tokens FROM rule_ai_usage WHERE rule_id = ? AND user_id = ? AND day >= ? ORDER BY day`, ruleID, uid, from)
 }
 

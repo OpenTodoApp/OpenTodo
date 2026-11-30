@@ -263,9 +263,10 @@ type thingsTask struct {
 }
 
 func (t *thingsReader) readTasks() ([]thingsTask, error) {
-	return store.AppendRows(t.ctx, t.db, nil, func(rows *sql.Rows, k *thingsTask) error {
-		return rows.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
+	return store.AppendRows(t.ctx, t.db, nil, func(row store.Scanner) (k thingsTask, err error) {
+		err = row.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
 			&k.startDate, &k.deadline, &k.reminder, &k.created, &k.stopped, &k.area, &k.project, &k.heading, &k.rule)
+		return k, err
 	}, `SELECT uuid, COALESCE(title, ''), COALESCE(notes, ''), type, status, trashed,
 		start, COALESCE(startBucket, 0), startDate, deadline, reminderTime, creationDate, stopDate,
 		COALESCE(area, ''), COALESCE(project, ''), COALESCE(heading, ''), rt1_recurrenceRule

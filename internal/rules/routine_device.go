@@ -154,10 +154,10 @@ type waitingRun struct {
 
 // waiting lists a user's waiting runs (one per routine, D9).
 func (s *Store) waiting(ctx context.Context, uid string) ([]waitingRun, error) {
-	return store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, w *waitingRun) error {
-		return rows.Scan(&w.runID, &w.ruleID, &w.device, &w.session, &w.rev)
-	},
-		`SELECT run_id, rule_id, device_id, device_session, device_rev FROM rule_runs WHERE user_id = ? AND outcome = ? ORDER BY at, id`, uid, OutcomeWaiting)
+	return store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (w waitingRun, err error) {
+		err = row.Scan(&w.runID, &w.ruleID, &w.device, &w.session, &w.rev)
+		return w, err
+	}, `SELECT run_id, rule_id, device_id, device_session, device_rev FROM rule_runs WHERE user_id = ? AND outcome = ? ORDER BY at, id`, uid, OutcomeWaiting)
 }
 
 // waitingOne reads one waiting run of the user, or sql.ErrNoRows.
@@ -207,8 +207,10 @@ func (e *Engine) missWaiting(ctx context.Context) error {
 	defer e.work.Unlock()
 	cutoff := e.now().Add(-WaitLimit).UnixMilli()
 	type missed struct{ uid, runID, ruleID string }
-	list, err := store.AppendRows(ctx, e.db, nil, func(rows *sql.Rows, m *missed) error { return rows.Scan(&m.uid, &m.runID, &m.ruleID) },
-		`SELECT user_id, run_id, rule_id FROM rule_runs WHERE outcome = ? AND at <= ?`, OutcomeWaiting, cutoff)
+	list, err := store.AppendRows(ctx, e.db, nil, func(row store.Scanner) (m missed, err error) {
+		err = row.Scan(&m.uid, &m.runID, &m.ruleID)
+		return m, err
+	}, `SELECT user_id, run_id, rule_id FROM rule_runs WHERE outcome = ? AND at <= ?`, OutcomeWaiting, cutoff)
 	if err != nil {
 		return err
 	}

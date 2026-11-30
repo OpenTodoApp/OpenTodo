@@ -203,7 +203,7 @@ func scanProposal(sc interface{ Scan(...any) error }) (Proposal, error) {
 
 // Proposals lists a user's waiting proposals, newest first.
 func (s *Store) Proposals(ctx context.Context, uid string) ([]Proposal, error) {
-	return store.AppendRows(ctx, s.db, []Proposal{}, func(rows *sql.Rows, p *Proposal) (err error) { *p, err = scanProposal(rows); return err },
+	return store.AppendRows(ctx, s.db, []Proposal{}, scanProposal,
 		`SELECT `+proposalColumns+` FROM routine_proposals WHERE user_id = ? AND state = 'waiting' AND expires_at > ?
 		ORDER BY created_at DESC LIMIT 100`, uid, s.now().UnixMilli())
 }

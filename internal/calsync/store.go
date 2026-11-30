@@ -32,7 +32,7 @@ const connColumns = `id, user_id, provider, name, server_url, username, principa
 	(SELECT assistants FROM calsync_event_edit WHERE connection_id = calsync_connections.id),
 	COALESCE((SELECT json_group_array(address) FROM calsync_account_addresses WHERE connection_id = calsync_connections.id), '[]')`
 
-func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
+func scanConn(row interface{ Scan(...any) error }) (Connection, error) {
 	var c Connection
 	var cals, reads, run, scope, addrs string
 	var dateOnly, enabled int
@@ -40,7 +40,7 @@ func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
 	if err := row.Scan(&c.ID, &c.UserID, &c.Provider, &c.Name, &c.ServerURL, &c.Username, &c.PrincipalURL, &c.HomeURL, &cals, &c.TargetURL, &reads,
 		&dateOnly, &c.SyncToken, &c.CTag, &enabled, &c.NextSyncAt, &c.BackoffSeconds, &lastSync, &lastSuccess, &c.LastError,
 		&lastErrAt, &c.StoppedReason, &run, &c.CreatedAt, &c.UpdatedAt, &scope, &edits, &addrs); err != nil {
-		return nil, err
+		return Connection{}, err
 	}
 	c.EditEvents, c.AssistantEdits = edits.Valid, edits.Valid && edits.Int64 == 1
 	_ = json.Unmarshal([]byte(addrs), &c.Addresses)
@@ -59,7 +59,7 @@ func scanConn(row interface{ Scan(...any) error }) (*Connection, error) {
 	if run != "" && run != "{}" && json.Unmarshal([]byte(run), &r) == nil {
 		c.LastRun = &r
 	}
-	return &c, nil
+	return c, nil
 }
 
 func nullInt(v sql.NullInt64) *int64 {
@@ -75,14 +75,7 @@ func jsonText(v any) string {
 }
 
 func (s *Store) many(ctx context.Context, q string, args ...any) ([]Connection, error) {
-	return store.AppendRows(ctx, s.db, []Connection{}, func(rows *sql.Rows, c *Connection) error {
-		x, err := scanConn(rows)
-		if err != nil {
-			return err
-		}
-		*c = *x
-		return nil
-	}, q, args...)
+	return store.AppendRows(ctx, s.db, []Connection{}, scanConn, q, args...)
 }
 
 // List returns the user's connections in creation order.
@@ -96,7 +89,10 @@ func (s *Store) Get(ctx context.Context, userID, id string) (*Connection, error)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return c, err
+	if err != nil {
+		return nil, err
+	}
+	return &c, nil
 }
 
 // ByID loads a connection for the worker.
@@ -105,7 +101,10 @@ func (s *Store) ByID(ctx context.Context, id string) (*Connection, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return c, err
+	if err != nil {
+		return nil, err
+	}
+	return &c, nil
 }
 
 // IDs returns the ids of every connection (the secrets sweep).

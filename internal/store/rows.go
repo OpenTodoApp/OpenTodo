@@ -10,25 +10,38 @@ type Querier interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }
 
-// AppendRows runs query on q, scans each row into a new T and appends it to
-// dst. dst decides what no rows returns: nil stays nil (JSON null), []T{}
-// stays empty (JSON []). The rows are closed before it returns, so the caller
-// can query again on the same connection or transaction.
-func AppendRows[T any](ctx context.Context, q Querier, dst []T, scan func(*sql.Rows, *T) error, query string, args ...any) ([]T, error) {
+// Scanner is one row, a *sql.Row or a *sql.Rows. It is an alias, so a
+// scanX(interface{ Scan(...any) error }) (X, error) func is a scan for
+// AppendRows as it is.
+type Scanner = interface{ Scan(dest ...any) error }
+
+// AppendRows runs query on q, scans each row with scan and appends it to dst.
+// dst decides what no rows returns: nil stays nil (JSON null), []T{} stays
+// empty (JSON []). Any error, the query's, a scan's or the iteration's,
+// returns nil. The rows are closed before it returns, so the caller can query
+// again on the same connection or transaction.
+func AppendRows[T any](ctx context.Context, q Querier, dst []T, scan func(Scanner) (T, error), query string, args ...any) ([]T, error) {
 	rows, err := q.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var v T
-		if err := scan(rows, &v); err != nil {
+		v, err := scan(rows)
+		if err != nil {
 			return nil, err
 		}
 		dst = append(dst, v)
 	}
-	return dst, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return dst, nil
 }
 
-// ScanString is the scan of a one-column text row, such as a list of ids.
-func ScanString(rows *sql.Rows, s *string) error { return rows.Scan(s) }
+// ScanString scans a one-column text row, such as a list of ids.
+func ScanString(row Scanner) (string, error) {
+	var s string
+	err := row.Scan(&s)
+	return s, err
+}

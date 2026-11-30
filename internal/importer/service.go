@@ -111,7 +111,7 @@ func (s *Service) Wait() { s.wg.Wait() }
 
 func (s *Service) failInterrupted(ctx context.Context) error {
 	type stale struct{ id, errs string }
-	list, err := store.AppendRows(ctx, s.db, nil, func(rows *sql.Rows, st *stale) error { return rows.Scan(&st.id, &st.errs) },
+	list, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (st stale, err error) { err = row.Scan(&st.id, &st.errs); return st, err },
 		`SELECT id, errors_json FROM import_jobs WHERE status = ?`, StatusRunning)
 	if err != nil {
 		return err
@@ -562,17 +562,13 @@ func (s *Service) writeBatch(ctx context.Context, uid string, job *Job, batch []
 
 // Jobs lists the user's most recent jobs, newest first.
 func (s *Service) Jobs(ctx context.Context, uid string) ([]Job, error) {
-	return store.AppendRows(ctx, s.db, []Job{}, func(rows *sql.Rows, j *Job) error {
-		x, err := scanJob(rows)
-		if err != nil {
-			return err
-		}
+	return store.AppendRows(ctx, s.db, []Job{}, func(row store.Scanner) (Job, error) {
+		j, err := scanJob(row)
 		// The list stays light; the full error list is on the job itself.
-		if len(x.Errors) > 20 {
-			x.Errors = x.Errors[:20]
+		if len(j.Errors) > 20 {
+			j.Errors = j.Errors[:20]
 		}
-		*j = *x
-		return nil
+		return j, err
 	}, `SELECT id,profile,status,options_json,totals_json,errors_json,created_at,finished_at,undone_at
 		FROM import_jobs WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50`, uid)
 }
@@ -585,17 +581,18 @@ func (s *Service) Job(ctx context.Context, uid, id string) (*Job, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return j, err
+	if err != nil {
+		return nil, err
+	}
+	return &j, nil
 }
 
-type scanner interface{ Scan(...any) error }
-
-func scanJob(sc scanner) (*Job, error) {
+func scanJob(sc store.Scanner) (Job, error) {
 	var j Job
 	var opts, totals, errs string
 	var finished, undone sql.NullInt64
 	if err := sc.Scan(&j.ID, &j.Format, &j.Status, &opts, &totals, &errs, &j.CreatedAt, &finished, &undone); err != nil {
-		return nil, err
+		return Job{}, err
 	}
 	_ = json.Unmarshal([]byte(opts), &j.Options)
 	_ = json.Unmarshal([]byte(totals), &j.Totals)
@@ -608,7 +605,7 @@ func scanJob(sc scanner) (*Job, error) {
 	if undone.Valid {
 		j.UndoneAt = &undone.Int64
 	}
-	return &j, nil
+	return j, nil
 }
 
 // Undo tombstones every entity the job created (projects, tasks, labels,
@@ -736,8 +733,8 @@ func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
 	if _, err := s.Job(ctx, uid, id); err != nil {
 		return nil, err
 	}
-	return store.AppendRows(ctx, s.db, []Item{}, func(rows *sql.Rows, it *Item) error {
-		return rows.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action)
-	},
-		`SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
+	return store.AppendRows(ctx, s.db, []Item{}, func(row store.Scanner) (it Item, err error) {
+		err = row.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action)
+		return it, err
+	}, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
 }

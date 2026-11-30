@@ -178,7 +178,7 @@ func (r *Registry) Get(ctx context.Context, name string) (Record, error) {
 
 // List returns every tenant, tombstones included, by name.
 func (r *Registry) List(ctx context.Context) ([]Record, error) {
-	return store.AppendRows(ctx, r.db, []Record{}, func(rows *sql.Rows, rec *Record) (err error) { *rec, err = scanRecord(rows); return err },
+	return store.AppendRows(ctx, r.db, []Record{}, scanRecord,
 		`SELECT `+recordColumns+` FROM tenants ORDER BY name`)
 }
 

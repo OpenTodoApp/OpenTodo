@@ -122,13 +122,14 @@ func (s *Store) RunByID(ctx context.Context, userID, runID string) (Run, error) 
 }
 
 func (s *Store) stepRecords(ctx context.Context, runID string) ([]StepRecord, error) {
-	return store.AppendRows(ctx, s.db, []StepRecord{}, func(rows *sql.Rows, st *StepRecord) error {
+	return store.AppendRows(ctx, s.db, []StepRecord{}, func(row store.Scanner) (StepRecord, error) {
+		var st StepRecord
 		var idsJSON string
-		if err := rows.Scan(&st.Idx, &st.StepID, &st.Kind, &st.Status, &st.DurationMs, &st.Items, &st.OutType, &idsJSON, &st.Error, &st.Tokens); err != nil {
-			return err
+		if err := row.Scan(&st.Idx, &st.StepID, &st.Kind, &st.Status, &st.DurationMs, &st.Items, &st.OutType, &idsJSON, &st.Error, &st.Tokens); err != nil {
+			return st, err
 		}
 		_ = json.Unmarshal([]byte(idsJSON), &st.IDs)
-		return nil
+		return st, nil
 	}, `SELECT idx, step_id, kind, status, duration_ms, items, out_type, ids_json, error, tokens FROM rule_step_runs WHERE run_id = ? ORDER BY idx`, runID)
 }
 

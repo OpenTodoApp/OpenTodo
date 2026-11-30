@@ -342,25 +342,28 @@ func (s *Service) Deliveries(ctx context.Context, userID, channelID string) ([]D
 	if _, err := s.Get(ctx, userID, channelID); err != nil {
 		return nil, err
 	}
-	return store.AppendRows(ctx, s.db, []Delivery{}, func(rows *sql.Rows, d *Delivery) error {
-		var next, delivered sql.NullInt64
-		var code sql.NullInt64
-		if err := rows.Scan(&d.ID, &d.Event, &d.Status, &d.Attempts, &next, &code, &d.LastError, &d.CreatedAt, &delivered); err != nil {
-			return err
-		}
-		if next.Valid {
-			d.NextAttemptAt = &next.Int64
-		}
-		if delivered.Valid {
-			d.DeliveredAt = &delivered.Int64
-		}
-		if code.Valid {
-			c := int(code.Int64)
-			d.LastStatusCode = &c
-		}
-		return nil
-	}, `SELECT id, event, status, attempts, next_attempt_at, last_status_code, COALESCE(last_error,''), created_at, delivered_at
+	return store.AppendRows(ctx, s.db, []Delivery{}, scanDelivery, `SELECT id, event, status, attempts, next_attempt_at, last_status_code, COALESCE(last_error,''), created_at, delivered_at
 		FROM notification_deliveries WHERE channel_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?`, channelID, LogLimit)
+}
+
+func scanDelivery(row store.Scanner) (Delivery, error) {
+	var d Delivery
+	var next, delivered sql.NullInt64
+	var code sql.NullInt64
+	if err := row.Scan(&d.ID, &d.Event, &d.Status, &d.Attempts, &next, &code, &d.LastError, &d.CreatedAt, &delivered); err != nil {
+		return d, err
+	}
+	if next.Valid {
+		d.NextAttemptAt = &next.Int64
+	}
+	if delivered.Valid {
+		d.DeliveredAt = &delivered.Int64
+	}
+	if code.Valid {
+		c := int(code.Int64)
+		d.LastStatusCode = &c
+	}
+	return d, nil
 }
 
 // TestResult is the outcome of Send test.

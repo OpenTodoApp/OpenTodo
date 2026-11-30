@@ -121,7 +121,7 @@ func (st *Store) Disable(ctx context.Context, userID string) (bool, error) {
 
 // Enabled lists every enabled row.
 func (st *Store) Enabled(ctx context.Context) ([]Settings, error) {
-	return store.AppendRows(ctx, st.db, nil, func(rows *sql.Rows, s *Settings) (err error) { *s, err = scan(rows); return err },
+	return store.AppendRows(ctx, st.db, nil, scan,
 		`SELECT `+columns+` FROM email_digests WHERE enabled = 1 ORDER BY user_id`)
 }
 

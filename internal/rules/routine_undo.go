@@ -2,7 +2,6 @@ package rules
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -44,11 +43,12 @@ type fieldOp struct {
 
 // fieldOps reads every op of one field, in arrival order.
 func (e *Engine) fieldOps(ctx context.Context, entity, id, field string) ([]fieldOp, error) {
-	return store.AppendRows(ctx, e.db, nil, func(rows *sql.Rows, o *fieldOp) error {
+	return store.AppendRows(ctx, e.db, nil, func(row store.Scanner) (fieldOp, error) {
+		var o fieldOp
 		var v string
-		err := rows.Scan(&o.opID, &v, &o.ts, &o.device)
+		err := row.Scan(&o.opID, &v, &o.ts, &o.device)
 		o.value = json.RawMessage(v)
-		return err
+		return o, err
 	}, `SELECT op_id, value, ts, device FROM ops WHERE entity = ? AND entity_id = ? AND field = ? ORDER BY seq`, entity, id, field)
 }
 
