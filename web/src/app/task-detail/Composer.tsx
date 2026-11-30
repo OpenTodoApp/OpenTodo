@@ -19,6 +19,8 @@ import { t } from '../../lib/i18n'
 import { composing } from '../../lib/composeKey'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { FormattingToggle, useFormattingToggle } from '../FormattingToggle'
+import { useAction } from '../../lib/useAction'
+import { reportActionError } from '../actionError'
 
 const MAX_LINES = 10
 const LINE_PX = 20
@@ -68,7 +70,7 @@ export interface ComposerProps {
   /** People, then workspace groups, to mention (group-mentions D4). */
   members: MentionTarget[]
   me: string | null
-  /** Resolves false (or rejects inside) when the comment was not stored; the text is then kept. */
+  /** Resolves false when the comment was not stored; the text is then kept. A rejection keeps it too, and shows as a toast. */
   onSubmit: (body: string, mentions: string[], files: File[], extras: ComposedExtras) => Promise<unknown>
   /** The task, for images embedded in a new comment (the main composer only). */
   taskId?: string
@@ -102,7 +104,8 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   const [caret, setCaret] = useState(initial.length)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState(false)
-  const [busy, setBusy] = useState(false)
+  // The composer has no error line of its own: a rejected send shows as a toast.
+  const { busy, act } = useAction({ onError: reportActionError, describe: () => null })
   const area = useRef<HTMLTextAreaElement | null>(null)
   // Focus goes to the editor once it is there, else to the plain field.
   useImperativeHandle(ref, () => ({
@@ -179,10 +182,8 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   async function submit() {
     const text = bodyRef.current
     if ((!text.trim() && files.length === 0) || busy) return
-    setBusy(true)
     const mentions = richMentions.current ?? mentionsInBody(text, picked)
-    const ok = await onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })
-    setBusy(false)
+    const ok = await act(() => onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })).catch(() => false)
     if (ok !== false && !onCancel) {
       setBody('')
       setPicked(new Map())
