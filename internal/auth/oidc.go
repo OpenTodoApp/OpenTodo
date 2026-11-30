@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -284,20 +285,11 @@ func (s *Service) ConfirmLinkedIdentity(ctx context.Context, userID string, id E
 
 // ListIdentities returns the identities linked to an account.
 func (s *Service) ListIdentities(ctx context.Context, userID string) ([]Identity, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,issuer,email,created_at,last_login_at FROM identities WHERE user_id = ? ORDER BY created_at", userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Identity{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []Identity{}, func(row store.Scanner) (Identity, error) {
 		var i Identity
-		if err := rows.Scan(&i.ID, &i.Issuer, &i.Email, &i.CreatedAt, &i.LastLoginAt); err != nil {
-			return nil, err
-		}
-		out = append(out, i)
-	}
-	return out, rows.Err()
+		err := row.Scan(&i.ID, &i.Issuer, &i.Email, &i.CreatedAt, &i.LastLoginAt)
+		return i, err
+	}, "SELECT id,issuer,email,created_at,last_login_at FROM identities WHERE user_id = ? ORDER BY created_at", userID)
 }
 
 // UnlinkIdentity removes one of the account's identities unless that would
