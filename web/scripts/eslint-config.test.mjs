@@ -179,6 +179,31 @@ export function A({ on }: { on: boolean }) {
       expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
     })
 
+    it('sees through `as const`, `satisfies` and a non-null `!`', async () => {
+      const asConst = `const SMALL = 'ui-btn ui-btn--sm' as const
+export function A() { return <button type="button" className={SMALL}>Go</button> }`
+      const satisfies = `const SMALL = 'ui-btn ui-btn--sm' satisfies string
+export function A() { return <button type="button" className={SMALL}>Go</button> }`
+      const nonNull = `const SMALL: string | undefined = 'ui-btn ui-btn--sm'
+export function A() { return <button type="button" className={SMALL!}>Go</button> }`
+      for (const code of [asConst, satisfies, nonNull]) expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2'])
+    })
+
+    it('refuses the classes in a clsx call, as an argument or as an object key', async () => {
+      const code = `import clsx from 'clsx'
+export function A({ on }: { on: boolean }) {
+  return <><button type="button" className={clsx('ui-btn ui-btn--ghost', on && 'text-accent')}>Go</button><button type="button" className={clsx({ 'ui-btn ui-btn--primary': on, underline: !on })}>Go</button><a className={clsx({ ['ui-btn ui-btn--sm']: on })} href="/">Go</a></>
+}`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('leaves out the end-to-end encryption screens until their own change', async () => {
+      const code = `export function A() { return <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button> }`
+      expect(await lint(code, 'src/app/UnlockScreen.tsx')).toEqual([])
+      expect(await lint(code, 'src/app/encryptionShared.tsx')).toEqual([])
+      expect(await lint(code, 'src/app/OtherScreen.tsx')).toEqual(['kit/no-raw-button-class: 2'])
+    })
+
     it('accepts other classes, a constant without them, the kit itself and the phone UI', async () => {
       const screen = `const ROW = 'flex items-center'
 export function A({ cls }: { cls: string }) {

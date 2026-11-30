@@ -8,8 +8,10 @@ const KIT = { a: '<LinkButton>', button: '<Button> or <IconButton>' }
 const RAW = /(^|\s)ui-btn(\s|--|$)/
 
 // Every string a className expression can produce: literals, template parts, both
-// arms of a condition, the parts of a concatenation or a call's arguments, and a
-// constant of the same file that holds one (`const SMALL = 'ui-btn …'`).
+// arms of a condition, the parts of a concatenation, a call's arguments and the keys of
+// an object among them (`clsx({ 'ui-btn …': on })`), through `as`, `satisfies` and `!`,
+// and a constant of the same file that holds one (`const SMALL = 'ui-btn …'`). Out of
+// scope: members, `let`, what a helper function returns, `.join` and imported constants.
 function strings(node, resolve, out = [], seen = new Set()) {
   if (!node || seen.has(node)) return out
   seen.add(node)
@@ -22,6 +24,8 @@ function strings(node, resolve, out = [], seen = new Set()) {
     case 'LogicalExpression': case 'BinaryExpression': next(node.left); next(node.right); break
     case 'CallExpression': node.arguments.forEach(next); break
     case 'ArrayExpression': node.elements.forEach(next); break
+    case 'ObjectExpression': node.properties.forEach((p) => { if (p.type === 'Property') next(p.computed ? p.key : p.key.type === 'Identifier' ? null : p.key) }); break
+    case 'TSAsExpression': case 'TSSatisfiesExpression': case 'TSNonNullExpression': next(node.expression); break
     case 'Identifier': next(resolve(node)); break
   }
   return out
