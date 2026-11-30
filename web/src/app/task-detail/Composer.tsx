@@ -181,10 +181,11 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   const canSend = !!body.trim() || files.length > 0
   async function submit() {
     const text = bodyRef.current
-    if ((!text.trim() && files.length === 0) || busy) return
+    if (!text.trim() && files.length === 0) return
     const mentions = richMentions.current ?? mentionsInBody(text, picked)
-    const ok = await act(() => onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })).catch(() => false)
-    if (ok !== false && !onCancel) {
+    // Sent unless onSubmit resolves false; a send while one is in flight is ignored (undefined).
+    const ok = await act(async () => (await onSubmit(text, mentions, files, { id: commentId.current, embeds: embeds.current })) !== false).catch(() => false)
+    if (ok && !onCancel) {
       setBody('')
       setPicked(new Map())
       setFiles([])

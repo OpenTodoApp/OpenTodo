@@ -61,12 +61,50 @@ describe('useAction', () => {
     expect(action().error).toBeNull()
   })
 
-  it('holdOnSuccess stays busy after a success and ends on a failure', async () => {
+  it('ignores a call in the same tick as a running one, and resolves it undefined', async () => {
+    const action = await mount()
+    let runs = 0
+    let finish: () => void = () => {}
+    const fn = () => { runs++; return new Promise<number>((r) => { finish = () => r(1) }) }
+    let first!: Promise<number | undefined>
+    let second!: Promise<number | undefined>
+    await act(async () => {
+      first = action().act(fn)
+      second = action().act(fn)
+    })
+    expect(runs).toBe(1)
+    expect(await second).toBeUndefined()
+    await act(async () => { finish() })
+    expect(await first).toBe(1)
+    // Done: the next call runs.
+    await act(async () => { await action().run(async () => { runs++ }) })
+    expect(runs).toBe(2)
+  })
+
+  it('concurrent lets calls overlap', async () => {
+    const action = await mount({ concurrent: true })
+    let runs = 0
+    await act(async () => { await Promise.all([action().run(async () => { runs++ }), action().run(async () => { runs++ })]) })
+    expect(runs).toBe(2)
+  })
+
+  it('holdOnSuccess stays busy and ignores calls after a success', async () => {
     const action = await mount({ holdOnSuccess: true })
-    await act(async () => { await action().run(async () => undefined) })
+    let runs = 0
+    await act(async () => { await action().run(async () => { runs++ }) })
     expect(action().busy).toBe(true)
-    await act(async () => { await action().run(() => Promise.reject(new Error('no'))) })
-    expect(action().busy).toBe(false)
+    await act(async () => { expect(await action().run(async () => { runs++; return 1 })).toBeUndefined() })
+    expect(runs).toBe(1)
+    expect(action().busy).toBe(true)
+  })
+
+  it('a failure ends busy and releases the guard, holdOnSuccess or not', async () => {
+    for (const holdOnSuccess of [false, true]) {
+      const action = await mount({ holdOnSuccess })
+      await act(async () => { await action().run(() => Promise.reject(new Error('no'))) })
+      expect(action().busy).toBe(false)
+      await act(async () => { expect(await action().run(async () => 2)).toBe(2) })
+    }
   })
 
   it('leaves no error when describe returns null (a cancelled prompt)', async () => {

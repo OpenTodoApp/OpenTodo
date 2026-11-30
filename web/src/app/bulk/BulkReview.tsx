@@ -39,9 +39,9 @@ export function BulkReview({ title, plan, onClose, onApplied }: { title: string;
         {review ? (
           <ChangeSetReview review={review} result={null} busy={busy}
             onToggle={(i, checked) => setReview({ ...review, items: review.items.map((it, j) => (j === i ? { ...it, checked } : it)) })}
-            onApply={() => { if (!busy) void apply(review) }} onDiscard={onClose} onUndo={() => {}} />
+            onApply={() => void apply(review)} onDiscard={onClose} onUndo={() => {}} />
         ) : <p className="text-body text-muted" role="status">{t('Preparing the changes…')}</p>}
-        {error && <p role="alert" className="mt-3 text-body text-danger" data-bulk-error>{error}</p>}
+        {error && <p role="alert" className="mt-3 text-meta text-danger" data-bulk-error>{error}</p>}
       </div>
     </Dialog>
   )

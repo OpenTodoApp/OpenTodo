@@ -44,7 +44,8 @@ export function useComposerCapture(p: CaptureProps): Capture {
   const photos = p.photos ?? []
   const [pending, setPending] = useState<File[] | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const { busy, act } = useAction()
+  // Concurrent: a paste or drop while photos are added still adds its own.
+  const { busy, act } = useAction({ concurrent: true })
   const picker = useRef<HTMLInputElement>(null)
   const latestPhotos = useRef(photos)
   latestPhotos.current = photos

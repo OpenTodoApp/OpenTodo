@@ -92,8 +92,7 @@ export function EmailInboxPanel() {
   const [inbox, setInbox] = useState<EmailInbox | null>(null)
   const [draft, setDraft] = useState('')
   const [copied, setCopied] = useState(false)
-  const action = useAction({ describe: message })
-  const { busy, error, setError } = action
+  const { busy, error, setError, run } = useAction({ describe: message })
 
   function show(next: EmailInbox) {
     setInbox(next)
@@ -103,9 +102,6 @@ export function EmailInboxPanel() {
   useEffect(() => {
     api.emailInbox().then(show, (err) => setError(message(err)))
   }, [setError])
-
-  // A second click while an action runs is ignored.
-  const run = (fn: () => Promise<void>) => (busy ? Promise.resolve(undefined) : action.run(fn))
 
   const [confirmRotate, setConfirmRotate] = useState(false)
   return (

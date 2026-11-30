@@ -62,7 +62,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (error || busy) return
+    if (error) return
     await act(async () => {
       const r = await (await actions()).setAway(input, { today })
       if (r.entry) showUndoToast(r.label, r.entry.id)

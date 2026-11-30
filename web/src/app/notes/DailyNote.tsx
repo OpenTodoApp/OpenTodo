@@ -63,7 +63,7 @@ export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   const prefs = useUserPrefsRow()
   const creating = useAction()
   const start = (text: string) => {
-    if (!creating.busy) act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
+    act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
