@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // User administration (OpenSpec change `user-management`): the role matrix,
@@ -214,20 +215,13 @@ func (s *Service) adminTx(ctx context.Context, actorID, targetID string, action 
 
 // ListUsers returns every account, oldest first, with derived status.
 func (s *Service) ListUsers(ctx context.Context) ([]AdminUser, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT "+accountColumns+" ORDER BY u.created_at, u.id")
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []AdminUser{}
-	for rows.Next() {
-		a, err := scanAccount(rows)
+	return store.AppendRows(ctx, s.db, []AdminUser{}, func(row store.Scanner) (AdminUser, error) {
+		a, err := scanAccount(row)
 		if err != nil {
-			return nil, err
+			return AdminUser{}, err
 		}
-		out = append(out, *a.admin())
-	}
-	return out, rows.Err()
+		return *a.admin(), nil
+	}, "SELECT "+accountColumns+" ORDER BY u.created_at, u.id")
 }
 
 // AdminUserByID returns one entry of the user list, or ErrNotFound.

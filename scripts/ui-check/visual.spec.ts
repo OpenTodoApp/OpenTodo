@@ -2,12 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
+import { storyPath, visualStoryIds } from './serve.mjs'
 
 const root = process.env.STORYBOOK_DIR ?? join(__dirname, '../../web/storybook-static')
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8')) as { entries: Record<string, { id: string; type: string; tags?: string[] }> }
-// Stories tagged `no-visual` (for example every accent theme, OpenSpec theming) are
-// checked by the a11y gate only, so CI keeps one baseline set: default theme, light and dark.
-const ids = Object.values(index.entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id)
+// Stories tagged `no-visual` are checked by the a11y gate only, so CI keeps one baseline
+// set: default theme, light and dark.
+const ids: string[] = visualStoryIds(index.entries)
 
 // Stories that need a fresh load for each capture, not only for each width: an in-place
 // theme change renders them differently. One line each, with the reason.
@@ -89,7 +90,7 @@ for (const id of ids) {
           const page = restyled ? shared.page : await shared.fresh()
           await page.setViewportSize({ width, height: 800 })
           if (restyled) await restyle(page, theme)
-          else await load(page, `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};width:${width}`)
+          else await load(page, storyPath(id, `theme:${theme};width:${width}`))
           shared.story = `${id} ${width}`
           const story = page.locator('#storybook-root')
           await page.evaluate(() => document.fonts.ready)

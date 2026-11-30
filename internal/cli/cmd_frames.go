@@ -88,7 +88,7 @@ func parseDays(s string) (string, error) {
 		return 0, false
 	}
 	var days []int
-	for _, part := range strings.Split(s, ",") {
+	for part := range strings.SplitSeq(s, ",") {
 		lo, hi, isRange := strings.Cut(part, "-")
 		a, ok := day(lo)
 		if !ok {
@@ -123,7 +123,7 @@ func daysLabel(list string) string {
 		return "never"
 	}
 	var names []string
-	for _, p := range strings.Split(list, ",") {
+	for p := range strings.SplitSeq(list, ",") {
 		if n, err := strconv.Atoi(p); err == nil && n >= 1 && n <= 7 {
 			names = append(names, weekdayNames[n-1])
 		}
@@ -225,63 +225,25 @@ func framesAdd(a *App, ctx context.Context, g *globalFlags, args []string) error
 
 // resolveFrame finds a frame by id, unique id prefix or exact title.
 func resolveFrame(rows []frameRow, ref string) (*frameRow, error) {
-	var hit *frameRow
-	for i := range rows {
-		if rows[i].ID == ref || strings.EqualFold(rows[i].Title, ref) {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one frame; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no frame %q (see `ot frames`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "frame", "ot frames", func(f *frameRow) string { return f.ID }, func(f *frameRow) string { return f.Title }, false)
 }
 
 func framesRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("frames rm", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "frames rm", args)
-	if err != nil {
-		return a.helpOr("frames", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot frames rm <id> [--yes]")
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	rows, err := c.frames(ctx)
-	if err != nil {
-		return err
-	}
-	f, err := resolveFrame(rows, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], f.ID, f.Title, "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete frame %q?", f.Title))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/frames/"+f.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(f.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(f.ID), f.Title)
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "frames rm", help: "frames", usage: "ot frames rm <id> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			rows, err := c.frames(ctx)
+			if err != nil {
+				return nil, err
+			}
+			f, err := resolveFrame(rows, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: f.ID, name: f.Title, path: "/frames/" + f.ID, raw: f.Raw,
+				prompt: fmt.Sprintf("Delete frame %q?", f.Title)}, nil
+		}})
 }

@@ -71,7 +71,7 @@ func (h *harness) live(user string, pred func(opsync.Entity) bool) []opsync.Enti
 }
 
 func inProject(p string) func(opsync.Entity) bool {
-	return func(e opsync.Entity) bool { return strOf(e["project_id"]) == p }
+	return func(e opsync.Entity) bool { return opsync.StringOf(e["project_id"]) == p }
 }
 
 func statuses(res Result) []string {
@@ -162,14 +162,14 @@ func TestRoutineGroceriesFromANote(t *testing.T) {
 	}
 	var titles []string
 	for _, t := range h.live("alice", inProject("errands")) {
-		titles = append(titles, strOf(t["title"]))
+		titles = append(titles, opsync.StringOf(t["title"]))
 	}
 	slices.Sort(titles)
 	if !slices.Equal(titles, []string{"apples", "bread", "oat milk"}) {
 		t.Fatalf("titles %v", titles)
 	}
 	for _, x := range h.live("alice", inProject("errands")) {
-		if d := dueOf(x["due"]); strOf(x["title"]) == "bread" && (d == nil || d.Date != "2026-10-22") {
+		if d := dueOf(x["due"]); opsync.StringOf(x["title"]) == "bread" && (d == nil || d.Date != "2026-10-22") {
 			t.Fatalf("bread due %v", d)
 		}
 	}
@@ -221,7 +221,7 @@ func TestRoutineRepeatForEach(t *testing.T) {
 			t.Fatalf("%s due %v", id, d)
 		}
 		cs, _ := h.sync.TaskComments(h.ctx, "alice", id)
-		if len(cs) != 1 || strOf(cs[0]["body"]) != "Carried over" {
+		if len(cs) != 1 || opsync.StringOf(cs[0]["body"]) != "Carried over" {
 			t.Fatalf("%s comments %d", id, len(cs))
 		}
 	}
@@ -518,7 +518,7 @@ func TestRoutineProjectFromTemplate(t *testing.T) {
 		t.Fatalf("%d tasks %d sections %d labels", len(tasks), len(sections), len(labels))
 	}
 	for _, x := range tasks {
-		if strOf(x["title"]) == "Empty the inbox" {
+		if opsync.StringOf(x["title"]) == "Empty the inbox" {
 			if d := dueOf(x["due"]); d == nil || d.Date != "2026-10-21" || d.Time == nil || *d.Time != "16:00" {
 				t.Fatalf("due %v", d)
 			}
@@ -545,7 +545,7 @@ func TestRoutineSetFocus(t *testing.T) {
 		t.Fatalf("steps %v", got)
 	}
 	review, _ := h.sync.Get(h.ctx, "alice", "review", "me")
-	if review == nil || strOf(review["focus"]) != "f0,f1,f2" || strOf(review["focus_date"]) != "2026-10-21" {
+	if review == nil || opsync.StringOf(review["focus"]) != "f0,f1,f2" || opsync.StringOf(review["focus_date"]) != "2026-10-21" {
 		t.Fatalf("review %v", review)
 	}
 }
@@ -567,7 +567,7 @@ func TestRoutineClearNoteTwoDevices(t *testing.T) {
 	if _, err := h.sync.Apply(h.ctx, "alice", []opsync.Op{stale}); err != nil {
 		t.Fatal(err)
 	}
-	if d := strOf(h.get("alice", "t1")["description"]); d != "" {
+	if d := opsync.StringOf(h.get("alice", "t1")["description"]); d != "" {
 		t.Fatalf("description %q", d)
 	}
 }

@@ -21,20 +21,20 @@ import { useNowMinutes } from './useNowMinutes'
 import { resettable } from '../../lib/moduleState'
 
 /** When Today's last fetch failed on this device (D3): no new attempt from Today for STALE_MS. */
-let lastMiss = 0
+let lastMiss = -Infinity
 
 /** Tests start without a remembered failure. */
 export function resetTodayAgendaFetch(): void {
-  lastMiss = 0
+  lastMiss = -Infinity
 }
 resettable('todayAgenda', resetTodayAgendaFetch)
 
 /** Make sure the cache holds a fresh copy of today, at most one failed attempt per STALE_MS (D3). */
 async function askForToday(range: DayRange): Promise<void> {
-  if (Date.now() - lastMiss < STALE_MS) return
+  if (performance.now() - lastMiss < STALE_MS) return
   const win = await cachedWindow()
   if (covers(win, range) && Date.now() - win!.fetchedAt < STALE_MS) return
-  if (!(await refreshEvents(range))) lastMiss = Date.now()
+  if (!(await refreshEvents(range))) lastMiss = performance.now()
 }
 
 export interface TodayCalendar {

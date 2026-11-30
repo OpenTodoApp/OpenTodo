@@ -3,7 +3,7 @@
 // the calendar draws them. internal/freetime computes the same, pinned by
 // freeTime.vectors.json; the free time block and the on-device find_free_time use
 // it. Only times are read, never titles, so encrypted accounts work the same.
-import { addDaysISO, daysBetweenISO, localDueOf } from './dates'
+import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { clockMinutes, frameOccurrences } from './frames'
 import type { Frame } from './types'
 
@@ -42,9 +42,6 @@ export interface FreeTimeInput {
 
 export interface FreeStretch { start: string; end: string; minutes: number }
 export interface FreeDay { date: string; free: FreeStretch[] }
-
-/** "HH:MM" of minutes after midnight, "24:00" for the end of a day. */
-export const freeClock = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 /** A timed point in the viewer's zone: zoned ones converted, floating ones as they are. */
 function wall(w: FreeWhen, zone: string): { date: string; min: number } | null {
@@ -112,7 +109,7 @@ export function freeTime(input: FreeTimeInput): FreeDay[] {
     const busy = busyOn(input, date, zone, occ).sort((a, b) => a.start - b.start)
     let cur = from
     const emit = (end: number) => {
-      if (end - cur >= least) day.free.push({ start: freeClock(cur), end: freeClock(end), minutes: end - cur })
+      if (end - cur >= least) day.free.push({ start: hhmmOfMinutes(cur), end: hhmmOfMinutes(end), minutes: end - cur })
     }
     for (const b of busy) {
       if (cur >= to) break

@@ -3,12 +3,13 @@
 // the website's Security page, Verify, the last check's result with its cause
 // (D18), and a diagnostics line to copy. Read from the service worker's trust
 // record; without one (no worker yet, a plain-http address, `make dev`), no row.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { compareVersions, shortFingerprint } from '../lib/appCode'
 import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from '../lib/appCodeCopy'
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
 import { t } from '../lib/i18n'
-import { Badge, Icon, Notice, SettingRow } from '../ui'
+import { useLoaded } from '../lib/useLoaded'
+import { Badge, CopyButton, LinkButton, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
 
 export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
@@ -18,15 +19,9 @@ export const VERIFY_URL = 'https://open-todo.app/docs/security/signed-app#the-ke
 
 /** The trust record and whether its key is an official one; undefined while loading. */
 function useTrust(): { record: TrustRecord | null | undefined; official: boolean } {
-  const [state, setState] = useState<{ record: TrustRecord | null | undefined; official: boolean }>({ record: undefined, official: false })
-  useEffect(() => {
-    let live = true
-    loadTrust()
-      .then(async (record) => ({ record, official: !!record?.signer && (await officialFingerprints()).includes(record.signer) }))
-      .then((s) => { if (live) setState(s) }, () => { if (live) setState({ record: null, official: false }) })
-    return () => { live = false }
-  }, [])
-  return state
+  return useLoaded<{ record: TrustRecord | null | undefined; official: boolean }>(() => loadTrust()
+    .then(async (record) => ({ record, official: !!record?.signer && (await officialFingerprints()).includes(record.signer) }))
+    .catch(() => ({ record: null, official: false })), [], { initial: { record: undefined, official: false } }).data
 }
 
 function status(r: TrustRecord, official: boolean): string {
@@ -35,10 +30,11 @@ function status(r: TrustRecord, official: boolean): string {
 }
 
 export function AppCodeView({ record, official, serverVersion }: { record: TrustRecord; official: boolean; serverVersion: string | null }) {
-  const [copied, setCopied] = useState(false)
   const version = record.current?.version
   const differs = !!version && !!serverVersion && compareVersions(serverVersion, '0.0.0') > 0 && compareVersions(version, serverVersion) !== 0
   const signed = record.mode === 'signed' && !!record.signer
+  const line = diagnosticsLine(record)
+  const [copyFailed, setCopyFailed] = useState(false)
   const description = (
     <>
       {signed
@@ -46,11 +42,10 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         : t('Updates are not signature-checked.')}
       {version && <> · {t('Version {version}', { version })}</>}
       {differs && <> · {t('This server runs {version}', { version: serverVersion })}</>}
+      {copyFailed && <code className="mt-1 block select-all break-all font-mono text-default" data-app-code-line>{line}</code>}
+      <span role="status" className="mt-1 block empty:hidden" data-app-code-copy-failed>{copyFailed ? t('Copying is blocked here; select the text above and copy it.') : ''}</span>
     </>
   )
-  const copy = () => {
-    navigator.clipboard?.writeText(diagnosticsLine(record)).then(() => setCopied(true), () => {})
-  }
   const check = record.lastCheck
   return (
     <>
@@ -58,14 +53,11 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         control={
           <>
             {signed && (
-              <a href={VERIFY_URL} target="_blank" rel="noopener noreferrer" data-app-code-verify
-                className="ui-btn ui-btn--secondary ui-btn--sm inline-flex items-center gap-1.5 whitespace-nowrap">
-                {t('Verify key')}<Icon name="external-link" size="xs" />
-              </a>
+              <LinkButton href={VERIFY_URL} external size="sm" className="gap-1.5 whitespace-nowrap" data-app-code-verify>
+                {t('Verify key')}
+              </LinkButton>
             )}
-            <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={copy} data-app-code-copy>
-              {copied ? t('Copied.') : t('Copy diagnostics')}
-            </button>
+            <CopyButton size="sm" text={line} copiedLabel={t('Copied.')} onCopy={(ok) => setCopyFailed(!ok)} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
           </>
         } />
       {check && !check.passed && (

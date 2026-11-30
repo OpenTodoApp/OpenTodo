@@ -1,0 +1,2 @@
+# Byte-exact files the web tests write (readableExport.test.ts): CRLF and the BOM stay.
+* -text

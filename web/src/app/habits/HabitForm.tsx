@@ -10,7 +10,7 @@ import { useTask } from '../../lib/localData'
 import type { Reminder, Task } from '../../lib/types'
 import { useLoadedReminderRows } from '../../lib/localData'
 import { TimeField } from '../datetime/TimeField'
-import { Button, Dialog, Field, HUES, hueFor, Input, SegmentedControl } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, HUES, hueFor, Input, SegmentedControl } from '../../ui'
 import { hueName } from '../../lib/colourNames'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
@@ -106,10 +106,10 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
         </Field>
         <Field label={t('Remind me')}><div data-habit-remind><TimeField label={t('Remind me')} hideLabel value={remind} onChange={setRemind} /></div></Field>
         <HabitColours value={color} onPick={setColor} />
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" size="sm" onClick={closeHabitForm}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={!title.trim()} data-habit-save>{editing ? t('Save') : making ? t('Make it a habit') : t('Create habit')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

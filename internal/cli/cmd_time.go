@@ -544,8 +544,7 @@ func (a *App) logSpent(ctx context.Context, c *client, taskID string, minutes in
 		headers = map[string]string{"Idempotency-Key": key + ".t"}
 	}
 	if _, _, err := c.do(ctx, http.MethodPost, "/time-entries", body, headers); err != nil {
-		var ee *exitError
-		if errors.As(err, &ee) {
+		if ee, ok := errors.AsType[*exitError](err); ok {
 			return &exitError{code: ee.code, jsonCode: ee.jsonCode, envelope: ee.envelope,
 				msg: fmt.Sprintf("%s (the task was created: %s; log the time with ot time log)", ee.msg, taskID)}
 		}

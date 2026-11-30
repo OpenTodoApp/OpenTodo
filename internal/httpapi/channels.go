@@ -58,27 +58,6 @@ func (s *Server) channelError(w http.ResponseWriter, err error) {
 	}
 }
 
-// channelInput is the body of POST and PATCH.
-type channelInput struct {
-	Kind          *string   `json:"kind"`
-	Name          *string   `json:"name"`
-	URL           *string   `json:"url"`
-	Topic         *string   `json:"topic"`
-	Token         *string   `json:"token"`
-	UserKey       *string   `json:"userKey"`
-	Events        *[]string `json:"events"`
-	IncludeTitles *bool     `json:"includeTitles"`
-	Enabled       *bool     `json:"enabled"`
-	Lang          *string   `json:"lang"`
-	Origin        *string   `json:"origin"`
-	RotateSecret  bool      `json:"rotateSecret"`
-}
-
-func (in channelInput) service() channels.Input {
-	return channels.Input{Kind: in.Kind, Name: in.Name, URL: in.URL, Topic: in.Topic, Token: in.Token, UserKey: in.UserKey, Events: in.Events,
-		IncludeTitles: in.IncludeTitles, Enabled: in.Enabled, Lang: in.Lang, Origin: in.Origin, RotateSecret: in.RotateSecret}
-}
-
 func (s *Server) handleListChannels(w http.ResponseWriter, r *http.Request) {
 	list, err := s.channels.List(r.Context(), userFrom(r.Context()).ID)
 	if err != nil {
@@ -89,13 +68,13 @@ func (s *Server) handleListChannels(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCreateChannel(w http.ResponseWriter, r *http.Request) {
-	var in channelInput
+	var in channels.Input
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
 		return
 	}
 	uid := userFrom(r.Context()).ID
-	c, secret, err := s.channels.Create(r.Context(), uid, in.service())
+	c, secret, err := s.channels.Create(r.Context(), uid, in)
 	if err != nil {
 		s.channelError(w, err)
 		return
@@ -109,13 +88,13 @@ func (s *Server) handleCreateChannel(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handlePatchChannel(w http.ResponseWriter, r *http.Request) {
-	var in channelInput
+	var in channels.Input
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
 		return
 	}
 	uid := userFrom(r.Context()).ID
-	c, secret, changed, err := s.channels.Update(r.Context(), uid, r.PathValue("id"), in.service())
+	c, secret, changed, err := s.channels.Update(r.Context(), uid, r.PathValue("id"), in)
 	if err != nil {
 		s.channelError(w, err)
 		return

@@ -32,7 +32,7 @@ func TestSchedulerIgnoresIdleTenants(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		name := fmt.Sprintf("t%05d", i)
 		if _, err := tx.Exec(`INSERT INTO tenants(name,state,created_at,updated_at) VALUES(?,?,?,?)`, name, StateActive, now.UnixMilli(), now.UnixMilli()); err != nil {
 			t.Fatal(err)

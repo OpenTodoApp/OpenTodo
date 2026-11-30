@@ -92,7 +92,7 @@ func TestGroupMentionOnlyReachesProjectMembers(t *testing.T) {
 func TestGroupMentionFiltered(t *testing.T) {
 	f, group, rec := groupMentionFixture(t)
 	// A group of another workspace is dropped.
-	other, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: strp("Work")})
+	other, _ := f.s.CreateWorkspace(f.ctx, "alice", WorkspaceInput{Name: new("Work")})
 	og, _, _ := f.s.CreateGroup(f.ctx, "alice", other.ID, "Team")
 	res := f.apply("alice", "A", f.commentOps("c1", "t1", "alice", "@Team", f.op("comment", "c1", "mentions", fmt.Sprintf(`[%q,"group:ghost"]`, GroupMentionPrefix+og.ID)))...)
 	if f.field("alice", "comment", "c1", "mentions") != `[]` || len(res.Restore) != 1 || len(rec.events) != 0 {

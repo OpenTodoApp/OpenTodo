@@ -19,7 +19,7 @@ import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
 import { readEnum, writeString } from '../../lib/deviceStorage'
 
-const HistoryTab = lazy(() => import('./HistoryTab'))
+const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
 export const TASK_TAB_KEY = 'ot.taskTab'
 export type TaskTab = 'comments' | 'activity' | 'history' | 'time'

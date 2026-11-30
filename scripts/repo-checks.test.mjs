@@ -390,6 +390,7 @@ const checkElsewhere = {
   'docs-check': ['npm run docs:check'],
   staticcheck: ['make staticcheck'],
   deadcode: ['make staticcheck'],
+  modernize: ['make staticcheck'],
   'web-lint': ['npm run lint'],
 }
 
@@ -405,6 +406,7 @@ test('CI runs every part of make check', () => {
   for (const t of ciChecks) assert.ok(makePrereqs('check').includes(t), `ci-checks runs ${t}, which make check must run too`)
   assert.ok(ciChecks.includes('fmt-check'), 'gofmt gate')
   assert.ok(makePrereqs('staticcheck').includes('deadcode'), 'make staticcheck runs deadcode, so the CI step runs it too')
+  assert.ok(makePrereqs('staticcheck').includes('modernize'), 'make staticcheck runs modernize, so the CI step runs it too')
   assert.match(read('Makefile'), /^fmt-check:\n\t.*gofmt -l /m)
 })
 

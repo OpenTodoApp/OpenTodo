@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -113,10 +114,8 @@ func (e *engine) proj(v *view, id string) map[string]string {
 
 // scopeOf is a task's sharing scope: its project when shared, else private.
 func (e *engine) scopeOf(project string) string {
-	for _, s := range e.st.Shared {
-		if s == project {
-			return project
-		}
+	if slices.Contains(e.st.Shared, project) {
+		return project
 	}
 	return ""
 }
@@ -378,9 +377,9 @@ func (e *engine) setField(m *mergeRun, b map[string]any, f string, pl place, fil
 		b["recurrence"] = nullable(fileP[f])
 	case "labels":
 		out := []string{}
-		for _, id := range strings.Split(fileP[f], ",") {
-			if strings.HasPrefix(id, "new:") {
-				id = e.labelFor(m, strings.TrimPrefix(id, "new:"))
+		for id := range strings.SplitSeq(fileP[f], ",") {
+			if after, ok := strings.CutPrefix(id, "new:"); ok {
+				id = e.labelFor(m, after)
 			}
 			if id != "" {
 				out = append(out, id)

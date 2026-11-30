@@ -5,6 +5,7 @@ import { AppearanceProvider } from './AppearanceProvider'
 import { DateTimePrefsProvider } from './DateTimePrefsProvider'
 import { LanguageProvider } from './LanguageProvider'
 import { useLanguageVersion, t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { useTouchZoom } from '../lib/touchZoom'
 import { useTextScale } from '../lib/textSize'
 import { api, onEnrolmentRequired } from '../lib/api'
@@ -373,20 +374,11 @@ export function App() {
 
 /** The sandbox of this browser was deleted; the local copy is already gone (OpenSpec `demo-sandboxes`). */
 export function DemoExpiredScreen({ onStarted }: { onStarted: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  async function start() {
-    setBusy(true)
-    setError(null)
-    try {
-      await startSandbox()
-      onStarted()
-    } catch (err) {
-      setError(sandboxErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, error, run } = useAction({ describe: sandboxErrorMessage })
+  const start = () => run(async () => {
+    await startSandbox()
+    onStarted()
+  })
   return (
     <Centered>
       <div data-testid="demo-expired" className="max-w-sm">

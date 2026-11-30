@@ -1,0 +1,2 @@
+- **Copy diagnostics works on a server opened over plain http.** In Settings → About, **Copy diagnostics** now falls back the way every other Copy button does when the browser offers no Clipboard API.
+- **A long problem report is copied on a server opened over plain http.** When the text of **Something isn't working** is too long for a link, it is now copied there too, instead of only being selected.

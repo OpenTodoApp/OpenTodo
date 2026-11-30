@@ -22,6 +22,7 @@ import { db, getMeta, setMeta } from './db'
 import { mutateMany, type Change } from './ops'
 import type { ActivityEvent, ActivityKind, ActivityPage } from './types'
 import { msg, translatedList } from './i18n'
+import { todayISO } from './dates'
 
 // ---- kinds (same table as internal/activity/feed.go) ----
 
@@ -121,8 +122,7 @@ export function filterFeed(events: ActivityEvent[], f: FeedFilter): ActivityEven
 
 /** Local calendar day (YYYY-MM-DD) of an event time. */
 export function dayOf(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return todayISO(new Date(ts))
 }
 
 /** Group newest-first events by local day, keeping the order. */

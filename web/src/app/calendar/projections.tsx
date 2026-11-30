@@ -25,9 +25,6 @@ import { startHold } from './hold'
 
 const OccurrenceMenu = lazy(() => import('./occurrenceMenu'))
 
-// The switches live apart so the first load carries only them (projectionSwitches.tsx).
-export { CALENDAR_PROJECTIONS_KEY, ProjectionsMenuItem, setCalendarProjections, setUpcomingProjections, UPCOMING_PROJECTION_DAYS, UPCOMING_PROJECTIONS_KEY, useCalendarProjectionsOn, useUpcomingProjectionsOn } from './projectionSwitches'
-
 /**
  * The projections a view draws over [from, to]: every open series outside archived
  * projects that `keeps` (the calendar's scope and filter, on the viewed row) keeps;

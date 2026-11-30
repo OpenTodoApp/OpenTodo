@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ConfirmDialog, Tooltip, TruncatedText, Dialog } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
+import { useRef, useState, type FormEvent } from 'react'
+import { ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { canManage, grantableRoles } from '../lib/sharing'
 import { requestSync } from '../lib/sync'
 import type { Membership, Project, ProjectRole } from '../lib/types'
@@ -46,7 +46,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   onPublicLinks?: (active: number) => void
   onClose: () => void
 }) {
-  const [membership, setMembership] = useState<Membership | undefined>(cached)
+  const { data: membership, setData: setMembership } = useLoaded<Membership | undefined>(() => api.listMembers(project.id), [project.id], { initial: cached })
   const [email, setEmail] = useState('')
   const myRole: ProjectRole = membership?.role ?? 'owner'
   // A demo instance refuses every membership change (OpenSpec `demo-mode`): the dialog only lists members.
@@ -67,11 +67,6 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   const groupNames = useWorkspaceGroups()
   const groupName = (id: string) => groupNames.find((g) => g.id === id)?.name ?? ''
 
-  useEffect(() => {
-    let cancelled = false
-    api.listMembers(project.id).then((m) => { if (!cancelled) setMembership(m) }, () => undefined)
-    return () => { cancelled = true }
-  }, [project.id])
 
   async function run(action: () => Promise<Membership | void>, after?: () => void) {
     await attempt(async () => {
@@ -171,7 +166,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
           <span>{t('Adding by email works for accounts on this server; invite anyone else with a link. Labels stay personal.')}</span>
           <HelpLink screen="share-dialog" topic={t('Sharing projects')} />
         </p>
-        <button className="ui-btn ui-btn--ghost ui-btn--md mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd k="Esc" only className="ms-1" /></button>
+        <button className="ui-btn ui-btn--ghost ui-btn--md mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd hint k="Esc" only className="ms-1" /></button>
         {asking?.kind === 'transfer' && (
           <ConfirmDialog title={t('Make {name} the owner?', { name: asking.name })} confirmLabel={t('Make owner')}
             consequence={t('Make {name} the owner of “{project}”? You become an admin.', { name: asking.name, project: project.name })}

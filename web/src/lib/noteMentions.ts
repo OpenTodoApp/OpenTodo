@@ -69,7 +69,7 @@ function linesOf(key: string, text: string, lang?: string): { plain: string; nor
   return lines
 }
 
-/** Forget the cache (the account locked, tests). */
+/** Forget the cache (the account locked, tests). @internal */
 export function clearMentionCache(): void {
   cache.clear()
 }

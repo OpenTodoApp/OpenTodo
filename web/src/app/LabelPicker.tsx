@@ -21,7 +21,7 @@ export function LabelChip({ label, onRemove }: { label: Label; onRemove?: () => 
 export function LabelPicker({ taskId, onClose, inline = false }: { taskId: string; onClose?: () => void; inline?: boolean }) {
   const task = useTask(taskId)
   const labels = useLabels()
-  const { error, run } = useAction({ describe: messageOf })
+  const { error, run } = useAction({ describe: messageOf, concurrent: true })
   const props = {
     label: t('Label'),
     source: labels,

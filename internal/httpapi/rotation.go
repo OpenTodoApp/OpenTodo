@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -39,12 +40,8 @@ func (s *Server) rotationOK(ctx context.Context, w http.ResponseWriter, body map
 		return true
 	}
 	merged := opsync.Entity{}
-	for k, v := range existing {
-		merged[k] = v
-	}
-	for k, v := range body {
-		merged[k] = v
-	}
+	maps.Copy(merged, existing)
+	maps.Copy(merged, body)
 	ok, err := s.sync.RotationAllowed(ctx, merged)
 	if err != nil {
 		s.internal(w, err)

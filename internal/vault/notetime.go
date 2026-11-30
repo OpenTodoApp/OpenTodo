@@ -3,7 +3,7 @@ package vault
 // Time entries of task notes (OpenSpec change vault-tasknotes, design D5).
 
 import (
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -164,7 +164,7 @@ func (e *engine) timeEntryEdits(v *view, f *Front, task string, edit func(string
 	for s := range app {
 		starts = append(starts, s)
 	}
-	sort.Slice(starts, func(i, j int) bool { return starts[i] < starts[j] })
+	slices.Sort(starts)
 	var maps []fmMap
 	same := len(starts) == len(list)
 	for i, s := range starts {

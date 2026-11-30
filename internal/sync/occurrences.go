@@ -3,6 +3,7 @@ package sync
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
@@ -42,7 +43,7 @@ type OccurrenceRecord struct {
 // RecordDate is the occurrence date a task stands for: occurrence_date, or the
 // due date of a record written before the field ("" when it has neither).
 func RecordDate(t Entity) string {
-	if d := idValue(t["occurrence_date"]); d != "" {
+	if d := StringOf(t["occurrence_date"]); d != "" {
 		return d
 	}
 	if due := decodeRecurringDue(t["due"]); due != nil {
@@ -53,11 +54,11 @@ func RecordDate(t Entity) string {
 
 // IsRecordOf reports whether t is an occurrence record of the series id.
 func IsRecordOf(id string, t Entity) bool {
-	if idValue(t["series_id"]) != id {
+	if StringOf(t["series_id"]) != id {
 		return false
 	}
 	date := RecordDate(t)
-	return date != "" && idValue(t["id"]) == OccurrenceID(id, date)
+	return date != "" && StringOf(t["id"]) == OccurrenceID(id, date)
 }
 
 func recordState(t Entity) string {
@@ -79,7 +80,7 @@ func RecordsOf(id string, tasks []Entity) []OccurrenceRecord {
 		if t.Deleted() || !IsRecordOf(id, t) {
 			continue
 		}
-		out = append(out, OccurrenceRecord{Task: t, ID: idValue(t["id"]), Date: RecordDate(t), State: recordState(t)})
+		out = append(out, OccurrenceRecord{Task: t, ID: StringOf(t["id"]), Date: RecordDate(t), State: recordState(t)})
 	}
 	return out
 }
@@ -203,10 +204,10 @@ func movedDates(row Entity, from, to string) map[string]json.RawMessage {
 		due.Time, due.TZ = cur.Time, cur.TZ
 	}
 	out["due"] = JSONOf(due)
-	if d := idValue(row["deadline"]); d != "" {
+	if d := StringOf(row["deadline"]); d != "" {
 		out["deadline"] = JSONOf(recurrence.ShiftDate(d, from, to))
 	}
-	if st := idValue(row["start"]); st != "" && st != "someday" {
+	if st := StringOf(row["start"]); st != "" && st != "someday" {
 		out["start"] = JSONOf(recurrence.ShiftDate(st, from, to))
 	}
 	return out
@@ -219,12 +220,8 @@ func (s seriesRow) standOn(date, today string) Entity {
 		return s.row
 	}
 	out := Entity{}
-	for k, v := range s.row {
-		out[k] = v
-	}
-	for k, v := range movedDates(s.row, from, date) {
-		out[k] = v
-	}
+	maps.Copy(out, s.row)
+	maps.Copy(out, movedDates(s.row, from, date))
 	return out
 }
 
@@ -271,7 +268,7 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	// Only sent when set, like the client: the column (board-view), the part of
 	// the day (day-parts D2), the energy (task-energy), the assignee and the place.
 	for _, f := range []string{"section_id", "day_part", "energy", "assignee_id"} {
-		if v := idValue(row[f]); v != "" {
+		if v := StringOf(row[f]); v != "" {
 			rec[f] = JSONOf(v)
 		}
 	}
@@ -285,12 +282,10 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	if string(row["span"]) == "true" {
 		rec["span"] = json.RawMessage("true")
 	}
-	if idValue(row["start"]) == "someday" {
+	if StringOf(row["start"]) == "someday" {
 		rec["start"] = JSONOf("someday")
 	}
-	for k, v := range movedDates(row, from, date) {
-		rec[k] = v
-	}
+	maps.Copy(rec, movedDates(row, from, date))
 	return rec
 }
 
@@ -377,9 +372,7 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 	}
 	at := s.standOn(current, today)
 	plan.Record = occurrenceRecord(at, id, current, date, now)
-	for k, v := range state {
-		plan.Record[k] = v
-	}
+	maps.Copy(plan.Record, state)
 	plan.Open = IsNull(plan.Record["completed_at"])
 	if date != current {
 		return plan, nil
@@ -419,9 +412,7 @@ func actionFields(a OccurrenceAction, now int64) map[string]json.RawMessage {
 	case "skip":
 		out["completed_at"], out["skipped"] = JSONOf(now), json.RawMessage("true")
 	default:
-		for k, v := range a.Patch {
-			out[k] = v
-		}
+		maps.Copy(out, a.Patch)
 	}
 	return out
 }
@@ -454,9 +445,7 @@ func PlanRepair(id string, row Entity, tasks []Entity, today string, now int64) 
 			out["completed_at"] = JSONOf(now)
 			break
 		}
-		for k, v := range movedDates(row, due.Date, next) {
-			out[k] = v
-		}
+		maps.Copy(out, movedDates(row, due.Date, next))
 	}
 	if len(out) == 0 {
 		return nil, nil

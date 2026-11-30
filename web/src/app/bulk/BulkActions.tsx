@@ -6,7 +6,6 @@ import { useFeatures } from '../../lib/features'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
-import { Kbd } from '../shortcuts/Kbd'
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import type { Step } from '../../lib/move'
@@ -18,13 +17,13 @@ import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from
 import { itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
+import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
-import { DESKTOP_HEADER_QUERY, Icon, Dialog, useFinePointer, useMediaQuery } from '../../ui'
+import { DESKTOP_HEADER_QUERY, Icon, Dialog, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
 import { DateField } from '../datetime/DateField'
-import { ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec } from '../menus/ActionMenu'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
@@ -357,13 +356,7 @@ async function labelToggle(ids: readonly string[], labelId: string) {
 
 /** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
-  const [edges, setEdges] = useState<{ id: string; at: { first: boolean; last: boolean } | null } | null>(null)
-  useEffect(() => {
-    if (!id || !reorder) return
-    let live = true
-    void reorder.edges(id).then((at) => { if (live) setEdges({ id, at }) })
-    return () => { live = false }
-  }, [id, reorder])
+  const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
   return edges?.id === id && reorder ? edges.at : null
 }
 
@@ -542,9 +535,9 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
       <div className="pointer-events-auto flex w-full max-w-[40rem] items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
         <span role="status" className="min-w-0 flex-1 font-medium text-strong">{t('{count} selected', { count: ids.length })}</span>
         {ids.length > 0 && (menu
-          ? menu(<>{t('Actions')} <Kbd k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
+          ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
-            trigger={<>{t('Actions')} <Kbd k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
+            trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
         {ids.length > 0 && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" onClick={onClear}><Icon name="x" />{t('Clear')}</button>

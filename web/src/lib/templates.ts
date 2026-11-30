@@ -4,7 +4,7 @@
 // ops with fresh ids and dates shifted to a start day. Copies carry structure and
 // open work, never completion, assignees, comments or reminders.
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addDaysISO, daysBetweenISO, logicalToday } from './dates'
+import { addDaysISO, daysBetweenISO } from './dates'
 import { db } from './db'
 import { nameId, uuid } from './ids'
 import { mutateMany, type Change } from './ops'
@@ -453,11 +453,6 @@ export function templateFileName(name: string): string {
 /** Offer a file made on the device as a download (no server round trip). */
 export function downloadJSON(data: unknown, name: string): void {
   void import('./saveFile').then((m) => m.saveFile(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), name))
-}
-
-/** The logical today (day-boundary D5) used as `template.day` when saving. */
-export function today(): string {
-  return logicalToday()
 }
 
 // ---- duplicate (design D2, D6) ----

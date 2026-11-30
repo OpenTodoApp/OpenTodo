@@ -121,7 +121,7 @@ func TestCalendarFeedsSubscriptionsAndEvents(t *testing.T) {
 		t.Fatal("a disabled subscription's events are listed")
 	}
 	// Hand-triggered fetches are limited per user: 12 per hour (two used by the creates).
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		resp, _ = e.do("POST", "/api/v1/calendar-feeds/subscriptions/"+id+"/refresh", nil)
 		e.mustStatus(resp, 200, nil)
 	}
@@ -149,7 +149,7 @@ func TestCalendarFeedsLimit(t *testing.T) {
 		t.Fatal(err)
 	}
 	uid := e.userID()
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if _, err := e.db.Exec(`INSERT INTO calendar_subscriptions(id,user_id,url,interval_seconds,next_fetch_at,created_at,updated_at) VALUES(?,?,?,3600,0,1,1)`,
 			fmt.Sprintf("s%d", i), uid, src.URL); err != nil {
 			t.Fatal(err)
@@ -225,7 +225,7 @@ func TestCalendarFeedURL(t *testing.T) {
 	}
 	// Unknown secrets count per address: the 11th is refused.
 	bad := newClientAt(e, "10.9.9.12")
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		bad.raw("GET", fmt.Sprintf("/feeds/otfeed_nope%d/tasks.ics", i), nil)
 	}
 	if resp, _ := bad.raw("GET", "/feeds/otfeed_nope/tasks.ics", nil); resp.StatusCode != 429 {

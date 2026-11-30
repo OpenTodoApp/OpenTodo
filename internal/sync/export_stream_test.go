@@ -45,7 +45,7 @@ func TestEachExportPageBounded(t *testing.T) {
 		}
 		ops = ops[:0]
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		id := fmt.Sprintf("t%05d", i)
 		ops = append(ops,
 			op(id+"-ti", "task", id, "title", fmt.Sprintf("%q", fmt.Sprintf("Task %d", i)), int64(1000+i), "A"),

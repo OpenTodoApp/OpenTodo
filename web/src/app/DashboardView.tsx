@@ -53,7 +53,7 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
 
   const [editing, setEditing] = useState(false)
   const [ruleFor, setRuleFor] = useState<View | null>(null)
-  const { error, run: attempt } = useAction({ describe: messageOf })
+  const { error, run: attempt } = useAction({ describe: messageOf, concurrent: true })
   const [focusIdx, setFocusIdx] = useState<number | null>(null)
   // The selection is a task id within a panel, so a card moved by a rule stays selected.
   const [selected, setSelected] = useState<{ panel: number; id: string } | null>(null)

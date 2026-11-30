@@ -286,5 +286,3 @@ export function HistoryTab({ taskId, readOnly, onRestored }: HistoryTabProps) {
       onRestoreValue={restoreOne} onRestoreVersion={restoreVersion} message={message} />
   )
 }
-
-export default HistoryTab

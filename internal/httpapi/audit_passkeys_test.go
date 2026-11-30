@@ -100,7 +100,7 @@ func TestPasskeyLoginFailureRecorded(t *testing.T) {
 
 func TestPasskeyLoginRateLimitRecordsOneEvent(t *testing.T) {
 	e := newEnvWithBase(t, testBase, false)
-	for i := 0; i < 25; i++ {
+	for range 25 {
 		e.do("POST", "/api/v1/auth/passkey", map[string]any{"credential": map[string]any{"rawId": "AAAA"}})
 	}
 	var limited int
@@ -113,7 +113,7 @@ func TestPasskeyLoginRateLimitRecordsOneEvent(t *testing.T) {
 		t.Fatalf("rate_limited events = %d, want 1", limited)
 	}
 	// Challenge requests have their own limiter and record nothing when refused.
-	for i := 0; i < 15; i++ {
+	for range 15 {
 		e.do("POST", "/api/v1/auth/passkey/options", map[string]any{})
 	}
 	if n := len(e.events(audit.LoginFailedName)); n != 1 {

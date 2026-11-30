@@ -2,7 +2,7 @@
 // Week views, the drag layer and the keyboard handlers only turn pixels and keys into
 // minutes through these, and every write they produce is an ordinary `due` or
 // `estimate_minutes` edit (design D1, D5).
-import { addDaysISO, daysBetweenISO, localDueOf } from './dates'
+import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
 import type { CalendarEvent, CalendarWhen, Due, Project, Task } from './types'
 import { spanClip, spanOf } from './span'
@@ -29,8 +29,7 @@ export function parseTime(time: string | undefined | null): number | null {
 
 /** Minutes from midnight → `HH:MM`, clamped to the day. */
 export function formatTime(minutes: number): string {
-  const n = clamp(Math.round(minutes), 0, DAY_MINUTES - 1)
-  return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
+  return hhmmOfMinutes(clamp(Math.round(minutes), 0, DAY_MINUTES - 1))
 }
 
 export function clamp(n: number, lo: number, hi: number): number {

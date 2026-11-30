@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -28,12 +29,7 @@ var memberModelRe = regexp.MustCompile(`^[A-Za-z0-9._:-]+$`)
 
 // IsMemberProvider reports whether a member may choose name.
 func IsMemberProvider(name string) bool {
-	for _, n := range MemberProviders {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(MemberProviders, name)
 }
 
 // ValidateMemberChoice checks a member's provider and model. Anthropic models
@@ -47,10 +43,8 @@ func ValidateMemberChoice(provider, model string) error {
 		return invalid("own_provider", "unknown provider (expected anthropic, openai or gemini)")
 	}
 	if provider == Anthropic {
-		for _, m := range AnthropicModels {
-			if m == model {
-				return nil
-			}
+		if slices.Contains(AnthropicModels, model) {
+			return nil
 		}
 		return invalid("own_model", "choose one of the offered Anthropic models")
 	}

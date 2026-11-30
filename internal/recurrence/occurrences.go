@@ -41,7 +41,7 @@ func (r Rule) OccurrencesExcept(due, today string, taken int, from, to string, e
 	// The walk reaches from first; the guard stops a runaway rule after that.
 	limit := MaxOccurrences + 1 + gap + len(except)
 	k := 0
-	for i := 0; i < limit; i++ {
+	for i := range limit {
 		completedOn := today
 		if r.afterCompletion {
 			completedOn = cur

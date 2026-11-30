@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { launchAppLink, pendingAppLink, trustScheme } from '../lib/appLinks'
 import { t } from '../lib/i18n'
-import { Button, Dialog, Switch } from '../ui'
+import { Button, Dialog, DialogFooter, Switch } from '../ui'
 
 export function AppLinkConfirm() {
   const ask = pendingAppLink.use()
@@ -25,10 +25,10 @@ function Ask({ url, scheme }: { url: string; scheme: string }) {
       <div className="space-y-4">
         <p className="user-text break-all rounded-control bg-sunken px-3 py-2 font-mono text-meta text-default" data-app-link-url>{url}</p>
         <Switch checked={remember} onChange={setRemember} label={t('Don’t ask again for {scheme}: on this device', { scheme })} />
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={close} data-autofocus>{t('Cancel')}</Button>
           <Button variant="primary" onClick={open} data-app-link-open>{t('Open')}</Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )

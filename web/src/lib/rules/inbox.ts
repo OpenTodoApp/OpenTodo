@@ -14,7 +14,7 @@ import type { RoutineInboxRun, Rule } from '../types'
 
 import { hidesSuccesses, PREFS_ID, seenMarkerOf } from './inboxPrefs'
 
-export { hidesSuccesses, seenMarkerOf, setHideSuccesses } from './inboxPrefs'
+export { setHideSuccesses } from './inboxPrefs'
 
 const BASELINE_KEY = 'routines.inboxBaseline'
 const CACHE_KEY = 'routines.inbox'

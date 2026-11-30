@@ -24,9 +24,9 @@ func clientFixture(t *testing.T, client, name, uid string) string {
 // placeholderUID is the fixture's UID line value.
 func placeholderUID(t *testing.T, ics string) string {
 	t.Helper()
-	for _, line := range strings.Split(ics, "\r\n") {
-		if strings.HasPrefix(line, "UID:") {
-			return strings.TrimPrefix(line, "UID:")
+	for line := range strings.SplitSeq(ics, "\r\n") {
+		if after, ok := strings.CutPrefix(line, "UID:"); ok {
+			return after
 		}
 	}
 	t.Fatal("fixture without UID")

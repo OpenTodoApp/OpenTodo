@@ -65,7 +65,7 @@ func (r *Registry) habitToday(ctx context.Context, userID string, a args) (strin
 	}
 	dayStart := 0
 	if prefs, err := r.get(ctx, userID, "user_prefs", "me"); err == nil && prefs != nil {
-		dayStart = digest.DayStart(rawStr(prefs, "day_start"))
+		dayStart = digest.DayStart(prefs.String("day_start"))
 	}
 	return habits.LogicalToday(r.now(), loc, dayStart), loc, nil
 }

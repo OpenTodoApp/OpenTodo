@@ -8,7 +8,7 @@ import { canDeleteProject, canEditProject, canEditTasks } from '../../lib/sharin
 import { flattenTree } from '../../lib/tree'
 import type { Project, ProjectRole } from '../../lib/types'
 import { navigate } from '../router'
-import type { ActionGroup } from './ActionMenu'
+import type { ActionGroup } from '../../ui'
 import { projectIconItem, projectRenameItem } from './projectAppearance'
 import { keysOf } from '../../lib/shortcuts'
 import { t } from '../../lib/i18n'

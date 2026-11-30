@@ -4,10 +4,9 @@
 // columns from 768 px (three from 1280 px), with a search field, inside a dialog capped
 // at 80 % of the viewport with its own scroller. Rows are compact (shortcut-spotlight
 // D6): the label on one line, the keys as keycaps that never wrap.
-import { Dialog, pickerField, Tooltip } from '../ui'
+import { Dialog, pickerField, Tooltip, Keys } from '../ui'
 import { useMemo, useState } from 'react'
 import { listedShortcuts, QUICK_ADD_SYNTAX, SHORTCUT_SECTIONS, type Shortcut, type ShortcutSection } from '../lib/shortcuts'
-import { Keys } from './shortcuts/Kbd'
 import { shortcutLabel } from './shortcuts/Spotlight'
 import { navigate } from './router'
 import { t } from '../lib/i18n'

@@ -3,7 +3,7 @@
 // D6); this section links there with the list open.
 import { setAutoArchive, useAutoArchive } from '../lib/archive'
 import { SettingRow, SettingsSection } from '../ui'
-import { Switch } from '../ui'
+import { LinkButton, Switch } from '../ui'
 import { navigate } from './router'
 import { followLink } from './settingsLinks'
 import { t } from '../lib/i18n'
@@ -24,8 +24,8 @@ export function AutoArchiveView({ on, onChange }: { on: boolean; onChange: (on: 
       <SettingRow {...rowCopy('projects', 'auto')}
         control={<Switch checked={on} onChange={onChange} label={t('Archive projects automatically after 30 days without open tasks (this device)')} hideLabel />} />
       <SettingRow {...rowCopy('projects', 'archived')}
-        control={<a className="ui-btn ui-btn--secondary ui-btn--sm" href="/projects#archived" data-archived-link
-          onClick={(e) => followLink(e, { view: 'projects', archived: true })}>{t('Show archived projects')}</a>} />
+        control={<LinkButton size="sm" href="/projects#archived" data-archived-link
+          onClick={(e) => followLink(e, { view: 'projects', archived: true })}>{t('Show archived projects')}</LinkButton>} />
     </SettingsSection>
   )
 }

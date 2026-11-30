@@ -311,7 +311,7 @@ func TestDavRateLimit(t *testing.T) {
 	c.ip = "10.9.9.9"
 	bad := *c
 	bad.secret = "otap_nope"
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if resp, _ := bad.req("PROPFIND", "/dav/", ""); resp.StatusCode != 401 {
 			t.Fatalf("attempt %d: %d", i, resp.StatusCode)
 		}

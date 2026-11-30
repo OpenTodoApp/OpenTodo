@@ -15,7 +15,6 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -23,7 +22,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/settings"
 )
 
 // FlushEvery is how long a changed window waits in memory at most before the
@@ -79,18 +78,11 @@ func Open(ctx context.Context, db *sql.DB, now func() time.Time, wake func()) (*
 		now = time.Now
 	}
 	s := &Store{db: db, now: now, wake: wake, loaded: map[string][]Row{}, parts: map[string]Part{}}
-	fresh, _ := json.Marshal(ids.Secret(32))
-	if _, err := db.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?) ON CONFLICT(key) DO NOTHING`,
-		saltKey, string(fresh), now().UnixMilli()); err != nil {
+	salt, err := settings.EnsureSecret(ctx, db, saltKey, 32, now())
+	if err != nil {
 		return nil, fmt.Errorf("limits salt: %w", err)
 	}
-	var raw string
-	if err := db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, saltKey).Scan(&raw); err != nil {
-		return nil, fmt.Errorf("limits salt: %w", err)
-	}
-	if json.Unmarshal([]byte(raw), &s.salt) != nil || s.salt == "" {
-		return nil, fmt.Errorf("limits salt: malformed value")
-	}
+	s.salt = salt
 	rows, err := db.QueryContext(ctx, `SELECT limiter, key, start, ends, count, refused, hits FROM limit_windows WHERE ends > ?`, now().UnixMilli())
 	if err != nil {
 		return nil, fmt.Errorf("load limits: %w", err)

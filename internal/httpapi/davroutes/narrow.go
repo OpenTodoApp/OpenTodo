@@ -2,10 +2,12 @@ package davroutes
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
 
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -123,9 +125,7 @@ func (d *davRequest) addRows(v *davView, rows []opsync.Entity) error {
 	if err != nil {
 		return err
 	}
-	for id, ts := range mod {
-		v.modified[id] = ts
-	}
+	maps.Copy(v.modified, mod)
 	values := make([]json.RawMessage, len(live))
 	for i, id := range live {
 		values[i] = mustJSON(id)
@@ -419,16 +419,12 @@ func (d *davRequest) findNames(v *davView, cal string, names []string) error {
 	for chunk := names; len(chunk) > 0; {
 		part := chunk[:min(len(chunk), opsync.MaxListIDs)]
 		chunk = chunk[len(part):]
-		rows, err := d.s.sync.DB().QueryContext(d.ctx(), `SELECT task_id FROM caldav_resources WHERE user_id = ? AND name IN (`+marks(len(part))+`)`,
+		var err error
+		cand, err = store.AppendRows(d.ctx(), d.s.sync.DB(), cand, store.ScanString, `SELECT task_id FROM caldav_resources WHERE user_id = ? AND name IN (`+marks(len(part))+`)`,
 			append([]any{v.uid}, anyStrings(part)...)...)
 		if err != nil {
 			return err
 		}
-		ids, err := scanIDs(rows)
-		if err != nil {
-			return err
-		}
-		cand = append(cand, ids...)
 	}
 	if err := d.fetch(v, cand); err != nil || v.full {
 		return err
@@ -469,12 +465,8 @@ func (d *davRequest) findUIDs(v *davView, uids []string) error {
 		_, err := d.load()
 		return err
 	}
-	rows, err := d.s.sync.DB().QueryContext(d.ctx(), `SELECT task_id FROM caldav_resources WHERE user_id = ? AND uid IN (`+marks(len(want))+`)`,
+	ids, err := store.AppendRows(d.ctx(), d.s.sync.DB(), nil, store.ScanString, `SELECT task_id FROM caldav_resources WHERE user_id = ? AND uid IN (`+marks(len(want))+`)`,
 		append([]any{v.uid}, anyStrings(want)...)...)
-	if err != nil {
-		return err
-	}
-	ids, err := scanIDs(rows)
 	if err != nil {
 		return err
 	}
@@ -560,24 +552,6 @@ func carriesLabel(t opsync.Entity, changed map[string]map[string]bool) bool {
 		}
 	}
 	return false
-}
-
-func scanIDs(rows interface {
-	Next() bool
-	Scan(...any) error
-	Err() error
-	Close() error
-}) ([]string, error) {
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
 }
 
 func marks(n int) string { return strings.TrimSuffix(strings.Repeat("?,", n), ",") }

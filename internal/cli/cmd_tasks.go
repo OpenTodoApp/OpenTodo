@@ -759,8 +759,7 @@ func (a *App) createReminders(ctx context.Context, c *client, taskID string, bod
 			headers = map[string]string{"Idempotency-Key": fmt.Sprintf("%s.r%d", key, n+1)}
 		}
 		if _, _, err := c.do(ctx, "POST", "/reminders", rb, headers); err != nil {
-			var ee *exitError
-			if errors.As(err, &ee) {
+			if ee, ok := errors.AsType[*exitError](err); ok {
 				return 0, &exitError{code: ee.code, jsonCode: ee.jsonCode, envelope: ee.envelope,
 					msg: fmt.Sprintf("%s (the task was created: %s; add the reminder in the app or with the API)", ee.msg, taskID)}
 			}

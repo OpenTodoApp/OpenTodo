@@ -37,7 +37,7 @@ func filterObjectives(r *http.Request, entity string, list []opsync.Entity) ([]o
 	}
 	kept := list[:0]
 	for _, e := range list {
-		if period != "" && entityString(e, "period") != period {
+		if period != "" && e.String("period") != period {
 			continue
 		}
 		if open && (objectiveDone(e) || e.Deleted()) {
@@ -77,7 +77,7 @@ func (s *Server) objectiveWriteOK(ctx context.Context, w http.ResponseWriter, ui
 	if !moves || json.Unmarshal(raw, &period) != nil || !objectivePeriod(period) {
 		return true
 	}
-	if existing != nil && (entityString(existing, "period") == period || objectiveDone(existing)) {
+	if existing != nil && (existing.String("period") == period || objectiveDone(existing)) {
 		return true
 	}
 	if done, has := body["done_at"]; has && string(done) != "0" {
@@ -90,7 +90,7 @@ func (s *Server) objectiveWriteOK(ctx context.Context, w http.ResponseWriter, ui
 	}
 	open := 0
 	for _, e := range list {
-		if entityString(e, "id") != id && entityString(e, "period") == period && !objectiveDone(e) {
+		if e.String("id") != id && e.String("period") == period && !objectiveDone(e) {
 			open++
 		}
 	}

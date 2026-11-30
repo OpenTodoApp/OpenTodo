@@ -19,12 +19,12 @@ import { t } from './i18n'
 import { liveSnapshot } from './liveSnapshot'
 import { resettable } from './moduleState'
 import { everyTask, taskIndexOf } from './liveTasks'
-import { linksIn, type LinkKind, type NoteLink } from './noteLinkGrammar'
+import { linksIn, type LinkKind } from './noteLinkGrammar'
 import { noteText, updatedOf } from './noteList'
 import { stripMarkdown } from './noteSearch'
 import type { Note, Project, Task } from './types'
 
-export { linksIn, type LinkKind, type NoteLink }
+export { linksIn, type LinkKind }
 
 /** An address of this app that names an item: `?note=<id>`, `?task=<id>` or `?project=<id>`. */
 const HREF = /^\?(note|task|project)=([A-Za-z0-9_-]+)$/

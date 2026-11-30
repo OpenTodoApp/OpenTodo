@@ -70,9 +70,8 @@ func (w *Worker) Refresh(ctx context.Context, sub *Subscription) (*Result, error
 		host = u.Host // the path may carry a secret (Google's private address): never logged
 	}
 	if err != nil {
-		var fe *FetchError
 		reason := "connection_failed"
-		if errors.As(err, &fe) {
+		if fe, ok := errors.AsType[*FetchError](err); ok {
 			reason = fe.Reason
 		}
 		w.log().Debug("calendar feeds: fetch failed", "host", host, "reason", reason)

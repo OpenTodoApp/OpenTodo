@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { IconButton } from './Button'
 import { Icon } from './Icon'
 import { Menu } from './overlay/Menu'
-import { render } from './test-utils'
+import { render, waitFor } from './test-utils'
 import { keyPress } from '../lib/focusSource'
 import { Tooltip } from './Tooltip'
 import { TruncatedText } from './TruncatedText'
@@ -199,8 +199,8 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
   })
 
   it('moves back inside the viewport when its own size changes after it opened (a web font arriving)', async () => {
-    let resized: (() => void) | null = null
-    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb } observe() {} disconnect() {} })
+    let resized: ((entries: unknown[]) => void) | null = null
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: (entries: unknown[]) => void) { resized = cb } observe() {} unobserve() {} disconnect() {} })
     Object.defineProperty(document.documentElement, 'clientWidth', { value: 375, configurable: true })
     let width = 70
     const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
@@ -214,10 +214,31 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
       expect(tip()!.style.left).toBe('297px')
       // The font arrives and the tip grows; without a new placement it would run past the edge.
       width = 82
-      await act(async () => { resized?.() })
+      await act(async () => { resized?.([]) })
       expect(tip()!.style.left).toBe('285px')
       await r.unmount()
     } finally {
+      if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
+      delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
+    }
+  })
+
+  it('beside its control goes to the control\'s left right to left (arabic-rtl D3)', async () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1280, configurable: true })
+    const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { get() { return (this as HTMLElement).getAttribute('role') === 'tooltip' ? 100 : 0 }, configurable: true })
+    document.documentElement.setAttribute('dir', 'rtl')
+    try {
+      const r = await render(<Tooltip label="Inbox" side="right"><button>I</button></Tooltip>)
+      const button = r.container.querySelector('button')!
+      button.getBoundingClientRect = () => ({ top: 100, bottom: 132, left: 1000, right: 1032, width: 32, height: 32, x: 1000, y: 100, toJSON() {} })
+      await focus(button, 'focus')
+      await waitFor(() => tip()!.style.left !== '-9999px', 'the tip placed')
+      // 6 px to the left of the control: 1000 - 6 - 100.
+      expect(tip()!.style.left).toBe('894px')
+      await r.unmount()
+    } finally {
+      document.documentElement.removeAttribute('dir')
       if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
       delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
     }

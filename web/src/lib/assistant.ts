@@ -7,7 +7,7 @@
 import { ApiError } from './api'
 import { db, getMeta, setMeta, tableOf, type AssistantMessage, type AssistantThread, type AssistantUndo } from './db'
 import { syncNow } from './sync'
-import type { FieldDef, FieldValue, Label, Project, Section, Task } from './types'
+import type { FieldDef, FieldValue, Label, Project, Section } from './types'
 import { formatValue } from './fields'
 import { fieldValueId, readField } from './ops'
 import type { ProposedChange, TurnEvent } from './assistantTypes'
@@ -16,7 +16,6 @@ import { t } from './i18n'
 import { ruleWords } from './recurrenceWords'
 import { priorityName, priorityShort } from './priority'
 import { uuid } from './ids'
-export { UNDO_KEEP } from './undo'
 
 // ------------------------------------------------------------------ stream
 
@@ -550,5 +549,4 @@ export function usageLine(u: { input: number; output: number; cached?: number; c
   return t('{n, plural, one {# token · this month {pct}% of your limit} other {# tokens · this month {pct}% of your limit}}', { n, pct })
 }
 
-export type { Task }
 export type { AssistantMessage, AssistantThread } from './db'

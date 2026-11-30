@@ -97,18 +97,18 @@ func TestCompleteTasksCascade(t *testing.T) {
 	f.task("u1", "visa", "Visa", map[string]any{"parent_id": "trip", "completed_at": 5})
 	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"trip"}})
 	for _, id := range []string{"trip", "hotel", "prices"} {
-		if num(f.entity("u1", "task", id), "completed_at") == 0 {
+		if f.entity("u1", "task", id).Number("completed_at") == 0 {
 			t.Fatalf("%s not completed", id)
 		}
 	}
-	if num(f.entity("u1", "task", "visa"), "completed_at") != 5 {
+	if f.entity("u1", "task", "visa").Number("completed_at") != 5 {
 		t.Fatal("a completed subtask was written again")
 	}
 
 	f.mustCall(c, "reopen_tasks", map[string]any{"ids": []string{"trip", "hotel", "prices"}})
 	f.put("u1", "user_prefs", "me", map[string]any{"complete_subtasks": "keep"})
 	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"trip"}})
-	if num(f.entity("u1", "task", "trip"), "completed_at") == 0 || num(f.entity("u1", "task", "hotel"), "completed_at") != 0 {
+	if f.entity("u1", "task", "trip").Number("completed_at") == 0 || f.entity("u1", "task", "hotel").Number("completed_at") != 0 {
 		t.Fatal("keep: only the parent should be completed")
 	}
 }

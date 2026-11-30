@@ -1,9 +1,10 @@
 // One invitation's text and its Accept and Decline (member-add-consent), shared by the
 // notification list and Settings → Account → Invitations.
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '../ui'
 import { errorText } from '../lib/errorText'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { answerInvitation } from '../lib/notifications'
 import { useOnline } from '../lib/online'
 import { roleName } from '../lib/roleNames'
@@ -26,21 +27,12 @@ export function InvitationText({ inviter, target, name, role }: { inviter: strin
  */
 export function InvitationAnswer({ invitationId, notificationId, onAnswered }: { invitationId: string; notificationId?: string; onAnswered?: (accepted: boolean) => void }) {
   const online = useOnline()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  async function answer(accept: boolean) {
-    setBusy(true)
-    setError(null)
-    try {
-      await answerInvitation(invitationId, accept, notificationId)
-      requestSync(0)
-      onAnswered?.(accept)
-    } catch (err) {
-      setError(errorText(err, { offline: t('Answering needs a connection to your server.') }))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, error, run } = useAction({ describe: (err) => errorText(err, { offline: t('Answering needs a connection to your server.') }) })
+  const answer = (accept: boolean) => run(async () => {
+    await answerInvitation(invitationId, accept, notificationId)
+    requestSync(0)
+    onAnswered?.(accept)
+  })
   return (
     <span className="mt-2 block" data-invitation-answer={invitationId}>
       <span className="flex flex-wrap gap-2">

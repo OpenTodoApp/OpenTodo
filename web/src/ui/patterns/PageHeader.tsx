@@ -15,7 +15,7 @@ import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, 
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { IconButton } from '../Button'
+import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
@@ -178,10 +178,10 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // Everything went to the phone bar: no empty header row in the page.
   if (!ownRow && !phoneDay && (!actions || barActions) && !children) return null
   const backLink = back && (
-    <a href={back.href ?? '#'} className={`ui-btn ui-btn--ghost ui-btn--sm -ms-2 ${back.hideFrom === 'lg' ? 'lg:hidden' : ''}`} data-page-back
+    <LinkButton href={back.href ?? '#'} variant="ghost" size="sm" icon="arrow-left" className={`-ms-2 ${back.hideFrom === 'lg' ? 'lg:hidden' : ''}`} data-page-back
       onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); back.onClick() }}>
-      <Icon name="arrow-left" />{back.label}
-    </a>
+      {back.label}
+    </LinkButton>
   )
   const heading = typeof title === 'string'
     ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />

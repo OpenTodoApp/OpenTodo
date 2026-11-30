@@ -6,7 +6,7 @@
 // for menus nobody opened.
 import { type ReactNode, Suspense, useMemo, useState } from 'react'
 import { preloadable } from '../../lib/lazy'
-import { Skeleton } from '../../ui'
+import { Skeleton, type ActionGroup, type ActionItem } from '../../ui'
 import { useMembership, useProjects } from '../../lib/localData'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { setFavourite } from '../../lib/favourites'
@@ -25,7 +25,6 @@ import { navigate, useRoute } from '../router'
 import { openConnections, useConnected } from '../signals'
 import { useIsFavourite } from '../useFavourites'
 import { useOtherWorkspaces } from '../workspaceNav'
-import type { ActionGroup, ActionItem } from './ActionMenu'
 import { ColourSwatches, setProjectColour } from './projectAppearance'
 import { PanelBoundary } from '../PanelBoundary'
 

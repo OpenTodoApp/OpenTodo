@@ -516,7 +516,7 @@ func (s *Server) issueOAuthAccess(w http.ResponseWriter, r *http.Request, c mcpo
 		s.internal(w, err)
 		return "", false
 	}
-	for attempt := 0; attempt < oauthSwapAttempts; attempt++ {
+	for range oauthSwapAttempts {
 		swapped, err := s.mcpOAuth.SwapGrantToken(ctx, g.ID, g.TokenID, tok.ID)
 		if err != nil {
 			_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)
@@ -745,7 +745,7 @@ func grantedScope(clientScope, requested string) string {
 	if strings.TrimSpace(requested) == "" {
 		return clientScope
 	}
-	for _, want := range strings.Fields(requested) {
+	for want := range strings.FieldsSeq(requested) {
 		if want == mcpoauth.ScopeRead || want == mcpoauth.ScopeAgent {
 			return mcpoauth.ScopeRead
 		}

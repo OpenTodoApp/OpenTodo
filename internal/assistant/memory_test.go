@@ -69,7 +69,7 @@ func TestRememberProposesAndTurnsSendMemory(t *testing.T) {
 // "The 21st item" and duplicates: remember refuses both and adds nothing.
 func TestRememberRefusals(t *testing.T) {
 	var live []string
-	for i := 0; i < MaxMemoryItems-1; i++ {
+	for i := range MaxMemoryItems - 1 {
 		live = append(live, "Fact "+string(rune('a'+i)))
 	}
 	out, ch := PlanRemember(live, nil, json.RawMessage(`{"text":"FACT A"}`), "id1", 1)
@@ -134,7 +134,7 @@ func TestRoutineNeverSendsMemory(t *testing.T) {
 	f.put("u1", "memory", "m1", map[string]any{"text": "Secret preference xyzzy", "position": 1, "created_at": 1})
 	ctx := context.Background()
 	st := NewStore(f.sync.DB(), t.TempDir(), func() time.Time { return time.Date(2026, 11, 6, 17, 0, 0, 0, time.UTC) })
-	if _, err := st.SaveSettings(ctx, "owner", anthropicOn(), KeyChange{Anthropic: strp("sk-test")}, nil, nil); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", anthropicOn(), KeyChange{Anthropic: new("sk-test")}, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.SetConsent(ctx, "u1", Anthropic, true, true); err != nil {

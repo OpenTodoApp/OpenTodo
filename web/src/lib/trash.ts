@@ -35,12 +35,6 @@ function visibleOf(rows: Task[], gone: Set<string>): Task[] {
   return rows.filter((task) => isTaskVisible(task, gone) && !kept.has(task.id))
 }
 
-/** Every visible task (live queries use this so a project restore shows its tasks again). */
-export async function visibleTasks(): Promise<Task[]> {
-  const gone = new Set((await db.projects.filter((p) => !!p.deleted_at).primaryKeys()) as string[])
-  return visibleOf(await db.tasks.toArray(), gone)
-}
-
 /** The visible tasks of every workspace and of the device's current one, from one read of each table (OpenSpec change workspaces). */
 export async function visibleTaskSets(): Promise<{ every: Task[]; here: Task[] }> {
   const [state, projects] = await Promise.all([readWorkspaceState(), db.projects.toArray()])
@@ -97,11 +91,6 @@ export function remainingDays(deletedAt: number, retentionDays: number, now = Da
 }
 
 export const RETENTION_KEY = 'trashRetentionDays'
-
-/** The server's Trash retention as last reported by sync (30 until known). */
-export function trashRetentionDays(): Promise<number> {
-  return getMeta<number>(RETENTION_KEY, 30)
-}
 
 // ---- purge ----
 

@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -226,21 +227,8 @@ func (s *Store) Authenticate(ctx context.Context, id, secret string) (Client, er
 // ListClients returns every client, newest first, leaving out the app's
 // built-in one.
 func (s *Store) ListClients(ctx context.Context) ([]Client, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id,name,secret_hash,redirect_uris,scope,dynamic,created_by,created_at,last_used_at
+	return store.AppendRows(ctx, s.db, []Client{}, scanClient, `SELECT id,name,secret_hash,redirect_uris,scope,dynamic,created_by,created_at,last_used_at
 		FROM mcp_oauth_client WHERE id <> ? ORDER BY created_at DESC`, AppClientID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Client{}
-	for rows.Next() {
-		c, err := scanClient(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, c)
-	}
-	return out, rows.Err()
 }
 
 // IssuedToken names an access token a grant was minted for and the person it
@@ -263,21 +251,12 @@ func (s *Store) DeleteClient(ctx context.Context, id string) ([]IssuedToken, err
 		return nil, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.QueryContext(ctx, `SELECT token_id,user_id FROM mcp_oauth_grant WHERE client_id = ? AND token_id <> ''`, id)
-	if err != nil {
-		return nil, err
-	}
-	var tokens []IssuedToken
-	for rows.Next() {
+	tokens, err := store.AppendRows(ctx, tx, nil, func(row store.Scanner) (IssuedToken, error) {
 		var t IssuedToken
-		if err := rows.Scan(&t.TokenID, &t.UserID); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		tokens = append(tokens, t)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+		err := row.Scan(&t.TokenID, &t.UserID)
+		return t, err
+	}, `SELECT token_id,user_id FROM mcp_oauth_grant WHERE client_id = ? AND token_id <> ''`, id)
+	if err != nil {
 		return nil, err
 	}
 	for _, q := range []string{`DELETE FROM mcp_oauth_grant WHERE client_id = ?`, `DELETE FROM mcp_oauth_code WHERE client_id = ?`} {
@@ -705,18 +684,5 @@ func (s *Store) withWorkspaces(ctx context.Context, g Grant) (Grant, error) {
 
 // idList runs a query returning one id column.
 func (s *Store) idList(ctx context.Context, query string, args ...any) ([]string, error) {
-	rows, err := s.db.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, nil, store.ScanString, query, args...)
 }

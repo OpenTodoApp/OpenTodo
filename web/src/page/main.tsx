@@ -16,7 +16,7 @@ import { RoutineEmailStopScreen } from './RoutineEmailStopScreen'
 import { TaskPageScreen } from './TaskPageScreen'
 
 // A note page (/n/<secret>, note-public-links D1): its own chunk.
-const NotePageScreen = lazy(() => import('./NotePageScreen'))
+const NotePageScreen = lazy(() => import('./NotePageScreen').then((m) => ({ default: m.NotePageScreen })))
 
 async function boot(): Promise<void> {
   try {

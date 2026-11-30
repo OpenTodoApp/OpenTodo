@@ -60,14 +60,8 @@ func (s *Server) handleCreateProjectInvite(w http.ResponseWriter, r *http.Reques
 	if role == "" {
 		return
 	}
-	var in struct {
-		Role           string   `json:"role"`
-		Email          string   `json:"email"`
-		ExpiresInHours *float64 `json:"expiresInHours"`
-		Send           bool     `json:"send"`
-	}
-	if err := readJSON(r, &in); err != nil {
-		badBody(w, err)
+	in, ok := readInviteRequest(w, r)
+	if !ok {
 		return
 	}
 	if !opsync.ValidMemberRole(in.Role) {
@@ -78,14 +72,9 @@ func (s *Server) handleCreateProjectInvite(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusForbidden, "forbidden", "only the project's owner can invite admins")
 		return
 	}
-	ttl := auth.DefaultInvitationTTL
-	if in.ExpiresInHours != nil {
-		h := *in.ExpiresInHours
-		if h != float64(int64(h)) || h < 1 || h > 720 {
-			writeError(w, http.StatusBadRequest, "invalid_input", "expiresInHours: "+auth.ErrInvalidExpiry.Error())
-			return
-		}
-		ttl = time.Duration(h) * time.Hour
+	ttl, ok := inviteTTL(w, in.ExpiresInHours, "expiresInHours: ")
+	if !ok {
+		return
 	}
 	// Accepting shares a project that is not shared yet, which an encrypted
 	// account cannot do (OpenSpec `e2ee`, design D8; same refusal as sharing).
@@ -101,15 +90,7 @@ func (s *Server) handleCreateProjectInvite(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	inv, secret, err := s.auth.CreateProjectInvite(ctx, u, r.PathValue("id"), in.Role, in.Email, ttl)
-	switch {
-	case errors.Is(err, auth.ErrInvalidEmail):
-		writeError(w, http.StatusBadRequest, "invalid_input", "email: "+err.Error())
-		return
-	case errors.Is(err, auth.ErrInvalidExpiry), errors.Is(err, auth.ErrInvalidProjectRole):
-		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
-		return
-	case err != nil:
-		s.internal(w, err)
+	if s.inviteNotCreated(w, err, auth.ErrInvalidProjectRole) {
 		return
 	}
 	link := s.inviteLinkOrigin(r, msg) + "/invite/p/" + secret
@@ -121,12 +102,10 @@ func (s *Server) handleCreateProjectInvite(w http.ResponseWriter, r *http.Reques
 	if in.Send {
 		// The message names the inviter and the role, never the project: its
 		// name is content (design D6).
-		msg.Vars.Link, msg.Vars.Expiry = link, ttl
-		if err := s.mail.Send(ctx, msg); err != nil {
-			if rerr := s.auth.RevokeProjectInvite(context.WithoutCancel(ctx), u.ID, r.PathValue("id"), inv.ID); rerr != nil {
-				s.log.Error("revoke unsent project invite", "err", rerr)
-			}
-			s.mailSendError(w, err)
+		discard := func(ctx context.Context) error {
+			return s.auth.RevokeProjectInvite(ctx, u.ID, r.PathValue("id"), inv.ID)
+		}
+		if !s.mailInvite(ctx, w, msg, link, ttl, discard, "revoke unsent project invite") {
 			return
 		}
 		out["sent"] = true
@@ -151,16 +130,7 @@ func (s *Server) handleRevokeProjectInvite(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	err := s.auth.RevokeProjectInvite(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), r.PathValue("inviteId"))
-	switch {
-	case errors.Is(err, auth.ErrNotFound):
-		writeError(w, http.StatusNotFound, "not_found", "invite link not found")
-	case errors.Is(err, auth.ErrInvitationSpent):
-		writeError(w, http.StatusConflict, "invitation_spent", "this invite link has already been used")
-	case err != nil:
-		s.internal(w, err)
-	default:
-		w.WriteHeader(http.StatusNoContent)
-	}
+	s.revokedInviteLink(w, err)
 }
 
 // usableProjectInvite re-checks a pending link against current state (design
@@ -220,8 +190,7 @@ func (s *Server) resolveProjectInvite(w http.ResponseWriter, r *http.Request, se
 // handlePreviewProjectInvite is public. The invite-link limiter makes guessing
 // links cost as much as guessing passwords, and it returns no ids.
 func (s *Server) handlePreviewProjectInvite(w http.ResponseWriter, r *http.Request) {
-	if !s.invitePreviewLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
 	ctx := r.Context()
@@ -282,8 +251,7 @@ func (s *Server) projectInviteError(w http.ResponseWriter, err error) {
 }
 
 func (s *Server) handleAcceptProjectInvite(w http.ResponseWriter, r *http.Request) {
-	if !s.invitePreviewLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
 	u := userFrom(r.Context())

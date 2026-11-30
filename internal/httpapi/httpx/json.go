@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"reflect"
 	"strings"
@@ -58,8 +59,7 @@ func decodeJSON(r *http.Request, dst any, limit int64, strict bool) error {
 	}
 	// Exactly one value: anything after it but white space is refused.
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			return ErrBodyTooLarge
 		}
 		return &bodyError{msg: "invalid JSON body: unexpected data after the JSON value"}
@@ -155,9 +155,7 @@ func WriteError(w http.ResponseWriter, status int, code, message string) {
 // field a message is about, when a quota resets, ...).
 func WriteErrorWith(w http.ResponseWriter, status int, code, message string, more map[string]any) {
 	e := map[string]any{"code": code, "message": message}
-	for k, v := range more {
-		e[k] = v
-	}
+	maps.Copy(e, more)
 	WriteJSON(w, status, map[string]any{"error": e})
 }
 

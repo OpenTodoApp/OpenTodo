@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'r
 import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide } from '../../ui'
 import { SWITCH_APPS, loadExportSteps, type SwitchApp } from '../../lib/switchApps'
 import { t } from '../../lib/i18n'
+import { useLoaded } from '../../lib/useLoaded'
 import { navigate } from '../router'
 
 export interface SwitchFromPickerProps {
@@ -77,13 +78,7 @@ export function SwitchFromPicker({ value, onChange, disabled, encrypted, loadSte
 function ExportSteps({ app, loadSteps }: { app: SwitchApp; loadSteps: (app: SwitchApp) => Promise<string> }) {
   const wide = useWide()
   const [shown, setShown] = useState(false)
-  const [html, setHtml] = useState<string | null>(null)
-  useEffect(() => {
-    let live = true
-    setHtml(null)
-    loadSteps(app).then((h) => { if (live) setHtml(h) }, () => { if (live) setHtml('') })
-    return () => { live = false }
-  }, [app, loadSteps])
+  const { data: html } = useLoaded<string | null>(() => loadSteps(app).catch(() => ''), [app, loadSteps], { initial: null, reset: true })
   const guide = () => navigate({ view: 'help', page: `switch/${app.guide}` })
   const onLink = (e: MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a')

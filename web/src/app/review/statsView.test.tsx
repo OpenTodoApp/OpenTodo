@@ -127,9 +127,9 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
-  it('In a column narrower than 40 rem the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
+  it('In a column narrower than 51 rem, where a period label would be cut, the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
     const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
-    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 400 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
     try {
       await seedWeek()
       const r = await render(<StatsView />)
@@ -141,6 +141,22 @@ describe('Statistics dashboard', () => {
       expect([...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Period This week', 'More actions'])
       await click(row.querySelector<HTMLElement>('button[aria-label="More actions"]')!)
       await waitFor(() => !!document.querySelector('[role="menu"] [data-export-time]'), 'the export in the menu')
+      await r.unmount()
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
+    }
+  })
+
+  it('In a column of 51 rem or more the five periods stay a radio group in the header\'s own row (tablet-header-room)', async () => {
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 820 })
+    try {
+      await seedWeek()
+      const r = await render(<StatsView />)
+      await waitFor(() => tile(r.container, 'done') === '3')
+      const group = r.container.querySelector('[data-page-secondary] [role="radiogroup"]')!
+      expect(group.getAttribute('aria-label')).toBe('Period')
+      expect(group.querySelectorAll('[role="radio"]')).toHaveLength(5)
       await r.unmount()
     } finally {
       Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)

@@ -3,6 +3,7 @@ package sync
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
@@ -125,7 +126,7 @@ func awayLineages(tasks []Entity) func(id string, row Entity) []Entity {
 		}
 	}
 	for _, t := range tasks {
-		if _, piece := splitOf(t); !piece && named[idValue(t["id"])] && isPieceRow(t) {
+		if _, piece := splitOf(t); !piece && named[StringOf(t["id"])] && isPieceRow(t) {
 			related = append(related, t)
 		}
 	}
@@ -133,7 +134,7 @@ func awayLineages(tasks []Entity) func(id string, row Entity) []Entity {
 		out := []Entity{row}
 		ids := []string{id}
 		for _, t := range related {
-			if tid := idValue(t["id"]); tid != id {
+			if tid := StringOf(t["id"]); tid != id {
 				out = append(out, t)
 				ids = append(ids, tid)
 			}
@@ -181,7 +182,7 @@ func planSeriesAway(id string, row Entity, from, to string, tasks []Entity, now 
 		w.skipped++
 		return true, nil
 	}
-	for round := 0; round < 3; round++ {
+	for range 3 {
 		ws := w.seriesRow()
 		current, ok, err := ws.current(w.list(), today)
 		if err != nil {
@@ -194,10 +195,7 @@ func planSeriesAway(id string, row Entity, from, to string, tasks []Entity, now 
 		for _, r := range RecordsOf(id, w.list()) {
 			own[r.Date] = true
 		}
-		on := today
-		if current < today {
-			on = current
-		}
+		on := min(current, today)
 		start := from
 		if current >= from {
 			start = dayAfter(current)
@@ -275,12 +273,8 @@ func (w *awayWork) list() []Entity {
 }
 func (w *awayWork) set(id string, f map[string]json.RawMessage, series bool) {
 	row := Entity{}
-	for k, v := range w.rows[id] {
-		row[k] = v
-	}
-	for k, v := range f {
-		row[k] = v
-	}
+	maps.Copy(row, w.rows[id])
+	maps.Copy(row, f)
 	row["id"] = JSONOf(id)
 	if _, ok := w.rows[id]; !ok {
 		w.order = append(w.order, id)
@@ -291,9 +285,7 @@ func (w *awayWork) set(id string, f map[string]json.RawMessage, series bool) {
 		prev = AwayWrite{ID: id, Fields: map[string]json.RawMessage{}, Series: series}
 		w.worder = append(w.worder, id)
 	}
-	for k, v := range f {
-		prev.Fields[k] = v
-	}
+	maps.Copy(prev.Fields, f)
 	w.written[id] = prev
 	w.base = nil
 }

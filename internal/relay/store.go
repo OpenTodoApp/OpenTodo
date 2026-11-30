@@ -22,6 +22,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Capabilities a device announces when its stream opens (routines-ai-step D7).
@@ -109,7 +111,7 @@ func scanDevice(sc interface{ Scan(...any) error }) (Device, error) {
 
 func splitCaps(s string) []string {
 	out := []string{}
-	for _, c := range strings.Split(s, ",") {
+	for c := range strings.SplitSeq(s, ",") {
 		if c = strings.TrimSpace(c); c != "" && !slices.Contains(out, c) {
 			out = append(out, c)
 		}
@@ -131,20 +133,12 @@ func (s *Store) Get(ctx context.Context, userID, deviceID string) (*Device, erro
 
 // List returns the account's opted-in devices, most recent first.
 func (s *Store) List(ctx context.Context, userID string) ([]Device, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+deviceColumns+` FROM relay_devices WHERE user_id = ? ORDER BY enabled_at DESC`, userID)
+	out, err := store.AppendRows(ctx, s.db, []Device{}, scanDevice,
+		`SELECT `+deviceColumns+` FROM relay_devices WHERE user_id = ? ORDER BY enabled_at DESC`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("relay: list devices: %w", err)
 	}
-	defer rows.Close()
-	out := []Device{}
-	for rows.Next() {
-		d, err := scanDevice(rows)
-		if err != nil {
-			return nil, fmt.Errorf("relay: list devices: %w", err)
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+	return out, nil
 }
 
 // Any reports whether the account has a device opted in to answer AI connectors.

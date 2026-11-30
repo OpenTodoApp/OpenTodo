@@ -14,6 +14,7 @@ export type AdminAction =
   | 'transfer_ownership'
   | 'change_own_password'
 
+/** @internal */
 export const ADMIN_ACTIONS: AdminAction[] = [
   'invite', 'list_users', 'deactivate', 'reactivate', 'reset_password', 'delete', 'change_role', 'transfer_ownership', 'change_own_password',
 ]

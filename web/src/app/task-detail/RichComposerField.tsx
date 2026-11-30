@@ -50,6 +50,7 @@ export interface RichFieldHandle {
 
 /** The editor behind a composer element (tests drive it like a person would). */
 const views = new WeakMap<Element, EditorView>()
+/** @internal */
 export function composerViewOf(el: Element): EditorView | undefined {
   return views.get(el)
 }

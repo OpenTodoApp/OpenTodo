@@ -1,5 +1,5 @@
 {
-  "about": "The workspace partition shared by the server and the web client (OpenSpec change workspaces, design D15). internal/sync/workspaces_test.go checks sync.Partition against it and web/src/lib/workspaces.test.ts checks workspaceOf. Absent or null workspace_id means the default workspace; a task with a known project follows the project, else its parent task, else its own value; a sub-project follows its root ancestor, a missing parent ends the chain; a workspace the account is not in (not received yet, or a legacy share from another account's workspace) reads as the default.",
+  "about": "The workspace partition shared by the server and the web client (OpenSpec change workspaces, design D15). internal/sync/workspaces_test.go checks sync.Partition against it and web/src/lib/workspaces.test.ts checks Partition. Absent or null workspace_id means the default workspace; a task with a known project follows the project, else its parent task, else its own value; a sub-project follows its root ancestor, a missing parent ends the chain; a workspace the account is not in (not received yet, or a legacy share from another account's workspace) reads as the default.",
   "default": "w-default",
   "workspaces": ["w-default", "w-work", "w-family"],
   "projects": [

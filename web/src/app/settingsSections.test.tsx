@@ -286,7 +286,7 @@ describe('opening a section', () => {
     expect(html).toContain('aria-labelledby="group-you"')
     expect(html).not.toContain('group-server')
     expect(html).not.toMatch(/<a href="\/settings\/general" data-settings-link="general" aria-current/)
-    expect(html).toMatch(/<a href="\/settings" class="[^"]*lg:hidden[^"]*" data-page-back/)
+    expect(html).toMatch(/<a class="[^"]*lg:hidden[^"]*" href="\/settings" data-page-back/)
     expect(html).toContain('data-help-screen="settings/data"')
   })
 

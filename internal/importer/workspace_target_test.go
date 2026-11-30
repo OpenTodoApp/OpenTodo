@@ -45,23 +45,23 @@ func TestImportIntoWorkspace(t *testing.T) {
 	}
 	want := `"` + work + `"`
 	for _, p := range h.list("project", false) {
-		if str(p, "id") == "home-errands" {
+		if p.String("id") == "home-errands" {
 			if wsOf(p) != "" {
 				t.Fatalf("Personal's project was touched: %s", wsOf(p))
 			}
 			continue
 		}
 		if wsOf(p) != want {
-			t.Errorf("project %s workspace_id = %s", str(p, "name"), wsOf(p))
+			t.Errorf("project %s workspace_id = %s", p.String("name"), wsOf(p))
 		}
 	}
 	for _, l := range h.list("label", false) {
-		if str(l, "id") != "home-x" && wsOf(l) != want {
-			t.Errorf("label %s workspace_id = %s", str(l, "name"), wsOf(l))
+		if l.String("id") != "home-x" && wsOf(l) != want {
+			t.Errorf("label %s workspace_id = %s", l.String("name"), wsOf(l))
 		}
 	}
 	tasks := byTitle(h.list("task", false))
-	if str(tasks["Buy milk"], "project_id") == "home-errands" {
+	if tasks["Buy milk"].String("project_id") == "home-errands" {
 		t.Fatal("reused Personal's project by name")
 	}
 	if wsOf(tasks["Buy milk"]) != "" {
@@ -69,9 +69,9 @@ func TestImportIntoWorkspace(t *testing.T) {
 	}
 	var bobs int
 	for _, task := range h.list("task", false) {
-		if str(task, "title") == "Call Bob" {
+		if task.String("title") == "Call Bob" {
 			bobs++
-			if str(task, "id") != "home-bob" && wsOf(task) != want {
+			if task.String("id") != "home-bob" && wsOf(task) != want {
 				t.Errorf("Inbox task workspace_id = %s", wsOf(task))
 			}
 		}
@@ -86,11 +86,11 @@ func TestImportIntoWorkspace(t *testing.T) {
 		t.Fatalf("undo: %v %+v", err, undone)
 	}
 	for _, p := range h.list("project", false) {
-		if str(p, "id") != "home-errands" {
-			t.Fatalf("project left after undo: %s", str(p, "name"))
+		if p.String("id") != "home-errands" {
+			t.Fatalf("project left after undo: %s", p.String("name"))
 		}
 	}
-	if left := h.list("task", false); len(left) != 1 || str(left[0], "id") != "home-bob" {
+	if left := h.list("task", false); len(left) != 1 || left[0].String("id") != "home-bob" {
 		t.Fatalf("tasks after undo = %v", left)
 	}
 }
@@ -165,7 +165,7 @@ func TestOwnExportIntoOneWorkspace(t *testing.T) {
 	want := `"` + work + `"`
 	for _, c := range [][2]string{{"project", "p1"}, {"project", "p2"}, {"label", "l1"}, {"task", "t1"}} {
 		for _, e := range h.list(c[0], false) {
-			if str(e, "id") == c[1] && wsOf(e) != want {
+			if e.String("id") == c[1] && wsOf(e) != want {
 				t.Errorf("%s %s workspace_id = %s", c[0], c[1], wsOf(e))
 			}
 		}
@@ -196,7 +196,7 @@ func TestReimportIntoAnotherWorkspace(t *testing.T) {
 	want := `"` + work + `"`
 	var inWork int
 	for _, p := range h.list("project", false) {
-		if str(p, "name") == "Errands" && wsOf(p) == want {
+		if p.String("name") == "Errands" && wsOf(p) == want {
 			inWork++
 		}
 	}
@@ -251,12 +251,12 @@ func TestReimportTodoistIntoAnotherWorkspace(t *testing.T) {
 	work0 := map[string]bool{}
 	for _, p := range h.list("project", false) {
 		if wsOf(p) == want {
-			work0[str(p, "id")] = true
+			work0[p.String("id")] = true
 		}
 	}
 	inWork := 0
 	for _, sec := range h.list("section", false) {
-		if work0[str(sec, "project_id")] {
+		if work0[sec.String("project_id")] {
 			inWork++
 		}
 	}

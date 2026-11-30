@@ -5,17 +5,16 @@ import { afterEach, describe, expect, it } from 'vitest'
 import fixture from '../../../internal/sync/testdata/workspaces_fixture.json'
 import { db, useDatabase } from './db'
 import { applyOps } from './ops'
-import { currentWorkspaceId, Partition, resolveCurrent, storeWorkspaces, switchTo, workspaceIdFor, workspaceOf, type PartitionedKind } from './workspaces'
+import { currentWorkspaceId, Partition, resolveCurrent, storeWorkspaces, switchTo, workspaceIdFor } from './workspaces'
 import type { Workspace, WorkspaceEntry } from './types'
 
 describe('the shared partition fixture', () => {
   it('places every entity where the server does', () => {
     const p = new Partition(fixture.default, fixture.workspaces, fixture.projects, fixture.tasks)
     const got: Record<string, string> = {}
-    const kinds: [PartitionedKind, { id: string; workspace_id?: string | null }[]][] = [
-      ['project', fixture.projects], ['task', fixture.tasks], ['label', fixture.labels], ['view', fixture.views],
-    ]
-    for (const [kind, list] of kinds) for (const e of list) got[`${kind}:${e.id}`] = workspaceOf(kind, e, p)
+    for (const e of fixture.projects) got[`project:${e.id}`] = p.project(e.id)
+    for (const e of fixture.tasks) got[`task:${e.id}`] = p.taskRow(e)
+    for (const [kind, list] of [['label', fixture.labels], ['view', fixture.views]] as const) for (const e of list) got[`${kind}:${e.id}`] = p.own(e.workspace_id)
     expect(got).toEqual(fixture.expected)
   })
 })
@@ -267,7 +266,7 @@ describe('the partition on this device (task 5.1, 5.6, 5.7)', () => {
     expect(items.find((i) => i.group === 'Work' && i.value === null)?.key).toBe(inboxKeyOf('w-work'))
     const where = async (id: string) => {
       const [st, projects, tasks] = await Promise.all([import('./workspaces').then((m) => m.readWorkspaceState()), db.projects.toArray(), db.tasks.toArray()])
-      return workspaceOf('task', tasks.find((x) => x.id === id)!, new Partition(st.defaultId, st.list.map((w) => w.id), projects, tasks))
+      return new Partition(st.defaultId, st.list.map((w) => w.id), projects, tasks).taskRow(tasks.find((x) => x.id === id)!)
     }
     const { moveUndoable } = await import('./undoActions')
     const { undoBatch } = await import('./undo')
@@ -302,8 +301,8 @@ describe('the partition on this device (task 5.1, 5.6, 5.7)', () => {
     const where = async () => {
       const [state, projects, tasks] = await Promise.all([import('./workspaces').then((m) => m.readWorkspaceState()), db.projects.toArray(), db.tasks.toArray()])
       const part = new Partition(state.defaultId, state.list.map((w) => w.id), projects, tasks)
-      const of = (id: string) => workspaceOf('project', projects.find((p) => p.id === id)!, part)
-      return { clients: of(clients), acme: of(acme), launch: of(launch), task: workspaceOf('task', tasks.find((x) => x.id === task)!, part) }
+      const of = (id: string) => part.project(id)
+      return { clients: of(clients), acme: of(acme), launch: of(launch), task: part.taskRow(tasks.find((x) => x.id === task)!) }
     }
     expect(await where()).toEqual({ clients: 'w-p', acme: 'w-work', launch: 'w-work', task: 'w-work' })
     expect(await db.projects.get(acme)).toMatchObject({ parent_id: null, workspace_id: 'w-work' })

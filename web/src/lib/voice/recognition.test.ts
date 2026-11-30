@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeRecognition, fakeWindow, flush } from './fakeRecognition'
-import { errorKind, isSupported, type RecognitionCallbacks, startRecognition, type VoiceErrorKind } from './recognition'
+import { errorKind, type RecognitionCallbacks, startRecognition, type VoiceErrorKind } from './recognition'
+import { isSupported } from './support'
 
 function recorder() {
   const log: string[] = []

@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
@@ -33,12 +34,7 @@ var ProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26"}
 
 // SupportedVersion reports whether v is one of ProtocolVersions.
 func SupportedVersion(v string) bool {
-	for _, p := range ProtocolVersions {
-		if p == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ProtocolVersions, v)
 }
 
 // JSON-RPC and MCP error codes.
@@ -285,8 +281,7 @@ func (s *Server) handleOne(ctx context.Context, c agenttools.Caller, req *reques
 	}
 	if rerr != nil {
 		var re *rpcError
-		var ae *agenttools.ArgError
-		if errors.As(rerr, &ae) {
+		if ae, ok := errors.AsType[*agenttools.ArgError](rerr); ok {
 			re = invalidParams(ae.Msg)
 		}
 		if re == nil && !errors.As(rerr, &re) {
@@ -423,8 +418,7 @@ func (s *Server) callTool(ctx context.Context, c agenttools.Caller, cl Client, p
 		return s.callDisplay(ctx, c, cl, p.Name, p.Arguments)
 	}
 	out, err := s.tools.Call(ctx, c, p.Name, p.Arguments)
-	var te *agenttools.ToolError
-	if errors.As(err, &te) {
+	if te, ok := errors.AsType[*agenttools.ToolError](err); ok {
 		// Reported inside the result so the assistant can tell the user what to
 		// change; a read tool's not-found stays a plain message (mcp-server).
 		if te.Code == "" {

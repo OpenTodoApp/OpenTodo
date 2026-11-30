@@ -4,7 +4,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { DEMO_STATUS, showLauncher, type AssistantStatus } from '../lib/assistantStatus'
-import { AssistantPanelBody, AssistantSheet, Composer, ENCRYPTED_MESSAGE, OFFLINE_MESSAGE, type PanelViewProps } from './assistant/AssistantPanel'
+import { Composer } from './assistant/AssistantComposer'
+import { AssistantSheet } from './assistant/AssistantSheet'
+import { AssistantPanelBody, ENCRYPTED_MESSAGE, OFFLINE_MESSAGE, type PanelViewProps } from './assistant/AssistantPanelBody'
 
 const noop = () => {}
 const status: AssistantStatus = {

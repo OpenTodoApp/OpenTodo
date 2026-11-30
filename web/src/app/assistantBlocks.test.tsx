@@ -13,7 +13,8 @@ import { createNote } from '../lib/noteOps'
 import { createProject, createTask, mutate, resetDeviceId } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanel, AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanel } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 
 // The map itself needs WebGL: record what the block hands it, then render the real one.

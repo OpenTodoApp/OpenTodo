@@ -171,9 +171,8 @@ func (s *Service) send(ctx context.Context, m Message, limited bool) error {
 		return err
 	}
 	if err := s.transport.Send(ctx, c, m.To, data); err != nil {
-		var se *SendError
 		stage := StageSend
-		if errors.As(err, &se) {
+		if se, ok := errors.AsType[*SendError](err); ok {
 			stage = se.Stage
 		}
 		s.log.Warn("outgoing email failed", "kind", kind, "stage", stage)
