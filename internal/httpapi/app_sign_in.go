@@ -256,8 +256,8 @@ func (s *Server) issueAppAccess(w http.ResponseWriter, r *http.Request, g mcpoau
 		s.internal(w, err)
 		return "", false
 	}
-	if !s.swapAccess(w, r, appGrantFlow, g.UserID, g.TokenID, tok.ID,
-		func(previous string) (bool, error) { return s.mcpOAuth.SwapAppToken(ctx, g.ID, previous, tok.ID) },
+	if !s.swapAccess(ctx, w, appGrantFlow, g.UserID, g.TokenID, tok.ID,
+		func(previous, next string) (bool, error) { return s.mcpOAuth.SwapAppToken(ctx, g.ID, previous, next) },
 		func() (string, string, bool) {
 			now, err := s.mcpOAuth.AppGrantByID(ctx, g.ID)
 			return now.UserID, now.TokenID, err == nil

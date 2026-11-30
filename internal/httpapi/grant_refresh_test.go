@@ -116,6 +116,15 @@ func (e *env) revokeBeforeSwap(tokenName, revoke string) {
 		WHEN NEW.name LIKE '` + tokenName + `%' BEGIN ` + revoke + `; END`)
 }
 
+// reuseBeforeRotate stages another request exchanging the refresh token between
+// the lookup and the rotation: the rotation's UPDATE of refresh_hash changes
+// nothing, so rotate answers ErrReused. rotate rolls its transaction back
+// then, so the trigger leaves no marker; the reused answer is its only trace.
+func (e *env) reuseBeforeRotate(grants string) {
+	e.exec(`CREATE TRIGGER reuse_before_rotate BEFORE UPDATE OF refresh_hash ON ` + grants + `
+		BEGIN SELECT RAISE(IGNORE); END`)
+}
+
 const (
 	mcpTokens = `SELECT COUNT(*) FROM api_tokens WHERE name LIKE 'MCP: %'`
 	appTokens = `SELECT COUNT(*) FROM api_tokens WHERE name LIKE 'OpenTodo app%'`
@@ -175,6 +184,18 @@ func TestMCPOAuthRefreshAnswers(t *testing.T) {
 		status, out = e.refreshOAuth(id, secret, second)
 		e.wantAnswer("newest token of a revoked grant", status, out, mcpGone)
 		e.wantAudit("after the revocation", before, map[audit.Name]int{})
+	})
+
+	t.Run("reuse between lookup and rotate", func(t *testing.T) {
+		e, id, secret, refresh := setup(t)
+		e.reuseBeforeRotate("mcp_oauth_grant")
+		before := e.auditCounts()
+		status, out := e.refreshOAuth(id, secret, refresh)
+		e.wantAnswer("raced", status, out, mcpReused)
+		e.wantAudit("raced", before, map[audit.Name]int{audit.MCPOAuthRefreshReusedName: 1, audit.TokenRevokedName: 1})
+		if e.count(`SELECT COUNT(*) FROM mcp_oauth_grant WHERE revoked_at > 0 AND token_id = ''`) != 1 || e.count(mcpTokens) != 0 {
+			t.Fatal("the grant was not revoked")
+		}
 	})
 
 	t.Run("unknown token", func(t *testing.T) {
@@ -273,6 +294,19 @@ func TestAppRefreshAnswers(t *testing.T) {
 		e.wantAudit("after the revocation", before, map[audit.Name]int{})
 	})
 
+	t.Run("reuse between lookup and rotate", func(t *testing.T) {
+		e := ownerEnv(t)
+		_, refresh := e.appSignIn("iPhone")
+		e.reuseBeforeRotate("app_sign_in_grant")
+		before := e.auditCounts()
+		status, out := e.appRefresh(refresh)
+		e.wantAnswer("raced", status, out, appReused)
+		e.wantAudit("raced", before, map[audit.Name]int{audit.MCPOAuthRefreshReusedName: 1, audit.TokenRevokedName: 1})
+		if e.count(`SELECT COUNT(*) FROM app_sign_in_grant`) != 0 || e.count(appTokens) != 0 {
+			t.Fatal("the grant was not revoked")
+		}
+	})
+
 	t.Run("unknown token", func(t *testing.T) {
 		e := ownerEnv(t)
 		status, out := e.appRefresh("unknown")
@@ -339,6 +373,8 @@ func TestAppRefreshAnswers(t *testing.T) {
 	t.Run("grant revoked during the swap", func(t *testing.T) {
 		e := ownerEnv(t)
 		_, refresh := e.appSignIn("iPhone")
+		// The app tokens left behind are not counted here on purpose: which
+		// token the swap's cleanup deletes in this case is a known follow-up.
 		e.revokeBeforeSwap("OpenTodo app", `DELETE FROM app_sign_in_grant`)
 		status, out := e.appRefresh(refresh)
 		e.wantAnswer("revoked during the swap", status, out, appSwapLost)

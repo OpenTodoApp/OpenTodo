@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -37,15 +38,15 @@ const oauthSwapAttempts = 3
 
 // swapAccess puts minted, an access token just created for userID, on a grant
 // in place of held, the token the grant held when the request read it, and
-// deletes held. swap succeeds only while the grant still holds previous; when
-// a concurrent refresh got there first, reread reads the grant again (its
-// owner, its token, and false when it is gone or no longer usable) and the
-// swap is retried. Otherwise minted is deleted and the client answered.
-func (s *Server) swapAccess(w http.ResponseWriter, r *http.Request, f grantFlow, userID, held, minted string,
-	swap func(previous string) (bool, error), reread func() (userID, held string, ok bool)) bool {
-	ctx := r.Context()
+// deletes held. swap(previous, next) puts next on the grant only while the
+// grant still holds previous; when a concurrent refresh got there first,
+// reread reads the grant again (its owner, its token, and false when it is
+// gone or no longer usable) and the swap is retried. Otherwise minted is
+// deleted and the client answered.
+func (s *Server) swapAccess(ctx context.Context, w http.ResponseWriter, f grantFlow, userID, held, minted string,
+	swap func(previous, next string) (bool, error), reread func() (userID, held string, ok bool)) bool {
 	for range oauthSwapAttempts {
-		swapped, err := swap(held)
+		swapped, err := swap(held, minted)
 		if err != nil {
 			_ = s.auth.DeleteToken(ctx, userID, minted)
 			s.internal(w, err)
