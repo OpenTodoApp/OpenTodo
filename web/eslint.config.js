@@ -13,6 +13,9 @@ import compositionGuard from './eslint/composition-guard.js'
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
 const reactLazy = { name: 'react', importNames: ['lazy'], message: "Import lazy from src/lib/lazy: React's keeps a failed import (lazy-retry-online)." }
+// Floating UI sits behind one hook, so the positioning engine can be swapped in one file.
+const floatingUi = { name: '@floating-ui/dom', message: 'Place a panel next to its trigger with useAnchored (src/ui/overlay/anchored.ts), the one file that imports Floating UI.' }
+const uiApart = { regex: '(^|/)app(/|$)', message: 'src/ui must not import from src/app (web-layering); move what it needs into src/ui or src/lib.' }
 
 // What the phone UI may import from src/app (phone-ui-trial D1, D4): the hooks and
 // models both sets of screens run on, and the editors and sections the phone task
@@ -48,7 +51,7 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       'a11y/no-generic-aria-label': 'error',
-      'no-restricted-imports': ['error', { paths: [reactLazy] }],
+      'no-restricted-imports': ['error', { paths: [reactLazy, floatingUi] }],
     },
   },
   {
@@ -99,9 +102,11 @@ export default [
     // in the workbench without the screens, so nothing under src/ui imports src/app.
     files: ['src/ui/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [reactLazy], patterns: [{ regex: '(^|/)app(/|$)', message: 'src/ui must not import from src/app (web-layering); move what it needs into src/ui or src/lib.' }] }],
+      'no-restricted-imports': ['error', { paths: [reactLazy, floatingUi], patterns: [uiApart] }],
     },
   },
+  // The one file that imports Floating UI.
+  { files: ['src/ui/overlay/anchored.ts'], rules: { 'no-restricted-imports': ['error', { paths: [reactLazy], patterns: [uiApart] }] } },
   // Screens read local data through src/lib (web-layering, AGENTS.md "data access
   // only via src/lib"): lib/localData.ts and lib/liveTasks.ts hold the shared live
   // snapshots and the one visibility rule. Only the sign-out and storage lifecycle
@@ -126,7 +131,7 @@ export default [
         }, ...extra],
         // Every live read is a named hook in src/lib (wave 4, M5): shared snapshots
         // where one exists (lib/localData.ts), else a hook beside its query.
-        paths: [reactLazy, { name: 'dexie-react-hooks', message: 'Screens read live data through a named hook in src/lib (lib/localData.ts or beside the query), not useLiveQuery.' }],
+        paths: [reactLazy, floatingUi, { name: 'dexie-react-hooks', message: 'Screens read live data through a named hook in src/lib (lib/localData.ts or beside the query), not useLiveQuery.' }],
       }],
       'no-restricted-syntax': ['error', {
         selector: "MemberExpression[object.name='db']",

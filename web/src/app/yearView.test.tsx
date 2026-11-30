@@ -88,6 +88,32 @@ describe('year grid', () => {
     await r.unmount()
   })
 
+  it('a day\'s tip at the right edge stays 8 px inside the screen', async () => {
+    await createTask({ title: 'Tiles', due: { date: '2026-11-18' } })
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1280, configurable: true })
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 800, configurable: true })
+    const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { get() { return (this as HTMLElement).hasAttribute('data-year-tip') ? 200 : 0 }, configurable: true })
+    try {
+      const r = await render(<Routed />)
+      await waitFor(() => day(r.container, '2026-11-18')?.getAttribute('data-density') === '1')
+      const d = day(r.container, '2026-11-18')
+      d.getBoundingClientRect = () => ({ top: 400, bottom: 420, left: 1250, right: 1270, width: 20, height: 20, x: 1250, y: 400, toJSON() {} })
+      d.focus()
+      await waitFor(() => document.querySelector<HTMLElement>('[data-year-tip]')?.style.opacity === '1', 'the tip placed')
+      const tip = document.querySelector<HTMLElement>('[data-year-tip]')!
+      // Centred it would end at 1360; it ends 8 px before the edge, below the day.
+      expect(Number.parseFloat(tip.style.left) + 200).toBe(1280 - 8)
+      expect(tip.style.top).toBe('426px')
+      expect(tip.className).toContain('overlay-fade-in')
+      await r.unmount()
+    } finally {
+      if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
+      delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
+      delete (document.documentElement as unknown as { clientHeight?: number }).clientHeight
+    }
+  })
+
   it('a click on a day opens Day, a month\'s name opens Month', async () => {
     const r = await render(<Routed />)
     await waitFor(() => day(r.container, '2026-03-03') !== null)
