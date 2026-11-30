@@ -11,7 +11,7 @@
 
 ## D3. Differences on malformed markup
 
-A differential fuzz in review (200,000 inputs) found 23,776 differences from the old email converter, all on malformed markup and mostly in line with browsers, in these classes: `xmp`/`plaintext` content, unclosed quotes, a bare `<!`, comment edge cases (`<!-->`, `--!>`), `<title>` content and `</` at the end. In each, the new output is what a browser shows. Well-formed markup gives the old output, pinned by the golden tests.
+A differential fuzz in review (200,000 inputs) found 23,776 differences from the old email converter, all on malformed markup and mostly in line with browsers, in these classes: `xmp`/`plaintext` content, unclosed quotes, a bare `<!`, comment edge cases (`<!-->`, `--!>`), `<title>` content and `</` at the end. In each, except unclosed quotes (D2), the new output is what a browser shows. Well-formed markup gives the old output, pinned by the golden tests.
 
 ## D4. Size and memory
 
