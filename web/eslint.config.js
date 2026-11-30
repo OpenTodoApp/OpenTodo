@@ -10,10 +10,11 @@ import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
+import noRawErrorText from './eslint/no-raw-error-text.js'
 import noRawKbd from './eslint/no-raw-kbd.js'
 
-// The kit's own rules: buttons and keycaps are drawn by src/ui, never by hand.
-const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd } }
+// The kit's own rules: buttons, keycaps and inline errors are drawn by src/ui, never by hand.
+const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd, 'no-raw-error-text': noRawErrorText } }
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -124,6 +125,14 @@ export default [
     ignores: ['src/ui/**', 'src/phone/**'],
     plugins: { kit },
     rules: { 'kit/no-raw-kbd': 'error' },
+  },
+  {
+    // An inline error is an <ErrorText> (src/ui/ErrorText.tsx), never a
+    // <p role="alert" className="… text-danger"> by hand.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-error-text': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown

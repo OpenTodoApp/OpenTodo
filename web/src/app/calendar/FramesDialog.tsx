@@ -14,7 +14,7 @@ import { FRAME_DEFAULTS } from '../../lib/ops'
 import { useLabels } from '../../lib/localData'
 import { useLiveProjects } from '../../lib/liveData'
 import type { Frame } from '../../lib/types'
-import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, Field, hueFor, Icon, MoveHandle, Popover, Select } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, ErrorText, Field, hueFor, Icon, MoveHandle, Popover, Select } from '../../ui'
 import { actionErrorMessage } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -200,7 +200,7 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
           </div>
         )}
       </div>
-      {error && <p role="alert" className="text-meta text-danger" data-frame-error>{error}</p>}
+      {error && <ErrorText data-frame-error>{error}</ErrorText>}
       <DialogFooter>
         <Button variant="ghost" onClick={onDone}>{t('Cancel')}</Button>
         <Button variant="primary" type="submit" data-frame-save>{t('Save')}</Button>

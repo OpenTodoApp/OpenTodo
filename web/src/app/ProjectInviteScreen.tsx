@@ -9,7 +9,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
-import { Button, LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton } from '../ui'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 import { rememberPendingInvite, takePendingInvite } from './pendingInvite'
@@ -181,7 +181,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
           </>
         ) : (
           <>
-            {join.kind === 'error' && <p className="text-body text-danger" role="alert">{join.message}</p>}
+            {join.kind === 'error' && <ErrorText size="body">{join.message}</ErrorText>}
             <div className="flex flex-wrap gap-2">
               <Button variant="primary" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</Button>
               <LinkButton href="/">{t('Not now')}</LinkButton>

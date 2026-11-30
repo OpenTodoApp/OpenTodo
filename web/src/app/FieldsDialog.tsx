@@ -15,7 +15,7 @@ import { deleteFieldUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
 import { useApplicableFields, useFieldDefs, useFieldPlacement } from './useFields'
 import type { FieldDef, FieldType, Project, Task, Workspace } from '../lib/types'
-import { Button, ConfirmDialog, Field, IconButton, Input, Select, Textarea, Dialog } from '../ui'
+import { Button, ConfirmDialog, Field, IconButton, Input, Select, Textarea, Dialog, ErrorText } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -233,7 +233,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
         <IconButton icon="arrow-down" size="sm" label={t('Move {name} down', { name: def.name })} disabled={last} onClick={() => onMove(1)} />
         <IconButton icon="trash-2" size="sm" label={t('Delete {name}', { name: def.name })} onClick={onDelete} />
       </div>
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {clash !== null && !renaming && <p className="text-meta text-warning" data-field-clash>{t('Same name as a field from “{project}”. Rename one of them.', { project: clash })}</p>}
       {editingOptions && <OptionsEditor def={def} tasks={tasks} onDone={() => setEditingOptions(false)} />}
     </li>
@@ -321,7 +321,7 @@ function AddField({ create, disabled }: { create: (input: FieldInput) => Promise
           <Textarea ref={optionsRef} value={options} rows={3} onChange={(e) => setOptions(e.target.value)} placeholder={t('Quote\nOrdered\nDone')} />
         </Field>
       )}
-      {error && error.field === 'type' && <p role="alert" className="text-meta text-danger">{error.message}</p>}
+      {error && error.field === 'type' && <ErrorText>{error.message}</ErrorText>}
       <div className="flex justify-end">
         <Button type="submit" variant="primary" size="sm" icon="plus" disabled={disabled}>{disabled ? t('At most {MAX_FIELDS} fields', { MAX_FIELDS }) : t('Add field')}</Button>
       </div>

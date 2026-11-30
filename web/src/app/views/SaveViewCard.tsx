@@ -3,7 +3,7 @@
 // conditions, the display options and the results stay in sight while naming. Enter
 // saves, Esc cancels; an error from saving is shown under the name.
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { Button, Icon } from '../../ui'
+import { Button, ErrorText, Icon } from '../../ui'
 import { t } from '../../lib/i18n'
 import { messageOf } from '../../lib/errorText'
 import { composing } from '../../lib/composeKey'
@@ -32,7 +32,7 @@ export function SaveViewCard({ onSave, onCancel }: { onSave: (name: string) => P
           placeholder={t('Name this view')} value={name} aria-invalid={!!error} aria-describedby="save-view-message"
           onChange={(e) => { setName(e.target.value); setError(null) }} />
         <p id="save-view-message" className="text-meta" aria-live="polite">
-          {error ? <span role="alert" className="text-danger">{error}</span> : <span className="text-faint">{t('Saved with its conditions and display options, in the sidebar under Views.')}</span>}
+          {error ? <ErrorText inline size="inherit">{error}</ErrorText> : <span className="text-faint">{t('Saved with its conditions and display options, in the sidebar under Views.')}</span>}
         </p>
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-2">

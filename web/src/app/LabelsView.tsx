@@ -15,7 +15,7 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd } from '../ui'
+import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd, ErrorText } from '../ui'
 import { ComboboxPanel } from '../ui'
 import { Icon } from '../ui'
 import { EmptyState } from '../ui'
@@ -192,7 +192,7 @@ export function LabelEditPanel({ label, labels, anchor, onClose }: { label: Labe
             <input className="ui-input" value={name} aria-invalid={!!error} aria-describedby={error ? `label-name-error-${label.id}` : undefined}
               onChange={(e) => { setName(e.target.value); setError(null) }}
               onBlur={() => void saveName()} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') { e.preventDefault(); void saveName() } }} />
-            {error && <span id={`label-name-error-${label.id}`} role="alert" className="mt-1 block text-meta text-danger">{t('{error}. The name stays “{name}”.', { error, name: label.name })}</span>}
+            {error && <ErrorText inline className="mt-1 block" id={`label-name-error-${label.id}`}>{t('{error}. The name stays “{name}”.', { error, name: label.name })}</ErrorText>}
           </label>
           <div ref={swatches} role="radiogroup" aria-label={t('Colour')} className="flex flex-wrap gap-1" onKeyDown={onSwatchKey}>
             {HUES.map((h) => (

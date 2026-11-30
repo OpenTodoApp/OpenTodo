@@ -11,7 +11,7 @@ import { mutateMany } from '../lib/ops'
 import { workspaceFields } from '../lib/workspaces'
 import { countTasks, downloadJSON, duplicateProject, fileFromTree, planTree, summarise, TemplateFileError, TemplateTooLargeError, templateFileName, treeFromFile, type TemplateTree, useProjectTree } from '../lib/templates'
 import type { Project } from '../lib/types'
-import { Button, Field, IconButton, Input, Notice, Dialog, DialogFooter } from '../ui'
+import { Button, Field, IconButton, Input, Notice, Dialog, DialogFooter, ErrorText } from '../ui'
 import { DateField } from './datetime/DateField'
 import { HelpLink } from './help/HelpLink'
 import { loadLibrary, startLibraryTemplate, type LibraryTemplate } from '../lib/templateLibrary'
@@ -71,7 +71,7 @@ export function DuplicateProjectDialog({ project, shared, onClose }: { project: 
           <DateField label={t('Start on')} hideLabel value={startDay} onChange={setStartDay} />
         </div>
         <p className="text-body text-muted" data-duplicate-count>{t('{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}', { n: count })}</p>
-        {error && <p role="alert" className="text-body text-danger">{error}</p>}
+        {error && <ErrorText size="body">{error}</ErrorText>}
         <DialogFooter className="items-center">
           <HelpLink screen="templates" topic={t('Duplicate a project')} />
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
@@ -147,7 +147,7 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
         )}
       </Suspense>
       {view.kind === 'file' && <TemplateFileForm projects={projects} onBack={back} onClose={onClose} />}
-      {error && view.kind !== 'file' && <p role="alert" className="mt-3 text-body text-danger" data-template-error>{error}</p>}
+      {error && view.kind !== 'file' && <ErrorText size="body" className="mt-3" data-template-error>{error}</ErrorText>}
       <div className="mt-3 flex justify-end"><HelpLink screen="templates" topic={t('Templates')} /></div>
     </Dialog>
   )
@@ -213,7 +213,7 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
           </div>
         </>
       )}
-      {error && <p role="alert" className="text-body text-danger" data-template-error>{error}</p>}
+      {error && <ErrorText size="body" data-template-error>{error}</ErrorText>}
       <DialogFooter className="items-center">
         <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
         <Button variant="primary" type="submit" disabled={!tree} busy={busy}>{t('Create')}</Button>

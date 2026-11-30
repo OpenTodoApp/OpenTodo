@@ -1,4 +1,4 @@
-import { Button, EmptyState, Icon, PageBody, PageHeader, TruncatedText } from '../ui'
+import { Button, EmptyState, ErrorText, Icon, PageBody, PageHeader, TruncatedText } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { navigate } from './router'
 import { useEffect, useMemo, useState } from 'react'
@@ -86,7 +86,7 @@ export function TrashView() {
       <PageHeader title={t('Trash')} help="trash"
         meta={retention > 0 ? t('Deleted permanently after {retention} days', { retention }) : t('Kept until you delete them permanently')}
         actions={items.length > 0 ? <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
-      {error && <p role="alert" className="mb-3 text-body text-danger">{error}</p>}
+      {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (
         <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">
           <span className="flex-1">

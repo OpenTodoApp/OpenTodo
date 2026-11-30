@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy, ErrorText } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -148,7 +148,7 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
         <Button variant="primary" type="submit" disabled={p.disabled || p.busy}>{p.busy ? t('Checking…') : t('Turn on')}</Button>
         {p.onCancel && <Button variant="ghost" onClick={p.onCancel}>{t('Cancel')}</Button>}
       </form>
-      {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
     </div>
   )
 }
@@ -185,7 +185,7 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
   if (!enrollment) {
     return (
       <div className="space-y-2 text-body">
-        {error ? <p className="text-danger" role="alert">{error}</p> : <p className="text-muted">{online ? t('Preparing…') : t('Setting up two-factor authentication needs a connection.')}</p>}
+        {error ? <ErrorText size="inherit">{error}</ErrorText> : <p className="text-muted">{online ? t('Preparing…') : t('Setting up two-factor authentication needs a connection.')}</p>}
         <div className="flex gap-2">
           {error && <Button variant="primary" disabled={!online} onClick={() => void start()}>{t('Try again')}</Button>}
           {onCancel && <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>}
@@ -405,7 +405,7 @@ export function MfaPolicyPanelView({ policy, online, busy, error, onPolicy }: {
             {(Object.keys(POLICY_LABEL) as MfaPolicy[]).map((k) => <option key={k} value={k}>{POLICY_LABEL[k]}</option>)}
           </Select>
         } />
-      {error && <p className="py-2 text-meta text-danger" role="alert">{error}</p>}
+      {error && <ErrorText className="py-2">{error}</ErrorText>}
     </SettingsSection>
   )
 }

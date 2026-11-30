@@ -8,7 +8,7 @@ import { activeLabels } from '../lib/labels'
 import { describeRule, knownRule } from '../lib/rules'
 import { RULE_DUE, RULE_START, RULE_STATE, type Label, type OnDropRule, type Priority, type Project, type Section, type View } from '../lib/types'
 import { setOnDrop } from '../lib/views'
-import { Button, Combobox, Dialog, DialogFooter, hueFor, LabelChip } from '../ui'
+import { Button, Combobox, Dialog, DialogFooter, ErrorText, hueFor, LabelChip } from '../ui'
 import { ProjectPickerField } from './ProjectPickerField'
 import { ruleDraftFromView } from './rules/convertDraft'
 import { openRoutineDraft } from './routines/routineNav'
@@ -127,7 +127,7 @@ export function RuleEditor({ view, labels, projects, sections, onClose }: RuleEd
         )}
         <Choice label={t('Status')} value={draft.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
         <p className="text-meta text-muted" aria-live="polite" data-rule-summary>{summary || t('No changes: this column is not a drop target.')}</p>
-        {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <DialogFooter>
           <Button type="button" variant="ghost" icon="zap" onClick={() => { onClose(); openRoutineDraft(ruleDraftFromView({ ...view, on_drop: draft }, { labels, projects })) }}>{t('Make an automation rule')}</Button>
           <Button type="button" variant="ghost" onClick={() => save(null)}>{t('No rule')}</Button>

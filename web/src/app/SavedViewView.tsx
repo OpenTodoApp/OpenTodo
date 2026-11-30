@@ -4,7 +4,7 @@
 // completed tasks and row properties, and live results from the view runner. A
 // dashboard is rendered by DashboardView instead.
 import { useDropSelect, useRevealSelected } from './task-list/useDropSelect'
-import { Button, EmptyState, IconButton, PageBody, PageHeader } from '../ui'
+import { Button, EmptyState, ErrorText, IconButton, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
 import { GROUP_BY_OPTIONS, SORT_BY_OPTIONS, type View } from '../lib/types'
@@ -260,7 +260,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
               message={(
                 <div id="view-message" className="min-h-5 px-1 pt-1 text-meta" aria-live="polite">
                   {message ? (
-                    <p role="alert" className="text-danger">{message}</p>
+                    <ErrorText size="inherit">{message}</ErrorText>
                   ) : dirty ? (
                     <p className="text-faint" data-kbd-hint>{t('Enter saves the query for every device · Esc discards the change')}</p>
                   ) : result.ok && result.warnings.length > 0 ? (
@@ -269,7 +269,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
                 </div>
               )} />
           )}
-          {!filterOpen && message && <p role="alert" className="mb-2 px-1 text-meta text-danger">{message}</p>}
+          {!filterOpen && message && <ErrorText className="mb-2 px-1">{message}</ErrorText>}
 
           {result.ok && rows.length === 0 && (
             <div data-empty-state="saved-view">

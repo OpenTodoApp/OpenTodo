@@ -10,8 +10,7 @@ import { navigate } from './router'
 import { openTaskInList } from './signals'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { Button, hueFor, PageBody, PageHeader, Skeleton, useMediaQuery } from '../ui'
-import { Tooltip } from '../ui'
+import { Button, ErrorText, hueFor, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import { ProjectMark } from './ProjectMark'
 import { KindsMenu } from './KindsMenu'
@@ -200,7 +199,7 @@ export function FeedView() {
           {state === 'loading' ? t('Fetching older updates…') : t('Load older updates')}
         </Button>
       )}
-      {state === 'error' && <p className="mt-2 text-meta text-danger">{t('Older updates could not be loaded.')}</p>}
+      {state === 'error' && <ErrorText className="mt-2">{t('Older updates could not be loaded.')}</ErrorText>}
     </PageBody>
   )
 }

@@ -31,7 +31,7 @@ import { useAssistantStatus } from '../../lib/assistantStatus'
 import { useEncryption } from '../../lib/e2ee'
 import { useMe } from '../../lib/timeEntries'
 import type { RoutineStepType, Rule, RoutineTestResult } from '../../lib/types'
-import { Badge, Button, ConfirmDialog, DESKTOP_HEADER_QUERY, Field, Icon, Input, Notice, PAGE_FRAME, PageHeader, Tabs, TruncatedText, useMediaQuery } from '../../ui'
+import { Badge, Button, ConfirmDialog, DESKTOP_HEADER_QUERY, ErrorText, Field, Icon, Input, Notice, PAGE_FRAME, PageHeader, Tabs, TruncatedText, useMediaQuery } from '../../ui'
 import { runRoutineNow } from '../palette/routineCommand'
 import { setLeaveGuard } from '../router'
 import { useShortcutScope } from '../shortcuts'
@@ -545,7 +545,7 @@ function EditorNotices({ online, dropped, saveError, draft, described, shared }:
           {dropped.map((d) => <li key={d}>{t('{term} cannot be used in a rule', { term: d })}</li>)}
         </ul>
       )}
-      {saveError && <p role="alert" className="text-meta text-danger" data-save-error>{saveError}</p>}
+      {saveError && <ErrorText data-save-error>{saveError}</ErrorText>}
       {/* A shared routine is plaintext and runs on the server (routines-shared D10). */}
       {draft.trigger.kind !== 'manual' && !shared && <EncryptedScheduleNote draft={draft} />}
     </>

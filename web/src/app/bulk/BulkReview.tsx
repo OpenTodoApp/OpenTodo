@@ -2,7 +2,7 @@
 // sees a task, an assignment tells someone. The assistant's review renders the
 // changes; Enter applies the checked ones as one undoable batch, Escape discards.
 // The review arrives after the dialog opened, so focus moves into it then (#1236).
-import { Dialog, focusArrived } from '../../ui'
+import { Dialog, ErrorText, focusArrived } from '../../ui'
 import { useEffect, useRef, useState } from 'react'
 import { reviewChangeSet, type Review } from '../../lib/assistant'
 import type { ReviewPlan } from '../../lib/bulk'
@@ -41,7 +41,7 @@ export function BulkReview({ title, plan, onClose, onApplied }: { title: string;
             onToggle={(i, checked) => setReview({ ...review, items: review.items.map((it, j) => (j === i ? { ...it, checked } : it)) })}
             onApply={() => void apply(review)} onDiscard={onClose} onUndo={() => {}} />
         ) : <p className="text-body text-muted" role="status">{t('Preparing the changes…')}</p>}
-        {error && <p role="alert" className="mt-3 text-meta text-danger" data-bulk-error>{error}</p>}
+        {error && <ErrorText className="mt-3" data-bulk-error>{error}</ErrorText>}
       </div>
     </Dialog>
   )

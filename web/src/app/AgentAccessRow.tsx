@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ConfirmDialog, Switch } from '../ui'
+import { ConfirmDialog, ErrorText, Switch } from '../ui'
 import { ApiError } from '../lib/api'
 import { getProjectAgentAccess, setProjectAgentAccess, useAgentExclusions, useProjectName } from '../lib/agentAccess'
 import { t } from '../lib/i18n'
@@ -35,7 +35,7 @@ export function AgentAccessView({ keptAway, through, canChange, offline, busy, e
             description={offline ? t('Changing this needs a connection.') : t('Assistants of every member stop seeing this project, its sub-projects and their tasks.')} />
         </div>
       )}
-      {error && <p role="alert" className="mt-2 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
     </section>
   )
 }

@@ -1,7 +1,7 @@
 // One invitation's text and its Accept and Decline (member-add-consent), shared by the
 // notification list and Settings → Account → Invitations.
 import type { ReactNode } from 'react'
-import { Button } from '../ui'
+import { Button, ErrorText } from '../ui'
 import { errorText } from '../lib/errorText'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
@@ -39,7 +39,7 @@ export function InvitationAnswer({ invitationId, notificationId, onAnswered }: {
         <Button size="sm" variant="primary" disabled={busy || !online} onClick={() => void answer(true)}>{t('Accept')}</Button>
         <Button size="sm" variant="secondary" disabled={busy || !online} onClick={() => void answer(false)}>{t('Decline')}</Button>
       </span>
-      {error && <span role="alert" className="mt-1 block text-meta text-danger">{error}</span>}
+      {error && <ErrorText inline className="mt-1 block">{error}</ErrorText>}
     </span>
   )
 }

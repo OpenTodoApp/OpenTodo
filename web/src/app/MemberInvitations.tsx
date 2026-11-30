@@ -4,7 +4,7 @@
 // Invitations; nothing is shared until they accept. Answering needs a
 // connection, like every membership change.
 import { useCallback, useEffect, useState } from 'react'
-import { Notice, SettingsSection } from '../ui'
+import { ErrorText, Notice, SettingsSection } from '../ui'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
 import { errorText } from '../lib/errorText'
@@ -37,7 +37,7 @@ export function InvitationsView({ list, online, error, onAnswered }: { list: Mem
   return (
     <SettingsSection {...cardCopy('invitations')}>
       {!online && <div className="py-3"><Notice tone="info">{noticeCopy('invitations', 'offline')}</Notice></div>}
-      {error && <p role="alert" className="py-3 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="py-3">{error}</ErrorText>}
       {list && list.length === 0 && <p className="py-3 text-body text-muted" data-no-invitations>{noticeCopy('invitations', 'empty')}</p>}
       {list && list.map((inv) => (
         <div key={inv.id} className="py-3" data-invitation={inv.id}>
