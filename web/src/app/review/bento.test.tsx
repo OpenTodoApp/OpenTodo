@@ -7,8 +7,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setBentoOrder, setFocusStyle } from '../../lib/bento'
 import { db } from '../../lib/db'
-import { applyOps, createTask, resetDeviceId } from '../../lib/ops'
-import { toggleFocus } from '../../lib/review'
+import { applyOps, createTask, mutate, resetDeviceId } from '../../lib/ops'
 import type { User } from '../../lib/types'
 import { key, render, waitFor } from '../../ui/test-utils'
 import { bulkToast } from '../bulk/toastStore'
@@ -94,7 +93,7 @@ describe('Bento slots', () => {
     await setFocusStyle('bento')
     const report = await task('Write the report', 180)
     await task('Paint the fence', 180)
-    await act(async () => { await toggleFocus(await review(), TODAY, await db.tasks.toArray(), report) })
+    await act(async () => { await mutate('review', 'me', { focus_date: TODAY, focus: report }) })
     const r = await openDaily()
     await waitFor(() => slotTitle('L')?.includes('Write the report') ?? false)
     const before = await db.outbox.count()
@@ -179,7 +178,7 @@ describe('Bento slots', () => {
 describe('Focus style', () => {
   it('Switching keeps the focus: three tasks picked in Three tasks show in slots, and only the preference is written', async () => {
     const ids = [await task('Small one', 15), await task('Large one', 100), await task('Medium one', 50)]
-    for (const id of ids) await toggleFocus(await review(), TODAY, await db.tasks.toArray(), id)
+    await mutate('review', 'me', { focus_date: TODAY, focus: ids.join(',') })
     navigate({ view: 'review', step: 'daily' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-group="focus"] [data-task-id]').length === 3)

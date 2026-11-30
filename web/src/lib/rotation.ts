@@ -18,11 +18,6 @@ export function nextAssignee(rotation: readonly string[], current: string, isMem
   return i < 0 ? live[0] : live[(i + 1) % live.length]
 }
 
-/** A rotation may hold at most MAX_ROTATION distinct, non-empty account ids. @internal */
-export function validRotation(list: readonly string[]): boolean {
-  return list.length <= MAX_ROTATION && list.every((id) => id !== '' && id.length <= 64) && new Set(list).size === list.length
-}
-
 /** The current members of a shared project (the owner included), or undefined for a personal one. */
 export function memberSet(m: Membership | undefined): ReadonlySet<string> | undefined {
   return m ? new Set(m.members.map((p) => p.userId)) : undefined

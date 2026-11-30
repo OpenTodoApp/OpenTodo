@@ -55,7 +55,7 @@ export interface Project extends ProjectFields {
   description?: string
   /** The mergeable note document (an envelope), or '' / absent. */
   notes_doc?: string
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** The stored flow (project-flow-modes), kept as received; read it with `projectFlowOf` from lib/flow.ts. */
   flow_mode?: string
@@ -448,7 +448,7 @@ export interface Label extends LabelFields {
   position: number
   created_at: number
   deleted_at: number | null
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** The label page's display options (list-display-options D1); "" or absent reads as the default. Read with `listDisplayOf` from lib/listDisplay.ts. */
   group_by?: string
@@ -533,7 +533,7 @@ export interface View extends ViewFields {
   subtasks?: string
   created_at: number
   deleted_at: number | null
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** A catalogue icon name (sidebar-polish D4); null, absent or unknown shows the default icon of the view's kind. */
   icon?: string | null

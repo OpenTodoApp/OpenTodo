@@ -28,7 +28,7 @@ vi.mock('../assistantDevice/providers', async (orig) => ({
   }),
 }))
 
-const { completeOnDevice, ROUTINE_SYSTEM, UNTRUSTED_NOTE } = await import('./deviceAI')
+const { completeOnDevice, UNTRUSTED_NOTE } = await import('./deviceAI')
 
 const call = (show: number) => ({ instruction: 'Brief me', context: [], answer: 'text', maxTokens: 1000, show })
 const tool = (id: string, name: string, args: unknown) => ({ id, name, args: JSON.stringify(args) })
@@ -44,7 +44,6 @@ beforeEach(async () => {
 
 describe('an AI step on the device', () => {
   it('uses the manifest: the server\'s fixed instructions', () => {
-    expect(ROUTINE_SYSTEM).toBe(manifest.routine.system)
     expect(UNTRUSTED_NOTE).toBe(manifest.untrusted_note)
     expect(manifest.routine.tools).toEqual(['show_tasks', 'show_calendar', 'show_deadlines'])
   })

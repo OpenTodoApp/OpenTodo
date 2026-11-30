@@ -4,7 +4,7 @@ import {
   refreshViewerZone, releaseDue, viewerZone, watchViewerZone, zonedInstant, zoneHint, quickChoices, setDateTime,
 } from './dates'
 import vectors from './zoned.vectors.json'
-import { dayInZone } from './stats'
+import { entryDay } from './time'
 import type { Due } from './types'
 import { applyLanguagePreference } from './i18n'
 
@@ -213,7 +213,7 @@ describe('logical day (day-boundary D2)', () => {
   })
 
   it('keeps the stated local time on daylight-saving nights (Europe/Zurich)', () => {
-    const zurich = (ds: number) => dayInZone('Europe/Zurich', ds)
+    const zurich = (ds: number) => (ms: number) => entryDay(ms, 'Europe/Zurich', ds)
     // 2026-03-29: 02:00 CET jumps to 03:00 CEST.
     expect(zurich(240)(Date.parse('2026-03-29T03:30:00+02:00'))).toBe('2026-03-28')
     expect(zurich(240)(Date.parse('2026-03-29T04:00:00+02:00'))).toBe('2026-03-29')

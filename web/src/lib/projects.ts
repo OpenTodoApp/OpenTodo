@@ -6,7 +6,7 @@
 // member with the newest `parent_id` clock, see tree.ts).
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getMeta, setMeta } from './db'
-import { buildTree, descendants, isDescendant as isTreeDescendant, type Tree, type TreeNode } from './tree'
+import { buildTree, descendants, type Tree, type TreeNode } from './tree'
 import type { Project } from './types'
 
 export type ProjectTree = Tree<Project>
@@ -31,11 +31,6 @@ export function buildProjectTree(projects: Iterable<Project>): ProjectTree {
 /** Ids of every project below `id`, following raw parent pointers (deleted and archived included). */
 export function descendantIds(id: string, projects: Project[]): Set<string> {
   return descendants(id, projects)
-}
-
-/** True when `candidate` is `ancestor` itself or sits somewhere below it. @internal */
-export function isDescendant(candidate: string, ancestor: string, projects: Project[]): boolean {
-  return isTreeDescendant(candidate, ancestor, projects)
 }
 
 /**

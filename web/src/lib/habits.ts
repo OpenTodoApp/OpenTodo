@@ -334,24 +334,6 @@ function isScheduled(sched: Schedule, records: Map<string, unknown>, date: strin
   return records.has(date) || sched(date)
 }
 
-/**
- * The latest scheduled date strictly before `before`, or null when the habit's
- * history (from its first record) has none.
- * @internal
- */
-export function previousScheduled(rule: Rule, dueDate: string, before: string, records: Map<string, unknown>): string | null {
-  return previousIn((d) => scheduled(rule, dueDate, d), dueDate, before, records)
-}
-
-function previousIn(sched: Schedule, dueDate: string, before: string, records: Map<string, unknown>): string | null {
-  const first = dayOf(firstDay(dueDate, records))
-  for (let z = dayOf(before) - 1; z >= first; z--) {
-    const date = isoOf(z)
-    if (isScheduled(sched, records, date)) return date
-  }
-  return null
-}
-
 /** Scheduled dates from the first record up to, not including, the current occurrence, oldest first. */
 function pastSchedule(sched: Schedule, dueDate: string, records: Map<string, unknown>): string[] {
   const out: string[] = []

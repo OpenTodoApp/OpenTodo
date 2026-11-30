@@ -9,7 +9,6 @@ import { setDateTime } from './dates'
 import { createNote } from './noteOps'
 import { createProject, mutate, resetDeviceId } from './ops'
 import { builtinNoteTemplates, createFromTemplate, fillTemplate, type FillContext } from './noteTemplates'
-import { unknownPlaceholders } from './noteTemplateFill'
 import { undoBatch } from './undo'
 
 describe('placeholders (shared with internal/templatelib)', () => {
@@ -27,7 +26,6 @@ describe('placeholders (shared with internal/templatelib)', () => {
       }
     }
   })
-  it('names the unknown ones', () => expect(unknownPlaceholders('{{destination}} {{date}} {{ date }}')).toEqual(['{{destination}}']))
 })
 
 let run = 0
