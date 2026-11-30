@@ -537,11 +537,8 @@ func (a *App) defaultReadPassword(prompt string) (string, error) {
 	// Nothing is echoed either way (no echo on a terminal, piped input otherwise),
 	// so end the prompt line ourselves.
 	defer fmt.Fprintln(a.Stderr)
-	f, ok := a.Stdin.(*os.File)
-	if ok && isTerminal(f) {
-		if restore, err := disableEcho(f); err == nil {
-			defer restore()
-		}
+	if f, ok := a.Stdin.(*os.File); ok && isTerminal(f) {
+		return readTerminalPassword(f)
 	}
 	line, err := a.in.ReadString('\n')
 	if err != nil && (err != io.EOF || line == "") {
