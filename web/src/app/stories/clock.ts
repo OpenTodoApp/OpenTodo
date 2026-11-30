@@ -1,38 +1,29 @@
 // The workbench's clock. `.storybook/preview.tsx` freezes it before every story, so no
 // story depends on the day it is rendered; `withClock` and a seed freeze it again.
+import { resettable } from '../../lib/moduleState'
 
 /** The frozen instant: a Wednesday at noon, local time. */
 export const FROZEN_ISO = '2026-10-14T12:00:00'
 
-// The real constructor (kept from the first freeze) and the instant of the story now rendering.
-const clock: { real: DateConstructor | null; instant: string } = { real: null, instant: FROZEN_ISO }
+const RealDate = Date
+const at = new RealDate(FROZEN_ISO).getTime()
 
-/**
- * Replace the global `Date` with a subclass whose no-argument constructor and
- * `Date.now()` return the story's instant; `new Date(value)` keeps working. Timers
- * are left alone. Idempotent: a second call re-freezes from the real constructor.
- */
-export function freezeDate(iso = clock.instant): void {
-  const Real = clock.real ?? Date
-  clock.real = Real
-  const at = new Real(iso).getTime()
-  class Frozen extends Real {
-    constructor(...args: unknown[]) {
-      if (args.length) super(...(args as [number]))
-      else super(at)
-    }
-    static now() { return at }
-  }
-  globalThis.Date = Frozen as DateConstructor
+// `new Date()` and `Date.now()` give the frozen instant, `Date()` its string; `new
+// Date(value)`, the statics and `instanceof Date` (dates made before a freeze, or read
+// back from IndexedDB) work as the real ones. Date.now does not advance.
+const Frozen: DateConstructor = new Proxy(RealDate, {
+  construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [at], newTarget),
+  apply: () => new RealDate(at).toString(),
+  get: (target, key, receiver) =>
+    key === 'now' ? () => at
+      : key === Symbol.hasInstance ? (x: unknown) => x instanceof RealDate
+        : Reflect.get(target, key, receiver),
+})
+
+/** Replace the global `Date` with the frozen one. Idempotent. */
+export function freezeDate(): void {
+  globalThis.Date = Frozen
 }
 
-/**
- * Pin the clock for the story about to render: `parameters.clock` is an ISO instant
- * (local time when it has no offset), `'real'` for the real clock, or absent for
- * `FROZEN_ISO`. `withClock` and a seed freeze again at the same instant.
- */
-export function pinStoryClock(instant: unknown): void {
-  clock.instant = typeof instant === 'string' && instant !== 'real' ? instant : FROZEN_ISO
-  if (instant === 'real') { if (clock.real) globalThis.Date = clock.real }
-  else freezeDate()
-}
+// Tests that import the fixtures get the real Date back before each case.
+resettable('storyClock', () => { globalThis.Date = RealDate })

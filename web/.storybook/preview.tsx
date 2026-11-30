@@ -3,16 +3,14 @@ import '../src/index.css'
 import { applyLanguagePreference, currentLanguage } from '../src/lib/i18n'
 import { SHIPPED } from '../src/locales'
 import { directionOf } from '../src/lib/direction'
-import { freezeDate, pinStoryClock } from '../src/app/stories/clock'
+import { freezeDate } from '../src/app/stories/clock'
 
 // Clock: frozen before any story module loads, and again before every story, at
 // 2026-10-14 12:00 local time (FROZEN_ISO, the day the fixtures assume), so no story
-// changes with the date it is rendered on. `parameters.clock` takes another instant,
-// or 'real' for the real clock. Only Date and Date.now; timers run as usual.
+// changes with the date it is rendered on. Date.now does not advance: measure elapsed
+// time with performance.now().
 freezeDate()
-const withFrozenClock = ({ parameters }: { parameters: Record<string, unknown> }) => {
-  pinStoryClock(parameters.clock)
-}
+const withFrozenClock = () => { freezeDate() }
 
 // Theme: light and dark set data-theme on the story root; side-by-side renders the
 // story twice, one per theme (tokens also apply to [data-theme] subtrees).
