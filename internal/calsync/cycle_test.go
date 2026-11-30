@@ -48,7 +48,7 @@ func TestDiscovery(t *testing.T) {
 }
 
 func TestRedirectToAnotherSiteIsRefused(t *testing.T) {
-	d := NewDAV(nil, "https://caldav.icloud.com", nil, "t")
+	d := NewDAV(nil, "https://caldav.icloud.com", nil, "t", nil)
 	for host, want := range map[string]bool{"p52-caldav.icloud.com": true, "icloud.com": true, "evil.example": false, "caldav.icloud.com.evil.example": false} {
 		if d.sameSite(host) != want {
 			t.Errorf("sameSite(%s) = %v", host, !want)
