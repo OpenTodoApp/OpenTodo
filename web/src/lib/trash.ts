@@ -16,6 +16,7 @@ import { isOccurrenceRecord } from './recurring'
 import { readWorkspaceState, tasksIn } from './workspaces'
 import { platform } from './platform'
 import { keptIds } from './subtasks'
+import { resettable } from './moduleState'
 
 /** Ids of every deleted project in a list. */
 export function deletedProjectIds(projects: Iterable<Pick<Project, 'id' | 'deleted_at'>>): Set<string> {
@@ -172,6 +173,7 @@ export async function emptyTrash(): Promise<'done' | 'pending'> {
 }
 
 let pullHook: (() => void) | null = null
+resettable('trashPurgePull', () => { pullHook = null })
 /**
  * The sync loop registers how to pull soon. After Empty Trash the next pull's
  * `purged` list removes what the server purged: items of shared projects the
