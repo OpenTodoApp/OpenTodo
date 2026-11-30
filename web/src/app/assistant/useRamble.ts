@@ -3,18 +3,17 @@
 // only when voice capture is on and that recogniser can run here. The transcript
 // goes into the composer's field as editable text; nothing is sent until the
 // person sends. The engine is loaded lazily, with quick add's dictation engine.
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useRef } from 'react'
 import { loadQuickAddSettings, resolveLanguages } from '../../lib/nlp'
 import { preferredLanguages, t } from '../../lib/i18n'
 import type { Ramble, RambleView } from '../../lib/voice/ramble'
-import { loadVoiceSettings, onVoiceSettingsChange, recognitionLanguage, recognitionTag } from '../../lib/voice/settings'
-import { canRecord, useSpeechService } from '../../lib/voice/speechService'
-import { isSupported } from '../../lib/voice/support'
+import { loadVoiceSettings, recognitionLanguage, recognitionTag } from '../../lib/voice/settings'
+import { useVoiceEngine, useVoiceRecognizer } from '../../lib/voice/useVoice'
 import { useShortcutScope } from '../shortcuts'
 
 const IDLE: RambleView = { status: 'idle', elapsedMs: 0, announcement: '', message: null }
 
-/** The listening ramble, so the panel's Escape stops it before closing anything. */
+/** The latest ramble, so the panel's Escape stops it before closing anything (idle once disposed). */
 const current: { ramble: Ramble | null } = { ramble: null }
 
 /** Stops a listening ramble; reports whether one was listening. */
@@ -36,59 +35,32 @@ export interface RambleControl {
   dismissMessage: () => void
 }
 
-/** Whether the device's voice capture can run here (quick add's rule, design D10). */
-export function useVoiceAvailable(): boolean {
-  const [voice, setVoice] = useState(loadVoiceSettings)
-  useEffect(() => onVoiceSettingsChange(() => setVoice(loadVoiceSettings())), [])
-  const service = useSpeechService(voice.enabled && voice.recognizer === 'server')
-  const server = voice.recognizer === 'server' && service.connected && canRecord()
-  return voice.enabled && (server || (voice.recognizer === 'browser' && isSupported()))
-}
-
 export function useRamble(opts: { getText: () => string; setText: (s: string) => void; fieldRef: RefObject<HTMLTextAreaElement | null>; offered: boolean }): RambleControl {
-  const available = useVoiceAvailable()
+  const { enabled: available, server } = useVoiceRecognizer()
   const enabled = opts.offered && available
-  const server = loadVoiceSettings().recognizer === 'server'
-  const [view, setView] = useState<RambleView>(IDLE)
   const latest = useRef(opts)
   latest.current = opts
-  const ramble = useRef<Ramble | null>(null)
   const queued = useRef(false)
-
-  useEffect(() => {
-    if (!enabled) return
-    let cancelled = false
-    let r: Ramble | null = null
-    void import('../../lib/voice/engine').then(({ createRamble, startLongRecognition, startServerPieces }) => {
-      if (cancelled) return
-      r = createRamble({
-        getValue: () => latest.current.getText(),
-        setValue: (v) => latest.current.setText(v),
-        lang: () => {
-          const langs = resolveLanguages(loadQuickAddSettings(), preferredLanguages())
-          return recognitionTag(recognitionLanguage(loadVoiceSettings(), langs), preferredLanguages())
-        },
-        update: (v) => {
-          setView(v)
-          if (v.status === 'idle') {
-            // Focus back in the field with the caret at the end.
-            const el = latest.current.fieldRef.current
-            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) }
-          }
-        },
-      }, server ? (o) => startServerPieces(o) : (o) => startLongRecognition(o))
-      ramble.current = r
-      current.ramble = r
-      if (queued.current) { queued.current = false; r.start() }
-    })
-    return () => {
-      cancelled = true
-      r?.dispose()
-      if (current.ramble === r) current.ramble = null
-      ramble.current = null
-      setView(IDLE)
-    }
-  }, [enabled, server])
+  const { view, setView, controller: ramble } = useVoiceEngine(enabled, server, IDLE, ({ createRamble, startLongRecognition, startServerPieces }, update) => {
+    const r = current.ramble = createRamble({
+      getValue: () => latest.current.getText(),
+      setValue: (v) => latest.current.setText(v),
+      lang: () => {
+        const langs = resolveLanguages(loadQuickAddSettings(), preferredLanguages())
+        return recognitionTag(recognitionLanguage(loadVoiceSettings(), langs), preferredLanguages())
+      },
+      update: (v) => {
+        update(v)
+        if (v.status === 'idle') {
+          // Focus back in the field with the caret at the end.
+          const el = latest.current.fieldRef.current
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) }
+        }
+      },
+    }, server ? (o) => startServerPieces(o) : (o) => startLongRecognition(o))
+    if (queued.current) { queued.current = false; r.start() }
+    return r
+  })
 
   const listening = view.status !== 'idle'
   // Escape stops listening before any other Escape behaviour (as quick add's dictation).

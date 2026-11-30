@@ -7,21 +7,17 @@
 // silence or 5 minutes. The text is never normalised into quick-add tokens: the
 // model reads natural language. Nothing is stored; the text only goes to the
 // composer's field. Loaded with the voice engine chunk.
-import { api, ApiError } from '../api'
+import { api } from '../api'
 import { t } from '../i18n'
-import { allowMicrophone } from '../shell'
-import { MESSAGES } from './dictation'
-import { errorKind, join, localAvailable, type RecognitionCallbacks, type RecognitionSession, type SpeechRecognitionLike, type VoiceErrorKind } from './recognition'
-import { recordingType, transcribeError } from './serverRecognition'
+import { createVoiceController, failureMessage, type Recognizer, type VoiceController, type VoiceView } from './controller'
+import { errorKind, join, localAvailable, type RecognitionCallbacks, type RecognitionSession, type SpeechRecognitionLike } from './recognition'
+import { openMicrophone, type RecorderCtor, type RecorderLike, recording, recordingType, serviceLanguage, transcribeFailed } from './serverRecognition'
 import { recognitionConstructor } from './support'
 
 /** Longest ramble, silence that ends it, and the longest piece sent to the server's service. */
 export const RAMBLE_MAX_MS = 5 * 60_000
 export const RAMBLE_SILENCE_MS = 8_000
 export const PIECE_MAX_MS = 55_000
-
-/** A recogniser in long mode: like a quick-add one, plus a signal that the person is speaking. */
-export type LongRecognizer = (opts: { lang?: string; onActivity?: () => void } & RecognitionCallbacks) => RecognitionSession
 
 // ------------------------------------------------------------------ browser
 
@@ -108,16 +104,6 @@ export function startLongRecognition(opts: { lang?: string; onActivity?: () => v
 
 // ------------------------------------------------------------------ server
 
-interface RecorderLike {
-  state: string
-  mimeType: string
-  ondataavailable: ((e: { data: Blob }) => void) | null
-  onstop: (() => void) | null
-  start(): void
-  stop(): void
-}
-type RecorderCtor = (new (stream: MediaStream, opts?: { mimeType?: string }) => RecorderLike) & { isTypeSupported?: (t: string) => boolean }
-
 /** How loud the microphone is right now (0–1), or null when the browser cannot tell. */
 export type LevelMeter = () => number | null
 
@@ -174,7 +160,6 @@ export function startServerPieces(
   timing: PieceTiming = PIECE_TIMING,
   meter?: (stream: MediaStream) => { level: LevelMeter; close: () => void } | null,
 ): RecognitionSession {
-  const w = win as { MediaRecorder?: RecorderCtor; navigator?: Navigator }
   let stream: MediaStream | null = null
   let recorder: RecorderLike | null = null
   let stopped = false
@@ -186,7 +171,7 @@ export function startServerPieces(
   let ticker: ReturnType<typeof setInterval> | undefined
   let cutTimer: ReturnType<typeof setTimeout> | undefined
   let levels: { level: LevelMeter; close: () => void } | null = null
-  const language = (opts.lang ?? 'en').split('-')[0].toLowerCase()
+  const language = serviceLanguage(opts.lang)
   const finish = () => {
     if (ended || pending > 0 || (recorder && recorder.state === 'recording')) return
     ended = true
@@ -204,14 +189,6 @@ export function startServerPieces(
       else finish()
     },
   }
-  const Ctor = w.MediaRecorder
-  const media = w.navigator?.mediaDevices
-  if (!Ctor || !media?.getUserMedia) {
-    opts.onError('unavailable', 'unsupported')
-    ended = true
-    opts.onEnd()
-    return session
-  }
   const send = (piece: Blob, seconds: number) => {
     pending++
     chain = chain.then(async () => {
@@ -223,7 +200,7 @@ export function startServerPieces(
       } catch (err) {
         failed = true
         stopped = true
-        opts.onError(transcribeError(err), err instanceof ApiError ? err.code : 'network')
+        transcribeFailed(opts.onError, err)
         if (recorder && recorder.state === 'recording') recorder.stop()
       }
     }).finally(() => {
@@ -231,7 +208,7 @@ export function startServerPieces(
       finish()
     })
   }
-  const record = (type: string) => {
+  const record = (Ctor: RecorderCtor, type: string) => {
     if (!stream) return
     const rec = new Ctor(stream, type ? { mimeType: type } : undefined)
     recorder = rec
@@ -242,9 +219,9 @@ export function startServerPieces(
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
     rec.onstop = () => {
       clearTimeout(cutTimer)
-      const piece = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
+      const piece = recording(chunks, rec, type)
       if (piece.size && spoke && !failed) send(piece, (performance.now() - startedAt) / 1000)
-      if (!stopped && !failed) record(type)
+      if (!stopped && !failed) record(Ctor, type)
       else finish()
     }
     const cut = () => { if (rec.state === 'recording') rec.stop() }
@@ -264,32 +241,21 @@ export function startServerPieces(
     cutTimer = setTimeout(cut, timing.pieceMs)
     rec.start()
   }
-  void media.getUserMedia({ audio: true }).then((s) => {
+  openMicrophone(win, { onError: opts.onError, onEnd: finish }, (s, Ctor) => {
     stream = s
     if (stopped) { finish(); return }
     levels = (meter ?? ((st) => audioMeter(win, st)))(s)
-    record(recordingType(Ctor))
+    record(Ctor, recordingType(Ctor))
     opts.onStart?.()
-  }, (err: { name?: string }) => {
-    opts.onError(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable', err?.name ?? 'error')
-    ended = true
-    opts.onEnd()
   })
   return session
 }
 
 // ------------------------------------------------------------------ the ramble
 
-export type RambleStatus = 'idle' | 'starting' | 'listening'
-
-export interface RambleView {
-  status: RambleStatus
+export interface RambleView extends VoiceView {
   /** Time listened so far, for "1:24 / 5:00". */
   elapsedMs: number
-  /** Polite live region: "Listening", "Stopped" or the message. */
-  announcement: string
-  /** Visible message after the limit or an error. */
-  message: string | null
 }
 
 export interface RambleHost {
@@ -327,88 +293,37 @@ export function appendTranscript(before: string, text: string): string {
   return /\s$/.test(before) ? before + text : `${before} ${text}`
 }
 
-export interface Ramble {
-  start(): void
-  stop(): void
-  toggle(): void
-  readonly status: RambleStatus
-  dispose(): void
-}
+export type Ramble = VoiceController
 
-export function createRamble(host: RambleHost, recognize: LongRecognizer, clock: Clock = realClock, allow: () => Promise<boolean> = allowMicrophone): Ramble {
-  let view: RambleView = { status: 'idle', elapsedMs: 0, announcement: '', message: null }
-  let session: RecognitionSession | null = null
-  let disposed = false
-  let round = 0
-  const set = (patch: Partial<RambleView>) => {
-    view = { ...view, ...patch }
-    if (!disposed) host.update(view)
-  }
-  function begin() {
-    const mine = ++round
-    const before = host.getValue()
-    const startedAt = clock.now()
-    let lastActivity = startedAt
-    let spoke = false
-    let reason: 'limit' | null = null
-    let error: { kind: VoiceErrorKind; raw: string } | null = null
-    let text = ''
-    set({ status: 'starting', elapsedMs: 0, message: null, announcement: '' })
-    void allow().then((ok) => {
-      if (disposed || mine !== round) return
-      if (!ok) {
-        set({ status: 'idle', message: MESSAGES.denied, announcement: MESSAGES.denied })
-        return
+export function createRamble(host: RambleHost, recognize: Recognizer, clock: Clock = realClock, allow?: () => Promise<boolean>): Ramble {
+  return createVoiceController<RambleView>({
+    view: { status: 'idle', elapsedMs: 0, announcement: '', message: null },
+    update: (v) => host.update(v),
+    recognize,
+    allow,
+    failure: (e) => (e.raw === 'rate_limited' ? RAMBLE_MESSAGES.rateLimited : failureMessage(e)),
+    round: (scope) => {
+      const before = host.getValue()
+      const startedAt = clock.now()
+      let lastActivity = startedAt
+      let spoke = false
+      let limit = false
+      return {
+        get lang() { return host.lang() },
+        starting: { elapsedMs: 0 },
+        listen: () => {
+          const tick = clock.setInterval(() => {
+            const now = clock.now()
+            scope.set({ elapsedMs: now - startedAt })
+            if (now - startedAt >= RAMBLE_MAX_MS) { limit = true; scope.stopSession() }
+            else if (spoke && now - lastActivity >= RAMBLE_SILENCE_MS) scope.stopSession()
+          }, 250)
+          return () => clock.clearInterval(tick)
+        },
+        onActivity: () => { spoke = true; lastActivity = clock.now() },
+        onResult: (r) => host.setValue(appendTranscript(before, [r.final, r.interim].filter(Boolean).join(' '))),
+        end: () => (limit ? RAMBLE_MESSAGES.limit : null),
       }
-      listen()
-    })
-    function listen() {
-    const tick = clock.setInterval(() => {
-      const now = clock.now()
-      set({ elapsedMs: now - startedAt })
-      if (now - startedAt >= RAMBLE_MAX_MS) { reason = 'limit'; session?.stop() }
-      else if (spoke && now - lastActivity >= RAMBLE_SILENCE_MS) session?.stop()
-    }, 250)
-    session = recognize({
-      lang: host.lang(),
-      onStart: () => set({ status: 'listening', announcement: 'Listening' }),
-      onActivity: () => { spoke = true; lastActivity = clock.now() },
-      onResult: (r) => {
-        text = [r.final, r.interim].filter(Boolean).join(' ')
-        host.setValue(appendTranscript(before, text))
-        if (view.status !== 'listening') set({ status: 'listening', announcement: 'Listening' })
-      },
-      onError: (kind, raw) => { if (!error) error = { kind, raw } },
-      onEnd: () => {
-        session = null
-        clock.clearInterval(tick)
-        const err = error as { kind: VoiceErrorKind; raw: string } | null
-        const failure = !err || err.kind === 'no-speech' || err.kind === 'aborted' ? null
-          : err.raw === 'rate_limited' ? RAMBLE_MESSAGES.rateLimited
-          : err.kind === 'denied' ? MESSAGES.denied
-          : err.kind === 'no-microphone' ? MESSAGES.noMicrophone
-          : err.kind === 'service' ? MESSAGES.service
-          : MESSAGES.unavailable
-        const message = failure ?? (reason === 'limit' ? RAMBLE_MESSAGES.limit : null)
-        set({ status: 'idle', message, announcement: failure ?? 'Stopped' })
-      },
-    })
-    }
-  }
-  function stop() {
-    round++
-    if (session) session.stop()
-    else if (view.status === 'starting') set({ status: 'idle', announcement: 'Stopped' })
-  }
-  return {
-    start() { if (!session && !disposed && view.status !== 'starting') begin() },
-    stop,
-    toggle() { if (session || view.status === 'starting') stop(); else if (!disposed) begin() },
-    get status() { return view.status },
-    dispose() {
-      disposed = true
-      session?.stop()
-      session = null
     },
-  }
+  })
 }

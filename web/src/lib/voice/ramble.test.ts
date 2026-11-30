@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiError } from '../api'
 import { FakeRecognition, fakeWindow, flush } from './fakeRecognition'
 import type { RecognitionCallbacks } from './recognition'
-import { appendTranscript, createRamble, elapsedLabel, PIECE_TIMING, RAMBLE_MAX_MS, startLongRecognition, startServerPieces, type Clock, type LongRecognizer, type RambleView } from './ramble'
+import { appendTranscript, createRamble, elapsedLabel, PIECE_TIMING, RAMBLE_MAX_MS, startLongRecognition, startServerPieces, type Clock, type RambleView } from './ramble'
+import type { Recognizer } from './controller'
 
 beforeEach(() => FakeRecognition.reset())
 
@@ -181,7 +182,7 @@ function manualClock() {
 function scripted() {
   let cb: (RecognitionCallbacks & { onActivity?: () => void }) | null = null
   let stops = 0
-  const recognize: LongRecognizer = (opts) => {
+  const recognize: Recognizer = (opts) => {
     cb = opts
     queueMicrotask(() => opts.onStart?.())
     return { local: false, stop: () => { stops++; cb?.onEnd() } }
