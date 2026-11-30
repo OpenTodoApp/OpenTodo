@@ -9,6 +9,8 @@ export interface ActionOptions {
   describe?: (err: unknown) => string | null
   /** Called with every failure before its text is shown (for example "server unreachable"). */
   onError?: (err: unknown) => void
+  /** Stay busy after a success, for an action that closes its screen or leaves the page; a failure still ends it. */
+  holdOnSuccess?: boolean
 }
 
 /** The pending and error state of a screen's async actions (useAction). */
@@ -39,13 +41,14 @@ export function useAction(options: ActionOptions = {}): Action {
     setError(null)
     opts.current.onStart?.()
     try {
-      return await fn()
+      const result = await fn()
+      if (!opts.current.holdOnSuccess) setBusy(false)
+      return result
     } catch (err) {
+      setBusy(false)
       opts.current.onError?.(err)
       setError((opts.current.describe ?? errorText)(err))
       throw err
-    } finally {
-      setBusy(false)
     }
   }, [])
   const run = useCallback(<T,>(fn: () => Promise<T>) => act(fn).catch(() => undefined), [act])

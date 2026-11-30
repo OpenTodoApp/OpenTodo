@@ -102,11 +102,11 @@ export function RoutinesDeviceSettings() {
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, refresh] = useRoutineDevices(relay.routines)
   const { busy, error, run } = useAction({ describe: messageOf })
-  const act = (p: Promise<void>) => void run(() => p.then(refresh))
+  const change = (p: Promise<void>) => void run(() => p.then(refresh))
   return (
     <RoutinesDeviceView unlocked={enc.unlocked} on={relay.routines} connected={relay.connected} running={relay.running?.name ?? null}
       devices={devices} recent={relay.routineRecent} busy={busy} error={error}
-      onToggle={(on) => act(on ? routinesOptIn() : routinesOptOut())} onTurnOff={(d) => act(routinesOptOut(d))} />
+      onToggle={(on) => change(on ? routinesOptIn() : routinesOptOut())} onTurnOff={(d) => change(routinesOptOut(d))} />
   )
 }
 

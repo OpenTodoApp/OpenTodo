@@ -22,6 +22,7 @@ import { ProjectPickerField } from './ProjectPickerField'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 
 function Summary({ tree }: { tree: TemplateTree }) {
   const s = summarise(tree)
@@ -120,26 +121,18 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [startDay, setStartDay] = useState<string | null>(logicalToday())
   const [parentId, setParentId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useAction({ describe: messageOf, holdOnSuccess: true })
   useEffect(() => {
     let live = true
     loadLibrary().then((l) => { if (live) setLibrary(l.templates) }, (err: unknown) => { if (live) { setLibrary([]); setError(messageOf(err)) } })
     return () => { live = false }
-  }, [])
+  }, [setError])
   const back = () => { setError(null); setView({ kind: 'library' }) }
-  async function createFromLibrary(tpl: LibraryTemplate) {
-    setBusy(true)
-    setError(null)
-    try {
-      const plan = await startLibraryTemplate(tpl, { startDay, parentId })
-      onClose()
-      if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
-    } catch (err) {
-      setError(messageOf(err))
-      setBusy(false)
-    }
-  }
+  const createFromLibrary = (tpl: LibraryTemplate) => run(async () => {
+    const plan = await startLibraryTemplate(tpl, { startDay, parentId })
+    onClose()
+    if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
+  })
   return (
     <Dialog title={t('From a template')} onClose={onClose} onEscape={view.kind === 'library' ? onClose : back} size="lg" testId="template-dialog">
       <Suspense fallback={<p className="text-body text-muted" role="status">{t('Loading templates…')}</p>}>
@@ -166,8 +159,7 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
   const [fileName, setFileName] = useState('')
   const [startDay, setStartDay] = useState<string | null>(logicalToday())
   const [parentId, setParentId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useAction({ describe: messageOf, holdOnSuccess: true })
   async function read(file: File) {
     setError(null)
     setTree(null)
@@ -187,18 +179,13 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
   }
   async function create() {
     if (!tree) return
-    setBusy(true)
-    setError(null)
-    try {
+    await run(async () => {
       const plan = planTree(tree, { ...(await projectsAndLabels()), parentId, startDay, workspace: await workspaceFields() })
       await mutateMany(plan.changes)
       onClose()
       if (plan.projectIds[0]) navigate({ view: 'project', id: plan.projectIds[0] })
       else navigate({ view: 'inbox' })
-    } catch (err) {
-      setError(messageOf(err))
-      setBusy(false)
-    }
+    })
   }
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void create() }} data-template-file-form>
