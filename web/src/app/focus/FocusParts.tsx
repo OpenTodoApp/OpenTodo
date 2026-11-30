@@ -3,7 +3,7 @@
 // "Notes and subtasks" disclosure, and the two dialogs (the task picker and the
 // Countdown length). The screen composes them in FocusView.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Button, ComboboxPanel, Dialog, Field, Icon, Input, Tooltip } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, Field, Icon, Input, Tooltip } from '../../ui'
 import { formatDueLong } from '../../lib/dates'
 import { createStoredValue } from '../../lib/deviceStorage'
 import { useProjects } from '../../lib/localData'
@@ -212,10 +212,10 @@ export function LengthDialog({ initial, presets = [], onStart, onClose }: { init
         <Field label={t('Length in minutes')} error={valid ? undefined : t('From {min} to {max} minutes', { min, max })}>
           <Input ref={field} type="number" inputMode="numeric" min={min} max={max} value={value} autoFocus onChange={(e) => setValue(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button size="sm" variant="secondary" type="button" onClick={onClose}>{t('Cancel')}</Button>
           <Button size="sm" variant="primary" type="submit" disabled={!valid}>{t('Start', { context: 'timer' })}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

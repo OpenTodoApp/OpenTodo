@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
-import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
+import { Skeleton, Dialog as OverlayDialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
@@ -149,11 +149,11 @@ export function UsersPanel({ user }: { user: User }) {
             <p className="text-meta text-muted">
               {t.rich('Send a reset link to <strong>{email}</strong>, or create one to deliver yourself. It works once and expires in 24 hours; any earlier link stops working.', { email: choosing.email, strong: (chunks) => <strong className="text-default">{chunks}</strong> })}
             </p>
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={() => setChoosing(null)}>{t('Cancel')}</Button>
               <Button variant="secondary" disabled={busy} onClick={() => { const u = choosing; setChoosing(null); void createLink(u) }}>{t('Create reset link')}</Button>
               <Button variant="primary" busy={busy} onClick={() => sendReset(choosing)}>{t('Send reset email')}</Button>
-            </div>
+            </DialogFooter>
           </div>
         </OverlayDialog>
       )}
@@ -352,10 +352,10 @@ export function DeleteDialog({ user, busy, offline, onCancel, onConfirm }: {
         <Field label={<>{t.rich('Type <strong>{email}</strong> to confirm', { email: user.email, strong: (chunks) => <strong>{chunks}</strong> })}</>}>
           <Input data-autofocus autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={t('Email to confirm deletion')} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button type="submit" variant="danger" className="border border-current" disabled={!matches || busy || offline}>{t('Delete account')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -378,10 +378,10 @@ export function TransferDialog({ user, busy, offline, onCancel, onConfirm }: {
         <Field label={t('Your password')}>
           <Input type="password" data-autofocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" disabled={!password || busy || offline}>{t('Transfer ownership')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
