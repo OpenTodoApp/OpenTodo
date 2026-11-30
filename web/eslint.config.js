@@ -10,6 +10,10 @@ import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
+import noRawKbd from './eslint/no-raw-kbd.js'
+
+// The kit's own rules: buttons and keycaps are drawn by src/ui, never by hand.
+const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd } }
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -111,8 +115,15 @@ export default [
     // end-to-end encryption screens.
     files: ['src/**/*.tsx'],
     ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
+    plugins: { kit },
     rules: { 'kit/no-raw-button-class': 'error' },
+  },
+  {
+    // A key is a <Kbd> (src/ui/Kbd.tsx), never a <kbd> or a ui-kbd class by hand.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-kbd': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown
