@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue, Kbd } from '../ui'
+import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useOnline } from '../lib/online'
@@ -23,7 +23,6 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
 import { ACCOUNT_ROLE_LABEL } from '../lib/roleNames'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 import { ACCOUNT_CHANGED_EVENT } from './accountChanged'
 
 
@@ -70,7 +69,7 @@ export function UsersPanel({ user }: { user: User }) {
   const [notice, setNotice] = useState<string | null>(null)
   const { busy, error, setError, run: attempt } = useAction({ describe: describeUserError, onStart: () => setNotice(null) })
   const [resetLink, setResetLink] = useState<UsersViewProps['resetLink']>(null)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, reset: resetCopied } = useCopy()
   const [dialog, setDialog] = useState<UsersDialog>(null)
 
   const load = useCallback(async () => {
@@ -107,7 +106,7 @@ export function UsersPanel({ user }: { user: User }) {
   const [choosing, setChoosing] = useState<AdminUser | null>(null)
   const createLink = (u: AdminUser) => run(async () => {
     const res = await api.issuePasswordReset(u.id)
-    setCopied(false)
+    resetCopied()
     setResetLink({ email: u.email, link: res.link, expiresAt: res.expiresAt })
   }, t('Reset link created for {name}.', { name: name(u) }))
   async function sendReset(u: AdminUser) {
@@ -147,7 +146,7 @@ export function UsersPanel({ user }: { user: User }) {
         }}
         onCopy={() => {
           if (!resetLink) return
-          copyText(resetLink.link).then(() => setCopied(true), () => setError(t('Could not access the clipboard; select the link and copy it manually.')))
+          void copy(resetLink.link).then((ok) => ok || setError(t('Could not access the clipboard; select the link and copy it manually.')))
         }}
         onDismissLink={() => setResetLink(null)}
       />

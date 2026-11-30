@@ -4,7 +4,7 @@
 // active links and revoke them. Server data: nothing is kept on the device, and
 // offline the controls are disabled.
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { Button, ConfirmDialog, Field, Input, Notice, Select } from '../ui'
+import { Button, ConfirmDialog, CopyButton, Field, Input, Notice, Select } from '../ui'
 import { api, isNetworkError } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
@@ -13,7 +13,6 @@ import { useOnline } from '../lib/online'
 import type { PublicLink } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
-import { copyText } from '../lib/clipboard'
 
 const EXPIRY: readonly (number | null)[] = [null, 1, 7, 30, 90]
 
@@ -46,7 +45,6 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
   const [name, setName] = useState('')
   const [days, setDays] = useState<number | null>(null)
   const [created, setCreated] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
   const { busy, error, setError, run } = useAction({ describe })
   const [revoking, setRevoking] = useState<PublicLink | null>(null)
   const ref = useRef<HTMLElement>(null)
@@ -75,20 +73,9 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
     await run(async () => {
       const res = await api.createPublicLink(projectId, { rights, ...(name.trim() ? { name: name.trim() } : {}), ...(layout === 'board' ? { layout } : {}), ...(days ? { expiresInDays: days } : {}) })
       setCreated(res.link)
-      setCopied(false)
       setName('')
       await load()
     })
-  }
-
-  async function copy() {
-    if (!created) return
-    try {
-      await copyText(created)
-      setCopied(true)
-    } catch {
-      setError(t('Could not access the clipboard; select the link and copy it manually.'))
-    }
   }
 
   async function revoke(l: PublicLink) {
@@ -131,7 +118,8 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
           <Notice tone="success">{t('Copy this link now. It is shown only once.')}</Notice>
           <div className="flex flex-wrap items-center gap-2">
             <code tabIndex={0} className="min-w-0 flex-1 break-all rounded-control border border-default bg-sunken px-2 py-1.5 font-mono text-meta text-default">{created}</code>
-            <Button size="sm" icon="copy" onClick={() => void copy()}>{copied ? t('Copied') : t('Copy link')}</Button>
+            <CopyButton size="sm" icon="copy" text={created}
+              onCopy={(ok) => ok || setError(t('Could not access the clipboard; select the link and copy it manually.'))}>{t('Copy link')}</CopyButton>
           </div>
         </div>
       )}
