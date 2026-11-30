@@ -5,7 +5,7 @@
 // cards of a routine that holds an AI step. For a saved routine the switch
 // writes at once (a new op each time, so turning it on again after a fallback
 // resumes auto mode); for a new one it is saved with the routine.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../lib/api'
 import { formatNumber, t } from '../../lib/i18n'
 
@@ -15,6 +15,7 @@ import { setApplyWithoutAsking } from '../../lib/rules/store'
 import { MAX_AUTO_ITEMS } from '../../lib/rules/steps'
 import type { Rule, RoutineAIUsage } from '../../lib/types'
 import { Field, Input, Notice, Switch } from '../../ui'
+import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 
 /** Whether a budget field's text is a value the server accepts ('' is the default). */
@@ -28,16 +29,10 @@ export function budgetError(text: string): string {
 export function AISettings({ rule, draft, online, onDraft }: {
   rule?: Rule; draft: RoutineDraft; online: boolean; onDraft: (fn: (d: RoutineDraft) => RoutineDraft) => void
 }) {
-  const [usage, setUsage] = useState<RoutineAIUsage | null>(null)
   const [auto, setAuto] = useState<boolean | null>(null)
   const [budgetText, setBudgetText] = useState(draft.aiBudget ? String(draft.aiBudget) : '')
   const ruleId = rule?.id
-  useEffect(() => {
-    if (!ruleId || !online) return
-    let live = true
-    api.routineAIUsage(ruleId).then((u) => { if (live) setUsage(u) }, () => undefined)
-    return () => { live = false }
-  }, [ruleId, online])
+  const { data: usage } = useLoaded<RoutineAIUsage | null>(() => api.routineAIUsage(ruleId ?? ''), [ruleId], { initial: null, when: !!ruleId && online })
   const reason = autoReason(draft.steps)
   const mode = usage?.mode ?? null
   const on = reason ? false : rule ? (auto ?? (mode ? mode.auto : rule.ai_apply === 'auto')) : draft.aiApply === 'auto'

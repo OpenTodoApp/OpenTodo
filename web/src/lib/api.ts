@@ -565,7 +565,7 @@ export const api = {
   // owner's settings travel over these routes.
   uploadAttachment: (id: string, blob: Blob, onProgress?: (fraction: number) => void) => uploadAttachmentContent(id, blob, onProgress),
   attachmentSettings: () => request<AttachmentSettings>('GET', '/api/v1/settings/attachments'),
-  storageStatus: () => request<StorageStatus>('GET', '/api/v1/settings/storage'),
+  storageStatus: (signal?: AbortSignal) => request<StorageStatus>('GET', '/api/v1/settings/storage', undefined, false, { signal }),
   // Instance branding (instance-branding): the owner's name and logo.
   brandingSettings: () => request<Branding>('GET', '/api/v1/settings/branding'),
   putBrandingName: (name: string) => request<Branding>('PUT', '/api/v1/settings/branding', { name }),

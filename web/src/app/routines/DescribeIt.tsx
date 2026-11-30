@@ -14,6 +14,7 @@ import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
 import { useOnline } from '../../lib/online'
 import { useAction } from '../../lib/useAction'
+import { useLoaded } from '../../lib/useLoaded'
 import type { Catalogue } from '../../lib/rules/catalogue'
 import { draftNamesOf, editorDraftOf, MAX_DRAFT_TEXT, type DraftAnswer } from '../../lib/rules/describe'
 import { Button, Field, IconButton, Notice, Textarea } from '../../ui'
@@ -34,15 +35,9 @@ export function describeMode(status: AssistantStatus | null, deviceProvider: str
 /** Whether Describe it is offered here, and where it runs. */
 export function useDescribeMode(): DescribeMode {
   const status = useAssistantStatus()
-  const [deviceProvider, setDeviceProvider] = useState<string | null>(null)
   useEffect(() => { if (!status) void refreshAssistantStatus() }, [status])
   const device = status?.mode === 'device'
-  useEffect(() => {
-    if (!device) return
-    let live = true
-    void getDeviceSetup().then((s) => { if (live) setDeviceProvider(s?.provider ?? null) }, () => {})
-    return () => { live = false }
-  }, [device])
+  const { data: deviceProvider } = useLoaded(async () => (await getDeviceSetup())?.provider ?? null, [], { initial: null, when: device })
   return describeMode(status, deviceProvider)
 }
 
