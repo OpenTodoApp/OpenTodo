@@ -159,7 +159,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
       <span className="hover-reveal absolute -top-1 inset-e-0 flex gap-0.5 rounded-control bg-surface" data-comment-actions>
         {reply && <Button variant="ghost" size="sm" onClick={() => startReply(c.id)}>{t('Reply')}</Button>}
         {edit && <Button variant="ghost" size="sm" onClick={() => setEditing(c.id)}>{t('Edit')}</Button>}
-        {del && <Button variant="ghost" size="sm" className="text-danger" onClick={() => setDeleting(c.id)}>{t('Delete')}</Button>}
+        {del && <Button variant="danger" size="sm" onClick={() => setDeleting(c.id)}>{t('Delete')}</Button>}
       </span>
     )
   }

@@ -2,7 +2,7 @@
 // Tooltip (OpenSpec change ux-overhaul, design-system "Tooltip primitive").
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IconButton } from './Button'
+import { Button, IconButton } from './Button'
 import { Icon } from './Icon'
 import { Menu } from './overlay/Menu'
 import { render, waitFor } from './test-utils'
@@ -153,6 +153,17 @@ describe('Tooltip', () => {
     await pointer(text, 'pointerenter')
     await advance(500)
     expect(tip()).toBeNull()
+    await r.unmount()
+  })
+
+  it('hands back what the child\'s click handler returns: a kit Button stays busy while its promise runs', async () => {
+    let finish: () => void = () => {}
+    const r = await render(<Tooltip label="Sync now"><Button onClick={() => new Promise<void>((done) => { finish = done })}>Sync</Button></Tooltip>)
+    const button = r.container.querySelector('button')!
+    await act(async () => { button.click() })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    await act(async () => { finish() })
+    expect(button.getAttribute('aria-busy')).toBeNull()
     await r.unmount()
   })
 })

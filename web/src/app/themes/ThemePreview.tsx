@@ -112,7 +112,7 @@ function TaskScreen({ d }: { d: PreviewData }) {
         <p className="text-body text-default">{comment}</p>
         <p className="text-meta"><span className="rounded-chip bg-highlight px-1 text-on-highlight">{t('warm white')}</span> <a className="text-accent underline">{t('Paint chart')}</a></p>
       </div>
-      <div className="flex gap-2"><Button variant="primary">{t('Save')}</Button><Button variant="secondary">{t('Cancel')}</Button><Button variant="ghost" className="text-danger">{t('Delete')}</Button></div>
+      <div className="flex gap-2"><Button variant="primary">{t('Save')}</Button><Button variant="secondary">{t('Cancel')}</Button><Button variant="danger">{t('Delete')}</Button></div>
     </div>
   )
 }
