@@ -136,8 +136,9 @@ describe('keeping an encrypted page current', () => {
   })
 
   it('owner edits the description offline: after reconnecting the page gets the new description within a minute', async () => {
-    // The throttle reads the monotonic clock: fake it from the start, so the passes
-    // below and the deferred one share one timeline.
+    // The throttle reads performance.now(). A faked one starts at 0 and stands still
+    // until advanced, and each useFakeTimers call starts it at 0 again: faked from the
+    // start, the passes below record 0, so the deferral further down waits one interval.
     vi.useFakeTimers({ toFake: ['performance'] })
     const share = await published()
     // Nothing changed since publishing: no upload.
