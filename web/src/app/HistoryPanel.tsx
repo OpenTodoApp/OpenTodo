@@ -1,4 +1,4 @@
-import { Icon } from '../ui'
+import { Button, Icon } from '../ui'
 import { Tooltip } from '../ui'
 import { Skeleton } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -96,9 +96,9 @@ export function HistoryPanel({ entity, id, readOnly = false, onRestored, embedde
   return (
     <section className={embedded ? '' : 'pt-4'} aria-label={t('History')}>
       {!embedded && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} />{t('History')}
-        </button>
+        </Button>
       )}
       {open && (
         <div className="mt-2 text-body">
@@ -131,7 +131,7 @@ export function HistoryPanel({ entity, id, readOnly = false, onRestored, embedde
             ))}
           </ol>
           {before !== undefined && (
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm mt-1 text-meta" onClick={() => void load(before)}>{t('Older changes')}</button>
+            <Button variant="ghost" size="sm" className="mt-1 text-meta" onClick={() => void load(before)}>{t('Older changes')}</Button>
           )}
         </div>
       )}

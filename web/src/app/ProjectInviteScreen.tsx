@@ -9,7 +9,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
-import { LinkButton } from '../ui'
+import { Button, LinkButton } from '../ui'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 import { rememberPendingInvite, takePendingInvite } from './pendingInvite'
@@ -175,7 +175,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
           <>
             <p className="text-body text-warning" role="alert">{t('This link was issued for {email}, but you are signed in as {email2}. Sign out and sign in with that address to join.', { email: p.email, email2: user.email })}</p>
             <div className="flex flex-wrap gap-2">
-              <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out')}</button>
+              <Button variant="primary" onClick={onLogout}>{t('Sign out')}</Button>
               <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
             </div>
           </>
@@ -183,7 +183,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
           <>
             {join.kind === 'error' && <p className="text-body text-danger" role="alert">{join.message}</p>}
             <div className="flex flex-wrap gap-2">
-              <button className="ui-btn ui-btn--primary ui-btn--md" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</button>
+              <Button variant="primary" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</Button>
               <LinkButton href="/">{t('Not now')}</LinkButton>
             </div>
             <p className="text-meta text-muted">{t.rich('Not you? <a>Sign out</a> and use another account.', { a: (chunks) => <button type="button" className="underline" onClick={onLogout}>{chunks}</button> })}</p>
@@ -196,9 +196,9 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
     <Card title={<>{t.rich('Join <span>{projectName}</span>', { projectName: p.projectName, span: (chunks) => <span className="user-text">{chunks}</span> })}</>}>
       {summary}
       <div className="flex flex-col gap-2">
-        <button className="ui-btn ui-btn--primary ui-btn--md w-full" autoFocus onClick={onSignIn}>{t('I have an account: sign in to join')}</button>
+        <Button variant="primary" className="w-full" autoFocus onClick={onSignIn}>{t('I have an account: sign in to join')}</Button>
         {p.canCreateAccount && (
-          <button className="ui-btn ui-btn--ghost ui-btn--md w-full border border-input" onClick={onRegister}>{t('Create an account')}</button>
+          <Button variant="ghost" className="w-full border border-input" onClick={onRegister}>{t('Create an account')}</Button>
         )}
       </div>
       {!p.canCreateAccount && (
