@@ -159,7 +159,7 @@ export interface RunOptions {
   ai?: (c: AICall) => Promise<AIAnswer>
   /** Tokens the routine used today before this run (the server reports them at dispatch). */
   aiTokensToday?: number
-  /** Monotonic clock for the run's time limit; defaults to Date.now. */
+  /** Monotonic clock for the run's time limit and step durations; defaults to performance.now. */
   clock?: () => number
 }
 
