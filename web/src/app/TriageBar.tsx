@@ -55,7 +55,7 @@ function PhoneBar({ decisions, onOpen, noDelegates, pinned }: { decisions: reado
     {/* What is left of the screen under a short card, and the gap a long one keeps above the bar. */}
     {pinned && <div aria-hidden className="min-h-4 flex-1" />}
     <div ref={bar} role="toolbar" aria-label={t('Decisions')} data-triage-bar="phone"
-      className={pinned ? 'sticky bottom-0 z-[5] -mx-4 border-t border-soft bg-canvas px-1 pt-1' : 'mt-4'}>
+      className={pinned ? 'sticky bottom-0 z-5 -mx-4 border-t border-soft bg-canvas px-1 pt-1' : 'mt-4'}>
       <div className="flex">
         {FIRST.map((k) => by.get(k)).filter((d): d is Decision => !!d).map((d) => (
           <button key={d.key} type="button" disabled={d.disabled} onClick={d.run} data-decision={d.key}

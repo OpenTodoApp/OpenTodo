@@ -211,7 +211,7 @@ export function RestoreDialog(p: RestoreDialogProps) {
  */
 export function RestartScreen({ stopped }: { stopped: boolean }) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas p-6" data-testid="restore-restarting">
+    <div className="fixed inset-0 z-cover flex items-center justify-center bg-canvas p-6" data-testid="restore-restarting">
       <div className="max-w-sm space-y-3 text-center" role="status" aria-live="assertive">
         {stopped
           ? <Icon name="circle-alert" size="md" className="mx-auto text-muted" />

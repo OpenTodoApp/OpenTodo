@@ -65,11 +65,11 @@ export interface DialogProps {
 }
 
 const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-lg', graph: 'sm:max-w-[48rem]', xl: 'sm:max-w-5xl' }
-const HEADER = 'sticky top-0 z-10 flex items-center gap-2 border-b border-default bg-inherit ps-4 pe-1 pt-[var(--safe-top)] sm:-top-4 sm:rounded-t-card'
+const HEADER = 'sticky top-0 z-raised flex items-center gap-2 border-b border-default bg-inherit ps-4 pe-1 pt-[var(--safe-top)] sm:-top-4 sm:rounded-t-card'
 // The sheet sits at the bottom, below the notch: no top inset, its own curved corners.
-const HEADER_SHEET = 'sticky top-0 z-10 flex items-center gap-2 rounded-t-card border-b border-default bg-inherit ps-4 pe-1 sm:-top-4'
+const HEADER_SHEET = 'sticky top-0 z-raised flex items-center gap-2 rounded-t-card border-b border-default bg-inherit ps-4 pe-1 sm:-top-4'
 // The palette from 640 px: no title bar, only the close button at the first row's end (the content leaves room for it).
-const HEADER_PALETTE = 'sticky top-0 z-10 flex items-center gap-2 border-b border-default bg-inherit ps-4 pe-1 pt-[var(--safe-top)] sm:absolute sm:inset-e-1 sm:top-1.5 sm:border-0 sm:bg-transparent sm:p-0'
+const HEADER_PALETTE = 'sticky top-0 z-raised flex items-center gap-2 border-b border-default bg-inherit ps-4 pe-1 pt-[var(--safe-top)] sm:absolute sm:inset-e-1 sm:top-1.5 sm:border-0 sm:bg-transparent sm:p-0'
 // The side sheet's body scrolls under it, so the header is not sticky.
 const HEADER_SIDE = 'flex items-center gap-1 border-b border-default ps-4 pe-1 pt-[var(--safe-top)]'
 const CARD = {
@@ -107,7 +107,7 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
     return () => { if (motion === 'dialog') playExit(el, { closing: '.dialog-card', className: 'overlay-scrim-exit' }) }
   }, [motion, side])
   const tree = (
-    <div ref={root} className={`fixed z-50 flex bg-scrim ${side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
+    <div ref={root} className={`fixed z-overlay flex bg-scrim ${side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
       onClick={(e) => { if (dismissable && e.target === e.currentTarget) onClose() }}
       onKeyDown={(e) => { if (panel.current) trapTab(e, panel.current); e.stopPropagation() }}>
       <div ref={panel} role={role} aria-modal="true" aria-labelledby={label ? undefined : titleId} aria-label={label} tabIndex={-1} data-overlay="dialog" data-testid={testId} {...data}

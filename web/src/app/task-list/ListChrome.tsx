@@ -398,7 +398,7 @@ export function ReadOnlyQuickAdd() {
 /** After the last open subtask: offer to complete the parent too (Enter) or keep it open (Esc). */
 export function CompleteParentPrompt({ parent, onAccept, onDismiss }: { parent: Task; onAccept: () => void; onDismiss: () => void }) {
   return (
-    <div role="status" className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
+    <div role="status" className="fixed inset-x-0 z-bar flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       <div className="flex flex-wrap items-center gap-3 rounded-control border border-default bg-surface px-4 py-2 text-body shadow-2">
         <span className="user-text min-w-0">{t.rich('All subtasks done. Complete <b>{title}</b> too?', { title: parent.title || t('Untitled'), b: (chunks) => <strong>{chunks}</strong> })}</span>
         <Button variant="primary" size="sm" className="text-meta" onClick={onAccept}>{t('Complete')} <Kbd hint k="Enter" only className="ms-1 border-on-accent/40 bg-accent-hover text-on-accent" /></Button>
