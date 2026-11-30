@@ -538,7 +538,7 @@ func (a *App) defaultReadPassword(prompt string) (string, error) {
 	// so end the prompt line ourselves.
 	defer fmt.Fprintln(a.Stderr)
 	if f, ok := a.Stdin.(*os.File); ok && isTerminal(f) {
-		return readTerminalPassword(f)
+		return a.readTerminalPassword(f)
 	}
 	line, err := a.in.ReadString('\n')
 	if err != nil && (err != io.EOF || line == "") {
