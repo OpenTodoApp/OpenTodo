@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"html"
 	"io"
 	"regexp"
 	"slices"
@@ -12,6 +11,9 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/net/html"
+
+	"github.com/OpenTodoApp/opentodo/internal/email"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
@@ -146,33 +148,53 @@ func graphZone(zone string) (*time.Location, error) {
 }
 
 var (
-	htmlComment = regexp.MustCompile(`(?s)<!--.*?(?:-->|$)`)
-	htmlHidden  = []*regexp.Regexp{
-		regexp.MustCompile(`(?is)<\s*head\b.*?(?:<\s*/\s*head\s*>|$)`),
-		regexp.MustCompile(`(?is)<\s*style\b.*?(?:<\s*/\s*style\s*>|$)`),
-		regexp.MustCompile(`(?is)<\s*script\b.*?(?:<\s*/\s*script\s*>|$)`),
-		regexp.MustCompile(`(?is)<\s*template\b.*?(?:<\s*/\s*template\s*>|$)`),
-	}
-	htmlItem  = regexp.MustCompile(`(?i)<\s*li\b[^>]*>`)
-	htmlBreak = regexp.MustCompile(`(?i)<\s*(br|/p|/div|/ul|/ol|/h[1-6]|/tr)\s*/?>`)
-	htmlTag   = regexp.MustCompile(`<[^>]*>`)
+	// htmlBreaks end a line.
+	htmlBreaks = map[string]bool{"p": true, "div": true, "ul": true, "ol": true, "tr": true,
+		"h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true}
 	blankRuns = regexp.MustCompile(`\n{3,}`)
 )
 
 // htmlToText turns an HTML body (Outlook writes a whole document, with a head
-// and a style block) into plain text: comments and the head, style, script and
-// template elements go with their content, list items become "- " lines,
-// breaks become new lines, every other tag goes and entities are decoded last.
+// and a style block) into plain text with the golang.org/x/net/html tokenizer:
+// comments and the elements whose content is never text (email.Dropped: head,
+// style, script, template and the like) go with their content, list items
+// become "- " lines, breaks and the ends of paragraphs, blocks, lists, headings
+// and table rows become new lines, every other tag goes and entities are
+// decoded (the content of xmp and plaintext stays as written). A stray "<", and
+// a tag the end of the body cuts off, stay as text.
 // The result is only ever stored and shown as text, never as HTML.
 func htmlToText(s string) string {
-	s = htmlComment.ReplaceAllString(s, "")
-	for _, re := range htmlHidden {
-		s = re.ReplaceAllString(s, "")
+	var b strings.Builder
+	z := html.NewTokenizer(strings.NewReader(s))
+	skip, skipped := 0, "" // depth inside a dropped element, and its name
+	for tt := z.Next(); ; tt = z.Next() {
+		name, _ := z.TagName()
+		switch {
+		case tt == html.ErrorToken:
+			if skip == 0 {
+				b.WriteString(html.UnescapeString(string(z.Raw()))) // a tag the end cut off stays as text
+			}
+			return plainLines(b.String())
+		case skip > 0:
+			if string(name) == skipped && tt == html.EndTagToken {
+				skip--
+			} else if string(name) == skipped && tt == html.StartTagToken {
+				skip++
+			}
+		case tt == html.TextToken:
+			b.Write(z.Text())
+		case tt == html.EndTagToken && htmlBreaks[string(name)], tt != html.EndTagToken && string(name) == "br":
+			b.WriteByte('\n')
+		case tt == html.StartTagToken && email.Dropped[string(name)]:
+			skip, skipped = 1, string(name)
+		case tt != html.EndTagToken && string(name) == "li":
+			b.WriteString("\n- ")
+		}
 	}
-	s = htmlItem.ReplaceAllString(s, "\n- ")
-	s = htmlBreak.ReplaceAllString(s, "\n")
-	s = htmlTag.ReplaceAllString(s, "")
-	s = html.UnescapeString(s)
+}
+
+// plainLines trims every line and keeps at most one blank line in a row.
+func plainLines(s string) string {
 	lines := strings.Split(strings.ReplaceAll(s, "\r", ""), "\n")
 	for i := range lines {
 		lines[i] = strings.TrimSpace(lines[i])
