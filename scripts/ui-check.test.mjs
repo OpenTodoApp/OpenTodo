@@ -141,3 +141,26 @@ test('a component without a stories file beside it is reported, in web/src/ui an
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a baseline whose story is gone or has no visual checks is an orphan (wave 2 storybook item 4)', async () => {
+  const { orphans, storyOf } = await import('./ui-check/baselines.mjs')
+  assert.equal(storyOf('screens-today--default--dark-375.png'), 'screens-today--default')
+  assert.equal(storyOf('README.md'), null)
+  const entries = {
+    a: { id: 'screens-today--default', type: 'story' },
+    b: { id: 'ui-theme--accent', type: 'story', tags: ['no-visual'] },
+    c: { id: 'ui-button--docs', type: 'docs' },
+  }
+  const files = ['screens-today--default--light-1280.png', 'screens-today--gone--light-1280.png', 'ui-theme--accent--dark-375.png', 'ui-button--docs--light-375.png', 'stray.png']
+  assert.deepEqual(orphans(files, entries), files.slice(1))
+})
+
+test('every UI check opens stories with the a11y addon in manual mode, so axe runs once per page (wave 2 storybook item 1)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const { storyPath } = await import('./ui-check/serve.mjs')
+  assert.match(storyPath('x--y', 'theme:dark'), /^\/iframe\.html\?id=x--y&viewMode=story&globals=theme:dark;a11y\.manual:!true$/)
+  const dir = new URL('./ui-check/', import.meta.url)
+  for (const f of readdirSync(dir).filter((f) => f !== 'serve.mjs' && /\.(mjs|ts)$/.test(f))) {
+    assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /iframe\.html/, `${f}: open stories through storyPath (serve.mjs)`)
+  }
+})

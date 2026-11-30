@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
+import { storyPath } from './serve.mjs'
 
 const root = process.env.STORYBOOK_DIR ?? join(__dirname, '../../web/storybook-static')
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8')) as { entries: Record<string, { id: string; type: string; tags?: string[] }> }
@@ -89,7 +90,7 @@ for (const id of ids) {
           const page = restyled ? shared.page : await shared.fresh()
           await page.setViewportSize({ width, height: 800 })
           if (restyled) await restyle(page, theme)
-          else await load(page, `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};width:${width}`)
+          else await load(page, storyPath(id, `theme:${theme};width:${width}`))
           shared.story = `${id} ${width}`
           const story = page.locator('#storybook-root')
           await page.evaluate(() => document.fonts.ready)

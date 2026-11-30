@@ -9,7 +9,11 @@
 //                    main's), then this checkout's web/src/ui/__screenshots__/*.png over them
 //   collect [dir]    copy the PNGs of web/.ui-baselines that differ from what fetch assembled
 //                    (new or rewritten by Playwright) into dir, default web/src/ui/__screenshots__
-//   commit           write web/.ui-baselines as a parentless commit and print its id
+//   prune [--dry-run] remove the PNGs of web/.ui-baselines and web/src/ui/__screenshots__
+//                    whose story is gone from the workbench build (web/storybook-static,
+//                    or STORYBOOK_DIR) or no longer has visual checks; --dry-run only lists them
+//   commit           prune web/.ui-baselines when a workbench build is present, then write
+//                    it as a parentless commit and print its id
 //
 // UI_BASELINES_REPO overrides the repository fetched from (a URL or a remote name).
 import { createHash } from 'node:crypto'
@@ -31,6 +35,32 @@ const git = (args, opts = {}) => execFileSync('git', ['-c', 'safe.directory=*', 
 const tryGit = (args) => { try { return git(args) } catch { return null } }
 const pngs = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.png')).sort() : [])
 const hash = (file) => createHash('sha1').update(readFileSync(file)).digest('hex')
+const INDEX = join(process.env.STORYBOOK_DIR ? resolve(process.env.STORYBOOK_DIR) : join(root, 'web/storybook-static'), 'index.json')
+
+// The story a baseline belongs to: visual.spec.ts names them `<id>--<theme>-<width>.png`.
+export const storyOf = (file) => file.match(/^(.+)--(light|dark)-\d+\.png$/)?.[1] ?? null
+
+// Baselines with no story to compare them with: the story was renamed or removed, or
+// tagged `no-visual`. A name visual.spec.ts would not write is an orphan too.
+export function orphans(files, entries) {
+  const visual = new Set(Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id))
+  return files.filter((f) => !visual.has(storyOf(f)))
+}
+
+function prune(dryRun = false, dirs = [WORK, TREE]) {
+  const entries = JSON.parse(readFileSync(INDEX, 'utf8')).entries
+  for (const dir of dirs) {
+    const files = pngs(dir)
+    const gone = orphans(files, entries)
+    // A build that lost most of its stories is a broken build, not a mass rename.
+    if (gone.length > files.length / 2) throw new Error(`ui-baselines: ${gone.length} of ${files.length} baselines in ${dir} have no story; is ${INDEX} a full build?`)
+    for (const f of gone) {
+      console.error(`${dryRun ? 'orphan' : 'pruned'}: ${f}`)
+      if (!dryRun) rmSync(join(dir, f))
+    }
+    if (files.length) console.error(`ui-baselines: ${gone.length} of ${files.length} baselines in ${dir} have no story${dryRun ? ' (dry run, nothing removed)' : ', removed'}`)
+  }
+}
 
 // Extract `ref:path` (path '' = the whole tree) into dir; true when it held any PNG.
 function extract(ref, path, dir) {
@@ -86,6 +116,9 @@ function collect(out = TREE) {
 }
 
 function commit() {
+  // The full regeneration builds the workbench first, so it prunes; the fold, which builds
+  // none, keeps orphans until then. Messages go to stderr: stdout is the commit id.
+  if (existsSync(INDEX)) prune(false, [WORK])
   const files = pngs(WORK)
   if (files.length === 0) throw new Error('ui-baselines: web/.ui-baselines is empty; run fetch first')
   const ids = git(['hash-object', '-w', '--stdin-paths'], { input: files.map((f) => join(WORK, f)).join('\n') }).trim().split('\n')
@@ -95,10 +128,13 @@ function commit() {
 }
 
 const [cmd, arg] = process.argv.slice(2)
-if (cmd === 'fetch') fetch()
+if (process.argv[1] !== fileURLToPath(import.meta.url)) {
+  // Imported (by scripts/ui-check.test.mjs): no command.
+} else if (cmd === 'fetch') fetch()
 else if (cmd === 'collect') collect(arg ? resolve(arg) : undefined)
+else if (cmd === 'prune') prune(arg === '--dry-run')
 else if (cmd === 'commit') commit()
 else {
-  console.error('usage: node scripts/ui-check/baselines.mjs fetch | collect [dir] | commit')
+  console.error('usage: node scripts/ui-check/baselines.mjs fetch | collect [dir] | prune [--dry-run] | commit')
   process.exit(2)
 }
