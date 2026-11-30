@@ -258,15 +258,15 @@ async function runOnce(): Promise<void> {
   // (an await that never settles) is given up: it writes nothing more, and the next
   // exchange runs, so one hung step never stops this tab's sync (sync-exchange-watchdog D1).
   let abandoned = false
-  let progressAt = Date.now()
+  let progressAt = performance.now()
   const alive = () => {
     if (abandoned || localEpoch() !== epoch) throw new SessionEnded()
-    progressAt = Date.now()
+    progressAt = performance.now()
   }
   let watch: ReturnType<typeof setInterval> | undefined
   const stalled = new Promise<never>((_, reject) => {
     watch = setInterval(() => {
-      if (Date.now() - progressAt < EXCHANGE_STALL.ms) return
+      if (performance.now() - progressAt < EXCHANGE_STALL.ms) return
       abandoned = true
       reject(new ExchangeStalled())
     }, EXCHANGE_STALL.checkMs)
