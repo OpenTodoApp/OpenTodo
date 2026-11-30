@@ -23,7 +23,7 @@ func TestMigrationTaskPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 2; i++ { // idempotent
+	for i := range 2 { // idempotent
 		if _, err := db.ExecContext(ctx, string(src)); err != nil {
 			t.Fatalf("run %d: %v", i, err)
 		}

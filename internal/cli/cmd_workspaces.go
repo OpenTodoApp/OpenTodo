@@ -131,7 +131,7 @@ func (s *wsScope) project(byID map[string]project, id string) string {
 
 // task is the workspace of a task: its project's, else its parent task's, else its own.
 func (s *wsScope) task(byID map[string]project, tasks map[string]task, t task) string {
-	for i := 0; i < 64; i++ {
+	for range 64 {
 		if t.ProjectID != nil && *t.ProjectID != "" {
 			if _, ok := byID[*t.ProjectID]; ok {
 				return s.project(byID, *t.ProjectID)

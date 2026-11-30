@@ -270,8 +270,7 @@ func (s *Server) writeBlobError(w http.ResponseWriter, err error) {
 	case errors.Is(err, syscall.ENOSPC):
 		writeError(w, http.StatusInsufficientStorage, "insufficient_storage", "the server is out of disk space")
 	default:
-		var maxErr *http.MaxBytesError
-		if errors.As(err, &maxErr) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			writeError(w, http.StatusBadRequest, "attachment_mismatch", "the upload is larger than the attachment's size")
 			return
 		}
@@ -619,8 +618,7 @@ func (s *Server) receiveMultipart(w http.ResponseWriter, r *http.Request, id str
 			break
 		}
 		if perr != nil {
-			var maxErr *http.MaxBytesError
-			if errors.As(perr, &maxErr) {
+			if _, ok := errors.AsType[*http.MaxBytesError](perr); ok {
 				writeError(w, http.StatusRequestEntityTooLarge, "attachment_too_large", fmt.Sprintf("files may be at most %d MB on this server", cfg.MaxFileMB))
 				return "", "", "", 0, "", nil
 			}
@@ -646,8 +644,7 @@ func (s *Server) receiveMultipart(w http.ResponseWriter, r *http.Request, id str
 			h := sha256.New()
 			n, cerr := io.Copy(io.MultiWriter(tmp, h), io.LimitReader(part, limit+1))
 			if cerr != nil {
-				var maxErr *http.MaxBytesError
-				if errors.As(cerr, &maxErr) {
+				if _, ok := errors.AsType[*http.MaxBytesError](cerr); ok {
 					writeError(w, http.StatusRequestEntityTooLarge, "attachment_too_large", fmt.Sprintf("files may be at most %d MB on this server", cfg.MaxFileMB))
 					return "", "", "", 0, "", nil
 				}

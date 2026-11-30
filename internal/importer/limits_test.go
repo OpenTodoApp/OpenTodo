@@ -40,7 +40,7 @@ func TestCSVRecordOverLimitRefused(t *testing.T) {
 	field := strings.Repeat("y", MaxCSVFieldBytes)
 	var b strings.Builder
 	b.WriteString("title,a,b,c,d,e\nrow")
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		b.WriteString("," + field)
 	}
 	b.WriteString("\n")
@@ -73,8 +73,7 @@ func TestEveryCSVProfileChecksFields(t *testing.T) {
 			header + "\n" + "task,\"" + big + "\"\n",
 		} {
 			_, err := Parse([]byte(data), Options{Format: format})
-			var le *LimitError
-			if !errors.As(err, &le) {
+			if _, ok := errors.AsType[*LimitError](err); !ok {
 				t.Errorf("%s: err = %v, want *LimitError", format, err)
 			}
 		}

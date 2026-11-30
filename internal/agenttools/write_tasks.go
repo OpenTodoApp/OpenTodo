@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strings"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -136,9 +137,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 			if err != nil {
 				return Plan{}, err
 			}
-			for k, v := range fp {
-				patch[k] = v
-			}
+			maps.Copy(patch, fp)
 		}
 		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.today0()), snap.newAssignee(p, c, it, pid, patch)); err != nil {
 			return Plan{}, err
@@ -278,9 +277,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			if err != nil {
 				return Plan{}, err
 			}
-			for k, v := range fp {
-				patch[k] = v
-			}
+			maps.Copy(patch, fp)
 			if len(patch) == 0 {
 				return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 			}

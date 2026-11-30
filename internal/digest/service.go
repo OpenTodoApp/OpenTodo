@@ -285,8 +285,7 @@ func (s *Service) handle(ctx context.Context, st Settings, act action, date stri
 		return false, nil
 	}
 	stage := mail.StageSend
-	var se *mail.SendError
-	if errors.As(err, &se) {
+	if se, ok := errors.AsType[*mail.SendError](err); ok {
 		stage = se.Stage
 	}
 	// Retried at the next pass until the window closes (mail.Send audited it).

@@ -60,8 +60,7 @@ func (thingsDBProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		return nil, err
 	}
 	if err := t.read(opts); err != nil {
-		var fe *FileError
-		if errors.As(err, &fe) {
+		if _, ok := errors.AsType[*FileError](err); ok {
 			return nil, err
 		}
 		return nil, &FileError{fmt.Sprintf("cannot read the Things database: %v", err)}
@@ -435,10 +434,7 @@ func thingsRecurrence(b []byte) (string, bool) {
 	if unit == "" {
 		return "", false
 	}
-	n := d.int("fa")
-	if n < 1 {
-		n = 1
-	}
+	n := max(d.int("fa"), 1)
 	var text string
 	if days := d.weekdays(); unit == "week" && n == 1 && len(days) > 0 {
 		text = "every " + strings.Join(days, " and ")

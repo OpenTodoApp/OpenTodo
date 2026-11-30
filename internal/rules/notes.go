@@ -3,6 +3,7 @@ package rules
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -186,9 +187,7 @@ func (e *Engine) processNote(ctx context.Context, w *world, r *rule, ev Event) {
 func (st *runState) allNotes() map[string]opsync.Entity {
 	if st.notes == nil {
 		st.notes = map[string]opsync.Entity{}
-		for id, n := range st.e.worldNotes(st.ctx, st.w) {
-			st.notes[id] = n
-		}
+		maps.Copy(st.notes, st.e.worldNotes(st.ctx, st.w))
 	}
 	return st.notes
 }

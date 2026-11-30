@@ -300,7 +300,7 @@ func TestAgentRestSharesLimitsWithMcp(t *testing.T) {
 	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "Target"})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
-	for i := 0; i < 29; i++ {
+	for i := range 29 {
 		c.mustTool(secret, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": id, "priority": 1 + i%4}}})
 	}
 	resp, out = c.do("PATCH", "/api/v1/tasks/"+id, map[string]any{"priority": 2}, bearer(secret)...)

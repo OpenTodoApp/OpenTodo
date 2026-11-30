@@ -72,7 +72,7 @@ var charsets = func() map[string]encoding.Encoding {
 		{unicode.UTF16(unicode.BigEndian, unicode.IgnoreBOM), "unicodefffe utf-16be"},
 		{unicode.UTF16(unicode.LittleEndian, unicode.IgnoreBOM), "csunicode iso-10646-ucs-2 ucs-2 unicode unicodefeff utf-16 utf-16le"},
 	} {
-		for _, l := range strings.Fields(c.labels) {
+		for l := range strings.FieldsSeq(c.labels) {
 			m[l] = c.enc
 		}
 	}

@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -193,12 +194,7 @@ func invalid(field, msg string) *InvalidError { return &InvalidError{Field: fiel
 var ErrPrivateTarget = webhook.ErrPrivateTarget
 
 func known(name string) bool {
-	for _, n := range ProviderNames {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ProviderNames, name)
 }
 
 // validateStatic checks what needs no network or secrets.

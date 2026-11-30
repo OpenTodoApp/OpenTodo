@@ -33,7 +33,7 @@ func oldDatabase(t *testing.T, queries ...string) *sql.DB {
 	t.Helper()
 	db := openTest(t)
 	execAll(t, db, queries...)
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if err := addColumns(context.Background(), db, lateColumns); err != nil {
 			t.Fatalf("run %d: %v", i, err)
 		}

@@ -39,7 +39,7 @@ func newStore(t *testing.T) (*Store, *clock) {
 func TestStoreSubscriptionsAndEvents(t *testing.T) {
 	s, _ := newStore(t)
 	ctx := context.Background()
-	for i := 0; i < MaxSubscriptions; i++ {
+	for i := range MaxSubscriptions {
 		if _, err := s.Create(ctx, "u1", fmt.Sprintf("https://cal.example/%d.ics", i), "", ""); err != nil {
 			t.Fatal(err)
 		}
@@ -205,7 +205,7 @@ func TestWorkerBackoffAndStop(t *testing.T) {
 	w := &Worker{Store: s, Fetcher: localFetcher(), Notify: func(string) { notified++ }}
 	sub, _ := s.Create(ctx, "u1", failing.URL, "", "")
 	var gaps []time.Duration
-	for i := 0; i < 6; i++ {
+	for range 6 {
 		w.RunOnce(ctx)
 		got, _ := s.Get(ctx, "u1", sub.ID)
 		gaps = append(gaps, time.Duration(got.NextFetchAt-c.t.UnixMilli())*time.Millisecond)

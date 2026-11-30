@@ -60,8 +60,8 @@ func lineHead(line string) (name, value string) {
 	}
 	name = strings.ToUpper(strings.TrimSpace(line[:i]))
 	if name == "BEGIN" || name == "END" {
-		if j := strings.IndexByte(line, ':'); j >= 0 {
-			value = strings.ToUpper(strings.TrimSpace(line[j+1:]))
+		if _, after, ok := strings.Cut(line, ":"); ok {
+			value = strings.ToUpper(strings.TrimSpace(after))
 		}
 	}
 	return name, value

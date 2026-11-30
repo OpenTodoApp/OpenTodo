@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"regexp"
@@ -119,9 +120,7 @@ func TestInboundDateShapes(t *testing.T) {
 	for _, st := range states {
 		for _, r := range rows {
 			body := map[string]any{"title": st.name + " " + r.name}
-			for k, v := range st.body {
-				body[k] = v
-			}
+			maps.Copy(body, st.body)
 			resp, out := e.do("POST", "/api/v1/tasks", body)
 			e.mustStatus(resp, 201, out)
 			id := out["id"].(string)

@@ -249,14 +249,15 @@ func (s *Server) listTimeEntries(w http.ResponseWriter, r *http.Request, tq time
 		}
 		body := timetrack.CSV(timetrack.CSVInput{Entries: sel, Tasks: tasks, Projects: d.projects, Labels: d.labels, Fields: d.fields,
 			Loc: tq.Loc, DayStart: tq.DayStart, Now: now, From: tq.From, To: tq.To})
-		name := "time-entries"
+		var name strings.Builder
+		name.WriteString("time-entries")
 		for _, p := range []string{tq.From, tq.To} {
 			if p != "" {
-				name += "-" + p
+				name.WriteString("-" + p)
 			}
 		}
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`.csv"`)
+		w.Header().Set("Content-Disposition", `attachment; filename="`+name.String()+`.csv"`)
 		// The row count, for clients that report it (ot time export --json).
 		w.Header().Set("X-Row-Count", strconv.Itoa(len(sel)))
 		_, _ = w.Write([]byte(body))

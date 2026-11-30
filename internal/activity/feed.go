@@ -1,5 +1,7 @@
 package activity
 
+import "slices"
+
 // Feed filter categories (OpenSpec change `activity-feed`, "Filters"). Every
 // event kind belongs to exactly one category; web/src/lib/feed.ts holds the
 // same table (FEED_KINDS) so the route and the local view filter alike.
@@ -38,10 +40,5 @@ func FeedKindOf(kind string) string {
 
 // KnownFeedKind reports whether s is a feed category.
 func KnownFeedKind(s string) bool {
-	for _, k := range FeedKinds {
-		if k == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(FeedKinds, s)
 }

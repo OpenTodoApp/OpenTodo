@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -71,9 +72,7 @@ func newOIDCEnvWith(t *testing.T, allowSignup bool, opts ...Option) *oidcEnv {
 func (o *oidcEnv) configure(extra map[string]any) map[string]any {
 	o.t.Helper()
 	body := map[string]any{"issuer": o.idp.Issuer(), "clientId": o.idp.ClientID, "clientSecret": o.idp.ClientSecret, "displayName": "Home SSO"}
-	for k, v := range extra {
-		body[k] = v
-	}
+	maps.Copy(body, extra)
 	resp, out := o.do("PUT", "/api/v1/settings/oidc", body)
 	o.mustStatus(resp, 200, out)
 	return out
@@ -591,7 +590,7 @@ func TestOIDCProviderPicture(t *testing.T) {
 
 	// On: the next sign-in stores a 256×256 JPEG; the same address is not fetched again.
 	o.configure(map[string]any{"syncPictures": true})
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		if resp := o.ssoLogin(member); resp.StatusCode != http.StatusSeeOther {
 			t.Fatalf("callback = %d", resp.StatusCode)
 		}

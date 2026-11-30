@@ -33,7 +33,6 @@ type vectorFile struct {
 
 func at(date, clock string) When      { return When{Date: date, Time: clock} }
 func atZ(date, clock, tz string) When { return When{Date: date, Time: clock, TZ: tz} }
-func ptr[T any](v T) *T               { return &v }
 
 // workday is 08:00-18:00 on Thursday 2026-10-15 unless a case says otherwise.
 func base(name string, mod func(*Input)) vectorCase {
@@ -90,26 +89,26 @@ func cases() []vectorCase {
 		}),
 		base("timed tasks take their estimate, or half an hour", func(in *Input) {
 			in.Tasks = []Task{
-				{Due: ptr(at("2026-10-15", "09:00")), Estimate: ptr(90)},
-				{Due: ptr(at("2026-10-15", "14:00"))},
-				{Due: ptr(at("2026-10-15", "16:00")), Estimate: ptr(0)},
+				{Due: new(at("2026-10-15", "09:00")), Estimate: new(90)},
+				{Due: new(at("2026-10-15", "14:00"))},
+				{Due: new(at("2026-10-15", "16:00")), Estimate: new(0)},
 			}
 		}),
 		base("done, untimed and other days' tasks take no time", func(in *Input) {
 			in.Tasks = []Task{
-				{Due: ptr(at("2026-10-15", "09:00")), Estimate: ptr(60), Done: true},
-				{Due: ptr(When{Date: "2026-10-15"}), Estimate: ptr(120)},
-				{Due: ptr(at("2026-10-16", "09:00")), Estimate: ptr(60)},
-				{Due: nil, Estimate: ptr(60)},
+				{Due: new(at("2026-10-15", "09:00")), Estimate: new(60), Done: true},
+				{Due: new(When{Date: "2026-10-15"}), Estimate: new(120)},
+				{Due: new(at("2026-10-16", "09:00")), Estimate: new(60)},
+				{Due: nil, Estimate: new(60)},
 			}
 		}),
 		base("a zoned task is placed in the viewer's zone", func(in *Input) {
 			in.Zone = "Europe/London"
-			in.Tasks = []Task{{Due: ptr(atZ("2026-10-15", "12:00", "Europe/Rome")), Estimate: ptr(60)}}
+			in.Tasks = []Task{{Due: new(atZ("2026-10-15", "12:00", "Europe/Rome")), Estimate: new(60)}}
 		}),
 		base("a task late in the evening is cut at midnight", func(in *Input) {
 			in.DayStart, in.DayEnd = 20*60, 24*60
-			in.Tasks = []Task{{Due: ptr(at("2026-10-15", "23:00")), Estimate: ptr(180)}}
+			in.Tasks = []Task{{Due: new(at("2026-10-15", "23:00")), Estimate: new(180)}}
 		}),
 		base("slots take their minutes", func(in *Input) {
 			in.Slots = []Slot{{Date: "2026-10-15", Start: "16:00", Minutes: 45}, {Date: "2026-10-15", Start: "08:00", Minutes: 15}, {Date: "2026-10-16", Start: "10:00", Minutes: 60},
@@ -119,9 +118,9 @@ func cases() []vectorCase {
 			in.From, in.To = "2026-10-15", "2026-10-17"
 			in.Frames = []frames.Frame{
 				{ID: "f1", Weekdays: "1,2,3,4,5", Start: "09:00", End: "11:00", Position: 1},
-				{ID: "f2", Weekdays: "6", Start: "10:00", End: "12:30", Position: 2, FromDate: ptr("2026-10-17")},
+				{ID: "f2", Weekdays: "6", Start: "10:00", End: "12:30", Position: 2, FromDate: new("2026-10-17")},
 				{ID: "f3", Weekdays: "4", Start: "15:00", End: "14:00", Position: 3},
-				{ID: "f4", Weekdays: "4", Start: "16:00", End: "17:00", Position: 4, DeletedAt: ptr(9.0)},
+				{ID: "f4", Weekdays: "4", Start: "16:00", End: "17:00", Position: 4, DeletedAt: new(9.0)},
 			}
 		}),
 		base("everything together over a week", func(in *Input) {
@@ -131,7 +130,7 @@ func cases() []vectorCase {
 				{Start: atZ("2026-10-16", "15:00", "UTC"), End: atZ("2026-10-16", "16:00", "UTC")}}
 			in.Frames = []frames.Frame{{ID: "deep", Weekdays: "2,4", Start: "08:00", End: "10:00", Position: 1}}
 			in.Slots = []Slot{{Date: "2026-10-13", Start: "16:00", Minutes: 45}}
-			in.Tasks = []Task{{Due: ptr(at("2026-10-15", "11:00")), Estimate: ptr(240)}, {Due: ptr(at("2026-10-18", "10:00"))}}
+			in.Tasks = []Task{{Due: new(at("2026-10-15", "11:00")), Estimate: new(240)}, {Due: new(at("2026-10-18", "10:00"))}}
 		}),
 		base("a stretch shorter than the minimum is left out", func(in *Input) {
 			in.MinMinutes = 61

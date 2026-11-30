@@ -143,7 +143,7 @@ func TestReadCalendarKeptLimit(t *testing.T) {
 	var b strings.Builder
 	b.WriteString("BEGIN:VCALENDAR\r\n")
 	long := strings.Repeat("x", 60000)
-	for i := 0; i < 80; i++ {
+	for i := range 80 {
 		fmt.Fprintf(&b, "BEGIN:VEVENT\r\nUID:e%d\r\nDTSTART:20261020T080000Z\r\nSUMMARY:%s\r\nEND:VEVENT\r\n", i, long)
 	}
 	b.WriteString("END:VCALENDAR\r\n")

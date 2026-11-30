@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -74,7 +75,7 @@ func FieldValueKeys(e Entity) []string {
 // FieldOptions splits a choice field's options (one per line, blanks ignored).
 func FieldOptions(raw string) []string {
 	var out []string
-	for _, l := range strings.Split(raw, "\n") {
+	for l := range strings.SplitSeq(raw, "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			out = append(out, l)
 		}
@@ -121,10 +122,8 @@ func CheckFieldValue(def Entity, raw json.RawMessage) string {
 		if e2ee.IsCiphertext(options) {
 			return "" // encrypted options cannot be checked here
 		}
-		for _, o := range FieldOptions(options) {
-			if o == str {
-				return ""
-			}
+		if slices.Contains(FieldOptions(options), str) {
+			return ""
 		}
 		return "must be one of the field's options"
 	case "link":

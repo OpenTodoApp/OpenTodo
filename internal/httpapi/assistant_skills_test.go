@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -72,9 +73,7 @@ func TestTurnSkillValidation(t *testing.T) {
 	withSkill := func(id string, extra map[string]any) map[string]any {
 		b := ask("go")
 		b["skill"] = id
-		for k, v := range extra {
-			b[k] = v
-		}
+		maps.Copy(b, extra)
 		return b
 	}
 	if code, out, _ := e.turn(withSkill("export-everything", nil)); code != 400 || errCode(out) != "unknown_skill" {

@@ -276,10 +276,10 @@ func TestAutoDisableAfter20Failures(t *testing.T) {
 	h := newHarness(t)
 	rcv := newReceiver(t, 500)
 	w := h.create("u1", rcv.srv.URL, []string{"task.created", "task.updated"}, nil)
-	for i := 0; i < AutoDisableAfter; i++ {
+	for i := range AutoDisableAfter {
 		h.apply("u1", setOp("task", fmt.Sprintf("t%d", i), "created_at", `1`))
 	}
-	for step := 0; step < 2*MaxAttempts; step++ {
+	for range 2 * MaxAttempts {
 		h.drain()
 		h.clock.Advance(17 * time.Hour)
 	}
@@ -318,7 +318,7 @@ func TestPruneKeepsNewest100(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for i := 0; i < 150; i++ {
+	for i := range 150 {
 		insert(w.ID, fmt.Sprintf("d%03d", i), "delivered", now-int64(150-i)*1000)
 	}
 	insert(w.ID, "queued-old-ish", "retry", now-200_000) // beyond 100 but still queued: kept
@@ -507,9 +507,9 @@ func TestCreateValidation(t *testing.T) {
 	ctx := context.Background()
 	bad := []Patch{
 		{},
-		{URL: ptr("ftp://example.com"), Events: []string{"task.created"}},
-		{URL: ptr("https://example.com"), Events: nil},
-		{URL: ptr("https://example.com"), Events: []string{"task.exploded"}},
+		{URL: new("ftp://example.com"), Events: []string{"task.created"}},
+		{URL: new("https://example.com"), Events: nil},
+		{URL: new("https://example.com"), Events: []string{"task.exploded"}},
 	}
 	for i, p := range bad {
 		if _, err := h.hooks.Create(ctx, "u1", p); err == nil || !isInvalid(err) {
@@ -519,15 +519,15 @@ func TestCreateValidation(t *testing.T) {
 	if err := h.hooks.SetAllowPrivate(ctx, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.hooks.Create(ctx, "u1", Patch{URL: ptr("http://192.168.1.10:8123/api/webhook/x"), Events: []string{"task.completed"}}); err != ErrPrivateTarget {
+	if _, err := h.hooks.Create(ctx, "u1", Patch{URL: new("http://192.168.1.10:8123/api/webhook/x"), Events: []string{"task.completed"}}); err != ErrPrivateTarget {
 		t.Fatalf("private target: %v", err)
 	}
-	for i := 0; i < MaxWebhooksPerUser; i++ {
-		if _, err := h.hooks.Create(ctx, "u1", Patch{URL: ptr("https://93.184.216.34/hook"), Events: []string{"task.completed"}}); err != nil {
+	for range MaxWebhooksPerUser {
+		if _, err := h.hooks.Create(ctx, "u1", Patch{URL: new("https://93.184.216.34/hook"), Events: []string{"task.completed"}}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := h.hooks.Create(ctx, "u1", Patch{URL: ptr("https://93.184.216.34/hook"), Events: []string{"task.completed"}}); err != ErrLimit {
+	if _, err := h.hooks.Create(ctx, "u1", Patch{URL: new("https://93.184.216.34/hook"), Events: []string{"task.completed"}}); err != ErrLimit {
 		t.Fatalf("limit: %v", err)
 	}
 	list, _ := h.hooks.List(ctx, "u1")
@@ -563,8 +563,6 @@ func TestPolicySeedsOnce(t *testing.T) {
 		t.Fatal("unexpected")
 	}
 }
-
-func ptr[T any](v T) *T { return &v }
 
 func isInvalid(err error) bool {
 	for e := err; e != nil; {

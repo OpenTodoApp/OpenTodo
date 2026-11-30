@@ -101,11 +101,9 @@ func (s *Server) inviteMember(w http.ResponseWriter, r *http.Request, kind, targ
 			s.sync.NotifyMembership([]string{invitee.ID})
 			lang := mail.LangFrom(r.Header.Get("Accept-Language"))
 			bg := context.WithoutCancel(ctx)
-			s.background.Add(1)
-			go func() {
-				defer s.background.Done()
+			s.background.Go(func() {
 				s.mailInvitation(bg, inv, invitee, inviter, lang)
-			}()
+			})
 		}
 	}
 	writeJSON(w, http.StatusAccepted, map[string]any{"pending": true})

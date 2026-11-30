@@ -90,7 +90,7 @@ func TestClientAddressIgnoresSpoofedForwardedFor(t *testing.T) {
 	resp, out := e.do("POST", "/api/v1/auth/register", map[string]string{"email": "o@example.com", "name": "O", "password": "correct horse battery"})
 	e.mustStatus(resp, http.StatusCreated, out)
 	limited := false
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		resp, _ := e.do("POST", "/api/v1/auth/login", map[string]string{"email": "o@example.com", "password": "wrong password!"},
 			"X-Forwarded-For", "192.0.2."+strconv.Itoa(i)+", 203.0.113.50")
 		if resp.StatusCode == http.StatusTooManyRequests {
@@ -106,7 +106,7 @@ func TestClientAddressIgnoresSpoofedForwardedFor(t *testing.T) {
 	v := d.anonymous()
 	v.ip = ""
 	var codes []int
-	for i := 0; i < demo.PerAddressPerHour+1; i++ {
+	for i := range demo.PerAddressPerHour + 1 {
 		resp, _ := v.do("POST", "/api/v1/demo/sandbox", map[string]string{"token": token(v)}, "Origin", v.srv.URL,
 			"X-Forwarded-For", "192.0.2."+strconv.Itoa(i)+", 203.0.113.60")
 		codes = append(codes, resp.StatusCode)

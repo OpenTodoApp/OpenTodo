@@ -101,7 +101,7 @@ func TestReminderTools(t *testing.T) {
 	}
 	// The 11th live reminder of a task is refused and nothing is written.
 	var items []any
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		items = append(items, map[string]any{"task_id": "block", "kind": "relative", "offset_minutes": -i})
 	}
 	f.mustCall(c, "add_reminders", map[string]any{"items": items})
@@ -364,7 +364,7 @@ func TestUpdateLabels(t *testing.T) {
 	f.put("u1", "label", "errand", map[string]any{"name": "errand", "color": "#64748b", "position": 1, "created_at": 1})
 	f.put("u1", "label", "home", map[string]any{"name": "home", "color": "#64748b", "position": 2, "created_at": 1})
 	f.put("u1", "label", "errands-work", map[string]any{"name": "Errands", "color": "#64748b", "position": 3, "created_at": 1, "workspace_id": "ws-work"})
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		f.task("u1", "t"+string(rune('A'+i/26))+string(rune('a'+i%26)), "Task", map[string]any{"labels": []string{"errand"}})
 	}
 	before := f.opsOn("task")

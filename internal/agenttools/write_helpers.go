@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"regexp"
 	"strconv"
 	"strings"
@@ -93,12 +94,8 @@ func (snap *snapshot) apply(cs ChangeSet) {
 
 func merge(e opsync.Entity, patch map[string]json.RawMessage) opsync.Entity {
 	out := opsync.Entity{}
-	for k, v := range e {
-		out[k] = v
-	}
-	for k, v := range patch {
-		out[k] = v
-	}
+	maps.Copy(out, e)
+	maps.Copy(out, patch)
 	return out
 }
 

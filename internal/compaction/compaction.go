@@ -340,9 +340,7 @@ func (s *Service) tune(ctx context.Context) func() {
 	var wg gosync.WaitGroup
 	if s.o.Reader != nil {
 		_, _ = s.o.DB.ExecContext(ctx, `PRAGMA wal_autocheckpoint = 0`)
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			tick := time.NewTicker(checkpointEvery)
 			defer tick.Stop()
 			for {
@@ -355,7 +353,7 @@ func (s *Service) tune(ctx context.Context) func() {
 					s.checkpoint(ctx)
 				}
 			}
-		}()
+		})
 	}
 	return func() {
 		close(stop)

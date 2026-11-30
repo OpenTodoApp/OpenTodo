@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"maps"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 )
@@ -81,12 +82,8 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 		return "", nil, false, nil
 	}
 	merged := Entity{}
-	for k, v := range existing {
-		merged[k] = v
-	}
-	for k, v := range body {
-		merged[k] = v
-	}
+	maps.Copy(merged, existing)
+	maps.Copy(merged, body)
 	// The rule in effect is the one this write sets, if any.
 	merged["completed_at"] = json.RawMessage("null")
 	series, isSeries := openSeries(id, merged)
@@ -126,9 +123,7 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 	}
 	// The series' deadline and start move by the same days as its due date
 	// (OpenSpec changes deadlines D8, someday-and-evening D8).
-	for k, v := range movedDates(at, date, next) {
-		body[k] = v
-	}
+	maps.Copy(body, movedDates(at, date, next))
 	// A rotating series passes the turn; the record keeps who held it
 	// (chore-rotation D2).
 	if err := s.rotateOnCompletion(ctx, at, body); err != nil {

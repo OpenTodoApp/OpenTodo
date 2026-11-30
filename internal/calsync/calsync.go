@@ -99,12 +99,10 @@ func (e *Error) Error() string { return "calendar sync: " + e.Reason }
 // reasonOf returns the stored reason of an error ("internal_error" for one
 // that is not a calendar's answer).
 func reasonOf(err error) string {
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		return e.Reason
 	}
-	var rej *opsync.RejectedError
-	if errors.As(err, &rej) {
+	if rej, ok := errors.AsType[*opsync.RejectedError](err); ok {
 		return rej.Reason
 	}
 	return "internal_error"

@@ -622,9 +622,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 	)
 	work := make(chan string)
 	for range min(SendWorkers, len(users)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for uid := range work {
 				n, err := s.tickUser(ctx, now, uid, byUser[uid])
 				recorded.Add(int64(n))
@@ -632,7 +630,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 					errOnce.Do(func() { firstErr = err })
 				}
 			}
-		}()
+		})
 	}
 	for _, uid := range users {
 		work <- uid

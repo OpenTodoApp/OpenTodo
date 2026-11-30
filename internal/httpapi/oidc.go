@@ -526,8 +526,7 @@ func (s *Server) handlePutOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	changes, err := s.oidc.Save(r.Context(), oidc.Update{Issuer: in.Issuer, ClientID: in.ClientID, ClientSecret: in.ClientSecret,
 		DisplayName: in.DisplayName, Scopes: in.Scopes, AllowProvision: in.AllowProvision, SSOOnly: in.SSOOnly, ProviderLogout: in.ProviderLogout,
 		SyncPictures: in.SyncPictures, TrustMissingEmailVerified: in.TrustMissingEmailVerified})
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}
@@ -558,8 +557,7 @@ func (s *Server) handleTestOIDC(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	m, err := s.oidc.Test(r.Context(), strings.TrimSpace(in.Issuer))
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}

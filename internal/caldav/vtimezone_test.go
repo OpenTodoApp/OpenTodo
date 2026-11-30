@@ -34,13 +34,13 @@ func TestZonedVTODOGolden(t *testing.T) {
 		{"Asia/Kolkata", "2026-07-10", "09:00", "20260710T033000Z"},
 		{"Asia/Kolkata", "2026-07-10", "03:00", "20260709T213000Z"},
 	} {
-		got := enc(Task{Due: &Due{Date: c.date, Time: strp(c.clock), TZ: strp(c.tz)}})
+		got := enc(Task{Due: &Due{Date: c.date, Time: new(c.clock), TZ: new(c.tz)}})
 		if want := oneOff(c.utc); got != want {
 			t.Errorf("%s %s %s:\n%s\nwant:\n%s", c.tz, c.date, c.clock, got, want)
 		}
 	}
 	// A repeating task keeps its zone, defined by its yearly rules before the VTODO.
-	got := enc(Task{Due: &Due{Date: "2026-07-10", Time: strp("09:00"), TZ: strp("Europe/Berlin")}, Recurrence: "every week"})
+	got := enc(Task{Due: &Due{Date: "2026-07-10", Time: new("09:00"), TZ: new("Europe/Berlin")}, Recurrence: "every week"})
 	lines := append(append([]string{}, head...),
 		"BEGIN:VTIMEZONE", "TZID:Europe/Berlin",
 		"BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
@@ -119,7 +119,7 @@ func onsetsOf(t *testing.T, vt *Component, until int) []onset {
 		if p := o.Prop("RRULE"); p != nil {
 			var month, n int
 			var wd string
-			for _, part := range strings.Split(p.Value, ";") {
+			for part := range strings.SplitSeq(p.Value, ";") {
 				k, v, _ := strings.Cut(part, "=")
 				switch k {
 				case "BYMONTH":
@@ -186,8 +186,8 @@ func TestVTimezoneMatchesZoneDatabase(t *testing.T) {
 // Reading back (issue #1028): the UTC time this server served for a zoned due
 // is the due itself; another UTC time is read in the task's zone.
 func TestKeepZone(t *testing.T) {
-	berlin := func(date, clock string) *Due { return &Due{Date: date, Time: strp(clock), TZ: strp("Europe/Berlin")} }
-	utc := func(date, clock string) *Due { return &Due{Date: date, Time: strp(clock), TZ: strp("UTC")} }
+	berlin := func(date, clock string) *Due { return &Due{Date: date, Time: new(clock), TZ: new("Europe/Berlin")} }
+	utc := func(date, clock string) *Due { return &Due{Date: date, Time: new(clock), TZ: new("UTC")} }
 	cases := []struct {
 		name          string
 		sent, current *Due
@@ -198,16 +198,16 @@ func TestKeepZone(t *testing.T) {
 		{"moved", utc("2026-07-10", "08:30"), berlin("2026-07-10", "09:00"), berlin("2026-07-10", "10:30")},
 		{"moved across midnight", utc("2026-07-10", "22:30"), berlin("2026-07-10", "09:00"), berlin("2026-07-11", "00:30")},
 		{"moved into winter", utc("2026-11-02", "08:00"), berlin("2026-07-10", "09:00"), berlin("2026-11-02", "09:00")},
-		{"kolkata, day before in UTC", utc("2026-07-09", "21:30"), &Due{Date: "2026-07-10", Time: strp("03:00"), TZ: strp("Asia/Kolkata")},
-			&Due{Date: "2026-07-10", Time: strp("03:00"), TZ: strp("Asia/Kolkata")}},
+		{"kolkata, day before in UTC", utc("2026-07-09", "21:30"), &Due{Date: "2026-07-10", Time: new("03:00"), TZ: new("Asia/Kolkata")},
+			&Due{Date: "2026-07-10", Time: new("03:00"), TZ: new("Asia/Kolkata")}},
 		// 02:30 does not exist on that day; it was served as 03:00 CEST.
 		{"echo of a time in the gap", utc("2026-03-29", "01:00"), berlin("2026-03-29", "02:30"), berlin("2026-03-29", "02:30")},
-		{"floating task", utc("2026-07-10", "07:00"), &Due{Date: "2026-07-10", Time: strp("09:00")}, utc("2026-07-10", "07:00")},
+		{"floating task", utc("2026-07-10", "07:00"), &Due{Date: "2026-07-10", Time: new("09:00")}, utc("2026-07-10", "07:00")},
 		{"date-only task", utc("2026-07-10", "07:00"), &Due{Date: "2026-07-10"}, utc("2026-07-10", "07:00")},
 		{"no current due", utc("2026-07-10", "07:00"), nil, utc("2026-07-10", "07:00")},
-		{"client zone", &Due{Date: "2026-07-10", Time: strp("09:00"), TZ: strp("America/New_York")}, berlin("2026-07-10", "09:00"),
-			&Due{Date: "2026-07-10", Time: strp("09:00"), TZ: strp("America/New_York")}},
-		{"floating time sent", &Due{Date: "2026-07-10", Time: strp("09:00")}, berlin("2026-07-10", "09:00"), &Due{Date: "2026-07-10", Time: strp("09:00")}},
+		{"client zone", &Due{Date: "2026-07-10", Time: new("09:00"), TZ: new("America/New_York")}, berlin("2026-07-10", "09:00"),
+			&Due{Date: "2026-07-10", Time: new("09:00"), TZ: new("America/New_York")}},
+		{"floating time sent", &Due{Date: "2026-07-10", Time: new("09:00")}, berlin("2026-07-10", "09:00"), &Due{Date: "2026-07-10", Time: new("09:00")}},
 	}
 	for _, c := range cases {
 		in := &Inbound{Due: c.sent, SentDue: c.sent, Overrides: []Override{{Due: c.sent}}}

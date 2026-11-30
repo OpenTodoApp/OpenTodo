@@ -387,14 +387,12 @@ func TestCompressedAssetDecodedOnce(t *testing.T) {
 	}
 	before := decodeCount.Load()
 	var wg sync.WaitGroup
-	for i := 0; i < 50; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 50 {
+		wg.Go(func() {
 			if rec := get("/assets/big-a1.js", "bytes=0-0"); rec.Code != http.StatusPartialContent || rec.Body.String() != "c" {
 				t.Errorf("Range: %d %q", rec.Code, rec.Body.String())
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	if rec := get("/assets/big-a1.js", ""); rec.Code != http.StatusOK || !bytes.Equal(rec.Body.Bytes(), js) {

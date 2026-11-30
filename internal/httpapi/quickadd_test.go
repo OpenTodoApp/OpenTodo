@@ -124,7 +124,7 @@ func TestQuickAddParseInvalidInput(t *testing.T) {
 
 func TestQuickAddParseRateLimit(t *testing.T) {
 	e := ownerEnv(t)
-	for i := 0; i < parsesPerMinute; i++ {
+	for range parsesPerMinute {
 		resp, out := e.do("POST", parsePath, parseBody("Buy milk"))
 		e.mustStatus(resp, 200, out)
 	}

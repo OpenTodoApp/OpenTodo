@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -215,12 +216,8 @@ func (e *Engine) newRun(ctx context.Context, w *world, r *rule, key, runID strin
 			st.deadline = st.deadline.Add(AIStepTime)
 		}
 	})
-	for id, t := range w.tasks {
-		st.tasks[id] = t
-	}
-	for id, p := range w.projectRows {
-		st.projects[id] = p
-	}
+	maps.Copy(st.tasks, w.tasks)
+	maps.Copy(st.projects, w.projectRows)
 	st.caller = agenttools.Caller{UserID: w.uid, TokenID: Device(r.ID), TokenName: "routine", Scope: agenttools.ScopeRoutine, Encrypted: w.encrypted}
 	if e.Env != nil {
 		st.env = e.Env(ctx, w.uid)
@@ -432,12 +429,7 @@ func isList(t ruleval.Type) bool {
 }
 
 func acceptsType(def *ruleval.Input, t ruleval.Type) bool {
-	for _, a := range def.Accepts {
-		if a == t {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(def.Accepts, t)
 }
 
 // elements splits a list into single values.

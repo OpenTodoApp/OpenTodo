@@ -3,6 +3,7 @@ package sync
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
@@ -219,12 +220,8 @@ func (s seriesRow) standOn(date, today string) Entity {
 		return s.row
 	}
 	out := Entity{}
-	for k, v := range s.row {
-		out[k] = v
-	}
-	for k, v := range movedDates(s.row, from, date) {
-		out[k] = v
-	}
+	maps.Copy(out, s.row)
+	maps.Copy(out, movedDates(s.row, from, date))
 	return out
 }
 
@@ -288,9 +285,7 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	if idValue(row["start"]) == "someday" {
 		rec["start"] = JSONOf("someday")
 	}
-	for k, v := range movedDates(row, from, date) {
-		rec[k] = v
-	}
+	maps.Copy(rec, movedDates(row, from, date))
 	return rec
 }
 
@@ -377,9 +372,7 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 	}
 	at := s.standOn(current, today)
 	plan.Record = occurrenceRecord(at, id, current, date, now)
-	for k, v := range state {
-		plan.Record[k] = v
-	}
+	maps.Copy(plan.Record, state)
 	plan.Open = IsNull(plan.Record["completed_at"])
 	if date != current {
 		return plan, nil
@@ -419,9 +412,7 @@ func actionFields(a OccurrenceAction, now int64) map[string]json.RawMessage {
 	case "skip":
 		out["completed_at"], out["skipped"] = JSONOf(now), json.RawMessage("true")
 	default:
-		for k, v := range a.Patch {
-			out[k] = v
-		}
+		maps.Copy(out, a.Patch)
 	}
 	return out
 }
@@ -454,9 +445,7 @@ func PlanRepair(id string, row Entity, tasks []Entity, today string, now int64) 
 			out["completed_at"] = JSONOf(now)
 			break
 		}
-		for k, v := range movedDates(row, due.Date, next) {
-			out[k] = v
-		}
+		maps.Copy(out, movedDates(row, due.Date, next))
 	}
 	if len(out) == 0 {
 		return nil, nil

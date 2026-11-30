@@ -15,7 +15,7 @@ func (c *Config) loadCORS() error {
 	if raw == "" {
 		return nil
 	}
-	for _, entry := range strings.Split(raw, ",") {
+	for entry := range strings.SplitSeq(raw, ",") {
 		entry = strings.TrimSpace(entry)
 		if entry == "" {
 			continue

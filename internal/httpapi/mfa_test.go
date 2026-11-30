@@ -209,7 +209,7 @@ func TestChallengeExhausted(t *testing.T) {
 	c := m.client("203.0.113.10")
 	_, out := login(c, "owner@example.com", "correct horse battery")
 	challenge := out["challenge"]
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		resp, out := c.do("POST", "/api/v1/auth/mfa", map[string]any{"challenge": challenge, "code": "000000"})
 		c.mustStatus(resp, 401, out)
 		if errCode(out) != "mfa_code_invalid" {
@@ -241,7 +241,7 @@ func TestChallengeExhausted(t *testing.T) {
 	// The second step is rate limited per address.
 	r := m.client("203.0.113.11")
 	var last *http.Response
-	for i := 0; i < 11; i++ {
+	for range 11 {
 		last, _ = r.do("POST", "/api/v1/auth/mfa", map[string]any{"challenge": "x", "code": "123456"})
 	}
 	if last.StatusCode != http.StatusTooManyRequests {
@@ -485,7 +485,7 @@ func TestBearerTokenNeverChallenged(t *testing.T) {
 func TestReauthRateLimited(t *testing.T) {
 	m := newMFAEnv(t)
 	m.ip = "203.0.113.60"
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		resp, out := m.do("POST", "/api/v1/auth/reauth", map[string]string{"password": "wrong password"})
 		if resp.StatusCode != 401 {
 			t.Fatalf("attempt %d = %d %v", i+1, resp.StatusCode, out)

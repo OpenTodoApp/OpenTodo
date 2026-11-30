@@ -88,7 +88,7 @@ func parseDays(s string) (string, error) {
 		return 0, false
 	}
 	var days []int
-	for _, part := range strings.Split(s, ",") {
+	for part := range strings.SplitSeq(s, ",") {
 		lo, hi, isRange := strings.Cut(part, "-")
 		a, ok := day(lo)
 		if !ok {
@@ -123,7 +123,7 @@ func daysLabel(list string) string {
 		return "never"
 	}
 	var names []string
-	for _, p := range strings.Split(list, ",") {
+	for p := range strings.SplitSeq(list, ",") {
 		if n, err := strconv.Atoi(p); err == nil && n >= 1 && n <= 7 {
 			names = append(names, weekdayNames[n-1])
 		}

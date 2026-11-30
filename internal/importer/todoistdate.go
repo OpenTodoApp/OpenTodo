@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -151,10 +152,8 @@ func todoistDate(text, lang string, ref time.Time) (*Due, string, error) {
 func (v *nlpVocab) month(tok string) (int, bool) {
 	t := strings.TrimSuffix(tok, ".")
 	for i, m := range v.Months {
-		for _, n := range m.Names {
-			if t == n {
-				return i + 1, true
-			}
+		if slices.Contains(m.Names, t) {
+			return i + 1, true
 		}
 		for _, a := range m.Abbr {
 			if t == strings.TrimSuffix(a, ".") {
@@ -177,12 +176,7 @@ func (v *nlpVocab) weekday(tok string) (int, bool) {
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 // clock reads the time tokens that may follow a date ("15:00", "3:00 pm", "3pm",
@@ -246,7 +240,7 @@ func (v *nlpVocab) clock(toks []string) (string, bool) {
 // "today" / "morgen" (with an optional time).
 func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	var toks []string
-	for _, f := range strings.Fields(s) {
+	for f := range strings.FieldsSeq(s) {
 		toks = append(toks, textutil.FoldWord(f))
 	}
 	if len(toks) == 0 {
@@ -270,7 +264,7 @@ func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	}
 	var day, mon int
 	var ok bool
-	rest := toks
+	var rest []string
 	if m := dayNumRe.FindStringSubmatch(toks[0]); m != nil {
 		at := 1
 		if len(toks) > 2 && contains(v.OfWords, toks[1]) {
@@ -331,13 +325,13 @@ func (v *nlpVocab) recurring(code, s string) (string, bool) {
 	}
 	if code == "en" {
 		rule, err := parseRecurrence("every "+strings.TrimPrefix(rest, "! "), "")
-		if strings.HasPrefix(rest, "! ") {
-			rule, err = parseRecurrence("every! "+strings.TrimPrefix(rest, "! "), "")
+		if after, ok := strings.CutPrefix(rest, "! "); ok {
+			rule, err = parseRecurrence("every! "+after, "")
 		}
 		return rule, err == nil && rule != ""
 	}
 	var out []string
-	for _, tok := range strings.Fields(rest) {
+	for tok := range strings.FieldsSeq(rest) {
 		tok = strings.TrimRight(tok, ",")
 		switch {
 		case func() bool { _, ok := v.weekday(tok); return ok }():

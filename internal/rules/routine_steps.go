@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -413,12 +414,8 @@ func (st *runState) lay(cs ...agenttools.Change) {
 
 func mergeRow(row opsync.Entity, id string, patch map[string]json.RawMessage) opsync.Entity {
 	out := opsync.Entity{"id": raw(id)}
-	for k, v := range row {
-		out[k] = v
-	}
-	for k, v := range patch {
-		out[k] = v
-	}
+	maps.Copy(out, row)
+	maps.Copy(out, patch)
 	return out
 }
 
@@ -484,9 +481,7 @@ func (st *runState) createTasks(s *ruleval.Step, in map[string]ruleval.Value, at
 		if link != "" {
 			item["description"] = link
 		}
-		for k, v := range base {
-			item[k] = v
-		}
+		maps.Copy(item, base)
 		if parse {
 			st.quickAdd(line, item)
 		} else {
@@ -567,10 +562,8 @@ func (st *runState) changeTasks(s *ruleval.Step, in map[string]ruleval.Value, _ 
 		patch := map[string]json.RawMessage{}
 		if set.HasActions {
 			p := Plan(set.Actions, t, pc)
-			for _, sk := range p.Skipped {
-				if sk == "shared project" {
-					return none(), "", failf("shared_project", "a routine cannot move tasks into or out of a shared project")
-				}
+			if slices.Contains(p.Skipped, "shared project") {
+				return none(), "", failf("shared_project", "a routine cannot move tasks into or out of a shared project")
 			}
 			patch = p.Patch
 			if p.Completing {

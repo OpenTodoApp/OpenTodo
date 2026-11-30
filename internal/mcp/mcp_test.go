@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -61,9 +62,7 @@ func (f *fixture) put(uid, entity, id string, fields map[string]any) {
 
 func (f *fixture) task(uid, id, title string, extra map[string]any) {
 	fields := map[string]any{"title": title, "project_id": nil, "priority": 4, "labels": []string{}, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "task", id, fields)
 }
 
@@ -563,7 +562,7 @@ func TestMcpLogsNoArguments(t *testing.T) {
 			t.Fatalf("log contains %q:\n%s", leak, logs)
 		}
 	}
-	for _, line := range strings.Split(strings.TrimSpace(logs), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(logs), "\n") {
 		if fields := strings.Fields(line); len(fields) != 5 { // time level msg method ms
 			t.Fatalf("unexpected log line %q", line)
 		}

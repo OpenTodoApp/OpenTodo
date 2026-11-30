@@ -69,7 +69,7 @@ func TestNotificationRoutesAuthAndOwnership(t *testing.T) {
 		t.Fatalf("foreign mark changed state: %v", out)
 	}
 	// Bob marks it read (twice: idempotent).
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		resp, out = se.bob.do("POST", "/api/v1/notifications/"+id+"/read", nil)
 		se.bob.mustStatus(resp, 204, out)
 	}

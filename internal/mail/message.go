@@ -178,10 +178,7 @@ var units = map[string][2][2]string{ // lang → {hours {one, many}, days {one, 
 // formatExpiry writes a duration in hours up to two days and in whole days beyond.
 func formatExpiry(d time.Duration, lang string) string {
 	u := units[lang]
-	h := int((d + 30*time.Minute) / time.Hour)
-	if h < 1 {
-		h = 1
-	}
+	h := max(int((d+30*time.Minute)/time.Hour), 1)
 	if h > 48 {
 		days := (h + 12) / 24
 		if days == 1 {

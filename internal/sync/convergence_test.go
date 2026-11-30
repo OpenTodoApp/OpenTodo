@@ -172,7 +172,7 @@ func TestFastClockDeviceConverges(t *testing.T) {
 // advances only when its next exchange echoes the served page.
 func TestBackfillPageResentUntilConfirmed(t *testing.T) {
 	f := newSharing(t)
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		f.apply("bob", "B", f.op("task", fmt.Sprintf("b%d", i), "title", `"mine"`))
 	}
 	_, c1 := f.pullAll("bob", "B1", 0)
@@ -199,7 +199,7 @@ func TestBackfillPageResentUntilConfirmed(t *testing.T) {
 	var history []Op
 	history = append(history, again.Ops...)
 	ack := again.BackfillSeq
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		r := pull(ack)
 		if !r.More {
 			break

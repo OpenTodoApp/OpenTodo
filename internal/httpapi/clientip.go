@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -102,18 +103,18 @@ func clientIP(r *http.Request) string {
 	}
 	var hops []string
 	for _, v := range r.Header.Values("X-Forwarded-For") {
-		for _, part := range strings.Split(v, ",") {
+		for part := range strings.SplitSeq(v, ",") {
 			if hop := strings.TrimSpace(part); hop != "" {
 				hops = append(hops, hop)
 			}
 		}
 	}
 	hops = append(hops, peer)
-	for i := len(hops) - 1; i >= 0; i-- {
-		if !within(hops[i], t.prefixes) {
-			return hops[i]
+	for _, hop := range slices.Backward(hops) {
+		if !within(hop, t.prefixes) {
+			return hop
 		}
-		if within(hops[i], t.cloudflare) {
+		if within(hop, t.cloudflare) {
 			if cf, err := netip.ParseAddr(strings.TrimSpace(r.Header.Get("CF-Connecting-IP"))); err == nil {
 				return cf.Unmap().String()
 			}

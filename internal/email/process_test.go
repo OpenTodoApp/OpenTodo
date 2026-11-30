@@ -110,7 +110,7 @@ func TestRateCap(t *testing.T) {
 	h := newHarness(t)
 	in := h.inbox("alice")
 	counts := map[Outcome]int{}
-	for i := 0; i < 70; i++ {
+	for i := range 70 {
 		raw := message(in.Secret, fmt.Sprintf("<m%d@example.org>", i), "alice@example.org", fmt.Sprintf("Task %d", i), "x")
 		out, err := h.proc.Process(h.ctx, raw)
 		if err != nil {

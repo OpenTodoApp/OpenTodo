@@ -8,14 +8,12 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/config"
 )
 
-func ptr[T any](v T) *T { return &v }
-
 func TestBackupPresetsSeedOnce(t *testing.T) {
 	e := newTestEnv(t)
 	ctx := context.Background()
 	p := config.BackupPreset{
 		Present: true, Destination: "webdav", WebDAVURL: "https://dav.example.com/backups", WebDAVUsername: "me",
-		WebDAVPassword: "pw", Schedule: "daily", Time: "04:15", KeepLast: ptr(3), Passphrase: "phrase",
+		WebDAVPassword: "pw", Schedule: "daily", Time: "04:15", KeepLast: new(3), Passphrase: "phrase",
 	}
 	wrote, err := e.svc.ApplyPreset(ctx, p)
 	if err != nil || !wrote {
@@ -36,7 +34,7 @@ func TestBackupPresetsSeedOnce(t *testing.T) {
 	if _, err := e.svc.SaveSettings(ctx, got, SecretUpdate{}); err != nil {
 		t.Fatal(err)
 	}
-	p.KeepLast = ptr(1)
+	p.KeepLast = new(1)
 	wrote, err = e.svc.ApplyPreset(ctx, p)
 	if err != nil || wrote {
 		t.Fatalf("second apply: wrote=%v err=%v", wrote, err)
@@ -88,7 +86,7 @@ func TestSaveSettingsValidation(t *testing.T) {
 	} {
 		next := DefaultSettings()
 		mut(&next)
-		_, err := e.svc.SaveSettings(ctx, next, SecretUpdate{S3SecretKey: ptr("k")})
+		_, err := e.svc.SaveSettings(ctx, next, SecretUpdate{S3SecretKey: new("k")})
 		var fe *FieldError
 		if !errors.As(err, &fe) || fe.Field != name {
 			t.Errorf("%s: err = %v", name, err)

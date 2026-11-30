@@ -82,10 +82,7 @@ func targetStats(m *measure, due, today string, target int, period string, ws in
 		}
 	}
 	now := PeriodStart(today, period, ws)
-	from := due
-	if today < from {
-		from = today
-	}
+	from := min(today, due)
 	var past []string
 	for p := PeriodStart(firstDay(from, m.records), period, ws); p < now; p = AddDays(PeriodEnd(p, period, ws), 1) {
 		past = append(past, p)

@@ -177,7 +177,7 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Verify the signature exactly as S3 would, from what arrived on the wire.
 	auth := r.Header.Get("Authorization")
 	var signedList, sig string
-	for _, part := range strings.Split(strings.TrimPrefix(auth, sigAlgorithm+" "), ", ") {
+	for part := range strings.SplitSeq(strings.TrimPrefix(auth, sigAlgorithm+" "), ", ") {
 		if v, ok := strings.CutPrefix(part, "SignedHeaders="); ok {
 			signedList = v
 		}
@@ -548,7 +548,7 @@ func TestWebDAVUnreachableRecordsFailure(t *testing.T) {
 	set.Destination = DestWebDAV
 	set.WebDAV = WebDAVSettings{URL: url + "/dav/", Username: "me", AllowHTTP: true}
 	set.Schedule.Frequency = FreqDaily
-	if _, err := e.svc.SaveSettings(ctx, set, SecretUpdate{WebDAVPassword: ptr("pw")}); err != nil {
+	if _, err := e.svc.SaveSettings(ctx, set, SecretUpdate{WebDAVPassword: new("pw")}); err != nil {
 		t.Fatal(err)
 	}
 	r, err := e.svc.RunNow(ctx, KindScheduled)
@@ -584,7 +584,7 @@ func TestProbeReportsDestinationError(t *testing.T) {
 	set := DefaultSettings()
 	set.Destination = DestS3
 	set.S3 = S3Settings{Endpoint: srv.URL, Region: f.creds.region, Bucket: "bkt", Prefix: "backups", AccessKey: f.creds.accessKey, PathStyle: true}
-	if _, err := e.svc.SaveSettings(ctx, set, SecretUpdate{S3SecretKey: ptr(f.creds.secretKey)}); err != nil {
+	if _, err := e.svc.SaveSettings(ctx, set, SecretUpdate{S3SecretKey: new(f.creds.secretKey)}); err != nil {
 		t.Fatal(err)
 	}
 	err := e.svc.TestDestination(ctx)

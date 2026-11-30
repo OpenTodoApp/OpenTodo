@@ -265,7 +265,7 @@ func TestFeedSeveralKinds(t *testing.T) {
 // size, and the pages agree with one large page.
 func TestWorkspaceActivityLargeHistoryPages(t *testing.T) {
 	w := newWorkspaceActivityEnv(t)
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		resp, out := w.alice.do("POST", "/api/v1/tasks", map[string]any{"title": fmt.Sprintf("Step %d", i), "project_id": w.planning})
 		w.alice.mustStatus(resp, 201, out)
 		if i%3 == 0 {

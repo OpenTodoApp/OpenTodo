@@ -79,7 +79,7 @@ func IDs(list, date, today string) []string {
 		return nil
 	}
 	var out []string
-	for _, s := range strings.Split(list, ",") {
+	for s := range strings.SplitSeq(list, ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			out = append(out, s)
 		}
