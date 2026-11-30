@@ -3,8 +3,9 @@ package importer
 import "testing"
 
 // TestHTMLToTextGoldens pins the tokenizer-driven plain-text walk of Microsoft
-// To Do bodies. Every want here is what the regular expressions it replaced
-// produced for the same input.
+// To Do bodies. Every want in the first part is what the regular expressions it
+// replaced produced for the same input; the rest is malformed markup that now
+// follows the HTML tokenizer's rules.
 func TestHTMLToTextGoldens(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{"<html><head><style>p{}</style></head><body><div>Buy milk</div><div>and bread</div></body></html>", "Buy milk\nand bread"},
@@ -19,6 +20,13 @@ func TestHTMLToTextGoldens(t *testing.T) {
 		{"<template><p>t</p></template>shown", "shown"},
 		{"<font face=\"Calibri\"><span style=\"font-size:11pt\">Call <a href=\"https://x\">Bob</a></span></font><o:p></o:p>", "Call Bob"},
 		{"<HEAD><TITLE>x</TITLE></HEAD><BODY><P>Upper</P></BODY>", "Upper"},
+		// Malformed markup, read as browsers read it.
+		{"<xmp><b>kept</b> &amp;</xmp> after", "<b>kept</b> &amp; after"},
+		{"<noembed>fallback</noembed>shown", "shown"},
+		{"<textarea>typed</textarea><iframe>frame</iframe><noscript>ns</noscript>shown", "shown"},
+		{`a <a href="x>text`, `a <a href="x>text`}, // a tag the end cuts off is text
+		{"a <! b", "a"},
+		{"a <!-->b", "a b"},
 	} {
 		if got := htmlToText(c.in); got != c.want {
 			t.Errorf("htmlToText(%q)\n got %q\nwant %q", c.in, got, c.want)

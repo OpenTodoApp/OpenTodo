@@ -4,8 +4,10 @@ import "testing"
 
 // TestHTMLToMarkdownGoldens pins the output of the tokenizer-driven converter on
 // well-formed and hostile HTML: unclosed tags, script and style, entities,
-// nested lists, hidden elements, comments and broken quotes. Every want here is
-// what the hand-written scanner it replaced produced for the same input.
+// nested lists, hidden elements, comments and broken quotes. Every want in the
+// first list is what the hand-written scanner it replaced produced for the same
+// input; the second list is malformed markup that now follows the HTML
+// tokenizer's rules, as browsers read it.
 func TestHTMLToMarkdownGoldens(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{"<p>Hello <b>world</b> and <i>you</i></p><p>Second &amp; last</p>", "Hello **world** and _you_\n\nSecond & last"},
@@ -38,7 +40,21 @@ func TestHTMLToMarkdownGoldens(t *testing.T) {
 		{"line<br>break<br/>again", "line\nbreak\nagain"},
 		{"<h2>T</h2><hr><blockquote>q</blockquote>", "## T\n\nq"},
 		{"<p>a</b></i></a></li></ul>b</p>", "ab"},
-		{"x <a x=\"y>text", "x text"},
+		// Read as browsers read them, where the old scanner differed.
+		{"<xmp><b>not bold</b> &amp; *x*</xmp> after", "<b>not bold</b> &amp; \\*x\\* after"},
+		{"<plaintext><b>raw</b> &amp; to the end", "<b>raw</b> &amp; to the end"},
+		{"<noembed><p>fallback</p></noembed>shown", "shown"},
+		{"<noframes>old browsers</noframes>shown", "shown"},
+		{"<textarea>typed <b>text</b></textarea>shown", "shown"},
+		{"a <! b", "a"},
+		{"a <!> b", "a b"},
+		{"a <!-->b", "a b"},
+		{"a <!-- x --!>b", "a b"},
+		{`<a href="https://first.example" href="https://second.example">dup</a>`, "[dup](https://first.example)"},
+		{`x <a x="y>text`, `x <a x="y>text`}, // a tag the end cuts off is text, its quote kept
+		{"x <a x='y", "x <a x='y"},
+		{"a </", "a </"},
+		{"<title>T &amp; <b>x</b></title>body", "body"},
 	} {
 		if got := HTMLToMarkdown(c.in); got != c.want {
 			t.Errorf("HTMLToMarkdown(%q)\n got %q\nwant %q", c.in, got, c.want)

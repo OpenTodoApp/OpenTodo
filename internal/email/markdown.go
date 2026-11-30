@@ -26,14 +26,20 @@ var (
 	// A line the notes would read as a heading or a list item.
 	reBlockStart = regexp.MustCompile(`^(?:#|[-+] )`)
 	reOrdered    = regexp.MustCompile(`^(\d{1,9})([.)] )`)
-	// Elements whose content is never text.
-	dropped = map[string]bool{"script": true, "style": true, "head": true, "title": true, "noscript": true, "template": true, "svg": true, "object": true, "iframe": true, "select": true, "textarea": true}
+	// Elements whose text a browser shows as written, tags and entities included.
+	rawText = map[string]bool{"xmp": true, "plaintext": true}
 	void    = map[string]bool{"area": true, "base": true, "br": true, "col": true, "embed": true, "hr": true, "img": true, "input": true, "link": true, "meta": true, "source": true, "track": true, "wbr": true}
 	// Blocks that end a line (div, rows) or a paragraph (the rest).
 	lineBlocks = map[string]bool{"div": true, "tr": true, "dt": true, "dd": true, "center": true}
 	paraBlocks = map[string]bool{"p": true, "table": true, "blockquote": true, "pre": true, "section": true, "article": true, "header": true, "footer": true, "main": true, "aside": true, "nav": true, "hr": true, "dl": true, "figure": true, "address": true, "form": true}
 	inlineMark = map[string]string{"b": "**", "strong": "**", "i": "_", "em": "_", "s": "~~", "strike": "~~", "del": "~~"}
 )
+
+// Dropped are the elements whose content is never shown as text: email and the
+// Microsoft To Do import (internal/importer) leave them out with their content.
+var Dropped = map[string]bool{"script": true, "style": true, "head": true, "title": true, "template": true,
+	"noscript": true, "noembed": true, "noframes": true, "iframe": true, "object": true, "svg": true,
+	"select": true, "textarea": true}
 
 // maxHrefLen drops links longer than this (their text stays).
 const maxHrefLen = 2048
@@ -68,35 +74,25 @@ type mdWriter struct {
 // HTMLToMarkdown turns an HTML mail body into notes Markdown.
 func HTMLToMarkdown(s string) string {
 	w := &mdWriter{spans: []*mdSpan{{}}}
-	if tail := w.feed(s); tail != "" {
-		// A quote that never closes ran the tag to the end of the message. Read
-		// the rest as a browser that gave up on the attribute: a tag ends at the
-		// next '>' whatever the quotes. What still does not end is text.
-		if tail = w.feed(unquoteTags(tail)); tail != "" {
-			w.text(tail)
-		}
-	}
-	for len(w.spans) > 1 {
-		w.closeSpan()
-	}
-	w.line()
-	return normalizeText(w.out.String())
-}
-
-// feed writes the tokens of s and returns the tag the end of s cut off, if any.
-func (w *mdWriter) feed(s string) string {
 	z := html.NewTokenizer(strings.NewReader(s))
 	skip, skipped := 0, "" // depth inside a dropped or hidden element, and its name
+	raw := false           // the next text is the content of xmp or plaintext
 	for {
 		tt := z.Next()
 		switch tt {
 		case html.ErrorToken:
-			if raw := string(z.Raw()); skip == 0 && strings.HasPrefix(raw, "<") {
-				return raw
-			}
-			return ""
-		case html.TextToken:
 			if skip == 0 {
+				w.text(string(z.Raw())) // a tag the end of the body cut off stays as text
+			}
+			for len(w.spans) > 1 {
+				w.closeSpan()
+			}
+			w.line()
+			return normalizeText(w.out.String())
+		case html.TextToken:
+			if skip == 0 && raw {
+				w.write(string(z.Raw()))
+			} else if skip == 0 {
 				w.text(string(z.Raw()))
 			}
 			continue
@@ -105,6 +101,7 @@ func (w *mdWriter) feed(s string) string {
 			continue // comments and doctypes
 		}
 		name, attrs := tag(z)
+		raw = false
 		switch {
 		case skip > 0:
 			if name == skipped && tt == html.EndTagToken {
@@ -114,28 +111,13 @@ func (w *mdWriter) feed(s string) string {
 			}
 		case tt == html.EndTagToken:
 			w.end(name)
-		case dropped[name] || (!void[name] && hidden(attrs)):
+		case Dropped[name] || (!void[name] && hidden(attrs)):
 			skip, skipped = 1, name
 		default:
+			raw = rawText[name] && tt == html.StartTagToken
 			w.start(name, attrs)
 		}
 	}
-}
-
-// unquoteTags drops the quotes inside tags, so each tag ends at its next '>'.
-func unquoteTags(s string) string {
-	var b strings.Builder
-	in := false
-	for i := 0; i < len(s); i++ {
-		switch c := s[i]; {
-		case c == '<' || c == '>':
-			in = c == '<'
-		case in && (c == '"' || c == '\''):
-			continue
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String()
 }
 
 // tag is the current tag's lower-case name, cut at its first character that is
@@ -152,7 +134,9 @@ func tag(z *html.Tokenizer) (string, map[string]string) {
 	for more {
 		var k, v []byte
 		k, v, more = z.TagAttr()
-		attrs[string(k)] = string(v)
+		if _, seen := attrs[string(k)]; !seen { // a repeated attribute keeps its first value
+			attrs[string(k)] = string(v)
+		}
 	}
 	return string(n), attrs
 }
@@ -166,12 +150,15 @@ func hidden(attrs map[string]string) bool {
 
 func (w *mdWriter) top() *mdSpan { return w.spans[len(w.spans)-1] }
 
-// text appends decoded, escaped text to the open span.
-func (w *mdWriter) text(raw string) {
-	if raw == "" {
+// text appends the text of raw, its entities decoded, to the open span.
+func (w *mdWriter) text(raw string) { w.write(html.UnescapeString(raw)) }
+
+// write appends t, escaped, to the open span.
+func (w *mdWriter) write(t string) {
+	if t == "" {
 		return
 	}
-	t := invisible.Replace(html.UnescapeString(raw))
+	t = invisible.Replace(t)
 	if w.pre > 0 {
 		for i, l := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n") {
 			if i > 0 {

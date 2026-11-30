@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/net/html"
 
+	"github.com/OpenTodoApp/opentodo/internal/email"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
@@ -147,19 +148,20 @@ func graphZone(zone string) (*time.Location, error) {
 }
 
 var (
-	// htmlDropped elements go with their content; htmlBreaks end a line.
-	htmlDropped = map[string]bool{"head": true, "style": true, "script": true, "template": true}
-	htmlBreaks  = map[string]bool{"p": true, "div": true, "ul": true, "ol": true, "tr": true,
+	// htmlBreaks end a line.
+	htmlBreaks = map[string]bool{"p": true, "div": true, "ul": true, "ol": true, "tr": true,
 		"h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true}
 	blankRuns = regexp.MustCompile(`\n{3,}`)
 )
 
 // htmlToText turns an HTML body (Outlook writes a whole document, with a head
 // and a style block) into plain text with the golang.org/x/net/html tokenizer:
-// comments and the head, style, script and template elements go with their
-// content, list items become "- " lines, breaks and the ends of paragraphs,
-// blocks, lists, headings and table rows become new lines, every other tag goes
-// and entities are decoded. A stray "<" stays as text, as in a browser.
+// comments and the elements whose content is never text (email.Dropped: head,
+// style, script, template and the like) go with their content, list items
+// become "- " lines, breaks and the ends of paragraphs, blocks, lists, headings
+// and table rows become new lines, every other tag goes and entities are
+// decoded (the content of xmp and plaintext stays as written). A stray "<", and
+// a tag the end of the body cuts off, stay as text.
 // The result is only ever stored and shown as text, never as HTML.
 func htmlToText(s string) string {
 	var b strings.Builder
@@ -169,8 +171,8 @@ func htmlToText(s string) string {
 		name, _ := z.TagName()
 		switch {
 		case tt == html.ErrorToken:
-			if raw := string(z.Raw()); skip == 0 && !strings.Contains(raw, ">") {
-				b.WriteString(html.UnescapeString(raw)) // "a <b" at the very end
+			if skip == 0 {
+				b.WriteString(html.UnescapeString(string(z.Raw()))) // a tag the end cut off stays as text
 			}
 			return plainLines(b.String())
 		case skip > 0:
@@ -183,7 +185,7 @@ func htmlToText(s string) string {
 			b.Write(z.Text())
 		case tt == html.EndTagToken && htmlBreaks[string(name)], tt != html.EndTagToken && string(name) == "br":
 			b.WriteByte('\n')
-		case tt == html.StartTagToken && htmlDropped[string(name)]:
+		case tt == html.StartTagToken && email.Dropped[string(name)]:
 			skip, skipped = 1, string(name)
 		case tt != html.EndTagToken && string(name) == "li":
 			b.WriteString("\n- ")
