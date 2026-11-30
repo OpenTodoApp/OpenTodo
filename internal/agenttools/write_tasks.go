@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strings"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -40,7 +41,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 	for i, it := range list {
 		p := fmt.Sprintf("items[%d].", i)
 		if err := it.only(p, "title", "description", "project_id", "section_id", "parent_id", "priority", "due", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin", "id",
-			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "workspace_id", "new",
+			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "workspace_id", "new", "assignee",
 			"habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
 			return Plan{}, err
 		}
@@ -99,14 +100,14 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 			}
 			// A subtask without project_id goes where its parent is (assistant-skills:
 			// models often name only the parent).
-			if pp := rawStr(pt, "project_id"); pid == "" && !it.present("project_id") && pp != "" {
+			if pp := pt.String("project_id"); pid == "" && !it.present("project_id") && pp != "" {
 				pid = pp
 				patch["project_id"] = raw(pid)
 				if role := snap.role(pid); !opsync.CanWrite(role, "task", "title") {
 					refused = append(refused, map[string]any{"item": i, "project_id": pid, "reason": "forbidden", "role": role})
 				}
 			}
-			if rawStr(pt, "project_id") != pid {
+			if pt.String("project_id") != pid {
 				return Plan{}, argErr(p + "parent_id: the parent task must be in the same project")
 			}
 			patch["parent_id"] = raw(parent)
@@ -136,11 +137,9 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 			if err != nil {
 				return Plan{}, err
 			}
-			for k, v := range fp {
-				patch[k] = v
-			}
+			maps.Copy(patch, fp)
 		}
-		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.today0())); err != nil {
+		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.today0()), snap.newAssignee(p, c, it, pid, patch)); err != nil {
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, nil)
@@ -188,7 +187,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	for i, it := range list {
 		p := fmt.Sprintf("updates[%d].", i)
 		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
-			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation",
+			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee",
 			"habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
 			return Plan{}, err
 		}
@@ -241,9 +240,10 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, err
 		}
 		rotation, hasRotation := it["rotation"]
+		assignee, hasAssignee := it["assignee"]
 		hasHabit := it.present("habit") || it.present("habit_tiny") || it.present("habit_anchor") || it.present("habit_target") || it.present("habit_period") ||
 			it.present("habit_amount") || it.present("habit_unit") || it.present("habit_step")
-		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasHabit {
+		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasHabit {
 			return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 		}
 		if err := checkPatch(p, "task", id, patch); err != nil {
@@ -259,6 +259,12 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, t)
+		// The assignee (mcp-assignee), resolved among the task's project members.
+		if hasAssignee {
+			if err := snap.assigneePatch(p, c, assignee, t.String("project_id"), patch); err != nil {
+				return Plan{}, err
+			}
+		}
 		// The people who take turns (chore-rotation D6), checked against the task.
 		if hasRotation {
 			if err := snap.rotationPatch(p, rotation, t, patch); err != nil {
@@ -271,9 +277,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			if err != nil {
 				return Plan{}, err
 			}
-			for k, v := range fp {
-				patch[k] = v
-			}
+			maps.Copy(patch, fp)
 			if len(patch) == 0 {
 				return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 			}
@@ -281,8 +285,8 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 				return Plan{}, err
 			}
 		}
-		blockers = withBlockers(blockers, patch, p, id, rawStr(t, "project_id"))
-		role := snap.role(rawStr(t, "project_id"))
+		blockers = withBlockers(blockers, patch, p, id, t.String("project_id"))
+		role := snap.role(t.String("project_id"))
 		for f := range patch {
 			if !opsync.CanWrite(role, "task", f) {
 				refused = append(refused, map[string]any{"id": id, "reason": "forbidden", "role": role})
@@ -336,12 +340,17 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 		return Plan{}, err
 	}
 	now := stamp()
+	keep, err := r.sync.KeepsOpenSubtasks(ctx, c.UserID)
+	if err != nil {
+		return Plan{}, err
+	}
 	var cs ChangeSet
 	var out []map[string]any
 	n := 0
+	done := map[string]bool{}
 	for _, t := range tasks {
 		id := str(t, "id")
-		if !isOpen(t) {
+		if !isOpen(t) || done[id] {
 			out = append(out, map[string]any{"id": id, "status": "already_completed"})
 			continue
 		}
@@ -353,6 +362,20 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 			return Plan{}, err
 		}
 		cs = append(cs, Change{Entity: "task", EntityID: id, Patch: body, Base: base(t, body)})
+		done[id] = true
+		if !ok && !keep {
+			// Its open subtasks complete with it, as on the web app, unless the user
+			// keeps them (keep-open-subtasks D4).
+			for _, d := range snap.openDescendants(id) {
+				did := str(d, "id")
+				if done[did] {
+					continue
+				}
+				done[did] = true
+				patch := map[string]json.RawMessage{"completed_at": raw(now)}
+				cs = append(cs, Change{Entity: "task", EntityID: did, Patch: patch, Base: base(d, patch)})
+			}
+		}
 		item := map[string]any{"id": id, "status": "completed"}
 		if ok {
 			cs = append(cs, Change{Entity: "task", EntityID: recordID, Create: true, Patch: record})
@@ -456,7 +479,7 @@ func (r *Registry) planMoveTasks(ctx context.Context, c Caller, a args, overlay 
 	moving := map[string]bool{}
 	for _, t := range tasks {
 		moving[str(t, "id")] = true
-		from := rawStr(t, "project_id")
+		from := t.String("project_id")
 		if snap.scopeKey(from) != snap.scopeKey(pid) {
 			refused = append(refused, map[string]any{"id": str(t, "id"), "reason": "scope_change"})
 			continue
@@ -487,19 +510,19 @@ func (r *Registry) planMoveTasks(ctx context.Context, c Caller, a args, overlay 
 	for _, t := range tasks {
 		id := str(t, "id")
 		patch := map[string]json.RawMessage{}
-		if rawStr(t, "project_id") != pid {
+		if t.String("project_id") != pid {
 			patch["project_id"] = target
 		}
-		if rawStr(t, "section_id") != sid {
+		if t.String("section_id") != sid {
 			patch["section_id"] = section
 		}
 		// A subtask whose parent stays behind becomes a top-level task.
-		if parent := rawStr(t, "parent_id"); parent != "" && !moving[parent] && patch["project_id"] != nil {
+		if parent := t.String("parent_id"); parent != "" && !moving[parent] && patch["project_id"] != nil {
 			patch["parent_id"] = nullRaw
 		}
 		// Leaving its project for the Inbox, the task keeps its workspace (#508).
 		if pid == "" && patch["project_id"] != nil {
-			if ws, ok := snap.keptWorkspace(id); ok && ws != rawStr(t, "workspace_id") {
+			if ws, ok := snap.keptWorkspace(id); ok && ws != t.String("workspace_id") {
 				patch["workspace_id"] = nullRaw
 				if ws != "" {
 					patch["workspace_id"] = raw(ws)

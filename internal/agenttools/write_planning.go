@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -56,9 +57,7 @@ func planningProps() map[string]any {
 
 // addPlanningProps merges the five fields into a tool's item properties.
 func addPlanningProps(props map[string]any) map[string]any {
-	for k, v := range planningProps() {
-		props[k] = v
-	}
+	maps.Copy(props, planningProps())
 	return props
 }
 
@@ -113,9 +112,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 				return argErr(p + "day_part: must be morning, afternoon, evening or null")
 			}
 		}
-		for f, val := range daypart.Fields(part) {
-			patch[f] = val
-		}
+		maps.Copy(patch, daypart.Fields(part))
 	}
 	// The energy (OpenSpec change task-energy): a level, or null or "" for none.
 	if v, ok := it["energy"]; ok {
@@ -267,7 +264,7 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 					missing = append(missing, id)
 					continue
 				}
-				proj = rawStr(t, "project_id")
+				proj = t.String("project_id")
 			}
 			if snap.scopeKey(proj) != snap.scopeKey(e.project) {
 				return argErr(fmt.Sprintf("%sblocked_by: task %s is in a project shared differently; a task can only wait for tasks of the same sharing", e.prefix, id))
@@ -297,9 +294,9 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 		}
 		// Planned edits earlier in the turn (in-app overlay) are in the snapshot.
 		for _, t := range snap.tasks {
-			if snap.scopeKey(rawStr(t, "project_id")) == key {
+			if snap.scopeKey(t.String("project_id")) == key {
 				if l := stringList(t, "blocked_by"); len(l) > 0 {
-					g[rawStr(t, "id")] = l
+					g[t.String("id")] = l
 				}
 			}
 		}

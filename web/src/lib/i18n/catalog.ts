@@ -7,10 +7,10 @@
 // missing falls back to the English source text.
 //
 // Pure helpers in web/src/lib read the module-level catalog, the way the date
-// formatters read their snapshot; components re-render through useT() or because
-// the LanguageProvider re-renders the tree.
+// formatters read their snapshot; components re-render through useLanguageVersion()
+// or because the LanguageProvider re-renders the tree.
 import { createElement, Fragment, type ReactNode } from 'react'
-import { SHIPPED, isShipped, type LanguageCode } from '../../locales'
+import type { LanguageCode } from '../../locales'
 import { compile, formatNumberIn, render, type TagFn, type Values } from './format'
 import { createSignal } from '../store'
 import { readString, writeString } from '../deviceStorage'
@@ -37,7 +37,7 @@ export function setCurrentPreference(pref: string): void { preference = pref }
 export function currentLanguage(): LanguageCode { return language }
 /** The BCP 47 locale for Intl (the language with the browser's region where it matches). */
 export function currentLocale(): string { return locale }
-/** Bumped on every language change; React subscribes through useT(). */
+/** Bumped on every language change; React subscribes through useLanguageVersion(). */
 export function languageVersion(): number { return version }
 export const onLanguageChange = changes.subscribe
 
@@ -69,7 +69,7 @@ export function applyCatalog(code: LanguageCode, intlLocale: string, entries: Ca
   changes.notify()
 }
 
-/** Loads and applies a language. Rejects (and keeps the current language) when the catalog cannot be fetched. */
+/** Loads and applies a language. Rejects (and keeps the current language) when the catalog cannot be fetched. @internal */
 export async function loadLanguage(code: LanguageCode, intlLocale: string = code): Promise<void> {
   if (code === language && intlLocale === locale && (code === 'en' || Object.keys(catalog).length)) return
   const entries = await fetchCatalog(code)
@@ -120,6 +120,12 @@ export interface TFunction {
    * Values may be elements too.
    */
   rich(message: string, values?: RichValues): ReactNode
+  /**
+   * The same text without the direction isolates a right-to-left language puts around
+   * values, for text that is stored, sent or matched rather than shown: a copy's name,
+   * a prompt, a notification body, the document title.
+   */
+  plain(message: string, values?: TValues): string
 }
 
 export const t: TFunction = Object.assign(
@@ -138,6 +144,11 @@ export const t: TFunction = Object.assign(
       const parts = render<ReactNode>(compile(text), values as Values, locale, tags)
       return createElement(Fragment, null, ...parts.map((p, i) => (typeof p === 'string' ? p : createElement(Fragment, { key: i }, p))))
     },
+    plain(message: string, values?: TValues): string {
+      const text = lookup(message, values?.context)
+      if (!values && !/[{'<#]/.test(text)) return text
+      return render<string>(compile(text), values ?? {}, locale, undefined, undefined, false).join('')
+    },
   },
 )
 
@@ -151,10 +162,14 @@ export function msg<S extends string>(message: S): S { return message }
 /**
  * A label table defined at module level, read through t() on every access, so it
  * follows the active language: `const LABEL = translatedMap({ on: msg('On'), off: msg('Off') })`.
+ * An entry that needs a context is a function: `open: () => t('Open', { context: 'state' })`.
  */
-export function translatedMap<K extends string>(source: Record<K, string>): Record<K, string> {
+export function translatedMap<K extends string>(source: Record<K, string | (() => string)>): Record<K, string> {
   const out = {} as Record<K, string>
-  for (const k of Object.keys(source) as K[]) Object.defineProperty(out, k, { get: () => t(source[k]), enumerable: true })
+  for (const k of Object.keys(source) as K[]) {
+    const v = source[k]
+    Object.defineProperty(out, k, { get: () => (typeof v === 'function' ? v() : t(v)), enumerable: true })
+  }
   return out
 }
 
@@ -188,5 +203,4 @@ export function formatList(items: readonly string[], oxford = false): string {
 /** A count or number with the active language's digit grouping. */
 export function formatNumber(n: number): string { return formatNumberIn(locale, n) }
 
-export { SHIPPED, isShipped }
 export type { LanguageCode }

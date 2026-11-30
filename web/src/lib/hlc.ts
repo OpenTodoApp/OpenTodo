@@ -15,7 +15,7 @@ const SKEW_TOLERANCE_MS = 2000
 const RESTART_AFTER_REFUSAL_MS = MAX_FUTURE_SKEW_MS / 2
 /**
  * The meta row holding the offset to server time, so the service worker
- * (public/push-sw.js), which writes ops from notification actions, stamps them
+ * (src/push-sw.js), which writes ops from notification actions, stamps them
  * with the same corrected clock (web-lint-and-test-hygiene).
  */
 export const CLOCK_OFFSET_META = 'hlc_offset'
@@ -80,6 +80,15 @@ export function hlcLast(): number {
 /** The current correction towards server time, in milliseconds. */
 export function hlcOffset(): number {
   return offset
+}
+
+/**
+ * The server's wall clock as this device knows it: the local clock plus the
+ * tracked offset, not monotonic like hlcNow. Times every device compares, such
+ * as the shared Focus session's (sync-focus-sessions D7), use it.
+ */
+export function serverNow(): number {
+  return Date.now() + offset
 }
 
 /** Called at start-up with the stored offset, so stamps before the first sync are corrected too. */

@@ -9,10 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { applyOps, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
-import { click, flush, key, render, minWidthPx, waitFor } from '../ui/test-utils'
+import { click, key, render, minWidthPx, waitFor } from '../ui/test-utils'
 import { openTaskPanel, resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
+import { RESTORE_AFTER_MS } from './useScrollDirection'
+
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 let width = 390
@@ -30,7 +32,7 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
   navigate({ view: 'inbox' })
 })
-afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
+afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals(); width = 390 })
 
 const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
@@ -49,7 +51,8 @@ describe('the tab bar', () => {
     // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('press-selected')
     expect(document.querySelector('[data-add-button]')!.className).toContain('press-accent-hover')
-    expect(bar()!.className).toContain('pb-safe')
+    // It floats 8 px above the bottom safe area (phone-modern-look D1).
+    expect(bar()!.className).toContain('bottom-[calc(0.5rem+var(--safe-bottom))]')
     expect(bar()!.className).toContain('md:hidden')
     // The content column leaves room for the bar.
     expect(document.querySelector('main')!.getAttribute('data-phone-chrome')).toBe('true')
@@ -74,7 +77,9 @@ describe('the tab bar', () => {
     const aside = document.querySelector('aside[data-sidebar]')!
     expect(aside.className).toContain('-translate-x-full')
     expect(tab('more' as string)).toBeNull()
-    await click(document.querySelector<HTMLButtonElement>('[data-phone-bar] button[aria-label="Open menu"]')!)
+    const menu = () => document.querySelector<HTMLButtonElement>('[data-phone-header] button[aria-label="Open menu"]')
+    await waitFor(() => !!menu(), 'the header\'s menu button')
+    await click(menu()!)
     await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('translate-x-0'), 'the drawer open')
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('translate-x-0')
     await click(document.querySelector<HTMLElement>('.bg-scrim')!)
@@ -136,6 +141,9 @@ describe('the tab bar', () => {
     await waitFor(() => !!document.querySelector('main'), 'the shell')
     // Rendered for the stylesheet to hide (md:hidden); the shell adds no bottom padding there.
     expect(document.querySelector('main')!.className).toContain('md:!pb-0')
+    // Nor does the content column: the hidden bar measures as the whole window, so its room
+    // left a page that fills the column (the calendar's Day and Week) 0 px tall (1.11.0).
+    expect(document.querySelector<HTMLElement>('#content')!.style.paddingBottom).toBe('')
     await r.unmount()
     width = 390
   })
@@ -151,26 +159,39 @@ describe('the tab bar while the list scrolls', () => {
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
     })) as typeof window.matchMedia
   })
+  afterEach(() => { vi.restoreAllMocks() })
   const content = () => document.querySelector<HTMLElement>('#content')!
+  // The bar comes back on a 600 ms timer (RESTORE_AFTER_MS). On real timers it raced
+  // every assertion after a scroll: a loaded worker that took 600 ms from the scroll
+  // to the assertion saw the bar restored already. So once the shell is up, setTimeout
+  // is faked and the test moves the clock itself (the teardown puts real timers back;
+  // IndexedDB settles on setImmediate, which stays real).
+  async function renderScrolling() {
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!bar() && !!document.querySelector('#content'), 'the tab bar')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    return r
+  }
+  const elapse = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  // Dispatched inside act, so React commits the bar's new state before this returns
+  // (outside act the update was left to the scheduler and could land after the assertion).
   async function scrollTo(y: number) {
     const el = content()
     Object.defineProperty(el, 'scrollHeight', { value: 3000, configurable: true })
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
     el.scrollTop = y
-    el.dispatchEvent(new Event('scroll'))
-    await flush()
+    await act(async () => { el.dispatchEvent(new Event('scroll')) })
   }
   const add = () => document.querySelector('[data-add-button]')!
 
   it('scrolling down more than 24 px drops the labels and slides the add button out; scrolling up restores both', async () => {
-    const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!bar() && !!document.querySelector('#content'), 'the tab bar')
+    const r = await renderScrolling()
     await scrollTo(10)
     expect(bar()!.hasAttribute('data-minimised')).toBe(false)
     await scrollTo(60)
     expect(bar()!.getAttribute('data-minimised')).toBe('true')
     expect(tab('today').className).toContain('min-h-10')
-    expect(tab('today').querySelector('span')!.className).toContain('sr-only')
+    expect(tab('today').querySelector('[data-tab-label]')!.className).toContain('sr-only')
     expect(tab('today').textContent).toBe('Today')
     expect(add().getAttribute('data-away')).toBe('true')
     expect(add().getAttribute('tabindex')).toBe('-1')
@@ -182,12 +203,14 @@ describe('the tab bar while the list scrolls', () => {
   })
 
   it('comes back 600 ms after the scroll stops, and at the end of the list', async () => {
-    const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!bar() && !!document.querySelector('#content'), 'the tab bar')
+    const r = await renderScrolling()
     await scrollTo(100)
     expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    // Restored by the quiet timer (600 ms), with no further scroll.
-    await waitFor(() => !bar()!.hasAttribute('data-minimised'), 'the bar back after the scroll stopped')
+    // Restored by the quiet timer (600 ms), with no further scroll; not a moment before.
+    expect(RESTORE_AFTER_MS).toBe(600)
+    await elapse(RESTORE_AFTER_MS - 1)
+    expect(bar()!.getAttribute('data-minimised')).toBe('true')
+    await elapse(1)
     expect(bar()!.hasAttribute('data-minimised')).toBe(false)
     await scrollTo(200)
     expect(bar()!.getAttribute('data-minimised')).toBe('true')
@@ -196,10 +219,51 @@ describe('the tab bar while the list scrolls', () => {
     await r.unmount()
   })
 
+  it('the room under the content follows the bar as it minimises and returns (#1908)', async () => {
+    // The bar's box as the browser lays it out: 56 px tabs, 44 px minimised on a touch screen, 34 px of safe area.
+    // Only the observers watching the bar are called back, as a browser would.
+    const observers: { cb: () => void; targets: Element[] }[] = []
+    vi.stubGlobal('ResizeObserver', class {
+      entry: { cb: () => void; targets: Element[] }
+      constructor(cb: () => void) { this.entry = { cb, targets: [] }; observers.push(this.entry) }
+      observe(el: Element) { this.entry.targets.push(el) }
+      unobserve() {}
+      disconnect() { this.entry.targets = [] }
+    })
+    // Restored by the describe's afterEach, also when an assertion fails half-way.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const h = this.hasAttribute('data-tab-bar') ? (this.hasAttribute('data-minimised') ? 44 : 56) + 1 + 34 : 0
+      // The bar floats: the room is measured from its top to the bottom of the screen.
+      const top = h ? innerHeight - h : 0
+      return { height: h, width: 0, top, left: 0, right: 0, bottom: top + h, x: 0, y: 0, toJSON() {} } as DOMRect
+    })
+    const room = () => document.documentElement.style.getPropertyValue('--tab-bar-h')
+    const resized = async () => { await act(async () => { observers.filter((o) => o.targets.includes(bar()!)).forEach((o) => o.cb()) }) }
+    const r = await renderScrolling()
+    expect(document.querySelector<HTMLElement>('#content')!.style.paddingBottom).toContain('var(--tab-bar-h')
+    expect(room()).toBe('91px')
+    await scrollTo(60)
+    await resized()
+    expect(room()).toBe('79px')
+    await scrollTo(40)
+    await resized()
+    expect(room()).toBe('91px')
+    await r.unmount()
+    // Without the bar the shell falls back to its full height again.
+    expect(room()).toBe('')
+  })
+
+  it('a bar that is not drawn takes no room (the calendar\'s Day and Week on a computer)', async () => {
+    // Hidden from 48 rem up, the bar's box is empty at the top of the screen: that is no room, not the whole height.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ height: 0, width: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} }) as DOMRect)
+    const r = await renderScrolling()
+    expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('0px')
+    await r.unmount()
+  })
+
   it('never minimises under reduced motion', async () => {
     reduce = true
-    const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!bar() && !!document.querySelector('#content'), 'the tab bar')
+    const r = await renderScrolling()
     await scrollTo(100)
     await scrollTo(300)
     expect(bar()!.hasAttribute('data-minimised')).toBe(false)

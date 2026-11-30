@@ -44,5 +44,5 @@ export function markFirstSyncIdle(): void {
   perfMark(SYNC_IDLE)
 }
 
-/** Tests only: a new page load. */
+/** Tests only: a new page load. @internal */
 export const resetPerfMarks = resettable('perfMarks', () => { syncIdleMarked = false })

@@ -3,10 +3,11 @@
 // every compile, so renames are picked up and deleted names degrade to a warning
 // plus an empty match instead of an error (design D3).
 import { nameKey } from '../fieldNames'
+import { idsNamed } from './names'
 import { blockedMap } from '../dependencies'
 import { currentDateTime, currentDayStart, localDueOf } from '../dates'
 import { descendants } from '../tree'
-import { applicableFieldsLookup } from '../fieldTree'
+import { applicableFieldsLookup, type FieldPlacement } from '../fieldTree'
 import type { FieldDef, FieldValue, Label, Project, Section, Task } from '../types'
 import { availability, type FlowState } from '../flow'
 import { originMatches, originOf } from '../taskOrigin'
@@ -35,6 +36,8 @@ export interface FilterContext {
    * `no name`; names resolve against the live ones of every project, ignoring case.
    */
   fields?: readonly FieldDef[]
+  /** Where each project is, so workspace fields apply (workspace-fields D2); without it only project fields do. */
+  fieldPlacement?: FieldPlacement
   /**
    * Every member's tracked minutes per task, a running entry to the current minute
    * (time-tracking D4), for `tracked` and `tracked cmp duration`; none tracked without it.
@@ -282,7 +285,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
     if (!d.deleted_at) fieldsByName.set(nameKey(d.name), [...(fieldsByName.get(nameKey(d.name)) ?? []), d])
   }
   // Which definitions apply to a task's project, inherited ones included (inherited-custom-fields D2).
-  const fieldsOf = applicableFieldsLookup(liveProjects, ctx.fields ?? [])
+  const fieldsOf = applicableFieldsLookup(liveProjects, ctx.fields ?? [], ctx.fieldPlacement)
   const appliesTo = new Map<string, Set<string>>()
   const applies = (task: Task, def: FieldDef): boolean => {
     if (!task.project_id) return false
@@ -329,7 +332,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
         return (task) => !p(task)
       }
       case 'label': {
-        const ids = labelsByName.get(nameKey(n.name))
+        const ids = idsNamed(labelsByName, n.name)
         if (!ids) {
           warn(t('No label named "{name}"', { name: n.name }))
           return NEVER
@@ -343,7 +346,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
         return (task) => task.labels.some((id) => set.has(id))
       }
       case 'project': {
-        const ids = projectsByName.get(nameKey(n.name))
+        const ids = idsNamed(projectsByName, n.name)
         if (!ids) {
           warn(t('No project named "{name}"', { name: n.name }))
           return NEVER
@@ -353,7 +356,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
         return (task) => task.project_id !== null && set.has(task.project_id)
       }
       case 'section': {
-        const ids = sectionsByName.get(nameKey(n.name))
+        const ids = idsNamed(sectionsByName, n.name)
         if (!ids) {
           warn(t('No section named "{name}"', { name: n.name }))
           return NEVER
@@ -506,7 +509,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
   return { test, warnings }
 }
 
-/** Parse and evaluate in one step; syntax errors are returned, not thrown. */
+/** Parse and evaluate in one step; syntax errors are returned, not thrown. @internal */
 export function runFilter(source: string, tasks: readonly Task[], ctx: FilterContext): FilterResult {
   try {
     const ast = parse(source)

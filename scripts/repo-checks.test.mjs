@@ -390,6 +390,7 @@ const checkElsewhere = {
   'docs-check': ['npm run docs:check'],
   staticcheck: ['make staticcheck'],
   deadcode: ['make staticcheck'],
+  modernize: ['make staticcheck'],
   'web-lint': ['npm run lint'],
 }
 
@@ -405,6 +406,7 @@ test('CI runs every part of make check', () => {
   for (const t of ciChecks) assert.ok(makePrereqs('check').includes(t), `ci-checks runs ${t}, which make check must run too`)
   assert.ok(ciChecks.includes('fmt-check'), 'gofmt gate')
   assert.ok(makePrereqs('staticcheck').includes('deadcode'), 'make staticcheck runs deadcode, so the CI step runs it too')
+  assert.ok(makePrereqs('staticcheck').includes('modernize'), 'make staticcheck runs modernize, so the CI step runs it too')
   assert.match(read('Makefile'), /^fmt-check:\n\t.*gofmt -l /m)
 })
 
@@ -964,6 +966,21 @@ test('the surface freeze accepts a listed security narrowing exactly, and nothin
   ])
 })
 
+test('the surface freeze accepts a request field that became optional, not one that became required', () => {
+  const tagged = { routes: { 'POST /api/v1/fields': { request: { project_id: 'id', name: 'string?' } } } }
+  const relaxedNow = { routes: { 'POST /api/v1/fields': { request: { project_id: 'id?', name: 'string?' } } } }
+  assert.deepEqual(surfaceProblems(tagged, relaxedNow, 'v1.0.0', {}), [])
+  const required = { routes: { 'POST /api/v1/fields': { request: { project_id: 'id', name: 'string' } } } }
+  assert.deepEqual(surfaceProblems(tagged, required, 'v1.0.0', {}), ['routes › POST /api/v1/fields › request › name: was "string?" at v1.0.0, now "string"'])
+  // Only a route's request: a response or MCP key named request stays frozen.
+  const other = { routes: { 'GET /api/v1/tasks/{id}': { response: { request: { id: 'id' } } } }, mcp: { tools: { list_tasks: { request: { limit: 'number' } } } } }
+  const otherNow = { routes: { 'GET /api/v1/tasks/{id}': { response: { request: { id: 'id?' } } } }, mcp: { tools: { list_tasks: { request: { limit: 'number?' } } } } }
+  assert.deepEqual(surfaceProblems(other, otherNow, 'v1.0.0', {}), [
+    'mcp › tools › list_tasks › request › limit: was "number" at v1.0.0, now "number?"',
+    'routes › GET /api/v1/tasks/{id} › response › request › id: was "id" at v1.0.0, now "id?"',
+  ])
+})
+
 test('the surface freeze names an entry deleted by hand after v1.0.0', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'surface-freeze-'))
   try {
@@ -1060,18 +1077,20 @@ test('every job after the release runs even when a job before it was skipped', (
   }
 })
 
-// The service worker answers a navigation with the app shell unless the address is on
-// its denylist. An address the server answers itself with a redirect or a page of its
-// own (the OAuth authorize step, the OpenTodo app's sign-in, a task page) must be on it:
-// otherwise the browser shows the web app and the flow stops, but only in a browser
-// that has opened the web app before, which no first test run is.
+// The service worker answers a navigation with the app shell unless the address is one
+// of the server's pages (SERVER_PAGES), a task page (TASK_PAGES: the server's t.html, or
+// the checked copy once refusal is on) or a data path (DATA_PATHS). An address the
+// server answers itself with a redirect or a page of its own (the OAuth authorize step,
+// the OpenTodo app's sign-in, a task page) must be on one of them: otherwise the browser
+// shows the web app and the flow stops, but only in a browser that has opened the web
+// app before, which no first test run is.
 test("the service worker lets the server's own pages through", () => {
-  const line = read('web/src/sw.ts').split('\n').find((l) => l.startsWith('const NAVIGATION_DENYLIST = '))
-  assert.ok(line, 'NAVIGATION_DENYLIST in web/src/sw.ts')
-  const denied = [...line.matchAll(/\/((?:\\\/|[^/])+)\/(?=[,\]])/g)].map((m) => new RegExp(m[1]))
+  const lines = read('web/src/sw.ts').split('\n').filter((l) => /^const (SERVER_PAGES|TASK_PAGES|DATA_PATHS) = /.test(l))
+  assert.equal(lines.length, 3, 'SERVER_PAGES, TASK_PAGES and DATA_PATHS in web/src/sw.ts')
+  const denied = lines.flatMap((line) => [...line.matchAll(/\/((?:\\\/|[^/])+)\/(?=[,\]])/g)].map((m) => new RegExp(m[1])))
   const reachesServer = (p) => denied.some((re) => re.test(p))
   // Every browser navigation the server registers outside /api/ and the app's own routes.
-  for (const p of ['/app/sign-in', '/oauth/authorize', '/oauth/token', '/t/abc', '/.well-known/oauth-authorization-server', '/mcp', '/healthz', '/api/v1/health']) {
+  for (const p of ['/app/sign-in', '/oauth/authorize', '/oauth/token', '/t/abc', '/n/abc', '/routine-emails/abc', '/.well-known/oauth-authorization-server', '/mcp', '/healthz', '/api/v1/health']) {
     assert.ok(reachesServer(p), `${p} must reach the server, not the app shell`)
   }
   for (const p of ['/', '/inbox', '/app', '/app/sign-in-help', '/today']) assert.ok(!reachesServer(p), `${p} is the web app's`)
@@ -1087,6 +1106,51 @@ test('the iOS app carries its Face ID usage text', () => {
   assert.match(read('mobile/ios/project.yml'), /^\s+NSFaceIDUsageDescription: \S/m)
   const catalog = JSON.parse(read('mobile/ios/OpenTodo/InfoPlist.xcstrings'))
   assert.ok(catalog.strings?.NSFaceIDUsageDescription, 'InfoPlist.xcstrings translates NSFaceIDUsageDescription')
+})
+
+// icon-quick-actions (#2041): neither shell is compiled here, so the declarations are checked.
+// Android: the order, each action's address (MainActivity opens `opentodo-open:<path>`), the
+// trampoline that hands it to the running app, and a label in every language. iOS: the Info.plist against project.yml, and every title translated.
+test('both shells offer Add task, Today and Change server on the app icon', () => {
+  const xml = read('mobile/android/app/src/main/res/xml/shortcuts.xml')
+  const android = [...xml.matchAll(/<shortcut\b([\s\S]*?)<\/shortcut>/g)].map(([, s]) => ({
+    id: /android:shortcutId="([^"]+)"/.exec(s)?.[1],
+    label: /android:shortcutShortLabel="@string\/([^"]+)"/.exec(s)?.[1],
+    action: /android:action="([^"]+)"/.exec(s)?.[1],
+    data: /android:data="([^"]+)"/.exec(s)?.[1],
+    target: /android:targetClass="([^"]+)"/.exec(s)?.[1],
+    long: /android:shortcutLongLabel="@string\/([^"]+)"/.exec(s)?.[1],
+  }))
+  assert.deepEqual(android.map((s) => s.id), ['add_task', 'today', 'change_server'])
+  assert.deepEqual(android.map((s) => s.data), ['opentodo-open:/?add=', 'opentodo-open:/today', undefined])
+  assert.deepEqual(android.map((s) => s.action), ['android.intent.action.VIEW', 'android.intent.action.VIEW', 'app.opentodo.CHANGE_SERVER'])
+  for (const s of android) {
+    assert.equal(s.target, 'app.opentodo.ShortcutActivity', `${s.id} starts the trampoline, not a cleared MainActivity`)
+    assert.ok(s.long, `${s.id} has a long label`)
+  }
+  assert.match(read('mobile/android/app/src/main/AndroidManifest.xml'), /android:name="\.ShortcutActivity"\s+android:excludeFromRecents="true"\s+android:exported="false"/)
+  const res = 'mobile/android/app/src/main/res'
+  for (const dir of readdirSync(path.join(root, res)).filter((d) => d.startsWith('values') && existsSync(path.join(root, res, d, 'strings.xml')))) {
+    const strings = read(`${res}/${dir}/strings.xml`)
+    for (const label of new Set(android.flatMap((s) => [s.label, s.long]))) assert.match(strings, new RegExp(`<string name="${label}">[^<]+</string>`), `${dir} labels ${label}`)
+  }
+
+  const want = [['add-task', 'Add task'], ['today', 'Today'], ['change-server', 'Change server']]
+  const plist = read('mobile/ios/OpenTodo/Info.plist')
+  const block = /<key>UIApplicationShortcutItems<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(plist)?.[1] ?? ''
+  const items = [...block.matchAll(/<dict>([\s\S]*?)<\/dict>/g)].map(([, d]) => [
+    /<key>UIApplicationShortcutItemType<\/key>\s*<string>([^<]+)/.exec(d)?.[1],
+    /<key>UIApplicationShortcutItemTitle<\/key>\s*<string>([^<]+)/.exec(d)?.[1],
+  ])
+  assert.deepEqual(items, want)
+  const yml = read('mobile/ios/project.yml')
+  const ymlItems = [...yml.matchAll(/UIApplicationShortcutItemType: (\S+)\s+UIApplicationShortcutItemTitle: ([^\n]+)/g)].map(([, t, title]) => [t, title.trim()])
+  assert.deepEqual(ymlItems, want)
+  const catalog = JSON.parse(read('mobile/ios/OpenTodo/InfoPlist.xcstrings'))
+  const langs = Object.keys(JSON.parse(read('mobile/ios/Shared/Localizable.xcstrings')).strings.Today.localizations)
+  for (const [, title] of want) {
+    for (const lang of langs) assert.ok(catalog.strings?.[title]?.localizations?.[lang]?.stringUnit?.value, `InfoPlist.xcstrings translates "${title}" into ${lang}`)
+  }
 })
 
 // shell-first-paint: both shells open on a launch screen in the web app's canvas colour,

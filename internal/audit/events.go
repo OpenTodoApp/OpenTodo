@@ -15,6 +15,7 @@ package audit
 
 import (
 	"maps"
+	"slices"
 	"strconv"
 )
 
@@ -54,6 +55,9 @@ const (
 	// server address, username, password, token or a calendar's name.
 	CalendarConnectionCreatedName Name = "calendar_connection.created"
 	CalendarConnectionUpdatedName Name = "calendar_connection.updated"
+	// CalendarEventChangedName: an event of a connected calendar changed or
+	// deleted from OpenTodo (calendar-event-edits D4), never its title.
+	CalendarEventChangedName      Name = "calendar_event.changed"
 	CalendarConnectionDeletedName Name = "calendar_connection.deleted"
 	// OAuth clients for the MCP endpoint (mcp-oauth): the client id and scope
 	// only, never its secret, a code or a refresh token.
@@ -130,6 +134,7 @@ const (
 	// (OpenSpec change workspaces, design D9): ids only, never a name.
 	WorkspaceCreatedName            Name = "workspace.created"
 	WorkspaceRenamedName            Name = "workspace.renamed"
+	WorkspaceFeaturesChangedName    Name = "workspace.features_changed"
 	WorkspaceDeletedName            Name = "workspace.deleted"
 	WorkspaceTransferredName        Name = "workspace.transferred"
 	WorkspaceMemberAddedName        Name = "workspace.member_added"
@@ -166,7 +171,7 @@ var Names = []Name{
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
-	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName,
+	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
 	MCPOAuthClientCreatedName, MCPOAuthClientDeletedName, MCPOAuthGrantedName, MCPOAuthRevokedName, MCPOAuthRefreshReusedName, MCPOAuthDisconnectedName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
 	InvitationCreatedName, InvitationAcceptedName, InvitationRevokedName,
@@ -187,7 +192,7 @@ var Names = []Name{
 	EmailSentName, EmailFailedName,
 	RelayEnabledName, RelayDisabledName,
 	NameChangedName, EmailChangeRequestedName, EmailChangedName, AvatarChangedName,
-	WorkspaceCreatedName, WorkspaceRenamedName, WorkspaceDeletedName, WorkspaceTransferredName,
+	WorkspaceCreatedName, WorkspaceRenamedName, WorkspaceFeaturesChangedName, WorkspaceDeletedName, WorkspaceTransferredName,
 	WorkspaceMemberAddedName, WorkspaceMemberRoleChangedName, WorkspaceMemberRemovedName,
 	WorkspaceGroupCreatedName, WorkspaceGroupDeletedName, WorkspaceGroupMemberAddedName, WorkspaceGroupMemberRemovedName,
 	ProjectMemberAddedName,
@@ -207,7 +212,7 @@ var PersonalNames = []Name{
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
-	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName,
+	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
 	MCPOAuthDisconnectedName,
 	IdentityLinkedName, IdentityUnlinkedName,
@@ -220,12 +225,7 @@ var PersonalNames = []Name{
 
 // Known reports whether n is in the catalogue.
 func Known(n Name) bool {
-	for _, k := range Names {
-		if k == n {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Names, n)
 }
 
 // Outcome of an event.
@@ -275,6 +275,7 @@ var allowedDetailKeys = map[string]bool{
 	"to":                true, // new value of a setting or role
 	"provider":          true, // identity provider name, or github | gitlab for an issue connection
 	"connection_id":     true, // id of an issue or calendar connection (never its host, username or secret)
+	"event_action":      true, // updated | deleted | undone, for an event of a connected calendar (calendar-event-edits)
 	// OAuth clients (mcp-oauth): the client's id, never its secret or a token it
 	// was given, and never a client name it chose for itself.
 	"oauth_client_id": true,
@@ -515,6 +516,16 @@ func CalendarConnectionCreated(userID, connID, provider string) Event {
 // reconnected; a comma-separated list when several did), never a value.
 func CalendarConnectionUpdated(userID, connID, provider, setting string) Event {
 	return ev(CalendarConnectionUpdatedName, Success, userID, "", "connection_id", connID, "provider", provider, "setting", setting)
+}
+
+// CalendarEventChanged records an event of a connected calendar changed,
+// deleted or restored from OpenTodo: the connection, the provider, the
+// action and, for an assistant's change, its token; never a title or time.
+func CalendarEventChanged(userID, connID, provider, action, tokenID string) Event {
+	if tokenID != "" {
+		return ev(CalendarEventChangedName, Success, userID, "", "connection_id", connID, "provider", provider, "event_action", action, "token_id", tokenID)
+	}
+	return ev(CalendarEventChangedName, Success, userID, "", "connection_id", connID, "provider", provider, "event_action", action)
 }
 
 // CalendarConnectionDeleted records a deleted calendar connection (its secret removed).
@@ -818,6 +829,13 @@ func WorkspaceCreated(actorID, workspaceID string) Event {
 // WorkspaceRenamed records a change of a workspace's name, icon or colour (never the values).
 func WorkspaceRenamed(actorID, workspaceID string) Event {
 	return ev(WorkspaceRenamedName, Success, actorID, "", "workspace", workspaceID)
+}
+
+// WorkspaceFeaturesChanged records feature switches of a workspace changed
+// (workspace-feature-switches D2): setting "features" and, as "to", the switched
+// ids with on or off ("focus=on,habits=off"), ids only.
+func WorkspaceFeaturesChanged(actorID, workspaceID, to string) Event {
+	return ev(WorkspaceFeaturesChangedName, Success, actorID, "", "workspace", workspaceID, "setting", "features", "to", to)
 }
 
 // WorkspaceDeleted records a deleted workspace.

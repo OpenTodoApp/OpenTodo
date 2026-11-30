@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -141,9 +142,7 @@ func (e *env) enableAssistant(extra map[string]any) map[string]any {
 	body := map[string]any{"enabled": true, "default_provider": "anthropic",
 		"providers": map[string]any{"anthropic": map[string]any{"enabled": true, "model": "claude-opus-5-5"}},
 		"keys":      map[string]any{"anthropic": fakeKey}}
-	for k, v := range extra {
-		body[k] = v
-	}
+	maps.Copy(body, extra)
 	resp, out := e.do("PUT", "/api/v1/settings/assistant", body)
 	e.mustStatus(resp, 200, out)
 	return out
@@ -550,7 +549,7 @@ func TestTurnRouteGuards(t *testing.T) {
 	refused("read token", 403, "", e.bearerClient(), ask("hi"), "Authorization", "Bearer "+read)
 	refused("cross-site", 403, "bad_origin", e, ask("hi"), "Origin", "https://evil.example")
 	many := []any{}
-	for i := 0; i < 41; i++ {
+	for i := range 41 {
 		role := "user"
 		if i%2 == 1 {
 			role = "assistant"
@@ -561,7 +560,7 @@ func TestTurnRouteGuards(t *testing.T) {
 	refused("over 256 KB", 413, "too_large", e, ask(strings.Repeat("x", 260<<10)))
 	// assistant-proposal-editing: an open proposal of more than 50 items.
 	bigOpen := []any{}
-	for i := 0; i < 51; i++ {
+	for i := range 51 {
 		bigOpen = append(bigOpen, map[string]any{"entity": "task", "entityId": fmt.Sprintf("t%d", i), "patch": map[string]any{"priority": 1}})
 	}
 	refused("open proposal of 51 items", 413, "too_large", e, map[string]any{"messages": []any{map[string]any{"role": "user", "text": "also this"}}, "timezone": "UTC", "open_proposal": bigOpen})
@@ -611,7 +610,7 @@ func TestTurnRouteGuards(t *testing.T) {
 
 func waitFor(t *testing.T, cond func() bool) {
 	t.Helper()
-	for i := 0; i < 200; i++ {
+	for range 200 {
 		if cond() {
 			return
 		}

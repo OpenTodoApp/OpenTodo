@@ -3,6 +3,7 @@ package sync
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"reflect"
 	"testing"
@@ -45,12 +46,17 @@ type seriesFixtureCase struct {
 		Due   json.RawMessage            `json:"due"`
 		Patch map[string]json.RawMessage `json:"patch"`
 	} `json:"act"`
-	Repair bool `json:"repair"`
-	Range  *struct {
+	Repair      bool `json:"repair"`
+	ExceptionOn *struct {
+		Date string `json:"date"`
+	} `json:"exception_on"`
+	Range *struct {
 		From string `json:"from"`
 		To   string `json:"to"`
 	} `json:"range"`
 	Expect struct {
+		// Exception is ExceptionOn's answer, null ("") when the date is free.
+		Exception  *string         `json:"exception"`
 		OK         *bool           `json:"ok"`
 		Invalid    bool            `json:"invalid"`
 		End        bool            `json:"end"`
@@ -69,9 +75,7 @@ const fixtureNow = 1000
 
 func copyEntity(e Entity) Entity {
 	out := Entity{}
-	for k, v := range e {
-		out[k] = v
-	}
+	maps.Copy(out, e)
 	return out
 }
 
@@ -82,9 +86,7 @@ func (c seriesFixtureCase) rows() (map[string]Entity, []Entity) {
 		"parent_id": json.RawMessage("null"), "priority": JSONOf(4), "labels": json.RawMessage("[]"), "position": JSONOf(1),
 		"created_at": JSONOf(0), "completed_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null"),
 	}
-	for k, v := range c.Series {
-		series[k] = v
-	}
+	maps.Copy(series, c.Series)
 	byID := map[string]Entity{"s": series}
 	tasks := []Entity{series}
 	for _, p := range c.Pieces {
@@ -180,6 +182,14 @@ func TestSeriesSharedFixture(t *testing.T) {
 			switch {
 			case c.Range != nil:
 				fixtureOccurrences(t, c, byID, tasks)
+			case c.ExceptionOn != nil:
+				want := ""
+				if c.Expect.Exception != nil {
+					want = *c.Expect.Exception
+				}
+				if got := ExceptionOn(target, row, c.ExceptionOn.Date, tasks); got != want {
+					t.Fatalf("ExceptionOn(%s) = %q, want %q", c.ExceptionOn.Date, got, want)
+				}
 			case c.Repair:
 				got, err := PlanRepair(target, row, tasks, c.Today, fixtureNow)
 				if err != nil {

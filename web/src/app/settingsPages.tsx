@@ -17,6 +17,7 @@ import { AssistantsPanel } from './AssistantsPanel'
 import { AppearanceSection, SidebarSection, TaskDetailsSection } from './AppearanceSection'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
+import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
 import { DefaultRemindersSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
@@ -45,6 +46,7 @@ import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
 import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
 import { PrioritiesSection } from './PrioritiesSettings'
+import { TasksSection } from './TasksSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
@@ -55,6 +57,7 @@ import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
 import { OutgoingEmailPanel } from './OutgoingEmailPanel'
 import { MapsServerPanel, MapsUserSection } from './locations/MapsSettings'
 import { AutomationsServerPanel } from './rules/AutomationsSettings'
+import { TaskListsServerPanel } from './TaskListsServerPanel'
 import { SpeechServerPanel } from './SpeechServerPanel'
 import { BrandingPanel } from './BrandingPanel'
 import { YourDataSection } from './DataSettings'
@@ -98,11 +101,13 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/keyboard': () => <KeyboardSection />,
   'general/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
+  'general/tasks': () => <TasksSection />,
   'general/notes': () => <DailyNotesSection />,
   'general/maps': () => <MapsUserSection />,
   'language/language': () => <LanguageSection />,
   'language/date-time': () => <DateTimeSection />,
   'language/calendar': () => <CalendarSettingsSection />,
+  // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
   'appearance/sidebar': () => <SidebarSection />,
   'appearance/task-details': () => <TaskDetailsSection />,
@@ -111,7 +116,8 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
-  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /></>,
+  // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
+  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection /></>,
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,
@@ -141,6 +147,8 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'server/maps': ({ demo }) => <DemoDisabled on={demo}><MapsServerPanel /></DemoDisabled>,
   // Automation rules (automation-rules D9): the owner's switch; nothing runs on a demo.
   'server/automations': ({ demo }) => <DemoDisabled on={demo}><AutomationsServerPanel /></DemoDisabled>,
+  // Click a task to (click-default D2): the owner's default for accounts that have not chosen.
+  'server/task-lists': ({ demo }) => <DemoDisabled on={demo}><TaskListsServerPanel /></DemoDisabled>,
   // Speech to text (settings-refresh D7): the owner's speech service; never on a demo.
   'server/speech': ({ demo }) => <DemoDisabled on={demo}><SpeechServerPanel /></DemoDisabled>,
   'server/audit': () => <Anchor id="audit-log"><AuditPanel /></Anchor>,

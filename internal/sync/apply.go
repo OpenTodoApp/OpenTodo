@@ -11,6 +11,12 @@ import (
 // transaction admits, resolves and stores each op (applyBatch.applyOne), and
 // finally charges the write guard, commits and notifies (finish).
 func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict bool) (ApplyResult, error) {
+	// A server-side write of a client-sealed v2 envelope takes its stamp as the
+	// op's timestamp (e2ee-rollback D3).
+	stamped := strict || ctx.Value(stampKey{}) != nil
+	if stamped {
+		ops = stampTimestamps(ops)
+	}
 	// A request limited to workspaces writes only inside them (token-workspaces D3).
 	if err := s.checkReach(ctx, userID, ops); err != nil {
 		return ApplyResult{}, err
@@ -49,6 +55,7 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 	if err != nil {
 		return ApplyResult{}, err
 	}
+	b.stamped = stamped
 	b.rs.attachmentQuota = attachmentQuota
 	// Restores hold their size until the batch committed or rolled back: this
 	// deferred release runs after finish's commit (issue #676).
@@ -64,6 +71,9 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 			return b.res, err
 		}
 	}
+	if err := b.checkSeriesMoves(); err != nil {
+		return b.res, err
+	}
 	b.refused = append(b.refused, pre...)
 	return b.finish(guard)
 }
@@ -77,6 +87,9 @@ func (s *Service) validateBatch(ctx context.Context, ops []Op) (WriteGuard, erro
 	guard := s.guardFor(ctx)
 	for i := range ops {
 		if err := Validate(ops[i]); err != nil {
+			return nil, err
+		}
+		if err := checkStamp(ops[i]); err != nil {
 			return nil, err
 		}
 		if guard != nil {
@@ -97,18 +110,25 @@ type applyBatch struct {
 	strict     bool
 	nowMs      int64
 	refuseSkew bool
-	acc        *access
-	rs         *resolver
-	pc         *purgeChecker
-	admit      func(Op) string
-	tracker    *changeTracker
-	touched    map[string]bool
+	// stamped: v2 ops took their stamp as timestamp and must win (e2ee-rollback D3).
+	stamped bool
+	acc     *access
+	rs      *resolver
+	pc      *purgeChecker
+	admit   func(Op) string
+	tracker *changeTracker
+	touched map[string]bool
 	// refused ops get the server's value handed back; rewritten ops were stored
 	// with a changed value the author's device must adopt.
 	refused, rewritten []Op
 	storedBytes        int64 // value bytes of the stored ops, for the write guard
-	newestTS           int64 // the newest stored timestamp, for the server clock
-	res                ApplyResult
+	// creates and dueMoves (strict only): the tasks the batch creates and the
+	// existing tasks whose due it writes (series_move_check.go).
+	creates  map[string]bool
+	dueMoves map[string]*seriesMove
+	splits   map[string]map[string]string // per scope: piece -> the series it continues
+	newestTS int64                        // the newest stored timestamp, for the server clock
+	res      ApplyResult
 }
 
 // newApplyBatch loads the author's access and prepares the resolver, the purge
@@ -126,7 +146,15 @@ func (s *Service) newApplyBatch(ctx context.Context, tx *sql.Tx, userID string, 
 	b := &applyBatch{s: s, ctx: ctx, tx: tx, userID: userID, strict: strict, nowMs: nowMs,
 		refuseSkew: ctx.Value(skewKey{}) != nil, acc: acc, rs: rs,
 		pc:      &purgeChecker{ctx: ctx, q: tx, acc: acc, cache: map[string]bool{}},
-		tracker: newChangeTracker(userID), touched: map[string]bool{}}
+		tracker: newChangeTracker(userID), touched: map[string]bool{},
+		creates: map[string]bool{}, dueMoves: map[string]*seriesMove{}}
+	if strict {
+		for _, op := range ops {
+			if op.Entity == "task" && op.Field == "created_at" {
+				b.creates[op.EntityID] = true
+			}
+		}
+	}
 	if s.quota != nil && ctx.Value(guardKey{}) == nil {
 		if b.admit, err = s.quota.Admit(ctx, tx); err != nil {
 			return nil, err
@@ -151,7 +179,9 @@ func (b *applyBatch) reject(op Op, reason string, detail string, rej Rejection) 
 func (b *applyBatch) applyOne(op Op) error {
 	ctx, tx, rs := b.ctx, b.tx, b.rs
 	skewed := op.TS > b.nowMs+MaxFutureSkewMs
-	if skewed && !b.refuseSkew {
+	// A v2 op is never moved to another timestamp: its envelope is sealed for
+	// this one (e2ee-rollback D3). It is refused instead.
+	if skewed && !b.refuseSkew && !IsV2Op(op) {
 		// Older clients: clamp, as before sync-convergence.
 		op.TS = b.nowMs + MaxFutureSkewMs
 		skewed = false
@@ -204,7 +234,34 @@ func (b *applyBatch) applyOne(op Op) error {
 		}
 		return nil
 	}
+	if b.stamped && IsV2Op(op) {
+		if cur, stale, err := b.staleStamp(op, scope); err != nil {
+			return err
+		} else if stale {
+			if err := b.reject(op, ReasonStaleCiphertext, fmt.Sprint(cur), Rejection{ID: op.ID, Reason: ReasonStaleCiphertext}); err != nil {
+				return err
+			}
+			b.refused = append(b.refused, op)
+			return nil
+		}
+	}
 	return b.store(op, scope)
+}
+
+// staleStamp reports whether a server-side v2 write would not win over the
+// field's current op, and that op's timestamp.
+func (b *applyBatch) staleStamp(op Op, scope string) (int64, bool, error) {
+	var ts int64
+	var device string
+	err := b.tx.QueryRowContext(b.ctx, `SELECT ts, device FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ?`,
+		scope, op.Entity, op.EntityID, op.Field).Scan(&ts, &device)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	return ts, !Wins(op.TS, op.Device, ts, device), nil
 }
 
 // store writes one admitted op and records what follows from it.
@@ -218,6 +275,9 @@ func (b *applyBatch) store(op Op, scope string) error {
 		if op.Value, filtered, err = b.rs.filterMentions(scope, op.Value); err != nil {
 			return err
 		}
+	}
+	if err := b.noteDueWrite(op, scope); err != nil {
+		return err
 	}
 	stored, err := writeOp(b.ctx, b.tx, b.userID, op, scope, b.nowMs, b.tracker)
 	if err != nil {

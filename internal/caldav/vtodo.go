@@ -421,7 +421,7 @@ func extraLines(extra string) []string {
 		return nil
 	}
 	var out []string
-	for _, l := range strings.Split(strings.ReplaceAll(extra, "\r\n", "\n"), "\n") {
+	for l := range strings.SplitSeq(strings.ReplaceAll(extra, "\r\n", "\n"), "\n") {
 		if l != "" {
 			out = append(out, l)
 		}

@@ -20,8 +20,9 @@ import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
 import { ProjectsTable, type ProjectsSort } from './ProjectsTable'
 import { navigate } from './router'
-import { requestTemplateDialog } from './TemplateDialogs'
+import { requestTemplateDialog } from './TemplateDialogHost'
 import { useToday, useViewerZone } from './useViews'
+import { composing } from '../lib/composeKey'
 
 /** Whether the page was opened at its archived projects (`/projects#archived`, Settings → Data). */
 function wantsArchived(prop?: boolean): boolean {
@@ -83,6 +84,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const onSort = (key: ProjectSortKey) => setSort((s) => (s?.key !== key ? { key, dir: firstDirection(key) }
     : s.dir === firstDirection(key) ? { key, dir: s.dir === 1 ? -1 : 1 } : null))
   const onFindKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e)) return
     if (e.key === 'Enter' && found?.order[0]) { e.preventDefault(); navigate({ view: 'project', id: found.order[0].id }) }
     else if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery('') }
     else if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector<HTMLElement>('[data-projects-table] [data-project-open]')?.focus() }
@@ -119,7 +121,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           {!loaded && <Skeleton shape="row" count={5} label={t('Loading the list…')} />}
           {loaded && projects.length > 0 && <ProjectsTable rows={rows} summaries={summaries} memberships={memberMap} dimmed={dimmed}
             folded={folded} foldable={!found} onFold={fold} sort={sort} onSort={onSort} today={today} now={now}
-            canMove={(n) => canEditProject(roleOf(n.id, memberMap))} edges={(n) => siblingEdges(tree, n)}
+            canMove={(n) => !sort && canEditProject(roleOf(n.id, memberMap))} edges={(n) => siblingEdges(tree, n)}
             tick={bulk.tickOf} onSelectKey={bulk.onKey} />}
           {loaded && projects.length === 0 && (
             <EmptyState icon="folder" title={t('No projects yet')}

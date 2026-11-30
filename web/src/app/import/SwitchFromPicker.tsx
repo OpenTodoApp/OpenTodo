@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'r
 import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide } from '../../ui'
 import { SWITCH_APPS, loadExportSteps, type SwitchApp } from '../../lib/switchApps'
 import { t } from '../../lib/i18n'
+import { useLoaded } from '../../lib/useLoaded'
 import { navigate } from '../router'
 
 export interface SwitchFromPickerProps {
@@ -77,13 +78,7 @@ export function SwitchFromPicker({ value, onChange, disabled, encrypted, loadSte
 function ExportSteps({ app, loadSteps }: { app: SwitchApp; loadSteps: (app: SwitchApp) => Promise<string> }) {
   const wide = useWide()
   const [shown, setShown] = useState(false)
-  const [html, setHtml] = useState<string | null>(null)
-  useEffect(() => {
-    let live = true
-    setHtml(null)
-    loadSteps(app).then((h) => { if (live) setHtml(h) }, () => { if (live) setHtml('') })
-    return () => { live = false }
-  }, [app, loadSteps])
+  const { data: html } = useLoaded<string | null>(() => loadSteps(app).catch(() => ''), [app, loadSteps], { initial: null, reset: true })
   const guide = () => navigate({ view: 'help', page: `switch/${app.guide}` })
   const onLink = (e: MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a')
@@ -103,13 +98,13 @@ function ExportSteps({ app, loadSteps }: { app: SwitchApp; loadSteps: (app: Swit
             {shown ? t('Hide steps') : t('Show steps')}
           </button>
         )}
-        <a className="ml-auto text-body text-accent underline" href={`/help/${encodeURIComponent(`switch/${app.guide}`)}`}
+        <a className="ms-auto text-body text-accent underline" href={`/help/${encodeURIComponent(`switch/${app.guide}`)}`}
           onClick={(e) => { e.preventDefault(); guide() }}>{t('Full guide')}</a>
       </div>
       {visible && (html === null
         ? <p className="text-body text-faint">{t('Loading the steps…')}</p>
         // dangerouslySetInnerHTML: build-time guide HTML from docs/ (the docs build's allow-list), as in HelpContent.
-        : html && <div className="help-prose" onClick={onLink} dangerouslySetInnerHTML={{ __html: html }} />)}
+        : html && <div className="help-prose" lang="en" dir="ltr" onClick={onLink} dangerouslySetInnerHTML={{ __html: html }} />)}
     </div>
   )
 }

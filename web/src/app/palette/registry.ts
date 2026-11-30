@@ -8,17 +8,16 @@ import { logicalToday } from '../../lib/dates'
 import { createLabel } from '../../lib/labels'
 import { createProject, detachOccurrence, unparkTask } from '../../lib/ops'
 import { reorderLabel, updateLabel } from '../../lib/labels'
-import { deleteSection, renameSection, reorderSection } from '../../lib/sections'
+import { renameSection, reorderSection } from '../../lib/sections'
 import { syncNow } from '../../lib/sync'
 import type { Label, Project, ProjectRole, Section, Task, User, View, Workspace } from '../../lib/types'
 import { createView, deleteView, reorderView, setStartView, updateView } from '../../lib/views'
 import { setFavourite } from '../../lib/favourites'
 import { setProjectAgentAccess } from '../../lib/agentAccess'
-import { HUES } from '../../ui'
+import { HUES, flatItems, withEllipsis, type ActionGroup } from '../../ui'
 import type { IconName } from '../../ui'
 import { labelMenuGroups } from '../LabelsView'
 import type { ListState } from '../listActions'
-import { flatItems, type ActionGroup } from '../menus/ActionMenu'
 import { startFocusOn } from '../focus/startFocus'
 import { projectMenuGroups, type MoveTarget } from '../ProjectHeader'
 import { navigate, type Route } from '../router'
@@ -26,7 +25,7 @@ import { sectionMenuGroups } from '../Sections'
 import { projectFlowPicker } from '../menus/flowMenu'
 import { reviewEveryPicker, setMaintenance } from '../menus/reviewMenu'
 import { inMaintenance } from '../../lib/reviewCadence'
-import { requestTemplateDialog } from '../TemplateDialogs'
+import { requestTemplateDialog } from '../TemplateDialogHost'
 import { visibleSections } from '../settingsSections'
 import { renameProject, setProjectColour } from '../menus/projectAppearance'
 import { blockedByFocus, deadlineFocus, deferFocus, estimateFocus, locationFocus, logWinRequest, openReplan, placeInDay, sidebarFind } from '../signals'
@@ -37,14 +36,14 @@ import { switchWorkspace, workspaceLabel } from '../workspaceNav'
 import { viewMenuGroups } from '../ViewsView'
 import type { Entry, Step } from './entries'
 import { runBulk } from '../bulk/BulkActions'
-import { deleteWithUndo, moveWithUndo, parkWithUndo } from '../undoable'
+import { deleteWithUndo, moveWithUndo, parkWithUndo, withUndoToast } from '../undoable'
 import { keysOf } from '../../lib/shortcuts'
 import { runGroupDue } from '../task-list/EarlierActions'
 import { hueName } from '../../lib/colourNames'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { customPriorityName, isNoPriority } from '../../lib/priority'
 import { DAY_PARTS, dayPartName, dayPartOf } from '../../lib/dayParts'
-import { dayPartUndoable, eveningUndoable, priorityUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
+import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
 import { sectorChoices } from '../../lib/sectorNames'
 import { runGiveBackSlot, runTakeSlot, type SlotState } from '../task-list/slotActions'
 import { requestFrames } from '../calendar/framesRequest'
@@ -56,6 +55,8 @@ import type { History } from '../../lib/undoHistory'
 import { assistantStatus, openAssistantWith } from '../../lib/assistantStatus'
 import { connectedNow } from '../../lib/noteLinks'
 import { openConnections } from '../signals'
+import type { FeatureId } from '../../lib/features'
+import { ROUTE_FEATURES } from '../screens'
 
 /** What the registry needs to know about the screen the palette was opened on. */
 export interface PaletteContext {
@@ -67,7 +68,7 @@ export interface PaletteContext {
   /** The selected (or open) task, when the list has one. */
   task?: Task
   /** The project, saved view or label of the current route, and the selected task's section. */
-  project?: { row: Project; role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; openTasks: number; pinned?: boolean; keptAway?: boolean; reviewEvery?: string }
+  project?: { row: Project; role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks: number; pinned?: boolean; keptAway?: boolean; reviewEvery?: string }
   view?: { row: View; peers: View[]; isStart: boolean }
   label?: { row: Label; labels: Label[]; pinned?: boolean }
   /** The standalone note open on the Notes page (notes-home D4): Pin note or Unpin note. */
@@ -99,6 +100,8 @@ export interface PaletteContext {
   missedBlocks?: number
   /** The undo and redo this device can do (multi-step undo/redo, #1488): the Undo/Redo commands when each is possible. */
   history?: History
+  /** The current workspace's feature switches (workspace-feature-switches D4); absent reads as every feature on. */
+  features?: (id: FeatureId | null | undefined) => boolean
 }
 
 interface Command {
@@ -154,6 +157,20 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Go to Settings'), route: { view: 'settings' }, icon: 'settings', shortcut: keysOf('go.settings') },
 ], 'label')
 
+/**
+ * Palette commands that belong to a workspace feature beyond its Go to commands,
+ * which follow their route (workspace-feature-switches D4). A command not listed
+ * here and not on a gated route is always offered.
+ */
+export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
+  'go:daily-note': 'notes',
+  'new:frame': 'calendar', 'new:slot': 'calendar', 'replan:day': 'calendar',
+  'go:habits': 'habits', 'habit:new': 'habits',
+  'task:focus': 'focus',
+  'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
+  'task:location': 'locations',
+}
+
 const prompt = (title: string, label: string, initial: string, onSubmit: (v: string) => unknown): Step => ({ kind: 'prompt', title, label, initial, onSubmit })
 
 /** Reschedule… for Earlier as a palette picker: the bulk Date choices except "Pick a date". */
@@ -201,7 +218,7 @@ function fromMenu(prefix: string, groups: ActionGroup[], idPrefix: string): Comm
   // A step (the icon grid, the colour swatches) runs here as its Combobox form; one without it is not listed.
   // A submenu's items are listed in its place.
   return flatItems(groups).filter((i) => !i.disabled && (i.kind !== 'step' || i.step.palette)).map((i): Command => ({
-    id: `${idPrefix}:${i.id}`, label: t('{object}: {action}', { object: prefix, action: i.label.replace(/…$/, '') }), icon: i.icon, shortcut: i.shortcut, menuLabel: i.kind === 'step' ? `${i.label}…` : i.label,
+    id: `${idPrefix}:${i.id}`, label: t('{object}: {action}', { object: prefix, action: i.label.replace(/…$/, '') }), icon: i.icon, shortcut: i.shortcut, menuLabel: i.kind === 'action' || i.kind === 'check' ? i.label : withEllipsis(i.label),
     run: () => (i.kind === 'picker' ? { kind: 'picker', picker: i.picker } as Step
       : i.kind === 'step' ? { kind: 'picker', picker: i.step.palette! } as Step
         : i.kind === 'confirm' ? { kind: 'confirm', confirm: i.confirm } as Step : i.onSelect()),
@@ -217,6 +234,8 @@ function connectionsCommand(kind: 'task' | 'project' | 'note', id: string, title
 /** Every command available in this context, in registry order. */
 export function commands(ctx: PaletteContext): Command[] {
   const out: Command[] = []
+  // A feature the current workspace has off offers none of its commands (workspace-feature-switches D4).
+  const on = ctx.features ?? (() => true)
   // With tasks ticked, the task commands act on the selection (bulk-edit 6.3).
   const ticked = ctx.list?.ticked?.() ?? []
   if (ticked.length > 0 && ctx.list) {
@@ -369,7 +388,7 @@ export function commands(ctx: PaletteContext): Command[] {
       section: s.row,
       rename: () => prompt(t('Rename section'), t('Section name'), s.row.name, (n) => renameSection(s.row.id, n)),
       move: (d) => reorderSection(s.row.id, d),
-      remove: () => deleteSection(s.row.id),
+      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)),
     }), 'section'))
   }
 
@@ -408,7 +427,7 @@ export function commands(ctx: PaletteContext): Command[] {
     // Routines (routines-engine "Run a routine from the palette"): the open task goes along.
     { id: 'routine:run', label: t('Run routine…'), icon: 'zap', keywords: 'routine rule automation run now', run: async () => (await import('./routineCommand')).runRoutineStep(ctx.task) },
     { id: 'new:slot', label: t('New slot'), icon: 'layers', keywords: 'slot calendar batch small tasks admin errands checklist add create', run: () => act(newSlotNow()) },
-    ...ROUTES.map((r): Command => ({ id: `go:${r.route.view}${'step' in r.route && r.route.step ? `:${r.route.step}` : ''}`, label: r.label, icon: r.icon, shortcut: r.shortcut, keywords: r.keywords, run: () => navigate(r.route) })),
+    ...ROUTES.filter((r) => on(ROUTE_FEATURES[r.route.view])).map((r): Command => ({ id: `go:${r.route.view}${'step' in r.route && r.route.step ? `:${r.route.step}` : ''}`, label: r.label, icon: r.icon, shortcut: r.shortcut, keywords: r.keywords, run: () => navigate(r.route) })),
     ...(ctx.user ? visibleSections(ctx.user) : []).map((s): Command => ({ id: `go:settings:${s.id}`, label: t('Open Settings: {section}', { section: s.label }), icon: s.icon, run: () => navigate({ view: 'settings', section: s.id }) })),
     // Workspaces (workspaces D6): one switch command per other workspace and New workspace; no keys.
     ...(ctx.workspaces?.list ?? []).filter((w) => w.id !== ctx.workspaces?.current).map((w): Command => ({
@@ -460,7 +479,7 @@ export function commands(ctx: PaletteContext): Command[] {
     const q = ctx.query.trim()
     out.push({ id: 'app:help-search', label: t('Search Help for “{query}”', { query: q }), icon: 'search', run: () => navigate({ view: 'help', q }) })
   }
-  return out
+  return out.filter((c) => on(COMMAND_FEATURES[c.id]))
 }
 
 /** Commands as palette entries. */

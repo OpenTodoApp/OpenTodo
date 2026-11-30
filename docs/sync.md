@@ -168,6 +168,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | user_prefs | `focus_presets` | string: up to four comma-separated whole minutes (5-180), the Countdown presets; empty or unreadable reads as `10,20,40`, entries out of range are ignored and the value is kept |
 | user_prefs | `focus_noise` | string: `"off"`, `"white"`, `"pink"` or `"brown"`, background noise during work sessions (empty or unknown reads as off and is kept); the volume is device storage, never synced |
 | user_prefs | `focus_alert` | string: `"short"` or `"long"`, the length of the end-of-session sound while `focus_sound` is `"on"` (empty or unknown reads as short and is kept); a client without it plays the short tone |
+| user_prefs | `focus_run` | string: the person's Focus session as one JSON record `{v: 1, rev, taskId, mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle, breakKind, entryId, ended}` (OpenSpec `sync-focus-sessions`). Written on user actions only (start, pause, resume, stop, break, extend, complete, leave), never while a session runs; the end of a timed run is derived on every device. One field so concurrent changes keep one whole session by LWW. Ids and times only, not content, never encrypted; clients ignore and keep a value they cannot read; times are server time (the device clock plus the offset sync observes); the importer drops it and a server backup restore resets it to `""` |
 | user_prefs | `favourites` | string: an ordered, comma-separated list of `kind:id` entries (`project:<id>`, `label:<id>`, `view:<id>`), the sidebar's Favourites group; entries of an unknown kind or for a missing, archived or deleted item are ignored and kept |
 | review | `completed_at` | number (Unix ms: when the last weekly review was finished; personal scope only) |
 | review | `daily_at`, `monthly_at` | number (Unix ms: the last Daily check and Monthly look) |
@@ -425,8 +426,8 @@ Response:
 
 Client loop (`web/src/lib/sync.ts`):
 
-1. Read up to 500 ops from the outbox and the stored cursor.
-2. Send; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
+1. Plan requests from the outbox (`web/src/lib/outboxBatches.ts`): every queued op of one entity goes in one request, each request's ops in outbox order, about 500 ops per request and never more than 1,000 ops or 2 MB (each value counted in UTF-8 and grown by a third and 100 bytes for encryption, so a request stays under the 4 MB body limit). A comment, attachment, time entry or tally goes no later than the task, comment, note or series it names. An entity with more than 1,000 queued ops or 2 MB goes alone over several requests within both limits, its fields outside the `fields.`, `appends.` and `reactions.` families in the first. The server places a new task, section, field, note or routine by the request that first carries it (see [Sharing scopes](#sharing-scopes)) and checks some of an entity's fields together within one request. The loop plans again after a `clock_skew` refusal and a re-seed; ops queued meanwhile go in the next plan.
+2. Send the next planned request with the stored cursor; on success delete those outbox rows, apply the returned ops with the winner rule, store the new cursor.
 3. Repeat while `hasMore` or the outbox is not empty.
 
 Before storing the cursor the client compares `generation` with the one it stored; see [Log generation](#log-generation).

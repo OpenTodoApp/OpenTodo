@@ -11,12 +11,13 @@ import { navigate, useRoute } from '../router'
 import type { HelpSection } from '../ShortcutHelp'
 import { isGPending, isOtherSequencePending, setGPending } from '../signals'
 import { useShortcutScope } from '../shortcuts'
-import { Kbd } from '../shortcuts/Kbd'
+import { Kbd } from '../../ui'
 import { listActions } from './actions'
 import { complete, runCommand } from './commands'
 import { createDispatcher, isTextField, type Mode } from './dispatch'
 import { VIM_HELP } from './help'
 import { t } from '../../lib/i18n'
+import { composing } from '../../lib/composeKey'
 
 /**
  * `i`: the panel renders on the next commit; focus its title once it is there.
@@ -129,6 +130,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
             onChange={(e) => { setText(e.target.value); setMessage(null) }}
             onBlur={() => openCommand(false)}
             onKeyDown={(e) => {
+              if (composing(e)) return
               if (e.key === 'Escape') {
                 e.preventDefault()
                 e.stopPropagation()
@@ -150,7 +152,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
           {mode.toUpperCase()}
         </span>
         <span className="font-mono text-muted" data-vim-pending>{pending}</span>
-        <span className="ml-auto text-faint" data-kbd-hint>{t.rich('{kbd} command · {kbd2} help', { kbd: <Kbd k=":" />, kbd2: <Kbd k="?" /> })}</span>
+        <span className="ms-auto text-faint" data-kbd-hint>{t.rich('{kbd} command · {kbd2} help', { kbd: <Kbd hint k=":" />, kbd2: <Kbd hint k="?" /> })}</span>
       </div>
     </div>
   )

@@ -153,7 +153,7 @@ func (r *Registry) freeTimeSources(ctx context.Context, userID string, in *freet
 		return err
 	}
 	for _, e := range slotRows {
-		s := freetime.Slot{Date: rawStr(e, "date"), Start: rawStr(e, "start")}
+		s := freetime.Slot{Date: e.String("date"), Start: e.String("start")}
 		_ = json.Unmarshal(e["minutes"], &s.Minutes)
 		in.Slots = append(in.Slots, s)
 	}
@@ -162,7 +162,7 @@ func (r *Registry) freeTimeSources(ctx context.Context, userID string, in *freet
 		return err
 	}
 	for _, t := range snap.tasks {
-		if !isOpen(t) || !snap.visible(t, true) {
+		if !isOpen(t) || !snap.listed(t, true) {
 			continue
 		}
 		d := zoned.DecodeDue(t["due"])

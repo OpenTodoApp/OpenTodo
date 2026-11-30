@@ -18,17 +18,17 @@ import type {
   SpeechSettingsInput,
   ConfigWarning,
   AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
-  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
+  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
-  CalendarConnection, CalendarConnectionPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
+  CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
   OwnTaskPage, PublishTaskPageInput, TaskPageCreated, TaskPageStatus,
   AutomationsSetting, RuleRun, RulesStatus, RoutineCatalogueEntry, RoutineInboxRun, RoutineRun, RoutineTestResult, RoutineStep, RuleCondition, RuleTrigger,
   RoutineAIUsage, RoutineProposal, RoutineProposalApplied,
 } from './types'
 import { createSignal } from './store'
 
-export { fetchWithTimeout, FileReadError, isTransientNetworkError, NetworkError, RequestTimeoutError, setRequestTimeouts, transferTimeoutMs } from './http'
+export { FileReadError } from './http'
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */
@@ -95,6 +95,9 @@ export const onEnrolmentRequired = enrolment.subscribe
 export function promptReauth(): Promise<boolean> {
   return reauthenticate()
 }
+
+/** An event of a connected calendar by its connection (calendar-event-edits D4). */
+const eventPath = (connectionId: string, eventId: string) => `/api/v1/calendar-sync/connections/${encodeURIComponent(connectionId)}/events/${encodeURIComponent(eventId)}`
 
 function reauthenticate(): Promise<boolean> {
   if (!reauthHandler) return Promise.resolve(false)
@@ -241,6 +244,20 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
   return { blob: await res.blob(), filename: name }
 }
 
+/**
+ * The export document the Download export button saves, read by the readable
+ * copy (OpenSpec change readable-export): a GET without a body, the same route.
+ */
+async function exportDocument(retried = false): Promise<Record<string, unknown>> {
+  const res = await fetchWithTimeout('/api/v1/export', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
+  try {
+    return await parse<Record<string, unknown>>(res)
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'reauth_required' && !retried && (await reauthenticate())) return exportDocument(true)
+    throw err
+  }
+}
+
 async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T
   const data = await res.json().catch((err: unknown) => {
@@ -277,6 +294,7 @@ export const api = {
   authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),
+  exportDocument: () => exportDocument(),
   /** Demo instance (OpenSpec `demo-sandboxes`): create a private sandbox and sign into it. */
   demoSandbox: (token: string) => request<{ user: User }>('POST', '/api/v1/demo/sandbox', { token }),
   /**
@@ -540,14 +558,14 @@ export const api = {
   prepareRestore: (source: RestoreSource, passphrase?: string) =>
     request<StagedRestore>('POST', '/api/v1/backups/restore/prepare', { source, ...(passphrase ? { passphrase } : {}) }),
   cancelRestore: (id: string) => request<void>('DELETE', `/api/v1/backups/restore/${encodeURIComponent(id)}`),
-  confirmRestore: (id: string) => request<{ status: string }>('POST', '/api/v1/backups/restore', { id, confirm: 'RESTORE' }),
+  confirmRestore: (id: string) => request<{ status: 'restarting' | 'restart_required' }>('POST', '/api/v1/backups/restore', { id, confirm: 'RESTORE' }),
   deleteSafetyCopy: (name: string) => request<void>('DELETE', `/api/v1/backups/restore/safety-copies/${encodeURIComponent(name)}`),
   uploadRestoreArchive: (file: Blob, onProgress?: (fraction: number) => void) => uploadArchive(file, onProgress),
   // Attachments (OpenSpec attachments D4). Metadata is ops; only the bytes and the
   // owner's settings travel over these routes.
   uploadAttachment: (id: string, blob: Blob, onProgress?: (fraction: number) => void) => uploadAttachmentContent(id, blob, onProgress),
   attachmentSettings: () => request<AttachmentSettings>('GET', '/api/v1/settings/attachments'),
-  storageStatus: () => request<StorageStatus>('GET', '/api/v1/settings/storage'),
+  storageStatus: (signal?: AbortSignal) => request<StorageStatus>('GET', '/api/v1/settings/storage', undefined, false, { signal }),
   // Instance branding (instance-branding): the owner's name and logo.
   brandingSettings: () => request<Branding>('GET', '/api/v1/settings/branding'),
   putBrandingName: (name: string) => request<Branding>('PUT', '/api/v1/settings/branding', { name }),
@@ -558,6 +576,8 @@ export const api = {
   putThemeDefault: (d: { light: string; dark: string }) => request<unknown>('PUT', '/api/v1/settings/themes/default', d),
   putInstanceTheme: (id: string, doc: unknown) => request<unknown>('PUT', `/api/v1/settings/themes/instance/${encodeURIComponent(id)}`, doc),
   deleteInstanceTheme: (id: string) => request<unknown>('DELETE', `/api/v1/settings/themes/instance/${encodeURIComponent(id)}`),
+  // The server's "Click a task to" default (click-default D2); members read it in auth/status.
+  putRowClickDefault: (value: 'select' | 'open') => request<{ default: string }>('PUT', '/api/v1/settings/row-click', { default: value }),
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
@@ -570,6 +590,13 @@ export const api = {
     request<{ subscription: CalendarSubscription }>('POST', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}/refresh`),
   calendarEvents: (from: string, to: string) =>
     request<{ events: CalendarEvent[]; subscriptions: CalendarSubscription[] }>('GET', `/api/v1/calendar-feeds/events?from=${from}&to=${to}`),
+  // Event edits of connected calendars (calendar-event-edits D4): server data, never ops.
+  updateCalendarEvent: (connectionId: string, eventId: string, body: CalendarEventPatch & { rev: string }) =>
+    request<{ event: CalendarEvent; replaces: string }>('PATCH', `${eventPath(connectionId, eventId)}`, body),
+  deleteCalendarEvent: (connectionId: string, eventId: string, rev: string) =>
+    request<void>('DELETE', `${eventPath(connectionId, eventId)}?rev=${encodeURIComponent(rev)}`),
+  undoCalendarEvent: (connectionId: string, eventId: string) =>
+    request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
   calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
@@ -687,6 +714,8 @@ export const api = {
   listImportJobs: () => request<{ jobs: ImportJob[] }>('GET', '/api/v1/import/jobs'),
   getImportJob: (id: string) => request<{ job: ImportJob }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}`),
   undoImport: (id: string) => request<{ job: ImportJob }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/undo`),
+  /** What a job wrote, ids and kinds only (encrypted-reimport D3): the device writes the file's content to them. */
+  importJobItems: (id: string) => request<{ items: ImportItem[] }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}/items`),
 
   // Webhooks (per user). The secret is returned once, in the create response.
   listWebhooks: () => request<{ webhooks: Webhook[]; events: WebhookEvent[] }>('GET', '/api/v1/webhooks'),
@@ -758,6 +787,9 @@ export const OIDC_LINK_URL = `${OIDC_START_URL}?mode=link`
 export function isNetworkError(err: unknown): boolean {
   return !(err instanceof ApiError)
 }
+
+/** A load's error (null when there is none) that means the server could not be reached. */
+export const isUnreachable = (err: unknown): boolean => err !== null && isNetworkError(err)
 
 /**
  * The guest side of a public link (OpenSpec `public-links`, design D8): no

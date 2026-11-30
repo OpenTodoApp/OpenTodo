@@ -1,4 +1,4 @@
-import { Dialog } from '../ui'
+import { Dialog, DialogFooter } from '../ui'
 import { type FormEvent, useState } from 'react'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
@@ -31,10 +31,10 @@ export function NamePrompt({ title, label, initial = '', confirm = t('Save'), hi
           onChange={(e) => { setName(e.target.value); setError(null) }} />
         {error && <p role="alert" className="mt-1 text-meta text-danger">{error}</p>}
         {hint && <p className="mt-1 text-meta text-faint">{hint}</p>}
-        <div className="mt-3 flex justify-end gap-2">
+        <DialogFooter className="mt-3">
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md text-body" onClick={onCancel}>{t('Cancel')}</button>
           <button type="submit" className="ui-btn ui-btn--primary ui-btn--md text-body">{confirm}</button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

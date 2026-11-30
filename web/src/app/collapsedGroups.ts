@@ -24,7 +24,7 @@ export function setGroupCollapsed(view: string, key: string, on: boolean): void 
 
 export const useCollapsedGroups = collapsed.use
 
-/** Tests: forget every collapsed group. */
+/** Tests: forget every collapsed group. @internal */
 export function resetCollapsedGroups(): void {
   collapsed.set(new Set())
 }

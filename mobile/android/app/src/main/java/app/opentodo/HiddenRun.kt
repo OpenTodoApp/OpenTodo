@@ -1,7 +1,12 @@
 package app.opentodo
 
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import androidx.core.app.NotificationCompat
+import androidx.work.ForegroundInfo
+import androidx.work.OutOfQuotaPolicy
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -26,15 +31,23 @@ import java.util.concurrent.TimeUnit
  * Runs the web app briefly in a hidden web view (native-shells D4): hourly so it syncs and
  * hands over a fresh schedule and widget data, once for a notification's Snooze or
  * Dismiss, which the web app applies as its own reminder ops, and once after a pushed
- * reminder (shell-push D4). The run ends when the web app
+ * reminder (shell-push D4) or a quick-add notification's reply. The run ends when the web app
  * says it is done (shell-reminders-on D4: capability `background`, `backgroundDone()`), or
  * after 90 seconds when nothing is heard (an older web app, a server that does not answer).
  */
 class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     @SuppressLint("SetJavaScriptEnabled")
     override suspend fun doWork(): Result {
-        val origin = Prefs(applicationContext).server ?: return Result.success()
-        val path = inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
+        // android-quick-add-notification D4: a reply's run knows its text and the id to create it with.
+        val addText = inputData.getString(QUICK_ADD_TEXT)
+        val addId = inputData.getString(QUICK_ADD_ID)
+        val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
+        // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
+        // chain that finds the queue empty has nothing to do.
+        val path = if (inputData.getBoolean(WIDGET_RUN, false)) WidgetStore.takeCompletePath(applicationContext) ?: return Result.success()
+        else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
+        else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
+        var result: String? = null
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
             web.settings.javaScriptEnabled = true
@@ -47,14 +60,45 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     !SignInFlow.hiddenRunStays(request.url.toString(), origin)
             }
             val done = CompletableDeferred<Unit>()
-            Bridge(applicationContext, origin, null) { done.complete(Unit) }.install(web)
+            Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
             web.loadUrl(origin + path)
             try { awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
         }
+        addFailed(addText, addId, QuickAddNotification.added(result))
         return Result.success()
     }
 
-    companion object { const val LIMIT_MS = 90_000L }
+    /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
+    private fun addFailed(text: String?, id: String?, added: Set<String>) {
+        if (text != null && id != null && id !in added) QuickAddNotification.failed(applicationContext, text, id)
+    }
+
+    /**
+     * An expedited widget run on Android 11 and earlier runs as a foreground service, which needs
+     * a notification: a silent one on a low "Syncing" channel, gone when the run ends. Android 12
+     * and later run expedited work as a job and never ask for it.
+     */
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        val nm = applicationContext.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(SYNC_CHANNEL, applicationContext.getString(R.string.channel_sync), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) })
+        val n = NotificationCompat.Builder(applicationContext, SYNC_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(applicationContext.getString(R.string.channel_sync))
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setSilent(true)
+            .setOngoing(true)
+            .build()
+        return ForegroundInfo(SYNC_NOTIFICATION, n)
+    }
+
+    companion object {
+        const val LIMIT_MS = 90_000L
+        const val WIDGET_RUN = "widget"
+        const val QUICK_ADD_TEXT = "quickAddText"
+        const val QUICK_ADD_ID = "quickAddId"
+        private const val SYNC_CHANNEL = "sync"
+        private const val SYNC_NOTIFICATION = 7301
+    }
 }
 
 /** Waits for the web app's `backgroundDone()`, at most [limitMs]: true when it came, false at the limit. */
@@ -64,6 +108,7 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
 object HiddenRun {
     private const val PERIODIC = "refresh"
     private const val PUSHED = "pushed"
+    private const val WIDGET = "widget"
 
     fun schedulePeriodic(context: Context) {
         if (Prefs(context).server == null) return
@@ -77,6 +122,35 @@ object HiddenRun {
     fun enqueueOnce(context: Context, path: String) {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path)).build()
         WorkManager.getInstance(context).enqueue(req)
+    }
+
+    /**
+     * A reply in the quick-add notification (android-quick-add-notification D4): expedited when
+     * the system allows, like a widget tick. The id goes with the text, so a run WorkManager
+     * repeats after the process died finds the task it created and adds nothing twice.
+     */
+    fun enqueueQuickAdd(context: Context, text: String, id: String) {
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf(HiddenRunWorker.QUICK_ADD_TEXT to text, HiddenRunWorker.QUICK_ADD_ID to id))
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
+        WorkManager.getInstance(context).enqueue(req)
+    }
+
+    /**
+     * A tap on the Today widget's completion circle (android-widget-list D2): a run that completes
+     * every tick queued when it starts (WidgetStore.takeCompletePath), so quick ticks share one
+     * web view; appended to one chain, so a tick made while a run is going gets the next run, and
+     * each id is sent once. Expedited when the system allows, else as soon as it can. Like a
+     * notification action, applied locally at once and synced when there is a network.
+     */
+    fun enqueueWidgetRun(context: Context) {
+        if (Prefs(context).server == null) return
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     /**

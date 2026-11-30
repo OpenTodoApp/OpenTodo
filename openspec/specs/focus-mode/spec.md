@@ -10,8 +10,8 @@ The app SHALL offer a Focus screen at `/focus` and `/focus/<task id>`, reachable
 1. the task's project, small and muted;
 2. its title, large, clamped to three lines with the whole title in its accessible name;
 3. its next open subtask as one line that can be ticked, when it has one;
-4. a large timer;
-5. one state line naming the mode where it matters, the phase and the cycle position;
+4. a large timer (during a break, "Break · N min" in its place, as "Break in sight" says);
+5. one state line naming the mode where it matters, the phase and the cycle position (none while a break runs);
 6. the session's controls.
 
 The notes and the full subtask checklist SHALL be behind one "Notes and subtasks" disclosure under the controls, closed by default, its state remembered on the device only. There SHALL be no task list, no card around the timer and no printed shortcut line on screen (unless the user's "Show shortcut hints" preference is on). It reads local rows only, works offline, and follows changes to the task from other devices as they sync. No op is written for showing it.
@@ -124,11 +124,13 @@ When a work session or a break ends, the stage SHALL show a done state in place 
 
 The other next steps (complete the task, next task, and Extend while it applies) SHALL be quiet buttons on the same row.
 
-When the user has chosen a sound, it SHALL play a tone generated on the device, never an audio file, once per session end, and only while the tab is visible:
+When the user has chosen a sound, it SHALL play a tone generated on the device, never an audio file, once per session end on the device, however many tabs show the app:
 - Short plays the short tone once.
 - Long plays a louder tone about once a second until the user clicks, taps or presses a key in the app, the tab is hidden, or 10 seconds pass.
 
 While Long plays on a device that can vibrate and haptics are on, each repeat also vibrates.
+
+In a browser, outside the native apps, a tab that is hidden when a timed session or break ends SHALL play the sound at the planned end, timed by the audio clock and not by timers the browser throttles, when that tab's audio was started by a gesture in it (the Start of the session) and still runs. In the background, Long repeats until the tab is shown again, the user clicks, taps or presses a key in another tab of the app, the sound is turned off, or 10 seconds pass. A sound played in the background SHALL NOT be played again when the tab is shown; when the tab's audio did not run, the tone SHALL play when the tab is shown again. A tab closed, discarded or frozen before the end SHALL leave the end to the tabs that remain, which ring it on return. This is device-local: nothing is written or synced, and it works offline.
 
 #### Scenario: Sound off by default
 - **WHEN** a session ends on a fresh account
@@ -150,12 +152,36 @@ While Long plays on a device that can vibrate and haptics are on, each repeat al
 - **WHEN** the second Pomodoro work session of 25 minutes ends
 - **THEN** the stage reads that the session is done with 25:00 worked, "Start the break" is the primary button, and "Complete the task", "Next task", "+5 min" and "+15 min" are quiet buttons beside it
 
+#### Scenario: Hidden tab on a computer
+- **WHEN** the user chose Short, starts a 25 minute session in a desktop browser and hides the tab behind a fullscreen video, and the browser runs the tab's timers once a minute
+- **THEN** the tone plays at 25:00, not up to a minute later, and does not play again when the user returns to the tab
+
+#### Scenario: Long in a hidden tab
+- **WHEN** the user chose Long and the session ends while the tab is hidden
+- **THEN** the tone repeats about once a second and stops when the user shows the tab again, presses a key or clicks in another tab of the app, or after 10 seconds
+
+#### Scenario: Paused before the end
+- **WHEN** the tab is hidden and the session is paused on another device before its end
+- **THEN** no tone plays at the planned end on this device
+
+#### Scenario: Two tabs
+- **WHEN** the app is open in two tabs of the same browser, both hidden or one visible, and the session ends
+- **THEN** the tone plays once
+
+#### Scenario: Tab closed before the end
+- **WHEN** two tabs of the app are hidden, the one that started the session is closed before the end, and the session ends
+- **THEN** no tone plays in the background, and the tone plays once when the other tab is shown
+
+#### Scenario: Audio not running
+- **WHEN** the tab's audio was never started in it, or the browser suspended it in the background, and the session ends while the tab is hidden
+- **THEN** no tone plays in the background, and the tone plays once when the tab is shown again
+
 ### Requirement: Session end notification
-When a session or break ends while the tab is hidden and the browser permission for notifications is granted, the app SHALL show a system notification through the service worker, at most one per session end, naming the task, and clicking it SHALL open the Focus screen. No notification is attempted without the permission, and none is sent through the server.
+When a session or break ends while the tab is hidden and the browser permission for notifications is granted, the app SHALL show a system notification through the service worker, at most one per session end, naming the task, and clicking it SHALL open the Focus screen. No notification is attempted without the permission, and none is sent through the server. When the sound plays in a hidden tab at the planned end, the notification SHALL be shown with it, not when the browser's throttled timers next run.
 
 #### Scenario: Hidden tab
 - **WHEN** a session ends while the tab is hidden and notifications are allowed
-- **THEN** a system notification "Session done" names the task, and clicking it brings the app to the Focus screen; the tone, when on, plays when the tab is shown again, not in the background
+- **THEN** a system notification "Session done" names the task, and clicking it brings the app to the Focus screen; the tone, when on, plays at the end where the tab's audio runs, and otherwise when the tab is shown again
 
 #### Scenario: Permission denied
 - **WHEN** notifications are not allowed and a session ends while the tab is hidden
@@ -166,7 +192,7 @@ When a session or break ends while the tab is hidden and the browser permission 
 - **THEN** both show the done state and at most one system notification is shown
 
 ### Requirement: Sessions are time entries
-Where time tracking (`time-tracking`, collection `time_entries`) is present, starting a work session SHALL start a time entry on the task, pausing SHALL end it and resuming SHALL start a new one (time tracking has no paused entry: each stretch of work is one entry), and completing the task, leaving the session, ending a Flowtime session or starting a break SHALL stop it; breaks SHALL never be logged. The entries are ordinary ops: written offline through the outbox and converging per field. When time cannot be logged the timer SHALL work the same and write nothing, and the failure SHALL be reported in a toast: a start failure says the session is not being tracked, a stop failure says the minutes may not be logged correctly, and each names the underlying error.
+Where time tracking (`time-tracking`, collection `time_entries`) is present, starting a work session SHALL start a time entry on the task, pausing SHALL end it and resuming SHALL start a new one (time tracking has no paused entry: each stretch of work is one entry), and completing the task, leaving the session, ending a Flowtime session or starting a break SHALL stop it; breaks SHALL never be logged. The entries are ordinary ops: written offline through the outbox and converging per field. Pausing or ending a session on a device other than the one that started its entry SHALL stop that entry the same way. When time cannot be logged the timer SHALL work the same and write no time entry, and the failure SHALL be reported in a toast: a start failure says the session is not being tracked, a stop failure says the minutes may not be logged correctly, and each names the underlying error.
 
 #### Scenario: Session logged
 - **WHEN** time tracking is present and the user runs a 25 minute session on "Write the report", then completes it
@@ -182,11 +208,15 @@ Where time tracking (`time-tracking`, collection `time_entries`) is present, sta
 
 #### Scenario: Degraded without time tracking
 - **WHEN** time cannot be logged on the device (the time-tracking capability is not available)
-- **THEN** sessions start, pause and end exactly as above, the done state shows the time worked, and no op is written for the session
+- **THEN** sessions start, pause and end exactly as above, the done state shows the time worked, and no time entry is written; the session itself still syncs as "Session syncs across the user's devices" says
 
 #### Scenario: Entry stopped elsewhere
-- **WHEN** another device stops the running time entry of the session, which syncs
+- **WHEN** another device stops the running time entry of the session from time tracking, which syncs
 - **THEN** the Focus screen shows the session as paused with the reason, and Space starts a new entry
+
+#### Scenario: Paused on another device
+- **WHEN** a session started on the laptop runs and the user pauses it on the phone
+- **THEN** the phone ends the laptop's running entry at the pause, and after sync both devices show the session paused with no running entry
 
 #### Scenario: Start failure is shown
 - **WHEN** the time entry cannot be started but the work session starts
@@ -214,25 +244,6 @@ A break reminder SHALL be a personal setting, off by default, with a length in m
 #### Scenario: Not now
 - **WHEN** the user picks "Not now" at 90 minutes
 - **THEN** the notice closes and comes back at 180 minutes of continuous work
-
-### Requirement: Timer state stays on the device
-The running session's bookkeeping (phase, time accumulated before a pause, cycle position during a break, countdown length before a resume, and the session itself while it is paused or on a break) SHALL be stored in the device's local store so it survives a reload and a closed tab, SHALL never be synced, exported or sent to the server, and SHALL be cleared on sign-out. Only the facts described in "Session details on the time entry" (mode, session number and planned end of a work stretch) SHALL leave the device, as fields of that stretch's time entry. Two devices never share a session, so there is nothing to converge; the time entry is what other devices see.
-
-#### Scenario: Closed tab
-- **WHEN** the user closes the tab during a session and opens the app again an hour later
-- **THEN** the Focus screen shows the session as ended (a timed session) or as still counting (Flowtime), as the clock says, and offers the done state
-
-#### Scenario: Not in the export
-- **WHEN** the user exports their data during a session
-- **THEN** the export holds the time entry with its mode, session number and planned end, when time tracking is present, and nothing else about the running timer: no phase, pause or accumulated time
-
-#### Scenario: Another device
-- **WHEN** a session runs on the laptop and the user opens the Focus screen on the phone
-- **THEN** the phone shows no running session; the laptop's entry is visible on the task after sync
-
-#### Scenario: Paused session stays private
-- **WHEN** the user pauses a Pomodoro session with 12 minutes left and a client reads the running entry from the API
-- **THEN** the API reports no running entry and nothing on the server says that 12 minutes were left
 
 ### Requirement: Focus preferences
 The mode, the work, short break and long break lengths, the long-break cycle count, the two auto-start switches, the break reminder and its length, and the sound (Off, Short or Long) SHALL be personal preferences edited in Settings → General → Focus and, for the mode, from the Focus screen. An unknown or missing value reads as the default; a value outside its range is refused before it is stored. The sound is stored as the on/off `focus_sound` and the length `focus_alert`, so a client that knows only `focus_sound` plays the short tone where Long was chosen. Preferences apply on the device at once, offline included, and converge across devices per field by last-writer-wins.
@@ -300,7 +311,7 @@ The Focus screen SHALL use the page template with the title "Focus", no secondar
 
 #### Scenario: A break is the same stage
 - **WHEN** a work session ends and the short break starts
-- **THEN** the stage stays, the title is dimmed, the timer counts the break, the state line reads "Short break", the primary button reads "End the break", and no other screen or dialog opens
+- **THEN** the stage stays, the title is dimmed, the timer reads "Break · 5 min" in place of the digits, no state line repeats it, the primary button reads "End the break", and no other screen or dialog opens
 
 ### Requirement: Visible ways into Focus
 Besides `g` then `Shift+F` and the command palette, Focus SHALL be reachable from the sidebar's More group (see `app-shell` "Focus in the More group"), from a Focus button in the task panel's header beside its ⋯ menu, and from "Start focus" in the task Actions menu (see `action-menus` "Start focus from a task's menu"). The panel button, "Start focus" and the panel menu's "Focus on this task" SHALL do the same thing for an open task the user can edit:
@@ -460,3 +471,89 @@ The Focus screen's menu SHALL offer "Today's sessions", which opens a sheet (a p
 #### Scenario: Offline
 - **WHEN** the device is offline and the user opens Today's sessions
 - **THEN** the sheet lists the sessions from local rows
+
+### Requirement: Session syncs across the user's devices
+A person SHALL have one Focus session across their devices. Its shared state (the task, the mode, the phase, when the phase started, whether its clock runs and since when, the time accumulated before a pause, the planned length, the Pomodoro cycle position, the break kind, the stretch's time entry and how the last run ended) SHALL be stored as one additive field, `focus_run`, on the user's synced preferences row: it carries ids and times only, no content, reaches only the person's own devices, and is not encrypted. Starting, pausing, resuming, ending, taking or ending a break, extending, completing the task on the device, and choosing or leaving a task SHALL write it, offline included: the device shows the change at once and the op waits in the outbox. Every device SHALL compute the clock from the stored times on the server's clock (its own clock corrected by the offset sync observes), and SHALL never write while a session merely runs; the end of a timed run, a pause because the entry was stopped elsewhere, the end because the task was completed or trashed elsewhere, and "Not now" on the break reminder SHALL be derived on each device and not written. Concurrent changes SHALL converge by last-writer-wins on the whole field, so every device ends with the later change and never a mix of two sessions. The last Countdown length and the break reminder's "Not now" stay on the device. A client that cannot read the stored value SHALL ignore it and keep it. The device that made the last written change owns the session: only it SHALL play the end sound, show the session end notification, play background noise, show the break reminder and hand the session to a native shell's lock-screen timer; other devices SHALL show the same state silently. The export SHALL carry `focus_run` with the other preferences, neither an import nor a server backup restore SHALL bring it back, and sign-out SHALL clear only the device's copy.
+
+#### Scenario: Started on the laptop, seen on the phone
+- **WHEN** the user starts a 25 minute Pomodoro on "Write the report" on the laptop at 10:00 and opens the Focus screen on the phone at 10:10, after sync
+- **THEN** the phone shows "Write the report" with 15:00 left and counting, and nothing is written while it counts
+
+#### Scenario: Paused on the phone
+- **WHEN** the user pauses that session on the phone at 10:12 and the laptop syncs
+- **THEN** the laptop shows the session paused with 13:00 left, and resuming on either device continues from 13:00
+
+#### Scenario: Ended on time
+- **WHEN** the session started on the laptop reaches its end while both devices are open
+- **THEN** both show the done state; only the laptop plays the sound or shows the notification, and neither writes the end to `focus_run`
+
+#### Scenario: The phone takes over
+- **WHEN** the user pauses and resumes the laptop's session on the phone and it then ends
+- **THEN** the phone plays the sound or shows the notification, and the laptop shows the done state silently
+
+#### Scenario: Two devices start offline
+- **WHEN** the laptop starts a session on "Write the report" and, later, the phone starts one on "Email Anna", both offline, and both then sync
+- **THEN** every device shows the session on "Email Anna", the later change, and no device shows a mix of the two
+
+#### Scenario: Offline
+- **WHEN** the phone is offline and the user starts a session there
+- **THEN** the timer runs at once and the session reaches the other devices on the phone's next successful sync
+
+#### Scenario: Sleeping laptop
+- **WHEN** the laptop sleeps during a session, the user starts another session on the phone, and the laptop wakes after the first session's planned end
+- **THEN** the laptop shows the first session as ended until it syncs, then the phone's session, and the phone's session is not replaced, also when the next session would start on its own
+
+#### Scenario: Closed tab
+- **WHEN** the user closes the tab during a session and opens the app again an hour later
+- **THEN** the Focus screen shows the session as ended (a timed session) or as still counting (Flowtime), as the clock says, and offers the done state
+
+#### Scenario: Restore
+- **WHEN** the user imports an export made during a session, or the owner restores a server backup taken during one
+- **THEN** the preferences come back without that session, and the devices keep the session they run now
+
+#### Scenario: Clock off on the phone
+- **WHEN** the phone's clock runs three minutes slow and the laptop's session shows 15:00 left
+- **THEN** the phone shows 15:00 left too, and a pause there counts the minutes the server counts
+
+#### Scenario: Paused before the entry arrived
+- **WHEN** the phone pauses the laptop's session before the laptop's time entry has reached the phone
+- **THEN** the laptop ends its entry at the pause when it receives the paused session
+
+#### Scenario: Older client
+- **WHEN** a client that does not know `focus_run` runs a session
+- **THEN** it keeps its session on the device as before, and other devices keep the last written value
+
+### Requirement: Break in sight
+While a break runs, the Focus screen SHALL show it in place of the timer's digits as "Break · N min": the minutes left, rounded up and without seconds, so it changes once a minute and never reads 0 while the break runs. It SHALL NOT be hidden from assistive technology, and the announcements of "Accessible timer" are unchanged. A paused break SHALL show the same line with "Paused" under it.
+
+On every other screen, while the user's Focus session is on a break (running or paused) and no time entry runs, the running indicator SHALL show the break in the pill a running entry uses: "Break 4:32", the time left in minutes and seconds in tabular figures, ticking every second while the break runs; a paused break SHALL read "Break paused 4:32" and hold still. From 768 px the pill SHALL take the account name's place in the sidebar footer, its body SHALL open the Focus screen with the break, and an "End the break" control inside it SHALL end the break exactly as the Focus screen's End the break does; on the icon rail the pill SHALL show the time alone, named "Focus", with "Go to Focus" and "End the break" in its menu. Below 768 px the bar's pill SHALL read "Break 4:32" and open the Focus screen. The body's and the bar's accessible names SHALL be "Go to Focus" followed by the break in minutes ("Go to Focus: Break · 5 min", with "· Paused" for a paused break), so no name changes more than once a minute; the seconds are visible only, and the ticks SHALL never be announced. A running entry keeps its own pill. The Focus screen itself shows no break pill.
+
+Ending a break by hand, from the screen or the pill, SHALL show the break's done state ("Break over", with "Start the next session" first) and start nothing on its own. The pill reads the device's Focus session and its clock, works offline, and follows a break started or ended on another device after sync; ending the break writes the session like any other change of it, through the outbox, converging by last-writer-wins.
+
+#### Scenario: Break on the Focus screen
+- **WHEN** a Pomodoro work session ends, the 5 minute short break starts, and 30 seconds pass
+- **THEN** the stage reads "Break · 5 min" with no ticking digits, the title is dimmed, and the one primary button reads "End the break"; a minute later it reads "Break · 4 min"
+
+#### Scenario: Break elsewhere
+- **WHEN** the break has 4 minutes 32 seconds left and the user is on Today at 1280 px
+- **THEN** the sidebar footer shows the pill "Break 4:32" in the account name's place, named "Go to Focus: Break · 5 min", with "End the break" inside it, and activating its body opens the Focus screen with the break, where no pill is shown
+
+#### Scenario: End the break from the pill
+- **WHEN** the user activates "End the break" inside the pill on Today
+- **THEN** the break ends as it does on the Focus screen, the user stays on Today, the pill gives way to the account name, no session starts, and the Focus screen shows "Break over" with "Start the next session"
+
+#### Scenario: Break on a phone
+- **WHEN** the same break runs on a 390 px screen and the user taps the bar's "Break 4:32"
+- **THEN** the Focus screen opens with the break and its "End the break" button
+
+#### Scenario: Break runs out elsewhere
+- **WHEN** the break runs out while the user is on Today
+- **THEN** the pill gives way to the account name, and the Focus screen shows "Break over" (or, with "Start the next session automatically" on, the next session, as before)
+
+#### Scenario: Paused break
+- **WHEN** the user pauses the break on the Focus screen and goes to Today
+- **THEN** the stage showed "Break · 5 min" with "Paused" under it and Resume first, and the pill reads "Break paused 4:32" without ticking
+
+#### Scenario: An entry tracked during the break
+- **WHEN** the user starts tracking a task with `y` during the break
+- **THEN** the pill shows that entry with its Stop control, as before

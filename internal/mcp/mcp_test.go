@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -61,9 +62,7 @@ func (f *fixture) put(uid, entity, id string, fields map[string]any) {
 
 func (f *fixture) task(uid, id, title string, extra map[string]any) {
 	fields := map[string]any{"title": title, "project_id": nil, "priority": 4, "labels": []string{}, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "task", id, fields)
 }
 
@@ -228,7 +227,7 @@ func TestToolsListShape(t *testing.T) {
 			t.Fatalf("%s schema = %v", tl["name"], tl["inputSchema"])
 		}
 	}
-	if strings.Join(names, ",") != "list_projects,list_tasks,get_task,search_tasks,today_summary,list_frames,find_free_time,list_habits,get_habit,list_icons,list_notes,search_notes,get_note,list_objectives,list_routines,get_routine,list_routine_runs,get_routine_run,list_slots,list_time_entries,list_workspaces" {
+	if strings.Join(names, ",") != "list_projects,list_tasks,get_task,search_tasks,today_summary,list_calendar_events,list_frames,find_free_time,list_habits,get_habit,list_icons,list_notes,search_notes,get_note,list_objectives,list_routines,get_routine,list_routine_runs,get_routine_run,list_slots,list_time_entries,list_workspaces" {
 		t.Fatalf("tools = %v", names)
 	}
 }
@@ -563,7 +562,7 @@ func TestMcpLogsNoArguments(t *testing.T) {
 			t.Fatalf("log contains %q:\n%s", leak, logs)
 		}
 	}
-	for _, line := range strings.Split(strings.TrimSpace(logs), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(logs), "\n") {
 		if fields := strings.Fields(line); len(fields) != 5 { // time level msg method ms
 			t.Fatalf("unexpected log line %q", line)
 		}
@@ -649,10 +648,10 @@ func TestWriteToolsThroughHandle(t *testing.T) {
 	// Listed with readOnlyHint false; instructions mention undo.
 	r := send(agent, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)
 	tools := r["result"].(map[string]any)["tools"].([]any)
-	if len(tools) != 56 {
+	if len(tools) != 59 {
 		t.Fatalf("tools = %d", len(tools))
 	}
-	for _, tl := range tools[21:] {
+	for _, tl := range tools[22:] {
 		if tl.(map[string]any)["annotations"].(map[string]any)["readOnlyHint"] != false {
 			t.Fatalf("write tool annotations: %v", tl)
 		}

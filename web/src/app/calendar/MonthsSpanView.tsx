@@ -4,8 +4,8 @@
 // going from it to a month or a day. It reads local rows only, writes nothing and works
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
 // target (D6). QuarterView and YearView pick the span.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, PageBody, useMediaQuery } from '../../ui'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -25,6 +25,7 @@ import { focusHeading, pageHeading } from '../pageFocus'
 import { useShortcutScope } from '../shortcuts'
 import { useToday } from '../useViews'
 import { useResetOnChange } from '../../lib/useResetOnChange'
+import { inlineKey } from '../../lib/direction'
 
 /** What differs between the two spans; Tailwind needs the container classes spelled out. */
 const SPANS = {
@@ -76,21 +77,21 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const openMonth = useCallback((m: string) => go('month', focused.slice(0, 7) === m ? focused : `${m}-01`), [go, focused])
 
   const gridRef = useRef<HTMLDivElement>(null)
-  const [tip, setTip] = useState<{ date: string; top: number; left: number } | null>(null)
+  const [tip, setTip] = useState<{ date: string; day: HTMLElement } | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(hoverTimer.current), [])
   const showTip = useCallback((el: HTMLElement | null, delay: number) => {
     clearTimeout(hoverTimer.current)
     const d = el?.dataset.yearDay
     if (!el || !d) { setTip(null); return }
-    const place = () => { const r = el.getBoundingClientRect(); setTip({ date: d, top: r.bottom + 6, left: r.left + r.width / 2 }) }
+    const place = () => setTip({ date: d, day: el })
     if (delay) hoverTimer.current = setTimeout(place, delay)
     else place()
   }, [])
 
   const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
   useShortcutScope('view', {
-    [`${mode}.move`]: (e) => focusDay(addDaysISO(focused, ARROWS[e.key])),
+    [`${mode}.move`]: (e) => focusDay(addDaysISO(focused, ARROWS[inlineKey(e)])),
     [`${mode}.month`]: (e) => focusDay(addMonthsISO(focused, e.key === 'PageUp' ? -1 : 1)),
     [`${mode}.edge`]: (e) => focusDay(e.key === 'Home' ? `${focused.slice(0, 7)}-01` : monthEnd(focused)),
     [`${mode}.range-prev`]: () => goTo(addMonthsISO(focused, -span.step)),
@@ -116,15 +117,20 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const tipDay = tip ? dayOf(tip.date) : null
   const eventsOf = (d: string) => eventCounts.get(d) ?? 0
   const tipEvents = tip ? eventsOf(tip.date) : 0
+  // The day's tip, when it has something to say: centred below the day, kept inside the screen.
+  const tipShown = tip && tipDay && (tipDay.count > 0 || tipEvents > 0) && !narrow ? tip : null
+  const tipPanel = useRef<HTMLDivElement>(null)
+  const tipAnchor = useMemo(() => ({ current: tip?.day ?? null }), [tip])
+  const tipPos = useAnchored(tipShown, tipAnchor, tipPanel, { placement: 'bottom', gap: 6, padding: 8 })
   // How fresh the calendars are, after the filter chip, as in Day and Week.
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
 
   return (
     <PageBody width="full" className="flex flex-col" data-calendar-page={mode}>
-      <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={span.menuToggle ? <><CalendarsToggle shown={feeds.eventsShown} count={feeds.subs.length} menu />{chrome.overflow}</> : chrome.overflow}
+      <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={span.menuToggle ? <><CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />{chrome.overflow}</> : chrome.overflow}
         actions={<>
-          <CalendarsToggle shown={feeds.eventsShown} count={feeds.subs.length} />
+          <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
           <span className="flex items-center" role="group" aria-label={t('Range')}>
             <Button variant="ghost" size="sm" icon="chevron-left" aria-label={span.prev()} onClick={() => goTo(addMonthsISO(focused, -span.step))} />
             <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
@@ -154,7 +160,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
               <div key={m} data-year-month={m} className="relative min-w-0 rounded-card p-1 pointer-fine:hover:bg-hover">
                 <button type="button" onClick={() => openMonth(m)} data-year-month-link={m}
                   aria-label={[monthName(m, 'long', true), total ? t('{n, plural, one {# task} other {# tasks}}', { n: total }) : '', eventDays ? t('{n, plural, one {# day with events} other {# days with events}}', { n: eventDays }) : ''].filter(Boolean).join(', ')}
-                  className="mb-1 block w-full truncate rounded-card text-left text-h3 text-strong after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-focus">
+                  className="mb-1 block w-full truncate rounded-card text-start text-h3 text-strong after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-focus">
                   {name}
                 </button>
                 <div aria-hidden>{cells}</div>
@@ -171,10 +177,10 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
           })}
         </div>
       </div>
-      {tip && tipDay && (tipDay.count > 0 || tipEvents > 0) && !narrow && (
-        <div role="tooltip" id={`${mode}-day-tip`} data-tooltip {...{ [`data-${mode}-tip`]: tip.date }}
-          className="overlay-fade-in pointer-events-none fixed z-[70] max-w-64 -translate-x-1/2 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
-          style={{ top: tip.top, left: tip.left }}>
+      {tipShown && tipDay && (
+        <div ref={tipPanel} role="tooltip" id={`${mode}-day-tip`} data-tooltip {...{ [`data-${mode}-tip`]: tipShown.date }}
+          className={`${tipPos ? 'overlay-fade-in ' : ''}pointer-events-none fixed z-[70] max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2`}
+          style={{ /* physical: viewport coordinates */ top: tipPos?.top ?? 0, left: tipPos?.left ?? 0, opacity: tipPos ? 1 : 0 }}>
           {tipText(tipDay, tipEvents).map((line, i) => <span key={i} className={`block truncate ${i === 0 ? 'font-medium' : ''}`}>{line}</span>)}
         </div>
       )}

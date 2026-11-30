@@ -2,8 +2,7 @@
 // design D7): what a run reads (RunWorld), what it is asked to run (RunRoutine,
 // RunOptions) and what it plans (RunPlan). Values are plaintext: the device
 // holds its decrypted copy; the runner encrypts before it commits.
-import type { Membership, RoutineRunBlock, RoutineStep, RuleCondition } from '../../types'
-import type { StepValue } from '../stepData'
+import type { Membership, RoutineRunBlock, RoutineStep, RuleCondition, Workspace } from '../../types'
 
 /** A stored row: field name to value (JSON-decoded). */
 export type Row = Record<string, unknown>
@@ -73,6 +72,8 @@ export interface RunWorld {
   prefs?: Row
   /** Each shared project's membership; a project absent here is personal. */
   memberships: Map<string, Membership>
+  /** The user's workspaces, for which workspace fields apply in a filter (workspace-fields). */
+  workspaces?: readonly Pick<Workspace, 'id' | 'default' | 'role'>[]
   /** Set for a shared routine: `assigned:` names only that project's members. */
   project?: string
   /**
@@ -158,7 +159,7 @@ export interface RunOptions {
   ai?: (c: AICall) => Promise<AIAnswer>
   /** Tokens the routine used today before this run (the server reports them at dispatch). */
   aiTokensToday?: number
-  /** Monotonic clock for the run's time limit; defaults to Date.now. */
+  /** Monotonic clock for the run's time limit and step durations; defaults to performance.now. */
   clock?: () => number
 }
 
@@ -243,4 +244,3 @@ export interface RunPlan {
   previews?: Record<string, unknown>
 }
 
-export type { StepValue }

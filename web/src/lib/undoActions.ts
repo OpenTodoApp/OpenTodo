@@ -4,21 +4,22 @@
 // way bulk actions are (bulk-edit D5). The inverse is stored with the clocks each
 // field got; undo writes ordinary ops, locally first, so it works offline and
 // every device converges by last-writer-wins.
-import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, toProposed } from './bulk'
+import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed } from './bulk'
 import { db, type AssistantUndo } from './db'
 import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
+import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, updateTask, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
 import { planRule, ruleParts, type RuleNames } from './rules'
-import type { Project, Task, View } from './types'
+import type { Due, Project, Task, View } from './types'
 import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
 import { compileView } from './views'
-import { t } from './i18n'
+import { currentLanguage, t } from './i18n'
 import { uuid } from './ids'
 import { linkChanges } from './linkAttachment'
 import { originOf } from './taskOrigin'
@@ -28,10 +29,13 @@ import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type Do
 import { energyName, type Energy } from './energy'
 import { sectorPatch } from './sectorWrites'
 import { planDayDrop } from './dayDrop'
-import { planTasksMove, type TaskTarget } from './move'
+import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
+import { planDeleteSection, planTaskToSection } from './sections'
+import { planDeleteLabel, planMergeLabels } from './labels'
 import { replanChanges, type ReplanProposal, type UnfitChoice } from './replan'
 import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from './workspaces'
 import { resettable } from './moduleState'
+import type { NextChoice } from './method/rules'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
@@ -46,6 +50,35 @@ async function apply(changes: Change[], label: string): Promise<UndoableResult> 
   return { entry, label }
 }
 
+/**
+ * Apply date changes without those that would put a series on one of its own records
+ * (series-move-onto-exception, #1971): the label counts them as not moved, and a single
+ * refused change says why.
+ */
+async function applyDates(changes: Change[], all: Task[], label: (n: number) => string): Promise<UndoableResult & { refused?: true }> {
+  const kept = refusedSeries(changes, all)
+  if (!kept.refused) return apply(changes, label(changes.length))
+  if (kept.changes.length) return apply(kept.changes, withNotMoved(label(kept.changes.length), kept.refused))
+  const only = changes.length === 1 ? await seriesDateRefusal(changes[0].entityId, changes[0].patch.due as Due) : null
+  return { entry: null, label: only ?? withNotMoved('', kept.refused), refused: true }
+}
+
+/**
+ * Choose an open task as its project's next action (OpenSpec change choose-next-action):
+ * one undoable edit that clears a Someday or later start and, when the next action comes
+ * before it, puts it just above that task in that task's section.
+ */
+export async function chooseNextActionUndoable(choice: NextChoice, label: string): Promise<UndoableResult> {
+  const patch: Partial<Task> = {}
+  if (choice.clearStart) patch.start = null
+  if (choice.moveTo) {
+    patch.position = choice.moveTo.position
+    if (choice.toSection !== null) patch.section_id = choice.moveTo.section_id
+  }
+  if (!Object.keys(patch).length) return { entry: null, label }
+  return apply([{ entity: 'task', entityId: choice.id, patch }], label)
+}
+
 /** Complete (subtree, or a series rolling forward) or reopen one task. */
 export async function completeUndoable(id: string, completed: boolean, opts: { now?: number; today?: string } = {}): Promise<UndoableResult & { completed?: boolean }> {
   // A plain task needs only its subtree; a series plans its roll over every task
@@ -57,7 +90,10 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
     : await readTicked([id])
   const task = tasks[0]
   if (!task) return { entry: null, label: '' }
-  const changes = completed ? planComplete([task], all, opts.now ?? Date.now(), opts.today ?? logicalToday(), await membershipMap()) : planReopen([task])
+  const now = opts.now ?? Date.now()
+  const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
+  // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
+  if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
   const result = await apply(changes, completed ? t('Task completed') : t('Task reopened'))
   return { ...result, completed: completed && !task.completed_at && !!result.entry }
 }
@@ -297,8 +333,21 @@ export async function trashUndoable(id: string, now = Date.now()): Promise<Undoa
 }
 
 /**
+ * The toast of a move to the Inbox (inbox-drop-unplaces D2): a repeating task keeps
+ * its date, so it is not in the Inbox, and the toast says why.
+ */
+function inboxLabel(target: string, repeating: readonly Task[], wrote: boolean): string {
+  const n = repeating.length
+  const title = repeating[0]?.title ?? ''
+  if (!wrote) return staysScheduledLabel(repeating)
+  if (!n) return t('Moved to {target}', { target })
+  return t('{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}', { n, target, title })
+}
+
+/**
  * Move one task (with its subtree) to a project; across sharing scopes it becomes
- * a copy, whose id is returned so the panel can follow it.
+ * a copy, whose id is returned so the panel can follow it. To the Inbox
+ * (`projectId` null) it also loses its schedule (inbox-drop-unplaces).
  */
 export async function moveUndoable(id: string, projectId: string | null, targetName: string, now = Date.now(), toWorkspace?: string): Promise<UndoableResult & { newId: string }> {
   const { tasks, all } = await readTicked([id])
@@ -306,31 +355,38 @@ export async function moveUndoable(id: string, projectId: string | null, targetN
   // "No project" of another workspace (workspaces, "Move an Inbox task"): the task lands
   // in that workspace's Inbox. A subtask follows its parent's workspace, so it leaves it.
   const target = projectId === null && toWorkspace !== undefined ? workspaceIdFor(toWorkspace, (await readWorkspaceState()).list) : undefined
+  // Its schedule is left as it is: a move between workspaces is not a move to the Inbox.
   if (task && target !== undefined && task.project_id == null) {
     if ((task.workspace_id ?? null) === target && !task.parent_id) return { entry: null, label: '', newId: id }
     const patch = task.parent_id ? { workspace_id: target, parent_id: null } : { workspace_id: target }
     return { ...(await apply([{ entity: 'task', entityId: id, patch }], t('Moved to {target}', { target: targetName }))), newId: id }
   }
-  if (!task || (task.project_id ?? null) === projectId) return { entry: null, label: '', newId: id }
+  if (!task) return { entry: null, label: '', newId: id }
   const memberships = await membershipMap()
   const keep = target !== undefined ? () => target : await keepWorkspaceFor()
-  const changes = planMove([task], all, { projectId }, memberships, await currentUserId(), now, keep)
+  // To another workspace's "No project" only the workspace changes, the schedule stays (inbox-drop-unplaces).
+  const toInbox = projectId === null && target === undefined
+  const repeating = toInbox && staysScheduled(task) ? [task] : []
+  const changes = planMove([task], all, { projectId, inbox: toInbox }, memberships, await currentUserId(), now, keep)
+  if (!changes.length) return { entry: null, label: inboxLabel(targetName, repeating, false), newId: id }
   const copy = changes.find((c) => c.entity === 'task' && c.entityId !== id && c.patch.title !== undefined && !c.patch.deleted_at && c.patch.parent_id === (task.parent_id ?? null))
-  const r = await apply(changes, t('Moved to {target}', { target: targetName }))
+  const r = await apply(changes, inboxLabel(targetName, repeating, true))
   return { ...r, newId: copy?.entityId ?? id }
 }
 
 /**
  * Move tasks dropped on a sidebar project or the Inbox (OpenSpec change
  * ux-feedback-2, project-organization "Drop a task on a project"): as the Move
- * action does, as one batch; tasks already in that project are left alone.
+ * action does, as one batch; tasks already in that project are left alone, and
+ * tasks dropped on the Inbox lose their schedule (inbox-drop-unplaces).
  */
-export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now()): Promise<UndoableResult> {
+export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now(), sectionId?: string | null): Promise<UndoableResult> {
   const { tasks, all } = await readTicked(ids)
-  const moving = tasks.filter((task) => (task.project_id ?? null) !== projectId)
-  if (!moving.length) return { entry: null, label: '' }
-  const changes = planMove(moving, all, { projectId }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
-  return apply(changes, t('Moved to {target}', { target: targetName }))
+  const repeating = projectId === null ? repeatingStays(tasks, all) : []
+  const moving = projectId === null ? tasks : tasks.filter((task) => (task.project_id ?? null) !== projectId)
+  const changes = planMove(moving, all, { projectId, inbox: true, ...(sectionId !== undefined ? { sectionId } : {}) }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  if (!changes.length) return { entry: null, label: inboxLabel(targetName, repeating, false) }
+  return apply(changes, inboxLabel(targetName, repeating, true))
 }
 
 /**
@@ -354,8 +410,10 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
   // The sidebar's Today (drop-on-today): planned for today as a drop on today's day group is.
   if (target === 'today') return todayDropUndoable(ids)
   if (target.startsWith('project:')) {
-    const project = await db.projects.get(target.slice('project:'.length))
-    return project && !project.deleted_at ? moveManyUndoable(ids, project.id, project.name) : null
+    // `project:<id>#<section>`: a section header of the project on screen (subproject-inline D5; '' = No section).
+    const [id, section] = target.slice('project:'.length).split('#')
+    const project = await db.projects.get(id)
+    return project && !project.deleted_at ? moveManyUndoable(ids, project.id, project.name, undefined, section === undefined ? undefined : section || null) : null
   }
   if (target.startsWith('label:')) {
     const label = await db.labels.get(target.slice('label:'.length))
@@ -382,21 +440,60 @@ export async function moveTasksUndoable(ids: readonly string[], target: TaskTarg
   return apply(changes, t('{n, plural, one {# task moved} other {# tasks moved}}', { n: ids.length }))
 }
 
+/** One row dragged among a list's rows (undo-coverage): one batch with Undo, named like a drag of ticked rows unless `label` names it. */
+export async function moveTaskUndoable(id: string, target: TaskTarget, label?: string): Promise<UndoableResult | null> {
+  const changes = await planTaskMove(id, target)
+  return changes ? apply(changes, label ?? t('{n, plural, one {# task moved} other {# tasks moved}}', { n: 1 })) : null
+}
+
+/** A keyboard move of one row in its list (Alt+arrows, the row menu's Move items, Vim): one step with Undo, "Order changed" as in a view's own order. */
+export async function moveTaskByUndoable(id: string, step: Step): Promise<UndoableResult | null> {
+  const changes = await planTaskStep(id, step)
+  return changes ? apply(changes, t('Order changed')) : null
+}
+
+/** A task moved to a section, or with null to No section (board columns, the section picker): one step with Undo named after the section. */
+export async function sectionMoveUndoable(id: string, sectionId: string | null, sectionName: string): Promise<UndoableResult> {
+  return apply([await planTaskToSection(id, sectionId)], t('Moved to {target}', { target: sectionName }))
+}
+
+/** Delete a section and take its open tasks out of it, as one step with Undo (undo-coverage). */
+export async function deleteSectionUndoable(id: string): Promise<UndoableResult> {
+  return apply(await planDeleteSection(id), t('Section deleted'))
+}
+
+/** Delete a label and take it off every task, as one step with Undo (undo-coverage). */
+export async function deleteLabelUndoable(id: string): Promise<UndoableResult> {
+  return apply(await planDeleteLabel(id), t('Label deleted'))
+}
+
+/** Merge one label into another, as one step with Undo: Undo brings the label back on the tasks that carried it. */
+export async function mergeLabelsUndoable(sourceId: string, targetId: string, targetName: string): Promise<UndoableResult> {
+  return apply(await planMergeLabels(sourceId, targetId), t('Merged into {label}', { label: targetName }))
+}
+
+/** Delete a custom field (its tombstone; the values stay in the tasks, hidden) as one step with Undo, which shows the field and its values again. */
+export async function deleteFieldUndoable(id: string): Promise<UndoableResult> {
+  const def = await db.fields.get(id)
+  if (!def || def.deleted_at) return { entry: null, label: '' }
+  return apply([{ entity: 'field', entityId: id, patch: { deleted_at: Date.now() } }], t('Field deleted'))
+}
+
 /** Put tasks on a day as a drop on the calendar does (upcoming-drag): one batch with Undo; tasks already there write nothing. */
-export async function dayDropUndoable(ids: readonly string[], date: string, today = logicalToday()): Promise<UndoableResult> {
-  const { tasks } = await readTicked(ids)
+export async function dayDropUndoable(ids: readonly string[], date: string, today = logicalToday()): Promise<UndoableResult & { refused?: true }> {
+  const { tasks, all } = await readTicked(ids)
   const changes = planDayDrop(tasks, date, today)
   // Already on that day: Upcoming keeps its date order, so the drop says why nothing moved (#1507).
   if (!changes.length) return { entry: null, label: t('Lists sorted by date or priority keep their order.') }
-  return apply(changes, changes.length === 1 ? t('Date changed') : t('{n, plural, one {# task moved} other {# tasks moved}}', { n: changes.length }))
+  return applyDates(changes, all, (n) => (n === 1 ? t('Date changed') : t('{n, plural, one {# task moved} other {# tasks moved}}', { n })))
 }
 
 /** Plan tasks for today, dropped on the sidebar's Today (drop-on-today): the rule of a day drop, one batch with Undo. */
-export async function todayDropUndoable(ids: readonly string[], today = logicalToday()): Promise<UndoableResult> {
-  const { tasks } = await readTicked(ids)
+export async function todayDropUndoable(ids: readonly string[], today = logicalToday()): Promise<UndoableResult & { refused?: true }> {
+  const { tasks, all } = await readTicked(ids)
   const changes = planDayDrop(tasks, today, today)
   if (!changes.length) return { entry: null, label: '' }
-  return apply(changes, changes.length === 1 ? t('Scheduled for today') : t('{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}', { n: changes.length }))
+  return applyDates(changes, all, (n) => (n === 1 ? t('Scheduled for today') : t('{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}', { n })))
 }
 
 /** Set a project's or a section's flow (project-flow-modes): one op, with Undo. */
@@ -434,6 +531,13 @@ export async function archiveProjectsUndoable(ids: readonly string[]): Promise<U
   return apply(changes, t('Archived {projects}', { projects: t('{n, plural, one {# project} other {# projects}}', { n: ids.length }) }))
 }
 
+/** Sort the projects under `parent` (null = the top level) by name, as one step with Undo (sort-projects-by-name). */
+export async function sortProjectsUndoable(parent: string | null, locale = currentLanguage()): Promise<UndoableResult> {
+  const changes = await planSortProjects(parent, locale)
+  if (changes.length === 0) return { entry: null, label: '' }
+  return apply(changes, t('Sorted by name'))
+}
+
 /** Put a project in maintenance or end it (project-review-cadence): one shared op, with Undo. */
 export async function projectStatusUndoable(projectId: string, status: 'active' | 'maintenance', label: string): Promise<UndoableResult> {
   await getDeviceId()
@@ -448,26 +552,36 @@ export async function projectStatusUndoable(projectId: string, status: 'active' 
  */
 export async function replanUndoable(proposal: ReplanProposal, opts: { today: string; choice: UnfitChoice; stored: ReadonlyMap<string, Task['due']>; zone?: string }): Promise<UndoableResult> {
   const ids = [...proposal.moves, ...(opts.choice === 'tomorrow' ? proposal.unfit : [])].map((m) => m.id)
-  const { tasks } = await readTicked(ids)
-  const { changes, skipped } = replanChanges(proposal, { ...opts, live: new Map(tasks.map((tk) => [tk.id, tk])), memberships: await membershipMap() })
-  const label = skipped > 0
+  const { tasks, all } = await readTicked(ids)
+  const planned = replanChanges(proposal, { ...opts, live: new Map(tasks.map((tk) => [tk.id, tk])), memberships: await membershipMap() })
+  const { skipped } = planned
+  const { changes, refused } = refusedSeries(planned.changes, all)
+  const moved = skipped > 0
     ? t('{moved} moved · {skipped} changed meanwhile', { moved: changes.length, skipped })
     : t('{n, plural, one {# task moved} other {# tasks moved}}', { n: changes.length })
+  const label = withNotMoved(moved, refused)
   return changes.length ? apply(changes, label) : { entry: null, label }
 }
 
-/** Set or clear the due of one task (the value is already in the task's own zone). */
-export async function dueUndoable(id: string, due: Task['due']): Promise<UndoableResult> {
-  return apply([{ entity: 'task', entityId: id, patch: { due } }], due ? t('Date changed') : t('Date removed'))
+/** Set or clear the due of one task (the value is already in the task's own zone); a series is never moved onto one of its records. */
+export async function dueUndoable(id: string, due: Task['due']): Promise<UndoableResult & { refused?: true }> {
+  const refused = await seriesDateRefusal(id, due)
+  if (refused) return { entry: null, label: refused, refused: true }
+  // A series' start and deadline move with its due, as when it moves on (#1971).
+  return apply([{ entity: 'task', entityId: id, patch: duePatch(await db.tasks.get(id), due) }], due ? t('Date changed') : t('Date removed'))
 }
 
 /** A new start that keeps the end: the due and the estimate in one change (the calendar block's upper edge, GitHub issue 355). */
-export async function rescheduleUndoable(id: string, due: NonNullable<Task['due']>, estimate: number): Promise<UndoableResult> {
+export async function rescheduleUndoable(id: string, due: NonNullable<Task['due']>, estimate: number): Promise<UndoableResult & { refused?: true }> {
+  const refused = await seriesDateRefusal(id, due)
+  if (refused) return { entry: null, label: refused, refused: true }
   return apply([{ entity: 'task', entityId: id, patch: { due, estimate_minutes: estimate } }], t('Rescheduled'))
 }
 
 /** A span moved or resized, or a task made a span (multi-day-tasks D4): start, due and the flag in one change. */
-export async function spanUndoable(id: string, patch: Pick<Partial<Task>, 'start' | 'due' | 'span'>): Promise<UndoableResult> {
+export async function spanUndoable(id: string, patch: Pick<Partial<Task>, 'start' | 'due' | 'span'>): Promise<UndoableResult & { refused?: true }> {
+  const refused = await seriesDateRefusal(id, patch.due)
+  if (refused) return { entry: null, label: refused, refused: true }
   return apply([{ entity: 'task', entityId: id, patch }], t('Rescheduled'))
 }
 
@@ -529,12 +643,14 @@ export async function eveningUndoable(id: string, evening: boolean): Promise<voi
  * A choice of the Do on segment's time of day row, or a typed date with a time
  * (when-picker D2, D4): the part or the time with what it clears, one batch with Undo.
  */
-export async function doOnUndoable(id: string, choice: DoOnChoice, zone?: string): Promise<UndoableResult> {
+export async function doOnUndoable(id: string, choice: DoOnChoice, zone?: string): Promise<UndoableResult & { refused?: true }> {
   const task = await db.tasks.get(id)
   const patch = task && doOnPatch(task, choice, zone)
   if (!patch) return { entry: null, label: '' }
+  const refused = await seriesDateRefusal(id, patch.due)
+  if (refused) return { entry: null, label: refused, refused: true }
   const label = 'part' in choice ? movedTo(choice.part) : t('Date changed')
-  return apply([{ entity: 'task', entityId: id, patch }], label)
+  return apply([{ entity: 'task', entityId: id, patch: patch.due ? { ...patch, ...duePatch(task, patch.due) } : patch }], label)
 }
 
 /** Set (or with null clear) the energy of the ticked tasks (task-energy D6): one batch, with Undo. */
@@ -596,7 +712,7 @@ export async function dropOnPanel(taskId: string, view: Pick<View, 'name' | 'que
   const task = tasks[0]
   if (!task) return { entry: null, label: '', taskId, matches: false, changed: false }
   const memberships = await membershipMap()
-  const changes = planRule(task, all, view.on_drop, { now, today, labels: ctx.names.labels, memberships, me: await currentUserId() })
+  const changes = planRule(task, all, view.on_drop, { now, today, labels: ctx.names.labels, memberships, me: await currentUserId(), keep: await keepsSubtasksNow() })
   const column = view.name
   if (changes.length === 0) {
     return { entry: null, label: t('{task} already matches {column}', { task: task.title || t('Untitled'), column }), taskId, matches: true, changed: false }

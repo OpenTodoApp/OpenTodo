@@ -214,7 +214,7 @@ func TestPasskeyCounterRegressionFlags(t *testing.T) {
 	// Authenticators that always report zero (synced passkeys) skip the check.
 	synced := testauth.New(t, webauthn.AlgEdDSA)
 	register(t, s, u, synced, "iCloud")
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		synced.Counter = 0xFFFFFFFF // Assert increments to 0
 		if _, err := login(t, s, synced); err != nil {
 			t.Fatalf("zero counter sign-in %d: %v", i, err)

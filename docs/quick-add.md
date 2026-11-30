@@ -9,7 +9,7 @@ order: 10
 ---
 # Quick add syntax
 
-Type one line in the quick-add box (press `q` in any task view) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
+Type one line in the quick-add box (press `q` in any task view, or click **Add task** at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
 
 ```
 Meeting with Sarah next Wed at 3pm #work @call p1 +30m
@@ -21,7 +21,7 @@ Everything runs in your browser. The parser needs no network, sends nothing anyw
 
 ## Preview chips
 
-As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you.
+As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices. A priority or project the line already sets has its words selected, and the label button always starts another label. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field, the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
 
 | To… | Do this |
 | --- | --- |
@@ -29,7 +29,7 @@ As you type, each thing OpenTodo recognises shows up as a chip under the input a
 | Never parse some text | Put it in double quotes: `Watch "Next Friday" tomorrow` → title *Watch Next Friday*, due tomorrow. The quotes are removed from the title. |
 | Turn parsing off on this device | Settings → Capture → Quick add → **Parse natural language**. Quick add then saves the line exactly as typed. |
 
-A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace only highlights a chip when that chip's text ends the line; otherwise Backspace deletes text as usual.
+A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace highlights a chip only when its text ends the line after a phrase, or after a space following a token or a link; otherwise it deletes a character.
 
 ## Long titles and notes
 
@@ -168,7 +168,7 @@ Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter Germ
 
 ## Views and defaults
 
-Quick add still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
+Quick add, and **Add task** in the sidebar, which opens it, still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
 
 ## Where new tasks go
 
@@ -204,6 +204,12 @@ into Today creates *Call Anna*, due tomorrow at 10:00, and *Send invoice*, due t
 All the tasks of one paste are saved together, offline too, and a note says *7 tasks added* with **Undo**, which removes them all in one step. In the Inbox, the note also counts the lines that went elsewhere because they set a date or a project. If one line cannot be saved (in an [encrypted account](e2ee.md), a title too long to encrypt), none of them is, and the question says why.
 
 A paste into a box that already holds text goes in as text: OpenTodo assumes you are in the middle of a line. Up to 100 lines are added at once; for a longer list the question says so and offers [Import](import-export.md) and **Paste as one line**. Pasting works the same in a section's add row, the command bar's Add mode, the phone's add sheet, the [share screen](capture.md) and a calendar day's add dialog. To paste several subtasks, see [Break a task into subtasks](notes-and-subtasks.md#break-a-task-into-subtasks).
+
+## Paste a file
+
+Paste a screenshot or a file while you type a task, and it waits under the line with its name and a remove button (**×**). Adding the task saves it with the file [attached](attachments.md), in one step that **Undo** takes back. Nothing goes into the title; text and [links](#tokens-any-language) paste as before. Several pastes add several files; a [pasted list](#paste-a-list) gives them to its first task.
+
+The [usual limits](attachments.md#limits) apply: a file over the server's size limit or your storage is not taken, and the line says why. Offline, the task and its file appear at once and the file uploads after the next sync. This works in every quick add except the [share screen](capture.md), which lists shared files itself.
 
 ## Voice
 

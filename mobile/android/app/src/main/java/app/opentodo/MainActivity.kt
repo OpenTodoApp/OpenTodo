@@ -12,6 +12,8 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -54,6 +56,8 @@ import java.util.concurrent.Executors
 /** The app: the configured server in a full-screen web view, with the bridge on that origin only. */
 class MainActivity : AppCompatActivity(), Bridge.Host {
     private lateinit var web: WebView
+    /** The web view's text zoom before any page applied the font scale itself (text-size D3). */
+    private var systemTextZoom = 100
     private lateinit var errorView: View
     private lateinit var errorText: TextView
     private lateinit var siteBar: View
@@ -68,6 +72,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var offlineRetried = false
     @Volatile private var shellRefreshStarted = false
     private var mainFrameFailed = false
+    /** A page of the server that nothing answered yet opens from the copy or the error screen (android-unreachable-server). */
+    private val answer = AnswerWatch()
+    private val mainThread = Handler(Looper.getMainLooper())
+    /** The page whose failure the error screen shows: Try again opens it. */
+    private var retryUrl: String? = null
     private var pendingShare: Intent? = null
     private var pendingFilesScript: String? = null
     /** Single sign-on running in the browser (app-sso-system-browser), and its redeem script for the next server page. */
@@ -75,17 +84,25 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var pendingRedeemScript: String? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var permissionDone: ((Boolean) -> Unit)? = null
+    /** android-urgent-alarms D4: an urgent-alarm settings page is open; on return the next one may follow. */
+    private var urgentAsking = false
     private val io = Executors.newSingleThreadExecutor()
     /** Files the app saves (shell-repairs D2): the bridge's chunks, the server's downloads, the save dialog. */
     private val saver = FileSaver(this)
     private val completionSound = CompletionSound()
     /** The launch screen stays until the page can be drawn (shell-first-paint); null once it went. */
-    private var hold: LaunchHold? = null
+    @Volatile private var hold: LaunchHold? = null
     /** The bars asked for while the launch screen is up: they come with the page. */
     private var heldBars: SystemBars? = null
 
     private val setup = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == RESULT_OK) { holdLaunchScreen(firstFrame = false); start() } else finish()
+        if (r.resultCode == RESULT_OK) {
+            // The launch intent is replayed once the server is set; Change server is done by then
+            // (it led here, or there was no server to change), so it must not ask again.
+            if (intent?.action == ACTION_CHANGE_SERVER) intent = Intent(this, MainActivity::class.java)
+            holdLaunchScreen(firstFrame = false)
+            start()
+        } else finish()
     }
     private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
@@ -132,10 +149,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         errorText = findViewById(R.id.error_text)
         findViewById<Button>(R.id.retry).setOnClickListener {
             errorView.visibility = View.GONE
+            // The launch screen again while the server is asked, so its answer or the copy follows it.
+            holdLaunchScreen(firstFrame = false)
             offlineRetried = false
             serveOffline = false
-            web.url?.let { flow?.started(it) }
-            web.reload()
+            val base = origin
+            val failed = retryUrl
+            retryUrl = null
+            if (base != null) load(ShellCache.retryUrl(failed, web.url, base)) else web.reload()
         }
         findViewById<Button>(R.id.sign_in).setOnClickListener { errorView.visibility = View.GONE; backToServer() }
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
@@ -189,6 +210,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onResume() {
         super.onResume()
         Focus.foreground = true
+        // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
+        if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
     }
 
     override fun onPause() {
@@ -202,6 +225,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onDestroy() {
         webMic?.let { try { it.deny() } catch (e: IllegalStateException) { /* already answered */ } }
         webMic = null
+        mainThread.removeCallbacksAndMessages(null)
         io.shutdown()
         saver.close()
         if (::web.isInitialized) web.destroy()
@@ -244,7 +268,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The launch screen never outlasts its hold, whatever the page does. */
     private fun revealWhenDue(h: LaunchHold) {
         findViewById<View>(R.id.root).postDelayed({
-            if (hold === h && !h.holds(SystemClock.uptimeMillis())) reveal()
+            if (hold === h && !h.holds(SystemClock.uptimeMillis())) {
+                // The cap is also the deadline of a page the server never answered: the copy or
+                // the error screen follows the launch screen, never an empty web view.
+                val waiting = answer.waiting()
+                if (waiting != null) unanswered(web, waiting) else reveal()
+            }
         }, h.remaining(SystemClock.uptimeMillis()))
     }
 
@@ -288,16 +317,22 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 // it off; the on-screen +/- buttons stay hidden.
                 builtInZoomControls = true
                 displayZoomControls = false
+                // text-size D3: the web view's own text zoom (the system font scale) stays until
+                // the page says it applies the scale itself (textScaleApplied), so an older
+                // server's web app keeps the system text size.
+                systemTextZoom = textZoom
                 userAgentString = "$userAgentString OpenTodoAndroid/${BuildConfig.VERSION_NAME}"
             }
             web.webViewClient = Client()
             web.webChromeClient = Chrome()
             // A download: a file of the server is fetched and saved; another site's is a foreign link.
             web.setDownloadListener { url, userAgent, disposition, mimeType, _ ->
+                answer.answered()
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             Bridge(this, server, this).install(web)
             HiddenRun.schedulePeriodic(this)
+            QuickAddNotification.restore(this)
         }
         if (!replay) return
         val share = pendingShare
@@ -437,6 +472,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             val url = request.url
             // The main frame stays on the server, and on another origin only inside a sign-in
             // flow (a login wall, single sign-on: SignInFlow); everything else opens outside.
+            // A redirect is the server's answer; its target is a request of its own.
+            if (request.isForMainFrame && request.isRedirect) answer.answered()
             val base = origin
             if (request.isForMainFrame && base != null && SystemSignIn.isStart(url.toString(), base)) {
                 beginSystemSignIn(url.toString(), base)
@@ -457,18 +494,23 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-            if (!serveOffline) return null
-            val store = shell ?: return null
-            if (SignInFlow.originOf(request.url.toString()) != origin) return null
-            val path = request.url.path ?: return null
-            return when (ShellCache.serve(request.method, path, store.paths())) {
-                ShellCache.Serve.PASS -> null
-                ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
-                ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
-            }
+            val url = request.url.toString()
+            if (SignInFlow.originOf(url) != origin) return null
+            // A file of the page means the server answered its document. Unlike the page becoming
+            // visible, it needs no drawing, which the cold start's pre-draw listener holds back.
+            if (!request.isForMainFrame) answer.answered()
+            val copy = fromCopy(request)
+            if (copy == null && request.isForMainFrame) watchAnswer(view, url)
+            return copy
+        }
+
+        override fun onPageCommitVisible(view: WebView, url: String?) {
+            answer.answered()
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            // Every page starts with the web view's own text zoom until it applies the scale (text-size D3).
+            view.settings.textZoom = Bridge.TextZoom.of(applied = false, system = systemTextZoom)
             mainFrameFailed = false
             errorView.visibility = View.GONE
             if (url == null) return
@@ -477,6 +519,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
+            answer.answered()
             // The page is in the document: the launch screen goes as soon as it can be drawn,
             // and soon after in any case. A failed first try is not a page; its retry or the
             // error screen follows.
@@ -509,6 +552,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (!request.isForMainFrame) return
+            answer.answered()
             mainFrameFailed = true
             val url = request.url?.toString() ?: return showError(getString(R.string.error_offline))
             val store = shell
@@ -527,11 +571,13 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 view.post { if (!isDestroyed) view.loadUrl(url) }
                 return
             }
+            retryUrl = url
             showError(getString(R.string.error_offline))
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
             // Never bypassed: an untrusted certificate is the operator's to fix (native-shells D3).
+            answer.answered()
             handler.cancel()
             showError(getString(R.string.error_untrusted))
         }
@@ -554,6 +600,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         val params = web.layoutParams
         parent.removeView(web)
         web.destroy()
+        // The dead view's page is no longer asked for.
+        answer.answered()
         web = WebView(this).apply { layoutParams = params }
         parent.addView(web, index)
         // A new web view: re-run the one-time setup (settings, clients, the bridge), then the page
@@ -655,6 +703,56 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         flow?.end()
         siteBar.visibility = View.GONE
         load("$base/")
+    }
+
+    /** The copy's answer to a request of the server while the copy is served, or null for the network. */
+    private fun fromCopy(request: WebResourceRequest): WebResourceResponse? {
+        if (!serveOffline) return null
+        val store = shell ?: return null
+        val path = request.url.path ?: return null
+        return when (ShellCache.serve(request.method, path, store.paths())) {
+            ShellCache.Serve.PASS -> null
+            ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
+            ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
+        }
+    }
+
+    /**
+     * android-unreachable-server: a page of the server went to the network (called off the main
+     * thread). Only while the launch screen holds: a home address seen from another network may
+     * never answer, and the system gives up only after minutes. With a copy the app opens from it
+     * after [ShellCache.COPY_DEADLINE_MS]; the launch screen's cap is the deadline in any case.
+     */
+    private fun watchAnswer(view: WebView, url: String) {
+        val t = answer.asked(url, holding = hold != null) ?: return
+        if (shell?.hasShell() != true) return
+        mainThread.postDelayed({ if (hold != null && answer.due(t)) unanswered(view, url) }, ShellCache.COPY_DEADLINE_MS)
+    }
+
+    private fun unanswered(view: WebView, url: String) {
+        if (isDestroyed || view !== web) return
+        answer.answered()
+        // Before the stop: the stopped load's own callbacks must not end the launch screen.
+        mainFrameFailed = true
+        view.stopLoading()
+        val store = shell
+        val base = origin
+        when (ShellCache.whenUnanswered(hasCopy = store?.hasShell() == true, servingCopy = serveOffline)) {
+            ShellCache.Unanswered.OPEN_COPY -> {
+                offlineRetried = true
+                serveOffline = true
+                // The same hold, so the pre-draw listener of a cold start keeps holding the first frame.
+                hold?.let { h ->
+                    h.extend(SystemClock.uptimeMillis())
+                    revealWhenDue(h)
+                }
+                view.loadUrl(if (store != null && base != null) ShellCache.copyUrl(url, base, store.paths()) else url)
+            }
+            ShellCache.Unanswered.SHOW_ERROR -> {
+                retryUrl = url
+                showError(getString(R.string.error_offline))
+            }
+        }
     }
 
     /** A saved copy of one file. A document (the app shell) also gets the page's content security policy. */
@@ -760,13 +858,36 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** The system's "Alarms & reminders" page for the app; a device without it gets the app's own settings page. */
     override fun openAlarmSettings() {
-        if (Build.VERSION.SDK_INT < 31) return
+        openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, 31) // inexact alarms stay when neither page opens
+    }
+
+    /** The system page [action] for this app (from API [minSdk]), else the app's own settings page; whether one opened. */
+    private fun openSettings(action: String, minSdk: Int): Boolean {
+        if (Build.VERSION.SDK_INT < minSdk) return false
         val app = Uri.parse("package:$packageName")
-        try {
-            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app))
-        } catch (e: ActivityNotFoundException) {
-            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)) } catch (e2: ActivityNotFoundException) { /* inexact alarms stay */ }
+        for (intent in listOf(Intent(action, app), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))) {
+            try { startActivity(intent); return true } catch (e: ActivityNotFoundException) { /* the next one */ }
         }
+        return false
+    }
+
+    /**
+     * android-urgent-alarms D4: creates the Urgent reminders channel (so its Do Not Disturb
+     * override can be set before the first alarm) and opens the page for what urgent reminders
+     * still lack, at most once per device each, and the next one when the user comes back (onResume).
+     */
+    override fun allowUrgentAlarms() {
+        Notifier.ensureUrgentChannel(this)
+        val prefs = Prefs(this)
+        val fullScreen = Build.VERSION.SDK_INT < 34 || getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
+        val page = UrgentAlarms.nextAsk(Build.VERSION.SDK_INT, Scheduler.canExact(this), fullScreen,
+            prefs.urgentAsked(UrgentAlarms.EXACT), prefs.urgentAsked(UrgentAlarms.FULL_SCREEN)) ?: return
+        val opened = if (page == UrgentAlarms.EXACT) openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, 31)
+            else openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, 34)
+        // Only a page that opened counts as asked, and only then may the next one follow on return.
+        if (!opened) return
+        prefs.markUrgentAsked(page)
+        urgentAsking = true
     }
 
     private fun prompt(cipher: javax.crypto.Cipher, title: Int, done: (javax.crypto.Cipher?) -> Unit) {
@@ -830,6 +951,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
      */
     override fun painted() {
         if (!mainFrameFailed) reveal()
+    }
+
+    /** text-size D3: the page scales its root by the system font scale, so the web view must not enlarge text again. */
+    override fun textScaleApplied() {
+        web.settings.textZoom = Bridge.TextZoom.of(applied = true, system = systemTextZoom)
     }
 
     /** One link screen at a time; a device where nothing answers the link has no distributor to ask. */

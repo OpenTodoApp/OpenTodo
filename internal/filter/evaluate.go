@@ -102,6 +102,19 @@ type Context struct {
 	// Me is the viewer. Members name the people `assigned:` can match.
 	Me      string
 	Members []Member
+	// FieldPlace says which workspace's fields apply to a project
+	// (workspace-fields D2; internal/sync FieldPlace is one); without it a
+	// workspace field applies nowhere.
+	FieldPlace FieldPlace
+}
+
+// FieldPlace is what a field term reads to apply workspace fields: the
+// workspace whose fields apply to a project ("" for none), the default
+// workspace and whether the viewer owns a workspace.
+type FieldPlace interface {
+	Project(id string) string
+	Default() string
+	Owns(workspaceID string) bool
 }
 
 // tracked is the map a tracked term reads.
@@ -194,12 +207,7 @@ func never(Row) bool { return false }
 func MentionsState(n *Node) bool {
 	switch n.Kind {
 	case KindOr, KindAnd:
-		for _, x := range n.Items {
-			if MentionsState(x) {
-				return true
-			}
-		}
-		return false
+		return slices.ContainsFunc(n.Items, MentionsState)
 	case KindNot:
 		return MentionsState(n.Item)
 	case KindKeyword:
@@ -237,10 +245,8 @@ type compiler struct {
 }
 
 func (k *compiler) warn(msg string) {
-	for _, w := range k.warnings {
-		if w == msg {
-			return
-		}
+	if slices.Contains(k.warnings, msg) {
+		return
 	}
 	k.warnings = append(k.warnings, msg)
 }
@@ -331,21 +337,21 @@ func (k *compiler) build(n *Node) (Pred, error) {
 		}
 		return func(t Row) bool { return !p(t) }, nil
 	case KindLabel:
-		ids := k.labels[nameKey(n.Name)]
+		ids := idsNamed(k.labels, n.Name)
 		if ids == nil {
 			k.warn(`No label named "` + n.Name + `"`)
 			return never, nil
 		}
 		return func(t Row) bool { return anyIn(listOf(t["labels"]), ids) }, nil
 	case KindSection:
-		ids := k.sections[nameKey(n.Name)]
+		ids := idsNamed(k.sections, n.Name)
 		if ids == nil {
 			k.warn(`No section named "` + n.Name + `"`)
 			return never, nil
 		}
 		return func(t Row) bool { return k.inSection(t) && slices.Contains(ids, str(t, "section_id")) }, nil
 	case KindProject:
-		ids := k.projects[nameKey(n.Name)]
+		ids := idsNamed(k.projects, n.Name)
 		if ids == nil {
 			k.warn(`No project named "` + n.Name + `"`)
 			return never, nil
@@ -433,10 +439,8 @@ func listOf(raw json.RawMessage) []string {
 
 func anyIn(list, ids []string) bool {
 	for _, a := range list {
-		for _, b := range ids {
-			if a == b {
-				return true
-			}
+		if slices.Contains(ids, a) {
+			return true
 		}
 	}
 	return false
@@ -534,9 +538,21 @@ func (k *compiler) datePred(n *Node) Pred {
 }
 
 // applies reports whether a field definition applies to the task's project:
-// its own project and the sub-projects (inherited-custom-fields).
+// its own project and the sub-projects (inherited-custom-fields), or, for a
+// workspace field, every project of the workspace (workspace-fields D2).
 func (k *compiler) applies(t Row, def Row) bool {
 	pid, want := str(t, "project_id"), str(def, "project_id")
+	if want == "" {
+		place := k.c.FieldPlace
+		if place == nil || pid == "" {
+			return false
+		}
+		ws := str(def, "workspace_id")
+		if ws == "" {
+			ws = place.Default()
+		}
+		return place.Owns(ws) && place.Project(pid) == ws
+	}
 	for i := 0; pid != "" && i < 64; i++ {
 		if pid == want {
 			return true

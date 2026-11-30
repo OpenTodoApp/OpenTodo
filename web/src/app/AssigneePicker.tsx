@@ -8,7 +8,6 @@ import { Combobox, ComboboxPanel } from '../ui'
 import { Icon } from '../ui'
 import { t, useLanguageVersion } from '../lib/i18n'
 
-export { initials } from '../ui'
 
 /**
  * Compact assignee chip (task rows in shared projects); the avatar colour follows the

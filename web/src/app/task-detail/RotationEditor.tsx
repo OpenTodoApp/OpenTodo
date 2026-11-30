@@ -22,13 +22,21 @@ export default function RotationEditor({ task, userId, onBack }: { task: Task; u
   const m = task.project_id ? memberships.get(task.project_id) : undefined
   const stored = useMemo(() => task.rotation ?? [], [task.rotation])
   // The list as last written here, so quick changes build on each other before the
-  // live row catches up; a change from elsewhere replaces it.
+  // live row catches up; a change from elsewhere replaces it. One of this editor's own
+  // writes coming back while a later one is still on its way leaves the list alone, so
+  // an older row never undoes the newer change.
   const storedKey = stored.join('\n')
   const [seen, setSeen] = useState(storedKey)
   const [local, setLocal] = useState<string[]>(stored)
+  const [pending, setPending] = useState<string[]>([])
   if (seen !== storedKey) {
     setSeen(storedKey)
-    setLocal(stored)
+    const own = pending.indexOf(storedKey)
+    if (own >= 0) setPending(pending.slice(own + 1))
+    else {
+      setPending([])
+      setLocal(stored)
+    }
   }
   // While a handle is dragged, the order shown before it is written.
   const [draft, setDraft] = useState<string[] | null>(null)
@@ -53,6 +61,7 @@ export default function RotationEditor({ task, userId, onBack }: { task: Task; u
 
   const save = (next: string[]) => {
     setLocal(next)
+    setPending((p) => [...p, next.join('\n')])
     act(updateTask(task.id, { rotation: next }))
   }
   const move = (id: string, delta: number) => {
@@ -112,10 +121,10 @@ export default function RotationEditor({ task, userId, onBack }: { task: Task; u
                 <MoveHandle data-rotation-handle data-drag-id="rotation-member" label={t('Move {name} (Alt+Up or Alt+Down)', { name })}
                   first={i === 0} last={i === list.length - 1} onMove={(delta) => move(id, delta)}
                   onKeyDown={(e) => onKey(e, id)} onPointerDown={(e) => onDown(e, id)} />
-                <span className="w-4 shrink-0 text-right text-meta text-faint tabular-nums" aria-hidden="true">{i + 1}</span>
+                <span className="w-4 shrink-0 text-end text-meta text-faint tabular-nums" aria-hidden="true">{i + 1}</span>
                 <PersonAvatar id={id} name={name} size="xs" />
                 <span className={`min-w-0 flex-1 truncate text-body ${gone ? 'italic text-faint' : 'text-default'} ${now ? 'font-semibold' : ''}`}>
-                  {name}{now && <span className="ml-1.5 text-meta font-normal text-muted">{t('(now)')}</span>}
+                  {name}{now && <span className="ms-1.5 text-meta font-normal text-muted">{t('(now)')}</span>}
                 </span>
                 <IconButton icon="x" size="sm" label={t('Remove {name}', { name })} onClick={() => save(list.filter((x) => x !== id))} />
               </li>

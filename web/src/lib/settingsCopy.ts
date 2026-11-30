@@ -197,6 +197,7 @@ export const SETTINGS_COPY = {
       mode: { label: msg('Mode'), description: msg("System follows your device's light or dark setting.") },
       themes: { label: msg('Theme') },
       theme: { label: msg('Accent') },
+      textSize: { label: msg('Text size') },
       density: { label: msg('Density'), description: msg('Compact tightens rows, headers and the sidebar; touch targets stay full size.') },
       rows: { label: msg('Task rows'), description: msg('Detailed adds the parent task and a line of dates, priority and labels.') },
       titles: { label: msg('Show full task titles'), description: msg('Long titles wrap in lists, boards and Today instead of ending with an ellipsis.') },
@@ -227,6 +228,8 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/appearance',
     rows: {
       open: { label: msg('Open tasks'), description: msg('The side panel needs a window at least 1024 px wide; phones open the page.') },
+      // click-default D1: the synced user_prefs.row_click, or the server's default.
+      click: { label: msg('Click a task to') },
     },
   },
 
@@ -437,6 +440,15 @@ export const SETTINGS_COPY = {
       parse: { label: msg('Parse natural language'), description: msg('Dates and times, {project}, {label}, {p1}–{p4} and {estimate}; "quotes" keep text as is.') },
     },
   },
+  // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
+  'quick-add-notification': {
+    title: msg('Quick add notification'),
+    icon: 'bell',
+    description: msg('Add a task from the notification shade, in any app.'),
+    learnMore: 'android-app',
+    rows: { phone: { label: msg('On this phone') } },
+    notices: { denied: msg('Android refused notifications for OpenTodo. Allow them in Android\'s settings.') },
+  },
   // Default reminders (default-reminders D8): the synced user_prefs.reminder_default_*.
   'default-reminders': {
     title: msg('Default reminders'),
@@ -589,6 +601,15 @@ export const SETTINGS_COPY = {
     description: msg('Maps and address search from the provider below, always through this server.'),
     learnMore: 'locations',
   },
+  // click-default D2: what a click on a task does for accounts that have not chosen.
+  'task-lists-server': {
+    title: msg('Task lists'),
+    icon: 'list-checks',
+    learnMore: 'settings/server',
+    rows: {
+      click: { label: msg('Click a task to') },
+    },
+  },
   // Automation rules (automation-rules D9): the owner's switch for every account.
   'speech-server': {
     title: msg('Speech to text'),
@@ -638,6 +659,15 @@ export const SETTINGS_COPY = {
       enabled: { label: msg('Daily notes') },
       project: { label: msg('Project'), description: msg('Where new daily notes go. Earlier ones stay where they are.') },
       template: { label: msg('Template') },
+    },
+  },
+  // keep-open-subtasks D1: what completing a parent does to its open subtasks.
+  tasks: {
+    title: msg('Tasks'),
+    icon: 'list-checks',
+    learnMore: 'settings/tasks',
+    rows: {
+      completeSubtasks: { label: msg('Complete subtasks with parent') },
     },
   },
   'maps-user': {
@@ -787,6 +817,10 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/data',
     rows: {
       export: { label: msg('Export'), description: msg('Everything you can see as one JSON file, including the Trash.') },
+      readable: {
+        label: msg('Readable copy'),
+        description: { encrypted: msg('Decrypted on this device, for reading or a spreadsheet.'), plain: msg('Your tasks and notes for a spreadsheet.') },
+      },
       attachments: {
         label: msg('Attachments'),
         description: { on: msg('Files may be up to {bytes} each.'), off: msg('Adding files is turned off on this server.') },

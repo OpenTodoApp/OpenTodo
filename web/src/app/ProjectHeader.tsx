@@ -1,11 +1,10 @@
-import { Button, Icon, PageHeader, ProgressRing, ReadAs, Tooltip } from '../ui'
+import { Button, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, type ActionGroup } from '../ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
 import { useOnline } from '../lib/online'
 import { canEditTasks, canManageMembers } from '../lib/sharing'
 import type { Project } from '../lib/types'
-import { ActionMenu, type ActionGroup } from './menus/ActionMenu'
 import { useProjectMenu } from './menus/useProjectMenu'
 import { renameProject } from './menus/projectAppearance'
 import { ProjectMark } from './Sidebar'
@@ -20,6 +19,7 @@ import { useProjectViewMode, useShowCompletedPref } from '../lib/liveData'
 import { saveShowCompleted } from '../lib/sections'
 import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
+import { composing } from '../lib/composeKey'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -109,9 +109,9 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
 
   const title = currentNameEdit ? (
     <input className="ui-input max-w-xs text-h1 font-semibold" autoFocus value={currentNameEdit.value} onChange={(e) => setNameEdit({ projectId: project.id, value: e.target.value })} aria-label={t('Project name')}
-      onBlur={() => void save()} onKeyDown={(e) => { if (e.key === 'Enter') void save(); if (e.key === 'Escape') setNameEdit(null) }} />
+      onBlur={() => void save()} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') void save(); if (e.key === 'Escape') setNameEdit(null) }} />
   ) : editable ? (
-    <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-left hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
+    <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
   ) : <span className="user-text min-w-0 truncate" data-project-name>{project.name}</span>
 
   // The list page waits for the membership (audit M12), so this row has its final content at first paint.
@@ -156,7 +156,8 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
   const phoneMeta = [
     percent === null ? '' : t('{n}% done', { n: percent }),
-    membership ? `${membership.members.length} · ${roleName(role)}` : '',
+    // The count by name; the person's own role matters only as Read-only (phone-ease D7).
+    membership ? t('{n, plural, one {# member} other {# members}}', { n: membership.members.length }) : '',
     role === 'viewer' ? t('Read-only') : '',
     inMaintenance(project) ? t('In maintenance') : '',
     online && managesLinks && publicLinks > 0 ? t('Public') : '',

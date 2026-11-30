@@ -23,25 +23,28 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
-| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (25 of 40) |
+| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
-| `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (14 of 28) |
-| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | Planned |
+| `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (15 of 29) |
+| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (2 of 22) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
 | `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | In progress (5 of 15) |
 | `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
-| `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (12 of 14) |
+| `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (13 of 15) |
 | `android-home-network-notice` | The Android app says when the server address only works at home | In progress (2 of 3) |
 | `android-reveal-on-paint` | The Android app shows the web app at its first drawn frame, as the iPhone app does | In progress (3 of 4) |
 | `android-unicode-address` | A server address typed in Unicode works in the Android app; both apps share one set of address cases | In progress (3 of 4) |
+| `android-urgent-alarms` | Urgent reminders ring as full-screen alarms in the Android app; built, the device run is open | In progress (10 of 11) |
+| `android-quick-add-notification` | A quick-add notification in the Android app: add a task from the notification shade in any app | In progress (7 of 8) |
 | `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | In progress (4 of 5) |
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; "Click a task to" goes | In progress (12 of 14) |
+| `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
 | `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | In progress (3 of 4) |
 | `formatting-row-pressed` | The formatting row shows which formatting is on | In progress (3 of 4) |
@@ -58,6 +61,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `routines-shared-notify` | A "members" recipient for Notify me in shared routines, mutable per routine | Planned |
 | `telegram-channel` | Telegram as a notification channel (postponed by the owner on 2026-11-10) | Planned |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | Planned |
+| `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
 
 ## 0.17 "Calm constraints"
 
@@ -118,12 +122,15 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
+| `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
+| `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
 | `caldav-push` | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | Shipped in 1.6 |
 | `drag-ticked-together` | Drag several ticked tasks within a list to reorder or nest them in one move, with one Undo | Shipped in 1.6 |
 | `quarter-view-and-plan-spans` | A Quarter view in the Calendar (three months at a glance, `g q`), and 3-day and custom Plan spans | Shipped in 1.6 |
 | `spans-stay-in-sections` | A multi-day task stays in its section with its dates instead of folding into Later before its first day | Shipped in 1.6 |
 | `notes-page-own-notes` | The Notes page lists your notes and project notes; task descriptions are one `kind:task` chip away | Shipped in 1.6 |
 | `calsync-repeat-marker` | Repeating tasks show 🔁 before their title in a synced calendar; the marker never comes back as a rename | Shipped in 1.6 |
+| `calendar-event-edits` | Move, resize, rename and delete the events of a connected calendar in Day and Week, off until turned on per connection; assistants may move and rename them with a second switch, with Undo | Shipped in 1.8 |
 | `cli-subtasks` | Subtasks in `ot`: `--parent` on `add`, `edit` and `list`, `--subtasks` cascades on `done`, `rm` and `edit`, and the tree in `list` and `task show` | Shipped in 1.6 |
 | `repeat-field-language` | A task's Repeat field reads repeat phrases in the languages quick add reads, and stores the English rule | Shipped in 1.6 |
 | `repeat-rule-words` | A repeat rule is shown in the interface language wherever the app shows one; the Repeat field still takes English | Shipped in 1.6 |
@@ -150,6 +157,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `chore-rotation` | Recurring tasks that rotate between members of a group | Shipped in 0.21 |
 | `more-languages` | Dutch, quick add in Dutch, and a kit for community languages | Shipped in 1.5 |
 | `simplified-chinese` | Simplified Chinese (简体中文) | Shipped in 0.23 |
+| `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
+| `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
 
 ## 1.0 "Trust"
@@ -197,7 +206,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `notes-bulk-actions` | Select several notes to move, label, pin, trash or turn into tasks at once | Shipped in 1.5 |
 | `note-markdown-source` | Edit a note's Markdown source as plain text | Shipped in 1.5 |
 | `note-outline` | An outline of a long note's headings | Shipped in 1.5 |
-| `note-templates` | Start a note from a template, with built-in ones and a routine step | Shipped in 1.5 |
+| `note-templates` | Start a note from a template, with built-in ones and a routine step | Shipped in 1.10 |
 | `daily-notes` | One note per day, opened from Today, that routines can add to | Shipped in 1.5 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
@@ -245,6 +254,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habit-notes` | The habit's note, a note on each check-in, habits in `[[` links, Make habits from a note, habits in the weekly review | Shipped in 1.5 |
 | `habits-assistant` | Habit numbers on the server, `list_habits`, `get_habit` and `log_habit`, a habits route and `ot habits`, Start a habit and How are my habits?, check-ins from capture, routine steps | Shipped in 1.5 |
 | `habit-targets` | Times per week or month, and daily amounts that add up exactly across devices | Shipped in 1.5 |
+| `habits-complete` | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | Shipped in 1.10 |
+| `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
 
 ## Shells that feel native
 
@@ -275,6 +286,11 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `touch-sidebar-names` | On touch a sidebar row's name has the room; its menu opens on a hold | Shipped in 1.6 |
 | `reminder-card-compact` | The in-app reminder as one compact card on touch: Snooze and Dismiss on one row | Shipped in 1.6 |
 | `phone-fab-scroll-room` | The calendar's Day and Week reach the tab bar; no empty room under pages without the add button | Shipped in 1.6 |
+| `phone-ui-trial` | A trial of screens made only for a phone, behind a switch on the device: Today and the task page, a date sheet, and a place and rules for the phone screens that follow | In progress (20 of 23) |
+| `phone-lists` | Every task list in the phone screens, with all a list does: its menu, selection, reordering, subtasks and each list's own parts | In progress (15 of 19) |
+| `phone-all-screens` | The phone header and the phone task row on every screen of the app, so the phone screens are one interface | In progress (10 of 11) |
+| `phone-ui-default` | The phone screens are what a phone shows by default; the switch stays as the way back on a device | In progress (7 of 8) |
+| `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | In progress (11 of 12) |
 | `shell-push` | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | Shipped in 1.5 |
 
 <!-- roadmap:end -->

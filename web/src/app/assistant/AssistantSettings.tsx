@@ -3,7 +3,6 @@ import { RoutinesDisclosure } from './RoutinesDisclosure'
 import { MemorySettings } from './MemorySettings'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { keysOf } from '../../lib/shortcuts'
-import { Kbd } from '../shortcuts/Kbd'
 import { api } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { testRequestError } from './testRequestError'
@@ -15,7 +14,7 @@ import {
   type AssistantTestDraft, type AssistantTestResult, type AssistantUsage, type MyAssistantInput, type MyAssistantTestDraft, type ProviderName,
 } from '../../lib/assistantTypes'
 import { useOnline } from '../../lib/online'
-import { Button, Dialog, StatusIndicator, toneForHue } from '../../ui'
+import { Button, Dialog, StatusIndicator, toneForHue, Kbd } from '../../ui'
 import { Badge } from '../../ui'
 import { Field, Input, Select } from '../../ui'
 import { ConfirmDialog } from '../../ui'
@@ -27,6 +26,7 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { EncryptionOffHint } from './AssistantPanel'
 import { deviceDraftFrom, deviceInputFrom, DeviceUserRows, OwnerDeviceGroup, type OwnerDeviceDraft } from './AssistantDevice'
 import { t, msg, translatedMap } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../../lib/settingsCopy'
 
 const LABEL = translatedMap<ProviderName>({ anthropic: 'Anthropic (Claude)', openai: 'OpenAI', gemini: 'Google Gemini', compatible: msg('Compatible endpoint (Ollama, LM Studio, OpenRouter, …)') })
@@ -228,7 +228,7 @@ export function OwnerAssistantSettings(p: OwnerViewProps & { onCancel?: () => vo
       <Checkbox checked={d.allow_member_keys} disabled={off} onChange={(e) => set({ allow_member_keys: e.target.checked })} label={t('Let members bring their own key')}
         description={t('Each person may then choose Anthropic, OpenAI or Google Gemini with their own key and model for their turns, instead of yours. The compatible endpoint is never offered to members, so no one but you decides which other host the server connects to.')} />
       {d.allow_member_keys && (
-        <div className="pl-6">
+        <div className="ps-6">
           <Checkbox checked={d.cap_member_keys} disabled={off} onChange={(e) => set({ cap_member_keys: e.target.checked })} label={t('Count members’ own keys toward the monthly limit')}
             description={t('Off by default: a person who pays with their own key is not held to your limit. One answer at a time per person still applies.')} />
         </div>
@@ -400,7 +400,7 @@ export function OwnProviderForm(p: UserViewProps & { status: AssistantStatus }) 
           { value: 'own', label: t('My own provider and key'), description: <>{t('Anthropic, OpenAI or Google Gemini, with an API key from your own account.')} {capNote}</> },
         ]} />
       {d.mode === 'own' && (
-        <div className="space-y-3 pl-6">
+        <div className="space-y-3 ps-6">
           <Field label={t('Provider')}>
             <Select className="min-w-0 max-w-full sm:max-w-sm" value={d.provider} disabled={off}
               onChange={(e) => {
@@ -510,7 +510,7 @@ export function UserAssistantSettings(p: UserViewProps) {
             <span className="block">{t.rich(s.source === 'own' ? 'Provider: <strong>{provider}</strong>{model}, with your own key.' : 'Provider: <strong>{provider}</strong>{model}.', { provider: s.provider_label, model: s.model ? ` (${s.model})` : '', strong: (chunks) => <strong>{chunks}</strong> })}</span>
             <span className="flex flex-wrap items-center gap-2 text-muted">
               <StatusIndicator tone={toneForHue(s.consented ? 'green' : 'slate')}>{s.consented ? t('Accepted') : t('Not accepted yet')}</StatusIndicator>
-              {s.consented ? t('You accepted what is sent.') : t('You have not accepted yet; the assistant asks before your first message.')}{' '}{t.rich('Open it with {keys}.', { keys: <Kbd k={keysOf('global.assistant')} /> })}
+              {s.consented ? t('You accepted what is sent.') : t('You have not accepted yet; the assistant asks before your first message.')}{' '}{t.rich('Open it with {keys}.', { keys: <Kbd hint k={keysOf('global.assistant')} /> })}
             </span>
           </span>
         )}
@@ -549,10 +549,9 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
   const [usage, setUsage] = useState<AssistantUsage | null>(null)
   const [autoApply, setAuto] = useState(false)
   const [suggest, setSuggest] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [userError, setUserError] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: message, onStart: () => setMsg(null) })
   const [tests, setTests] = useState<OwnerViewProps['tests']>({})
   const [testedWith, setTestedWith] = useState<NonNullable<OwnerViewProps['testedWith']>>({})
   const [cleared, setCleared] = useState(false)
@@ -573,7 +572,7 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
       setError(message(err))
       setStatus(await refreshAssistantStatus())
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     void load()
     void getAutoApply().then(setAuto)
@@ -582,21 +581,14 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
 
   const save = async () => {
     if (!draft) return
-    setBusy(true)
-    setError(null)
-    setMsg(null)
-    try {
+    await run(async () => {
       const s = await api.saveAssistantSettings(inputFrom(draft))
       setSettings(s)
       setDraft(draftFrom(s))
       setStatus(await refreshAssistantStatus())
       setMsg(t('Saved.'))
       setConfiguring(false)
-    } catch (err) {
-      setError(message(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   const test = async (p: ProviderName) => {
     if (!draft || !settings || !isOwnerSettings(settings)) return

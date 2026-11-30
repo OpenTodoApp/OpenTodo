@@ -11,11 +11,11 @@
 // than 40 rem (a tablet beside the sidebar, a list beside the docked task panel) keeps
 // its row as the phone bar does: Help joins the menu, the title gives way before the
 // actions wrap, and the lead line shows whole or not at all (tablet-header-room).
-import { useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { IconButton } from '../Button'
+import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
@@ -106,8 +106,12 @@ export interface PageHeaderProps {
 /** The title of a day page at the display step, of every other page at the header step (precision-shell D1). */
 const TITLE = { day: 'text-display text-strong', tool: 'text-h3 text-strong' } as const
 
-/** In a narrow header the title asks for 6 rem at most before the actions wrap under it, then takes the room up to its whole text (tablet-header-room D2). */
-const NARROW_TITLE = 'basis-24 grow-[999] max-w-max'
+/**
+ * A tool page's title asks for 6 rem at most before the actions wrap under it, then takes the
+ * room up to its whole text (tablet-header-room D2), so a long title (a subtask's path, GitHub
+ * issue 2134) is cut in its row instead of taking a row of its own at any width.
+ */
+const TOOL_TITLE = 'basis-24 grow-[999] max-w-max'
 
 /**
  * A tool page's lead line (tablet-header-room D3): it takes the room the title and the
@@ -128,14 +132,27 @@ function SidebarToggleButton() {
   return (
     <Tooltip label={label} shortcut={toggle.shortcut}>
       <button type="button" aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}
-        className={`ui-btn ui-btn--ghost ui-btn--sm touch-target -ml-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`}>
+        className={`ui-btn ui-btn--ghost ui-btn--sm touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`}>
         <Icon name={toggle.collapsed ? 'panel-left-open' : 'panel-left-close'} />
       </button>
     </Tooltip>
   )
 }
 
-export function PageHeader({ title, subtitle, meta, leading, actions, barActions = false, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
+/**
+ * What draws a page's header in place of this component (OpenSpec change phone-lists,
+ * design D3): the phone UI gives its own bar and large title, fed by the same props, so
+ * a page's title, lead line, actions and menus are built once for both.
+ */
+export const PageHeaderDrawContext = createContext<((props: PageHeaderProps) => ReactNode) | null>(null)
+
+export function PageHeader(props: PageHeaderProps) {
+  const draw = use(PageHeaderDrawContext)
+  // A header inside a page (level 2) is the page's own, whoever draws the page's header.
+  return draw && props.level !== 2 ? draw(props) : <OwnPageHeader {...props} />
+}
+
+function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
   const H = level === 1 ? 'h1' : 'h2'
   // The shell's phone bar shows this page's title and actions below 768 px (app-shell
   // "No desktop top bar"); the header's own row exists only above it, so the actions
@@ -149,7 +166,7 @@ export function PageHeader({ title, subtitle, meta, leading, actions, barActions
   // The header's own width decides how much its row holds (tablet-header-room D1).
   const [room, measuredNarrow] = useNarrow<HTMLElement>()
   const narrow = ownRow && measuredNarrow
-  const narrowTitle = narrow && !day ? ` ${NARROW_TITLE}` : ''
+  const toolTitle = day ? '' : ` ${TOOL_TITLE}`
   // The bar takes the title, Back, the overflow menu, the page menu and Help; the
   // page's own actions stay in the page as a wrapping row, so nothing is clipped at 360 px,
   // unless the page fitted them into the bar's two slots (phone-v2 D1).
@@ -161,21 +178,21 @@ export function PageHeader({ title, subtitle, meta, leading, actions, barActions
   // Everything went to the phone bar: no empty header row in the page.
   if (!ownRow && !phoneDay && (!actions || barActions) && !children) return null
   const backLink = back && (
-    <a href={back.href ?? '#'} className={`ui-btn ui-btn--ghost ui-btn--sm -ml-2${back.hideFrom === 'lg' ? ' lg:hidden' : ''}`} data-page-back
+    <LinkButton href={back.href ?? '#'} variant="ghost" size="sm" icon="arrow-left" className={`-ms-2 ${back.hideFrom === 'lg' ? 'lg:hidden' : ''}`} data-page-back
       onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); back.onClick() }}>
-      <Icon name="arrow-left" />{back.label}
-    </a>
+      {back.label}
+    </LinkButton>
   )
   const heading = typeof title === 'string'
-    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${narrowTitle}`} data-page-title="" />
-    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[day ? 'day' : 'tool']} outline-none${narrowTitle}`} data-page-title>{title}</H>
+    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />
+    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title>{title}</H>
   // The lead line: beside a day page's title at the prose step, beside a tool page's title at the metadata step;
   // there it takes the room that is left (basis 0), so a narrow head wraps its actions under the title, never sideways.
   // A lead holding a button (the calendar's "2 blocks behind · Re-plan") is never cut: it keeps its width and the tools wrap instead.
   const lead = (ownRow || phoneDay) && meta && (day ? <div className="min-w-0 text-prose text-muted" data-page-lead data-page-meta>{meta}</div> : <LeadLine>{meta}</LeadLine>)
   // At most the row's width: actions longer than a line (the calendar's range, view switch and
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
-  const toolsEnd = <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
+  const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
       className={`${sticky && !phoneDay ? 'sticky top-[var(--page-head-top,0px)] z-10 -mx-4 bg-canvas px-4 md:-mx-8 md:bg-surface md:px-8 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--page-head-top,0px)] before:bg-inherit' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-3 pb-3' : 'mb-2 border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? (day ? 'pt-2' : '') : '') : 'pt-5'}`}>

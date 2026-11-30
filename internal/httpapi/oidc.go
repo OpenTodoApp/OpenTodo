@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -85,6 +86,24 @@ func (s *Server) setStateCookie(w http.ResponseWriter, r *http.Request, value st
 	})
 }
 
+// securityPage is where Settings starts and finishes a provider link.
+const securityPage = "/settings/account/security"
+
+// settingsReturnPath matches the Settings pages a provider re-authentication
+// may return to (sso-reauth-resume): a path of the app's own Settings, with no
+// scheme, host, query or fragment, so the parameter cannot become an open redirect.
+var settingsReturnPath = regexp.MustCompile(`^/settings(/[a-z0-9][a-z0-9-]{0,39}){1,2}$`)
+
+// reauthReturn is the page a provider re-authentication goes back to: the
+// Settings page the re-authentication started on when it is valid, otherwise
+// the Security page.
+func reauthReturn(page string) string {
+	if settingsReturnPath.MatchString(page) {
+		return page
+	}
+	return securityPage
+}
+
 // redirectTo sends the browser to an app page with an optional query.
 func redirectTo(w http.ResponseWriter, r *http.Request, page string, q url.Values) {
 	if len(q) > 0 {
@@ -111,8 +130,7 @@ func (s *Server) oidcError(w http.ResponseWriter, r *http.Request, status int, c
 }
 
 func (s *Server) handleOIDCStart(w http.ResponseWriter, r *http.Request) {
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	c, ok := s.oidcConfig(w, r)
@@ -140,6 +158,10 @@ func (s *Server) handleOIDCStart(w http.ResponseWriter, r *http.Request) {
 	f := s.oidc.States().New(mode, userID, c.Issuer)
 	if app != nil {
 		f.AppChallenge, f.AppState, f.AppLink = app.challenge, app.state, app.link
+	} else if ret := r.URL.Query().Get("return"); mode == oidc.ModeLink && reauthReturn(ret) == ret {
+		// Settings names the page a re-authentication started on, so the
+		// action there resumes (sso-reauth-resume). Anything else is dropped.
+		f.Return = ret
 	}
 	s.setStateCookie(w, r, s.oidc.States().Encode(f), int(oidc.FlowTTL.Seconds()))
 	w.Header().Set("Cache-Control", "no-store")
@@ -148,8 +170,7 @@ func (s *Server) handleOIDCStart(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	c, ok := s.oidcConfig(w, r)
@@ -170,7 +191,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	page := "/"
 	if f.Mode == oidc.ModeLink {
-		page = "/settings/account/security"
+		page = securityPage
 	}
 	fail := func(code string) {
 		if f.AppChallenge != "" {
@@ -212,16 +233,19 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if f.Mode == oidc.ModeLink {
-		s.finishOIDCLink(w, r, c, f.UserID, identityOf(claims), claims.Picture)
+		s.finishOIDCLink(w, r, c, f.UserID, identityOf(claims, c), claims.Picture, f.Return)
 		return
 	}
-	s.finishOIDCLogin(w, r, c, identityOf(claims), raw, claims.Picture)
+	s.finishOIDCLogin(w, r, c, identityOf(claims, c), raw, claims.Picture)
 }
 
-// identityOf is the account-side view of verified claims.
-func identityOf(claims *oidc.Claims) auth.ExternalIdentity {
+// identityOf is the account-side view of verified claims. A token without any
+// email_verified claim is trusted for new accounts only when the owner switched
+// that on (sso-missing-email-verified).
+func identityOf(claims *oidc.Claims, c oidc.Config) auth.ExternalIdentity {
 	id := auth.ExternalIdentity{Issuer: claims.Issuer, Subject: claims.Subject, Email: claims.Email,
-		EmailVerified: bool(claims.EmailVerified), Name: claims.Name}
+		EmailVerified: claims.EmailVerified.Value, Name: claims.Name,
+		TrustMissingEmailVerified: c.TrustMissingEmailVerified && !claims.EmailVerified.Present}
 	if id.Name == "" {
 		id.Name = claims.PreferredUsername
 	}
@@ -329,8 +353,7 @@ func toApp(w http.ResponseWriter, r *http.Request, f *oidc.FlowState, q url.Valu
 // account signed in on that web view (and needs one), a sign-in flow signs in.
 // A session alone never turns a sign-in into a link.
 func (s *Server) handleOIDCAppSession(w http.ResponseWriter, r *http.Request) {
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	// A browser page of another site may not redeem a code: holding its own
@@ -372,19 +395,21 @@ func (s *Server) handleOIDCAppSession(w http.ResponseWriter, r *http.Request) {
 		// the app's redeem script could only take back to the start page.
 		r.Header.Set("Accept", "text/html")
 		// Without a session finishOIDCLink refuses: sign in again, then link.
-		s.finishOIDCLink(w, r, c, userID, identityOf(&h.Claims), h.Claims.Picture)
+		s.finishOIDCLink(w, r, c, userID, identityOf(&h.Claims, c), h.Claims.Picture, "")
 		return
 	}
-	s.finishOIDCLogin(w, r, c, identityOf(&h.Claims), h.IDToken, h.Claims.Picture)
+	s.finishOIDCLogin(w, r, c, identityOf(&h.Claims, c), h.IDToken, h.Claims.Picture)
 }
 
 // finishOIDCLink links the identity to the account that started the flow
-// (userID). The same account must still be signed in on this browser.
-func (s *Server) finishOIDCLink(w http.ResponseWriter, r *http.Request, c oidc.Config, userID string, id auth.ExternalIdentity, picture string) {
+// (userID). The same account must still be signed in on this browser. A
+// re-authentication goes back to ret, the Settings page it started on, when
+// that is a valid one; everything else goes back to the Security page.
+func (s *Server) finishOIDCLink(w http.ResponseWriter, r *http.Request, c oidc.Config, userID string, id auth.ExternalIdentity, picture, ret string) {
 	ctx := r.Context()
 	_, sess, _, err := s.authenticateSession(r)
 	if err != nil || sess == nil || sess.User.ID != userID {
-		s.oidcError(w, r, http.StatusBadRequest, "oidc_state_invalid", "sign in again before linking an account", "/settings/account/security")
+		s.oidcError(w, r, http.StatusBadRequest, "oidc_state_invalid", "sign in again before linking an account", securityPage)
 		return
 	}
 	// Adding a new way to sign in needs a recent proof of identity, like every
@@ -396,13 +421,13 @@ func (s *Server) finishOIDCLink(w http.ResponseWriter, r *http.Request, c oidc.C
 	} else {
 		already, err = s.auth.ConfirmLinkedIdentity(ctx, sess.User.ID, id)
 		if err == nil && !already {
-			s.oidcError(w, r, http.StatusForbidden, "reauth_required", "confirm your password or a code, then link the account again", "/settings/account/security")
+			s.oidcError(w, r, http.StatusForbidden, "reauth_required", "confirm your password or a code, then link the account again", securityPage)
 			return
 		}
 	}
 	switch {
 	case errors.Is(err, auth.ErrIdentityTaken):
-		s.oidcError(w, r, http.StatusConflict, "identity_taken", err.Error(), "/settings/account/security")
+		s.oidcError(w, r, http.StatusConflict, "identity_taken", err.Error(), securityPage)
 		return
 	case err != nil:
 		s.internal(w, err)
@@ -418,11 +443,11 @@ func (s *Server) finishOIDCLink(w http.ResponseWriter, r *http.Request, c oidc.C
 		}
 	}
 	s.syncProviderPicture(ctx, sess.User, c, picture)
-	v := url.Values{"linked": {"1"}}
 	if already {
-		v = url.Values{"reauthenticated": {"1"}}
+		redirectTo(w, r, reauthReturn(ret), url.Values{"reauthenticated": {"1"}})
+		return
 	}
-	redirectTo(w, r, "/settings/account/security", v)
+	redirectTo(w, r, securityPage, url.Values{"linked": {"1"}})
 }
 
 func truncateLog(s string) string { return textutil.Truncate(s, 100) }
@@ -446,20 +471,21 @@ func (s *Server) providerLogoutURL(r *http.Request, idToken string) string {
 
 func (s *Server) oidcSettingsJSON(r *http.Request, c oidc.Config) map[string]any {
 	return map[string]any{
-		"enabled":           c.Enabled(),
-		"issuer":            c.Issuer,
-		"clientId":          c.ClientID,
-		"clientSecret":      oidc.MaskSecret(c.ClientSecret),
-		"clientSecretSet":   c.ClientSecret != "",
-		"displayName":       c.DisplayName,
-		"scopes":            c.Scopes,
-		"allowProvision":    c.AllowProvision,
-		"ssoOnly":           c.SSOOnly,
-		"providerLogout":    c.ProviderLogout,
-		"syncPictures":      c.SyncPictures,
-		"redirectUri":       s.oidcRedirectURI(r),
-		"baseUrlConfigured": s.cfg.BaseURL != nil,
-		"managedBy":         c.ManagedBy,
+		"enabled":                   c.Enabled(),
+		"issuer":                    c.Issuer,
+		"clientId":                  c.ClientID,
+		"clientSecret":              oidc.MaskSecret(c.ClientSecret),
+		"clientSecretSet":           c.ClientSecret != "",
+		"displayName":               c.DisplayName,
+		"scopes":                    c.Scopes,
+		"allowProvision":            c.AllowProvision,
+		"ssoOnly":                   c.SSOOnly,
+		"providerLogout":            c.ProviderLogout,
+		"syncPictures":              c.SyncPictures,
+		"trustMissingEmailVerified": c.TrustMissingEmailVerified,
+		"redirectUri":               s.oidcRedirectURI(r),
+		"baseUrlConfigured":         s.cfg.BaseURL != nil,
+		"managedBy":                 c.ManagedBy,
 	}
 }
 
@@ -475,15 +501,16 @@ func (s *Server) handleGetOIDCSettings(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handlePutOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r.Context())
 	var in struct {
-		Issuer         *string `json:"issuer"`
-		ClientID       *string `json:"clientId"`
-		ClientSecret   *string `json:"clientSecret"`
-		DisplayName    *string `json:"displayName"`
-		Scopes         *string `json:"scopes"`
-		AllowProvision *bool   `json:"allowProvision"`
-		SSOOnly        *bool   `json:"ssoOnly"`
-		ProviderLogout *bool   `json:"providerLogout"`
-		SyncPictures   *bool   `json:"syncPictures"`
+		Issuer                    *string `json:"issuer"`
+		ClientID                  *string `json:"clientId"`
+		ClientSecret              *string `json:"clientSecret"`
+		DisplayName               *string `json:"displayName"`
+		Scopes                    *string `json:"scopes"`
+		AllowProvision            *bool   `json:"allowProvision"`
+		SSOOnly                   *bool   `json:"ssoOnly"`
+		ProviderLogout            *bool   `json:"providerLogout"`
+		SyncPictures              *bool   `json:"syncPictures"`
+		TrustMissingEmailVerified *bool   `json:"trustMissingEmailVerified"`
 	}
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
@@ -495,9 +522,8 @@ func (s *Server) handlePutOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	changes, err := s.oidc.Save(r.Context(), oidc.Update{Issuer: in.Issuer, ClientID: in.ClientID, ClientSecret: in.ClientSecret,
 		DisplayName: in.DisplayName, Scopes: in.Scopes, AllowProvision: in.AllowProvision, SSOOnly: in.SSOOnly, ProviderLogout: in.ProviderLogout,
-		SyncPictures: in.SyncPictures})
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+		SyncPictures: in.SyncPictures, TrustMissingEmailVerified: in.TrustMissingEmailVerified})
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}
@@ -528,8 +554,7 @@ func (s *Server) handleTestOIDC(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	m, err := s.oidc.Test(r.Context(), strings.TrimSpace(in.Issuer))
-	var cfgErr *oidc.ErrInvalidConfig
-	if errors.As(err, &cfgErr) {
+	if cfgErr, ok := errors.AsType[*oidc.ErrInvalidConfig](err); ok {
 		writeError(w, http.StatusBadRequest, "invalid_input", cfgErr.Error())
 		return
 	}
@@ -589,4 +614,19 @@ func (s *Server) ssoRequired(w http.ResponseWriter, r *http.Request, u *auth.Use
 	s.audit.Record(r.Context(), audit.LoginFailed(u.ID, u.Email, "sso_required"))
 	writeError(w, http.StatusForbidden, "sso_required", auth.ErrSSORequired.Error())
 	return true
+}
+
+// warnSSOTrust logs at start while the owner trusts tokens without an
+// email_verified claim (sso-missing-email-verified): anyone who can choose
+// their address at that provider can create an account with it.
+func (s *Server) warnSSOTrust() {
+	if s.oidc == nil {
+		return
+	}
+	c, err := s.oidc.Config(context.Background())
+	if err != nil || !c.Enabled() || !c.TrustMissingEmailVerified {
+		return
+	}
+	s.log.Warn("single sign-on accepts a missing email confirmation for new accounts: only safe when people cannot set their own address at the provider",
+		"provider", c.Name(), "setting", oidc.KeyTrustMissingEmailVerified)
 }

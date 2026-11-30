@@ -1,8 +1,8 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
 import { OP_DEFAULTS } from '../generated/opSchema'
-import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow } from './db'
-import { dueToInstant, logicalToday, todayISO } from './dates'
+import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
+import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
@@ -13,6 +13,7 @@ import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
 import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
+import { keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
@@ -123,7 +124,7 @@ const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
  * author (`op.actor`, else `opts.actor` for local edits) and old value.
  */
 export async function applyOps(
-  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string }> } = {},
+  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }> } = {},
 ): Promise<void> {
   if (ops.length === 0) return
   // The clock's receive rule (hlcReceive): a later local edit, including an
@@ -201,7 +202,12 @@ export async function applyOps(
           if (info) wire[op.field] = info.kind
           if (info?.raw) raw[op.field] = info.raw
           else delete raw[op.field]
-          row._e2ee = { wire, raw }
+          // The server holds this value as v2 (e2ee-rollback D4): a v1 value
+          // that would replace it later is an older version served again.
+          const v2 = { ...enc?.v2 }
+          if (info?.v2) v2[op.field] = true
+          else delete v2[op.field]
+          row._e2ee = { wire, raw, ...(Object.keys(v2).length ? { v2 } : {}) }
         }
       }
       rows.set(`${entity}:${entityId}`, row)
@@ -309,6 +315,8 @@ export interface MutateOptions {
   restore?: boolean
   /** When to push the batch: 'deferred' only for the note editor's timed save (default 'now'). */
   push?: PushTiming
+  /** The batch is an encrypted import's content: its ops leave the device only sealed (encrypted-reimport D4). */
+  seal?: boolean
 }
 
 /** The op device of a batch with this origin. */
@@ -459,7 +467,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
         .primaryKeys()
       if (stale.length) await db.outbox.bulkDelete(stale)
     }
-    await db.outbox.bulkAdd(ops)
+    await db.outbox.bulkAdd(opts.seal ? ops.map((o): OutboxOp => ({ ...o, seal: true })) : ops)
     await db.meta.put({ key: HLC_META, value: ts })
   })
   const info = { push: opts.push ?? 'now' }
@@ -748,6 +756,8 @@ export type NewTaskInput = {
   reminders?: ReminderPhrase[]
   /** URLs typed in quick add (quick-add-links D2): link attachments written in the same batch as the task. */
   links?: string[]
+  /** Files pasted into quick add (quick-add-files D1): attachments written in the same batch as the task. */
+  files?: File[]
   /**
    * Created already done (today-closed-list D6, Log a win): `completed_at` is now and
    * `completed_by` the signed-in account, in the creating batch.
@@ -764,8 +774,7 @@ export type NewTaskInput = {
 export type Placement = 'top' | 'bottom'
 
 /** The ops of a new task without writing them, for a batch with other changes (a shared file's attachments). */
-export async function planTask(input: NewTaskInput, position?: number): Promise<{ id: string; change: Change }> {
-  const id = uuid()
+export async function planTask(input: NewTaskInput, position?: number, id = uuid()): Promise<{ id: string; change: Change }> {
   const now = Date.now()
   const at = position ?? (input.placement === 'top' && !input.parent_id ? (await topTaskPositions(1))[0] : await nextTaskPosition(now))
   let due = input.due ?? null
@@ -807,7 +816,7 @@ export async function planTask(input: NewTaskInput, position?: number): Promise<
 
 /** The reminder ops for phrases typed in quick add, resolved against the task's due (quick-add-recurrence D3). */
 export function planReminders(taskId: string, due: Task['due'], phrases: readonly ReminderPhrase[] | undefined, now = new Date()): Change[] {
-  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  const hhmm = hhmmOf(now)
   return (phrases ?? []).map((phrase) => {
     const r = resolveReminder(phrase, due, todayISO(now), hhmm)
     const relative = r.kind === 'relative'
@@ -836,10 +845,14 @@ export async function planCompanions(input: NewTaskInput, planned: { id: string;
   return changes
 }
 
-export async function createTask(input: NewTaskInput, now = new Date()): Promise<string> {
-  const planned = await planTask(input)
-  // One batch: the task never syncs without its reminders and its time entry.
-  await mutateMany(await planCompanions(input, planned, now))
+/** Creates a task; `id` is the caller's when it chose one (a shell's quick-add reply, android-quick-add-notification D4). */
+export async function createTask(input: NewTaskInput, now = new Date(), id?: string): Promise<string> {
+  const planned = await planTask(input, undefined, id)
+  // One batch: the task never syncs without its reminders, its time entry and its files.
+  const changes = await planCompanions(input, planned, now)
+  // attachments.ts imports this module: loaded only for pasted files (quick-add-files D1).
+  if (input.files?.length) await (await import('./attachments')).withFiles([planned.id], [input], changes, mutateMany)
+  else await mutateMany(changes)
   return planned.id
 }
 
@@ -859,6 +872,7 @@ export async function planNewTasks(inputs: readonly NewTaskInput[], placement: P
  * Creates several tasks as one batch (a pasted list, paste-to-tasks D3): applied
  * locally first and uploaded together; a title too long to encrypt refuses the whole
  * batch before any op exists. Returns the new ids in input order.
+ * @internal
  */
 export async function createTasks(inputs: readonly NewTaskInput[], placement: Placement = 'bottom', now = new Date()): Promise<string[]> {
   const { ids, changes } = await planNewTasks(inputs, placement, now)
@@ -1216,7 +1230,12 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
 }
 
 async function completePlain(id: string, now: number, stops: Change[]): Promise<void> {
-  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now), ...stops])
+  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow()), ...stops])
+}
+
+/** Whether this account keeps open subtasks when a parent is completed (keep-open-subtasks D1): user_prefs.complete_subtasks "keep". */
+export async function keepsSubtasksNow(): Promise<boolean> {
+  return keepsOpenSubtasks(await db.userPrefs.get('me'))
 }
 
 /**
@@ -1242,7 +1261,7 @@ export async function liveSubtree(id: string): Promise<Task[]> {
  * (time-tracking "Start and stop from the web app"). The server's completion
  * paths do not: they cannot know whether the person is still working.
  */
-async function trackingStops(taskId: string, now: number): Promise<Change[]> {
+export async function trackingStops(taskId: string, now: number): Promise<Change[]> {
   const me = await currentUserId()
   if (!me) return []
   const rows = await db.timeEntries.where('task_id').equals(taskId).toArray()
@@ -1250,9 +1269,13 @@ async function trackingStops(taskId: string, now: number): Promise<Change[]> {
     .map((e) => ({ entity: 'time_entry', entityId: e.id, patch: { ended_at: Math.max(now, e.started_at) } }))
 }
 
-/** Completing a plain task completes its open descendants too (bulk-edit D4 shares it). */
-export function planCompletePlain(id: string, all: Task[], now: number): Change[] {
+/**
+ * Completing a plain task completes its open descendants too (bulk-edit D4 shares it),
+ * unless `keep`: then only the task, and its open subtasks are kept (keep-open-subtasks D4).
+ */
+export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
   const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now } }]
+  if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)
     if (task && !task.completed_at) changes.push({ entity: 'task', entityId: d, patch: { completed_at: now } })
@@ -1367,7 +1390,7 @@ export function planRecurrence(
   return { ok: true, rule, patch: Object.keys(patch).length ? patch : null }
 }
 
-/** Deleting a task tombstones its whole subtree, one op per task, in one batch. */
+/** Deleting a task tombstones its whole subtree, one op per task, in one batch. @internal */
 export async function deleteTask(id: string): Promise<void> {
   const now = Date.now()
   const all = await liveTasks()

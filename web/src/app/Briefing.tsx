@@ -10,8 +10,7 @@ import { formatTime, weekday } from '../lib/dates'
 import { formatMinutes } from '../lib/duration'
 import { formatList, t, useLanguageVersion } from '../lib/i18n'
 import { useGridPrefs, useLiveProjects } from '../lib/liveData'
-import { todayAssigneeFilter } from '../lib/dayLists'
-import { useMemberships, useNotificationsRead, useReviewRow, useUserPrefsRow } from '../lib/localData'
+import { useNotificationsRead, useReviewRow, useUserPrefsRow } from '../lib/localData'
 import { useMe } from '../lib/sharing'
 import { useLiveTasks } from '../lib/liveTasks'
 import { dayClosed } from '../lib/review'
@@ -36,14 +35,12 @@ export function useBriefing(view: 'today' | 'upcoming' | null): Briefing | null 
   // The bell's list: the newest in-app notifications, cached on the device (design D4).
   const notifications = useNotificationsRead()
   const prefs = useUserPrefsRow()
-  const memberships = useMemberships()
   const me = useMe()
-  const hide = useMemo(() => (view === 'today' ? todayAssigneeFilter(prefs, memberships, me) : null), [view, prefs, memberships, me])
   return useMemo(() => {
     if (!view) return null
     if (!tasks || !notifications || review === undefined || prefs === undefined) return undefined
-    return briefingFacts({ view, today, tasks, projects, dayLength, notifications, closed: dayClosed(review, today), dayStart, hide })
-  }, [view, tasks, projects, today, dayLength, notifications, review, prefs, dayStart, hide])
+    return briefingFacts({ view, today, tasks, projects, dayLength, notifications, closed: dayClosed(review, today), dayStart, me })
+  }, [view, tasks, projects, today, dayLength, notifications, review, prefs, dayStart, me])
 }
 
 /** A plain click (not one that opens a new tab) runs `go` instead of following the address. */
@@ -171,8 +168,8 @@ function tomorrowSentence(tomorrow: BriefingTomorrow): ReactNode {
 
 const lead = (text: string) => <b className="font-semibold text-strong" data-briefing-lead>{text}</b>
 
-/** The briefing as one paragraph's content: the bold lead, then the rest. */
-export function BriefingText({ briefing }: { briefing: Briefing }) {
+/** The briefing as one paragraph's content: the bold lead, then the rest; `brief` keeps Upcoming's to its lead and facts. */
+export function BriefingText({ briefing, brief = false }: { briefing: Briefing; brief?: boolean }) {
   useLanguageVersion()
   let head: string
   let rest: ReactNode
@@ -198,7 +195,9 @@ export function BriefingText({ briefing }: { briefing: Briefing }) {
       break
     case 'upcoming':
       head = t('{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}', { n: briefing.count })
-      rest = briefing.count === 0 ? null : <>{briefing.facts.length ? factsSentence(briefing.facts) : t('Every day still has room.')} {tomorrowSentence(briefing.tomorrow)}</>
+      // Brief (the phone, phone-ease D3): the week strip and the first day's group already say the rest.
+      if (brief) rest = briefing.count === 0 || !briefing.facts.length ? null : factsSentence(briefing.facts)
+      else rest = briefing.count === 0 ? null : <>{briefing.facts.length ? factsSentence(briefing.facts) : t('Every day still has room.')} {tomorrowSentence(briefing.tomorrow)}</>
       break
   }
   return <span data-briefing={briefing.mode}>{lead(head)}{rest ? <> {rest}</> : null}</span>

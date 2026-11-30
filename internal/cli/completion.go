@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"embed"
+	"slices"
 	"sort"
 	"strings"
 
@@ -41,10 +42,8 @@ func cmdCompletion(a *App, _ context.Context, g *globalFlags, args []string) err
 }
 
 func completionScript(shell string) ([]byte, error) {
-	for _, s := range completionShells {
-		if s == shell {
-			return completionFS.ReadFile("completion/ot." + shell)
-		}
+	if slices.Contains(completionShells, shell) {
+		return completionFS.ReadFile("completion/ot." + shell)
 	}
 	return nil, usageErr("unknown shell %q: ot completion knows bash, zsh and fish", shell)
 }
@@ -171,6 +170,10 @@ func scanWords(words []string) *compState {
 			}
 		case st.spec == nil:
 			if st.spec = findSpecOrAlias(st.top + " " + w); st.spec == nil {
+				if hasSubcommands(st.top + " " + w) {
+					st.top += " " + w // a third level: ot calendar event edit
+					continue
+				}
 				st.unknown = true
 				return st
 			}
@@ -242,10 +245,8 @@ func findSpecOrAlias(name string) *cmdSpec {
 		if cmdSpecs[i].Name == name {
 			return &cmdSpecs[i]
 		}
-		for _, al := range cmdSpecs[i].Aliases {
-			if al == name {
-				return &cmdSpecs[i]
-			}
+		if slices.Contains(cmdSpecs[i].Aliases, name) {
+			return &cmdSpecs[i]
 		}
 	}
 	return nil
@@ -261,8 +262,16 @@ func commandCandidates() []compItem {
 
 func subcommandCandidates(top string) []compItem {
 	var out []compItem
+	seen := map[string]bool{}
 	for _, sp := range cmdSpecs {
 		if sub, ok := strings.CutPrefix(sp.Name, top+" "); ok {
+			if group, _, nested := strings.Cut(sub, " "); nested {
+				if !seen[group] {
+					seen[group] = true
+					out = append(out, compItem{group, ""})
+				}
+				continue
+			}
 			out = append(out, compItem{sub, sp.Summary})
 			for _, al := range sp.Aliases {
 				if s, ok := strings.CutPrefix(al, top+" "); ok {

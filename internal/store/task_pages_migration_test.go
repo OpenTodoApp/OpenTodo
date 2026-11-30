@@ -4,7 +4,6 @@ import (
 	"context"
 	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -13,38 +12,18 @@ import (
 // enforced, and the migration can run again (it is idempotent).
 func TestMigrationTaskPages(t *testing.T) {
 	ctx := context.Background()
-	var name string
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_task_pages.sql") {
-			name = e.Name()
-			version, _ = strconv.Atoi(strings.SplitN(name, "_", 2)[0])
-		}
-	}
-	if name == "" {
-		t.Fatal("no *_task_pages.sql migration embedded")
-	}
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	for _, q := range []string{
+	name, version := migrationFile(t, "_task_pages.sql")
+	db := openTest(t)
+	execAll(t, db,
 		"DROP TABLE task_page_actions", "DROP TABLE task_page_replies", "DROP TABLE task_pages",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
 		"INSERT INTO settings(key,value,updated_at) VALUES('kept','1',1)",
-		"INSERT INTO users(id,email,password_hash,created_at) VALUES('u1','a@example.com','h',1)",
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"INSERT INTO users(id,email,password_hash,created_at) VALUES('u1','a@example.com','h',1)")
 	src, err := fs.ReadFile(migrations, "migrations/"+name)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 2; i++ { // idempotent
+	for i := range 2 { // idempotent
 		if _, err := db.ExecContext(ctx, string(src)); err != nil {
 			t.Fatalf("run %d: %v", i, err)
 		}

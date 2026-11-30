@@ -108,11 +108,23 @@ When the request to start carries an `Origin` that is not the origin of the redi
 - **THEN** the browser lands on the panel with `calendar-sync=authorization_failed`
 
 ### Requirement: Tasks written to the calendar
-For a connection with a target calendar, the server SHALL write each task of the user's task feed selection (open, visible to the user, with a due date from 30 days back to 365 days ahead) as one event `<task-id>.ics` with the task id as UID: a timed task as an event of its estimate (30 minutes without one) in its zone, or floating; a date-only task as an all-day event only when **Include tasks without a time** is on. A recurring task SHALL be written as its next occurrence. The event SHALL carry the task's notes as its description (none for an encrypted account) and a link to the task's page, `<base URL>/task/<id>`, as its URL (a Microsoft event, which has no URL, ends its text with the link); a change of the notes SHALL rewrite the event, while reading the calendar back SHALL compare only its times and title. Creation SHALL use `If-None-Match: *`; when the calendar refuses the task id as UID with 409 (Google keeps a deleted event's UID in its Bin for 30 days), the event SHALL be created once more with the UID `<task-id>-<8 hex digits>` as `<that UID>.ics`, and every later change of it SHALL keep that UID. Changes and deletions `If-Match` with the stored ETag. Completed, deleted, undated and out-of-window tasks SHALL have their event removed. Offline edits reach the calendar after the device syncs and the next cycle runs.
+For a connection with a target calendar, the server SHALL write each task of the user's task feed selection (open, visible to the user, with a due date from 30 days back to 365 days ahead) as one event `<task-id>.ics` with the task id as UID: a timed task as an event of its estimate (30 minutes without one) in its zone; a floating timed task at its wall-clock time in the calendar's time zone, with that zone's TZID and VTIMEZONE, when the calendar names one (as read by discovery, which runs on connecting, on **Sync now** and on a reconnect), and floating otherwise; a time in a daylight saving gap SHALL be written as given, as RFC 5545 defines how clients read it, and read back unchanged; so every calendar app shows the same time (a client may read a floating time as UTC); reading it back SHALL keep the task floating at the event's wall time in its zone; a date-only task as an all-day event only when **Include tasks without a time** is on. A recurring task SHALL be written as its next occurrence. The event SHALL carry the task's notes as its description (none for an encrypted account) and a link to the task's page, `<base URL>/task/<id>`, as its URL (a Microsoft event, which has no URL, ends its text with the link); a change of the notes, or of the time zone a floating task is written in, SHALL rewrite the event, while reading the calendar back SHALL compare only its times and title. Creation SHALL use `If-None-Match: *`; when the calendar refuses the task id as UID with 409 (Google keeps a deleted event's UID in its Bin for 30 days), the event SHALL be created once more with the UID `<task-id>-<8 hex digits>` as `<that UID>.ics`, and every later change of it SHALL keep that UID. Changes and deletions `If-Match` with the stored ETag. Completed, deleted, undated and out-of-window tasks SHALL have their event removed. Offline edits reach the calendar after the device syncs and the next cycle runs.
 
 #### Scenario: A timed task
 - **WHEN** a task is due 2026-11-03 at 09:00 in Europe/Berlin with an estimate of 45 minutes
 - **THEN** within a cycle the target calendar holds an event from 09:00 to 09:45 Europe/Berlin titled like the task
+
+#### Scenario: A floating task in a calendar with a time zone
+- **WHEN** the target calendar's time zone is Europe/Amsterdam and a floating task is due 2026-11-26 at 13:00, another 2027-07-01 at 10:00
+- **THEN** the events start at `DTSTART;TZID=Europe/Amsterdam:20261126T130000` (12:00 UTC) and `DTSTART;TZID=Europe/Amsterdam:20270701T100000` (08:00 UTC), the calendar object carries the Europe/Amsterdam VTIMEZONE, and the next cycle changes and writes nothing
+
+#### Scenario: A floating task in a daylight saving gap
+- **WHEN** the target calendar's time zone is Europe/Amsterdam and a floating task is due 2027-03-28 at 02:30, a time the clocks skip
+- **THEN** the event starts at `DTSTART;TZID=Europe/Amsterdam:20270328T023000` and ends 30 minutes after the instant RFC 5545 gives it (04:00), and the next cycle leaves the task at 02:30 and writes nothing
+
+#### Scenario: An event written floating before
+- **WHEN** a floating task's event was written as a floating time and the calendar's time zone is then read, on connecting, on **Sync now** or on a reconnect (the only times discovery runs)
+- **THEN** the next cycle writes the event once more in that zone and the cycle after writes nothing
 
 #### Scenario: Notes added later
 - **WHEN** a multi-day task's event exists and the user then adds notes to the task
@@ -394,3 +406,72 @@ An event that calendar sync writes for a repeating task (one with a repeat rule)
 #### Scenario: Encrypted account
 - **WHEN** an encrypted account syncs a repeating task
 - **THEN** its event is titled "Encrypted item", with no marker
+
+### Requirement: Edit events option
+A connection SHALL have a setting `edit_events`, off by default and for every connection created before it, which lets the user change and delete the events of its calendars from OpenTodo. `PATCH /api/v1/calendar-sync/connections/{id}` SHALL accept `{"edit_events": true|false}` from a signed-in session or full token of the connection's owner, record it in the audit log as a connection update, and the connection view SHALL report it. Turning it on SHALL NOT change any event, SHALL NOT ask for a new permission and SHALL NOT make the connection sync sooner or later. Turning it off SHALL stop every event write of the connection at once and turn "Let assistants edit events" off, while writes already queued on devices are refused with `403 event_edits_off`. Deleting the connection SHALL delete the setting. The setting SHALL NOT affect how tasks are written to the target calendar.
+
+#### Scenario: Default
+- **WHEN** a user connects an account, or a server with connections from before this setting upgrades
+- **THEN** every connection reports `edit_events: false` and no event of any calendar can be changed from OpenTodo
+
+#### Scenario: Turn it on
+- **WHEN** the user PATCHes `{"edit_events": true}` on their connection
+- **THEN** the response reports `edit_events: true`, the audit log holds a `calendar_connection.updated` event naming `edit_events`, and the events route serves `access.update: true` for the plain events of its writable calendars
+
+#### Scenario: Turn it off with edits queued
+- **WHEN** the user turns it off while a device holds a queued edit for one of its events
+- **THEN** that edit is refused with `403 event_edits_off` when the device sends it, the device restores the event and says editing is off
+
+#### Scenario: Another user's connection
+- **WHEN** a user PATCHes `edit_events` on a connection id of a different account
+- **THEN** the response is a 404 `not_found` error
+
+#### Scenario: Unauthenticated
+- **WHEN** the PATCH is sent without credentials
+- **THEN** the response is a 401 `unauthorized` error
+
+#### Scenario: Invalid value
+- **WHEN** a user PATCHes `{"edit_events": "yes"}`
+- **THEN** the response is a 400 `invalid_input` error and the connection is unchanged
+
+### Requirement: Assistant edits option
+A connection SHALL have a second setting, `assistant_edits` ("Let assistants edit events"), off by default and for every connection created before it, which lets an AI assistant's `update_calendar_event` change the events of its calendars. `PATCH /api/v1/calendar-sync/connections/{id}` SHALL accept `{"assistant_edits": true|false}` from a signed-in session or full token of the connection's owner, record it in the audit log as a connection update, and the connection view SHALL report it. It SHALL take effect only while `edit_events` is on: turning `edit_events` off SHALL turn it off too, and turning it on while `edit_events` is off SHALL answer 400 `invalid_input` naming `assistant_edits`. It SHALL NOT affect the calendar view, the routes or the CLI, and SHALL NOT allow an assistant to delete an event. Deleting the connection SHALL delete the setting.
+
+#### Scenario: Default off
+- **WHEN** a user turns "Edit events in OpenTodo" on
+- **THEN** the connection reports `assistant_edits: false` and an assistant's `update_calendar_event` on its events is refused with `assistant_edits_off`
+
+#### Scenario: Turn it on
+- **WHEN** the user PATCHes `{"assistant_edits": true}` on a connection with `edit_events` on
+- **THEN** the response reports `assistant_edits: true`, the audit log holds a `calendar_connection.updated` event naming `assistant_edits`, and an agent token with writes allowed can move and rename the connection's editable events
+
+#### Scenario: Needs edits on
+- **WHEN** the user PATCHes `{"assistant_edits": true}` on a connection with `edit_events` off
+- **THEN** the response is a 400 `invalid_input` error naming `assistant_edits` and the connection is unchanged
+
+#### Scenario: Turning edits off turns it off
+- **WHEN** the user PATCHes `{"edit_events": false}` on a connection with both settings on
+- **THEN** the connection reports both off
+
+#### Scenario: Unauthenticated
+- **WHEN** the PATCH with `assistant_edits` is sent without credentials
+- **THEN** the response is a 401 `unauthorized` error
+
+### Requirement: Calendar capabilities
+Each calendar of a connection SHALL report `caps`, `{create, update, delete}`, derived from the permissions the account grants on that calendar: for a CalDAV or Google calendar its `current-user-privilege-set` (`bind` for create, `write-content` for update, `unbind` for delete, `write` or `all` for all three), for a Microsoft calendar its `canEdit` for all three. A calendar saved before capabilities existed SHALL be reported with all three equal to the opposite of `read_only` until it is discovered again. A calendar whose account refuses a write with 403 SHALL be reported with all three false until the next discovery. Discovery SHALL also record the account's own calendar addresses (the principal's `calendar-user-address-set`, and a Google account's email), which decide whether the account organised an event. Capabilities SHALL be served in `GET /api/v1/calendar-sync/connections` and, for shown calendars, on the managed subscriptions of the events route.
+
+#### Scenario: Read-only calendar
+- **WHEN** a Google account shares a calendar with the user as "see all event details"
+- **THEN** the calendar is reported with `caps` all false and none of its events is editable from OpenTodo
+
+#### Scenario: Delete forbidden
+- **WHEN** a CalDAV calendar's privilege set holds `write-content` and `bind` but not `unbind`
+- **THEN** its caps are `{create: true, update: true, delete: false}`, its events can be moved and renamed but not deleted, and the popover has no Delete
+
+#### Scenario: Calendar saved before capabilities
+- **WHEN** a server upgrades and a calendar has `read_only: false` and no caps
+- **THEN** it is reported as `{create: true, update: true, delete: true}` until its next discovery
+
+#### Scenario: The server says no
+- **WHEN** the remote answers 403 to a write on a calendar reported writable
+- **THEN** the write fails with `403 calendar_read_only`, the calendar's caps become all false and its events stop being draggable on the next refresh

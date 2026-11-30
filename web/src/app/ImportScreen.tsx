@@ -1,6 +1,6 @@
 import { Button, ConfirmDialog, PageBody, PageHeader } from '../ui'
 import { Skeleton } from '../ui'
-import { requestTemplateDialog } from './TemplateDialogs'
+import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, FileReadError, isNetworkError } from '../lib/api'
@@ -19,13 +19,22 @@ import { navigate } from './router'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { readJSON, writeJSON } from '../lib/deviceStorage'
-import { useEncryption } from '../lib/e2ee'
+import { isEnabled, useEncryption } from '../lib/e2ee'
 import { SWITCH_APPS, type SwitchApp } from '../lib/switchApps'
 import { SwitchFromPicker } from './import/SwitchFromPicker'
+import { attachJob, discardPending, pendingJobs, prepareImport, saveDraft, writeImportContent, type ContentResult, type PreparedImport } from '../lib/importContent'
 
 /** Last fetched job list, kept per device so past summaries stay readable offline. */
 const JOBS_CACHE_KEY = 'opentodo.importJobs'
 const POLL_MS = 800
+/** The content phase looks again for rows that have not arrived yet after this, doubling up to the cap. */
+const CONTENT_RETRY_MS = 1500
+const CONTENT_RETRY_MAX_MS = 30_000
+
+/** The wait before the content phase's next attempt (0-based), backing off to CONTENT_RETRY_MAX_MS. */
+export function contentRetryDelay(attempt: number): number {
+  return Math.min(CONTENT_RETRY_MS * 2 ** Math.max(0, attempt), CONTENT_RETRY_MAX_MS)
+}
 /** Rows rendered in the preview table; the totals always count every row. */
 const TABLE_LIMIT = 500
 
@@ -96,7 +105,7 @@ function cacheJobs(jobs: ImportJob[]) {
   writeJSON(JOBS_CACHE_KEY, jobs) // storage may be unavailable (private mode); the list is only a convenience
 }
 
-export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns'>> = {
+export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content' | 'clientToken'>> = {
   timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip',
 }
 
@@ -154,6 +163,18 @@ export interface ImportViewProps {
   onColumn: (role: NotionRole, column: string | null) => void
   onStart: () => void
   onUndo: (job: ImportJob) => void
+  /** The content this device writes for an encrypted account's import (encrypted-reimport D7), or null. */
+  content?: ContentResult | null
+}
+
+/** The one status line of the content phase. */
+export function contentLine(c: ContentResult): string {
+  if (c.state === 'running' || c.state === 'waiting') return t('Writing the text of your import on this device…')
+  if (c.state !== 'done') return ''
+  const missed = c.notImported + c.failed
+  return missed > 0
+    ? t('{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}', { n: missed })
+    : t('Text written on this device.')
 }
 
 function Totals({ t: item }: { t: ImportPreview['totals'] }) {
@@ -209,13 +230,13 @@ export function ImportView(p: ImportViewProps) {
         </p>
       )}
 
-      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={p.offline} encrypted={p.encrypted} />
+      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={disabled} encrypted={p.encrypted} />
       {p.switchFrom === 'todoist' && p.onTodoistToken && <TodoistToken disabled={disabled} onFetch={p.onTodoistToken} />}
 
       <section className="space-y-3">
         <label className="block text-body font-medium" htmlFor="import-file">{t('File')}</label>
         <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.sqlite,.sqlite3,.ics,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3" disabled={disabled}
-          className="block w-full text-body file:mr-3 file:rounded-control file:border-0 file:bg-sunken file:px-3 file:py-1.5 file:text-body"
+          className="block w-full text-body file:me-3 file:rounded-control file:border-0 file:bg-sunken file:px-3 file:py-1.5 file:text-body"
           onChange={(e) => p.onPickFile(e.target.files?.[0] ?? null)} />
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -300,7 +321,11 @@ export function ImportView(p: ImportViewProps) {
             <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
           )}
           {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
         </section>
+      )}
+      {!p.job && p.content && contentLine(p.content) && (
+        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
       )}
 
       {p.preview && (
@@ -347,15 +372,15 @@ export function ImportView(p: ImportViewProps) {
             </p>
           )}
           <div className="max-h-[50dvh] overflow-auto rounded-control border border-default" data-scroll-x>
-            <table className="w-full text-left text-body">
+            <table className="w-full text-start text-body">
               <thead className="sticky top-0 bg-canvas text-meta text-muted">
-                <tr><th className="px-2 py-1">{t('Row')}</th><th className="px-2 py-1">{t('Title')}</th><th className="px-2 py-1">{t('Project')}</th><th className="px-2 py-1">{t('Outcome')}</th><th className="px-2 py-1">{t('Details')}</th></tr>
+                <tr><th className="px-2 py-1 text-start">{t('Row')}</th><th className="px-2 py-1 text-start">{t('Title')}</th><th className="px-2 py-1 text-start">{t('Project')}</th><th className="px-2 py-1 text-start">{t('Outcome')}</th><th className="px-2 py-1 text-start">{t('Details')}</th></tr>
               </thead>
               <tbody>
                 {p.preview.rows.slice(0, TABLE_LIMIT).map((r, i) => (
                   <tr key={`${r.sourceId ?? ''}-${i}`} className="border-t border-default align-top">
                     <td className="px-2 py-1 text-meta text-faint">{r.file ? `${r.file}:${r.row ?? ''}` : r.row ?? r.sourceId}</td>
-                    <td className="px-2 py-1">{r.kind !== 'task' && <span className="mr-1 text-meta text-faint">{r.kind}</span>}{r.title || <em className="text-faint">{t('untitled')}</em>}</td>
+                    <td className="px-2 py-1">{r.kind !== 'task' && <span className="me-1 text-meta text-faint">{r.kind}</span>}{r.title || <em className="text-faint">{t('untitled')}</em>}</td>
                     <td className="px-2 py-1 text-muted">{r.project}</td>
                     <td className={`px-2 py-1 font-medium ${OUTCOME_STYLE[r.outcome]}`}>{r.outcome}</td>
                     <td className="px-2 py-1 text-meta text-muted">
@@ -382,7 +407,7 @@ export function ImportView(p: ImportViewProps) {
             <li key={j.id} className="flex items-center gap-3 py-2 text-body">
               <div className="min-w-0 flex-1">
                 <p>
-                  <span className="mr-2 rounded-control bg-sunken dark:bg-raised px-1.5 py-0.5 text-meta">{j.status}</span>
+                  <span className="me-2 rounded-control bg-sunken dark:bg-raised px-1.5 py-0.5 text-meta">{j.status}</span>
                   {dt.formatInstant(j.createdAt, 'datetime')}
                 </p>
                 <p className="truncate text-meta text-muted">{jobSummary(j)}{j.message ? ` · ${j.message}` : ''}</p>
@@ -406,6 +431,62 @@ function switchFormat(guide: string | null): ImportFormat | '' {
 function describe(err: unknown): string {
   if (err instanceof FileReadError) return t('That file could not be read. Choose it again, or copy it to this device first.')
   return errorText(err, { capitalise: false, offline: t('The server could not be reached. Import needs a connection.') })
+}
+
+/**
+ * The content phase of an encrypted account's import (encrypted-reimport D4,
+ * D5): writes each job's waiting text on this device, again with back-off until
+ * its rows have arrived, and resumes what an earlier visit left.
+ */
+function useImportContent(offline: boolean, setError: (e: string | null) => void) {
+  const [content, setContent] = useState<ContentResult | null>(null)
+  // One retry timer and attempt count per job.
+  const contentTimers = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; attempt: number }>())
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    const timers = contentTimers.current
+    return () => {
+      mounted.current = false
+      for (const { timer } of timers.values()) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
+
+  /** Writes a job's content on this device, again until its rows have arrived (encrypted-reimport D4, D5). */
+  const runContent = useCallback(async (id: string) => {
+    if (!mounted.current) return
+    const retry = () => {
+      const t = contentTimers.current.get(id)
+      if (t) clearTimeout(t.timer)
+      const attempt = t ? t.attempt + 1 : 0
+      contentTimers.current.set(id, { attempt, timer: setTimeout(() => void runContent(id), contentRetryDelay(attempt)) })
+    }
+    try {
+      // Only a job whose text waits on this device (a plain account's never does).
+      if (!(await pendingJobs()).some((p) => p.jobId === id)) return
+      await syncNow()
+      const res = await writeImportContent(id)
+      if (!mounted.current || res.state === 'none') return
+      setContent(res)
+      if (res.state === 'waiting' || res.state === 'running') retry()
+      else {
+        contentTimers.current.delete(id)
+        void syncNow()
+      }
+    } catch (err) {
+      if (!mounted.current) return
+      if (isNetworkError(err)) retry()
+      else setError(describe(err))
+    }
+  }, [setError])
+
+  // Content left from an earlier visit (a reload, the screen left meanwhile) is written now.
+  useEffect(() => {
+    if (offline) return
+    void pendingJobs().then((list) => list.forEach((p) => { if (p.jobId) void runContent(p.jobId) }))
+  }, [offline, runContent])
+  return { content, setContent, runContent }
 }
 
 /** Settings → Import: owns the state, talks to the server and polls the running job. */
@@ -437,6 +518,8 @@ export function ImportScreen() {
   const [jobs, setJobs] = useState<ImportJob[] | null>(() => readCachedJobs())
   const [zones] = useState(timeZones)
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The upload made for the chosen file (structure only on an encrypted account), and the content phase.
+  const prepared = useRef<{ file: File; options: string; value: PreparedImport } | null>(null)
 
   const loadJobs = useCallback(async () => {
     try {
@@ -452,6 +535,26 @@ export function ImportScreen() {
     if (!offline) void loadJobs()
   }, [offline, loadJobs])
   useEffect(() => () => { if (pollRef.current) clearTimeout(pollRef.current) }, [])
+  const { content, setContent, runContent } = useImportContent(offline, setError)
+
+
+  /** The upload for a file and options: on an encrypted account an own JSON export goes without its content. */
+  async function upload(f: File, opts: ImportOptions): Promise<PreparedImport> {
+    // Read from the device at upload time: the live state can still be loading.
+    const enc = encrypted || (await isEnabled())
+    const key = JSON.stringify([opts, enc])
+    if (prepared.current?.file === f && prepared.current.options === key) return prepared.current.value
+    const value = await prepareImport(f, opts, enc)
+    prepared.current = { file: f, options: key, value }
+    return value
+  }
+
+  /** The preview with the titles from this device's copy of the file (the server's rows carry none). */
+  function withTitles(res: ImportPreview, prep: PreparedImport): ImportPreview {
+    const titles = prep.split?.titles
+    if (!titles) return res
+    return { ...res, rows: res.rows.map((r) => (r.title || !r.sourceId || !titles[r.sourceId] ? r : { ...r, title: titles[r.sourceId] })) }
+  }
 
   function requestOptions(ws: string = workspace, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format): ImportOptions {
     const out: ImportOptions = {
@@ -464,25 +567,28 @@ export function ImportScreen() {
     return out
   }
 
-  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
-    if (!f) return
+  // The preview itself, for runPreview and for an action that already runs (the Todoist fetch).
+  async function previewOf(f: File, cols: NonNullable<ImportOptions['columns']>, fmt: ImportFormat | '') {
     // A new file's format is not known yet: the user's choice, else the
     // current workspace unless the format was set to an own export.
     const ws = workspaceChoice ?? (fmt === 'opentodo' ? '' : wsState.current)
-    await run(async () => {
-      try {
-        let res = await api.previewImport(f, f.name, requestOptions(ws, cols, fmt))
-        if (res.format === 'opentodo' && workspaceChoice === null && ws) {
-          // An own export detected on the way: its default is "As in the export".
-          res = await api.previewImport(f, f.name, requestOptions('', cols, fmt))
-        }
-        setDetected(res.format)
-        setPreview(res)
-      } catch (err) {
-        setPreview(null)
-        throw err
+    try {
+      let prep = await upload(f, requestOptions(ws, cols, fmt))
+      let res = await api.previewImport(prep.file, f.name, prep.options)
+      if (res.format === 'opentodo' && workspaceChoice === null && ws) {
+        // An own export detected on the way: its default is "As in the export".
+        prep = await upload(f, requestOptions('', cols, fmt))
+        res = await api.previewImport(prep.file, f.name, prep.options)
       }
-    })
+      setDetected(res.format)
+      setPreview(withTitles(res, prep))
+    } catch (err) {
+      setPreview(null)
+      throw err
+    }
+  }
+  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
+    if (f) await run(() => previewOf(f, cols, fmt))
   }
 
   function poll(id: string) {
@@ -496,6 +602,7 @@ export function ImportScreen() {
         }
         // Devices are woken over the event stream; pull right away on this one too.
         void syncNow()
+        void runContent(id)
         await loadJobs()
         setPreview(null)
       } catch (err) {
@@ -508,7 +615,20 @@ export function ImportScreen() {
   async function start() {
     if (!file) return
     await run(async () => {
-      const { job: j } = await api.startImport(file, file.name, requestOptions())
+      const prep = await upload(file, requestOptions())
+      // Kept on this device before the request: a reload while it runs loses nothing.
+      // Saved before the request, under a fresh token per attempt (D5).
+      const options = prep.split ? await saveDraft(prep.split, prep.options) : prep.options
+      let j: ImportJob
+      try {
+        j = (await api.startImport(prep.file, file.name, options)).job
+      } catch (err) {
+        // Refused: no job carries this attempt's token. Lost on the way: one may, and pendingJobs finds it.
+        if (options.clientToken && !isNetworkError(err)) await discardPending(options.clientToken)
+        throw err
+      }
+      if (options.clientToken) await attachJob(options.clientToken, j.id)
+      setContent(null)
       await applyImportViewHints(j.viewHints)
       setJob(j)
       poll(j.id)
@@ -522,6 +642,8 @@ export function ImportScreen() {
       const res = await api.undoImport(j.id)
       if (job?.id === j.id) setJob(res.job)
       void syncNow()
+      // Its text is not written any more (writeImportContent also discards it for an undone job).
+      void discardPending(j.id)
       await loadJobs()
     })
   }
@@ -553,7 +675,7 @@ export function ImportScreen() {
         setDetected(null)
         setPreview(null)
         setJob(null)
-        await runPreview(f, {}, 'json-items')
+        await previewOf(f, {}, 'json-items')
       })}
       onPickFile={(f) => {
         setFile(f)
@@ -586,6 +708,7 @@ export function ImportScreen() {
       }}
       onStart={() => void start()}
       onUndo={setUndoing}
+      content={content}
     />
     {undoing && (
       <ConfirmDialog title={t('Undo this import?')} confirmLabel={t('Undo import')}

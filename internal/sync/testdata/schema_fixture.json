@@ -36,7 +36,8 @@
       "options",
       "position",
       "project_id",
-      "type"
+      "type",
+      "workspace_id"
     ],
     "frame": [
       "color",
@@ -143,7 +144,8 @@
       "kind",
       "offset_minutes",
       "radius_m",
-      "task_id"
+      "task_id",
+      "urgent"
     ],
     "review": [
       "carry_over",
@@ -270,6 +272,8 @@
       "away",
       "bento_order",
       "briefing",
+      "calendars_hidden",
+      "complete_subtasks",
       "completion_sound",
       "daily_notes",
       "daily_notes_project",
@@ -290,6 +294,7 @@
       "focus_mode",
       "focus_noise",
       "focus_presets",
+      "focus_run",
       "focus_short_break_minutes",
       "focus_sound",
       "focus_style",
@@ -314,6 +319,7 @@
       "reminder_default_timed",
       "routines_hide_successes",
       "routines_seen_at",
+      "row_click",
       "row_detail",
       "row_layout",
       "sidebar_counts",

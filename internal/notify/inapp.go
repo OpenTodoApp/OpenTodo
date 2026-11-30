@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Retention: read notifications older than this are removed by Sweep. Unread
@@ -152,29 +153,23 @@ func (n *InApp) MarkInvitationRead(ctx context.Context, userID, invitationID str
 
 // List returns the user's notifications, newest first, and the number unread.
 func (n *InApp) List(ctx context.Context, userID string) ([]Notification, int, error) {
-	rows, err := n.db.QueryContext(ctx, `SELECT id, kind, payload, created_at, read_at FROM notifications
-		WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`, userID, MaxList)
-	if err != nil {
-		return nil, 0, fmt.Errorf("list notifications: %w", err)
-	}
-	defer rows.Close()
-	out := []Notification{}
-	for rows.Next() {
+	out, err := store.AppendRows(ctx, n.db, []Notification{}, func(row store.Scanner) (Notification, error) {
 		var x Notification
 		var payload string
 		var read sql.NullInt64
-		if err := rows.Scan(&x.ID, &x.Kind, &payload, &x.CreatedAt, &read); err != nil {
-			return nil, 0, err
+		if err := row.Scan(&x.ID, &x.Kind, &payload, &x.CreatedAt, &read); err != nil {
+			return x, err
 		}
 		x.Payload = json.RawMessage(payload)
 		if read.Valid {
 			v := read.Int64
 			x.ReadAt = &v
 		}
-		out = append(out, x)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, 0, err
+		return x, nil
+	}, `SELECT id, kind, payload, created_at, read_at FROM notifications
+		WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`, userID, MaxList)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list notifications: %w", err)
 	}
 	var unread int
 	if err := n.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL`, userID).Scan(&unread); err != nil {

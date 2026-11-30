@@ -121,6 +121,8 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerBrandingRoutes(mux)
 	// The instance's default theme and themes (OpenSpec `theme-instance-default`).
 	s.registerInstanceThemeRoutes(mux)
+	// The server's "Click a task to" default (OpenSpec `click-default`).
+	s.registerRowClickRoutes(mux)
 	// Database storage and notes compaction (OpenSpec `op-log-compaction`).
 	s.registerStorageRoutes(mux)
 	// Web push (OpenSpec `reminders`): registered only while push is enabled.
@@ -192,6 +194,7 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("POST /api/v1/import/todoist", signedIn.FullTokens().DemoDenied(), s.handleImportTodoist)
 	mux.handle("GET /api/v1/import/jobs", signedIn, s.handleImportJobs)
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
+	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
 	mux.handle("GET /api/v1/{collection}", signedIn.Workspaces(), s.handleList)
 	mux.handle("POST /api/v1/{collection}", signedIn.Workspaces(), s.handleCreate)
@@ -210,6 +213,8 @@ func (s *Server) registerWebAppRoutes(mux *routes, web http.Handler) {
 		// A branded instance (instance-branding) gets its name and icons in the
 		// page and the manifest on the way out.
 		web = s.brandedWeb(web)
+		// A task's page offers the iPhone app in Safari (ios-app-banner).
+		web = s.appBannerWeb(web)
 		// The share sheet POSTs here when the service worker is not active yet.
 		mux.handle("POST /share", public("the share sheet posts here before the service worker runs; it only redirects into the app"), s.handleSharePost)
 		mux.handler("/", public("the web app; it signs in through the API"), web)

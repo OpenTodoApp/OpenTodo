@@ -6,7 +6,9 @@ import { SettingRow, SettingsSection } from '../ui'
 import { api, ApiError } from '../lib/api'
 import { useOnline } from '../lib/online'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { composing } from '../lib/composeKey'
 
 /**
  * Settings section for every user (OpenSpec `user-management`): change the own
@@ -17,8 +19,7 @@ export function PasswordSection() {
   const online = useOnline()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: describePasswordError })
   const [done, setDone] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -30,18 +31,13 @@ export function PasswordSection() {
       setError(t('The new password needs at least 10 characters.'))
       return
     }
-    setBusy(true)
-    try {
+    await run(async () => {
       await api.changePassword(current, next)
       setCurrent('')
       setNext('')
       setDone(true)
       setOpen(false)
-    } catch (err) {
-      setError(describePasswordError(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
   return (
@@ -74,7 +70,7 @@ export function PasswordView(p: {
       {!p.online && <Notice>{noticeCopy('password', 'offline')}</Notice>}
       {p.done && !p.open && <Notice tone="success">{noticeCopy('password', 'changed')}</Notice>}
       {p.open ? (
-        <form onSubmit={p.onSubmit} className="space-y-3 py-1" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); p.onCancel?.() } }}>
+        <form onSubmit={p.onSubmit} className="space-y-3 py-1" onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape') { e.stopPropagation(); p.onCancel?.() } }}>
           {/* Lets password managers attach the new password to the right account. */}
           <input type="text" name="username" autoComplete="username" hidden readOnly />
           <div className="grid gap-3 sm:grid-cols-2">

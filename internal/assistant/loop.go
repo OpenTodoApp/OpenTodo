@@ -328,7 +328,7 @@ func (l *Loop) Run(ctx context.Context, prov Provider, in TurnInput, ev Events) 
 	conv := prov.Start(Request{System: SystemPrompt(in, now()), Messages: foldUntrusted(in.Messages), Tools: tools, MaxTokens: MaxOutputTokens})
 	var res Result
 	paused := false
-	for round := 0; round < MaxRounds; round++ {
+	for round := range MaxRounds {
 		r, err := conv.Next(ctx, text.write)
 		res.Add(r.Tokens)
 		if err != nil {
@@ -432,7 +432,13 @@ var notInApp = map[string]bool{"update_project": true, "set_favourite": true, "c
 	"run_routine": true, "set_routine_enabled": true, "create_routine": true, "update_routine": true, "trash_routine": true,
 	// Objectives are read by external agents only (plan-objectives D7): the
 	// in-app assistant's disclosure does not name them.
-	"list_objectives": true}
+	"list_objectives": true,
+	// Today's focus is set in the Daily check; the review screen does not
+	// describe a focus change (mcp-set-today-focus).
+	"set_today_focus": true,
+	// Calendar events (calendar-event-edits D8): the edit is no change set the
+	// review screen can hold, and the disclosure does not name event titles.
+	"list_calendar_events": true, "update_calendar_event": true}
 
 // withWorkday gives find_free_time the device's working day when the model
 // names none (assistant-time-blocks D2), so its answer matches the block.
@@ -611,6 +617,7 @@ func (l *Loop) finalise(ctx context.Context, userID string, draft agenttools.Cha
 	return out, nil
 }
 
+// rawString stays for the memory text ciphertext check; elsewhere use opsync.StringOf.
 func rawString(v json.RawMessage) string {
 	var s string
 	if json.Unmarshal(v, &s) != nil {
@@ -635,13 +642,13 @@ func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) er
 		}
 		for _, p := range out {
 			if p.Entity == "task" && p.EntityID == taskID && p.Create {
-				taskProject[taskID] = rawString(p.Patch["project_id"])
+				taskProject[taskID] = opsync.StringOf(p.Patch["project_id"])
 				return taskProject[taskID]
 			}
 		}
 		pid := ""
 		if t, err := l.Sync.Get(ctx, userID, "task", taskID); err == nil {
-			pid = rawString(t["project_id"])
+			pid = opsync.StringOf(t["project_id"])
 		}
 		taskProject[taskID] = pid
 		return pid
@@ -650,9 +657,9 @@ func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) er
 		p := &out[i]
 		switch p.Entity {
 		case "task":
-			p.Shared = isShared(rawString(p.Patch["project_id"])) || isShared(rawString(p.Base["project_id"])) || (!p.Create && isShared(projectOf(p.EntityID)))
+			p.Shared = isShared(opsync.StringOf(p.Patch["project_id"])) || isShared(opsync.StringOf(p.Base["project_id"])) || (!p.Create && isShared(projectOf(p.EntityID)))
 		case "comment":
-			p.Shared = isShared(projectOf(rawString(p.Patch["task_id"])))
+			p.Shared = isShared(projectOf(opsync.StringOf(p.Patch["task_id"])))
 		case "project":
 			p.Shared = isShared(p.EntityID)
 		}

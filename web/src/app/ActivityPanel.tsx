@@ -3,8 +3,8 @@ import { Button, EmptyState, Icon, type IconName, Notice, SettingsSection, Skele
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { todayISO, relativeTime } from '../lib/dates'
 import { useOnline } from '../lib/online'
-import type { AuditEvent, User } from '../lib/types'
-import { AuditPanel, type LogStatus, NeedsConnection } from './AuditPanel'
+import type { AuditEvent } from '../lib/types'
+import { type LogStatus, NeedsConnection } from './AuditPanel'
 import { type ActivityDay, activityDayHeading, AUDIT_LABELS, eventSummary, firstLines, groupActivity, lineCount, shortAgent } from './auditFormat'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
@@ -112,7 +112,7 @@ function ActivityDayList({ day, now }: { day: ActivityDay; now: number }) {
                 <span className="text-muted"> · {ev.userAgent ? <Tooltip label={ev.userAgent}><span tabIndex={0} className="rounded-chip">{shortAgent(ev.userAgent)}</span></Tooltip> : shortAgent(ev.userAgent)}</span>
               </span>
               <Tooltip label={[dt.formatInstant(ev.ts, 'datetime'), ev.ip].filter(Boolean).join(' · ')}>
-                <time dateTime={new Date(ev.ts).toISOString()} tabIndex={0} className="ml-auto shrink-0 rounded-chip text-meta tabular-nums text-muted">
+                <time dateTime={new Date(ev.ts).toISOString()} tabIndex={0} className="ms-auto shrink-0 rounded-chip text-meta tabular-nums text-muted">
                   {now - ev.ts < 3_600_000 ? relativeTime(ev.ts, now) : dt.formatInstant(ev.ts, 'time')}
                 </time>
               </Tooltip>
@@ -121,15 +121,5 @@ function ActivityDayList({ day, now }: { day: ActivityDay; now: number }) {
         })}
       </ul>
     </section>
-  )
-}
-
-/** Recent activity for everyone and the audit log for the owner (Settings → Account). */
-export function SecuritySettings({ user }: { user: User }) {
-  return (
-    <>
-      <ActivityPanel />
-      {user.role === 'owner' && <AuditPanel />}
-    </>
   )
 }

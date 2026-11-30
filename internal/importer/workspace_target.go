@@ -37,10 +37,10 @@ func (s *Service) targetWorkspace(ctx context.Context, uid string, opts Options,
 		target = opts.Workspace
 	}
 	for _, e := range st.Projects {
-		p.Projects[str(e, "id")] = opsync.PartitionProject{WorkspaceID: str(e, "workspace_id"), ParentID: str(e, "parent_id")}
+		p.Projects[e.String("id")] = opsync.PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 	}
 	for _, e := range st.Tasks {
-		p.Tasks[str(e, "id")] = opsync.PartitionTask{WorkspaceID: str(e, "workspace_id"), ProjectID: str(e, "project_id"), ParentID: str(e, "parent_id")}
+		p.Tasks[e.String("id")] = opsync.PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
 	}
 	st.Partition, st.Workspace = p, target
 	if opts.Workspace != "" && opts.TargetProject != "" && p.Project(opts.TargetProject) != target {
@@ -91,6 +91,11 @@ func intoWorkspace(parsed *Parsed, target string, isDefault bool, name string) {
 			if _, has := e["workspace_id"]; has || opsync.IsNull(e["project_id"]) {
 				e["workspace_id"] = value
 			}
+		case KindField:
+			// A workspace field (workspace-fields) has no project.
+			if p := string(e["project_id"]); p == "" || p == `""` {
+				e["workspace_id"] = value
+			}
 		}
 	}
 	if len(parsed.Workspaces) > 0 {
@@ -107,11 +112,11 @@ func (pl *planner) inTarget(kind string, e opsync.Entity) bool {
 	}
 	switch kind {
 	case KindProject:
-		return p.Project(str(e, "id")) == pl.st.Workspace
+		return p.Project(e.String("id")) == pl.st.Workspace
 	case KindTask:
-		return p.Task(str(e, "id")) == pl.st.Workspace
+		return p.Task(e.String("id")) == pl.st.Workspace
 	}
-	return p.Own(str(e, "workspace_id")) == pl.st.Workspace
+	return p.Own(e.String("workspace_id")) == pl.st.Workspace
 }
 
 // remembered is the entity an earlier import created for source id src that
@@ -133,7 +138,7 @@ func (pl *planner) rememberedWhere(kind, src string, ok func(opsync.Entity) bool
 		}
 		if p := pl.st.Partition; p != nil && pl.opts.Workspace != "" {
 			if kind == KindSection {
-				if p.Project(str(e, "project_id")) != pl.st.Workspace {
+				if p.Project(e.String("project_id")) != pl.st.Workspace {
 					continue
 				}
 			} else if !pl.inTarget(kind, e) {

@@ -8,7 +8,7 @@ import { startTracking, updateTimeEntry } from '../timeEntries'
 import { isRunning } from '../time'
 import type { FocusLogger } from './logger'
 
-export { noopLogger, type FocusLogger } from './logger'
+export type { FocusLogger } from './logger'
 
 /** Time tracking's binding: start through `startTracking` (it ends any other running entry of the user), stop by ending this one entry only. */
 export const timeTrackingLogger: FocusLogger = {
@@ -20,7 +20,8 @@ export const timeTrackingLogger: FocusLogger = {
   },
   async running(entryId) {
     const row = await db.timeEntries.get(entryId)
-    return !!row && isRunning(row)
+    // An entry this device has not received yet (another device's session) is not known to be stopped (sync-focus-sessions D5).
+    return !row || isRunning(row)
   },
 }
 
@@ -31,7 +32,7 @@ export function focusLogger(): FocusLogger {
   return current
 }
 
-/** Replaces the logger (tests; the degraded path); returns the previous one. */
+/** Replaces the logger (tests; the degraded path); returns the previous one. @internal */
 export function setFocusLogger(next: FocusLogger): FocusLogger {
   const prev = current
   current = next

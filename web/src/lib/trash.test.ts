@@ -16,7 +16,7 @@ vi.mock('./api', () => {
 
 import { db, useDatabase } from './db'
 import { applyOps, createProject, createSubtask, createTask, deleteProject, deleteTask, mutate, resetDeviceId, restoreProject, restoreTask, setTaskCompleted } from './ops'
-import { flushPendingPurges, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTasks } from './trash'
+import { flushPendingPurges, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTaskSets } from './trash'
 import type { Op } from './types'
 import { nextMillisecond } from '../test/clock'
 
@@ -58,7 +58,7 @@ describe('restore', () => {
     const t = await createTask({ title: 'Paint', project_id: home, priority: 2, labels: ['l1'] })
     const child = await createSubtask(t, 'Buy brushes')
     await deleteTask(t)
-    expect((await visibleTasks()).map((x) => x.id)).not.toContain(t)
+    expect((await visibleTaskSets()).every.map((x) => x.id)).not.toContain(t)
     await restoreTask(t)
     const back = await db.tasks.get(t)
     expect(back).toMatchObject({ title: 'Paint', project_id: home, priority: 2, labels: ['l1'], deleted_at: null })
@@ -86,13 +86,13 @@ describe('restore', () => {
     await setTaskCompleted(ids[3], true)
     await setTaskCompleted(ids[4], true)
     await deleteProject(garden)
-    expect((await visibleTasks()).filter((t) => t.project_id === garden)).toHaveLength(0)
+    expect((await visibleTaskSets()).every.filter((t) => t.project_id === garden)).toHaveLength(0)
     await db.outbox.clear()
     await restoreProject(garden)
     const ops = await db.outbox.toArray()
     expect(ops).toHaveLength(1)
     expect(ops[0]).toMatchObject({ entity: 'project', field: 'deleted_at', value: null })
-    const back = (await visibleTasks()).filter((t) => t.project_id === garden)
+    const back = (await visibleTaskSets()).every.filter((t) => t.project_id === garden)
     expect(back.filter((t) => !t.completed_at)).toHaveLength(3)
     expect(back.filter((t) => t.completed_at)).toHaveLength(2)
   })

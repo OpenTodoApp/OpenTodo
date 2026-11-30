@@ -174,7 +174,7 @@ func (d *davRequest) pushDontNotify(before int64) {
 	}
 	var subIDs []string
 	all := false
-	for _, part := range strings.Split(h, ",") {
+	for part := range strings.SplitSeq(h, ",") {
 		part = strings.Trim(strings.TrimSpace(part), `"`)
 		if part == "*" {
 			all = true

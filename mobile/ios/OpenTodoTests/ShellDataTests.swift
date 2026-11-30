@@ -297,7 +297,7 @@ final class ReminderTests: XCTestCase {
     /// app's BridgeFixtureTest reads them too): with titles, an encrypted account without
     /// them, and a sign-out that empties the schedule.
     func testTheSharedBridgePayloadsScheduleAsTheFixtureSays() throws {
-        for name in ["reminders", "reminders-encrypted", "reminders-signed-out"] {
+        for name in ["reminders", "reminders-encrypted", "reminders-urgent", "reminders-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
@@ -306,11 +306,139 @@ final class ReminderTests: XCTestCase {
             let nowMs = try XCTUnwrap(fixture["now"] as? Double, name)
             let want = try XCTUnwrap(fixture["expect"] as? [[String: Any]], name).map { r in
                 Reminders.Handed(id: r["id"] as? String ?? "?", taskId: r["taskId"] as? String ?? "?",
-                                 fireAt: r["fireAt"] as? Double ?? -1, title: r["title"] as? String)
+                                 fireAt: r["fireAt"] as? Double ?? -1, title: r["title"] as? String,
+                                 urgent: r["urgent"] as? Bool ?? false, due: r["due"] as? String)
             }
             let payload = try XCTUnwrap(fixture["payload"] as? String, name)
             XCTAssertEqual(Reminders.select(Reminders.parse(payload), now: Date(timeIntervalSince1970: nowMs / 1000)), want, name)
         }
+    }
+}
+
+/// Urgent reminders as alarms (ios-urgent-alarms): the rules outside AlarmKit, so they run on
+/// the CI's Xcode 16.4 too, where the AlarmKit calls are compiled out.
+@MainActor
+final class AlarmTests: XCTestCase {
+    private func handed(_ id: String, at: Double, urgent: Bool = true, title: String? = nil) -> Reminders.Handed {
+        Reminders.Handed(id: id, taskId: "t", fireAt: at, title: title, urgent: urgent)
+    }
+
+    /// Design D4: the notification permission's rule. Only the visible app asks; without
+    /// AlarmKit, or refused, it is a notification.
+    func testTheAlarmPermissionIsAskedOnlyByTheVisibleApp() {
+        for interactive in [true, false] {
+            for state in [Alarms.Authorization.notDetermined, .authorized, .denied] {
+                XCTAssertEqual(Alarms.route(available: false, state: state, interactive: interactive), .notification)
+            }
+            XCTAssertEqual(Alarms.route(available: true, state: .authorized, interactive: interactive), .alarm)
+            XCTAssertEqual(Alarms.route(available: true, state: .denied, interactive: interactive), .notification)
+        }
+        XCTAssertEqual(Alarms.route(available: true, state: .notDetermined, interactive: true), .ask)
+        XCTAssertEqual(Alarms.route(available: true, state: .notDetermined, interactive: false), .notification)
+    }
+
+    /// Design D3: only urgent reminders still ahead become alarms; one handed over at its time
+    /// stays a notification.
+    func testOnlyUrgentRemindersAheadAreAlarms() {
+        let now = Date(timeIntervalSince1970: 1_000)
+        let chosen = [
+            handed("late", at: 1_000_000 - 30_000),
+            handed("now", at: 1_000_500),
+            handed("quiet", at: 2_000_000, urgent: false),
+            handed("loud", at: 2_000_000),
+        ]
+        XCTAssertEqual(Alarms.candidates(chosen, now: now).map(\.id), ["loud"])
+    }
+
+    /// The hand-over's `urgent`: only a JSON true counts.
+    func testParseReadsUrgent() {
+        let json = #"[{"id":"a","taskId":"t","fireAt":1,"urgent":true},{"id":"b","taskId":"t","fireAt":2},{"id":"c","taskId":"t","fireAt":3,"urgent":"yes"}]"#
+        XCTAssertEqual(Reminders.parse(json).map(\.urgent), [true, false, false])
+    }
+
+    /// Design D5: a reminder keeps its alarm id; two reminders never share one.
+    func testTheAlarmIdIsStableAndAVersion5UUID() {
+        let id = Alarms.alarmID("r-soon")
+        XCTAssertEqual(id, Alarms.alarmID("r-soon"))
+        XCTAssertNotEqual(id, Alarms.alarmID("r-late"))
+        XCTAssertEqual(id.uuid.6 >> 4, 5)
+        XCTAssertEqual(id.uuid.8 >> 6, 2)
+    }
+
+    /// Design D5: an unchanged alarm is left alone, a moved or renamed one armed again, one
+    /// no longer wanted (or not ours to know) cancelled, a new one armed.
+    func testChangesTouchOnlyWhatMoved() {
+        let same = handed("same", at: 10_000, title: "A")
+        let moved = handed("moved", at: 20_000)
+        let renamed = handed("renamed", at: 30_000, title: "New")
+        let new = handed("new", at: 40_000)
+        let now = Date(timeIntervalSince1970: 1)  // 1,000 ms: every alarm here is still ahead
+        let current: [UUID: Alarms.Armed] = [
+            Alarms.alarmID("same"): .init(signature: Alarms.signature(same)),
+            Alarms.alarmID("moved"): .init(signature: Alarms.signature(handed("moved", at: 15_000))),
+            Alarms.alarmID("renamed"): .init(signature: Alarms.signature(handed("renamed", at: 30_000, title: "Old"))),
+            Alarms.alarmID("gone"): .init(signature: Alarms.signature(handed("gone", at: 50_000))),
+            Alarms.alarmID("unknown"): .init(signature: nil),
+        ]
+        let plan = Alarms.changes(current: current, wanted: [same, moved, renamed, new], now: now)
+        XCTAssertEqual(plan.schedule.map(\.id), ["moved", "renamed", "new"])
+        XCTAssertEqual(Set(plan.cancel), Set(["moved", "renamed", "gone", "unknown"].map(Alarms.alarmID)))
+        XCTAssertEqual(plan.kept, ["same"])
+        // Nothing wanted and nothing ringing or past: every alarm goes.
+        XCTAssertEqual(Set(Alarms.changes(current: current, wanted: [], now: now).cancel), Set(current.keys))
+    }
+
+    /// Review of #2020: the hand-over after the firing time no longer lists the reminder (the
+    /// web app hands over only reminders ahead), so a ringing alarm must survive it, the empty
+    /// hand-over and the denied one included; so must one past its time that the system has not
+    /// removed yet.
+    func testARingingAlarmIsNeverCancelledByAHandOver() {
+        let now = Date(timeIntervalSince1970: 100)  // 100,000 ms
+        let ringing = handed("ringing", at: 99_000)
+        let rang = handed("rang", at: 90_000)
+        let ahead = handed("ahead", at: 200_000)
+        let current: [UUID: Alarms.Armed] = [
+            Alarms.alarmID("ringing"): .init(signature: Alarms.signature(ringing), alerting: true),
+            Alarms.alarmID("rang"): .init(signature: Alarms.signature(rang)),
+            Alarms.alarmID("ahead"): .init(signature: Alarms.signature(ahead)),
+            Alarms.alarmID("unknown-ringing"): .init(signature: nil, alerting: true),
+        ]
+        // Empty (sign-out, nothing ahead) and denied (notifications or alarms refused) hand over [].
+        let empty = Alarms.changes(current: current, wanted: [], now: now)
+        XCTAssertEqual(empty.cancel, [Alarms.alarmID("ahead")])
+        XCTAssertTrue(empty.schedule.isEmpty)
+        // A later hand-over with the reminder ahead again (snoozed while it still rings): the
+        // ringing alarm stays and the snoozed time is not armed over it.
+        let snoozed = handed("ringing", at: 700_000)
+        let again = Alarms.changes(current: current, wanted: [snoozed, ahead], now: now)
+        XCTAssertFalse(again.cancel.contains(Alarms.alarmID("ringing")))
+        XCTAssertFalse(again.schedule.contains { $0.id == "ringing" })
+        XCTAssertEqual(again.kept, ["ahead"])
+        // Once it stopped ringing, a snoozed reminder is armed again over the stale alarm.
+        let stopped = current.merging([Alarms.alarmID("rang"): .init(signature: Alarms.signature(rang))]) { a, _ in a }
+        let rearm = Alarms.changes(current: stopped, wanted: [handed("rang", at: 700_000)], now: now)
+        XCTAssertTrue(rearm.cancel.contains(Alarms.alarmID("rang")))
+        XCTAssertEqual(rearm.schedule.map(\.id), ["rang"])
+    }
+
+    func testArmedAtReadsTheSignature() {
+        XCTAssertEqual(Alarms.armedAt(Alarms.signature(handed("a", at: 1_792_674_000_000))), 1_792_674_000_000)
+        XCTAssertNil(Alarms.armedAt(nil))
+    }
+
+    /// The signature keeps no title, only a digest.
+    func testTheSignatureCarriesNoTitle() {
+        XCTAssertFalse(Alarms.signature(handed("a", at: 1, title: "Call the plumber")).contains("plumber"))
+    }
+
+    /// Without AlarmKit (this SDK or an older iOS) nothing is armed, so every urgent reminder
+    /// is scheduled as a notification.
+    func testWithoutAlarmKitNothingIsArmed() async {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) { return }
+        #endif
+        let armed = await AlarmScheduler.replace([handed("a", at: Date().timeIntervalSince1970 * 1000 + 60_000)], interactive: false)
+        XCTAssertTrue(armed.isEmpty)
     }
 }
 
@@ -406,6 +534,7 @@ final class WidgetPublicationTests: XCTestCase {
             let payload = try XCTUnwrap(fixture["payload"] as? String, name)
             let want = try XCTUnwrap(fixture["expect"] as? [String: Any], name)
             let rows = try XCTUnwrap(want["rows"] as? [[String: Any]], name)
+            let decoded = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(payload.utf8))
             let expected = WidgetPublication.Publication(
                 updatedAt: try XCTUnwrap(want["updatedAt"] as? Double, name),
                 locked: try XCTUnwrap(want["locked"] as? Bool, name),
@@ -413,10 +542,135 @@ final class WidgetPublicationTests: XCTestCase {
                 overdue: try XCTUnwrap(want["overdue"] as? Int, name),
                 tasks: try rows.map { r in
                     WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: r["time"] as? String,
-                                           priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name))
-                })
-            XCTAssertEqual(try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(payload.utf8)), expected, name)
+                                           priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
+                                           due: r["due"] as? String)
+                },
+                actions: decoded.actions)
+            XCTAssertEqual(decoded, expected, name)
+            // ios-widget-complete D1: the circle, and whether a tick names its occurrence (Android's WidgetModel).
+            XCTAssertEqual(decoded.canComplete, try XCTUnwrap(want["canComplete"] as? Bool, name), name)
+            XCTAssertEqual(decoded.canCompleteOn, try XCTUnwrap(want["canCompleteOn"] as? Bool, name), name)
         }
+    }
+
+    // MARK: ios-widget-complete
+
+    private func clearWidget() {
+        Store.remove(WidgetPublication.fileName)
+        WidgetPublication.clearCompletions()
+    }
+
+    /// Publishes the shared fixture `widget` (three rows: `late` overdue, `call`, `plain`; `complete`, `complete-on`).
+    private func publishFixture(_ name: String = "widget") throws {
+        addTeardownBlock { self.clearWidget() }
+        clearWidget()
+        XCTAssertTrue(WidgetPublication.publish(try XCTUnwrap(try bridgeFixture(name)["payload"] as? String)))
+    }
+
+    /// Every address of the shared fixture actions.json `completePaths`, byte for byte as the Android app builds it.
+    func testTheCompletionAddressIsTheFixtures() throws {
+        let cases = try XCTUnwrap(try bridgeFixture("actions")["completePaths"] as? [[String: Any]])
+        XCTAssertFalse(cases.isEmpty)
+        for c in cases {
+            let ids = try XCTUnwrap(c["taskIds"] as? [String])
+            XCTAssertEqual(WidgetPublication.completePath(ids), c["path"] as? String, ids.joined(separator: ","))
+        }
+    }
+
+    func testATickHidesTheRowLowersTheCountsAndQueuesTheOccurrence() throws {
+        try publishFixture()
+        let now = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertTrue(WidgetPublication.complete(taskID: "late", now: now))
+        let publication = try XCTUnwrap(WidgetPublication.load())
+        let hidden = WidgetPublication.hidden(now: now)
+        XCTAssertEqual(hidden, ["late"])
+        XCTAssertEqual(publication.visibleTasks(hidden: hidden).map(\.id), ["call", "plain"])
+        XCTAssertEqual(publication.visibleCount(hidden: hidden), 2)
+        XCTAssertEqual(publication.visibleOverdue(hidden: hidden), 0)
+        // `complete-on`: the tick names the occurrence due that day, once however often it is tapped.
+        XCTAssertTrue(WidgetPublication.complete(taskID: "late", now: now))
+        XCTAssertTrue(WidgetPublication.complete(taskID: "call", now: now))
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["late@2026-10-20", "call@2026-10-22"])
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: now), "/?complete=late%402026-10-20&complete=call%402026-10-22")
+        XCTAssertNil(WidgetPublication.takeCompletePath(now: now), "each tick is sent once")
+    }
+
+    func testATickWithoutCompleteOnNamesTheTask() throws {
+        addTeardownBlock { self.clearWidget() }
+        clearWidget()
+        XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":1,"locked":false,"count":1,"overdue":0,"tasks":[{"id":"a b","due":"2026-10-22","priority":4,"overdue":false}],"actions":["complete"]}"#))
+        XCTAssertTrue(WidgetPublication.complete(taskID: "a b"))
+        XCTAssertEqual(WidgetPublication.takeCompletePath(), "/?complete=a+b")
+    }
+
+    /// Locked, an older web app without `actions`, or a task the publication does not list: nothing is hidden or queued.
+    func testATickIsRefusedWhenTheWidgetCannotComplete() throws {
+        try publishFixture("widget-locked")
+        XCTAssertFalse(WidgetPublication.complete(taskID: "late"))
+        XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":1,"locked":false,"count":1,"overdue":0,"tasks":[{"id":"a","priority":4,"overdue":false}]}"#))
+        XCTAssertFalse(try XCTUnwrap(WidgetPublication.load()).canComplete)
+        XCTAssertFalse(WidgetPublication.complete(taskID: "a"))
+        try publishFixture()
+        XCTAssertFalse(WidgetPublication.complete(taskID: "unknown"))
+        XCTAssertTrue(WidgetPublication.hidden().isEmpty)
+        XCTAssertNil(WidgetPublication.takeCompletePath())
+    }
+
+    /// A publication that no longer lists the task confirms the tick; one that still lists it keeps the row hidden.
+    func testAPublicationConfirmsATick() throws {
+        try publishFixture()
+        XCTAssertTrue(WidgetPublication.complete(taskID: "call"))
+        XCTAssertNotNil(WidgetPublication.takeCompletePath())
+        // The app republished before the run applied the tick: still listed, still hidden.
+        XCTAssertTrue(WidgetPublication.publish(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String)))
+        XCTAssertEqual(WidgetPublication.hidden(), ["call"])
+        XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":2,"locked":false,"count":2,"overdue":1,"tasks":[{"id":"late","priority":2,"overdue":true},{"id":"plain","priority":4,"overdue":false}],"actions":["complete","complete-on"]}"#))
+        XCTAssertTrue(WidgetPublication.hidden().isEmpty)
+        XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
+    }
+
+    /// ios-widget-complete D3: a row stays hidden while its tick waits for the app, and for 30
+    /// minutes after the run that took it; then it comes back, and the timeline knows when.
+    func testAHiddenRowWaitsForTheAppThenThirtyMinutes() {
+        typealias Pending = WidgetPublication.Pending
+        let ticked = 1_000_000.0
+        let later = ticked + 2 * 60 * 60 * 1000
+        let pending = ["a": ticked]
+        XCTAssertEqual(Pending.hidden(pending, queued: ["a@2026-10-22"], now: later), ["a"], "queued: hidden however long the app waits")
+        XCTAssertNil(Pending.nextReturn(pending, queued: ["a@2026-10-22"], now: later))
+        XCTAssertEqual(Pending.hidden(pending, queued: [], now: ticked + Pending.hideFor - 1), ["a"])
+        XCTAssertEqual(Pending.hidden(pending, queued: [], now: ticked + Pending.hideFor), [])
+        XCTAssertEqual(Pending.nextReturn(pending, queued: [], now: ticked), ticked + Pending.hideFor)
+        XCTAssertEqual(WidgetPublication.taskID("a@2026-10-22"), "a")
+        XCTAssertEqual(WidgetPublication.taskID("a@b"), "a@b")
+        XCTAssertEqual(WidgetPublication.taskID("x@y@2026-10-22"), "x@y")
+    }
+
+    func testTakingTheQueueStartsTheThirtyMinutes() throws {
+        try publishFixture()
+        let ticked = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertTrue(WidgetPublication.complete(taskID: "plain", now: ticked))
+        let taken = ticked.addingTimeInterval(2 * 60 * 60)
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: taken), "/?complete=plain%402026-10-22")
+        XCTAssertEqual(WidgetPublication.hidden(now: taken.addingTimeInterval(29 * 60)), ["plain"])
+        XCTAssertEqual(WidgetPublication.hidden(now: taken.addingTimeInterval(30 * 60)), [])
+        XCTAssertEqual(WidgetPublication.nextReturn(after: taken), taken.addingTimeInterval(30 * 60))
+    }
+
+    /// A hidden run opens the queue's address on the configured server.
+    func testTheHiddenRunOpensTheCompletionAddress() throws {
+        let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))
+        XCTAssertEqual(HiddenRun.address(origin: origin, path: "/?complete=t%2F1+%C3%BC").absoluteString, "https://todo.example.com/?complete=t%2F1+%C3%BC")
+        XCTAssertEqual(HiddenRun.address(origin: origin, path: nil), origin)
+    }
+
+    /// Changing the server (AppModel.forgetServer) deletes the old server's ticks.
+    func testTheOldServersTicksAreDeleted() throws {
+        try publishFixture()
+        XCTAssertTrue(WidgetPublication.complete(taskID: "call"))
+        WidgetPublication.clearCompletions()
+        XCTAssertTrue(WidgetPublication.hidden().isEmpty)
+        XCTAssertNil(WidgetPublication.takeCompletePath())
     }
 }
 
@@ -895,6 +1149,33 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.pendingPath, "/?task=abc")
     }
 
+    /// ios-app-banner D5: the banner's address opens the task only on the configured server.
+    func testABannerLinkOpensTheTaskOnTheServerOnly() {
+        let server = URL(string: "https://todo.example.com")
+        let id = { (link: String) in AppModel.taskID(webLink: URL(string: link)!, server: server) }
+        XCTAssertEqual(id("https://todo.example.com/task/abc"), "abc")
+        XCTAssertEqual(id("https://TODO.example.com:443/task/abc"), "abc")
+        XCTAssertEqual(id("https://todo.example.com/task/a%20b"), "a b")
+        XCTAssertNil(id("https://evil.example.com/task/abc"), "another host")
+        XCTAssertNil(id("https://todo.example.com.evil.example/task/abc"))
+        XCTAssertNil(id("https://todo.example.com:8443/task/abc"), "another port")
+        XCTAssertNil(id("https://todo.example.com/task/"))
+        XCTAssertNil(id("https://todo.example.com/task/a/b"))
+        XCTAssertNil(id("https://todo.example.com/task/abc/"))
+        XCTAssertNil(id("https://todo.example.com/today"))
+        XCTAssertNil(AppModel.taskID(webLink: URL(string: "https://todo.example.com/task/abc")!, server: nil), "no server yet")
+        XCTAssertEqual(AppModel.taskID(webLink: URL(string: "http://192.168.1.5:8080/task/abc")!, server: URL(string: "http://192.168.1.5:8080")), "abc")
+    }
+
+    /// ios-app-banner D5: the scheme is the configured server's; the app's own links keep their own route.
+    func testABannerLinkOnAnotherSchemeIsIgnored() {
+        let server = URL(string: "https://todo.example.com")
+        XCTAssertNil(AppModel.taskID(webLink: URL(string: "http://todo.example.com/task/abc")!, server: server))
+        XCTAssertNil(AppModel.taskID(webLink: URL(string: "ftp://todo.example.com/task/abc")!, server: server))
+        XCTAssertNil(AppModel.taskID(webLink: URL(string: "opentodo://task/abc")!, server: server))
+        XCTAssertNil(AppModel.taskID(webLink: URL(string: "https://todo.example.com/task/abc")!, server: URL(string: "http://todo.example.com")))
+    }
+
     /// shell-repairs D6: Done, Snooze and Dismiss build the addresses of the shared bridge
     /// fixture (the Android app's too), which the web app reads.
     private func actionsFixture() throws -> [String: Any] {
@@ -988,6 +1269,61 @@ final class AppModelTests: XCTestCase {
 
     func testTheChangeServerShortcutDoesNotResetWithoutConfirmation() {
         let model = AppModel()
+        XCTAssertFalse(model.changeServerRequested)
+    }
+
+    /// The tests below connect a model; the saved server of the test host is put back after.
+    private func keepServerOrigin() {
+        let saved = Prefs.shared.serverOrigin
+        addTeardownBlock { Prefs.shared.serverOrigin = saved }
+    }
+
+    /// native-shells "Quick actions on the app icon": the types of project.yml.
+    @MainActor
+    func testTheIconQuickActionsOpenTheirScreens() {
+        let model = AppModel()
+        XCTAssertTrue(model.perform(shortcut: "add-task"))
+        XCTAssertEqual(model.pendingPath, "/?add=")
+        XCTAssertTrue(model.perform(shortcut: "today"))
+        XCTAssertEqual(model.pendingPath, "/today")
+        XCTAssertFalse(model.changeServerRequested)
+        XCTAssertFalse(model.perform(shortcut: "unknown"))
+    }
+
+    @MainActor
+    func testTheChangeServerShortcutAsksFirst() {
+        keepServerOrigin()
+        let model = AppModel()
+        model.connect("https://todo.example.com")
+        XCTAssertTrue(model.perform(shortcut: "change-server"))
+        XCTAssertTrue(model.changeServerRequested)
+        XCTAssertEqual(model.origin?.absoluteString, "https://todo.example.com", "the server is kept until the user confirms")
+        XCTAssertNil(model.pendingPath)
+    }
+
+    /// At a cold start the dialog waits for the window's final root (StatusBar).
+    @MainActor
+    func testChangeServerAtLaunchAsksOnceTheWindowIsReady() {
+        keepServerOrigin()
+        let model = AppModel()
+        model.connect("https://todo.example.com")
+        XCTAssertTrue(model.perform(shortcut: "change-server", atLaunch: true))
+        XCTAssertFalse(model.changeServerRequested)
+        model.windowReady()
+        XCTAssertTrue(model.changeServerRequested)
+        model.changeServerRequested = false
+        model.windowReady()
+        XCTAssertFalse(model.changeServerRequested, "asked once")
+    }
+
+    /// Without a server the first-run screen is up: nothing to change, nothing to ask.
+    @MainActor
+    func testChangeServerWithoutAServerDoesNothing() {
+        keepServerOrigin()
+        Prefs.shared.serverOrigin = nil
+        let model = AppModel()
+        XCTAssertNil(model.origin)
+        XCTAssertFalse(model.perform(shortcut: "change-server"))
         XCTAssertFalse(model.changeServerRequested)
     }
 }

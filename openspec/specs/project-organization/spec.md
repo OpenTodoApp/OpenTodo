@@ -226,15 +226,65 @@ The system SHALL never present a project as its own ancestor. The client SHALL r
 - **THEN** both devices show the project whose parent change has the newer clock at the top level and the other nested beneath it, both projects and all their tasks remain reachable, and no device shows a project nested inside itself
 
 ### Requirement: Sub-projects inside a project view
-A project's view SHALL show a collapsible "Sub-projects" group at the top of its list, using the shared group header, naming each direct non-archived sub-project with its rolled-up open count, each opening that sub-project; the group SHALL be hidden when the project has no sub-projects. The project's own open tasks follow. Quick add in a project view SHALL add to that project only, not to its sub-projects.
+A project's view SHALL show a collapsible "Sub-projects" group at the top of its list, using the shared group header, naming each direct non-archived sub-project with its rolled-up open count, each opening that sub-project; the group SHALL be hidden when the project has no sub-projects. A sub-project row SHALL keep the columns of a task row: its project mark in the column of a task's checkbox and its name where a top-level task's title starts, so the project's own top-level tasks line up with the sub-projects and only subtasks are indented. The project's own open tasks follow the group. In the list layout without sections or a grouping, they SHALL follow under a "Tasks" group header with their open count, which folds per project on this device like the Sub-projects group, so they do not read as part of the Sub-projects group; where sections or a grouping are on, the first section or group header follows the group and no "Tasks" header is added. A project without sub-projects SHALL show no "Tasks" header. The board layout SHALL show no Sub-projects group, since its columns are the project's sections; the timeline layout SHALL show the group above its bars. Quick add in a project view SHALL add to that project only, not to its sub-projects. The group and the header SHALL be derived from local data, so they are correct offline and follow projects and tasks created, moved or archived on other devices after sync.
+
+In the list layout, a sub-project row with open tasks or sub-projects SHALL offer an arrow in its fold slot that opens the sub-project in place, while clicking its name still opens the sub-project. An open sub-project SHALL show its own open tasks, with their subtasks, in its section order without section headers (in the view's sort when one is chosen), then its own sub-projects as the same rows one step further in, so the rows add up to its count. Open or folded SHALL be a per-device preference, folded by default, never synced. Its tasks SHALL be rows of the list: the cursor keys, completion, Enter, the actions menu and inline editing SHALL work on them with Undo, and completing or editing one SHALL follow the person's role in the task's own project, so a viewer of that project sees read-only rows. A task SHALL be reordered only among the tasks of its own project; dropping a task on a sub-project row SHALL move it to that sub-project, and dropping it on the "Tasks" header or on one of the parent's section headers SHALL move it to the parent (at that section), each with Undo; the "Tasks" header SHALL stay while a sub-project is open, also when the parent has no open tasks. Ticked tasks of several projects SHALL not be placed among rows, and the app SHALL say why, and neither when the person may not edit tasks there. The view's sort, query filter and duration filter SHALL apply inside each open sub-project. With a grouping or the columns layout on, and in the timeline layout, no arrow SHALL be offered. Opened tasks SHALL be derived from local data, so they work offline and follow writes from other devices after sync.
 
 #### Scenario: Sub-project list
 - **WHEN** the user opens "Home", which has sub-projects "Garden" (3 open tasks, with a sub-project holding 1) and "Kitchen" (0)
 - **THEN** above Home's tasks a "Sub-projects" group lists "Garden 4" and "Kitchen 0", and it stays collapsed on this device once collapsed
 
+#### Scenario: Tasks apart from sub-projects
+- **WHEN** "Home" has the sub-project "Garden" and no sections, and its own tasks "Paint", with the subtask "Buy brushes", and "Tiles"
+- **THEN** the "Sub-projects" group lists "Garden", a "Tasks" header reading 3 follows it, "Paint" and "Tiles" start in the same column as "Garden", with their checkboxes under Garden's mark, and only "Buy brushes" is indented
+
+#### Scenario: Sections head the tasks
+- **WHEN** "Home" has the sub-project "Garden", the section "Kitchen" and a task with no section
+- **THEN** the "Sub-projects" group is followed by the "No section" header and then "Kitchen", and there is no "Tasks" header
+
+#### Scenario: No sub-projects
+- **WHEN** the user opens "Errands", which has no sub-projects
+- **THEN** there is neither a "Sub-projects" group nor a "Tasks" header
+
+#### Scenario: Board
+- **WHEN** the user opens "Home" with sub-projects in the board layout
+- **THEN** the board shows its section columns and no Sub-projects group
+
 #### Scenario: Quick add stays in the parent
 - **WHEN** the user quick-adds a task while viewing "Home"
 - **THEN** the task belongs to "Home" and is not shown inside "Garden"
+
+#### Scenario: Open a sub-project in place
+- **WHEN** "Garden" (under "Home") has the open tasks "Mow" and "Weed", and its sub-project "Beds" has "Mulch", and the user presses Garden's arrow, then Beds' arrow
+- **THEN** "Mow" and "Weed" appear under Garden's row, then the row "Beds" one step further in, then "Mulch", Home stays on screen, and Garden is open again on this device after a reload and folded on other devices
+
+#### Scenario: The name still opens
+- **WHEN** the user clicks the name "Garden" in Home's Sub-projects group
+- **THEN** the "Garden" project opens
+
+#### Scenario: Keys and Undo on an opened task
+- **WHEN** Garden is open in Home, the user moves the cursor to "Mow" with `j` and presses `x`, then Undo
+- **THEN** "Mow" is completed and leaves the list, and Undo puts it back open under Garden
+
+#### Scenario: Viewer of the sub-project
+- **WHEN** the user edits "Home" but is a viewer of the shared sub-project "Garden", and opens Garden in place
+- **THEN** Garden's tasks are shown read-only: no completion, inline editing or drag
+
+#### Scenario: Drop on a sub-project or the Tasks header
+- **WHEN** the user drags Home's task "Paint" onto Garden's row, and later drags Garden's task "Mow" onto the "Tasks" header
+- **THEN** "Paint" moves to Garden and "Mow" to Home, each with a toast and Undo, and a drag over a row of another project shows no drop line
+
+#### Scenario: The view's filters apply inside
+- **WHEN** Home's query filter is "p1" and Garden is open
+- **THEN** only Garden's priority 1 tasks are shown under its row
+
+#### Scenario: No arrow with a grouping or on the timeline
+- **WHEN** Home is grouped by priority, or shown as a timeline
+- **THEN** its sub-project rows have no arrow and no sub-project's tasks are shown in Home
+
+#### Scenario: A change from another device
+- **WHEN** Garden is open in Home and another device adds a task to Garden, which syncs
+- **THEN** the task appears under Garden's row without a reload
 
 ### Requirement: Archived projects list
 The app SHALL list every archived, non-deleted project in the Archived tab of the All projects page, whose label carries their count, sorted by name, each with its parent project's name when it is a sub-project and its open task count; Settings → Data SHALL link to it. Selecting the tab SHALL set the address fragment to `#archived`, and opening the page with that fragment, or changing to it while the page is open, SHALL select the tab. The list SHALL be rendered from local data, so it is correct offline, and SHALL reflect archives and restores from other devices after sync without a reload.
@@ -360,11 +410,15 @@ The app SHALL offer an All projects page at `/projects`, reachable with `g Shift
 - **THEN** each row shows the project's full width name with its health word on the line under it, and there is no Health column
 
 ### Requirement: Drop a task on a project
-A task dragged from a list or a board SHALL be droppable on a project row in the sidebar, on the Inbox entry and on a pinned project in Favourites. While the pointer is over a target the target SHALL show the drop ring and the list SHALL not show a drop line. Dropping SHALL move the task to that project (the Inbox: no project) exactly as the Move action does, with its sub-tasks, through the operation log, and a toast SHALL name the project with Undo. When the dragged task is part of the bulk selection, every selected task SHALL move as one batch. Dropping on the project the task is already in, on a project the user may not add tasks to, or pressing Escape SHALL change nothing. The move SHALL apply locally at once, work offline through the outbox and converge per field like any move; on touch the drag starts after the same long press as reordering. `m` remains the keyboard way to move.
+A task dragged from a list or a board SHALL be droppable on a project row in the sidebar, on the Inbox entry and on a pinned project in Favourites. While the pointer is over a target the target SHALL show the drop ring and the list SHALL not show a drop line. Dropping on a project SHALL move the task to that project exactly as the Move action does, with its sub-tasks, through the operation log, and a toast SHALL name the project with Undo. Dropping on the Inbox SHALL move the task to the Inbox as "Move to the Inbox" defines. When the dragged task is part of the bulk selection, every selected task SHALL move as one batch. Dropping on the project the task is already in, on a project the user may not add tasks to, or pressing Escape SHALL change nothing. The move SHALL apply locally at once, work offline through the outbox and converge per field like any move; on touch the drag starts after the same long press as reordering. `m` remains the keyboard way to move.
 
 #### Scenario: Drop on a project
 - **WHEN** the user drags "Buy paint" from the Inbox and releases it over "Home renovation" in the sidebar
 - **THEN** the task leaves the Inbox and is in "Home renovation", and the toast reads "Moved to Home renovation" with Undo
+
+#### Scenario: Drop a dated task on the Inbox
+- **WHEN** a task without a project is due today and the user drags it from Today onto the Inbox in the sidebar
+- **THEN** its do-on date is cleared, it leaves Today and is listed in the Inbox, and the toast reads "Moved to Inbox" with Undo
 
 #### Scenario: Several selected tasks
 - **WHEN** three tasks are selected and the user drags one of them onto "Work"
@@ -550,3 +604,40 @@ The All projects table SHALL let the user tick several projects and archive them
 #### Scenario: A viewer's project
 - **WHEN** a project is shared with the user as a viewer and the user presses Space on its row
 - **THEN** nothing is ticked and the selection bar does not appear
+
+### Requirement: Move to the Inbox
+Moving a task to the Inbox from the app SHALL make it an Inbox task. The moves are a drop on the sidebar's Inbox, "No project" in the task panel's project picker or in the list's edit bar, and bulk Move to the Inbox. One batch SHALL clear the task's project and its schedule (do-on date, start, time sector, evening and part of the day), keeping its workspace as a move to no project does; Undo SHALL restore every field. A scheduled task already without a project SHALL be unscheduled the same way; a task that is not scheduled SHALL have nothing written for its schedule. A repeating task SHALL keep its whole schedule (do-on date, start, Someday, time sector, evening and part of the day), since clearing its date would end the series, and SHALL lose only its project; the confirmation (the toast, or the bulk review's result) SHALL say that it stays scheduled because it repeats, naming the task when it is the only one and giving the count otherwise, in every language's plural forms. A move out of a shared project SHALL write the unscheduled copy as any move across sharing scopes does. A drop into a list's "No project" group SHALL change only the project and keep the date, its toast naming the group's heading; a move to another workspace's Inbox SHALL change only the workspace; a move through REST, MCP, CalDAV or the CLI SHALL change only what it writes. The batch SHALL apply locally at once, work offline through the outbox and converge per field by last-writer-wins.
+
+Wherever the app heads or names the place of tasks without a project, it SHALL say "Inbox" only when they are Inbox tasks and "No project" otherwise: the task panel's place, and the group of tasks without a project in Today, Upcoming, Someday, Anytime, Completed, label pages, Assigned to me and saved views grouped by project (a group with any task that is not an Inbox task is "No project").
+
+#### Scenario: Picker on a dated task in a project
+- **WHEN** a task of "Home" is due Friday and the user picks "No project" in its project picker
+- **THEN** it has no project and no do-on date, it is listed in the Inbox, and Undo puts it back in "Home" on Friday
+
+#### Scenario: Edit bar on a dated task without a project
+- **WHEN** a task without a project is due today and the user picks "No project" in the list's edit bar in Today
+- **THEN** its date is cleared, it leaves Today and is listed in the Inbox
+
+#### Scenario: Repeating task
+- **WHEN** a task without a project, "Water plants", repeats every day and the user drops it on the Inbox
+- **THEN** nothing is written, the task keeps its date, and the toast reads "“Water plants” repeats, so it stays scheduled"
+
+#### Scenario: Several tasks, two repeating
+- **WHEN** the user drops three ticked tasks of "Home" on the Inbox, two of them repeating
+- **THEN** all three leave "Home", the one that does not repeat is listed in the Inbox, and the toast reads "Moved to Inbox; 2 repeating tasks stay scheduled"
+
+#### Scenario: Bulk move with a repeating task
+- **WHEN** the user moves four ticked tasks to the Inbox with bulk Move to project and applies the review, one of them repeating
+- **THEN** the result reads "4 changes applied; 1 repeating task stays scheduled"
+
+#### Scenario: Offline move converges
+- **WHEN** the phone is offline and the user drops a dated task on the Inbox, while the laptop renames it
+- **THEN** after both sync every device shows the renamed task in the Inbox, without a date
+
+#### Scenario: A dated task without a project is named "No project"
+- **WHEN** a task without a project is due today and the user opens it, or groups Today by project
+- **THEN** the panel's place reads "No project" and the group heading reads "No project"
+
+#### Scenario: Inbox tasks keep the Inbox heading
+- **WHEN** the Anytime view lists two tasks without a project, neither scheduled
+- **THEN** their group is headed "Inbox"

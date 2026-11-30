@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/OpenTodoApp/opentodo/internal/kept"
 	"io"
 	"log/slog"
 	"math"
@@ -21,6 +22,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/habits"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/webhook"
@@ -100,6 +102,7 @@ type DueReminder struct {
 	UserID, ID, TaskID string
 	FireAt             int64
 	Title              string
+	Due                json.RawMessage
 }
 
 // SetReminderHook installs a consumer called for every eligible due reminder on
@@ -118,7 +121,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if err != nil || prefs == nil {
 		return false, err
 	}
-	away := jsonString(prefs["away"])
+	away := opsync.StringOf(prefs["away"])
 	if away == "" {
 		return false, nil
 	}
@@ -126,7 +129,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if s.zone != nil {
 		loc = s.zone(ctx, uid)
 	}
-	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(jsonString(prefs["day_start"])))), nil
+	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(opsync.StringOf(prefs["day_start"])))), nil
 }
 
 // New wires a Service. Keys are created on first need, not here.
@@ -163,21 +166,25 @@ func (s *Service) Keys() (*Keys, error) {
 	return k, nil
 }
 
-// Payload is the JSON pushed for a due reminder. Title is present only when the
-// device opted in to content; the task description is never sent.
+// Payload is the JSON pushed for a due reminder. Title and Due (the task's
+// floating due as stored, push-due-date D3) are present only when the device
+// opted in to content; the task description is never sent.
 type Payload struct {
-	Type       string `json:"type"`
-	ReminderID string `json:"reminderId"`
-	TaskID     string `json:"taskId"`
-	FireAt     int64  `json:"fireAt"`
-	Title      string `json:"title,omitempty"`
+	Type       string          `json:"type"`
+	ReminderID string          `json:"reminderId"`
+	TaskID     string          `json:"taskId"`
+	FireAt     int64           `json:"fireAt"`
+	Title      string          `json:"title,omitempty"`
+	Due        json.RawMessage `json:"due,omitempty"`
 }
 
-// BuildPayload encodes the push message for one subscription.
-func BuildPayload(reminderID, taskID string, fireAt int64, title string, includeContent bool) []byte {
+// BuildPayload encodes the push message for one subscription. due is the
+// task's due field, or nil to send none.
+func BuildPayload(reminderID, taskID string, fireAt int64, title string, due json.RawMessage, includeContent bool) []byte {
 	p := Payload{Type: "reminder", ReminderID: reminderID, TaskID: taskID, FireAt: fireAt}
 	if includeContent {
 		p.Title = textutil.TruncateEllipsis(title, 200)
+		p.Due = due
 	}
 	b, _ := json.Marshal(p)
 	return b
@@ -341,6 +348,7 @@ type dueReminder struct {
 	UserID, ID, TaskID string
 	FireAt             int64
 	Title              string
+	Due                json.RawMessage
 }
 
 // dueQuery selects reminders whose firing time has passed and that are not
@@ -377,8 +385,9 @@ const scanPage = 500
 
 func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder, error) {
 	var out []dueReminder
-	quiet := map[string]bool{} // "<user>\x00<project>" -> in the Trash or archived (this pass)
-	away := map[string]bool{}  // user -> away with reminders paused (this pass)
+	quiet := map[string]bool{}  // "<user>\x00<project>" -> in the Trash or archived (this pass)
+	away := map[string]bool{}   // user -> away with reminders paused (this pass)
+	sealed := map[string]bool{} // user -> account encrypts its content (this pass)
 	var after *dueReminder
 	for {
 		cands, err := s.candidates(ctx, nowMs, scanPage, after)
@@ -417,6 +426,18 @@ func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder,
 				}
 				continue
 			}
+			// An end-to-end encrypted account pushes no content at all, not even a
+			// due or a title that happens to be plaintext (push-due-date D3).
+			enc, seen := sealed[d.UserID]
+			if !seen {
+				if enc, err = e2ee.NewStore(s.db).Enabled(ctx, d.UserID); err != nil {
+					return nil, err
+				}
+				sealed[d.UserID] = enc
+			}
+			if enc {
+				d.Title, d.Due = "", nil
+			}
 			out = append(out, d)
 			if len(out) == batchLimit {
 				return out, nil
@@ -439,24 +460,18 @@ func (s *Service) candidates(ctx context.Context, maxFireMs int64, limit int, af
 		q += ` AND (CAST(f.value AS REAL), f.scope_id, f.entity_id) > (?, ?, ?)`
 		args = append(args, float64(a.FireAt), opsync.PersonalScope(a.UserID), a.ID)
 	}
-	rows, err := s.db.QueryContext(ctx, q+dueOrder+" LIMIT ?", append(args, limit)...)
+	cands, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (d dueReminder, err error) {
+		var scope string
+		var fire float64
+		err = row.Scan(&scope, &d.ID, &fire, &d.TaskID)
+		d.UserID = strings.TrimPrefix(scope, "user:")
+		d.FireAt = int64(fire)
+		return d, err
+	}, q+dueOrder+" LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, fmt.Errorf("scan due reminders: %w", err)
 	}
-	defer rows.Close()
-	var cands []dueReminder
-	for rows.Next() {
-		var d dueReminder
-		var scope string
-		var fire float64
-		if err := rows.Scan(&scope, &d.ID, &fire, &d.TaskID); err != nil {
-			return nil, err
-		}
-		d.UserID = strings.TrimPrefix(scope, "user:")
-		d.FireAt = int64(fire)
-		cands = append(cands, d)
-	}
-	return cands, rows.Err()
+	return cands, nil
 }
 
 // eligible reports whether a candidate fires: only reminders on an open task
@@ -478,9 +493,16 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 	if !opsync.IsNull(t["completed_at"]) || !recurrence.Available(t["habit_graduated_at"]) {
 		return false, true, nil
 	}
-	waits, err := s.inQuietProject(ctx, d.UserID, jsonString(t["project_id"]), quiet)
+	waits, err := s.inQuietProject(ctx, d.UserID, opsync.StringOf(t["project_id"]), quiet)
 	if err != nil {
 		return false, false, err
+	}
+	if !waits {
+		// A kept subtask (open under a completed ancestor, keep-open-subtasks D5)
+		// waits like a task in a quiet project: reopening the parent lets it fire.
+		if waits, err = s.keptTask(ctx, d.UserID, t); err != nil {
+			return false, false, err
+		}
 	}
 	if waits {
 		// Not recorded as delivered: once the project is restored or
@@ -489,11 +511,41 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 		return false, false, nil
 	}
 	// An end-to-end encrypted title (OpenSpec `e2ee`) is never pushed, not even
-	// as ciphertext: the notification falls back to the content-free text.
+	// as ciphertext: the notification falls back to the content-free text. The
+	// due goes where the title goes (push-due-date D3).
 	if title := jsonString(t["title"]); !e2ee.IsCiphertext(title) {
 		d.Title = title
+		d.Due = pushedDue(t["due"])
 	}
 	return true, false, nil
+}
+
+// keptTask reports whether t is a kept subtask, reading its ancestors.
+func (s *Service) keptTask(ctx context.Context, uid string, t opsync.Entity) (bool, error) {
+	self := kept.Of(t)
+	if self.Completed || self.Deleted || self.ParentID == "" {
+		return false, nil
+	}
+	chain := map[string]kept.Task{}
+	for id, n := self.ParentID, 0; id != "" && n < 1000; n++ {
+		if _, seen := chain[id]; seen || id == self.ID {
+			break
+		}
+		up, err := s.sync.Get(ctx, uid, "task", id)
+		if err != nil {
+			return false, err
+		}
+		if up == nil {
+			break
+		}
+		row := kept.Of(up)
+		chain[id] = row
+		if row.Deleted || row.Completed {
+			break
+		}
+		id = row.ParentID
+	}
+	return kept.Is(self, func(id string) (kept.Task, bool) { x, ok := chain[id]; return x, ok }), nil
 }
 
 // nextScan bounds how many candidates NextDue examines.
@@ -520,6 +572,19 @@ func (s *Service) NextDue(ctx context.Context) (time.Time, bool, error) {
 	return time.Time{}, false, nil
 }
 
+// pushedDue is a task's due as the payload carries it: an object with a date,
+// else nil (none, null, or a value a worker could not read).
+func pushedDue(raw json.RawMessage) json.RawMessage {
+	var v struct {
+		Date string `json:"date"`
+	}
+	if len(raw) == 0 || json.Unmarshal(raw, &v) != nil || v.Date == "" || len(raw) > 200 {
+		return nil
+	}
+	return raw
+}
+
+// jsonString stays for the title ciphertext checks; elsewhere use opsync.StringOf.
 func jsonString(raw json.RawMessage) string {
 	var v string
 	_ = json.Unmarshal(raw, &v)
@@ -553,9 +618,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 	)
 	work := make(chan string)
 	for range min(SendWorkers, len(users)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for uid := range work {
 				n, err := s.tickUser(ctx, now, uid, byUser[uid])
 				recorded.Add(int64(n))
@@ -563,7 +626,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 					errOnce.Do(func() { firstErr = err })
 				}
 			}
-		}()
+		})
 	}
 	for _, uid := range users {
 		work <- uid
@@ -597,7 +660,7 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 				break
 			}
 			attempted++
-			res, err := s.Send(ctx, sub, BuildPayload(d.ID, d.TaskID, d.FireAt, d.Title, sub.IncludeContent), topicFor(d.ID))
+			res, err := s.Send(ctx, sub, BuildPayload(d.ID, d.TaskID, d.FireAt, d.Title, d.Due, sub.IncludeContent), topicFor(d.ID))
 			if res == Failed {
 				transient++
 				s.log.Warn("push send failed", "subscription", sub.ID, "err", err)

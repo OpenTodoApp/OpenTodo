@@ -2,7 +2,8 @@
 // pure functions over it, each taking `now`. Nothing counts ticks: elapsed time is
 // always computed from the clock, so a hidden or throttled tab, a laptop that
 // slept or a reload reads the right value, and every scenario is a table over a
-// fake clock. The record lives in the device's local store (state.ts).
+// fake clock. The record lives in the device's local store and its shared part
+// syncs to the person's other devices (state.ts).
 import { t } from '../i18n'
 import type { FocusMode, FocusPrefs } from './prefs'
 
@@ -55,6 +56,12 @@ export interface FocusState {
   /** Continuous work at which the break reminder was put off ("Not now"); 0 when it never was. */
   remindedAtMs: number
   ended: FocusEnded | null
+  /** The revision of the shared record this row stands for (sync-focus-sessions D2); absent before the first published write. */
+  rev?: string
+  /** The last published change came from another device (D4): the session is shown here silently. */
+  remote?: boolean
+  /** An auto-started phase kept on the device until a sync succeeds, then published if still current (D3). */
+  pending?: boolean
 }
 
 const MIN = 60_000
@@ -180,6 +187,12 @@ export function complete(s: FocusState, now: number, nextTaskId: string | null, 
 /** Continuous work of the running session, pauses excluded (the break reminder's count). */
 export function continuousWork(s: FocusState, now: number): number {
   return s.phase === 'work' ? elapsed(s, now) : 0
+}
+
+/** A break's minutes left, counted up to the next whole minute and at least 1 while the break is on, so "Break · 5 min" never reads 0 (focus-break-visible D1). */
+export function breakMinutes(s: FocusState, now: number): number {
+  const m = Math.ceil((remaining(s, now) ?? 0) / MIN)
+  return s.phase === 'break' ? Math.max(1, m) : m
 }
 
 /** The timer's digits: `24:59`, `1:05:00` from an hour. */

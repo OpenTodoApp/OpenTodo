@@ -52,7 +52,7 @@ On first start, and whenever no server is configured, a shell SHALL show a scree
 - **THEN** the shell forgets the old server's storage, scheduled reminders and widget data, and shows the first-run screen
 
 ### Requirement: Offline start
-Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The first start SHALL need the network and SHALL say so when it is missing.
+Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The Android shell SHALL count a server that does not answer at all while its launch screen shows (a home address seen from another network) as unreachable after a few seconds, and at the latest when the launch screen's cap is reached: it SHALL then open from its copy, with the launch screen staying until the copy's page can be drawn, or show its error screen when it has none, and SHALL NOT leave an empty web view while the system waits for the connection. The first start SHALL need the network and SHALL say so when it is missing.
 
 #### Scenario: Opened in flight mode
 - **WHEN** the user has used the Android app before and opens it with no network
@@ -61,6 +61,14 @@ Once the web app has been loaded once, a shell SHALL open offline and show the a
 #### Scenario: Server on the local network switched off
 - **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again with that server switched off
 - **THEN** the Today list shows the locally stored tasks, and the sync indicator reads offline
+
+#### Scenario: Home address away from home
+- **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again on mobile data, where that address never answers
+- **THEN** within a few seconds the launch screen gives way to the Today list with the locally stored tasks, the sync indicator reads offline, and no empty screen shows in between
+
+#### Scenario: Home address away from home without a copy
+- **WHEN** the Android app has no copy of the web app and its server's address does not answer
+- **THEN** when the launch screen's five seconds are up, the screen says the server can't be reached, with Try again and Change server
 
 #### Scenario: First start offline
 - **WHEN** the app is opened for the first time with no network
@@ -120,11 +128,43 @@ A shell SHALL deliver reminders without a push service: the web app, while it ru
 - **THEN** the shell deletes its schedule and shows no reminder until the device is unlocked again
 
 ### Requirement: Widgets
-The Android shell SHALL offer a Today widget (today's and overdue open tasks: title, time and priority, the count in the header, a tap opening the task) and a quick-add widget (one field opening the app's quick add with the typed text). The widgets SHALL read only data the web app published through the bridge (the Today list while the app runs or during the hourly refresh), stored in the app's private storage, and SHALL show the time of the last update. For an encrypted account the widget SHALL show titles only from a publication made while the device was unlocked, and SHALL show counts only once the device is locked. The widget SHALL never make a request of its own.
+The Android shell SHALL offer a Today widget and a quick-add widget (one field opening the app's quick add with the typed text). The Today widget SHALL show today's and overdue open tasks as a list that scrolls, up to the 50 the web app publishes: a header with the count, a button that opens quick add, and the time of the last update; a heading "Earlier" above the overdue tasks and "Today" above the rest when both exist; and per task the title and, when set, its time, its due date (overdue tasks only) and its project. A tap on a task SHALL open it in the app. When the web app's publication says it can complete tasks, each row SHALL have a completion circle: a tap SHALL hide the task from the widget at once and have the web app complete it through its own operations, in a background run of the app, exactly as completing it in the app does (a repeating task moves to its next occurrence). The shell SHALL never write task data itself. Offline, the completion SHALL be stored on the device as an operation and synced with the next sync; it converges with edits on other devices through the op log like any other completion. A task hidden this way SHALL reappear if no publication confirms the completion within 30 minutes. The web app SHALL apply a completion address only in a background run, never in the visible app. The widgets SHALL read only data the web app published through the bridge (the Today list while the app runs or during the hourly refresh), stored in the app's private storage, and SHALL use the theme's colours in light and dark at every size the launcher allows. For an encrypted account the widget SHALL show titles only from a publication made while the device was unlocked, and SHALL show counts only, without completion circles, once the device is locked. The widget SHALL never make a request of its own.
 
 #### Scenario: Today widget after a change elsewhere
 - **WHEN** a task is completed on the laptop at 09:00 and the phone's app stays closed
 - **THEN** the widget no longer lists it after the next hourly refresh, and the header shows when it was updated
+
+#### Scenario: A long Today list
+- **WHEN** the web app publishes 20 tasks for today, two of them overdue
+- **THEN** the widget lists all 20 in a list that scrolls, the two overdue ones under "Earlier" with their due date, and the rest under "Today"
+
+#### Scenario: Complete a task from the widget
+- **WHEN** the user taps the circle of "Call the plumber" in the Today widget
+- **THEN** the row disappears and the count drops by one at once, and the web app completes the task in a background run, so the laptop shows it completed after the next sync
+
+#### Scenario: Complete a task offline
+- **WHEN** the phone has no network and the user taps a task's circle in the widget
+- **THEN** the completion is stored on the phone as an operation and reaches the server with the next sync, and the widget does not list the task in the meantime
+
+#### Scenario: Complete a repeating task
+- **WHEN** the user taps the circle of a task that repeats every week
+- **THEN** the task moves to its next occurrence, as completing it in the app does
+
+#### Scenario: An older server
+- **WHEN** the web app's publication does not say it can complete tasks
+- **THEN** the widget lists the tasks without completion circles
+
+#### Scenario: A completion address in the visible app
+- **WHEN** another app opens the visible OpenTodo app at an address asking to complete a task
+- **THEN** nothing is completed
+
+#### Scenario: Add from the Today widget
+- **WHEN** the user taps the add button in the Today widget's header
+- **THEN** the app opens with quick add, and a task exists only after the user confirms
+
+#### Scenario: Nothing left
+- **WHEN** the web app publishes no task for today
+- **THEN** the Today widget says there is nothing left for today
 
 #### Scenario: Quick add from the widget
 - **WHEN** the user types "Call the plumber tomorrow 9am" in the quick-add widget
@@ -132,7 +172,7 @@ The Android shell SHALL offer a Today widget (today's and overdue open tasks: ti
 
 #### Scenario: Locked encrypted account
 - **WHEN** the device is locked
-- **THEN** the Today widget shows "3 tasks today" and no title
+- **THEN** the Today widget shows "3 tasks today", no title and no completion circle
 
 ### Requirement: Biometric unlock of an encrypted account
 On a shell with the `biometric` capability and a device with enrolled biometrics, the unlock screen of an encrypted account SHALL offer "Unlock with fingerprint or face next time" after a successful passphrase unlock. Accepting SHALL store the account key in the shell's private storage, encrypted with a hardware-backed key that can only be used after the device's biometric prompt; the key SHALL never leave the device and SHALL never be sent to the server. The next unlock SHALL offer the biometric prompt first and the passphrase as the alternative. The stored key SHALL be deleted on lock, sign-out, server change, passphrase change, encryption turned off, and when the device's biometric enrolment changes.
@@ -454,7 +494,7 @@ A shell that runs the web app in the background MAY offer the bridge capability 
 - **THEN** the run ends at its limit, as before
 
 ### Requirement: Launch screen until the page shows
-A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server still gets the screens it had. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
+A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server that has answered still gets the screens it had. The Android shell has two exceptions (see "Offline start"): when the server has not answered at all by then, its error screen replaces the launch screen instead of the web view; and when it opens its stored copy because the server does not answer, the launch screen stays until the copy's page can be drawn, at most five seconds from the copy's load. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
 
 #### Scenario: Cold start on Android
 - **WHEN** the user taps the app's icon on an Android phone in dark mode with a server configured
@@ -469,8 +509,12 @@ A shell SHALL open on a launch screen in the web app's default canvas colour, li
 - **THEN** the launch screen goes with that frame, not when the page finishes loading or five seconds have passed
 
 #### Scenario: A slow server
-- **WHEN** the page has not loaded five seconds after the start
+- **WHEN** the server has answered but the page has not loaded five seconds after the start
 - **THEN** the launch screen goes and the web view shows what it has, as it did before
+
+#### Scenario: A server that never answers on Android
+- **WHEN** the Android app opens and its server has not answered at all
+- **THEN** with a stored copy, the launch screen stays until the copy's page can be drawn and Today follows; without one, the error screen replaces the launch screen at the five seconds; the web view never shows empty in between
 
 #### Scenario: The server cannot be reached
 - **WHEN** the load fails and no stored copy can stand in
@@ -650,3 +694,101 @@ The iOS shell SHALL NOT show the web view's keyboard accessory bar above the on-
 #### Scenario: Editing a title in the iPhone app
 - **WHEN** a person taps a task title to edit it in the iPhone app
 - **THEN** the keyboard opens without the previous, next and Done bar
+
+### Requirement: The web app follows the system text size
+A shell SHALL let the web app follow the system text size and SHALL NOT scale the page's text a second time. The Android shell SHALL give the page the system font scale as `opentodoShell.textScale` and SHALL keep its web view's own text zoom on each page until that page calls `textScaleApplied`, then set it to 100 %, so a web app that predates this keeps the system text size; a change of the font scale SHALL reach the page when the app is next shown. The iOS shell SHALL leave Dynamic Type to WebKit, whose system body font follows it, and the page SHALL read it from there. An older shell without `textScale` SHALL leave the page at the browser's text size.
+
+#### Scenario: Android at a large font scale
+- **WHEN** the Android system font scale is 150 % and the app's text size is Default
+- **THEN** the page receives `textScale` 1.5 and lays out at 150 % with its rows reflowed, and text is not enlarged a second time by the web view
+
+#### Scenario: A browser tab
+- **WHEN** the web app runs outside a shell
+- **THEN** there is no system scale and Default is the browser's own text size
+
+### Requirement: Urgent reminders ring as alarms on iPhone
+The web app SHALL mark each urgent reminder it hands the shell (`urgent: true`, absent otherwise). On iOS 26 and later the iPhone app SHALL schedule an urgent reminder whose firing time is still ahead as a system alarm (AlarmKit) instead of a notification: it SHALL ring at the firing time with the handed-over title or the generic text, offer **Stop** and **Snooze 10 min**, and Snooze SHALL open the app on the reminder's snooze address so the web app moves the reminder through its own operation. Stop SHALL only silence the alarm. The app SHALL ask for the alarm permission only while it is visible and only when it is handed an urgent reminder, never at launch, from a background run or again after the user answered. An urgent reminder SHALL be an ordinary notification when the phone runs an earlier iOS, when alarms are not allowed or not asked yet in a background run, when the app was built without AlarmKit, or when it is handed over at its firing time. Alarms SHALL follow the schedule: a reminder that is no longer urgent, moved, dismissed, completed or deleted SHALL have its alarm cancelled or moved at the next hand-over, and notifications refused or turned off in the app, sign-out and a locked encrypted account SHALL cancel every alarm still ahead. A hand-over SHALL NOT cancel an alarm that is ringing, nor one whose time has passed and that the system still holds: it rings until the user stops or snoozes it. A changed server SHALL cancel every alarm. Nothing here changes task data or needs the network.
+
+#### Scenario: An urgent reminder with the phone locked
+- **WHEN** an urgent reminder is due at 07:00, the phone runs iOS 26, alarms are allowed and the app is closed
+- **THEN** the phone rings at 07:00 with the task's title until the user taps Stop or Snooze 10 min
+
+#### Scenario: Snooze from the alarm
+- **WHEN** the user taps Snooze 10 min on the alarm
+- **THEN** the app opens, the reminder's firing time moves by ten minutes as one reminder operation that reaches every device, and the alarm rings again ten minutes later
+
+#### Scenario: First urgent reminder
+- **WHEN** the user marks a reminder urgent for the first time in the visible iPhone app
+- **THEN** iOS asks to allow alarms; after Allow the reminder is an alarm, after Don't Allow it stays a notification and the app does not ask again
+
+#### Scenario: Older iOS
+- **WHEN** the phone runs iOS 18 and a reminder is urgent
+- **THEN** it arrives as an ordinary notification, with Done, Snooze 10 min and Dismiss
+
+#### Scenario: No longer urgent
+- **WHEN** the user clears Urgent on a reminder that the phone has armed as an alarm and the app hands the schedule over
+- **THEN** the alarm is cancelled and the reminder is scheduled as a notification at the same time
+
+#### Scenario: The hand-over after the alarm's time
+- **WHEN** an urgent reminder's alarm is ringing and the app hands the schedule over again, which no longer lists the reminder
+- **THEN** the alarm keeps ringing until the user taps Stop or Snooze 10 min
+
+#### Scenario: Sign-out
+- **WHEN** the user signs out on the iPhone with an alarm armed for later
+- **THEN** the alarm is cancelled and nothing rings
+
+### Requirement: A task's page offers the iPhone app
+The page served for a task's address, `/task/<id>`, SHALL carry Safari's Smart App Banner tag naming the OpenTodo app for iPhone and iPad. Its argument SHALL be that task's address, with the id escaped to unreserved characters only. The server SHALL add it to the page it sends, naming the configured base URL's origin, and with no base URL configured its tag SHALL carry no argument. The service worker SHALL add the tag to the page it serves from its cache for that address, naming the page's own origin. A trailing slash, an id holding a `/` or a deeper path SHALL get no banner. No other page SHALL carry it, and the page's Content-Security-Policy SHALL be the same as on every other page of the app. The server SHALL make no request for it.
+
+The iOS shell SHALL open the task when it is handed such an address whose scheme, host and port are the configured server's. It SHALL ignore one on any other host or with any other path. The banner changes no data. Offline, a page from the service worker still carries it, and the app opens the task from what it holds, converging when it syncs.
+
+#### Scenario: A calendar link on an iPhone with the app
+- **WHEN** a person taps a task's link in a calendar event, and Safari opens `https://todo.example.com/task/abc`
+- **THEN** the page shows the banner with Open, and Open brings up the OpenTodo app at task `abc`
+
+#### Scenario: A link to another server
+- **WHEN** the app connected to `https://todo.example.com` is handed `https://other.example.com/task/abc`
+- **THEN** it opens nothing
+
+#### Scenario: Other pages
+- **WHEN** Safari opens `/today` or a public task page under `/t/`
+- **THEN** the page carries no banner tag
+
+#### Scenario: An id that tries to leave the tag
+- **WHEN** the address is `/task/x"><script>,app-id=1`
+- **THEN** the id stays escaped inside the argument and the page gains no element
+
+#### Scenario: No base URL
+- **WHEN** the server has no base URL and Safari opens `/task/abc`
+- **THEN** the banner names the app without an argument and opens the app at its start
+
+#### Scenario: From the service worker
+- **WHEN** a Safari that has run the web app opens `https://todo.example.com/task/abc` and the worker serves the cached page
+- **THEN** the page carries the same tag as the server's copy, naming `https://todo.example.com`
+
+### Requirement: Completing a task from the iPhone Today widget
+On iOS 17 and later, when the web app's publication says it can complete tasks and the account is not locked, each row of the iPhone app's Today widget SHALL have a completion circle, read aloud as "Complete" and the task's title. A tap SHALL hide the task from the widget at once and lower the header's counts by the tasks hidden, and SHALL have the web app complete it through its own operations, in a background run of the app, exactly as completing it in the app does (a repeating task moves to its next occurrence), using the same completion addresses as the Android app. The shell SHALL never write task data itself. Because a widget cannot start the app, the tick SHALL be kept on the device and handed to the web app the next time the app runs: when it is opened, or at its background refresh. Offline, the completion SHALL be stored on the device as an operation and synced with the next sync; it converges with edits on other devices through the op log like any other completion. A task hidden this way SHALL stay hidden while its tick waits for the app, and SHALL reappear if no publication confirms the completion within 30 minutes of the run that applied it. Below iOS 17, with a web app whose publication does not say it can complete tasks, and while the account is locked, the rows SHALL have no circle and the widget SHALL work as before. The widget SHALL never make a request of its own.
+
+#### Scenario: Complete a task from the iPhone widget
+- **WHEN** the user taps the circle of "Call the plumber" in the iPhone Today widget
+- **THEN** the row disappears and the count drops by one at once, and the next time the app runs the web app completes the task in a background run, so the laptop shows it completed after the next sync
+
+#### Scenario: Complete offline on the iPhone
+- **WHEN** the phone has no network, the user taps a task's circle and later opens the app
+- **THEN** the completion is stored on the phone as an operation and reaches the server with the next sync, and the widget does not list the task in the meantime
+
+#### Scenario: Complete an occurrence of a repeating task
+- **WHEN** the user taps the circle of a task that repeats every week, due today
+- **THEN** the task moves to its next occurrence once, even if another device already completed today's occurrence
+
+#### Scenario: A tick the app has not applied yet
+- **WHEN** the user taps a task's circle and does not open the app for two hours
+- **THEN** the widget keeps the task hidden, and the app completes it when it next runs
+
+#### Scenario: Locked account or an older web app
+- **WHEN** the device's encrypted account is locked, or the web app's publication does not say it can complete tasks
+- **THEN** the iPhone Today widget lists what it can without completion circles
+
+#### Scenario: iOS 16
+- **WHEN** the app runs on iOS 16
+- **THEN** the Today widget's rows have no circle and a tap opens the task, as before

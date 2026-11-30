@@ -3,6 +3,7 @@ package assistant
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -39,12 +40,7 @@ var ProviderOrigins = map[string]string{
 
 // Allows reports whether devices may call the provider.
 func (d DeviceSettings) Allows(provider string) bool {
-	for _, p := range d.Providers {
-		if p == provider {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(d.Providers, provider)
 }
 
 // ConnectSources are the origins the page's connect-src adds while the

@@ -99,12 +99,12 @@ func (g *Graph) do(ctx context.Context, method, target string, header map[string
 	}
 	resp, err := g.HTTP.Do(req)
 	if err != nil {
-		return nil, &Error{Reason: transportReason(err)}
+		return nil, &Error{Reason: ob.Reason(err)}
 	}
 	data, rerr := io.ReadAll(io.LimitReader(resp.Body, MaxBody+1))
 	resp.Body.Close()
 	if rerr != nil {
-		return nil, &Error{Reason: transportReason(rerr)}
+		return nil, &Error{Reason: ob.Reason(rerr)}
 	}
 	if len(data) > MaxBody {
 		return nil, &Error{Reason: ReasonTooLarge}
@@ -216,7 +216,7 @@ func (g *Graph) Discover(ctx context.Context) (*MicrosoftAccount, error) {
 				continue
 			}
 			acct.Calendars = append(acct.Calendars, Calendar{URL: c.ID, Name: firstOf(c.Name, "Calendar"), Color: color(c.HexColor),
-				TimeZone: acct.TimeZone, ReadOnly: !c.CanEdit})
+				TimeZone: acct.TimeZone, ReadOnly: !c.CanEdit, Caps: &Caps{c.CanEdit, c.CanEdit, c.CanEdit}})
 		}
 		next = p.Next
 	}

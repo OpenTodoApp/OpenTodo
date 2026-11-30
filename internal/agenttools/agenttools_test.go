@@ -3,9 +3,11 @@ package agenttools
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"flag"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -23,6 +25,7 @@ var update = flag.Bool("update", false, "rewrite golden files")
 
 type fixture struct {
 	t     *testing.T
+	db    *sql.DB
 	sync  *opsync.Service
 	reg   *Registry
 	clock time.Time
@@ -42,7 +45,7 @@ func newFixture(t *testing.T) *fixture {
 			t.Fatal(err)
 		}
 	}
-	f := &fixture{t: t, sync: opsync.NewService(db), clock: time.Date(2026, 10, 12, 10, 0, 0, 0, time.UTC), ts: time.Now().UnixMilli() - 60_000}
+	f := &fixture{t: t, db: db, sync: opsync.NewService(db), clock: time.Date(2026, 10, 12, 10, 0, 0, 0, time.UTC), ts: time.Now().UnixMilli() - 60_000}
 	f.rec = audit.New(db, nil)
 	now := func() time.Time { return f.clock }
 	f.reg = New(f.sync, Options{Now: now, Audit: f.rec, Limits: NewLimiter(now), LocalToday: func() string { return f.clock.Format("2006-01-02") }})
@@ -65,9 +68,7 @@ func (f *fixture) put(uid, entity, id string, fields map[string]any) {
 
 func (f *fixture) task(uid, id, title string, extra map[string]any) {
 	fields := map[string]any{"title": title, "project_id": nil, "priority": 4, "labels": []string{}, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "task", id, fields)
 }
 
@@ -99,8 +100,7 @@ func (f *fixture) get(uid, id string) opsync.Entity {
 }
 
 func toolCode(err error) string {
-	var te *ToolError
-	if errors.As(err, &te) {
+	if te, ok := errors.AsType[*ToolError](err); ok {
 		return te.Code
 	}
 	return ""
@@ -201,7 +201,7 @@ func TestToolSurfaceIsClosed(t *testing.T) {
 		}
 	}
 	sort.Strings(names)
-	want := "add_comment,add_reminders,append_to_note,archive_projects,complete_tasks,create_label,create_note,create_project,create_routine,create_sections,create_tasks,find_free_time,get_habit,get_note,get_routine,get_routine_run,get_task,list_frames,list_habits,list_icons,list_notes,list_objectives,list_projects,list_routine_runs,list_routines,list_slots,list_tasks,list_time_entries,list_workspaces,log_habit,log_time,move_tasks,note_to_task,remove_reminders,reopen_tasks,reorder_sections,run_routine,schedule_tasks,search_notes,search_tasks,set_favourite,set_routine_enabled,start_timer,stop_timer,today_summary,trash_note,trash_routine,trash_tasks,update_labels,update_note,update_project,update_reminders,update_routine,update_sections,update_tasks,update_time_entries"
+	want := "add_comment,add_reminders,append_to_note,archive_projects,complete_tasks,create_label,create_note,create_project,create_routine,create_sections,create_tasks,find_free_time,get_habit,get_note,get_routine,get_routine_run,get_task,list_calendar_events,list_frames,list_habits,list_icons,list_notes,list_objectives,list_projects,list_routine_runs,list_routines,list_slots,list_tasks,list_time_entries,list_workspaces,log_habit,log_time,move_tasks,note_to_task,remove_reminders,reopen_tasks,reorder_sections,run_routine,schedule_tasks,search_notes,search_tasks,set_favourite,set_routine_enabled,set_today_focus,start_timer,stop_timer,today_summary,trash_note,trash_routine,trash_tasks,update_calendar_event,update_labels,update_note,update_project,update_reminders,update_routine,update_sections,update_tasks,update_time_entries"
 	if got := strings.Join(names, ","); got != want {
 		t.Fatalf("tools = %s", got)
 	}
@@ -276,7 +276,7 @@ func TestToolsListByPermission(t *testing.T) {
 func TestLimiterPerMinuteAndPerDay(t *testing.T) {
 	now := time.Date(2026, 10, 12, 23, 58, 0, 0, time.UTC)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		if ok, _ := l.AllowCall("t"); !ok {
 			t.Fatalf("call %d refused", i+1)
 		}
@@ -317,7 +317,7 @@ func TestWriteDailyEntities(t *testing.T) {
 	created := 0
 	for created < PerDay {
 		items := []any{}
-		for i := 0; i < PerCall; i++ {
+		for range PerCall {
 			items = append(items, map[string]any{"title": "bulk"})
 		}
 		f.mustCall(c, "create_tasks", map[string]any{"items": items})
@@ -341,7 +341,7 @@ func TestWriteRatePerMinute(t *testing.T) {
 	f := newFixture(t)
 	f.task("u1", "t1", "Water", nil)
 	c := agent("u1")
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		p := 1 + i%4
 		f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "priority": p}}})
 	}
@@ -355,7 +355,7 @@ func TestWriteRatePerMinute(t *testing.T) {
 		t.Fatal("a rate-limited call changed the task")
 	}
 	// Reads are never limited.
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		f.mustCall(c, "get_task", map[string]any{"id": "t1"})
 	}
 	f.clock = f.clock.Add(61 * time.Second)

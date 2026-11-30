@@ -136,7 +136,7 @@ describe('the list', () => {
   it('starts with the profile card: initials, name, email and role', () => {
     const html = list(member)
     expect(html).toContain('data-profile-card')
-    expect(html).toMatch(/aria-hidden="true">S<\/span>/)
+    expect(html).toMatch(/aria-hidden="true" data-initials="S"/)
     expect(html).toContain('>Sam</p>')
     expect(html).toContain('>sam@example.com</p>')
     expect(html).toContain('Member')
@@ -223,13 +223,13 @@ describe('opening a section', () => {
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-subpage="([a-z-]+)"/g)].map((m) => m[1])
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'activity', 'invitations', 'encryption'])
     expect(rows(member, 'appearance')).toEqual(['theme', 'sidebar', 'task-details'])
-    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'notes', 'maps'])
+    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
     expect(rows(member, 'language')).toEqual(['language', 'date-time', 'calendar'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
     expect(rows(member, 'integrations')).toEqual(['caldav', 'calendar-feeds', 'calendar-sync', 'issues', 'webhooks', 'tokens', 'assistant', 'mcp', 'app-links'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
-    expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'maps', 'automations', 'speech', 'audit'])
+    expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'maps', 'task-lists', 'automations', 'speech', 'audit'])
     for (const id of ['workspaces', 'about', 'data'] as const) expect(rows(member, id)).toEqual([])
     // The overview shows no card of its pages.
     expect(render(owner, 'integrations')).not.toContain('id="webhooks-heading"')
@@ -286,7 +286,7 @@ describe('opening a section', () => {
     expect(html).toContain('aria-labelledby="group-you"')
     expect(html).not.toContain('group-server')
     expect(html).not.toMatch(/<a href="\/settings\/general" data-settings-link="general" aria-current/)
-    expect(html).toMatch(/<a href="\/settings" class="[^"]*lg:hidden[^"]*" data-page-back/)
+    expect(html).toMatch(/<a class="[^"]*lg:hidden[^"]*" href="\/settings" data-page-back/)
     expect(html).toContain('data-help-screen="settings/data"')
   })
 

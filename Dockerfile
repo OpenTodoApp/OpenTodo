@@ -27,6 +27,7 @@ COPY internal/sync/testdata/workspaces_fixture.json /src/internal/sync/testdata/
 COPY internal/sync/testdata/reserved_devices.json /src/internal/sync/testdata/reserved_devices.json
 COPY internal/filter/testdata/limits.json /src/internal/filter/testdata/limits.json
 COPY internal/notesearch/testdata/vectors.json /src/internal/notesearch/testdata/vectors.json
+COPY internal/textutil/testdata/fold.vectors.json /src/internal/textutil/testdata/fold.vectors.json
 COPY internal/notelinks/testdata/links.vectors.json /src/internal/notelinks/testdata/links.vectors.json
 COPY internal/templatelib/testdata/placeholders.vectors.json /src/internal/templatelib/testdata/placeholders.vectors.json
 COPY internal/templatelib/testdata/builtins.filled.json /src/internal/templatelib/testdata/builtins.filled.json
@@ -57,7 +58,7 @@ FROM scratch AS web-dist
 COPY --from=web /src/internal/web/dist /
 
 # ---- 2. server --------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 ARG VERSION=dev
 ARG TARGETOS
 ARG TARGETARCH

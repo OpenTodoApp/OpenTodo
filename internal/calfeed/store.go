@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Subscription limits and refresh pacing (design D3, D4).
@@ -73,14 +74,14 @@ const subColumns = `id, user_id, url, name, color, enabled, etag, last_modified,
 	last_fetch_at, last_success_at, last_error, COALESCE(stopped_reason,''), warnings, event_count, created_at, updated_at,
 	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = calendar_subscriptions.id)`
 
-func scanSub(row interface{ Scan(...any) error }) (*Subscription, error) {
+func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	var s Subscription
 	var enabled int
 	var warns string
 	var refresh, lastFetch, lastSuccess sql.NullInt64
 	if err := row.Scan(&s.ID, &s.UserID, &s.URL, &s.Name, &s.Color, &enabled, &s.ETag, &s.LastModified, &refresh, &s.IntervalSeconds, &s.NextFetchAt,
 		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent); err != nil {
-		return nil, err
+		return Subscription{}, err
 	}
 	s.Enabled = enabled == 1
 	if refresh.Valid {
@@ -96,25 +97,13 @@ func scanSub(row interface{ Scan(...any) error }) (*Subscription, error) {
 	if s.Warnings == nil {
 		s.Warnings = []string{}
 	}
-	return &s, nil
+	return s, nil
 }
 
 // List returns the user's subscriptions in creation order.
 func (s *Store) List(ctx context.Context, userID string) ([]Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY created_at, id`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Subscription{}
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *sub)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
+		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY created_at, id`, userID)
 }
 
 // Get returns one of the user's subscriptions (ErrNotFound for anyone else's).
@@ -123,7 +112,10 @@ func (s *Store) Get(ctx context.Context, userID, id string) (*Subscription, erro
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return sub, err
+	if err != nil {
+		return nil, err
+	}
+	return &sub, nil
 }
 
 // byID loads a subscription for the worker.
@@ -132,7 +124,10 @@ func (s *Store) byID(ctx context.Context, id string) (*Subscription, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return sub, err
+	if err != nil {
+		return nil, err
+	}
+	return &sub, nil
 }
 
 // Create adds a subscription, due at once; ErrLimit beyond MaxSubscriptions.
@@ -258,6 +253,9 @@ func (s *Store) Success(ctx context.Context, id string, r *Result) error {
 				return err
 			}
 		}
+		if err := writeRefs(ctx, tx, id, r); err != nil {
+			return err
+		}
 	}
 	var refresh any
 	if r.RefreshSeconds != nil {
@@ -311,21 +309,8 @@ func (s *Store) Failure(ctx context.Context, id, reason string) error {
 
 // Due lists the subscriptions to fetch now: enabled, not stopped, next_fetch_at passed.
 func (s *Store) Due(ctx context.Context, limit int) ([]Subscription, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions
+	return store.AppendRows(ctx, s.db, nil, scanSub, `SELECT `+subColumns+` FROM calendar_subscriptions
 		WHERE enabled = 1 AND stopped_reason IS NULL AND next_fetch_at <= ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY next_fetch_at LIMIT ?`, s.now().UnixMilli(), limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []Subscription
-	for rows.Next() {
-		sub, err := scanSub(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, *sub)
-	}
-	return out, rows.Err()
 }
 
 func nonNil(l []string) []string {
@@ -375,6 +360,42 @@ type EventRow struct {
 	End            When   `json:"end"`
 	AllDay         bool   `json:"allDay"`
 	Free           bool   `json:"free"`
+	// Rev, Access and ChangedBy are served for an event of a connected
+	// calendar only (calendar-event-edits D3, D12).
+	Rev       string       `json:"rev,omitempty"`
+	Access    *EventAccess `json:"access,omitempty"`
+	ChangedBy *ChangedBy   `json:"changedBy,omitempty"`
+	// Ref is the managed join, never served.
+	Ref *ManagedRef `json:"-"`
+}
+
+// EventAccess says whether OpenTodo may change or delete an event, and why not.
+type EventAccess struct {
+	Update bool   `json:"update"`
+	Delete bool   `json:"delete"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// ChangedBy names the assistant whose change of an event can still be undone.
+type ChangedBy struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+}
+
+// ManagedRef is what the server knows of a managed event: its connection and
+// calendar, and, when the calendar was read since calendar-event-edits, its
+// address, version and lock (Known).
+type ManagedRef struct {
+	ConnectionID string
+	CalendarURL  string
+	Instance     string
+	Known        bool
+	Href         string
+	ETag         string
+	Locked       string
+	// UndoETag and UndoBy are set while an assistant's edit can be undone.
+	UndoETag string
+	UndoBy   string
 }
 
 // Events returns the occurrences of the user's enabled subscriptions that
@@ -397,9 +418,7 @@ func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, ma
 	}
 	lo := f.Add(-14 * time.Hour).UnixMilli()
 	hi := t.Add(24*time.Hour + 14*time.Hour).UnixMilli()
-	rows, err := s.db.QueryContext(ctx, `SELECT e.subscription_id, e.uid, e.instance, e.summary, e.location, e.start_date, e.start_time, e.start_tz,
-		e.end_date, e.end_time, e.end_tz, e.all_day, e.free, e.start_ms, e.end_ms
-		FROM calendar_events e JOIN calendar_subscriptions s ON s.id = e.subscription_id
+	rows, err := s.db.QueryContext(ctx, eventSelect+`
 		WHERE s.user_id = ? AND s.enabled = 1 AND e.start_ms < ? AND e.end_ms >= ?`+kindFilter("s.", feeds, managed)+` ORDER BY e.start_ms, e.uid`, userID, hi, lo)
 	if err != nil {
 		return nil, err
@@ -407,17 +426,10 @@ func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, ma
 	defer rows.Close()
 	out := []EventRow{}
 	for rows.Next() {
-		var r EventRow
-		var instance string
-		var st, sz, et, ez sql.NullString
-		var allDay, free int
-		var startMs, endMs int64
-		if err := rows.Scan(&r.SubscriptionID, &r.UID, &instance, &r.Summary, &r.Location, &r.Start.Date, &st, &sz, &r.End.Date, &et, &ez, &allDay, &free, &startMs, &endMs); err != nil {
+		r, err := scanEvent(rows)
+		if err != nil {
 			return nil, err
 		}
-		r.AllDay, r.Free = allDay == 1, free == 1
-		r.Start.Time, r.Start.TZ = nullPtr(st), nullPtr(sz)
-		r.End.Time, r.End.TZ = nullPtr(et), nullPtr(ez)
 		if r.Start.TZ == nil {
 			// Floating and all-day: by date. An all-day end is exclusive.
 			last := r.End.Date
@@ -433,11 +445,49 @@ func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, ma
 				continue
 			}
 		}
-		sum := sha256.Sum256([]byte(r.SubscriptionID + "\x00" + r.UID + "\x00" + instance))
-		r.ID = hex.EncodeToString(sum[:12])
 		out = append(out, r)
 	}
 	return out, rows.Err()
+}
+
+// eventSelect reads occurrences with their managed join (calendar-event-edits
+// D2): the connection and calendar of a managed subscription, the remote ref,
+// and an assistant's undo while it still matches the event's version.
+const eventSelect = `SELECT e.subscription_id, e.uid, e.instance, e.summary, e.location, e.start_date, e.start_time, e.start_tz,
+		e.end_date, e.end_time, e.end_tz, e.all_day, e.free,
+		m.connection_id, m.calendar_url, r.href, r.etag, r.locked, u.etag, u.token_name
+		FROM calendar_events e JOIN calendar_subscriptions s ON s.id = e.subscription_id
+		LEFT JOIN calsync_calendars m ON m.subscription_id = e.subscription_id
+		LEFT JOIN calendar_event_remote r ON r.subscription_id = e.subscription_id AND r.uid = e.uid AND r.instance = e.instance
+		LEFT JOIN calendar_event_undo u ON u.connection_id = m.connection_id AND u.event_id = r.event_id`
+
+func scanEvent(row interface{ Scan(...any) error }) (EventRow, error) {
+	var r EventRow
+	var instance string
+	var st, sz, et, ez, conn, cal, href, etag, locked, undoETag, undoBy sql.NullString
+	var allDay, free int
+	if err := row.Scan(&r.SubscriptionID, &r.UID, &instance, &r.Summary, &r.Location, &r.Start.Date, &st, &sz, &r.End.Date, &et, &ez, &allDay, &free,
+		&conn, &cal, &href, &etag, &locked, &undoETag, &undoBy); err != nil {
+		return r, err
+	}
+	r.AllDay, r.Free = allDay == 1, free == 1
+	r.Start.Time, r.Start.TZ = nullPtr(st), nullPtr(sz)
+	r.End.Time, r.End.TZ = nullPtr(et), nullPtr(ez)
+	r.ID = EventID(r.SubscriptionID, r.UID, instance)
+	if conn.Valid {
+		r.Ref = &ManagedRef{ConnectionID: conn.String, CalendarURL: cal.String, Instance: instance, Known: href.Valid,
+			Href: href.String, ETag: etag.String, Locked: locked.String}
+		if undoETag.Valid && undoETag.String == etag.String {
+			r.Ref.UndoETag, r.Ref.UndoBy = undoETag.String, undoBy.String
+		}
+	}
+	return r, nil
+}
+
+// EventID is the id the events route serves for an occurrence.
+func EventID(subscriptionID, uid, instance string) string {
+	sum := sha256.Sum256([]byte(subscriptionID + "\x00" + uid + "\x00" + instance))
+	return hex.EncodeToString(sum[:12])
 }
 
 func nullPtr(v sql.NullString) *string {

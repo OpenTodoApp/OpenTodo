@@ -52,8 +52,8 @@ func hostName(u *url.URL) string {
 // its authority alone (a backslash ends it too, as new URL reads it), "www." kept as
 // the app keeps it.
 func rawHost(raw string) string {
-	if i := strings.Index(raw, "://"); i >= 0 {
-		rest := raw[i+3:]
+	if _, after, ok := strings.Cut(raw, "://"); ok {
+		rest := after
 		if end := strings.IndexAny(rest, `/?#\`); end >= 0 {
 			rest = rest[:end]
 		}
@@ -95,8 +95,7 @@ func attachLinks(ctx context.Context, c *client, taskID string, links []string, 
 				left = append(left, r.href)
 			}
 			note := fmt.Sprintf("the task was created: %s; not attached: %s", taskID, strings.Join(left, " "))
-			var ee *exitError
-			if errors.As(err, &ee) {
+			if ee, ok := errors.AsType[*exitError](err); ok {
 				return &exitError{code: ee.code, jsonCode: ee.jsonCode, envelope: ee.envelope, msg: fmt.Sprintf("%s (%s)", ee.msg, note)}
 			}
 			return fmt.Errorf("%w (%s)", err, note)

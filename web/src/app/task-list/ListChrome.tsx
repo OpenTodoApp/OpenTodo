@@ -10,18 +10,17 @@ import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, MenuSeparator, Tooltip, useMediaQuery, useNarrow } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, MenuSeparator, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
 import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
+import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
 import { LabelPicker } from '../LabelPicker'
-import type { ActionGroup, ActionItem } from '../menus/ActionMenu'
 import { Dialog, Menu } from '../../ui'
 import { navigate } from '../router'
 import { requestProjectNote } from '../ProjectNote'
 import { FilterQueryChip } from '../calendar/queryFilter'
 import { RowScheduleHost } from './RowSwipe'
-import { Kbd } from '../shortcuts/Kbd'
 import type { ListRoute } from './useListModel'
 
 /** The project layouts, in `v` order (month-and-timeline-views). */
@@ -55,7 +54,7 @@ export function LayoutSwitch({ mode, onChoose }: { mode: ProjectViewMode; onChoo
       {LAYOUTS.map((m) => (
         <Tooltip key={m} label={LAYOUT_LABEL[m]} shortcut={keysOf('project.view-mode')}>
           <button type="button" aria-pressed={mode === m} onClick={() => onChoose(m)} data-layout={m}
-            className={`${m === 'list' ? 'rounded-l-control' : m === 'calendar' ? 'rounded-r-control' : ''} touch-target flex items-center px-2 py-1 max-lg:px-1.5 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
+            className={`${m === 'list' ? 'rounded-s-control' : m === 'calendar' ? 'rounded-e-control' : ''} touch-target flex items-center px-2 py-1 max-lg:px-1.5 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
             {/* Below 1024 px the four layouts are icons (named by the hidden word and the tooltip), so the header fits at 768 px. */}
             <Icon name={LAYOUT_ICON[m]} className="hidden max-lg:inline-block" /><span className="max-lg:sr-only">{LAYOUT_LABEL[m]}</span>
           </button>
@@ -93,7 +92,7 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
         <Tooltip label={t('Process the Inbox one task at a time')} shortcut={keysOf('inbox.process')}>
           <Button variant="primary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start aria-keyshortcuts="p">
             {/* A phone with a large text size keeps the icon, so the page title still fits beside it. */}
-            <span className="max-[21rem]:sr-only">{t('Process')}</span> <kbd className="ui-kbd ml-1 max-[21rem]:hidden" aria-hidden="true">P</kbd>
+            <span className="max-[21rem]:sr-only">{t('Process')}</span> <Kbd className="ms-1 max-[21rem]:hidden" aria-hidden="true" k="P" only />
           </Button>
         </Tooltip>
       )}
@@ -124,12 +123,14 @@ export interface PhoneItem { id: string; label: string; icon?: IconName; checked
  * the room of a Filter button (phone-bar-overflow); an active filter shows as a chip
  * in the bar.
  */
-export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, queryFilter, root }: {
+export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, displayInMenu = false, queryFilter, root }: {
   route: ListRoute
   /** The list's root. Its width is measured through `room`: in a narrow column the header takes the phone's slots and menu items (tablet-header-room). */
   root?: RefObject<HTMLDivElement | null>
   /** A last slot of the bar: a project's or label's display options (list-display-options). */
   extraSlot?: ReactNode
+  /** The slot is the list's display options: on a phone they are an item of the menu, the panel drawn without its button (phone-calm D3). */
+  displayInMenu?: boolean
   userRole?: AccountRole
   rowCount: number
   topLevelCount: number
@@ -152,6 +153,7 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
     const target = { kind: route.view }
     items.push({ id: 'display', label: t('Display mode'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
   }
+  if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayOptions })
   if (filterKey) {
     for (const f of DURATION_FILTERS) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
   }
@@ -162,13 +164,13 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
       {ask && <TodayAskAction role={userRole} />}
       {process && (
         <Button variant="secondary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start>
-          {/* As on the desktop header: a phone with a large text size keeps the icon, so the title fits. */}
-          <span className="max-[21rem]:sr-only">{t.rich('Process {count}', { count: <span className="tabular-nums text-muted">{topLevelCount}</span> })}</span>
+          {/* A phone with a large text size keeps the icon, so the title fits: measured in the bar, whose rem follows the text size. */}
+          <span className="@max-[21rem]:sr-only">{t.rich('Process {count}', { count: <span className="tabular-nums text-muted">{topLevelCount}</span> })}</span>
         </Button>
       )}
       {queryFilter?.query && <FilterQueryChip query={queryFilter.query} onOpen={queryFilter.onOpen} onClear={queryFilter.onClear} />}
       {current && <PhoneDurationChip label={current.label} onClear={() => onDuration(null)} />}
-      {extraSlot}
+      {displayInMenu && phone ? <DisplayInMenuContext value>{extraSlot}</DisplayInMenuContext> : extraSlot}
     </>
   )
   const projectItems: PhoneItem[] = project ? [
@@ -208,7 +210,7 @@ export function PhoneMenuItems({ items }: { items: PhoneItem[] }) {
 /** The active duration filter as one chip with its clear control. */
 function DurationChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent-soft py-0.5 pl-2.5 pr-1 text-meta font-medium text-on-accent-soft" data-duration-active>
+    <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent-soft py-0.5 ps-2.5 pe-1 text-meta font-medium text-on-accent-soft" data-duration-active>
       {label}
       <button type="button" className="touch-target flex h-5 w-5 items-center justify-center rounded-full hover:bg-accent/10" aria-label={t('Clear filter')} onClick={onClear} data-clear-duration>
         <Icon name="x" size="xs" />
@@ -399,8 +401,8 @@ export function CompleteParentPrompt({ parent, onAccept, onDismiss }: { parent: 
     <div role="status" className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       <div className="flex flex-wrap items-center gap-3 rounded-control border border-default bg-surface px-4 py-2 text-body shadow-2">
         <span className="user-text min-w-0">{t.rich('All subtasks done. Complete <b>{title}</b> too?', { title: parent.title || t('Untitled'), b: (chunks) => <strong>{chunks}</strong> })}</span>
-        <button className="ui-btn ui-btn--primary ui-btn--sm text-meta" onClick={onAccept}>{t('Complete')} <Kbd k="Enter" only className="ml-1 border-on-accent/40 bg-accent-hover text-on-accent" /></button>
-        <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={onDismiss}>{t('Keep open')} <Kbd k="Esc" only className="ml-1" /></button>
+        <button className="ui-btn ui-btn--primary ui-btn--sm text-meta" onClick={onAccept}>{t('Complete')} <Kbd hint k="Enter" only className="ms-1 border-on-accent/40 bg-accent-hover text-on-accent" /></button>
+        <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={onDismiss}>{t('Keep open')} <Kbd hint k="Esc" only className="ms-1" /></button>
       </div>
     </div>
   )

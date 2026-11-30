@@ -57,9 +57,9 @@ func (snap *snapshot) waitingForSlot(limit int, rev closedlist.Review, today, no
 	for _, t := range tasks {
 		date, clock := localDue(taskDue(t), loc)
 		in.Tasks = append(in.Tasks, closedlist.Task{
-			ID: str(t, "id"), CreatedAt: int64(num(t, "created_at")), Earlier: date < today, Due: date,
-			Habit: boolean(t, "habit"), Blocked: !states.Available(str(t, "id")),
-			Time: clock, Deadline: rawStr(t, "deadline"),
+			ID: str(t, "id"), CreatedAt: int64(t.Number("created_at")), Earlier: date < today, Due: date,
+			Habit: t.Bool("habit"), Blocked: !states.Available(str(t, "id")),
+			Time: clock, Deadline: t.String("deadline"),
 		})
 	}
 	f := closedlist.Compute(in, nil)

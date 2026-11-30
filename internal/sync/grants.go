@@ -230,7 +230,7 @@ func projectWorkspace(ctx context.Context, q querier, projectID string) (string,
 // project to a foreign workspace, block its deletion and change what its
 // directory admits. The author's default workspace is always theirs.
 func (r *resolver) checkWorkspace(op Op) (string, error) {
-	ws := idValue(op.Value)
+	ws := StringOf(op.Value)
 	if op.Field != "workspace_id" || ws == "" || ws == store.DefaultWorkspaceID(r.acc.userID) {
 		return "", nil
 	}
@@ -297,22 +297,13 @@ type Grant struct {
 
 // projectGrants lists a project's group grants by group name.
 func projectGrants(ctx context.Context, q querier, projectID string) ([]Grant, error) {
-	rows, err := q.QueryContext(ctx, `SELECT g.subject_id, COALESCE(gr.name,''), g.role FROM project_grants g
+	return store.AppendRows(ctx, q, []Grant{}, func(row store.Scanner) (Grant, error) {
+		var g Grant
+		err := row.Scan(&g.GroupID, &g.Name, &g.Role)
+		return g, err
+	}, `SELECT g.subject_id, COALESCE(gr.name,''), g.role FROM project_grants g
 		JOIN groups gr ON gr.id = g.subject_id AND gr.deleted_at IS NULL
 		WHERE g.project_id = ? AND g.subject_kind = 'group' ORDER BY gr.name COLLATE NOCASE, g.subject_id`, projectID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Grant{}
-	for rows.Next() {
-		var g Grant
-		if err := rows.Scan(&g.GroupID, &g.Name, &g.Role); err != nil {
-			return nil, err
-		}
-		out = append(out, g)
-	}
-	return out, rows.Err()
 }
 
 // GrantChange reports a group grant change: the grant's role before and after

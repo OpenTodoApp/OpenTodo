@@ -6,6 +6,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -128,6 +129,13 @@ type Server struct {
 	// pushTestLimiter caps test pushes per account (5 per 10 minutes; OpenSpec
 	// `push-test-delivery` D3), see push.go.
 	pushTestLimiter *rateLimiter
+	// appleDueLimiter caps the due route per iPhone registration (ios-push-relay D8).
+	appleDueLimiter *rateLimiter
+	// appleDueMissLimiter caps failed due-token lookups per address, and
+	// appleRegisterLimiter registrations per user (ios-push-relay).
+	appleDueMissLimiter, appleRegisterLimiter *rateLimiter
+	// appleHealth caches the delivery check's relay probe.
+	appleHealth relayHealthCache
 	// mail sends outgoing email (OpenSpec `outgoing-email`); nil on a demo
 	// instance or when not wired, which means "not configured".
 	mail *mail.Service
@@ -187,6 +195,8 @@ type Server struct {
 	calsyncOn      *settings.Switch
 	calsync        *calsync.Worker
 	calsyncLimiter *rateLimiter
+	// calsyncEventLimiter limits event writes (calendar-event-edits D4).
+	calsyncEventLimiter *rateLimiter
 	// Notification channels (notification-channels): the service and the
 	// per-user limit of test messages; see channels.go.
 	channels       *channels.Service
@@ -329,6 +339,7 @@ func (s *Server) initLimiters() {
 func (s *Server) wireServices() {
 	setTrustedProxies(s.cfg.TrustedProxies, s.cfg.TrustCloudflare)
 	s.announceSetupCode()
+	s.warnSSOTrust()
 	if err := s.loadIdempotencySalt(context.Background()); err != nil {
 		// Without a stored salt keyed ids still derive per user; they are only
 		// guessable by someone who knows the user id and the key.
@@ -356,3 +367,33 @@ func (s *Server) wireServices() {
 // internal answers 500 (or 503 while every password-hashing slot is busy) and
 // logs the cause.
 func (s *Server) internal(w http.ResponseWriter, err error) { httpx.Internal(w, s.log, err) }
+
+// liveEntity loads the {id} entity of kind the caller can see and that is not
+// deleted; it answers 404 with msg otherwise (an id never reveals anything).
+func (s *Server) liveEntity(w http.ResponseWriter, r *http.Request, kind, msg string) (opsync.Entity, bool) {
+	e, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, kind, r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return nil, false
+	}
+	if e == nil || e.Deleted() {
+		writeError(w, http.StatusNotFound, "not_found", msg)
+		return nil, false
+	}
+	return e, true
+}
+
+// queryLimit reads the optional ?limit= of a list route: def when absent, else
+// an integer from 1 to max. ok is false after it wrote the 400.
+func queryLimit(w http.ResponseWriter, r *http.Request, def, max int) (int, bool) {
+	v := r.URL.Query().Get("limit")
+	if v == "" {
+		return def, true
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 1 || n > max {
+		writeError(w, http.StatusBadRequest, "invalid_input", "limit: must be an integer from 1 to "+strconv.Itoa(max))
+		return 0, false
+	}
+	return n, true
+}

@@ -38,7 +38,7 @@ Most changes show a toast with **Undo** for a few seconds (<kbd>Ctrl</kbd>+<kbd>
 
 A row leaves out what the view already says: no "Today" in Today, no date under an Upcoming day, no project inside that project. Times stand in a column before the titles (a deadline's countdown when there is no time). Dates are grey for later, darker for tomorrow, the accent for today and red when past; only P1 and P2 colour and fill the circle. Labels are small chips, two at most and "+2". The project and counts end the row, faint until hovered.
 
-With a mouse on a wide screen, hovering a row shows **Show details**, **Schedule**, **Priority** and **More**; <kbd>Tab</kbd> reaches them. On a touch screen, swipe a row or hold for its menu.
+With a mouse on a wide screen, hovering a row shows **Edit**, **Schedule**, **Priority** and **More**; <kbd>Tab</kbd> reaches them. On a touch screen, swipe a row or hold for its menu.
 
 ## Quick changes from the list
 
@@ -64,4 +64,4 @@ Right-click or hold a row: its menu opens at the pointer and acts on all ticked 
 
 In the Inbox and in projects, you decide the order. Drag a task to a new place (on a touch screen, by its grip), or select it and press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd>. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> sends it to the top. Drop on a row to nest it, or move sideways to pick the level. **Add task below** in a task's menu adds one right under it.
 
-Today, Upcoming, labels and filters sort themselves by date and priority; a drag goes to the [sidebar](bulk-actions.md#drop-on-the-sidebar) or to another day of Upcoming.
+Today and Upcoming take [your order of the day](arrange-built-in-views.md#arrange-your-day-by-hand). Filters sort themselves; a drag there goes to the [sidebar](bulk-actions.md#drop-on-the-sidebar).

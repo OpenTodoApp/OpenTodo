@@ -19,11 +19,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => deferred.set(null))
 }
 
-/** Whether the browser offered an install prompt this session. */
-export function canInstall(): boolean {
-  return deferred.get() !== null
-}
-
 /** Shows the browser's install prompt, once; resolves when the person answered it. */
 export async function installPrompt(): Promise<void> {
   const e = deferred.get()

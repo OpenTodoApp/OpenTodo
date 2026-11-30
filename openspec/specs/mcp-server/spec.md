@@ -199,7 +199,7 @@ A write tool SHALL run only when MCP is enabled, the owner allowed assistant wri
 - **THEN** the response is 401 `unauthorized`
 
 ### Requirement: Write tools
-When allowed, `tools/list` SHALL add `create_tasks`, `update_tasks`, `complete_tasks`, `reopen_tasks`, `move_tasks`, `schedule_tasks`, `create_project`, `update_project`, `archive_projects`, `set_favourite`, `create_sections`, `update_sections`, `reorder_sections`, `create_label`, `update_labels`, `add_comment`, `add_reminders`, `update_reminders`, `remove_reminders`, `start_timer`, `stop_timer`, `log_time`, `update_time_entries`, `log_habit` and `trash_tasks`. No tool SHALL purge or delete projects, sections, labels, custom field definitions or time entries, define custom fields, assign people, or change sharing, members, tokens, settings, webhooks, backups or imports. `trash_tasks` SHALL accept only tasks created by the same token. `update_project` SHALL accept a project `id` and any of `name`, `color` (`#rrggbb`), `icon` (a name from the icon catalogue, or null for none), `parent_id` (a project id or null, refused when it would make a project its own ancestor), `position`, and the note as described in "Project note in write tools"; it SHALL NOT accept `archived` or `deleted`, which only `archive_projects` (archive) and no tool (delete) change. `set_favourite` SHALL add a project to the user's Favourites, at the end, or remove it, keeping the order of the other entries. `create_sections` SHALL create sections in one project with a `name` and optional `color`, `icon` and `position`; `update_sections` SHALL change a section's `name`, `color`, `icon` or `position`; `reorder_sections` SHALL give the listed sections of one project positions in the given order, before any section it does not list. Results reflect synced data; changes are written as operations, work for devices that are offline (they apply on their next sync) and converge with offline device edits by last-writer-wins per field.
+When allowed, `tools/list` SHALL add `create_tasks`, `update_tasks`, `complete_tasks`, `reopen_tasks`, `move_tasks`, `schedule_tasks`, `create_project`, `update_project`, `archive_projects`, `set_favourite`, `create_sections`, `update_sections`, `reorder_sections`, `create_label`, `update_labels`, `add_comment`, `add_reminders`, `update_reminders`, `remove_reminders`, `start_timer`, `stop_timer`, `log_time`, `update_time_entries`, `log_habit` and `trash_tasks`. No tool SHALL purge or delete projects, sections, labels, custom field definitions or time entries, define custom fields, or change sharing, members, tokens, settings, webhooks, backups or imports. A task's assignee SHALL be set only as "Assignee in write tools" says. `trash_tasks` SHALL accept only tasks created by the same token. `update_project` SHALL accept a project `id` and any of `name`, `color` (`#rrggbb`), `icon` (a name from the icon catalogue, or null for none), `parent_id` (a project id or null, refused when it would make a project its own ancestor), `position`, and the note as described in "Project note in write tools"; it SHALL NOT accept `archived` or `deleted`, which only `archive_projects` (archive) and no tool (delete) change. `set_favourite` SHALL add a project to the user's Favourites, at the end, or remove it, keeping the order of the other entries. `create_sections` SHALL create sections in one project with a `name` and optional `color`, `icon` and `position`; `update_sections` SHALL change a section's `name`, `color`, `icon` or `position`; `reorder_sections` SHALL give the listed sections of one project positions in the given order, before any section it does not list. Results reflect synced data; changes are written as operations, work for devices that are offline (they apply on their next sync) and converge with offline device edits by last-writer-wins per field.
 
 #### Scenario: Create tasks
 - **WHEN** an allowed assistant calls `create_tasks` with two items for project "Garden", one due tomorrow with priority 2
@@ -1483,3 +1483,76 @@ The registry SHALL offer the read tool `find_free_time` with `from`, `to` (at mo
 #### Scenario: Without a token
 - **WHEN** an MCP request without a token calls `find_free_time`
 - **THEN** the request is refused as unauthenticated like every MCP request
+
+### Requirement: Assignee in write tools
+`create_tasks` items and `update_tasks` updates SHALL accept `assignee`: a person named by account id, email or name (email and name ignoring case), or `me` for the user, or `null` to unassign. It SHALL be resolved only among the people the task can be assigned to under `task-assignment` "Assignee field": the current members of the task's shared project, or the user alone for a task in the Inbox or an unshared project. A person outside that set, or a name two members share, SHALL be refused with a JSON-RPC `-32602` error naming `assignee`, and nothing in the call SHALL be written. A viewer SHALL be refused with the tool error `forbidden`, as for any change they cannot make (`task-assignment` "Assignment permissions"). The assignment SHALL be written as the ordinary `assignee_id` operation, checked again by the sync path at receipt like a REST or device write, so it notifies the assignee, works for devices that are offline (they apply it on their next sync) and converges with offline device edits by last-writer-wins.
+
+#### Scenario: Assign by name
+- **WHEN** an allowed assistant calls `update_tasks` on a task of the shared project "House" with `assignee: "sam rivera"`, and Sam Rivera is a member
+- **THEN** the task is assigned to Sam on every member's devices after sync and Sam is notified
+
+#### Scenario: Create assigned
+- **WHEN** an allowed assistant calls `create_tasks` with an item in "House" and `assignee: "sam@example.com"`
+- **THEN** the new task is assigned to Sam
+
+#### Scenario: Unassign
+- **WHEN** an allowed assistant calls `update_tasks` with `assignee: null` on a task assigned to Sam
+- **THEN** the task is unassigned on every member's devices after sync
+
+#### Scenario: Someone outside the project
+- **WHEN** an allowed assistant calls `update_tasks` with `assignee` naming an account that is not a member of the task's project, by id or by email
+- **THEN** the response is a JSON-RPC `-32602` error naming `assignee` and the task keeps its assignee
+
+#### Scenario: Viewer
+- **WHEN** an assistant connected by a viewer of "House" calls `update_tasks` with an `assignee` on one of its tasks
+- **THEN** the result is the tool error `forbidden` and nothing changes
+
+#### Scenario: Personal task
+- **WHEN** an allowed assistant sets `assignee` on an Inbox task to another account
+- **THEN** the response is a JSON-RPC `-32602` error naming `assignee`, and `assignee: "me"` assigns it to the user
+
+### Requirement: Today summary is personal
+`today_summary` SHALL leave out of `overdue`, `due_today`, `counts.overdue`, `counts.due_today` and the Today limit's slots a task assigned to an account other than the token's user (OpenSpec `task-assignment`, "Personal views hide tasks assigned to others"), on the server and in the on-device assistant alike; `counts.inbox` and `counts.per_project` SHALL count every open task as before. `list_tasks` and the view resources SHALL be unchanged and list every task. It SHALL write nothing and reflect only data devices have synced.
+
+#### Scenario: Someone else's task due today
+- **WHEN** a shared project holds a task due today assigned to the user, one assigned to no one and one assigned to another member, and an assistant calls `today_summary`
+- **THEN** `due_today` lists the first two, `counts.due_today` is 2, and the project's `open` count is 3
+
+### Requirement: Set today's focus
+When write tools are allowed, `tools/list` SHALL add `set_today_focus`, which takes `ids` (zero to three task ids, most important first) and an optional `timezone`, and replaces today's focus with them: it SHALL write `focus_date`, `focus` and, with Bento, `focus_slots` on the user's own review row as operations, by the same rule as the routine step "Set today's focus" (open tasks only; Three tasks keeps them in order, Bento places by estimate and then in the first free slot), and return the ids placed. `[]` SHALL clear today's focus. Today SHALL be the account's logical today (its day start) in `timezone`, the account's time zone by default. Only tasks the user can see SHALL be accepted, a shared task assigned to someone else included, as in the Daily check: an unknown, deleted, foreign or hidden id SHALL be a tool error `not_found`, and more than three distinct ids a JSON-RPC `-32602` error (a repeated id counts once); in each case nothing is written. With Three tasks the tool SHALL leave `focus_slots` as it is. The tool SHALL follow the write gate of every write tool and SHALL answer `token_restricted` to a token limited to workspaces. `today_summary` SHALL return `focus`, the ids of today's focus in the app's order (`[]` when none is set for today), and `focus_date`, the day it is for: the account's logical today in `timezone`, or in the account's time zone when none is given, counted the way `set_today_focus` counts it. Changes are operations: devices that are offline apply them on their next sync, and a focus picked on a device at the same time converges by last-writer-wins per field.
+
+#### Scenario: Set the focus
+- **WHEN** an allowed assistant calls `set_today_focus` with the ids of "Taxes" and "Call the plumber"
+- **THEN** the Daily check and the Loop home show those two tasks as today's focus on every device after sync, and `today_summary` returns their ids in `focus`
+
+#### Scenario: Replace and clear
+- **WHEN** the assistant calls `set_today_focus` with three other ids, then with `[]`
+- **THEN** today's focus is first exactly those three tasks, then empty
+
+#### Scenario: Bento
+- **WHEN** the user's focus style is Bento and the assistant sets a 15-minute, a 2-hour and an unestimated task
+- **THEN** the 2-hour task takes the Large slot, the unestimated one the Medium slot and the 15-minute one the Small slot, as the Daily check places them
+
+#### Scenario: More than three
+- **WHEN** the assistant calls `set_today_focus` with four ids
+- **THEN** the response is a JSON-RPC `-32602` error naming `ids` and nothing is written
+
+#### Scenario: Someone else's task
+- **WHEN** the assistant passes the id of another account's task, or an unknown id
+- **THEN** the result is a tool error `not_found` and today's focus is unchanged
+
+#### Scenario: A shared task assigned to someone else
+- **WHEN** the assistant sets the focus to a task of a shared project assigned to another member
+- **THEN** the task is in today's focus, as when the user picks it in the Daily check
+
+#### Scenario: Day start
+- **WHEN** the account's time zone is Europe/Berlin with a 04:00 day start and the assistant sets the focus at 02:30 local time on 13 October
+- **THEN** the focus is written for 12 October and `today_summary` returns it with `focus_date: "2026-10-12"` until 04:00
+
+#### Scenario: Token limited to workspaces
+- **WHEN** an `agent` token limited to the workspace "Work" calls `set_today_focus`
+- **THEN** the result is a tool error `token_restricted` and nothing is written
+
+#### Scenario: Not allowed to write
+- **WHEN** a `read` token, or an `agent` token whose user switched writes off, calls `set_today_focus`
+- **THEN** it is not listed and the call is refused like any write tool

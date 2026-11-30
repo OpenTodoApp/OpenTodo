@@ -5,9 +5,12 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.Base64
 
 /**
@@ -32,7 +35,10 @@ class BridgeFixtureTest {
         val got = ReminderSchedule.parse(f.getString("payload"), f.getLong("now"))
         assertEquals(name, (0 until want.length()).map { i ->
             val o = want.getJSONObject(i)
-            ShellReminder(o.getString("id"), o.getString("taskId"), o.getLong("fireAt"), nullableString(o, "title"))
+            ShellReminder(
+                o.getString("id"), o.getString("taskId"), o.getLong("fireAt"), nullableString(o, "title"),
+                nullableString(o, "due"), o.optBoolean("urgent", false),
+            )
         }, got)
     }
 
@@ -46,13 +52,38 @@ class BridgeFixtureTest {
             locked = want.getBoolean("locked"),
             count = want.getInt("count"),
             overdue = want.getInt("overdue"),
+            canComplete = want.getBoolean("canComplete"),
             rows = (0 until rows.length()).map { i ->
                 val r = rows.getJSONObject(i)
-                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getInt("priority"), r.getBoolean("overdue"))
+                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), nullableString(r, "date"), nullableString(r, "project"), r.getInt("priority"), r.getBoolean("overdue"), nullableString(r, "due"))
             },
             more = want.getInt("more"),
+            upcoming = want.optJSONObject("upcoming")?.let { u ->
+                val up = u.getJSONArray("rows")
+                WidgetModel.Upcoming(
+                    count = u.getInt("count"),
+                    rows = (0 until up.length()).map { i ->
+                        val r = up.getJSONObject(i)
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"))
+                    },
+                    more = u.getInt("more"),
+                )
+            },
+            canCompleteOn = want.getBoolean("canCompleteOn"),
+            today = nullableString(want, "today"),
+            dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),
         )
-        assertEquals(name, expected, WidgetModel.parse(f.getString("payload")))
+        val payload = f.getString("payload")
+        assertEquals(name, expected, WidgetModel.parse(payload))
+        // android-upcoming-calendar-widgets D1: the calendar's days, its first day of the week and where a day opens.
+        val calendar = want.optJSONObject("calendar")
+        val got = CalendarModel.parse(payload)
+        if (calendar == null) assertNull(name, got)
+        else {
+            val days = calendar.getJSONObject("days")
+            val expectedDays = days.keys().asSequence().associateWith { days.getInt(it) }
+            assertEquals(name, CalendarModel(want.getLong("updatedAt"), want.getBoolean("locked"), calendar.getInt("weekStart"), calendar.getBoolean("dayView"), expectedDays, nullableString(want, "today"), want.getInt("dayStart")), got)
+        }
     }
 
     @Test fun reminders() = checkReminders("reminders.json")
@@ -60,6 +91,9 @@ class BridgeFixtureTest {
     @Test fun remindersOfAnEncryptedAccountCarryNoTitles() = checkReminders("reminders-encrypted.json")
 
     @Test fun signOutEmptiesTheSchedule() = checkReminders("reminders-signed-out.json")
+
+    /** android-urgent-alarms D3: Android reads the urgent flag of the shared hand-over and rings that reminder as an alarm. */
+    @Test fun urgentRemindersFollowTheFixture() = checkReminders("reminders-urgent.json")
 
     @Test fun widget() = checkWidget("widget.json")
 
@@ -203,6 +237,21 @@ class BridgeFixtureTest {
         assertTrue(script, script.contains("\"files\"") && script.contains("\"haptics\""))
     }
 
+    /** text-size D3: the page gets the system font scale as a number, and a bad one reads as 1. */
+    @Test fun thePageScriptHandsTheFontScale() {
+        assertTrue(Bridge.script("1.0.0", listOf("reminders"), textScale = 1.3f).contains("textScale: 1.3,"))
+        assertTrue(Bridge.script("1.0.0", listOf("reminders")).contains("textScale: 1.0,"))
+        assertEquals("1", Bridge.textScaleLiteral(Float.NaN))
+        assertEquals("1", Bridge.textScaleLiteral(0f))
+    }
+
+    /** text-size D3: the system text zoom stays until the page applies the scale; an older page never says so. */
+    @Test fun textZoomWaitsForThePage() {
+        assertTrue(Bridge.script("1.0.0", listOf("reminders")).contains("textScaleApplied: function () { send('textScaleApplied', []) }"))
+        assertEquals(130, Bridge.TextZoom.of(applied = false, system = 130))
+        assertEquals(100, Bridge.TextZoom.of(applied = true, system = 130))
+    }
+
     private fun strings(f: JSONObject, key: String): List<String> = f.getJSONArray(key).let { a -> (0 until a.length()).map { a.getString(it) } }
 
     /**
@@ -229,8 +278,11 @@ class BridgeFixtureTest {
         assertEquals("alarm-settings", methods.getString("openAlarmSettings"))
         assertEquals("background", methods.getString("backgroundDone"))
         assertEquals("completion-sound", methods.getString("playCompletionSound"))
+        assertEquals("urgent-alarms", methods.getString("allowUrgentAlarms"))
         val script = Bridge.script("1.0.0", listOf("reminders", "widgets"))
-        for (m in methods.keys()) assertTrue("$m in the page script", script.contains("$m: function () { send('$m', []) }"))
+        // backgroundDone may carry what the run saved (android-quick-add-notification D4).
+        for (m in methods.keys()) assertTrue("$m in the page script", script.contains("$m: function () { send('$m', []) }") ||
+            script.contains("$m: function (json) { send('$m', json == null ? [] : [String(json)]) }"))
     }
 
     /**
@@ -278,8 +330,10 @@ class BridgeFixtureTest {
         assertFalse(Bridge.alarmSettings(hasScreen = false, sdkInt = 36))
         val old = Bridge.capabilityList(play = false, hasScreen = true, background = false, sdkInt = 30, biometric = false)
         val new = Bridge.capabilityList(play = false, hasScreen = true, background = false, sdkInt = 31, biometric = false)
-        assertEquals(old + "alarm-settings", new)
+        assertEquals(old + "alarm-settings" + "urgent-alarms", new)
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 36, biometric = false).contains("alarm-settings"))
+        // android-urgent-alarms D4: asking needs a person, so never in a background run.
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 36, biometric = false).contains("urgent-alarms"))
     }
 
     /** `background` only in a run without a screen; the Play build drops geofences; biometric needs a screen. */
@@ -326,6 +380,23 @@ class BridgeFixtureTest {
             assertEquals(t.getString("path"), ReminderSchedule.taskPath(t.getString("taskId")))
         }
         assertEquals(f.getJSONObject("quickAdd").getString("path"), ReminderSchedule.QUICK_ADD_PATH)
+        // android-widget-list D2: the Today widget's completion circle.
+        val complete = f.getJSONArray("completePaths")
+        assertTrue(complete.length() > 0)
+        for (i in 0 until complete.length()) {
+            val c = complete.getJSONObject(i)
+            val ids = c.getJSONArray("taskIds").let { a -> (0 until a.length()).map { a.getString(it) } }
+            assertEquals(c.getString("path"), WidgetStore.completePath(ids))
+        }
+        // android-upcoming-calendar-widgets D4: a calendar day and the month's name, with Calendar on and off.
+        val calendar = f.getJSONArray("calendarPaths")
+        assertTrue(calendar.length() > 0)
+        for (i in 0 until calendar.length()) {
+            val c = calendar.getJSONObject(i)
+            val model = CalendarModel(0, false, 1, c.getBoolean("dayView"), emptyMap())
+            val path = if (c.has("date")) model.dayPath(LocalDate.parse(c.getString("date"))) else model.monthPath(YearMonth.parse(c.getString("month")))
+            assertEquals(c.toString(), c.getString("path"), path)
+        }
     }
 
     @Test fun notificationButtonsInTheFixturesOrder() {

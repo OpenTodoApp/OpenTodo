@@ -6,6 +6,7 @@
 import { type DragEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { addPhotos, confirmPhotoNote, MAX_PHOTOS, PHOTO_MESSAGES, photoNoteConfirmed, photoType, releasePhoto, type PreparedPhoto } from '../../lib/assistantImages'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { elapsedLabel } from '../../lib/voice/ramble'
 import { Button, Icon, Tooltip } from '../../ui'
 import { rambleAnnouncement, useRamble } from './useRamble'
@@ -43,7 +44,8 @@ export function useComposerCapture(p: CaptureProps): Capture {
   const photos = p.photos ?? []
   const [pending, setPending] = useState<File[] | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  // Concurrent: a paste or drop while photos are added still adds its own.
+  const { busy, act } = useAction({ concurrent: true })
   const picker = useRef<HTMLInputElement>(null)
   const latestPhotos = useRef(photos)
   latestPhotos.current = photos
@@ -62,14 +64,12 @@ export function useComposerCapture(p: CaptureProps): Capture {
     if (!files.some((f) => photoType(f))) { setPhotoError(PHOTO_MESSAGES.type); return }
     // The first photo on a device waits for the note to be confirmed (design D6).
     if (!photoNoteConfirmed()) { setPending(files); return }
-    setBusy(true)
-    try {
+    const onPhotos = p.onPhotos
+    await act(async () => {
       const r = await addPhotos(latestPhotos.current, files)
-      p.onPhotos(r.photos)
+      onPhotos(r.photos)
       setPhotoError(r.error)
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   const remove = (id: string) => {
     const gone = photos.find((x) => x.id === id)
@@ -180,7 +180,7 @@ export function CaptureStrip(p: CaptureStripProps) {
           {p.photos.map((ph, i) => (
             <li key={ph.id} className="relative size-14 overflow-hidden rounded-control border border-default bg-sunken">
               {ph.preview ? <img src={ph.preview} alt={t('Photo {n}', { n: i + 1 })} className="size-full object-cover" /> : <span className="sr-only">{t('Photo {n}', { n: i + 1 })}</span>}
-              <button type="button" className="touch-target absolute right-0 top-0 inline-flex size-6 items-center justify-center rounded-bl-control bg-surface text-muted hover:text-strong"
+              <button type="button" className="touch-target absolute inset-e-0 top-0 inline-flex size-6 items-center justify-center rounded-es-control bg-surface text-muted hover:text-strong"
                 aria-label={t('Remove photo {n}', { n: i + 1 })} onClick={() => p.onRemove(ph.id)}><Icon name="x" size="xs" /></button>
             </li>
           ))}

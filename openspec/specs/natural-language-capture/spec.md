@@ -154,7 +154,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 - **THEN** the three tasks have the same title, due date, priority and estimate
 
 ### Requirement: Dismiss and escape parsed tokens
-The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. Text inside double quotes SHALL never be parsed, and the quotes SHALL be removed from the saved title.
+The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. While the caret directly follows an attribute token (`#project`, `@label`, `p1`–`p4`, `+duration`, `spent/estimate`, `~energy`) or a link (`https://…`) with no whitespace after it, the token is being typed: Backspace SHALL delete a character and SHALL neither highlight nor dismiss its chip. Text inside double quotes SHALL never be parsed, and the quotes SHALL be removed from the saved title.
 
 #### Scenario: Dismiss a false positive
 - **WHEN** the user types `Review "may" report`, or types `Review may report` and dismisses the due chip for May
@@ -165,8 +165,16 @@ The user SHALL be able to reject an interpretation: activating a chip's dismiss 
 - **THEN** no due chip reappears for `may`
 
 #### Scenario: Keyboard dismissal
-- **WHEN** the caret is at the end of the line and the user presses Backspace twice
+- **WHEN** the caret is at the end of the line, after a phrase or a space, and the user presses Backspace twice
 - **THEN** the first press highlights the last chip and the second press dismisses it, leaving the text unchanged
+
+#### Scenario: Backspace while typing a token
+- **WHEN** a label "errand" exists, the user types `Buy milk @err` with the caret at the end and presses Backspace
+- **THEN** the line reads `Buy milk @er` and no chip is highlighted; the same holds after `#Home`, `+30m`, `p1` and `Read https://example.com/pa`
+
+#### Scenario: A finished token is dismissed as before
+- **WHEN** the user types `Buy milk @errand ` (with the space) and presses Backspace twice
+- **THEN** the first press highlights the label chip and the second dismisses it, leaving the text unchanged
 
 ### Requirement: Deterministic and offline parsing
 Parsing SHALL be a pure function of the line, the reference date and time, the active languages and the project list, with no network access or randomness, so every device gets the same result. The task, its rule and its reminders SHALL be written as one local operation set, visible at once, synced when online and converging per field like any edit; a relative reminder in it SHALL carry the firing time computed from the due date in the same set.
@@ -848,7 +856,7 @@ In every quick add (the list's line, the phone's sheet, the capture screen, the 
 - **THEN** a task "Review the mockup" due tomorrow is created with one link attachment to `https://example.com/mockup` named "example.com", and a chip read `example.com` before saving
 
 #### Scenario: Dismissed link stays in the title
-- **WHEN** the user dismisses the link chip, or presses Backspace twice with the caret at the end of `Read https://example.com/post`
+- **WHEN** the user dismisses the link chip, or types `Read https://example.com/post ` (with the space) and presses Backspace twice at the end of the line
 - **THEN** the task is titled `Read https://example.com/post` and has no attachment
 
 #### Scenario: Quoted link is text
@@ -882,3 +890,57 @@ In every quick add (the list's line, the phone's sheet, the capture screen, the 
 #### Scenario: A routine keeps its URL
 - **WHEN** a routine creates a task from the line `Pay https://bank.example/bill`
 - **THEN** the task is titled `Pay https://bank.example/bill` and has no attachment
+
+### Requirement: Pasting files into quick add
+In every quick add that creates tasks except the capture screen, which lists shared files itself, a paste whose clipboard data holds one or more files or images SHALL put nothing into the title and SHALL list the files as pending files under the field, each with its name as text and a remove control named after the file, the list announced to screen readers. A paste without files SHALL behave as before: plain text, a pasted list (paste-to-tasks) and a pasted link (links in quick add) are unchanged. Adding the task SHALL write it and its pending files as attachments in one local operation set, with the same per-file limit, quota, encryption and messages as files added in the task panel, visible at once, uploaded after sync and converging like any attachment, and removed together by one Undo; a pasted list confirmed while files are pending SHALL give them to its first task. A file the server's limit or the quota refuses, and a paste while signed out, while attachments are turned off or on a demo instance, SHALL list nothing and SHALL show the reason under the field. No file type SHALL be refused or allowed beyond the attachment rules, and a file's content SHALL never be rendered. A line with pending files SHALL never reuse an item of a reusable list.
+
+#### Scenario: A pasted screenshot is saved with the task
+- **WHEN** the user types `Fix the header` in Today's quick add, pastes a screenshot and presses Enter
+- **THEN** the field keeps `Fix the header`, a pending file named after the paste is listed under it before saving, and the task "Fix the header" is created with that file as its attachment
+
+#### Scenario: Removed before saving
+- **WHEN** the user pastes a file, activates its remove control and adds the task
+- **THEN** the task is created without an attachment
+
+#### Scenario: Text paste is unchanged
+- **WHEN** the user pastes the text `Call Anna` into quick add
+- **THEN** the field reads `Call Anna` and no pending file is listed
+
+#### Scenario: Over the limit
+- **WHEN** the server allows files of at most 10 MB and the user pastes a 12 MB file
+- **THEN** no pending file is listed and the field shows that the file is 12 MB and files may be at most 10 MB on this server
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user adds a task with a pasted image
+- **THEN** the task and its attachment appear at once, the image waits on the device, and it uploads after the next successful sync
+
+### Requirement: Field buttons in quick add in a list
+While recognition is on and the window is at least 640 px wide, quick add in a list SHALL show, beside the calendar button of "A calendar in quick add on the web", a Priority, a Project and a Label button. The Priority or Project button for a field the line does not set, and the Label button always, SHALL start that field's token at the end of the line (`p`, `#`, `@`, after one space), keep the field focused and open the suggestions for it (the levels `p1`–`p4`, the projects, the labels), so a second label can be added; a bare token of that field already ending the line SHALL be reused rather than doubled. The Priority or Project button for a field the line sets SHALL select the words that set it. A button for a field the line sets SHALL show in the default tone. Picking a suggestion SHALL write the same token as typing it, so the chips and the saved task come from parsing exactly as typed text does. A click SHALL keep the focus in the field; each button SHALL be reachable with the keyboard after the field and named by its field. Starting a priority from the palette's Priority row or the phone sheet's priority tool SHALL open the same levels. The buttons write only the line, so they have no offline or convergence behaviour of their own.
+
+#### Scenario: Pick a project
+- **WHEN** the user types `Buy primer` in a list's quick add, clicks Project and picks Home
+- **THEN** the line reads `Buy primer #Home`, the field keeps focus, and adding saves the task in Home
+
+#### Scenario: Pick a priority
+- **WHEN** the user types `Call the bank`, clicks Priority and picks `p1`
+- **THEN** the line reads `Call the bank p1` and adding saves the task with priority 1
+
+#### Scenario: A label
+- **WHEN** the user types `Fix the bike`, clicks Label and picks errands
+- **THEN** the line reads `Fix the bike @errands` and adding saves the task with that label
+
+#### Scenario: A set project
+- **WHEN** the line reads `Buy primer #Home` and the user clicks Project
+- **THEN** `#Home` is selected in the field
+
+#### Scenario: A second label
+- **WHEN** the line reads `Fix the bike @errands`, the user clicks Label and picks home
+- **THEN** the line reads `Fix the bike @errands @home` and adding saves the task with both labels
+
+#### Scenario: A bare token is reused
+- **WHEN** the line reads `Buy primer #` and the user clicks Project
+- **THEN** the line still reads `Buy primer #` and the projects are listed
+
+#### Scenario: Recognition off
+- **WHEN** recognition is off in the quick-add settings
+- **THEN** no field button is shown beside the field

@@ -12,6 +12,7 @@
 // The current workspace is device state in the `meta` table, never synced.
 import { db, getMeta, setMeta, tableOf } from './db'
 import type { Label, Project, Task, View, Workspace, WorkspaceEntry, WorkspaceGroup, WorkspaceMember } from './types'
+import { t } from './i18n'
 
 /** The meta key of this device's current workspace. */
 export const CURRENT_WORKSPACE_KEY = 'currentWorkspace'
@@ -75,18 +76,6 @@ export class Partition {
 /** The entity kinds that belong to a workspace. */
 export type PartitionedKind = 'project' | 'task' | 'label' | 'view'
 
-/** The workspace an entity belongs to under the partition. */
-export function workspaceOf(kind: PartitionedKind, entity: { id: string; workspace_id?: string | null } & Partial<TaskLike>, partition: Partition): string {
-  if (kind === 'project') return partition.project(entity.id)
-  if (kind === 'task') return partition.taskRow(entity)
-  return partition.own(entity.workspace_id)
-}
-
-/** Whether an entity belongs to the workspace `current` (the default when '' or unknown). */
-export function inWorkspace(kind: PartitionedKind, entity: { id: string; workspace_id?: string | null } & Partial<TaskLike>, partition: Partition, current: string): boolean {
-  return workspaceOf(kind, entity, partition) === partition.own(current)
-}
-
 /**
  * The id to write as `workspace_id` for a new entity in `current`: null for the
  * default workspace, so devices from before the change and the default by
@@ -127,18 +116,28 @@ export function sortWorkspaces(list: readonly Workspace[]): Workspace[] {
  * Replaces the cached directory with a sync response's `workspaces` (design D8)
  * and returns the ids of the workspaces that are gone from it.
  */
-/** The same rows by id, field for field (stored rows come back in key order). */
+/**
+ * JSON with the keys of every object sorted, at every level (a key array as the
+ * replacer would also drop nested keys, such as those of `features`).
+ */
+function stable(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`
+  if (v && typeof v === 'object') return `{${Object.keys(v).filter((k) => (v as Record<string, unknown>)[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}`
+  return JSON.stringify(v) ?? 'null'
+}
+
+/** The same rows by id, field for field and at every depth (stored rows come back in key order). */
 function sameRows<T extends { id: string }>(stored: readonly T[], next: readonly T[]): boolean {
   if (stored.length !== next.length) return false
   const byId = new Map(stored.map((r) => [r.id, r]))
   return next.every((r) => {
     const s = byId.get(r.id)
-    return !!s && JSON.stringify(s, Object.keys(s).sort()) === JSON.stringify(r, Object.keys(r).sort())
+    return !!s && stable(s) === stable(r)
   })
 }
 
 export async function storeWorkspaces(entries: readonly WorkspaceEntry[]): Promise<string[]> {
-  const workspaces: Workspace[] = entries.map(({ id, name, icon, color, default: isDefault, role, ownerId }) => ({ id, name, icon: icon ?? '', color: color ?? '', default: !!isDefault, role, ownerId }))
+  const workspaces: Workspace[] = entries.map(({ id, name, icon, color, default: isDefault, role, ownerId, features }) => ({ id, name, icon: icon ?? '', color: color ?? '', default: !!isDefault, role, ownerId, features: features ?? {} }))
   const members: WorkspaceMember[] = entries.flatMap((w) => (w.members ?? []).map((m) => ({ id: `${w.id}\u0000${m.userId}`, workspaceId: w.id, userId: m.userId, name: m.name, role: m.role })))
   const groups: WorkspaceGroup[] = entries.flatMap((w) => (w.groups ?? []).map((g) => ({ id: g.id, workspaceId: w.id, name: g.name, members: g.members ?? [] })))
   let gone: string[] = []
@@ -291,3 +290,7 @@ export async function workspaceOfEntity(kind: PartitionedKind, id: string): Prom
   return ws
 }
 
+/** A workspace's name as shown: the default workspace's untouched name is translated. */
+export function workspaceLabel(name: string, isDefault: boolean): string {
+  return isDefault && name === 'Personal' ? t('Personal') : name
+}

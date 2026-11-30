@@ -14,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Email project members (OpenSpec change routines-shared-email): one routine
@@ -103,26 +104,13 @@ func (e *Engine) RoutineName(ctx context.Context, ruleID string) string {
 // of a routine reaches now (design D1): every role, with a verified address,
 // not deactivated, not encrypted, and not stopped for this routine. Sorted.
 func (e *Engine) memberRecipients(ctx context.Context, projectID, ruleID string) ([]string, error) {
-	rows, err := e.db.QueryContext(ctx, `SELECT DISTINCT m.user_id FROM project_members m
+	all, err := store.AppendRows(ctx, e.db, nil, store.ScanString, `SELECT DISTINCT m.user_id FROM project_members m
 		JOIN users u ON u.id = m.user_id
 		LEFT JOIN user_status us ON us.user_id = m.user_id
 		WHERE m.project_id = ? AND u.email != '' AND u.email_verified_at IS NOT NULL AND us.deactivated_at IS NULL
 		AND NOT EXISTS (SELECT 1 FROM routine_email_stops x WHERE x.rule_id = ? AND x.user_id = m.user_id)
 		ORDER BY m.user_id`, projectID, ruleID)
 	if err != nil {
-		return nil, err
-	}
-	var all []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		all = append(all, id)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	out := all[:0]

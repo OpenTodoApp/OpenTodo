@@ -4,15 +4,11 @@
 // rich-text editor's code_block node view (editorCode), so the two cannot drift.
 // The copied text is the block's text as it is shown, so a command pastes into a
 // terminal without selecting it by hand.
-import { useEffect, useState } from 'react'
-import { copyText } from '../lib/clipboard'
 import { t } from '../lib/i18n'
-import { IconButton } from '../ui'
+import { IconButton, useCopy } from '../ui'
 
 /** How long the button says it copied before going back to its name. */
 const CONFIRM_MS = 2000
-
-type CopyState = 'ok' | 'failed' | null
 
 /**
  * The text a block puts on the clipboard (copy-code-block D2): the block's text
@@ -25,28 +21,15 @@ function codeText(text: string): string {
 
 /** The Copy control of a block: copies `text` and says so, resetting after two seconds. */
 export function CopyCode({ text }: { text: string }) {
-  const [state, setState] = useState<CopyState>(null)
-  useEffect(() => {
-    if (!state) return
-    const id = setTimeout(() => setState(null), CONFIRM_MS)
-    return () => clearTimeout(id)
-  }, [state])
-  const copy = async () => {
-    try {
-      await copyText(codeText(text))
-      setState('ok')
-    } catch {
-      setState('failed')
-    }
-  }
+  const { copy, copied, failed } = useCopy({ resetMs: CONFIRM_MS })
   let label = t('Copy code')
-  if (state === 'ok') label = t('Copied')
-  else if (state === 'failed') label = t('Could not copy')
+  if (copied) label = t('Copied')
+  else if (failed) label = t('Could not copy')
   return (
     <>
-      <IconButton icon={state === 'ok' ? 'check' : 'copy'} size="sm" label={label}
-        className="touch-target text-muted" onClick={() => void copy()} data-code-copy="" />
-      <span className="sr-only" aria-live="polite">{state ? label : ''}</span>
+      <IconButton icon={copied ? 'check' : 'copy'} size="sm" label={label}
+        className="touch-target text-muted" onClick={() => void copy(codeText(text))} data-code-copy="" />
+      <span className="sr-only" aria-live="polite">{copied || failed ? label : ''}</span>
     </>
   )
 }

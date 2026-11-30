@@ -341,7 +341,8 @@ async function assistantSetup() {
   const state = await c.storageState(); await c.close(); return state
 }
 async function ask(p, question, ready) {
-  await go(p, assistantBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
+  // The add line of the list, or the phone list, which has none (phone-ui-default).
+  await go(p, assistantBase, '/inbox', () => p.locator('[role="combobox"][aria-label="Add a task"], [data-phone-list]').first().waitFor())
   await p.keyboard.press('Shift+I'); await p.locator('[data-assistant-panel]').waitFor(); await settle(p, 400)
   await p.locator('[data-assistant-composer]').fill(question); await p.keyboard.press('Enter')
   await ready(); await settle(p, 600)
@@ -487,10 +488,9 @@ const shots = [
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
-    await p.getByRole('button', { name: 'New note' }).first().click(); await settle(p, 800)
+    // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
+    await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
     const title = p.locator('input[data-note-title-field]')
-    // The new note is first in the list: open it when it did not open by itself.
-    if (!(await title.count())) await p.locator('[data-note-key]').first().click()
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })
@@ -649,6 +649,11 @@ const shots = [
   } },
   // Priority names (priority-names): three levels named in Settings → General → Priorities, then Home renovation
   // grouped by priority under those names. Names and grouping sync, so the scene puts both back.
+  // Keep open subtasks (keep-open-subtasks): Settings → General → Tasks with its one switch.
+  { name: 'keep-open-subtasks', server: D, async run(p) {
+    await go(p, demoBase, '/settings/general/tasks', () => p.locator('#tasks-complete-subtasks-switch').waitFor())
+    await p.mouse.move(900, 600); await settle(p, 500)
+  } },
   { name: 'app-links', server: D, async run(p) {
     // Links to other apps (app-links): two schemes added through the page, as a person adds them.
     await go(p, demoBase, '/settings/integrations/app-links', () => p.locator('[data-app-link-input]').waitFor())
@@ -689,11 +694,12 @@ const shots = [
     await p.locator('[data-display-row-layout] [data-row-layout="line"]').click().catch(() => {})
     await p.keyboard.press('Escape')
   } },
-  // An expanded row (row-expand): Today with the kitchen quotes' details open under the row, as Show details opens them.
+  // An expanded row (row-expand): Today with the kitchen quotes' details open under the row, as → opens them.
   { name: 'expand-a-row', server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { level: 1, name: 'Today' }).waitFor())
     const li = p.locator('li[data-task-id]', { has: p.locator('[data-row-title]', { hasText: 'Get three quotes for the kitchen' }) }).first()
-    await li.hover(); await li.locator('[data-row-action="details"]').click(); await p.locator('[data-row-details] [data-subtasks]').waitFor()
+    // Select the row, then → (the hover cluster has Edit in Show details' place, row-edit-action D1).
+    await li.locator('[data-row-title]').click(); await p.keyboard.press('ArrowRight'); await p.locator('[data-row-details] [data-subtasks]').waitFor()
     await p.mouse.move(700, 40); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 500)
   } },
   // Completed tasks kept in the project (project-completed-section): the switch is per device, so the scene turns it on and off again.
@@ -778,10 +784,15 @@ const shots = [
     await dialog.locator('[data-away-preview]', { hasText: /Skips/ }).waitFor(); await settle(p, 400)
     return clipOf(p, dialog, 16)
   }, async after(p, { ctx }) { await p.keyboard.press('Escape'); if (++habitShots % 2 === 0) await habitsScene(ctx, true) } },
+  // Habits on a phone (habits-complete D1): the day strip, a ring per habit and its week.
+  { name: 'habits-phone', server: P, phone: true, async run(p, { ctx }) {
+    await habitsScene(ctx)
+    await go(p, plainBase, '/habits', () => p.locator('[data-phone-habit]').first().waitFor()); await settle(p, 400)
+  }, async after(p, { ctx }) { if (++habitShots % 2 === 0) await habitsScene(ctx, true) } },
   // Targets and amounts (habit-targets): Gym three times a week, Water eight glasses.
   { name: 'habit-targets', server: P, async run(p, { ctx }) {
     await targetsScene(ctx)
-    await go(p, plainBase, '/habits', () => p.locator('[data-target-bar]').first().waitFor()); await settle(p, 400)
+    await go(p, plainBase, '/habits', () => p.locator('[data-board-row]').first().waitFor()); await settle(p, 400)
   }, async after(p, { ctx }) { await targetsScene(ctx, true) } },
   { name: 'week', server: D, card: true, async run(p) {
     await go(p, demoBase, '/week', () => p.getByRole('button', { name: 'Week' }).first().waitFor())
@@ -1157,6 +1168,17 @@ const shots = [
     await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Members/ }).click()
     await p.locator('#workspace-members').waitFor(); await settle(p, 600)
+  } },
+  // The Features tab of a shared workspace (workspace-feature-switches D5).
+  { name: 'workspace-features', server: P, async run(p) {
+    // Family keeps its time to itself: Time tracking off, the rest on.
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const { workspaces } = await (await p.request.fetch(plainBase + '/api/v1/workspaces', { headers: head })).json()
+    const family = workspaces.find((w) => w.name === 'Family')
+    await p.request.fetch(plainBase + `/api/v1/workspaces/${family.id}`, { method: 'PATCH', headers: head, data: JSON.stringify({ features: { 'time-tracking': false } }) })
+    await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
+    await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
+    await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
   } },
   // A reusable list sorting into aisles (reusable-lists): made for these two scenes and
   // deleted after the last one, so no other screenshot shows it.

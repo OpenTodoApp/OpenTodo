@@ -8,8 +8,10 @@
 import { useMemo } from 'react'
 import { CatalogueIcon, hueFor, Icon, isCatalogueIcon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
 import { t } from '../lib/i18n'
+import { assignedToSomeoneElse } from '../lib/dayLists'
 import { inboxParents, isInboxTask } from '../lib/inbox'
 import { useTasksOfEveryWorkspace } from '../lib/liveTasks'
+import { useMe } from '../lib/sharing'
 import { useSettledValue } from '../lib/useSettledValue'
 import { useProjectsOfEveryWorkspace, useWorkspaceState } from '../lib/localData'
 import { useUnreadCounts } from '../lib/feed'
@@ -56,6 +58,7 @@ function useWorkspaceCounts(): Counts {
   const tasks = useSettledValue(every)
   const today = useToday()
   const unread = useUnreadCounts()
+  const me = useMe()
   return useMemo(() => {
     const out: Counts = new Map(state.list.map((w) => [w.id, { inbox: 0, today: 0, unread: 0 }]))
     if (!tasks || state.list.length === 0) return out
@@ -66,14 +69,14 @@ function useWorkspaceCounts(): Counts {
       const c = out.get(p.taskRow(task))
       if (!c) continue
       if (isInboxTask(task, parents)) c.inbox++
-      if (inToday(task, today)) c.today++
+      if (inToday(task, today) && !assignedToSomeoneElse(task, me)) c.today++
     }
     for (const [pid, n] of unread.byProject) {
       const c = out.get(p.project(pid))
       if (c) c.unread += n
     }
     return out
-  }, [state, projects, tasks, today, unread])
+  }, [state, projects, tasks, today, unread, me])
 }
 
 /** The current workspace and its shown name, for the icon rail's picture and its tooltip. */
@@ -96,7 +99,7 @@ export function WorkspaceControl({ route, collapsed = false }: { route: Route; c
       <Menu kind="menu" label={updates ? t('Workspace: {name}, {updates}', { name, updates }) : t('Workspace: {name}', { name })} title={t('Workspaces')}
         align="start" width="sm:w-72" tip={collapsed || updates ? (updates || name) : undefined} tipSide={collapsed ? 'right' : 'bottom'}
         triggerProps={{ 'data-workspace-trigger': true }}
-        triggerClassName={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-left hover:bg-sunken focus-visible:bg-sunken pointer-fine:min-h-8 dark:hover:bg-raised ${collapsed ? 'relative min-w-9 justify-center px-1.5' : 'flex-1 px-1'}`}
+        triggerClassName={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-start hover:bg-sunken focus-visible:bg-sunken pointer-fine:min-h-8 dark:hover:bg-raised ${collapsed ? 'relative min-w-9 justify-center px-1.5' : 'flex-1 px-1'}`}
         trigger={<>
           <WorkspaceMark workspace={current} />
           {!collapsed && <span className="user-text min-w-0 flex-1 truncate text-body font-semibold text-strong" data-workspace-name>{name}</span>}

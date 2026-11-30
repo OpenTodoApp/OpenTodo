@@ -50,7 +50,7 @@ func allConstructors() []Event {
 		AgentWrite("u", "create_tasks", "t", "Desk assistant", 0).Failed("writes_disabled_by_user"),
 		RelayEnabled("u", "device-1", "Laptop"),
 		RelayDisabled("u", "device-1", "Laptop", "locked"),
-		WorkspaceCreated("u", "w"), WorkspaceRenamed("u", "w"), WorkspaceDeleted("u", "w"), WorkspaceTransferred("u", "v", "w"),
+		WorkspaceCreated("u", "w"), WorkspaceRenamed("u", "w"), WorkspaceFeaturesChanged("u", "w", "habits=off"), WorkspaceDeleted("u", "w"), WorkspaceTransferred("u", "v", "w"),
 		WorkspaceMemberAdded("u", "v", "w", "member"), WorkspaceMemberRoleChanged("u", "v", "w", "member", "admin"), WorkspaceMemberRemoved("u", "v", "w"),
 		WorkspaceGroupCreated("u", "w", "g"), WorkspaceGroupDeleted("u", "w", "g"),
 		WorkspaceGroupMemberAdded("u", "v", "w", "g"), WorkspaceGroupMemberRemoved("u", "v", "w", "g"),
@@ -78,6 +78,7 @@ func allConstructors() []Event {
 		CalendarConnectionCreated("u", "c1", "caldav"),
 		CalendarConnectionUpdated("u", "c1", "google", "password"),
 		CalendarConnectionDeleted("u", "c1", "caldav"),
+		CalendarEventChanged("u", "c1", "caldav", "updated", "t1"),
 		NotificationChannelCreated("u", "n1", "ntfy"),
 		NotificationChannelUpdated("u", "n1", "gotify", "token"),
 		NotificationChannelDeleted("u", "n1", "webhook"),
@@ -261,7 +262,7 @@ func TestPruneByRetention(t *testing.T) {
 	now := time.Now()
 	day := 24 * time.Hour
 	insert := func(age time.Duration, n int) {
-		for i := 0; i < n; i++ {
+		for range n {
 			if _, err := db.Exec("INSERT INTO audit_events(ts,name,outcome) VALUES(?, 'logout', 'success')", now.Add(-age).UnixMilli()); err != nil {
 				t.Fatal(err)
 			}
@@ -325,7 +326,7 @@ func TestNextPruneIsTheRetentionDeadline(t *testing.T) {
 func TestListFiltersAndCursor(t *testing.T) {
 	r, _ := newRecorder(t)
 	ctx := context.Background()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		r.Record(ctx, LoginFailed("u1", "u1@example.com", ReasonWrongPassword))
 		r.Record(ctx, LoginSucceeded("u2", "u2@example.com", "password"))
 	}

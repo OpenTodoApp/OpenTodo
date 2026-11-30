@@ -13,8 +13,8 @@ import (
 func TestSweepSecretsFailsClosedOnAPartialRead(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
-	a := h.create("u1", Input{Kind: ptr(KindGotify), URL: ptr(h.recv.srv.URL), Token: ptr("token-of-a")})
-	b := h.create("u2", Input{Kind: ptr(KindGotify), URL: ptr(h.recv.srv.URL), Token: ptr("token-of-b")})
+	a := h.create("u1", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL), Token: new("token-of-a")})
+	b := h.create("u2", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL), Token: new("token-of-b")})
 	// The list now fails after a's row and before b's: abs() of the smallest
 	// integer is an integer overflow, raised while that row is read.
 	for _, q := range []string{

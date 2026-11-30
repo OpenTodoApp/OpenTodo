@@ -9,7 +9,7 @@ import { db, getMeta, setMeta } from './db'
 import { compile, filterScope, mentionsState, namesWorkspace, parse, withCompletedTasks, type FilterContext, type Node } from './filter'
 import type { BoardTemplate } from './boardTemplates'
 import { activeLabels } from './labels'
-import { applicableFieldsLookup } from './fieldTree'
+import { applicableFieldsLookup, type FieldPlacement } from './fieldTree'
 import { nameKey } from './fieldNames'
 import { VIEW_DEFAULTS, getDeviceId, mutate, mutateMany, mutationTables, type Change } from './ops'
 import { knownRule } from './rules'
@@ -20,6 +20,7 @@ import {
   fieldSortId, readSortBy, type FieldDef, type GroupBy, type OnDropRule, type Project, type RowProperty, type SortBy, type SortDir, type Task, type View, type ViewKind, type ViewLayout,
 } from './types'
 import { t, msg } from './i18n'
+import { inboxParents, isInboxTask, type InboxParentOf } from './inbox'
 import { priorityName } from './priority'
 import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
@@ -453,6 +454,8 @@ function byTitle(a: Task, b: Task): number {
 export interface FieldSortContext {
   projects: readonly Project[]
   fields?: readonly FieldDef[]
+  /** Where each project is, so a workspace field applies (workspace-fields); without it only project fields do. */
+  fieldPlacement?: FieldPlacement
   /** The urgency order's score of a task (urgency-sort), null without one; without it the order reads as due date. */
   score?: (task: Task) => number | null
 }
@@ -499,7 +502,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
     const selected = context?.fields?.find((field) => field.id === selectedId && !field.deleted_at)
     if (!selected || !context || (selected.type !== 'number' && selected.type !== 'date')) return compareTasks('due', 'asc')
     const selectedName = nameKey(selected.name)
-    const fieldsOf = applicableFieldsLookup(context.projects, context.fields ?? [])
+    const fieldsOf = applicableFieldsLookup(context.projects, context.fields ?? [], context.fieldPlacement)
     const values = new WeakMap<Task, SortableFieldValue | null>()
     const valueOf = (task: Task) => {
       if (!values.has(task)) values.set(task, fieldValueFor(task, selectedName, fieldsOf))
@@ -567,6 +570,15 @@ export function viewComparator(view: Pick<View, 'manual_order'>, sortBy: SortBy,
 }
 
 /**
+ * The heading of a group of tasks without a project (inbox-drop-unplaces D3): "Inbox"
+ * when every one is an Inbox task, else "No project", since a dated, parked or
+ * completed task without a project is not in the Inbox.
+ */
+export function noProjectHeading(tasks: readonly Task[], parentOf?: InboxParentOf): string {
+  return tasks.length && tasks.every((task) => isInboxTask(task, parentOf)) ? t('Inbox') : t('No project')
+}
+
+/**
  * Split sorted tasks into headed groups; headings come in a fixed, meaningful order.
  * `once` (a project or label page, list-display-options D3): a task with several
  * labels is listed once, under the first of them in label order, since a list page
@@ -626,8 +638,8 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       const byId = new Map(projects.map((p) => [p.id, p]))
       for (const tVar of tasks) put(tVar.project_id && byId.has(tVar.project_id) ? tVar.project_id : tVar.project_id ? 'unknown' : 'inbox', tVar)
       const path = (id: string) => [...ancestors(id, byId).reverse(), byId.get(id)!].map((p) => p.name).join(' › ')
-      // Inbox first, then projects in sidebar (tree) order.
-      const order: [string, string][] = [['inbox', t('Inbox')]]
+      // Tasks without a project first, then projects in sidebar (tree) order.
+      const order: [string, string][] = [['inbox', noProjectHeading(buckets.get('inbox') ?? [], inboxParents(tasks))]]
       for (const n of flattenTree(buildProjectTree(projects).roots)) order.push([n.id, path(n.id)])
       for (const p of projects) if (!order.some(([k]) => k === p.id)) order.push([p.id, path(p.id)])
       order.push(['unknown', t('Other')])

@@ -48,9 +48,9 @@ func TestCSVAttachmentColumnAndImport(t *testing.T) {
 	}
 	var links []string
 	for _, a := range h.list("attachment", false) {
-		links = append(links, str(a, "url"))
-		if str(a, "author_id") != h.uid {
-			t.Fatalf("author = %s", str(a, "author_id"))
+		links = append(links, a.String("url"))
+		if a.String("author_id") != h.uid {
+			t.Fatalf("author = %s", a.String("author_id"))
 		}
 	}
 	if len(links) != 2 {
@@ -82,16 +82,16 @@ func TestOwnZipExportRestoresFiles(t *testing.T) {
 	}
 	got := map[string]opsync.Entity{}
 	for _, a := range h.list("attachment", false) {
-		got[str(a, "id")] = a
+		got[a.String("id")] = a
 	}
 	file, link := got["a-file"], got["a-link"]
 	if file == nil || link == nil {
 		t.Fatalf("attachments = %v", got)
 	}
-	if str(file, "author_id") != h.uid || string(file["comment_id"]) != "null" || opsync.IsNull(file["uploaded_at"]) {
+	if file.String("author_id") != h.uid || string(file["comment_id"]) != "null" || opsync.IsNull(file["uploaded_at"]) {
 		t.Fatalf("file = %v", file)
 	}
-	if !opsync.IsNull(link["uploaded_at"]) || str(link, "url") != "https://example.com/spec" {
+	if !opsync.IsNull(link["uploaded_at"]) || link.String("url") != "https://example.com/spec" {
 		t.Fatalf("link = %v", link)
 	}
 	f, _, err := store.Open("a-file")
@@ -227,7 +227,7 @@ func TestOwnJSONExportSkipsFiles(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	live := h.list("attachment", false)
-	if len(live) != 1 || str(live[0], "id") != "a-link" {
+	if len(live) != 1 || live[0].String("id") != "a-link" {
 		t.Fatalf("attachments = %v", live)
 	}
 }
@@ -245,7 +245,7 @@ func TestOwnZipExportRespectsTotal(t *testing.T) {
 	if job.Status != StatusDone || len(job.Errors) != 1 || !strings.Contains(job.Errors[0].Reason, "total") {
 		t.Fatalf("job = %+v", job)
 	}
-	if live := h.list("attachment", false); len(live) != 1 || str(live[0], "id") != "a-link" {
+	if live := h.list("attachment", false); len(live) != 1 || live[0].String("id") != "a-link" {
 		t.Fatalf("attachments = %v", live)
 	}
 	if store.Exists("a-file") {

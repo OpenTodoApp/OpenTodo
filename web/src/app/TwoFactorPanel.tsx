@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -17,7 +17,6 @@ import { t, msg, translatedMap, currentLanguage } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { cacheMfa, readCachedMfa } from './mfaCache'
 import { relativeTime } from '../lib/dates'
-import { copyText } from '../lib/clipboard'
 
 // Settings → Two-factor authentication and the enrolment wizard (OpenSpec
 // `mfa-totp`). The server is authoritative; the last known status is cached
@@ -92,12 +91,12 @@ export function RecoveryCodesView(p: RecoveryCodesViewProps) {
 
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const [acknowledged, setAcknowledged] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const text = `${t('OpenTodo recovery codes ({host})', { host: location.host })}\n${t('Each code works once.')}\n\n${codes.join('\n')}\n`
+  const { copy, copied } = useCopy()
+  const text = `${t.plain('OpenTodo recovery codes ({host})', { host: location.host })}\n${t('Each code works once.')}\n\n${codes.join('\n')}\n`
   return (
     <RecoveryCodesView
       codes={codes} acknowledged={acknowledged} copied={copied} onAcknowledge={setAcknowledged} onDone={onDone}
-      onCopy={() => void copyText(text).then(() => setCopied(true), () => setCopied(false))}
+      onCopy={() => void copy(text)}
       onDownload={() => void import('../lib/saveFile').then((m) => m.saveFile(new Blob([text], { type: 'text/plain' }), 'opentodo-recovery-codes.txt'))}
     />
   )
@@ -126,7 +125,7 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
   }
   return (
     <div className="space-y-3" data-testid="enrolment-wizard">
-      <ol className="list-decimal space-y-1 pl-5 text-body text-muted">
+      <ol className="list-decimal space-y-1 ps-5 text-body text-muted">
         <li>{t('Open an authenticator app on your phone (any app that supports time-based codes).')}</li>
         <li>{t('Scan this QR code, or enter the key by hand.')}</li>
         <li>{t('Type the six-digit code the app shows.')}</li>
@@ -162,8 +161,7 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null)
   const [code, setCode] = useState('')
   const [codes, setCodes] = useState<string[] | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: mfaMessage, onError: () => setCode('') })
 
   const start = useCallback(async () => {
     setError(null)
@@ -172,25 +170,16 @@ export function EnrolmentWizard({ online, onEnrolled, onCancel }: { online: bool
     } catch (err) {
       setError(mfaMessage(err))
     }
-  }, [])
+  }, [setError])
   useEffect(() => {
     if (online && !enrollment && !codes) void start()
   }, [online, enrollment, codes, start])
 
-  async function confirm() {
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await api.confirmTotp(code)
-      cacheMfa(res.mfa)
-      setCodes(res.recoveryCodes)
-    } catch (err) {
-      setError(mfaMessage(err))
-      setCode('')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const confirm = () => run(async () => {
+    const res = await api.confirmTotp(code)
+    cacheMfa(res.mfa)
+    setCodes(res.recoveryCodes)
+  })
 
   if (codes) return <RecoveryCodes codes={codes} onDone={onEnrolled} />
   if (!enrollment) {
@@ -426,8 +415,7 @@ export function MfaPolicyPanel() {
   const online = useOnline()
   const [policy, setPolicy] = useState<MfaPolicy | null>(null)
   const [enrolled, setEnrolled] = useState<boolean | null>(readCachedMfa()?.enrolled ?? null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: (err) => (err instanceof ApiError && err.code === 'reauth_required' ? null : mfaMessage(err)) })
   // A policy that binds the owner too waits for an in-app confirmation.
   const [pending, setPending] = useState<MfaPolicy | null>(null)
   useEffect(() => {
@@ -440,14 +428,8 @@ export function MfaPolicyPanel() {
         if (!isNetworkError(err)) setError(mfaMessage(err))
       }
     })()
-  }, [online])
-  const apply = (p: MfaPolicy) => {
-    setBusy(true)
-    setError(null)
-    void api.setMfaPolicy(p).then((r) => setPolicy(r.required), (err) => {
-      if (!(err instanceof ApiError && err.code === 'reauth_required')) setError(mfaMessage(err))
-    }).finally(() => setBusy(false))
-  }
+  }, [online, setError])
+  const apply = (p: MfaPolicy) => void run(async () => setPolicy((await api.setMfaPolicy(p)).required))
   return (
     <>
       <MfaPolicyPanelView policy={policy} online={online} busy={busy} error={error}

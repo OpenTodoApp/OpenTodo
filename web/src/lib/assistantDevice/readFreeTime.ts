@@ -5,9 +5,9 @@
 // times are read, so it works the same on an encrypted account.
 import { GRID_PREFS_META_KEY, normalizeGridPrefs } from '../calendar'
 import { ensureEventsFor } from '../calendarFeeds'
-import { daysBetweenISO, instantToLocalDue } from '../dates'
+import { daysBetweenISO, hhmmOfMinutes, instantToLocalDue } from '../dates'
 import { db, getMeta } from '../db'
-import { freeClock, freeTime, MAX_FREE_DAYS, type FreeWhen } from '../freeTime'
+import { freeTime, MAX_FREE_DAYS, type FreeWhen } from '../freeTime'
 import type { Frame } from '../types'
 import { ArgError, calendarDate, int, only, str, zone, type Args } from './args'
 import { isDeleted, isOpen, num, str as field, type Row, type Snapshot } from './data'
@@ -66,6 +66,6 @@ export async function findFreeTime(snap: Snapshot, a: Args, now: number) {
   })
   return {
     days: days.map((d) => ({ ...d, free_minutes: d.free.reduce((n, f) => n + f.minutes, 0) })), from, to, min_minutes: least,
-    working_day: { start: freeClock(startH * 60), end: freeClock(endH * 60) }, timezone: tz,
+    working_day: { start: hhmmOfMinutes(startH * 60), end: hhmmOfMinutes(endH * 60) }, timezone: tz,
   }
 }

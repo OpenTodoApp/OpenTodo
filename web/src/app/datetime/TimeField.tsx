@@ -4,13 +4,14 @@
 // list is a combobox popup: focus stays in the field, arrows move through it and
 // Enter picks.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { formatTime } from '../../lib/dates'
+import { formatTime, hhmmOfMinutes } from '../../lib/dates'
 import { IconButton, Popover } from '../../ui'
 import { Field, Input } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { parseTimeInput } from './parse'
 import { t } from '../../lib/i18n'
 import { useResetOnChange } from '../../lib/useResetOnChange'
+import { composing } from '../../lib/composeKey'
 
 export interface TimeFieldProps {
   /** `HH:MM`, or null when empty. */
@@ -24,7 +25,7 @@ export interface TimeFieldProps {
 }
 
 /** Every quarter hour of the day, `00:00` … `23:45`. */
-export const QUARTER_HOURS: readonly string[] = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`)
+export const QUARTER_HOURS: readonly string[] = Array.from({ length: 96 }, (_, i) => hhmmOfMinutes(i * 15))
 
 /** The suggestion to start from: the value's quarter hour, else 09:00. */
 function startIndex(value: string | null): number {
@@ -75,6 +76,7 @@ export function TimeField({ value, onChange, label, hideLabel, disabled, classNa
   }
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e)) return
     switch (e.key) {
       case 'ArrowDown':
       case 'ArrowUp':

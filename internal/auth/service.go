@@ -15,6 +15,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/webauthn"
 )
@@ -431,6 +432,33 @@ func (s *Service) UserByEmail(ctx context.Context, email string) (*User, error) 
 	return &u, err
 }
 
+// InviteeByEmail is UserByEmail for adding someone by email to a project or
+// workspace: an account that single sign-on created from an address nobody
+// confirmed (email_assumed) is ErrNotFound until the address is confirmed, so
+// the addition becomes a placeholder invitation it never sees
+// (sso-missing-email-verified).
+func (s *Service) InviteeByEmail(ctx context.Context, email string) (*User, error) {
+	var u User
+	err := s.db.QueryRowContext(ctx, `SELECT id,email,name,role,created_at FROM users
+		WHERE email = ? AND NOT (email_assumed = 1 AND email_verified_at IS NULL)`,
+		strings.TrimSpace(email)).Scan(&u.ID, &u.Email, &u.Name, &u.Role, &u.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return &u, err
+}
+
+// Unconfirmed reports whether userID, or the account with address, was created
+// by single sign-on from an address nobody confirmed (email_assumed, address not
+// yet confirmed): no mail goes there but a confirmation (mail.RecipientChecker,
+// sso-missing-email-verified).
+func (s *Service) Unconfirmed(ctx context.Context, userID, address string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM users WHERE email_assumed = 1 AND email_verified_at IS NULL
+		AND (id = ? OR email = ?)`, userID, normalizeEmail(address)).Scan(&n)
+	return n > 0, err
+}
+
 // CreateAccount creates a local account with the given role ("member" or
 // "owner") without consulting the sign-up policy or an invitation. It exists
 // for server-side provisioning (OpenSpec change `demo-mode`: the demo accounts
@@ -703,20 +731,7 @@ func (s *Service) UserByTokenInfo(ctx context.Context, plain string) (*User, Tok
 
 // tokenWorkspaces lists a token's workspaces, never nil.
 func (s *Service) tokenWorkspaces(ctx context.Context, tokenID string) ([]string, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT workspace_id FROM api_token_workspaces WHERE token_id = ? ORDER BY rowid", tokenID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []string{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out = append(out, id)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []string{}, store.ScanString, "SELECT workspace_id FROM api_token_workspaces WHERE token_id = ? ORDER BY rowid", tokenID)
 }
 
 // LastUseInterval is how often a token's or app password's last-use time is
@@ -745,25 +760,16 @@ func (s *Service) TokenName(ctx context.Context, userID, tokenID string) (string
 // that have expired and the app's access tokens, which the sessions list shows
 // as signed-in apps instead.
 func (s *Service) ListTokens(ctx context.Context, userID string) ([]Token, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT t.id,t.name,`+scopeExpr+`,t.created_at,t.last_used_at,e.expires_at FROM api_tokens t`+scopeJoins+`
+	out, err := store.AppendRows(ctx, s.db, []Token{}, func(row store.Scanner) (Token, error) {
+		var t Token
+		err := row.Scan(&t.ID, &t.Name, &t.Scope, &t.CreatedAt, &t.LastUsedAt, &t.ExpiresAt)
+		return t, err
+	}, `SELECT t.id,t.name,`+scopeExpr+`,t.created_at,t.last_used_at,e.expires_at FROM api_tokens t`+scopeJoins+`
 		LEFT JOIN api_token_expiry e ON e.token_id = t.id
 		WHERE t.user_id = ? AND ap.token_id IS NULL AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY t.created_at DESC`, userID, s.clock().UnixMilli())
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	out := []Token{}
-	for rows.Next() {
-		var t Token
-		if err := rows.Scan(&t.ID, &t.Name, &t.Scope, &t.CreatedAt, &t.LastUsedAt, &t.ExpiresAt); err != nil {
-			return nil, err
-		}
-		out = append(out, t)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	rows.Close()
 	for i := range out {
 		ws, err := s.tokenWorkspaces(ctx, out[i].ID)
 		if err != nil {

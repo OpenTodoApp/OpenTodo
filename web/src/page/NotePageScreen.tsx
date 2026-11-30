@@ -117,5 +117,3 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
     </Shell>
   )
 }
-
-export default NotePageScreen

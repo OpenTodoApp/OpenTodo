@@ -1,15 +1,15 @@
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { useWorkspaceFilter } from './useWorkspaceFilter'
-import { Button, hueFor, Icon, type IconName, MenuItem, MenuSeparator, pushOverlay, ReadAs, SIDEBAR_GROUP_ACTION, SIDEBAR_HEADING, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, StatusDot, Menu, Tooltip, useMediaQuery, useScrollEdges } from '../ui'
+import { Button, hueFor, Icon, type IconName, MenuItem, MenuSeparator, pushOverlay, ReadAs, SIDEBAR_GROUP_ACTION, SIDEBAR_HEADING, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, StatusDot, Menu, Tooltip, useMediaQuery, useScrollEdges, Kbd } from '../ui'
 import { ProjectMark } from './ProjectMark'
 // ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
 export { ProjectMark } from './ProjectMark'
 import { keysOf, SHORTCUTS } from '../lib/shortcuts'
-import { useShortcutHints } from './shortcuts/hints'
+import { useShortcutHints } from '../lib/shortcutHints'
 
 /** The `g` key of each destination, from the registry's `go.*` rows. */
 const GO_KEYS: Record<string, string> = Object.fromEntries(SHORTCUTS.filter((s) => s.id.startsWith('go.')).map((s) => [s.id.slice(3), s.keys[0]]))
-import { requestTemplateDialog } from './TemplateDialogs'
+import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
 import { type FormEvent, Fragment, type KeyboardEvent, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
@@ -28,13 +28,13 @@ import { flattenTree } from '../lib/tree'
 import type { Label, Project, Review, Task, User, View } from '../lib/types'
 import { useTrackedTotals } from '../lib/timeEntries'
 import { evaluateViews, isDashboard } from '../lib/views'
-import { todayAssigneeFilter, type TodayAssigneeFilter } from '../lib/dayLists'
 import { LabelRow, NewLabelForm, useLabelData, useLabelDrag } from './LabelsView'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { FavouritesGroup } from './FavouritesGroup'
 import { ProjectRowMenu } from './ProjectRowMenu'
 import { SidebarAppearance } from './sidebarAppearanceLazy'
 import { renameProject } from './menus/projectAppearance'
+import { sortProjectsByName } from './menus/projectMenu'
 import { useFavourites } from './useFavourites'
 import { useAssigneeDirectory, useToday, useViewerZone, useViews } from './useViews'
 import { MAX_INDENT } from './TaskRow'
@@ -62,9 +62,13 @@ import { SidebarSchedule } from './calendar/SidebarSchedule'
 import { useResetOnChange } from '../lib/useResetOnChange'
 import { useShownSpace } from '../lib/sidebarSpace'
 import { SpaceSwitch } from './SpaceSwitch'
+import { useFeatures, type FeatureId } from '../lib/features'
+import { ROUTE_FEATURES } from './screens'
+import { inlineKey } from '../lib/direction'
+import { composing } from '../lib/composeKey'
 
 /** The Notes space's groups (notes-space D1), loaded when the space is first shown. */
-const NotesSidebar = lazy(() => import('./notes/NotesSidebar'))
+const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
 
 
 /**
@@ -94,7 +98,7 @@ const rowGap = (rows: readonly { depth: number }[], i: number) => (rows[i].depth
 function GuideLines({ levels }: { levels: number }) {
   return <>{Array.from({ length: levels }, (_, a) => (
     <span key={a} aria-hidden="true" data-guide-line={a} className="pointer-events-none absolute -bottom-0.5 top-0 w-px bg-(--ot-border)"
-      style={{ left: `calc(${a * INDENT_REM}rem + ${GUIDE_OFFSET_PX}px)` }} />
+      style={{ insetInlineStart: `calc(${a * INDENT_REM}rem + ${GUIDE_OFFSET_PX}px)` }} />
   ))}</>
 }
 
@@ -153,9 +157,11 @@ function useViewCounts(views: View[], today: string, labels: Label[], projects: 
   return useMemo(() => evaluateViews(views, { today, labels, projects, tasks: counted, sections, fields, ...tracked, ...directory, ...ws }, 0), [views, today, labels, projects, counted, sections, fields, tracked, directory, ws])
 }
 
-export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false, onToggleCollapse }: {
+export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false, onToggleCollapse }: {
   route: Route
   user: User
+  /** Add task (add-task-button D1): what `q` does here. */
+  onAddTask?: () => void
   /** Opens the search and command palette (the footer's Search item). */
   onSearch?: () => void
   /** Opens the keyboard cheat sheet (`?`). */
@@ -170,8 +176,11 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
   onToggleCollapse?: () => void
 }) {
   const workspace = useCurrentWorkspace()
-  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3).
-  const space = useShownSpace(route.view)
+  // What the current workspace switched off leaves the sidebar (workspace-feature-switches D4).
+  const on = useFeatures()
+  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3); without Notes it is Tasks.
+  const shownSpace = useShownSpace(route.view)
+  const space = on('notes') ? shownSpace : 'tasks'
   const hints = useShortcutHints()
   const assistant = useAssistantStatus()
   const moreAsMenu = useMediaQuery(MORE_MENU_QUERY)
@@ -236,15 +245,14 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
   // Re-read every minute, so the counts move to the new day at midnight.
   const today = useToday()
   // The same Today number the app icon badge shows (app-icon-badge).
-  const hide = useMemo(() => todayAssigneeFilter(prefsRow, [...memberMap.values()], user.id), [prefsRow, memberMap, user.id])
   // Worked out from the rows each write changed (incremental-list-updates D2); deferred and
   // parked tasks are not counted (someday-and-evening D2). The Inbox looks up parents among every live task.
   const live = liveTasks ?? openTasks
-  const countsOf = useRef(new Derived<SidebarCounts, [string, string, TodayAssigneeFilter | null, string]>(
-    (tasks, today, _zone, hide, userId) => sidebarCounts(tasks, today, hide, userId, lookups(tasks)),
-    (prev, changes, tasks, today, _zone, hide, userId) => patchSidebarCounts(prev, changes, tasks, today, hide, userId, lookups(tasks)),
+  const countsOf = useRef(new Derived<SidebarCounts, [string, string, string]>(
+    (tasks, today, _zone, userId) => sidebarCounts(tasks, today, userId, lookups(tasks)),
+    (prev, changes, tasks, today, _zone, userId) => patchSidebarCounts(prev, changes, tasks, today, userId, lookups(tasks)),
   )).current
-  const own = countsOf.get(live, today, zone, hide, user.id)
+  const own = countsOf.get(live, today, zone, user.id)
   const counts = useMemo(() => ({ inbox: own.inbox.size, today: own.today, assigned: own.assigned, byProject: rollUpCounts(own.own, tree, collapsed_) }), [own, tree, collapsed_])
 
   // Navigating to a sub-project reveals it: its ancestors leave the collapsed set.
@@ -314,6 +322,7 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
     return sidebarFind.subscribe((id) => { if (id === 'open' && sidebarFind.take('open')) openFind() })
   }, [])
   const onFindKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e)) return
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind() }
     else if (e.key === 'Enter' && active) { e.preventDefault(); openMatch(active); closeFind(false) }
     else if (e.key === 'ArrowDown' && found) { e.preventDefault(); setActiveMatch((i) => Math.min(i + 1, found.order.length - 1)) }
@@ -391,11 +400,11 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
       act(moveProjectBy(n.id, e.shiftKey ? (up ? 'top' : 'bottom') : up ? -1 : 1))
       return
     }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    if (inlineKey(e) !== 'ArrowLeft' && inlineKey(e) !== 'ArrowRight') return
     e.preventDefault()
     e.stopPropagation()
     const has = n.children.length > 0
-    if (e.key === 'ArrowLeft') {
+    if (inlineKey(e) === 'ArrowLeft') {
       if (has && !collapsed_.has(n.id)) void toggleCollapsedProject(n.id, true)
       else focusRow(n.parent)
     } else if (has && collapsed_.has(n.id)) void toggleCollapsedProject(n.id, false)
@@ -410,7 +419,7 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
     const active = calendar(r.view) ? calendar(route.view) : r.view === 'loop' ? route.view === 'loop' : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : !route.day && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
-    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <kbd className="ui-kbd" data-go-hint>{go}</kbd> : badge} active={active} collapsed={collapsed} onClick={() => navigate(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
+    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigate(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
     // Every destination with a `g` sequence names it in its tooltip (precision-shell D4).
     const goKey = GO_KEYS[r.view]
     return (tip || goKey) && !collapsed ? <Tooltip key={label} label={tip ?? t('Go to {page}', { page: label })} shortcut={goKey} side="right">{node}</Tooltip> : node
@@ -427,14 +436,14 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
   const { text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
-  const moreEntries = moreEntriesOf({ shared: sharedIds.size > 0, reviewDot, reviewText, unreadBadge, unreadTotal: unread.total, ask: !!assistant?.available, habits: habitsOn })
+  const moreEntries = moreEntriesOf({ shared: sharedIds.size > 0, reviewDot, reviewText, unreadBadge, unreadTotal: unread.total, ask: !!assistant?.available, habits: habitsOn, on })
   const first = method === 'first', calendarMode = readCalendarMode()
-  const moreList = first ? firstModeMore(moreEntries, calendarMode) : moreEntries
+  const moreList = first ? firstModeMore(moreEntries, calendarMode).filter((m) => routeOn(m.route, on)) : moreEntries
   const more = moreList.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = first ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Calendar, or the method's destinations.
   const rest = more.filter((m) => !primaryExtra.includes(m) && !(drawer && TAB_BAR_VIEWS.has(m.route.view)))
-  const primary = orderedPrimary([...primaryDestinations(first, calendarMode, counts, reviewDot, reviewText).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count, d.badge, d.tip), view: d.route.view })),
+  const primary = orderedPrimary([...primaryDestinations(first, calendarMode, counts, reviewDot, reviewText).filter((d) => routeOn(d.route, on)).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count, d.badge, d.tip), view: d.route.view })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], first ? null : prefsRow?.sidebar_order ?? '', drawer)
 
   return (
@@ -448,7 +457,9 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
         {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6); search beside it, in the rail's footer when collapsed. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} size={24} />} railLabel={workspace.name}
           collapsed={collapsed} onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
-        <SpaceSwitch space={space} collapsed={collapsed} />
+        {on('notes') && <SpaceSwitch space={space} collapsed={collapsed} />}
+        {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
+        {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
         {space === 'notes' ? (
           <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
             {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
@@ -485,14 +496,7 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
       {groupsReady && (finding || groupShown(shownRows.length)) && <SidebarGroup title={t('Projects')} collapsible open={isOpen('projects')} onToggle={() => toggleGroup('projects')} count={projects.length} collapsed={collapsed} actions={(<>
         <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigate({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
         <SidebarGroupAction ref={findOpener} onClick={() => (finding ? closeFind() : openFind())} aria-label={t('Find in the sidebar')} aria-pressed={finding} active={finding}><Icon name="search" size="xs" /></SidebarGroupAction>
-        <Menu kind="menu" label={t('Add or fold projects')} title={t('Projects')} trigger={<Icon name="plus" size="xs" />}
-          triggerClassName={SIDEBAR_GROUP_ACTION} width="sm:w-56">
-          <MenuItem label={t('New project')} icon="plus" onSelect={startAdding} />
-          <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />
-          <MenuSeparator />
-          <MenuItem label={t('Collapse all')} icon="chevrons-down-up" onSelect={() => void collapseAllProjects(projects)} />
-          <MenuItem label={t('Expand all')} icon="chevrons-up-down" onSelect={() => void expandAllProjects()} />
-        </Menu>
+        <ProjectsGroupMenu projects={projects} sortable={tree.roots.filter((n) => movable(n.id)).length > 1} onNew={startAdding} />
       </>)}>
         <ul role="tree">
           {shownRows.map((n, i) => {
@@ -507,13 +511,13 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
               <li data-drag-id="sidebar-project" key={n.id} role="treeitem" aria-level={n.depth + 1} aria-expanded={has ? !isCollapsed : undefined}
                 data-project-row={n.id} data-menu-row data-drop-target={`project:${n.id}`} data-task-drop={canEditTasks(roleOf(n.id, memberMap)) ? taskDrop.project(n.id) : undefined}
                 onPointerDown={!editing && movable(n.id) ? (e) => startDrag(e, n) : undefined}
-                className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : ''}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingLeft: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
+                className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : ''}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingInlineStart: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
                 <GuideLines levels={levels} />
                 {(drop === 'before' || drop === 'after') && (
                   // The task list's line with a dot, starting at the level the project lands on.
                   <span aria-hidden="true" data-drop-indicator={drop} data-drop-level={dropLevel(n, drop, isCollapsed, collapsed)}
                     className={`${feedback.line} ${drop === 'before' ? '-top-px' : '-bottom-px'}`}
-                    style={{ left: `${dropLevel(n, drop, isCollapsed, collapsed) * INDENT_REM + 0.25}rem` }} />
+                    style={{ insetInlineStart: `${dropLevel(n, drop, isCollapsed, collapsed) * INDENT_REM + 0.25}rem` }} />
                 )}
                 {!collapsed && (
                   // On touch the slot widens with its 44 px chevron, which then reaches at most 4 px under the destination (ux-fixes-phone, audit M11).
@@ -588,9 +592,24 @@ export function Sidebar({ route, user, onSearch, onShortcuts, onFeedback, onAssi
       </>}
       </div>
       {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer. */}
-      {!collapsed && !drawer && <SidebarSchedule />}
+      {!collapsed && !drawer && on('calendar') && <SidebarSchedule />}
       <SidebarFooter route={route} user={user} collapsed={collapsed} onSearch={onSearch} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onToggleCollapse={onToggleCollapse} onSignOut={onSignOut} />
     </div>
+  )
+}
+
+/** The Projects header's menu: add, fold, and sort the top level by name once (sort-projects-by-name). */
+function ProjectsGroupMenu({ projects, sortable, onNew }: { projects: Project[]; sortable: boolean; onNew: () => void }) {
+  return (
+    <Menu kind="menu" label={t('Add or fold projects')} title={t('Projects')} trigger={<Icon name="plus" size="xs" />}
+      triggerClassName={SIDEBAR_GROUP_ACTION} width="sm:w-56">
+      <MenuItem label={t('New project')} icon="plus" onSelect={onNew} />
+      <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />
+      <MenuSeparator />
+      <MenuItem label={t('Collapse all')} icon="chevrons-down-up" onSelect={() => void collapseAllProjects(projects)} />
+      <MenuItem label={t('Expand all')} icon="chevrons-up-down" onSelect={() => void expandAllProjects()} />
+      {sortable && <MenuItem label={t('Sort by name')} icon="list-ordered" onSelect={() => sortProjectsByName(null)} />}
+    </Menu>
   )
 }
 
@@ -659,7 +678,7 @@ function NewProjectForm({ projects, parentId, onParent, onDone }: { projects: Pr
       <div className="flex items-center gap-1">
         <SidebarAppearance color={color} onColor={setColor} icon={icon} onIcon={setIcon} />
         <input ref={field} className="ui-input min-w-0 flex-1" placeholder={t('Project name')} value={name} onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && onDone()} />
+          onKeyDown={(e) => !composing(e) && e.key === 'Escape' && onDone()} />
       </div>
       <ProjectPickerField label={t('Parent project')} projects={projects} value={parentId || null} onChange={(id) => onParent(id ?? '')}
         rankContext="project.parent" inbox={false} noneLabel={t('Top level')} className="py-1 text-meta" />
@@ -682,11 +701,18 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 
 /** More as a menu (sidebar-compact-desktop): one row after the primary destinations, its badge on the row, each destination a menu item. */
 // Each More destination once, as data: an item in the inline group, or a menu item.
-type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'upcoming' | 'calendar' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'upcoming' | 'calendar' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
-/** The More group's destinations, each once, as data (app-shell "Sidebar structure"). */
-function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; habits: boolean }): MoreEntry[] {
-  return [
+/** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
+const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
+
+/**
+ * The More group's destinations, each once, as data (app-shell "Sidebar structure"),
+ * without those of features the current workspace has off (`on`, all on when absent).
+ */
+export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; habits: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
+  const on = o.on ?? (() => true)
+  const all: MoreEntry[] = [
     // The Open Loops views (open-loops-method D7, D9), in every mode.
     { id: 'loop', route: { view: 'loop' }, label: t('Loop home'), icon: 'rotate-ccw' },
     { id: 'next', route: { view: 'next' }, label: t('Next', { context: 'method' }), icon: 'arrow-right' },
@@ -711,6 +737,7 @@ function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: s
     { id: 'filter', route: { view: 'filter' }, label: t('New view'), icon: 'filter' },
     ...(o.ask ? [{ id: 'ask' as const, route: { view: 'ask' } as Route, label: t('Assistant'), icon: 'message-circle' as IconName }] : []),
   ]
+  return all.filter((m) => routeOn(m.route, on))
 }
 
 /**
@@ -782,6 +809,21 @@ function primaryDestinations(first: boolean, calendarMode: Route['view'], counts
     : [inbox, today, { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' }, { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' }]
 }
 
+/** The sidebar's Add task (add-task-button D1): the phone add button's accent mark, the row's quiet tone and the `q` key. The label is a node, so the item does not add a second tooltip in the rail. */
+function AddTaskItem({ collapsed, hint, onClick }: { collapsed: boolean; hint: boolean; onClick: () => void }) {
+  const key = keysOf('list.quick-add')
+  const label = t('Add task')
+  const mark = <span className="flex size-[1.125rem] items-center justify-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={12} /></span>
+  return (
+    <div className="mb-0.5" data-add-task>
+      <Tooltip label={label} shortcut={key} side="right">
+        <SidebarItem leading={mark} label={<>{label}</>} collapsed={collapsed} onClick={onClick} aria-keyshortcuts={key}
+          badge={hint ? <Kbd k={key} only data-go-hint /> : undefined} data-add-task-button />
+      </Tooltip>
+    </div>
+  )
+}
+
 function MoreMenu({ entries, active, collapsed, hints, extra }: {
   entries: { id: string; route: Route; label: string; icon: IconName; note?: string; badge?: ReactNode }[]
   active: boolean
@@ -796,7 +838,7 @@ function MoreMenu({ entries, active, collapsed, hints, extra }: {
       <Menu kind="menu" label={t('More')} namedByContent={!collapsed} title={t('More')} align="start" width="sm:w-64" triggerProps={{ 'aria-current': active ? 'true' : undefined }}
         triggerClassName={collapsed
           ? `flex min-h-8 w-full items-center justify-center rounded-control py-1 ${active ? 'bg-selected text-strong' : 'text-faint hover:bg-hover hover:text-default'}`
-          : `mt-2 flex min-h-6 w-full items-center gap-1 rounded-chip px-2 text-left ${SIDEBAR_HEADING} hover:text-muted focus-visible:text-muted ${active ? 'text-strong' : ''}`}
+          : `mt-2 flex min-h-6 w-full items-center gap-1 rounded-chip px-2 text-start ${SIDEBAR_HEADING} hover:text-muted focus-visible:text-muted ${active ? 'text-strong' : ''}`}
         trigger={collapsed ? <span aria-hidden="true"><Icon name="ellipsis" /></span> : <>
           <span aria-hidden="true"><Icon name="chevron-right" size="xs" /></span>
           <span className="min-w-0 flex-1 truncate">{t('More')}</span>

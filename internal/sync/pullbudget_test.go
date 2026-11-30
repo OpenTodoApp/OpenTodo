@@ -24,7 +24,7 @@ func TestPullRespectsByteBudget(t *testing.T) {
 	doc := jsonString(docValue(t, MaxDocBytes))
 	var ops []Op
 	const tasks = 20 // 20 x 256 KB notes: more than one 4 MB page
-	for i := 0; i < tasks; i++ {
+	for i := range tasks {
 		id := fmt.Sprintf("t%02d", i)
 		ops = append(ops,
 			op("title-"+id, "task", id, "title", `"Note"`, int64(100+i), "A"),
@@ -125,14 +125,14 @@ func TestBackfillRespectsByteBudget(t *testing.T) {
 	f := newSharing(t)
 	// Bob's device is up to date with his own data, so its cursor is past the
 	// project's history when he joins.
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		f.apply("bob", "B", f.op("task", fmt.Sprintf("b%d", i), "title", `"mine"`))
 	}
 	_, c1 := f.pullAll("bob", "B1", 0)
 	f.add("alice", "bob", RoleEditor)
 	f.s.pullBudget = 1 // every page carries exactly one op
 	var history []Op
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		ops, next, more, err := f.s.Pull(f.ctx, "bob", c1, "B1", MaxOpsPerRequest)
 		if err != nil {
 			t.Fatal(err)

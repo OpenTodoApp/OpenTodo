@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -664,7 +665,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	for _, sp := range cmdSpecs {
 		// The vault plans its own sync ops (vault_report.planned), covered by
 		// TestVaultDryRun.
-		if sp.Writes && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") {
+		// Calendar event edits need a connected calendar: TestCalendarCommands.
+		if sp.Writes && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") && !strings.HasPrefix(sp.Name, "calendar event ") {
 			t.Errorf("write command %q not covered by the dry-run test", sp.Name)
 		}
 	}
@@ -994,7 +996,7 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 	mentioned := 0
 	for _, m := range skillCodeRe.FindAllStringSubmatch(out, -1) {
 		code := m[1] + m[2]
-		for _, line := range strings.Split(code, "\n") {
+		for line := range strings.SplitSeq(code, "\n") {
 			line = strings.TrimSpace(line)
 			if !strings.HasPrefix(line, "ot ") {
 				continue
@@ -1048,10 +1050,5 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }

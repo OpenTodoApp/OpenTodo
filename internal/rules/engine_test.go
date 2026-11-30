@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -87,9 +88,7 @@ func (h *harness) rule(user, id, name string, trigger, condition, actions string
 func (h *harness) task(user, id string, fields map[string]any) {
 	h.t.Helper()
 	base := map[string]any{"title": id, "labels": []string{}, "priority": 4, "created_at": 1, "deleted_at": nil, "completed_at": nil}
-	for k, v := range fields {
-		base[k] = v
-	}
+	maps.Copy(base, fields)
 	h.write(user, "phone", "task", id, base)
 }
 
@@ -131,7 +130,7 @@ func TestObserveLabelAddedOnAPhone(t *testing.T) {
 	h.write("alice", "phone", "task", "t1", map[string]any{"labels": []string{"lw"}})
 	h.e.Drain(h.ctx)
 	got := h.get("alice", "t1")
-	if strOf(got["project_id"]) != "work" || strOf(got["section_id"]) != "waiting" {
+	if opsync.StringOf(got["project_id"]) != "work" || opsync.StringOf(got["section_id"]) != "waiting" {
 		t.Fatalf("task not moved: %s %s", got["project_id"], got["section_id"])
 	}
 	rs := h.runs("r1")
@@ -290,7 +289,7 @@ func TestCommentAndNotification(t *testing.T) {
 	h.task("alice", "t", nil)
 	h.e.Drain(h.ctx)
 	comments, _ := h.sync.List(h.ctx, "alice", "comment", false)
-	if len(comments) != 1 || strOf(comments[0]["body"]) != "Picked up by the waiting rule" || strOf(comments[0]["author_id"]) != "alice" {
+	if len(comments) != 1 || opsync.StringOf(comments[0]["body"]) != "Picked up by the waiting rule" || opsync.StringOf(comments[0]["author_id"]) != "alice" {
 		t.Fatalf("comments %v", comments)
 	}
 	if len(h.sink.calls) != 1 || h.sink.calls[0] != (sinkCall{"fired", "r1", "t"}) {
@@ -314,6 +313,25 @@ func TestCompletingARecurringTaskAndSubtasks(t *testing.T) {
 	}
 	if c := h.get("alice", "child"); opsync.IsNull(c["completed_at"]) {
 		t.Fatal("subtask left open")
+	}
+}
+
+// A completing rule leaves the open subtasks open while the user keeps them
+// (keep-open-subtasks D4).
+func TestCompletingKeepsOpenSubtasks(t *testing.T) {
+	h := newHarness(t)
+	h.write("alice", "laptop", "user_prefs", "me", map[string]any{"complete_subtasks": "keep"})
+	h.rule("alice", "r1", "Done", `{"kind":"label.added","label_id":"done"}`, "", `{"state":"complete"}`)
+	h.write("alice", "laptop", "label", "done", map[string]any{"name": "done", "created_at": 1, "deleted_at": nil})
+	h.task("alice", "parent", nil)
+	h.task("alice", "child", map[string]any{"parent_id": "parent"})
+	h.write("alice", "phone", "task", "parent", map[string]any{"labels": []string{"done"}})
+	h.e.Drain(h.ctx)
+	if p := h.get("alice", "parent"); opsync.IsNull(p["completed_at"]) {
+		t.Fatal("parent left open")
+	}
+	if c := h.get("alice", "child"); !opsync.IsNull(c["completed_at"]) {
+		t.Fatal("kept subtask completed")
 	}
 }
 

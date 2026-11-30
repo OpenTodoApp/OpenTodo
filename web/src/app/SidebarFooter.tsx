@@ -2,7 +2,8 @@
 // row. The account control (avatar and name) opens the account menu with Settings,
 // Help, Keyboard shortcuts and Sign out; then the assistant launcher, notifications,
 // the sync dot and, from 1024 px, the collapse control. The icon rail stacks them.
-// While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6).
+// While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6),
+// and so does a Focus break's (focus-break-visible D2).
 // Under the row, the brand line: the app's mark, name and version (sidebar-brand-and-row-grid D1).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
@@ -10,13 +11,13 @@ import { IconButton, Menu, MenuItem, MenuSeparator, SidebarItem } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import type { User } from '../lib/types'
 import { t } from '../lib/i18n'
-import { SignOutDialog } from './AccountSettings'
+import { SignOutDialog } from './SignOutDialog'
 import { openFeedback } from '../lib/feedbackRequest'
 import { NotificationBell } from './NotificationBell'
 import { navigate, type Route } from './router'
 import { SyncStatus } from './SyncStatus'
-import { RelayIndicator } from './RelaySettings'
-import { RunningPill, TrackingAnnouncer, useRunning } from './TrackingIndicator'
+import { RelayIndicator } from './RelayIndicator'
+import { BreakPill, RunningPill, TrackingAnnouncer, useBreakShown, useRunning } from './TrackingIndicator'
 import { SidebarBrandLine } from './SidebarBrandLine'
 
 const ACTIVE = 'bg-selected font-medium text-strong'
@@ -43,8 +44,10 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
   // The account control is the current place while Settings, Import or Help is open.
   const current = route.view === 'settings' || route.view === 'import' || route.view === 'help'
   const running = useRunning()
+  // A Focus break takes the same place while no entry runs (focus-break-visible D2).
+  const resting = useBreakShown(running, route)
   // The name shows unless the pill has its place; the menu stays named by the person.
-  const named = !collapsed && !running
+  const named = !collapsed && !running && !resting
   return (
     <div className={`shrink-0 pb-[max(0.75rem,var(--safe-bottom))] pt-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-footer data-footer-row={!collapsed || undefined}>
       <TrackingAnnouncer running={running} />
@@ -52,7 +55,7 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         <Menu kind="menu" label={collapsed ? t('Account menu for {name}', { name }) : name} namedByContent={named} title={name}
           align="start" width="sm:w-64" tip={name} tipSide={collapsed ? 'right' : 'top'}
           triggerProps={{ 'aria-current': current ? 'page' : undefined, 'data-account-menu': true }}
-          triggerClassName={`flex min-h-9 items-center gap-2 rounded-control py-1 text-left text-body pointer-fine:min-h-8 ${TOUCH} ${collapsed ? 'w-full justify-center px-0' : named ? 'min-w-10 flex-1 px-1.5' : 'shrink-0 px-1.5'} ${current ? ACTIVE : IDLE}`}
+          triggerClassName={`flex min-h-9 items-center gap-2 rounded-control py-1 text-start text-body pointer-fine:min-h-8 ${TOUCH} ${collapsed ? 'w-full justify-center px-0' : named ? 'min-w-10 flex-1 px-1.5' : 'shrink-0 px-1.5'} ${current ? ACTIVE : IDLE}`}
           trigger={<>
             <PersonAvatar id={user.id} name={name} />
             {/* On touch the name shows whole or not at all (touch-sidebar-names): the avatar alone names the control then. */}
@@ -70,6 +73,7 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         </Menu>
         {/* The running time entry (time-tracking D6): in the row, never a line of its own. */}
         {running && <RunningPill running={running} collapsed={collapsed} />}
+        {resting && <BreakPill session={resting} collapsed={collapsed} />}
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
@@ -78,7 +82,7 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         {/* The header carries the toggle (precision-shell D2); the collapsed rail keeps an Expand button here. */}
         {onToggleCollapse && collapsed && (
           <IconButton icon={collapsed ? 'panel-left-open' : 'panel-left-close'} label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')} shortcut={keysOf('global.sidebar')} size="sm"
-            className="hidden lg:inline-flex" onClick={onToggleCollapse} data-sidebar-collapse aria-pressed={collapsed} />
+            className="hidden lg:inline-flex" onClick={onToggleCollapse} data-sidebar-collapse aria-expanded={false} />
         )}
       </div>
       {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. */}

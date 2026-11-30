@@ -42,7 +42,7 @@ oapi-codegen -generate types,client -package opentodo openapi.json > opentodo.go
 
 The server allows any site to read the description (`Access-Control-Allow-Origin: *`), so a browser-based viewer can load it straight from your server; the API itself still needs a token, and other sites only if the owner [allows them](#calling-the-api-from-another-site).
 
-What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
+What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A response field marked `required` is in every answer of this server's version; a client may still meet an older 1.x server that does not send fields added since. A map is an object with `additionalProperties`. A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
 
 ## Authentication
 
@@ -160,7 +160,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/api/v1/me` | yes | `{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](day-parts.md) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](time-sectors.md) switch, so a client can read quick-add lines like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](today-limit.md) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field |
+| GET | `/api/v1/me` | yes | `{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](day-parts.md) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](time-sectors.md) switch, so a client can read quick-add lines like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](keep-open-subtasks.md), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](today-limit.md) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field |
 | POST | `/api/v1/me/password` | credential, fresh | `{currentPassword, newPassword}` → 204; signs out your other sessions |
 | GET | `/api/v1/me/activity` | yes | `{events:[…]}`: your own access events, last 90 days, at most 100 |
 | GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, owner_allows_writes, mcp_enabled}`: your "Allow AI assistants to make changes" switch; `read` and `agent` tokens → 403 `insufficient_scope` |
@@ -196,6 +196,11 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/push/subscriptions` | yes | `{deviceId, endpoint, keys:{p256dh, auth}, includeContent?}` → 201 `{subscription}` (200 when the device's subscription was replaced) |
 | DELETE | `/api/v1/push/subscriptions/{id}` | yes | 204, or 404 `not_found` |
 | POST | `/api/v1/push/test` | yes | `{deviceId}` → 200 `{outcome, testId?, subscription, status?, error?}`: sends one real test push to that device; 5 per account per 10 minutes, see [Reminders and push](#reminders-and-push) |
+| POST | `/api/v1/push/apple` | session | `{deviceId, token, environment, dueToken, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy |
+| PUT | `/api/v1/push/apple/{id}/schedule` | session | `{cursor, until}` → `{renew}`: the phone's schedule reflects the op log up to `cursor`, through `until` (ms); 404 `not_found` when the registration is gone |
+| DELETE | `/api/v1/push/apple/{id}` | session | 204, or 404 `not_found`; works with the owner's switch off too, and contacts no relay |
+| GET | `/api/v1/push/apple/status` | session | `{relay:{reached, protocol, error}, registration?}`: the relay's part of the delivery check; with `?device={id}` also that device's `{id, expiresAt, failures, relayUnreachable}` or `null`. The relay is asked only while the owner's switch is on (403 `relay-off` otherwise) |
+| GET | `/api/v1/push/apple/due` | the device's due token (`Authorization: Bearer`) | `{reminders:[{id, taskId, fireAt, title?}]}`: reminders firing from 5 minutes ago to 1 minute ahead, a plain-text title (at most 120 characters) only when the device includes titles and the account is not encrypted; 401 for an unknown token, 429 after 30 an hour per device |
 
 #### Tasks, projects and other synced data
 
@@ -291,6 +296,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/import/todoist` | session or `full` token | `{token}`, a Todoist API token → Todoist's sync answer (projects, sections, labels, tasks, comments) as JSON, which `/api/v1/import/preview` and `/api/v1/import` read like an uploaded file (format `json-items`); one request to Todoist through the outbound policy, the token never stored; 400 `invalid_token` when Todoist refuses it, 413 `too_large` over `OPENTODO_IMPORT_MAX_MB`, 502 `upstream_failed` when Todoist cannot be reached, 429 `rate_limited` (10 an hour); demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/import/jobs` | yes | `{jobs:[…]}`, newest first (last 50) |
 | GET | `/api/v1/import/jobs/{id}` | yes | `{job}` with status, counts and row errors |
+| GET | `/api/v1/import/jobs/{id}/items` | yes | `{items:[{sourceId, entity, entityId, action}]}`, what the job wrote (ids and kinds only), see [Import](#import) |
 | POST | `/api/v1/import/jobs/{id}/undo` | yes | tombstone everything the job created → `{job}` (status `undone`); idempotent |
 
 #### Integrations
@@ -357,6 +363,9 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | PUT | `/api/v1/settings/caldav` | owner | `{enabled}` → the same shape |
 | GET | `/api/v1/settings/caldav/push` | yes | `{enabled, available}` |
 | PUT | `/api/v1/settings/caldav/push` | owner | `{enabled}` → the same shape |
+| GET | `/api/v1/settings/push/apple-relay` | yes | `{enabled, url, urlFixedBy}`: iPhone push through the OpenTodo relay (off by default) and the relay's address; `urlFixedBy` is `OPENTODO_APPLE_RELAY` when the environment sets it |
+| PUT | `/api/v1/settings/push/apple-relay` | owner | `{enabled}` → the same shape; recorded as `settings.changed` (`push.apple_relay`) |
+| PUT | `/api/v1/settings/push/apple-relay/url` | owner | `{url}` (`""` restores the project's relay) → the same shape; 400 `invalid_input` (https only), 400 `private_target`, 409 `set_by_environment` |
 | GET | `/api/v1/settings/webhooks` | owner | `{allowPrivate}` |
 | PUT | `/api/v1/settings/webhooks` | owner, credential | `{allowPrivate}` → `{allowPrivate}` |
 | GET | `/api/v1/audit` | owner | `{events:[…], cursor}` newest first; filters `name`, `actor`, `target`, `outcome`, `from`, `to`, `cursor`, `limit≤200`, see [Audit log](#audit-log) |
@@ -481,7 +490,7 @@ The identity is matched by issuer and subject first; a first-time identity whose
 | `oidc_link_required` | a first-time identity whose email belongs to the owner, an admin or an account with a second factor or passkey: sign in locally and link it from Settings → Account → Security → Linked accounts first |
 | `signup_closed` | no matching account and provisioning is not allowed |
 
-`start` while signed in **links** the provider identity to the current account instead (Settings → Account → Security → Linked accounts) and returns to `/settings/account/security?linked=1`. If that identity is already linked to the same account, the flow is a fresh proof of identity for the session (the *fresh* routes work for ten minutes) and returns to `/settings/account/security?reauthenticated=1`.
+`start` while signed in **links** the provider identity to the current account instead (Settings → Account → Security → Linked accounts) and returns to `/settings/account/security?linked=1`. If that identity is already linked to the same account, the flow is a fresh proof of identity for the session (the *fresh* routes work for ten minutes) and returns to `/settings/account/security?reauthenticated=1`, or, with `return=/settings/<section>[/<page>]` on `start`, to that Settings page, where the web app creates the API token it was creating (the web app sends it only then); any other `return`, or one with no session or with `app_*` parameters, is ignored.
 
 The callback answers `400 oidc_state_invalid` (missing, forged, expired or already used state) and `409 identity_taken` (linking an identity that belongs to another account) as JSON; a browser navigation (`Accept: text/html`) is redirected to `/?error=<code>` or `/settings/account/security?error=<code>` instead, so people never see raw JSON.
 
@@ -491,14 +500,14 @@ The callback answers `400 oidc_state_invalid` (missing, forged, expired or alrea
 {
   "enabled": true, "issuer": "https://sso.example.com/application/o/opentodo", "clientId": "opentodo",
   "clientSecret": "••••a1b2", "clientSecretSet": true, "displayName": "Home SSO", "scopes": "openid email profile",
-  "allowProvision": false, "ssoOnly": false, "providerLogout": false, "syncPictures": false,
+  "allowProvision": false, "ssoOnly": false, "providerLogout": false, "syncPictures": false, "trustMissingEmailVerified": false,
   "redirectUri": "https://todo.example.com/api/v1/auth/oidc/callback", "baseUrlConfigured": true,
   "managedBy": { "issuer": "settings", "clientId": "settings", "clientSecret": "env", "displayName": "settings",
                  "scopes": "settings", "allowProvision": "settings", "ssoOnly": "settings", "providerLogout": "settings" }
 }
 ```
 
-`PUT` takes any subset of `issuer`, `clientId`, `clientSecret`, `displayName`, `scopes`, `allowProvision`, `ssoOnly`, `providerLogout`, `syncPictures` and returns the same shape. With `syncPictures: true` (off by default) a provider sign-in or link whose identity token carries a `picture` claim makes the server fetch that address through the outbound policy (5 seconds, 2 MB, PNG/JPEG/GIF) and store it as the account's [profile picture](#profile), 256×256 JPEG; an uploaded picture is never replaced, a synced or removed address is not fetched again, and a failed fetch changes nothing. A new issuer must be an https URL whose discovery document is reachable and names the same issuer, or the answer is `400 invalid_input` and the previous configuration stays. `clientSecret` is write-only: omit it (or send the masked value back) to keep it, send `""` to remove it. A field set by an `OPENTODO_OIDC_*` variable is reported as `managedBy: "env"` and cannot be changed (`400 invalid_input`). An empty `issuer` turns single sign-on off (links are kept). `PUT` needs a fresh session. `POST /api/v1/settings/oidc/test` with optional `{"issuer":"…"}` runs discovery and answers `{ok, issuer, authorizationHost, tokenHost, endSessionSupported}` or `400 invalid_input`. Changes are recorded as `settings.changed` (the secret as `(changed)`).
+`PUT` takes any subset of `issuer`, `clientId`, `clientSecret`, `displayName`, `scopes`, `allowProvision`, `ssoOnly`, `providerLogout`, `syncPictures`, `trustMissingEmailVerified` and returns the same shape. With `trustMissingEmailVerified: true` (off by default) an identity token that carries no `email_verified` claim at all may create a new account under the provisioning rules; it never links to an existing account (`oidc_link_required`) and never confirms the address, adding that address to a project or workspace answers like an unknown address until it is confirmed, and an explicit `email_verified: false` is still refused ([Providers without email_verified](self-hosting/sso.md#providers-without-email_verified)). With `syncPictures: true` (off by default) a provider sign-in or link whose identity token carries a `picture` claim makes the server fetch that address through the outbound policy (5 seconds, 2 MB, PNG/JPEG/GIF) and store it as the account's [profile picture](#profile), 256×256 JPEG; an uploaded picture is never replaced, a synced or removed address is not fetched again, and a failed fetch changes nothing. A new issuer must be an https URL whose discovery document is reachable and names the same issuer, or the answer is `400 invalid_input` and the previous configuration stays. `clientSecret` is write-only: omit it (or send the masked value back) to keep it, send `""` to remove it. A field set by an `OPENTODO_OIDC_*` variable is reported as `managedBy: "env"` and cannot be changed (`400 invalid_input`). An empty `issuer` turns single sign-on off (links are kept). `PUT` needs a fresh session. `POST /api/v1/settings/oidc/test` with optional `{"issuer":"…"}` runs discovery and answers `{ok, issuer, authorizationHost, tokenHost, endSessionSupported}` or `400 invalid_input`. Changes are recorded as `settings.changed` (the secret as `(changed)`).
 
 **SSO-only mode** (`ssoOnly: true`, effective only while a provider is configured): password and passkey sign-in, and registration through the password form, answer `403 sso_required` for every account except the owner (recorded as `login.failed` with reason `sso_required`). The owner keeps local sign-in as break-glass (the sign-in screen shows the password form at `/?owner=1`). Bearer tokens keep working.
 
@@ -653,6 +662,8 @@ Refusals:
 | 404 | `not_found` | unknown, deleted or invisible ids (another member's reminder included), and anything in a project [kept away from assistants](#keeping-a-project-away-from-assistants), its reminders and time entries too (indistinguishable) |
 | 409 | `encryption_enabled` | readable text (title, description, name, comment, location, a time entry's note) for an end-to-end encrypted account |
 | 409 | `timer_running` | starting a timer while another of yours runs, without `stopRunning: true`; `task_id` names its task when you can read it |
+| 409 | `stale_ciphertext` | an [`enc:v2:` value](e2ee.md#how-it-works) whose stamp would not win over the field's current value: the change is stored at the stamp, so seal it again with a stamp after `currentTs` (in the error, or the item of a tool error) |
+| 400 | `clock_skew` | an `enc:v2:` value stamped more than five minutes ahead of the server's clock (`serverTime` in the error) |
 | 400 | `invalid_input`, `invalid` | a value the tool refuses (with the tool's message): a range past 24 hours, an 11th reminder on a task, a label name already taken, … |
 
 A `location` is `{name?, address?, lat?, lon?, place_id?}` with at least one key, or `null`; `{"place_id": "<id>"}` alone copies a saved location (unknown id: 404 `not_found`). A deadline sent this way moves the task's deadline reminders, as a session's edit does.
@@ -960,19 +971,20 @@ curl -X POST -H "Authorization: Bearer $T" -d '{"name":"Doing","project_id":"mis
 
 ### Custom fields
 
-A custom field definition gives the tasks of one project a typed value (OpenSpec change `custom-fields`, see [the guide](custom-fields.md)). Definitions are soft-deleted like everything else, live in the sharing scope of their project (editors and up may write them, viewers read them) and appear in the export under `fields`, deleted ones included. Tasks carry their values in the `fields` object of [Task fields](#task-fields).
+A custom field definition gives the tasks of one project a typed value (OpenSpec change `custom-fields`, see [the guide](custom-fields.md)), or the tasks of every project of one workspace (OpenSpec change `workspace-fields`). Definitions are soft-deleted like everything else, live in the sharing scope of their project (editors and up may write them, viewers read them) or, for a workspace field, in its owner's own data, and appear in the export under `fields`, deleted ones included. Tasks carry their values in the `fields` object of [Task fields](#task-fields).
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `name` | string | required, not blank, at most 100 characters, unique in the project ignoring case |
+| `name` | string | required, not blank, at most 100 characters, unique ignoring case among the fields that apply to the project (its workspace's, its parents' and its own); a workspace field's name is unique among the workspace's fields and every project's own fields in it |
 | `type` | string | required on create: `text`, `number`, `date`, `choice`, `link` or `checkbox`; cannot change afterwards |
-| `project_id` | string | required on create: an existing, non-deleted project; cannot change afterwards |
+| `project_id` | string | on create, an existing, non-deleted project, or none for a workspace field; cannot change afterwards |
+| `workspace_id` | string or null | on create without `project_id`: a workspace you own (`null` in a row is the default workspace); the field then applies to every project of that workspace, before their own fields. Giving both, or neither, is `400 invalid_input`; cannot change afterwards |
 | `options` | string | a choice field's options, one per line (at most 50 of 100 characters); `""` for every other type (the default) |
 | `position` | number | ascending order within the project; defaults to now (last) |
 | `created_at` | number | set by the server when omitted |
 | `deleted_at` | number or null | set by `DELETE`; the values on tasks stay, hidden by the app |
 
-A project has at most 30 live definitions; one more is refused with `400 invalid_input` naming the limit. Values must match their definition's type: text of at most 2,000 characters, a finite number, a date `"YYYY-MM-DD"`, one of a choice's options, an `http` or `https` link of at most 2,000 characters, or a boolean; `null` clears. Unknown fields are refused with `400 invalid_input`; requests without credentials get `401 unauthorized`.
+A project has at most 30 live definitions, its workspace's and its parents' included; one more is refused with `400 invalid_input` naming the limit and the project that would pass it. Values must match their definition's type: text of at most 2,000 characters, a finite number, a date `"YYYY-MM-DD"`, one of a choice's options, an `http` or `https` link of at most 2,000 characters, or a boolean; `null` clears. Unknown fields are refused with `400 invalid_input`; requests without credentials get `401 unauthorized`.
 
 ```sh
 # Define a number field, set a value on a task, then read it back
@@ -1303,7 +1315,7 @@ curl -sS -X POST "$OT/api/v1/backups/restore/uploads" -b cookies.txt \
 
 Errors: 422 `passphrase_required` / `passphrase_invalid`, 409 `newer_schema` (names both versions), 400 `integrity` (the failed check; staged files are removed), 400 `invalid_input` with `field: "source"` (a path or a name that is not an archive; no destination is contacted), 404 `not_found`, 502 `destination_error`, 507 `insufficient_storage`, 429 `rate_limited` (the re-authentication limit, against passphrase guessing). Only one restore is staged at a time; preparing another replaces it, and an unconfirmed one expires after 30 minutes.
 
-**Confirm** — `POST /api/v1/backups/restore` with `{"id": "3f9c…", "confirm": "RESTORE"}` → 202 `{"status": "restarting"}`. The server shuts down gracefully, applies the restore before the database reopens (safety copy `opentodo.db.pre-restore-<ts>`, new log generation) and starts again in the same process; poll `GET /healthz`. Errors: 400 `invalid_input` with `field: "confirm"`, 404 `not_found` (unknown or expired id), 409 `conflict` (a backup is running), 403 `reauth_required` (re-authenticate first) and 403 `session_required` for any API token: only a signed-in owner can restore.
+**Confirm** — `POST /api/v1/backups/restore` with `{"id": "3f9c…", "confirm": "RESTORE"}` → 202 `{"status": "restarting"}`. The server shuts down gracefully, applies the restore before the database reopens (safety copy `opentodo.db.pre-restore-<ts>`, new log generation) and starts again in the same process; poll `GET /healthz`. When the server cannot start itself again (for example in a chroot without `/proc/self/exe`), the answer is 202 `{"status": "restart_required"}`: the server stops with exit status 75 and must be started again by hand or by its supervisor; the pending restore is applied on that next start. Errors: 400 `invalid_input` with `field: "confirm"`, 404 `not_found` (unknown or expired id), 409 `conflict` (a backup is running), 403 `reauth_required` (re-authenticate first) and 403 `session_required` for any API token: only a signed-in owner can restore.
 
 **State** — `GET /api/v1/backups/restore` → `{"staged": {…} | null, "last": {"source", "archive", "actorId", "requestedAt", "finishedAt", "ok", "error"?, "safetyCopy"?} | null, "safetyCopies": [{"name", "size", "createdAt"}], "undoAvailable": true, "freeBytes": 51539607552, "uploadLimit": 51400000000}`. `freeBytes` and `uploadLimit` are -1 where the platform cannot tell. A restore that failed while applying left the previous database in place; `last.error` says why.
 
@@ -1361,7 +1373,8 @@ The server records security-relevant events in its own database (never synced to
 | `issue_connection.created`, `issue_connection.deleted` | success | actor = user | `connection_id`, `provider` (`github` or `gitlab`); never the host, token, filter or issue content |
 | `issue_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`host`, `filter`, `project`, `labels`, `interval`, `name`, `enabled`, `token`), never a value. Polls and the tasks they write are not recorded |
 | `calendar_connection.created`, `calendar_connection.deleted` | success | actor = user | `connection_id`, `provider` (`caldav` or `google`); never the server address, username, password, token or a calendar's name |
-| `calendar_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`name`, `calendars`, `options`, `enabled`, `password`, `reconnected`), never a value. Sync cycles and the task changes they make are not recorded |
+| `calendar_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`name`, `calendars`, `options`, `enabled`, `password`, `reconnected`, `edit_events`, `assistant_edits`), never a value. Sync cycles and the task changes they make are not recorded |
+| `calendar_event.changed` | success | actor = user | `connection_id`, `provider`, `event_action` (`updated`, `deleted` or `undone`) and, for an assistant's change, `token_id`; never a title or a time ([Calendar events](#calendar-events)) |
 | `notification_channel.created`, `notification_channel.deleted` | success | actor = user | `notification_channel_id`, `channel_kind` (`ntfy`, `pushover`, `gotify`, `webhook`); never the address, topic, token, user key or signing secret |
 | `notification_channel.updated` | success | actor = user | `notification_channel_id`, `channel_kind`, `setting`: the changed settings by name, comma-separated (`name`, `url`, `topic`, `events`, `include_titles`, `enabled`, `token`, `user_key`, `secret`), never a value. Messages sent are not recorded |
 | `invitation.created` | success | actor = owner | `invitation_id`, `invited_email` (bound email, if any) |
@@ -1371,12 +1384,13 @@ The server records security-relevant events in its own database (never synced to
 | `project_invite.revoked` | success | actor = project owner or admin | `project_invite_id`, `shared_project_id` |
 | `project_invite.accepted` | success | actor = the account that joined (new or existing), target = the link's creator | `project_invite_id`, `shared_project_id`, `project_role` |
 | `workspace.created`, `workspace.renamed`, `workspace.deleted` | success | actor = owner or admin (the server owner when an account deletion removed it) | `workspace` (id; `renamed` also covers icon and colour, never a value) |
+| `workspace.features_changed` | success | actor = owner or admin | `workspace` (id), `setting` (`features`), `to` (the switched ids, such as `habits=off,focus=on`) |
 | `workspace.transferred` | success | actor = previous owner (the deleting owner at account deletion), target = new owner | `workspace` |
 | `workspace.member_added`, `workspace.member_role_changed`, `workspace.member_removed` | success | actor = owner or admin (the member when leaving), target = member | `workspace`, `workspace_role` or `from`, `to` |
 | `workspace.group_created`, `workspace.group_deleted` | success | actor = owner or admin | `workspace`, `group` (ids, never names) |
 | `workspace.group_member_added`, `workspace.group_member_removed` | success | actor = owner or admin, target = member | `workspace`, `group` |
 | `project.member_added` | success | actor = project owner or admin (the inviter for an accepted invitation), target = the added account | `shared_project_id`, `project_role` |
-| `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
+| `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account; `created` is recorded again, naming the account, when the address is added again after it gained one) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `member_invitation.accepted`, `member_invitation.declined` | success | actor = the invited account, target = the inviter | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `project.grant_added`, `project.grant_changed`, `project.grant_removed` | success | actor = project owner or admin | `shared_project_id`, `group`, `project_role` or `from`, `to` |
 | `workspace_invite.created`, `workspace_invite.revoked` | success | actor = workspace owner or admin | `workspace_invite_id`, `workspace`, `workspace_role`, `invited_email` (bound email, if any) |
@@ -1567,8 +1581,8 @@ Every route needs a session or a `full` or `admin` token (`read` and `agent` tok
 | Method | Path | Body → answer |
 | --- | --- | --- |
 | `GET` | `/api/v1/workspaces` | → `{workspaces: [workspace]}` |
-| `POST` | `/api/v1/workspaces` | `{name, icon?, color?}` → 201 workspace; 20 owned per account (409 `limit_reached`) |
-| `GET`, `PATCH`, `DELETE` | `/api/v1/workspaces/{id}` | `PATCH {name?, icon?, color?}` (owner, admin); `DELETE` (owner) → 204, 409 `workspace_not_empty` while it has projects or other members |
+| `POST` | `/api/v1/workspaces` | `{name, icon?, color?, features?}` → 201 workspace; 20 owned per account (409 `limit_reached`) |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/workspaces/{id}` | `PATCH {name?, icon?, color?, features?}` (owner, admin); `DELETE` (owner) → 204, 409 `workspace_not_empty` while it has projects or other members |
 | `POST` | `/api/v1/workspaces/{id}/leave`, `…/transfer` | leave → 204 (the owner: 409 `owner_must_transfer`); transfer `{userId}` (owner, to a member) → 200 |
 | `GET`, `POST` | `/api/v1/workspaces/{id}/members` | `POST {email, role: member\|admin}` (admins add members) → 201 when the account already shares a project or workspace with you, otherwise 202 `{pending: true}` with or without an account ([invitations](#membership-invitations)); `GET` → 200 `{members, pending?}` (`pending` for the owner and admins) |
 | `DELETE` | `/api/v1/workspaces/{id}/member-invitations/{invitationId}` | cancel an open invitation (owner, admin) → 204 |
@@ -1581,8 +1595,11 @@ A workspace:
 
 ```json
 {"id": "…", "name": "Family", "icon": "house", "color": "#3b82f6", "default": false, "role": "owner", "ownerId": "…",
+ "features": {"habits": false},
  "members": [{"userId": "…", "name": "Alice", "role": "owner"}], "groups": [{"id": "…", "name": "Adults", "members": ["…"]}]}
 ```
+
+**Features** (OpenSpec `workspace-feature-switches`) are the workspace's switches for `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations`: `false` where the owner or an admin switched one off, a missing key (and `{}`, every workspace's start) on. `PATCH {features: {"habits": false}}` merges key by key, so other keys keep their value; an unknown id or a `null` answers 400 `invalid_input` naming it. Each change is audited as `workspace.features_changed`. A switch only hides the feature in the apps for that workspace: every route, sync, the CLI, MCP, the export and CalDAV keep working on its data. The change wakes every member's devices.
 
 Members carry names, never emails. Limits are 409 `limit_reached` naming the limit; a hosted server may lower them per tenant. An end-to-end encrypted account can create, rename and delete its workspaces and move things between them, but adding members, creating groups or links, and granting groups answer 409 `encryption_enabled`.
 
@@ -1720,6 +1737,14 @@ The owner sets the default light and dark theme of the server and offers up to 2
 | `DELETE /api/v1/settings/themes/instance/{id}` | Owner. Removes the theme and clears a default that names it in the same change (404 `not_found` for an unknown id). Members who chose it fall back to their side's default and keep their stored choice. Recorded as `settings.changed` (`themes.instance`, `removed` and the id) |
 
 The writes are refused on a demo instance. There is no environment variable for the default theme.
+
+### Click a task to
+
+The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Task lists**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `""` to follow the server) and always wins. `GET /api/v1/auth/status` carries `"rowClick": {"default": "select"}` for a signed-in caller.
+
+| Route | Does |
+| --- | --- |
+| `PUT /api/v1/settings/row-click` | Owner. `{default}`, `select` or `open` (400 `invalid_input` otherwise); answers `{default}`. Recorded as `settings.changed` (`row_click.default`). Refused on a demo instance |
 
 `GET /api/v1/me` includes `attachments: {enabled, max_file_bytes, quota_bytes, used_bytes}`.
 
@@ -1904,7 +1929,7 @@ Without credentials the route answers `401 unauthorized`; a workspace you do not
 
 Import tasks and projects from the app's own export, CSV, or JSON exports of other task managers. Formats, the CSV columns, mapping rules and limits are documented in [import.md](import.md). Every imported field is written to the operation log with server time and the device id `import`, so devices receive imports like any other write.
 
-Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
+Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`), `content` (`device`: see below), `clientToken` (1 to 64 letters, digits, `-` or `_`, stored with the job so a client finds its job again). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
 
 **Preview** — `POST /api/v1/import/preview` writes nothing and returns:
 
@@ -1914,7 +1939,7 @@ Uploads are `multipart/form-data` with a `file` part. Options go either in one `
   "columns": { "recognised": ["title", "project", "priority"], "ignored": ["color"] },
   "options": { "timeZone": "Europe/Rome", "sections": "section", "duplicates": "skip", "errors": "skip_rows", "existing": "skip" },
   "totals": { "rows": 100, "create": 97, "update": 0, "skip": 0, "error": 3, "possibleDuplicates": 0,
-              "warnings": 1, "newProjects": 1, "newLabels": 2, "newSections": 2, "recurring": 4, "reminders": 3,
+              "warnings": 1, "newProjects": 1, "newLabels": 2, "newSections": 2, "recurring": 4, "reminders": 3, "comments": 0,
               "entities": 104, "written": 0, "ops": 0 },
   "rows": [
     { "row": 2, "sourceId": "…", "kind": "task", "title": "Write report", "project": "Work", "outcome": "create" },
@@ -1929,7 +1954,7 @@ Uploads are `multipart/form-data` with a `file` part. Options go either in one `
 
 For a Notion export (`notion-csv`), `columns` also holds `roles`, the column chosen for each of `status`, `due`, `labels`, `priority`, `project` and `notes` (`null`: not imported), and `available`, every column the roles can use. Send `columns` in the `options` JSON part to change the choice, for example `{"format": "notion-csv", "columns": {"due": "Do date", "status": null}}`; a role left out keeps the guess, a column the file does not have answers `400 invalid_input` naming it, and the import takes the same `columns`. When `format` was chosen and the file looks like another format, `detected` names that format (for example `todoist-backup`) so a client can offer to switch.
 
-`kind` is `project`, `task`, `label`, `section`, `field`, `reminder` or `view`. `outcome` is `create`, `update`, `skip` (reason `exists`, `unchanged`, `deleted`, `already_imported`, `possible_duplicate` or `no_project`) or `error` (with `reason`). `newSections`, `fields` (custom field definitions), `recurring` (tasks with a recurrence rule) and `reminders` count what the import adds; `notes` holds file-level remarks, such as the number of comments in an own export that are not imported. `row` is the line in a CSV file or the position in a JSON array; `version` is set for an own export. At most 5,000 rows are listed, those needing attention first (`truncated: true`); `totals` always counts every row.
+`kind` is the entity kind, such as `project`, `task`, `label`, `section`, `field`, `reminder`, `view` or `comment`. `outcome` is `create`, `update`, `skip` (reason `exists`, `unchanged`, `deleted`, `already_imported`, `possible_duplicate` or `no_project`; for an own export's comments also `comment of another person` and `over the 5,000 comments an import creates`) or `error` (with `reason`). `newSections`, `fields` (custom field definitions), `recurring` (tasks with a recurrence rule), `reminders` and `comments` (live comments created) count what the import adds; `notes` holds file-level remarks, such as "12 comments imported, 3 by other people not imported" for an own export. `row` is the line in a CSV file or the position in a JSON array; `version` is set for an own export. At most 5,000 rows are listed, those needing attention first (`truncated: true`); `totals` always counts every row.
 
 **Start** — `POST /api/v1/import` takes the same upload, re-checks it and returns 202:
 
@@ -1940,6 +1965,10 @@ For a Notion export (`notion-csv`), `columns` also holds `roles`, the column cho
 ```
 
 **Status** — `GET /api/v1/import/jobs/{id}` returns `{job}`; `status` is `running`, `done`, `failed` (with `message`, e.g. the first bad row under `abort`, or a restart) or `undone`. `totals.written` and `totals.ops` grow while the job runs. `GET /api/v1/import/jobs` lists `{jobs}` with at most 20 errors each.
+
+**Items** — `GET /api/v1/import/jobs/{id}/items` returns `{items}`, one per entity the job wrote, in the order written: `sourceId` (the file's id), `entity`, `entityId` and `action` (`created` or `updated`). Ids and kinds only; 404 `not_found` for another account's job.
+
+**Content written on the device** — with `content: "device"` the file is an OpenTodo export without its content values, which the client writes itself once the job is done (the web app does this for an [encrypted account](e2ee.md#exports)). The server refuses any other format (400 `invalid_input`), drops any content value that is not empty, null or a ciphertext envelope, clears the rows' titles, skips routines, attachments and guest replies with a reason, and reports an existing item as `update` under `existing: "overwrite"` even when nothing it received differs. The client then reads the items and writes the content of each `created` or `updated` item through `/api/v1/sync`.
 
 **Undo** — `POST /api/v1/import/jobs/{id}/undo` soft-deletes every project, task, label, section, reminder and saved view the job created and returns the job with status `undone`. Calling it again is a no-op.
 
@@ -1964,7 +1993,7 @@ Other calendars shown in Day and Week, and your tasks as a calendar that calenda
 | `PATCH` | `/api/v1/calendar-feeds/subscriptions/{id}` | session or full token | `{url?, name?, color?, enabled?}`; a new URL is checked and fetched; `enabled: true` restarts a subscription stopped for a private target |
 | `DELETE` | `/api/v1/calendar-feeds/subscriptions/{id}` | session or full token | `204`, its events go with it |
 | `POST` | `/api/v1/calendar-feeds/subscriptions/{id}/refresh` | session or full token | fetch now, `200 {subscription}` |
-| `GET` | `/api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` | session or token | at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free}], subscriptions: [{id, name, color, enabled, lastSuccessAt, managed?}]}` (`managed`: a calendar of a [calendar sync](#calendar-sync) connection); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating) |
+| `GET` | `/api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` | session or token, not a token limited to workspaces (`403 token_restricted`) | at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, managed?, connectionId?, calendarUrl?, caps?, editEvents?}]}` (`managed`: a calendar of a [calendar sync](#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps` and `editEvents`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: "assistant", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating) |
 | `GET` | `/api/v1/calendar-feeds/feed` | session or token | `{feed: {createdAt, lastUsedAt} \| null}` |
 | `POST` | `/api/v1/calendar-feeds/feed` | session or full token, fresh sign-in | create or replace the feed URL: `201 {feed, url}`, the only time the URL is shown; recorded as `calendar_feed.created` or `calendar_feed.rotated` |
 | `DELETE` | `/api/v1/calendar-feeds/feed` | session or full token | `204`, `404` when there is none; recorded as `calendar_feed.revoked` |
@@ -1983,11 +2012,14 @@ The account's own calendar (any CalDAV server with an app password, Google Calen
 | `PUT` | `/api/v1/settings/calendar-sync/google` | owner session or admin token | `{client_id, client_secret?}` (an empty secret removes it); `409 managed_by_environment` while `OPENTODO_GOOGLE_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.google_client` without values |
 | `GET` | `/api/v1/settings/calendar-sync/microsoft` | owner | `{client_id, tenant, secret_set, from_env, redirect_uri, refused_at}` (`tenant` is `common` unless set; `refused_at`: when Microsoft last refused the secret, Unix ms, else `null`); never the secret |
 | `PUT` | `/api/v1/settings/calendar-sync/microsoft` | owner session or admin token | `{client_id, tenant?, client_secret?}` (an empty secret removes it; `tenant` is `common`, `organizations`, `consumers`, a tenant id or a domain, else `400 invalid_input` with `field: tenant`); a new secret clears `refused_at` and resumes the connections stopped with `microsoft_client_refused`; `409 managed_by_environment` while `OPENTODO_MICROSOFT_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.microsoft_client` without values |
-| `GET` | `/api/v1/calendar-sync/connections` | session or token | `{connections: [...]}`: `id`, `provider` (`caldav`, `google`, `microsoft`), `name`, `server_url`, `username`, `calendars` (`[{url, name, color, time_zone?, read_only}]`), `target`, `read`, `include_date_only`, `scope` (see [Sync scope](#sync-scope)), `enabled`, `state` (`off`, `choose_calendar`, `pending`, `ok`, `failed`, `reconnect`, `stopped`), `next_sync_at`, `last_sync_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `last_run` (`{moved, renamed, unscheduled, written, removed, conflicts, refused, partial}`), `password_set`, `event_count`. Never the password or token. |
+| `GET` | `/api/v1/calendar-sync/connections` | session or token | `{connections: [...]}`: `id`, `provider` (`caldav`, `google`, `microsoft`), `name`, `server_url`, `username`, `calendars` (`[{url, name, color, time_zone?, read_only, caps: {create, update, delete}}]`), `target`, `read`, `include_date_only`, `scope` (see [Sync scope](#sync-scope)), `enabled`, `state` (`off`, `choose_calendar`, `pending`, `ok`, `failed`, `reconnect`, `stopped`), `next_sync_at`, `last_sync_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `last_run` (`{moved, renamed, unscheduled, written, removed, conflicts, refused, partial}`), `password_set`, `event_count`. Never the password or token. |
 | `POST` | `/api/v1/calendar-sync/connections` | session or full token, fresh sign-in | `{server_url, username, password, name?}`: `server_url` is an address, a host name or an email address (then `/.well-known/caldav` of its domain); discovery runs at once; `201 {connection}` in the state `choose_calendar` |
-| `PATCH` | `/api/v1/calendar-sync/connections/{id}` | session or full token | any of `name`, `target` (a writable calendar of the connection), `read` (up to 10 of its calendars), `include_date_only`, `scope` (see [Sync scope](#sync-scope); makes the connection due now), `enabled`, `password` (CalDAV only; Google and Microsoft reconnect instead; needs a fresh sign-in, `403 reauth_required`; checked by discovery, then clears a stop) |
+| `PATCH` | `/api/v1/calendar-sync/connections/{id}` | session or full token | any of `name`, `target` (a writable calendar of the connection), `read` (up to 10 of its calendars), `include_date_only`, `scope` (see [Sync scope](#sync-scope); makes the connection due now), `enabled`, `edit_events` and `assistant_edits` (booleans, off by default, see [Calendar events](#calendar-events); `assistant_edits: true` while `edit_events` is off is `400 invalid_input` naming `assistant_edits`, and turning `edit_events` off turns both off), `password` (CalDAV only; Google and Microsoft reconnect instead; needs a fresh sign-in, `403 reauth_required`; checked by discovery, then clears a stop) |
 | `DELETE` | `/api/v1/calendar-sync/connections/{id}` | session or full token | `204`; the secret is removed, tasks and events already written stay |
 | `POST` | `/api/v1/calendar-sync/connections/{id}/sync` | session or full token | discovery and a cycle now: `{ok, run?, reason?, connection}` |
+| `PATCH` | `/api/v1/calendar-sync/connections/{id}/events/{eventId}` | session or full token | change an event of a connected calendar: see [Calendar events](#calendar-events) |
+| `DELETE` | `/api/v1/calendar-sync/connections/{id}/events/{eventId}?rev=…` | session or full token | delete an event of a connected calendar: `204` |
+| `POST` | `/api/v1/calendar-sync/connections/{id}/events/{eventId}/undo` | session or full token | restore what an assistant's change of the event replaced |
 | `POST` | `/api/v1/calendar-sync/google/start` | session or full token, fresh sign-in | `{connection_id?}` (to reconnect); `{url}`: Google's consent page with a single-use state (10 minutes) and a PKCE challenge; `409 google_not_configured` without a Google client; `409 base_url_mismatch` when the request's `Origin` is not the origin of the redirect address (set `OPENTODO_BASE_URL`) |
 | `GET` | `/api/v1/calendar-sync/google/callback` | session only (the one that started) | Google's redirect: exchanges the code, stores the refresh token, discovers the calendars and redirects (`303`) to `/settings/integrations/calendar-sync?calendar-sync=connected&connection=<id>`, or `?calendar-sync=<reason>`: `denied` (Google's `access_denied`), `redirect_uri_mismatch`, `authorization_failed` (any other error from Google, or no code), `invalid_state`, `google_client_refused` (Google refused the owner's client id or secret), `scope_not_granted` (the calendar permission was unticked), `no_refresh_token`, `caldav_api_disabled` (Google's CalDAV answered `403`: the CalDAV API is not enabled in the owner's project), `limit_reached` or another discovery reason |
 | `POST` | `/api/v1/calendar-sync/microsoft/start` | session or full token, fresh sign-in | `{connection_id?}` (to reconnect); `{url}`: Microsoft's sign-in page for the configured tenant (`https://login.microsoftonline.com/<tenant>/oauth2/v2.0/authorize`) with the scopes `offline_access User.Read Calendars.ReadWrite MailboxSettings.Read`, a single-use state bound to the account and to Microsoft (10 minutes) and a PKCE challenge; `409 microsoft_not_configured` without a Microsoft client, `409 limit_reached` at 3 connections; counts toward the limit of 12 per hour |
@@ -1996,6 +2028,29 @@ The account's own calendar (any CalDAV server with an app password, Google Calen
 Validation answers `400 invalid_input` with the field in `error.field` (`server_url`, `username`, `password`, `name`, `target`, `read`). A server on a private network is refused with `400 private_target` unless the owner allows private targets for webhooks; a refused password answers `400 unauthorized_remote`, an account without event calendars `400 no_calendars`, any other discovery failure `502 calendar_unreachable` with the reason as message. A fourth connection answers `409 limit_reached`. Discovery (create, a new password) and Sync now share a limit of 12 per account per hour (`429 rate_limited`).
 
 Cycles run on the jobs leader, at most two at a time, every 5 minutes and about 20 seconds after a task the account can see changes: a `PROPFIND` of the target's `getctag` and `sync-token`; when it changed, `sync-collection` (RFC 6578) or an ETag listing, and `calendar-multiget` of the changed events OpenTodo wrote; then `PUT` (`If-None-Match: *` to create, `If-Match` to replace) and `DELETE` (`If-Match`) of at most 200 events; then a `calendar-query` of each shown calendar that changed. Requests follow at most 3 redirects within the same site, time out after 20 seconds and read at most 4 MB. A Microsoft connection runs the same cycle through Microsoft Graph (`graph.microsoft.com`, tokens from `login.microsoftonline.com`, both only once the owner configured a client and the account connected): `calendarView/delta` per calendar over the sync window, its delta link kept per calendar and rebuilt from a full listing when the window moves by a day or Graph answers `410`; linked events read with OpenTodo's extended property (`String {6f1c1c9e-2c8b-4d0e-9a51-6f70656e746f} Name opentodoTaskId`); events created with that property and a `transactionId`, changed with `PATCH` and deleted with `If-Match`; every request with `Prefer: IdType="ImmutableId"`; no redirects. Task changes are ops with device `calsync:<connection-id>`. Reasons on a connection: `unauthorized`, `secret_missing`, `google_not_configured`, `microsoft_not_configured`, `microsoft_client_refused` (the owner's Microsoft client secret was refused: every Microsoft connection stops until the owner saves a new one), `private_target`, `calendar_missing` and `calendar_read_only` (the target can no longer be written) stop it; `timeout`, `connection_failed`, `redirect_refused`, `too_large`, `invalid_response`, `http_<status>` and `rate_limited` (at least the server's `Retry-After`, for `429` and `503`) double the wait from 5 minutes up to 6 hours. The events of shown calendars are served by `GET /api/v1/calendar-feeds/events` (which answers while calendar feeds or calendar sync is on) with `managed: true` on their subscription entries.
+
+### Calendar events
+
+The events of a connected calendar can be changed from OpenTodo (OpenSpec change `calendar-event-edits`; guide: [calendar-sync.md](calendar-sync.md#edit-your-calendars-events)). Event edits are server data, never operations: they are not in the op log, the export or a backup, and devices learn them from the events route. The routes answer like every `/api/v1/calendar-sync` route (`404 calendar_sync_disabled`, `403 demo_restricted` before authentication, `401 unauthorized`); read and agent tokens get `403 insufficient_scope`, and tokens limited to workspaces `403 token_restricted`, before anything is asked of the calendar.
+
+An event may be changed when its connection's `edit_events` is on, its calendar's `caps` allow it and it is a single event of the account: not repeating, without guests, organised by the account (a CalDAV `ORGANIZER` among the account's calendar addresses; Graph `isOrganizer`) and with a version. `access.reason` names the first unmet condition: `edits_off`, `calendar_read_only`, `recurring`, `has_guests`, `not_organizer`, `no_etag`, or `refresh_pending` (the calendar has not been read since the upgrade). Events of subscribed (ICS) calendars carry no `access`.
+
+`PATCH /api/v1/calendar-sync/connections/{id}/events/{eventId}`: a JSON body of at most 4 KB (`413 too_large`), no other members:
+
+```json
+{"rev": "a41c9d03e2b7f610", "summary": "Planning",
+ "start": {"date": "2026-11-12", "time": "14:00", "tz": "Europe/Berlin"},
+ "end":   {"date": "2026-11-12", "time": "14:30", "tz": "Europe/Berlin"},
+ "allDay": false}
+```
+
+`rev` is required; send `summary`, or `start` and `end` together, or both. Dates are `YYYY-MM-DD`, times 24-hour `HH:MM`, zones IANA names; a time without `tz` keeps the zone of a zoned event and stays floating for a floating one; an all-day pair holds dates only, its end exclusive. Control characters are removed from `summary`, which must then hold 1 to 500 characters. The answer is `200 {"event": {...}, "replaces": "<old id>"}`: the event as the calendar now holds it, with its new `id` (a move changes it), `rev` and `access`. Only the title, start and end are written (a CalDAV object is written back whole, its other properties kept), conditional on the version (`If-Match`), sent once and never to a redirect.
+
+`DELETE …/events/{eventId}?rev=…` answers `204`.
+
+`POST …/events/{eventId}/undo` restores what an assistant's `update_calendar_event` replaced, conditional on the version that change produced, and answers like `PATCH`; `404 not_found` when no undo is kept (after 30 days, or once you changed or deleted the event), `409 event_changed` when the event changed since.
+
+Errors: `400 invalid_input` naming the field, `403 event_edits_off`, `403 calendar_read_only`, `404 not_found` (not your connection or event), `422 event_not_editable`, `409 event_changed`, `404 event_gone`, `429 rate_limited` (600 changes an hour per person), `502 calendar_unreachable`. Each change is recorded as `calendar_event.changed`.
 
 ### Issue connections
 
@@ -2745,8 +2800,11 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `demo_restricted` | 403 | a feature a demo instance (`OPENTODO_DEMO=true`) refuses, before authentication: sign-up, invitations, user administration, password change and resets, tokens, app passwords, CalDAV, passkeys, two-factor, settings writes, backups, webhooks, email inbox, import, encryption, push, membership changes, project invite links (every method), `/mcp`, the assistant (`/api/v1/assistant/*`, `/api/v1/me/assistant*`), automation rules (`/api/v1/rules*`, `/api/v1/me/rules*`, `/api/v1/settings/automations`). See [demo instance](self-hosting/demo.md#what-is-switched-off) |
 | `not_found` | 404 | unknown id, including another account's items, webhooks and deliveries, and items you cannot read; `/api/v1/push/*` with `OPENTODO_PUSH=off` |
 | `conflict` | 409 | starting or undoing an import while another import of yours runs; `POST /backups/run` while a backup is running, or after a restore was confirmed; confirming a restore while a backup runs |
+| `series_date_taken` | 409 | a write that moves a repeating task's `due` onto a date that already has one of its occurrences (done, skipped or moved); the message names the date and which, and nothing is applied. See [recurrence](recurrence.md#moving-a-series-onto-a-recorded-date) |
 | `too_large` | 413, 400 | 413: a JSON request body over its limit (4 MB unless the route says otherwise); `/mcp` body over 1 MB; an assistant turn over 256 KB or 40 messages; import file over `OPENTODO_IMPORT_MAX_MB` or 50,000 rows, a CSV field over 1 MiB, a CSV record over 4 MiB or 1,000 fields, or JSON nested over 256 levels. 400: an [away period](#away) that would make more than 20,000 changes |
 | `rate_limited` | 429 | too many attempts in the window, see [Behaviour notes](#behaviour-notes) |
+| `relay-off` | 403 | the routes under `/api/v1/push/apple` while the owner's switch "iPhone push through the OpenTodo relay" is off, except `DELETE /api/v1/push/apple/{id}`, which always removes the registration |
+| `relay-unreachable` | 502 | registering an iPhone while the push relay cannot be reached or refuses; nothing is stored |
 | `demo_limit` | 429 | demo instance: the sandbox used its write budget (600 ops per hour, 5,000 ops and 2 MB of values in total), or the database is above its size limit, on `/sync` or a REST write; nothing of the batch is applied. Demo instances also cap values at 4 KB (32 KB for task notes) with `invalid_input` / `invalid_op` |
 | `internal` | 500 | unexpected server error (details only in the server log) |
 | `demo_busy` | 503 | demo instance: no new sandbox now (live cap reached with none idle for 15 minutes, or the database is above its size limit) |
@@ -2854,6 +2912,8 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `email_disabled` | 409 | changing or rotating the email-to-task address when the operator has not configured email capture |
 | `encryption_disabled` | 404/409 | 404 for `GET`/`DELETE /api/v1/encryption/keys` without a key record; 409 for the history purge without one |
 | `encryption_conflict` | 409 | `PUT /api/v1/encryption/keys` with a version that is not the stored version + 1 (another device created or changed the record) |
+| `stale_ciphertext` | 409 | a write of an [`enc:v2:` value](e2ee.md#how-it-works) whose stamp, which becomes the change's timestamp, would not win over the field's current value; `currentTs` is that value's timestamp: seal it again with a later stamp. Nothing is applied |
+| `clock_skew` | 400 | a write of an `enc:v2:` value stamped more than five minutes ahead of the server's clock; `serverTime` is the server's clock. Nothing is applied |
 | `encryption_enabled` | 409 | sharing a project for the first time, creating a CalDAV app password, creating or enabling an issue connection, or writing a plaintext calendar frame title, while the account uses end-to-end encryption |
 | `method_not_allowed` | 405 | `/mcp` with a method other than `POST` |
 | `not_acceptable` | 406 | `/mcp` with an `Accept` header that admits only `text/event-stream` |
@@ -2881,9 +2941,15 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `proposal_closed` | 409 | applying or dismissing a routine's AI proposal that was already applied, dismissed or expired |
 | `encrypted` | 409 | applying a routine's AI proposal of an end-to-end encrypted account through the API; apply it in the app |
 | `calendar_sync_disabled` | 404 | any `/api/v1/calendar-sync` route while the owner has not enabled [calendar sync](#calendar-sync) |
+| `event_edits_off` | 403 | changing an event of a connection whose `edit_events` is off ([Calendar events](#calendar-events)) |
+| `assistant_edits_off` | 403 | an assistant changing an event of a connection whose `assistant_edits` is off ([Calendar events](#calendar-events)) |
+| `calendar_read_only` | 403 | changing or deleting an event of a calendar whose capabilities forbid it, or that the calendar refused (that event is then locked until the calendar next changes) |
+| `event_not_editable` | 422 | a repeating event, one with guests, one someone else organised or one without a version; the message names the reason |
+| `event_changed` | 409 | the `rev` sent is not the event's, or the calendar refused the write because the event changed (412); nothing was written |
+| `event_gone` | 404 | the calendar no longer holds the event; the cached copy is dropped |
 | `unauthorized_remote` | 400 | creating a calendar connection or entering a new password the calendar server refuses |
 | `no_calendars` | 400 | a calendar account without a calendar that holds events |
-| `calendar_unreachable` | 502 | discovery of a calendar account failed; the message is the reason (`timeout`, `connection_failed`, …) |
+| `calendar_unreachable` | 502 | discovery of a calendar account, or a write of an event, failed; the message is the reason (`timeout`, `connection_failed`, `redirect_refused` for any 3xx answer to an event write, `unauthorized_remote`, …) |
 | `google_not_configured` | 409 | connecting Google while the owner has not set up a Google client |
 | `base_url_mismatch` | 409 | connecting Google from a page whose origin is not the redirect address's (behind a proxy without `OPENTODO_BASE_URL`, or the app opened under another address) |
 | `managed_by_environment` | 409 | changing the Google or Microsoft client while `OPENTODO_GOOGLE_*` or `OPENTODO_MICROSOFT_*` set it |

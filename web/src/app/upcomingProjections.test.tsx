@@ -8,7 +8,7 @@ import { useDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { createTask, resetDeviceId } from '../lib/ops'
 import { click, flush, render, waitFor } from '../ui/test-utils'
-import { setUpcomingProjections, UPCOMING_PROJECTIONS_KEY } from './calendar/projections'
+import { setUpcomingProjections, UPCOMING_PROJECTIONS_KEY } from './calendar/projectionSwitches'
 import { panelTaskId, resetPanel, setTaskSplit } from './panel'
 import { TaskListView } from './TaskListView'
 

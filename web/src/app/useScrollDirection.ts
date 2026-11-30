@@ -13,6 +13,7 @@ export const RESTORE_AFTER_MS = 600
 
 /** Stories only: show the bar minimised without scrolling (the visual gate cannot scroll a list). */
 let forced = false
+/** @internal */
 export function forceMinimisedForStory(on: boolean): void { forced = on }
 
 export function useScrollMinimised(scroller: RefObject<HTMLElement | null>, enabled: boolean): boolean {
@@ -49,7 +50,7 @@ export function useScrollMinimised(scroller: RefObject<HTMLElement | null>, enab
 export function usePhoneChrome(scroller: RefObject<HTMLElement | null>, phoneChrome: boolean, drawerOpen: boolean): boolean {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   useEffect(() => {
-    const lift = desktop ? '0px' : phoneChrome ? `${TAB_BAR_HEIGHT_REM + 4.25}rem` : '5rem'
+    const lift = desktop ? '0px' : phoneChrome ? `${TAB_BAR_HEIGHT_REM + 1.25}rem` : '5rem'
     document.documentElement.style.setProperty('--toast-lift', lift)
   }, [desktop, phoneChrome])
   return useScrollMinimised(scroller, phoneChrome && !drawerOpen)

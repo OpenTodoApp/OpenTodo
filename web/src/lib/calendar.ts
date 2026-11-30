@@ -2,7 +2,7 @@
 // Week views, the drag layer and the keyboard handlers only turn pixels and keys into
 // minutes through these, and every write they produce is an ordinary `due` or
 // `estimate_minutes` edit (design D1, D5).
-import { addDaysISO, localDueOf } from './dates'
+import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
 import type { CalendarEvent, CalendarWhen, Due, Project, Task } from './types'
 import { spanClip, spanOf } from './span'
@@ -29,8 +29,7 @@ export function parseTime(time: string | undefined | null): number | null {
 
 /** Minutes from midnight → `HH:MM`, clamped to the day. */
 export function formatTime(minutes: number): string {
-  const n = clamp(Math.round(minutes), 0, DAY_MINUTES - 1)
-  return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
+  return hhmmOfMinutes(clamp(Math.round(minutes), 0, DAY_MINUTES - 1))
 }
 
 export function clamp(n: number, lo: number, hi: number): number {
@@ -153,6 +152,12 @@ export function eventBlocks(events: readonly CalendarEvent[], date: string, zone
     if (b) out.push(b)
   }
   return out.sort(byStart)
+}
+
+/** A timed event's whole length in minutes, across midnight and unclipped; null for all-day events. */
+export function eventLength(ev: CalendarEvent, zone?: string): number | null {
+  const s = timedSpan(ev, zone)
+  return s && daysBetweenISO(s.start.date, s.end.date) * DAY_MINUTES + s.end.minutes - s.start.minutes
 }
 
 const byStart = (a: EventBlock, b: EventBlock) => a.start - b.start || b.end - a.end

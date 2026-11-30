@@ -19,6 +19,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -142,9 +144,7 @@ func (e *ToolError) Error() string {
 // Payload is the structured form of a coded ToolError.
 func (e *ToolError) Payload() map[string]any {
 	out := map[string]any{"error": e.Code, "message": e.Message}
-	for k, v := range e.Data {
-		out[k] = v
-	}
+	maps.Copy(out, e.Data)
 	return out
 }
 
@@ -213,6 +213,8 @@ type Registry struct {
 	routines Routines
 	// events reads calendar events for find_free_time (nil: none counted).
 	events EventSource
+	// eventEditor serves the calendar event tools (calendar-event-edits); nil: unavailable.
+	eventEditor EventEditor
 }
 
 // Options configure a Registry.
@@ -348,10 +350,8 @@ func (r *Registry) Plan(ctx context.Context, c Caller, name string, rawArgs json
 		return Plan{Result: res}, err
 	}
 	if c.Encrypted && !c.relayed() {
-		for _, f := range d.ContentFields {
-			if a.plainContent(f) {
-				return Plan{}, encryptionErr()
-			}
+		if slices.ContainsFunc(d.ContentFields, a.plainContent) {
+			return Plan{}, encryptionErr()
 		}
 	}
 	return t.plan(r, ctx, c, a, overlay)

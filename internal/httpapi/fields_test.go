@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strings"
 	"testing"
 )
@@ -81,7 +82,7 @@ func TestFieldsLimit(t *testing.T) {
 	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Kitchen"})
 	e.mustStatus(resp, 201, out)
 	pid := out["id"].(string)
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		resp, out = e.do("POST", "/api/v1/fields", map[string]any{"name": fmt.Sprintf("F%d", i), "type": "text", "project_id": pid})
 		e.mustStatus(resp, 201, out)
 	}
@@ -114,9 +115,7 @@ func TestTaskFieldValues(t *testing.T) {
 	garden := out["id"].(string)
 	def := func(name, typ, project string, extra map[string]any) string {
 		body := map[string]any{"name": name, "type": typ, "project_id": project}
-		for k, v := range extra {
-			body[k] = v
-		}
+		maps.Copy(body, extra)
 		resp, out := e.do("POST", "/api/v1/fields", body)
 		e.mustStatus(resp, 201, out)
 		return out["id"].(string)

@@ -162,7 +162,7 @@ Each stored occurrence SHALL carry the summary, location, start and end, whether
 - **THEN** it is not stored and disappears from devices after their next refresh
 
 ### Requirement: Events served to devices
-`GET /api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` SHALL return the caller's occurrences that overlap the range, at most 92 days wide, with start and end as `{date, time?, tz?}` values like a due, the subscription id and when the subscription was last refreshed. The route SHALL answer 400 `invalid_input` for a malformed or wider range.
+`GET /api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` SHALL return the caller's occurrences that overlap the range, at most 92 days wide, with start and end as `{date, time?, tz?}` values like a due, the subscription id and when the subscription was last refreshed. For an event of a connected calendar it SHALL also return `rev`, an opaque string that changes whenever the event's remote version does, and `access`, `{update, delete, reason?}`, which says whether OpenTodo may change or delete the event and, when it may not, why, and `changedBy` with the token name when an assistant changed it and the change can still be undone; the subscription of such an event SHALL carry `connectionId`, `calendarUrl`, `caps` and `editEvents`. Events of subscribed (ICS) calendars SHALL carry neither `rev` nor `access`. The route SHALL answer 400 `invalid_input` for a malformed or wider range.
 
 #### Scenario: Week of events
 - **WHEN** a device requests `from=2026-10-12&to=2026-10-18`
@@ -175,6 +175,18 @@ Each stored occurrence SHALL carry the summary, location, start and end, whether
 #### Scenario: Unauthenticated
 - **WHEN** the events route is requested without credentials
 - **THEN** the response is a 401 `unauthorized` error
+
+#### Scenario: Editable event of a connected calendar
+- **WHEN** a connection with "Edit events in OpenTodo" on shows a writable calendar holding a single event without guests
+- **THEN** the event is served with a `rev` and `access: {"update": true, "delete": true}`
+
+#### Scenario: Locked event says why
+- **WHEN** the same calendar holds a weekly event
+- **THEN** that event is served with `access: {"update": false, "delete": false, "reason": "recurring"}`
+
+#### Scenario: Subscribed calendar event
+- **WHEN** the response holds an event of an ICS subscription
+- **THEN** it has no `rev` and no `access`
 
 ### Requirement: Devices cache events for offline display
 A device SHALL keep the occurrences and subscriptions it last fetched in local storage and render the calendar views from that cache, so Day, Week, Plan, Month and Year open offline with the events as of the last refresh. The device SHALL refresh the cache when a calendar view opens and the cache is older than 10 minutes or does not cover the view's days, when the server signals a change over the live channel, and when the connection returns; it SHALL fetch other date ranges on demand while online. A range of up to 92 days SHALL be fetched padded by up to 28 days on each side within 92 days; a wider range (several months, a year) SHALL be fetched as asked, at most 373 days, as consecutive requests of at most 92 days whose occurrences and subscriptions are merged by id and replace the cache together. A failed request SHALL keep the previous cache. The cache is per device and never synced.
@@ -226,24 +238,32 @@ The Day and Week views SHALL draw each timed occurrence as a block between its s
 - **WHEN** an event runs from 22:00 to 02:00 the next day
 - **THEN** it is drawn from 22:00 to the end of the first day and from 00:00 to 02:00 on the next
 
-### Requirement: Events are read-only and can be hidden
-Event blocks, chips, rows and marks SHALL NOT be movable, resizable, completable or drop targets, and blocks, chips and rows SHALL be reachable with the keyboard for reading. A per-device toolbar toggle, shown in Day, Week, Plan, Month and Year while the user has a calendar, SHALL hide and show them in all of these views, kept across reloads and never synced.
+### Requirement: Subscribed and locked events are read-only and can be hidden
+Event blocks, chips, rows and marks of subscribed (ICS) calendars SHALL NOT be movable, resizable, completable or drop targets. The same holds for events of connected calendars unless their `access.update` or `access.delete` is true (see `calendar-event-edits`); no event SHALL be completable, and Month and Year rows and marks SHALL stay read-only. Blocks, chips and rows SHALL be reachable with the keyboard for reading. The "Calendars" button of Day, Week, Plan, Month and Year, shown while the user has a calendar, SHALL open a menu whose first item, "Show calendar events", is a per-device switch that hides and shows every calendar's events in all of these views, kept across reloads and never synced. Below 768 px the switch is the page menu's "Calendars" item. The calendar rows that follow it are specified in "Calendars shown per workspace".
 
 #### Scenario: Only the task moves
-- **WHEN** the user drags on an event block
+- **WHEN** the user drags on an event block of a subscribed calendar
 - **THEN** nothing is written and the block stays where it is, while a task block next to it can still be dragged
+
+#### Scenario: Connected calendar with edits off
+- **WHEN** the user drags an event of a connected calendar whose connection has "Edit events in OpenTodo" off
+- **THEN** nothing is written and the event's popover says editing events is off for this connection
 
 #### Scenario: Keyboard
 - **WHEN** the user tabs onto an event block and presses Enter
-- **THEN** a read-only popover shows the summary, time, location and calendar name, and Escape closes it; no key moves or edits the event
+- **THEN** a popover shows the summary, time, location and calendar name, and Escape closes it; for an event that cannot be edited no key moves or edits it
 
 #### Scenario: Hide calendars on this device
-- **WHEN** the user turns the toolbar's "Calendars" toggle off
-- **THEN** event blocks and chips disappear on this device only, the toggle state survives a reload, and other devices are unaffected
+- **WHEN** the user opens the toolbar's "Calendars" menu and unchecks "Show calendar events"
+- **THEN** event blocks and chips disappear on this device only, the switch's state survives a reload, and other devices are unaffected
 
 #### Scenario: Hidden in the Month and the Year
-- **WHEN** the user turns "Calendars" off in the Month
+- **WHEN** the user turns "Show calendar events" off in the Month
 - **THEN** the Month's event rows and the Year's event marks disappear on this device, and turning it on in either view shows them again in both
+
+#### Scenario: Month stays read-only
+- **WHEN** the user drags an event row in the Month
+- **THEN** nothing is written, whatever the event's `access`
 
 ### Requirement: Personal task feed URL
 A signed-in user SHALL be able to create one private feed URL through Settings and `POST /api/v1/calendar-feeds/feed`, read its status (created, last used) through `GET`, rotate it with another `POST` and revoke it with `DELETE`. Creating or rotating SHALL require a recent sign-in like creating an API token and SHALL be refused for `read` and `agent` tokens.
@@ -466,3 +486,38 @@ A device SHALL read the calendar feeds and calendar sync owner switches before i
 #### Scenario: Turning calendars off
 - **WHEN** the owner turns the last calendar switch off and a signed-in device refreshes
 - **THEN** the cached events and subscriptions are cleared and the agenda and grid show no calendar events until a switch is on again
+
+### Requirement: Calendars shown per workspace
+The "Calendars" menu SHALL list, after the device switch, one checkable row per enabled calendar (subscriptions and calendar sync calendars), by name, with the calendar's colour dot and no other text, checked while the calendar is shown in the current workspace. Below 768 px the same rows SHALL follow the page menu's "Calendars" item. Choosing a row SHALL hide or show that calendar's events in the current workspace only, in Day, Week, Plan, Month, Year and in Today's and Upcoming's agenda, and the menu SHALL stay open. The choice SHALL be the synced preference `user_prefs.calendars_hidden`: a JSON object from workspace id to the ids of the calendars hidden there, written as one operation locally first, so it works offline, reaches the account's other devices with sync and converges by last-writer-wins. A calendar or workspace not in the object SHALL be shown, so a new calendar and a new workspace start with every calendar shown. While the device switch is off the rows SHALL show unchecked and disabled, and a row SHALL do nothing until the current workspace is known. A value that is not such an object SHALL read as nothing hidden and SHALL not be rewritten until the user changes a row. Ids of deleted calendars or workspaces SHALL be ignored on read; a write SHALL drop unknown calendar ids from the current workspace's entry only and keep every other workspace's entry unchanged, so hides made on a device that knows a workspace or calendar this one has not seen survive. Hidden calendars SHALL still count as busy for free time and for the assistant.
+
+#### Scenario: Hide a calendar in one workspace
+- **WHEN** the user, in the Personal workspace, opens "Calendars" in the Week and unchecks Work
+- **THEN** Work's events disappear from the Week, the menu stays open with Work unchecked and Family checked, and one `user_prefs` operation is queued
+
+#### Scenario: Switch workspace
+- **WHEN** Work is hidden in Personal and the user switches to the Work workspace
+- **THEN** Work's events show again, and switching back to Personal hides them
+
+#### Scenario: A new calendar
+- **WHEN** the user hid Work in Personal and then subscribes to a Holidays calendar
+- **THEN** Holidays shows in every workspace, checked in the menu
+
+#### Scenario: Device switch over the rows
+- **WHEN** the user unchecks "Show calendar events" with Family checked
+- **THEN** no calendar's events show on this device, the rows show unchecked and disabled, and checking it again shows Family and leaves Work hidden in Personal
+
+#### Scenario: Stale ids
+- **WHEN** the stored value names a deleted calendar in the current workspace and a workspace this device does not list, and the user hides Family
+- **THEN** both are ignored while drawing, and the written value drops the deleted calendar from the current workspace and keeps the other workspace's entry as it was
+
+#### Scenario: Another device's hides survive
+- **WHEN** the laptop hid a calendar in a workspace the phone has not synced yet, and the phone hides Family in Personal
+- **THEN** the written value still holds the laptop's hide
+
+#### Scenario: From another device
+- **WHEN** the user hides Work in Personal on their laptop, and the phone syncs
+- **THEN** the phone no longer shows Work's events in Personal, also after going offline
+
+#### Scenario: Free time unaffected
+- **WHEN** Work is hidden in the current workspace and the assistant looks for free time
+- **THEN** Work's busy events still block that time

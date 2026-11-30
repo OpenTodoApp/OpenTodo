@@ -81,6 +81,8 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		out["minClientVersion"] = MinClientVersion
 		// The instance themes' version (theme-instance-default D3): devices read them again when it grows.
 		out["themes"] = map[string]int64{"version": s.themesVersion(r)}
+		// What a click on a task does for accounts that have not chosen (click-default D2).
+		out["rowClick"] = map[string]string{"default": s.rowClickDefault(r)}
 	}
 	if err := s.deviceRevocation(r, out, sess, u == nil && viaCookie); err != nil {
 		s.internal(w, err)
@@ -143,8 +145,7 @@ type credentials struct {
 }
 
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
-	if !s.registerLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.registerLimiter) {
 		return
 	}
 	if !s.originAllowed(r) {
@@ -256,16 +257,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, auth.ErrInvalidCredentials) {
 		s.limiter.hit(ip)
 		s.accountLimiter.hit(key)
-		var f *auth.LoginFailure
-		if errors.As(err, &f) {
+		if f, ok := errors.AsType[*auth.LoginFailure](err); ok {
 			s.audit.Record(r.Context(), audit.LoginFailed(f.UserID, f.Email, f.Reason))
 		}
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", err.Error())
 		return
 	}
 	if errors.Is(err, auth.ErrAccountDeactivated) {
-		var d *auth.DeactivatedLogin
-		if errors.As(err, &d) {
+		if d, ok := errors.AsType[*auth.DeactivatedLogin](err); ok {
 			s.audit.Record(r.Context(), audit.LoginFailed(d.UserID, d.Email, audit.ReasonDeactivated))
 		}
 		writeError(w, http.StatusForbidden, "account_deactivated", "this account has been deactivated; ask the server owner or an admin")
@@ -408,6 +407,9 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		out["energy_levels"] = idOf(prefs["energy"]) == "on"
 		// And Time sectors (time-sectors D8), for the CLI's sector phrases.
 		out["time_sectors"] = idOf(prefs["time_sectors"]) == "on"
+		// And Complete subtasks with parent (keep-open-subtasks D4): `ot done`
+		// completes a task's open subtasks unless the user keeps them.
+		out["keep_open_subtasks"] = idOf(prefs["complete_subtasks"]) == "keep"
 	}
 	// Today's closed list (today-closed-list D7): the limit and today's chosen
 	// tasks, so the CLI fills Today's slots as the app does.

@@ -15,8 +15,7 @@ import { addableInputs, countText, extraInputs, inputLabel, PICK_MENU, PICK_WORD
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import { stepKind } from '../../lib/rules/steps'
 import { RULE_TRIGGERS, type RoutineArg, type RoutineStep, type RuleCondition, type RuleTrigger, type RuleTriggerKind } from '../../lib/types'
-import { Badge, Button, DataChip, Icon, WordButton } from '../../ui'
-import { ActionMenu, type ActionGroup } from '../menus/ActionMenu'
+import { Badge, Button, DataChip, Icon, WordButton, ActionMenu, type ActionGroup } from '../../ui'
 import { ConditionFields, MANUAL_NOTE_LABEL, TRIGGER_LABEL, TriggerDetails, triggerHasDetails, triggerOf } from '../rules/RuleFields'
 import { isNoteTrigger } from '../../lib/rules/steps'
 import { pickerNames, useMatchCount, useNotesMatchCount } from './data'
@@ -211,7 +210,7 @@ function Lane({ title, steps, parent, block, state, events, depth }: {
   title: string; steps: RoutineStep[]; parent: string; block: 'then' | 'otherwise' | 'do'; state: CardState; events: CardEvents; depth: number
 }) {
   return (
-    <div className="ml-3 space-y-2 border-l-2 border-default pl-3" data-lane={block} role="group" aria-label={title}>
+    <div className="ms-3 space-y-2 border-s-2 border-default ps-3" data-lane={block} role="group" aria-label={title}>
       <p className="text-meta font-medium text-muted">{title}</p>
       <Cards steps={steps} parent={parent} block={block} state={state} events={events} depth={depth + 1} />
       <AddButton parent={parent} block={block} state={state} onClick={() => events.addIn(parent, block)} />

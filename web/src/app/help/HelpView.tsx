@@ -8,6 +8,7 @@ import { navigate } from '../router'
 import { HelpContent } from './HelpContent'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { useResetOnChange } from '../../lib/useResetOnChange'
+import { composing } from '../../lib/composeKey'
 
 const SITE = 'https://open-todo.app/docs/'
 
@@ -33,15 +34,16 @@ export const HELP_TASKS: readonly HelpTask[] = translatedList<HelpTask, 'label'>
  * The Help view (OpenSpec change `user-documentation`, design D5; ux-overhaul
  * "Help inside the app"): the user guide of this version, offline, with search
  * first. `/help` lists the task entries and the guides, `/help/<guide>` shows one
- * with its "On this page" list, `/help?q=` starts with a search.
+ * with its "On this page" list, `/help?q=` starts with a search. `load` swaps the
+ * guide for a fixed catalogue in the workbench (stories/helpFixture.ts).
  */
-export function HelpView({ page: slug, q }: { page?: string; q?: string }) {
+export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?: string; load?: typeof loadHelp }) {
   const [data, setData] = useState<{ bundle: HelpBundle; entries: SearchEntry[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState(q ?? '')
   const [anchor, setAnchor] = useState<string | undefined>(() => (typeof location !== 'undefined' && location.hash ? decodeURIComponent(location.hash.slice(1)) : undefined))
   const searchRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { loadHelp().then(setData, () => setFailed(true)) }, [])
+  useEffect(() => { load().then(setData, () => setFailed(true)) }, [load])
   useResetOnChange([q], () => setQuery(q ?? ''))
   // The landing opens on the search field.
   useEffect(() => { if (data && !slug) searchRef.current?.focus({ preventScroll: true }) }, [data, slug])
@@ -75,7 +77,7 @@ export function HelpView({ page: slug, q }: { page?: string; q?: string }) {
     )
   }
 
-  const version = <span className="whitespace-nowrap">{t('OpenTodo {version} · works offline', { version: data.bundle.version })}</span>
+  const version = <>{t('OpenTodo {version} · works offline', { version: data.bundle.version })}</>
 
   return (
     <PageBody width={page ? 'full' : 'list'} className={page ? 'max-w-5xl' : ''} data-help-scroll data-help-view>
@@ -88,6 +90,7 @@ export function HelpView({ page: slug, q }: { page?: string; q?: string }) {
         <input id="help-search" ref={searchRef} type="search" className="ui-input w-full" placeholder={t('Search help, e.g. board, repeat, offline')} value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
+            if (composing(e)) return
             if (e.key === 'ArrowDown') { const first = document.querySelector<HTMLAnchorElement>('[data-help-result]'); if (first) { e.preventDefault(); first.focus() } }
             if (e.key === 'Enter' && results[0]) { e.preventDefault(); const [s, a] = results[0].url.split('#'); open(s, a) }
           }} />

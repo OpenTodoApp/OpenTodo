@@ -6,7 +6,6 @@ package sync
 
 import (
 	"encoding/json"
-	"strings"
 )
 
 // Op is one field assignment.
@@ -47,39 +46,6 @@ const (
 	// op so a device makes progress; hasMore tells it to ask again.
 	MaxPullBytes = 4 * 1024 * 1024
 )
-
-// ValidEntityID reports whether id is a usable entity id: 1 to MaxIDLen
-// characters from ASCII letters, digits and . _ : @ + = ~ -. That covers every
-// id the clients make (UUIDs, name-derived UUIDs, "me", CalDAV UIDs) and keeps
-// out quotes, backslashes, control characters and spaces, which would break the
-// JSON and the URLs ids are written into (OpenSpec change
-// harden-links-and-sharing).
-func ValidEntityID(id string) bool {
-	if id == "" || len(id) > MaxIDLen {
-		return false
-	}
-	for i := 0; i < len(id); i++ {
-		c := id[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case strings.IndexByte("._:@+=~-", c) >= 0:
-		default:
-			return false
-		}
-	}
-	return true
-}
-
-// QuoteJSON is s as a JSON string, for building values and for matching stored
-// ones. It is the only quoting helper: fmt's %q and strconv.Quote produce
-// escapes (\a, \x00, \U...) that are not JSON.
-func QuoteJSON(s string) string {
-	b, err := json.Marshal(s)
-	if err != nil { // a Go string always marshals
-		panic(err)
-	}
-	return string(b)
-}
 
 // MaxFocusSession is the largest time_entry.focus_session (focus-session-readable D2).
 const MaxFocusSession = 99
@@ -330,11 +296,18 @@ var Schema = map[string]map[string]Field{
 	"field": {
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"project_id": {Kind: kID, Default: `""`},
-		"type":       {Kind: kString, Default: `"text"`},
-		"options":    {Kind: kString, Default: `""`, Content: true},
-		"position":   {Kind: kNumber, Default: `0`},
-		"created_at": {Kind: kNumber, Default: `0`},
-		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+		// The workspace a field without a project belongs to (workspace-fields
+		// D1): an empty project_id makes the definition a workspace field that
+		// applies to every project of this workspace, before the projects' own
+		// fields. Null is the default workspace, as for a label. It lives in the
+		// author's personal scope and never changes after creation; it is
+		// ignored on a field with a project. Additive.
+		"workspace_id": {Kind: kNullableString, Default: `null`},
+		"type":         {Kind: kString, Default: `"text"`},
+		"options":      {Kind: kString, Default: `""`, Content: true},
+		"position":     {Kind: kNumber, Default: `0`},
+		"created_at":   {Kind: kNumber, Default: `0`},
+		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -462,6 +435,10 @@ var Schema = map[string]map[string]Field{
 		// (reminder_check.go refuses the mixes). Not content: the place is in
 		// the task's encrypted location.
 		"radius_m": {Kind: kRadius, Default: `null`},
+		// An urgent reminder (OpenSpec changes ios-urgent-alarms, design D1, and
+		// android-urgent-alarms): the iPhone and Android apps ring it as an alarm
+		// where they can; everywhere else it fires as an ordinary reminder. Not content.
+		"urgent": {Kind: kBool, Default: `false`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply
@@ -785,6 +762,10 @@ var Schema = map[string]map[string]Field{
 		"haptics": {Kind: kString, Default: `""`},
 		// The optional completion sound is enabled only by an explicit "on".
 		"completion_sound": {Kind: kString, Default: `""`},
+		// Completing a parent (OpenSpec change keep-open-subtasks, design D1):
+		// "keep" completes only the parent and leaves its open subtasks open
+		// (kept); empty or any other value completes them too.
+		"complete_subtasks": {Kind: kString, Default: `""`},
 		// The day pages' briefing (OpenSpec change briefing-links, design D4):
 		// "hidden" hides it on Today and Upcoming; clients read an empty or
 		// unknown value as shown.
@@ -793,6 +774,10 @@ var Schema = map[string]map[string]Field{
 		// design D1): "page" or "panel"; clients read an empty or unknown
 		// value as "page" and keep the stored value.
 		"task_open": {Kind: kString, Default: `""`},
+		// Click a task to (OpenSpec change click-default, design D1): "select"
+		// (select, then edit the title) or "open" (open the details); clients
+		// read an empty or unknown value as the server's default and keep it.
+		"row_click": {Kind: kString, Default: `""`},
 		// The account's task row layout (OpenSpec change row-layouts, design
 		// D1): "line" or "detailed", the layout of every list without its own
 		// choice; clients read an empty or unknown value as "line".
@@ -801,9 +786,10 @@ var Schema = map[string]map[string]Field{
 		// design D1): "shown" or "hidden"; clients read an empty or unknown
 		// value as hidden and keep the stored value.
 		"today_events": {Kind: kString, Default: `""`},
-		// Today hides tasks assigned to others (OpenSpec change
-		// today-assigned-filter): "mine" omits them; clients read an empty or
-		// unknown value as off and keep the stored value. Settings, never content.
+		// Show tasks assigned to others in the personal lists (OpenSpec change
+		// others-tasks-toggle): "all" shows them; clients read empty, "mine"
+		// (today-assigned-filter's hide) and unknown values as hidden and keep
+		// the stored value. Settings, never content.
 		"today_assignees": {Kind: kString, Default: `""`},
 		// Upcoming's calendar events, one agenda per day (OpenSpec
 		// today-agenda): "shown" or "hidden"; clients read an empty or
@@ -850,6 +836,15 @@ var Schema = map[string]map[string]Field{
 		// short and keep it. A client without this field plays the short
 		// tone.
 		"focus_alert": {Kind: kString, Default: `""`},
+		// The person's Focus session on every device (OpenSpec change
+		// sync-focus-sessions, design D1): one JSON record {v, rev, taskId,
+		// mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle,
+		// breakKind, entryId, ended}, written on user actions only and never
+		// while a session merely runs. One field so a conflict keeps one whole
+		// session by last-writer-wins. Ids and times only, never content;
+		// clients ignore and keep a value they cannot read, and the importer
+		// drops it, a backup restore resets it. Times are server time.
+		"focus_run": {Kind: kString, Default: `""`},
 		// Today grouped by part of the day (OpenSpec change day-parts, design
 		// D3): "on" groups Today into Morning, Afternoon and This Evening and
 		// turns on the part phrases of quick add; clients read an empty or
@@ -923,9 +918,11 @@ var Schema = map[string]map[string]Field{
 		// values as "day" and preserve the stored value. Settings, never content.
 		"today_group_by": {Kind: kString, Default: `""`},
 		// Today's order (builtin-view-options D2): "due", "priority", "created",
-		// "deadline", "title" or "field:<id>"; empty or unknown reads as "due".
+		// "deadline", "title", "position" (the day order) or "field:<id>"; empty or
+		// unknown reads as "due".
 		"today_sort_by": {Kind: kString, Default: `""`},
-		// Task IDs placed by hand in Today's project groups, in personal order.
+		// Task IDs placed by hand in the day order Today and Upcoming share
+		// (day-manual-order), in personal order; whole-list last-writer-wins.
 		"today_manual_order": {Kind: kOrderList, Default: `[]`},
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
@@ -937,7 +934,8 @@ var Schema = map[string]map[string]Field{
 		// else reads as flat.
 		"today_subtasks": {Kind: kString, Default: `""`},
 		// Upcoming's order within each day (builtin-view-options D2, D4): the
-		// same values as today_sort_by; empty or unknown reads as "due".
+		// same values as today_sort_by ("position": the shared day order); empty
+		// or unknown reads as "due".
 		"upcoming_sort_by": {Kind: kString, Default: `""`},
 		// Upcoming's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"upcoming_sort_dir": {Kind: kString, Default: `""`},
@@ -984,6 +982,12 @@ var Schema = map[string]map[string]Field{
 		"daily_notes":         {Kind: kBool, Default: `false`},
 		"daily_notes_project": {Kind: kString, Default: `""`}, "daily_notes_template": {Kind: kString, Default: `""`},
 		"app_link_schemes": {Kind: kString, Default: `""`, Content: true}, // app-links D1: schemes that open in other apps, a JSON array, read only on the person's devices
+		// Calendars hidden per workspace (OpenSpec change calendars-per-workspace,
+		// design D1): a JSON object from workspace id to the ids of the calendars
+		// (subscriptions and calendar sync calendars) hidden there; "" hides none.
+		// A hide-list, so new calendars and workspaces show. Clients read a
+		// malformed value as none hidden and ignore unknown ids. Not content.
+		"calendars_hidden": {Kind: kString, Default: `""`},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never

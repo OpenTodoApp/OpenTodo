@@ -1,11 +1,11 @@
 // Server configuration warnings for the owner (OpenSpec `trusted-proxies-lenient`):
 // problems the server started despite, such as an invalid OPENTODO_TRUSTED_PROXIES
 // entry. Shown at the top of the Settings overview and of Settings → People.
-import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import type { ConfigWarning, User } from '../lib/types'
 import { Icon } from '../ui'
 import { t } from '../lib/i18n'
+import { useLoaded } from '../lib/useLoaded'
 
 /** The owner's configuration warnings from /api/v1/me; empty for everyone else, offline or on older servers. */
 export async function loadConfigWarnings(user: User): Promise<ConfigWarning[]> {
@@ -19,12 +19,7 @@ export async function loadConfigWarnings(user: User): Promise<ConfigWarning[]> {
 
 /** Loads and shows the warnings for the owner; renders nothing for other roles or when there are none. */
 export function ConfigWarningsNotice({ user }: { user: User }) {
-  const [warnings, setWarnings] = useState<ConfigWarning[]>([])
-  useEffect(() => {
-    let live = true
-    void loadConfigWarnings(user).then((w) => { if (live) setWarnings(w) })
-    return () => { live = false }
-  }, [user])
+  const { data: warnings } = useLoaded(() => loadConfigWarnings(user), [user], { initial: [] })
   return <ConfigWarningList warnings={warnings} />
 }
 

@@ -8,6 +8,7 @@
 // Search, except in Add when the bar was opened in Add. One shell for every mode
 // (palette-quick-add D4-D6): a card near the top, the field, the results with their
 // keycaps, and a footer that names the keys.
+import { useFeatures } from '../../lib/features'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
@@ -17,23 +18,22 @@ import { useLabels, useLiveSections, useProjects, useSectionPlace, useUserPrefsR
 import { dayPartsOn } from '../../lib/dayParts'
 import { timeSectorsOn } from '../../lib/sectorNames'
 import { isFavourite } from '../../lib/favourites'
-import { earlierIds, todayAssigneeFilter } from '../../lib/dayLists'
+import { earlierIds } from '../../lib/dayLists'
 import { usePickScores } from '../../lib/pickRank'
 import { canEditProject, roleOf } from '../../lib/sharing'
 import { useViewMode } from '../../lib/sections'
 import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
 import type { User } from '../../lib/types'
-import { ComboboxField, ComboboxList, ComboboxPanel, Dialog } from '../../ui'
+import { ComboboxField, ComboboxList, ComboboxPanel, Dialog, Confirmation } from '../../ui'
 import { useCombobox } from '../../ui'
 import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
-import { Confirmation } from '../menus/ActionMenu'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
 import { useRoute } from '../router'
 import { useStartView, useToday, useViews } from '../useViews'
 import { useVimEnabled } from '../vim/prefs'
-import { groupOf, isStep, KIND_ICON, secondaryOf, type Entry, type Step } from './entries'
+import { groupOf, isStep, KIND_ICON, labelOf, secondaryOf, type Entry, type Step } from './entries'
 import { filterEntries } from './filterEntries'
 import { makeTaskEntry } from './index'
 import { usePaletteEntities } from './usePaletteEntities'
@@ -49,6 +49,7 @@ import { barModes, PREFIX_OF, prefixSwitch, type BarMode } from './modes'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { Snippet, usePaletteNotes } from './notesSection'
 import { perfMark, SEARCH_RESULTS } from '../../lib/perfMarks'
+import { composing } from '../../lib/composeKey'
 
 /** At most this many entries are listed; the rest are counted. */
 export const PALETTE_LIMIT = 50
@@ -100,11 +101,12 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const reviewEvery = useReviewEvery()
   const missedBlocks = useMissedBlocks().length
   const habitsOn = useHabitsEnabled()
+  const features = useFeatures()
   const history = useUndoHistory()
   // Today's earlier tasks, once per data change: ctx follows the text typed, and this
   // read every task on each keystroke (list-rendering-at-scale D6).
-  const hideOthers = useMemo(() => (memberships ? todayAssigneeFilter(prefs, [...memberships.values()], user?.id ?? null) : null), [prefs, memberships, user])
-  const earlier = useMemo(() => earlierIds(tasks, projects, today, hideOthers), [tasks, projects, today, hideOthers])
+  const me = user?.id ?? null
+  const earlier = useMemo(() => earlierIds(tasks, projects, today, me), [tasks, projects, today, me])
   const ctx = useMemo<PaletteContext>(() => {
     const projectId = route.view === 'project' ? route.id : null
     const project = projectId ? projects.find((p) => p.id === projectId) : undefined
@@ -119,6 +121,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       project: project && canEditProject(role) ? {
         row: project, role, shared: !!memberships?.get(project.id), targets: moveTargets(project, projects),
         subCount: projects.filter((p) => p.parent_id === project.id).length,
+        shownSubs: projects.filter((p) => p.parent_id === project.id && !p.deleted_at && !p.archived).length,
         openTasks: tasks.filter((task) => task.project_id === project.id && !task.completed_at).length,
         pinned: isFavourite(prefs, 'project', project.id),
         keptAway: agentExclusions.has(project.id),
@@ -136,8 +139,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       slot: task ? slotStateOf(task.id) : null,
       missedBlocks,
       history,
+      features,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -180,7 +184,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const state = useCombobox<Entry>({
     source: commandsMode ? commandsOnly : source, emptySource: commandsMode ? commandsOnly : emptySource, prefix: commandsMode ? [] : prefix,
     suffix: commandsMode ? [] : [...notes.entries, ...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
-    getKey: (e) => e.key, getLabel: (e) => e.label, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
+    getKey: (e) => e.key, getLabel: labelOf, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
     onPick: (e) => runEntry(e),
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
@@ -197,6 +201,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const toMode = (m: BarMode) => { setBar(m); if (m === 'search' || m === 'commands') state.setQuery('') }
   // In Add and Ask the field is their own: the same prefix in it while empty returns to Search with the character.
   const onKeyDownCapture = (e: KeyboardEvent) => {
+    if (composing(e)) return
     const target = e.target as HTMLInputElement
     if (bar === 'search' && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && state.query.trim()) {
       e.preventDefault()

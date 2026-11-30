@@ -7,9 +7,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useApplicableFields } from '../useFields'
 import { formatValue, matchesType, parseOptions, setFieldValue, taskFields, validateValue } from '../../lib/fields'
 import type { FieldDef, FieldValue, Task } from '../../lib/types'
-import { ComboboxPanel, Icon, Input, Switch, Popover } from '../../ui'
+import { ComboboxPanel, Icon, Input, LinkButton, Switch, Popover } from '../../ui'
 import { DateField } from '../datetime/DateField'
 import { t, msg, translatedMap } from '../../lib/i18n'
+import { composing } from '../../lib/composeKey'
 
 const NOT_A = translatedMap<string>({ number: msg('not a number'), date: msg('not a date'), checkbox: msg('not on or off'), text: msg('not text'), link: msg('not a link'), choice: msg('not an option') })
 
@@ -95,6 +96,7 @@ function TextEditor({ id, def, value, readOnly, describedBy, invalid, onCommit, 
     if (!ok) editing.current = true
   }
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e)) return
     if (e.key === 'Enter') {
       e.preventDefault()
       void commit()
@@ -115,10 +117,8 @@ function TextEditor({ id, def, value, readOnly, describedBy, invalid, onCommit, 
         onChange={(e) => { editing.current = true; setDraft(e.target.value) }}
         onBlur={() => void commit()} onKeyDown={onKeyDown} />
       {link && (
-        <a href={value} target="_blank" rel="noopener noreferrer" aria-label={t('Open {name} link', { name: def.name })}
-          className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon shrink-0" data-field-open>
-          <Icon name="external-link" />
-        </a>
+        <LinkButton href={value} external variant="ghost" size="sm" icon="external-link" aria-label={t('Open {name} link', { name: def.name })}
+          className="shrink-0" data-field-open />
       )}
     </div>
   )
@@ -145,7 +145,7 @@ function ChoiceEditor({ id, def, value, readOnly, onPick }: { id: string; def: F
   return (
     <>
       <button ref={anchor} id={id} type="button" disabled={readOnly} aria-haspopup="dialog" aria-expanded={open}
-        className="ui-input flex min-w-0 py-1.5 items-center justify-between gap-2 text-left"
+        className="ui-input flex min-w-0 py-1.5 items-center justify-between gap-2 text-start"
         onClick={() => setOpen(true)} onKeyDown={onKeyDown}>
         <span className={`truncate ${value ? 'text-default' : 'text-faint'}`}>{value ?? (readOnly ? '' : t('Empty'))}</span>
         {!readOnly && <Icon name="chevron-down" size="xs" className="shrink-0 text-faint" />}

@@ -6,6 +6,7 @@ package digest
 
 import (
 	"encoding/json"
+	"github.com/OpenTodoApp/opentodo/internal/kept"
 	"sort"
 	"strings"
 	"time"
@@ -181,8 +182,14 @@ func (in Input) mine(t Task) bool {
 }
 
 // Counted are the rows statistics see: live, not in a trashed project, not a
-// skipped habit occurrence, not a start guide sample, and the user's.
+// skipped habit occurrence, not a start guide sample, not a kept subtask (open
+// under a completed ancestor, keep-open-subtasks D5), and the user's.
 func (in Input) Counted() []Task {
+	rows := make([]kept.Task, 0, len(in.Tasks))
+	for _, t := range in.Tasks {
+		rows = append(rows, kept.Task{ID: t.ID, ParentID: t.ParentID, Completed: t.CompletedAt != nil && *t.CompletedAt != 0, Deleted: t.Deleted})
+	}
+	keptIDs := kept.IDs(rows)
 	trashed := map[string]bool{}
 	for _, p := range in.Projects {
 		if p.Deleted {
@@ -191,7 +198,7 @@ func (in Input) Counted() []Task {
 	}
 	var out []Task
 	for _, t := range in.Tasks {
-		if t.Deleted || (t.ProjectID != "" && trashed[t.ProjectID]) || t.Skipped || t.Sample || !in.mine(t) {
+		if t.Deleted || (t.ProjectID != "" && trashed[t.ProjectID]) || t.Skipped || t.Sample || keptIDs[t.ID] || !in.mine(t) {
 			continue
 		}
 		out = append(out, t)
@@ -339,13 +346,13 @@ func (in Input) WithoutNextAction() []Project {
 // TaskOf reads a materialized task row.
 func TaskOf(e opsync.Entity) Task {
 	var t Task
-	t.ID = str(e, "id")
-	t.Title = str(e, "title")
-	t.ProjectID = str(e, "project_id")
-	t.ParentID = str(e, "parent_id")
-	t.CreatedAt = int64(num(e, "created_at"))
+	t.ID = e.String("id")
+	t.Title = e.String("title")
+	t.ProjectID = e.String("project_id")
+	t.ParentID = e.String("parent_id")
+	t.CreatedAt = int64(e.Number("created_at"))
 	if v, ok := e["completed_at"]; ok && string(v) != "null" {
-		ms := int64(num(e, "completed_at"))
+		ms := int64(e.Number("completed_at"))
 		t.CompletedAt = &ms
 	}
 	t.Deleted = e.Deleted()
@@ -356,21 +363,21 @@ func TaskOf(e opsync.Entity) Task {
 		_ = json.Unmarshal(v, &due)
 	}
 	t.Due = due.Date
-	t.SeriesID = str(e, "series_id")
-	t.AssigneeID = str(e, "assignee_id")
-	t.CompletedBy = str(e, "completed_by")
+	t.SeriesID = e.String("series_id")
+	t.AssigneeID = e.String("assignee_id")
+	t.CompletedBy = e.String("completed_by")
 	if v, ok := e["skipped"]; ok {
 		_ = json.Unmarshal(v, &t.Skipped)
 	}
 	if v, ok := e["sample"]; ok {
 		_ = json.Unmarshal(v, &t.Sample)
 	}
-	t.Position = num(e, "position")
-	t.Start = str(e, "start")
+	t.Position = e.Number("position")
+	t.Start = e.String("start")
 	if v, ok := e["blocked_by"]; ok && string(v) != "null" {
 		_ = json.Unmarshal(v, &t.BlockedBy)
 	}
-	t.Priority = int(num(e, "priority"))
+	t.Priority = int(e.Number("priority"))
 	if t.Priority == 0 {
 		t.Priority = 4
 	}
@@ -383,25 +390,5 @@ func (p Project) InMaintenance() bool { return p.Status == "maintenance" }
 
 // ProjectOf reads a materialized project row.
 func ProjectOf(e opsync.Entity) Project {
-	p := Project{ID: str(e, "id"), Name: str(e, "name"), Deleted: e.Deleted(), Position: num(e, "position"), FlowMode: str(e, "flow_mode"), Status: str(e, "status")}
-	if v, ok := e["archived"]; ok {
-		_ = json.Unmarshal(v, &p.Archived)
-	}
-	return p
-}
-
-func str(e opsync.Entity, f string) string {
-	var s string
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &s)
-	}
-	return s
-}
-
-func num(e opsync.Entity, f string) float64 {
-	var n float64
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &n)
-	}
-	return n
+	return Project{ID: e.String("id"), Name: e.String("name"), Deleted: e.Deleted(), Position: e.Number("position"), FlowMode: e.String("flow_mode"), Status: e.String("status"), Archived: e.Bool("archived")}
 }

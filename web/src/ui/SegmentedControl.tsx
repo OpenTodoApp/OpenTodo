@@ -1,4 +1,4 @@
-// A segmented control (OpenSpec change series-exceptions, design D5): two or three
+// A segmented control (OpenSpec change series-exceptions, design D5): two to five
 // mutually exclusive options in one row, as a WAI-ARIA radio group with roving focus
 // (arrow keys, Home and End select). Each option is at least 24 px tall (WCAG 2.5.8)
 // and the row reaches 44 px on touch screens with `touch-target`. The options are
@@ -7,6 +7,7 @@
 // only when the row itself has no more room.
 import { useRef, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
+import { inlineKey } from '../lib/direction'
 
 export interface SegmentOption<T extends string> {
   id: T
@@ -39,8 +40,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   const none = !options.some((o) => o.id === value)
   const move = (e: KeyboardEvent) => {
     const i = options.findIndex((o) => o.id === value)
-    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % options.length
-      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + options.length) % options.length
+    const next = inlineKey(e) === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % options.length
+      : inlineKey(e) === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + options.length) % options.length
       : e.key === 'Home' ? 0 : e.key === 'End' ? options.length - 1 : -1
     if (next < 0) return
     e.preventDefault()

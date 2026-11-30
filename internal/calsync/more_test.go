@@ -220,7 +220,7 @@ func TestOAuthStateIsSingleUse(t *testing.T) {
 
 func TestConnectionLimit(t *testing.T) {
 	h := newHarness(t)
-	for i := 0; i < MaxConnections; i++ {
+	for range MaxConnections {
 		if _, err := h.w.Store.Create(h.ctx, &Connection{UserID: "bob", Provider: ProviderCalDAV, ServerURL: "https://x.example"}); err != nil {
 			t.Fatal(err)
 		}

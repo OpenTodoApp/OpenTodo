@@ -8,7 +8,7 @@ import { addDaysISO, currentDayStart, localDueOf, logicalDay } from './dates'
 import { db, type AssistantUndo } from './db'
 import { msg, t, translatedMap } from './i18n'
 import type { MethodInput } from './method/rules'
-import type { Change } from './ops'
+import { keepsSubtasksNow, type Change } from './ops'
 import { carryOverOf, FOCUS_MAX, REVIEW_ID, storedFocus, TOMORROW_NOTE_MAX, type CarryOverItem, type CarryOverRecord, type FocusBefore } from './review'
 import { canEditTasks, membershipMap, roleOf } from './sharing'
 import { compute, countedTasks, sharedIds } from './stats'
@@ -48,7 +48,7 @@ export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'f
   const memberships = input.memberships as Map<string, Membership>
   const archived = new Set(input.projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id))
   const live = input.tasks.filter((x) => !x.deleted_at && !x.skipped && !(x.project_id && archived.has(x.project_id)))
-  const unfinished = todayList(live, today).map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
+  const unfinished = todayList(live, today, input.me).map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
   const statsInput = { tasks: input.tasks, projects: input.projects, shared: sharedIds([...memberships.values()]), me: input.me, today }
   const stats = compute(statsInput, { start: today, end: today }, weekStart)
   const done = stats.perDay.find((d) => d.date === today)?.count ?? 0
@@ -74,14 +74,14 @@ export type CarryDecision = { kind: 'tomorrow' } | { kind: 'day'; date: string }
  */
 export function planCarryOver(
   decisions: ReadonlyMap<string, CarryDecision>, tasks: readonly CarryTask[], today: string, all: Task[] = tasks.map((x) => x.task), now = Date.now(),
-  memberships?: Map<string, Membership>,
+  memberships?: Map<string, Membership>, keep = false,
 ): Change[] {
   const out: Change[] = []
   for (const { task, editable } of tasks) {
     const d = decisions.get(task.id) ?? { kind: 'tomorrow' }
     if (!editable || d.kind === 'keep') continue
     if (d.kind === 'done') {
-      out.push(...planComplete([task], all, now, today, memberships))
+      out.push(...planComplete([task], all, now, today, memberships, keep))
       continue
     }
     if (d.kind === 'someday') {
@@ -116,13 +116,13 @@ export function carriedOf(decisions: ReadonlyMap<string, CarryDecision>, tasks: 
 /**
  * Tomorrow's tasks as the last step offers them (weekly-review "Tomorrow's first
  * thing"): due on the day after `day` once tonight's decisions are applied, in the
- * order Today will list them that day.
+ * order Today will list them that day, without tasks assigned to someone other than `me`.
  */
-export function tomorrowsTasks(decisions: ReadonlyMap<string, CarryDecision>, tasks: readonly CarryTask[], day: string, all: readonly Task[]): Task[] {
+export function tomorrowsTasks(decisions: ReadonlyMap<string, CarryDecision>, tasks: readonly CarryTask[], day: string, all: readonly Task[], me?: string | null): Task[] {
   const next = addDaysISO(day, 1)
   const patched = new Map(planCarryOver(decisions, tasks, day, [...all]).map((c) => [c.entityId, c.patch]))
   const after = all.filter((x) => !x.deleted_at && !x.skipped).map((x) => (patched.has(x.id) ? { ...x, ...patched.get(x.id) } as Task : x))
-  return todayList(after, next).filter((x) => x.due && localDueOf(x.due).date === next)
+  return todayList(after, next, me).filter((x) => x.due && localDueOf(x.due).date === next)
 }
 
 /**
@@ -174,7 +174,7 @@ export function closeLabel(carried: Carried): string {
 export async function closeTheDay(input: CloseInput): Promise<CloseResult> {
   const { decisions, tasks, day, first } = input
   const now = input.now ?? Date.now()
-  const changes = planCarryOver(decisions, tasks, day, input.all, now, await membershipMap())
+  const changes = planCarryOver(decisions, tasks, day, input.all, now, await membershipMap(), await keepsSubtasksNow())
   const carried = carriedOf(decisions, tasks)
   // A decision that wrote nothing (a task already as it would be) counts as kept.
   for (const x of tasks) {

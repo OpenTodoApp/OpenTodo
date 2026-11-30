@@ -24,9 +24,9 @@ func TestOwnExportRestoresUserPrefs(t *testing.T) {
 	if err != nil || row == nil {
 		t.Fatalf("user_prefs: %v %v", row, err)
 	}
-	if str(row, "date_format") != "iso" || str(row, "time_format") != "24h" || str(row, "week_start") != "sun" || str(row, "day_start") != "04:00" ||
-		str(row, "theme_mode") != "dark" || str(row, "theme_accent") != "custom" || str(row, "theme_accent_custom") != "#1f6feb" || str(row, "language") != "de" ||
-		str(row, "theme_light") != "builtin:solarized-light" || str(row, "theme_dark") != "builtin:nord" {
+	if row.String("date_format") != "iso" || row.String("time_format") != "24h" || row.String("week_start") != "sun" || row.String("day_start") != "04:00" ||
+		row.String("theme_mode") != "dark" || row.String("theme_accent") != "custom" || row.String("theme_accent_custom") != "#1f6feb" || row.String("language") != "de" ||
+		row.String("theme_light") != "builtin:solarized-light" || row.String("theme_dark") != "builtin:nord" {
 		t.Fatalf("restored prefs = %v", row)
 	}
 
@@ -83,11 +83,11 @@ func TestOwnExportRestoresOpenLoopsFields(t *testing.T) {
 		t.Fatalf("job = %+v", job)
 	}
 	ctx := context.Background()
-	if row, _ := h.sync.Get(ctx, h.uid, "user_prefs", "me"); str(row, "method_mode") != "companion" {
+	if row, _ := h.sync.Get(ctx, h.uid, "user_prefs", "me"); row.String("method_mode") != "companion" {
 		t.Fatalf("prefs = %v", row)
 	}
 	row, _ := h.sync.Get(ctx, h.uid, "review", "me")
-	if string(row["daily_at"]) != "1760700000000" || string(row["monthly_at"]) != "1760000000000" || str(row, "focus_date") != "2026-10-17" || str(row, "focus") != "a,b" {
+	if string(row["daily_at"]) != "1760700000000" || string(row["monthly_at"]) != "1760000000000" || row.String("focus_date") != "2026-10-17" || row.String("focus") != "a,b" {
 		t.Fatalf("review = %v", row)
 	}
 	if row, _ := h.sync.Get(ctx, h.uid, "project_prefs", "p1"); string(row["reviewed_at"]) != "1760500000000" {
@@ -123,7 +123,7 @@ func TestOwnExportRestoresFocusPrefs(t *testing.T) {
 	if err != nil || row == nil {
 		t.Fatalf("user_prefs: %v %v", row, err)
 	}
-	if str(row, "focus_mode") != "countdown" || str(row, "focus_auto_start") != "breaks" || str(row, "focus_sound") != "on" {
+	if row.String("focus_mode") != "countdown" || row.String("focus_auto_start") != "breaks" || row.String("focus_sound") != "on" {
 		t.Fatalf("restored focus strings = %v", row)
 	}
 	for field, want := range map[string]string{"focus_work_minutes": "50", "focus_short_break_minutes": "10", "focus_long_break_minutes": "20", "focus_long_break_every": "3", "focus_break_after_minutes": "120"} {
@@ -152,7 +152,7 @@ func TestOwnExportRestoresPriorityNames(t *testing.T) {
 		t.Fatalf("user_prefs: %v %v", row, err)
 	}
 	for field, want := range map[string]string{"priority_name_1": "Must", "priority_name_2": "Should", "priority_name_3": "", "priority_name_4": "Whenever"} {
-		if got := str(row, field); got != want {
+		if got := row.String(field); got != want {
 			t.Fatalf("%s = %q, want %q", field, got, want)
 		}
 	}
@@ -160,22 +160,26 @@ func TestOwnExportRestoresPriorityNames(t *testing.T) {
 
 // TestOwnExportLeavesAppLinkSchemes (app-links D1): the list of apps a person's
 // links may open is chosen on the account by the person who clicks, never
-// restored by an import; the other preferences of the row still come back.
+// restored by an import, nor is a Focus session from the past (sync-focus-sessions
+// D6); the other preferences of the row still come back.
 func TestOwnExportLeavesAppLinkSchemes(t *testing.T) {
 	h := newHarness(t)
 	export := `{"format":"opentodo-export","version":1,
   "projects":[],"tasks":[],"labels":[],"sections":[],"reminders":[],"views":[],"comments":[],
-  "user_prefs":[{"id":"me","date_format":"iso","app_link_schemes":"[\"ms-word\",\"shortcuts\"]"}],
+  "user_prefs":[{"id":"me","date_format":"iso","app_link_schemes":"[\"ms-word\",\"shortcuts\"]","focus_run":"{\"v\":1}"}],
   "encryption":null}`
 	job := h.run(export, Options{})
 	if job.Status != StatusDone {
 		t.Fatalf("job = %+v", job)
 	}
 	row, err := h.sync.Get(context.Background(), h.uid, "user_prefs", "me")
-	if err != nil || row == nil || str(row, "date_format") != "iso" {
+	if err != nil || row == nil || row.String("date_format") != "iso" {
 		t.Fatalf("user_prefs: %v %v", row, err)
 	}
 	if v, ok := row["app_link_schemes"]; ok && string(v) != `""` && string(v) != "null" {
 		t.Fatalf("app_link_schemes imported: %s", v)
+	}
+	if v, ok := row["focus_run"]; ok && string(v) != `""` && string(v) != "null" {
+		t.Fatalf("focus_run imported: %s", v)
 	}
 }

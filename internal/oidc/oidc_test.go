@@ -45,7 +45,7 @@ func TestVerifyIDTokenVectors(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.Subject != "abc" || c.Email != "a@example.com" || !bool(c.EmailVerified) {
+			if c.Subject != "abc" || c.Email != "a@example.com" || !c.EmailVerified.Value || !c.EmailVerified.Present {
 				t.Fatalf("claims = %+v", c)
 			}
 		})
@@ -239,7 +239,7 @@ func TestJWKSRefreshOnUnknownKid(t *testing.T) {
 	// Unknown kid: one refresh, then rate limited.
 	bad := p.SignWith(map[string]any{"alg": "RS256", "kid": "rotated"}, baseClaims(p, now))
 	clock = clock.Add(time.Minute)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if _, err := prov.Verify(ctx, bad, p.ClientID, "n-1", now); err == nil {
 			t.Fatal("unknown kid accepted")
 		}
@@ -264,8 +264,6 @@ func newService(t *testing.T, env oidc.Env, p *oidctest.Provider) (*oidc.Service
 	return oidc.New(settings.New(db), dir, o), dir
 }
 
-func ptr[T any](v T) *T { return &v }
-
 func TestSettingsEnvOverride(t *testing.T) {
 	p := oidctest.New(t)
 	ctx := context.Background()
@@ -276,7 +274,7 @@ func TestSettingsEnvOverride(t *testing.T) {
 	if err != nil || c.Enabled() || c.Scopes != oidc.DefaultScopes || c.ManagedBy["issuer"] != "settings" {
 		t.Fatalf("default config = %+v %v", c, err)
 	}
-	changes, err := svc.Save(ctx, oidc.Update{Issuer: ptr(p.Issuer()), ClientID: ptr("opentodo"), ClientSecret: ptr("top-secret-9876"), DisplayName: ptr("Home SSO")})
+	changes, err := svc.Save(ctx, oidc.Update{Issuer: new(p.Issuer()), ClientID: new("opentodo"), ClientSecret: new("top-secret-9876"), DisplayName: new("Home SSO")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -301,38 +299,38 @@ func TestSettingsEnvOverride(t *testing.T) {
 		t.Fatalf("secrets file = %v %v", sec, err)
 	}
 	// An issuer whose discovery fails is refused and the previous one stays.
-	if _, err := svc.Save(ctx, oidc.Update{Issuer: ptr(p.Issuer() + "/nope")}); err == nil {
+	if _, err := svc.Save(ctx, oidc.Update{Issuer: new(p.Issuer() + "/nope")}); err == nil {
 		t.Fatal("unreachable issuer saved")
 	}
-	if _, err := svc.Save(ctx, oidc.Update{Issuer: ptr("http://plain.example.com")}); err == nil {
+	if _, err := svc.Save(ctx, oidc.Update{Issuer: new("http://plain.example.com")}); err == nil {
 		t.Fatal("http issuer saved")
 	}
 	if c, _ := svc.Config(ctx); c.Issuer != p.Issuer() {
 		t.Fatalf("issuer after failed save = %q", c.Issuer)
 	}
 	// SSO-only needs an enabled provider.
-	if _, err := svc.Save(ctx, oidc.Update{SSOOnly: ptr(true)}); err != nil || !svc.SSOOnly(ctx) {
+	if _, err := svc.Save(ctx, oidc.Update{SSOOnly: new(true)}); err != nil || !svc.SSOOnly(ctx) {
 		t.Fatalf("sso only = %v %v", svc.SSOOnly(ctx), err)
 	}
-	if _, err := svc.Save(ctx, oidc.Update{Issuer: ptr("")}); err != nil || svc.SSOOnly(ctx) {
+	if _, err := svc.Save(ctx, oidc.Update{Issuer: new("")}); err != nil || svc.SSOOnly(ctx) {
 		t.Fatalf("sso only without provider = %v %v", svc.SSOOnly(ctx), err)
 	}
 
 	// Environment overrides win, are reported, and lock the field.
-	svc, _ = newService(t, oidc.Env{Issuer: p.Issuer(), ClientID: "opentodo", ClientSecret: "env-secret", SSOOnly: ptr(false)}, p)
+	svc, _ = newService(t, oidc.Env{Issuer: p.Issuer(), ClientID: "opentodo", ClientSecret: "env-secret", SSOOnly: new(false)}, p)
 	c, err = svc.Config(ctx)
 	if err != nil || !c.Enabled() || c.ClientSecret != "env-secret" || c.ManagedBy["issuer"] != "env" || c.ManagedBy["clientSecret"] != "env" || c.ManagedBy["ssoOnly"] != "env" || c.ManagedBy["displayName"] != "settings" {
 		t.Fatalf("env config = %+v %v", c, err)
 	}
 	var cfgErr *oidc.ErrInvalidConfig
-	if _, err := svc.Save(ctx, oidc.Update{Issuer: ptr("https://other.example.com")}); !errors.As(err, &cfgErr) {
+	if _, err := svc.Save(ctx, oidc.Update{Issuer: new("https://other.example.com")}); !errors.As(err, &cfgErr) {
 		t.Fatalf("changing an env issuer: %v", err)
 	}
-	if _, err := svc.Save(ctx, oidc.Update{SSOOnly: ptr(true)}); !errors.As(err, &cfgErr) {
+	if _, err := svc.Save(ctx, oidc.Update{SSOOnly: new(true)}); !errors.As(err, &cfgErr) {
 		t.Fatalf("changing env sso-only: %v", err)
 	}
 	// Sending the same value back, and changing an unlocked field, is fine.
-	if _, err := svc.Save(ctx, oidc.Update{Issuer: ptr(p.Issuer()), DisplayName: ptr("Office")}); err != nil {
+	if _, err := svc.Save(ctx, oidc.Update{Issuer: new(p.Issuer()), DisplayName: new("Office")}); err != nil {
 		t.Fatal(err)
 	}
 	if c, _ := svc.Config(ctx); c.DisplayName != "Office" {
@@ -377,5 +375,41 @@ func TestExchangeChecksPKCEAndClientAuth(t *testing.T) {
 	}
 	if q := p.LastAuthorize; q.Get("code_challenge_method") != "S256" || q.Get("nonce") != "n-1" || q.Get("scope") != oidc.DefaultScopes {
 		t.Fatalf("authorize query = %v", q)
+	}
+}
+
+// TestEmailVerifiedPresence (sso-missing-email-verified): a token without an
+// email_verified claim (Synology SSO Server) is told apart from one that says
+// false, and null counts as missing.
+func TestEmailVerifiedPresence(t *testing.T) {
+	p := oidctest.New(t)
+	now := time.Now()
+	for _, tc := range []struct {
+		name              string
+		value             any
+		omit              bool
+		present, verified bool
+	}{
+		{name: "missing", omit: true},
+		{name: "null", value: nil},
+		{name: "false", value: false, present: true},
+		{name: "string false", value: "false", present: true},
+		{name: "true", value: true, present: true, verified: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cl := baseClaims(p, now)
+			if tc.omit {
+				delete(cl, "email_verified")
+			} else {
+				cl["email_verified"] = tc.value
+			}
+			c, err := oidc.VerifyIDToken(p.Sign(cl, "RS256"), lookup(p), opts(p, now))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c.EmailVerified.Present != tc.present || c.EmailVerified.Value != tc.verified {
+				t.Fatalf("email_verified = %+v, want present=%v verified=%v", c.EmailVerified, tc.present, tc.verified)
+			}
+		})
 	}
 }

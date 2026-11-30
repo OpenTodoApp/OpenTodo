@@ -2,7 +2,7 @@
 // device answer AI connectors (OpenSpec change mcp-device-relay). The trust
 // model is stated in plain words next to the switch (security review).
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { Badge, Icon, Notice, SettingRow, Switch, Tooltip, StatusIndicator } from '../ui'
+import { Badge, Notice, SettingRow, Switch, StatusIndicator } from '../ui'
 import { api } from '../lib/api'
 import { formatInstant } from '../lib/dates'
 import { useEncryption } from '../lib/e2ee'
@@ -10,6 +10,7 @@ import { formatNumber, t } from '../lib/i18n'
 import { DAY_CAP, HOUR_CAP, onRelayChange, optIn, optOut, relaySnapshot, setConfirmReads, setConfirmWrites, type RecentCall, type RelayDevice } from '../lib/relay'
 import { rowCopy } from '../lib/settingsCopy'
 import { messageOf } from '../lib/errorText'
+import { useAction } from '../lib/useAction'
 
 export interface RelayViewProps {
   unlocked: boolean
@@ -92,49 +93,18 @@ export function RelayView(p: RelayViewProps) {
   )
 }
 
-/**
- * The footer mark while this device answers an AI connector (design D10: no
- * new row), or runs one of the account's routines (routines-ai-step D7).
- */
-export function RelayIndicatorView({ busy, running = null, answering = null }: { busy: boolean; running?: string | null; answering?: { tool: string; token?: string } | null }) {
-  if (!busy && running === null) return null
-  // The call being answered, as the server named it (relay-request-transparency D3).
-  const answeringLabel = answering
-    ? (answering.token ? t('Answering {token}: {tool}', { token: answering.token, tool: answering.tool }) : t('Answering an AI connector: {tool}', { tool: answering.tool }))
-    : t('Answering an AI connector')
-  const label = running !== null ? t('Running {name}…', { name: running || t('Untitled routine') }) : answeringLabel
-  return (
-    <Tooltip label={label} side="top">
-      <span role="status" tabIndex={0} className="inline-flex size-8 items-center justify-center rounded-control text-accent" data-relay-indicator>
-        <Icon name={running !== null ? 'zap' : 'key-round'} size="sm" />
-        <span className="sr-only">{label}</span>
-      </span>
-    </Tooltip>
-  )
-}
-
-export function RelayIndicator() {
-  const { busy, running, answering } = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
-  return <RelayIndicatorView busy={busy} running={running?.name ?? null} answering={answering} />
-}
-
 /** The relay settings of this device, for an encrypted account. */
 export function RelaySettings() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, setDevices] = useState<RelayDevice[]>([])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, run } = useAction({ describe: messageOf })
   const refresh = useCallback(() => {
     // Devices that only run routines (routines-ai-step) are listed under Encryption.
     void api.relayDevices().then((r) => setDevices(r.devices.filter((d) => d.mcp !== false)), () => undefined)
   }, [])
   useEffect(refresh, [refresh, relay.optedIn])
-  const onToggle = (on: boolean) => {
-    setBusy(true)
-    setError(null)
-    void (on ? optIn() : optOut()).then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const onToggle = (on: boolean) => void run(() => (on ? optIn() : optOut()).then(refresh))
   return (
     <RelayView unlocked={enc.unlocked} optedIn={relay.optedIn} connected={relay.connected} confirmWrites={relay.confirmWrites} confirmReads={relay.confirmReads}
       devices={devices} recent={relay.recent} busy={busy} error={error} onToggle={onToggle} onConfirmWrites={(on) => void setConfirmWrites(on)}

@@ -3,8 +3,8 @@
 // local rows by lib/dashboard.ts. It sends nothing and writes nothing, so it works
 // offline and every synced device shows the same numbers, except "keeps slipping",
 // which reads this device's own activity record and says so (design D5).
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, useMediaQuery, useNarrow } from '../../ui'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
 import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
 import { currentDayStart, formatDate, monthName, weekdayName } from '../../lib/dates'
 import { useMe } from '../../lib/sharing'
@@ -33,13 +33,18 @@ function writePeriod(p: DashboardPeriod): void {
 }
 
 /**
+ * The column the five periods need side by side, each label whole: French, the longest
+ * locale, fits from 51 rem with the page's padding, at any text size (the limit scales with rem).
+ */
+const PERIOD_ROW_REM = 51
+
+/**
  * The period chooser: a radio group with roving focus; the arrow keys change the period.
  * Below 768 px it is one button with the period's name that opens the five as a menu
  * (phone-stats-period), as the calendar's views are, so it shares its row with the page's menu.
- * `narrow`: the same button in a column narrower than 40 rem (tablet-header-room).
+ * `narrow`: the same button in a column narrower than `PERIOD_ROW_REM` (tablet-header-room).
  */
 export function PeriodChooser({ value, onChange, narrow = false }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void; narrow?: boolean }) {
-  const refs = useRef<Partial<Record<DashboardPeriod, HTMLButtonElement | null>>>({})
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   if (!desktop || narrow) {
     return (
@@ -49,30 +54,9 @@ export function PeriodChooser({ value, onChange, narrow = false }: { value: Dash
       </Menu>
     )
   }
-  const move = (e: KeyboardEvent) => {
-    const i = PERIOD_KINDS.indexOf(value)
-    const n = PERIOD_KINDS.length
-    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % n
-      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + n) % n
-      : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
-    if (next < 0) return
-    e.preventDefault()
-    onChange(PERIOD_KINDS[next])
-    refs.current[PERIOD_KINDS[next]]?.focus()
-  }
   return (
-    <div role="radiogroup" aria-label={t('Period')} onKeyDown={move} className="inline-flex flex-wrap gap-1 rounded-control border border-default bg-sunken p-1" data-period-chooser>
-      {PERIOD_KINDS.map((p) => {
-        const on = p === value
-        return (
-          <button key={p} ref={(el) => { refs.current[p] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
-            onClick={() => onChange(p)}
-            className={`rounded-chip px-3 py-1 text-meta font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'bg-surface text-default shadow-1' : 'text-muted hover:text-default'}`}>
-            {PERIOD_LABELS[p]}
-          </button>
-        )
-      })}
-    </div>
+    <SegmentedControl label={t('Period')} value={value} onChange={onChange} data-period-chooser=""
+      options={PERIOD_KINDS.map((p) => ({ id: p, label: PERIOD_LABELS[p] }))} />
   )
 }
 
@@ -295,7 +279,7 @@ function KeepsSlipping({ slipping, projectOf }: { slipping: readonly Slip[]; pro
       <ul className="divide-y divide-(--ot-border)">
         {slipping.map(({ task, moves }) => (
           <li key={task.id}>
-            <button type="button" className="flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-control px-1 py-2 text-left text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
+            <button type="button" className="flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-control px-1 py-2 text-start text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
               onClick={() => setPanelTaskId(task.id)} data-slipping={task.id}>
               <span className="min-w-0 truncate text-default">{task.title}</span>
               <span className="text-meta text-muted">{t('{project} · moved {n, plural, one {# time} other {# times}}', { project: projectOf(task), n: moves })}</span>
@@ -330,20 +314,20 @@ export function StatsView() {
   // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard").
   useEffect(() => { title.current?.focus() }, [])
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const [room, narrow] = useNarrow<HTMLDivElement>()
+  const [room, narrow] = useNarrow<HTMLDivElement>(undefined, PERIOD_ROW_REM)
   const inRow = desktop && narrow
   const chooser = <PeriodChooser value={period} narrow={narrow} onChange={(p) => { setPeriod(p); writePeriod(p) }} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
     <PageBody ref={room} width="full" className="max-w-5xl" data-stats-page>
-      {/* A header's own row narrower than 40 rem holds the period button and the menu beside the title: one row (tablet-header-room). */}
+      {/* A header's own row narrower than PERIOD_ROW_REM holds the period button and the menu beside the title: one row (tablet-header-room). */}
       <PageHeader title={t('Statistics')} icon="chart-column" titleRef={title} titleTabIndex={-1}
         actions={inRow ? chooser : undefined} overflow={inRow ? exportItem : undefined}>
         {!inRow && (
           <div className="flex flex-wrap items-center gap-2 max-md:w-full" data-stats-header-row>
             {chooser}
             {/* After the period chooser, which stays the first stop (statistics "Statistics screen"). */}
-            <span className="ml-auto">
+            <span className="ms-auto">
               <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1" width="sm:w-64" align="end">
                 {exportItem}
               </Menu>

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/main.tsx!",
     "src/page/main.tsx!",
@@ -20,21 +20,16 @@
     "src/**/*.testkit.tsx",
     "src/ui/test-utils.tsx",
     "src/app/stories/**",
+    "src/phone/stories/**",
     "src/ui/foundations/tokens.tsx",
     "src/ui/tokens/{contrast,css,notYetMigrated,resolve,styleLint}.ts",
     "src/lib/theme/catalogue/**",
     "src/lib/theme/{generate,sweep}.ts",
     "src/lib/voice/fakeRecognition.ts"
   ],
+  "ignoreBinaries": ["knip"],
   "ignoreIssues": {
-    "src/app/LocationReminderEditor.tsx": ["duplicates"],
-    "src/app/calendar/SpanBand.tsx": ["duplicates"],
-    "src/app/habits/HabitPage.tsx": ["duplicates"],
-    "src/app/notes/NotesPage.tsx": ["duplicates"],
-    "src/app/notes/NotesSidebar.tsx": ["duplicates"],
-    "src/app/task-detail/HistoryTab.tsx": ["duplicates"],
-    "src/app/views/DisplayOptionsBody.tsx": ["duplicates"],
-    "src/page/NotePageScreen.tsx": ["duplicates"]
+    "src/lib/testdata/*-1.0{.ts,/**}": ["exports", "types"]
   },
   "ignoreExportsUsedInFile": true
 }

@@ -32,6 +32,8 @@
 //     button keeps empty room for it (phone-fab-scroll-room, GitHub issue 1382),
 //   - on the settings pages that ask for it, two controls overlap or a control touches a
 //     row divider (themes-layout-template),
+//   - on a task's page, the conversation's tab bar paints over the open comment composer
+//     pinned to the bottom (GitHub issue 1939),
 //   - any screen or overlay has a serious or critical axe-core issue (colour contrast,
 //     names, labels, roles), in light and dark (release 0.2.0; first added for the
 //     Help view by user-documentation),
@@ -53,6 +55,8 @@
 // LAYOUT_DATE (default 2026-11-01: the browsers' clock and the seeded dates),
 // SHARD (i/n: only every n-th engine × width × theme combination, from the i-th, so
 // n jobs side by side check them all; CI's pull request legs).
+// Below 768 px the app shows the phone screens (phone-ui-only), and a run fails when a
+// screen of the app has neither the phone header nor a phone screen.
 //
 // The browsers' clock is fixed at 09:00 UTC on LAYOUT_DATE and the account is seeded
 // around that day, so the check sees the same calendars whatever day it runs: which
@@ -80,6 +84,8 @@ const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3)
 const SHOTS_ALL = process.env.SHOTS === 'all'
 const LANG = process.env.OPENTODO_LANG ?? ''
+/** Screens outside the app's shell (Display mode, the share target, an invitation): no page header to draw. */
+const PHONE_UI_OUTSIDE = /^(display-|share-|project-invite)/
 const LAYOUT_DATE = process.env.LAYOUT_DATE ?? '2026-11-01'
 const [SHARD_AT, SHARD_OF] = (process.env.SHARD || '1/1').split('/').map(Number)
 if (!(SHARD_OF >= 1 && SHARD_AT >= 1 && SHARD_AT <= SHARD_OF)) throw new Error(`SHARD must be i/n with 1 <= i <= n, not ${process.env.SHARD}`)
@@ -138,18 +144,27 @@ function overlayGeometry(el) {
 const ENGINE_DB_LOST = /Connection to Indexed Database server lost|unknown transient reason|the session was signed out/i
 
 // A combination that stops making progress (WebKit's web process can stall inside an
-// evaluate or a close under load, which no Playwright timeout covers) is stopped after
-// COMBO_TIMEOUT_MS and reported with the step it was on, instead of holding the job
-// until CI cancels it with no report. WebKit gets one more run, as above.
+// evaluate or a close under load, which no Playwright timeout covers) is stopped once
+// one step has lasted COMBO_TIMEOUT_MS and reported with that step, instead of holding
+// the job until CI cancels it with no report. The time is per step, not for the whole
+// combination: a slow runner that is still moving from screen to screen is not a stall.
+// WebKit gets one more run, as above.
 const COMBO_TIMEOUT_MS = Number(process.env.COMBO_TIMEOUT_MS ?? 8 * 60 * 1000)
 
 async function runCombo(engine, width, theme, ids, attempt = 1) {
   const mine = []
   const run = { browser: null, step: 'launching the browser', crashed: null }
   let timer
-  const stalled = new Promise((resolve) => { timer = setTimeout(() => resolve('stalled'), COMBO_TIMEOUT_MS) })
+  const stalled = new Promise((resolve) => {
+    let step = run.step
+    let since = Date.now()
+    timer = setInterval(() => {
+      if (run.step !== step) { step = run.step; since = Date.now() }
+      else if (Date.now() - since >= COMBO_TIMEOUT_MS) resolve('stalled')
+    }, 1000)
+  })
   const outcome = await Promise.race([runComboOnce(engine, width, theme, ids, mine, run), stalled])
-  clearTimeout(timer)
+  clearInterval(timer)
   // A page whose web process crashed (Playwright's Linux WebKit is built with libstdc++
   // assertions) answers nothing again, and a goto on it never returns: the browser is
   // closed at the crash and the step is reported, instead of a stall. WebKit gets one
@@ -167,10 +182,10 @@ async function runCombo(engine, width, theme, ids, attempt = 1) {
     const tag = `${engine} ${width}px ${theme}`
     run.browser?.close().catch(() => {})
     if (engine === 'webkit' && attempt === 1) {
-      log(`  ${tag}: stalled at ${run.step} for ${COMBO_TIMEOUT_MS / 60000} min; running this combination again`)
+      log(`  ${tag}: no progress at ${run.step} for ${COMBO_TIMEOUT_MS / 60000} min; running this combination again`)
       return runCombo(engine, width, theme, ids, 2)
     }
-    failures.push(`[${tag}] stalled for ${COMBO_TIMEOUT_MS / 60000} min at ${run.step}`)
+    failures.push(`[${tag}] no progress for ${COMBO_TIMEOUT_MS / 60000} min at ${run.step}`)
     return
   }
   if (outcome && attempt === 1) {
@@ -213,8 +228,11 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
     page.on('dialog', (d) => d.dismiss())
     page.on('crash', () => { run.crashed ??= run.step; browser.close().catch(() => {}) })
     const pageErrors = []
-    // WebKit reports fetches cut off by a navigation as errors; those are not app bugs.
-    page.on('pageerror', (e) => { if (!/access control checks|Load failed|The network connection was lost|cancelled/i.test(e.message)) pageErrors.push(e.message) })
+    // WebKit reports fetches cut off by a navigation as errors; those are not app bugs. A lazy chunk whose
+    // import the next navigation cut off is one of them ("Importing a module script failed"): seen three times
+    // in the 768 px leg on unrelated commits, each on a rerun that then passed. A chunk that is really
+    // missing still fails the check: its screen shows the load error instead of its content.
+    page.on('pageerror', (e) => { if (!/access control checks|Load failed|The network connection was lost|cancelled|Importing a module script failed/i.test(e.message)) pageErrors.push(e.message) })
     await page.goto(base + '/inbox')
     await page.locator('[data-task-id]').first().waitFor({ timeout: 30000 })
     // The touch probes (mobile-native-feel): each on a page of its own, opened on the
@@ -256,6 +274,13 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
           await p.waitForTimeout(300)
         }
         await p.waitForTimeout(250)
+        // Below 768 px a screen of the app must be showing the phone UI: a run that quietly
+        // checked another layout would pass and prove nothing (phone-ui-trial).
+        // Waited for, not looked up once: a screen loaded on demand (the calendar) mounts after its `ready` has held.
+        if (width < 768 && !s.anon && !PHONE_UI_OUTSIDE.test(s.name)) {
+          await p.locator('[data-phone-screen], [data-phone-header]').first().waitFor({ state: 'attached', timeout: 20000 })
+            .catch(() => { throw new Error('below 768 px the screen has neither a phone screen nor the phone header') })
+        }
       }
       try {
         await visit()
@@ -299,7 +324,7 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       }
       await shot(p, s.name)
       // In another language only the overlays opened by data attributes (the start guide).
-      for (const o of (s.overlays ?? []).filter((n) => !OTHER_LANG || ANY_LANG_OVERLAYS.has(n))) {
+      for (const o of (s.overlays ?? []).filter((n) => (!OTHER_LANG || ANY_LANG_OVERLAYS.has(n)))) {
         run.step = `screen ${s.name} › ${o}`
         const checkOne = async () => {
           await visit()
@@ -348,6 +373,11 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
     if (engine === 'chromium' && (width === 390 || width === 768) && !ONLY && !OTHER_LANG) {
       run.step = 'swipe back'
       for (const m of await swipeBack(page, base, width)) await fail(page, 'swipe-back', null, m)
+    }
+    // GitHub issue 1939: the open composer, pinned over the thread, covers the tab bar scrolling under it (Chromium, a phone).
+    if (engine === 'chromium' && width === 390 && !ONLY && !OTHER_LANG) {
+      run.step = 'pinned composer'
+      for (const m of await pinnedComposer(page, base)) await fail(page, 'pinned-composer', null, m)
     }
     for (const e of pageErrors) failures.push(`page error [${tag}]: ${e}`)
   } catch (e) {
@@ -455,6 +485,41 @@ async function tabletResize(p, base) {
     problems.push(`could not be checked: ${err.message.split('\n')[0]}`)
   } finally {
     await p.setViewportSize(start)
+  }
+  return problems
+}
+
+// GitHub issue 1939: on a task's page with the comment composer open, the page scrolled
+// back until the conversation's tab bar is under the pinned composer shows the composer
+// there, not the tab bar painted over it. Returns the problems.
+async function pinnedComposer(p, base) {
+  const problems = []
+  try {
+    await openScreen(p, base + '/inbox')
+    const row = p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first()
+    await row.waitFor()
+    await row.locator('[data-row-open]').press('Enter')
+    await p.locator('[data-task-page]').first().waitFor({ timeout: 10000 })
+    await p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first().click()
+    await p.waitForTimeout(300)
+    const s = await p.evaluate(() => {
+      const scroller = document.getElementById('content')
+      const bar = document.querySelector('[data-conversation] [role=tablist]')?.parentElement
+      const footer = document.querySelector('[data-panel-footer]')
+      if (!scroller || !bar || !footer) return { missing: true }
+      // Scroll back until the bar's place in the flow is just inside the composer's top.
+      scroller.scrollTop -= footer.getBoundingClientRect().top + 8 - bar.getBoundingClientRect().top
+      const b = bar.getBoundingClientRect()
+      const f = footer.getBoundingClientRect()
+      if (b.bottom <= f.top || b.top >= f.bottom) return { apart: true }
+      const y = Math.max(b.top, f.top) + 2
+      return { covered: !!document.elementFromPoint(b.left + 24, y)?.closest('[data-panel-footer]') }
+    })
+    if (s.missing) problems.push('the tab bar or the pinned composer was not found')
+    else if (s.apart) problems.push('the tab bar could not be scrolled under the pinned composer')
+    else if (s.covered === false) problems.push('the conversation\'s tab bar paints over the open composer pinned to the bottom')
+  } catch (err) {
+    problems.push(`could not be checked: ${err.message.split('\n')[0]}`)
   }
   return problems
 }

@@ -16,9 +16,10 @@ order: 4
 | Target | What it checks |
 | --- | --- |
 | `make lint` | `go vet` and the web type check |
-| `make web-lint` | ESLint: Rules of Hooks, effect dependencies, functions over 250 lines, no fixed waits in tests; then knip (`npm run knip`, config `web/knip.json`): no unused files, dependencies or duplicate exports, and no more unused exports than the count in `web/scripts/knip.mjs` |
-| `make staticcheck` | Go static analysis, after `make deadcode` |
+| `make web-lint` | ESLint: Rules of Hooks, effect dependencies, functions over 250 lines, no fixed waits in tests; then knip (`npm run knip`, config `web/knip.json`) in production and default mode: no unused files, exports, types or dependencies and no duplicate exports; an export only tests or stories read carries `/** @internal */` |
+| `make staticcheck` | Go static analysis, after `make deadcode` and `make modernize` |
 | `make deadcode` | no Go function unreachable from the commands and tests (`deadcode -test`) |
+| `make modernize` | no finding from Go's `modernize` analyzer; the same command with `-fix` applies them |
 | `make test` | `go test ./...`, the web tests (vitest), the extension and the Obsidian plugin |
 | `make fmt-check` | `gofmt` |
 | `make ui-lint` | design-system rules: tokens, `<Icon>`, no untranslated English in JSX |
@@ -55,7 +56,7 @@ Changing the public surface (a route, a field, an error code, an MCP tool, an `o
 
 ## Screens
 
-- `make layout-check`: every screen and overlay in a browser, including axe-core accessibility. A new screen or overlay is added to `scripts/e2e-layout.mjs`.
+- `make layout-check`: every screen and overlay in a browser, including axe-core accessibility. A new screen or overlay is added to `scripts/e2e-layout.mjs`. Below 768 px it shows the phone screens, and fails when a screen of the app has neither the phone header nor a phone screen.
 - `make safe-area-check`: the same screens and overlays as the installed app on an iPhone with a Dynamic Island (insets emulated, portrait and landscape); fails when a control sits under the island, the home indicator or a rounded side, or when a screen draws text under the status bar or lacks the opaque backdrop that keeps Safari from blurring it (at load, after an overlay closes and after a cold start).
 - `make screens`: PNGs of the core screens at 1280×800 and 390×844, light and dark. Run it on `main` with `OUT_DIR=dist/screens-before make screens`, then on your branch, and attach the pairs your change affects.
 - `make storybook` and `make ui-check`: the shared components in `web/src/ui`, each with stories.

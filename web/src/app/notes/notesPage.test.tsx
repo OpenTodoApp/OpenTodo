@@ -17,6 +17,7 @@ import { createProject, createTask, mutate, mutateMany, resetDeviceId, updateTas
 import { activeBody, encodeDoc, newDoc, updateBody, type RNode } from '../../lib/richtext'
 import { setCurrentUserId } from '../../lib/sharing'
 import { act } from 'react'
+import { PageActions, usePageBar } from '../../ui'
 import { click, flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import { panelOccupant, resetPanel } from '../panel'
@@ -96,7 +97,7 @@ describe('the list', () => {
     await click(container.querySelector('[data-empty-action]')!)
     await waitFor(async () => (await db.notes.count()) === 1, 'a note')
     const note = (await db.notes.toArray())[0]
-    expect(location.pathname).toBe(`/notes/${note.id}`)
+    await waitFor(() => location.pathname === `/notes/${note.id}`, 'the new note opened')
   })
 
   it('/notes?new=1 creates a note, opens it and drops the parameter', async () => {
@@ -303,6 +304,33 @@ describe('opening notes', () => {
     expect(container.querySelector('[aria-current="true"]')).toBeTruthy()
   })
 
+  it('A note just created opens its editor in the panel and stays open', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    // The list's snapshot is loaded and reads the table again only after the write.
+    const id = await createNote()
+    navigate({ view: 'notes', id })
+    const panel = await render(<NotePanel id={id} />)
+    await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
+    await flush()
+    expect(location.pathname).toBe(`/notes/${id}`)
+  })
+
+  it('A note that does not exist, or is deleted, goes back to the list', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    navigate({ view: 'notes', id: 'no-such-note' })
+    await render(<NotePanel id="no-such-note" />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+    const id = await createNote({ title: 'Gone' })
+    await trashNote(id)
+    navigate({ view: 'notes', id })
+    await render(<NotePanel id={id} />)
+    await waitFor(() => location.pathname === '/notes', 'back to the list')
+  })
+
   it('A standalone note is a page on a phone, with its title field', async () => {
     width = 390
     const id = await createNote({ title: 'Wi-Fi' })
@@ -336,6 +364,40 @@ describe('phones', () => {
     expect(container.querySelector('[data-note-search-field]')).not.toBeNull()
     // One add on a phone: the floating + (notes-home); the header has no New note.
     expect(container.querySelector('[data-note-new]')).toBeNull()
+  })
+
+  it('From template on a phone: the first item of the page menu opens the template list, and a choice makes the note (phone-rest)', async () => {
+    width = 390
+    await mutate('note', await createNote({ title: 'Meeting', description: '## Notes' }), { template: true })
+    // The shell's phone bar, as far as the page's menu goes.
+    function Bar() {
+      const bar = usePageBar()
+      return bar ? <PageActions overflow={bar.overflow} /> : null
+    }
+    const { container } = await render(<><Bar /><NotesPage /></>)
+    await flush()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    // No split button below 768 px: the menu holds the entry.
+    expect(container.querySelector('[data-note-from-template]')).toBeNull()
+    await click(container.querySelector<HTMLElement>('button[aria-label="More actions"]')!)
+    await waitFor(() => !!document.querySelector('[data-note-from-template-item]'), 'the menu item')
+    const items = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')]
+    expect(items[0]).toBe(document.querySelector('[data-note-from-template-item]'))
+    expect(items[0].textContent).toContain('From template…')
+    await click(items[0] as HTMLElement)
+    await waitFor(() => !!document.querySelector('[data-template-picker] input'), 'the picker')
+    await waitFor(() => [...document.querySelectorAll('[data-template-picker] [role="option"]')].some((o) => o.textContent?.includes('Meeting')), 'the template is listed')
+    const before = await db.notes.count()
+    await click([...document.querySelectorAll<HTMLElement>('[data-template-picker] [role="option"]')].find((o) => o.textContent?.includes('Meeting'))!)
+    await waitFor(async () => (await db.notes.count()) === before + 1, 'a note from the template')
+  })
+
+  it('From 768 px the page menu has no From template item: the split button holds it (phone-rest)', async () => {
+    const { container } = await page()
+    expect(container.querySelector('[data-note-from-template]')).not.toBeNull()
+    await click(container.querySelector<HTMLElement>('button[aria-label="More actions"]')!)
+    await waitFor(() => !!document.querySelector('[role="menu"]'), 'the menu')
+    expect(document.querySelector('[data-note-from-template-item]')).toBeNull()
   })
 })
 
@@ -401,12 +463,29 @@ describe('writing from the search field', () => {
     await waitFor(() => rows(container).length === 1, 'one row')
     await type(search(container), 'Shopping')
     await key(search(container), 'Enter')
-    await waitFor(async () => (await db.notes.count()) === 2, 'a new note')
+    // The note is stored before its Undo entry and its toast, and the caret is asked for only
+    // after them, just before the page opens it: wait for that opening, not for the row.
+    await waitFor(() => location.pathname.startsWith('/notes/'), 'the new note opened')
     const created = (await db.notes.toArray()).find((n) => n.title === 'Shopping')!
+    expect(location.pathname).toBe(`/notes/${created.id}`)
     await unmount()
     const shown = await page(created.id)
     await waitFor(() => !!document.activeElement?.closest(`[data-note-page="${created.id}"] .notes-editor`), 'the caret in the body', 10_000)
     expect(shown.container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Shopping')
+  })
+
+  it('Enter twice while the note is being created makes one note', async () => {
+    await createNote({ title: 'Existing' })
+    const { container } = await page()
+    await waitFor(() => rows(container).length === 1, 'one row')
+    await type(search(container), 'Groceries')
+    await waitFor(() => !!newRow(container), 'the New note row')
+    // Both presses land before the first creation finishes.
+    await act(async () => {
+      for (let i = 0; i < 2; i++) search(container).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    })
+    await waitFor(() => search(container).value === '' && location.pathname !== '/notes', 'the note open')
+    expect((await db.notes.toArray()).filter((n) => n.title === 'Groceries')).toHaveLength(1)
   })
 
   it('Search still comes first: Enter opens the best match and creates nothing', async () => {

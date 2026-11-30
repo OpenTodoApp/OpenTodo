@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -34,7 +35,7 @@ func FoldFieldValues(e Entity) Entity {
 	if e == nil {
 		return nil
 	}
-	out := make(Entity, len(e)+1)
+	out := make(Entity, len(e))
 	values := map[string]json.RawMessage{}
 	for k, v := range e {
 		if id, ok := FieldValueID(k); ok {
@@ -74,7 +75,7 @@ func FieldValueKeys(e Entity) []string {
 // FieldOptions splits a choice field's options (one per line, blanks ignored).
 func FieldOptions(raw string) []string {
 	var out []string
-	for _, l := range strings.Split(raw, "\n") {
+	for l := range strings.SplitSeq(raw, "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			out = append(out, l)
 		}
@@ -121,10 +122,8 @@ func CheckFieldValue(def Entity, raw json.RawMessage) string {
 		if e2ee.IsCiphertext(options) {
 			return "" // encrypted options cannot be checked here
 		}
-		for _, o := range FieldOptions(options) {
-			if o == str {
-				return ""
-			}
+		if slices.Contains(FieldOptions(options), str) {
+			return ""
 		}
 		return "must be one of the field's options"
 	case "link":
@@ -164,7 +163,7 @@ func FieldChain(projectID string, projects map[string]Entity) []string {
 	seen := map[string]bool{projectID: true}
 	cur := projects[projectID]
 	for cur != nil {
-		parent := cur.str("parent_id")
+		parent := cur.String("parent_id")
 		if parent == "" || seen[parent] {
 			break
 		}
@@ -182,31 +181,132 @@ func FieldChain(projectID string, projects map[string]Entity) []string {
 	return chain
 }
 
+// FieldPlacement says which workspace's fields apply to a project
+// (workspace-fields D2). Project is that workspace, or "" when none applies:
+// the project was shared with the person by someone else, or its workspace is
+// not one the person owns. Default is the default workspace and Owns whether
+// the person owns a workspace. FieldPlace is the implementation.
+type FieldPlacement interface {
+	Project(id string) string
+	Default() string
+	Owns(workspaceID string) bool
+}
+
+// FieldPlace places projects for workspace fields: the partition of the
+// account's projects, the workspaces the person owns and the projects others
+// shared with them.
+type FieldPlace struct {
+	Partition *Partition
+	Owned     map[string]bool
+	Foreign   map[string]bool
+}
+
+// NewFieldPlace builds the placement from the partition, the person's
+// workspaces (their role) and their shared projects (who owns each).
+func NewFieldPlace(part *Partition, workspaces []Workspace, shared map[string]ProjectAccess, userID string) *FieldPlace {
+	f := &FieldPlace{Partition: part, Owned: map[string]bool{}, Foreign: map[string]bool{}}
+	for _, w := range workspaces {
+		if w.Role == WorkspaceOwner {
+			f.Owned[w.ID] = true
+		}
+	}
+	for id, a := range shared {
+		if a.OwnerID != userID {
+			f.Foreign[id] = true
+		}
+	}
+	return f
+}
+
+// Project is the workspace whose fields apply to a project: its workspace
+// when the person owns both, else "".
+func (f *FieldPlace) Project(id string) string {
+	if f == nil || f.Partition == nil || f.Foreign[id] {
+		return ""
+	}
+	if ws := f.Partition.Project(id); f.Owned[ws] {
+		return ws
+	}
+	return ""
+}
+
+// Default is the account's default workspace.
+func (f *FieldPlace) Default() string {
+	if f == nil || f.Partition == nil {
+		return ""
+	}
+	return f.Partition.Default
+}
+
+// Owns reports whether the person owns a workspace.
+func (f *FieldPlace) Owns(ws string) bool { return f != nil && ws != "" && f.Owned[ws] }
+
+// IsWorkspaceField reports whether a definition belongs to a workspace rather
+// than a project (workspace-fields D1): its project_id is empty.
+func IsWorkspaceField(d Entity) bool { return d.String("project_id") == "" }
+
+// FieldWorkspace is the workspace a workspace field belongs to: its own
+// workspace_id, null reading as the default. Unlike a label's, an id the
+// account does not know (a deleted workspace) is not read as the default, so
+// such a field applies nowhere.
+func FieldWorkspace(d Entity, place FieldPlacement) string {
+	if ws := d.String("workspace_id"); ws != "" {
+		return ws
+	}
+	return place.Default()
+}
+
+// WorkspaceFields returns the live fields of one workspace in position order.
+// They apply only while the person owns the workspace (workspace-fields D1):
+// a field an import, a sync or a transfer left in another's workspace applies
+// nowhere. Without a placement there are none.
+func WorkspaceFields(workspace string, place FieldPlacement, defs []Entity) []Entity {
+	if place == nil || !place.Owns(workspace) {
+		return nil
+	}
+	var out []Entity
+	for _, d := range defs {
+		if !d.deleted() && IsWorkspaceField(d) && FieldWorkspace(d, place) == workspace {
+			out = append(out, d)
+		}
+	}
+	sortFieldsByPosition(out)
+	return out
+}
+
 // ApplicableFields returns the live field definitions that apply to a project
-// (none for Inbox, an empty id), inherited ones first.
-func ApplicableFields(projectID string, projects map[string]Entity, defs []Entity) []Entity {
+// (none for Inbox, an empty id): its workspace's fields first (workspace-fields
+// D2, only with a placement), then the inherited ones, then its own.
+func ApplicableFields(projectID string, projects map[string]Entity, defs []Entity, place FieldPlacement) []Entity {
 	if projectID == "" {
 		return nil
 	}
 	byProject := map[string][]Entity{}
 	for _, d := range defs {
-		if !d.deleted() {
-			pid := d.str("project_id")
+		if !d.deleted() && !IsWorkspaceField(d) {
+			pid := d.String("project_id")
 			byProject[pid] = append(byProject[pid], d)
 		}
 	}
 	var out []Entity
+	if place != nil {
+		out = append(out, WorkspaceFields(place.Project(projectID), place, defs)...)
+	}
 	for _, pid := range FieldChain(projectID, projects) {
 		own := byProject[pid]
-		sort.SliceStable(own, func(i, j int) bool {
-			if a, b := own[i].number("position"), own[j].number("position"); a != b {
-				return a < b
-			}
-			return own[i].str("id") < own[j].str("id")
-		})
+		sortFieldsByPosition(own)
 		out = append(out, own...)
 	}
 	return out
+}
+
+func sortFieldsByPosition(defs []Entity) {
+	sort.SliceStable(defs, func(i, j int) bool {
+		if a, b := defs[i].Number("position"), defs[j].Number("position"); a != b {
+			return a < b
+		}
+		return defs[i].String("id") < defs[j].String("id")
+	})
 }
 
 // FieldDescendants returns the ids of the live projects below projectID at any
@@ -217,7 +317,7 @@ func FieldDescendants(projectID string, projects map[string]Entity) []string {
 		if p.deleted() {
 			continue
 		}
-		if parent := p.str("parent_id"); parent != "" {
+		if parent := p.String("parent_id"); parent != "" {
 			children[parent] = append(children[parent], id)
 		}
 	}
@@ -245,7 +345,7 @@ func ProjectsByID(projects []Entity) map[string]Entity {
 	out := make(map[string]Entity, len(projects))
 	for _, p := range projects {
 		if !p.deleted() {
-			out[p.str("id")] = p
+			out[p.String("id")] = p
 		}
 	}
 	return out

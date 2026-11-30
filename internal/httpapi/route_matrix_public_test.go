@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"strings"
@@ -110,15 +111,17 @@ var publicRouteClasses = map[string]publicClass{
 	"POST /api/v1/demo/sandbox":         pubSignIn,
 	"POST /api/v1/auth/logout":          pubSessionWrite,
 
-	"/mcp":                    pubHandlerAuth,
-	"POST " + mcpRegisterPath: pubHandlerAuth,
-	"POST " + mcpTokenPath:    pubHandlerAuth,
-	"POST " + appTokenPath:    pubHandlerAuth,
-	"POST " + mcpRevokePath:   pubHandlerAuth,
-	"/dav/":                   pubHandlerAuth,
-	"/dav":                    pubHandlerAuth,
-	"/.well-known/caldav":     pubHandlerAuth,
-	"/.well-known/caldav/":    pubHandlerAuth,
+	"/mcp": pubHandlerAuth,
+	// The iPhone notification extension's due token (ios-push-relay D8).
+	"GET /api/v1/push/apple/due": pubHandlerAuth,
+	"POST " + mcpRegisterPath:    pubHandlerAuth,
+	"POST " + mcpTokenPath:       pubHandlerAuth,
+	"POST " + appTokenPath:       pubHandlerAuth,
+	"POST " + mcpRevokePath:      pubHandlerAuth,
+	"/dav/":                      pubHandlerAuth,
+	"/dav":                       pubHandlerAuth,
+	"/.well-known/caldav":        pubHandlerAuth,
+	"/.well-known/caldav/":       pubHandlerAuth,
 
 	"GET " + mcpAuthorizePath:     pubBrowserStep,
 	"GET /api/v1/auth/oidc/start": pubBrowserStep,
@@ -298,12 +301,10 @@ func (m *matrixEnv) publicPass(t *testing.T, routes []matrixRoute, checked map[s
 	}
 }
 
-func mergeAnswers(maps ...map[string]answer) map[string]answer {
+func mergeAnswers(sets ...map[string]answer) map[string]answer {
 	out := map[string]answer{}
-	for _, mp := range maps {
-		for k, v := range mp {
-			out[k] = v
-		}
+	for _, mp := range sets {
+		maps.Copy(out, mp)
 	}
 	return out
 }

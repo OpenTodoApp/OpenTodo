@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -149,10 +150,10 @@ func forEvent(r *rule, ev Event) bool {
 
 // movedInto reports whether a task now sits where a task.moved trigger names.
 func movedInto(tr ruleval.Trigger, t map[string]json.RawMessage) bool {
-	if strOf(t["project_id"]) != tr.ProjectID {
+	if opsync.StringOf(t["project_id"]) != tr.ProjectID {
 		return false
 	}
-	return tr.SectionID == nil || strOf(t["section_id"]) == *tr.SectionID
+	return tr.SectionID == nil || opsync.StringOf(t["section_id"]) == *tr.SectionID
 }
 
 // sweep runs a scheduled rule on every open, live task matching its
@@ -164,7 +165,7 @@ func (e *Engine) sweep(ctx context.Context, w *world, r *rule, ev Event) {
 	var due []map[string]json.RawMessage
 	scope := projectScope(w.projectRows)
 	for _, t := range w.tasks {
-		if opsync.IsNull(t["deleted_at"]) && opsync.IsNull(t["completed_at"]) && ruleval.InFindScope(false, str(t, "project_id"), scope, false) && e.matches(ctx, w, r, t) {
+		if opsync.IsNull(t["deleted_at"]) && opsync.IsNull(t["completed_at"]) && ruleval.InFindScope(false, t.String("project_id"), scope, false) && e.matches(ctx, w, r, t) {
 			due = append(due, t)
 		}
 	}
@@ -191,7 +192,7 @@ type change struct {
 func (e *Engine) run(ctx context.Context, w *world, r *rule, tasks []map[string]json.RawMessage, key string, depth, left int) error {
 	taskID := ""
 	if len(tasks) == 1 && !strings.HasPrefix(key, "sched:") {
-		taskID = strOf(tasks[0]["id"])
+		taskID = opsync.StringOf(tasks[0]["id"])
 	}
 	id, fresh, err := e.Store.Claim(ctx, w.uid, Run{RuleID: r.ID, OccurrenceKey: key, TaskID: taskID, Depth: depth})
 	if err != nil || !fresh {
@@ -261,8 +262,7 @@ func (e *Engine) applyTask(ctx context.Context, w *world, r *rule, t map[string]
 	if len(ops) > 0 {
 		res, err := e.Sync.ApplyStrict(withDepth(ctx, depth), w.uid, ops)
 		if err != nil {
-			var rej *opsync.RejectedError
-			if errors.As(err, &rej) {
+			if rej, ok := errors.AsType[*opsync.RejectedError](err); ok {
 				return nil, nil, errors.New(rej.Reason)
 			}
 			return nil, nil, errors.New("write failed")
@@ -280,9 +280,9 @@ func (e *Engine) applyTask(ctx context.Context, w *world, r *rule, t map[string]
 		fired[f] = opsync.FieldChange{From: from, To: v}
 		t[f] = v
 	}
-	skipped = append(skipped, e.after(ctx, w, r, strOf(t["id"]), fired, now)...)
+	skipped = append(skipped, e.after(ctx, w, r, opsync.StringOf(t["id"]), fired, now)...)
 	if len(changes) == 0 {
-		changes = []change{{TaskID: strOf(t["id"]), Fields: map[string]json.RawMessage{}}}
+		changes = []change{{TaskID: opsync.StringOf(t["id"]), Fields: map[string]json.RawMessage{}}}
 	}
 	return changes, skipped, nil
 }
@@ -337,7 +337,7 @@ func opID(ruleID, key, entityID, field string) string {
 func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]json.RawMessage, p Planned, key string) ([]opsync.Op, []change, []string, error) {
 	device := Device(r.ID)
 	ts := e.Sync.ServerTSAt(e.now().UnixMilli())
-	taskID := strOf(t["id"])
+	taskID := opsync.StringOf(t["id"])
 	skipped := p.Skipped
 	var ops []opsync.Op
 	add := func(entity, id string, body map[string]json.RawMessage) {
@@ -346,9 +346,7 @@ func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]j
 		}
 	}
 	body := map[string]json.RawMessage{}
-	for f, v := range p.Patch {
-		body[f] = v
-	}
+	maps.Copy(body, p.Patch)
 	var changes []change
 	if p.Completing {
 		recID, record, ok, err := e.Sync.RecurringCompletion(ctx, w.uid, taskID, body, t, w.today)
@@ -389,11 +387,15 @@ func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]j
 	return ops, changes, skipped, nil
 }
 
-// openDescendants lists the open, live subtasks under a task, depth first.
+// openDescendants lists the open, live subtasks under a task, depth first:
+// the ones a completion completes, none when the user keeps them (w.keep).
 func (w *world) openDescendants(id string) []string {
+	if w.keep {
+		return nil
+	}
 	children := map[string][]string{}
 	for tid, t := range w.tasks {
-		if p := strOf(t["parent_id"]); p != "" {
+		if p := opsync.StringOf(t["parent_id"]); p != "" {
 			children[p] = append(children[p], tid)
 		}
 	}

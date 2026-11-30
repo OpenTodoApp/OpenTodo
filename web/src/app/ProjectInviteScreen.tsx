@@ -9,27 +9,15 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
+import { LinkButton } from '../ui'
 import { roleName } from '../lib/roleNames'
-import { readString, removeItem, writeString } from '../lib/deviceStorage'
+import { inviterName } from '../lib/inviterName'
+import { rememberPendingInvite, takePendingInvite } from './pendingInvite'
 
 // Screen behind /invite/p/<token> (OpenSpec `project-invite-links`): previews a
 // project invite link, lets a signed-in person join, and offers a visitor
 // sign-in (then join) or, when the link allows it, a new account that joins in
 // the same step. The preview is never cached; offline, the screen waits.
-
-/** sessionStorage key holding a link whose visitor went to sign in (the provider round trip leaves the page). */
-export const PENDING_PROJECT_INVITE = 'opentodo.pendingProjectInvite'
-
-export function rememberPendingInvite(token: string) {
-  writeString(PENDING_PROJECT_INVITE, token, 'session') // storage blocked: sign-in still works, the link must be opened again
-}
-
-/** Reads and clears a remembered link. */
-export function takePendingInvite(): string | null {
-  const item = readString(PENDING_PROJECT_INVITE, 'session')
-  if (item) removeItem(PENDING_PROJECT_INVITE, 'session')
-  return item
-}
 
 export type ProjectInviteState =
   | { kind: 'loading' }
@@ -161,7 +149,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
   if (!user && step !== 'choose' && form) return <>{form}</>
   const summary = (
     <div className="rounded-control bg-accent-soft p-3 text-body text-on-accent-soft" data-testid="project-invite-summary">
-      <p>{t.rich('<strong>{inviterName}</strong> invited you to the project <strong2>{projectName}</strong2> as <strong3>{role}</strong3>.', { inviterName: p.inviterName, projectName: p.projectName, role: roleName(p.role), strong: (chunks) => <strong>{chunks}</strong>, strong2: (chunks) => <strong className="user-text">{chunks}</strong>, strong3: (chunks) => <strong>{chunks}</strong> })}</p>
+      <p>{t.rich('<strong>{inviterName}</strong> invited you to the project <strong2>{projectName}</strong2> as <strong3>{role}</strong3>.', { inviterName: inviterName(p.inviterName), projectName: p.projectName, role: roleName(p.role), strong: (chunks) => <strong>{chunks}</strong>, strong2: (chunks) => <strong className="user-text">{chunks}</strong>, strong3: (chunks) => <strong>{chunks}</strong> })}</p>
       {p.email && <p className="mt-1">{t.rich('This link is for <strong>{email}</strong>.', { email: p.email, strong: (chunks) => <strong>{chunks}</strong> })}</p>}
       <p className="mt-1 text-meta">{t('It expires {when} and works once.', { when: when(p.expiresAt) })}</p>
     </div>
@@ -176,19 +164,19 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
         {already ? (
           <>
             <p className="text-body text-muted" role="status">{t('You are on this project already, so the link stays unused. Forward it to the person it was meant for, or ignore it.')}</p>
-            <a className="ui-btn ui-btn--primary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+            <LinkButton variant="primary" href="/">{t('Back to my tasks')}</LinkButton>
           </>
         ) : join.kind === 'not-in-workspace' ? (
           <>
             <p className="text-body text-warning" role="alert" data-not-in-workspace>{t('This project belongs to a workspace you are not part of. Ask the workspace owner to add you first, then open the link again.')}</p>
-            <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+            <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
           </>
         ) : mismatch ? (
           <>
             <p className="text-body text-warning" role="alert">{t('This link was issued for {email}, but you are signed in as {email2}. Sign out and sign in with that address to join.', { email: p.email, email2: user.email })}</p>
             <div className="flex flex-wrap gap-2">
               <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out')}</button>
-              <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+              <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
             </div>
           </>
         ) : (
@@ -196,7 +184,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
             {join.kind === 'error' && <p className="text-body text-danger" role="alert">{join.message}</p>}
             <div className="flex flex-wrap gap-2">
               <button className="ui-btn ui-btn--primary ui-btn--md" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</button>
-              <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Not now')}</a>
+              <LinkButton href="/">{t('Not now')}</LinkButton>
             </div>
             <p className="text-meta text-muted">{t.rich('Not you? <a>Sign out</a> and use another account.', { a: (chunks) => <button type="button" className="underline" onClick={onLogout}>{chunks}</button> })}</p>
           </>
@@ -215,7 +203,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
       </div>
       {!p.canCreateAccount && (
         <p className="text-body text-muted" data-testid="account-needed">
-          {t('You need an account on this server first. Ask {inviterName} or the server owner for one, then open this link again and sign in.', { inviterName: p.inviterName })}
+          {t('You need an account on this server first. Ask {inviterName} or the server owner for one, then open this link again and sign in.', { inviterName: inviterName(p.inviterName) })}
         </p>
       )}
     </Card>

@@ -12,6 +12,7 @@
 import { type ReactNode, useId } from 'react'
 import { Button } from '../Button'
 import { Icon, type IconName } from '../Icon'
+import { Kbd } from '../Kbd'
 import { Illustration, type IllustrationName } from '../illustrations/Illustration'
 import { Tooltip } from '../Tooltip'
 import { useFinePointer } from '../overlay/stack'
@@ -67,7 +68,7 @@ export function EmptyState({ title, action, secondary, testId, compact, illustra
       {button && (
         <div className={compact ? '' : 'mt-2'}>
           {fine && action.shortcut
-            ? <Tooltip label={t.rich('Press {key}', { key: <kbd className="ui-kbd">{action.shortcut}</kbd> })}>{button}</Tooltip>
+            ? <Tooltip label={t.rich('Press {key}', { key: <Kbd k={action.shortcut} /> })}>{button}</Tooltip>
             : button}
         </div>
       )}

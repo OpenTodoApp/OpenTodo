@@ -14,13 +14,13 @@
 // and the tiles are not offered (D7).
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { readMethodMode } from '../lib/method/mode'
-import { type DragEvent, type KeyboardEvent, Suspense, useEffect, useRef, useState } from 'react'
+import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
-import { ActionMenu } from './menus/ActionMenu'
+import { useFeatures } from '../lib/features'
+import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
-import { Icon, LazyAccentPicker, Popover, SettingRow, SettingsSection, Skeleton, Switch } from '../ui'
+import { Icon, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
 import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
@@ -33,7 +33,10 @@ import { deadlineDatesOn, setDeadlineDates } from '../lib/deadlineDates'
 import { fullTitlesOn, setFullTitles } from '../lib/fullTitles'
 import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
+import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
+import { useLoaded } from '../lib/useLoaded'
+import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
 import { readThemeChoices } from '../lib/theme/choice'
@@ -42,9 +45,11 @@ import { knownThemes, useCatalogue, type ThemeSettingsProps } from './themeCatal
 
 const ThemeSettings = lazy(() => import('./ThemeRow'))
 import { effectiveSide } from '../lib/appearance'
+import { inlineKey } from '../lib/direction'
 
 const MODE_LABEL = translatedMap<ThemeModePref>({ system: msg('System'), light: msg('Light'), dark: msg('Dark') })
 const DENSITY_LABEL = translatedMap<Density>({ comfortable: msg('Comfortable'), compact: msg('Compact') })
+const TEXT_SIZE_LABEL = translatedMap<TextSize>({ default: msg('Default'), large: msg('Large'), larger: msg('Larger'), largest: msg('Largest') })
 const TASK_OPEN: readonly TaskOpenPref[] = ['page', 'panel']
 const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), panel: msg('In a side panel') })
 
@@ -73,6 +78,8 @@ export interface AppearanceViewProps {
   completionSound?: { on: boolean; onChange: (on: boolean) => void }
   /** The pinch-zoom switch, only on a touch device (design-system "Fields never zoom the screen on touch", #1386). */
   zoom?: { on: boolean; onChange: (on: boolean) => void }
+  /** This device's text size (text-size, #1414): Default follows the device. */
+  textSize?: { value: TextSize; onChange: (v: TextSize) => void }
   /** The theme of each side (theme-engine D14): the lists to show and writing a choice. */
   themes?: ThemeSettingsProps
 }
@@ -81,8 +88,8 @@ export interface AppearanceViewProps {
 function roving<T>(e: KeyboardEvent, items: readonly T[], current: T, choose: (v: T) => void, focus: (i: number) => void) {
   const i = items.indexOf(current)
   let next = -1
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % items.length
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length
+  if (inlineKey(e) === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % items.length
+  else if (inlineKey(e) === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length
   else if (e.key === 'Home') next = 0
   else if (e.key === 'End') next = items.length - 1
   if (next < 0) return
@@ -125,9 +132,9 @@ function TilePreview() {
   )
 }
 
-const TILE = 'flex w-28 shrink-0 snap-start flex-col gap-2 rounded-card border bg-surface p-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto'
+const TILE = 'flex w-28 shrink-0 snap-start flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto'
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -186,6 +193,13 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
           </Popover>
         )}
       </div>
+      {textSize && (
+        <SettingRow id="appearance-text-size" {...rowCopy('appearance', 'textSize')} htmlFor="appearance-text-size-select" control={
+          <Select id="appearance-text-size-select" className="sm:w-48" value={textSize.value} onChange={(e) => textSize.onChange(e.target.value as TextSize)}>
+            {TEXT_SIZES.map((v) => <option key={v} value={v}>{TEXT_SIZE_LABEL[v]}</option>)}
+          </Select>
+        } />
+      )}
       {onDensity && (
         <SettingRow id="appearance-density" {...rowCopy('appearance', 'density')}
           control={<Segmented label={t('Density')} items={DENSITIES} labels={DENSITY_LABEL} value={value.density ?? 'comfortable'} onChange={onDensity} testId="appearance-density" />} />
@@ -328,15 +342,10 @@ function usePrefsRow(): Partial<UserPrefs> | null {
  * on this device at once, else from the derivation, which loads on first use.
  */
 function useCustomValues(hex: string | undefined): CustomAccentValues | null {
-  const [got, setGot] = useState<{ hex: string; values: CustomAccentValues } | null>(null)
   const cached = cachedCustom(hex)
   const hasCached = !!cached
-  useEffect(() => {
-    if (!hex || hasCached) return
-    let live = true
-    deriveCustom(hex).then((values) => { if (live) setGot({ hex, values }) }, () => {})
-    return () => { live = false }
-  }, [hex, hasCached])
+  const { data: got } = useLoaded<{ hex: string; values: CustomAccentValues } | null>(
+    async () => (hex ? { hex, values: await deriveCustom(hex) } : null), [hex], { initial: null, when: !!hex && !hasCached })
   if (!hex) return null
   return cached ?? (got?.hex === hex ? got.values : null)
 }
@@ -346,6 +355,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const row = usePrefsRow()
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
+  const textSize = useTextSize()
   const values = useCustomValues(value.custom)
   const catalogue = useCatalogue()
   // The server's default and themes (theme-instance-default): re-rendered when they change.
@@ -360,7 +370,8 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     deadlineDates={{ on: deadlineDatesOn(row), onChange: (on) => act(setDeadlineDates(on)) }}
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
     completionSound={canPlayCompletionSound() ? { on: completionSoundOn(row), onChange: (on) => act(setCompletionSound(on)) } : undefined}
-    zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined} />
+    zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined}
+    textSize={{ value: textSize, onChange: setTextSize }} />
 }
 
 export function SidebarSection() {
@@ -370,22 +381,34 @@ export function SidebarSection() {
   const value = readAppearance(row)
   // Off means off (habits-home D2): no Habits destination to arrange while Habits is not on.
   const habits = useHabitsEnabled()
+  // Nor a destination of a feature the current workspace has off (workspace-feature-switches D4).
+  const on = useFeatures()
   return <SidebarView promoted={value.sidebar ?? []} arranged={readMethodMode(row) === 'first'} onPromote={(id, on) => act(setPromoted(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
-    order={destinationOrder(row).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
+    order={destinationsIn(destinationOrder(row), on).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }
 
 /** Settings → Appearance → Task details (task-side-panel D1): the synced choice, written through ops. */
 export function TaskDetailsSection() {
   const row = usePrefsRow()
-  return <TaskDetailsView value={readTaskOpen(row)} onChange={(v) => act(setTaskOpen(v))} />
+  const serverClick = useServerRowClick()
+  return <TaskDetailsView value={readTaskOpen(row)} onChange={(v) => act(setTaskOpen(v))}
+    click={{ value: readRowClick(row), server: serverClick, onChange: (v) => act(setRowClick(v)) }} />
 }
 
-export function TaskDetailsView({ value, onChange }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void }) {
+export function TaskDetailsView({ value, onChange, click }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void; click?: { value: RowClickPref; server: RowClickMode; onChange: (v: RowClickPref) => void } }) {
   return (
     <SettingsSection {...cardCopy('task-details')}>
       <SettingRow id="task-open" {...rowCopy('task-details', 'open')}
         control={<Segmented label={t('Open tasks')} items={TASK_OPEN} labels={TASK_OPEN_LABEL} value={value} onChange={onChange} testId="task-open" />} />
+      {/* Click a task to (click-default D1): the account's choice, or the server's default. */}
+      {click && (
+        <SettingRow id="row-click" {...rowCopy('task-details', 'click')} htmlFor="row-click-select" control={
+          <Select id="row-click-select" className="sm:w-64" value={click.value} onChange={(e) => click.onChange(e.target.value as RowClickPref)}>
+            {ROW_CLICK_PREFS.map((p) => <option key={p} value={p}>{p ? ROW_CLICK_LABEL[p] : t('Use the server default ({choice})', { choice: ROW_CLICK_LABEL[click.server] })}</option>)}
+          </Select>
+        } />
+      )}
     </SettingsSection>
   )
 }

@@ -3,10 +3,7 @@ package calfeed
 import (
 	"context"
 	"errors"
-	"fmt"
-	"net"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -48,6 +45,9 @@ type Result struct {
 	// BrowserAgent is true when the answer came to BrowserUserAgent; the
 	// subscription then remembers it.
 	BrowserAgent bool
+	// Refs are where a managed calendar's events live on the account, by UID
+	// (calendar-event-edits D2); nil for a subscription.
+	Refs map[string]EventRemote
 }
 
 // FetchError is a failed fetch with the reason stored on the subscription.
@@ -119,7 +119,7 @@ func (f *Fetcher) Fetch(ctx context.Context, sub *Subscription) (*Result, error)
 		return &Result{ETag: sub.ETag, LastModified: sub.LastModified, BrowserAgent: browser}, nil
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, &FetchError{fmt.Sprintf("http_%d", resp.StatusCode)}
+		return nil, &FetchError{outbound.StatusReason(resp.StatusCode)}
 	}
 	now := time.Now
 	if f.now != nil {
@@ -133,7 +133,7 @@ func (f *Fetcher) Fetch(ctx context.Context, sub *Subscription) (*Result, error)
 	case errors.Is(err, ErrInvalid):
 		return nil, &FetchError{"invalid_calendar"}
 	case err != nil:
-		return nil, &FetchError{reasonOf(err)}
+		return nil, &FetchError{outbound.Reason(err)}
 	}
 	ectx, cancel := context.WithTimeout(ctx, MaxExpandTime)
 	occ, warns := ExpandContext(ectx, cal.Events, win, MaxOccurrences)
@@ -167,29 +167,7 @@ func (f *Fetcher) get(ctx context.Context, target string, sub *Subscription, bro
 	}
 	resp, err := f.Client.Do(req)
 	if err != nil {
-		return nil, &FetchError{reasonOf(err)}
+		return nil, &FetchError{outbound.Reason(err)}
 	}
 	return resp, nil
-}
-
-// reasonOf maps a transport error to a stored reason.
-func reasonOf(err error) string {
-	var ue *url.Error
-	switch {
-	case errors.Is(err, outbound.ErrPrivateTarget):
-		return "private_target"
-	case errors.Is(err, outbound.ErrTooManyRedirects):
-		return "too_many_redirects"
-	case errors.Is(err, outbound.ErrBadURL):
-		return "invalid_url"
-	case errors.Is(err, context.DeadlineExceeded):
-		return "timeout"
-	case errors.As(err, &ue) && ue.Timeout():
-		return "timeout"
-	}
-	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() {
-		return "timeout"
-	}
-	return "connection_failed"
 }

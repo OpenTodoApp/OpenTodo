@@ -85,22 +85,8 @@ func (s *Server) handleListFrames(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"frames": out})
 }
 
-// liveFrame reads a frame of the caller, nil when it is unknown or deleted.
-func (s *Server) liveFrame(w http.ResponseWriter, r *http.Request) (opsync.Entity, bool) {
-	e, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, "frame", r.PathValue("id"))
-	if err != nil {
-		s.internal(w, err)
-		return nil, false
-	}
-	if e == nil || e.Deleted() {
-		writeError(w, http.StatusNotFound, "not_found", "not found")
-		return nil, false
-	}
-	return e, true
-}
-
 func (s *Server) handleGetFrame(w http.ResponseWriter, r *http.Request) {
-	if e, ok := s.liveFrame(w, r); ok {
+	if e, ok := s.liveEntity(w, r, "frame", "not found"); ok {
 		writeJSON(w, http.StatusOK, frameDTO(e))
 	}
 }
@@ -158,7 +144,7 @@ func (s *Server) handlePatchFrame(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "no fields to update")
 		return
 	}
-	existing, ok := s.liveFrame(w, r)
+	existing, ok := s.liveEntity(w, r, "frame", "not found")
 	if !ok || !s.checkFrame(w, r, body, existing) {
 		return
 	}
@@ -166,7 +152,7 @@ func (s *Server) handlePatchFrame(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteFrame(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.liveFrame(w, r); !ok {
+	if _, ok := s.liveEntity(w, r, "frame", "not found"); !ok {
 		return
 	}
 	body := map[string]json.RawMessage{"deleted_at": json.RawMessage(strconv.FormatInt(s.now().UnixMilli(), 10))}
@@ -316,7 +302,7 @@ func normalizeWeekdays(s string) (string, bool) {
 		return "", true
 	}
 	var days []string
-	for _, p := range strings.Split(s, ",") {
+	for p := range strings.SplitSeq(s, ",") {
 		p = strings.TrimSpace(p)
 		if len(p) != 1 || p[0] < '1' || p[0] > '7' || slices.Contains(days, p) {
 			return "", false

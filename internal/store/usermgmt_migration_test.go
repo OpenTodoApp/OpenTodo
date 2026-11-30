@@ -2,32 +2,9 @@ package store
 
 import (
 	"context"
-	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
-
-// userManagementMigration returns the embedded user-management migration's
-// file name and version (numbers are assigned at merge time, so it is found by name).
-func userManagementMigration(t *testing.T) (string, int) {
-	t.Helper()
-	entries, err := fs.ReadDir(migrations, "migrations")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_user_management.sql") {
-			v, err := strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-			if err != nil {
-				t.Fatal(err)
-			}
-			return e.Name(), v
-		}
-	}
-	t.Fatal("no *_user_management.sql migration embedded")
-	return "", 0
-}
 
 // TestMigrationUserManagement opens an empty data directory and one from before
 // the change; both reach the latest user_version, the migration can run again,
@@ -53,18 +30,13 @@ func TestMigrationUserManagement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name, version := userManagementMigration(t)
-	for _, q := range []string{
+	name, version := migrationFile(t, "_user_management.sql")
+	execAll(t, db,
 		"DROP TRIGGER users_owner_not_deleted", "DROP TRIGGER user_status_owner_not_deactivated_insert",
 		"DROP TRIGGER user_status_owner_not_deactivated_update", "DROP TRIGGER users_owner_must_be_active",
 		"DROP INDEX users_one_owner", "DROP TABLE password_resets", "DROP TABLE user_status",
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
-		"INSERT INTO users(id,email,password_hash,role,created_at) VALUES('o','o@example.com','x','owner',1),('m','m@example.com','x','member',1)",
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
+		"INSERT INTO users(id,email,password_hash,role,created_at) VALUES('o','o@example.com','x','owner',1),('m','m@example.com','x','member',1)")
 	db.Close()
 	db, err = Open(dir)
 	if err != nil {
@@ -75,13 +47,7 @@ func TestMigrationUserManagement(t *testing.T) {
 		t.Fatalf("user_version = %d (%v), want %d", v, err, LatestVersion())
 	}
 	// Re-running is a no-op.
-	body, err := migrations.ReadFile("migrations/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("re-running %s: %v", name, err)
-	}
+	rerunMigration(t, db, name)
 
 	mustFail := func(q, why string) {
 		t.Helper()
@@ -94,14 +60,9 @@ func TestMigrationUserManagement(t *testing.T) {
 	mustFail("DELETE FROM users WHERE id='o'", "owner deleted")
 	mustFail("INSERT INTO user_status(user_id,deactivated_at) VALUES('o',1)", "owner deactivated")
 
-	for _, q := range []string{
+	execAll(t, db,
 		"INSERT INTO user_status(user_id,deactivated_at,last_login_at) VALUES('m',5,4)",
-		"INSERT INTO password_resets(id,token_hash,user_id,created_by,created_at,expires_at) VALUES('r','h','m','o',1,2)",
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"INSERT INTO password_resets(id,token_hash,user_id,created_by,created_at,expires_at) VALUES('r','h','m','o',1,2)")
 	mustFail("UPDATE users SET role='owner' WHERE id='m'", "deactivated account becomes owner")
 	// Deleting a member removes its status and reset links.
 	if _, err := db.ExecContext(ctx, "DELETE FROM users WHERE id='m'"); err != nil {

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { IconButton } from './Button'
 import { Icon } from './Icon'
 import { Menu } from './overlay/Menu'
-import { render } from './test-utils'
+import { render, waitFor } from './test-utils'
 import { keyPress } from '../lib/focusSource'
 import { Tooltip } from './Tooltip'
 import { TruncatedText } from './TruncatedText'
@@ -199,8 +199,8 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
   })
 
   it('moves back inside the viewport when its own size changes after it opened (a web font arriving)', async () => {
-    let resized: (() => void) | null = null
-    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb } observe() {} disconnect() {} })
+    let resized: ((entries: unknown[]) => void) | null = null
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: (entries: unknown[]) => void) { resized = cb } observe() {} unobserve() {} disconnect() {} })
     Object.defineProperty(document.documentElement, 'clientWidth', { value: 375, configurable: true })
     let width = 70
     const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
@@ -214,10 +214,31 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
       expect(tip()!.style.left).toBe('297px')
       // The font arrives and the tip grows; without a new placement it would run past the edge.
       width = 82
-      await act(async () => { resized?.() })
+      await act(async () => { resized?.([]) })
       expect(tip()!.style.left).toBe('285px')
       await r.unmount()
     } finally {
+      if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
+      delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
+    }
+  })
+
+  it('beside its control goes to the control\'s left right to left (arabic-rtl D3)', async () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1280, configurable: true })
+    const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { get() { return (this as HTMLElement).getAttribute('role') === 'tooltip' ? 100 : 0 }, configurable: true })
+    document.documentElement.setAttribute('dir', 'rtl')
+    try {
+      const r = await render(<Tooltip label="Inbox" side="right"><button>I</button></Tooltip>)
+      const button = r.container.querySelector('button')!
+      button.getBoundingClientRect = () => ({ top: 100, bottom: 132, left: 1000, right: 1032, width: 32, height: 32, x: 1000, y: 100, toJSON() {} })
+      await focus(button, 'focus')
+      await waitFor(() => tip()!.style.left !== '-9999px', 'the tip placed')
+      // 6 px to the left of the control: 1000 - 6 - 100.
+      expect(tip()!.style.left).toBe('894px')
+      await r.unmount()
+    } finally {
+      document.documentElement.removeAttribute('dir')
       if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
       delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
     }
@@ -228,6 +249,72 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
     const button = r.container.querySelector('button')!
     await focus(button, 'focus')
     expect(tip()).toBeNull()
+    await r.unmount()
+  })
+})
+
+// By touch a tip has no hover: on something that is not a control a tap opens it (OpenSpec change tooltip-tap).
+describe('a tooltip on something that is not a control, by touch', () => {
+  const down = (el: EventTarget) => act(async () => { el.dispatchEvent(new (window.PointerEvent ?? MouseEvent)('pointerdown', { bubbles: true, pointerType: 'touch' } as PointerEventInit)) })
+  const tap = async (el: Element) => { await down(el); await act(async () => { (el as HTMLElement).click() }) }
+
+  it('opens on a tap, at once, and closes on a second tap', async () => {
+    mockPointer(true)
+    const r = await render(<Tooltip label="Not yet synced"><span tabIndex={0}>(pending)</span></Tooltip>)
+    const word = r.container.querySelector('span')!
+    await tap(word)
+    expect(tip()?.textContent).toBe('Not yet synced')
+    await tap(word)
+    expect(tip()).toBeNull()
+    await r.unmount()
+  })
+
+  it('closes on a press anywhere else, on a scroll and on Escape', async () => {
+    mockPointer(true)
+    const r = await render(<div><Tooltip label="Firefox on Linux"><span tabIndex={0}>Firefox</span></Tooltip><p>elsewhere</p></div>)
+    const word = r.container.querySelector('span')!
+    await tap(word)
+    expect(tip()).not.toBeNull()
+    await down(r.container.querySelector('p')!)
+    expect(tip()).toBeNull()
+    await tap(word)
+    await act(async () => { window.dispatchEvent(new Event('scroll')) })
+    expect(tip()).toBeNull()
+    await tap(word)
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+    expect(tip()).toBeNull()
+    await r.unmount()
+  })
+
+  it('does not open on a control or inside one: the tap is the control\'s', async () => {
+    mockPointer(true)
+    const r = await render(
+      <div>
+        <Tooltip label="Close"><button>×</button></Tooltip>
+        <button data-outer><Tooltip label="Two labels share this name"><span>duplicate</span></Tooltip></button>
+      </div>,
+    )
+    await tap(r.container.querySelector('button')!)
+    expect(tip()).toBeNull()
+    await tap(r.container.querySelector('[data-outer] span')!)
+    expect(tip()).toBeNull()
+    await r.unmount()
+  })
+
+  it('does not open on a click with a mouse', async () => {
+    const r = await render(<Tooltip label="Not yet synced"><span tabIndex={0}>(pending)</span></Tooltip>)
+    await act(async () => { r.container.querySelector('span')!.click() })
+    await advance(1000)
+    expect(tip()).toBeNull()
+    await r.unmount()
+  })
+
+  it('keeps the element\'s own click handler', async () => {
+    mockPointer(true)
+    const seen = vi.fn()
+    const r = await render(<Tooltip label="More"><span tabIndex={0} onClick={seen}>word</span></Tooltip>)
+    await tap(r.container.querySelector('span')!)
+    expect(seen).toHaveBeenCalledTimes(1)
     await r.unmount()
   })
 })

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -36,7 +37,8 @@ func refuse(status int, code, message string) func(http.ResponseWriter, *opsync.
 
 // applyREST is applyAs from the server device for a REST request. It answers
 // the error itself and then reports false: a write limit as writeLimited does,
-// an invalid op 400 invalid_input, a refusal listed in reasons as listed, any
+// an invalid op 400 invalid_input, a series moved onto one of its records 409
+// series_date_taken, a refusal listed in reasons as listed, any
 // other refusal as reasons[otherRefusal] or else 403 forbidden with the
 // sentence forbidden, anything else 500.
 func (s *Server) applyREST(w http.ResponseWriter, ctx context.Context, uid string, ops []opsync.Op, forbidden string, reasons refusals) (opsync.ApplyResult, bool) {
@@ -57,6 +59,16 @@ func (s *Server) applyREST(w http.ResponseWriter, ctx context.Context, uid strin
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 	case isRej && rej.Reason == opsync.ReasonReachLimit:
 		writeError(w, http.StatusForbidden, "token_restricted", "this token is limited to other workspaces")
+	// A series moved onto a date with one of its records (server-series-move).
+	case isRej && rej.Reason == opsync.ReasonSeriesDateTaken:
+		writeError(w, http.StatusConflict, "series_date_taken", opsync.SeriesDateMessage(rej))
+	// A v2 ciphertext's stamp is the op's timestamp (e2ee-rollback D3): one that
+	// would not win is sealed again by the writer with a later stamp.
+	case isRej && rej.Reason == opsync.ReasonStaleCiphertext:
+		cur, _ := strconv.ParseInt(rej.Detail, 10, 64)
+		writeErrorWith(w, http.StatusConflict, "stale_ciphertext", "the encrypted value is stamped before the field's current value; seal it again with a later stamp", map[string]any{"currentTs": cur})
+	case isRej && rej.Reason == opsync.ReasonClockSkew:
+		writeErrorWith(w, http.StatusBadRequest, "clock_skew", "the encrypted value is stamped too far ahead of the server's clock", map[string]any{"serverTime": s.now().UnixMilli()})
 	case isRej && reasons[rej.Reason] != nil:
 		reasons[rej.Reason](w, rej)
 	case isRej && reasons[otherRefusal] != nil:

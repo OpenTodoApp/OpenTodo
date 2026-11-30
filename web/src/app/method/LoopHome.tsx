@@ -13,7 +13,7 @@ import { BENTO_SLOTS, orderedFocusIds, readBento, readFocusStyle } from '../../l
 import { move as term, RHYTHMS, termName, type MoveId, type RhythmId } from '../../lib/method'
 import { nextGroups } from '../../lib/method/groups'
 import { decided, INBOX_AGE_CAUTION_DAYS, inboxAge, lastDays, nextMove, type NextStep } from '../../lib/method/pulse'
-import { MethodRules } from '../../lib/method/rules'
+import { MethodRules, type NextChoice } from '../../lib/method/rules'
 import { dailyDue, dayClosed, FOCUS_MAX, focusTasks, monthlyDue, reviewAgo, reviewDue } from '../../lib/review'
 import { compute, periodFor, sharedIds } from '../../lib/stats'
 import { qualifies } from '../../lib/triage'
@@ -23,6 +23,7 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { MethodLink } from '../help/MethodLink'
 import { navigate, type Route } from '../router'
 import { useMethodInput } from './useMethodInput'
+import { inlineKey } from '../../lib/direction'
 
 const Catch = lazy(() => import('./loop/CatchMove'))
 const Clarify = lazy(() => import('./loop/ClarifyMove'))
@@ -46,6 +47,8 @@ export interface LoopData {
   /** The open Inbox tasks, newest first (Catch's latest captures). */
   latest: Task[]
   withoutNext: Project[]
+  /** Per project without a next action, the open tasks that may be chosen as one (choose-next-action). */
+  choices: ReadonlyMap<string, NextChoice[]>
   stalled: Project[]
   contexts: { key: string; heading: string; tasks: Task[] }[]
   nextCount: number
@@ -82,6 +85,7 @@ function useLoopData(): LoopData | null {
     const live = input.tasks.filter((x) => !x.deleted_at)
     const inboxTasks = live.filter(qualifies)
     const withoutNext = rules.working.filter((p) => rules.needsNextAction(p.id))
+    const choices = new Map(withoutNext.map((p) => [p.id, rules.nextActionChoices(p.id)]))
     const stalled = rules.working.filter((p) => rules.stalled(p.id, now))
     const contexts = nextGroups(input, labels)
     const nextCount = new Set(contexts.flatMap((g) => g.tasks.map((x) => x.id))).size
@@ -107,7 +111,7 @@ function useLoopData(): LoopData | null {
     const closedAt = review && dayClosed(review, input.today) ? review.closed_at : null
     const latest = [...inboxTasks].sort((a, b) => b.created_at - a.created_at)
     const up = nextMove({ inbox: inboxTasks.length, withoutNext: withoutNext.length, rhythm, nextCount })
-    return { inbox: inboxTasks.length, latest, withoutNext, stalled, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
+    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
   }, [input, labels, review, prefs, reviewedAt, weekStart]) // eslint-disable-line react-hooks/exhaustive-deps -- reviewedAt: the walk's stamps change what Place counts
 }
 
@@ -245,7 +249,7 @@ function Stepper({ data, open, up, onOpen, items }: { data: LoopData; open?: Mov
   useEffect(() => { if (open) setFocus(open) }, [open])
   const onKey = (e: KeyboardEvent<HTMLOListElement>) => {
     const i = ORDER.indexOf(focus)
-    const to = e.key === 'ArrowRight' ? ORDER[(i + 1) % ORDER.length] : e.key === 'ArrowLeft' ? ORDER[(i + ORDER.length - 1) % ORDER.length]
+    const to = inlineKey(e) === 'ArrowRight' ? ORDER[(i + 1) % ORDER.length] : inlineKey(e) === 'ArrowLeft' ? ORDER[(i + ORDER.length - 1) % ORDER.length]
       : e.key === 'Home' ? ORDER[0] : e.key === 'End' ? ORDER[ORDER.length - 1] : null
     if (!to) return
     e.preventDefault()
@@ -292,7 +296,7 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
   return (
     <>
       <button ref={anchor} type="button" aria-haspopup="dialog" aria-expanded={shown} onClick={() => setShown(true)} data-loop-pulse-line
-        className="mt-2 flex w-full min-w-0 items-center gap-1.5 rounded-control px-3 py-1.5 text-left text-meta text-muted outline-none hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+        className="mt-2 flex w-full min-w-0 items-center gap-1.5 rounded-control px-3 py-1.5 text-start text-meta text-muted outline-none hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
         <span className="min-w-0 flex-1 tabular-nums">
           {t('{n} done this week', { n: pulse.week })}
           <span aria-hidden="true"> · </span><span className="sr-only">, </span>
@@ -300,7 +304,7 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
           <span aria-hidden="true"> · </span><span className="sr-only">, </span>
           {pulse.age === null ? t('Inbox empty') : (
             <span className={stale ? 'text-on-warning-soft' : undefined} data-loop-age-stale={stale || undefined}>
-              {stale && <Icon name="circle-alert" size="xs" className="mr-1 inline align-[-2px]" />}
+              {stale && <Icon name="circle-alert" size="xs" className="me-1 inline align-[-2px]" />}
               {t('{n, plural, one {oldest in Inbox # day} other {oldest in Inbox # days}}', { n: pulse.age })}
             </span>
           )}
@@ -324,7 +328,7 @@ function MovePart({ move, data, page, left, onLeft, onClose }: { move: MoveId; d
         <div className="mb-3 flex items-center gap-3 border-b border-soft pb-2">
           <h2 id="loop-move-title" className="text-title text-strong">{termName(term(move))}</h2>
           {meta && <span className="text-meta tabular-nums text-muted" data-loop-left>{meta}</span>}
-          <IconButton icon="x" size="sm" label={t('Close')} className="ml-auto" onClick={onClose} data-loop-close />
+          <IconButton icon="x" size="sm" label={t('Close')} className="ms-auto" onClick={onClose} data-loop-close />
         </div>
       )}
       <Suspense fallback={<Skeleton shape="row" count={3} />}>{part}</Suspense>

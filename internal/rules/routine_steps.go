@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/filter"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -190,14 +192,14 @@ func (st *runState) tasksWhere(keep func(opsync.Entity) bool) []opsync.Entity {
 		}
 	}
 	slices.SortFunc(out, func(a, b opsync.Entity) int {
-		pa, pb := num(a, "position"), num(b, "position")
+		pa, pb := a.Number("position"), b.Number("position")
 		if pa != pb {
 			if pa < pb {
 				return -1
 			}
 			return 1
 		}
-		return strings.Compare(str(a, "id"), str(b, "id"))
+		return strings.Compare(a.String("id"), b.String("id"))
 	})
 	return out
 }
@@ -208,16 +210,10 @@ func projectScope(projects map[string]opsync.Entity) map[string]bool {
 	out := make(map[string]bool, len(projects))
 	for id, p := range projects {
 		if opsync.IsNull(p["deleted_at"]) {
-			out[id] = boolOf(p, "archived")
+			out[id] = isTrue(p, "archived")
 		}
 	}
 	return out
-}
-
-func num(e opsync.Entity, f string) float64 {
-	var n float64
-	_ = json.Unmarshal(e[f], &n)
-	return n
 }
 
 func (st *runState) matchCond(c *ruleval.Condition, t opsync.Entity) bool {
@@ -262,14 +258,14 @@ func (st *runState) findTasks(s *ruleval.Step) (ruleval.Value, string, error) {
 	var out []string
 	status := ""
 	for _, t := range rows {
-		if !ruleval.InFindScope(false, str(t, "project_id"), scope, archived) || !match(t) {
+		if !ruleval.InFindScope(false, t.String("project_id"), scope, archived) || !match(t) {
 			continue
 		}
 		if len(out) == limit {
 			status = StepTruncated
 			break
 		}
-		out = append(out, str(t, "id"))
+		out = append(out, t.String("id"))
 	}
 	return tasksVal(out), status, nil
 }
@@ -283,7 +279,7 @@ func (st *runState) queryMatcher(s *ruleval.Step) (func(opsync.Entity) bool, err
 		if err != nil || v == nil || v.Deleted() {
 			return nil, failf(ErrCodeNotFound, "saved view %s not found", view)
 		}
-		q = str(v, "query")
+		q = v.String("query")
 	}
 	if st.e.Query != nil {
 		m, err := st.e.Query(st.ctx, st.w.uid, q, st.tasks)
@@ -307,7 +303,8 @@ func (st *runState) queryMatcher(s *ruleval.Step) (func(opsync.Entity) bool, err
 func (st *runState) filterContext() (filter.Context, error) {
 	ws := int(st.w.weekStart)
 	c := filter.Context{Today: st.w.today, WeekStart: ws, Zone: time.FixedZone("", st.w.offset*60), DayStart: ruleval.DayStartMinutes(st.w.dayStart),
-		Tracked: st.e.trackedMinutes(st.ctx, st.w), TrackedOccurrence: st.e.trackedOccurrence(st.ctx, st.w)}
+		Tracked: st.e.trackedMinutes(st.ctx, st.w), TrackedOccurrence: st.e.trackedOccurrence(st.ctx, st.w),
+		FieldPlace: opsync.NewFieldPlace(st.w.partition(), st.w.workspaceList(), st.w.sharedAccess, st.w.uid)}
 	for _, t := range st.tasks {
 		c.Tasks = append(c.Tasks, t)
 	}
@@ -323,7 +320,7 @@ func (st *runState) filterContext() (filter.Context, error) {
 			return c, err
 		}
 		for _, r := range rows {
-			if st.w.project != "" && str(r, "project_id") != st.w.project {
+			if st.w.project != "" && r.String("project_id") != st.w.project {
 				continue
 			}
 			*dst = append(*dst, r)
@@ -354,20 +351,10 @@ func (st *runState) assigneeMembers() ([]filter.Member, error) {
 			WHERE m.project_id = ?`
 		args = []any{st.w.project}
 	}
-	rows, err := st.e.db.QueryContext(st.ctx, q, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []filter.Member
-	for rows.Next() {
-		var m filter.Member
-		if err := rows.Scan(&m.UserID, &m.Name, &m.Email); err != nil {
-			return nil, err
-		}
-		out = append(out, m)
-	}
-	return out, rows.Err()
+	return store.AppendRows(st.ctx, st.e.db, nil, func(row store.Scanner) (m filter.Member, err error) {
+		err = row.Scan(&m.UserID, &m.Name, &m.Email)
+		return m, err
+	}, q, args...)
 }
 
 // clientID derives a create tool's client_request_id from the run, the step
@@ -421,12 +408,8 @@ func (st *runState) lay(cs ...agenttools.Change) {
 
 func mergeRow(row opsync.Entity, id string, patch map[string]json.RawMessage) opsync.Entity {
 	out := opsync.Entity{"id": raw(id)}
-	for k, v := range row {
-		out[k] = v
-	}
-	for k, v := range patch {
-		out[k] = v
-	}
+	maps.Copy(out, row)
+	maps.Copy(out, patch)
 	return out
 }
 
@@ -492,9 +475,7 @@ func (st *runState) createTasks(s *ruleval.Step, in map[string]ruleval.Value, at
 		if link != "" {
 			item["description"] = link
 		}
-		for k, v := range base {
-			item[k] = v
-		}
+		maps.Copy(item, base)
 		if parse {
 			st.quickAdd(line, item)
 		} else {
@@ -575,10 +556,8 @@ func (st *runState) changeTasks(s *ruleval.Step, in map[string]ruleval.Value, _ 
 		patch := map[string]json.RawMessage{}
 		if set.HasActions {
 			p := Plan(set.Actions, t, pc)
-			for _, sk := range p.Skipped {
-				if sk == "shared project" {
-					return none(), "", failf("shared_project", "a routine cannot move tasks into or out of a shared project")
-				}
+			if slices.Contains(p.Skipped, "shared project") {
+				return none(), "", failf("shared_project", "a routine cannot move tasks into or out of a shared project")
 			}
 			patch = p.Patch
 			if p.Completing {
@@ -590,7 +569,7 @@ func (st *runState) changeTasks(s *ruleval.Step, in map[string]ruleval.Value, _ 
 			if e == "clear" {
 				e = ""
 			}
-			if str(t, "energy") != e {
+			if t.String("energy") != e {
 				patch["energy"] = raw(e)
 			}
 		}
@@ -637,7 +616,7 @@ func (st *runState) findProject(s *ruleval.Step, in map[string]ruleval.Value) (r
 	name = strings.TrimSpace(name)
 	best := ""
 	for id, p := range st.projects {
-		if !opsync.IsNull(p["deleted_at"]) || !strings.EqualFold(strings.TrimSpace(str(p, "name")), name) {
+		if !opsync.IsNull(p["deleted_at"]) || !strings.EqualFold(strings.TrimSpace(p.String("name")), name) {
 			continue
 		}
 		if best == "" || id < best {
@@ -737,7 +716,7 @@ func (st *runState) projectStep(s *ruleval.Step, in map[string]ruleval.Value, at
 // labelExists reports a live label of that name (ignoring case), planned ones included.
 func (st *runState) labelExists(name string) bool {
 	for _, c := range st.overlay {
-		if c.Entity == "label" && strings.EqualFold(strOf(c.Patch["name"]), name) {
+		if c.Entity == "label" && strings.EqualFold(opsync.StringOf(c.Patch["name"]), name) {
 			return true
 		}
 	}
@@ -759,10 +738,10 @@ func (st *runState) noteText(s *ruleval.Step, in map[string]ruleval.Value) (rule
 	if !ok {
 		return none(), "", failf(ErrCodeNotFound, "%s %s not found", of.Type, of.ID)
 	}
-	kind, title := "task", str(row, "title")
+	kind, title := "task", row.String("title")
 	switch of.Type {
 	case ruleval.TProject:
-		kind, title = "project", str(row, "name")
+		kind, title = "project", row.String("name")
 	case ruleval.TNote:
 		kind = "note"
 	}
@@ -774,7 +753,7 @@ func (st *runState) noteText(s *ruleval.Step, in map[string]ruleval.Value) (rule
 	if field, _ := lit[string](s, "field"); field == "title" {
 		return st.textOut(title)
 	}
-	return st.textOut(str(row, "description"))
+	return st.textOut(row.String("description"))
 }
 
 // NoteLinkLine is a link to a task, project or note in the form of note-links, the
@@ -881,7 +860,7 @@ func (st *runState) listStep(s *ruleval.Step, in map[string]ruleval.Value) (rule
 			if d := dueOf(t["due"]); d != nil {
 				due = d.Date
 			}
-			rows = append(rows, ruleval.SortTask{ID: id, Title: str(t, "title"), Due: due, Deadline: str(t, "deadline"), Priority: prio, Created: int64(num(t, "created_at"))})
+			rows = append(rows, ruleval.SortTask{ID: id, Title: t.String("title"), Due: due, Deadline: t.String("deadline"), Priority: prio, Created: int64(t.Number("created_at"))})
 		}
 		var out []string
 		for _, r := range ruleval.SortTasks(rows, by, dir == "desc") {

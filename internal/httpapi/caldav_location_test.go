@@ -33,9 +33,9 @@ func TestLocationReminderNotServedAsAlarm(t *testing.T) {
 	}
 	// The client drops its only alarm: the relative reminder goes, the
 	// location reminder stays.
-	start := strings.Index(ics, "BEGIN:VALARM")
-	end := strings.Index(ics, "END:VALARM\r\n") + len("END:VALARM\r\n")
-	c.must("PUT", c.cal("inbox")+"t1.ics", ics[:start]+ics[end:], 204)
+	head, alarm, _ := strings.Cut(ics, "BEGIN:VALARM")
+	_, tail, _ := strings.Cut(alarm, "END:VALARM\r\n")
+	c.must("PUT", c.cal("inbox")+"t1.ics", head+tail, 204)
 	if rems := e.reminders("t1"); len(rems) != 1 || rems[0]["id"] != loc["id"] {
 		t.Fatalf("after removal %v", rems)
 	}

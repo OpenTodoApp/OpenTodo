@@ -2,14 +2,14 @@
 // menu for the ticked tasks (or the cursor task when nothing is ticked), built on
 // the shared ActionMenu so its items, pickers, shortcuts and disabled reasons work
 // like every other object menu. Moves and assignments go through the review (D6).
+import { useFeatures } from '../../lib/features'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
-import { Kbd } from '../shortcuts/Kbd'
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import type { Step } from '../../lib/move'
-import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
+import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
 import { dayPartUndoable, energyUndoable } from '../../lib/undoActions'
@@ -17,14 +17,15 @@ import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from
 import { itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
+import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
-import { DESKTOP_HEADER_QUERY, Icon, Dialog, useFinePointer, useMediaQuery } from '../../ui'
+import { DESKTOP_HEADER_QUERY, Icon, Dialog, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
 import { DateField } from '../datetime/DateField'
-import { ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec } from '../menus/ActionMenu'
 import { openRowSchedule } from '../task-list/RowSwipe'
+import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
@@ -115,7 +116,10 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   /** One task's place in a manually ordered list (accessibility-aa D3): the Reorder items. */
   edges?: { first: boolean; last: boolean } | null
   /** Habits is on (habits-home D9): Make it a habit for one task. */
-  habits?: boolean }
+  habits?: boolean
+  /** The current workspace has Time tracking and Focus off (workspace-feature-switches D4): no Start tracking or Start focus. */
+  trackingOff?: boolean
+  focusOff?: boolean }
 
 /**
  * Start or Stop tracking for one task (time-tracking D5): Stop while its entry runs,
@@ -257,7 +261,18 @@ function whyItem(why: Urgency | null | undefined): ActionItem[] {
   } }] : []
 }
 
-export function bulkMenuGroups(ids: readonly string[], d: Data, a: { review: (title: string, plan: Promise<ReviewPlan>) => void; pickDate: () => void; schedule?: () => void; editTitle?: (id: string) => void; reorder?: ListReorder | null; why?: Urgency | null }, besideRow = false): ActionGroup[] {
+/** One task's own items in a list's row menu (row-edit-action D2): Edit, Show details and Open details. */
+export interface RowMenuItems {
+  /** The list's inline editor, as F2 opens it. */
+  editTitle?: (id: string) => void
+  /** The task as Enter opens it: its page, or beside the list (Open tasks). */
+  openDetails?: (id: string) => void
+  /** Shows or hides the task's details under its row, as → does; `expandedId` is the row that shows them. */
+  showDetails?: (id: string) => void
+  expandedId?: string | null
+}
+
+export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems & { review: (title: string, plan: Promise<ReviewPlan>) => void; pickDate: () => void; schedule?: () => void; reorder?: ListReorder | null; why?: Urgency | null }, besideRow = false): ActionGroup[] {
   const n = d.tasks.length
   const reopen = allCompleted(d.tasks)
   const live = d.labels.filter((l) => !l.deleted_at)
@@ -271,11 +286,20 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: { review: (ti
   // On touch, one task's menu starts with the two swipe actions (phone-v2 D3, WCAG 2.2 2.5.7).
   const swipeTwins = n === 1 && a.schedule
   const editTitle = n === 1 && a.editTitle && d.tasks[0] && canEditTask(d.tasks[0], d.memberships) ? a.editTitle : null
+  // Edit and Open details for one task (row-edit-action D2): the inline editor, and the task as Enter opens it.
+  const openDetails = n === 1 ? a.openDetails : undefined
+  const showDetails = n === 1 ? a.showDetails : undefined
+  const shown = a.expandedId === ids[0]
+  const editItems: ActionItem[] = [
+    ...(editTitle ? [{ kind: 'action' as const, id: 'edit-title', label: t('Edit'), icon: 'pencil' as const, shortcut: keysOf('list.edit-inline'), closeBeforeSelect: true, onSelect: () => editTitle(ids[0]) }] : []),
+    ...(showDetails ? [{ kind: 'action' as const, id: 'show-details', label: shown ? t('Hide details') : t('Show details'), icon: 'chevron-down' as const, shortcut: keysOf(shown ? 'list.collapse' : 'list.expand'), onSelect: () => showDetails(ids[0]) }] : []),
+    ...(openDetails ? [{ kind: 'action' as const, id: 'open-details', label: t('Open details'), icon: 'chevron-right' as const, shortcut: keysOf('list.open'), onSelect: () => openDetails(ids[0]) }] : []),
+  ]
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
-    ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...trackingItem(d.tasks[0], d.runningTask, d.memberships), ...focusItem(d.tasks[0], d.memberships), ...makeHabitItem(d.tasks[0], d)] }] : []),
+    ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
     ...(swipeTwins ? [] : [{ items: [complete] }]),
-    ...(editTitle ? [{ items: [{ kind: 'action' as const, id: 'edit-title', label: t('Edit title'), icon: 'pencil' as const, closeBeforeSelect: true, onSelect: () => editTitle(ids[0]) }] }] : []),
+    ...(editItems.length ? [{ items: editItems }] : []),
     // Beside a row its own Priority and Schedule buttons already offer these.
     // Priority and Date are one row each (a submenu), so the menu fits on the screen;
     // beside a row its own Priority and Schedule buttons already offer them.
@@ -306,7 +330,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: { review: (ti
       { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', picker: {
         title: t('Move to project'), placeholder: t('Find a project…'), source: projectSource(d.projects, { memberships: d.memberships }),
         getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, rankContext: 'project',
-        onPick: (i: PickerItem) => { a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value })) },
+        onPick: (i: PickerItem) => { a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
       } },
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
         title: t('Move to section'), placeholder: t('Find a section…'), source: sectionSource(d.sections, projectId),
@@ -332,13 +356,7 @@ async function labelToggle(ids: readonly string[], labelId: string) {
 
 /** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
-  const [edges, setEdges] = useState<{ id: string; at: { first: boolean; last: boolean } | null } | null>(null)
-  useEffect(() => {
-    if (!id || !reorder) return
-    let live = true
-    void reorder.edges(id).then((at) => { if (live) setEdges({ id, at }) })
-    return () => { live = false }
-  }, [id, reorder])
+  const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
   return edges?.id === id && reorder ? edges.at : null
 }
 
@@ -360,6 +378,7 @@ function useBulkData(ids: readonly string[]): Data {
   const dayParts = dayPartsOn(prefs)
   const energy = energyLevelsOn(prefs)
   const habits = useHabitsEnabled()
+  const on = useFeatures()
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
@@ -367,14 +386,14 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready }
+  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !on('time-tracking'), focusOff: !on('focus') }
 }
 
 /**
  * The Actions menu for `ids`. `startPicker` opens it straight into a picker
  * ("labels" for `L`, "assign" for Shift+A on a selection).
  */
-export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClassName, triggerProps, startPicker = null, anchor, editTitle }: {
+export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClassName, triggerProps, startPicker = null, anchor, editTitle, openDetails, showDetails, expandedId }: RowMenuItems & {
   ids: readonly string[]
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -383,8 +402,6 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
   /** Extra attributes on the trigger button (the pointer position of a right-click menu). */
   triggerProps?: React.ComponentProps<typeof ActionMenu>['triggerProps']
   startPicker?: string | null
-  /** The list offers title editing in its single-row menu. */
-  editTitle?: (id: string) => void
   /** Opened from a row's More button: placed there, without the groups the row's own buttons offer. */
   anchor?: RefObject<HTMLElement | null>
 }) {
@@ -402,15 +419,29 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
   const urgencyOf = useContext(UrgencyContext)
   const why = urgencyOf && ids.length === 1 && data.tasks.length === 1 ? urgencyOf(data.tasks[0]) : null
   const groups = useMemo(() => bulkMenuGroups(ids, data, {
-    review: (title, plan) => { void plan.then((p) => bulkDialog.set({ kind: 'review', title, plan: p })) },
+    // Only repeating tasks without a project, moved to the Inbox: nothing to review, and the toast says why (inbox-drop-unplaces D2).
+    review: (title, plan) => {
+      void plan.then((p) => {
+        const stays = p.repeating?.([]) ?? []
+        if (!p.items.length && stays.length) showBulkToast(staysScheduledLabel(stays), null)
+        else bulkDialog.set({ kind: 'review', title, plan: p })
+      })
+    },
     pickDate: () => bulkDialog.set({ kind: 'date', ids, n }),
     schedule: touch && ids.length === 1 ? () => openRowSchedule(ids[0]) : undefined,
     editTitle,
+    openDetails,
+    showDetails,
+    expandedId,
     reorder,
     why,
-  }, besideRow), [ids, data, besideRow, touch, n, reorder, why, editTitle])
+  }, besideRow), [ids, data, besideRow, touch, n, reorder, why, editTitle, openDetails, showDetails, expandedId])
+  // One task on a phone: the sheet is named and headed by the task, not by "1 task" (phone-delight D4).
+  const preview = useContext(RowPreviewContext)
+  const only = preview && ids.length === 1 && data.tasks.length === 1 ? data.tasks[0] : null
   return (
-    <ActionMenu label={t('Actions for {tasks}', { tasks: tasksWord(n) })} title={tasksWord(n)} groups={groups} open={open} pending={!settled && !data.ready} onOpenChange={onOpenChange}
+    <ActionMenu label={only ? t('Actions for {tasks}', { tasks: only.title }) : t('Actions for {tasks}', { tasks: tasksWord(n) })} title={only ? only.title : tasksWord(n)}
+      header={only && preview ? preview(only) : undefined} groups={groups} open={open} pending={!settled && !data.ready} onOpenChange={onOpenChange}
       trigger={trigger} triggerClassName={triggerClassName} triggerProps={triggerProps} startPicker={startPicker} width="sm:w-72" anchor={anchor} />
   )
 }
@@ -479,13 +510,13 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
 }) {
   const shown = ids.length > 0 || !!onDone
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  // From 768 px a toast in the bottom corner rises above the bar (its lift is 0 there); on a
-  // phone its lift above the add button's place already clears the bar. The add button steps
-  // aside and the content keeps room under the bar by CSS (index.css).
+  // A toast rises above the bar: from 768 px from the bottom corner (its lift is 0 there), on a
+  // phone from above the floating tab bar, where the bar now stands too (phone-modern-look D1).
+  // The add button steps aside and the content keeps room under the bar by CSS (index.css).
   useEffect(() => {
-    if (!shown || !desktop) return
+    if (!shown) return
     const root = document.documentElement.style
-    root.setProperty('--selection-lift', '3.75rem')
+    root.setProperty('--selection-lift', desktop ? '3.75rem' : '3rem')
     return () => { root.removeProperty('--selection-lift') }
   }, [shown, desktop])
   // The room under the content and the add button stepping aside (index.css) read this mark on
@@ -499,14 +530,14 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
   const box = useFrameBox(shown)
   if (!shown) return null
   return (
-    <div data-selection-dock style={box ? { left: box.left, width: box.width } : undefined}
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-3.5rem+var(--safe-bottom))] z-30 flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
+    <div data-selection-dock style={box ? { left: box.left, right: "auto", width: box.width } : undefined}
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-30 flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
       <div className="pointer-events-auto flex w-full max-w-[40rem] items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
         <span role="status" className="min-w-0 flex-1 font-medium text-strong">{t('{count} selected', { count: ids.length })}</span>
         {ids.length > 0 && (menu
-          ? menu(<>{t('Actions')} <Kbd k={keysOf('list.actions')} only className="ml-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
+          ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
-            trigger={<>{t('Actions')} <Kbd k={keysOf('list.actions')} only className="ml-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
+            trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
         {ids.length > 0 && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" onClick={onClear}><Icon name="x" />{t('Clear')}</button>

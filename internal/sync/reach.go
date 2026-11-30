@@ -98,14 +98,14 @@ func (s *Service) buildPartition(ctx context.Context, userID string) (*Partition
 		return nil, err
 	}
 	for _, e := range projects {
-		p.Projects[e.str("id")] = PartitionProject{WorkspaceID: e.str("workspace_id"), ParentID: e.str("parent_id")}
+		p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 	}
 	tasks, err := s.listEntitiesAll(base, userID, "task", true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
 	for _, e := range tasks {
-		p.Tasks[e.str("id")] = PartitionTask{WorkspaceID: e.str("workspace_id"), ProjectID: e.str("project_id"), ParentID: e.str("parent_id")}
+		p.Tasks[e.String("id")] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
 	}
 	return p, nil
 }
@@ -118,24 +118,30 @@ var reachReadable = map[string]bool{"user_prefs": true, "theme": true}
 func workspaceOf(p *Partition, entity string, e Entity) string {
 	switch entity {
 	case "project":
-		return p.Project(e.str("id"))
+		return p.Project(e.String("id"))
 	case "project_prefs":
-		return p.Project(e.str("id"))
+		return p.Project(e.String("id"))
 	case "task":
-		return p.Task(e.str("id"))
-	case "section", "field":
-		return p.Project(e.str("project_id"))
-	case "note", "rule":
-		if pid := e.str("project_id"); pid != "" {
+		return p.Task(e.String("id"))
+	case "section":
+		return p.Project(e.String("project_id"))
+	case "field":
+		// A workspace field (workspace-fields D1) has no project.
+		if pid := e.String("project_id"); pid != "" {
 			return p.Project(pid)
 		}
-		return p.Own(e.str("workspace_id"))
+		return p.Own(e.String("workspace_id"))
+	case "note", "rule":
+		if pid := e.String("project_id"); pid != "" {
+			return p.Project(pid)
+		}
+		return p.Own(e.String("workspace_id"))
 	case "label", "view":
-		return p.Own(e.str("workspace_id"))
+		return p.Own(e.String("workspace_id"))
 	case "reminder", "comment", "attachment", "time_entry":
-		return p.Task(e.str("task_id"))
+		return p.Task(e.String("task_id"))
 	case "habit_tally":
-		return p.Task(e.str("series_id"))
+		return p.Task(e.String("series_id"))
 	}
 	return ""
 }
@@ -180,7 +186,7 @@ func (s *Service) reachIDs(ctx context.Context, userID, entity string) (map[stri
 	}
 	out := make(map[string]bool, len(list))
 	for _, e := range list {
-		out[e.str("id")] = true
+		out[e.String("id")] = true
 	}
 	return out, nil
 }
@@ -223,9 +229,7 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 				return &RejectedError{Op: op, Reason: ReasonOutOfReach}
 			}
 			e = Entity{"id": json.RawMessage(QuoteJSON(op.EntityID))}
-			for f, v := range cur {
-				e[f] = v
-			}
+			maps.Copy(e, cur)
 			after[k], first[k] = e, op
 			order = append(order, k)
 		}
@@ -237,9 +241,9 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	for k, e := range after {
 		switch k.entity {
 		case "project":
-			part.Projects[k.id] = PartitionProject{WorkspaceID: e.str("workspace_id"), ParentID: e.str("parent_id")}
+			part.Projects[k.id] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 		case "task":
-			part.Tasks[k.id] = PartitionTask{WorkspaceID: e.str("workspace_id"), ProjectID: e.str("project_id"), ParentID: e.str("parent_id")}
+			part.Tasks[k.id] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
 		}
 	}
 	for _, k := range order {

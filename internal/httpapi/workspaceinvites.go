@@ -37,14 +37,8 @@ func (s *Server) handleCreateWorkspaceInvite(w http.ResponseWriter, r *http.Requ
 	if ws == nil {
 		return
 	}
-	var in struct {
-		Role           string   `json:"role"`
-		Email          string   `json:"email"`
-		ExpiresInHours *float64 `json:"expiresInHours"`
-		Send           bool     `json:"send"`
-	}
-	if err := readJSON(r, &in); err != nil {
-		badBody(w, err)
+	in, ok := readInviteRequest(w, r)
+	if !ok {
 		return
 	}
 	if in.Role == "" {
@@ -58,14 +52,9 @@ func (s *Server) handleCreateWorkspaceInvite(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusForbidden, "forbidden", "only the workspace's owner can invite admins")
 		return
 	}
-	ttl := auth.DefaultInvitationTTL
-	if in.ExpiresInHours != nil {
-		h := *in.ExpiresInHours
-		if h != float64(int64(h)) || h < 1 || h > 720 {
-			writeError(w, http.StatusBadRequest, "invalid_input", "expiresInHours: "+auth.ErrInvalidExpiry.Error())
-			return
-		}
-		ttl = time.Duration(h) * time.Hour
+	ttl, ok := inviteTTL(w, in.ExpiresInHours, "expiresInHours: ")
+	if !ok {
+		return
 	}
 	if s.encryptedDirectory(w, r) {
 		return
@@ -79,27 +68,15 @@ func (s *Server) handleCreateWorkspaceInvite(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	inv, secret, err := s.auth.CreateWorkspaceInvite(ctx, u, ws.ID, in.Role, in.Email, ttl)
-	switch {
-	case errors.Is(err, auth.ErrInvalidEmail):
-		writeError(w, http.StatusBadRequest, "invalid_input", "email: "+err.Error())
-		return
-	case errors.Is(err, auth.ErrInvalidExpiry), errors.Is(err, auth.ErrInvalidWorkspaceRole):
-		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
-		return
-	case err != nil:
-		s.internal(w, err)
+	if s.inviteNotCreated(w, err, auth.ErrInvalidWorkspaceRole) {
 		return
 	}
 	link := s.inviteLinkOrigin(r, msg) + "/invite/w/" + secret
 	out := map[string]any{"invite": inv, "link": link, "newAccounts": s.auth.MayCreateAccount(u.Role, s.membersMayInvite(ctx))}
 	if in.Send {
 		// The message names the inviter and the role, never the workspace.
-		msg.Vars.Link, msg.Vars.Expiry = link, ttl
-		if err := s.mail.Send(ctx, msg); err != nil {
-			if rerr := s.auth.RevokeWorkspaceInvite(context.WithoutCancel(ctx), u.ID, ws.ID, inv.ID); rerr != nil {
-				s.log.Error("revoke unsent workspace invite", "err", rerr)
-			}
-			s.mailSendError(w, err)
+		discard := func(ctx context.Context) error { return s.auth.RevokeWorkspaceInvite(ctx, u.ID, ws.ID, inv.ID) }
+		if !s.mailInvite(ctx, w, msg, link, ttl, discard, "revoke unsent workspace invite") {
 			return
 		}
 		out["sent"] = true
@@ -126,16 +103,7 @@ func (s *Server) handleRevokeWorkspaceInvite(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	err := s.auth.RevokeWorkspaceInvite(r.Context(), userFrom(r.Context()).ID, ws.ID, r.PathValue("inviteId"))
-	switch {
-	case errors.Is(err, auth.ErrNotFound):
-		writeError(w, http.StatusNotFound, "not_found", "invite link not found")
-	case errors.Is(err, auth.ErrInvitationSpent):
-		writeError(w, http.StatusConflict, "invitation_spent", "this invite link has already been used")
-	case err != nil:
-		s.internal(w, err)
-	default:
-		w.WriteHeader(http.StatusNoContent)
-	}
+	s.revokedInviteLink(w, err)
 }
 
 // resolveWorkspaceInvite looks a secret up and re-checks it against current
@@ -166,8 +134,7 @@ func (s *Server) resolveWorkspaceInvite(w http.ResponseWriter, r *http.Request, 
 }
 
 func (s *Server) handlePreviewWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
-	if !s.invitePreviewLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
 	ctx := r.Context()
@@ -211,8 +178,7 @@ func (s *Server) workspaceInviteError(w http.ResponseWriter, err error) {
 }
 
 func (s *Server) handleAcceptWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
-	if !s.invitePreviewLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
 	u := userFrom(r.Context())

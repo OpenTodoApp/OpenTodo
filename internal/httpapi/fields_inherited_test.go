@@ -85,7 +85,7 @@ func TestInheritedFieldsAPI(t *testing.T) {
 	}
 
 	// The limit counts inherited fields, for every sub-project below.
-	for i := 0; i < 27; i++ {
+	for i := range 27 {
 		if code, out = field(fmt.Sprintf("D%d", i), detail); code != 201 {
 			t.Fatalf("detail field %d = %d %v", i, code, out)
 		}

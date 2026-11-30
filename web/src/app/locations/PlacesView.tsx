@@ -7,10 +7,9 @@ import { type FormEvent, useMemo, useState } from 'react'
 import { useOpenTasks } from '../../lib/liveTasks'
 import { createPlace, deletePlace, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, reorderPlaces, updatePlace } from '../../lib/locations'
 import type { Place } from '../../lib/types'
-import { Button, EmptyState, Input, PageBody, PageHeader, Field } from '../../ui'
+import { Button, EmptyState, Input, PageBody, PageHeader, Field, ActionMenu, useConfirm, type ActionGroup } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act, reportActionError } from '../actionError'
-import { ActionMenu, useConfirm, type ActionGroup } from '../menus/ActionMenu'
 import { NamePrompt } from '../NamePrompt'
 import { navigate } from '../router'
 import { LocationMap } from './LocationMap'
@@ -78,7 +77,7 @@ function PlaceRow({ place, count, index, total, order }: { place: Place; count: 
   ]
   return (
     <li className="group flex min-h-11 items-center gap-2 rounded-control px-2 hover:bg-sunken dark:hover:bg-raised" data-place-row={place.id}>
-      <button type="button" className="flex min-w-0 flex-1 items-center gap-3 py-1.5 text-left" onClick={() => navigate({ view: 'place', id: place.id })}>
+      <button type="button" className="flex min-w-0 flex-1 items-center gap-3 py-1.5 text-start" onClick={() => navigate({ view: 'place', id: place.id })}>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body text-default">{name}</span>
           {!encrypted && place.address && <span className="block truncate text-meta text-muted">{place.address}</span>}

@@ -8,13 +8,14 @@ import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { roleName } from '../lib/roleNames'
+import { inviterName } from '../lib/inviterName'
 import type { AuthStatus, User } from '../lib/types'
 import { workspaceApi, type WorkspaceInvitePreview } from '../lib/workspaceApi'
 import { switchTo } from '../lib/workspaces'
-import { Field, Input } from '../ui'
+import { Field, Input, LinkButton } from '../ui'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
 import { AuthScreen } from './AuthScreen'
-import { rememberPendingInvite } from './ProjectInviteScreen'
+import { rememberPendingInvite } from './pendingInvite'
 import { navigate } from './router'
 import { messageOf } from '../lib/errorText'
 
@@ -67,7 +68,7 @@ export function WorkspaceInviteScreen({ token, user, status, onAuthenticated }: 
           {joinError && <p role="alert" className="text-body text-danger">{joinError}</p>}
           <div className="flex flex-wrap gap-2">
             <button className="ui-btn ui-btn--primary ui-btn--md" autoFocus disabled={!!p.alreadyMember} onClick={() => void join()}>{t('Join workspace')}</button>
-            <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Not now')}</a>
+            <LinkButton href="/">{t('Not now')}</LinkButton>
           </div>
           {p.alreadyMember && <p role="status" className="text-body text-muted">{t('You are a member of this workspace already.')}</p>}
         </>
@@ -120,7 +121,7 @@ export function WorkspaceInviteView({ state, onRetry, children }: { state: Works
   return (
     <Card title={t('Join {name}', { name: p.workspaceName })}>
       <div className="rounded-control bg-accent-soft p-3 text-body text-on-accent-soft" data-testid="workspace-invite-summary">
-        <p>{t('{inviter} invited you to the workspace {name} as {role}.', { inviter: p.inviterName, name: p.workspaceName, role: roleName(p.role) })}</p>
+        <p>{t('{inviter} invited you to the workspace {name} as {role}.', { inviter: inviterName(p.inviterName), name: p.workspaceName, role: roleName(p.role) })}</p>
         {p.email && <p className="mt-1">{t('This link is for {email}.', { email: p.email })}</p>}
         <p className="mt-1 text-meta">{t('It expires {when} and works once.', { when: formatInstant(p.expiresAt, 'datetime') })}</p>
       </div>

@@ -17,9 +17,8 @@ import { cachedInbox, fetchInbox, inboxLines, markRoutinesSeen, MAX_LINES, SEEN_
 import { useRules } from '../../lib/rules/store'
 import { useSyncStatus } from '../../lib/sync'
 import type { RoutineInboxRun } from '../../lib/types'
-import { Button, Card, Icon, IconButton } from '../../ui'
+import { Button, Card, Icon, IconButton, ActionMenu, type ActionGroup } from '../../ui'
 import { act } from '../actionError'
-import { ActionMenu, type ActionGroup } from '../menus/ActionMenu'
 import { navigate } from '../router'
 import { ProposalReview } from './ProposalReview'
 
@@ -55,7 +54,7 @@ export function InboxCardView({ lines, more, hide, online, onOpen, onDismiss, on
           <Fragment key={`${l.ruleId}:${l.kind}`}>
             <li className="flex items-center gap-1" data-inbox-line={l.kind}>
               <button type="button" onClick={() => onOpen(l)}
-                className={`user-text min-h-11 min-w-0 flex-1 truncate rounded-control px-2 text-left text-meta hover:bg-sunken dark:hover:bg-raised ${l.kind === 'failure' ? 'text-danger' : l.kind === 'proposal' ? 'font-medium text-strong' : 'text-default'}`}>
+                className={`user-text min-h-11 min-w-0 flex-1 truncate rounded-control px-2 text-start text-meta hover:bg-sunken dark:hover:bg-raised ${l.kind === 'failure' ? 'text-danger' : l.kind === 'proposal' ? 'font-medium text-strong' : 'text-default'}`}>
                 {l.text}
               </button>
               {l.auto && onUndo && <Button size="sm" variant="ghost" disabled={!online} onClick={() => onUndo(l)} data-inbox-undo>{t('Undo')}</Button>}

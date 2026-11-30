@@ -2,7 +2,7 @@
 // additive fields, the skip record and how it converges and counts.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
-import { runFilter } from './filter'
+import { runFilter } from './filter/evaluate'
 import { habitStats } from './habits'
 import { occurrenceId } from './ids'
 import { applyOps, completeTask, createTask, getDeviceId, resetDeviceId, updateTask } from './ops'

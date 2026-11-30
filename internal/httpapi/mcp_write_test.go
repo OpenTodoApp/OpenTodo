@@ -217,7 +217,7 @@ func TestAgentTokenDowngradeSafe(t *testing.T) {
 	if _, err := e.db.Exec(`DELETE FROM api_token_agent WHERE token_id = ?`, tokenID); err != nil {
 		t.Fatal(err)
 	}
-	if n := len(c.toolNames(secret)); n != 21 {
+	if n := len(c.toolNames(secret)); n != 22 {
 		t.Fatalf("tools without the marker = %d", n)
 	}
 	if sc, isErr := c.toolCall(secret, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "x"}}}); !isErr || sc["error"] != "token_scope" {
@@ -307,11 +307,11 @@ func TestToolsListByToken(t *testing.T) {
 	e.mustStatus(resp, 201, out)
 	tid := out["id"].(string)
 	read, full := e.token("read"), e.token("full")
-	if n := len(c.toolNames(agentSecret)); n != 56 {
+	if n := len(c.toolNames(agentSecret)); n != 59 {
 		t.Fatalf("agent tools = %d", n)
 	}
 	for name, secret := range map[string]string{"read": read, "full": full} {
-		if n := len(c.toolNames(secret)); n != 21 {
+		if n := len(c.toolNames(secret)); n != 22 {
 			t.Fatalf("%s token sees %d tools", name, n)
 		}
 		for _, tool := range []string{"complete_tasks", "create_tasks", "trash_tasks"} {
@@ -326,7 +326,7 @@ func TestToolsListByToken(t *testing.T) {
 	}
 	// The user's switch off: writes_disabled_by_user, nothing created.
 	e.allowMyAssistants(false)
-	if n := len(c.toolNames(agentSecret)); n != 21 {
+	if n := len(c.toolNames(agentSecret)); n != 22 {
 		t.Fatalf("user off: %d tools", n)
 	}
 	if sc, isErr := c.toolCall(agentSecret, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "x"}}}); !isErr || sc["error"] != "writes_disabled_by_user" {
@@ -336,7 +336,7 @@ func TestToolsListByToken(t *testing.T) {
 	e.allowMyAssistants(true)
 	c.mustTool(agentSecret, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "while allowed"}}})
 	e.allowWrites(false)
-	if n := len(c.toolNames(agentSecret)); n != 21 {
+	if n := len(c.toolNames(agentSecret)); n != 22 {
 		t.Fatalf("owner off: %d tools", n)
 	}
 	if sc, isErr := c.toolCall(agentSecret, "complete_tasks", map[string]any{"ids": []string{tid}}); !isErr || sc["error"] != "writes_disabled_by_owner" {
@@ -509,7 +509,7 @@ func TestAgentCompleteRecurringConvergesWithDevice(t *testing.T) {
 func TestWriteLimitsOverHTTP(t *testing.T) {
 	e, _, secret, c := agentReady(t)
 	items := []any{}
-	for i := 0; i < 51; i++ {
+	for i := range 51 {
 		items = append(items, map[string]any{"title": fmt.Sprintf("t%d", i)})
 	}
 	out := c.rpc(secret, "tools/call", map[string]any{"name": "create_tasks", "arguments": map[string]any{"items": items}})

@@ -54,7 +54,7 @@ func EventFor(c opsync.Change) string {
 		}
 	}
 	if c.Entity == "project" {
-		if fc, ok := f["archived"]; ok && !isTrue(fc.From) && isTrue(fc.To) {
+		if fc, ok := f["archived"]; ok && !opsync.BoolOf(fc.From) && opsync.BoolOf(fc.To) {
 			return "project.archived"
 		}
 	}
@@ -193,11 +193,6 @@ func presentEntity(kind string, entity opsync.Entity) any {
 		e["workspace_id"] = json.RawMessage("null")
 	}
 	return e
-}
-
-func isTrue(v json.RawMessage) bool {
-	var b bool
-	return json.Unmarshal(v, &b) == nil && b
 }
 
 // withoutDocFields returns c without opaque document fields (opsync.DocFields)

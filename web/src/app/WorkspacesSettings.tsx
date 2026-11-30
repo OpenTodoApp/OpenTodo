@@ -4,7 +4,8 @@
 // Members, Groups and Invites (D3). Below 768 px the list opens a workspace as
 // its own view with Back. Workspaces are server data: every control waits for a
 // connection, the lists come from the cache.
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazy } from '../lib/lazy'
 import { Badge, Button, Icon, Notice, Tabs, useMediaQuery } from '../ui'
 import { useDemo } from '../lib/demo'
 import { useEncryption } from '../lib/e2ee'
@@ -78,10 +79,10 @@ function WorkspaceListItem({ ws, current, onOpen }: { ws: Workspace; current: bo
   return (
     <li>
       <button type="button" onClick={onOpen} aria-current={current ? 'true' : undefined} data-workspace-row={ws.id}
-        className={`touch-target relative flex w-full items-center gap-2.5 rounded-control py-2 pl-3 pr-2 text-left text-body
+        className={`touch-target relative flex w-full items-center gap-2.5 rounded-control py-2 ps-3 pe-2 text-start text-body
           focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus
           ${current ? 'bg-selected font-medium text-strong' : 'text-default hover:bg-hover'}`}>
-        {current && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-accent" data-current-marker />}
+        {current && <span aria-hidden="true" className="absolute inset-y-1.5 inset-s-0 w-1 rounded-full bg-accent" data-current-marker />}
         <WorkspaceMark workspace={ws} />
         <span className="user-text min-w-0 flex-1 truncate">{name}</span>
         <span className="shrink-0 text-hint text-muted">{ws.default ? t('Default') : roleName(ws.role)}</span>
@@ -91,7 +92,10 @@ function WorkspaceListItem({ ws, current, onOpen }: { ws: Workspace; current: bo
   )
 }
 
-type TabId = 'general' | 'members' | 'groups' | 'invites'
+type TabId = 'general' | 'features' | 'members' | 'groups' | 'invites'
+
+/** The Features tab, loaded when it opens (workspace-feature-switches D5). */
+const WorkspaceFeatures = lazy(() => import('./WorkspaceFeatures'))
 
 function WorkspaceDetail({ ws, user, online, encrypted, onBack }: { ws: Workspace; user: User; online: boolean; encrypted: boolean; onBack?: () => void }) {
   const members = useWorkspaceMembers().filter((m) => m.workspaceId === ws.id)
@@ -101,17 +105,21 @@ function WorkspaceDetail({ ws, user, online, encrypted, onBack }: { ws: Workspac
   useEffect(() => { if (onBack) headingRef.current?.focus() }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once per opened workspace
   const canManage = manages(ws.role) && !ws.default
   const shared = online && !encrypted
-  const tabs = ws.default ? [] : [
+  // Every workspace has General and Features; the default one has no members, groups or invites.
+  const tabs = [
     { id: 'general', label: t('General') },
-    { id: 'members', label: t('Members'), count: members.length },
-    { id: 'groups', label: t('Groups') },
-    ...(canManage ? [{ id: 'invites', label: t('Invites') }] : []),
+    { id: 'features', label: t('Features') },
+    ...(ws.default ? [] : [
+      { id: 'members', label: t('Members'), count: members.length },
+      { id: 'groups', label: t('Groups') },
+      ...(canManage ? [{ id: 'invites', label: t('Invites') }] : []),
+    ]),
   ]
   const general = <WorkspaceGeneral ws={ws} members={members} user={user} online={online} />
   return (
     <section aria-labelledby={`workspace-${ws.id}-name`} className="min-w-0 space-y-4" data-workspace-detail={ws.id}>
       {onBack && (
-        <Button variant="ghost" icon="chevron-left" onClick={onBack} data-workspace-back className="-ml-2">{t('Workspaces')}</Button>
+        <Button variant="ghost" icon="chevron-left" onClick={onBack} data-workspace-back className="-ms-2">{t('Workspaces')}</Button>
       )}
       <header className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-sunken"><WorkspaceMark workspace={ws} size={24} /></span>
@@ -123,18 +131,15 @@ function WorkspaceDetail({ ws, user, online, encrypted, onBack }: { ws: Workspac
         </div>
         {ws.default && <Badge>{t('Default')}</Badge>}
       </header>
-      {ws.default
-        ? general
-        : (
-          <Tabs tabs={tabs} value={tab} onChange={(v) => setTab(v as TabId)} label={t('{name} settings', { name: ws.name })}>
-            <div className="pt-4">
-              {tab === 'general' && general}
-              {tab === 'members' && <WorkspaceMembers ws={ws} members={members} user={user} canManage={canManage} online={shared} />}
-              {tab === 'groups' && <WorkspaceGroups ws={ws} members={members} canManage={canManage} online={shared} />}
-              {tab === 'invites' && canManage && <WorkspaceInvites ws={ws} online={shared} />}
-            </div>
-          </Tabs>
-        )}
+      <Tabs tabs={tabs} value={tab} onChange={(v) => setTab(v as TabId)} label={t('{name} settings', { name: ws.name })}>
+        <div className="pt-4">
+          {tab === 'general' && general}
+          {tab === 'features' && <Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online} /></Suspense>}
+          {tab === 'members' && !ws.default && <WorkspaceMembers ws={ws} members={members} user={user} canManage={canManage} online={shared} />}
+          {tab === 'groups' && !ws.default && <WorkspaceGroups ws={ws} members={members} canManage={canManage} online={shared} />}
+          {tab === 'invites' && canManage && <WorkspaceInvites ws={ws} online={shared} />}
+        </div>
+      </Tabs>
     </section>
   )
 }

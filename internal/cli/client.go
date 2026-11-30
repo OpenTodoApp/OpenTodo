@@ -34,6 +34,8 @@ var notPermittedCodes = map[string]bool{
 	"insufficient_scope": true, "forbidden": true, "not_permitted": true,
 	"writes_disabled_by_owner": true, "writes_disabled_by_user": true,
 	"read_only": true, "encryption_enabled": true, "issues_disabled": true,
+	// Event edits (calendar-event-edits D8): a switch or a capability.
+	"event_edits_off": true, "calendar_read_only": true, "token_restricted": true,
 }
 
 // exitError carries an exit code and, optionally, the exact JSON envelope to print
@@ -318,8 +320,16 @@ type task struct {
 	// Origin is null, the object or an encrypted account's ciphertext (task-origin).
 	Origin json.RawMessage `json:"origin"`
 	// WorkspaceID is the workspace of a task without a project (workspaces).
-	WorkspaceID *string         `json:"workspace_id"`
-	Raw         json.RawMessage `json:"-"`
+	WorkspaceID *string `json:"workspace_id"`
+	// AssigneeID is the account the task is assigned to, null for no one.
+	AssigneeID *string         `json:"assignee_id"`
+	Raw        json.RawMessage `json:"-"`
+}
+
+// assignedToSomeoneElse reports a task assigned to an account other than me
+// (personal-views-assignee): Today and Upcoming leave it out. Without me nothing is.
+func (t task) assignedToSomeoneElse(me string) bool {
+	return me != "" && t.AssigneeID != nil && *t.AssigneeID != "" && *t.AssigneeID != me
 }
 
 // originLabel is the origin's id or host, "" when there is none or it is encrypted.
@@ -367,45 +377,41 @@ type user struct {
 	Role  string `json:"role"`
 }
 
-func (c *client) tasks(ctx context.Context) ([]task, error) {
-	var out struct {
-		Tasks []json.RawMessage `json:"tasks"`
-	}
-	if err := c.getJSON(ctx, "/tasks", &out); err != nil {
+// listRows GETs path and decodes the array under key, one row per element,
+// each handed to keep with its raw JSON (for --json). shape words the error for
+// an element that does not decode: "unexpected task shape".
+func listRows[T any](ctx context.Context, c *client, path, key, shape string, keep func(*T, json.RawMessage)) ([]T, error) {
+	var page map[string]json.RawMessage
+	if err := c.getJSON(ctx, path, &page); err != nil {
 		return nil, err
 	}
-	list := make([]task, 0, len(out.Tasks))
-	for _, raw := range out.Tasks {
-		var t task
-		if err := json.Unmarshal(raw, &t); err != nil {
-			return nil, serverErr("unexpected task shape: %v", err)
+	var raws []json.RawMessage
+	if err := decodeInto(page[key], &raws); err != nil {
+		return nil, err
+	}
+	list := make([]T, 0, len(raws))
+	for _, raw := range raws {
+		var row T
+		if err := json.Unmarshal(raw, &row); err != nil {
+			return nil, serverErr("unexpected %s shape: %v", shape, err)
 		}
-		t.Raw = raw
-		if t.Priority == 0 {
-			t.Priority = 4
-		}
-		list = append(list, t)
+		keep(&row, raw)
+		list = append(list, row)
 	}
 	return list, nil
 }
 
-func (c *client) projects(ctx context.Context) ([]project, error) {
-	var out struct {
-		Projects []json.RawMessage `json:"projects"`
-	}
-	if err := c.getJSON(ctx, "/projects", &out); err != nil {
-		return nil, err
-	}
-	list := make([]project, 0, len(out.Projects))
-	for _, raw := range out.Projects {
-		var p project
-		if err := json.Unmarshal(raw, &p); err != nil {
-			return nil, serverErr("unexpected project shape: %v", err)
+func (c *client) tasks(ctx context.Context) ([]task, error) {
+	return listRows(ctx, c, "/tasks", "tasks", "task", func(t *task, raw json.RawMessage) {
+		t.Raw = raw
+		if t.Priority == 0 {
+			t.Priority = 4
 		}
-		p.Raw = raw
-		list = append(list, p)
-	}
-	return list, nil
+	})
+}
+
+func (c *client) projects(ctx context.Context) ([]project, error) {
+	return listRows(ctx, c, "/projects", "projects", "project", func(p *project, raw json.RawMessage) { p.Raw = raw })
 }
 
 type label struct {
@@ -474,22 +480,7 @@ func (c *client) resolveLabels(ctx context.Context, refs []string) ([]string, er
 }
 
 func (c *client) tokens(ctx context.Context) ([]token, error) {
-	var out struct {
-		Tokens []json.RawMessage `json:"tokens"`
-	}
-	if err := c.getJSON(ctx, "/tokens", &out); err != nil {
-		return nil, err
-	}
-	list := make([]token, 0, len(out.Tokens))
-	for _, raw := range out.Tokens {
-		var t token
-		if err := json.Unmarshal(raw, &t); err != nil {
-			return nil, serverErr("unexpected token shape: %v", err)
-		}
-		t.Raw = raw
-		list = append(list, t)
-	}
-	return list, nil
+	return listRows(ctx, c, "/tokens", "tokens", "token", func(t *token, raw json.RawMessage) { t.Raw = raw })
 }
 
 // credential is the additive auth object of GET /api/v1/me (agent-ready-cli
@@ -539,6 +530,22 @@ func (c *client) quickPrefs(ctx context.Context) (dayParts, energy, sectors bool
 		c.gate.cred, c.gate.scopeKnown = out.Auth, true
 	}
 	return out.DayParts, out.Energy, out.Sectors, out.Auth.Scope, err
+}
+
+// keepsOpenSubtasks reports the account's Complete subtasks with parent choice
+// (GET /api/v1/me keep_open_subtasks, keep-open-subtasks D4): true when
+// completing a task leaves its open subtasks open. Like quickPrefs it hands the
+// credential's scope to the write gate, so no second /me is read.
+func (c *client) keepsOpenSubtasks(ctx context.Context) (bool, error) {
+	var out struct {
+		Keep bool       `json:"keep_open_subtasks"`
+		Auth credential `json:"auth"`
+	}
+	err := c.getJSON(ctx, "/me", &out)
+	if err == nil && c.gate != nil && !c.gate.scopeKnown {
+		c.gate.cred, c.gate.scopeKnown = out.Auth, true
+	}
+	return out.Keep, err
 }
 
 // normalizeURL accepts "todo.example.com", "http://host:8080/" and friends.

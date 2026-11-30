@@ -95,7 +95,7 @@ func (r *Registry) notesFor(ctx context.Context, c Caller, overlay ChangeSet) (*
 	}
 	notes := make(map[string]opsync.Entity, len(list))
 	for _, n := range list {
-		notes[rawStr(n, "id")] = n
+		notes[n.String("id")] = n
 	}
 	for _, ch := range overlay {
 		if ch.Entity != "note" {
@@ -261,7 +261,7 @@ func (r *Registry) planUpdateNote(ctx context.Context, c Caller, a args, overlay
 	if !ok {
 		return Plan{}, notFound("note", []string{id})
 	}
-	from := rawStr(n, "project_id")
+	from := n.String("project_id")
 	if moving && snap.scopeKey(from) != snap.scopeKey(target) {
 		return Plan{}, &ToolError{Code: "scope_change", Message: "a note cannot move between projects that are shared differently (or between a shared project and a personal one); nothing was changed",
 			Data: map[string]any{"items": []any{map[string]any{"id": id, "reason": "scope_change"}}}}
@@ -344,7 +344,7 @@ func (r *Registry) planAppendToNote(ctx context.Context, c Caller, a args, overl
 		return Plan{}, notFound(entity, []string{id})
 	}
 	field := opsync.AppendPrefix + aid
-	if role := snap.role(rawStr(e, "project_id")); !opsync.CanWrite(role, entity, field) {
+	if role := snap.role(e.String("project_id")); !opsync.CanWrite(role, entity, field) {
 		return Plan{}, forbidden([]map[string]any{{"id": id, "reason": "forbidden", "role": role}})
 	}
 	pending := 0
@@ -413,7 +413,7 @@ func (r *Registry) planTrashNote(ctx context.Context, c Caller, a args, overlay 
 	}
 	var refused []map[string]any
 	for _, id := range list {
-		if role := snap.role(rawStr(notes[id], "project_id")); !opsync.CanWrite(role, "note", "deleted_at") {
+		if role := snap.role(notes[id].String("project_id")); !opsync.CanWrite(role, "note", "deleted_at") {
 			refused = append(refused, map[string]any{"id": id, "reason": "forbidden", "role": role})
 		}
 	}
@@ -454,7 +454,7 @@ func (r *Registry) planNoteToTask(ctx context.Context, c Caller, a args, overlay
 	if !ok {
 		return Plan{}, notFound("note", []string{id})
 	}
-	role := snap.role(rawStr(n, "project_id"))
+	role := snap.role(n.String("project_id"))
 	if !opsync.CanWrite(role, "note", "deleted_at") || !opsync.CanWrite(role, "task", "title") {
 		return Plan{}, forbidden([]map[string]any{{"id": id, "reason": "forbidden", "role": role}})
 	}
@@ -494,7 +494,7 @@ func (r *Registry) planNoteToTask(ctx context.Context, c Caller, a args, overlay
 // out (the task's document is rebuilt from the description); any other value
 // it cannot open refuses the call.
 func relayNoteValues(ctx context.Context, c Caller, n opsync.Entity) (map[string]json.RawMessage, error) {
-	id := rawStr(n, "id")
+	id := n.String("id")
 	var items []relay.Item
 	for f := range n {
 		if !e2ee.IsContentField("note", f) || !e2ee.IsCiphertextJSON(n[f]) {

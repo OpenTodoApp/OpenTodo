@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"sort"
 	"strings"
 	"testing"
@@ -56,9 +57,7 @@ func readWrites() []readWrite {
 	}
 	project := func(name string, extra map[string]any) map[string]any {
 		f := map[string]any{"name": name, "color": "#2563eb", "position": 1, "archived": false, "parent_id": nil, "created_at": 1, "deleted_at": nil}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	task := func(title, pid string, extra map[string]any) map[string]any {
@@ -66,9 +65,7 @@ func readWrites() []readWrite {
 		if pid != "" {
 			f["project_id"] = pid
 		}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	note := func(title, pid, text string, extra map[string]any) map[string]any {
@@ -76,16 +73,12 @@ func readWrites() []readWrite {
 		if pid != "" {
 			f["project_id"] = pid
 		}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	entry := func(tid string, start int64, end any, extra map[string]any) map[string]any {
 		f := map[string]any{"task_id": tid, "user_id": "u1", "started_at": start, "ended_at": end, "note": "", "created_at": start, "deleted_at": nil}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, extra)
 		return f
 	}
 	return []readWrite{
@@ -104,6 +97,9 @@ func readWrites() []readWrite {
 		w("task", "t4", at(25), task("Label the boxes", "move", map[string]any{"labels": []string{"ideas"}, "due": map[string]any{"date": "2026-10-20"}})),
 		w("task", "t4", at(400), map[string]any{"appends.a1": "Use the green tape"}),
 		w("task", "gone", at(26), task("Deleted", "", map[string]any{"description": "Move deleted", "deleted_at": 9})),
+		// A completed parent and its open subtask, which is kept (keep-open-subtasks D5).
+		w("task", "trip", at(27), task("Plan the trip", "work", map[string]any{"completed_at": day(6, 0)})),
+		w("task", "hotel", at(28), task("Book a hotel", "work", map[string]any{"parent_id": "trip", "due": map[string]any{"date": "2026-10-12"}})),
 		w("note", "n1", at(30), note("Moving checklist", "move", "# Before\n\nBook the van, cancel the internet, *move* the plants.", map[string]any{"labels": []string{"ideas"}})),
 		w("note", "n2", at(31), note("", "", "A note without a title about nothing", nil)),
 		w("note", "n3", at(32), note("Private thoughts", "private", "Move abroad?", nil)),
@@ -187,6 +183,11 @@ var readCalls = []struct {
 	{"frames: to before from", "list_frames", map[string]any{"from": "2026-10-12", "to": "2026-10-11"}},
 	{"frames: unknown argument", "list_frames", map[string]any{"days": 3}},
 	{"slots: this week", "list_slots", map[string]any{}},
+	{"kept: not in today", "list_tasks", map[string]any{"view": "today", "timezone": "UTC"}},
+	{"kept: not in the project", "list_tasks", map[string]any{"project_id": "work", "include_completed": true}},
+	{"kept: not found", "search_tasks", map[string]any{"query": "hotel"}},
+	{"kept: not in the summary", "today_summary", map[string]any{"timezone": "UTC"}},
+	{"kept: not counted", "list_projects", map[string]any{}},
 	{"slots: one day", "list_slots", map[string]any{"from": "2026-10-14", "to": "2026-10-14"}},
 	{"slots: far ahead", "list_slots", map[string]any{"from": "2026-11-29"}},
 	{"slots: 32 days", "list_slots", map[string]any{"from": "2026-10-01", "to": "2026-11-01"}},

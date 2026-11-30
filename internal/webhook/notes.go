@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -155,27 +156,17 @@ func (s *Service) hold(ctx context.Context, webhookID, userID, event string, c o
 // webhook's owner) or a disabled webhook drops its row.
 func (s *Service) releaseHeld(ctx context.Context) error {
 	now := s.nowMs()
-	rows, err := s.db.QueryContext(ctx, `SELECT h.webhook_id, h.note_id, h.user_id, h.event, h.fields, h.origin, h.last_at, w.enabled
-		FROM webhook_note_holds h JOIN webhooks w ON w.id = h.webhook_id WHERE h.release_at <= ? ORDER BY h.release_at LIMIT 100`, now)
-	if err != nil {
-		return err
-	}
 	type heldRow struct {
 		webhook, note, user, event, fields, origin string
 		last                                       int64
 		enabled                                    bool
 	}
-	var due []heldRow
-	for rows.Next() {
-		var h heldRow
-		if err := rows.Scan(&h.webhook, &h.note, &h.user, &h.event, &h.fields, &h.origin, &h.last, &h.enabled); err != nil {
-			rows.Close()
-			return err
-		}
-		due = append(due, h)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+	due, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (h heldRow, err error) {
+		err = row.Scan(&h.webhook, &h.note, &h.user, &h.event, &h.fields, &h.origin, &h.last, &h.enabled)
+		return h, err
+	}, `SELECT h.webhook_id, h.note_id, h.user_id, h.event, h.fields, h.origin, h.last_at, w.enabled
+		FROM webhook_note_holds h JOIN webhooks w ON w.id = h.webhook_id WHERE h.release_at <= ? ORDER BY h.release_at LIMIT 100`, now)
+	if err != nil {
 		return err
 	}
 	var queued []queuedRow

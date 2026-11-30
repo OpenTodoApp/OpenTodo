@@ -4,6 +4,7 @@
 // sheet on phones) with Clear and Done; the When parts share one popover that shows
 // one segment at a time. The Add menu offers what is not set, grouped by facet.
 // Every editor writes exactly the operation its chip wrote (usePropertiesModel).
+import { useFeature } from '../../lib/features'
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
@@ -11,7 +12,6 @@ import { removeLabel } from '../../lib/labels'
 import { priorityAccessibleName, priorityShort } from '../../lib/priority'
 import { createProject } from '../../lib/ops'
 import { INBOX_KEY, itemKeywords, NONE_KEY, sectionSource, type PickerItem } from '../../lib/pickerSources'
-import { moveTaskToSection } from '../../lib/sections'
 import { keysOf } from '../../lib/shortcuts'
 import { originOf } from '../../lib/taskOrigin'
 import { openOrigin, originLink } from '../../lib/originOpen'
@@ -40,7 +40,7 @@ import { act, reportActionError } from '../actionError'
 import { energyLevelsOn, energyOf, setTaskEnergy } from '../../lib/energy'
 import { useUserPrefsRow } from '../../lib/localData'
 import { estimateUndoable, eveningUndoable, priorityUndoable } from '../../lib/undoActions'
-import { assigneeWithUndo } from '../undoable'
+import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
@@ -88,7 +88,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
-    projectName: m.project?.name ?? t('Inbox'),
+    projectName: m.project?.name ?? m.projectName(task),
     projectArchived: !!m.project?.archived,
     sectionName: m.shownSection ? m.sectionMap.get(m.shownSection)?.name || t('Untitled section') : null,
     parentTitle: task.parent_id ? (parent?.title ?? '') : null,
@@ -216,7 +216,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
         : (
           <ComboboxPanel<PickerItem> label={t('Section')} placeholder={t('Find a section…')} source={sectionSource(m.sections, m.projectId ?? '')}
             getKey={itemKey} getLabel={itemLabel} pinned={[NONE_KEY]} selected={[m.sectionId ?? NONE_KEY]} rankContext="task.section"
-            onPick={async (i) => { await moveTaskToSection(task.id, i.value).catch(reportActionError); onClose() }} onClose={onClose} />
+            onPick={async (i) => { if ((i.value ?? null) !== (m.sectionId ?? null)) await sectionMoveWithUndo(task.id, i.value, i.label).catch(reportActionError); onClose() }} onClose={onClose} />
         ))
     case 'parent':
       return frame('corner-down-right', t('Parent task'), (
@@ -268,7 +268,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
         <ul className="flex min-w-0 flex-col gap-0.5" aria-label={t('Tasks waiting for this one')}>
           {m.blocks.map((tk) => (
             <li key={tk.id} className="min-w-0">
-              <button type="button" className="max-w-full truncate text-left text-meta text-accent hover:underline" onClick={() => { onClose(); onOpen?.(tk.id) }}>{tk.title || t('Untitled')}</button>
+              <button type="button" className="max-w-full truncate text-start text-meta text-accent hover:underline" onClick={() => { onClose(); onOpen?.(tk.id) }}>{tk.title || t('Untitled')}</button>
             </li>
           ))}
         </ul>
@@ -283,12 +283,14 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
   const { solo, offerSection, editing: ed } = m
   // Energy is offered only while the account has Energy levels on (task-energy D3).
   const energyOn = energyLevelsOn(useUserPrefsRow())
+  // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
+  const locationsOn = useFeature('locations')
   type Offer = { id: Optional; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
   const groups: { title: string; offers: Offer[] }[] = [
     { title: t('Where'), offers: [
       { id: 'section', label: t('Section'), icon: 'kanban', when: offerSection },
       { id: 'parent', label: t('Parent task'), icon: 'corner-down-right' },
-      { id: 'location', label: t('Location'), icon: 'map-pin' },
+      { id: 'location', label: t('Location'), icon: 'map-pin', when: locationsOn },
     ] },
     { title: t('When'), offers: [
       { id: 'deadline', label: t('Deadline'), icon: 'hourglass', shortcut: keysOf('list.deadline') },
@@ -309,7 +311,7 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
   ]
   const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && !ed.visible(o.id)) })).filter((g) => g.offers.length > 0)
   return (
-    <div className="pl-7" data-add-property>
+    <div className="ps-7" data-add-property>
       <Menu kind="menu" label={t('Add a property')} title={t('Add')} width="sm:w-64" align="start"
         trigger={<span className="inline-flex items-center gap-1 text-meta"><Icon name="plus" size="xs" />{t('Add')}</span>}
         triggerClassName="inline-flex min-h-8 items-center rounded-control px-1 text-muted pointer-coarse:min-h-11 hover:bg-sunken hover:text-default dark:hover:bg-raised">

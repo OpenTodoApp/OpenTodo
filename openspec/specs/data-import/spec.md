@@ -150,15 +150,39 @@ Settings SHALL offer an Import section with a file picker, the detected format a
 - **THEN** the screen explains that import needs a connection, the file picker is disabled, and the previously loaded job list is still visible
 
 ### Requirement: Own export completeness
-Importing an own export SHALL also recreate its sections, reminders, saved views, attachments and time entries with their original ids, store recurrence canonical and carry every other schema field, and SHALL place every project, label, view and task in a workspace: an exported workspace the importing account owns (matched by id, then by name ignoring case) keeps its items; any other exported workspace is created for the importing account when it was the exporter's own and the account has room under its workspace limit, and otherwise its items go to the importing account's default workspace with a note naming the workspace. Members and groups are never imported; the preview notes their count. Time entries whose `user_id` is not the importing account SHALL be dropped with a warning that counts them, like another account as assignee; a running entry SHALL be imported as it is. File attachments SHALL come with their bytes from the ZIP export, within the account's limits, and be counted in a note for the JSON export alone. A file whose id already names a file stored on the server SHALL be linked only when the importing account itself sees that attachment, uploaded, with the same size and digest, and the stored bytes match; otherwise the row SHALL be refused with an error on its row, and the stored file and every other account's attachment stay unchanged. Comments SHALL NOT be imported; the preview notes their count. Another account as assignee SHALL be dropped with a warning. Writes are ops.
+Importing an own export SHALL also recreate its sections, reminders, saved views, attachments and time entries with their original ids, store recurrence canonical and carry every other schema field, and SHALL place every project, label, view and task in a workspace: an exported workspace the importing account owns (matched by id, then by name ignoring case) keeps its items; any other exported workspace is created for the importing account when it was the exporter's own and the account has room under its workspace limit, and otherwise its items go to the importing account's default workspace with a note naming the workspace. Members and groups are never imported; the preview notes their count. Time entries whose `user_id` is not the importing account SHALL be dropped with a warning that counts them, like another account as assignee; a running entry SHALL be imported as it is. File attachments SHALL come with their bytes from the ZIP export, within the account's limits, and be counted in a note for the JSON export alone. A file whose id already names a file stored on the server SHALL be linked only when the importing account itself sees that attachment, uploaded, with the same size and digest, and the stored bytes match; otherwise the row SHALL be refused with an error on its row, and the stored file and every other account's attachment stay unchanged. Comments whose `author_id` is the importing account SHALL be imported with their original ids, body, mentions, times and deletion state, through the op log as that account: mentions are filtered to current members of the task's project at receipt like any comment's, only the importing account's own reactions are kept, a reply whose parent comment is neither imported, nor in the account, nor left for a second import past the cap becomes a top-level comment, a comment whose task is neither in the file nor in the account is an error on its row, and a comment whose id the account already has is skipped like any existing entity, so a second import creates no duplicate. A guest's reply through a task page SHALL be imported only when that page of the same task is the importing account's; one the account already has is skipped as existing. Comments of other accounts, and guest replies without such a page, SHALL NOT be imported; whenever a comment is imported or skipped as another person's, the preview notes both counts in one note ("12 comments imported, 3 by other people not imported"). An import SHALL create at most 5,000 comments; the rest are skipped with a note, and importing the file again brings them. An attachment SHALL keep its `comment_id` when that comment is imported or already in the account on the attachment's task by the importing account, and lose it otherwise. Another account as assignee SHALL be dropped with a warning. Writes are ops.
 
 #### Scenario: Round trip keeps sections, series and reminders
 - **WHEN** an export holding sections, a recurring task with occurrence records and future reminders is imported into an empty account
 - **THEN** a fresh export of that account lists the same sections, tasks (with `section_id`, `recurrence`, `series_id`), reminders and views as the file
 
-#### Scenario: Comments are reported, not imported
-- **WHEN** an export with 12 comments is previewed
-- **THEN** the preview carries a note that 12 comments are not imported and why, and no comment is written
+#### Scenario: Other people's comments are reported
+- **WHEN** an export with 12 comments, all by other accounts, is previewed
+- **THEN** the preview carries the note "0 comments imported, 12 by other people not imported", and no comment is written
+
+#### Scenario: Own comments come back
+- **WHEN** an export with 12 comments by the importing account (one a deleted comment, one with the account's thumbs-up) and 3 comments by other members is imported into the same account after the comments were purged
+- **THEN** the 12 comments exist with their ids, bodies, threads, times, deletion state and the account's reaction, the 3 others are not written, and the preview notes "11 comments imported, 3 by other people not imported"
+
+#### Scenario: Reply to another person's comment
+- **WHEN** the importing account's reply answers a comment by another member that is not imported and not in the account
+- **THEN** the reply is imported as a top-level comment of its task
+
+#### Scenario: Reactions of other accounts
+- **WHEN** an own comment carries reactions by the importing account and by two other members
+- **THEN** only the importing account's reactions are written
+
+#### Scenario: Importing the same file again
+- **WHEN** an export whose comments were imported is imported again
+- **THEN** every comment row is skipped as already existing and no comment is written twice
+
+#### Scenario: Guest reply without its page
+- **WHEN** an export holds a guest's reply through a task page that is not one of the importing account's pages for that task
+- **THEN** the reply is not written and is counted among the comments by other people
+
+#### Scenario: Attachment on an imported comment
+- **WHEN** an export holds a link attachment on an own comment of the same task
+- **THEN** the attachment keeps its `comment_id`, and an attachment on another person's comment is imported with `comment_id` null
 
 #### Scenario: Offline device receives the restored data
 - **WHEN** the import finishes while a device of the account is offline and the device later syncs
@@ -369,11 +393,15 @@ A Todoist task SHALL keep the priority level the user saw in Todoist (Todoist's 
 - **THEN** it is imported with priority p1
 
 ### Requirement: Todoist dates
-A Todoist date string SHALL become the task's due date. Date strings are written in the language named by the row (for example `21 Okt.` in German) and may omit the year, which SHALL be taken from the export date. Recurring strings SHALL become recurrence rules where the rule grammar can express them. A string that cannot be read SHALL leave the task without a due date and add a warning quoting it.
+A Todoist date string SHALL become the task's due date. Date strings are written in the language named by the row (for example `21 Okt.` in German) and may omit the year, which SHALL be taken from the export date. Every bundled language SHALL be read with its accented letters as written (for example `12 października` in Polish or `3 Şubat` in Turkish), folded as the quick-add vocabulary folds them on the device. Recurring strings SHALL become recurrence rules where the rule grammar can express them. A string that cannot be read SHALL leave the task without a due date and add a warning quoting it.
 
 #### Scenario: Localised date without a year
 - **WHEN** a backup exported on 2026-09-19 has a task dated `21 Okt.` with date language `de`
 - **THEN** the task is due on 2026-10-21
+
+#### Scenario: Accented Polish date
+- **WHEN** a backup exported on 2026-09-19 has a task dated `12 października` with date language `pl`, and another dated `dziś`
+- **THEN** the first task is due on 2026-10-12 and the second on 2026-09-19, with no warning
 
 #### Scenario: Recurring date string
 - **WHEN** a task's date is `every monday`
@@ -608,7 +636,7 @@ An Asana row SHALL keep `Name` as the title, `Notes` as the description, `Tags` 
 - **THEN** the task is imported without a due date and the row warns quoting the value
 
 ### Requirement: Microsoft To Do structure
-Microsoft To Do has no export of its own. The `microsoft-todo-json` format SHALL read a JSON document holding the Microsoft Graph To Do shape, as written by the script in the switch guide: an array (or a `value` array) of `todoTaskList` objects, each with `displayName`, `wellknownListName` and a `tasks` array of `todoTask` objects (`id`, `title`, `body`, `importance`, `status`, `dueDateTime`, `startDateTime`, `completedDateTime`, `createdDateTime`, `reminderDateTime`, `recurrence`, `categories`, `checklistItems`, `linkedResources`). It SHALL be recognised by the presence of `wellknownListName` or of a task with `importance` and `dueDateTime`. Each list SHALL become a project (the `defaultList` SHALL go to the target project, Inbox by default; the `flaggedEmails` list SHALL become a project "Flagged emails"), each task a task, each checklist item a subtask. The guide SHALL also say that the Outlook data export's tasks file is read when it holds the same objects.
+Microsoft To Do has no export of its own. The `microsoft-todo-json` format SHALL read a JSON document holding the Microsoft Graph To Do shape, as written by the script in the switch guide: an array (or a `value` array) of `todoTaskList` objects, each with `displayName`, `wellknownListName` and a `tasks` array of `todoTask` objects (`id`, `title`, `body`, `importance`, `status`, `dueDateTime`, `startDateTime`, `completedDateTime`, `createdDateTime`, `reminderDateTime`, `recurrence`, `categories`, `checklistItems`, `linkedResources`). It SHALL be recognised by the presence of `wellknownListName` or of a task with `importance` and `dueDateTime`. Each list SHALL become a project (the `defaultList` SHALL go to the target project, Inbox by default; the `flaggedEmails` list SHALL become a project "Flagged emails"; `none`, `unknownFutureValue` and any other value SHALL become a project of the list's name), each task a task, each checklist item a subtask with its `createdDateTime`. A list with `isShared` true SHALL add a preview note saying it is imported as the user's own project. The switch guide SHALL name this PowerShell and Microsoft Graph export as the way to get the data out of To Do today, and SHALL say that once Microsoft publishes its own To Do export, OpenTodo checks that file and supports it if it can. The import writes through operations like every other import, so offline devices converge on the imported entities when they next sync.
 
 #### Scenario: Lists and checklist items
 - **WHEN** the file has a list "Home" with a task "Fix tap" holding two `checklistItems`, one `isChecked`
@@ -622,12 +650,28 @@ Microsoft To Do has no export of its own. The `microsoft-todo-json` format SHALL
 - **WHEN** a JSON array of objects has neither `wellknownListName` nor tasks with `importance`
 - **THEN** it is not detected as `microsoft-todo-json` and the generic JSON profiles decide as before
 
+#### Scenario: Shared list
+- **WHEN** a list "Family" has `isShared` true
+- **THEN** the project "Family" is created and the preview notes that the list is shared in To Do and is imported as the user's own project
+
+#### Scenario: The guide names the way out
+- **WHEN** a Microsoft To Do user opens the Microsoft To Do switch guide
+- **THEN** it gives the PowerShell script that reads the lists through Microsoft Graph as today's export, says that Microsoft's own export will be checked and supported if it can be once Microsoft publishes it, and claims no other file is read
+
 ### Requirement: Microsoft To Do attributes and dates
-A To Do task SHALL keep its `title`, its `body.content` as the description (HTML converted to plain text), `importance` `high` as p1, `normal` as p4 and `low` as p4, `status` `completed` with `completedDateTime` as the completion, `categories` as labels, a `linkedResources` entry with a `webUrl` as a link attachment (and, when it is the only one, as the task's origin URL), and `dueDateTime` as a floating due date: Graph writes due dates as midnight in the `timeZone` the object names, so the date part SHALL be taken in that zone and no time set; a `reminderDateTime` SHALL become an absolute reminder at that instant in its named zone. `recurrence` (`pattern` and `range`) SHALL become a rule where the grammar expresses it (daily, weekly on days, monthly on a day, yearly) and otherwise a warning. `startDateTime` SHALL become the start date. Attachments other than links SHALL be dropped with a warning.
+A To Do task SHALL keep its `title`, its `body.content` as the description (HTML converted to plain text as browsers read the markup: comments and the elements whose content is never shown as text (head, title, style, script, template, noscript, noembed, noframes, iframe, object, svg, select and textarea) are removed with their content, list items become `- ` lines, breaks and the ends of paragraphs, blocks, lists, headings and table rows become line breaks, other tags are removed and entities decoded; the content of `xmp` and `plaintext`, a stray `<` and a tag cut off by the end of the body stay as written), `importance` `high` as p1, `normal` as p4 and `low` as p4, `status` `completed` with `completedDateTime` as the completion, `categories` as labels, a `linkedResources` entry with a `webUrl` as a link attachment (and, when it is the only one, as the task's origin URL) and one without `webUrl` dropped with a warning, and `dueDateTime` and `startDateTime` as floating dates without a time: To Do stores the local midnight of the chosen day and Graph usually returns it converted to UTC (15 April at UTC+2 is `2023-04-14T22:00:00` UTC), so a value at exactly midnight, in whatever zone it names (UTC included), SHALL be taken as the written day, and any other value SHALL be converted from its `timeZone` into the import's time zone and rounded to the nearest midnight there; a zone the server does not know SHALL fall back to the written date; a `reminderDateTime` SHALL become an absolute reminder at that instant in its named zone. The statuses `notStarted`, `inProgress`, `waitingOnOthers` and `deferred` SHALL be open tasks; any other status SHALL be an open task with a warning. `recurrence` (`pattern` and `range`) SHALL become the rule that gives the same dates where the grammar expresses it: `daily`, `weekly` on days, `absoluteMonthly`, `relativeMonthly` on one weekday or on Monday to Friday, `absoluteYearly` and `relativeYearly`, each with its `interval` where the grammar has one, and a range of type `endDate` as `until` and `numbered` as `for N times`; any other pattern SHALL be a warning and no rule, and a range end the rule cannot carry SHALL be dropped with a warning, keeping the rule. A completed task SHALL carry no rule, since To Do keeps the repeat on the open task it created. `startDateTime` SHALL become the start date. Attachments other than links SHALL be dropped with a warning.
 
 #### Scenario: Due date in a named zone
 - **WHEN** a task has `dueDateTime` `{dateTime: "2026-11-03T00:00:00.0000000", timeZone: "Pacific Standard Time"}`
 - **THEN** the task is due on 2026-11-03 without a time, whatever the import's time zone
+
+#### Scenario: Due date returned in UTC
+- **WHEN** a task has `dueDateTime` `{dateTime: "2023-04-14T22:00:00.0000000", timeZone: "UTC"}` and the import's time zone is Europe/Berlin (or UTC)
+- **THEN** the task is due on 2023-04-15 without a time
+
+#### Scenario: Midnight UTC east of UTC+12
+- **WHEN** a task has `dueDateTime` `{dateTime: "2026-11-03T00:00:00.0000000", timeZone: "UTC"}` and the import's time zone is Pacific/Auckland or Pacific/Kiritimati
+- **THEN** the task is due on 2026-11-03 without a time
 
 #### Scenario: Weekly recurrence
 - **WHEN** a task's `recurrence.pattern` is `{type: "weekly", interval: 1, daysOfWeek: ["monday", "wednesday"]}`
@@ -636,6 +680,34 @@ A To Do task SHALL keep its `title`, its `body.content` as the description (HTML
 #### Scenario: Reminder kept
 - **WHEN** a task has `reminderDateTime` `{dateTime: "2026-11-03T09:00:00.0000000", timeZone: "W. Europe Standard Time"}` and `isReminderOn` true
 - **THEN** the task has an absolute reminder at 09:00 Central European Time on that day
+
+#### Scenario: Nth weekday of the month
+- **WHEN** a task due 2026-11-12 has `recurrence.pattern` `{type: "relativeMonthly", interval: 1, daysOfWeek: ["thursday"], index: "second"}`
+- **THEN** the task gets the rule `every 2nd thursday` and the row has no warning
+
+#### Scenario: Every two weeks until a date
+- **WHEN** a task due 2026-11-02 has `pattern` `{type: "weekly", interval: 2, daysOfWeek: ["monday", "thursday"]}` and `range` `{type: "endDate", endDate: "2027-06-30"}`
+- **THEN** the task gets the rule `every 2 weeks on monday, thursday until 2027-06-30`
+
+#### Scenario: Pattern the grammar cannot say
+- **WHEN** a task's pattern is `{type: "relativeMonthly", daysOfWeek: ["monday", "friday"], index: "first"}`
+- **THEN** the task is imported without a rule and the row warns quoting the pattern
+
+#### Scenario: Outlook HTML body
+- **WHEN** a task's `body` is `{contentType: "html"}` holding a document with a `<style>` block, a comment, a `<script>` element and a list
+- **THEN** the description holds the visible text with the list items as `- ` lines, and none of the CSS, the comment or the script
+
+#### Scenario: Outlook status
+- **WHEN** a task has `status` `waitingOnOthers`
+- **THEN** it is imported as an open task without a warning, and a task with `status` `paused` is an open task with a warning naming the status
+
+#### Scenario: Completed repeating task
+- **WHEN** a task has `status` `completed` and a daily `recurrence`
+- **THEN** it is imported completed and without a rule
+
+#### Scenario: Stray less-than sign in a body
+- **WHEN** a task's HTML body is `<div>a < b<i>c</i></div>`, or ends in `a <a href="x>text`
+- **THEN** the description is `a < bc`, or `a <a href="x>text`: no text between the `<` and the next tag is lost
 
 ### Requirement: Apple Reminders file
 Apple Reminders has no export of its own. The `apple-reminders-json` format SHALL read the JSON the switch guide's Shortcut writes: an array of objects with `list`, `title`, `notes`, `dueDate`, `isCompleted`, `completionDate`, `creationDate`, `priority`, `flagged`, `tags`, `url`, `identifier`, `parent` and `subtasks` (an array of the same shape), recognised by the presence of `identifier` and `isCompleted` on every object. Each distinct `list` SHALL become a project ("Reminders", the default list, SHALL go to the target project), each object a task, `subtasks` and `parent` references subtasks. The switch guide SHALL say first that a CalDAV connection to the server moves the same data without a file, and present the Shortcut for people who want a one-time copy.
@@ -982,3 +1054,94 @@ Each `note` row of a Todoist CSV, read alone or from the backup ZIP, SHALL becom
 #### Scenario: Importing again and undoing
 - **WHEN** the same backup is imported a second time, and the first import is then undone
 - **THEN** the second import creates no comment, and Undo removes the comments the first one created
+
+### Requirement: CSV cells written for spreadsheets
+The CSV import SHALL undo the formula guard spreadsheet writers add: a cell that starts with `'` followed by any number of `'` and one of `=`, `+`, `@`, a tab or a carriage return, or a `-` not followed by a space, a tab or a digit, SHALL lose one leading `'`; any other leading `'` SHALL stay (`'- item`, `'-30`). A labels cell SHALL also accept names in quotes, so a name holding a comma stays one label (`Home, "Errands, town"`); a cell without quotes is split on commas as before. Parsing writes nothing by itself, so offline behaviour and convergence are those of any import.
+
+#### Scenario: Guarded title
+- **WHEN** a CSV row has the title `'=1+1 is two`
+- **THEN** the task is titled `=1+1 is two`
+
+#### Scenario: Another app's guarded mention
+- **WHEN** a CSV row from another app has the title `'@john call back`
+- **THEN** the task is titled `@john call back`: the leading `'` is read as the guard a spreadsheet writer added
+
+#### Scenario: Apostrophe kept
+- **WHEN** a CSV row has the title `'quoted'`
+- **THEN** the task is titled `'quoted'`
+
+#### Scenario: Label with a comma
+- **WHEN** a CSV row has the labels cell `Home, "Errands, town"`
+- **THEN** the task gets the two labels `Home` and `Errands, town`
+
+### Requirement: Own export with content written on the device
+On an account with end-to-end encryption, importing an OpenTodo JSON export (`"format":"opentodo-export"`) SHALL send the server no plaintext content. Before the preview and before the import, the device SHALL read the file and remove every content value from what it uploads: the value of every content field of every row that is not null, empty or an envelope, whatever its shape (coordinates made only of numbers, such as a task's location or a place's coordinates, included); every custom field value (`fields.<id>`) other than a number, a checkbox, null, empty or an envelope; every pending append that is not an envelope; every row of a routine, an attachment or a guest reply; and every top-level key that is not part of the export's structure (a template marker keeps only its day). A custom field container that is not an object, or an appends container that is not a list, SHALL be left out whole, and an append SHALL be uploaded only as its id and envelope. Values that are already ciphertext envelopes, empty or null, and values that are not content (ids, dates, flags, structure, workspace and theme names) SHALL be uploaded as they are. Whether the account encrypts SHALL be read from the device when the file is uploaded. The request SHALL carry the option `content` set to `device`.
+
+With `content: "device"` the server SHALL refuse any format other than the own export with 400 `invalid_input`; SHALL drop any content value that is neither empty, null nor an envelope (a custom field's number or checkbox aside), whatever its shape, so it never enters an operation, a row title, an error or a log; SHALL skip routines, attachments and guest replies with a reason, counted in the preview and the job; SHALL report an item that already exists as updated under `existing: "overwrite"` even when none of its uploaded fields differ, so the device can compare its content; and SHALL otherwise plan and write the job as for any own export.
+
+When the job is no longer running, the device SHALL read the job's items and write the content values it kept from the file through its normal write path, so each value is sealed at upload with its own operation's timestamp. It SHALL write a value only when the item's entity is the row's kind and its entity id is the id the file names, the device's row is in the person's own scope (never a shared project, whatever memberships the server sends), and either the job created the item and the field is still empty there, or the job updated it and this device itself sent `existing: "overwrite"` (the server's report of the option is not trusted). Any other value SHALL not be written and SHALL be counted. A value the device wrote SHALL leave the device only as ciphertext: if its item is no longer in the person's own scope when it is uploaded, it SHALL not be sent. For an updated item it SHALL write only values that differ from the ones it holds. It SHALL write an item's values only once it holds the item's row from sync, so the item's project decides as usual whether the value is sealed (a shared project stays plaintext for every member). The values SHALL be kept on the device before the import request is sent, under a random token, new for every start attempt, that the request carries as the option `clientToken`, stored with the job; a device SHALL find its job again only by that token, and a retry SHALL keep the records of earlier attempts. Until every kept value is written or counted, they SHALL wait there, survive a reload (also one before the request answered) and be written when the person comes back to the Import screen, by one screen or tab at a time; the screen SHALL say that the text is still being written and SHALL look again for rows that have not arrived with growing pauses of at most half a minute. A value the device cannot write (larger than the encrypted field limit) SHALL be counted. When the job is undone, the device SHALL discard the values it has not written. On an account without encryption, and for every other format, the import SHALL be unchanged.
+
+Offline, the content phase waits like any import; its writes are ordinary operations, queued while offline and converging under last-writer-wins like any edit.
+
+#### Scenario: The server receives no content
+- **WHEN** an unlocked device of an encrypted account previews and imports a readable JSON export with the task "Dentist", its note "Bring the X-rays", a custom text value and a comment
+- **THEN** neither upload contains any of those texts, and no operation the server stores for the job carries one
+
+#### Scenario: Content arrives sealed
+- **WHEN** that job finishes and the device has synced its rows
+- **THEN** the device writes the title, the note, the custom value and the comment body, each uploaded as a ciphertext envelope bound to its entity, id and field, and every device of the account shows "Dentist"
+
+#### Scenario: Left out and counted
+- **WHEN** the file holds 2 routines, 3 attachments and 1 guest reply
+- **THEN** the preview lists them as skipped with their reasons, and none is created
+
+#### Scenario: Coordinates only
+- **WHEN** the file holds a place whose coordinates are `{"lat":45.46,"lon":9.19}` and a task whose location has only coordinates
+- **THEN** neither is uploaded, and both arrive as ciphertext written by the device
+
+#### Scenario: A server that lures the text
+- **WHEN** the server lists an item as updated for a job the device did not send with overwrite (even when the server reports overwrite), lists again as created an item whose title the person has since edited, or sends a membership that makes the file's own project shared, also for an overwrite
+- **THEN** the device writes nothing to it, the edited title stays, and the values are counted
+
+#### Scenario: A membership before the upload
+- **WHEN** the server sends a membership for the file's project after the device wrote the content but before it uploaded it
+- **THEN** none of that content is uploaded, and no uploaded value of the import is plaintext
+
+#### Scenario: Content the server did not choose
+- **WHEN** the server's item list names an entity id the file does not name for that row, or an item the job only skipped
+- **THEN** the device writes nothing to it and counts the value
+
+#### Scenario: Interrupted content phase
+- **WHEN** the page is reloaded after the job finished but before the device wrote the content
+- **THEN** the Import screen says the text is still being written and writes it, and every value is written once
+
+#### Scenario: Failed job
+- **WHEN** a job ends `failed` after writing part of the file
+- **THEN** the device writes the content of the items the job wrote, counts the rest, and undo removes what was written
+
+#### Scenario: Undo
+- **WHEN** a person undoes a finished job whose content the device wrote
+- **THEN** the items it created, content included, are in the Trash on every device, and a device that had not written the content yet discards it
+
+#### Scenario: Plain account unchanged
+- **WHEN** an account without encryption imports the same file
+- **THEN** the upload is the file as chosen, no `content` option is sent, and the server writes the titles as before
+
+#### Scenario: Wrong format with device content
+- **WHEN** a request with `content: "device"` uploads a CSV file
+- **THEN** the response is 400 `invalid_input` and no job is created
+
+### Requirement: Import job items
+`GET /api/v1/import/jobs/{id}/items` SHALL return the items the job wrote, one per entity, as `{items: [{sourceId, entity, entityId, action}]}` with action `created` or `updated`. Only the job's owner SHALL read them. The response carries ids and kinds only, never content. It reads stored records and works whatever the job's status.
+
+#### Scenario: The owner reads the map
+- **WHEN** the owner of a finished own-export job with 3 tasks and 1 project reads its items
+- **THEN** the response lists 4 items with their source ids, kinds, entity ids and `created`
+
+#### Scenario: Another account's job
+- **WHEN** another account reads the items of that job
+- **THEN** the response is 404 `not_found`
+
+#### Scenario: Signed out
+- **WHEN** the route is requested without credentials
+- **THEN** the response is 401 `unauthorized`

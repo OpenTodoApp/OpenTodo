@@ -55,6 +55,8 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 		// Routine tools (routines-engine D11): the REST checks and the engine's runs.
 		s.agentTools.SetRoutines(routineTools{s})
 	}
+	// Calendar event tools (calendar-event-edits D8): the PATCH route's own path.
+	s.agentTools.SetEventEditor(calendarEventEditor{s})
 	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource})
 	// Every method reaches the handler so a disabled endpoint is 404 for all of
 	// them and an enabled one can answer 405 for anything but POST.
@@ -130,8 +132,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, mcpMaxBody))
 	if err != nil {
-		var tooBig *http.MaxBytesError
-		if errors.As(err, &tooBig) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			writeError(w, http.StatusRequestEntityTooLarge, "too_large", "request body exceeds 1 MB")
 			return
 		}
@@ -170,7 +171,7 @@ func acceptsJSON(h string) bool {
 	if strings.TrimSpace(h) == "" {
 		return true
 	}
-	for _, part := range strings.Split(h, ",") {
+	for part := range strings.SplitSeq(h, ",") {
 		mt, _, err := mime.ParseMediaType(strings.TrimSpace(part))
 		if err != nil {
 			continue

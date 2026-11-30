@@ -34,16 +34,14 @@ func newService(t *testing.T, env config.SMTPConfig, tr Sender) (*Service, *sql.
 	return New(settings.New(db), dir, Options{Env: env, Audit: audit.New(db, nil), Transport: tr}), db, dir
 }
 
-func ptr[T any](v T) *T { return &v }
-
 func TestSaveAndConfig(t *testing.T) {
 	s, db, dir := newService(t, config.SMTPConfig{}, nil)
 	ctx := context.Background()
 	if s.Enabled(ctx) {
 		t.Fatal("enabled without configuration")
 	}
-	changes, err := s.Save(ctx, Update{Host: ptr("smtp.example.com"), Port: ptr(587), Security: ptr("starttls"),
-		User: ptr("todo"), Password: ptr("hunter2"), From: ptr("OpenTodo <todo@example.com>")})
+	changes, err := s.Save(ctx, Update{Host: new("smtp.example.com"), Port: new(587), Security: new("starttls"),
+		User: new("todo"), Password: new("hunter2"), From: new("OpenTodo <todo@example.com>")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,10 +70,10 @@ func TestSaveAndConfig(t *testing.T) {
 		t.Fatal("password not in the secrets file")
 	}
 	// Removing the password is recorded as unset; then the username needs one.
-	if _, err := s.Save(ctx, Update{Password: ptr("")}); err == nil {
+	if _, err := s.Save(ctx, Update{Password: new("")}); err == nil {
 		t.Fatal("username without password accepted")
 	}
-	changes, err = s.Save(ctx, Update{User: ptr(""), Password: ptr("")})
+	changes, err = s.Save(ctx, Update{User: new(""), Password: new("")})
 	if err != nil || len(changes) != 2 {
 		t.Fatalf("unset = %+v %v", changes, err)
 	}
@@ -93,13 +91,13 @@ func TestSaveValidation(t *testing.T) {
 		u     Update
 		field string
 	}{
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), Port: ptr(70000)}, "port"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), Security: ptr("ssl")}, "security"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c, d@e.f")}, "from"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), User: ptr("u")}, "password"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), User: ptr("u"), Password: ptr("p"), Security: ptr("none")}, "security"},
-		{Update{Host: ptr("h")}, "from"},
-		{Update{Host: ptr("h:25"), From: ptr("a@b.c")}, "host"},
+		{Update{Host: new("h"), From: new("a@b.c"), Port: new(70000)}, "port"},
+		{Update{Host: new("h"), From: new("a@b.c"), Security: new("ssl")}, "security"},
+		{Update{Host: new("h"), From: new("a@b.c, d@e.f")}, "from"},
+		{Update{Host: new("h"), From: new("a@b.c"), User: new("u")}, "password"},
+		{Update{Host: new("h"), From: new("a@b.c"), User: new("u"), Password: new("p"), Security: new("none")}, "security"},
+		{Update{Host: new("h")}, "from"},
+		{Update{Host: new("h:25"), From: new("a@b.c")}, "host"},
 	} {
 		_, err := s.Save(ctx, tc.u)
 		var ie *InvalidError
@@ -120,13 +118,13 @@ func TestEnvironmentWinsAndLocks(t *testing.T) {
 	if !c.Enabled() || c.ManagedBy["host"] != "env" || c.ManagedBy["from"] != "env" || c.ManagedBy["username"] != "settings" {
 		t.Fatalf("config = %+v", c)
 	}
-	_, err := s.Save(ctx, Update{Host: ptr("other.example.com")})
+	_, err := s.Save(ctx, Update{Host: new("other.example.com")})
 	var me *ManagedError
 	if !errors.As(err, &me) || me.Variable != "OPENTODO_SMTP_HOST" {
 		t.Fatalf("err = %v", err)
 	}
 	// Sending the env value back unchanged is not a change.
-	if ch, err := s.Save(ctx, Update{Host: ptr("relay.internal"), From: ptr("todo@example.com")}); err != nil || len(ch) != 0 {
+	if ch, err := s.Save(ctx, Update{Host: new("relay.internal"), From: new("todo@example.com")}); err != nil || len(ch) != 0 {
 		t.Fatalf("unchanged = %+v %v", ch, err)
 	}
 }
@@ -297,9 +295,9 @@ func TestTemplatesEveryKindAndLanguage(t *testing.T) {
 // the digest placeholders.
 func TestTemplateVariablesCarryNoContent(t *testing.T) {
 	var got []string
-	ty := reflect.TypeOf(templateData{})
-	for i := 0; i < ty.NumField(); i++ {
-		got = append(got, ty.Field(i).Name)
+	ty := reflect.TypeFor[templateData]()
+	for field := range ty.Fields() {
+		got = append(got, field.Name)
 	}
 	if strings.Join(got, ",") != "Origin,Email,Link,Expiry,Inviter,Role,digest" {
 		t.Fatalf("template variables changed: %v", got)
@@ -333,7 +331,7 @@ func TestAssemble(t *testing.T) {
 		}
 	}
 	dec := new(mime.WordDecoder)
-	for _, l := range strings.Split(head, "\r\n") {
+	for l := range strings.SplitSeq(head, "\r\n") {
 		if v, ok := strings.CutPrefix(l, "Subject: "); ok {
 			if s, _ := dec.DecodeHeader(v); s != "Setze dein Passwort zurück" {
 				t.Fatalf("subject %q", s)
@@ -394,10 +392,10 @@ func TestSendLimitsAuditAndEncryption(t *testing.T) {
 	if err := s.Send(ctx, m); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("unconfigured = %v", err)
 	}
-	if _, err := s.Save(ctx, Update{Host: ptr("smtp.example.com"), From: ptr("todo@example.com")}); err != nil {
+	if _, err := s.Save(ctx, Update{Host: new("smtp.example.com"), From: new("todo@example.com")}); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		if err := s.Send(ctx, m); err != nil {
 			t.Fatal(err)
 		}
@@ -437,7 +435,7 @@ func TestSendLimitsAuditAndEncryption(t *testing.T) {
 func TestServerWideLimit(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < ServerLimit; i++ {
+	for i := range ServerLimit {
 		if !l.Allow(KindInvitation, strings.Repeat("a", i+1)+"@example.com") {
 			t.Fatalf("refused at %d", i)
 		}
@@ -536,7 +534,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 func TestDigestIsPacedButLimitedPerRecipient(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < ServerLimit; i++ {
+	for i := range ServerLimit {
 		if !l.Allow(KindInvitation, strings.Repeat("a", i+1)+"@example.com") {
 			t.Fatalf("refused at %d", i)
 		}
@@ -591,5 +589,53 @@ func TestRoutineMembersMessage(t *testing.T) {
 		if own != "This week" || ownBody == body || strings.Contains(ownBody, stop) {
 			t.Fatalf("%s: Email me rendered as the members' variant", lang)
 		}
+	}
+}
+
+type fakeUnconfirmed map[string]bool
+
+func (f fakeUnconfirmed) Unconfirmed(_ context.Context, userID, address string) (bool, error) {
+	return f[userID] || f[strings.ToLower(address)], nil
+}
+
+// TestSendRefusesUnconfirmedAddress (sso-missing-email-verified): no mail goes to
+// an address single sign-on took unconfirmed, matched by account or by address,
+// except the confirmation of an address itself.
+func TestSendRefusesUnconfirmedAddress(t *testing.T) {
+	fs := &fakeSender{}
+	s, db, _ := newService(t, config.SMTPConfig{}, fs)
+	ctx := context.Background()
+	if _, err := s.Save(ctx, Update{Host: new("smtp.example.com"), From: new("todo@example.com")}); err != nil {
+		t.Fatal(err)
+	}
+	s.recipients = fakeUnconfirmed{"u-squat": true, "alice@corp.example": true}
+	for _, m := range []Message{
+		{Kind: KindDigest, To: "alice@corp.example", UserID: "u-squat"},
+		{Kind: KindPasswordReset, To: "Alice@Corp.example", Vars: Vars{Link: "x", Expiry: time.Hour}},
+		{Kind: KindMemberInvitation, To: "alice@corp.example", UserID: "u-squat", Vars: Vars{Link: "x", Inviter: "A"}},
+		{Kind: KindEmailChangeNotice, To: "alice@corp.example", UserID: "u-squat"},
+	} {
+		if err := s.Send(ctx, m); !errors.Is(err, ErrUnconfirmed) {
+			t.Fatalf("%s: %v", m.Kind, err)
+		}
+	}
+	if len(fs.sent) != 0 {
+		t.Fatalf("sent %v", fs.sent)
+	}
+	if rows := auditRows(t, db); !strings.Contains(rows[len(rows)-1], "address_unconfirmed") {
+		t.Fatalf("audit = %v", rows)
+	}
+	// Confirming an address, and other people, still get mail.
+	for _, m := range []Message{
+		{Kind: KindEmailChange, To: "alice@corp.example", UserID: "u-squat", Vars: Vars{Link: "x", Expiry: time.Hour}},
+		{Kind: KindVerifySignup, To: "alice@corp.example", Vars: Vars{Link: "x", Expiry: time.Hour}},
+		{Kind: KindPasswordReset, To: "bob@example.com", UserID: "u-bob", Vars: Vars{Link: "x", Expiry: time.Hour}},
+	} {
+		if err := s.Send(ctx, m); err != nil {
+			t.Fatalf("%s: %v", m.Kind, err)
+		}
+	}
+	if len(fs.sent) != 3 {
+		t.Fatalf("sent %v", fs.sent)
 	}
 }

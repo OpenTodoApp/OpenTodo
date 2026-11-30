@@ -17,15 +17,15 @@ import { useListDisplay } from './useListDisplay'
 import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { useUserPrefsRow } from '../../lib/localData'
-import { upcomingStartsWithToday } from '../../lib/userPrefs'
+import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
+import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { useClosedList, useWaitingNow } from './useClosedList'
 import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
 import { filterCompleted, useCompletedDisplay } from '../../lib/completedDisplay'
-import { todayAssigneeFilter } from '../../lib/dayLists'
-import { canEditTasks, roleOf, useMe } from '../../lib/sharing'
+import { canEditTasks, roleOf } from '../../lib/sharing'
 import { liveProgress } from '../../lib/subtasks'
 import type { Project, Section, Task } from '../../lib/types'
 import { inToday, upcomingDate } from '../../lib/views'
@@ -36,13 +36,14 @@ import { useUnusedSlots } from '../../lib/rowSlots'
 import { localDueOf } from '../../lib/dates'
 import { useSlotted } from '../../lib/slots'
 import type { Route } from '../router'
-import { useApplicableFields, useFieldDefs } from '../useFields'
+import { useApplicableFields, useFieldDefs, useFieldPlacement } from '../useFields'
 import { useToday, useViewerZone } from '../useViews'
 import { useCollapsedRows } from './collapsedRows'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { useUpcomingGroups } from './upcomingProjections'
 import { isReusable } from '../../lib/reusable'
 import { scoreOf, useUrgencyOf } from '../useUrgency'
+import { useSubProjectList } from './useSubProjectList'
 
 export type ListRoute = Extract<Route, ListScope>
 
@@ -115,6 +116,7 @@ const NO_HABITS: Map<string, HabitStats> = new Map()
 
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
+  const fieldPlacement = useFieldPlacement()
   const dt = useDateTimeFormat()
   // Re-read every minute: Today, Upcoming and the Logbook roll over at midnight.
   const today = useToday()
@@ -126,7 +128,6 @@ export function useListModel(route: ListRoute, userId?: string) {
   const labels = useAllLabels()
   // Cached memberships (project-sharing): viewers get a read-only project, also offline.
   const memberships = useMemberships()
-  const me = useMe()
   const memberMap = useMemo(() => new Map(memberships.map((m) => [m.projectId, m])), [memberships])
   const isReadOnly = useCallback((tk: Task | undefined) => !!tk && roleOf(tk.project_id, memberMap) === 'viewer', [memberMap])
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
@@ -156,16 +157,17 @@ export function useListModel(route: ListRoute, userId?: string) {
   // Upcoming's Start with Today (upcoming-start-with-today D1): the account's synced choice.
   const accountPrefs = useUserPrefsRow()
   const upcomingToday = route.view === 'upcoming' && upcomingStartsWithToday(accountPrefs)
-  const assigneeFilter = useMemo(() => (route.view === 'today' ? todayAssigneeFilter(accountPrefs, memberships, me) : null), [route.view, accountPrefs, memberships, me])
+  // Show tasks assigned to others (others-tasks-toggle D2): the personal lists list them too.
+  const othersShown = othersTasksShown(accountPrefs)
   // A view's tasks follow the rows a write changed (incremental-list-updates D2); a zone change re-groups zoned dues (absolute-datetimes).
-  const viewOf = useRef(new Derived<Task[], [string, string, readonly Project[], string, string, string | undefined, boolean, ReturnType<typeof todayAssigneeFilter>]>(
-    (tasks, _view, _id, projects, today, _zone, userId, upcomingToday, hide) => tasksForView(routeRef.current, tasks, projects, today, userId, upcomingToday, hide),
-    (prev, changes, tasks, _view, _id, projects, today, _zone, userId, upcomingToday, hide) => patchViewTasks(prev, changes, routeRef.current, projects, today,
-      { parentOf: (id) => taskIndexOf(tasks).get(id), hasChildren: (id) => liveProgress(tasks).has(id) }, userId, upcomingToday, hide),
+  const viewOf = useRef(new Derived<Task[], [string, string, readonly Project[], string, string, string | undefined, boolean, boolean]>(
+    (tasks, _view, _id, projects, today, _zone, userId, upcomingToday, othersShown) => tasksForView(routeRef.current, tasks, projects, today, userId, upcomingToday, othersShown),
+    (prev, changes, tasks, _view, _id, projects, today, _zone, userId, upcomingToday, othersShown) => patchViewTasks(prev, changes, routeRef.current, projects, today,
+      { parentOf: (id) => taskIndexOf(tasks).get(id), hasChildren: (id) => liveProgress(tasks).has(id) }, userId, upcomingToday, othersShown),
   )).current
   const routeRef = useRef(route)
   routeRef.current = route
-  const viewTasks = viewOf.get(allTasks, route.view, 'id' in route ? route.id : '', projects, today, zone, userId, upcomingToday, assigneeFilter)
+  const viewTasks = viewOf.get(allTasks, route.view, 'id' in route ? route.id : '', projects, today, zone, userId, upcomingToday, othersShown)
   // The last day Upcoming lists, before its filters, so calendar events stay when a filter hides the tasks.
   // viewTasks already recomputes when the zone changes, so this follows it.
   const upcomingThrough = useMemo(() => {
@@ -184,11 +186,15 @@ export function useListModel(route: ListRoute, userId?: string) {
   const queryTest = queryKey ? queryFilter.test : null
   // While Habits is on, Today's habits are in its strip, not among its rows (habits-home D3).
   const todayHabits = habitsOn && route.view === 'today'
+  // The duration and query filters, also inside a project's open sub-projects (subproject-inline D3).
+  const keep = useMemo(() => {
+    const byDuration = duration && filterKey ? durationPredicate(duration) : null
+    return byDuration || queryTest ? (task: Task) => (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) : null
+  }, [duration, filterKey, queryTest])
   const tasks = useMemo(() => {
     const own = todayHabits ? viewTasks.filter((x) => !x.habit) : viewTasks
-    const byDuration = !duration || !filterKey ? own : own.filter(durationPredicate(duration))
-    return queryTest ? byDuration.filter(queryTest) : byDuration
-  }, [viewTasks, duration, filterKey, queryTest, todayHabits])
+    return keep ? own.filter(keep) : own
+  }, [viewTasks, keep, todayHabits])
 
   // Completed renders a page of the logbook at a time; a new route starts again.
   const [logbookLimit, setLogbookLimit] = useState(LOGBOOK_PAGE)
@@ -241,14 +247,15 @@ export function useListModel(route: ListRoute, userId?: string) {
   const todayDisplay = useStableDisplay(upcomingToday ? displayOf({ kind: 'today' }) : undefined)
   const todayContextFilter = useMemo(() => {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
-    return { assignees: assigneeFilter, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) }
-  }, [assigneeFilter, todayHabits, duration, filterKey])
+    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) }
+  }, [userId, othersShown, todayHabits, duration, filterKey])
   // Nest subtasks (D5): the rows are a tree, with the collapse toggle and Left and Right.
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs
-  const todayOrder = route.view === 'today' ? accountPrefs?.today_manual_order : undefined
-  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, !!todayOrder?.length)
+  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it.
+  const todayOrder = route.view === 'today' || route.view === 'upcoming' ? accountPrefs?.today_manual_order : undefined
+  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, route.view === 'today' && !!todayOrder?.length)
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   // The urgency order (urgency-sort D4): scores follow every write and sync, worked out only while it is chosen.
@@ -256,11 +263,13 @@ export function useListModel(route: ListRoute, userId?: string) {
   const urgency = display?.sortBy === 'urgency' ? scorer : null
   const score = useMemo(() => (urgency ? scoreOf(urgency) : undefined), [urgency])
 
-  // Today grouped by part of the day (day-parts D3): the account's synced choice.
+  // Today grouped by part of the day (day-parts D3), and a day's due order by part (day-manual-order D4): the account's synced choice.
   const dayParts = dayPartsOn(accountPrefs)
   // Today's closed list (today-closed-list): slots from the whole of Today, before the duration filter;
-  // Upcoming's Start with Today fills them from the same Today tasks (upcoming-start-with-today D3).
-  const todayTasks = useMemo(() => (upcomingToday ? viewTasks.filter((x) => inToday(x, today)) : viewTasks), [upcomingToday, viewTasks, today])
+  // Upcoming's Start with Today fills them from the same Today tasks (upcoming-start-with-today D3);
+  // a task assigned to someone else never takes a slot (others-tasks-toggle D2).
+  const todayTasks = useMemo(() => (upcomingToday || othersShown
+    ? viewTasks.filter((x) => (!upcomingToday || inToday(x, today)) && !assignedToSomeoneElse(x, userId)) : viewTasks), [upcomingToday, othersShown, viewTasks, today, userId])
   const closed = useClosedList(route.view === 'today' || upcomingToday, todayTasks, allTasks, today, flow, blocked)
   // The waiting tasks' times are read against the minute (today-waiting-time-passed D3).
   const waitingNow = useWaitingNow(closed.fill.waiting.length > 0)
@@ -276,19 +285,25 @@ export function useListModel(route: ListRoute, userId?: string) {
     return done && todayHabits ? done.filter((x) => !(x.series_id && taskMap.get(x.series_id)?.habit)) : done
   }, [route.view, closed.doneToday, todayHabits, taskMap])
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
+  // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
+  // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
+  const grouped = !!display?.groupBy && !['section', 'none', 'project', 'day'].includes(display.groupBy)
+  const sub = useSubProjectList(projectId, !board, !layout.timeline && !grouped && !layout.fieldColumns, allTasks, projects, collapsed, keep)
+  const subProjects = sub.has
   const keptGroups = useRef<ListGroup[] | null>(null)
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({
-    view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
-    projects, projectMap, fields: sortFields, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday,
-    upcomingToday, todayDisplay, todayContextFilter,
+    view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, subProjects, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
+    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday,
+    upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }))), [dt.resolved, tree, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, upcomingToday, todayDisplay, todayContextFilter])
+  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, upcomingToday, todayDisplay, todayContextFilter, sub.list])
   // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
   const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])
   // Context and Done today are visible without becoming members of the open list.
+  // An open sub-project's rows are not the project's own (subproject-inline).
   const ownRows = useMemo(() => route.view === 'today'
-    ? groups.filter((g) => g.key !== 'done').flatMap((g) => g.rows.filter((r) => !r.contextual)) : rows, [route.view, groups, rows])
+    ? groups.filter((g) => g.key !== 'done').flatMap((g) => g.rows.filter((r) => !r.contextual)) : sub.list ? groups.filter((g) => !g.subProject).flatMap((g) => g.rows) : rows, [route.view, groups, rows, sub.list])
   const siblingPos = useMemo(() => siblingPositions(groups), [groups])
   // The time column (rows-v2 D2): one fact of the whole list, from its visible rows; cards have none.
   // A task a calendar slot holds shows the slot's start there (calendar-slots D8).

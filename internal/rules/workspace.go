@@ -39,8 +39,12 @@ func (w *world) workspaceList() []opsync.Workspace {
 	return *w.wsList
 }
 
-// partition places the world's projects and tasks in the user's workspaces.
+// partition places the world's projects and tasks in the user's workspaces,
+// built once per world (its rows are fixed once loaded).
 func (w *world) partition() *opsync.Partition {
+	if w.part != nil {
+		return w.part
+	}
 	p := &opsync.Partition{Known: map[string]bool{}, Projects: map[string]opsync.PartitionProject{}, Tasks: map[string]opsync.PartitionTask{}}
 	for _, ws := range w.workspaceList() {
 		p.Known[ws.ID] = true
@@ -49,11 +53,12 @@ func (w *world) partition() *opsync.Partition {
 		}
 	}
 	for id, pr := range w.projectRows {
-		p.Projects[id] = opsync.PartitionProject{WorkspaceID: str(pr, "workspace_id"), ParentID: str(pr, "parent_id")}
+		p.Projects[id] = opsync.PartitionProject{WorkspaceID: pr.String("workspace_id"), ParentID: pr.String("parent_id")}
 	}
 	for id, t := range w.tasks {
-		p.Tasks[id] = opsync.PartitionTask{WorkspaceID: str(t, "workspace_id"), ProjectID: str(t, "project_id"), ParentID: str(t, "parent_id")}
+		p.Tasks[id] = opsync.PartitionTask{WorkspaceID: t.String("workspace_id"), ProjectID: t.String("project_id"), ParentID: t.String("parent_id")}
 	}
+	w.part = p
 	return p
 }
 
@@ -66,6 +71,7 @@ func (w *world) inWorkspace(ws string) *world {
 		return nil
 	}
 	b := *w
+	b.part = nil // the narrowed world places its own rows
 	b.workspace, b.workspaceDefault = ws, part.Default == ws
 	b.tasks, b.parent, b.projectRows, b.elsewhere = map[string]opsync.Entity{}, map[string]string{}, map[string]opsync.Entity{}, map[string]bool{}
 	b.sections, b.sectionName = map[string]string{}, map[string]string{}
@@ -133,15 +139,15 @@ func (st *runState) outsideWorkspace() string {
 	}
 	inTask := func(id string) bool { _, ok := st.w.tasks[id]; return ok || created["task\x00"+id] }
 	other := func(patch map[string]json.RawMessage) bool {
-		if v, ok := patch["project_id"]; ok && st.w.elsewhere[strOf(v)] {
+		if v, ok := patch["project_id"]; ok && st.w.elsewhere[opsync.StringOf(v)] {
 			return true
 		}
-		if v, ok := patch["parent_id"]; ok && strOf(v) != "" && !inTask(strOf(v)) {
+		if v, ok := patch["parent_id"]; ok && opsync.StringOf(v) != "" && !inTask(opsync.StringOf(v)) {
 			return true
 		}
 		if v, ok := patch["workspace_id"]; ok {
-			if _, project := patch["project_id"]; !project || strOf(patch["project_id"]) == "" {
-				id := strOf(v)
+			if _, project := patch["project_id"]; !project || opsync.StringOf(patch["project_id"]) == "" {
+				id := opsync.StringOf(v)
 				if id == "" && !st.w.workspaceDefault || id != "" && id != ws {
 					return true
 				}
@@ -160,7 +166,7 @@ func (st *runState) outsideWorkspace() string {
 				return "project"
 			}
 		case "comment", "time_entry":
-			if id := strOf(c.Patch["task_id"]); id != "" && !inTask(id) {
+			if id := opsync.StringOf(c.Patch["task_id"]); id != "" && !inTask(id) {
 				return c.Entity
 			}
 		case "note":

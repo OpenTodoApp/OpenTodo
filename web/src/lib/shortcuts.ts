@@ -112,7 +112,7 @@ export const VIEW_SCOPES: Record<string, ShortcutScope[]> = {
   habits: [],
 }
 
-/** The scopes an entry in `scope` shadows when it binds the same keys (`vim` shadows every scope). */
+/** The scopes an entry in `scope` shadows when it binds the same keys (`vim` shadows every scope). @internal */
 export const SCOPE_ANCESTORS: Record<ShortcutScope, ShortcutScope[]> = {
   global: [],
   view: ['global'],
@@ -208,10 +208,10 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.move-down', keys: ['Alt+↓'], description: 'Move it one place down', section: 'tasks', scope: 'list' },
   { id: 'list.move-top', keys: ['Alt+Shift+↑'], description: 'Move it to the top of its list', section: 'tasks', scope: 'list' },
   { id: 'list.move-bottom', keys: ['Alt+Shift+↓'], description: 'Move it to the bottom of its list', section: 'tasks', scope: 'list' },
-  { id: 'note.drag', keys: ["Drag (touch: drag the row's grip, or press and hold the row, then move)"], description: 'Reorder tasks in project lists, boards and the Inbox, and projects in the sidebar; drop on the middle of a row to nest it; Esc cancels', section: 'tasks', scope: 'list', note: true },
+  { id: 'note.drag', keys: ["Drag (touch: drag the row's grip, or press and hold the row, then move)"], description: 'Reorder tasks in project lists, boards, the Inbox, Today and Upcoming, and projects in the sidebar; drop on the middle of a row to nest it; Esc cancels', section: 'tasks', scope: 'list', note: true },
   { id: 'note.swipe', keys: ['Swipe a task (touch)'], description: 'Right completes, left schedules; the same two actions start the task\'s menu', section: 'tasks', scope: 'list', note: true },
   { id: 'note.hold', keys: ['Press and hold the grip (touch)'], description: "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them", section: 'tasks', scope: 'list', note: true },
-  { id: 'note.sorted-views', keys: ['Today, Upcoming, Assigned, Completed, labels, filters'], description: 'Sorted by date (or their own rule): no Alt moves there; in Upcoming, drag a task onto another day to move it', section: 'tasks', scope: 'list', note: true },
+  { id: 'note.sorted-views', keys: ['Assigned, Completed, filters'], description: 'Sorted by date (or their own rule): no Alt moves there', section: 'tasks', scope: 'list', note: true },
   // Expanded rows (row-expand D1): → shows more, ← shows less; the details open after folded subtasks unfold and close before they fold.
   { id: 'list.expand', keys: ['→'], label: 'Show details', description: 'Show the details of the selected task under its row (unfold its subtasks first when they are folded), or the sub-projects of the focused sidebar project', section: 'tasks', scope: 'list' },
   { id: 'list.collapse', keys: ['←'], label: 'Hide details', description: 'Hide the details of the selected task, else fold its subtasks (or go to its parent), or the sub-projects of the focused sidebar project', section: 'tasks', scope: 'list' },
@@ -281,18 +281,19 @@ export const SHORTCUTS: Shortcut[] = [
   // ---- calendar
   { id: 'calendar.next', keys: ['j'], description: 'Select the next task (lane, then blocks)', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.prev', keys: ['k'], description: 'Select the previous task', section: 'calendar', scope: 'calendar' },
-  { id: 'calendar.nudge', keys: ['↑', '↓'], description: 'Move the selected task 15 minutes earlier / later (a lane task gets a time); with nothing selected, select the first task', section: 'calendar', scope: 'calendar' },
-  { id: 'calendar.shift-day', keys: ['←', '→'], description: 'Move the selected task one day earlier / later', section: 'calendar', scope: 'calendar' },
+  { id: 'calendar.nudge', keys: ['↑', '↓'], description: 'Move the selected task or event 15 minutes earlier / later (a lane task gets a time); with nothing selected, select the first item', section: 'calendar', scope: 'calendar' },
+  { id: 'calendar.shift-day', keys: ['←', '→'], description: 'Move the selected task or event one day earlier / later', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.span-end', keys: ['Shift+←', 'Shift+→'], description: 'Move the last day of the selected span; on a task without a time, Shift+→ makes it a two-day span', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.span-start', keys: ['Alt+Shift+←', 'Alt+Shift+→'], description: 'Move the first day of the selected span', section: 'calendar', scope: 'calendar' },
-  { id: 'calendar.estimate', keys: ['Shift+↑', 'Shift+↓'], description: 'Shorten / lengthen the estimate by 15 minutes', section: 'calendar', scope: 'calendar' },
-  { id: 'calendar.estimate-start', keys: ['Alt+Shift+↑', 'Alt+Shift+↓'], description: 'Start 15 minutes earlier / later, keeping the end', section: 'calendar', scope: 'calendar' },
+  { id: 'calendar.estimate', keys: ['Shift+↑', 'Shift+↓'], description: 'Shorten / lengthen the selected task or event by 15 minutes', section: 'calendar', scope: 'calendar' },
+  { id: 'calendar.estimate-start', keys: ['Alt+Shift+↑', 'Alt+Shift+↓'], description: 'Start the selected task or event 15 minutes earlier / later, keeping the end', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.unschedule', keys: ['u'], description: 'Unschedule the selected task (keep the date)', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.place', keys: ['p'], description: 'Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.open', keys: ['Enter'], description: 'Open the selected task', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.add-to-slot', keys: ['Shift+Enter'], description: 'While placing over a slot: add the task to the slot', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.edit-estimate', keys: ['e'], description: 'Edit the estimate of the selected task', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.complete', keys: ['c'], description: 'Complete the selected task', section: 'calendar', scope: 'calendar' },
+  { id: 'calendar.delete', keys: ['Delete', 'Backspace'], description: 'Delete the selected event of a connected calendar (Undo for 8 seconds)', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.quick-add', keys: ['q'], description: 'In Day and Week: add a task due on the focused day (the selected task\'s day, else today)', section: 'calendar', scope: 'calendar', overrides: ['list.quick-add'] },
   { id: 'calendar.range-prev', keys: ['['], description: 'Previous day or week', section: 'calendar', scope: 'calendar', overrides: ['global.sidebar'] },
   { id: 'calendar.range-next', keys: [']'], description: 'Next day or week', section: 'calendar', scope: 'calendar' },
@@ -529,7 +530,7 @@ export const QUICK_ADD_SYNTAX: [string, string][] = [
 
 // ---------------------------------------------------------------- display
 
-/** The keys of an entry as one string: alternatives joined by " / ", then the state in parentheses. */
+/** The keys of an entry as one string: alternatives joined by " / ", then the state in parentheses. Read by the keyboard guide (web/scripts/docs/shortcuts.mjs). @public */
 export function displayKeys(s: Pick<Shortcut, 'keys' | 'when'>): string {
   const keys = s.keys.join(' / ')
   return s.when ? `${keys} (${s.when})` : keys

@@ -253,7 +253,7 @@ func TestInvitationPreviewRateLimited(t *testing.T) {
 	e := ownerEnv(t)
 	anon := newClientFor(e)
 	var last int
-	for i := 0; i < 12; i++ {
+	for range 12 {
 		resp, _ := anon.do("GET", "/api/v1/invitations/oti_guess", nil)
 		last = resp.StatusCode
 	}
@@ -263,10 +263,10 @@ func TestInvitationPreviewRateLimited(t *testing.T) {
 	// Acceptance through the register route has its own per-IP window
 	// (trusted-client-identity: one limiter per purpose).
 	anon = newClientAt(e, "203.0.113.77")
-	for i := 0; i < 12; i++ {
+	for range 12 {
 		anon.do("GET", "/api/v1/invitations/oti_guess", nil)
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		resp, out := anon.do("POST", "/api/v1/auth/register", map[string]string{"email": "x@example.com", "password": "another long password", "invitation": "oti_guess"})
 		anon.mustStatus(resp, 404, out)
 	}
@@ -279,7 +279,7 @@ func TestInvitationPreviewRateLimited(t *testing.T) {
 
 func TestInvitationCreationRateLimit(t *testing.T) {
 	e := ownerEnv(t)
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		resp, out := e.do("POST", "/api/v1/invitations", map[string]any{})
 		e.mustStatus(resp, 201, out)
 	}

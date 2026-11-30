@@ -2,6 +2,7 @@
 // (sidebar-brand-and-row-grid D7): "Subtasks", "2 of 5" and the progress bar, then
 // borderless 32 px rows with a 16 px checkbox, and the add field as the last row. On the
 // task page the list keeps its bordered block (task-full-page D1) with the same rows.
+// On a phone the count alone says the progress: no bar or percentage (phone-ease D5).
 // With two subtasks or more the head has "One at a time" (subtask-flow): the task's
 // subtasks are then offered in list order, each after the one before. Where the list
 // has its add line, each open subtask has a handle that moves it (subtask-panel-order).
@@ -9,8 +10,11 @@ import { type FormEvent, useRef, useState } from 'react'
 import { createSubtask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
-import { Icon, MoveHandle, ReadAs, Switch } from '../../ui'
+import { Icon, MoveHandle, ReadAs, Switch, ToneText } from '../../ui'
 import { taskFlowOf } from '../../lib/flow'
+import { useFlowView } from '../../lib/useFlow'
+import { useLiveTasks } from '../../lib/liveTasks'
+import { useToday } from '../useViews'
 import { flowUndoable } from '../../lib/undoActions'
 import { showUndoToast } from '../bulk/toastStore'
 import { addTasksUndoable, subtaskInputs } from '../../lib/pasteTasks'
@@ -39,6 +43,9 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   const inOrder = taskFlowOf(task) === 'sequential'
   // Where subtasks are listed with their add line, in every mode: it is about what the page shows.
   const flow = add && items.length > 1 && (inOrder || !readOnly)
+  // A subtask waiting in sequence (its parent's One at a time, or a parent or project step before it)
+  // is dimmed and reads "After <step>", as in lists (project-flow).
+  const flowView = useFlowView(useLiveTasks(), useToday())
   // Two open subtasks or more can change places, where the task itself can still be worked on.
   const order = useSubtaskOrder(task, items)
   const movable = add && !readOnly && !task.completed_at && items.filter((c) => !c.completed_at).length > 1
@@ -51,26 +58,28 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
       {(items.length > 0 || boxed) && (
         // The switch sits beside the heading, never inside it, so the heading reads as its name and count.
         <div className={`flex min-h-8 items-center gap-2 text-meta ${boxed ? 'px-3' : 'px-1'}`} data-subtasks-head>
-          <h3 className="flex items-baseline gap-2 font-medium text-default">
+          <h3 className="flex items-baseline gap-2 whitespace-nowrap font-medium text-default">
             {t('Subtasks')}
             {items.length > 0 && <span className="font-normal tabular-nums text-faint" data-subtask-count>{t('{done} of {total}', progress)}</span>}
           </h3>
           {flow && (
-            <span className="ml-auto" data-subtask-flow>
+            <span className="ms-auto" data-subtask-flow>
               <Switch checked={inOrder} onChange={(on) => { void setInOrder(on) }} label={t('One at a time')} disabled={readOnly} />
             </span>
           )}
           {items.length > 0 && (
-            <span className={`${flow ? 'ml-2 ' : 'ml-auto '}h-1 w-16 overflow-hidden rounded-full bg-sunken`} aria-hidden="true" data-subtask-progress>
+            <span className={`${flow ? 'ms-2 ' : 'ms-auto '}h-1 w-16 overflow-hidden rounded-full bg-sunken max-md:hidden`} aria-hidden="true" data-subtask-progress>
               <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
             </span>
           )}
           {/* The share as a percentage after the bar (task-progress D3), in a fixed width so the bar never moves. */}
-          {items.length > 0 && <span className="w-9 shrink-0 text-right tabular-nums text-faint" data-subtask-percent><ReadAs label={t('{n}% done', { n: pct })}>{`${pct}%`}</ReadAs></span>}
+          {items.length > 0 && <span className="w-9 shrink-0 text-end tabular-nums text-faint max-md:hidden" data-subtask-percent><ReadAs label={t('{n}% done', { n: pct })}>{`${pct}%`}</ReadAs></span>}
         </div>
       )}
       <ul className={`empty:hidden ${boxed ? 'pb-1' : ''}`} aria-label={t('Subtasks')} {...order.listProps}>
-        {order.list.map((c, i) => (
+        {order.list.map((c, i) => {
+          const after = c.completed_at ? null : flowView.waitsFor(c.id)
+          return (
           <li key={c.id} ref={(el) => { order.rows.current[i] = el }} data-subtask-row={c.id} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}>
             <button
               type="button"
@@ -85,13 +94,19 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
                 {c.completed_at && <Icon name="check" size={10} />}
               </span>
             </button>
-            <button type="button" className={`min-w-0 flex-1 truncate text-left text-body ${c.completed_at ? 'text-faint line-through' : 'text-default'}`} onClick={() => onOpen?.(c.id)}>
+            <button type="button" className={`min-w-0 flex-1 truncate text-start text-body ${c.completed_at ? 'text-faint line-through' : after ? 'text-muted' : 'text-default'}`} onClick={() => onOpen?.(c.id)} data-waiting={after ? '' : undefined}>
               {c.title || <span className="italic text-faint">{t('Untitled')}</span>}
             </button>
+            {after && (
+              <ToneText icon="list-ordered" data-waits="" className="max-w-[45%] shrink" label={t('Waits for the previous step: {title}', { title: after })}>
+                {t('After {title}', { title: after })}
+              </ToneText>
+            )}
             {/* Shown with the row under a mouse, always on a touch screen (hover-reveal). */}
             {movable && !c.completed_at && <MoveHandle className="hover-reveal" data-drag-id="subtask" {...order.handle(c)} />}
           </li>
-        ))}
+          )
+        })}
       </ul>
       <span role="status" aria-live="polite" className="sr-only">{order.announce}</span>
       {!readOnly && add && <div className={boxed ? 'border-t border-soft px-2' : undefined}><AddSubtask parent={task} /></div>}

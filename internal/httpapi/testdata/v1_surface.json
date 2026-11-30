@@ -79,6 +79,42 @@
           "(type)": "ref:away"
         }
       },
+      "calendar event delete": {
+        "args": {
+          "id": "required"
+        },
+        "flags": {
+          "on": "string",
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:calendar_event"
+        }
+      },
+      "calendar event edit": {
+        "args": {
+          "id": "required"
+        },
+        "flags": {
+          "all-day": "bool",
+          "end": "string",
+          "on": "string",
+          "start": "string",
+          "title": "string"
+        },
+        "output": {
+          "(type)": "ref:calendar_event"
+        }
+      },
+      "calendar events": {
+        "flags": {
+          "from": "string",
+          "to": "string"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
       "completion": {
         "args": {
           "shell": "required"
@@ -988,9 +1024,11 @@
       "audit_chain_broken": "1",
       "auth": "3",
       "body_changed": "1",
+      "calendar_read_only": "5",
       "confirmation_required": "2",
       "connection_stopped": "1",
       "encryption_enabled": "5",
+      "event_edits_off": "5",
       "forbidden": "5",
       "http_<status>": "1",
       "idempotency_conflict": "1",
@@ -1005,6 +1043,7 @@
       "provider_rate_limited": "1",
       "rate_limited": "1",
       "read_only": "5",
+      "token_restricted": "5",
       "too_many_appends": "1",
       "too_many_objectives": "1",
       "unauthorized": "3",
@@ -1075,6 +1114,21 @@
         "(type)": "object",
         "away": "string",
         "skipped": "integer"
+      },
+      "calendar_event": {
+        "(type)": "object",
+        "access": "object",
+        "allDay": "boolean",
+        "changedBy": "object",
+        "end": "object",
+        "free": "boolean",
+        "id": "string",
+        "location": "string",
+        "rev": "string",
+        "start": "object",
+        "subscriptionId": "string",
+        "summary": "string",
+        "uid": "string"
       },
       "comment": {
         "(type)": "object",
@@ -1660,6 +1714,10 @@
       "409",
       "listed"
     ],
+    "assistant_edits_off": [
+      "403",
+      "listed"
+    ],
     "assistant_quota": [
       "429",
       "listed"
@@ -1708,6 +1766,10 @@
       "503",
       "listed"
     ],
+    "calendar_read_only": [
+      "403",
+      "listed"
+    ],
     "calendar_sync_disabled": [
       "listed"
     ],
@@ -1716,6 +1778,10 @@
       "listed"
     ],
     "channels_disabled": [
+      "listed"
+    ],
+    "clock_skew": [
+      "400",
       "listed"
     ],
     "confirmation_mismatch": [
@@ -1794,6 +1860,22 @@
     ],
     "encryption_enabled": [
       "409",
+      "listed"
+    ],
+    "event_changed": [
+      "409",
+      "listed"
+    ],
+    "event_edits_off": [
+      "403",
+      "listed"
+    ],
+    "event_gone": [
+      "404",
+      "listed"
+    ],
+    "event_not_editable": [
+      "422",
       "listed"
     ],
     "fallback": [
@@ -2133,6 +2215,14 @@
       "403",
       "listed"
     ],
+    "relay-off": [
+      "403",
+      "listed"
+    ],
+    "relay-unreachable": [
+      "502",
+      "listed"
+    ],
     "reset_invalid": [
       "404",
       "listed"
@@ -2149,6 +2239,10 @@
       "listed"
     ],
     "self_action": [
+      "409",
+      "listed"
+    ],
+    "series_date_taken": [
       "409",
       "listed"
     ],
@@ -2183,6 +2277,10 @@
     ],
     "sso_required": [
       "403",
+      "listed"
+    ],
+    "stale_ciphertext": [
+      "409",
       "listed"
     ],
     "stt_not_configured": [
@@ -2306,7 +2404,8 @@
         "options": "string",
         "position": "number",
         "project_id": "id",
-        "type": "string"
+        "type": "string",
+        "workspace_id": "nullable_string"
       },
       "frames": {
         "color": "string",
@@ -2407,7 +2506,8 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
-        "task_id": "id"
+        "task_id": "id",
+        "urgent": "bool"
       },
       "review": {
         "carry_over": "string",
@@ -2541,6 +2641,8 @@
         "away": "string",
         "bento_order": "string",
         "briefing": "string",
+        "calendars_hidden": "string",
+        "complete_subtasks": "string",
         "completion_sound": "string",
         "daily_notes": "bool",
         "daily_notes_project": "string",
@@ -2561,6 +2663,7 @@
         "focus_mode": "string",
         "focus_noise": "string",
         "focus_presets": "string",
+        "focus_run": "string",
         "focus_short_break_minutes": "number",
         "focus_sound": "string",
         "focus_style": "string",
@@ -2586,6 +2689,7 @@
         "reminder_default_timed": "string",
         "routines_hide_successes": "string",
         "routines_seen_at": "number",
+        "row_click": "string",
         "row_detail": "string",
         "row_layout": "string",
         "sidebar_counts": "string",
@@ -2700,7 +2804,8 @@
         "items[].id": "string?",
         "items[].kind": "string",
         "items[].offset_minutes": "integer?",
-        "items[].task_id": "string"
+        "items[].task_id": "string",
+        "items[].urgent": "boolean?"
       },
       "kind": "write"
     },
@@ -2791,6 +2896,7 @@
       "arguments": {
         "client_request_id": "string?",
         "items": "array",
+        "items[].assignee": "string|null?",
         "items[].blocked_by": "array?",
         "items[].day_part": "string|null?",
         "items[].deadline": "string|null?",
@@ -2896,6 +3002,13 @@
       "arguments": {
         "id": "string",
         "timezone": "string?"
+      },
+      "kind": "read"
+    },
+    "list_calendar_events": {
+      "arguments": {
+        "from": "string",
+        "to": "string"
       },
       "kind": "read"
     },
@@ -3219,6 +3332,13 @@
       },
       "kind": "write"
     },
+    "set_today_focus": {
+      "arguments": {
+        "ids": "array",
+        "timezone": "string?"
+      },
+      "kind": "write"
+    },
     "start_timer": {
       "arguments": {
         "client_request_id": "string?",
@@ -3262,6 +3382,8 @@
         "due_today[].tracked_minutes_occurrence": "number",
         "due_today[].untrusted_text": "object",
         "due_today[].waiting_for_slot": "boolean",
+        "focus": "array",
+        "focus_date": "string",
         "overdue": "array",
         "server_time": "string",
         "timezone": "string",
@@ -3284,6 +3406,24 @@
     "trash_tasks": {
       "arguments": {
         "ids": "array"
+      },
+      "kind": "write"
+    },
+    "update_calendar_event": {
+      "arguments": {
+        "all_day": "boolean?",
+        "connection_id": "string",
+        "end": "object?",
+        "end.date": "string",
+        "end.time": "string?",
+        "end.tz": "string?",
+        "event_id": "string",
+        "rev": "string",
+        "start": "object?",
+        "start.date": "string",
+        "start.time": "string?",
+        "start.tz": "string?",
+        "summary": "string?"
       },
       "kind": "write"
     },
@@ -3334,7 +3474,8 @@
         "updates[].at.time": "string",
         "updates[].at.tz": "string?",
         "updates[].id": "string",
-        "updates[].offset_minutes": "integer?"
+        "updates[].offset_minutes": "integer?",
+        "updates[].urgent": "boolean?"
       },
       "kind": "write"
     },
@@ -3365,6 +3506,7 @@
     "update_tasks": {
       "arguments": {
         "updates": "array",
+        "updates[].assignee": "string|null?",
         "updates[].blocked_by": "array?",
         "updates[].day_part": "string|null?",
         "updates[].deadline": "string|null?",
@@ -3450,7 +3592,8 @@
       "options": "string",
       "position": "number",
       "project_id": "id",
-      "type": "string"
+      "type": "string",
+      "workspace_id": "nullable_string"
     },
     "frame": {
       "color": "string",
@@ -3557,7 +3700,8 @@
       "kind": "reminder_kind",
       "offset_minutes": "offset_minutes",
       "radius_m": "radius",
-      "task_id": "id"
+      "task_id": "id",
+      "urgent": "bool"
     },
     "review": {
       "carry_over": "string",
@@ -3684,6 +3828,8 @@
       "away": "string",
       "bento_order": "string",
       "briefing": "string",
+      "calendars_hidden": "string",
+      "complete_subtasks": "string",
       "completion_sound": "string",
       "daily_notes": "bool",
       "daily_notes_project": "string",
@@ -3704,6 +3850,7 @@
       "focus_mode": "string",
       "focus_noise": "string",
       "focus_presets": "string",
+      "focus_run": "string",
       "focus_short_break_minutes": "number",
       "focus_sound": "string",
       "focus_style": "string",
@@ -3728,6 +3875,7 @@
       "reminder_default_timed": "string",
       "routines_hide_successes": "string",
       "routines_seen_at": "number",
+      "row_click": "string",
       "row_detail": "string",
       "row_layout": "string",
       "sidebar_counts": "string",
@@ -3816,6 +3964,9 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/calendar-sync/connections/{id}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/calendar-sync/connections/{id}/events/{eventId}": {
       "policy": "signed-in"
     },
     "DELETE /api/v1/comments/{id}": {
@@ -4019,6 +4170,9 @@
         "200"
       ]
     },
+    "DELETE /api/v1/push/apple/{id}": {
+      "policy": "signed-in.session-only"
+    },
     "DELETE /api/v1/push/subscriptions/{id}": {
       "policy": "signed-in"
     },
@@ -4150,6 +4304,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -4171,6 +4326,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -4192,6 +4348,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -4219,6 +4376,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -4391,6 +4549,8 @@
         "outgoingEmail.enabled": "boolean",
         "passkeyDomain": "string",
         "passkeysAvailable": "boolean",
+        "rowClick": "object",
+        "rowClick.default": "string",
         "setupCodeForHost": "boolean",
         "setupCodeRequired": "boolean",
         "setupRequired": "boolean",
@@ -4577,7 +4737,14 @@
       "policy": "signed-in",
       "response": {
         "events": "array",
+        "events[].access": "object|null",
+        "events[].access.delete": "boolean",
+        "events[].access.reason": "string",
+        "events[].access.update": "boolean",
         "events[].allDay": "boolean",
+        "events[].changedBy": "object|null",
+        "events[].changedBy.kind": "string",
+        "events[].changedBy.name": "string",
         "events[].end": "object",
         "events[].end.date": "string",
         "events[].end.time": "string|null",
@@ -4585,6 +4752,7 @@
         "events[].free": "boolean",
         "events[].id": "string",
         "events[].location": "string",
+        "events[].rev": "string",
         "events[].start": "object",
         "events[].start.date": "string",
         "events[].start.time": "string|null",
@@ -4593,7 +4761,14 @@
         "events[].summary": "string",
         "events[].uid": "string",
         "subscriptions": "array",
+        "subscriptions[].calendarUrl": "string",
+        "subscriptions[].caps": "object",
+        "subscriptions[].caps.create": "boolean",
+        "subscriptions[].caps.delete": "boolean",
+        "subscriptions[].caps.update": "boolean",
         "subscriptions[].color": "string",
+        "subscriptions[].connectionId": "string",
+        "subscriptions[].editEvents": "boolean",
         "subscriptions[].enabled": "boolean",
         "subscriptions[].id": "string",
         "subscriptions[].lastSuccessAt": "number|null",
@@ -4644,13 +4819,19 @@
       "policy": "signed-in",
       "response": {
         "connections": "array",
+        "connections[].assistant_edits": "boolean",
         "connections[].calendars": "array",
+        "connections[].calendars[].caps": "object|null",
+        "connections[].calendars[].caps.create": "boolean",
+        "connections[].calendars[].caps.delete": "boolean",
+        "connections[].calendars[].caps.update": "boolean",
         "connections[].calendars[].color": "string",
         "connections[].calendars[].name": "string",
         "connections[].calendars[].read_only": "boolean",
         "connections[].calendars[].time_zone": "string",
         "connections[].calendars[].url": "string",
         "connections[].created_at": "number",
+        "connections[].edit_events": "boolean",
         "connections[].enabled": "boolean",
         "connections[].event_count": "number",
         "connections[].id": "string",
@@ -4772,7 +4953,8 @@
         "fields[].options": "string",
         "fields[].position": "number",
         "fields[].project_id": "id",
-        "fields[].type": "string"
+        "fields[].type": "string",
+        "fields[].workspace_id": "nullable_string"
       }
     },
     "GET /api/v1/fields/{id}": {
@@ -4785,7 +4967,8 @@
         "options": "string",
         "position": "number",
         "project_id": "id",
-        "type": "string"
+        "type": "string",
+        "workspace_id": "nullable_string"
       }
     },
     "GET /api/v1/frames": {
@@ -4845,7 +5028,9 @@
         "jobs[].id": "string",
         "jobs[].message": "string",
         "jobs[].options": "object",
+        "jobs[].options.clientToken": "string",
         "jobs[].options.columns": "object",
+        "jobs[].options.content": "string",
         "jobs[].options.duplicates": "string",
         "jobs[].options.errors": "string",
         "jobs[].options.existing": "string",
@@ -4857,6 +5042,7 @@
         "jobs[].status": "string",
         "jobs[].totals": "object",
         "jobs[].totals.attachments": "number",
+        "jobs[].totals.comments": "number",
         "jobs[].totals.create": "number",
         "jobs[].totals.deadlines": "number",
         "jobs[].totals.entities": "number",
@@ -4901,7 +5087,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -4913,6 +5101,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -4938,6 +5127,19 @@
         "job.viewHints": "array",
         "job.viewHints[].projectId": "string",
         "job.viewHints[].view": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/import/jobs/{id}/items": {
+      "policy": "signed-in",
+      "response": {
+        "items": "array",
+        "items[].action": "string",
+        "items[].entity": "string",
+        "items[].entityId": "string",
+        "items[].sourceId": "string"
       },
       "statuses": [
         "200"
@@ -5115,6 +5317,7 @@
         "encryption.enabled": "boolean",
         "encryption.keyVersion": "number",
         "energy_levels": "boolean",
+        "keep_open_subtasks": "boolean",
         "maps": "boolean",
         "mfa": "object|null",
         "mfa.enrolled": "boolean",
@@ -5186,16 +5389,34 @@
     "GET /api/v1/me/assistant/usage": {
       "policy": "signed-in",
       "response": {
+        "cache_write_tokens": "number",
+        "cached_tokens": "number",
+        "cap": "number",
+        "cap_member_keys": "boolean",
+        "counted_tokens": "number",
         "drafts": "object",
         "drafts.calls": "number",
         "drafts.input_tokens": "number",
         "drafts.output_tokens": "number",
         "drafts.total_tokens": "number",
+        "input_tokens": "number",
+        "month": "string",
+        "output_tokens": "number",
+        "own_key": "object",
+        "own_key.cache_write_tokens": "number",
+        "own_key.cached_tokens": "number",
+        "own_key.input_tokens": "number",
+        "own_key.output_tokens": "number",
+        "own_key.total_tokens": "number",
+        "own_key.turns": "number",
+        "resets_at": "string",
         "routines": "object",
         "routines.calls": "number",
         "routines.input_tokens": "number",
         "routines.output_tokens": "number",
-        "routines.total_tokens": "number"
+        "routines.total_tokens": "number",
+        "total_tokens": "number",
+        "turns": "number"
       },
       "statuses": [
         "200"
@@ -5301,6 +5522,8 @@
     "GET /api/v1/me/rules": {
       "policy": "signed-in",
       "response": {
+        "enabled": "boolean",
+        "paused": "boolean",
         "rules": "object"
       },
       "statuses": [
@@ -6041,6 +6264,36 @@
         "200"
       ]
     },
+    "GET /api/v1/push/apple/due": {
+      "policy": "public",
+      "response": {
+        "reminders": "array",
+        "reminders[].fireAt": "number",
+        "reminders[].id": "string",
+        "reminders[].taskId": "string",
+        "reminders[].title": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/push/apple/status": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "registration": "object",
+        "registration.expiresAt": "number",
+        "registration.failures": "number",
+        "registration.id": "string",
+        "registration.relayUnreachable": "boolean",
+        "relay": "object",
+        "relay.error": "string",
+        "relay.protocol": "number",
+        "relay.reached": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/push/vapid-key": {
       "policy": "signed-in",
       "response": {
@@ -6096,7 +6349,8 @@
         "reminders[].kind": "reminder_kind",
         "reminders[].offset_minutes": "offset_minutes",
         "reminders[].radius_m": "radius",
-        "reminders[].task_id": "id"
+        "reminders[].task_id": "id",
+        "reminders[].urgent": "bool"
       }
     },
     "GET /api/v1/reminders/{id}": {
@@ -6111,7 +6365,8 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
-        "task_id": "id"
+        "task_id": "id",
+        "urgent": "bool"
       }
     },
     "GET /api/v1/routine-emails/{token}": {
@@ -6429,7 +6684,15 @@
       ]
     },
     "GET /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -6442,16 +6705,47 @@
       ]
     },
     "GET /api/v1/settings/caldav": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "encryption": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/caldav/push": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "available": "boolean",
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-feeds": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "google": "boolean",
+        "max_connections": "number",
+        "microsoft": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only",
@@ -6480,7 +6774,13 @@
       ]
     },
     "GET /api/v1/settings/issues": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/maps": {
       "policy": "owner-only",
@@ -6543,7 +6843,13 @@
       ]
     },
     "GET /api/v1/settings/notification-channels": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/oidc": {
       "policy": "owner-only",
@@ -6561,14 +6867,32 @@
         "redirectUri": "string",
         "scopes": "string",
         "ssoOnly": "boolean",
-        "syncPictures": "boolean"
+        "syncPictures": "boolean",
+        "trustMissingEmailVerified": "boolean"
       },
       "statuses": [
         "200"
       ]
     },
     "GET /api/v1/settings/project-invites": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/settings/push/apple-relay": {
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/smtp": {
       "policy": "owner-only.credential",
@@ -7187,6 +7511,7 @@
         "workspaces": "array",
         "workspaces[].color": "string",
         "workspaces[].default": "boolean",
+        "workspaces[].features": "object",
         "workspaces[].groups": "array",
         "workspaces[].groups[].id": "string",
         "workspaces[].groups[].members": "array",
@@ -7210,6 +7535,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -7385,6 +7711,8 @@
     "PATCH /api/v1/calendar-sync/connections/{id}": {
       "policy": "signed-in",
       "request": {
+        "assistant_edits": "boolean|null?",
+        "edit_events": "boolean|null?",
         "enabled": "boolean|null?",
         "include_date_only": "boolean|null?",
         "name": "string|null?",
@@ -7400,13 +7728,19 @@
       },
       "response": {
         "connection": "object|null",
+        "connection.assistant_edits": "boolean",
         "connection.calendars": "array",
+        "connection.calendars[].caps": "object|null",
+        "connection.calendars[].caps.create": "boolean",
+        "connection.calendars[].caps.delete": "boolean",
+        "connection.calendars[].caps.update": "boolean",
         "connection.calendars[].color": "string",
         "connection.calendars[].name": "string",
         "connection.calendars[].read_only": "boolean",
         "connection.calendars[].time_zone": "string",
         "connection.calendars[].url": "string",
         "connection.created_at": "number",
+        "connection.edit_events": "boolean",
         "connection.enabled": "boolean",
         "connection.event_count": "number",
         "connection.id": "string",
@@ -7446,6 +7780,52 @@
         "200"
       ]
     },
+    "PATCH /api/v1/calendar-sync/connections/{id}/events/{eventId}": {
+      "policy": "signed-in",
+      "request": {
+        "allDay": "boolean|null?",
+        "end": "object|null?",
+        "end.date": "string",
+        "end.time": "string|null?",
+        "end.tz": "string|null?",
+        "rev": "string|null?",
+        "start": "object|null?",
+        "start.date": "string",
+        "start.time": "string|null?",
+        "start.tz": "string|null?",
+        "summary": "string|null?"
+      },
+      "response": {
+        "event": "object",
+        "event.access": "object|null",
+        "event.access.delete": "boolean",
+        "event.access.reason": "string",
+        "event.access.update": "boolean",
+        "event.allDay": "boolean",
+        "event.changedBy": "object|null",
+        "event.changedBy.kind": "string",
+        "event.changedBy.name": "string",
+        "event.end": "object",
+        "event.end.date": "string",
+        "event.end.time": "string|null",
+        "event.end.tz": "string|null",
+        "event.free": "boolean",
+        "event.id": "string",
+        "event.location": "string",
+        "event.rev": "string",
+        "event.start": "object",
+        "event.start.date": "string",
+        "event.start.time": "string|null",
+        "event.start.tz": "string|null",
+        "event.subscriptionId": "string",
+        "event.summary": "string",
+        "event.uid": "string",
+        "replaces": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PATCH /api/v1/comments/{id}": {
       "policy": "signed-in",
       "statuses": [
@@ -7478,7 +7858,8 @@
         "options": "string?",
         "position": "number?",
         "project_id": "id?",
-        "type": "string?"
+        "type": "string?",
+        "workspace_id": "nullable_string?"
       },
       "response": {
         "created_at": "number",
@@ -7488,7 +7869,8 @@
         "options": "string",
         "position": "number",
         "project_id": "id",
-        "type": "string"
+        "type": "string",
+        "workspace_id": "nullable_string"
       }
     },
     "PATCH /api/v1/frames/{id}": {
@@ -7833,7 +8215,8 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
-        "task_id": "id?"
+        "task_id": "id?",
+        "urgent": "bool?"
       },
       "response": {
         "created_at": "number",
@@ -7845,7 +8228,8 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
-        "task_id": "id"
+        "task_id": "id",
+        "urgent": "bool"
       }
     },
     "PATCH /api/v1/rules/{id}": {
@@ -8116,12 +8500,14 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "color": "string|null?",
+        "features": "object?",
         "icon": "string|null?",
         "name": "string|null?"
       },
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -8146,6 +8532,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -8170,6 +8557,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -8663,13 +9051,19 @@
       },
       "response": {
         "connection": "object|null",
+        "connection.assistant_edits": "boolean",
         "connection.calendars": "array",
+        "connection.calendars[].caps": "object|null",
+        "connection.calendars[].caps.create": "boolean",
+        "connection.calendars[].caps.delete": "boolean",
+        "connection.calendars[].caps.update": "boolean",
         "connection.calendars[].color": "string",
         "connection.calendars[].name": "string",
         "connection.calendars[].read_only": "boolean",
         "connection.calendars[].time_zone": "string",
         "connection.calendars[].url": "string",
         "connection.created_at": "number",
+        "connection.edit_events": "boolean",
         "connection.enabled": "boolean",
         "connection.event_count": "number",
         "connection.id": "string",
@@ -8709,17 +9103,56 @@
         "201"
       ]
     },
+    "POST /api/v1/calendar-sync/connections/{id}/events/{eventId}/undo": {
+      "policy": "signed-in",
+      "response": {
+        "event": "object",
+        "event.access": "object|null",
+        "event.access.delete": "boolean",
+        "event.access.reason": "string",
+        "event.access.update": "boolean",
+        "event.allDay": "boolean",
+        "event.changedBy": "object|null",
+        "event.changedBy.kind": "string",
+        "event.changedBy.name": "string",
+        "event.end": "object",
+        "event.end.date": "string",
+        "event.end.time": "string|null",
+        "event.end.tz": "string|null",
+        "event.free": "boolean",
+        "event.id": "string",
+        "event.location": "string",
+        "event.rev": "string",
+        "event.start": "object",
+        "event.start.date": "string",
+        "event.start.time": "string|null",
+        "event.start.tz": "string|null",
+        "event.subscriptionId": "string",
+        "event.summary": "string",
+        "event.uid": "string",
+        "replaces": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/calendar-sync/connections/{id}/sync": {
       "policy": "signed-in",
       "response": {
         "connection": "object|null",
+        "connection.assistant_edits": "boolean",
         "connection.calendars": "array",
+        "connection.calendars[].caps": "object|null",
+        "connection.calendars[].caps.create": "boolean",
+        "connection.calendars[].caps.delete": "boolean",
+        "connection.calendars[].caps.update": "boolean",
         "connection.calendars[].color": "string",
         "connection.calendars[].name": "string",
         "connection.calendars[].read_only": "boolean",
         "connection.calendars[].time_zone": "string",
         "connection.calendars[].url": "string",
         "connection.created_at": "number",
+        "connection.edit_events": "boolean",
         "connection.enabled": "boolean",
         "connection.event_count": "number",
         "connection.id": "string",
@@ -8831,8 +9264,9 @@
         "name": "string?",
         "options": "string?",
         "position": "number?",
-        "project_id": "id",
-        "type": "string?"
+        "project_id": "id?",
+        "type": "string?",
+        "workspace_id": "nullable_string?"
       },
       "response": {
         "created_at": "number",
@@ -8842,7 +9276,8 @@
         "options": "string",
         "position": "number",
         "project_id": "id",
-        "type": "string"
+        "type": "string",
+        "workspace_id": "nullable_string"
       }
     },
     "POST /api/v1/frames": {
@@ -8886,7 +9321,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -8898,6 +9335,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -8942,7 +9380,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -8954,6 +9394,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -8996,7 +9437,9 @@
         "format": "string",
         "notes": "array",
         "options": "object",
+        "options.clientToken": "string",
         "options.columns": "object",
+        "options.content": "string",
         "options.duplicates": "string",
         "options.errors": "string",
         "options.existing": "string",
@@ -9019,6 +9462,7 @@
         "template.day": "string",
         "totals": "object",
         "totals.attachments": "number",
+        "totals.comments": "number",
         "totals.create": "number",
         "totals.deadlines": "number",
         "totals.entities": "number",
@@ -10212,6 +10656,27 @@
         "200"
       ]
     },
+    "POST /api/v1/push/apple": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "deviceId": "string",
+        "dueToken": "string",
+        "environment": "string",
+        "includeContent": "boolean",
+        "token": "string"
+      },
+      "response": {
+        "registration": "object",
+        "registration.createdAt": "number",
+        "registration.deviceId": "string",
+        "registration.expiresAt": "number",
+        "registration.id": "string",
+        "registration.includeContent": "boolean"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
     "POST /api/v1/push/subscriptions": {
       "policy": "signed-in",
       "request": {
@@ -10313,7 +10778,8 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
-        "task_id": "id"
+        "task_id": "id",
+        "urgent": "bool?"
       },
       "response": {
         "created_at": "number",
@@ -10325,7 +10791,8 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
-        "task_id": "id"
+        "task_id": "id",
+        "urgent": "bool"
       }
     },
     "POST /api/v1/routine-emails/{token}/stop": {
@@ -10906,6 +11373,7 @@
         "workspaces": "array",
         "workspaces[].color": "string",
         "workspaces[].default": "boolean",
+        "workspaces[].features": "object",
         "workspaces[].groups": "array",
         "workspaces[].groups[].id": "string",
         "workspaces[].groups[].members": "array",
@@ -11412,12 +11880,14 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "color": "string|null?",
+        "features": "object?",
         "icon": "string|null?",
         "name": "string|null?"
       },
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -11481,6 +11951,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -11506,6 +11977,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -11533,6 +12005,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",
@@ -11767,6 +12240,19 @@
         "200"
       ]
     },
+    "PUT /api/v1/push/apple/{id}/schedule": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "cursor": "number|null?",
+        "until": "number|null?"
+      },
+      "response": {
+        "renew": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/relay/devices/{device}": {
       "policy": "signed-in.session-only.recent",
       "request": {
@@ -11830,7 +12316,18 @@
       ]
     },
     "PUT /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -11856,16 +12353,54 @@
       ]
     },
     "PUT /api/v1/settings/caldav": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/caldav/push": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-feeds": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only.credential",
@@ -11903,7 +12438,16 @@
       ]
     },
     "PUT /api/v1/settings/issues": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/maps": {
       "policy": "owner-only.credential",
@@ -11949,7 +12493,16 @@
       ]
     },
     "PUT /api/v1/settings/notification-channels": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/oidc": {
       "policy": "owner-only.credential.recent",
@@ -11962,7 +12515,8 @@
         "providerLogout": "boolean|null?",
         "scopes": "string|null?",
         "ssoOnly": "boolean|null?",
-        "syncPictures": "boolean|null?"
+        "syncPictures": "boolean|null?",
+        "trustMissingEmailVerified": "boolean|null?"
       },
       "response": {
         "allowProvision": "boolean",
@@ -11978,14 +12532,63 @@
         "redirectUri": "string",
         "scopes": "string",
         "ssoOnly": "boolean",
-        "syncPictures": "boolean"
+        "syncPictures": "boolean",
+        "trustMissingEmailVerified": "boolean"
       },
       "statuses": [
         "200"
       ]
     },
     "PUT /api/v1/settings/project-invites": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/settings/push/apple-relay": {
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/settings/push/apple-relay/url": {
+      "policy": "owner-only",
+      "request": {
+        "url": "string|null?"
+      },
+      "response": {
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/settings/row-click": {
+      "policy": "owner-only",
+      "request": {
+        "default": "string|null?"
+      },
+      "response": {
+        "default": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/smtp": {
       "policy": "owner-only.credential.recent",
@@ -12122,6 +12725,7 @@
       "response": {
         "color": "string",
         "default": "boolean",
+        "features": "object",
         "groups": "array",
         "groups[].id": "string",
         "groups[].members": "array",

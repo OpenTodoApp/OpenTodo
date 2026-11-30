@@ -51,7 +51,7 @@ func TestResolveMatrix(t *testing.T) {
 	ctx := context.Background()
 	s := anthropicOn()
 	s.AllowMemberKeys = true
-	if _, err := st.SaveSettings(ctx, "o", s, KeyChange{Anthropic: strp("operator")}, nil, nil); err != nil {
+	if _, err := st.SaveSettings(ctx, "o", s, KeyChange{Anthropic: new("operator")}, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	check := func(name string, set Settings, user, provider, model, key string, own, member bool) {

@@ -13,15 +13,15 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { IconButton } from '../ui'
+import { IconButton, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { navigate, type Route } from './router'
 import { useShortcutDispatcher, useShortcutScope } from './shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
+import { composing } from '../lib/composeKey'
 
 /** How files come with this share: the hand-over store, the extension's message, lost on the way, or refused by the service worker. */
 export type ShareFiles = { inbox?: string | null; mode?: 'extension' | 'denied' | 'lost' | 'unverified' | null }
@@ -226,6 +226,7 @@ export function ShareCapture() {
             onAdd={save}
             onAddMany={saveMany}
             notes={false}
+            pasteFiles={false}
           />
         )}
         <label className="mt-3 block text-body">
@@ -235,6 +236,7 @@ export function ShareCapture() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => {
+              if (composing(e)) return
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault()
                 ;(document.getElementById('share-capture') as HTMLFormElement | null)?.requestSubmit()
@@ -250,8 +252,8 @@ export function ShareCapture() {
           onRemove={(key) => setRemoved((r) => new Set(r).add(key))} />
         {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
         <div className="mt-4 flex items-center justify-end gap-2">
-          <span className="mr-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
-            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd k="Enter" />, esc: <Kbd k="Esc" /> })}
+          <span className="me-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
+            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}
           </span>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => leave({ view: 'inbox' })}>{t('Cancel')}</button>
           <button type="submit" form="share-capture" className="ui-btn ui-btn--primary ui-btn--md" disabled={saving || !ready}>{saving ? t('Saving…') : t('Save')}</button>

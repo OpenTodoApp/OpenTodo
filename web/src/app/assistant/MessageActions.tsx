@@ -2,10 +2,8 @@
 // D8): Copy on every finished answer, Regenerate on the latest answer and Edit on the
 // latest question. Regenerate and Edit follow sending's rules, so they wait while an
 // answer streams and offline.
-import { useEffect, useState } from 'react'
-import { copyText } from '../../lib/clipboard'
 import { t } from '../../lib/i18n'
-import { IconButton } from '../../ui'
+import { IconButton, useCopy } from '../../ui'
 
 export interface AnswerActionsProps {
   /** The answer as Markdown, blocks written as plain text. */
@@ -15,28 +13,16 @@ export interface AnswerActionsProps {
 }
 
 export function AnswerActions({ text, onRegenerate, enabled }: AnswerActionsProps) {
-  const [copied, setCopied] = useState<'ok' | 'failed' | null>(null)
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(null), 2000)
-    return () => clearTimeout(id)
-  }, [copied])
-  const copy = async () => {
-    try {
-      await copyText(await text())
-      setCopied('ok')
-    } catch {
-      setCopied('failed')
-    }
-  }
+  const { copy, copied, failed } = useCopy({ resetMs: 2000 })
+  const said = copied ? t('Copied') : failed ? t('Could not copy') : ''
   return (
-    <div className="-ml-1.5 flex items-center gap-0.5" data-assistant-actions>
-      <IconButton icon={copied === 'ok' ? 'check' : 'copy'} size="sm" className="touch-target text-muted" onClick={() => void copy()}
-        label={copied === 'ok' ? t('Copied') : copied === 'failed' ? t('Could not copy') : t('Copy answer')} data-assistant-copy />
+    <div className="-ms-1.5 flex items-center gap-0.5" data-assistant-actions>
+      <IconButton icon={copied ? 'check' : 'copy'} size="sm" className="touch-target text-muted" onClick={() => void copy(text)}
+        label={said || t('Copy answer')} data-assistant-copy />
       {onRegenerate && (
         <IconButton icon="rotate-ccw" size="sm" className="touch-target text-muted" label={t('Regenerate')} disabled={!enabled} onClick={onRegenerate} data-assistant-regenerate />
       )}
-      <span className="sr-only" aria-live="polite">{copied === 'ok' ? t('Copied') : copied === 'failed' ? t('Could not copy') : ''}</span>
+      <span className="sr-only" aria-live="polite">{said}</span>
     </div>
   )
 }

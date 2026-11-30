@@ -307,3 +307,37 @@ The cheat sheet and the keyboard guide in Help are reference and SHALL list thei
 #### Scenario: Offline
 - **WHEN** the device is offline
 - **THEN** hints are hidden and shown by the same rules, since nothing is fetched or stored
+
+### Requirement: Keys of features that are off
+A shortcut that opens or starts a feature the current workspace has off (`workspaces` "Workspace features") SHALL do nothing: the `g` keys of Notes, today's note, the Calendar views, Habits, Focus, Review, the Daily check, Close the day and Statistics, and `y` (Start or Stop tracking) with Time tracking off. The registry and the cheat sheet SHALL stay unchanged, so no key is reassigned and no conflict can appear.
+
+#### Scenario: g f with Focus off
+- **WHEN** the current workspace has Focus off and the user presses `g` then `f`
+- **THEN** the page does not change
+
+#### Scenario: y with Time tracking off
+- **WHEN** the current workspace has Time tracking off and the user presses `y` on a selected task
+- **THEN** no entry starts
+
+### Requirement: Keys in a text field wait for the input method
+While an input method is composing in a text field of the web app, Enter, Escape, Tab, the arrow keys, Home and End SHALL belong to the input method: neither the field nor anything around it SHALL save, cancel, close, pick or move focus or a highlight on them. Once composition has ended they SHALL act as already specified. This SHALL hold in every interface language and offline, and it SHALL store nothing of its own.
+
+#### Scenario: Renaming while composing
+- **WHEN** an input method is composing in a project or section name being renamed and the user presses Enter or Escape
+- **THEN** the name is neither saved nor discarded, the field stays open with what was being composed, and Escape after composition still discards the rename
+
+#### Scenario: A suggestion list while composing
+- **WHEN** an input method is composing in a picker's search field and the user presses ↓ or Enter
+- **THEN** the highlight does not move and nothing is picked, and Enter after composition picks the highlighted option
+
+#### Scenario: A form or panel around the field
+- **WHEN** an input method is composing in a field inside a form, editor or panel that closes on Escape or applies on Enter, and the user presses one of them
+- **THEN** the form, editor or panel stays open and nothing is applied, and the same key after composition acts as before
+
+#### Scenario: A composing key reported as key code 229
+- **WHEN** the browser reports a composing Escape as key code 229 without marking it as composing
+- **THEN** it counts as composing: no overlay closes, no shortcut runs and the field keeps its text
+
+#### Scenario: The inline title editor while composing
+- **WHEN** an input method is composing in a task's inline title editor and the user presses Escape or Shift+Enter
+- **THEN** the editor stays open, the title is not changed and no task page opens

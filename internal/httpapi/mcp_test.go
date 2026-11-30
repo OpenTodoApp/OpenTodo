@@ -200,7 +200,7 @@ func TestMcpRevokedTokenRateLimited(t *testing.T) {
 	resp, out = e.do("DELETE", "/api/v1/tokens/"+id, nil)
 	e.mustStatus(resp, 204, out)
 	c := newClientAt(e, "192.0.2.99")
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if resp, _ := c.mcpPost(secret, `{"jsonrpc":"2.0","id":1,"method":"ping"}`); resp.StatusCode != 401 {
 			t.Fatalf("attempt %d with revoked token: %d", i, resp.StatusCode)
 		}
@@ -346,7 +346,7 @@ func TestMcpSession(t *testing.T) {
 		t.Fatalf("initialized: %d", resp.StatusCode)
 	}
 	tools := c.rpc(secret, "tools/list", map[string]any{})["result"].(map[string]any)["tools"].([]any)
-	if len(tools) != 21 {
+	if len(tools) != 22 {
 		t.Fatalf("tools = %v", tools)
 	}
 	projects := c.mcpTool(secret, "list_projects", nil)["projects"].([]any)
@@ -388,7 +388,7 @@ func TestListTasksPaging450(t *testing.T) {
 	uid := e.userID()
 	ts := time.Now().UnixMilli() - 60_000
 	var ops []opsync.Op
-	for i := 0; i < 450; i++ {
+	for i := range 450 {
 		id := fmt.Sprintf("task-%03d", i)
 		for k, v := range map[string]string{"title": fmt.Sprintf("%q", fmt.Sprintf("Task %d", i)), "project_id": "null", "priority": "4", "labels": "[]", "created_at": fmt.Sprint(1000 + i)} {
 			ts++

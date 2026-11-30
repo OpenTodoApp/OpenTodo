@@ -14,7 +14,7 @@ import { EditorToolbar, openCellMenu, useEditorChrome } from '../EditorChrome'
 import type { CommandEnv } from '../editorCommands'
 import { imageViews } from '../editorImage'
 import { LinkDialog } from '../LinkDialog'
-import { filesFrom } from './AttachmentsRow'
+import { filesFrom } from '../../lib/pastedFiles'
 import { t } from '../../lib/i18n'
 import { afterTap } from './afterTap'
 import { isImage } from '../../lib/attachments'
@@ -50,6 +50,7 @@ export interface RichFieldHandle {
 
 /** The editor behind a composer element (tests drive it like a person would). */
 const views = new WeakMap<Element, EditorView>()
+/** @internal */
 export function composerViewOf(el: Element): EditorView | undefined {
   return views.get(el)
 }

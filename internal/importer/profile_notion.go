@@ -430,7 +430,7 @@ func (nr *notionReader) roles2row(row *Row, get func(string) string) {
 		}
 	}
 	if v := val(RoleLabels); v != "" {
-		for _, l := range strings.Split(v, ",") {
+		for l := range strings.SplitSeq(v, ",") {
 			if l = strings.TrimSpace(l); l != "" {
 				row.Labels = append(row.Labels, notionRelName(l))
 			}

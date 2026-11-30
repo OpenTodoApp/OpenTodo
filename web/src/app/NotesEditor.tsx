@@ -43,16 +43,16 @@ import { openRef } from './RefChip'
 import { LinkDialog } from './LinkDialog'
 import { Markdown } from './Markdown'
 import { useMentionTargets } from './useMentionTargets'
-import { filesFrom } from './task-detail/AttachmentsRow'
+import { filesFrom } from '../lib/pastedFiles'
 import type { OutlinePlace } from './editor/NoteOutline'
 import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
-import { IconButton, useMediaQuery } from '../ui'
-import { copyText } from '../lib/clipboard'
+import { IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { messageOf } from '../lib/errorText'
+import { isRtl } from '../lib/direction'
 
 /**
  * Debounce between the last keystroke and saving the note on the device (design D3).
@@ -406,10 +406,13 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       clipboardTextParser: (text) => markdownSlice(text),
       ...(imageParent && !readOnly ? imageHandlers(imageParent) : {}),
       handleClickOn: (_view, _pos, node, nodePos, event) => {
-        // A click on a check item's box (left of its text) toggles it.
+        // A click on a check item's box (before its text, at the line's start edge) toggles it.
         if (node.type.name !== 'list_item' || node.attrs.checked === null || readOnly) return false
         const li = (event.target as HTMLElement).closest('li')
-        if (!li || event.clientX > li.getBoundingClientRect().left + parseFloat(getComputedStyle(li).paddingLeft)) return false
+        if (!li) return false
+        const r = li.getBoundingClientRect()
+        const fromStart = isRtl(li) ? r.right - event.clientX : event.clientX - r.left
+        if (fromStart > parseFloat(getComputedStyle(li).paddingInlineStart)) return false
         v.dispatch(v.state.tr.setNodeMarkup(nodePos, undefined, { checked: !node.attrs.checked }))
         return true
       },
@@ -535,25 +538,11 @@ function NotesCorner({ frame, formatting, outlinePlace, source, buttons, childre
  */
 function CopyNoteButton({ text, copied, onCopied }: { text: string; copied: boolean; onCopied?: () => void }) {
   // The refusal is only knowable here; a success is the note's to report (`onCopied` → `copied`).
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (!failed) return
-    const id = setTimeout(() => setFailed(false), 2000)
-    return () => clearTimeout(id)
-  }, [failed])
-  const copy = async () => {
-    try {
-      await copyText(text)
-      setFailed(false)
-      onCopied?.()
-    } catch {
-      setFailed(true)
-    }
-  }
+  const { copy, failed } = useCopy({ resetMs: 2000 })
   return (
     <>
       <IconButton icon={failed ? 'x' : 'copy'} size="sm" className="note-copy-action touch-target" data-notes-copy=""
-        label={failed ? t('Could not copy') : t('Copy note')} onClick={() => void copy()} />
+        label={failed ? t('Could not copy') : t('Copy note')} onClick={() => void copy(text).then((ok) => ok && onCopied?.())} />
       <span className="sr-only" aria-live="polite">{copied ? t('Copied') : failed ? t('Could not copy') : ''}</span>
     </>
   )

@@ -20,12 +20,14 @@ import { projectActivity, taskActivity } from './activity'
 import { todayLimitOf } from './closedList'
 import { isInboxTask } from './inbox'
 import { lineageRows } from './lineageRows'
+import { assignedToSomeoneElse } from './dayLists'
 import { countedTasks, overdueOf } from './statsCounted'
 import { spanOf, type Span } from './timeline'
 import { inToday } from './views'
 import { entryDay, minutesOf } from './time'
 import type { ActivityEvent, Comment, Geo, Note, Place, Project, Section, Task } from './types'
 import { readDayStart } from './userPrefs'
+import { dropKept } from './subtasks'
 
 /** The block's tasks in order: a row, or null for one that is gone (deleted, or not on this device). */
 export function useBlockTasks(ids: readonly string[]): (Task | null)[] | undefined {
@@ -52,7 +54,7 @@ export function useDatedTasks(days: readonly string[]): Task[] | undefined {
   const key = days.join()
   return useLiveQuery(async () => {
     const want = new Set(days)
-    return db.tasks.filter((tk) => !tk.deleted_at && !!tk.due && want.has(localDueOf(tk.due)!.date)).toArray()
+    return dropKept(await db.tasks.filter((tk) => !tk.deleted_at && !!tk.due && want.has(localDueOf(tk.due)!.date)).toArray())
   }, [key])
 }
 
@@ -153,7 +155,7 @@ function lookUp(q: string): Promise<void> {
       const [first] = await searchAddress(q)
       found.set(q, { geo: first ? { lat: first.lat, lon: first.lon } : null })
     } catch {
-      found.set(q, { geo: null, failed: true, until: Date.now() + FAILED_MS })
+      found.set(q, { geo: null, failed: true, until: performance.now() + FAILED_MS })
     }
   }).finally(() => inFlight.delete(q))
   inFlight.set(q, p)
@@ -178,7 +180,7 @@ export interface MapLookup {
 export function useMapLookup(items: MapItem[] | undefined, mapsOn: boolean): MapLookup {
   const [, setVersion] = useState(0)
   const online = useOnline()
-  const now = Date.now()
+  const now = performance.now()
   const missing = [...new Set((items ?? []).filter((it) => it.lat === undefined && queryOf(it)).map(queryOf))]
   const ask = mapsOn && online ? missing.filter((q) => !known(q, now)) : []
   const key = ask.join('\u0000')
@@ -264,7 +266,7 @@ export function useFreeTime(block: Extract<AssistantBlock, { kind: 'free_time' }
   return useLiveQuery(async () => {
     const [events, frames, slots, tasks, grid] = await Promise.all([
       db.calendarEvents.toArray(), db.frames.toArray(), db.slots.toArray(),
-      db.tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !!tk.due?.time).toArray(), getMeta<unknown>(GRID_PREFS_META_KEY, null),
+      db.tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !!tk.due?.time).toArray().then(dropKept), getMeta<unknown>(GRID_PREFS_META_KEY, null),
     ])
     const prefs = normalizeGridPrefs(grid)
     const zone = viewerZone()
@@ -282,7 +284,7 @@ export function useFreeTime(block: Extract<AssistantBlock, { kind: 'free_time' }
 export function useDeadlines(block: Extract<AssistantBlock, { kind: 'deadlines' }>): Task[] | undefined {
   return useLiveQuery(async () => {
     const gone = new Set((await db.projects.toArray()).filter((p) => p.deleted_at).map((p) => p.id))
-    const rows = await db.tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !!tk.deadline && tk.deadline >= block.from && tk.deadline <= block.to && !(tk.project_id && gone.has(tk.project_id))).toArray()
+    const rows = await dropKept(await db.tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !!tk.deadline && tk.deadline >= block.from && tk.deadline <= block.to && !(tk.project_id && gone.has(tk.project_id))).toArray())
     return rows.sort((a, b) => (a.deadline! < b.deadline! ? -1 : a.deadline! > b.deadline! ? 1 : a.title.localeCompare(b.title)))
   }, [block.from, block.to])
 }
@@ -352,7 +354,7 @@ export function useBlockStats(block: Extract<AssistantBlock, { kind: 'stats' }>,
     return {
       completed, overdue: overdueOf(counted, projects, today).length,
       inbox: open.filter((tk) => isInboxTask(tk, (pid) => byId.get(pid))).length,
-      today: open.filter((tk) => inToday(tk, today)).length,
+      today: open.filter((tk) => inToday(tk, today) && !assignedToSomeoneElse(tk, me)).length,
       limit: todayLimitOf(prefs),
     }
   }, [block.from, block.to, today])
