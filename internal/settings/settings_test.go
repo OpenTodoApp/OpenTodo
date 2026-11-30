@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/store/storetest"
 )
@@ -38,6 +39,39 @@ func TestStoreGetSet(t *testing.T) {
 	gen, err := s.GetString(ctx, GenerationKey)
 	if err != nil || len(gen) != 32 {
 		t.Fatalf("generation %q err=%v", gen, err)
+	}
+}
+
+// TestEnsureSecret: the first call stores n random bytes, later calls read the
+// same value back, and a malformed stored value is an error.
+func TestEnsureSecret(t *testing.T) {
+	db, err := storetest.OpenDir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+	now := time.UnixMilli(1_700_000_000_000)
+	first, err := EnsureSecret(ctx, db, "test_salt", 32, now)
+	if err != nil || len(first) != 43 {
+		t.Fatalf("first %q err=%v", first, err)
+	}
+	again, err := EnsureSecret(ctx, db, "test_salt", 32, now.Add(time.Hour))
+	if err != nil || again != first {
+		t.Fatalf("again %q err=%v, want %q", again, err, first)
+	}
+	var at int64
+	if err := db.QueryRowContext(ctx, `SELECT updated_at FROM settings WHERE key = 'test_salt'`).Scan(&at); err != nil || at != now.UnixMilli() {
+		t.Fatalf("updated_at %d err=%v: the insert never overwrites", at, err)
+	}
+	if other, err := EnsureSecret(ctx, db, "other_salt", 32, now); err != nil || other == first {
+		t.Fatalf("other key %q err=%v", other, err)
+	}
+	if err := New(db).Set(ctx, "bad_salt", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := EnsureSecret(ctx, db, "bad_salt", 32, now); err == nil || !strings.Contains(err.Error(), "malformed") {
+		t.Fatalf("malformed value: %v", err)
 	}
 }
 

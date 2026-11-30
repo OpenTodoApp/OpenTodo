@@ -544,22 +544,25 @@ func TestPolicySeedsOnce(t *testing.T) {
 	if _, err := h.db.Exec(`DELETE FROM settings`); err != nil {
 		t.Fatal(err)
 	}
+	// The switch is cached, so a fresh service reads the emptied table, as a
+	// server start would.
+	hooks := New(h.db, nil, Options{})
 	yes, no := true, false
-	_ = h.hooks.SeedAllowPrivate(ctx, nil)
-	if h.hooks.AllowPrivate(ctx) {
+	_ = hooks.SeedAllowPrivate(ctx, nil)
+	if hooks.AllowPrivate(ctx) {
 		t.Fatal("default must be false")
 	}
-	_ = h.hooks.SeedAllowPrivate(ctx, &yes)
-	if !h.hooks.AllowPrivate(ctx) {
+	_ = hooks.SeedAllowPrivate(ctx, &yes)
+	if !hooks.AllowPrivate(ctx) {
 		t.Fatal("preset not applied")
 	}
-	_ = h.hooks.SetAllowPrivate(ctx, false)
-	_ = h.hooks.SeedAllowPrivate(ctx, &yes)
-	if h.hooks.AllowPrivate(ctx) {
+	_ = hooks.SetAllowPrivate(ctx, false)
+	_ = hooks.SeedAllowPrivate(ctx, &yes)
+	if hooks.AllowPrivate(ctx) {
 		t.Fatal("preset overrode the owner's choice")
 	}
-	_ = h.hooks.SeedAllowPrivate(ctx, &no)
-	if h.hooks.AllowPrivate(ctx) {
+	_ = hooks.SeedAllowPrivate(ctx, &no)
+	if hooks.AllowPrivate(ctx) {
 		t.Fatal("unexpected")
 	}
 }

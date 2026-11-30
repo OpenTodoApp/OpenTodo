@@ -37,6 +37,8 @@ type SwitchOptions struct {
 	FixedBy string
 	// Log receives read errors in On (nil: slog.Default).
 	Log *slog.Logger
+	// Now stamps writes (nil: time.Now).
+	Now func() time.Time
 }
 
 // NewSwitch wires the switch stored under key.
@@ -44,7 +46,10 @@ func NewSwitch(db *sql.DB, key string, o SwitchOptions) *Switch {
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
-	return &Switch{db: db, key: key, o: o, now: time.Now}
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	return &Switch{db: db, key: key, o: o, now: o.Now}
 }
 
 // Key is the setting's key.

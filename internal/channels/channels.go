@@ -107,20 +107,20 @@ type Channel struct {
 
 // Input is a create or update. A nil field is left as it is; Token and UserKey
 // replace the stored secret when set. RotateSecret gives a webhook a new
-// signing secret.
+// signing secret. It is also the JSON body of POST and PATCH.
 type Input struct {
-	Kind          *string
-	Name          *string
-	URL           *string
-	Topic         *string
-	Token         *string
-	UserKey       *string
-	Events        *[]string
-	IncludeTitles *bool
-	Enabled       *bool
-	Lang          *string
-	Origin        *string
-	RotateSecret  bool
+	Kind          *string   `json:"kind"`
+	Name          *string   `json:"name"`
+	URL           *string   `json:"url"`
+	Topic         *string   `json:"topic"`
+	Token         *string   `json:"token"`
+	UserKey       *string   `json:"userKey"`
+	Events        *[]string `json:"events"`
+	IncludeTitles *bool     `json:"includeTitles"`
+	Enabled       *bool     `json:"enabled"`
+	Lang          *string   `json:"lang"`
+	Origin        *string   `json:"origin"`
+	RotateSecret  bool      `json:"rotateSecret"`
 }
 
 // Options configure a Service; zero values pick production defaults.

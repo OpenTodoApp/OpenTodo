@@ -17,6 +17,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/ids"
 )
 
 // Store reads and writes JSON values in the settings table.
@@ -75,6 +77,25 @@ func (s *Store) GetString(ctx context.Context, key string) (string, error) {
 func (s *Store) Delete(ctx context.Context, key string) error {
 	_, err := s.db.ExecContext(ctx, `DELETE FROM settings WHERE key = ?`, key)
 	return err
+}
+
+// EnsureSecret reads the random secret stored under key, creating it once from
+// n random bytes. The insert never overwrites, so concurrent first starts agree
+// on one value.
+func EnsureSecret(ctx context.Context, db *sql.DB, key string, n int, now time.Time) (string, error) {
+	fresh, _ := json.Marshal(ids.Secret(n))
+	if _, err := db.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?) ON CONFLICT(key) DO NOTHING`,
+		key, string(fresh), now.UnixMilli()); err != nil {
+		return "", fmt.Errorf("store %s: %w", key, err)
+	}
+	var raw, secret string
+	if err := db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, key).Scan(&raw); err != nil {
+		return "", fmt.Errorf("read %s: %w", key, err)
+	}
+	if json.Unmarshal([]byte(raw), &secret) != nil || secret == "" {
+		return "", fmt.Errorf("read %s: malformed value", key)
+	}
+	return secret, nil
 }
 
 // GenerationKey holds the op-log generation (see docs/sync.md).

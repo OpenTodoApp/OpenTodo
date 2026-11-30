@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/importer"
+	"github.com/OpenTodoApp/opentodo/internal/settings"
 	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -106,6 +107,8 @@ type Service struct {
 	client  *http.Client
 	dialer  *Dialer
 	wake    func()
+	// allowPrivate is the owner's "allow private network targets" switch.
+	allowPrivate *settings.Switch
 }
 
 // New wires a Service. Install it with syncSvc.SetObserver(svc.Observe); the
@@ -124,6 +127,7 @@ func New(db *sql.DB, syncSvc *opsync.Service, o Options) *Service {
 	if s.rand == nil {
 		s.rand = rand.Float64
 	}
+	s.allowPrivate = settings.NewSwitch(db, settingAllowPrivate, settings.SwitchOptions{Log: s.log, Now: s.now})
 	s.dialer = &Dialer{Resolver: o.Resolver, AllowPrivate: s.AllowPrivate}
 	if s.client == nil {
 		s.client = NewClient(s.dialer)
@@ -143,14 +147,7 @@ func (s *Service) nowMs() int64 { return s.now().UnixMilli() }
 func (s *Service) Client() *http.Client { return s.client }
 
 // AllowPrivate reports whether the owner allowed private network targets.
-func (s *Service) AllowPrivate(ctx context.Context) bool {
-	var v sql.NullString
-	err := s.db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, settingAllowPrivate).Scan(&v)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		s.log.Error("webhooks: read policy", "err", err)
-	}
-	return v.Valid && v.String == "true"
-}
+func (s *Service) AllowPrivate(ctx context.Context) bool { return s.allowPrivate.On(ctx) }
 
 // SetAllowPrivate stores the owner's policy.
 func (s *Service) SetAllowPrivate(ctx context.Context, allow bool) error {
@@ -162,41 +159,17 @@ func (s *Service) SetAllowPrivate(ctx context.Context, allow bool) error {
 // (OpenSpec `audit-log`). rec may be nil (no audit). The event carries only the
 // setting name and the old and new booleans.
 func (s *Service) SetAllowPrivateAs(ctx context.Context, actorID string, allow bool, rec *audit.Recorder) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	var old sql.NullString
-	if err := tx.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, settingAllowPrivate).Scan(&old); err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("read webhook policy: %w", err)
-	}
-	before := old.Valid && old.String == "true"
-	if _, err := tx.ExecContext(ctx, `INSERT INTO settings(key,value,updated_at) VALUES(?,?,?)
-		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-		settingAllowPrivate, fmt.Sprint(allow), s.nowMs()); err != nil {
-		return fmt.Errorf("store webhook policy: %w", err)
-	}
-	if before != allow {
-		if err := rec.RecordTx(ctx, tx, audit.SettingsChanged(actorID, settingAllowPrivate, fmt.Sprint(before), fmt.Sprint(allow))); err != nil {
-			return err
-		}
-	}
-	return tx.Commit()
+	_, err := s.allowPrivate.Set(ctx, allow, func(tx *sql.Tx, before bool) error {
+		return rec.RecordTx(ctx, tx, audit.SettingsChanged(actorID, settingAllowPrivate, fmt.Sprint(before), fmt.Sprint(allow)))
+	})
+	return err
 }
 
 // SeedAllowPrivate applies the optional OPENTODO_WEBHOOKS_ALLOW_PRIVATE preset the
 // first time only: once the key exists, the value set in Settings wins.
 func (s *Service) SeedAllowPrivate(ctx context.Context, preset *bool) error {
-	if preset == nil {
-		return nil
-	}
-	_, err := s.db.ExecContext(ctx, `INSERT OR IGNORE INTO settings(key,value,updated_at) VALUES(?,?,?)`,
-		settingAllowPrivate, fmt.Sprint(*preset), s.nowMs())
-	if err != nil {
-		return fmt.Errorf("seed webhook policy: %w", err)
-	}
-	return nil
+	_, err := s.allowPrivate.Seed(ctx, preset)
+	return err
 }
 
 // ---- configuration CRUD ----
