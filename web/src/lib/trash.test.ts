@@ -17,7 +17,7 @@ vi.mock('./api', () => {
 import { api } from './api'
 import { db, useDatabase } from './db'
 import { applyOps, createProject, createSubtask, createTask, deleteProject, deleteTask, mutate, resetDeviceId, restoreProject, restoreTask, setTaskCompleted } from './ops'
-import { emptyTrash, flushPendingPurges, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTaskSets } from './trash'
+import { emptyTrash, flushPendingPurges, onPurgePull, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTaskSets } from './trash'
 import type { Op } from './types'
 import { nextMillisecond } from '../test/clock'
 
@@ -154,12 +154,30 @@ describe('purge', () => {
     expect(await pendingPurges()).toHaveLength(30)
     // Restored while queued: it stays.
     await restoreTask(kept)
+    const pull = vi.fn()
+    onPurgePull(pull)
     await flushPendingPurges()
+    onPurgePull(null)
     expect(api.emptyTrash).toHaveBeenCalledTimes(2)
     expect(purgeCalls).not.toHaveBeenCalled()
-    expect(await db.tasks.count()).toBe(1)
-    expect(await db.tasks.get(kept)).toBeDefined()
+    // Nothing goes locally before the next pull names what the server purged.
+    expect(pull).toHaveBeenCalledTimes(1)
+    expect(await db.tasks.count()).toBe(30)
     expect(await pendingPurges()).toEqual([])
+  })
+
+  it('Empty Trash removes nothing locally: the next pull names what the server purged', async () => {
+    // The server keeps items of shared projects the role cannot delete, so the
+    // device cannot tell from its own Trash what went.
+    const a = await createTask({ title: 'A' })
+    const b = await createTask({ title: 'B' })
+    for (const id of [a, b]) await deleteTask(id)
+    const pull = vi.fn()
+    onPurgePull(pull)
+    expect(await emptyTrash()).toBe('done')
+    onPurgePull(null)
+    expect(pull).toHaveBeenCalledTimes(1)
+    expect(await db.tasks.count()).toBe(2)
   })
 
   it('queued items that are not the whole Trash are purged one by one', async () => {

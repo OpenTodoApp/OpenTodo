@@ -45,6 +45,8 @@ type Service struct {
 	// compactChunk, in tests, bounds the ops one compaction transaction deletes
 	// and the fields one listing reads (SetCompactChunk); 0 means the defaults.
 	compactChunk int
+	// betweenPurgeBatches, in tests, runs between two batches of Empty Trash.
+	betweenPurgeBatches func()
 	// guard bounds writes on a demo instance (demo-sandboxes D3); nil elsewhere.
 	guard WriteGuard
 	// quota refuses single ops once a hosted tenant reached a limit

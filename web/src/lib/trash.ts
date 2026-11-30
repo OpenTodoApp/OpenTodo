@@ -167,8 +167,21 @@ export async function emptyTrash(): Promise<'done' | 'pending'> {
     }
     throw err
   }
-  await removePurged(items)
+  pullPurged()
   return 'done'
+}
+
+let pullHook: (() => void) | null = null
+/**
+ * The sync loop registers how to pull soon. After Empty Trash the next pull's
+ * `purged` list removes what the server purged: items of shared projects the
+ * role cannot delete stay on the server, so they stay here too.
+ */
+export function onPurgePull(fn: (() => void) | null): void {
+  pullHook = fn
+}
+function pullPurged(): void {
+  pullHook?.()
 }
 
 async function queue(items: PurgeRequest[]): Promise<void> {
@@ -212,8 +225,8 @@ export async function flushPendingPurges(): Promise<void> {
   if (wanted.length > 1 && wanted.length === trashed.length) {
     try {
       await api.emptyTrash()
-      await removePurged(wanted)
       await setPendingPurges([])
+      pullPurged()
     } catch (err) {
       // Other refusals are dropped: retrying cannot succeed.
       if (!isNetworkError(err)) await setPendingPurges([])

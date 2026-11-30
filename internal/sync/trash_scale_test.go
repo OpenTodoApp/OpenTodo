@@ -10,8 +10,9 @@ import (
 )
 
 // seedImportedTrash stores n trashed tasks the way an import leaves them: one
-// project, a handful of fields each, every tenth a subtask, all with a reminder,
-// then deleted. Returns the task ids.
+// project, a handful of fields each, every tenth a subtask, all with a reminder
+// and a time entry, the first with an attachment, then deleted. Returns the
+// task ids.
 func seedImportedTrash(t testing.TB, s *Service, user string, n int) []string {
 	t.Helper()
 	ctx := context.Background()
@@ -19,7 +20,7 @@ func seedImportedTrash(t testing.TB, s *Service, user string, n int) []string {
 		t.Fatal(err)
 	}
 	ids := make([]string, n)
-	const batch = 100
+	const batch = 50
 	for start := 0; start < n; start += batch {
 		var ops []Op
 		for i := start; i < min(start+batch, n); i++ {
@@ -37,10 +38,18 @@ func seedImportedTrash(t testing.TB, s *Service, user string, n int) []string {
 				add("parent_id", fmt.Sprintf("%q", fmt.Sprintf("t%05d", i-i%10)))
 			}
 			add("deleted_at", "20")
-			rid := "r" + id
-			ops = append(ops,
-				Op{ID: rid + "-task", Entity: "reminder", EntityID: rid, Field: "task_id", Value: []byte(fmt.Sprintf("%q", id)), TS: 10, Device: "import"},
-				Op{ID: rid + "-at", Entity: "reminder", EntityID: rid, Field: "fire_at", Value: []byte("1000"), TS: 10, Device: "import"})
+			child := func(entity, prefix string, fields ...string) {
+				cid := prefix + id
+				for i := 0; i < len(fields); i += 2 {
+					ops = append(ops, Op{ID: cid + "-" + fields[i], Entity: entity, EntityID: cid, Field: fields[i], Value: []byte(fields[i+1]), TS: 10, Device: "import"})
+				}
+			}
+			task := fmt.Sprintf("%q", id)
+			child("reminder", "r", "task_id", task, "fire_at", "1000")
+			child("time_entry", "e", "task_id", task, "user_id", fmt.Sprintf("%q", user), "started_at", "1000", "ended_at", "2000", "created_at", "1000")
+			if i == 0 {
+				child("attachment", "a", "task_id", task, "author_id", fmt.Sprintf("%q", user), "name", `"notes.txt"`, "url", `"https://example.com/notes"`, "created_at", "1000")
+			}
 		}
 		res, err := s.Apply(ctx, user, ops)
 		if err != nil {
@@ -55,23 +64,25 @@ func seedImportedTrash(t testing.TB, s *Service, user string, n int) []string {
 
 // TestPurgeLookupsUseIndexes: the cascade lookups of a purge read an index,
 // never every field of the scope. With the field bound as a parameter SQLite
-// could not use the partial indexes, and with no index on parent_id emptying a
-// Trash an import filled took hours (#2347).
+// could not use the partial indexes, and with no index on parent_id or task_id
+// emptying a Trash an import filled took hours (#2347).
 func TestPurgeLookupsUseIndexes(t *testing.T) {
 	s := newTestService(t)
 	for _, c := range []struct {
-		field   string
-		deleted bool
-		index   string
+		entity, field string
+		deleted       bool
+		index         string
 	}{
-		{"parent_id", true, "scope_fields_parent"},
-		{"project_id", false, "scope_fields_project"},
+		{"task", "parent_id", true, "scope_fields_parent"},
+		{"task", "project_id", false, "scope_fields_project"},
+		{"time_entry", "task_id", false, "scope_fields_task"},
+		{"attachment", "task_id", false, "scope_fields_task"},
 	} {
 		query, err := childIDsQuery(c.field, c.deleted)
 		if err != nil {
 			t.Fatal(err)
 		}
-		rows, err := s.db.Query(`EXPLAIN QUERY PLAN `+query, "user:u1", "task", `"t1"`)
+		rows, err := s.db.Query(`EXPLAIN QUERY PLAN `+query, "user:u1", c.entity, `"t1"`)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -86,7 +97,7 @@ func TestPurgeLookupsUseIndexes(t *testing.T) {
 		}
 		rows.Close()
 		if len(plan) == 0 || !strings.Contains(plan[0], c.index) {
-			t.Errorf("%s lookup plan = %q, want it to use %s", c.field, plan, c.index)
+			t.Errorf("%s.%s lookup plan = %q, want it to use %s", c.entity, c.field, plan, c.index)
 		}
 	}
 	if _, err := childIDsQuery("x' OR '1'='1", false); err == nil {
@@ -95,51 +106,123 @@ func TestPurgeLookupsUseIndexes(t *testing.T) {
 }
 
 // TestEmptyLargeTrashScales is the regression check for emptying a Trash an
-// import filled (#2347): purging stays linear in the number of items. 3,000
-// tasks took about 14 s here when each purged task scanned every task of its
-// scope, and take about 2 s now; the bound leaves room for slower machines.
+// import filled (#2347): purging stays linear in the number of items. It times
+// 500 and 2,000 tasks on this machine and compares: linear work takes about 4
+// times as long, work that grows with the square about 16 times (each purged
+// task scanning every task of its scope took hours on a real import).
 func TestEmptyLargeTrashScales(t *testing.T) {
-	if testing.Short() {
+	if testing.Short() || raceDetector {
 		t.Skip("scale test")
 	}
-	const n = 3000
 	ctx := context.Background()
-	limit := 8 * time.Second
-	check := func(what string, took time.Duration) {
-		t.Logf("%s, %d tasks: %v", what, n, took)
-		if !raceDetector && took > limit {
-			t.Errorf("%s of %d tasks took %v, want under %v", what, n, took, limit)
+	const small, large = 500, 2000
+	const maxRatio = 8.0
+	for _, c := range []struct {
+		name  string
+		purge func(s *Service) (PurgeResult, error)
+	}{
+		{"emptying the Trash", func(s *Service) (PurgeResult, error) { return s.PurgeTrash(ctx, "u1") }},
+		{"the retention pass", func(s *Service) (PurgeResult, error) {
+			s.SetClock(func() time.Time { return time.UnixMilli(20 + 40*24*time.Hour.Milliseconds()) })
+			return s.RetentionPass(ctx, 30)
+		}},
+	} {
+		took := map[int]time.Duration{}
+		for _, n := range []int{small, large} {
+			s := newTestService(t)
+			seedImportedTrash(t, s, "u1", n)
+			start := time.Now()
+			res, err := c.purge(s)
+			took[n] = time.Since(start)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Tasks != n || res.Reminders != n || res.TimeEntries != n || res.Attachments != 1 || len(res.Audience) != 1 {
+				t.Fatalf("%s: purged %+v for %v, want %d tasks, reminders and time entries, 1 attachment, for u1", c.name, res, res.Audience, n)
+			}
+			if left := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity IN ('task','reminder','time_entry','attachment')`); left != 0 {
+				t.Fatalf("%s: %d fields left", c.name, left)
+			}
+			if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != n {
+				t.Fatalf("%s: %d task markers, want %d", c.name, markers, n)
+			}
+		}
+		ratio := float64(took[large]) / float64(took[small])
+		t.Logf("%s: %d tasks %v, %d tasks %v, ratio %.1f", c.name, small, took[small], large, took[large], ratio)
+		if ratio > maxRatio {
+			t.Errorf("%s: %d tasks took %.1f times as long as %d, want at most %.0f (linear is about 4)", c.name, large, ratio, small, maxRatio)
 		}
 	}
+}
 
+// TestEmptyTrashActsOnItsSnapshot: Empty Trash purges the items in the Trash
+// when it starts. An item trashed by another device between two batches stays.
+func TestEmptyTrashActsOnItsSnapshot(t *testing.T) {
+	ctx := context.Background()
 	s := newTestService(t)
-	seedImportedTrash(t, s, "u1", n)
-	start := time.Now()
+	seedImportedTrash(t, s, "u1", purgeBatch+100)
+	late := func(id string, field, value string) Op {
+		return Op{ID: "late-" + id + "-" + field, Entity: "task", EntityID: id, Field: field, Value: []byte(value), TS: 30, Device: "phone"}
+	}
+	if _, err := s.Apply(ctx, "u1", []Op{late("late", "title", `"Trashed meanwhile"`)}); err != nil {
+		t.Fatal(err)
+	}
+	batches := 0
+	s.betweenPurgeBatches = func() {
+		batches++
+		if batches == 1 {
+			if _, err := s.Apply(ctx, "u1", []Op{late("late", "deleted_at", "40")}); err != nil {
+				t.Error(err)
+			}
+		}
+	}
 	res, err := s.PurgeTrash(ctx, "u1")
 	if err != nil {
 		t.Fatal(err)
 	}
-	check("emptying the Trash", time.Since(start))
-	if res.Tasks != n || res.Reminders != n || len(res.Audience) != 1 {
-		t.Fatalf("purged %d tasks and %d reminders for %v, want %d each for u1", res.Tasks, res.Reminders, res.Audience, n)
+	if batches != 1 {
+		t.Fatalf("%d pauses between batches, want 1 (two batches)", batches)
 	}
-	if left := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity IN ('task','reminder')`); left != 0 {
-		t.Fatalf("%d fields left", left)
+	if res.Tasks != purgeBatch+100 {
+		t.Fatalf("purged %d tasks, want %d", res.Tasks, purgeBatch+100)
 	}
-	if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != n {
-		t.Fatalf("%d task markers, want %d", markers, n)
+	if n := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity = 'task' AND entity_id = 'late' AND field = 'deleted_at' AND value = '40'`); n != 1 {
+		t.Fatal("the task trashed during Empty Trash was purged")
 	}
+	if n := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity_id = 'late'`); n != 0 {
+		t.Fatal("the task trashed during Empty Trash has a purge marker")
+	}
+}
 
-	r := newTestService(t)
-	seedImportedTrash(t, r, "u1", n)
-	r.SetClock(func() time.Time { return time.UnixMilli(20 + 40*24*time.Hour.Milliseconds()) })
-	start = time.Now()
-	if res, err = r.RetentionPass(ctx, 30); err != nil {
+// TestEmptyTrashBatchBoundary: a parent and its subtasks that fall on both
+// sides of a batch boundary are purged together, and nothing is left behind.
+func TestEmptyTrashBatchBoundary(t *testing.T) {
+	ctx := context.Background()
+	s := newTestService(t)
+	ids := seedImportedTrash(t, s, "u1", purgeBatch+20)
+	// Trash lists tasks by id, so the first batch ends with task 499. Make
+	// tasks 500 to 509, the start of the second batch, subtasks of task 490
+	// in the first (which already has 491 to 499).
+	parent := ids[purgeBatch-10]
+	var ops []Op
+	for i := purgeBatch; i < purgeBatch+10; i++ {
+		ops = append(ops, Op{ID: "move-" + ids[i], Entity: "task", EntityID: ids[i], Field: "parent_id", Value: []byte(fmt.Sprintf("%q", parent)), TS: 30, Device: "import"})
+	}
+	if _, err := s.Apply(ctx, "u1", ops); err != nil {
 		t.Fatal(err)
 	}
-	check("the retention pass", time.Since(start))
-	if res.Tasks != n {
-		t.Fatalf("retention purged %d tasks, want %d", res.Tasks, n)
+	res, err := s.PurgeTrash(ctx, "u1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Tasks != purgeBatch+20 || res.Reminders != purgeBatch+20 {
+		t.Fatalf("purged %d tasks and %d reminders, want %d each", res.Tasks, res.Reminders, purgeBatch+20)
+	}
+	if left := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity IN ('task','reminder','time_entry','attachment')`); left != 0 {
+		t.Fatalf("%d fields left behind", left)
+	}
+	if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != purgeBatch+20 {
+		t.Fatalf("%d task markers, want %d", markers, purgeBatch+20)
 	}
 }
 
