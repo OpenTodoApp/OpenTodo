@@ -4,12 +4,12 @@
 // first open task due today at a time still ahead.
 import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
+import { archivedIds, listed } from '../lib/dayLists'
 import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
-import { useWorkspaceState } from '../lib/localData'
+import { useProjects, useWorkspaceState } from '../lib/localData'
 import { useMe } from '../lib/sharing'
 import { isInboxTask } from '../lib/inbox'
-import { sidebarCounts } from '../lib/sidebarCounts'
-import { liveProgress } from '../lib/subtasks'
+import { countLookups, sidebarCounts } from '../lib/sidebarCounts'
 import type { Task } from '../lib/types'
 import type { ShellCounts } from '../generated/bridge'
 import { useSettledValue } from '../lib/useSettledValue'
@@ -22,13 +22,14 @@ export function useTabCounts(): { inbox: number; today: number } {
   const me = useMe()
   // All workspaces has no Inbox: its tab opens the default workspace's, so it carries no dot (all-workspaces Q4).
   const all = !!useWorkspaceState().all
-  return useMemo(() => tabCountsOf(live, today, me, all), [live, today, me, all])
+  const projects = useProjects()
+  return useMemo(() => tabCountsOf(live, today, me, all, archivedIds(projects)), [live, today, me, all, projects])
 }
 
 /** The tab bar's two numbers for `live`, worked out as `useTabCounts` does. */
-export function tabCountsOf(live: readonly Task[], today: string, me: string | null, all: boolean): { inbox: number; today: number } {
+export function tabCountsOf(live: readonly Task[], today: string, me: string | null, all: boolean, archived: ReadonlySet<string> = new Set()): { inbox: number; today: number } {
   if (!me) return { inbox: 0, today: 0 }
-  const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
+  const c = sidebarCounts(live, today, me, countLookups(live, archived))
   return { inbox: all ? 0 : c.inbox.size, today: c.today }
 }
 
@@ -58,13 +59,15 @@ export function shellCounts(tab: { inbox: number; today: number }, live: readonl
  */
 export function useInboxCount(on = true): number {
   const live = useLiveTasks()
+  const projects = useProjects()
   return useMemo(() => {
     if (!on || !live) return 0
     const parentOf = (id: string) => taskIndexOf(live).get(id)
+    const archived = archivedIds(projects)
     let n = 0
-    for (const task of live) if (!task.completed_at && isInboxTask(task, parentOf)) n++
+    for (const task of live) if (!task.completed_at && listed(task, archived) && isInboxTask(task, parentOf)) n++
     return n
-  }, [on, live])
+  }, [on, live, projects])
 }
 
 /** The first open task due today at a time still ahead, or null. */
