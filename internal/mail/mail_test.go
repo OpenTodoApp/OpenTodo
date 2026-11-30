@@ -244,7 +244,10 @@ func TestLangFrom(t *testing.T) {
 		// Equal q values keep header order; a q above 1 is still the first choice.
 		"de;q=0.1, en;q=0.1": "de", "it;q=1.5, de": "it",
 		// Malformed entries are skipped, not the whole header.
-		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "fr;q=0.5;level=1, de": "de"} {
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "fr;q=0.5;level=1, de": "de",
+		"de;q=abc, fr": "fr", "de-,fr": "fr",
+		// Underscores read as hyphens; Mandarin is Chinese.
+		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en", "cmn": "zh"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}
@@ -648,5 +651,15 @@ func TestSendRefusesUnconfirmedAddress(t *testing.T) {
 	}
 	if len(fs.sent) != 3 {
 		t.Fatalf("sent %v", fs.sent)
+	}
+}
+
+func TestAcceptLanguage(t *testing.T) {
+	var got []string
+	for _, tag := range AcceptLanguage("fr;q=0.1, de-CH, es;q=0, !!, it;q=0.5, en_GB;q=0.5") {
+		got = append(got, tag.String())
+	}
+	if want := "de-CH it en-GB fr"; strings.Join(got, " ") != want {
+		t.Fatalf("AcceptLanguage = %v, want %s", got, want)
 	}
 }

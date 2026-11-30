@@ -9,12 +9,12 @@ import (
 	"mime/quotedprintable"
 	"net/url"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"golang.org/x/text/language"
 )
 
 // Kind is one of the closed set of messages the server sends (design D3).
@@ -207,70 +207,53 @@ var roleNames = map[string]map[string]string{
 // someone stands in for an inviter without a display name (the address is never shown).
 var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
 
-// langTag is the shipped language of one Accept-Language tag. Simplified Chinese
-// (zh, zh-Hans, zh-CN, zh-SG) is zh. Traditional Chinese and any other zh tag
-// match nothing, so the next preference or English is used.
-func langTag(tag string) string {
-	if strings.HasPrefix(tag, "zh") {
-		if strings.Contains(tag, "hant") {
-			return ""
+// shippedTags are Languages as tags; zh is Simplified Chinese.
+var shippedTags = func() []language.Tag {
+	tags := make([]language.Tag, len(Languages))
+	for i, l := range Languages {
+		if l == "zh" {
+			l = "zh-Hans"
 		}
-		parts := strings.Split(tag, "-")
-		if len(parts) > 1 && (parts[1] == "tw" || parts[1] == "hk" || parts[1] == "mo") {
-			return ""
-		}
-		if len(parts) == 1 || parts[1] == "hans" || parts[1] == "cn" || parts[1] == "sg" {
-			return "zh"
-		}
-		for _, p := range parts[1:] {
-			if p == "hans" || p == "cn" || p == "sg" {
-				return "zh"
-			}
-		}
-		return ""
+		tags[i] = language.MustParse(l)
 	}
-	primary, _, _ := strings.Cut(tag, "-")
-	return primary
-}
+	return tags
+}()
+
+var shipped = language.NewMatcher(shippedTags)
 
 // LangFrom picks the first supported language of an Accept-Language header,
-// honouring q values; English when none matches.
+// honouring q values; English when none matches. A region or variant of a
+// shipped language matches it (de-CH is de), a related language does not
+// (Galician is not Spanish), and Traditional Chinese (zh-TW, zh-HK, zh-Hant)
+// matches nothing, so the next preference or English is used.
 func LangFrom(header string) string {
-	type pref struct {
-		lang string
-		q    float64
-		i    int
-	}
-	var prefs []pref
-	for i, part := range strings.Split(header, ",") {
-		fields := strings.Split(strings.TrimSpace(part), ";")
-		tag := strings.ToLower(strings.TrimSpace(fields[0]))
-		if tag == "" {
-			continue
-		}
-		q := 1.0
-		for _, f := range fields[1:] {
-			f = strings.TrimSpace(f)
-			if v, ok := strings.CutPrefix(f, "q="); ok {
-				if n, err := strconv.ParseFloat(v, 64); err == nil {
-					q = n
-				}
-			}
-		}
-		prefs = append(prefs, pref{langTag(tag), q, i})
-	}
-	sort.SliceStable(prefs, func(a, b int) bool { return prefs[a].q > prefs[b].q })
-	for _, p := range prefs {
-		if p.q <= 0 {
-			continue
-		}
-		for _, l := range Languages {
-			if p.lang == l {
-				return l
-			}
+	for _, want := range AcceptLanguage(header) {
+		_, i, c := shipped.Match(want)
+		if c == language.Exact || c == language.High && sameBase(want, shippedTags[i]) {
+			return Languages[i]
 		}
 	}
 	return "en"
+}
+
+func sameBase(a, b language.Tag) bool {
+	x, _ := a.Base()
+	y, _ := b.Base()
+	return x == y
+}
+
+// AcceptLanguage lists the tags of an Accept-Language header by q value, header
+// order among equals, without q=0 tags. An entry it cannot read is skipped, not
+// the whole header.
+func AcceptLanguage(header string) []language.Tag {
+	var readable []string
+	for part := range strings.SplitSeq(header, ",") {
+		if _, _, err := language.ParseAcceptLanguage(part); err == nil {
+			readable = append(readable, part)
+		}
+	}
+	tags, _, _ := language.ParseAcceptLanguage(strings.Join(readable, ","))
+	return tags
 }
 
 // ErrHeader is a header value with a line break (header injection).
