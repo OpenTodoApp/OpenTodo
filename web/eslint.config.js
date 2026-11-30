@@ -112,10 +112,9 @@ export default [
     // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
     // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
     // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
-    // UI (src/phone) is not checked yet. Still raw, in a follow-up of their own: the
-    // end-to-end encryption screens.
+    // UI (src/phone) is not checked yet.
     files: ['src/**/*.tsx'],
-    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**'],
     plugins: { kit },
     rules: { 'kit/no-raw-button-class': 'error' },
   },

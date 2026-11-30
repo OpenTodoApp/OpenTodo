@@ -197,13 +197,6 @@ export function A({ on }: { on: boolean }) {
       expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
     })
 
-    it('leaves out the end-to-end encryption screens until their own change', async () => {
-      const code = `export function A() { return <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button> }`
-      expect(await lint(code, 'src/app/UnlockScreen.tsx')).toEqual([])
-      expect(await lint(code, 'src/app/encryptionShared.tsx')).toEqual([])
-      expect(await lint(code, 'src/app/OtherScreen.tsx')).toEqual(['kit/no-raw-button-class: 2'])
-    })
-
     it('accepts other classes, a constant without them, the kit itself and the phone UI', async () => {
       const screen = `const ROW = 'flex items-center'
 export function A({ cls }: { cls: string }) {
