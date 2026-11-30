@@ -117,6 +117,12 @@ interface Row { entry: NoteEntry; snippet?: SnippetSegment[] }
 /** The longest title a note takes (the title field's limit), in characters. */
 const TITLE_MAX = 500
 
+/** Runs fn unless its last run is still going: a second Enter on New note "<text>" creates nothing. */
+function useOneAtATime(fn: () => Promise<void>): () => Promise<void> {
+  const running = useRef<Promise<void> | null>(null)
+  return () => (running.current ??= fn().finally(() => { running.current = null }))
+}
+
 /** The New note "<text>" row while the search field holds text (notes-home D3). */
 export function NewNoteRow({ text, cursor, onCreate }: { text: string; cursor: boolean; onCreate: () => void }) {
   return (
@@ -371,7 +377,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const newNote = () => act(startNote())
   const fromTemplate = useFromTemplate(() => placeOfNew().project_id)
   // New note "<text>": titled with the words, in the chips' project and labels (D3), one Undo, the caret in its body.
-  const createFromSearch = async () => {
+  const createFromSearch = useOneAtATime(async () => {
     const title = [...typed].slice(0, TITLE_MAX).join('')
     if (!title) return
     const created = await createNoteWithUndo({ title, ...placeOfNew() })
@@ -380,7 +386,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     setCursor(null)
     focusBodyOnOpen(created)
     navigate({ view: 'notes', id: created })
-  }
+  })
   const togglePin = (noteId: string) => act(setFavourite('note', noteId, !isFavourite(prefs, 'note', noteId)))
   // /notes?new=1 (the palette's New note): create one, open it, drop the parameter.
   useEffect(() => {
