@@ -10,11 +10,10 @@ import { t } from '../../lib/i18n'
 import { locationOf } from '../../lib/locations'
 import { labelFromTitle, publishTaskPage, taskPageEncrypted } from '../../lib/taskPages'
 import type { Task, TaskPageCreated, TaskPageRights, TaskPageStatus } from '../../lib/types'
-import { Button, Dialog, DialogFooter, Field, Input, Select, Switch } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Select, Switch, useCopy } from '../../ui'
 import { Notice } from '../../ui'
 import { act } from '../actionError'
 import { setTaskPageStatus } from './taskPageStatus'
-import { copyText } from '../../lib/clipboard'
 
 const RIGHTS: { value: TaskPageRights; label: () => string; hint: () => string }[] = [
   { value: 'view', label: () => t('Read'), hint: () => t('Guests can read the task.') },
@@ -30,7 +29,8 @@ export function TaskPageDialog({ task, status, onClose }: { task: Task; status: 
   const [days, setDays] = useState('0')
   const [includeMap, setIncludeMap] = useState(status?.includeMap ?? true)
   const [created, setCreated] = useState<TaskPageCreated | null>(null)
-  const [copied, setCopied] = useState(false)
+  // Only whether the copy worked: the link, which can carry the key after #, stays in `created`.
+  const { copy, copied } = useCopy()
   const [error, setError] = useState('')
   const linkId = useId()
   const hasLocation = locationOf(task) !== null
@@ -60,11 +60,6 @@ export function TaskPageDialog({ task, status, onClose }: { task: Task; status: 
     onClose()
   }))
 
-  const copy = () => {
-    if (!created) return
-    void copyText(created.link).then(() => setCopied(true), () => {})
-  }
-
   if (created) {
     return (
       <Dialog title={t('Task page published')} onClose={onClose} size="md" testId="task-page-dialog">
@@ -75,7 +70,7 @@ export function TaskPageDialog({ task, status, onClose }: { task: Task; status: 
           {created.encrypted && <Notice>{t('This task is end-to-end encrypted: the part of the link after # opens it, and the server never receives it.')}</Notice>}
           <DialogFooter>
             {copied && <span role="status" className="self-center text-meta text-muted">{t('Link copied')}</span>}
-            <Button icon="copy" onClick={copy} data-page-copy>{t('Copy link')}</Button>
+            <Button icon="copy" onClick={() => void copy(created.link)} data-page-copy>{t('Copy link')}</Button>
             <Button variant="primary" onClick={onClose}>{t('Close')}</Button>
           </DialogFooter>
         </div>

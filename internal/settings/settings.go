@@ -54,10 +54,7 @@ func (s *Store) Set(ctx context.Context, key string, v any) error {
 	if err != nil {
 		return fmt.Errorf("encode setting %s: %w", key, err)
 	}
-	_, err = s.db.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?)
-		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-		key, string(raw), s.now().UnixMilli())
-	if err != nil {
+	if err := WriteString(ctx, s.db, key, string(raw), s.now()); err != nil {
 		return fmt.Errorf("write setting %s: %w", key, err)
 	}
 	return nil
@@ -65,12 +62,32 @@ func (s *Store) Set(ctx context.Context, key string, v any) error {
 
 // GetString returns a plain (non-JSON) string value, or "" when absent or NULL.
 func (s *Store) GetString(ctx context.Context, key string) (string, error) {
-	var v sql.NullString
-	err := s.db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, key).Scan(&v)
+	return ReadString(ctx, s.db, key)
+}
+
+// ReadString is GetString on q, a *sql.DB or the caller's *sql.Tx: key's plain
+// string value, "" when absent or NULL. It reads the table every time.
+func ReadString(ctx context.Context, q rowQuerier, key string) (string, error) {
+	var v sql.NullString // the value column is nullable on some installs
+	err := q.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, key).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
 	return v.String, err
+}
+
+type execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// WriteString stores value as key's plain string value on q, a *sql.DB or the
+// caller's *sql.Tx, updated at now. It records nothing: a caller that audits
+// the change does so on the same transaction.
+func WriteString(ctx context.Context, q execer, key, value string, now time.Time) error {
+	_, err := q.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+		key, value, now.UnixMilli())
+	return err
 }
 
 // Delete removes key (no error when absent).

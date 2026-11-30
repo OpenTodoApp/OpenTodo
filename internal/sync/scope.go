@@ -162,14 +162,14 @@ type resolver struct {
 	// batchNotes: the notes this batch writes (a note attachment may arrive with its note).
 	batchNotes   map[string]bool
 	batchComment map[string]*batchComment
-	comments     map[string]*commentState
+	comments     map[string]*childState
 	// allowComment counts one comment creation against the author's rate limit;
 	// nil means unlimited.
 	allowComment func() bool
 	// Attachments (attachments.go): creation fields per new attachment, what is
 	// known about each attachment id, and the per-file size limit (0 = none).
 	batchAttachment map[string]*batchAttachment
-	attachments     map[string]*attachmentState
+	attachments     map[string]*childState
 	attachmentLimit int64
 	// attachmentQuota is the per-account quota in bytes (0 = none), checked when
 	// a removed attachment is restored (attachment_quota.go).
@@ -182,7 +182,7 @@ type resolver struct {
 	// Time entries (timeentries.go): creation fields per new entry and what is
 	// known about each entry id.
 	batchTimeEntry map[string]*batchTimeEntry
-	timeEntries    map[string]*timeEntryState
+	timeEntries    map[string]*childState
 	// Habit tallies (habittally.go): the key fields per new tally, and
 	// what is known about each tally id.
 	batchTally map[string]*tallyKey
@@ -212,9 +212,9 @@ type resolver struct {
 func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolver {
 	r := &resolver{ctx: ctx, tx: tx, acc: acc, shared: map[string]bool{}, childScope: map[string]string{}, batchProject: map[string]Op{}, assignable: map[string]bool{},
 		claims: map[string]bool{}, misplaced: map[string]bool{}, workspaces: map[string]bool{},
-		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*commentState{},
-		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*attachmentState{},
-		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*timeEntryState{},
+		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*childState{},
+		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*childState{},
+		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*childState{},
 		batchTally: map[string]*tallyKey{}, tallies: map[string]*tallyState{}}
 	for _, op := range ops {
 		r.noteComment(op)
