@@ -50,7 +50,6 @@ export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
   const { busy, error, setError, run } = useAction({ describe: actionErrorMessage, holdOnSuccess: true })
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (busy) return
     if (!name.trim()) return setError(t('Please enter a name'))
     void run(async () => {
       const ws = await workspaceApi.create({ name: name.trim(), ...(color ? { color } : {}) })

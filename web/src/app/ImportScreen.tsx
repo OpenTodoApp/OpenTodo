@@ -230,7 +230,7 @@ export function ImportView(p: ImportViewProps) {
         </p>
       )}
 
-      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={p.offline} encrypted={p.encrypted} />
+      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={disabled} encrypted={p.encrypted} />
       {p.switchFrom === 'todoist' && p.onTodoistToken && <TodoistToken disabled={disabled} onFetch={p.onTodoistToken} />}
 
       <section className="space-y-3">
@@ -567,27 +567,28 @@ export function ImportScreen() {
     return out
   }
 
-  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
-    if (!f) return
+  // The preview itself, for runPreview and for an action that already runs (the Todoist fetch).
+  async function previewOf(f: File, cols: NonNullable<ImportOptions['columns']>, fmt: ImportFormat | '') {
     // A new file's format is not known yet: the user's choice, else the
     // current workspace unless the format was set to an own export.
     const ws = workspaceChoice ?? (fmt === 'opentodo' ? '' : wsState.current)
-    await run(async () => {
-      try {
-        let prep = await upload(f, requestOptions(ws, cols, fmt))
-        let res = await api.previewImport(prep.file, f.name, prep.options)
-        if (res.format === 'opentodo' && workspaceChoice === null && ws) {
-          // An own export detected on the way: its default is "As in the export".
-          prep = await upload(f, requestOptions('', cols, fmt))
-          res = await api.previewImport(prep.file, f.name, prep.options)
-        }
-        setDetected(res.format)
-        setPreview(withTitles(res, prep))
-      } catch (err) {
-        setPreview(null)
-        throw err
+    try {
+      let prep = await upload(f, requestOptions(ws, cols, fmt))
+      let res = await api.previewImport(prep.file, f.name, prep.options)
+      if (res.format === 'opentodo' && workspaceChoice === null && ws) {
+        // An own export detected on the way: its default is "As in the export".
+        prep = await upload(f, requestOptions('', cols, fmt))
+        res = await api.previewImport(prep.file, f.name, prep.options)
       }
-    })
+      setDetected(res.format)
+      setPreview(withTitles(res, prep))
+    } catch (err) {
+      setPreview(null)
+      throw err
+    }
+  }
+  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
+    if (f) await run(() => previewOf(f, cols, fmt))
   }
 
   function poll(id: string) {
@@ -674,7 +675,7 @@ export function ImportScreen() {
         setDetected(null)
         setPreview(null)
         setJob(null)
-        await runPreview(f, {}, 'json-items')
+        await previewOf(f, {}, 'json-items')
       })}
       onPickFile={(f) => {
         setFile(f)

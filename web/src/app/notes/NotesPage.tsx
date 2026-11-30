@@ -32,6 +32,7 @@ import type { SnippetSegment } from '../../lib/noteSearch'
 import { readJSON, readString, writeJSON, writeString } from '../../lib/deviceStorage'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { keysOf } from '../../lib/shortcuts'
+import { useAction } from '../../lib/useAction'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, ListGroupHeader, MenuGroup, MenuItem, MenuSeparator, PageBody, PageHeader, Tooltip, useMediaQuery } from '../../ui'
 import type { ReactNode, RefObject } from 'react'
 import { t } from '../../lib/i18n'
@@ -116,12 +117,6 @@ interface Row { entry: NoteEntry; snippet?: SnippetSegment[] }
 
 /** The longest title a note takes (the title field's limit), in characters. */
 const TITLE_MAX = 500
-
-/** Runs fn unless its last run is still going: a second Enter on New note "<text>" creates nothing. */
-function useOneAtATime(fn: () => Promise<void>): () => Promise<void> {
-  const running = useRef<Promise<void> | null>(null)
-  return () => (running.current ??= fn().finally(() => { running.current = null }))
-}
 
 /** The New note "<text>" row while the search field holds text (notes-home D3). */
 export function NewNoteRow({ text, cursor, onCreate }: { text: string; cursor: boolean; onCreate: () => void }) {
@@ -370,14 +365,12 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     const live = new Set(labels.filter((l) => !l.deleted_at).map((l) => l.id))
     return { project_id: project?.id ?? null, labels: tokens.flatMap((x) => (x.key === 'label' && live.has(x.id) ? [x.id] : [])) }
   }
-  const startNote = async () => {
-    const created = await createNote(placeOfNew())
-    navigate({ view: 'notes', id: created })
-  }
+  const startNote = async () => navigate({ view: 'notes', id: await createNote(placeOfNew()) })
   const newNote = () => act(startNote())
   const fromTemplate = useFromTemplate(() => placeOfNew().project_id)
-  // New note "<text>": titled with the words, in the chips' project and labels (D3), one Undo, the caret in its body.
-  const createFromSearch = useOneAtATime(async () => {
+  // New note "<text>": titled with the words, in the chips' project and labels (D3), one Undo, the caret in its body; a second Enter while it runs creates nothing.
+  const creating = useAction()
+  const createFromSearch = () => creating.act(async () => {
     const title = [...typed].slice(0, TITLE_MAX).join('')
     if (!title) return
     const created = await createNoteWithUndo({ title, ...placeOfNew() })

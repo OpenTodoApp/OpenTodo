@@ -294,7 +294,7 @@ export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(func
   const attachments = useCommentAttachments(task.id)
   const demo = useDemo()
   const limits = useAttachmentLimits()
-  const { error, setError, run: attempt } = useAction({ describe: messageOf })
+  const { error, setError, run: attempt } = useAction({ describe: messageOf, concurrent: true })
   useResetOnChange([task.id], () => setError(null))
 
   const name = useCallback((id: string) => (id && id === me ? t('You') : memberName(id, memberships) ?? t('Someone')), [me, memberships])

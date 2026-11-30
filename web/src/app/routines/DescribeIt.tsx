@@ -76,9 +76,9 @@ export function DescribePanel({ mode, catalogue, onClose }: { mode: Exclude<Desc
   const tooLong = [...text].length > MAX_DRAFT_TEXT
   const submit = async () => {
     const sentence = text.trim()
-    if (!sentence || tooLong || busy || !online) return
-    const signal = (abort.current = new AbortController()).signal
+    if (!sentence || tooLong || !online) return
     await run(async () => {
+      const signal = (abort.current = new AbortController()).signal
       let ans: DraftAnswer
       if (mode === 'device') {
         // Encrypted accounts (D5): the device's provider and key, the decrypted names; nothing reaches the server.

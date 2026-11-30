@@ -66,7 +66,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
   const firesHere = useGeofencesHere()
   const [editing, setEditing] = useState<string | null>(null)
   const { formatInstant } = useDateTimeFormat()
-  const { error, run: attempt } = useAction({ describe: messageOf })
+  const { error, run: attempt } = useAction({ describe: messageOf, concurrent: true })
   // A change that succeeds also closes the editor it came from.
   const run = (fn: () => Promise<unknown>) => attempt(async () => {
     await fn()
