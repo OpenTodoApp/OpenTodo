@@ -243,11 +243,22 @@ func TestLangFrom(t *testing.T) {
 		"*": "en", "*, de": "de", "de;q=0, *": "en", "fr, *;q=0.5": "fr", "xx": "en", "x-klingon, de": "de",
 		// Equal q values keep header order; a q above 1 is still the first choice.
 		"de;q=0.1, en;q=0.1": "de", "it;q=1.5, de": "it",
+		// q in any case (RFC 9110); other parameters, before or after q, are ignored.
+		"de;Q=0.5, fr;q=0.6": "fr", "de; q = 0.5 , fr;q=0.6": "fr", "de;level=1": "de",
+		"de;q=0.5;level=1, fr;q=0.4": "de", "fr;q=0.9;level=1,de;q=0.5": "fr", "fr;q=0.5;level=1, de": "de",
 		// Malformed entries are skipped, not the whole header.
-		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "fr;q=0.5;level=1, de": "de",
-		"de;q=abc, fr": "fr", "de-,fr": "fr",
-		// Underscores read as hyphens; Mandarin is Chinese.
-		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en", "cmn": "zh"} {
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "de;q=abc, fr": "fr", "de-,fr": "fr", "de--DE, it": "it",
+		// A header with more than 1000 hyphens still honours its readable entries,
+		// and one over-long entry is skipped.
+		strings.Repeat("ja-JP-x-a, ", 400) + "de": "de", strings.Repeat("x-a-", 600) + "b, de": "de",
+		// Underscores read as hyphens.
+		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en",
+		// Chinese by script and region, as the web app decides (localization spec):
+		// other Chinese languages and other zh tags are not zh.
+		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zh-cmn-Hans": "en", "zha": "en", "zhx": "en",
+		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
+		// ISO 639-2 codes and the names some clients send are read as their language.
+		"deu": "de", "ger": "de", "fre": "fr", "deutsch": "de", "und-DE": "en", "pl-Cyrl": "pl"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}

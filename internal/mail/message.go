@@ -2,6 +2,7 @@ package mail
 
 import (
 	"bytes"
+	"cmp"
 	"embed"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"mime/quotedprintable"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -207,53 +209,80 @@ var roleNames = map[string]map[string]string{
 // someone stands in for an inviter without a display name (the address is never shown).
 var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
 
-// shippedTags are Languages as tags; zh is Simplified Chinese.
-var shippedTags = func() []language.Tag {
-	tags := make([]language.Tag, len(Languages))
-	for i, l := range Languages {
-		if l == "zh" {
-			l = "zh-Hans"
-		}
-		tags[i] = language.MustParse(l)
-	}
-	return tags
-}()
-
-var shipped = language.NewMatcher(shippedTags)
-
 // LangFrom picks the first supported language of an Accept-Language header,
 // honouring q values; English when none matches. A region or variant of a
-// shipped language matches it (de-CH is de), a related language does not
-// (Galician is not Spanish), and Traditional Chinese (zh-TW, zh-HK, zh-Hant)
-// matches nothing, so the next preference or English is used.
+// shipped language matches it (de-CH is de). Chinese is matched by script and
+// region (localization spec): zh, zh-Hans, zh-CN, zh-SG and any zh tag in the
+// Hans script are zh; zh-TW, zh-HK, zh-Hant and every other zh tag, and the
+// other Chinese languages (cmn, yue), match nothing, so the next preference or
+// English is used.
 func LangFrom(header string) string {
-	for _, want := range AcceptLanguage(header) {
-		_, i, c := shipped.Match(want)
-		if c == language.Exact || c == language.High && sameBase(want, shippedTags[i]) {
-			return Languages[i]
+	for _, tag := range AcceptLanguage(header) {
+		base, conf := tag.Base()
+		if conf != language.Exact {
+			continue
+		}
+		if b := base.String(); b == "zh" {
+			if simplifiedChinese(tag) {
+				return "zh"
+			}
+		} else if slices.Contains(Languages, b) {
+			return b
 		}
 	}
 	return "en"
 }
 
-func sameBase(a, b language.Tag) bool {
-	x, _ := a.Base()
-	y, _ := b.Base()
-	return x == y
+// simplifiedChinese reports whether a zh tag is Simplified Chinese: the Hans
+// script, else the region CN or SG, else zh alone (as the web app decides).
+func simplifiedChinese(tag language.Tag) bool {
+	if script, conf := tag.Script(); conf == language.Exact {
+		return script.String() == "Hans"
+	}
+	if region, conf := tag.Region(); conf == language.Exact {
+		return region.String() == "CN" || region.String() == "SG"
+	}
+	return tag == language.Chinese
 }
 
 // AcceptLanguage lists the tags of an Accept-Language header by q value, header
-// order among equals, without q=0 tags. An entry it cannot read is skipped, not
-// the whole header.
+// order among equals, without q=0 tags. Each entry is read on its own, so one
+// it cannot read is skipped, not the whole header; parameters other than q
+// are ignored, and q is matched in any case (RFC 9110).
 func AcceptLanguage(header string) []language.Tag {
-	var readable []string
+	type pref struct {
+		tag language.Tag
+		q   float64
+	}
+	var prefs []pref
 	for part := range strings.SplitSeq(header, ",") {
-		if _, _, err := language.ParseAcceptLanguage(part); err == nil {
-			readable = append(readable, part)
+		name, params, _ := strings.Cut(part, ";")
+		// ParseAcceptLanguage rather than Parse: it also knows the names some
+		// clients send ("english", "deutsch").
+		tags, _, err := language.ParseAcceptLanguage(name)
+		if q, ok := weight(params); err == nil && len(tags) == 1 && ok && q > 0 {
+			prefs = append(prefs, pref{tags[0], q})
 		}
 	}
-	tags, _, _ := language.ParseAcceptLanguage(strings.Join(readable, ","))
-	return tags
+	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
+	out := make([]language.Tag, len(prefs))
+	for i, p := range prefs {
+		out[i] = p.tag
+	}
+	return out
+}
+
+// weight is the q parameter of an Accept-Language entry, 1 without one; false
+// when its value is not a number.
+func weight(params string) (float64, bool) {
+	for p := range strings.SplitSeq(params, ";") {
+		key, value, _ := strings.Cut(p, "=")
+		if strings.EqualFold(strings.TrimSpace(key), "q") {
+			q, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+			return q, err == nil
+		}
+	}
+	return 1, true
 }
 
 // ErrHeader is a header value with a line break (header injection).
