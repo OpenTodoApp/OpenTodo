@@ -7,7 +7,6 @@ import { flushSync } from 'react-dom'
 import { useCallback, useSyncExternalStore } from 'react'
 import { playHaptic } from '../lib/haptics'
 import { resettable } from '../lib/moduleState'
-import { createSignal } from '../lib/store'
 
 /** A duration token in milliseconds, or the fallback when the stylesheet has none (tests). */
 function tokenMs(name: string, fallback: number): number {
@@ -49,24 +48,16 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>()
 // A row's own departure (useDeparture): a completion draws its row in the frame of
 // the click without drawing the list (list-rendering-at-scale D7).
 const rowListeners = new Map<string, Set<() => void>>()
-// The departures a list draws as ghosts ended: the list drops them (useDepartureEnds).
-const ends = createSignal()
-let endsVersion = 0
 
 function setDeparture(id: string, kind: Departure | null, ms = 0): void {
   clearTimeout(timers.get(id))
   timers.delete(id)
-  const was = departures.get(id)
   const next = new Map(departures)
   if (kind) next.set(id, kind)
   else next.delete(id)
   departures = next
   if (kind) timers.set(id, setTimeout(() => setDeparture(id, null), ms))
   for (const l of [...(rowListeners.get(id) ?? [])]) l()
-  if (was === 'leave' && kind !== 'leave') {
-    endsVersion++
-    ends.notify()
-  }
 }
 
 /**
@@ -116,16 +107,6 @@ export function useDeparture(id: string): Departure | undefined {
   return useSyncExternalStore(sub, get, get)
 }
 
-/**
- * A number that changes when a departure ends (or Undo turns it into a restore): what
- * a list that draws ghost rows waits for to drop them. A departure that starts does
- * not change it; the list puts the ghost in when the task leaves its data.
- * @internal
- */
-export function useDepartureEnds(): number {
-  return useSyncExternalStore(ends.subscribe, () => endsVersion, () => endsVersion)
-}
-
 /** Tests: forget every departure at once. */
 export function resetDepartures(): void {
   for (const t of timers.values()) clearTimeout(t)
@@ -133,8 +114,6 @@ export function resetDepartures(): void {
   const had = [...departures.keys()]
   departures = new Map()
   for (const id of had) for (const l of [...(rowListeners.get(id) ?? [])]) l()
-  endsVersion++
-  ends.notify()
 }
 resettable('departures', resetDepartures)
 

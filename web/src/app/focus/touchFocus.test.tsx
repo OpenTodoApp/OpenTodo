@@ -8,8 +8,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFocusStyle } from '../../lib/bento'
 import { db } from '../../lib/db'
-import { createTask, resetDeviceId } from '../../lib/ops'
-import { toggleFocus } from '../../lib/review'
+import { createTask, mutate, resetDeviceId } from '../../lib/ops'
 import type { Task, User } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { bulkMenuGroups } from '../bulk/BulkActions'
@@ -95,7 +94,7 @@ describe('Three tasks by touch', () => {
   it('With one focus task the Daily check shows Add to focus; its picker adds the second', async () => {
     const first = await task('First', null)
     const second = await task('Second', null)
-    await toggleFocus(await review(), TODAY, await db.tasks.toArray(), first)
+    await mutate('review', 'me', { focus_date: TODAY, focus: first })
     const r = await shell({ view: 'review', step: 'daily' })
     await waitFor(() => !!q('[data-group="focus"] [data-focus-add]'), 'Add to focus')
     await click(q('[data-group="focus"] [data-focus-add]')!)
@@ -140,7 +139,7 @@ describe('Task menu', () => {
 
   it('Full: a fourth task is refused and nothing is written', async () => {
     const ids = [await task('One', null), await task('Two', null), await task('Three', null)]
-    for (const id of ids) await toggleFocus(await review(), TODAY, await db.tasks.toArray(), id)
+    await mutate('review', 'me', { focus_date: TODAY, focus: ids.join(',') })
     const fourth = await task('Four', null)
     const r = await shell({ view: 'today' })
     const before = await db.outbox.count()

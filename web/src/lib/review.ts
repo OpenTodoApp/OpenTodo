@@ -190,22 +190,6 @@ export function focusTasks(review: Pick<Review, 'focus' | 'focus_date'> | null |
   return storedFocus(review, today).map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
 }
 
-/**
- * Toggles a task in today's focus; 'full' when it would be a fourth. Completed or
- * deleted tasks no longer count, so they free their place without a write of their own.
- * @internal
- */
-export async function toggleFocus(review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, today: string, tasks: readonly Task[], id: string): Promise<'added' | 'removed' | 'full'> {
-  const current = focusTasks(review, today, tasks).map((x) => x.id)
-  if (current.includes(id)) {
-    await mutate('review', REVIEW_ID, { focus_date: today, focus: current.filter((x) => x !== id).join(',') })
-    return 'removed'
-  }
-  if (current.length >= FOCUS_MAX) return 'full'
-  await mutate('review', REVIEW_ID, { focus_date: today, focus: [...current, id].join(',') })
-  return 'added'
-}
-
 /** An area of the Monthly look: a top-level project holding sub-projects, and those of them that need attention. */
 export interface Area {
   project: Project

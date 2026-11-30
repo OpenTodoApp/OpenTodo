@@ -474,7 +474,7 @@ func Editable(d Day, today string) bool {
 }
 
 // PreviousScheduled is the latest scheduled date strictly before before, ""
-// when the history (from its first record) has none (web previousScheduled).
+// when the history (from its first record) has none.
 func PreviousScheduled(r recurrence.Rule, due, before string, records map[string]bool) string {
 	first := due
 	for d := range records {
