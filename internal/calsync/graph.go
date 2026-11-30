@@ -99,12 +99,12 @@ func (g *Graph) do(ctx context.Context, method, target string, header map[string
 	}
 	resp, err := g.HTTP.Do(req)
 	if err != nil {
-		return nil, &Error{Reason: transportReason(err)}
+		return nil, &Error{Reason: ob.Reason(err)}
 	}
 	data, rerr := io.ReadAll(io.LimitReader(resp.Body, MaxBody+1))
 	resp.Body.Close()
 	if rerr != nil {
-		return nil, &Error{Reason: transportReason(rerr)}
+		return nil, &Error{Reason: ob.Reason(rerr)}
 	}
 	if len(data) > MaxBody {
 		return nil, &Error{Reason: ReasonTooLarge}

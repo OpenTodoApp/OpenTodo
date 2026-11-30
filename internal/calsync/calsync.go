@@ -13,6 +13,7 @@ import (
 	"errors"
 	"time"
 
+	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/syncscope"
 )
@@ -52,10 +53,10 @@ const (
 // Reasons stored on a connection (design D11).
 const (
 	ReasonUnauthorized    = "unauthorized"
-	ReasonPrivateTarget   = "private_target"
+	ReasonPrivateTarget   = ob.ReasonPrivateTarget
 	ReasonCalendarMissing = "calendar_missing"
-	ReasonTimeout         = "timeout"
-	ReasonConnection      = "connection_failed"
+	ReasonTimeout         = ob.ReasonTimeout
+	ReasonConnection      = ob.ReasonConnection
 	ReasonRedirect        = "redirect_refused"
 	ReasonTooLarge        = "too_large"
 	ReasonInvalid         = "invalid_response"
