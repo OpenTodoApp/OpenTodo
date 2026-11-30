@@ -155,6 +155,17 @@ describe('Tooltip', () => {
     expect(tip()).toBeNull()
     await r.unmount()
   })
+
+  it('hands back what the child\'s click handler returns: a kit Button stays busy while its promise runs', async () => {
+    let finish: () => void = () => {}
+    const r = await render(<Tooltip label="Sync now"><Button onClick={() => new Promise<void>((done) => { finish = done })}>Sync</Button></Tooltip>)
+    const button = r.container.querySelector('button')!
+    await act(async () => { button.click() })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    await act(async () => { finish() })
+    expect(button.getAttribute('aria-busy')).toBeNull()
+    await r.unmount()
+  })
 })
 
 describe('TruncatedText (ux-fixes-phone D2)', () => {
@@ -315,17 +326,6 @@ describe('a tooltip on something that is not a control, by touch', () => {
     const r = await render(<Tooltip label="More"><span tabIndex={0} onClick={seen}>word</span></Tooltip>)
     await tap(r.container.querySelector('span')!)
     expect(seen).toHaveBeenCalledTimes(1)
-    await r.unmount()
-  })
-
-  it('hands back what the child\'s click handler returns: a kit Button stays busy while its promise runs', async () => {
-    let finish: () => void = () => {}
-    const r = await render(<Tooltip label="Sync now"><Button onClick={() => new Promise<void>((done) => { finish = done })}>Sync</Button></Tooltip>)
-    const button = r.container.querySelector('button')!
-    await act(async () => { button.click() })
-    expect(button.getAttribute('aria-busy')).toBe('true')
-    await act(async () => { finish() })
-    expect(button.getAttribute('aria-busy')).toBeNull()
     await r.unmount()
   })
 })

@@ -92,7 +92,7 @@ export function TrashView() {
           <span className="flex-1">
             {confirm === 'all' ? t('{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}', { n: items.length }) : confirm.entity === 'project' ? t('Permanently delete “{title}” and its tasks? This cannot be undone.', { title: confirm.title }) : t('Permanently delete “{title}”? This cannot be undone.', { title: confirm.title })}
           </span>
-          <Button variant="danger" size="sm" className="border border-current text-meta" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
+          <Button variant="danger" size="sm" className="border border-current text-meta hover:bg-surface active:bg-surface" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
           <Button variant="ghost" size="sm" className="text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</Button>
         </div>
       )}
