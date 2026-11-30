@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -357,21 +358,9 @@ func (s *Service) deleteWhere(ctx context.Context, cond string, args ...any) (in
 	db := s.sync.DB()
 	deleted := 0
 	for {
-		rows, err := db.QueryContext(ctx, `SELECT user_id, collaborator_id FROM demo_sandboxes WHERE `+cond+` LIMIT 100`, args...)
+		batch, err := store.AppendRows(ctx, db, nil, func(row store.Scanner) (p [2]string, err error) { err = row.Scan(&p[0], &p[1]); return p, err },
+			`SELECT user_id, collaborator_id FROM demo_sandboxes WHERE `+cond+` LIMIT 100`, args...)
 		if err != nil {
-			return deleted, err
-		}
-		var batch [][2]string
-		for rows.Next() {
-			var p [2]string
-			if err := rows.Scan(&p[0], &p[1]); err != nil {
-				rows.Close()
-				return deleted, err
-			}
-			batch = append(batch, p)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return deleted, err
 		}
 		if len(batch) == 0 {

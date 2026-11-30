@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -475,20 +476,8 @@ type AIUsageDay struct {
 // AIUsage lists a routine's tokens of the last 7 UTC days, oldest first.
 func (s *Store) AIUsage(ctx context.Context, uid, ruleID string) ([]AIUsageDay, error) {
 	from := s.now().UTC().AddDate(0, 0, -6).Format(time.DateOnly)
-	rows, err := s.db.QueryContext(ctx, `SELECT day, tokens FROM rule_ai_usage WHERE rule_id = ? AND user_id = ? AND day >= ? ORDER BY day`, ruleID, uid, from)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []AIUsageDay{}
-	for rows.Next() {
-		var d AIUsageDay
-		if err := rows.Scan(&d.Day, &d.Tokens); err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, []AIUsageDay{}, func(row store.Scanner) (d AIUsageDay, err error) { err = row.Scan(&d.Day, &d.Tokens); return d, err },
+		`SELECT day, tokens FROM rule_ai_usage WHERE rule_id = ? AND user_id = ? AND day >= ? ORDER BY day`, ruleID, uid, from)
 }
 
 // aiState reads a routine's fallback and its failed runs in a row.

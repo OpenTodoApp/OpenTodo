@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/relay"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -153,20 +154,10 @@ type waitingRun struct {
 
 // waiting lists a user's waiting runs (one per routine, D9).
 func (s *Store) waiting(ctx context.Context, uid string) ([]waitingRun, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT run_id, rule_id, device_id, device_session, device_rev FROM rule_runs WHERE user_id = ? AND outcome = ? ORDER BY at, id`, uid, OutcomeWaiting)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []waitingRun
-	for rows.Next() {
-		var w waitingRun
-		if err := rows.Scan(&w.runID, &w.ruleID, &w.device, &w.session, &w.rev); err != nil {
-			return nil, err
-		}
-		out = append(out, w)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (w waitingRun, err error) {
+		err = row.Scan(&w.runID, &w.ruleID, &w.device, &w.session, &w.rev)
+		return w, err
+	}, `SELECT run_id, rule_id, device_id, device_session, device_rev FROM rule_runs WHERE user_id = ? AND outcome = ? ORDER BY at, id`, uid, OutcomeWaiting)
 }
 
 // waitingOne reads one waiting run of the user, or sql.ErrNoRows.
@@ -215,22 +206,12 @@ func (e *Engine) missWaiting(ctx context.Context) error {
 	e.work.Lock()
 	defer e.work.Unlock()
 	cutoff := e.now().Add(-WaitLimit).UnixMilli()
-	rows, err := e.db.QueryContext(ctx, `SELECT user_id, run_id, rule_id FROM rule_runs WHERE outcome = ? AND at <= ?`, OutcomeWaiting, cutoff)
-	if err != nil {
-		return err
-	}
 	type missed struct{ uid, runID, ruleID string }
-	var list []missed
-	for rows.Next() {
-		var m missed
-		if err := rows.Scan(&m.uid, &m.runID, &m.ruleID); err != nil {
-			rows.Close()
-			return err
-		}
-		list = append(list, m)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+	list, err := store.AppendRows(ctx, e.db, nil, func(row store.Scanner) (m missed, err error) {
+		err = row.Scan(&m.uid, &m.runID, &m.ruleID)
+		return m, err
+	}, `SELECT user_id, run_id, rule_id FROM rule_runs WHERE outcome = ? AND at <= ?`, OutcomeWaiting, cutoff)
+	if err != nil {
 		return err
 	}
 	for _, m := range list {

@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Things 3 has no export, but its database can be copied (Cultured Code's
@@ -261,24 +263,14 @@ type thingsTask struct {
 }
 
 func (t *thingsReader) readTasks() ([]thingsTask, error) {
-	var tasks []thingsTask
-	rows, err := t.db.QueryContext(t.ctx, `SELECT uuid, COALESCE(title, ''), COALESCE(notes, ''), type, status, trashed,
+	return store.AppendRows(t.ctx, t.db, nil, func(row store.Scanner) (k thingsTask, err error) {
+		err = row.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
+			&k.startDate, &k.deadline, &k.reminder, &k.created, &k.stopped, &k.area, &k.project, &k.heading, &k.rule)
+		return k, err
+	}, `SELECT uuid, COALESCE(title, ''), COALESCE(notes, ''), type, status, trashed,
 		start, COALESCE(startBucket, 0), startDate, deadline, reminderTime, creationDate, stopDate,
 		COALESCE(area, ''), COALESCE(project, ''), COALESCE(heading, ''), rt1_recurrenceRule
 		FROM TMTask ORDER BY type DESC, "index"`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var k thingsTask
-		if err := rows.Scan(&k.id, &k.title, &k.notes, &k.typ, &k.status, &k.trashed, &k.start, &k.bucket,
-			&k.startDate, &k.deadline, &k.reminder, &k.created, &k.stopped, &k.area, &k.project, &k.heading, &k.rule); err != nil {
-			return nil, err
-		}
-		tasks = append(tasks, k)
-	}
-	return tasks, rows.Err()
 }
 
 // thingsTrashed reports whether k, its heading or its project is in the trash.
