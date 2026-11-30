@@ -39,6 +39,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const habitsOn = useHabitsEnabled()
   // Promoted destinations (appearance preferences, synced): read with the rest of the row.
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
+  // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
   const item = (r: Route, label: string, icon: IconName, count?: number, badge?: ReactNode, tip?: string) => {
     // Day, Week, Month, Quarter, Plan and Year are one Calendar destination (ux-overhaul, planner-view).
     const calendar = (v: string) => v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan' || v === 'year'
@@ -85,7 +86,6 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
   )
 }
 
-/** More as a menu (sidebar-compact-desktop): one row after the primary destinations, its badge on the row, each destination a menu item. */
 // Each More destination once, as data: an item in the inline group, or a menu item.
 export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'upcoming' | 'calendar' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
@@ -210,8 +210,9 @@ export function AddTaskItem({ collapsed, hint, onClick }: { collapsed: boolean; 
   )
 }
 
+/** More as a menu (sidebar-compact-desktop): one row after the primary destinations, its badge on the row, each destination a menu item. */
 export function MoreMenu({ entries, active, collapsed, hints, extra }: {
-  entries: { id: string; route: Route; label: string; icon: IconName; note?: string; badge?: ReactNode }[]
+  entries: MoreEntry[]
   active: boolean
   collapsed: boolean
   hints: boolean

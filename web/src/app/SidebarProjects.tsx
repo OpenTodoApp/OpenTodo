@@ -39,6 +39,13 @@ function dropLevel(n: { depth: number; children: unknown[] }, zone: 'before' | '
 /** 2 px between project rows; 6 px after the last row of an expanded top-level project's subtree (ux-feedback-2 D6). */
 const rowGap = (rows: readonly { depth: number }[], i: number) => (rows[i].depth > 0 && (rows[i + 1]?.depth ?? 0) === 0 ? 'mb-1.5' : 'mb-0.5')
 
+/**
+ * Where an ancestor's guide line runs, from the row's left edge at that ancestor's
+ * indentation (ux-feedback-2 D6): past the chevron slot (16 px) and the item's
+ * padding (8 px), at the centre of its 20 px leading dot or icon.
+ */
+const GUIDE_OFFSET_PX = 34
+
 /** One guide line per ancestor level beside a sub-project's row, bridging the 2 px gap below it; decoration only. */
 function GuideLines({ levels }: { levels: number }) {
   return <>{Array.from({ length: levels }, (_, a) => (
@@ -46,13 +53,6 @@ function GuideLines({ levels }: { levels: number }) {
       style={{ insetInlineStart: `calc(${a * INDENT_REM}rem + ${GUIDE_OFFSET_PX}px)` }} />
   ))}</>
 }
-
-/**
- * Where an ancestor's guide line runs, from the row's left edge at that ancestor's
- * indentation (ux-feedback-2 D6): past the chevron slot (16 px) and the item's
- * padding (8 px), at the centre of its 20 px leading dot or icon.
- */
-const GUIDE_OFFSET_PX = 34
 
 /**
  * Navigating to a sub-project reveals it: its ancestors leave the collapsed set.
@@ -79,8 +79,8 @@ export function useProjectEdits() {
 }
 
 /** The Projects group: the project tree, with its drag, keyboard moves, inline rename and New project form. */
-export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collapsedSet, memberMap, sharedIds, byProject, unread, find, edits, open, onToggle, onOpen, countsAll, countMode }: {
-  route: Route; collapsed: boolean; drawer: boolean; tree: ProjectTree; projects: Project[]; collapsedSet: ReadonlySet<string>; memberMap: Map<string, Membership>; sharedIds: ReadonlySet<string>
+export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collapsedSet, memberMap, byProject, unread, find, edits, open, onToggle, onOpen, countsAll, countMode }: {
+  route: Route; collapsed: boolean; drawer: boolean; tree: ProjectTree; projects: Project[]; collapsedSet: ReadonlySet<string>; memberMap: Map<string, Membership>
   byProject: ReadonlyMap<string, number>; unread: ReadonlyMap<string, number>; find: SidebarFind; edits: ReturnType<typeof useProjectEdits>
   open: boolean; onToggle: () => void; onOpen: () => void; countsAll: boolean; countMode: 'always' | 'hover'
 }) {
@@ -230,7 +230,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 title={collapsed ? undefined : projectPath(p, projectById)}
                 leading={<ProjectMark project={p} />}
                 badge={<>
-                  {sharedIds.has(n.id) && <span className="text-faint"><Icon name="users" size={14} /><span className="sr-only">{t('Shared project')}</span></span>}
+                  {memberMap.has(n.id) && <span className="text-faint"><Icon name="users" size={14} /><span className="sr-only">{t('Shared project')}</span></span>}
                   {unread.get(n.id) ? <StatusDot label={t('Unread changes')} data-unread /> : null}
                 </>}
                 count={count} countMode={countsAll ? 'swap' : countMode} countLabel={openTasksLabel(count)}

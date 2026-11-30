@@ -83,7 +83,6 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const projects = useMemo(() => visibleProjects(allProjects), [allProjects])
   // Shared projects carry a badge (project-sharing); read from the cached memberships.
   const memberMap = useMembershipMap()
-  const sharedIds = useMemo(() => new Set(memberMap.keys()), [memberMap])
   // Per-device collapse state lives in the local meta table (never synced); reading it
   // through a live query keeps every Sidebar instance in step.
   // A device that never stored a state reads every parent as collapsed (roots only).
@@ -116,7 +115,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const filtersShown = found ? shownViews.length > 0 : views.length > 0
   const labelsShown = found ? shownLabels.length > 0 : labels.length > 0 || addingLabel
   const isOpen = (id: GroupId) => (found ? true : groupOpen[id])
-  const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: sharedIds.size > 0, unreadTotal: unread.total, on })
+  const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on })
 
   return (
     // One scroller (ux-overhaul, app-shell "Sidebar structure"): the name and the
@@ -166,7 +165,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       )}
       {/* Projects stays while finding: its header holds the field's opener. */}
       {groupsReady && (finding || groupShown(shownRows.length)) && <ProjectsGroup route={route} collapsed={collapsed} drawer={drawer} tree={tree} projects={projects} collapsedSet={collapsed_}
-        memberMap={memberMap} sharedIds={sharedIds} byProject={counts.byProject} unread={unread.byProject} find={find} edits={projectEdits}
+        memberMap={memberMap} byProject={counts.byProject} unread={unread.byProject} find={find} edits={projectEdits}
         open={isOpen('projects')} onToggle={() => toggleGroup('projects')} onOpen={() => setGroupOpen('projects', true)} countsAll={countsAll} countMode={projectCountMode} />}
       {groupsReady && labelsShown && <SidebarGroup title={t('Labels')} collapsible open={isOpen('labels')} onToggle={() => toggleGroup('labels')} count={labels.length} collapsed={collapsed}
         actions={<>

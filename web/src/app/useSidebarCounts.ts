@@ -16,8 +16,7 @@ import { useAssigneeDirectory, useToday, useViewerZone } from './useViews'
 /**
  * A count as words, the part of a sidebar row's accessible name that carries it
  * (quiet-sidebar D2). Project counts show on hover, and at all times where there is no
- * hover; filter and label rows show none. A `tip` on a destination (the Review entry's
- * rhythm text, weekly-review "Rhythm markers") is its tooltip.
+ * hover; filter and label rows show none.
  */
 export const openTasksLabel = (n: number | undefined): string | undefined => (n ? t('{n, plural, one {# open task} other {# open tasks}}', { n }) : undefined)
 
