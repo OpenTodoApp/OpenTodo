@@ -305,7 +305,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
                 tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
                 className={`flex items-center gap-2 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
-                  <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" tooltip={false} className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
+                  <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
                 {promotable
                   ? <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>

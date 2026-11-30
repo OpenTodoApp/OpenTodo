@@ -215,7 +215,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
     <li data-drag-id="field-definition" data-field-def={def.id} className={`space-y-2 px-3 py-2 ${ghost}`}
       draggable={!renaming && !editingOptions} onDragStart={onDragStart} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
       <div className="flex items-center gap-2">
-        <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} size="sm" tooltip={false} className="shrink-0 cursor-grab" data-field-handle onKeyDown={onHandleKey} />
+        <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} size="sm" className="shrink-0 cursor-grab" data-field-handle onKeyDown={onHandleKey} />
         {renaming ? (
           <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void saveName() }}>
             <Input ref={nameRef} autoFocus value={name} aria-label={t('Rename {name}', { name: def.name })} aria-invalid={!!error || undefined} className="py-1.5"

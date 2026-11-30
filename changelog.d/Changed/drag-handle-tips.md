@@ -1,0 +1,1 @@
+- **Drag handles and delete buttons look the same everywhere:** the handles in Appearance, Custom fields and Labels show their name in a tooltip like every other handle, and Trash's and a comment's delete buttons take the danger button, so Trash's confirm button now matches the confirm dialog's.

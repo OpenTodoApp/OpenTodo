@@ -17,7 +17,7 @@ import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
 import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd, ErrorText } from '../ui'
 import { ComboboxPanel } from '../ui'
-import { Icon } from '../ui'
+import { Icon, Tooltip } from '../ui'
 import { EmptyState } from '../ui'
 import { HUES, hueFor } from '../ui'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
@@ -336,10 +336,12 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
       {drop?.id === label.id && <span aria-hidden="true" className={`pointer-events-none absolute inset-x-1 h-0.5 rounded-control bg-accent ${drop.zone === 'before' ? '-top-px' : '-bottom-px'}`} />}
       <div className="flex items-center gap-1 pe-1">
         {onDragStart && (
-          <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:min-h-11 pointer-coarse:px-2" aria-hidden="true"
-            onPointerDown={(e) => onDragStart(e, label)} data-label-handle>
-            <Icon name="grip-vertical" size="xs" />
-          </span>
+          <Tooltip label={t('Move {name}', { name: label.name })}>
+            <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:min-h-11 pointer-coarse:px-2" aria-hidden="true"
+              onPointerDown={(e) => onDragStart(e, label)} data-label-handle>
+              <Icon name="grip-vertical" size="xs" />
+            </span>
+          </Tooltip>
         )}
         {editing ? (
           <input className="ui-input my-0.5 ms-1 py-0.5" autoFocus aria-label={t('Label name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()}

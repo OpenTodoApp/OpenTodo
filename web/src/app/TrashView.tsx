@@ -85,14 +85,14 @@ export function TrashView() {
     <PageBody width="list">
       <PageHeader title={t('Trash')} help="trash"
         meta={retention > 0 ? t('Deleted permanently after {retention} days', { retention }) : t('Kept until you delete them permanently')}
-        actions={items.length > 0 ? <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
+        actions={items.length > 0 ? <Button variant="danger" size="sm" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
       {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (
         <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">
           <span className="flex-1">
             {confirm === 'all' ? t('{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}', { n: items.length }) : confirm.entity === 'project' ? t('Permanently delete “{title}” and its tasks? This cannot be undone.', { title: confirm.title }) : t('Permanently delete “{title}”? This cannot be undone.', { title: confirm.title })}
           </span>
-          <Button variant="primary" size="sm" className="bg-danger text-meta hover:bg-danger/90" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
+          <Button variant="danger" size="sm" className="border border-current text-meta" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
           <Button variant="ghost" size="sm" className="text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</Button>
         </div>
       )}
@@ -126,7 +126,7 @@ export function TrashView() {
                 {ok && (
                   <span className="flex gap-1">
                     <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" onClick={() => void restore(it)}>{t('Restore')}</Button>
-                    <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta text-danger" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</Button>
+                    <Button variant="danger" size="sm" className="px-2 py-0.5 text-meta" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</Button>
                   </span>
                 )}
               </li>
