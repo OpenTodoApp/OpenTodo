@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -100,22 +99,7 @@ func rulesList(a *App, ctx context.Context, g *globalFlags, args []string) error
 
 // resolveRule finds a rule by id, unique id prefix or exact name.
 func resolveRule(rows []ruleRow, ref string) (*ruleRow, error) {
-	var hit *ruleRow
-	for i := range rows {
-		if rows[i].ID == ref || strings.EqualFold(rows[i].Name, ref) {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one rule; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no rule %q (see `ot rules list`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "rule", "ot rules list", func(r *ruleRow) string { return r.ID }, func(r *ruleRow) string { return r.Name }, false)
 }
 
 func rulesSwitch(a *App, ctx context.Context, g *globalFlags, verb string, args []string) error {

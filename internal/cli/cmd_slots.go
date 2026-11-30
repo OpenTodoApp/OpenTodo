@@ -190,24 +190,10 @@ func slotsAdd(a *App, ctx context.Context, g *globalFlags, args []string) error 
 	return nil
 }
 
-// resolveSlot finds a slot by id, unique id prefix or exact title.
+// resolveSlot finds a slot by id, unique id prefix or exact title (a title
+// match counts like a prefix, so two slots of one title are ambiguous).
 func resolveSlot(rows []slotRow, ref string) (*slotRow, error) {
-	var hit *slotRow
-	for i := range rows {
-		if rows[i].ID == ref {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) || strings.EqualFold(rows[i].Title, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one slot; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no slot %q (see `ot slots`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "slot", "ot slots", func(s *slotRow) string { return s.ID }, func(s *slotRow) string { return s.Title }, true)
 }
 
 // slotsPut adds tasks to the end of a slot and dates them to its day, one batch.
