@@ -1,0 +1,28 @@
+{
+  "comment": "Words folded as the quick-add vocabulary reads them: textutil.FoldWord (internal/textutil/fold_test.go) and normalize in web/src/lib/nlp/vocab (web/src/lib/nlp/vocab.test.ts). Written by hand: add the case you fix first.",
+  "word": [
+    { "in": "października", "out": "pazdziernika" },
+    { "in": "Środę", "out": "srode" },
+    { "in": "dziś", "out": "dzis" },
+    { "in": "poniedziałek", "out": "poniedziałek" },
+    { "in": "Żółć", "out": "zołc" },
+    { "in": "jutro,", "out": "jutro" },
+    { "in": "příští", "out": "pristi" },
+    { "in": "úterý", "out": "utery" },
+    { "in": "marți", "out": "marti" },
+    { "in": "Şubat", "out": "subat" },
+    { "in": "Çarşamba", "out": "carsamba" },
+    { "in": "kasım", "out": "kasım" },
+    { "in": "İstanbul", "out": "istanbul" },
+    { "in": "Straße", "out": "strasse" },
+    { "in": "it’s", "out": "it's" },
+    { "in": "Nguyễn", "out": "nguyen" },
+    { "in": "Ålesund", "out": "alesund" },
+    { "in": "ﬁnal", "out": "ﬁnal" },
+    { "in": "Øre", "out": "øre" },
+    { "in": "đi", "out": "đi" },
+    { "in": "Ελλάδα", "out": "ελλαδα" },
+    { "in": "Ёлка", "out": "елка" },
+    { "in": "Café;", "out": "cafe" }
+  ]
+}

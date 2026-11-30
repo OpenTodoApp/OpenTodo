@@ -3,6 +3,8 @@ package quickadd
 import (
 	"strings"
 	"unicode"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Span is a half-open byte range [Start, End) of the line with its text.
@@ -37,7 +39,7 @@ func tokenize(line string) ([]token, []Span) {
 	flush := func(end int) {
 		if start >= 0 && end > start {
 			text := line[start:end]
-			tokens = append(tokens, token{text: text, norm: normalize(text), start: start, end: end, quoted: quoted})
+			tokens = append(tokens, token{text: text, norm: textutil.FoldWord(text), start: start, end: end, quoted: quoted})
 		}
 		start = -1
 	}
