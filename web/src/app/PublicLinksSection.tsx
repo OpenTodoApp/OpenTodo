@@ -3,11 +3,12 @@
 // link anyone can open without an account, read-only or with ticking, see the
 // active links and revoke them. Server data: nothing is kept on the device, and
 // offline the controls are disabled.
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button, ConfirmDialog, CopyButton, Field, Input, Notice, Select } from '../ui'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
 import type { PublicLink } from '../lib/types'
@@ -38,8 +39,6 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
 }) {
   useDateTimeFormat()
   const online = useOnline()
-  const [links, setLinks] = useState<PublicLink[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [rights, setRights] = useState<PublicLink['rights']>('view')
   const [layout, setLayout] = useState<'list' | 'board'>('list')
   const [name, setName] = useState('')
@@ -51,21 +50,19 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
 
-  const load = useCallback(async () => {
+  const { data: links, error: loadError, reload } = useLoaded<PublicLink[] | null>(async () => {
     try {
       const res = await api.listPublicLinks(projectId)
-      setLinks(res.links)
-      setUnreachable(false)
       onChangeRef.current?.(res.links.length)
+      return res.links
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setLinks([])
+      if (isNetworkError(err)) throw err
+      return []
     }
-  }, [projectId])
-  useEffect(() => { if (online) void load() }, [online, load])
+  }, [projectId], { initial: null, when: online })
   useEffect(() => { if (focus) ref.current?.scrollIntoView?.({ block: 'nearest' }) }, [focus])
 
-  const offline = !online || unreachable
+  const offline = !online || isUnreachable(loadError)
   const disabled = offline || busy
 
   async function create(e: FormEvent) {
@@ -74,13 +71,13 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
       const res = await api.createPublicLink(projectId, { rights, ...(name.trim() ? { name: name.trim() } : {}), ...(layout === 'board' ? { layout } : {}), ...(days ? { expiresInDays: days } : {}) })
       setCreated(res.link)
       setName('')
-      await load()
+      await reload()
     })
   }
 
   async function revoke(l: PublicLink) {
     await api.revokePublicLink(projectId, l.id)
-    await load()
+    await reload()
   }
 
   return (

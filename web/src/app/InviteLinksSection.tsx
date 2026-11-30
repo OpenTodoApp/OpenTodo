@@ -1,7 +1,7 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { ConfirmDialog, Select, useCopy } from '../ui'
 import { Tooltip } from '../ui'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
 import { grantableRoles } from '../lib/sharing'
@@ -10,6 +10,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 
@@ -163,27 +164,19 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
   const [hours, setHours] = useState(168)
   const mail = useOutgoingEmail()
   const [send, setSend] = useState(true)
-  const [invites, setInvites] = useState<ProjectInvite[] | null>(null)
   const [created, setCreated] = useState<CreatedLink | null>(null)
   const { copy: copyLink, copied, reset: resetCopied } = useCopy()
-  const [unreachable, setUnreachable] = useState(false)
   const { busy, error, setError, run } = useAction({ describe: describeLinkError })
   const [revoking, setRevoking] = useState<ProjectInvite | null>(null)
-
-  const load = useCallback(async () => {
+  const { data: invites, error: loadError, reload } = useLoaded<ProjectInvite[] | null>(async () => {
     try {
-      setInvites((await api.listProjectInvites(projectId)).invites)
-      setUnreachable(false)
+      return (await api.listProjectInvites(projectId)).invites
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
       // Not shared yet or no longer a manager: the section simply lists nothing.
-      else setInvites([])
+      if (isNetworkError(err)) throw err
+      return []
     }
-  }, [projectId])
-
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
+  }, [projectId], { initial: null, when: online })
 
   const create = () => run(async () => {
     const to = email.trim()
@@ -191,7 +184,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     setCreated({ link: res.link, newAccounts: res.newAccounts, ...(res.sent ? { sentTo: to } : {}) })
     resetCopied()
     setEmail('')
-    await load()
+    await reload()
   })
 
   async function copy() {
@@ -203,7 +196,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     setError(null)
     try {
       await api.revokeProjectInvite(projectId, inv.id)
-      await load()
+      await reload()
     } catch (err) {
       const msg = describeLinkError(err)
       setError(msg)
@@ -215,7 +208,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     <>
     <InviteLinksView
       roles={roles} open={open} role={role} email={email} hours={hours} mail={mail} send={send} onSend={setSend} invites={invites} created={created} copied={copied}
-      offline={!online || unreachable} busy={busy} error={error}
+      offline={!online || isUnreachable(loadError)} busy={busy} error={error}
       onToggle={() => setOpen((o) => !o)} onRole={setRole} onEmail={setEmail} onHours={setHours}
       onCreate={() => void create()} onCopy={() => void copy()} onRevoke={setRevoking}
     />
