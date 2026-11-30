@@ -9,7 +9,7 @@ import { addDaysISO, formatDueLong } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { useLabels, useProjects } from '../../lib/localData'
-import { Combobox, Dialog, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
+import { Combobox, Dialog, DialogFooter, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday, useViewerZone } from '../useViews'
 
@@ -123,10 +123,10 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
             ))}
           </ul>
         )}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md text-body" onClick={onDone}>{t('Cancel')}</button>
           <button type="submit" className="ui-btn ui-btn--primary ui-btn--md text-body" disabled={!!error || busy || (only === 'only' && picked.length === 0)} data-away-set>{t('Set away')}</button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

@@ -1,4 +1,4 @@
-import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Skeleton, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { Tooltip } from '../ui'
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
@@ -204,12 +204,12 @@ export function WebhooksView(p: WebhooksViewProps) {
                 <Checkbox checked={draft.enabled} onChange={(e) => p.onDraftChange({ ...draft, enabled: e.target.checked })} disabled={disabled} label={t('Enabled')} />
               )}
               {p.error && <Notice tone="danger">{p.error}</Notice>}
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={() => p.onDraftChange(null)}>{t('Cancel')}</Button>
                 <Button variant="primary" type="submit" busy={p.busy} disabled={disabled || draft.events.length === 0 || !draft.url.trim()}>
                   {draft.id ? t('Save') : t('Create webhook')}
                 </Button>
-              </div>
+              </DialogFooter>
             </form>
           )}
         </Dialog>

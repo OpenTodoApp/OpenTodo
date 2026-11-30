@@ -4,7 +4,7 @@
 // server for one. A link someone else sent therefore grants nothing unless the
 // person reads who is asking and agrees.
 import { useEffect, useState } from 'react'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { api } from '../lib/api'
 import type { McpConsentInfo } from '../lib/assistants'
 import { t } from '../lib/i18n'
@@ -43,10 +43,10 @@ export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [],
         <p className="text-muted">{t('Only allow this if you started connecting {client} yourself just now.', { client })}</p>
         {workspaces.length > 1 && <WorkspaceChoice workspaces={workspaces} only={only} onChange={(v) => onOnlyChange?.(v)} />}
       </div>
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter className="mt-4">
         <Button variant="ghost" onClick={onDeny} disabled={busy} data-oauth-deny>{t('Cancel')}</Button>
         <Button variant="primary" onClick={onAllow} disabled={busy || (only !== null && only.length === 0)} data-oauth-allow>{t('Allow')}</Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }

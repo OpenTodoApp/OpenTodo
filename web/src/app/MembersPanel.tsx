@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue, Kbd } from '../ui'
+import { Skeleton, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd } from '../ui'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useOnline } from '../lib/online'
@@ -228,10 +228,10 @@ export function NewInvitationDialog({ busy, offline, error, mail = false, sentTo
           <Notice tone="success">{t('Copy this link now. It will not be shown again.')}</Notice>
           <code className="block break-all rounded-control bg-sunken p-3 text-meta text-default" tabIndex={0}
             onFocus={(e) => window.getSelection()?.selectAllChildren(e.currentTarget)}>{link}</code>
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="secondary" icon="copy" onClick={onCopy}>{copied ? t('Copied') : t('Copy link')}</Button>
             <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
-          </div>
+          </DialogFooter>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -250,10 +250,10 @@ export function NewInvitationDialog({ busy, offline, error, mail = false, sentTo
             </Select>
           </Field>
           {error && <Notice tone="danger">{error}</Notice>}
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
             <Button type="submit" variant="primary" disabled={offline} busy={busy}>{t('Create invitation')}</Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
     </Dialog>

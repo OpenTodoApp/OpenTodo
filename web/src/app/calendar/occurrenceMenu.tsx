@@ -10,7 +10,7 @@ import { actOnOccurrenceUndoable, moveOccurrenceFromView } from '../../lib/occur
 import { MAX_PROJECTIONS, type Projection } from '../../lib/occurrences'
 import type { OccurrenceAction } from '../../lib/seriesPlan'
 import { canEditTasks, roleOf } from '../../lib/sharing'
-import { Dialog, Field, Input, Menu, MenuGroup, MenuItem } from '../../ui'
+import { Dialog, DialogFooter, Field, Input, Menu, MenuGroup, MenuItem } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { setPanelTaskId } from '../panel'
@@ -89,10 +89,10 @@ export function MoveOccurrenceDialog({ p, onClose }: { p: Pick<Projection, 'seri
       }}>
         <Field label={t('Day')}><Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label={t('Time')} description={t('Leave empty for no time.')}><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={onClose}>{t('Cancel')}</button>
           <button type="submit" className="ui-btn ui-btn--primary ui-btn--md">{t('Move')}</button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

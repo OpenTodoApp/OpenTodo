@@ -16,7 +16,7 @@ import { counterpartDocument } from '../../lib/theme/counterpart'
 import { deleteCustomThemeUndoable, duplicateDocument, newThemeId, useCustomThemeList, canAddTheme, limitMessage } from '../../lib/theme/custom'
 import { previousTokenValue, withToken } from '../../lib/theme/draft'
 import { downloadTheme } from '../../lib/theme/files'
-import { Button, Dialog, Icon, IconButton, Input, Menu, MenuItem, MenuSeparator, Notice, PageBody, PageHeader, Skeleton } from '../../ui'
+import { Button, Dialog, DialogFooter, Icon, IconButton, Input, Menu, MenuItem, MenuSeparator, Notice, PageBody, PageHeader, Skeleton } from '../../ui'
 import { reportActionError } from '../actionError'
 import { showBulkToast, showUndoToast } from '../bulk/toastStore'
 import { setLeaveGuard } from '../router'
@@ -170,11 +170,11 @@ export function ThemeEditor({ id, state, actions }: { id: string; state: ThemeEd
         <Dialog title={t('Save changes to this theme?')} onClose={() => setLeave(null)}>
           <div className="flex flex-col gap-4">
             <p className="text-body text-default">{t('Your changes are kept as a draft on this device until you save or discard them.')}</p>
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="secondary" onClick={() => setLeave(null)} data-autofocus>{t('Keep editing')}</Button>
               <Button variant="ghost" onClick={() => { actions.discard(); go(leave) }} data-theme-discard>{t('Discard')}</Button>
               <Button variant="primary" onClick={async () => { if (await save()) go(leave) }} data-theme-leave-save>{t('Save')}</Button>
-            </div>
+            </DialogFooter>
           </div>
         </Dialog>
       )}
@@ -182,7 +182,7 @@ export function ThemeEditor({ id, state, actions }: { id: string; state: ThemeEd
         <Dialog title={t('Delete {name}?', { name: doc.name })} onClose={() => setConfirmDelete(false)} role="alertdialog">
           <div className="flex flex-col gap-4">
             <p className="text-body text-default">{t('The theme is removed from all your devices. A side that uses it goes back to OpenTodo\'s theme. You can undo this.')}</p>
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
               <Button variant="secondary" onClick={() => setConfirmDelete(false)} data-autofocus>{t('Cancel')}</Button>
               <Button variant="danger" onClick={async () => {
                 const r = await deleteCustomThemeUndoable(id, prefs)
@@ -190,7 +190,7 @@ export function ThemeEditor({ id, state, actions }: { id: string; state: ThemeEd
                 if (r.entry) showUndoToast(r.label, r.entry.id)
                 go({})
               }} data-theme-delete>{t('Delete theme')}</Button>
-            </div>
+            </DialogFooter>
           </div>
         </Dialog>
       )}

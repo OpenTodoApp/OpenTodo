@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import type { ApiToken, TokenScope } from '../lib/assistants'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
@@ -162,10 +162,10 @@ export function TokensView(p: TokensViewProps) {
               {(p.workspaces?.length ?? 0) > 1 && <WorkspaceChoice workspaces={p.workspaces!} only={p.only ?? null} onChange={(v) => p.onOnlyChange?.(v)} />}
               {p.scope === 'full' && <p className="text-meta text-muted" data-obsidian-hint>{t('For the Obsidian plugin, create a full token named after the device.')}</p>}
               {p.error && <Notice tone="danger">{p.error}</Notice>}
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={p.onCloseNew}>{t('Cancel')}</Button>
                 <Button variant="primary" type="submit" busy={p.busy}>{t('Create token')}</Button>
-              </div>
+              </DialogFooter>
             </form>
           )}
         </Dialog>

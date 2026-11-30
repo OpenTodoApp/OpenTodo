@@ -11,7 +11,7 @@ import { mutateMany } from '../lib/ops'
 import { workspaceFields } from '../lib/workspaces'
 import { countTasks, downloadJSON, duplicateProject, fileFromTree, planTree, summarise, TemplateFileError, TemplateTooLargeError, templateFileName, treeFromFile, type TemplateTree, useProjectTree } from '../lib/templates'
 import type { Project } from '../lib/types'
-import { Button, Field, IconButton, Input, Notice, Dialog } from '../ui'
+import { Button, Field, IconButton, Input, Notice, Dialog, DialogFooter } from '../ui'
 import { DateField } from './datetime/DateField'
 import { HelpLink } from './help/HelpLink'
 import { loadLibrary, startLibraryTemplate, type LibraryTemplate } from '../lib/templateLibrary'
@@ -72,11 +72,11 @@ export function DuplicateProjectDialog({ project, shared, onClose }: { project: 
         </div>
         <p className="text-body text-muted" data-duplicate-count>{t('{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}', { n: count })}</p>
         {error && <p role="alert" className="text-body text-danger">{error}</p>}
-        <div className="flex items-center justify-end gap-2">
+        <DialogFooter className="items-center">
           <HelpLink screen="templates" topic={t('Duplicate a project')} />
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" disabled={!name.trim() || !tree}>{t('Duplicate')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -97,11 +97,11 @@ export function SaveTemplateDialog({ project, onClose }: { project: Project; onC
         <p className="text-body">{t('A file with “{name}”, its sections and open tasks, to start new projects from later or share.', { name: project.name })}</p>
         {tree && <Summary tree={tree} />}
         {enc.enabled && <Notice tone="warning">{t('The file is not encrypted: anyone who has it can read your task titles and notes.')}</Notice>}
-        <div className="flex items-center justify-end gap-2">
+        <DialogFooter className="items-center">
           <HelpLink screen="templates" topic={t('Templates')} />
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" icon="download" onClick={save} disabled={!tree}>{t('Download')}</Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )
@@ -214,10 +214,10 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
         </>
       )}
       {error && <p role="alert" className="text-body text-danger" data-template-error>{error}</p>}
-      <div className="flex items-center justify-end gap-2">
+      <DialogFooter className="items-center">
         <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
         <Button variant="primary" type="submit" disabled={!tree} busy={busy}>{t('Create')}</Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }
