@@ -56,12 +56,6 @@ func raw(v any) json.RawMessage {
 
 var nullJSON = json.RawMessage("null")
 
-func strOf(r json.RawMessage) string {
-	var s string
-	_ = json.Unmarshal(r, &s)
-	return s
-}
-
 func listOf(r json.RawMessage) []string {
 	var l []string
 	_ = json.Unmarshal(r, &l)
@@ -123,7 +117,7 @@ func Plan(a ruleval.Actions, task map[string]json.RawMessage, ctx PlanContext) P
 	planDue(a, cur, ctx, set)
 	if a.Start != nil {
 		if *a.Start == "someday" {
-			if strOf(cur["start"]) != "someday" || !opsync.IsNull(cur["due"]) || string(cur["evening"]) == "true" {
+			if opsync.StringOf(cur["start"]) != "someday" || !opsync.IsNull(cur["due"]) || string(cur["evening"]) == "true" {
 				set("start", raw("someday"))
 				set("due", nullJSON)
 				set("evening", raw(false))
@@ -223,7 +217,7 @@ func planDue(a ruleval.Actions, cur map[string]json.RawMessage, ctx PlanContext,
 		d.Time, d.TZ = old.Time, old.TZ
 	}
 	set("due", raw(d))
-	if strOf(cur["start"]) == "someday" {
+	if opsync.StringOf(cur["start"]) == "someday" {
 		set("start", nullJSON)
 	}
 }
@@ -235,7 +229,7 @@ func planSection(s *ruleval.SectionAction, cur map[string]json.RawMessage, ctx P
 	if ctx.ProjectLive != nil && !ctx.ProjectLive(s.ProjectID) {
 		return []string{"project gone"}
 	}
-	project := strOf(cur["project_id"])
+	project := opsync.StringOf(cur["project_id"])
 	if s.ProjectID != project {
 		if (ctx.ProjectShared != nil && ctx.ProjectShared(s.ProjectID)) || (project != "" && ctx.ProjectShared != nil && ctx.ProjectShared(project)) {
 			return []string{"shared project"}

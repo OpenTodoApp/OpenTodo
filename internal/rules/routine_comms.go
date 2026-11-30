@@ -7,6 +7,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/timetrack"
 )
@@ -40,7 +41,7 @@ func (st *runState) trackedTime(s *ruleval.Step, in map[string]ruleval.Value) (r
 		if day := timetrack.DayOf(e.StartedAt, zone, start); day < from || day > to {
 			continue
 		}
-		if project != "" && !st.w.inProject(strOf(st.tasks[e.TaskID]["project_id"]), project) {
+		if project != "" && !st.w.inProject(opsync.StringOf(st.tasks[e.TaskID]["project_id"]), project) {
 			continue
 		}
 		minutes += timetrack.MinutesOf(e, st.nowMs)
@@ -81,7 +82,7 @@ func (st *runState) notifyStep(s *ruleval.Step, in map[string]ruleval.Value) (ru
 // ruleFiredNotice is a Change tasks step's notify action: the rule_fired notice.
 func (st *runState) ruleFiredNotice(taskID string) sideEffect {
 	ev := notify.RuleEvent{UserID: st.w.uid, RuleID: st.r.ID, RuleName: st.ruleName(), TaskID: taskID,
-		TaskTitle: e2ee.Display(str(st.tasks[taskID], "title")), At: st.nowMs}
+		TaskTitle: e2ee.Display(st.tasks[taskID].String("title")), At: st.nowMs}
 	return st.side(sideSpec{Kind: "fired", Fired: &ev})
 }
 

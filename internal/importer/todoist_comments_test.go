@@ -187,11 +187,11 @@ func TestTodoistNotesImportJob(t *testing.T) {
 		t.Fatalf("comments = %d", len(list))
 	}
 	tasks := h.list(KindTask, false)
-	if len(tasks) != 1 || str(tasks[0], "description") != "" {
+	if len(tasks) != 1 || tasks[0].String("description") != "" {
 		t.Fatalf("tasks = %+v", tasks)
 	}
 	for _, c := range list {
-		if str(c, "author_id") != h.uid || str(c, "task_id") != str(tasks[0], "id") || !strings.HasPrefix(str(c, "body"), "**Pete** · 2023-11-01 16:08 UTC\n\nNote ") {
+		if c.String("author_id") != h.uid || c.String("task_id") != tasks[0].String("id") || !strings.HasPrefix(c.String("body"), "**Pete** · 2023-11-01 16:08 UTC\n\nNote ") {
 			t.Fatalf("comment = %v", c)
 		}
 	}
@@ -200,7 +200,7 @@ func TestTodoistNotesImportJob(t *testing.T) {
 	for i := range opsync.CommentRateLimit + 1 {
 		id := fmt.Sprintf("dev-%d", i)
 		h.write("A", time.Now().UnixMilli()+int64(i), KindComment, id, map[string]any{
-			"task_id": str(tasks[0], "id"), "author_id": h.uid, "body": "mine", "parent_id": nil, "created_at": 1})
+			"task_id": tasks[0].String("id"), "author_id": h.uid, "body": "mine", "parent_id": nil, "created_at": 1})
 		if len(h.list(KindComment, false)) != 100+i+1 {
 			refused++
 		}

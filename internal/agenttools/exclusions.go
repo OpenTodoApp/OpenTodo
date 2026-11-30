@@ -93,7 +93,7 @@ func (x *Exclusions) For(ctx context.Context, syncSvc *opsync.Service, userID st
 	}
 	parents := make(map[string]string, len(projects))
 	for _, p := range projects {
-		parents[rawStr(p, "id")] = rawStr(p, "parent_id")
+		parents[p.String("id")] = p.String("parent_id")
 	}
 	return Resolve(own, parents), nil
 }

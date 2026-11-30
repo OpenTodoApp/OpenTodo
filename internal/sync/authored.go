@@ -11,7 +11,7 @@ func (r *resolver) existingAuthored(op Op, scope, author string, fixed map[strin
 		return ReasonForbidden, true
 	}
 	if want, ok := fixed[op.Field]; ok {
-		if idValue(op.Value) != want {
+		if StringOf(op.Value) != want {
 			return ReasonForbidden, true
 		}
 		return "", true

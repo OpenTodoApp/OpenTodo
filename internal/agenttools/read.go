@@ -190,8 +190,8 @@ func (snap *snapshot) openCounts() map[string]int {
 func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) projectOut {
 	id := str(p, "id")
 	out := projectOut{ID: id, Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
-		Archived: boolean(p, "archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: boolean(p, "reusable"), Aisles: boolean(p, "reusable") && boolean(p, "aisles"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
-		Encrypted: e2ee.IsCiphertext(rawStr(p, "name")) || e2ee.IsCiphertext(rawStr(p, "description"))}
+		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
+		Encrypted: e2ee.IsCiphertext(p.String("name")) || e2ee.IsCiphertext(p.String("description"))}
 	if acc, ok := snap.shared[id]; ok {
 		out.Shared, out.Role = true, acc.Role
 	}
@@ -206,12 +206,12 @@ func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) proj
 func (snap *snapshot) projectSections() map[string][]sectionOut {
 	rows := slices.Clone(snap.sectionRows)
 	slices.SortStableFunc(rows, func(a, b opsync.Entity) int {
-		return cmp.Or(cmp.Compare(num(a, "position"), num(b, "position")), cmp.Compare(num(a, "created_at"), num(b, "created_at")), strings.Compare(rawStr(a, "id"), rawStr(b, "id")))
+		return cmp.Or(cmp.Compare(a.Number("position"), b.Number("position")), cmp.Compare(a.Number("created_at"), b.Number("created_at")), strings.Compare(a.String("id"), b.String("id")))
 	})
 	out := map[string][]sectionOut{}
 	for _, sec := range rows {
-		pid := rawStr(sec, "project_id")
-		out[pid] = append(out[pid], sectionOut{ID: rawStr(sec, "id"), FlowMode: flow.SectionFlow(str(sec, "flow_mode")), Untrusted: nameText{Name: str(sec, "name")}})
+		pid := sec.String("project_id")
+		out[pid] = append(out[pid], sectionOut{ID: sec.String("id"), FlowMode: flow.SectionFlow(str(sec, "flow_mode")), Untrusted: nameText{Name: str(sec, "name")}})
 	}
 	return out
 }
@@ -221,7 +221,7 @@ func (r *Registry) projectsPayload(snap *snapshot, includeArchived bool, workspa
 	sections := snap.projectSections()
 	items := []keyed[projectOut]{}
 	for _, p := range snap.projList {
-		if !includeArchived && boolean(p, "archived") {
+		if !includeArchived && p.Bool("archived") {
 			continue
 		}
 		if workspace != "" && snap.partition().Project(str(p, "id")) != workspace {
@@ -229,7 +229,7 @@ func (r *Registry) projectsPayload(snap *snapshot, includeArchived bool, workspa
 		}
 		v := snap.renderProject(p, counts)
 		v.Sections = sections[v.ID]
-		items = append(items, keyed[projectOut]{key: sortableFloat(num(p, "position")) + "|" + sortableFloat(num(p, "created_at")), id: str(p, "id"), v: v})
+		items = append(items, keyed[projectOut]{key: sortableFloat(p.Number("position")) + "|" + sortableFloat(p.Number("created_at")), id: str(p, "id"), v: v})
 	}
 	list, _, _ := page(items, "", len(items))
 	truncated := len(list) > MaxItems
@@ -385,8 +385,8 @@ func (snap *snapshot) labelIDs(label string) map[string]bool {
 	}
 	if len(ids) == 0 {
 		for _, l := range snap.labelList {
-			if labelFilterMatches(rawStr(l, "name"), label) {
-				ids[rawStr(l, "id")] = true
+			if labelFilterMatches(l.String("name"), label) {
+				ids[l.String("id")] = true
 			}
 		}
 	}
@@ -397,8 +397,8 @@ func (snap *snapshot) labelIDs(label string) map[string]bool {
 func searchLabels(labels []opsync.Entity, needle string) map[string]bool {
 	ids := map[string]bool{}
 	for _, l := range labels {
-		if labelSearchMatches(rawStr(l, "name"), needle) {
-			ids[rawStr(l, "id")] = true
+		if labelSearchMatches(l.String("name"), needle) {
+			ids[l.String("id")] = true
 		}
 	}
 	return ids
@@ -479,7 +479,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 		if (q.completedAfter != 0 || q.completedBefore != 0) && string(t["skipped"]) == "true" {
 			continue
 		}
-		if !InCompletionRange(int64(num(t, "completed_at")), q.completedAfter, q.completedBefore) {
+		if !InCompletionRange(int64(t.Number("completed_at")), q.completedAfter, q.completedBefore) {
 			continue
 		}
 		if q.priority != 0 && priority(t) != q.priority {
@@ -602,7 +602,7 @@ func (r *Registry) taskDetail(ctx context.Context, userID, id string, loc *time.
 	subs := []keyed[taskOut]{}
 	for _, t := range snap.tasks {
 		if str(t, "parent_id") == id {
-			subs = append(subs, keyed[taskOut]{key: sortableFloat(num(t, "position")) + "|" + sortableFloat(num(t, "created_at")), id: str(t, "id"), v: snap.render(t, loc, today, false)})
+			subs = append(subs, keyed[taskOut]{key: sortableFloat(t.Number("position")) + "|" + sortableFloat(t.Number("created_at")), id: str(t, "id"), v: snap.render(t, loc, today, false)})
 		}
 	}
 	subtasks, _, _ := page(subs, "", MaxItems)
@@ -621,7 +621,7 @@ func (r *Registry) taskDetail(ctx context.Context, userID, id string, loc *time.
 		aid := str(c, "author_id")
 		name := snap.people[aid]
 		comments = append(comments, commentOut{ID: str(c, "id"), ParentID: strPtr(c, "parent_id"), AuthorID: aid, AuthorIsYou: aid == userID,
-			Untrusted: commentText{Body: str(c, "body"), Author: name}, CreatedAt: isoTime(num(c, "created_at")), EditedAt: isoTime(num(c, "edited_at"))})
+			Untrusted: commentText{Body: str(c, "body"), Author: name}, CreatedAt: isoTime(c.Number("created_at")), EditedAt: isoTime(c.Number("edited_at"))})
 	}
 	shown := map[string]bool{}
 	for _, c := range comments {
@@ -640,12 +640,12 @@ func (r *Registry) taskDetail(ctx context.Context, userID, id string, loc *time.
 		if cid != nil && !shown[*cid] {
 			continue
 		}
-		o := attachmentOut{ID: str(a, "id"), CommentID: cid, CreatedAt: isoTime(num(a, "created_at")),
+		o := attachmentOut{ID: str(a, "id"), CommentID: cid, CreatedAt: isoTime(a.Number("created_at")),
 			Untrusted: attachmentText{Name: str(a, "name"), Mime: strPtr(a, "mime"), URL: strPtr(a, "url")}}
 		if o.Untrusted.URL == nil {
-			size := int64(num(a, "size"))
+			size := int64(a.Number("size"))
 			o.Size = &size
-			o.Uploaded = num(a, "uploaded_at") > 0
+			o.Uploaded = a.Number("uploaded_at") > 0
 		} else {
 			o.Uploaded = true
 		}
@@ -768,7 +768,7 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 	counts := []projectCount{}
 	for _, p := range snap.projList {
 		id := str(p, "id")
-		if boolean(p, "archived") {
+		if p.Bool("archived") {
 			continue
 		}
 		counts = append(counts, projectCount{ID: id, Untrusted: nameText{Name: str(p, "name")}, Open: perProject[id]})
@@ -799,6 +799,6 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 
 // plannedOf is the part of a task the Someday and Anytime rules read.
 func plannedOf(t opsync.Entity) inbox.Planned {
-	return inbox.Planned{Start: rawStr(t, "start"), HasDue: taskDue(t) != nil, HasDeadline: rawStr(t, "deadline") != "", Sector: rawStr(t, "sector"),
+	return inbox.Planned{Start: t.String("start"), HasDue: taskDue(t) != nil, HasDeadline: t.String("deadline") != "", Sector: t.String("sector"),
 		Completed: !isOpen(t), Deleted: deleted(t)}
 }

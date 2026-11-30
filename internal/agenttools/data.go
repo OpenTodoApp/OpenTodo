@@ -93,7 +93,7 @@ func (r *Registry) keptAway(ctx context.Context, projects []opsync.Entity) (map[
 	}
 	parents := make(map[string]string, len(projects))
 	for _, p := range projects {
-		parents[rawStr(p, "id")] = rawStr(p, "parent_id")
+		parents[p.String("id")] = p.String("parent_id")
 	}
 	out := map[string]bool{}
 	for id, st := range Resolve(own, parents) {
@@ -127,7 +127,7 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 	if len(snap.keptAway) > 0 {
 		live := snap.projList[:0]
 		for _, p := range snap.projList {
-			if !snap.keptAway[rawStr(p, "id")] {
+			if !snap.keptAway[p.String("id")] {
 				live = append(live, p)
 			}
 		}
@@ -149,11 +149,11 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 		return nil, err
 	}
 	for _, sec := range sections {
-		if snap.keptAway[rawStr(sec, "project_id")] {
+		if snap.keptAway[sec.String("project_id")] {
 			continue
 		}
 		snap.sections[str(sec, "id")] = str(sec, "name")
-		snap.sectionProject[str(sec, "id")] = rawStr(sec, "project_id")
+		snap.sectionProject[str(sec, "id")] = sec.String("project_id")
 		snap.sectionRows = append(snap.sectionRows, sec)
 	}
 	defs, err := r.list(ctx, userID, "field", false)
@@ -161,7 +161,7 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 		return nil, err
 	}
 	for _, d := range defs {
-		if snap.keptAway[rawStr(d, "project_id")] {
+		if snap.keptAway[d.String("project_id")] {
 			continue
 		}
 		snap.allFieldDefs = append(snap.allFieldDefs, d)
@@ -181,8 +181,8 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 	if len(snap.keptAway) > 0 {
 		live := snap.tasks[:0]
 		for _, t := range snap.tasks {
-			if snap.keptAway[rawStr(t, "project_id")] {
-				hidden[rawStr(t, "id")] = true
+			if snap.keptAway[t.String("project_id")] {
+				hidden[t.String("id")] = true
 				continue
 			}
 			live = append(live, t)
@@ -195,7 +195,7 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 	}
 	list := make([]timetrack.Entry, 0, len(entries))
 	for _, e := range entries {
-		if hidden[rawStr(e, "task_id")] {
+		if hidden[e.String("task_id")] {
 			continue
 		}
 		list = append(list, timetrack.FromRow(e))
@@ -206,7 +206,7 @@ func (r *Registry) loadWith(ctx context.Context, userID string, tasks taskReader
 	}
 	snap.places = make(map[string]opsync.Entity, len(places))
 	for _, pl := range places {
-		snap.places[rawStr(pl, "id")] = pl
+		snap.places[pl.String("id")] = pl
 	}
 	occ := make([]timetrack.Occurrence, 0, len(snap.tasks))
 	for _, t := range snap.tasks {
@@ -253,7 +253,7 @@ func (snap *snapshot) visible(t opsync.Entity, includeArchived bool) bool {
 	if !ok {
 		return false
 	}
-	return includeArchived || !boolean(p, "archived")
+	return includeArchived || !p.Bool("archived")
 }
 
 func (snap *snapshot) projectName(pid string) string {
@@ -271,18 +271,7 @@ func (snap *snapshot) projectName(pid string) string {
 // str reads a string field. An end-to-end encrypted value (OpenSpec `e2ee`)
 // reads as e2ee.Placeholder: the server holds no key, and an assistant must
 // never be handed "enc:v1:…" as if it were a title.
-func str(e opsync.Entity, field string) string {
-	return e2ee.Display(rawStr(e, field))
-}
-
-// rawStr reads a string field as stored (ciphertext included).
-func rawStr(e opsync.Entity, field string) string {
-	var v string
-	if raw, ok := e[field]; ok {
-		_ = json.Unmarshal(raw, &v)
-	}
-	return v
-}
+func str(e opsync.Entity, field string) string { return e2ee.Display(e.String(field)) }
 
 func strPtr(e opsync.Entity, field string) *string {
 	v := str(e, field)
@@ -292,42 +281,26 @@ func strPtr(e opsync.Entity, field string) *string {
 	return &v
 }
 
-func num(e opsync.Entity, field string) float64 {
-	var v float64
-	if raw, ok := e[field]; ok {
-		_ = json.Unmarshal(raw, &v)
-	}
-	return v
-}
-
-func boolean(e opsync.Entity, field string) bool {
-	var v bool
-	if raw, ok := e[field]; ok {
-		_ = json.Unmarshal(raw, &v)
-	}
-	return v
-}
-
 // plainOrEmpty is a string field for matching: "" when it is ciphertext.
 func plainOrEmpty(e opsync.Entity, field string) string {
-	if v := rawStr(e, field); !e2ee.IsCiphertext(v) {
+	if v := e.String(field); !e2ee.IsCiphertext(v) {
 		return v
 	}
 	return ""
 }
 
-func isOpen(t opsync.Entity) bool { return num(t, "completed_at") == 0 }
+func isOpen(t opsync.Entity) bool { return t.Number("completed_at") == 0 }
 
 // inboxTask is the part of a task the Inbox rule reads (internal/inbox).
 func inboxTask(t opsync.Entity) inbox.Task {
 	return inbox.Task{
-		ProjectID: rawStr(t, "project_id"),
+		ProjectID: t.String("project_id"),
 		HasDue:    taskDue(t) != nil,
-		Start:     rawStr(t, "start"),
+		Start:     t.String("start"),
 		Completed: !isOpen(t),
-		Deleted:   num(t, "deleted_at") != 0,
-		ParentID:  rawStr(t, "parent_id"),
-		Sector:    rawStr(t, "sector"),
+		Deleted:   t.Number("deleted_at") != 0,
+		ParentID:  t.String("parent_id"),
+		Sector:    t.String("sector"),
 	}
 }
 
@@ -350,7 +323,7 @@ func (snap *snapshot) inboxRule() func(opsync.Entity) bool {
 }
 
 func priority(t opsync.Entity) int {
-	p := int(num(t, "priority"))
+	p := int(t.Number("priority"))
 	if p < 1 || p > 4 {
 		return 4
 	}
@@ -581,7 +554,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		ProjectID: strPtr(t, "project_id"), ParentID: strPtr(t, "parent_id"),
 		Priority: priority(t), LabelIDs: []string{},
 		Recurrence: strPtr(t, "recurrence"), Habit: string(t["habit"]) == "true", Completed: !isOpen(t), TrackedMinutes: snap.tracked[str(t, "id")],
-		CompletedAt: isoTime(num(t, "completed_at")), CreatedAt: isoTime(num(t, "created_at")),
+		CompletedAt: isoTime(t.Number("completed_at")), CreatedAt: isoTime(t.Number("created_at")),
 	}
 	if out.Completed {
 		out.CompletedBy = strPtr(t, "completed_by")
@@ -597,7 +570,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		date := opsync.RecordDate(t)
 		out.OccurrenceDate = &date
 	}
-	out.Encrypted = e2ee.IsCiphertext(rawStr(t, "title")) || e2ee.IsCiphertext(rawStr(t, "description"))
+	out.Encrypted = e2ee.IsCiphertext(t.String("title")) || e2ee.IsCiphertext(t.String("description"))
 	pid := str(t, "project_id")
 	out.Untrusted.Project = snap.projectName(pid)
 	_, out.Shared = snap.shared[pid]
@@ -621,7 +594,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		out.Untrusted.Assignee = snap.people[aid]
 	}
 	snap.rotationView(t, &out)
-	if m := int(num(t, "estimate_minutes")); m > 0 {
+	if m := int(t.Number("estimate_minutes")); m > 0 {
 		out.EstimateMinutes = &m
 	}
 	out.Fields, out.Untrusted.Fields = snap.fieldValues(t)
@@ -639,7 +612,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		}
 	}
 	out.Deadline, out.Start = strPtr(t, "deadline"), strPtr(t, "start")
-	out.Evening, out.Span = boolean(t, "evening"), boolean(t, "span")
+	out.Evening, out.Span = t.Bool("evening"), t.Bool("span")
 	if part := daypart.OfRow(t); daypart.Stored(part) {
 		out.DayPart = &part
 	}
@@ -719,11 +692,11 @@ func (snap *snapshot) renderFields(pid string) []fieldOut {
 		f := fieldOut{ID: str(d, "id"), Type: str(d, "type"), Untrusted: fieldText{Name: str(d, "name")}}
 		if opsync.IsWorkspaceField(d) {
 			f.Workspace = opsync.FieldWorkspace(d, snap.fieldPlace())
-		} else if owner := rawStr(d, "project_id"); owner != pid {
+		} else if owner := d.String("project_id"); owner != pid {
 			f.InheritedFrom = owner
 		}
 		if f.Type == "choice" {
-			if opts := rawStr(d, "options"); e2ee.IsCiphertext(opts) {
+			if opts := d.String("options"); e2ee.IsCiphertext(opts) {
 				f.Untrusted.Options = []string{e2ee.Placeholder}
 			} else {
 				f.Untrusted.Options = opsync.FieldOptions(opts)
@@ -741,7 +714,7 @@ func (snap *snapshot) renderFields(pid string) []fieldOut {
 func (snap *snapshot) fieldValues(t opsync.Entity) (map[string]any, map[string]string) {
 	plain := map[string]any{}
 	var text map[string]string
-	for _, d := range snap.fieldsFor(rawStr(t, "project_id")) {
+	for _, d := range snap.fieldsFor(t.String("project_id")) {
 		id := str(d, "id")
 		raw, ok := t[opsync.FieldValuePrefix+id]
 		if !ok {
@@ -859,7 +832,7 @@ func taskKey(t opsync.Entity, loc *time.Location) string {
 			clock = "~"
 		}
 	}
-	return fmt.Sprintf("%s|%s|%d|%s", date, clock, priority(t), sortableFloat(num(t, "created_at")))
+	return fmt.Sprintf("%s|%s|%d|%s", date, clock, priority(t), sortableFloat(t.Number("created_at")))
 }
 
 // dueKey is the due date and clock of taskKey ("~" for none, so undated tasks come last).

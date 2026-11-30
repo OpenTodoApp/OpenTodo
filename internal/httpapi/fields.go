@@ -192,11 +192,8 @@ func (s *Server) checkTaskFields(ctx context.Context, uid string, body map[strin
 	return "", nil
 }
 
-func rawStr(e opsync.Entity, field string) string {
-	var v string
-	_ = json.Unmarshal(e[field], &v)
-	return e2ee.Display(v)
-}
+// rawStr is field as display text: ciphertext reads as e2ee.Placeholder.
+func rawStr(e opsync.Entity, field string) string { return e2ee.Display(e.String(field)) }
 
 // checkField validates a field definition create (existing == nil) or patch
 // body: a non-empty name unique among the fields that apply ignoring case, a

@@ -130,7 +130,7 @@ func TestObserveLabelAddedOnAPhone(t *testing.T) {
 	h.write("alice", "phone", "task", "t1", map[string]any{"labels": []string{"lw"}})
 	h.e.Drain(h.ctx)
 	got := h.get("alice", "t1")
-	if strOf(got["project_id"]) != "work" || strOf(got["section_id"]) != "waiting" {
+	if opsync.StringOf(got["project_id"]) != "work" || opsync.StringOf(got["section_id"]) != "waiting" {
 		t.Fatalf("task not moved: %s %s", got["project_id"], got["section_id"])
 	}
 	rs := h.runs("r1")
@@ -289,7 +289,7 @@ func TestCommentAndNotification(t *testing.T) {
 	h.task("alice", "t", nil)
 	h.e.Drain(h.ctx)
 	comments, _ := h.sync.List(h.ctx, "alice", "comment", false)
-	if len(comments) != 1 || strOf(comments[0]["body"]) != "Picked up by the waiting rule" || strOf(comments[0]["author_id"]) != "alice" {
+	if len(comments) != 1 || opsync.StringOf(comments[0]["body"]) != "Picked up by the waiting rule" || opsync.StringOf(comments[0]["author_id"]) != "alice" {
 		t.Fatalf("comments %v", comments)
 	}
 	if len(h.sink.calls) != 1 || h.sink.calls[0] != (sinkCall{"fired", "r1", "t"}) {

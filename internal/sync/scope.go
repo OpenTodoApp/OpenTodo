@@ -263,7 +263,7 @@ func (r *resolver) projectShared(pid string) (bool, error) {
 // scopeOfProject is where a project's data lives: its own scope once shared,
 // otherwise the author's personal scope (null = Inbox = personal).
 func (r *resolver) scopeOfProject(raw json.RawMessage) (string, error) {
-	pid := idValue(raw)
+	pid := StringOf(raw)
 	if pid == "" {
 		return r.acc.personal, nil
 	}
@@ -418,7 +418,7 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		}
 	}
 	if op.Entity == "task" && op.Field == "assignee_id" {
-		if assignee := idValue(op.Value); assignee != "" {
+		if assignee := StringOf(op.Value); assignee != "" {
 			ok, err := r.canBeAssigned(scope, assignee)
 			if err != nil {
 				return "", "", err
@@ -560,13 +560,4 @@ func scopeUsers(ctx context.Context, q querier, scope string) ([]string, error) 
 // ScopeUsers lists the users who can see a scope (webhooks fan out per member).
 func (s *Service) ScopeUsers(ctx context.Context, scope string) ([]string, error) {
 	return scopeUsers(ctx, s.db, scope)
-}
-
-func idValue(raw json.RawMessage) string {
-	if len(raw) == 0 || string(raw) == "null" {
-		return ""
-	}
-	var v string
-	_ = json.Unmarshal(raw, &v)
-	return v
 }

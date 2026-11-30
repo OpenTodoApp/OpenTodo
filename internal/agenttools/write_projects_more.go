@@ -48,7 +48,7 @@ func (r *Registry) projectNote(ctx context.Context, c Caller, a args, p opsync.E
 	if !hasDesc && !hasAppend {
 		return nil, false, nil
 	}
-	id := rawStr(p, "id")
+	id := p.String("id")
 	if !opsync.CanWrite(role, "project", "description") {
 		return nil, false, forbidden([]map[string]any{{"id": id, "reason": "forbidden", "role": role}})
 	}
@@ -68,7 +68,7 @@ func (r *Registry) projectNote(ctx context.Context, c Caller, a args, p opsync.E
 		if err != nil {
 			return nil, false, err
 		}
-		cur := rawStr(p, "description")
+		cur := p.String("description")
 		if c.relayed() && e2ee.IsCiphertext(cur) {
 			res, err := c.Relay.Do(ctx, relay.Decrypt, []relay.Item{{Entity: "project", ID: id, Field: "description", Value: cur}}, relayCall(c, "update_project", true))
 			if err != nil {
@@ -101,7 +101,7 @@ func AppendBlock(note, text string) string {
 func (snap *snapshot) descendants(id string) []string {
 	children := map[string][]string{}
 	for pid, p := range snap.projects {
-		if parent := rawStr(p, "parent_id"); parent != "" {
+		if parent := p.String("parent_id"); parent != "" {
 			children[parent] = append(children[parent], pid)
 		}
 	}
@@ -166,7 +166,7 @@ func (r *Registry) planArchiveProjects(ctx context.Context, c Caller, a args, ov
 	for _, pid := range targets {
 		p := snap.projects[pid]
 		patch := map[string]json.RawMessage{"archived": raw(on)}
-		if boolean(p, "archived") == on {
+		if p.Bool("archived") == on {
 			out = append(out, map[string]any{"id": pid, "status": "unchanged", "archived": on})
 			continue
 		}

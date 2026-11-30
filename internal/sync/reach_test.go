@@ -42,7 +42,7 @@ func TestReachLimitsReadsAndWrites(t *testing.T) {
 		}
 		out := map[string]bool{}
 		for _, e := range list {
-			out[e.str("id")] = true
+			out[e.String("id")] = true
 		}
 		return out
 	}

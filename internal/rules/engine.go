@@ -135,13 +135,9 @@ type rule struct {
 	WorkspaceID string
 }
 
-func str(e opsync.Entity, f string) string {
-	var s string
-	_ = json.Unmarshal(e[f], &s)
-	return s
-}
-
-func boolOf(e opsync.Entity, f string) bool { return string(e[f]) == "true" }
+// isTrue reports whether field f is stored as exactly the JSON literal true;
+// unlike Entity.Bool, a padded " true" reads as false.
+func isTrue(e opsync.Entity, f string) bool { return string(e[f]) == "true" }
 
 // loadRules decodes a user's live rules; a rule this server cannot read (made
 // by a newer version) is left out.
@@ -254,9 +250,9 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 		w.offset = 0
 	}
 	if prefs, err := e.Sync.Get(ctx, uid, "user_prefs", "me"); err == nil && prefs != nil {
-		w.dayStart = str(prefs, "day_start")
-		w.keep = str(prefs, "complete_subtasks") == "keep"
-		switch str(prefs, "week_start") {
+		w.dayStart = prefs.String("day_start")
+		w.keep = prefs.String("complete_subtasks") == "keep"
+		switch prefs.String("week_start") {
 		case "sun":
 			w.weekStart = time.Sunday
 		case "sat":
@@ -273,33 +269,33 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 		return nil, err
 	}
 	for _, t := range tasks {
-		w.tasks[str(t, "id")] = t
+		w.tasks[t.String("id")] = t
 	}
 	projects, err := e.Sync.List(ctx, uid, "project", false)
 	if err != nil {
 		return nil, err
 	}
 	for _, p := range projects {
-		w.parent[str(p, "id")] = str(p, "parent_id")
-		w.projectRows[str(p, "id")] = p
+		w.parent[p.String("id")] = p.String("parent_id")
+		w.projectRows[p.String("id")] = p
 	}
 	labels, err := e.Sync.List(ctx, uid, "label", false)
 	if err != nil {
 		return nil, err
 	}
 	for _, l := range labels {
-		w.labels[str(l, "id")] = true
-		w.labelNames[strings.ToLower(strings.TrimSpace(str(l, "name")))] = true
-		w.labelName[str(l, "id")] = str(l, "name")
+		w.labels[l.String("id")] = true
+		w.labelNames[strings.ToLower(strings.TrimSpace(l.String("name")))] = true
+		w.labelName[l.String("id")] = l.String("name")
 	}
 	sections, err := e.Sync.List(ctx, uid, "section", false)
 	if err != nil {
 		return nil, err
 	}
 	for _, s := range sections {
-		w.sections[str(s, "id")] = str(s, "project_id")
+		w.sections[s.String("id")] = s.String("project_id")
 		if opsync.IsNull(s["deleted_at"]) {
-			w.sectionName[str(s, "id")] = str(s, "name")
+			w.sectionName[s.String("id")] = s.String("name")
 		}
 	}
 	shared, err := e.Sync.SharedProjects(ctx, uid)
@@ -376,9 +372,9 @@ func (w *world) open(id string) bool {
 
 // matchTask reads a task row for the matcher.
 func (w *world) matchTask(t opsync.Entity) ruleval.Task {
-	mt := ruleval.Task{ID: str(t, "id"), ProjectID: str(t, "project_id"), SectionID: str(t, "section_id"), Labels: listOf(t["labels"]),
-		Deadline: str(t, "deadline"), Start: str(t, "start"), Evening: boolOf(t, "evening"), BlockedBy: listOf(t["blocked_by"]),
-		AssigneeID: str(t, "assignee_id"), OriginKind: ruleval.OriginKindOf(t["origin"]), Habit: boolOf(t, "habit")}
+	mt := ruleval.Task{ID: t.String("id"), ProjectID: t.String("project_id"), SectionID: t.String("section_id"), Labels: listOf(t["labels"]),
+		Deadline: t.String("deadline"), Start: t.String("start"), Evening: isTrue(t, "evening"), BlockedBy: listOf(t["blocked_by"]),
+		AssigneeID: t.String("assignee_id"), OriginKind: ruleval.OriginKindOf(t["origin"]), Habit: isTrue(t, "habit")}
 	_ = json.Unmarshal(t["priority"], &mt.Priority)
 	if d := dueOf(t["due"]); d != nil {
 		mt.DueDate = d.Date

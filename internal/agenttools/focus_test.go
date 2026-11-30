@@ -51,7 +51,7 @@ func TestSetTodayFocus(t *testing.T) {
 	if got := focusOf(out); !reflect.DeepEqual(got, []string{"b", "a"}) || out["focus_date"] != "2026-10-12" {
 		t.Fatalf("set: %v", out)
 	}
-	if row := review(); rawStr(row, "focus") != "b,a" || rawStr(row, "focus_date") != "2026-10-12" {
+	if row := review(); row.String("focus") != "b,a" || row.String("focus_date") != "2026-10-12" {
 		t.Fatalf("review row = %v", row)
 	}
 	if got := summary(); !reflect.DeepEqual(got, []string{"b", "a"}) {
@@ -84,12 +84,12 @@ func TestSetTodayFocus(t *testing.T) {
 		t.Fatalf("a refused call changed the focus: %v", got)
 	}
 	// Three tasks leaves Bento's slots as they are.
-	if row := review(); rawStr(row, "focus_slots") != "" {
+	if row := review(); row.String("focus_slots") != "" {
 		t.Fatalf("three tasks wrote focus_slots: %v", row)
 	}
 	f.put("u1", "review", "me", map[string]any{"focus_slots": "L:a"})
 	f.mustCall(c, "set_today_focus", map[string]any{"ids": []string{"c", "d", "a"}})
-	if row := review(); rawStr(row, "focus_slots") != "L:a" {
+	if row := review(); row.String("focus_slots") != "L:a" {
 		t.Fatalf("three tasks changed focus_slots: %v", row)
 	}
 
@@ -107,7 +107,7 @@ func TestSetTodayFocus(t *testing.T) {
 	if got := summary(); len(got) != 0 {
 		t.Fatalf("clear: %v", got)
 	}
-	if row := review(); rawStr(row, "focus") != "" {
+	if row := review(); row.String("focus") != "" {
 		t.Fatalf("clear: review row = %v", row)
 	}
 
@@ -136,7 +136,7 @@ func TestSetTodayFocusBento(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := rawStr(row, "focus_slots"); got != "L:large,M:any,S:small" {
+	if got := row.String("focus_slots"); got != "L:large,M:any,S:small" {
 		t.Fatalf("focus_slots = %q", got)
 	}
 }
@@ -160,7 +160,7 @@ func TestSetTodayFocusGates(t *testing.T) {
 	if _, err := f.reg.Call(opsync.WithReach(context.Background(), []string{"ws"}), agent("u1"), "set_today_focus", raw); toolCode(err) != "token_restricted" {
 		t.Fatalf("workspace-limited token: %v", err)
 	}
-	if row, _ := f.sync.Get(context.Background(), "u1", "review", "me"); rawStr(row, "focus") != "" {
+	if row, _ := f.sync.Get(context.Background(), "u1", "review", "me"); row.String("focus") != "" {
 		t.Fatalf("a refused call wrote %v", row)
 	}
 }

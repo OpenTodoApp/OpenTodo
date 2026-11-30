@@ -210,16 +210,16 @@ func TestUndoRemovesCreatedFieldDefinitions(t *testing.T) {
 	}
 	var estimate string
 	for _, d := range defs {
-		if str(d, "name") == "Estimate" {
-			estimate = str(d, "id")
+		if d.String("name") == "Estimate" {
+			estimate = d.String("id")
 		}
 	}
 	for _, task := range h.list("task", false) {
 		v := opsync.FieldValues(task)[estimate]
 		var n float64
 		_ = json.Unmarshal(v, &n)
-		if (str(task, "title") == "First" && n != 3) || (str(task, "title") == "Second" && n != 5) {
-			t.Fatalf("task %s value %s", str(task, "title"), v)
+		if (task.String("title") == "First" && n != 3) || (task.String("title") == "Second" && n != 5) {
+			t.Fatalf("task %s value %s", task.String("title"), v)
 		}
 	}
 	h.svc.now = func() time.Time { return time.UnixMilli(3_000_000) }
@@ -227,7 +227,7 @@ func TestUndoRemovesCreatedFieldDefinitions(t *testing.T) {
 		t.Fatal(err)
 	}
 	left := h.list("field", false)
-	if len(left) != 1 || str(left[0], "id") != "kept" {
+	if len(left) != 1 || left[0].String("id") != "kept" {
 		t.Fatalf("definitions after undo = %v", left)
 	}
 }

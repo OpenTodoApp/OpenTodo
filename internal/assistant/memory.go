@@ -91,9 +91,9 @@ func (l *Loop) memoryRows(ctx context.Context, userID string) ([]memoryRow, map[
 	known := map[string]bool{}
 	var out []memoryRow
 	for _, e := range list {
-		id := rawString(e["id"])
+		id := opsync.StringOf(e["id"])
 		known[id] = true
-		text := rawString(e["text"])
+		text := opsync.StringOf(e["text"])
 		if e.Deleted() || e2ee.IsCiphertext(text) || strings.TrimSpace(text) == "" {
 			continue
 		}
@@ -141,7 +141,7 @@ func PlanRemember(live []string, draft agenttools.ChangeSet, raw json.RawMessage
 	have := append([]string{}, live...)
 	for _, c := range draft {
 		if c.Entity == "memory" && c.Create {
-			have = append(have, rawString(c.Patch["text"]))
+			have = append(have, opsync.StringOf(c.Patch["text"]))
 		}
 	}
 	for _, h := range have {

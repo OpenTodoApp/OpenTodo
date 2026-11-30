@@ -107,26 +107,26 @@ func (e *Engine) worldNotes(ctx context.Context, w *world) map[string]opsync.Ent
 		part = w.partition()
 	}
 	for _, n := range rows {
-		pid := str(n, "project_id")
+		pid := n.String("project_id")
 		switch {
 		case w.project != "" && pid != w.project:
 			continue
 		case part != nil && noteWorkspace(part, n) != w.workspace:
 			continue
 		}
-		w.notes[str(n, "id")] = n
+		w.notes[n.String("id")] = n
 	}
 	return w.notes
 }
 
 // noteWorkspace is a note's workspace: its project's, or its own.
 func noteWorkspace(p *opsync.Partition, n opsync.Entity) string {
-	if pid := str(n, "project_id"); pid != "" {
+	if pid := n.String("project_id"); pid != "" {
 		if _, ok := p.Projects[pid]; ok {
 			return p.Project(pid)
 		}
 	}
-	return p.Own(str(n, "workspace_id"))
+	return p.Own(n.String("workspace_id"))
 }
 
 // noteChanged is each note's logical date of its newest field change.
@@ -151,7 +151,7 @@ func (e *Engine) noteChanged(ctx context.Context, w *world) map[string]string {
 func (e *Engine) matchNote(ctx context.Context, w *world, c *ruleval.Condition, n opsync.Entity) bool {
 	mc := ruleval.Context{UserID: w.uid, Today: w.today, Parent: w.parent, Open: func(string) bool { return true },
 		Changed: func(id string) string { return e.noteChanged(ctx, w)[id] }}
-	return ruleval.Matches(c, ruleval.Task{ID: str(n, "id"), ProjectID: str(n, "project_id"), Labels: listOf(n["labels"])}, mc)
+	return ruleval.Matches(c, ruleval.Task{ID: n.String("id"), ProjectID: n.String("project_id"), Labels: listOf(n["labels"])}, mc)
 }
 
 // processNote runs one note event against a rule it triggers.
@@ -210,7 +210,7 @@ func notesVal(list []string) ruleval.Value {
 // writableNote refuses a note in a project where the run-as person only
 // views, naming the project, before anything is written (D7).
 func (st *runState) writableNote(n opsync.Entity) error {
-	pid := str(n, "project_id")
+	pid := n.String("project_id")
 	if pid == "" || !st.w.shared[pid] {
 		return nil
 	}
@@ -219,7 +219,7 @@ func (st *runState) writableNote(n opsync.Entity) error {
 		return err
 	}
 	if !canEdit(role) {
-		return failf("forbidden", "the note %s is in %s, where you can only view", str(n, "id"), e2ee.Display(str(st.projects[pid], "name")))
+		return failf("forbidden", "the note %s is in %s, where you can only view", n.String("id"), e2ee.Display(st.projects[pid].String("name")))
 	}
 	return nil
 }
@@ -292,7 +292,7 @@ func (st *runState) findNotes(s *ruleval.Step, in map[string]ruleval.Value) (rul
 		if hasWithin && (dates[id] == "" || dates[id] <= ruleval.AddDays(st.w.today, -int(within))) {
 			continue
 		}
-		if strings.TrimSpace(words) != "" && !notesearch.Match(str(n, "title"), str(n, "description"), terms).Matched {
+		if strings.TrimSpace(words) != "" && !notesearch.Match(n.String("title"), n.String("description"), terms).Matched {
 			continue
 		}
 		hits = append(hits, hit{id, st.w.noteMs[id]})
@@ -415,7 +415,7 @@ func (st *runState) changeNotes(s *ruleval.Step, in map[string]ruleval.Value, at
 				args["label_ids"] = labels
 			}
 		}
-		from := str(n, "project_id")
+		from := n.String("project_id")
 		if move && target != from {
 			if st.scopeOf(from) != st.scopeOf(target) {
 				nid, err := st.copyNote(n, target, args, at)
@@ -464,8 +464,8 @@ func (st *runState) copyNote(n opsync.Entity, target string, args map[string]any
 	if l, ok := args["label_ids"].([]string); ok {
 		labels = l
 	}
-	id := ids2("routine-note-copy", st.r.ID, st.runID, strconv.Itoa(at), str(n, "id"))
-	copyArgs := map[string]any{"title": str(n, "title"), "description": str(n, "description"), "id": id}
+	id := ids2("routine-note-copy", st.r.ID, st.runID, strconv.Itoa(at), n.String("id"))
+	copyArgs := map[string]any{"title": n.String("title"), "description": n.String("description"), "id": id}
 	if target != "" {
 		copyArgs["project_id"] = target
 	}
@@ -475,7 +475,7 @@ func (st *runState) copyNote(n opsync.Entity, target string, args map[string]any
 	if _, err := st.tool("create_note", copyArgs); err != nil {
 		return "", err
 	}
-	if _, err := st.tool("trash_note", map[string]any{"ids": []string{str(n, "id")}}); err != nil {
+	if _, err := st.tool("trash_note", map[string]any{"ids": []string{n.String("id")}}); err != nil {
 		return "", err
 	}
 	return id, nil
@@ -508,7 +508,7 @@ func (st *runState) sortNotes(list ruleval.Value, by string, desc bool) ruleval.
 	rows := make([]ruleval.SortTask, 0, len(list.IDs))
 	for _, id := range list.IDs {
 		n := st.note(id)
-		rows = append(rows, ruleval.SortTask{ID: id, Title: str(n, "title"), Created: int64(num(n, "created_at")), Changed: st.w.noteMs[id]})
+		rows = append(rows, ruleval.SortTask{ID: id, Title: n.String("title"), Created: int64(n.Number("created_at")), Changed: st.w.noteMs[id]})
 	}
 	out := []string{}
 	for _, r := range ruleval.SortTasks(rows, by, desc) {
@@ -548,10 +548,10 @@ func (st *runState) noteFromTemplate(s *ruleval.Step, in map[string]ruleval.Valu
 		title, body = b.Title.Pick(lang), b.Body.Pick(lang)
 	} else {
 		n, ok := st.liveNote(ref)
-		if !ok || !boolOf(n, "template") {
+		if !ok || !isTrue(n, "template") {
 			return none(), "", failf(ErrCodeTemplateMissing, "The template is in the Trash")
 		}
-		title, body, pid, labels = str(n, "title"), str(n, "description"), str(n, "project_id"), listOf(n["labels"])
+		title, body, pid, labels = n.String("title"), n.String("description"), n.String("project_id"), listOf(n["labels"])
 	}
 	if t, ok := st.textIn(s, in, "title"); ok && strings.TrimSpace(t) != "" {
 		title = t
@@ -572,8 +572,8 @@ func (st *runState) noteFromTemplate(s *ruleval.Step, in map[string]ruleval.Valu
 	}
 	prefs := st.prefs()
 	clock := st.e.now().Add(time.Duration(st.w.offset) * time.Minute).UTC().Format("15:04")
-	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(str(prefs, "date_format"), lang),
-		Hour12: templatelib.Hour12(str(prefs, "time_format"), lang), Lang: lang}
+	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(prefs.String("date_format"), lang),
+		Hour12: templatelib.Hour12(prefs.String("time_format"), lang), Lang: lang}
 	title, body = templatelib.Fill(title, body, c)
 	if labels == nil {
 		labels = []string{}
@@ -592,7 +592,7 @@ const ErrCodeDailyNotesOff = "daily_notes_off"
 // The creation is planned with the run, so a later failure writes nothing.
 func (st *runState) dailyNote(s *ruleval.Step, in map[string]ruleval.Value) (ruleval.Value, string, error) {
 	prefs := st.prefs()
-	if !boolOf(prefs, "daily_notes") {
+	if !isTrue(prefs, "daily_notes") {
 		return none(), "", failf(ErrCodeDailyNotesOff, "Daily notes are turned off")
 	}
 	day := st.w.today
@@ -610,7 +610,7 @@ func (st *runState) dailyNote(s *ruleval.Step, in map[string]ruleval.Value) (rul
 		}
 		return ruleval.Value{Type: ruleval.TNote, ID: id}, "", nil
 	}
-	pid := str(prefs, "daily_notes_project")
+	pid := prefs.String("daily_notes_project")
 	if pid != "" {
 		if st.w.elsewhere[pid] {
 			return none(), "", failf(ErrCodeOtherWorkspace, "The project for daily notes is in another workspace")
@@ -624,16 +624,16 @@ func (st *runState) dailyNote(s *ruleval.Step, in map[string]ruleval.Value) (rul
 	labels := []string{}
 	// "" the built-in Daily, "none" no template, else a template note; an unknown
 	// or trashed id reads as the built-in Daily.
-	if ref := str(prefs, "daily_notes_template"); ref != "none" {
-		if n, ok := st.liveNote(ref); ref != "" && ok && boolOf(n, "template") {
-			tplTitle, body, labels = str(n, "title"), str(n, "description"), listOf(n["labels"])
+	if ref := prefs.String("daily_notes_template"); ref != "none" {
+		if n, ok := st.liveNote(ref); ref != "" && ok && isTrue(n, "template") {
+			tplTitle, body, labels = n.String("title"), n.String("description"), listOf(n["labels"])
 		} else if b, found := templatelib.FindNote("daily"); found {
 			tplTitle, body = b.Title.Pick(lang), b.Body.Pick(lang)
 		}
 	}
 	clock := st.e.now().Add(time.Duration(st.w.offset) * time.Minute).UTC().Format("15:04")
-	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(str(prefs, "date_format"), lang),
-		Hour12: templatelib.Hour12(str(prefs, "time_format"), lang), Lang: lang}
+	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(prefs.String("date_format"), lang),
+		Hour12: templatelib.Hour12(prefs.String("time_format"), lang), Lang: lang}
 	_, body = templatelib.Fill(tplTitle, body, c)
 	// The title is the day itself, as every device writes it (web/src/lib/dailyNotes.ts dailyTitle).
 	title, _ := templatelib.Fill(DailyTitle, "", c)

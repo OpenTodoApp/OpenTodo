@@ -163,7 +163,7 @@ func FieldChain(projectID string, projects map[string]Entity) []string {
 	seen := map[string]bool{projectID: true}
 	cur := projects[projectID]
 	for cur != nil {
-		parent := cur.str("parent_id")
+		parent := cur.String("parent_id")
 		if parent == "" || seen[parent] {
 			break
 		}
@@ -243,14 +243,14 @@ func (f *FieldPlace) Owns(ws string) bool { return f != nil && ws != "" && f.Own
 
 // IsWorkspaceField reports whether a definition belongs to a workspace rather
 // than a project (workspace-fields D1): its project_id is empty.
-func IsWorkspaceField(d Entity) bool { return d.str("project_id") == "" }
+func IsWorkspaceField(d Entity) bool { return d.String("project_id") == "" }
 
 // FieldWorkspace is the workspace a workspace field belongs to: its own
 // workspace_id, null reading as the default. Unlike a label's, an id the
 // account does not know (a deleted workspace) is not read as the default, so
 // such a field applies nowhere.
 func FieldWorkspace(d Entity, place FieldPlacement) string {
-	if ws := d.str("workspace_id"); ws != "" {
+	if ws := d.String("workspace_id"); ws != "" {
 		return ws
 	}
 	return place.Default()
@@ -284,7 +284,7 @@ func ApplicableFields(projectID string, projects map[string]Entity, defs []Entit
 	byProject := map[string][]Entity{}
 	for _, d := range defs {
 		if !d.deleted() && !IsWorkspaceField(d) {
-			pid := d.str("project_id")
+			pid := d.String("project_id")
 			byProject[pid] = append(byProject[pid], d)
 		}
 	}
@@ -302,10 +302,10 @@ func ApplicableFields(projectID string, projects map[string]Entity, defs []Entit
 
 func sortFieldsByPosition(defs []Entity) {
 	sort.SliceStable(defs, func(i, j int) bool {
-		if a, b := defs[i].number("position"), defs[j].number("position"); a != b {
+		if a, b := defs[i].Number("position"), defs[j].Number("position"); a != b {
 			return a < b
 		}
-		return defs[i].str("id") < defs[j].str("id")
+		return defs[i].String("id") < defs[j].String("id")
 	})
 }
 
@@ -317,7 +317,7 @@ func FieldDescendants(projectID string, projects map[string]Entity) []string {
 		if p.deleted() {
 			continue
 		}
-		if parent := p.str("parent_id"); parent != "" {
+		if parent := p.String("parent_id"); parent != "" {
 			children[parent] = append(children[parent], id)
 		}
 	}
@@ -345,7 +345,7 @@ func ProjectsByID(projects []Entity) map[string]Entity {
 	out := make(map[string]Entity, len(projects))
 	for _, p := range projects {
 		if !p.deleted() {
-			out[p.str("id")] = p
+			out[p.String("id")] = p
 		}
 	}
 	return out

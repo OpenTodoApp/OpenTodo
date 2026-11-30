@@ -200,7 +200,7 @@ func TestNotesOnEncryptedAccount(t *testing.T) {
 	// Envelopes are stored as given; an append needs the id it was sealed for.
 	id := ids.New()
 	f.mustCall(c, "create_note", map[string]any{"id": id, "title": fakeSeal("note", id, "title", "Visa")})
-	if rawStr(f.getNote("u1", id), "title") != fakeSeal("note", id, "title", "Visa") {
+	if f.getNote("u1", id).String("title") != fakeSeal("note", id, "title", "Visa") {
 		t.Fatal("envelope not stored as given")
 	}
 	if _, err := f.call(c, "append_to_note", map[string]any{"note_id": "n1", "text": fakeSeal("note", "n1", "appends.x", "more")}); !isArgErr(err) {
@@ -249,7 +249,7 @@ func TestCreateNoteAuditedWithoutText(t *testing.T) {
 	out := f.mustCall(c, "create_note", map[string]any{"title": "Retro", "description": "# Went well\n\n- shipping", "label_ids": []string{"work"}})
 	id := out["results"].([]map[string]any)[0]["id"].(string)
 	n := f.getNote("u1", id)
-	if rawStr(n, "title") != "Retro" || rawStr(n, "description") != "# Went well\n\n- shipping" || string(n["labels"]) != `["l1"]` {
+	if n.String("title") != "Retro" || n.String("description") != "# Went well\n\n- shipping" || string(n["labels"]) != `["l1"]` {
 		t.Fatalf("note = %v", n)
 	}
 	var devices int
@@ -289,7 +289,7 @@ func TestUpdateNoteVersionCheck(t *testing.T) {
 	if _, err := f.call(c, "update_note", map[string]any{"id": "n1", "description": "second", "base_version": v}); toolCode(err) != "body_changed" {
 		t.Fatalf("stale: %v", err)
 	}
-	if rawStr(f.getNote("u1", "n1"), "description") != "phone edit" {
+	if f.getNote("u1", "n1").String("description") != "phone edit" {
 		t.Fatal("the phone's edit was replaced")
 	}
 	// Planned on the current version, then a device writes before Apply: the
@@ -305,7 +305,7 @@ func TestUpdateNoteVersionCheck(t *testing.T) {
 	}
 	v = asJSON(t, f.mustCall(c, "get_note", map[string]any{"id": "n1"}))["note"].(map[string]any)["body_version"].(string)
 	f.mustCall(c, "update_note", map[string]any{"id": "n1", "description": "second", "base_version": v, "title": "Retro 2"})
-	if n := f.getNote("u1", "n1"); rawStr(n, "description") != "second" || rawStr(n, "title") != "Retro 2" {
+	if n := f.getNote("u1", "n1"); n.String("description") != "second" || n.String("title") != "Retro 2" {
 		t.Fatalf("note = %v", n)
 	}
 	// Title and labels need no version.
@@ -347,7 +347,7 @@ func TestAppendToNoteWritesOnlyAnAppend(t *testing.T) {
 	if _, err := f.call(c, "append_to_note", map[string]any{"note_id": "n1", "task_id": "t1", "text": "x"}); !isArgErr(err) {
 		t.Fatalf("both targets: %v", err)
 	}
-	if rawStr(f.get("u1", "t1"), "description") != "number" {
+	if f.get("u1", "t1").String("description") != "number" {
 		t.Fatal("append replaced the task's description")
 	}
 }
@@ -400,7 +400,7 @@ func TestNoteToTaskOneBatch(t *testing.T) {
 		t.Fatalf("result = %v", out)
 	}
 	tk := f.get("u1", tid)
-	if rawStr(tk, "title") != "Fix boiler" || rawStr(tk, "description") != "Call **Mario**" || rawStr(tk, "project_id") != "p1" || string(tk["labels"]) != `["l1"]` || !isOpenEntity(tk) {
+	if tk.String("title") != "Fix boiler" || tk.String("description") != "Call **Mario**" || tk.String("project_id") != "p1" || string(tk["labels"]) != `["l1"]` || !isOpenEntity(tk) {
 		t.Fatalf("task = %v", tk)
 	}
 	if !deleted(f.getNote("u1", "n1")) {
@@ -429,7 +429,7 @@ func TestNotesThroughRelay(t *testing.T) {
 		t.Fatalf("get_note = %v", d)
 	}
 	f.mustCall(c, "append_to_note", map[string]any{"note_id": "n1", "text": "and the visa", "append_id": "a1"})
-	if v := rawStr(f.getNote("u1", "n1"), "appends.a1"); v != fakeSeal("note", "n1", "appends.a1", "and the visa") {
+	if v := f.getNote("u1", "n1").String("appends.a1"); v != fakeSeal("note", "n1", "appends.a1", "and the visa") {
 		t.Fatalf("append stored %q", v)
 	}
 	if l := noteList(t, f.mustCall(c, "list_notes", map[string]any{})); untrusted(l[0])["preview"] != "numbers\n\nand the visa" {
@@ -440,8 +440,8 @@ func TestNotesThroughRelay(t *testing.T) {
 	tid := out["results"].([]map[string]any)[0]["task_id"].(string)
 	tk := f.get("u1", tid)
 	for field, plain := range map[string]string{"title": "Passport", "description": "numbers", "appends.a1": "and the visa"} {
-		if rawStr(tk, field) != fakeSeal("task", tid, field, plain) {
-			t.Fatalf("task %s = %q", field, rawStr(tk, field))
+		if tk.String(field) != fakeSeal("task", tid, field, plain) {
+			t.Fatalf("task %s = %q", field, tk.String(field))
 		}
 	}
 	if len(fr.calls) != 2 || fr.calls[0] != relay.Decrypt || fr.calls[1] != relay.Encrypt {

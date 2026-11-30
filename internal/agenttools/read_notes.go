@@ -206,11 +206,11 @@ func (r *Registry) noteRowOf(kind, id, titleField string, e opsync.Entity, info 
 	row := noteRow{kind: kind, id: id, title: str(e, titleField), text: opsync.PlainText(str(e, "description"), apps),
 		plainT: plainOrEmpty(e, titleField), plainX: opsync.PlainText(plainOrEmpty(e, "description"), plainAppends(info.Appends)),
 		updated:   versionTS(info.Version),
-		encrypted: encApps || e2ee.IsCiphertext(rawStr(e, titleField)) || e2ee.IsCiphertext(rawStr(e, "description"))}
+		encrypted: encApps || e2ee.IsCiphertext(e.String(titleField)) || e2ee.IsCiphertext(e.String("description"))}
 	if row.updated == 0 {
-		row.updated = int64(num(e, "created_at"))
+		row.updated = int64(e.Number("created_at"))
 	}
-	if kind == "note" && rawStr(e, "title") == "" {
+	if kind == "note" && e.String("title") == "" {
 		row.title, row.plainT = UntitledNote, ""
 	}
 	return row
@@ -225,7 +225,7 @@ func (r *Registry) liveNotes(ctx context.Context, userID string, snap *snapshot)
 	}
 	out := list[:0]
 	for _, n := range list {
-		if pid := rawStr(n, "project_id"); pid != "" {
+		if pid := n.String("project_id"); pid != "" {
 			if _, ok := snap.projects[pid]; !ok {
 				continue
 			}
@@ -270,9 +270,9 @@ func (r *Registry) collectNotesIn(ctx context.Context, userID string, q noteQuer
 			return nil, err
 		}
 		for _, n := range notes {
-			id := rawStr(n, "id")
+			id := n.String("id")
 			row := r.noteRowOf("note", id, "title", n, bi[id])
-			row.projectID, row.labels = rawStr(n, "project_id"), labelList(n)
+			row.projectID, row.labels = n.String("project_id"), labelList(n)
 			if keep(row.projectID, row.labels) {
 				rows = append(rows, row)
 			}
@@ -284,12 +284,12 @@ func (r *Registry) collectNotesIn(ctx context.Context, userID string, q noteQuer
 			return nil, err
 		}
 		for _, t := range snap.tasks {
-			id := rawStr(t, "id")
-			if !snap.visible(t, true) || (rawStr(t, "description") == "" && len(bi[id].Appends) == 0) {
+			id := t.String("id")
+			if !snap.visible(t, true) || (t.String("description") == "" && len(bi[id].Appends) == 0) {
 				continue
 			}
 			row := r.noteRowOf("task", id, "title", t, bi[id])
-			row.projectID, row.labels, row.completed = rawStr(t, "project_id"), labelList(t), !isOpen(t)
+			row.projectID, row.labels, row.completed = t.String("project_id"), labelList(t), !isOpen(t)
 			if keep(row.projectID, row.labels) {
 				rows = append(rows, row)
 			}
@@ -301,12 +301,12 @@ func (r *Registry) collectNotesIn(ctx context.Context, userID string, q noteQuer
 			return nil, err
 		}
 		for _, p := range snap.projList {
-			id := rawStr(p, "id")
-			if rawStr(p, "description") == "" && len(bi[id].Appends) == 0 {
+			id := p.String("id")
+			if p.String("description") == "" && len(bi[id].Appends) == 0 {
 				continue
 			}
 			row := r.noteRowOf("project", id, "name", p, bi[id])
-			row.projectID, row.labels, row.archived = id, []string{}, boolean(p, "archived")
+			row.projectID, row.labels, row.archived = id, []string{}, p.Bool("archived")
 			if keep(row.projectID, nil) && labels == nil {
 				rows = append(rows, row)
 			}
@@ -485,7 +485,7 @@ func (r *Registry) noteDetail(ctx context.Context, userID, kind, id string) (map
 			return nil, err
 		}
 		for _, n := range notes {
-			if rawStr(n, "id") == id {
+			if n.String("id") == id {
 				e = n
 			}
 		}
@@ -516,12 +516,12 @@ func (r *Registry) noteDetail(ctx context.Context, userID, kind, id string) (map
 	for _, ap := range apps {
 		d.Untrusted.Appended = append(d.Untrusted.Appended, appendText{ID: ap.ID, Text: ap.Text})
 	}
-	pid := rawStr(e, "project_id")
+	pid := e.String("project_id")
 	switch kind {
 	case "task":
 		d.Completed = !isOpen(e)
 	case "project":
-		pid, d.LabelIDs, d.Archived = id, []string{}, boolean(e, "archived")
+		pid, d.LabelIDs, d.Archived = id, []string{}, e.Bool("archived")
 	}
 	if pid != "" {
 		d.ProjectID = &pid

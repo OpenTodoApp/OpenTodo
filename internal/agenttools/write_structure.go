@@ -312,7 +312,7 @@ func (snap *snapshot) projectParent(id string, v json.RawMessage) (json.RawMessa
 		if !ok {
 			break
 		}
-		cur = rawStr(next, "parent_id")
+		cur = next.String("parent_id")
 	}
 	return raw(parent), nil
 }
@@ -364,7 +364,7 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 	}
 	var current string
 	if prefs != nil {
-		current = rawStr(prefs, "favourites")
+		current = prefs.String("favourites")
 	}
 	// A change planned earlier in the same turn or run comes first, so pinning
 	// several items in one go keeps every one of them.
@@ -426,11 +426,11 @@ func (r *Registry) liveSections(ctx context.Context, uid, projectID string) ([]o
 	}
 	var out []opsync.Entity
 	for _, s := range all {
-		if rawStr(s, "project_id") == projectID && !deleted(s) {
+		if s.String("project_id") == projectID && !deleted(s) {
 			out = append(out, s)
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return num(out[i], "position") < num(out[j], "position") })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Number("position") < out[j].Number("position") })
 	return out, nil
 }
 
@@ -477,7 +477,7 @@ func (r *Registry) planCreateSections(ctx context.Context, c Caller, a args, ove
 	}
 	next := float64(stamp())
 	if n := len(existing); n > 0 {
-		next = num(existing[n-1], "position") + gap
+		next = existing[n-1].Number("position") + gap
 	}
 	now := stamp()
 	var cs ChangeSet
@@ -696,7 +696,7 @@ func (r *Registry) planReorderSections(ctx context.Context, c Caller, a args, ov
 		if listed[str(s, "id")] {
 			continue
 		}
-		if pos := num(s, "position"); first || pos < start {
+		if pos := s.Number("position"); first || pos < start {
 			start, first = pos, false
 		}
 	}

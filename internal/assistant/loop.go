@@ -617,14 +617,6 @@ func (l *Loop) finalise(ctx context.Context, userID string, draft agenttools.Cha
 	return out, nil
 }
 
-func rawString(v json.RawMessage) string {
-	var s string
-	if json.Unmarshal(v, &s) != nil {
-		return ""
-	}
-	return s
-}
-
 func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) error {
 	shared, err := l.Sync.SharedProjects(ctx, userID)
 	if err != nil {
@@ -641,13 +633,13 @@ func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) er
 		}
 		for _, p := range out {
 			if p.Entity == "task" && p.EntityID == taskID && p.Create {
-				taskProject[taskID] = rawString(p.Patch["project_id"])
+				taskProject[taskID] = opsync.StringOf(p.Patch["project_id"])
 				return taskProject[taskID]
 			}
 		}
 		pid := ""
 		if t, err := l.Sync.Get(ctx, userID, "task", taskID); err == nil {
-			pid = rawString(t["project_id"])
+			pid = opsync.StringOf(t["project_id"])
 		}
 		taskProject[taskID] = pid
 		return pid
@@ -656,9 +648,9 @@ func (l *Loop) markShared(ctx context.Context, userID string, out []Proposed) er
 		p := &out[i]
 		switch p.Entity {
 		case "task":
-			p.Shared = isShared(rawString(p.Patch["project_id"])) || isShared(rawString(p.Base["project_id"])) || (!p.Create && isShared(projectOf(p.EntityID)))
+			p.Shared = isShared(opsync.StringOf(p.Patch["project_id"])) || isShared(opsync.StringOf(p.Base["project_id"])) || (!p.Create && isShared(projectOf(p.EntityID)))
 		case "comment":
-			p.Shared = isShared(projectOf(rawString(p.Patch["task_id"])))
+			p.Shared = isShared(projectOf(opsync.StringOf(p.Patch["task_id"])))
 		case "project":
 			p.Shared = isShared(p.EntityID)
 		}

@@ -41,7 +41,7 @@ func splitOf(t Entity) (SplitFrom, bool) {
 
 // isPieceRow reports a live task that is not an occurrence record.
 func isPieceRow(t Entity) bool {
-	return !t.Deleted() && idValue(t["series_id"]) == ""
+	return !t.Deleted() && StringOf(t["series_id"]) == ""
 }
 
 // lineageOf lists the lineage the series id (stored row row) belongs to among
@@ -65,13 +65,13 @@ func lineageOf(id string, row Entity, tasks []Entity) []piece {
 	}
 	byID := map[string]Entity{}
 	for _, t := range tasks {
-		tid := idValue(t["id"])
+		tid := StringOf(t["id"])
 		if _, sp := splitOf(t); (named[tid] || sp) && isPieceRow(t) {
 			byID[tid] = t
 		}
 	}
 	byID[id] = row
-	if own && !slices.ContainsFunc(pieces, func(p Entity) bool { return idValue(p["id"]) == id }) {
+	if own && !slices.ContainsFunc(pieces, func(p Entity) bool { return StringOf(p["id"]) == id }) {
 		pieces = append(pieces, Entity{"id": JSONOf(id), "split_from": row["split_from"]})
 	}
 	// Up the chain to the first series that continues none (a cycle, which
@@ -95,7 +95,7 @@ func lineageOf(id string, row Entity, tasks []Entity) []piece {
 	out := []piece{{id: root, row: byID[root]}}
 	var later []piece
 	for _, p := range pieces {
-		pid := idValue(p["id"])
+		pid := StringOf(p["id"])
 		if pid == root || rootOf(pid) != root {
 			continue
 		}

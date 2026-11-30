@@ -56,9 +56,9 @@ func (r *resolver) noteTimeEntry(op Op) {
 	}
 	switch op.Field {
 	case "task_id":
-		b.task = idValue(op.Value)
+		b.task = StringOf(op.Value)
 	case "user_id":
-		b.user = idValue(op.Value)
+		b.user = StringOf(op.Value)
 	default:
 		if b.started == nil || Wins(op.TS, op.Device, b.started.TS, b.started.Device) {
 			o := op
@@ -72,7 +72,7 @@ func (r *resolver) noteTimeEntry(op Op) {
 // stored in scope. An entry without a known start accepts any instant.
 func (r *resolver) plannedEndOK(op Op, scope string) (bool, error) {
 	var end int64
-	if isNullValue(op.Value) || json.Unmarshal(op.Value, &end) != nil {
+	if IsNull(op.Value) || json.Unmarshal(op.Value, &end) != nil {
 		return true, nil
 	}
 	var started int64
@@ -148,7 +148,7 @@ func (r *resolver) placeTimeEntry(op Op) (scope, reason string, err error) {
 	if b == nil || b.task == "" || b.user != r.acc.userID {
 		return "", ReasonForbidden, nil
 	}
-	if (op.Field == "user_id" && idValue(op.Value) != b.user) || (op.Field == "task_id" && idValue(op.Value) != b.task) {
+	if (op.Field == "user_id" && StringOf(op.Value) != b.user) || (op.Field == "task_id" && StringOf(op.Value) != b.task) {
 		return "", ReasonForbidden, nil
 	}
 	scope, found, err := r.existingTaskScope(b.task)

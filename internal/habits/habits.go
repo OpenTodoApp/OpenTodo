@@ -78,7 +78,7 @@ const markOpen = "open"
 // IsHabit reports a live habit series: the habit flag on a task that is not an
 // occurrence record.
 func IsHabit(t opsync.Entity) bool {
-	return string(t["habit"]) == "true" && !t.Deleted() && str(t, "series_id") == ""
+	return string(t["habit"]) == "true" && !t.Deleted() && t.String("series_id") == ""
 }
 
 // IsOpen reports an open, live habit series (graduated ones included).
@@ -92,7 +92,7 @@ func IsGraduated(t opsync.Entity) bool { return !opsync.IsNull(t["habit_graduate
 // Rule is the calendar rule of a task, ok false for none, an invalid one or a
 // completion-relative one.
 func Rule(t opsync.Entity) (recurrence.Rule, bool) {
-	text := str(t, "recurrence")
+	text := t.String("recurrence")
 	if text == "" {
 		return recurrence.Rule{}, false
 	}
@@ -490,5 +490,3 @@ func PreviousScheduled(r recurrence.Rule, due, before string, records map[string
 	}
 	return ""
 }
-
-func str(t opsync.Entity, f string) string { return opsync.StringOf(t[f]) }

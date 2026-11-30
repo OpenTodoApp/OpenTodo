@@ -456,7 +456,7 @@ func (a *Apple) Due(ctx context.Context, d *AppleDevice) ([]DueItem, error) {
 		if t == nil || t.Deleted() || !opsync.IsNull(t["completed_at"]) {
 			continue
 		}
-		if title := jsonString(t["title"]); titles && !e2ee.IsCiphertext(title) {
+		if title := opsync.StringOf(t["title"]); titles && !e2ee.IsCiphertext(title) {
 			it.Title = PlainTitle(title)
 		}
 		out = append(out, it)

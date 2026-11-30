@@ -37,16 +37,16 @@ func TestICSNextcloudSubtasks(t *testing.T) {
 	}
 	cake := tasks["Bake a cake"]
 	for _, title := range []string{"Buy flour", "Buy eggs"} {
-		if str(tasks[title], "parent_id") != str(cake, "id") {
-			t.Errorf("%s: parent %q, want the cake %q", title, str(tasks[title], "parent_id"), str(cake, "id"))
+		if tasks[title].String("parent_id") != cake.String("id") {
+			t.Errorf("%s: parent %q, want the cake %q", title, tasks[title].String("parent_id"), cake.String("id"))
 		}
 	}
-	if str(tasks["Grandchild step"], "parent_id") != str(tasks["Buy eggs"], "id") {
+	if tasks["Grandchild step"].String("parent_id") != tasks["Buy eggs"].String("id") {
 		t.Errorf("grandchild not under Buy eggs")
 	}
 	for title, task := range tasks {
-		if str(task, "project_id") != str(groceries, "id") {
-			t.Errorf("%s: project %q", title, str(task, "project_id"))
+		if task.String("project_id") != groceries.String("id") {
+			t.Errorf("%s: project %q", title, task.String("project_id"))
 		}
 	}
 	if string(tasks["Return the bottles"]["completed_at"]) != "1793527200000" {
@@ -101,8 +101,8 @@ func TestICSMalformedComponentSkipped(t *testing.T) {
 	if len(tasks) != 2 || tasks["Read a book"] == nil || tasks["Call the plumber"] == nil {
 		t.Fatalf("tasks %v", tasks)
 	}
-	if str(tasks["Read a book"], "start") != "2026-12-01" {
-		t.Errorf("DTSTART alone: start %q", str(tasks["Read a book"], "start"))
+	if tasks["Read a book"].String("start") != "2026-12-01" {
+		t.Errorf("DTSTART alone: start %q", tasks["Read a book"].String("start"))
 	}
 	if job.Totals.Error != 4 {
 		t.Errorf("errors %d, want 4", job.Totals.Error)
