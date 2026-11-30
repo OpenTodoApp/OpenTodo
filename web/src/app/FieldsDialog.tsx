@@ -15,7 +15,7 @@ import { deleteFieldUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
 import { useApplicableFields, useFieldDefs, useFieldPlacement } from './useFields'
 import type { FieldDef, FieldType, Project, Task, Workspace } from '../lib/types'
-import { Button, ConfirmDialog, Field, Icon, IconButton, Input, Select, Textarea, Dialog } from '../ui'
+import { Button, ConfirmDialog, Field, IconButton, Input, Select, Textarea, Dialog } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -215,10 +215,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
     <li data-drag-id="field-definition" data-field-def={def.id} className={`space-y-2 px-3 py-2 ${ghost}`}
       draggable={!renaming && !editingOptions} onDragStart={onDragStart} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
       <div className="flex items-center gap-2">
-        <button type="button" data-field-handle aria-label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} onKeyDown={onHandleKey}
-          className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon shrink-0 cursor-grab">
-          <Icon name="grip-vertical" />
-        </button>
+        <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} size="sm" tooltip={false} className="shrink-0 cursor-grab" data-field-handle onKeyDown={onHandleKey} />
         {renaming ? (
           <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void saveName() }}>
             <Input ref={nameRef} autoFocus value={name} aria-label={t('Rename {name}', { name: def.name })} aria-invalid={!!error || undefined} className="py-1.5"

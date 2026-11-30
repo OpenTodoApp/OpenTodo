@@ -13,7 +13,8 @@
 // runner (lib/rules/deviceRun, loaded on the first request) plans on this
 // device's decrypted copy and commits ciphertext.
 import { api } from './api'
-import { b64url, decryptValue, fromB64url, utf8 } from './crypto'
+import { b64url, fromB64url } from './base64'
+import { decryptValue, utf8 } from './crypto'
 import { sealText } from './e2eeEnvelope'
 import { hlcNow } from './hlc'
 import { getMeta, setMeta } from './db'

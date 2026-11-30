@@ -38,12 +38,6 @@ type batchAttachment struct {
 	size                                   float64
 }
 
-type attachmentState struct {
-	found        bool
-	scope        string
-	task, author string
-}
-
 // noteAttachment collects the creation fields of attachments in a batch.
 func (r *resolver) noteAttachment(op Op) {
 	if op.Entity != "attachment" {
@@ -74,21 +68,6 @@ func (r *resolver) noteAttachment(op Op) {
 	}
 }
 
-// attachment looks an attachment up in every scope (once per batch,
-// entity-id-ownership).
-func (r *resolver) attachment(id string) (*attachmentState, error) {
-	if st, ok := r.attachments[id]; ok {
-		return st, nil
-	}
-	st := &attachmentState{}
-	var err error
-	if st.found, st.scope, st.task, st.author, err = r.pairHome("attachment", id, "task_id", "author_id"); err != nil {
-		return nil, err
-	}
-	r.attachments[id] = st
-	return st, nil
-}
-
 // resolveAttachment places an attachment op in its task's scope and applies the
 // rules above.
 func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
@@ -98,11 +77,11 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 		if b := r.batchAttachment[op.EntityID]; b == nil || b.file == "" {
 			return "", ReasonForbidden, nil
 		}
-		if st, err := r.attachment(op.EntityID); err != nil || st.found {
+		if st, err := r.childHome(r.attachments, "attachment", "author_id", op.EntityID); err != nil || st.found {
 			return "", ReasonForbidden, err
 		}
 	}
-	st, err := r.attachment(op.EntityID)
+	st, err := r.childHome(r.attachments, "attachment", "author_id", op.EntityID)
 	if err != nil {
 		return "", "", err
 	}
@@ -178,28 +157,9 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 		}
 		return scope, "", nil
 	}
-	scope, found, err := r.existingTaskScope(b.task)
-	if err != nil {
-		return "", "", err
-	}
-	if !found {
-		if !r.batchTasks[b.task] {
-			var one int
-			err := r.tx.QueryRowContext(r.ctx, `SELECT 1 FROM purges WHERE entity = 'task' AND entity_id = ? LIMIT 1`, b.task).Scan(&one)
-			if err == nil {
-				return "", reasonDiscard, nil
-			}
-			if !errors.Is(err, sql.ErrNoRows) {
-				return "", "", err
-			}
-			return "", ReasonForbidden, nil
-		}
-		if scope, err = r.scopeOfChild("task", b.task); err != nil {
-			return "", "", err
-		}
-	}
-	if scope == "" || !r.acc.canSee(scope) {
-		return "", ReasonForbidden, nil
+	scope, reason, err = r.newChildScope(b.task)
+	if err != nil || reason != "" {
+		return "", reason, err
 	}
 	if b.comment != "" {
 		// A comment attachment belongs to a comment of the same task by the same author.
@@ -207,7 +167,7 @@ func (r *resolver) resolveAttachment(op Op) (scope, reason string, err error) {
 		if nb := r.batchComment[b.comment]; nb != nil {
 			task, author = nb.task, nb.author
 		} else {
-			cs, err := r.comment(b.comment)
+			cs, err := r.childHome(r.comments, "comment", "author_id", b.comment)
 			if err != nil {
 				return "", "", err
 			}
@@ -235,7 +195,7 @@ func (r *resolver) storedAttachmentNote(scope, id string) string {
 // file of its own (not itself a copy) with the same digest, and, for a copy
 // that says it is uploaded, the file is stored.
 func (r *resolver) checkSharedFile(b *batchAttachment) (string, error) {
-	src, err := r.attachment(b.file)
+	src, err := r.childHome(r.attachments, "attachment", "author_id", b.file)
 	if err != nil {
 		return "", err
 	}

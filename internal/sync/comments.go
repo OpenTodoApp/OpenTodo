@@ -64,13 +64,6 @@ type batchComment struct {
 	limited      int    // rate limit decision: 0 not yet taken, 1 allowed, 2 refused
 }
 
-// commentState is what the resolver learned about one comment id.
-type commentState struct {
-	found        bool   // stored before this batch
-	scope        string // the stored comment's scope ("" when invisible to the author)
-	task, author string
-}
-
 // noteComment collects the winning task_id and author_id of comments in a batch,
 // so a new comment's ops can be placed and checked whatever their order.
 func (r *resolver) noteComment(op Op) {
@@ -101,7 +94,7 @@ func (r *resolver) guestFieldsOK(op Op) (bool, error) {
 	if ReservedDevice(op.Device) {
 		return true, nil
 	}
-	st, err := r.comment(op.EntityID)
+	st, err := r.childHome(r.comments, "comment", "author_id", op.EntityID)
 	if err != nil || st.found {
 		if err != nil {
 			return false, err
@@ -135,20 +128,6 @@ func (r *resolver) guestFieldsOK(op Op) (bool, error) {
 	return err == nil, err
 }
 
-// comment looks a comment up in every scope (once per batch, entity-id-ownership).
-func (r *resolver) comment(id string) (*commentState, error) {
-	if st, ok := r.comments[id]; ok {
-		return st, nil
-	}
-	st := &commentState{}
-	var err error
-	if st.found, st.scope, st.task, st.author, err = r.pairHome("comment", id, "task_id", "author_id"); err != nil {
-		return nil, err
-	}
-	r.comments[id] = st
-	return st, nil
-}
-
 // resolveComment places a comment op in its task's scope and applies the
 // authorship rules of design D2.
 func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
@@ -157,7 +136,7 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 			return "", ReasonForbidden, err
 		}
 	}
-	st, err := r.comment(op.EntityID)
+	st, err := r.childHome(r.comments, "comment", "author_id", op.EntityID)
 	if err != nil {
 		return "", "", err
 	}
@@ -196,30 +175,9 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 	if account, ok := ReactionAccount(op.Field); ok && account != r.acc.userID {
 		return "", ReasonForbidden, nil
 	}
-	scope, found, err := r.existingTaskScope(b.task)
-	if err != nil {
-		return "", "", err
-	}
-	if !found {
-		if !r.batchTasks[b.task] {
-			// A task that was purged takes its late comments with it; one that
-			// never existed cannot be commented on.
-			var one int
-			err := r.tx.QueryRowContext(r.ctx, `SELECT 1 FROM purges WHERE entity = 'task' AND entity_id = ? LIMIT 1`, b.task).Scan(&one)
-			if err == nil {
-				return "", reasonDiscard, nil
-			}
-			if !errors.Is(err, sql.ErrNoRows) {
-				return "", "", err
-			}
-			return "", ReasonForbidden, nil
-		}
-		if scope, err = r.scopeOfChild("task", b.task); err != nil {
-			return "", "", err
-		}
-	}
-	if scope == "" || !r.acc.canSee(scope) {
-		return "", ReasonForbidden, nil
+	scope, reason, err = r.newChildScope(b.task)
+	if err != nil || reason != "" {
+		return "", reason, err
 	}
 	// One creation per comment counts against the limit, decided at its first op;
 	// a refused creation refuses every op of the comment.

@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest'
 import {
   ACCEPTED_ITERATIONS, ITERATION_LIMITS, KeyRecordParamsError,
   decryptFile, encryptFile,
-  b64url, createKeyRecord, decryptValue, DecryptError, derivePassphraseKey, deriveRecoveryKey, encryptValue, formatRecoveryKey, fromB64url,
+  createKeyRecord, decryptValue, DecryptError, derivePassphraseKey, deriveRecoveryKey, encryptValue, formatRecoveryKey,
   isCiphertext, isEnvelope, parseRecoveryKey, RecoveryKeyFormatError, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase,
   unlockWithRecoveryKey, unwrapAccountKey, wrapAccountKey, WrongSecretError, MAX_PLAINTEXT_BYTES, PBKDF2_ITERATIONS, PREFIX_V1,
 } from './crypto'
+import { b64url, fromB64url } from './base64'
 import vectors from './e2ee.vectors.json'
 
 const hex = (s: string) => new Uint8Array(s.match(/../g)!.map((h) => parseInt(h, 16)))

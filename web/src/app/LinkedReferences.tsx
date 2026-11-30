@@ -10,7 +10,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
 import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference } from '../lib/noteLinks'
-import { Icon } from '../ui'
+import { Button, Icon } from '../ui'
 import { CONNECTIONS_ICON, LINK_ICON } from './LinkOption'
 import { openNote } from './notes/openNote'
 import { openConnections } from './signals'
@@ -105,10 +105,10 @@ export function ReferencesSection({ target, refs, folded, project, onGraph }: { 
           : <h2 className="linked-refs__head">{heading}</h2>}
         {/* The item's Connections (notes-graph D3), inside the content's own heading. */}
         {onGraph && (
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target ms-auto px-1.5 text-muted" aria-label={t('Show connections')}
+          <Button variant="ghost" size="sm" className="touch-target ms-auto px-1.5 text-muted" aria-label={t('Show connections')}
             onClick={onGraph} data-connections-open>
             <Icon name={CONNECTIONS_ICON} size="sm" />
-          </button>
+          </Button>
         )}
       </div>
       {open && <ul id={listId} className="space-y-0.5">{refs.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={project(r)} />)}</ul>}

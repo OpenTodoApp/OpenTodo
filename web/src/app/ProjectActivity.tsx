@@ -1,4 +1,4 @@
-import { Tooltip } from '../ui'
+import { Button, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, fetchActivity, guestActorLabel, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
@@ -129,9 +129,9 @@ function ActivityList({ project }: { project: Project }) {
         })}
       </ol>
       {more && online && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" disabled={state === 'loading'} onClick={() => void loadOlder()}>
+        <Button variant="ghost" size="sm" className="text-meta" disabled={state === 'loading'} onClick={() => void loadOlder()}>
           {state === 'loading' ? t('Fetching older activity…') : t('Load older activity')}
-        </button>
+        </Button>
       )}
       {state === 'error' && <p className="text-meta text-danger">{t('Older activity could not be loaded.')}</p>}
     </div>

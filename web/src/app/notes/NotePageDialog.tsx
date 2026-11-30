@@ -8,9 +8,8 @@ import { formatInstant } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { notePageEncrypted, publishNotePage, revokeNotePage } from '../../lib/notePages'
 import type { Note, NotePageCreated, NotePageStatus } from '../../lib/types'
-import { Button, Dialog, DialogFooter, Field, Input, Notice, Select } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Notice, Select, useCopy } from '../../ui'
 import { act } from '../actionError'
-import { copyText } from '../../lib/clipboard'
 import { labelFromTitle } from '../../lib/taskPages'
 
 export default function NotePageDialog({ note, status, onClose }: { note: Note; status: NotePageStatus | null; onClose: () => void }) {
@@ -18,7 +17,8 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
   const [label, setLabel] = useState(status?.label ?? '')
   const [days, setDays] = useState('0')
   const [created, setCreated] = useState<NotePageCreated | null>(null)
-  const [copied, setCopied] = useState(false)
+  // Only whether the copy worked: the link, which can carry the key after #, stays in `created`.
+  const { copy, copied } = useCopy()
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
           {created.encrypted && <Notice>{t('This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.')}</Notice>}
           <DialogFooter>
             {copied && <span role="status" className="self-center text-meta text-muted">{t('Link copied')}</span>}
-            <Button icon="copy" onClick={() => void copyText(created.link).then(() => setCopied(true), () => {})} data-page-copy>{t('Copy link')}</Button>
+            <Button icon="copy" onClick={() => void copy(created.link)} data-page-copy>{t('Copy link')}</Button>
             <Button variant="primary" onClick={onClose} data-page-close>{t('Close')}</Button>
           </DialogFooter>
         </div>
