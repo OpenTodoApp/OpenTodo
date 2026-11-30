@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/settings"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -61,22 +62,11 @@ func idempotencyKey(w http.ResponseWriter, r *http.Request) (key string, ok, han
 	return key, true, false
 }
 
-// loadIdempotencySalt reads, or creates once, the instance's random salt. The
-// insert never overwrites, so concurrent first starts agree on one value.
+// loadIdempotencySalt reads, or creates once, the instance's random salt.
 func (s *Server) loadIdempotencySalt(ctx context.Context) error {
-	db := s.sync.DB()
-	fresh, _ := json.Marshal(ids.Secret(32))
-	if _, err := db.ExecContext(ctx, `INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?) ON CONFLICT(key) DO NOTHING`,
-		idempotencySaltKey, string(fresh), s.now().UnixMilli()); err != nil {
-		return fmt.Errorf("store idempotency salt: %w", err)
-	}
-	var raw string
-	if err := db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, idempotencySaltKey).Scan(&raw); err != nil {
-		return fmt.Errorf("read idempotency salt: %w", err)
-	}
-	var salt string
-	if json.Unmarshal([]byte(raw), &salt) != nil || salt == "" {
-		return fmt.Errorf("read idempotency salt: malformed value")
+	salt, err := settings.EnsureSecret(ctx, s.sync.DB(), idempotencySaltKey, 32, s.now())
+	if err != nil {
+		return fmt.Errorf("idempotency salt: %w", err)
 	}
 	s.idemSalt = salt
 	return nil

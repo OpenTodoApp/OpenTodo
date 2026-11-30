@@ -45,3 +45,17 @@ func ScanString(row Scanner) (string, error) {
 	err := row.Scan(&s)
 	return s, err
 }
+
+// StringSet runs a one-column text query, such as a list of ids, and returns
+// its values as a set: empty, not nil, for no rows, and nil on any error.
+func StringSet(ctx context.Context, q Querier, query string, args ...any) (map[string]bool, error) {
+	list, err := AppendRows(ctx, q, nil, ScanString, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	set := make(map[string]bool, len(list))
+	for _, s := range list {
+		set[s] = true
+	}
+	return set, nil
+}

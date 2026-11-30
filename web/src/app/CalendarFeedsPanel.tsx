@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, ConfirmDialog, Field, HUES, hueFor, Icon, Input, ListRow, MenuItem, Notice, Select, SettingRow, SettingsSection, Switch, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Button, ConfirmDialog, Field, HUES, hueFor, Icon, Input, ListRow, MenuItem, Notice, Select, SettingRow, SettingsSection, Switch, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue } from '../ui'
 import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { refreshAfterChange } from '../lib/calendarFeeds'
 import { ago } from '../lib/dates'
@@ -160,10 +160,10 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
               </Select>
             </Field>
             {p.error && <Notice tone="danger">{p.error}</Notice>}
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={() => p.onDraftChange(null)}>{t('Cancel')}</Button>
               <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected}>{p.draft.id ? t('Save') : t('Add calendar')}</Button>
-            </div>
+            </DialogFooter>
           </form>
         </Dialog>
       )}

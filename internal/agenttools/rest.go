@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 )
@@ -106,10 +107,8 @@ func (r *Registry) planWrite(ctx context.Context, c Caller, name string, rawArgs
 		return Plan{}, err
 	}
 	if c.Encrypted {
-		for _, f := range d.ContentFields {
-			if a.plainContent(f) {
-				return Plan{}, encryptionErr()
-			}
+		if slices.ContainsFunc(d.ContentFields, a.plainContent) {
+			return Plan{}, encryptionErr()
 		}
 	}
 	return t.plan(r, ctx, c, a, overlay)

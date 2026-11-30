@@ -169,7 +169,7 @@ func TestEncryptionUnlockFailures(t *testing.T) {
 	h.encrypted(1, seqBytes(0x40, 32))
 	wrong := filepath.Join(t.TempDir(), "wrong")
 	_ = os.WriteFile(wrong, []byte("not the passphrase at all"), 0o600)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		if code, _, errb := h.run("encryption", "unlock", "--passphrase-file", wrong); code != ExitAuth || !strings.Contains(errb, "not correct") {
 			t.Fatalf("attempt %d: %d %s", i, code, errb)
 		}
@@ -230,7 +230,7 @@ func (h *harness) bridge(args []string, messages ...map[string]any) (int, []map[
 	code, out, errb := h.run(append([]string{"mcp"}, args...)...)
 	h.stdin = ""
 	var lines []map[string]any
-	for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+	for l := range strings.SplitSeq(strings.TrimSpace(out), "\n") {
 		if l == "" {
 			continue
 		}

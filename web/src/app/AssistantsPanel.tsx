@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from 'react'
+import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { Skeleton, StatusIndicator, toneForHue } from '../ui'
 import { Button } from '../ui'
 import { Notice, RadioGroup } from '../ui'
@@ -218,19 +218,25 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
 
   // Offline: what this device kept from the last load.
   const cached = useLoaded(async () => ({ status: await loadCachedStatus(), access: await loadCachedAccess() }), [], { initial: { status: null, access: null } }).data
-  // A read the server refuses shows its text; one that cannot reach it marks the panel offline.
-  const report = useCallback((err: unknown): never => {
-    if (!isNetworkError(err)) setError(describeAssistantsError(err))
+  // A read the server refuses shows its text, the status's over the access's; one that cannot reach
+  // it marks the panel offline. A superseded read writes nothing.
+  const statusRefused = useRef(false)
+  const report = useCallback((signal: AbortSignal, isStatus: boolean) => (err: unknown): never => {
+    if (!signal.aborted && !isNetworkError(err)) {
+      if (isStatus) statusRefused.current = true
+      if (isStatus || !statusRefused.current) setError(describeAssistantsError(err))
+    }
     throw err
   }, [setError])
-  const statusRead = useLoaded<McpStatus | null>(async () => {
-    const s = await api.getMcpSettings().catch(report)
-    void cacheStatus(s)
+  const statusRead = useLoaded<McpStatus | null>(async (signal) => {
+    statusRefused.current = false
+    const s = await api.getMcpSettings().catch(report(signal, true))
+    if (!signal.aborted) void cacheStatus(s)
     return s
   }, [report], { initial: null, when: online })
-  const accessRead = useLoaded<AgentAccess | null>(async () => {
-    const a = await api.getAgentAccess().catch(report)
-    void cacheAccess(a)
+  const accessRead = useLoaded<AgentAccess | null>(async (signal) => {
+    const a = await api.getAgentAccess().catch(report(signal, false))
+    if (!signal.aborted) void cacheAccess(a)
     return a
   }, [report], { initial: null, when: online })
   const status = statusRead.data ?? cached.status
@@ -263,10 +269,7 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         const s = await api.setMcpWrites(enabled)
         statusRead.setData(s)
         void cacheStatus(s)
-        accessRead.setData((a) => {
-          const cur = a ?? cached.access
-          return cur ? { ...cur, owner_allows_writes: !!s.writes_enabled } : null
-        })
+        accessRead.setData((a) => a && { ...a, owner_allows_writes: !!s.writes_enabled })
       })}
       onToggleAccess={(allow) => void run(async () => {
         const a = await api.setAgentAccess(allow)

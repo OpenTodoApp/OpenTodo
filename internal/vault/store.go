@@ -2,6 +2,7 @@ package vault
 
 import (
 	"encoding/json"
+	"maps"
 	"sort"
 	"strings"
 
@@ -106,9 +107,7 @@ func (s Store) Clone() Store {
 		m := make(map[string]Row, len(byID))
 		for id, row := range byID {
 			r := make(Row, len(row))
-			for k, v := range row {
-				r[k] = v
-			}
+			maps.Copy(r, row)
 			m[id] = r
 		}
 		out[e] = m

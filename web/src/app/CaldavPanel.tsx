@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Button, IconButton, Dialog, Menu, RadioGroup, StatusIndicator, toneForHue, useCopy } from '../ui'
+import { Button, IconButton, Dialog, DialogFooter, Menu, RadioGroup, StatusIndicator, toneForHue, useCopy } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
@@ -78,10 +78,10 @@ function ListsDialog({ password, busy, error, onSave, onClose }: { password: App
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSave(scope) }}>
         <SyncScopeField label={t('Lists')} value={scope} onChange={setScope} />
         {error && <Notice tone="danger">{error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={busy}>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -182,10 +182,10 @@ export function CaldavView(p: CaldavViewProps) {
                 ]} />
               <SyncScopeField label={t('Lists')} value={p.newScope ?? allScope()} onChange={(s) => p.onScopeChange?.(s)} />
               {p.error && <Notice tone="danger">{p.error}</Notice>}
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={p.onCloseNew}>{t('Cancel')}</Button>
                 <Button variant="primary" type="submit" busy={p.busy}>{t('Create app password')}</Button>
-              </div>
+              </DialogFooter>
             </form>
           )}
         </Dialog>

@@ -8,7 +8,7 @@ import { formatInstant } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { notePageEncrypted, publishNotePage, revokeNotePage } from '../../lib/notePages'
 import type { Note, NotePageCreated, NotePageStatus } from '../../lib/types'
-import { Button, Dialog, Field, Input, Notice, Select } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Notice, Select } from '../../ui'
 import { act } from '../actionError'
 import { copyText } from '../../lib/clipboard'
 import { labelFromTitle } from '../../lib/taskPages'
@@ -48,11 +48,11 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
             <Input readOnly value={created.link} onFocus={(e) => e.currentTarget.select()} data-page-link />
           </Field>
           {created.encrypted && <Notice>{t('This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.')}</Notice>}
-          <div className="flex flex-wrap justify-end gap-2">
+          <DialogFooter>
             {copied && <span role="status" className="self-center text-meta text-muted">{t('Link copied')}</span>}
             <Button icon="copy" onClick={() => void copyText(created.link).then(() => setCopied(true), () => {})} data-page-copy>{t('Copy link')}</Button>
             <Button variant="primary" onClick={onClose} data-page-close>{t('Close')}</Button>
-          </div>
+          </DialogFooter>
         </div>
       </Dialog>
     )
@@ -80,10 +80,10 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
         </Field>
         <Notice>{t('Anyone with the link can read the note, without an account. It is read-only.')}</Notice>
         {error && <Notice tone="danger">{error}</Notice>}
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           {status && <Button variant="danger" onClick={revoke} data-page-revoke>{t('Revoke')}</Button>}
           <Button variant="primary" icon="globe" onClick={() => void publish()} disabled={encrypted === null} data-page-publish>{status ? t('Copy a new link') : t('Publish')}</Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )

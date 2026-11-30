@@ -10,7 +10,7 @@ import { errorMessage, t } from '../../lib/i18n'
 import { useOnline } from '../../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../../lib/settingsCopy'
 import type { Profile, User } from '../../lib/types'
-import { Button, Dialog, Field, Input, Notice, SettingRow, SettingsSection } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Notice, SettingRow, SettingsSection } from '../../ui'
 import { PersonAvatar } from '../PersonAvatar'
 import { ACCOUNT_CHANGED_EVENT } from '../accountChanged'
 import { PictureDialog } from './PictureDialog'
@@ -72,10 +72,10 @@ export function ProfileFieldDialog({ title, label, initial, type, note, onSubmit
           <Input type={type} value={value} autoFocus maxLength={type === 'email' ? 320 : 80} autoComplete={type === 'email' ? 'email' : 'name'}
             onChange={(e) => setValue(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" disabled={!value.trim() || value.trim() === initial} data-profile-save>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

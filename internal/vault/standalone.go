@@ -3,6 +3,7 @@ package vault
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"net/url"
 	"os"
 	"path"
@@ -430,12 +431,8 @@ func (e *engine) mergeStandalone() error {
 	layout := av.Layout()
 	m := &mergeRun{av: av, bv: bv, labels: av.labelSlugs(), newLabels: map[string]string{}}
 	known := map[string]string{}
-	for id, p := range notePaths(av) {
-		known[id] = p
-	}
-	for id, p := range sn.byID {
-		known[id] = p
-	}
+	maps.Copy(known, notePaths(av))
+	maps.Copy(known, sn.byID)
 	links := newNoteLinks(known, layout)
 	for _, p := range sortedKeys(sn.disk) {
 		d := sn.disk[p]
@@ -690,9 +687,7 @@ func (e *engine) planStandalone(dry bool) error {
 		e.st.NoteFiles = map[string]NoteFileState{}
 	}
 	files := map[string]NoteFileState{}
-	for id, rec := range e.st.NoteFiles {
-		files[id] = rec
-	}
+	maps.Copy(files, e.st.NoteFiles)
 	for _, id := range sortedKeys(paths) {
 		target := paths[id]
 		cur := sn.byID[id]
