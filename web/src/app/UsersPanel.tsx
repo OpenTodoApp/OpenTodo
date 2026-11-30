@@ -1,7 +1,8 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
 import { Skeleton, Dialog as OverlayDialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
 import { hasAnyAction, isAdministrator, rowActions, type RowActions } from '../lib/roles'
@@ -64,36 +65,28 @@ export interface UsersViewProps {
  */
 export function UsersPanel({ user }: { user: User }) {
   const online = useOnline()
-  const [users, setUsers] = useState<AdminUser[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const { busy, error, setError, run: attempt } = useAction({ describe: describeUserError, onStart: () => setNotice(null) })
   const [resetLink, setResetLink] = useState<UsersViewProps['resetLink']>(null)
   const { copy, copied, reset: resetCopied } = useCopy()
   const [dialog, setDialog] = useState<UsersDialog>(null)
 
-  const load = useCallback(async () => {
+  // Offline drops the list rather than show stale account data (reset).
+  const { data: users, error: loadError, reload } = useLoaded<AdminUser[] | null>(async () => {
     try {
-      setUsers((await api.listUsers()).users)
-      setUnreachable(false)
+      return (await api.listUsers()).users
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeUserError(err))
+      if (!isNetworkError(err)) setError(describeUserError(err))
+      throw err
     }
-  }, [setError])
-
-  useEffect(() => {
-    if (online) void load()
-    // Offline: drop the list rather than show stale account data.
-    else setUsers(null)
-  }, [online, load])
+  }, [setError], { initial: null, when: online, reset: true })
 
   /** Runs an administrative action; resolves whether it worked. */
   async function run(action: () => Promise<unknown>, done: string) {
     const ok = await attempt(async () => {
       await action()
       setNotice(done)
-      await load()
+      await reload()
       return true
     })
     return ok ?? false
@@ -121,7 +114,7 @@ export function UsersPanel({ user }: { user: User }) {
       <UsersView
         viewer={user}
         users={online ? users : null}
-        offline={!online || unreachable}
+        offline={!online || isUnreachable(loadError)}
         busy={busy}
         error={error}
         notice={notice}

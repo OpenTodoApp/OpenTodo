@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, ConfirmDialog, Field, HUES, hueFor, Icon, Input, ListRow, MenuItem, Notice, Select, SettingRow, SettingsSection, Switch, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue } from '../ui'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { refreshAfterChange } from '../lib/calendarFeeds'
 import { ago } from '../lib/dates'
 import { cachedCalendarSubscriptions } from '../lib/localData'
@@ -8,6 +8,7 @@ import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { type Loaded, useLoaded } from '../lib/useLoaded'
 import type { CalendarFeed, CalendarSubscription } from '../lib/types'
 import { SecretReveal } from './TokensSection'
 import { t } from '../lib/i18n'
@@ -200,62 +201,48 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
   )
 }
 
+/** The calendar settings as the server answered them; a field not answered yet is absent (feed: undefined while unknown). */
+type FeedsAnswer = { enabled?: boolean; subscriptions?: CalendarSubscription[]; feed?: CalendarFeed | null }
+
 export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
   const online = useOnline()
   const { enabled: encrypted } = useEncryption()
-  const [enabled, setEnabled] = useState<boolean | null>(null)
-  const [subscriptions, setSubscriptions] = useState<CalendarSubscription[] | null>(null)
-  useSettingsPending(enabled === null || subscriptions === null)
-  const [feed, setFeed] = useState<CalendarFeed | null | undefined>(undefined)
-  const [unreachable, setUnreachable] = useState(false)
-  const { busy, error, setError, run, act } = useAction({ onError: (err) => { if (isNetworkError(err)) setUnreachable(true) } })
+  const { busy, error, setError, run, act } = useAction({ onError: (err) => { if (isNetworkError(err)) loaded.setError(err) } })
   const [draft, setDraft] = useState<SubscriptionDraft | null>(null)
   const [feedUrl, setFeedUrl] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      const { enabled: on } = await api.calendarFeedsSwitch.get()
-      setEnabled(on)
-      setUnreachable(false)
-      if (!on) return
-      const [subs, f] = await Promise.all([api.calendarSubscriptions(), api.calendarFeed()])
-      setSubscriptions(subs.subscriptions)
-      setFeed(f.feed)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(errorText(err))
-    }
-  }, [setError])
-
   // Offline: the subscriptions the device cached with the last event refresh.
-  useEffect(() => {
-    void cachedCalendarSubscriptions().then((cached) => {
-      if (cached.length) {
-        setSubscriptions((cur) => cur ?? cached)
-        setEnabled((cur) => cur ?? true)
-      }
-    })
-  }, [])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
+  const cached = useLoaded(() => cachedCalendarSubscriptions(), [], { initial: [] }).data
+  const loaded: Loaded<FeedsAnswer> = useLoaded<FeedsAnswer>(async () => {
+    // A failure other than an unreachable server shows its text; the switch stays fresh when only the lists fail.
+    const report = (err: unknown) => {
+      if (isNetworkError(err)) throw err
+      setError(errorText(err))
+    }
+    const { enabled: on } = await api.calendarFeedsSwitch.get().catch((err: unknown) => { report(err); throw err })
+    if (!on) return { ...loaded.data, enabled: false }
+    const both = await Promise.all([api.calendarSubscriptions(), api.calendarFeed()]).catch(report)
+    return both ? { enabled: true, subscriptions: both[0].subscriptions, feed: both[1].feed } : { ...loaded.data, enabled: true }
+  }, [setError], { initial: {}, when: online })
+  const { data, setData } = loaded
+  const enabled = data.enabled ?? (cached.length ? true : null)
+  const subscriptions = data.subscriptions ?? (cached.length ? cached : null)
+  useSettingsPending(enabled === null || subscriptions === null)
+  const connected = online && !isUnreachable(loaded.error)
 
-  const connected = online && !unreachable
-
-  const upsert = (s: CalendarSubscription) => setSubscriptions((cur) => {
-    const list = cur ?? []
-    return list.some((x) => x.id === s.id) ? list.map((x) => (x.id === s.id ? s : x)) : [...list, s]
-  })
+  const setSubscriptions = (next: (list: CalendarSubscription[]) => CalendarSubscription[]) => setData((d) => ({ ...d, subscriptions: next(d.subscriptions ?? subscriptions ?? []) }))
+  const setFeed = (feed: CalendarFeed | null) => setData((d) => ({ ...d, feed }))
+  const upsert = (s: CalendarSubscription) => setSubscriptions((list) => (list.some((x) => x.id === s.id) ? list.map((x) => (x.id === s.id ? s : x)) : [...list, s]))
   // Day and Week read the device cache: refresh it after every change.
   const changed = () => void refreshAfterChange()
 
   return (
     <CalendarFeedsView isOwner={isOwner} enabled={enabled} connected={connected} encrypted={encrypted}
-      subscriptions={subscriptions} feed={feed} busy={busy} error={error} draft={draft} feedUrl={feedUrl}
+      subscriptions={subscriptions} feed={data.feed} busy={busy} error={error} draft={draft} feedUrl={feedUrl}
       onToggle={(on) => void run(async () => {
         await api.calendarFeedsSwitch.put(on)
-        setEnabled(on)
-        if (on) await load()
+        setData((d) => ({ ...d, enabled: on }))
+        if (on) await loaded.reload()
       })}
       onDraftChange={(d) => { setDraft(d); setError(null) }}
       onSave={() => void run(async () => {
@@ -270,7 +257,7 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onSetEnabled={(s, on) => void run(async () => { upsert((await api.updateCalendarSubscription(s.id, { enabled: on })).subscription); changed() })}
       onDelete={(s) => act(async () => {
         await api.deleteCalendarSubscription(s.id)
-        setSubscriptions((cur) => (cur ?? []).filter((x) => x.id !== s.id))
+        setSubscriptions((list) => list.filter((x) => x.id !== s.id))
         changed()
       })}
       onCreateFeed={() => void run(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}

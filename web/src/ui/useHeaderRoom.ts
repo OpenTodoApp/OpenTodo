@@ -19,11 +19,13 @@ const rem = (): number => parseFloat(getComputedStyle(document.documentElement).
  * Whether the element given to the returned ref is narrower than 40 rem (28 rem with a mouse). A page passes
  * its root, the header its own element: both span the column. An element without a
  * width (not laid out) is not narrow. `also`: a ref of the caller's that gets the same element.
+ * `minRem`: this caller's own limit, with any pointer, for a header whose row needs more room.
  */
-export function useNarrow<T extends HTMLElement = HTMLElement>(also?: RefObject<T | null>): [(el: T | null) => void, boolean] {
+export function useNarrow<T extends HTMLElement = HTMLElement>(also?: RefObject<T | null>, minRem?: number): [(el: T | null) => void, boolean] {
   const [el, setEl] = useState<T | null>(null)
   const [narrow, setNarrow] = useState(false)
-  const limit = useFinePointer() ? NARROW_HEADER_FINE_REM : NARROW_HEADER_REM
+  const fine = useFinePointer()
+  const limit = minRem ?? (fine ? NARROW_HEADER_FINE_REM : NARROW_HEADER_REM)
   useLayoutEffect(() => {
     if (!el) { setNarrow(false); return }
     const update = () => { const w = el.clientWidth; setNarrow(w > 0 && w < limit * rem()) }
