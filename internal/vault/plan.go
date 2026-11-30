@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -171,16 +172,12 @@ func (e *engine) plan(dry bool) error {
 		}
 	}
 	printedBefore := map[string]string{}
-	for id, p := range e.st.Printed {
-		printedBefore[id] = p
-	}
+	maps.Copy(printedBefore, e.st.Printed)
 	printed := func(id string) bool { return printedBefore[id] != "" }
 	labels := v.labelSlugs()
 	writes := map[string][]byte{}
 	files := map[string]FileState{}
-	for p, fs := range e.st.Files {
-		files[p] = fs
-	}
+	maps.Copy(files, e.st.Files)
 	var removes []string
 	renames := map[string]string{}
 	from := map[string][]string{} // written file → the files its lines moved from

@@ -375,28 +375,6 @@ func (s *Service) deleteWhere(ctx context.Context, cond string, args ...any) (in
 	}
 }
 
-// deleteLegacy deletes the shared accounts of the first demo-mode version.
-func (s *Service) deleteLegacy(ctx context.Context) (int, error) {
-	var ids []string
-	for _, email := range legacyEmails {
-		u, err := s.auth.UserByEmail(ctx, email)
-		if errors.Is(err, auth.ErrNotFound) {
-			continue
-		}
-		if err != nil {
-			return 0, err
-		}
-		if u.Role == "owner" {
-			continue
-		}
-		ids = append(ids, u.ID)
-	}
-	if len(ids) == 0 {
-		return 0, nil
-	}
-	return len(ids), s.deleteAccounts(ctx, ids, "")
-}
-
 // deleteAccounts removes accounts and everything they hold in one transaction:
 // their synced data (personal scopes and the projects they own, with ops,
 // fields and memberships), purge markers of those scopes, audit events about
