@@ -14,16 +14,16 @@ import { oldSomeday } from '../../lib/method/rules'
 import { completeWithUndo } from '../undoable'
 import { areasOf, finishMonthlyLook, monthlyDue } from '../../lib/review'
 import { compute, periodFor, sharedIds } from '../../lib/stats'
-import { Badge, Button, Dialog, PageBody, PageHeader, Skeleton } from '../../ui'
+import { Badge, Button, PageBody, PageHeader, Skeleton } from '../../ui'
 import { act } from '../actionError'
 import { ProjectMark } from '../ProjectMark'
 import { useWithMethod } from '../help/MethodLink'
-import { LabelPicker } from '../LabelPicker'
+import { LabelPickerDialog } from '../LabelPicker'
 import { useMethodInput } from '../method/useMethodInput'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { setPanelTaskId } from '../panel'
 import { navigate } from '../router'
 import { TaskRow } from '../TaskRow'
-import { useListKeys } from '../useListKeys'
+import { useListKeys, useListState } from '../useListKeys'
 
 export function MonthlyLook() {
   const input = useMethodInput()
@@ -33,9 +33,8 @@ export function MonthlyLook() {
   const weekStart = useDateTimeFormat().resolved.weekStart
   const [now] = useState(() => Date.now())
   const [finished, setFinished] = useState<number | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
-  const openId = usePanelTaskId()
+  const list = useListState()
+  const { selected, setSelected, pickerFor, setPickerFor } = list
   const data = useMemo(() => {
     if (!input) return null
     const areas = areasOf({ ...input, completedThisWeek: 0, reviewedAt, now })
@@ -47,7 +46,7 @@ export function MonthlyLook() {
   // The time column (rows-v2 D2): one fact of the Old someday list.
   const timeColumn = useMemo(() => hasTimeColumn(rows.map((r) => r.task)), [rows])
   const slotsOff = useMemo(() => listSlotsOff(rows.map((r) => r.task)), [rows])
-  useListKeys({ rows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor, onIdleEscape: () => setSelected(null) })
+  useListKeys({ ...list, rows, onIdleEscape: () => setSelected(null) })
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
   const projectMap = useMemo(() => new Map((input?.projects ?? []).map((p) => [p.id, p])), [input])
   const last = finished ?? (review?.monthly_at || null)
@@ -121,11 +120,7 @@ export function MonthlyLook() {
           </section>
         </>
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </PageBody>
   )
 }

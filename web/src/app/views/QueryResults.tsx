@@ -3,26 +3,23 @@
 // bulk selection, and the rows under the query's groups. Each screen keeps its own query
 // and header: a draft on the New view page, the stored view on a saved one.
 import { useMemo, useState, type ChangeEvent, type KeyboardEvent, type RefObject } from 'react'
-import { Dialog } from '../../ui'
 import { blockedMap } from '../../lib/dependencies'
 import { habitStatsMap } from '../../lib/habits'
 import { resolveLabels } from '../../lib/labels'
 import { listSlotsOff } from '../../lib/rowSlots'
 import { hasTimeColumn } from '../../lib/rowTime'
 import { breadcrumbOf, progressMap } from '../../lib/subtasks'
-import { t } from '../../lib/i18n'
 import { useFlowView } from '../../lib/useFlow'
 import type { Label, Project, Task, ViewLayout } from '../../lib/types'
 import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
-import { LabelPicker } from '../LabelPicker'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { LabelPickerDialog } from '../LabelPicker'
 import { openFromRow } from '../sidePanel'
 import { openTaskPage } from '../taskTrail'
 import { TaskRow, type TaskRowProps } from '../TaskRow'
 import { completeWithUndo } from '../undoable'
 import { UrgencyChip, type UrgencyOf } from '../useUrgency'
-import type { ListKeys } from '../useListKeys'
+import { useListState, type ListKeys } from '../useListKeys'
 import type { ViewDisplay } from './DisplayPanel'
 import { ViewResults, type ResultGroup } from './ViewResults'
 
@@ -47,18 +44,16 @@ export function useQueryList(shown: ResultGroup[]) {
   const rows = useMemo(() => shown.flatMap((g) => g.tasks.map((task) => ({ key: `${g.key}:${task.id}`, task }))), [shown])
   // The time column (rows-v2 D2): one fact of the whole result.
   const [timeColumn, slotsOff] = useMemo(() => { const ts = rows.map((r) => r.task); return [hasTimeColumn(ts), listSlotsOff(ts)] as const }, [rows])
-  const [selected, setSelected] = useState<string | null>(null)
-  const openId = usePanelTaskId()
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  const state = useListState()
   // The one row (by key) whose details are shown under it (row-expand D4); a board layout has none.
   const [expanded, setExpanded] = useState<string | null>(null)
   const tasks = useMemo(() => rows.map((r) => r.task), [rows])
   const bulk = useBulkList(tasks)
   return {
-    rows, tasks, timeColumn, slotsOff, selected, setSelected, pickerFor, setPickerFor, expanded, setExpanded, bulk,
+    ...state, rows, tasks, timeColumn, slotsOff, expanded, setExpanded, bulk,
     /** useListKeys' list state; the list keeps the side panel (task-side-panel). */
     keys: (layout: ViewLayout) => ({
-      rows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor, bulk, sidePanel: true,
+      ...state, rows, bulk, sidePanel: true,
       expanded, setExpanded: layout === 'board' ? undefined : setExpanded,
     }) satisfies Partial<ListKeys>,
   }
@@ -120,12 +115,7 @@ export function QueryResults({ list, facts, groups, display, foldScope, label, l
             />
           )} />
       </div>
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-          {pickerHint && <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Enter toggles or creates · Esc closes')}</p>}
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} hint={pickerHint} />
     </>
   )
 }

@@ -163,10 +163,9 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
         <legend className="mb-1 text-meta text-muted">{t('Repeat on')}</legend>
         <div className="flex flex-wrap gap-1" data-frame-days>
           {weekOrder(resolved.weekStart).map((d) => (
-            <button key={d} type="button" aria-pressed={days.has(d)} aria-label={weekdayName(d, 'long')} data-weekday={d} onClick={() => toggle(d)}
-              className={`ui-btn ui-btn--sm min-w-11 text-meta ${days.has(d) ? 'ui-btn--primary' : 'ui-btn--secondary'}`}>
+            <Button key={d} variant={days.has(d) ? 'primary' : 'secondary'} size="sm" className="min-w-11 text-meta" aria-pressed={days.has(d)} aria-label={weekdayName(d, 'long')} data-weekday={d} onClick={() => toggle(d)}>
               {weekdayName(d)}
-            </button>
+            </Button>
           ))}
         </div>
       </fieldset>

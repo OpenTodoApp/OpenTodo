@@ -12,6 +12,9 @@ import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
 import noRawErrorText from './eslint/no-raw-error-text.js'
 
+// The kit's own rules: buttons and inline errors are drawn by src/ui, never by hand.
+const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-error-text': noRawErrorText } }
+
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
 const reactLazy = { name: 'react', importNames: ['lazy'], message: "Import lazy from src/lib/lazy: React's keeps a failed import (lazy-retry-online)." }
@@ -105,20 +108,23 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
-    // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
-    // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
-    // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
-    // elements with the classes are the next step, area by area. An inline error is an
-    // <ErrorText>, never a <p role="alert" className="… text-danger">.
+    // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
+    // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
+    // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
+    // UI (src/phone) is not checked yet. Still raw, in a follow-up of their own: the
+    // end-to-end encryption screens.
     files: ['src/**/*.tsx'],
-    ignores: ['src/ui/**', 'src/phone/**'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-error-text': noRawErrorText } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }], 'kit/no-raw-error-text': 'error' },
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-button-class': 'error' },
   },
   {
-    // Still hand-written while its own pull request is open.
-    files: ['src/app/UnlockScreen.tsx'],
-    rules: { 'kit/no-raw-error-text': 'off' },
+    // An inline error is an <ErrorText> (src/ui/ErrorText.tsx), never a
+    // <p role="alert" className="… text-danger"> by hand.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-error-text': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown

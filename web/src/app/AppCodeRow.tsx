@@ -9,7 +9,7 @@ import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
 import { t } from '../lib/i18n'
 import { useLoaded } from '../lib/useLoaded'
-import { Badge, CopyButton, LinkButton, Notice, SettingRow } from '../ui'
+import { Badge, Button, CopyButton, LinkButton, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
 
 export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
@@ -62,7 +62,7 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         } />
       {check && !check.passed && (
         <Notice tone="warning" action={
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => navigate({ view: 'help', page: SIGNED_UPDATES_PAGE })} data-app-code-help>{t(WHAT_TO_DO)}</button>
+          <Button size="sm" onClick={() => navigate({ view: 'help', page: SIGNED_UPDATES_PAGE })} data-app-code-help>{t(WHAT_TO_DO)}</Button>
         }>
           <span data-app-code-check={check.refused ? 'refused' : 'reported'}>
             {t(check.refused ? REFUSED : REPORTED)} {t(causeMessage(check.cause, signed && !official))}
