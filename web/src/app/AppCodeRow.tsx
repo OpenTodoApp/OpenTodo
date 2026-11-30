@@ -3,6 +3,7 @@
 // the website's Security page, Verify, the last check's result with its cause
 // (D18), and a diagnostics line to copy. Read from the service worker's trust
 // record; without one (no worker yet, a plain-http address, `make dev`), no row.
+import { useState } from 'react'
 import { compareVersions, shortFingerprint } from '../lib/appCode'
 import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from '../lib/appCodeCopy'
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
@@ -32,6 +33,8 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
   const version = record.current?.version
   const differs = !!version && !!serverVersion && compareVersions(serverVersion, '0.0.0') > 0 && compareVersions(version, serverVersion) !== 0
   const signed = record.mode === 'signed' && !!record.signer
+  const line = diagnosticsLine(record)
+  const [copyFailed, setCopyFailed] = useState(false)
   const description = (
     <>
       {signed
@@ -39,6 +42,8 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         : t('Updates are not signature-checked.')}
       {version && <> · {t('Version {version}', { version })}</>}
       {differs && <> · {t('This server runs {version}', { version: serverVersion })}</>}
+      {copyFailed && <code className="mt-1 block select-all break-all font-mono text-default" data-app-code-line>{line}</code>}
+      <span role="status" className="mt-1 block empty:hidden" data-app-code-copy-failed>{copyFailed ? t('Copying is blocked here; select the text above and copy it.') : ''}</span>
     </>
   )
   const check = record.lastCheck
@@ -52,7 +57,7 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
                 {t('Verify key')}
               </LinkButton>
             )}
-            <CopyButton size="sm" text={diagnosticsLine(record)} copiedLabel={t('Copied.')} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
+            <CopyButton size="sm" text={line} copiedLabel={t('Copied.')} onCopy={(ok) => setCopyFailed(!ok)} data-app-code-copy>{t('Copy diagnostics')}</CopyButton>
           </>
         } />
       {check && !check.passed && (
