@@ -109,20 +109,7 @@ func (s *Store) ByID(ctx context.Context, id string) (*Connection, error) {
 
 // IDs returns the ids of every connection (the secrets sweep).
 func (s *Store) IDs(ctx context.Context) (map[string]bool, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id FROM calsync_connections`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := map[string]bool{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out[id] = true
-	}
-	return out, rows.Err()
+	return store.StringSet(ctx, s.db, `SELECT id FROM calsync_connections`)
 }
 
 // Create stores a new connection from discovery, without a target calendar

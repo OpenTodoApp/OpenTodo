@@ -419,25 +419,15 @@ ORDER BY CAST(f.value AS REAL), f.entity_id LIMIT ?`
 // titles and the account is not end-to-end encrypted.
 func (a *Apple) Due(ctx context.Context, d *AppleDevice) ([]DueItem, error) {
 	now := a.now()
-	rows, err := a.db.QueryContext(ctx, dueWindowQuery, opsync.PersonalScope(d.UserID),
+	cands, err := store.AppendRows(ctx, a.db, nil, func(row store.Scanner) (it DueItem, err error) {
+		var fire float64
+		err = row.Scan(&it.ID, &fire, &it.TaskID)
+		it.FireAt = int64(fire)
+		return it, err
+	}, dueWindowQuery, opsync.PersonalScope(d.UserID),
 		float64(now.Add(-DueBefore).UnixMilli()), float64(now.Add(DueAfter).UnixMilli()), maxDueScan)
 	if err != nil {
 		return nil, fmt.Errorf("due reminders: %w", err)
-	}
-	var cands []DueItem
-	for rows.Next() {
-		var it DueItem
-		var fire float64
-		if err := rows.Scan(&it.ID, &fire, &it.TaskID); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		it.FireAt = int64(fire)
-		cands = append(cands, it)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return nil, err
 	}
 	titles := d.IncludeContent
 	if titles {

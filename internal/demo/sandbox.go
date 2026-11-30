@@ -413,20 +413,11 @@ func (s *Service) deleteAccounts(ctx context.Context, userIDs []string, sandbox 
 	scopes := []any{}
 	for _, uid := range userIDs {
 		scopes = append(scopes, opsync.PersonalScope(uid))
-		rows, err := tx.QueryContext(ctx, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, uid)
+		scopes, err = store.AppendRows(ctx, tx, scopes, func(row store.Scanner) (any, error) {
+			pid, err := store.ScanString(row)
+			return opsync.ProjectScope(pid), err
+		}, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, uid)
 		if err != nil {
-			return err
-		}
-		for rows.Next() {
-			var pid string
-			if err := rows.Scan(&pid); err != nil {
-				rows.Close()
-				return err
-			}
-			scopes = append(scopes, opsync.ProjectScope(pid))
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return err
 		}
 	}

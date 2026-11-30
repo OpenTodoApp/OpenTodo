@@ -320,20 +320,7 @@ func (s *Store) ByID(ctx context.Context, id string) (*Connection, error) {
 
 // IDs lists every connection id (secrets housekeeping).
 func (s *Store) IDs(ctx context.Context) (map[string]bool, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id FROM issue_connections`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := map[string]bool{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out[id] = true
-	}
-	return out, rows.Err()
+	return store.StringSet(ctx, s.db, `SELECT id FROM issue_connections`)
 }
 
 // Input is a new connection, already validated by the caller.
