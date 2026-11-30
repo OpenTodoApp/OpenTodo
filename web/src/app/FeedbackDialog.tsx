@@ -9,15 +9,7 @@ import { useOnline } from '../lib/online'
 import { useServerVersion } from '../lib/serverVersion'
 import { browserName, FEEDBACK_EMAIL, fitDoor, githubUrl, mailtoUrl, startingText, titleFor } from '../lib/feedback'
 import { closeFeedback } from '../lib/feedbackRequest'
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    return false
-  }
-}
+import { copyText } from '../lib/clipboard'
 
 export default function FeedbackDialog() {
   const online = useOnline()
@@ -38,7 +30,7 @@ export default function FeedbackDialog() {
   const open = async (build: (body: string | null) => string) => {
     const { url, bodyOmitted } = fitDoor(build, text)
     if (bodyOmitted) {
-      if (await copyText(text)) {
+      if (await copyText(text).then(() => true, () => false)) {
         setNotice(t('The text is too long for a link. It is copied: paste it into the message.'))
       } else {
         ref.current?.select()

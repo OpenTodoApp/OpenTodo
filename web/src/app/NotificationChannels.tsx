@@ -84,13 +84,15 @@ function ChannelRow({ c, p, disabled, onDelete }: { c: NotificationChannel; p: C
 }
 
 function SecretNotice({ secret, onSeen }: { secret: { name: string; value: string }; onSeen: () => void }) {
+  const [failed, setFailed] = useState(false)
   return (
     <Notice tone="success" action={<Button size="sm" onClick={onSeen}>{t('Done')}</Button>}>
       <span className="block">{t('Signing secret of {name}. Copy it now; it is never shown again.', { name: secret.name })}</span>
       <span className="mt-2 flex flex-wrap items-center gap-2">
         <Input aria-label={t('Signing secret')} readOnly value={secret.value} className="font-mono" onFocus={(e) => e.currentTarget.select()} />
-        <CopyButton size="sm" icon="copy" text={secret.value}>{t('Copy')}</CopyButton>
+        <CopyButton size="sm" icon="copy" text={secret.value} onCopy={(ok) => setFailed(!ok)}>{t('Copy')}</CopyButton>
       </span>
+      {failed && <span className="mt-2 block text-meta" role="status" data-secret-copy-failed>{t('Copying is blocked here; select the text above and copy it.')}</span>}
     </Notice>
   )
 }
@@ -110,7 +112,7 @@ export function ChannelsView(p: ChannelsViewProps) {
           control={p.isOwner && <Switch checked={on} disabled={disabled} onChange={p.onToggle} label={t('Allow delivery channels on this server')} hideLabel />} />
       )}
       {p.error && !p.draft && <Notice tone="danger">{p.error}</Notice>}
-      {p.secret && <SecretNotice secret={p.secret} onSeen={p.onSecretSeen} />}
+      {p.secret && <SecretNotice key={p.secret.value} secret={p.secret} onSeen={p.onSecretSeen} />}
       {on && (
         <>
           <SettingRow {...rowCopy('notification-channels', 'channels')}

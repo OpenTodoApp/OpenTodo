@@ -1,7 +1,7 @@
 import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { Tooltip } from '../ui'
-import { type FormEvent, useCallback, useState } from 'react'
+import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { Button } from '../ui'
 import { Field, Input, Select } from '../ui'
 import { Icon } from '../ui'
@@ -230,17 +230,23 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   })
   // Offline: the webhooks this device kept from the last load.
   const cached = useLoaded(() => loadCachedWebhooks(), [], { initial: null }).data
-  // A read the server refuses shows its text; one that cannot reach it marks the panel offline.
-  const report = useCallback((err: unknown): never => {
-    if (!isNetworkError(err)) setError(describeWebhookError(err))
+  // A read the server refuses shows its text, the list's over the policy's; one that cannot reach
+  // it marks the panel offline. A superseded read writes nothing.
+  const listRefused = useRef(false)
+  const report = useCallback((signal: AbortSignal, isList: boolean) => (err: unknown): never => {
+    if (!signal.aborted && !isNetworkError(err)) {
+      if (isList) listRefused.current = true
+      if (isList || !listRefused.current) setError(describeWebhookError(err))
+    }
     throw err
   }, [setError])
-  const list = useLoaded<Webhook[] | null>(async () => {
-    const { webhooks } = await api.listWebhooks().catch(report)
-    void cacheWebhooks(webhooks)
+  const list = useLoaded<Webhook[] | null>(async (signal) => {
+    listRefused.current = false
+    const { webhooks } = await api.listWebhooks().catch(report(signal, true))
+    if (!signal.aborted) void cacheWebhooks(webhooks)
     return webhooks
   }, [report], { initial: null, when: online })
-  const policy = useLoaded<boolean | null>(async () => (await api.getWebhookPolicy().catch(report)).allowPrivate, [report], { initial: null, when: online && isOwner })
+  const policy = useLoaded<boolean | null>(async (signal) => (await api.getWebhookPolicy().catch(report(signal, false))).allowPrivate, [report], { initial: null, when: online && isOwner })
   const allowPrivate = policy.data
   const webhooks = list.data ?? cached
   useSettingsPending(webhooks === null)

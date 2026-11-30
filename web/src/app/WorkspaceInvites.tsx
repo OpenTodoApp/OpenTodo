@@ -3,7 +3,7 @@
 // an expiry from 1 hour to 30 days, optionally bound to one address and sent by
 // email; the pending links with their role and expiry, each revocable.
 import { useEffect, useState } from 'react'
-import { Badge, Button, Field, Input, Select, SettingRow, SettingsSection } from '../ui'
+import { Badge, Button, CopyButton, Field, Input, Select, SettingRow, SettingsSection } from '../ui'
 import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
 import { formatInstant } from '../lib/dates'
@@ -13,7 +13,6 @@ import { inviterName } from '../lib/inviterName'
 import type { Workspace, WorkspaceRole } from '../lib/types'
 import { workspaceApi, type WorkspaceInvite } from '../lib/workspaceApi'
 import { cardCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 
 /** The offered expiries, in hours (the API accepts 1 to 720; 168 is its default). */
 export const INVITE_EXPIRIES = [1, 24, 168, 720] as const
@@ -33,6 +32,7 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
   const [role, setRole] = useState<WorkspaceRole>('member')
   const [hours, setHours] = useState<number>(DEFAULT_EXPIRY)
   const [error, setError] = useState<string | null>(null)
+  const [copyFailed, setCopyFailed] = useState(false)
   const mail = useOutgoingEmail()
   const load = () => act(workspaceApi.listInvites(ws.id).then((r) => setInvites(r.invites)))
   useEffect(() => { if (online) load() }, [online, ws.id]) // eslint-disable-line react-hooks/exhaustive-deps -- load once per workspace
@@ -41,6 +41,7 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
     try {
       const res = await workspaceApi.createInvite(ws.id, { role, expiresInHours: hours, ...(email.trim() ? { email: email.trim() } : {}), ...(send ? { send: true } : {}) })
       setLink(res.link)
+      setCopyFailed(false)
       load()
     } catch (err) {
       setError(actionErrorMessage(err))
@@ -72,9 +73,10 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
         {link && (
           <div className="flex flex-wrap items-center gap-2" data-workspace-link>
             <Input readOnly value={link} aria-label={t('Invite link')} className="min-w-0 flex-1" onFocus={(e) => e.currentTarget.select()} />
-            <Button icon="copy" onClick={() => act(copyText(link))}>{t('Copy')}</Button>
+            <CopyButton icon="copy" text={link} onCopy={(ok) => setCopyFailed(!ok)}>{t('Copy')}</CopyButton>
           </div>
         )}
+        {link && copyFailed && <p className="text-meta text-muted" role="status">{t('Could not access the clipboard; select the link and copy it manually.')}</p>}
       </div>
       {invites.map((inv) => (
         <SettingRow key={inv.id} label={inv.email ?? t('Anyone with the link')}
