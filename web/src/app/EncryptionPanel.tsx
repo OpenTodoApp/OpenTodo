@@ -279,6 +279,9 @@ export function EncryptionPanel() {
   const [prepared, setPrepared] = useState<PreparedEnable | null>(null)
   // Only whether the copy worked: the key itself stays in `mode` (no copy target).
   const recoveryCopy = useCopy()
+  // Bumped by every step the user picks (Cancel included): a key derivation that
+  // settles after it is dropped instead of showing its recovery key.
+  const step = useRef(0)
 
   const checkNew = (next: string, confirm: string) => {
     if (next.length < MIN_PASSPHRASE_LENGTH) throw new Error(t('The passphrase needs at least {n} characters.', { n: MIN_PASSPHRASE_LENGTH }))
@@ -289,10 +292,19 @@ export function EncryptionPanel() {
   return (
     <EncryptionView
       state={state} mode={mode} busy={busy} error={error} notice={notice} copied={recoveryCopy.copied} routines={<Suspense fallback={null}><RoutinesDeviceSettings /></Suspense>}
-      onMode={(m) => { setError(null); setMode(m) }}
+      onMode={(m) => {
+        step.current++
+        // Leaving the recovery step forgets the key material prepared for it.
+        setPrepared(null)
+        recoveryCopy.reset()
+        setError(null)
+        setMode(m)
+      }}
       onSubmitPassphrase={(next, confirm) => void run(async () => {
         checkNew(next, confirm)
+        const mine = ++step.current
         const prep = await prepareEnable(next)
+        if (mine !== step.current) return
         setPrepared(prep)
         recoveryCopy.reset()
         setMode({ kind: 'recovery', recoveryKey: prep.recoveryKey, acknowledged: false })
