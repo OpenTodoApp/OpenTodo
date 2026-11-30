@@ -14,6 +14,7 @@ import { ComboboxPanel } from './Combobox/Combobox'
 import type { ComboboxConfig } from './Combobox/useCombobox'
 import { ConfirmDialog } from './patterns/ConfirmDialog'
 import { t } from '../lib/i18n'
+import { useLoaded } from '../lib/useLoaded'
 
 interface ItemBase {
   id: string
@@ -195,13 +196,9 @@ function StepFrame({ step, onBack, onDone }: { step: StepSpec; onBack: () => voi
 /** The confirmation of a destructive or impactful action, with its consequence computed on open. */
 /** A confirm item's dialog, its body computed when it opens (also used by the command palette). */
 export function Confirmation({ spec, onClose }: { spec: ConfirmSpec; onClose: () => void }) {
-  const [body, setBody] = useState<ReactNode>(() => (typeof spec.body === 'function' ? null : spec.body))
-  useEffect(() => {
-    if (typeof spec.body !== 'function') return
-    let live = true
-    void Promise.resolve((spec.body as () => ReactNode | Promise<ReactNode>)()).then((b) => { if (live) setBody(b) })
-    return () => { live = false }
-  }, [spec])
+  const given = spec.body
+  const { data: body } = useLoaded<ReactNode>(async () => (typeof spec.body === 'function' ? spec.body() : null), [spec],
+    { initial: typeof given === 'function' ? null : given, when: typeof given === 'function' })
   return (
     <ConfirmDialog title={spec.title} consequence={body ?? '…'} confirmLabel={spec.confirmLabel} tone={spec.tone ?? 'danger'}
       onConfirm={spec.onConfirm} onCancel={onClose} />

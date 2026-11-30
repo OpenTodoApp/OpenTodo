@@ -50,7 +50,7 @@ export default [
     // Compiler, which this app does not use; see the change's design.md.
     rules: {
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/exhaustive-deps': ['error', { additionalHooks: '^useLoaded$' }],
       'a11y/no-generic-aria-label': 'error',
       'no-restricted-imports': ['error', { paths: [reactLazy, floatingUi] }],
     },

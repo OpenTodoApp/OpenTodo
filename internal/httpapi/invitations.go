@@ -11,8 +11,8 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/mail"
 )
 
-// Owner-managed invitations and their public preview, plus the origin helpers
-// that build the links sent by email.
+// Owner-managed invitations and their public preview, the helpers every kind of
+// invite shares, and the origin helpers that build the links sent by email.
 
 func (s *Server) handleListInvitations(w http.ResponseWriter, r *http.Request) {
 	list, err := s.auth.ListInvitations(r.Context())
@@ -42,36 +42,19 @@ func (s *Server) handleCreateInvitation(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	ttl := auth.DefaultInvitationTTL
-	if in.ExpiresInHours != nil {
-		h := *in.ExpiresInHours
-		if h != float64(int64(h)) || h < 1 || h > 720 {
-			writeError(w, http.StatusBadRequest, "invalid_input", auth.ErrInvalidExpiry.Error())
-			return
-		}
-		ttl = time.Duration(h) * time.Hour
+	ttl, ok := inviteTTL(w, in.ExpiresInHours, "")
+	if !ok {
+		return
 	}
 	inv, secret, err := s.auth.CreateInvitation(r.Context(), u, in.Email, ttl)
-	switch {
-	case errors.Is(err, auth.ErrInvalidEmail):
-		writeError(w, http.StatusBadRequest, "invalid_input", "email: "+err.Error())
-		return
-	case errors.Is(err, auth.ErrInvalidExpiry):
-		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
-		return
-	case err != nil:
-		s.internal(w, err)
+	if s.inviteNotCreated(w, err, nil) {
 		return
 	}
 	link := s.inviteLinkOrigin(r, msg) + "/invite/" + secret
 	out := map[string]any{"invitation": inv, "link": link}
 	if in.Send {
-		msg.Vars.Link, msg.Vars.Expiry = link, ttl
-		if err := s.mail.Send(r.Context(), msg); err != nil {
-			if rerr := s.auth.DiscardUnsentInvitation(context.WithoutCancel(r.Context()), u.ID, inv.ID); rerr != nil {
-				s.log.Error("discard unsent invitation", "err", rerr)
-			}
-			s.mailSendError(w, err)
+		discard := func(ctx context.Context) error { return s.auth.DiscardUnsentInvitation(ctx, u.ID, inv.ID) }
+		if !s.mailInvite(r.Context(), w, msg, link, ttl, discard, "discard unsent invitation") {
 			return
 		}
 		out["sent"] = true
@@ -96,12 +79,88 @@ func (s *Server) handleRevokeInvitation(w http.ResponseWriter, r *http.Request) 
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// inviteRequest is the body that creates a project or workspace invite link
+// (owner invitations take no role and keep their own).
+type inviteRequest struct {
+	Role           string   `json:"role"`
+	Email          string   `json:"email"`
+	ExpiresInHours *float64 `json:"expiresInHours"`
+	Send           bool     `json:"send"`
+}
+
+func readInviteRequest(w http.ResponseWriter, r *http.Request) (inviteRequest, bool) {
+	var in inviteRequest
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return in, false
+	}
+	return in, true
+}
+
+// inviteTTL reads expiresInHours (whole hours, 1 to 720; the default when
+// absent). An invalid value answers 400, its message after prefix.
+func inviteTTL(w http.ResponseWriter, hours *float64, prefix string) (time.Duration, bool) {
+	if hours == nil {
+		return auth.DefaultInvitationTTL, true
+	}
+	h := *hours
+	if h != float64(int64(h)) || h < 1 || h > 720 {
+		writeError(w, http.StatusBadRequest, "invalid_input", prefix+auth.ErrInvalidExpiry.Error())
+		return 0, false
+	}
+	return time.Duration(h) * time.Hour, true
+}
+
+// inviteNotCreated answers a failed invitation or invite link creation and
+// reports whether it did; roleErr is the kind's invalid-role error, if any.
+func (s *Server) inviteNotCreated(w http.ResponseWriter, err, roleErr error) bool {
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, auth.ErrInvalidEmail):
+		writeError(w, http.StatusBadRequest, "invalid_input", "email: "+err.Error())
+	case errors.Is(err, auth.ErrInvalidExpiry), roleErr != nil && errors.Is(err, roleErr):
+		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
+	default:
+		s.internal(w, err)
+	}
+	return true
+}
+
+// mailInvite mails a new invite's link. A failed send discards the invite
+// (logging logMsg if that fails too), answers the mail error and returns false.
+func (s *Server) mailInvite(ctx context.Context, w http.ResponseWriter, msg mail.Message, link string, ttl time.Duration, discard func(context.Context) error, logMsg string) bool {
+	msg.Vars.Link, msg.Vars.Expiry = link, ttl
+	err := s.mail.Send(ctx, msg)
+	if err == nil {
+		return true
+	}
+	if rerr := discard(context.WithoutCancel(ctx)); rerr != nil {
+		s.log.Error(logMsg, "err", rerr)
+	}
+	s.mailSendError(w, err)
+	return false
+}
+
+// revokedInviteLink answers revoking a project or workspace invite link.
+func (s *Server) revokedInviteLink(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, auth.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "invite link not found")
+	case errors.Is(err, auth.ErrInvitationSpent):
+		writeError(w, http.StatusConflict, "invitation_spent", "this invite link has already been used")
+	case err != nil:
+		s.internal(w, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 // handlePreviewInvitation is public: the invitee has no account yet. The
 // invite-link limiter makes token guessing as expensive as password guessing,
 // and every failure is the same 404.
 func (s *Server) handlePreviewInvitation(w http.ResponseWriter, r *http.Request) {
-	if !s.invitePreviewLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.invitePreviewLimiter) {
 		return
 	}
 	p, err := s.auth.PreviewInvitation(r.Context(), r.PathValue("token"))

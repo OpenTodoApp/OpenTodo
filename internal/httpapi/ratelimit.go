@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"net/http"
 	"sync"
 	"time"
 
@@ -121,6 +122,16 @@ func (l *rateLimiter) reset(key string) {
 func (l *rateLimiter) allow(key string) bool {
 	ok, _ := l.hit(key)
 	return ok
+}
+
+// allowAttempt counts one attempt from the client's address; over the limit it
+// answers 429 and returns false.
+func allowAttempt(w http.ResponseWriter, r *http.Request, l *rateLimiter) bool {
+	if l.allow(clientIP(r)) {
+		return true
+	}
+	writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	return false
 }
 
 // hit counts one attempt for key. firstRefusal is true for exactly one refused

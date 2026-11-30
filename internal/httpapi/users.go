@@ -322,8 +322,7 @@ func (s *Server) handleSignOutEverywhere(w http.ResponseWriter, r *http.Request)
 // handlePreviewReset is public: the holder of a reset link is not signed in.
 // It has the reset limiter and every failure is the same 404.
 func (s *Server) handlePreviewReset(w http.ResponseWriter, r *http.Request) {
-	if !s.resetLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.resetLimiter) {
 		return
 	}
 	p, err := s.auth.PreviewPasswordReset(r.Context(), r.PathValue("token"))
@@ -335,8 +334,7 @@ func (s *Server) handlePreviewReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleUseReset(w http.ResponseWriter, r *http.Request) {
-	if !s.resetLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.resetLimiter) {
 		return
 	}
 	if !s.originAllowed(r) {

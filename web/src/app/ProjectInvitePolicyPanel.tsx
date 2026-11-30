@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
 import { Switch } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { api, ApiError } from '../lib/api'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 
 // Settings → People, owner only (OpenSpec `project-invite-links`):
@@ -33,14 +33,9 @@ export function ProjectInvitePolicyView({ value, busy, error, onChange }: {
 }
 
 export function ProjectInvitePolicyPanel() {
-  const [value, setValue] = useState<boolean | null>(null)
+  const { data: value, setData: setValue } = useLoaded<boolean | null>(async () => (await api.projectInvitesSwitch.get()).membersCanInviteNewPeople, [], { initial: null })
   const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('The server could not be reached; try again when you are online.')) })
 
-  useEffect(() => {
-    let cancelled = false
-    api.projectInvitesSwitch.get().then((r) => { if (!cancelled) setValue(r.membersCanInviteNewPeople) }, () => undefined)
-    return () => { cancelled = true }
-  }, [])
 
   const change = (on: boolean) => run(async () => setValue((await api.projectInvitesSwitch.put(on)).membersCanInviteNewPeople))
 

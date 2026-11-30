@@ -3,11 +3,12 @@
 // the website's Security page, Verify, the last check's result with its cause
 // (D18), and a diagnostics line to copy. Read from the service worker's trust
 // record; without one (no worker yet, a plain-http address, `make dev`), no row.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { compareVersions, shortFingerprint } from '../lib/appCode'
 import { causeMessage, REFUSED, REPORTED, SIGNED_UPDATES_PAGE, WHAT_TO_DO } from '../lib/appCodeCopy'
 import { diagnosticsLine, loadTrust, officialFingerprints, type TrustRecord } from '../lib/appTrust'
 import { t } from '../lib/i18n'
+import { useLoaded } from '../lib/useLoaded'
 import { Badge, LinkButton, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
 
@@ -18,15 +19,9 @@ export const VERIFY_URL = 'https://open-todo.app/docs/security/signed-app#the-ke
 
 /** The trust record and whether its key is an official one; undefined while loading. */
 function useTrust(): { record: TrustRecord | null | undefined; official: boolean } {
-  const [state, setState] = useState<{ record: TrustRecord | null | undefined; official: boolean }>({ record: undefined, official: false })
-  useEffect(() => {
-    let live = true
-    loadTrust()
-      .then(async (record) => ({ record, official: !!record?.signer && (await officialFingerprints()).includes(record.signer) }))
-      .then((s) => { if (live) setState(s) }, () => { if (live) setState({ record: null, official: false }) })
-    return () => { live = false }
-  }, [])
-  return state
+  return useLoaded<{ record: TrustRecord | null | undefined; official: boolean }>(() => loadTrust()
+    .then(async (record) => ({ record, official: !!record?.signer && (await officialFingerprints()).includes(record.signer) }))
+    .catch(() => ({ record: null, official: false })), [], { initial: { record: undefined, official: false } }).data
 }
 
 function status(r: TrustRecord, official: boolean): string {
