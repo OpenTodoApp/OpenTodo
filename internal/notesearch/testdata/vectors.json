@@ -20,6 +20,7 @@
     { "name": "arabic ligature", "in": "ﻻ", "out": "لا" },
     { "name": "circled number", "in": "㉑", "out": "21" },
     { "name": "devanagari vowel signs", "in": "किताब", "out": "कतब" },
+    { "name": "devanagari precomposed nukta letter", "in": "क़लम", "out": "कलम" },
     { "name": "polish stroked l stays", "in": "Łódź", "out": "łodz" },
     { "name": "nordic and croatian letters stay", "in": "Øl đak", "out": "øl đak" }
   ],

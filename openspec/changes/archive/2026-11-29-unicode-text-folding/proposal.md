@@ -5,7 +5,7 @@
 The server folds accents with three hand-written tables: a 212-line copy of NFKD for a few Unicode blocks (note search and reusable lists), a Latin table for quick add, and a Latin-1 replacer for Todoist dates. They disagree with each other and with the device:
 
 - **Todoist dates in Polish and Turkish are not read.** The date vocabulary is folded with NFD, but the reader folds only Latin-1 accents, so `12 października`, `dziś`, `środa`, `3 Şubat` and `Çarşamba` import without a due date.
-- **Note search on the server differs from the device outside the table's blocks.** Korean, Japanese voiced kana, halfwidth katakana, CJK squares, Arabic presentation forms and Devanagari vowel signs fold on the device (NFKD) but not on the server, so `search_notes`, `ot notes search` and reusable-list matching can miss what the Notes page finds.
+- **Note search on the server differs from the device outside the table's blocks.** Korean syllables, Japanese voiced kana, halfwidth katakana, CJK squares, Arabic presentation forms, circled numbers and precomposed Devanagari nukta letters (such as `क़`) fold on the device (NFKD) but not on the server, so `search_notes`, `ot notes search` and reusable-list matching can miss what the Notes page finds.
 
 `golang.org/x/text/unicode/norm` (BSD-3, the Go team, already in `go.sum` through `x/crypto`) is the full Unicode normalization the web app gets from `String.prototype.normalize`.
 

@@ -351,7 +351,7 @@ func TestParseCJKCharsets(t *testing.T) {
 func TestCharsetLabelsKept(t *testing.T) {
 	for label, want := range map[string]string{
 		"iso-8859-1": "é", "iso8859-1": "é", "latin1": "é", "latin-1": "é", "l1": "é", "iso_8859-1": "é",
-		"windows-1252": "é", "cp1252": "é", "x-cp1252": "é", "us-ascii": "é", "ascii": "é",
+		"windows-1252": "é", "cp1252": "é", "x-cp1252": "é", "us-ascii": "é", "ascii": "é", "ansi_x3.4-1968": "é",
 		"iso-8859-15": "é", "iso8859-15": "é", "latin9": "é", "latin-9": "é",
 		"windows-1250": "é", "cp1250": "é", "x-cp1250": "é", "iso-8859-2": "é", "iso8859-2": "é",
 		"iso_8859-2": "é", "latin2": "é", "latin-2": "é", "l2": "é",
@@ -366,9 +366,23 @@ func TestCharsetLabelsKept(t *testing.T) {
 			t.Errorf("%s: 0xE9 = %q, want %q", label, got, want)
 		}
 	}
-	// UTF-8 labelled US-ASCII stays UTF-8; an unknown label reads as UTF-8.
-	if got := toUTF8("us-ascii", []byte("caf\xc3\xa9")); got != "café" {
-		t.Errorf("UTF-8 as us-ascii = %q", got)
+	// UTF-8 labelled US-ASCII stays UTF-8, under each of its names (glibc, cron
+	// and mail write ANSI_X3.4-1968); an unknown label reads as UTF-8.
+	for _, label := range []string{"us-ascii", "ascii", "ANSI_X3.4-1968"} {
+		if got := toUTF8(label, []byte("caf\xc3\xa9")); got != "café" {
+			t.Errorf("UTF-8 as %s = %q", label, got)
+		}
+	}
+	// Microsoft's code page names for the CJK charsets are aliases.
+	for label, c := range map[string]struct{ in, want string }{
+		"cp932": {"\x8c\xa9\x90\xcf\x8f\x91", "見積書"},
+		"cp936": {"\xb1\xa8\xcf\xfa\xb5\xa5", "报销单"},
+		"cp949": {"\xc8\xb8\xc0\xc7", "회의"},
+		"cp950": {"\xb7|\xc4\xb3", "會議"},
+	} {
+		if got := toUTF8(label, []byte(c.in)); got != c.want {
+			t.Errorf("%s = %q, want %q", label, got, c.want)
+		}
 	}
 	if got := toUTF8("x-unknown", []byte("caf\xc3\xa9 \xff")); got != "café \uFFFD" {
 		t.Errorf("unknown label = %q", got)

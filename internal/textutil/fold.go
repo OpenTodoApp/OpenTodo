@@ -3,6 +3,7 @@ package textutil
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/unicode/norm"
 )
@@ -23,6 +24,36 @@ func Fold(s string) string {
 // them ("poniedziałek", "kasım").
 func FoldWord(s string) string {
 	return strings.TrimRight(fold(norm.NFD, strings.ToLower(s), isDiacritic), ",;")
+}
+
+// AppendFoldRune appends Fold(string(r)) to dst and returns it, using scratch,
+// which it returns for reuse: a caller folding text one character at a time (to
+// map folded positions back to the original) allocates nothing per character.
+func AppendFoldRune(dst []rune, scratch []byte, r rune) ([]rune, []byte) {
+	if r < utf8.RuneSelf {
+		return append(dst, unicode.ToLower(r)), scratch
+	}
+	if r >= 0xAC00 && r <= 0xD7A3 { // a Hangul syllable decomposes by formula into its jamo
+		s := r - 0xAC00
+		dst = append(dst, 0x1100+s/588, 0x1161+s%588/28)
+		if s%28 != 0 {
+			dst = append(dst, 0x11A7+s%28)
+		}
+		return dst, scratch
+	}
+	scratch = utf8.AppendRune(scratch[:0], r)
+	d := scratch
+	if full := norm.NFKD.Properties(scratch).Decomposition(); full != nil {
+		d = full
+	}
+	for i := 0; i < len(d); {
+		x, n := utf8.DecodeRune(d[i:])
+		i += n
+		if x = unicode.ToLower(x); !isMark(x) {
+			dst = append(dst, x)
+		}
+	}
+	return dst, scratch
 }
 
 func isMark(r rune) bool      { return unicode.Is(unicode.M, r) }

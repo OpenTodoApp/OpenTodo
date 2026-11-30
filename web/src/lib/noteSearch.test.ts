@@ -6,7 +6,7 @@ describe('note search (shared vectors.json with internal/notesearch)', () => {
   it('has the same cases as the Go test', () => {
     // internal/notesearch/notesearch_test.go TestVectorCounts pins the same counts.
     const counts = [vectors.normalize, vectors.strip, vectors.query, vectors.groups, vectors.match, vectors.rank, vectors.snippet].map((v) => v.length)
-    expect(counts).toEqual([21, 19, 10, 10, 18, 4, 14])
+    expect(counts).toEqual([22, 19, 10, 10, 18, 4, 14])
   })
   for (const c of vectors.normalize) it(`normalize: ${c.name}`, () => expect(normalizeText(c.in)).toBe(c.out))
   for (const c of vectors.strip) it(`strip: ${c.name}`, () => expect(stripMarkdown(c.in)).toBe(c.out))

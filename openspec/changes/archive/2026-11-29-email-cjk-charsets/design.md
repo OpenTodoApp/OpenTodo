@@ -2,7 +2,7 @@
 
 ## D1. Decoding
 
-`toUTF8(label, bytes)`: lower-case and unquote the label, map the nine aliases, look it up with `htmlindex.Get`, and decode with that encoding's decoder. UTF-8, the `replacement` encoding (labels such as `iso-2022-kr`) and unknown labels keep the existing path: valid UTF-8 as it is, invalid sequences replaced by one `�`. UTF-8 bytes labelled `us-ascii` stay UTF-8, as before. The result is always valid UTF-8, which `FuzzParse` checks.
+`toUTF8(label, bytes)`: lower-case and unquote the label, look it up in `charsets`, and decode with that encoding's decoder. `charsets` lists, per encoding of `x/text/encoding` (`charmap`, `japanese`, `simplifiedchinese`, `traditionalchinese`, `korean`, `unicode`), the WHATWG labels (checked against `htmlindex` label by label) and thirteen mail labels the standard leaves out (`latin-2`, `koi8r`, `cp932`, `cp936`, `cp949`, `cp950` and others). It does not use `htmlindex` itself, which links all of `x/text/language` (about 510 KiB) for a lookup table. UTF-8, the `replacement` labels (such as `iso-2022-kr`) and unknown labels keep the existing path: valid UTF-8 as it is, invalid sequences replaced by one `�`. UTF-8 bytes labelled `us-ascii`, `ascii` or `ANSI_X3.4-1968` (what glibc, cron and many mail tools write) stay UTF-8, as before. The result is always valid UTF-8, which `FuzzParse` checks.
 
 `mime.WordDecoder` keeps its `CharsetReader`, so encoded-word subjects decode the same way as bodies.
 

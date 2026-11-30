@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+	"unicode"
 )
 
 // The word vectors are shared with web/src/lib/nlp/vocab.test.ts, so the server's
@@ -35,6 +36,21 @@ func TestFold(t *testing.T) {
 	} {
 		if got := Fold(in); got != want {
 			t.Errorf("Fold(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// AppendFoldRune is Fold of one character, for every code point.
+func TestAppendFoldRuneMatchesFold(t *testing.T) {
+	var dst []rune
+	var scratch []byte
+	for r := rune(0); r <= unicode.MaxRune; r++ {
+		if r >= 0xD800 && r <= 0xDFFF {
+			continue
+		}
+		dst, scratch = AppendFoldRune(dst[:0], scratch, r)
+		if got, want := string(dst), Fold(string(r)); got != want {
+			t.Fatalf("%U: AppendFoldRune %q, Fold %q", r, got, want)
 		}
 	}
 }

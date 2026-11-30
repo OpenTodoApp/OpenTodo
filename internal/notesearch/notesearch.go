@@ -8,9 +8,8 @@
 // diacritics.
 //
 // Known differences from the web app: Normalize takes no language (the app lower-cases with the
-// app language, which only matters for Turkish, Azeri and Lithuanian), and decomposition covers
-// the blocks listed on fold (the app uses full NFKD). Keys are ordered by bytes, the app by
-// UTF-16 code units; they agree for ASCII keys such as ids.
+// app language, which only matters for Turkish, Azeri and Lithuanian). Keys are ordered by
+// bytes, the app by UTF-16 code units; they agree for ASCII keys such as ids.
 package notesearch
 
 import (
@@ -546,15 +545,17 @@ func max3(a, b, c int) int { return max(a, max(b, c)) }
 // findRanges returns every occurrence of every term in p as a [start, end) range of p's code
 // points, matched on the normalised text, sorted by start (longest first).
 func findRanges(p []rune, terms []string) [][2]int {
-	var norm []rune
-	var orig []int
+	norm := make([]rune, 0, len(p))
+	orig := make([]int, 0, len(p))
+	var scratch []byte
 	for i, c := range p {
-		if c < 0x80 {
-			norm, orig = append(norm, unicode.ToLower(c)), append(orig, i)
-			continue
-		}
-		for _, n := range Normalize(string(c)) {
-			norm, orig = append(norm, n), append(orig, i)
+		n := len(norm)
+		norm, scratch = textutil.AppendFoldRune(norm, scratch, c)
+		for k := n; k < len(norm); k++ {
+			if norm[k] == 'ς' {
+				norm[k] = 'σ'
+			}
+			orig = append(orig, i)
 		}
 	}
 	var ranges [][2]int

@@ -124,7 +124,7 @@ func TestVectorCounts(t *testing.T) {
 	// web/src/lib/noteSearch.test.ts pins the same counts.
 	v := load(t)
 	got := []int{len(v.Normalize), len(v.Strip), len(v.Query), len(v.Groups), len(v.Match), len(v.Rank), len(v.Snippet)}
-	if want := []int{21, 19, 10, 10, 18, 4, 14}; !reflect.DeepEqual(got, want) {
+	if want := []int{22, 19, 10, 10, 18, 4, 14}; !reflect.DeepEqual(got, want) {
 		t.Errorf("vector counts %v, want %v", got, want)
 	}
 }
