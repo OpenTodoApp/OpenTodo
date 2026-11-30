@@ -39,8 +39,6 @@ function dueInWords(due: Due): string {
   return words.startsWith(t('Today')) || words.startsWith(t('Tomorrow')) ? `${words} · ${full}` : words
 }
 
-
-
 /** Project name with its parent path for nested projects: "Work › Docs". */
 function projectPath(id: string, projects: readonly ProjectRef[]): string {
   const byId = new Map(projects.map((p) => [p.id, p]))

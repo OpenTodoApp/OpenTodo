@@ -49,8 +49,6 @@ function caretIn(field: RefObject<HTMLTextAreaElement | null>, at: number, end =
   })
 }
 
-
-
 /** The picker's helper; a label created meanwhile (another tab, a sync) is reused. */
 export async function createLabelByName(name: string): Promise<string> {
   try {

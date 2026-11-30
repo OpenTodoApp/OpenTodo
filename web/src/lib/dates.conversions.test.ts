@@ -1,7 +1,7 @@
 // One helper per date conversion (lib/dates): calendar arithmetic, month length,
 // Date → YYYY-MM-DD and HH:MM, minutes → HH:MM. Each runs in zones with a daylight-saving
 // change at 02:00 (New York, Berlin), at midnight (São Paulo until 2019), by half an
-// hour (Lord Howe), without one (Kolkata) and with a skipped calendar day (Apia).
+// hour (Lord Howe), without one (Kolkata) and with a skipped calendar day (Apia, Kiritimati).
 import { afterEach, describe, expect, it } from 'vitest'
 import { addDaysISO, daysInMonth, hhmmOf, hhmmOfMinutes, todayISO } from './dates'
 
@@ -60,11 +60,13 @@ describe('daysInMonth', () => {
     it.each(cases)(`${zone}: %i-%i has %i days`, (y, m, want) => inZone(zone, () => expect(daysInMonth(y, m)).toBe(want)))
   }
 
-  it('matches the UTC copies it replaces for every month from 1900 to 2100', () => {
+  it('agrees with the Gregorian leap-year rule for every month from 1900 to 2100, in every zone', () => {
+    const leap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
+    const length = (y: number, m: number) => (m === 2 ? (leap(y) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31)
     for (const zone of ZONES) {
       inZone(zone, () => {
         for (let y = 1900; y <= 2100; y++) {
-          for (let m = 1; m <= 12; m++) expect(daysInMonth(y, m)).toBe(new Date(Date.UTC(y, m, 0)).getUTCDate())
+          for (let m = 1; m <= 12; m++) expect(daysInMonth(y, m)).toBe(length(y, m))
         }
       })
     }
