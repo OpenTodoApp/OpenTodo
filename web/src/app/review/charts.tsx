@@ -168,7 +168,7 @@ export function ChartTooltip({ tip, box }: { tip: { text: string | null; el: HTM
   if (!tip?.text) return null
   return (
     <div ref={ref} aria-hidden="true" data-chart-tooltip
-      className="pointer-events-none absolute z-10 whitespace-nowrap rounded-control bg-raised px-2 py-1 text-meta text-default shadow-2"
+      className="pointer-events-none absolute z-raised whitespace-nowrap rounded-control bg-raised px-2 py-1 text-meta text-default shadow-2"
       style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: 'hidden' }}>
       {tip.text}
     </div>
