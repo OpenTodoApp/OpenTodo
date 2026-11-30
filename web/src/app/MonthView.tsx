@@ -4,7 +4,7 @@
 // its time and zone; `q` adds a task due on the focused day. Works offline. A device
 // may stack 2, 3 or 6 months (year-view D1); a phone always shows one. Loads on first use.
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Button, EmptyState, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
+import { Button, EmptyState, Kbd, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
 import { calendarTasks, eventsByDay, nudgeDue, type DayEvents, type EventBlock } from '../lib/calendar'
 import { MONTHS_SHOWN, monthsShown, rememberCalendarMode } from '../lib/calendarMode'
 import { addDaysISO, dueFromView, viewedTask, formatDateParts, formatDateRange, monthName } from '../lib/dates'
@@ -332,7 +332,7 @@ export function MonthView({ date }: { date?: string }) {
         {focusedEvents.map((e) => eventRow(e, 'agenda'))}
       </MonthDayList>}
       <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-keep>
-        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <span className="ui-kbd">j</span>, k: <span className="ui-kbd">k</span>, q: <span className="ui-kbd">q</span> })}
+        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" />, k: <Kbd k="k" />, q: <Kbd k="q" /> })}
         {shownRaw.some((task) => task.estimate_minutes) ? ` ${t('Planned estimates against a {minutes} day.', { minutes: formatMinutes(prefs.dayLength) })}` : ''}
       </p>
       {chrome.element}

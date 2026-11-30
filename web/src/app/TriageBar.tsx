@@ -5,7 +5,7 @@
 // then Back and Skip; More holds Delegate, Labels, Someday, Open and Trash. Both shapes
 // call the same functions as the keys, so a decision is written one way.
 import { useLayoutEffect, useRef } from 'react'
-import { Button, Icon, Menu, MenuItem, MenuSeparator, type IconName } from '../ui'
+import { Button, Icon, Kbd, Menu, MenuItem, MenuSeparator, type IconName } from '../ui'
 import { t } from '../lib/i18n'
 
 export interface Decision {
@@ -98,10 +98,10 @@ export function TriageBar({ decisions, onOpen, noDelegates, phone, pinned }: {
         {decisions.map((b) => (
           <Button key={b.key} size="sm" variant={b.key === 'today' ? 'primary' : 'secondary'} disabled={b.disabled} onClick={b.run}
             aria-keyshortcuts={b.hint === 'Del' ? 'Delete' : b.hint} data-decision={b.key}>
-            {b.label} <span className="ui-kbd ms-1">{b.hint}</span>
+            {b.label} <Kbd k={b.hint} only className="ms-1" />
           </Button>
         ))}
-        <Button size="sm" variant="ghost" onClick={onOpen} data-decision="open">{t('Open')} <span className="ui-kbd ms-1">Enter</span></Button>
+        <Button size="sm" variant="ghost" onClick={onOpen} data-decision="open">{t('Open')} <Kbd k="Enter" only className="ms-1" /></Button>
       </div>
       {noDelegates && <p className="mt-2 text-meta text-faint">{t('Delegating needs a project you share with someone.')}</p>}
     </>

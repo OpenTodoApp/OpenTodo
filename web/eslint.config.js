@@ -10,6 +10,7 @@ import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
+import noRawKbd from './eslint/no-raw-kbd.js'
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -104,14 +105,14 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
-    // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
-    // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
-    // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
-    // elements with the classes are the next step, area by area.
+    // Screens use the kit's buttons and keycaps (design-system "Buttons"): a link drawn
+    // as a button is a <LinkButton>, never an <a className="ui-btn …">, and a key is a
+    // <Kbd>, never a <kbd>. The kit itself (src/ui) renders the classes; the phone UI
+    // (src/phone) is not checked yet. Raw <button> elements are the next step.
     files: ['src/**/*.tsx'],
     ignores: ['src/ui/**', 'src/phone/**'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }] },
+    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd } } },
+    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }], 'kit/no-raw-kbd': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown
