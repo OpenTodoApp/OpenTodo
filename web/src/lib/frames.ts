@@ -5,7 +5,7 @@
 // internal/frames, pinned by frames.vectors.json. Frames never place, move or
 // block anything: capacity and re-planning ignore them (D3).
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addDaysISO, formatDateParts } from './dates'
+import { addDaysISO, formatDateParts, hhmmOfMinutes } from './dates'
 import { db } from './db'
 import { t } from './i18n'
 import { uuid } from './ids'
@@ -39,8 +39,7 @@ export function clockMinutes(s: string | null | undefined): number | null {
 
 /** "HH:MM" of minutes after midnight. */
 export function clockOf(minutes: number): string {
-  const m = Math.max(0, Math.min(24 * 60 - 1, Math.round(minutes)))
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return hhmmOfMinutes(Math.max(0, Math.min(24 * 60 - 1, Math.round(minutes))))
 }
 
 /** The ISO weekdays (1 = Monday … 7 = Sunday) of a stored list, sorted; unreadable entries are ignored. */

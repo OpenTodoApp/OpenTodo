@@ -2,7 +2,7 @@ import { Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useReminderRows } from '../lib/localData'
-import { addDaysISO, localDueOf, todayISO } from '../lib/dates'
+import { addDaysISO, hhmmOf, localDueOf, todayISO } from '../lib/dates'
 import { addReminder, deleteReminder, dismissReminder, rearmReminder, setReminderUrgent, snoozeReminder, sortReminders, updateReminder, type ReminderInput } from '../lib/reminders'
 import { isLocationKind, radiusOf, reminderPoint, useGeofencesHere, type LocationKind } from '../lib/geofences'
 import { locationLabel, shownLocation, usePlaceRows } from '../lib/locations'
@@ -25,8 +25,7 @@ import { composing } from '../lib/composeKey'
 /** A local date and wall-clock time for an instant (the date and time fields edit these). */
 function toLocalParts(ms: number): { date: string; time: string } {
   const d = new Date(ms)
-  const p = (n: number) => String(n).padStart(2, '0')
-  return { date: todayISO(d), time: `${p(d.getHours())}:${p(d.getMinutes())}` }
+  return { date: todayISO(d), time: hhmmOf(d) }
 }
 
 /** The instant of a local date and wall-clock time. */
