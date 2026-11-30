@@ -162,7 +162,7 @@ export function A() {
     })
   })
 
-  // design-system "Buttons": a link drawn as a button is a <LinkButton>.
+  // design-system "Buttons": a button is a <Button>, a link drawn as a button a <LinkButton>.
   describe('the kit draws buttons', () => {
     it('refuses an <a> with the ui-btn classes in a screen, in a literal, a template or a condition', async () => {
       const code = `export function A({ on }: { on: boolean }) {
@@ -171,14 +171,23 @@ export function A() {
       expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
     })
 
-    it('accepts other classes, a raw <button> for now, the kit itself and the phone UI', async () => {
-      const screen = `export function A() {
-  return <><a className="ui-btn-like underline" href="/">Back</a><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button></>
+    it('refuses a <button> with the ui-btn classes, also through a constant of the file', async () => {
+      const code = `const SMALL = 'ui-btn ui-btn--sm px-2'
+export function A({ on }: { on: boolean }) {
+  return <><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button><button type="button" className={\`ui-btn ui-btn--sm \${on ? 'ui-btn--primary' : 'ui-btn--ghost'}\`}>Go</button><button type="button" className={\`\${SMALL} ui-btn--primary\`}>Go</button><a className={SMALL} href="/">Go</a></>
 }`
-      const anchor = `export function A() { return <a className="ui-btn ui-btn--ghost ui-btn--sm" href="/">Back</a> }`
+      expect(await lint(code)).toEqual(['kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2', 'kit/no-raw-button-class: 2'])
+    })
+
+    it('accepts other classes, a constant without them, the kit itself and the phone UI', async () => {
+      const screen = `const ROW = 'flex items-center'
+export function A({ cls }: { cls: string }) {
+  return <><a className="ui-btn-like underline" href="/">Back</a><button type="button" className={ROW}>Go</button><button type="button" className={cls}>Go</button></>
+}`
+      const raw = `export function A() { return <><a className="ui-btn ui-btn--ghost ui-btn--sm" href="/">Back</a><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm">Go</button></> }`
       expect(await lint(screen)).toEqual([])
-      expect(await lint(anchor, 'src/ui/Fixture.tsx')).toEqual([])
-      expect(await lint(anchor, 'src/phone/Fixture.tsx')).toEqual([])
+      expect(await lint(raw, 'src/ui/Fixture.tsx')).toEqual([])
+      expect(await lint(raw, 'src/phone/Fixture.tsx')).toEqual([])
     })
   })
 })

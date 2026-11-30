@@ -104,14 +104,15 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
-    // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
-    // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
-    // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
-    // elements with the classes are the next step, area by area.
+    // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
+    // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
+    // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
+    // UI (src/phone) is not checked yet. Still raw, each in its own follow-up: the
+    // end-to-end encryption screens, and AppCodeRow until #2314 merges.
     files: ['src/**/*.tsx'],
-    ignores: ['src/ui/**', 'src/phone/**'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx', 'src/app/AppCodeRow.tsx'],
     plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }] },
+    rules: { 'kit/no-raw-button-class': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown
