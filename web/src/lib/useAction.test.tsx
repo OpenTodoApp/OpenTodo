@@ -61,6 +61,14 @@ describe('useAction', () => {
     expect(action().error).toBeNull()
   })
 
+  it('holdOnSuccess stays busy after a success and ends on a failure', async () => {
+    const action = await mount({ holdOnSuccess: true })
+    await act(async () => { await action().run(async () => undefined) })
+    expect(action().busy).toBe(true)
+    await act(async () => { await action().run(() => Promise.reject(new Error('no'))) })
+    expect(action().busy).toBe(false)
+  })
+
   it('leaves no error when describe returns null (a cancelled prompt)', async () => {
     const action = await mount({ describe: () => null })
     await act(async () => { await action().run(() => Promise.reject(new Error('cancelled'))) })

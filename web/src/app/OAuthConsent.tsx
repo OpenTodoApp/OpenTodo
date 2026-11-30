@@ -8,6 +8,7 @@ import { Button, Dialog } from '../ui'
 import { api } from '../lib/api'
 import type { McpConsentInfo } from '../lib/assistants'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { APP_CLIENT_ID } from '../lib/appSessions'
 import { AppSignIn } from './AppSignIn'
 import { useWorkspaceChoices, WorkspaceChoice } from './WorkspaceChoice'
@@ -64,23 +65,17 @@ export function OAuthConsent({ query, onDone }: { query: string; onDone: () => v
 function McpConsent({ query, onDone }: { query: string; onDone: () => void }) {
   const [info, setInfo] = useState<McpConsentInfo | null>(null)
   const [failed, setFailed] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useAction({ holdOnSuccess: true, describe: () => null, onError: () => setFailed(true) })
   const workspaces = useWorkspaceChoices()
   const [only, setOnly] = useState<string[] | null>(null)
   useEffect(() => {
     api.getMcpConsent(query).then(setInfo, () => setFailed(true))
   }, [query])
-  const answer = async (allow: boolean) => {
-    setBusy(true)
-    try {
-      const { redirect } = await api.answerMcpConsent(query, allow, allow && only ? only : undefined)
-      if (/^https:\/\//.test(redirect)) window.location.assign(redirect)
-      else onDone()
-    } catch {
-      setBusy(false)
-      setFailed(true)
-    }
-  }
+  const answer = (allow: boolean) => run(async () => {
+    const { redirect } = await api.answerMcpConsent(query, allow, allow && only ? only : undefined)
+    if (/^https:\/\//.test(redirect)) window.location.assign(redirect)
+    else onDone()
+  })
   if (failed) {
     return (
       <Dialog title={t('This connection request can’t be used')} onClose={onDone} size="sm" testId="oauth-consent-failed">

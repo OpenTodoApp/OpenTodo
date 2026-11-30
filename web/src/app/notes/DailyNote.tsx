@@ -61,9 +61,9 @@ function useDaily(day: string) {
 /** The draft: the filled template, ready to type; nothing is written until the first change (D3). */
 export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   const prefs = useUserPrefsRow()
-  const { busy, act: track } = useAction()
+  const creating = useAction()
   const start = (text: string) => {
-    if (!busy) act(track(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
+    if (!creating.busy) act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -78,7 +78,7 @@ export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   }
   return (
     <div className="notes-host" data-daily-draft={day}>
-      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
+      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
         {draft.description ? <Markdown source={draft.description} /> : <p className="text-faint">{t('Add notes…')}</p>}
       </div>
     </div>
