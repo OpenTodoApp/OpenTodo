@@ -102,8 +102,8 @@ export async function example(baseUrl: string, token: string): Promise<string[]>
       },
     ],
   })
-  expectType(reply.cursor)<number | undefined>(true)
-  expectType(reply.hasMore)<boolean | undefined>(true)
+  expectType(reply.cursor)<number>(true)
+  expectType(reply.hasMore)<boolean>(true)
 
   try {
     await api.getTask('missing')
