@@ -155,9 +155,9 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
                 <span className="w-5 text-end text-meta text-faint">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
                 <ArrangeRule view={views.find((v) => v.id === id && !v.deleted_at && !isDashboard(v))} names={names} onEdit={setRuleFor} />
-                <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={i === 0} aria-label={t('Move {nameOf} earlier', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, -1))}><Icon name="arrow-up" /></button>
-                <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={i === dashboard.panels.length - 1} aria-label={t('Move {nameOf} later', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, 1))}><Icon name="arrow-down" /></button>
-                <button className="ui-btn ui-btn--danger ui-btn--sm px-2 py-0.5 text-meta" aria-label={t('Remove {nameOf} from the dashboard', { nameOf: nameOf(id) })} onClick={() => run(() => removePanel(dashboard.id, id))}>{t('Remove')}</button>
+                <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={i === 0} aria-label={t('Move {nameOf} earlier', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, -1))}><Icon name="arrow-up" /></Button>
+                <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={i === dashboard.panels.length - 1} aria-label={t('Move {nameOf} later', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, 1))}><Icon name="arrow-down" /></Button>
+                <Button variant="danger" size="sm" className="px-2 py-0.5 text-meta" aria-label={t('Remove {nameOf} from the dashboard', { nameOf: nameOf(id) })} onClick={() => run(() => removePanel(dashboard.id, id))}>{t('Remove')}</Button>
               </li>
             ))}
             {dashboard.panels.length === 0 && <li className="text-meta text-faint">{t('No panels yet.')}</li>}
@@ -196,9 +196,7 @@ function ArrangeRule({ view, names, onEdit }: { view: View | undefined; names: R
   return (
     <>
       {text && <span className="hidden max-w-56 truncate text-meta text-muted sm:inline">{text}</span>}
-      <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" aria-label={t('Rule for {name}', { name: view.name })} onClick={() => onEdit(view)}>
-        <Icon name="zap" />{t('Rule')}
-      </button>
+      <Button variant="ghost" size="sm" icon="zap" className="px-2 py-0.5 text-meta" aria-label={t('Rule for {name}', { name: view.name })} onClick={() => onEdit(view)}>{t('Rule')}</Button>
     </>
   )
 }
@@ -229,7 +227,7 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
       <section data-panel-index={index} tabIndex={0} onFocus={onFocus} onBlur={onBlur} aria-label={t('Removed view')} className={`${ring} border-dashed`}>
         <p className="text-body font-medium text-muted">{t('View removed')}</p>
         <p className="mt-1 text-meta text-faint">{t('The saved view shown here was deleted.')}</p>
-        <button className="ui-btn ui-btn--ghost ui-btn--sm mt-2 border border-input text-meta" tabIndex={-1} onClick={onRemove}>{t('Remove panel')}</button>
+        <Button variant="ghost" size="sm" className="mt-2 border border-input text-meta" tabIndex={-1} onClick={onRemove}>{t('Remove panel')}</Button>
       </section>
     )
   }
@@ -275,7 +273,7 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
         )}
         {rule && <span id={ruleId} className="sr-only">{t('On drop: {rule}', { rule })}</span>}
         <span className="flex-1" />
-        <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</button>
+        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
         {onFold && <IconButton icon="chevrons-down-up" size="sm" tabIndex={-1} label={t('Fold panel')} aria-expanded onClick={() => onFold(true)} data-panel-fold />}
       </div>
       {!summary.ok ? (

@@ -11,6 +11,7 @@ import { useOnline } from '../lib/online'
 import { roleName } from '../lib/roleNames'
 import type { Membership, ProjectRole, Workspace } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
+import { Button } from '../ui'
 
 type GrantRole = Exclude<ProjectRole, 'owner'>
 
@@ -45,7 +46,7 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
         <select className="ui-input w-auto" aria-label={t('Role')} value={role} disabled={disabled} onChange={(e) => setRole(e.target.value as GrantRole)}>
           {grantable.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
         </select>
-        <button className="ui-btn ui-btn--primary ui-btn--md" disabled={disabled || !who}>{t('Share')}</button>
+        <Button variant="primary" type="submit" disabled={disabled || !who}>{t('Share')}</Button>
       </form>
       {groups.length > 0 && (
         <section aria-label={t('Groups')} data-share-groups>
