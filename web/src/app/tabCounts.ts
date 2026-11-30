@@ -4,10 +4,11 @@
 // first open task due today at a time still ahead.
 import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
-import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
+import { archivedIds } from '../lib/dayLists'
+import { useLiveTasks, useOpenTasks } from '../lib/liveTasks'
+import { useProjects } from '../lib/localData'
 import { useMe } from '../lib/sharing'
-import { sidebarCounts } from '../lib/sidebarCounts'
-import { liveProgress } from '../lib/subtasks'
+import { countLookups, sidebarCounts } from '../lib/sidebarCounts'
 import type { Task } from '../lib/types'
 import { useSettledValue } from '../lib/useSettledValue'
 import { useToday } from './useViews'
@@ -17,11 +18,12 @@ export function useTabCounts(): { inbox: number; today: number } {
   const live = useSettledValue(useLiveTasks() ?? open)
   const today = useToday()
   const me = useMe()
+  const projects = useProjects()
   return useMemo(() => {
     if (!me) return { inbox: 0, today: 0 }
-    const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
+    const c = sidebarCounts(live, today, me, countLookups(live, archivedIds(projects)))
     return { inbox: c.inbox.size, today: c.today }
-  }, [live, today, me])
+  }, [live, today, me, projects])
 }
 
 /** The first open task due today at a time still ahead, or null. */
