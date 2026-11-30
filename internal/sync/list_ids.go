@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // MaxListIDs is how many ids one ListIDs call reads at most; a caller with more
@@ -81,19 +83,10 @@ func (s *Service) fieldValuesAll(ctx context.Context, userID, entity string, fie
 	scopes := acc.scopes()
 	// The primary key (scope_id, entity, entity_id, field) holds the field, so
 	// SQLite skips the other fields' rows without reading them.
-	rows, err := s.reader().QueryContext(ctx, listQuery(len(scopes))+` AND field IN (`+placeholders(len(fields))+`)`,
-		append(append(anys(scopes), entity), anys(fields)...)...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []FieldValue
-	for rows.Next() {
+	return store.AppendRows(ctx, s.reader(), nil, func(row store.Scanner) (FieldValue, error) {
 		var scope, id, field, value string
-		if err := rows.Scan(&scope, &id, &field, &value); err != nil {
-			return nil, err
-		}
-		out = append(out, FieldValue{EntityID: id, Field: field, Value: json.RawMessage(value)})
-	}
-	return out, rows.Err()
+		err := row.Scan(&scope, &id, &field, &value)
+		return FieldValue{EntityID: id, Field: field, Value: json.RawMessage(value)}, err
+	}, listQuery(len(scopes))+` AND field IN (`+placeholders(len(fields))+`)`,
+		append(append(anys(scopes), entity), anys(fields)...)...)
 }
