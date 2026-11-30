@@ -62,7 +62,7 @@ func (r *resolver) checkBlockedBy(op Op, scope string) (string, error) {
 		}
 	}()
 	for _, id := range list {
-		if reaches(g.edges, []string{id}, op.EntityID) {
+		if Reaches(g.edges, []string{id}, op.EntityID) {
 			r.detail = id
 			return ReasonCycle, nil
 		}
@@ -135,8 +135,10 @@ func (r *resolver) noteBlockedBy(op Op, scope string) {
 	}
 }
 
-// reaches reports whether target is reachable from any of start along graph edges.
-func reaches(graph map[string][]string, start []string, target string) bool {
+// Reaches reports whether target is reachable from any of start along graph
+// edges: a blocked_by edge from target to start would close a cycle. The agent
+// tools check their writes with it too.
+func Reaches(graph map[string][]string, start []string, target string) bool {
 	seen := map[string]bool{}
 	stack := append([]string(nil), start...)
 	for len(stack) > 0 {
