@@ -131,7 +131,7 @@ export function syncStarted(): boolean {
   return started
 }
 
-/** Hide the "changes were not accepted" notice. */
+/** Hide the "changes were not accepted" notice. @internal */
 export function dismissRejected(): void {
   publish({ rejected: null })
 }
@@ -1113,7 +1113,7 @@ function syncViaLeader(): Promise<void> {
   })
 }
 
-/** Whether this tab runs the sync loop (tests and diagnostics). */
+/** Whether this tab runs the sync loop (tests and diagnostics). @internal */
 export function isSyncLeader(): boolean {
   return leader
 }

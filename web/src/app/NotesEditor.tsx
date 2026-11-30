@@ -97,6 +97,7 @@ export interface NoteTarget {
 
 /** The editor behind a notes element (tests and scripts drive it like a person would). */
 const views = new WeakMap<Element, EditorView>()
+/** @internal */
 export function noteViewOf(el: Element): EditorView | undefined {
   return views.get(el)
 }
