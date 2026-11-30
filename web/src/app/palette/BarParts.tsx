@@ -10,7 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
-import { ask } from '../assistant/AskEntry'
+import { openAssistantWith } from '../../lib/assistantStatus'
 import { MODE_LABEL, PREFIX_OF, type BarMode } from './modes'
 import { inlineKey } from '../../lib/direction'
 
@@ -123,7 +123,7 @@ export function AskPanel({ onSent }: { onSent: () => void }) {
     e.preventDefault()
     const line = text.trim()
     if (!line) return
-    ask({ text: line, send: true })
+    openAssistantWith({ text: line, send: true })
     onSent()
   }
   return (
