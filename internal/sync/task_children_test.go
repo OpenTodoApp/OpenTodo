@@ -93,6 +93,11 @@ func TestTaskChildPlacement(t *testing.T) {
 				ops := append([]Op{f.op("task", "tn", "title", `"New"`), f.op("task", "tn", "project_id", `null`)}, k.create(f, "c1", "tn", "bob")...)
 				return outcome(f.apply("bob", "B", ops...)), all(len(ops))
 			}},
+			{"child of a task created in the same batch in a project the submitter is not in", func(f *sharingFixture) (string, string) {
+				shareSecret(f)
+				ops := append([]Op{f.op("task", "tn", "title", `"New"`), f.op("task", "tn", "project_id", `"secret"`)}, k.create(f, "c1", "tn", "bob")...)
+				return outcome(f.apply("bob", "B", ops...)), refused(len(ops), ReasonForbidden)
+			}},
 			{"forged author", func(f *sharingFixture) (string, string) {
 				ops := k.create(f, "c1", "t1", "alice")
 				return outcome(f.apply("bob", "B", ops...)), refused(len(ops), ReasonForbidden)
@@ -120,6 +125,66 @@ func TestTaskChildPlacement(t *testing.T) {
 	}
 }
 
+// shareSecret shares alice's project "secret" with carol; bob is not a member.
+func shareSecret(f *sharingFixture) {
+	f.t.Helper()
+	if _, err := f.s.AddMember(f.ctx, "alice", "secret", "carol", RoleEditor); err != nil {
+		f.t.Fatal(err)
+	}
+}
+
+// TestChildIDAcrossKinds: a comment and an attachment may share an id; each is
+// looked up and placed as its own kind, in one batch and across batches.
+func TestChildIDAcrossKinds(t *testing.T) {
+	t.Parallel()
+	f := newSharing(t)
+	f.add("alice", "bob", RoleEditor)
+	// One batch: comment c1 on the shared task t1, attachment c1 on alice's private inbox task.
+	ops := append(f.commentOps("c1", "t1", "alice", "hi"), f.attachmentOps("c1", "inbox", "alice", 10)...)
+	if got, want := outcome(f.apply("alice", "A", ops...)), fmt.Sprintf("applied=%d dup=0 rejected=", len(ops)); got != want {
+		t.Fatalf("one batch: got %s, want %s", got, want)
+	}
+	// Across batches: alice's attachment c2 is stored, then bob creates comment c2.
+	f.apply("alice", "A", f.attachmentOps("c2", "inbox", "alice", 10)...)
+	ops = f.commentOps("c2", "t1", "bob", "hello")
+	if got, want := outcome(f.apply("bob", "B", ops...)), fmt.Sprintf("applied=%d dup=0 rejected=", len(ops)); got != want {
+		t.Fatalf("comment after an attachment with its id: got %s, want %s", got, want)
+	}
+	for _, c := range []struct{ user, entity, id, field, want string }{
+		{"bob", "comment", "c1", "body", `"hi"`},
+		{"alice", "attachment", "c1", "name", `"photo.png"`},
+		{"bob", "attachment", "c1", "name", "<none>"},
+		{"bob", "comment", "c2", "body", `"hello"`},
+		{"alice", "attachment", "c2", "name", `"photo.png"`},
+		{"bob", "attachment", "c2", "name", "<none>"},
+	} {
+		if got := f.field(c.user, c.entity, c.id, c.field); got != c.want {
+			t.Errorf("%s reads %s %s %s = %q, want %q", c.user, c.entity, c.id, c.field, got, c.want)
+		}
+	}
+	// Each kind keeps its own author: bob edits his comment c2, not alice's attachment c2,
+	// and alice edits her comment c1 and her attachment c1 in one batch.
+	if got := outcome(f.apply("bob", "B", f.op("comment", "c2", "body", `"edited"`))); got != "applied=1 dup=0 rejected=" {
+		t.Fatalf("bob edits his comment: %s", got)
+	}
+	if got := outcome(f.apply("bob", "B", f.op("attachment", "c2", "name", `"x.png"`))); got != "applied=0 dup=0 rejected="+ReasonForbidden {
+		t.Fatalf("bob renames alice's attachment: %s", got)
+	}
+	if got := outcome(f.apply("alice", "A", f.op("comment", "c1", "body", `"edited"`), f.op("attachment", "c1", "name", `"y.png"`))); got != "applied=2 dup=0 rejected=" {
+		t.Fatalf("alice edits both c1: %s", got)
+	}
+	// Each edit went to its own kind's scope: the attachment stays private.
+	for _, c := range []struct{ user, entity, field, want string }{
+		{"bob", "comment", "body", `"edited"`},
+		{"alice", "attachment", "name", `"y.png"`},
+		{"bob", "attachment", "name", "<none>"},
+	} {
+		if got := f.field(c.user, c.entity, "c1", c.field); got != c.want {
+			t.Errorf("after the edits %s reads %s c1 %s = %q, want %q", c.user, c.entity, c.field, got, c.want)
+		}
+	}
+}
+
 // TestTallyPlacement pins where a new habit tally goes: its series task's
 // scope, with the same refusals as a task's other children, and only for
 // those who may complete the task.
@@ -141,6 +206,9 @@ func TestTallyPlacement(t *testing.T) {
 		}},
 		{"purged series", "alice", "inbox", func(n int) string { return fmt.Sprintf("applied=0 dup=%d rejected=", n) }},
 		{"series in the same batch", "bob", "tn", func(n int) string { return fmt.Sprintf("applied=%d dup=0 rejected=", n+2) }},
+		{"series created in the same batch in a project the submitter is not in", "bob", "ts", func(n int) string {
+			return "applied=0 dup=0 rejected=" + strings.TrimSuffix(strings.Repeat(ReasonForbidden+",", n+2), ",")
+		}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -156,8 +224,12 @@ func TestTallyPlacement(t *testing.T) {
 			}
 			ops := f.tallyOps("x1", c.series, "D", 1)
 			n := len(ops)
-			if c.series == "tn" {
+			switch c.series {
+			case "tn":
 				ops = append([]Op{f.op("task", "tn", "title", `"New"`), f.op("task", "tn", "project_id", `null`)}, ops...)
+			case "ts":
+				shareSecret(f)
+				ops = append([]Op{f.op("task", "ts", "title", `"New"`), f.op("task", "ts", "project_id", `"secret"`)}, ops...)
 			}
 			if got, want := outcome(f.apply(c.user, "D", ops...)), c.want(n); got != want {
 				t.Fatalf("got %s, want %s", got, want)
