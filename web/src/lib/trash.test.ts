@@ -14,9 +14,10 @@ vi.mock('./api', () => {
   }
 })
 
+import { api } from './api'
 import { db, useDatabase } from './db'
 import { applyOps, createProject, createSubtask, createTask, deleteProject, deleteTask, mutate, resetDeviceId, restoreProject, restoreTask, setTaskCompleted } from './ops'
-import { flushPendingPurges, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTaskSets } from './trash'
+import { emptyTrash, flushPendingPurges, pendingPurges, purgeItems, remainingDays, removeLocally, trashItems, visibleTaskSets } from './trash'
 import type { Op } from './types'
 import { nextMillisecond } from '../test/clock'
 
@@ -25,6 +26,7 @@ beforeEach(() => {
   useDatabase(`trash-${Date.now()}-${n++}`)
   resetDeviceId()
   purgeCalls.mockClear()
+  vi.mocked(api.emptyTrash).mockClear()
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -138,6 +140,40 @@ describe('purge', () => {
     await flushPendingPurges()
     expect(purgeCalls).toHaveBeenCalledWith('task', t)
     expect(await db.tasks.get(t)).toBeUndefined()
+    expect(await pendingPurges()).toEqual([])
+  })
+
+  it('a queued Empty Trash goes out as one request, not one per item (#2347)', async () => {
+    const ids: string[] = []
+    for (let i = 0; i < 30; i++) ids.push(await createTask({ title: `Imported ${i}` }))
+    for (const id of ids) await deleteTask(id)
+    const kept = ids[0]
+    // The request times out (a large Trash): every item is queued.
+    vi.mocked(api.emptyTrash).mockRejectedValueOnce(new TypeError('timeout'))
+    expect(await emptyTrash()).toBe('pending')
+    expect(await pendingPurges()).toHaveLength(30)
+    // Restored while queued: it stays.
+    await restoreTask(kept)
+    await flushPendingPurges()
+    expect(api.emptyTrash).toHaveBeenCalledTimes(2)
+    expect(purgeCalls).not.toHaveBeenCalled()
+    expect(await db.tasks.count()).toBe(1)
+    expect(await db.tasks.get(kept)).toBeDefined()
+    expect(await pendingPurges()).toEqual([])
+  })
+
+  it('queued items that are not the whole Trash are purged one by one', async () => {
+    const a = await createTask({ title: 'A' })
+    const b = await createTask({ title: 'B' })
+    const c = await createTask({ title: 'C' })
+    for (const id of [a, b, c]) await deleteTask(id)
+    vi.stubGlobal('navigator', { onLine: false })
+    await purgeItems([{ entity: 'task', id: a }, { entity: 'task', id: b }])
+    vi.stubGlobal('navigator', { onLine: true })
+    await flushPendingPurges()
+    expect(api.emptyTrash).not.toHaveBeenCalled()
+    expect(purgeCalls).toHaveBeenCalledTimes(2)
+    expect((await db.tasks.toArray()).map((tk) => tk.id)).toEqual([c])
     expect(await pendingPurges()).toEqual([])
   })
 
