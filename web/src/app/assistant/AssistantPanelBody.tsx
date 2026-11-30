@@ -210,7 +210,7 @@ function MessageItem({ m, actions }: { m: AssistantMessage; actions: ItemActions
       {m.status && m.status.length > 0 && <AnswerSteps lines={m.status} />}
       <AnswerContent text={m.text} blocks={m.blocks} sources={m.sources} choice={actions.choice} />
       {m.stop === 'max_tokens' && <p className="text-meta font-medium text-on-warning-soft">{t('Cut off: the answer reached its length limit.')}</p>}
-      {m.error && <p className="text-danger">{m.error}</p>}
+      {m.error && <ErrorText size="inherit" role={undefined}>{m.error}</ErrorText>}
       {m.note && <p className="text-meta text-muted">{m.note}</p>}
       {m.usage && <p className="text-meta text-faint">{usageLine(m.usage)}</p>}
       {(m.text || m.blocks?.length) && <AnswerActions text={() => answerMarkdown(m)} onRegenerate={actions.regenerate} enabled={actions.enabled} />}

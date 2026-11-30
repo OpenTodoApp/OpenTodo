@@ -116,8 +116,8 @@ export default [
     rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }], 'kit/no-raw-error-text': 'error' },
   },
   {
-    // Still hand-written while their own pull requests are open.
-    files: ['src/app/UnlockScreen.tsx', 'src/app/encryptionShared.tsx', 'src/app/EncryptionPanel.tsx'],
+    // Still hand-written while its own pull request is open.
+    files: ['src/app/UnlockScreen.tsx'],
     rules: { 'kit/no-raw-error-text': 'off' },
   },
   {

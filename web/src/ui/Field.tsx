@@ -41,7 +41,7 @@ export function Field({ label, description, error, hideLabel, hint, className, c
       ) : <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block text-body font-medium text-default'}>{label}</label>}
       <Ctx.Provider value={{ id, describedBy, invalid: !!error }}>{children}</Ctx.Provider>
       {description && <p id={descId} className="text-meta text-muted">{description}</p>}
-      {error && <ErrorText id={errId}>{error}</ErrorText>}
+      {error && <ErrorText id={errId} role={undefined}>{error}</ErrorText>}
     </div>
   )
 }

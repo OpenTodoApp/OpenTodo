@@ -4,7 +4,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark } from './InstanceBrand'
-import { Button, LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton } from '../ui'
 
 /** A link screen's state: its preview once the server accepted the token. */
 export type LinkState<P> =
@@ -87,7 +87,7 @@ export function LinkStateCard({ state, checking, offline, invalidTitle, invalid,
     case 'error':
       return (
         <Card title={t('Something went wrong')}>
-          <p className="text-body text-danger">{state.message}</p>
+          <ErrorText size="body" role={undefined}>{state.message}</ErrorText>
           <Button variant="primary" onClick={onRetry}>{t('Retry')}</Button>
         </Card>
       )

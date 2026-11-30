@@ -1,1 +1,1 @@
-- **Screen readers announce every inline error.** A field's error, a number outside its range and the "could not be loaded" lines of history and activity are now read out when they appear, like every other inline error.
+- **Screen readers announce more load and save failures.** The "could not be loaded" lines of history, project and workspace activity and the feed, and the error of the reminder edit form, are now read out when they appear.

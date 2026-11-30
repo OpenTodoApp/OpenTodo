@@ -2,6 +2,8 @@
 // colour, announced as an alert. It takes the size of the text around it unless told
 // (meta, the default, beside a control; body for a screen's own message), and is a
 // <span> where a <p> cannot go (inside a label, a status or a description slot).
+// A field's own error passes role={undefined}: the control's aria-describedby reads
+// it, so it is not announced on every keystroke.
 import type { HTMLAttributes } from 'react'
 
 const SIZE = { meta: 'text-meta ', body: 'text-body ', inherit: '' }

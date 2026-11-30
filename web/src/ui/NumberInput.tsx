@@ -93,7 +93,7 @@ export function NumberInput({ label, description, value, onChange, onValidityCha
         )}
       </div>
       {description && <p id={descId} className="text-meta text-muted">{description}</p>}
-      {invalid && <ErrorText id={errId}>{range}</ErrorText>}
+      {invalid && <ErrorText id={errId} role={undefined}>{range}</ErrorText>}
     </div>
   )
 }
