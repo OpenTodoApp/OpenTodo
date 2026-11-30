@@ -214,40 +214,7 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 	if err := migrateWorkspaces(ctx, db); err != nil {
 		return err
 	}
-	if err := migrateProfileColumns(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateRoutineRuns(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateRoutinesAI(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateRoutinesShared(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateAssistantNotice(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateAssistantUsageCached(ctx, db); err != nil {
-		return err
-	}
-	if err := migratePushNotify(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateAuditChain(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateEmailVerified(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateEmailAssumed(ctx, db); err != nil {
-		return err
-	}
-	if err := migrateNotePages(ctx, db); err != nil {
-		return err
-	}
-	return migrateWorkspaceFeatures(ctx, db)
+	return addColumns(ctx, db, lateColumns)
 }
 
 type migration struct {
