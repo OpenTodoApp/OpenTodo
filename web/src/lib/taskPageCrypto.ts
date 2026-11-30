@@ -6,7 +6,8 @@
 // account key on the server so each of them can update the page. The value format is
 // the app's own (crypto.ts encryptValue), bound to fixed names, so the server can
 // never move a reply into the snapshot slot or the other way round.
-import { b64url, decryptValue, encryptValue, fromB64url } from './crypto'
+import { b64url, fromB64url } from './base64'
+import { decryptValue, encryptValue } from './crypto'
 
 const PAGE = 'task_page'
 
