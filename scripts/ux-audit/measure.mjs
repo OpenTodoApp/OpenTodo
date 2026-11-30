@@ -524,10 +524,19 @@ export async function addButtonRoom() {
 // The Day and Week grid (GitHub issue 775): the sticky header (day names, all-day
 // strips, unscheduled lanes) leaves at least half of the calendar to the hour grid,
 // and the now line, scrolled under the header, is painted below it, never over a lane.
+// The calendar has room at all and shows its hours (GitHub issue 2344: in 1.11.0 the
+// tab bar's room left it 0 px tall on a computer until a menu opened).
 export function calendarGridRoom() {
   const sc = document.querySelector('[data-calendar-scroller]')
-  const head = sc?.querySelector('.sticky')
-  if (!sc || !head || !sc.clientHeight) return []
+  if (!sc) return []
+  if (sc.clientHeight < 100) return [`the calendar is ${sc.clientHeight} px tall, so its days are not shown`]
+  const grid = sc.querySelector('[data-calendar-grid]')
+  if (grid && ![...grid.querySelectorAll('[data-hour-label]')].some((l) => {
+    const r = l.getBoundingClientRect()
+    return grid.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+  })) return ['no hour of the calendar grid is painted']
+  const head = sc.querySelector('.sticky')
+  if (!head) return []
   const out = []
   const h = head.getBoundingClientRect().height
   if (h > sc.clientHeight / 2) out.push(`the calendar header takes ${Math.round(h)} px of ${sc.clientHeight} px`)
