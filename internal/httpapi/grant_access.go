@@ -40,30 +40,33 @@ const oauthSwapAttempts = 3
 // in place of held, the token the grant held when the request read it, and
 // deletes held. swap(previous, next) puts next on the grant only while the
 // grant still holds previous; when a concurrent refresh got there first,
-// reread reads the grant again (its owner, its token, and false when it is
-// gone or no longer usable) and the swap is retried. Otherwise minted is
-// deleted and the client answered.
+// reread reads the grant's token again (false when the grant is gone or no
+// longer usable) and the swap is retried. Otherwise minted is deleted and the
+// client answered. Every token is deleted as userID's: a grant never changes
+// owner, and one deleted meanwhile has no owner left to read. The deletes
+// outlive a client that hung up, so a token never stays behind.
 func (s *Server) swapAccess(ctx context.Context, w http.ResponseWriter, f grantFlow, userID, held, minted string,
-	swap func(previous, next string) (bool, error), reread func() (userID, held string, ok bool)) bool {
+	swap func(previous, next string) (bool, error), reread func() (held string, ok bool)) bool {
+	cleanup := context.WithoutCancel(ctx)
 	for range oauthSwapAttempts {
 		swapped, err := swap(held, minted)
 		if err != nil {
-			_ = s.auth.DeleteToken(ctx, userID, minted)
+			_ = s.auth.DeleteToken(cleanup, userID, minted)
 			s.internal(w, err)
 			return false
 		}
 		if swapped {
 			if held != "" {
-				_ = s.auth.DeleteToken(ctx, userID, held)
+				_ = s.auth.DeleteToken(cleanup, userID, held)
 			}
 			return true
 		}
 		var ok bool
-		if userID, held, ok = reread(); !ok {
+		if held, ok = reread(); !ok {
 			break
 		}
 	}
-	_ = s.auth.DeleteToken(ctx, userID, minted)
+	_ = s.auth.DeleteToken(cleanup, userID, minted)
 	f.invalidGrant(w, f.lost)
 	return false
 }
