@@ -51,6 +51,15 @@ node scripts/e2e-views.mjs [screenshot-dir]
 CHROMIUM_PATH=/path/to/chrome node scripts/e2e-views.mjs
 ```
 
+## `e2e-sidebar.mjs`
+
+Browser check of the sidebar on short screens (OpenSpec change `sidebar-small-screens`, GitHub issue 2193): with every destination promoted, favourites, labels, saved views and fourteen projects, the last project and the last favourite can be scrolled to and clicked, the footer stays on screen and the page never scrolls, as a column at 1024×600, 800×500 and 1280×720 and as the phone drawer at 512×1036 and 390×640. Run it against a **fresh** data directory, like `e2e-views.mjs`; pass a directory to also save screenshots:
+
+```bash
+OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
+node scripts/e2e-sidebar.mjs [screenshot-dir]
+```
+
 ## `e2e-habits.mjs`
 
 Browser check of Habits (OpenSpec change `habits-home`): a new account sees no habit control and the Habits address says Habits is off; turning on **Track as a habit** turns Habits on with its one message; Today then lists the habit in its strip and not as a row; the Habits screen checks it in with Space. Run it against a **fresh** data directory, like `e2e-views.mjs`:
