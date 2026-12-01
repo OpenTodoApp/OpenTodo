@@ -34,7 +34,11 @@ final class BridgeHost: BridgeActions {
         backgroundDone?()
     }
 
-    func bridgedPublishWidget(_ json: String) { WidgetPublication.publish(json) }
+    /// The widgets' data, and the app icon badge it carries (ios-app-icon-badge D2), also from a background run.
+    func bridgedPublishWidget(_ json: String) {
+        guard WidgetPublication.publish(json) else { return }
+        Reminders.showBadge()
+    }
 
     /// A background run has no session to show (it never lists `focus`).
     func bridgedPublishFocus(_ json: String) {

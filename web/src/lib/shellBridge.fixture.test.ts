@@ -17,6 +17,7 @@ import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUn
 import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
 import { progressMap } from './subtasks'
 import { parseRoute } from '../app/router'
+import { shellBadge } from './appBadge'
 import { focusPayload } from './focus/shellPublish'
 import { FOCUS_DEFAULTS } from './focus/prefs'
 import { finish, idleState, pause, resume, start } from './focus/timer'
@@ -205,6 +206,18 @@ function fixtures(): Record<string, Fixture> {
   const datesWidget = { ...widget, deadlineDates: true as const }
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
+  // The app icon badge (ios-app-icon-badge D1, D2): the counts of the next 7 days, and when the shell reads which.
+  // `at`: the moments a shell reads the badge (UTC, day start 04:00) and the number it sets; null leaves it as it is.
+  const badgeWidget = { ...widget, badge: shellBadge(all, TODAY, null, 'today') }
+  const badgeOff = { ...widget, badge: shellBadge(all, TODAY, null, 'off') }
+  const badgeAt = (counts: Record<string, number>, off: boolean) => [
+    { now: NOW, count: off ? 0 : counts[TODAY] },
+    // Before the day start, still the app's today.
+    { now: Date.UTC(2026, 9, 23, 3, 0), count: off ? 0 : counts[TODAY] },
+    { now: Date.UTC(2026, 9, 23, 5, 0), count: off ? 0 : counts['2026-10-23'] },
+    // Past the 7 days published: no count for the day, so the badge is left alone.
+    { now: Date.UTC(2026, 10, 5, 12, 0), count: off ? 0 : null },
+  ]
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
   const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
@@ -271,6 +284,16 @@ function fixtures(): Record<string, Fixture> {
       description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming and the Inbox their counts only, the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
       expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox) },
+    },
+    'widget-badge.json': {
+      description: 'The app icon badge (ios-app-icon-badge), sent only to a shell that lists badge (the iPhone app; the Android app does not, and ignores it): the Today count of each of the next 7 days for this device\'s Count setting, numbers and dates only, also while locked. The shell sets the icon to the count of the app\'s logical today (dayStart included) on every publication, when the app becomes active and after notifications are allowed; a day with no count leaves the badge as it is.',
+      method: 'publishWidget', payload: JSON.stringify(badgeWidget), now: NOW,
+      expect: { counts: badgeWidget.badge.counts, at: badgeAt(badgeWidget.badge.counts, false) },
+    },
+    'widget-badge-off.json': {
+      description: 'Count set to Off, or signed out: no counts, so the shell clears the badge whatever the day.',
+      method: 'publishWidget', payload: JSON.stringify(badgeOff), now: NOW,
+      expect: { counts: {}, at: badgeAt({}, true) },
     },
     'widget-signed-out.json': {
       description: 'Sign-out: an empty, locked widget.',

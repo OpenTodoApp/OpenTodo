@@ -121,6 +121,9 @@ class BridgeFixtureTest {
 
     @Test fun signOutEmptiesTheWidget() = checkWidget("widget-signed-out.json")
 
+    /** ios-app-icon-badge D5: the iPhone app's badge key changes nothing on Android. */
+    @Test fun badgeKeyIsIgnored() = assertEquals(WidgetModel.parse(fixture("widget.json").getString("payload")), WidgetModel.parse(fixture("widget-badge.json").getString("payload")))
+
     /** completed-widget D1: the days and today's count the web app publishes, and counts only once locked. */
     private fun checkCompleted(name: String) {
         val f = fixture(name)

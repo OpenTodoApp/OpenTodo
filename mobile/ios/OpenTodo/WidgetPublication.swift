@@ -115,6 +115,30 @@ enum WidgetPublication {
         }
     }
 
+    /// The app icon badge (ios-app-icon-badge D1): the count of each of the next days, `YYYY-MM-DD`,
+    /// for the device's Count setting; no counts for Off or a sign-out. A count only, never task content.
+    struct Badge: Decodable, Equatable {
+        let counts: [String: Int]
+
+        init(counts: [String: Int]) { self.counts = counts }
+
+        private enum CodingKeys: String, CodingKey { case counts }
+
+        /// `counts` must be there and be numbers, or the badge is not read at all (and left as it is);
+        /// a key that is not a day is left out and a negative count reads as zero.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let raw = try c.decode([String: Int].self, forKey: .counts)
+            counts = raw.filter { WidgetPublication.isDay($0.key) }.mapValues { max(0, $0) }
+        }
+
+        /// What the icon shows (ios-app-icon-badge D2): nil leaves it as it is (no count for `today`), 0 clears it.
+        func count(today: String) -> Int? {
+            if counts.isEmpty { return 0 }
+            return counts[today]
+        }
+    }
+
     struct Publication: Decodable, Equatable {
         let updatedAt: Double
         let locked: Bool
@@ -131,6 +155,14 @@ enum WidgetPublication {
         var dayStart: Int? = nil
         /// The account shows deadlines as dates, not as the countdown (deadline-dates D1, widget-rows-like-app D2).
         var deadlineDates: Bool? = nil
+        /// The app icon badge (ios-app-icon-badge D1); absent from an older web app, which leaves the badge alone.
+        var badge: Badge? = nil
+
+        /// The number for the app icon at `now` (ios-app-icon-badge D2): the count of the app's logical
+        /// today; nil, leaving the badge as it is, without a badge or without a count for that day.
+        func badgeCount(now: Date = Date(), calendar: Calendar = .current) -> Int? {
+            badge?.count(today: logicalToday(now: now, calendar: calendar))
+        }
 
         /// The app's logical today at `now`, `YYYY-MM-DD`, as Android's WidgetModel.logicalToday: the
         /// phone's date `dayStart` minutes earlier; without one the published `today`, else the phone's date.
@@ -411,7 +443,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -424,7 +456,9 @@ extension WidgetPublication.Publication {
                   inbox: try c.decodeIfPresent(WidgetPublication.Inbox.self, forKey: .inbox),
                   today: try? c.decodeIfPresent(String.self, forKey: .today),
                   dayStart: try? c.decodeIfPresent(Int.self, forKey: .dayStart),
-                  deadlineDates: try? c.decodeIfPresent(Bool.self, forKey: .deadlineDates))
+                  deadlineDates: try? c.decodeIfPresent(Bool.self, forKey: .deadlineDates),
+                  // A badge that cannot be read is left out, never the publication (ios-app-icon-badge D1).
+                  badge: try? c.decodeIfPresent(WidgetPublication.Badge.self, forKey: .badge))
     }
 }
 

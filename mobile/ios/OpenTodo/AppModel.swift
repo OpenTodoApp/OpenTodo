@@ -38,12 +38,14 @@ final class AppModel: ObservableObject {
     }
 
     /// Back to the first-run screen, keeping the address to edit; the old server's
-    /// storage, schedule, widget data and biometric key go with it.
+    /// storage, schedule, widget data, icon badge and biometric key go with it.
     func forgetServer() {
         webDataCleanup()
         Task { await Reminders.shared.clear() }
         WidgetPublication.clearCompletions()
-        WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[]}")
+        // No counts: the old server's icon badge goes too (ios-app-icon-badge D1).
+        WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[],\"badge\":{\"counts\":{}}}")
+        Reminders.showBadge()
         ShareInbox.clear()
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
