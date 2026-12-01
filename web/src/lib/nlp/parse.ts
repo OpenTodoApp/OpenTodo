@@ -59,6 +59,8 @@ export interface ParseContext {
 export interface ParseResult {
   title: string
   due: Due | null
+  /** The due came from a time alone: no date phrase, no time with its own date (`in 2 hours`), no recurrence, no deadline of today. A title edit then keeps a later date the task has (#2378). */
+  dueTimeOnly: boolean
   /** "YYYY-MM-DD" from a deadline phrase ("deadline friday"), or null. */
   deadline: string | null
   /** "someday" from a someday phrase on a line without a date (someday-and-evening), or null. */
@@ -387,6 +389,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   return {
     title: stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
     due,
+    dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
     sector: sectored && sector ? sector.value : null,
