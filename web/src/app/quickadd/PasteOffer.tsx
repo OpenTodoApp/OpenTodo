@@ -6,7 +6,7 @@ import { type ClipboardEvent, type RefObject, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { messageOf } from '../../lib/errorText'
 import { joinPastedLines, MAX_PASTED_LINES, splitPastedLines } from '../../lib/pasteLines'
-import { Button, Popover } from '../../ui'
+import { Button, ErrorText, Popover } from '../../ui'
 import { navigate } from '../router'
 
 /** How many cleaned lines the offer shows before "and N more". */
@@ -91,7 +91,7 @@ export function PasteOfferPanel({ anchor, kind, lines, onClose, onConfirm, onPas
             </ul>
           </>
         )}
-        {error && <p role="alert" className="text-meta text-danger" data-paste-error>{error}</p>}
+        {error && <ErrorText data-paste-error>{error}</ErrorText>}
         <div className="flex flex-wrap justify-end gap-2">
           {tooMany ? (
             <>

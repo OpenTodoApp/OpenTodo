@@ -10,6 +10,11 @@ import noGenericAriaLabel from './eslint/no-generic-aria-label.js'
 import noFixedWait from './eslint/no-fixed-wait.js'
 import compositionGuard from './eslint/composition-guard.js'
 import noRawButtonClass from './eslint/no-raw-button-class.js'
+import noRawErrorText from './eslint/no-raw-error-text.js'
+import noRawKbd from './eslint/no-raw-kbd.js'
+
+// The kit's own rules: buttons, keycaps and inline errors are drawn by src/ui, never by hand.
+const kit = { rules: { 'no-raw-button-class': noRawButtonClass, 'no-raw-kbd': noRawKbd, 'no-raw-error-text': noRawErrorText } }
 
 // One lazy() for the app (OpenSpec change lazy-retry-online): React's keeps a failed
 // import forever, src/lib/lazy.ts lets a part that failed offline load again.
@@ -73,7 +78,6 @@ export default [
   // came in. Each entry is a ceiling a little above its size then; lower it as the
   // function is split and drop the entry once it fits. Never raise one.
   ...[
-    ['src/app/Sidebar.tsx', 440], // Sidebar (426): projects tree, counts, drag and its menus in one component
     ['src/app/AuthScreen.tsx', 320], // AuthScreen (309): sign-in, setup, second factor and SSO steps
     ['src/app/TimelineView.tsx', 270], // TimelineView (263): bars, drag and keyboard of the project timeline
     ['src/app/App.tsx', 270], // App (256): boot, auth state and routing
@@ -104,14 +108,29 @@ export default [
     rules: { 'input-method/composition-guard': 'error' },
   },
   {
-    // Screens use the kit's buttons (design-system "Buttons"): a link drawn as a button
-    // is a <LinkButton>, never an <a className="ui-btn …">. The kit itself (src/ui)
-    // renders the classes; the phone UI (src/phone) is not checked yet. Raw <button>
-    // elements with the classes are the next step, area by area.
+    // Screens use the kit's buttons (design-system "Buttons"): a button is a <Button> or
+    // <IconButton> and a link drawn as a button a <LinkButton>, never a <button> or <a>
+    // with className="ui-btn …". The kit itself (src/ui) renders the classes; the phone
+    // UI (src/phone) is not checked yet.
     files: ['src/**/*.tsx'],
     ignores: ['src/ui/**', 'src/phone/**'],
-    plugins: { kit: { rules: { 'no-raw-button-class': noRawButtonClass } } },
-    rules: { 'kit/no-raw-button-class': ['error', { elements: ['a'] }] },
+    plugins: { kit },
+    rules: { 'kit/no-raw-button-class': 'error' },
+  },
+  {
+    // A key is a <Kbd> (src/ui/Kbd.tsx), never a <kbd> or a ui-kbd class by hand.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-kbd': 'error' },
+  },
+  {
+    // An inline error is an <ErrorText> (src/ui/ErrorText.tsx), never a
+    // <p role="alert" className="… text-danger"> by hand.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/ui/**', 'src/phone/**', 'src/app/UnlockScreen.tsx'],
+    plugins: { kit },
+    rules: { 'kit/no-raw-error-text': 'error' },
   },
   {
     // The design system stands alone (web-layering): primitives are tested and shown

@@ -80,7 +80,7 @@ export function Spotlight({ delay = SPOTLIGHT_DELAY_MS }: { delay?: number }) {
   const pressed = prefix.map(chordText)
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 p-4" data-overlay-root
+    <div className="fixed inset-0 z-overlay flex items-center justify-center bg-scrim/40 p-4" data-overlay-root
       onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); cancel() } }}>
       <div role="dialog" aria-modal="false" aria-labelledby={titleId} data-spotlight data-overlay="spotlight"
         className="spotlight-in surface-overlay w-[30rem] max-w-full p-4">

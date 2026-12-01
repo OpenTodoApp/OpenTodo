@@ -108,11 +108,11 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 40
     onPointerDown: (e: PointerEvent) => { (child.props.onPointerDown as ((e: PointerEvent) => void) | undefined)?.(e); wasOpen.current = open; hide() },
     // By touch a tip has no hover. On something that is not a control (a word, a time, a badge) a tap would do
     // nothing, so it opens the tip, and a second tap closes it; a control keeps its tap for what it does (tooltip-tap).
+    // The child's result is handed back: a kit Button keeps itself busy while the promise its onClick returns runs.
     onClick: (e: MouseEvent) => {
-      (child.props.onClick as ((e: MouseEvent) => void) | undefined)?.(e)
-      if (disabled || !coarsePointer() || wasOpen.current || isControl(anchor.current)) return
-      tapped.current = true
-      show(true)
+      const result = (child.props.onClick as ((e: MouseEvent) => unknown) | undefined)?.(e)
+      if (!disabled && coarsePointer() && !wasOpen.current && !isControl(anchor.current)) { tapped.current = true; show(true) }
+      return result
     },
     onFocus: (e: FocusEvent) => { (child.props.onFocus as ((e: FocusEvent) => void) | undefined)?.(e); if (focusFromKeyboard()) show(true) },
     onBlur: (e: FocusEvent) => { (child.props.onBlur as ((e: FocusEvent) => void) | undefined)?.(e); hide() },
@@ -120,7 +120,7 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 40
 
   const tipNode = open ? (
     <div ref={tip} id={id} role="tooltip" data-tooltip
-      className="overlay-fade-in pointer-events-none fixed z-[70] max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
+      className="overlay-fade-in pointer-events-none fixed z-tooltip max-w-64 rounded-chip border border-strong bg-pop px-2 py-1 text-meta text-default shadow-2"
       style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}>
       <span>{label}</span>
       {shortcut && <span data-kbd-hint><span className="mx-1 text-muted"> · </span><KeySequence keys={shortcut} /></span>}

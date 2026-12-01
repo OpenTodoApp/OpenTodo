@@ -2,7 +2,7 @@ import { type FormEvent, forwardRef, useCallback, type KeyboardEvent, type RefOb
 import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
-import { Icon } from '../ui'
+import { Icon, Kbd } from '../ui'
 import { hhmmOf, logicalToday } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
@@ -409,7 +409,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} onEdit={edit} /></span>}
         {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
-        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><span className="ui-kbd" data-quick-add-hint>{keysOf('list.quick-add')}</span></span>}
+        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
       {layout === 'line' && webCalendar && lineDate.open && <LineDatePicker id={lineDate.id} due={lineDate.due} onPick={lineDate.pick} onKeyDown={lineDate.escape} />}

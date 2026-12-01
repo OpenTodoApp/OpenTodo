@@ -233,7 +233,33 @@ func TestLangFrom(t *testing.T) {
 		"fr;q=0.3, pt-BR;q=0.9": "pt", "es;q=0, en": "en", "EN-gb": "en",
 		"zh-CN": "zh", "zh-Hans": "zh", "zh": "zh", "zh-SG": "zh",
 		"zh-TW": "en", "zh-HK": "en", "zh-Hant": "en", "zh-TW, zh-CN;q=0.8": "zh",
-		"tr": "tr", "tr-TR": "tr"} {
+		"tr": "tr", "tr-TR": "tr",
+		// Regions, scripts and variants of a shipped language.
+		"fr-CA": "fr", "pt-PT": "pt", "es-419": "es", "de-CH-1996": "de", "ja, de-AT;q=0.2": "de",
+		"zh-MO": "en", "zh-Hant-CN": "en", "zh-Hans-TW": "zh", "zh-Latn": "en", "zh-yue": "en",
+		// Only the same language counts: Catalan, Galician and Afrikaans are not Spanish or Dutch.
+		"ca": "en", "ca, es;q=0.5": "es", "gl": "en", "af": "en",
+		// Wildcards and unknown tags match nothing; the next preference does.
+		"*": "en", "*, de": "de", "de;q=0, *": "en", "fr, *;q=0.5": "fr", "xx": "en", "x-klingon, de": "de",
+		// Equal q values keep header order; a q above 1 is still the first choice.
+		"de;q=0.1, en;q=0.1": "de", "it;q=1.5, de": "it",
+		// q in any case (RFC 9110); other parameters, before or after q, are ignored.
+		"de;Q=0.5, fr;q=0.6": "fr", "de; q = 0.5 , fr;q=0.6": "fr", "de;level=1": "de",
+		"de;q=0.5;level=1, fr;q=0.4": "de", "fr;q=0.9;level=1,de;q=0.5": "fr", "fr;q=0.5;level=1, de": "de",
+		// Malformed entries cost only themselves; a q that is not a number counts
+		// as 1, and a tag is read by its primary subtag, as the web app does.
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "de;q=abc, fr": "de", "de-,fr": "de", "de--DE, it": "de",
+		// A long header still honours its entries.
+		strings.Repeat("ja-JP-x-a, ", 400) + "de": "de", strings.Repeat("x-a-", 600) + "b, de": "de",
+		// Underscores read as hyphens.
+		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en",
+		// Chinese by script and region, the web app's isSimplifiedChineseTag
+		// (localization spec): other Chinese languages and other zh tags are not zh.
+		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zha": "en", "zhx": "en", "zh-min-nan": "en",
+		"zh-Latn-CN": "en", "zh-cmn-Hans": "zh", "ZH-cmn-hans": "zh", "zh-cmn-Hant": "en", "zh-cmn": "en",
+		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
+		// Only two-letter codes name a language, as in the web app.
+		"deu": "en", "ger": "en", "fre": "en", "deutsch": "en", "und-DE": "en", "pl-Cyrl": "pl"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}
@@ -637,5 +663,12 @@ func TestSendRefusesUnconfirmedAddress(t *testing.T) {
 	}
 	if len(fs.sent) != 3 {
 		t.Fatalf("sent %v", fs.sent)
+	}
+}
+
+func TestAcceptLanguage(t *testing.T) {
+	got := AcceptLanguage("fr;q=0.1, de-CH, es;q=0, it;Q=0.5;level=1, en_GB;q=0.5, , *;q=0.05")
+	if want := "de-ch it en_gb fr *"; strings.Join(got, " ") != want {
+		t.Fatalf("AcceptLanguage = %v, want %s", got, want)
 	}
 }

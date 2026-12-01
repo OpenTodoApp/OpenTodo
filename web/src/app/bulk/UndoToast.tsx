@@ -7,7 +7,7 @@
 // element (useToastClearance). It slides up 8 px as it enters and fades out as it
 // leaves (web-app "Overlay motion", motion-v2 D5); under reduced motion it only fades.
 import { useEffect, useRef, useState } from 'react'
-import { Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
+import { Button, Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
 import { redoBatch, undoBatch, undoTaskCount, type StepOptions, type UndoResult } from '../../lib/undo'
 import { useUndoHistory } from '../../lib/undoHistory'
 import { cancelDepartures, emphasisMs, noMotion, withListTransition } from '../motion'
@@ -145,21 +145,21 @@ export function UndoToast() {
         <p role="status" className="min-w-0 flex-1">{toast.result ?? toast.label}</p>
         {toast.undoId && (
           <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-accent" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</button>
+            <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
           </Tooltip>
         )}
         {toast.action && !toast.result && (
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-accent" data-toast-action
-            onClick={() => { toast.action!.run(); hideBulkToast(toast.key) }}>{toast.action.label}</button>
+          <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-action
+            onClick={() => { toast.action!.run(); hideBulkToast(toast.key) }}>{toast.action.label}</Button>
         )}
         {toast.second && !toast.result && (
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-accent" data-toast-second
-            onClick={() => toast.second!.run()}>{toast.second.label}</button>
+          <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-second
+            onClick={() => toast.second!.run()}>{toast.second.label}</Button>
         )}
         {/* Dismiss is not one of the toast's two actions: it only closes it (app-shell "Notices are toasts"). */}
         <Tooltip label={t('Dismiss')} shortcut="Esc">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -me-1 px-1 py-1 text-muted" aria-label={t('Dismiss')} data-toast-dismiss
-            onClick={() => dismiss(toast.key)}><Icon name="x" size="sm" /></button>
+          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted" aria-label={t('Dismiss')} data-toast-dismiss
+            onClick={() => dismiss(toast.key)}><Icon name="x" size="sm" /></Button>
         </Tooltip>
       </div>
     </ToastRegion>

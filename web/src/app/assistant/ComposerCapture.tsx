@@ -8,7 +8,7 @@ import { addPhotos, confirmPhotoNote, MAX_PHOTOS, PHOTO_MESSAGES, photoNoteConfi
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { elapsedLabel } from '../../lib/voice/ramble'
-import { Button, Icon, Tooltip } from '../../ui'
+import { Button, ErrorText, Icon, Tooltip } from '../../ui'
 import { rambleAnnouncement, useRamble } from './useRamble'
 
 export interface CaptureProps {
@@ -84,10 +84,10 @@ export function useComposerCapture(p: CaptureProps): Capture {
       {photosOn && (
         <>
           <Tooltip label={t('Add photo')}>
-            <button type="button" data-assistant-photo aria-label={t('Add photo')} className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2"
+            <Button variant="ghost" size="sm" className="touch-target px-2" data-assistant-photo aria-label={t('Add photo')}
               disabled={p.disabled || busy || photos.length >= MAX_PHOTOS} onClick={() => picker.current?.click()}>
               <Icon name="image" size="sm" />
-            </button>
+            </Button>
           </Tooltip>
           {/* The system picker offers the camera on phones; capture is not forced. */}
           <input ref={picker} type="file" accept="image/*" multiple hidden data-assistant-photo-input
@@ -157,7 +157,7 @@ export function CaptureStrip(p: CaptureStripProps) {
       {p.listening && (
         <div className="flex items-center gap-2 rounded-control bg-danger-soft px-2 py-1 text-meta text-danger" data-assistant-listening>
           <span className="min-w-0 flex-1 font-medium">{t('Listening {time}', { time: elapsedLabel(p.elapsedMs) })}</span>
-          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm touch-target px-2" onClick={p.onStop}>{t('Stop')}</button>
+          <Button size="sm" className="touch-target px-2" onClick={p.onStop}>{t('Stop')}</Button>
         </div>
       )}
       {p.message && (
@@ -186,7 +186,7 @@ export function CaptureStrip(p: CaptureStripProps) {
           ))}
         </ul>
       )}
-      {p.error && <p role="alert" className="text-meta text-danger" data-assistant-photo-error>{p.error}</p>}
+      {p.error && <ErrorText data-assistant-photo-error>{p.error}</ErrorText>}
     </div>
   )
 }
@@ -195,12 +195,11 @@ export function CaptureStrip(p: CaptureStripProps) {
 export function MicButton({ listening, onToggle }: { listening: boolean; onToggle: () => void }) {
   return (
     <Tooltip label={listening ? t('Stop listening') : t('Speak your list')} shortcut={listening ? 'Esc' : undefined}>
-      <button type="button" data-assistant-mic aria-pressed={listening} aria-label={listening ? t('Stop listening') : t('Speak your list')}
-        className={`ui-btn ui-btn--sm touch-target relative px-2 ${listening ? 'ui-btn--secondary bg-danger-soft text-danger' : 'ui-btn--ghost'}`}
-        onClick={onToggle}>
+      <Button variant={listening ? 'secondary' : 'ghost'} size="sm" className={`touch-target relative px-2${listening ? ' bg-danger-soft text-danger' : ''}`}
+        data-assistant-mic aria-pressed={listening} aria-label={listening ? t('Stop listening') : t('Speak your list')} onClick={onToggle}>
         {listening && <span className="absolute inset-1 animate-ping rounded-full bg-danger-soft motion-reduce:hidden" aria-hidden="true" />}
         <Icon name="mic" size="sm" className="relative" />
-      </button>
+      </Button>
     </Tooltip>
   )
 }

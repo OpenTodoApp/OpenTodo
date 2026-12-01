@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { addMemory, clearMemory, deleteMemory, editMemory, MAX_MEMORY_ITEMS, MAX_MEMORY_TEXT, MemoryError, moveMemory, useMemoryItems } from '../../lib/memory'
 import type { MemoryItem } from '../../lib/types'
-import { Button, ConfirmDialog, IconButton, MoveHandle } from '../../ui'
+import { Button, ConfirmDialog, ErrorText, IconButton, MoveHandle } from '../../ui'
 import { reportActionError } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { composing } from '../../lib/composeKey'
@@ -92,7 +92,7 @@ export function MemoryListView({ items, actions, startAdding = false }: { items:
           {items.length > 0 && <Button size="sm" variant="ghost" className="ms-auto text-muted" onClick={() => setClearing(true)} data-memory-clear>{t('Clear all')}</Button>}
         </div>
       )}
-      {error && <p role="alert" className="mt-1 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="mt-1">{error}</ErrorText>}
       {clearing && (
         <ConfirmDialog title={t('Clear memory?')} confirmLabel={t('Clear all')}
           consequence={t('The assistant forgets every item, on all your devices.')}

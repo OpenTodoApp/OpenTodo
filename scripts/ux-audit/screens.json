@@ -753,7 +753,7 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": "project-menu",
-  "story": "Screens/Page header",
+  "story": "UI/Patterns/Page template",
   "on": "project"
  },
  {

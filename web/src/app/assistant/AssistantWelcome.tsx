@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react'
 import type { AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { BrandMark, Icon, type IconName } from '../../ui'
+import { BrandMark, Button, Icon, type IconName } from '../../ui'
 import { readString, writeString } from '../../lib/deviceStorage'
 
 /** The skills offered as starters, in this order (assistant-skills "Skills as starters"). */
@@ -64,7 +64,7 @@ export function AssistantWelcome({ name, skills, onStarter, composer, layout }: 
         <section aria-labelledby="assistant-starters" data-assistant-starters>
           <div className="mb-2 flex items-center">
             <h3 id="assistant-starters" className="flex-1 text-meta text-muted">{t('Start from a skill')}</h3>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1" aria-label={t('Hide the skill suggestions')} onClick={hide}><Icon name="x" size="sm" /></button>
+            <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Hide the skill suggestions')} onClick={hide}><Icon name="x" size="sm" /></Button>
           </div>
           <ul className={`grid gap-3 ${page ? 'sm:grid-cols-3' : ''}`}>
             {starters.map((s) => (

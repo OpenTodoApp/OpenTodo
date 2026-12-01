@@ -12,7 +12,7 @@ import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } 
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
 import type { Attachment, ProjectRole } from '../../lib/types'
-import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu } from '../../ui'
+import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
 import { requestAttach } from './attachRequest'
 import { Tooltip } from '../../ui'
 import { showBulkToast } from '../bulk/toastStore'
@@ -215,7 +215,7 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
           {linking && <LinkForm onCancel={() => setLinking(false)} onAdd={async (url) => { await queueLink(taskId, url); setLinking(false) }} />}
         </div>
       )}
-      {error && <p role="alert" className="mt-1 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="mt-1">{error}</ErrorText>}
       {removing && (
         <ConfirmDialog title={t('Remove attachment?')} consequence={embedded.includes(removing.id)
           // The task's notes show it (editor-everywhere D5): say so before it becomes "Removed image" there.
@@ -260,7 +260,7 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
         className="ui-input min-w-0 flex-1 py-1 text-body" />
       <Button type="submit" size="sm">{t('Add')}</Button>
       <Button size="sm" variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
-      {error && <span id="attachment-link-error" role="alert" className="w-full text-meta text-danger">{error}</span>}
+      {error && <ErrorText inline className="w-full" id="attachment-link-error">{error}</ErrorText>}
     </form>
   )
 }

@@ -5,7 +5,7 @@
 // one's own entries. Every write goes through lib/timeEntries (ops, offline-safe).
 import { type FormEvent, useId, useMemo, useState } from 'react'
 import { PersonAvatar } from '../PersonAvatar'
-import { Button, Field, Icon, Input, Menu, MenuItem } from '../../ui'
+import { Button, ErrorText, Field, Icon, Input, Menu, MenuItem } from '../../ui'
 import { formatMinutes, parseDuration } from '../../lib/duration'
 import { formatDate, formatTime, hhmmOf, logicalToday, todayISO } from '../../lib/dates'
 import { keysOf } from '../../lib/shortcuts'
@@ -94,7 +94,7 @@ function AddTime({ taskId, onDone }: { taskId: string; onDone: () => void }) {
         <Field label={t('Day')} className="flex-1"><Input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} data-time-day /></Field>
         <Field label={t('Note')} className="flex-[2]"><Input value={note} onChange={(e) => setNote(e.target.value)} data-time-note /></Field>
       </div>
-      {error && <p role="alert" className="text-meta text-danger" data-time-error>{error}</p>}
+      {error && <ErrorText data-time-error>{error}</ErrorText>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" size="sm">{t('Save')}</Button>
         <Button size="sm" variant="ghost" onClick={() => { setRange((v) => !v); setError(null) }}>{range ? t('Enter a duration instead') : t('Enter a start and an end')}</Button>
@@ -135,7 +135,7 @@ function EditEntry({ entry, onDone }: { entry: TimeEntry; onDone: () => void }) 
         <Field label={t('End')} className="flex-1"><Input type="time" value={end} onChange={(e) => setEnd(e.target.value)} data-time-end /></Field>
       </div>
       <Field label={t('Note')}><Input value={note} onChange={(e) => setNote(e.target.value)} data-time-note /></Field>
-      {error && <p role="alert" className="text-meta text-danger" data-time-error>{error}</p>}
+      {error && <ErrorText data-time-error>{error}</ErrorText>}
       <div className="flex gap-2">
         <Button type="submit" variant="primary" size="sm">{t('Save')}</Button>
         <Button size="sm" variant="ghost" onClick={onDone}>{t('Cancel')}</Button>

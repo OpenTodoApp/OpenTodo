@@ -14,7 +14,7 @@ import { FRAME_DEFAULTS } from '../../lib/ops'
 import { useLabels } from '../../lib/localData'
 import { useLiveProjects } from '../../lib/liveData'
 import type { Frame } from '../../lib/types'
-import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, Field, hueFor, Icon, MoveHandle, Popover, Select } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, ErrorText, Field, hueFor, Icon, MoveHandle, Popover, Select } from '../../ui'
 import { actionErrorMessage } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -163,10 +163,9 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
         <legend className="mb-1 text-meta text-muted">{t('Repeat on')}</legend>
         <div className="flex flex-wrap gap-1" data-frame-days>
           {weekOrder(resolved.weekStart).map((d) => (
-            <button key={d} type="button" aria-pressed={days.has(d)} aria-label={weekdayName(d, 'long')} data-weekday={d} onClick={() => toggle(d)}
-              className={`ui-btn ui-btn--sm min-w-11 text-meta ${days.has(d) ? 'ui-btn--primary' : 'ui-btn--secondary'}`}>
+            <Button key={d} variant={days.has(d) ? 'primary' : 'secondary'} size="sm" className="min-w-11 text-meta" aria-pressed={days.has(d)} aria-label={weekdayName(d, 'long')} data-weekday={d} onClick={() => toggle(d)}>
               {weekdayName(d)}
-            </button>
+            </Button>
           ))}
         </div>
       </fieldset>
@@ -201,7 +200,7 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
           </div>
         )}
       </div>
-      {error && <p role="alert" className="text-meta text-danger" data-frame-error>{error}</p>}
+      {error && <ErrorText data-frame-error>{error}</ErrorText>}
       <DialogFooter>
         <Button variant="ghost" onClick={onDone}>{t('Cancel')}</Button>
         <Button variant="primary" type="submit" data-frame-save>{t('Save')}</Button>

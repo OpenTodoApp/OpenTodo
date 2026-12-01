@@ -1,0 +1,1 @@
+- **Emptying a large Trash is fast again.** After an import of thousands of tasks, emptying the Trash or the automatic purge after the retention period could keep the server busy for hours and send one request per item; it now takes seconds (#2347).

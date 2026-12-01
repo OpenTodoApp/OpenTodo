@@ -61,7 +61,7 @@ describe('ImportView', () => {
     expect(html).toContain('3 created')
     expect(html).toContain('undone')
     // Undo needs the server too.
-    expect(html).toMatch(/<button class="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled="">Undo<\/button>/)
+    expect(html).toMatch(/<button type="button" class="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled="">Undo<\/button>/)
   })
 
   it('enables the picker online and offers undo for finished jobs only', () => {

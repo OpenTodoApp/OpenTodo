@@ -11,7 +11,7 @@ import { useOnline } from '../../lib/online'
 import { memberName, useMe } from '../../lib/sharing'
 import type { ActivityEvent, ActivityKind, Task } from '../../lib/types'
 import { PersonAvatar } from '../PersonAvatar'
-import { Tooltip } from '../../ui'
+import { ErrorText, Tooltip } from '../../ui'
 import { Button } from '../../ui'
 import { Icon, type IconName } from '../../ui'
 import { EmptyState } from '../../ui'
@@ -118,7 +118,7 @@ export function ActivityView({ runs, name, project, task, onOpenComment, canLoad
       {canLoadOlder && (
         <Button variant="ghost" size="sm" busy={loadState === 'loading'} onClick={onLoadOlder}>{t('Load older activity')}</Button>
       )}
-      {loadState === 'error' && <p role="alert" className="text-meta text-danger">{t('Older activity could not be loaded.')}</p>}
+      {loadState === 'error' && <ErrorText>{t('Older activity could not be loaded.')}</ErrorText>}
     </div>
   )
 }

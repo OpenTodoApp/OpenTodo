@@ -21,6 +21,8 @@ export const PAIRS: Pair[] = [
     ...text(`${s}-soft-text`, [`${s}-soft`]),
   ]),
   ...text('highlight-text', ['highlight']),
+  // A danger button on a danger-soft strip (Trash's confirm).
+  ...text('danger', ['danger-soft']),
   // The Loop home's lit move (loop-home-refresh D5): numerals, secondary text and the
   // rhythm markers on the accent-soft card; the pulse's deltas on a plain card.
   ...text('text-strong', ['accent-soft']),
