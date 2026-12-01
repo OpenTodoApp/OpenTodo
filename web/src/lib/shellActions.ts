@@ -76,17 +76,21 @@ const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
  * that far ahead as well: a snooze set elsewhere, a server clock ahead or a firing
  * written in another time zone does not stop a Done; a series moves by at least a day. Absolute
  * and location reminders have no occurrence to compare with and are not guarded.
+ * False when Done found neither the reminder nor its task on the device, so the shell tries
+ * it again later (#2183); true when it wrote its operation or had nothing left to do.
  */
-export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now()): Promise<void> {
+export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now()): Promise<boolean> {
   if (action === 'snooze') await snoozeReminder(id, '10m', now)
   else if (action === 'dismiss') await dismissReminder(id, now)
   else {
     const r = await db.reminders.get(id)
     const task = r ? await db.tasks.get(r.task_id) : undefined
-    if (!r || !task || task.deleted_at || task.completed_at) return
-    if (seriesRule(task) && movedOn(r, task, now)) return
+    if (!r || !task) return false
+    if (task.deleted_at || task.completed_at) return true
+    if (seriesRule(task) && movedOn(r, task, now)) return true
     await completeTask(task.id, { now })
   }
+  return true
 }
 
 /** A series moves by at least a day; within this margin a firing is still the one shown. */
@@ -162,12 +166,24 @@ export async function applyFocusAction(action: FocusAction, now?: number): Promi
 
 let pendingAdd: string | null = null
 let applied = 0
+let failed = 0
 let added: string[] = []
 resettable('shellActions', () => { added = [] })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
   return applied
+}
+
+/** How many it could not write (it threw, or Done found nothing to complete): the shell tries those again (#2183). */
+export function reminderActionsFailed(): number {
+  return failed
+}
+
+/** Runs one shell action and counts it as applied only when it was (#2183). */
+async function counted(run: () => Promise<boolean>): Promise<void> {
+  let ok = false
+  try { ok = await run() } finally { if (ok) applied++; else failed++ }
 }
 
 /** The tasks this page saved from quick-add notification replies, for `backgroundDone` (android-quick-add-notification D4). */
@@ -192,24 +208,29 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
-    try {
+    await counted(async () => {
       if (action.action === 'done') await synced()
-      await applyReminderAction(action.id, action.action)
-    } finally { applied++ }
+      return applyReminderAction(action.id, action.action)
+    })
   }
   else if (action.kind === 'complete') {
     // Only in a background run: any app can open the visible app at an address (D2).
     if (has('background')) {
-      try { for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => undefined) } finally { applied++ }
+      await counted(async () => {
+        let ok = true
+        for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
+        return ok
+      })
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)
   else if (has('background')) {
     if (action.text.trim()) {
-      try {
+      await counted(async () => {
         const id = await (await import('./shellQuickAdd')).applyNotificationAdd(action.text, action.id)
         if (id) added = [...added, id]
-      } finally { applied++ }
+        return true
+      })
     }
   }
   else {

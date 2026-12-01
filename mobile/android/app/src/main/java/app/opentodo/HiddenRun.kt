@@ -25,6 +25,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
@@ -34,6 +35,8 @@ import java.util.concurrent.TimeUnit
  * reminder (shell-push D4) or a quick-add notification's reply. The run ends when the web app
  * says it is done (shell-reminders-on D4: capability `background`, `backgroundDone()`), or
  * after 90 seconds when nothing is heard (an older web app, a server that does not answer).
+ * A notification action's run that was not heard, or whose action the web app says it did
+ * not store, is run again by WorkManager, a few times at most (#2183).
  */
 class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     @SuppressLint("SetJavaScriptEnabled")
@@ -48,6 +51,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
         var result: String? = null
+        var heard = false
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
             web.settings.javaScriptEnabled = true
@@ -62,10 +66,10 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             val done = CompletableDeferred<Unit>()
             Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
             web.loadUrl(origin + path)
-            try { awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
+            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
-        return Result.success()
+        return if (retriesAction(path, heard, result, runAttemptCount)) Result.retry() else Result.success()
     }
 
     /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
@@ -93,6 +97,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
     companion object {
         const val LIMIT_MS = 90_000L
+        /** Runs of one notification action at most, the first included (#2183). */
+        const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
@@ -104,6 +110,21 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 /** Waits for the web app's `backgroundDone()`, at most [limitMs]: true when it came, false at the limit. */
 internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): Boolean =
     withTimeoutOrNull(limitMs) { done.await() } != null
+
+/**
+ * #2183: whether a notification action's run ([path], as ReminderSchedule.actionPath writes it)
+ * is run again: the web app was not [heard], or its `backgroundDone` [result] says `failed`, and
+ * fewer than [HiddenRunWorker.ACTION_ATTEMPTS] runs were made ([attempt] counts from 0).
+ */
+internal fun retriesAction(path: String, heard: Boolean, result: String?, attempt: Int): Boolean =
+    path.startsWith("/?reminder=") && (!heard || runFailed(result)) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+
+/** The `failed` of a run's `backgroundDone(json)`; false for none, an older web app or malformed JSON. */
+internal fun runFailed(json: String?): Boolean = try {
+    JSONObject(json ?: return false).optBoolean("failed", false)
+} catch (e: Exception) {
+    false
+}
 
 object HiddenRun {
     private const val PERIODIC = "refresh"
@@ -118,7 +139,7 @@ object HiddenRun {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
-    /** A notification action: applied locally at once and synced when there is a network. */
+    /** A notification action: applied locally at once and synced when there is a network; run again when it was not stored (#2183). */
     fun enqueueOnce(context: Context, path: String) {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path)).build()
         WorkManager.getInstance(context).enqueue(req)

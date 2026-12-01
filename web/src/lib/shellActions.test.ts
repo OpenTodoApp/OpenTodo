@@ -7,7 +7,8 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, shellUrlAction, takeQuickAddPrefill } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddPrefill } from './shellActions'
+import type { Op } from './types'
 
 beforeEach(async () => {
   await db.delete()
@@ -195,6 +196,39 @@ describe('shell address actions', () => {
       await completeTask(id)
       await applyReminderAction(rid, 'done')
       expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-25')
+    })
+
+    it('Done from the shell writes the completion as ops: the occurrence is recorded and the series moves on', async () => {
+      const { id, rid } = await dailyAt9('2026-10-23')
+      const applied = reminderActionsApplied()
+      await handleShellUrl(() => false, at(`?reminder=${rid}&action=done`), hist, async () => undefined)
+      const record = occurrenceId(id, '2026-10-23')
+      const ops = (await db.outbox.toArray()) as Op[]
+      expect(ops.some((op) => op.entityId === record && op.field === 'completed_at' && op.value != null)).toBe(true)
+      expect(ops.some((op) => op.entityId === id && op.field === 'due' && (op.value as { date?: string } | null)?.date === '2026-10-24')).toBe(true)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      expect(reminderActionsApplied()).toBe(applied + 1)
+    })
+
+    it('a Done that did not apply is not counted as applied, so the shell tries it again', async () => {
+      const { id, rid } = await dailyAt9('2026-10-23')
+      const applied = reminderActionsApplied()
+      const failed = reminderActionsFailed()
+      // The reminder is not on the device (its data never arrived): nothing is written.
+      await handleShellUrl(() => false, at('?reminder=unknown&action=done'), hist, async () => undefined)
+      // The completion throws.
+      await expect(handleShellUrl(() => false, at(`?reminder=${rid}&action=done`), hist, async () => { throw new Error('storage') })).rejects.toThrow('storage')
+      expect(reminderActionsApplied()).toBe(applied)
+      expect(reminderActionsFailed()).toBe(failed + 2)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-23')
+    })
+
+    it('Done on a task completed or deleted elsewhere has nothing left to do, and counts as applied', async () => {
+      const id = await createTask({ title: 'Renew passport' })
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 1000 })
+      await completeTask(id)
+      expect(await applyReminderAction(rid, 'done')).toBe(true)
+      expect(await applyReminderAction('unknown', 'done')).toBe(false)
     })
 
     it('Snooze and Dismiss do not wait for the sync', async () => {

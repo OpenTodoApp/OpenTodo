@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from './db'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
+import { handleShellUrl } from './shellActions'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
 const state = (over: Partial<BackgroundState> = {}): BackgroundState => ({ elapsed: 1000, sync: { state: 'idle', lastSyncedAt: 1 }, actionPending: false, outbox: 0, ...over })
@@ -68,11 +69,29 @@ describe('startBackgroundRun', () => {
     expect(c.at()).toBeLessThan(BACKGROUND_LIMIT_MS)
   })
 
-  it('waits for the action of the address it was opened at, up to the limit', async () => {
+  it('waits for the action of the address it was opened at, up to the limit, and says it did not apply', async () => {
     const c = clock()
     await startBackgroundRun({ ...c, search: '?reminder=r1&action=done' })
     expect(done).toHaveBeenCalledTimes(1)
     expect(c.at()).toBeGreaterThanOrEqual(BACKGROUND_LIMIT_MS)
+    // The shell runs it again (#2183).
+    expect(done).toHaveBeenCalledWith('{"added":[],"failed":true}')
+  })
+
+  it('a notification action that failed ends the run at once and says so; one that applied does not (#2183)', async () => {
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const at = (search: string) => ({ pathname: '/', search, hash: '' }) as Location
+    // Done whose reminder is not on the device: nothing is written.
+    let c = clock()
+    await Promise.all([startBackgroundRun({ ...c, search: '?reminder=unknown&action=done' }), handleShellUrl(() => false, at('?reminder=unknown&action=done'), hist, async () => undefined)])
+    expect(done).toHaveBeenCalledWith('{"added":[],"failed":true}')
+    expect(c.at()).toBeLessThan(BACKGROUND_LIMIT_MS)
+    // Dismiss is stored: the run ends without `failed`.
+    resetModuleState()
+    done.mockClear()
+    c = clock()
+    await Promise.all([startBackgroundRun({ ...c, search: '?reminder=r1&action=dismiss' }), handleShellUrl(() => false, at('?reminder=r1&action=dismiss'), hist)])
+    expect(done).toHaveBeenCalledWith()
   })
 
   it('waits for the widget\'s completion too (android-widget-list D2)', async () => {

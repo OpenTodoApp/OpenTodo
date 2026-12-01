@@ -291,8 +291,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
 /**
  * A reminder's Done, Snooze 10 min or Dismiss, from its notification or its full-screen alarm
- * (android-urgent-alarms D2): the notification goes, which silences an alarm, an alarm screen
- * showing it closes, and the hidden web view applies the action, once per firing ([fireAt]).
+ * (android-urgent-alarms D2): the notification goes at once, which silences an alarm, an alarm
+ * screen showing it closes, and the hidden web view applies the action, once per firing
+ * ([fireAt]). A run that does not store it is run again (HiddenRunWorker, #2183).
  */
 object ReminderActions {
     @Synchronized
