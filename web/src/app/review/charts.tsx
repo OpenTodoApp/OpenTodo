@@ -23,7 +23,7 @@ export interface TableData {
 export const PANEL_CARD = 'surface-card flex min-w-0 flex-col p-4'
 
 /** The frame every chart shares: question, summary, drawing, the tasks behind a selected mark, "Show as table". */
-export function ChartFigure({ title, summary, table, children, note, head, detail, className = '', testId }: {
+export function ChartFigure({ title, summary, table, children, note, head, detail, fill = false, className = '', testId }: {
   title: string
   summary: string
   table: TableData
@@ -34,6 +34,8 @@ export function ChartFigure({ title, summary, table, children, note, head, detai
   head?: ReactNode
   /** The tasks behind the selected mark; closing it returns focus to the mark. */
   detail?: DetailData | null
+  /** The drawing takes the card's spare height (a line chart, the hour grid); a bar chart keeps its own height. */
+  fill?: boolean
   /** Its span in the dashboard's grid. */
   className?: string
   testId?: string
@@ -55,8 +57,9 @@ export function ChartFigure({ title, summary, table, children, note, head, detai
           {open ? t('Hide table') : t('Show as table')}
         </button>
       </div>
-      {/* The drawing takes the card's spare height, so a card stretched by its row has no empty band (statistics-inspect review). */}
-      <div className="flex min-h-0 flex-1 flex-col" data-chart-summary={summary} dir="ltr">{children}</div>
+      {/* A drawing that can grow takes the card's spare height, so a card stretched by its row has no empty band (statistics-inspect
+          review); a bar chart keeps its height, so the details opened under it follow its last bar instead of a band. */}
+      <div className={`flex flex-col${fill ? ' min-h-0 flex-1' : ''}`} data-chart-summary={summary} data-chart-fill={fill || undefined} dir="ltr">{children}</div>
       <Details data={detail ?? null} returnFocus={() => figure.current?.querySelector<HTMLElement>('[role="gridcell"][aria-selected="true"]') ?? null} />
       <div ref={tableBox} id={`${id}-t`} className={`ui-scroller ${open ? 'block' : 'hidden'} mt-3 max-w-full overflow-x-auto forced-colors:block`} data-scroll-x data-chart-table>
         <table className="w-full border-collapse text-meta tabular-nums">

@@ -175,6 +175,9 @@ describe('Statistics: looking behind a number', () => {
     expect([...fig.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Project', 'Tracked', 'Last week'])
     await click(work)
     expect(titles(detailIn(fig))).toEqual(['Report', 'Slides'])
+    // The bars keep their own height, so the details follow the last bar with no band (only line charts and the hour grid fill their card).
+    expect(fig.querySelector('[data-chart-summary]')!.className).not.toContain('flex-1')
+    expect(r.container.querySelector('[data-panel="keeping-up"] [data-chart-summary]')!.className).toContain('flex-1')
     await r.unmount()
   })
 

@@ -414,7 +414,7 @@ function KeepingUp({ dash, model, range, words }: PanelProps) {
     }
   })() : null
   return (
-    <ChartFigure title={title} summary={summary} testId="keeping-up" className={span} detail={detail}
+    <ChartFigure title={title} summary={summary} testId="keeping-up" className={span} detail={detail} fill
       table={{ head: [t('Period'), t('Completed'), t('Created')], rows: points.map((p) => [p.name, String(p.a), String(p.b)]) }}>
       <LineChart points={points} aName={t('Completed')} bName={t('Created')} summary={summary} selected={pick.selected} onSelect={pick.onSelect}
         canSelect={(_r, c) => (buckets[c]?.done ?? 0) + (buckets[c]?.created ?? 0) > 0} />
@@ -529,7 +529,7 @@ function WhenDone({ dash, model, range, words }: PanelProps) {
     key: `hour:${pick.key}`, title: tip(sel.r, sel.c), groups: [group(rows, doneWord(words, { oneDay: range.start === range.end, project: true }))], onClose: pick.clear,
   } : null
   return (
-    <ChartFigure title={title} summary={summary} testId="hours" className={span} detail={detail}
+    <ChartFigure title={title} summary={summary} testId="hours" className={span} detail={detail} fill
       table={{ head: [t('Day'), ...grid.hours.map(hourText)], rows: grid.counts.map((row, r) => [weekdayName(grid.weekdays[r], 'long'), ...row.map(String)]) }}>
       <DotGrid counts={grid.counts} max={grid.max} tip={tip} summary={summary} selected={pick.selected} onSelect={pick.onSelect}
         rowLabels={grid.weekdays.map((d) => weekdayName(d, 'short'))} columnLabels={grid.hours.map((h) => String(h).padStart(2, '0'))} />

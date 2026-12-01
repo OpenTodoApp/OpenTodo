@@ -24,7 +24,7 @@ const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const Line: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="Am I keeping up?" summary="22 completed and 19 created" table={table}>
+      <ChartFigure title="Am I keeping up?" summary="22 completed and 19 created" table={table} fill>
         <LineChart aName="Completed" bName="Created" summary="22 completed and 19 created"
           points={week.map((d, i) => ({ label: d, name: d, a: [3, 5, 4, 6, 2, 1, 1][i], b: [4, 3, 5, 2, 3, 1, 1][i] }))} />
       </ChartFigure>
@@ -35,7 +35,7 @@ export const Line: StoryObj = {
 export const LineDense: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="Am I keeping up?" summary="A month, per day" table={table}>
+      <ChartFigure title="Am I keeping up?" summary="A month, per day" table={table} fill>
         <LineChart aName="Completed" bName="Created" summary="A month, per day"
           points={Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), name: `Day ${i + 1}`, a: (i * 7) % 9, b: (i * 5) % 7 }))} />
       </ChartFigure>
@@ -85,7 +85,7 @@ export const YearHeatmapEmpty: StoryObj = {
 export const Hours: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="When do I get things done?" summary="Most often on Tuesday at 10:00" table={table}>
+      <ChartFigure title="When do I get things done?" summary="Most often on Tuesday at 10:00" table={table} fill>
         <DotGrid summary="Most often on Tuesday at 10:00" max={9}
           counts={days.map((_, r) => Array.from({ length: 24 }, (_, c) => (c >= 8 && c <= 18 && r < 5 ? (r * 3 + c * 5) % 10 : 0)))}
           rowLabels={days} columnLabels={Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))} tip={(r, c) => `${days[r]} ${c}:00`} />
