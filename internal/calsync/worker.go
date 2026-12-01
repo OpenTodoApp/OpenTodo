@@ -49,10 +49,9 @@ type Worker struct {
 	Notify  func(userID string)
 	BaseURL string
 	Version string
-	Log     *slog.Logger
+	poll.Base
 
 	keys   *e2ee.Store
-	now    func() time.Time
 	tokens tokenCache
 	gate   poll.Gate
 	// active caches whether any connection is synced: 0 unknown, 1 none, 2 some.
@@ -66,31 +65,17 @@ func NewWorker(db *sql.DB, dataDir string, syncSvc *opsync.Service, allowPrivate
 	secrets := NewSecrets(dataDir)
 	return &Worker{Store: NewStore(db), Secrets: secrets, Sync: syncSvc, Feeds: calfeed.NewStore(db), HTTP: client,
 		Google: &GoogleConfig{Env: google, Store: settings.New(db), Secrets: secrets}, Token: &TokenEndpoint{HTTP: client, URL: GoogleTokenURL},
-		GoogleBase: GoogleCalDAV, Version: version, Log: log, keys: e2ee.NewStore(db),
+		GoogleBase: GoogleCalDAV, Version: version, Base: poll.Base{Log: log}, keys: e2ee.NewStore(db),
 		Microsoft:      &MicrosoftConfig{Store: settings.New(db), Secrets: secrets},
 		MicrosoftToken: &MicrosoftToken{HTTP: client, Login: MicrosoftLogin}, GraphBase: GraphBase}
 }
 
 // SetClock replaces the worker's and its store's clock (tests).
 func (w *Worker) SetClock(now func() time.Time) {
-	w.now = now
+	w.Base.SetClock(now)
 	w.Store.SetClock(now)
 	w.Token.now = now
 	w.MicrosoftToken.now = now
-}
-
-func (w *Worker) clock() time.Time {
-	if w.now != nil {
-		return w.now()
-	}
-	return time.Now()
-}
-
-func (w *Worker) log() *slog.Logger {
-	if w.Log == nil {
-		return slog.Default()
-	}
-	return w.Log
 }
 
 func (w *Worker) encrypted(ctx context.Context, userID string) (bool, error) {
@@ -110,7 +95,7 @@ func (w *Worker) RunOnce(ctx context.Context) {
 	}
 	due, err := w.Store.Due(ctx, 50)
 	if err != nil {
-		w.log().Error("calendar sync: due", "err", err)
+		w.Logger().Error("calendar sync: due", "err", err)
 		return
 	}
 	var wg sync.WaitGroup
@@ -198,8 +183,8 @@ func (w *Worker) Observe(ctx context.Context, changes []opsync.Change) {
 	for id := range users {
 		ids = append(ids, id)
 	}
-	if err := w.Store.DueSoon(ctx, ids, w.clock().Add(Debounce)); err != nil {
-		w.log().Error("calendar sync: schedule", "err", err)
+	if err := w.Store.DueSoon(ctx, ids, w.Now().Add(Debounce)); err != nil {
+		w.Logger().Error("calendar sync: schedule", "err", err)
 	}
 }
 
@@ -211,7 +196,7 @@ func (w *Worker) transport(ctx context.Context, c *Connection) (transport, error
 		if err != nil {
 			return nil, err
 		}
-		return &graphTransport{g: g, store: w.Store, conn: c.ID, zone: c.mailboxZone(), now: w.clock}, nil
+		return &graphTransport{g: g, store: w.Store, conn: c.ID, zone: c.mailboxZone(), now: w.Now}, nil
 	}
 	dav, err := w.Client(ctx, c)
 	if err != nil {
@@ -234,17 +219,17 @@ func (w *Worker) Client(ctx context.Context, c *Connection) (*DAV, error) {
 		if err != nil {
 			return nil, err
 		}
-		return NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.clock), nil
+		return NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.Now), nil
 	}
 	user := c.Username
 	basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+secret))
-	return NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version, w.clock), nil
+	return NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version, w.Now), nil
 }
 
 // accessToken returns a Google access token, refreshing it when it expires
 // within five minutes (a cycle never outlives it).
 func (w *Worker) accessToken(ctx context.Context, connID, refresh string) (string, error) {
-	if tok, ok := w.tokens.get(connID, w.clock().Add(4*time.Minute)); ok {
+	if tok, ok := w.tokens.get(connID, w.Now().Add(4*time.Minute)); ok {
 		return tok, nil
 	}
 	client, err := w.Google.Client(ctx)
