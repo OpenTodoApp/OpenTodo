@@ -1,0 +1,1 @@
+- **Show tasks assigned to others draws an eye with a slash while off.** The open eye suggested the tasks were shown while they were hidden; while on, the item keeps its check like every other checkable menu item (#2136).
