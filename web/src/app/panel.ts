@@ -10,6 +10,7 @@
 import { type ReactNode, useSyncExternalStore } from 'react'
 import type { Task } from '../lib/types'
 import { openTaskPage } from './taskTrail'
+import { taskOpening } from './taskOpenHooks'
 import { resettable } from '../lib/moduleState'
 import { captureFocus } from '../ui'
 import { readString, writeString } from '../lib/deviceStorage'
@@ -179,6 +180,7 @@ let projection: { id: string; date: string } | null = null
 
 /** Open a task: as a page, or docked in the slot on a page that keeps a split (an explicit open reopens a closed side panel). */
 export function openTaskPanel(id: string, projectedDate?: string): void {
+  taskOpening()
   const next = projectedDate ? { id, date: projectedDate } : null
   if (next?.date !== projection?.date || next?.id !== projection?.id) { projection = next; emit() }
   if (!docks()) {

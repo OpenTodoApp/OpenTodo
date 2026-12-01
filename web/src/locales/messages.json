@@ -20322,6 +20322,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Time entries": [
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "Time for a break?": [
@@ -20568,6 +20569,7 @@
     "web/src/lib/logbook.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
+    "web/src/lib/stats.ts",
     "web/src/lib/views.ts",
     "web/src/push-sw.js"
   ],
@@ -21365,6 +21367,7 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/review/SectorReview.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-detail/Subtasks.tsx",
@@ -24171,7 +24174,7 @@
     "web/src/lib/rules/summary.ts"
   ],
   "now": [
-    "web/src/app/task-detail/TimeTab.tsx"
+    "web/src/app/task-detail/EntryLine.tsx"
   ],
   "now waits for {tasks}": [
     "web/src/lib/activity.ts"
@@ -24490,6 +24493,9 @@
   ],
   "run by an AI assistant": [
     "web/src/lib/rules/inbox.ts"
+  ],
+  "running": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "saved view names and the hosts of your webhooks, when you describe a routine": [
     "web/src/lib/assistantDisclosure.ts"
@@ -25125,6 +25131,9 @@
   "vs the week before": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "vs yesterday": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "waiting": [
     "web/src/app/themes/previewData.ts"
   ],
@@ -25363,6 +25372,9 @@
   "{date}, {n, plural, one {# old note version} other {# old note versions}} removed, {bytes} reclaimed": [
     "web/src/app/DatabaseStoragePanel.tsx"
   ],
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{date}: already done": [
     "web/src/lib/seriesDates.ts"
   ],
@@ -25386,6 +25398,9 @@
   ],
   "{decided} of {caught} decided": [
     "web/src/app/method/LoopHome.tsx"
+  ],
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "{done} completed and {created} created in this period; most completed: {name}, {n}.": [
     "web/src/app/review/StatsView.tsx"
@@ -26274,6 +26289,9 @@
   "{n, plural, one {Show # completed} other {Show # completed}}": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "{n, plural, one {Show # more} other {Show # more}}": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{n, plural, one {Start # minute} other {Start # minutes}}": [
     "web/src/app/focus/FocusParts.tsx"
   ],
@@ -26759,9 +26777,6 @@
     "web/src/app/MembersPanel.tsx"
   ],
   "{planned} planned": [
-    "web/src/lib/time.ts"
-  ],
-  "{planned} planned · {tracked} tracked": [
     "web/src/lib/time.ts"
   ],
   "{projects} lose access through this group. People with their own access keep it.": [

@@ -95,11 +95,11 @@ describe('Statistics dashboard', () => {
     expect(checked().textContent).toBe(PERIOD_LABELS['this-month'])
     expect(document.activeElement).toBe(checked())
     await waitFor(() => tile(r.container, 'done') === '4')
-    expect([...r.container.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['This week', 'This month', 'This quarter', 'This year', 'Last week'])
+    expect([...r.container.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['Today', 'This week', 'This month', 'This quarter', 'This year', 'Last week'])
     await r.unmount()
   })
 
-  it('On a phone the period is one menu button beside the page menu; the five are radio items, chosen by tap and by keyboard (phone-stats-period)', async () => {
+  it('On a phone the period is one menu button beside the page menu; the six are radio items, Today first, chosen by tap and by keyboard (phone-stats-period, statistics-time-entries)', async () => {
     phone()
     await seedWeek()
     const r = await render(<StatsView />)
@@ -113,21 +113,24 @@ describe('Statistics dashboard', () => {
     expect(focusable[0]).toBe(button)
     const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitemradio"]')]
     await click(button)
-    await waitFor(() => items().length === 5, 'the five periods')
-    expect(items().map((i) => `${i.textContent}:${i.getAttribute('aria-checked')}`)).toEqual(['This week:true', 'This month:false', 'This quarter:false', 'This year:false', 'Last week:false'])
+    await waitFor(() => items().length === 6, 'the six periods')
+    expect(items().map((i) => `${i.textContent}:${i.getAttribute('aria-checked')}`)).toEqual(['Today:false', 'This week:true', 'This month:false', 'This quarter:false', 'This year:false', 'Last week:false'])
+    // The menu opens on its first item, Today: two steps down is This month.
+    expect(document.activeElement).toBe(items()[0])
     await key(items()[0], 'ArrowDown')
-    expect(document.activeElement).toBe(items()[1])
-    await click(items()[1])
+    await key(items()[1], 'ArrowDown')
+    expect(document.activeElement).toBe(items()[2])
+    await click(items()[2])
     await waitFor(() => tile(r.container, 'done') === '4')
     expect(row.querySelector('[data-period-chooser]')!.textContent).toBe('Period This month')
     expect(localStorage.getItem('ot.stats.period')).toBe('this-month')
     await click(row.querySelector<HTMLElement>('[data-period-chooser]')!)
-    await waitFor(() => items().length === 5, 'the menu again')
-    expect(items()[1].getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => items().length === 6, 'the menu again')
+    expect(items()[2].getAttribute('aria-checked')).toBe('true')
     await r.unmount()
   })
 
-  it('In a column narrower than 51 rem, where a period label would be cut, the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
+  it('In a column narrower than 58 rem, where a period label would be cut, the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
     const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
     try {
@@ -147,16 +150,16 @@ describe('Statistics dashboard', () => {
     }
   })
 
-  it('In a column of 51 rem or more the five periods stay a radio group in the header\'s own row (tablet-header-room)', async () => {
+  it('In a column of 58 rem or more the six periods stay a radio group in the header\'s own row (tablet-header-room)', async () => {
     const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
-    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 820 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 928 })
     try {
       await seedWeek()
       const r = await render(<StatsView />)
       await waitFor(() => tile(r.container, 'done') === '3')
       const group = r.container.querySelector('[data-page-secondary] [role="radiogroup"]')!
       expect(group.getAttribute('aria-label')).toBe('Period')
-      expect(group.querySelectorAll('[role="radio"]')).toHaveLength(5)
+      expect(group.querySelectorAll('[role="radio"]')).toHaveLength(6)
       await r.unmount()
     } finally {
       Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
