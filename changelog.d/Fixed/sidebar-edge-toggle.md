@@ -1,0 +1,1 @@
+- **The Tasks and Notes switch no longer moves.** Its two halves are equal in every language, and the sidebar keeps its scrollbar's room, so switching spaces moves nothing.

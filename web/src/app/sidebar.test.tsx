@@ -269,7 +269,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
   })
 
   it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
-    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} onToggleCollapse={() => {}} />)
+    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!
     expect(search.getAttribute('aria-label')).toBe('Search and commands')
@@ -297,7 +297,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
       expect(r.container.querySelector('[data-sidebar-footer] [data-account-menu]')).not.toBeNull()
       await r.unmount()
     } finally { window.matchMedia = original }
-    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed onToggleCollapse={() => {}} />)
+    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed />)
     await waitFor(() => !!rail.container.querySelector('[data-sidebar-footer] [data-palette-button]'), 'the rail footer')
     expect(rail.container.querySelector('[data-sidebar-footer] [data-palette-button]')).not.toBeNull()
     expect(rail.container.querySelector('[data-account-menu]')?.getAttribute('aria-label')).toBe('Account menu for Ada')
@@ -351,15 +351,13 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
 
   it('collapsed to icons, the rail keeps every destination with its name for assistive technology and no group headings', async () => {
     await createProject({ name: 'Home' })
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed onToggleCollapse={() => {}} />)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed />)
     await waitFor(() => r.container.querySelector('[data-project-id]') !== null)
     expect(r.container.querySelector('[data-sidebar-collapsed]')).toBeTruthy()
     expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
     const inbox = r.container.querySelector('[data-destination="inbox"]')!
     expect(inbox.querySelector('.sr-only')?.textContent).toBe('Inbox')
     expect(inbox.querySelector('[data-count]')).toBeNull()
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-expanded')).toBe('false')
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-label')).toBe('Expand sidebar')
     expect(r.container.textContent).not.toContain('Projects')
     expect(r.container.textContent).not.toContain('OpenTodo')
     await r.unmount()
@@ -386,6 +384,15 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
       await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
       expect(document.querySelector('[role="separator"][aria-label="Resize sidebar"]')).toBeNull()
       await key(document.body, '[')
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
+      // The toggle sits on the sidebar's edge, not in the page header (sidebar-edge-toggle D2).
+      const edge = () => aside().querySelector<HTMLButtonElement>('button[data-sidebar-edge]')!
+      expect(document.querySelector('[data-page-header] [data-sidebar-toggle]')).toBeNull()
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded'), edge().getAttribute('aria-controls')]).toEqual(['Hide sidebar', 'true', aside().id])
+      await click(edge())
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded')]).toEqual(['Show sidebar', 'false'])
+      await click(edge())
       await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
       // The calendar keeps [ for its range.
       navigate({ view: 'day' })

@@ -428,7 +428,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
         </button>
       </Tooltip>
       {open && (
-        <ul className="mt-1 w-48 space-y-0.5 rounded-control border border-default bg-surface p-1 shadow-2">
+        <ul className="surface-overlay mt-1 w-48 space-y-0.5 p-1">
           {o.ids.map((id) => {
             const ev = day.events.get(id)
             if (ev) {

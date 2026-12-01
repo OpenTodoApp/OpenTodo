@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { CalendarView } from './CalendarView'
 import { PlanView } from './PlanView'
-import { seedCalendarClarity, seedCalendarEvents, seedCalendarPlan, seedCalendarSpans, seedCalendarWeek, withSeed } from './stories/fixtures'
+import { seedCalendarClarity, seedCalendarEvents, seedCalendarPlan, seedCalendarSpans, seedCalendarWeek, TOMORROW, withSeed } from './stories/fixtures'
+import { PendingUntil } from './stories/pendingUntil'
 import { completeTask, createTask } from '../lib/ops'
 import { setCalendarShowCompleted } from '../lib/localData'
 
@@ -50,6 +51,47 @@ export const Completed: StoryObj = {
 export const Plan: StoryObj = {
   ...withSeed(seedCalendarPlan),
   render: () => <Column><PlanView /></Column>,
+}
+
+/**
+ * Plan over capacity (calendar-quarter-and-plan-polish D4): tomorrow's tasks, the 13:00
+ * meeting (the neutral hatch) and the weekly newsletter (the lighter fill) pass the 8 h
+ * day; the total is red and the red tick marks where the day ends. Other days end in a
+ * faint tick.
+ */
+export const PlanOverCapacity: StoryObj = {
+  ...withSeed(async () => {
+    await seedCalendarPlan()
+    await createTask({ title: 'Quarterly accounts', due: { date: TOMORROW }, estimate_minutes: 6 * 60 })
+  }),
+  render: () => <Column><PlanView /></Column>,
+}
+
+/** Rests the keyboard on tomorrow's column: a key press, then the day takes the focus. */
+function RestOnTomorrow() {
+  useEffect(() => {
+    let tries = 0
+    const timer = setInterval(() => {
+      const cell = document.querySelector<HTMLElement>(`[data-plan-day="${TOMORROW}"]`)
+      if (cell || document.querySelector('[data-plan-agenda]') || ++tries > 200) {
+        clearInterval(timer)
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true }))
+        cell?.focus()
+      }
+    }, 20)
+    return () => clearInterval(timer)
+  }, [])
+  return <PendingUntil selector="[data-plan-tip], [data-plan-agenda]" />
+}
+
+/**
+ * The bar's legend by keyboard (calendar-quarter-and-plan-polish D5): resting on a day opens
+ * its legend above the day, one line per part beside its swatch, then the tasks without an
+ * estimate. Below 640 px the agenda has no grid to rest on.
+ */
+export const PlanLegendOpen: StoryObj = {
+  ...withSeed(seedCalendarPlan),
+  render: () => <Column><PlanView /><RestOnTomorrow /></Column>,
 }
 
 /**

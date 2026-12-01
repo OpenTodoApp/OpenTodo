@@ -54,6 +54,7 @@ Open changes, most of them part built.
 | [`precache-device-language`](openspec/changes/precache-device-language/) | A first install downloads the device's language only, not all of them | [#1746](https://github.com/OpenTodoApp/OpenTodo/issues/1746) |
 | [`perf-relative-budgets`](openspec/changes/perf-relative-budgets/) | Server time budgets relative to the speed of the machine that runs the benchmark | [#1656](https://github.com/OpenTodoApp/OpenTodo/issues/1656) |
 | [`statistics-time-entries`](openspec/changes/archive/2026-12-01-statistics-time-entries/) | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | [#2392](https://github.com/OpenTodoApp/OpenTodo/issues/2392) |
+| [`statistics-inspect`](openspec/changes/archive/2026-12-01-statistics-inspect/) | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | [#2404](https://github.com/OpenTodoApp/OpenTodo/issues/2404) |
 
 ### Next
 
@@ -287,9 +288,12 @@ These changes come from the owner's November review of the screens used every da
 | [`project-icons-in-ui`](openspec/changes/archive/2026-11-15-project-icons-in-ui/) | Project icons appear at existing project marks across the app and beside tinted project group names | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089), [#1210](https://github.com/OpenTodoApp/OpenTodo/issues/1210) |
 | [`task-group-separators`](openspec/changes/archive/2026-11-21-task-group-separators/) | Wide One line and Detailed lists show a faint separator between top-level task groups | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089) |
 | [`p3-completion-outline`](openspec/changes/archive/2026-11-22-p3-completion-outline/) | Open P3 tasks use an empty blue completion circle | [#1752](https://github.com/OpenTodoApp/OpenTodo/issues/1752) |
+| [`close-the-day-wizard`](openspec/changes/archive/2026-12-01-close-the-day-wizard/) | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | [#2403](https://github.com/OpenTodoApp/OpenTodo/issues/2403) |
 | [`date-dialog-calendar`](openspec/changes/archive/2026-12-01-date-dialog-calendar/) | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | [#2256](https://github.com/OpenTodoApp/OpenTodo/issues/2256) |
+| [`quick-filters`](openspec/changes/archive/2026-12-01-quick-filters/) | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | [#2399](https://github.com/OpenTodoApp/OpenTodo/issues/2399) |
+| [`floating-surfaces`](openspec/changes/archive/2026-12-01-floating-surfaces/) | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | [#2402](https://github.com/OpenTodoApp/OpenTodo/issues/2402) |
 
-Each change ships on its own, in any order. Only `sidebar-brand-and-row-grid` adds an op field: an additive `user_prefs.upcoming_later`. The others change interface only, and every value they write reads the same in 1.0 clients.
+Each change ships on its own, in any order. Only `sidebar-brand-and-row-grid` and `quick-filters` add op fields: the additive `user_prefs.upcoming_later` and `user_prefs.quick_filters`. The others change interface only, and every value they write reads the same in 1.0 clients.
 
 ### Habits area
 

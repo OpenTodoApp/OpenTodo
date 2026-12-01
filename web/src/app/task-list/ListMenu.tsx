@@ -24,6 +24,8 @@ import { ReplanTodayItem } from '../calendar/ReplanMenuItem'
 import { closedListOffered } from '../../lib/closedListPrefs'
 import { dayPartsOn, setDayParts } from '../../lib/dayParts'
 import { readMethodMode } from '../../lib/method/mode'
+import { navigate } from '../router'
+import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 
 export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEvents }: {
   /** The header's actions that do not fit a phone's bar (usePhoneListActions); empty on a desktop. */
@@ -83,8 +85,14 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       <MenuItem icon="sparkles" label={t('Brief me')} data-assistant-brief onSelect={() => openAssistantWith({ skill: 'brief-today', text: t.plain('Brief me'), send: true })} />
     </MenuGroup>
   )
+  // Display mode (display-mode D6, page-rhythm-tokens D4): this view in large type, an item of the page's menu,
+  // never its own header button; on a phone it is already among the bar's items.
+  const displayItem = day && !items.some((i) => i.id === 'display') && (
+    <MenuItem icon="monitor" label={t('Display mode')} data-display-mode
+      onSelect={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
+  )
   const phoneItems = route.view !== 'inbox' && route.view !== 'label' && items.length > 0 ? <PhoneMenuItems items={items} /> : null
-  const own = phoneItems || toggle || othersItem ? <>{phoneItems}{phoneItems && (toggle || othersItem) && <MenuSeparator />}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
+  const own = phoneItems || toggle || othersItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (toggle || othersItem) && <MenuSeparator />}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return { menu, overflow: menu || (!own && !canPrint()) ? undefined : <>{own}{own && canPrint() && <MenuSeparator />}<PrintMenuItem /></> }
 }

@@ -23,7 +23,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { visualStoryIds } from './serve.mjs'
+import { visualStoryIds, visualWidths } from './serve.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const TREE = join(root, 'web/src/ui/__screenshots__')
@@ -43,10 +43,12 @@ const INDEX = join(process.env.STORYBOOK_DIR ? resolve(process.env.STORYBOOK_DIR
 export const storyOf = (file) => file.match(/^(.+)--(light|dark)-\d+\.png$/)?.[1] ?? null
 
 // Baselines with no story to compare them with: the story was renamed or removed, or
-// tagged `no-visual`. A name visual.spec.ts would not write is an orphan too.
+// tagged `no-visual`, or the width is one its story is not captured at (`desktop-only`).
+// A name visual.spec.ts would not write is an orphan too.
 export function orphans(files, entries) {
   const visual = new Set(visualStoryIds(entries))
-  return files.filter((f) => !visual.has(storyOf(f)))
+  const byId = new Map(Object.values(entries).map((e) => [e.id, e]))
+  return files.filter((f) => !visual.has(storyOf(f)) || !visualWidths(byId.get(storyOf(f))).includes(Number(f.match(/-(\d+)\.png$/)?.[1])))
 }
 
 // Lists every folder's orphans first, then removes them (unless dryRun), so a refused

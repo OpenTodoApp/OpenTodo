@@ -38,7 +38,7 @@ const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [r
 
 describe('one footer row', () => {
   it('Footer names: the account menu button is the name; each icon has its name; the menu items carry their shortcuts', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onShortcuts={() => {}} onAssistant={() => {}} onToggleCollapse={() => {}} onSignOut={() => {}} />)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onShortcuts={() => {}} onAssistant={() => {}} onSignOut={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(r.container.querySelectorAll('[data-footer-icons]')).toHaveLength(1)
@@ -72,7 +72,7 @@ describe('one footer row', () => {
   })
 
   it('Narrow sidebar: a long name truncates, every icon button stays at least 32 px, nothing wraps', async () => {
-    const r = await render(<div style={{ width: '15rem' }}><SidebarFooter route={{ view: 'inbox' }} user={long} collapsed={false} onAssistant={() => {}} onToggleCollapse={() => {}} /></div>)
+    const r = await render(<div style={{ width: '15rem' }}><SidebarFooter route={{ view: 'inbox' }} user={long} collapsed={false} onAssistant={() => {}} /></div>)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(row.className).not.toContain('flex-wrap')
@@ -89,14 +89,16 @@ describe('one footer row', () => {
     await r.unmount()
   })
 
-  it('the icon rail stacks the avatar, the bell, Search and collapse; the name is the tooltip', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} onToggleCollapse={() => {}} />)
+  it('the icon rail stacks the avatar, the bell and Search; the name is the tooltip', async () => {
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons] [data-palette-button]'), 'the rail footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(row.className).toContain('flex-col')
     expect(account(row).getAttribute('aria-label')).toBe('Account menu for Ada')
     expect(row.querySelector('[data-palette-button]')).not.toBeNull()
     expect(row.querySelector('[data-notifications]')).not.toBeNull()
+    // Expanding is the sidebar's edge toggle (sidebar-edge-toggle D2), not a footer button.
+    expect(row.querySelector('[data-sidebar-collapse]')).toBeNull()
     await r.unmount()
   })
 })
@@ -164,7 +166,7 @@ describe('the running pill', () => {
   }
 
   it('Pill in the row: one row in both states, "Tracking 1:05 · Write the report" and "Stop", the menu named by the person', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onToggleCollapse={() => {}} />)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     expect(rows(r.container)).toHaveLength(1)
     const height = account(r.container).className.match(/\bmin-h-\S+/g)

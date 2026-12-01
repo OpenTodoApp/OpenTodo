@@ -8,7 +8,7 @@ import { liveBlocked } from '../../lib/dependencies'
 import { useFlowView } from '../../lib/useFlow'
 import { durationPredicate, loadDurationFilter, saveDurationFilter, type DurationFilter } from '../../lib/filters'
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
-import { projectFilterKey } from '../../lib/deviceFilters'
+import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
 import { boardColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
@@ -180,9 +180,10 @@ export function useListModel(route: ListRoute, userId?: string) {
     }
     return last
   }, [route.view, viewTasks, today])
-  // Upcoming's query filter (calendar-clarity D4), and each project's (project-query-filter D1),
-  // under the duration filter; per device, on local rows, before sections and board columns.
-  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id) : null
+  // Upcoming's query filter (calendar-clarity D4), each project's (project-query-filter D1), the Inbox's and Today's
+  // (quick-filters D4), under the duration filter; per device, on local rows, before sections and board columns.
+  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id)
+    : route.view === 'inbox' ? INBOX_FILTER_KEY : route.view === 'today' ? TODAY_FILTER_KEY : null
   const queryFilter = useQueryFilter(queryKey ?? UPCOMING_FILTER_KEY, allTasks)
   const queryTest = queryKey ? queryFilter.test : null
   // While Habits is on, Today's habits are in its strip, not among its rows (habits-home D3).
@@ -248,8 +249,8 @@ export function useListModel(route: ListRoute, userId?: string) {
   const todayDisplay = useStableDisplay(upcomingToday ? displayOf({ kind: 'today' }) : undefined)
   const todayContextFilter = useMemo(() => {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
-    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) }
-  }, [userId, othersShown, todayHabits, duration, filterKey])
+    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) }
+  }, [userId, othersShown, todayHabits, duration, filterKey, queryTest])
   // Nest subtasks (D5): the rows are a tree, with the collapse toggle and Left and Right.
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.

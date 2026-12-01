@@ -4,6 +4,7 @@
 // Combobox and ConfirmDialog use it without importing from src/app.
 export { Dialog, DialogFooter } from './Dialog'
 export { useAnchored } from './anchored'
+export { FloatingPanel } from './FloatingPanel'
 export { playExit } from './exit'
 export { Menu } from './Menu'
 export { Popover } from './Popover'
