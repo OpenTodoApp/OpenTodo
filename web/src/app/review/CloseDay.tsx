@@ -341,7 +341,7 @@ function DoneStep({ summary, projects, memberships, tasks, onToggle }: {
             return (
               <li key={x.id} className="flex min-w-0 items-center gap-3 rounded-control px-2 py-2 max-md:items-start sm:px-3" data-close-done-row={x.id} data-done={done || undefined}>
                 <button type="button" role="checkbox" aria-checked={done} aria-label={title} disabled={!editable} onClick={() => onToggle(x)} data-close-done-toggle
-                  className="touch-target -m-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default">
+                  className="touch-target -m-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus">
                   <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-(--duration-ui) ${done ? 'bg-success-soft text-success' : 'border border-strong text-transparent'}`}>
                     <Icon name="check" size="sm" />
                   </span>

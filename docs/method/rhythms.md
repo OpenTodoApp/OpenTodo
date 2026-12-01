@@ -50,7 +50,7 @@ A day here ends at your [day start](../dates-and-times.md#when-a-day-ends): with
 
 ## Close the day
 
-<picture><source srcset="../images/close-day-dark.webp" media="(prefers-color-scheme: dark)"><img src="../images/close-day-light.webp" alt="Close the day on its What moves step: every unfinished task on one list, each row with Tomorrow, Later and Someday and a menu, All to tomorrow above the list."></picture>
+<picture><source srcset="../images/close-day-dark.webp" media="(prefers-color-scheme: dark)"><img src="../images/close-day-light.webp" alt="Close the day on its What moves step, step 2 of 3 in a card under the numbered steps: every unfinished task on one list, each row with Tomorrow, Later and Someday and a menu, All to tomorrow above the list."></picture>
 
 A few minutes in the evening: open it from the end of the Today list, the Review move on the Loop home, the command palette or <kbd>g</kbd> <kbd>Shift+D</kbd>. It walks you through three steps, one at a time, like the weekly review: the numbered steps at the top show where you are, and each step is one card with Back and Next at its foot. <kbd>Enter</kbd> or <kbd>]</kbd> continues, <kbd>[</kbd> goes back, and <kbd>Esc</kbd> leaves without changing anything. The day you close is the day you opened it on: start at 23:59 and finish after midnight, and it is still that evening that gets closed.
 
