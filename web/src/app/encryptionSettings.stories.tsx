@@ -16,7 +16,7 @@ const meta: Meta = { title: 'Settings/Encryption' }
 export default meta
 export const Off: StoryObj = { render: () => view(off) }
 export const Passphrase: StoryObj = { render: () => view(off, { kind: 'passphrase' }) }
-export const RecoveryKey: StoryObj = { render: () => view(off, { kind: 'recovery', recoveryKey: key, copied: false, acknowledged: false }) }
+export const RecoveryKey: StoryObj = { render: () => view(off, { kind: 'recovery', recoveryKey: key, acknowledged: false }) }
 export const On: StoryObj = { render: () => view(on, { kind: 'idle' }, { notice: 'Encryption is on.' }) }
 export const Locked: StoryObj = { render: () => view({ ...on, unlocked: false }) }
 export const Migrating: StoryObj = { render: () => view({ ...on, migration: { mode: 'encrypt', done: 340, total: 1200 } }) }

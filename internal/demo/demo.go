@@ -34,11 +34,6 @@ const (
 	OwnerName  = "Demo server owner"
 )
 
-// legacyEmails are the shared accounts of the first demo-mode version (a
-// public password and a second member). They are deleted on the first start
-// of this version (demo-sandboxes D4).
-var legacyEmails = []string{"demo@example.com", "sam@example.com"}
-
 // ResetHour is the UTC hour of the nightly reset.
 const ResetHour = 3
 
@@ -182,22 +177,16 @@ func (s *Service) EnsureOwner(ctx context.Context) error {
 }
 
 // Start prepares the instance before it serves requests: the token key, the
-// hidden owner, removal of the shared accounts of the first demo version, and
-// the reset when the last one predates the most recent nightly reset time (the
-// server was down at 03:00 UTC). Live sandboxes survive a plain restart. The
-// disk space of a startup reset is reclaimed by the jobs leader (RunDue).
+// hidden owner, and the reset when the last one predates the most recent
+// nightly reset time (the server was down at 03:00 UTC). Live sandboxes
+// survive a plain restart. The disk space of a startup reset is reclaimed by
+// the jobs leader (RunDue).
 func (s *Service) Start(ctx context.Context) error {
 	if err := s.loadTokenKey(ctx); err != nil {
 		return err
 	}
 	if err := s.EnsureOwner(ctx); err != nil {
 		return err
-	}
-	if n, err := s.deleteLegacy(ctx); err != nil {
-		return err
-	} else if n > 0 {
-		s.vacuumPending.Store(true)
-		s.log.Info("demo: deleted the shared demo accounts of the previous version", "accounts", n)
 	}
 	at, err := s.LastReset(ctx)
 	if err != nil {

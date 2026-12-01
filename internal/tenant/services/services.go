@@ -34,6 +34,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/mcpoauth"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 	"github.com/OpenTodoApp/opentodo/internal/oidc"
+	"github.com/OpenTodoApp/opentodo/internal/poll"
 	"github.com/OpenTodoApp/opentodo/internal/push"
 	"github.com/OpenTodoApp/opentodo/internal/ratelimit"
 	"github.com/OpenTodoApp/opentodo/internal/rules"
@@ -230,7 +231,7 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Email = openEmail(cfg, o, db, s.Auth, s.Sync, log)
 	// Calendar subscriptions (calendar-feeds) and issue connections
 	// (issue-import), fetched under the webhooks' private-network policy.
-	s.Calendar = &calfeed.Worker{Store: calfeed.NewStore(db), Fetcher: calfeed.NewFetcher(s.Hooks.AllowPrivate, o.Version), Log: log}
+	s.Calendar = &calfeed.Worker{Store: calfeed.NewStore(db), Fetcher: calfeed.NewFetcher(s.Hooks.AllowPrivate, o.Version), Base: poll.Base{Log: log}}
 	s.Issues = issues.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, o.Version, log)
 	if o.Now != nil {
 		s.Issues.SetClock(o.Now)

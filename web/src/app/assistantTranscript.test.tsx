@@ -107,7 +107,7 @@ describe('following the stream (D8)', () => {
     openAssistantWith({ text: 'plan my week', send: true })
     await panel()
     await waitFor(() => turns.length === 1 && !!document.querySelector('[aria-label="Conversation"] li:nth-child(2)'), 'the answer')
-    const scroller = document.querySelector<HTMLElement>('[data-assistant-scroll]')!
+    const scroller = document.querySelector<HTMLElement>('[data-assistant-panel] [data-overlay-body]')!
     Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 2000 })
     Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 500 })
     expect(document.querySelector('[data-assistant-jump]')).toBeNull()

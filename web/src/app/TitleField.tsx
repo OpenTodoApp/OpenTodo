@@ -5,12 +5,13 @@
 // `#` and `@` suggestions; on commit it hands the caller the plan to apply. With
 // parsing off, or for viewers, it is a plain field.
 import { type FocusEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { hhmmOf, logicalToday } from '../lib/dates'
+import { parseClock } from '../lib/dates'
 import { useMe } from '../lib/sharing'
 import { dismissChip, type Chip, type LabelRef, loadQuickAddSettings, onQuickAddSettingsChange, type ProjectRef, rebaseDismissed, resolveDayMonthOrder, resolveLanguages, type Span } from '../lib/nlp'
-import { editPlan, parseEdit, type EditPlan } from '../lib/nlp/edit'
+import { editPlan, onTaskDay, parseEdit, type EditPlan } from '../lib/nlp/edit'
 import { composing } from '../lib/composeKey'
 import { preferredLanguages } from '../lib/i18n'
+import type { Due } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { energyLevelsOn } from '../lib/energy'
@@ -21,6 +22,8 @@ import { useTokenSuggest } from './TokenSuggest'
 export interface TitleFieldProps {
   /** The stored title. */
   title: string
+  /** The stored due: a time typed alone keeps a date after today (title-time-keeps-date). */
+  due?: Due | null
   /** The draft shown in the field (the caller keeps it across remote changes). */
   value: string
   onChange: (next: string) => void
@@ -50,7 +53,7 @@ export interface TitleFieldProps {
   enterKeyHint?: 'done'
 }
 
-export function TitleField({ title, value, onChange, onCommit, onCancel, projects, labels, readOnly = false, multiline = false, className = '', placeholder, ariaLabel, autoFocus, fieldRef, dataAttrs = {}, initialCaret, onKeyDownFirst, actions, enterKeyHint }: TitleFieldProps) {
+export function TitleField({ title, due, value, onChange, onCommit, onCancel, projects, labels, readOnly = false, multiline = false, className = '', placeholder, ariaLabel, autoFocus, fieldRef, dataAttrs = {}, initialCaret, onKeyDownFirst, actions, enterKeyHint }: TitleFieldProps) {
   const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
   // From the field's focus until the edit ends; focus moving to its own chips is still the edit.
@@ -74,12 +77,13 @@ export function TitleField({ title, value, onChange, onCommit, onCancel, project
   const parsed = useMemo(() => {
     if (!parsing || !focused || value === base.current) return null
     const langs = preferredLanguages()
-    return parseEdit(base.current, value, {
-      today: logicalToday(), now: hhmmOf(new Date()), languages: resolveLanguages(settings, langs),
+    const clock = parseClock()
+    return onTaskDay(parseEdit(base.current, value, {
+      ...clock, languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs), weekStart: resolved.weekStart, projects, dismissed, dayParts, energy,
       links: signedIn, // links typed in this edit become attachments (quick-add-links D5)
-    })
-  }, [parsing, focused, value, settings, dtPrefs, resolved, projects, dismissed, dayParts, energy, signedIn])
+    }), due, clock.today)
+  }, [parsing, focused, value, settings, dtPrefs, resolved, projects, dismissed, dayParts, energy, signedIn, due])
 
   const change = (next: string) => {
     const clean = multiline ? next.replace(/\n/g, ' ') : next

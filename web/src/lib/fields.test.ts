@@ -147,7 +147,7 @@ describe('values converge per field (spec)', () => {
     expect(t.fields).toEqual({ [cost]: 120 })
     expect(fieldBadges(t, await db.fields.toArray())).toEqual([])
     await updateTask(id, { project_id: kitchen })
-    expect(fieldBadges((await db.tasks.get(id))!, await db.fields.toArray()).map((b) => b.text)).toEqual(['Cost 120'])
+    expect(fieldBadges((await db.tasks.get(id))!, await db.fields.toArray()).map(({ name, value }) => [name, value])).toEqual([['Cost', '120']])
   })
 })
 
@@ -191,7 +191,7 @@ describe('validation and formatting', () => {
     const defs = [def('cost', { name: 'Cost', type: 'number', position: 1 }), def('status', { name: 'Status', type: 'choice', position: 2 }),
       def('paid', { name: 'Paid', type: 'checkbox', position: 3 }), def('client', { name: 'Client', position: 4 })]
     const t = { project_id: 'p', fields: { cost: 120, status: 'Ordered', paid: true, client: null } }
-    expect(fieldBadges(t, defs).map((b) => b.text)).toEqual(['Cost 120', 'Status Ordered', 'Paid'])
+    expect(fieldBadges(t, defs).map(({ name, value }) => [name, value])).toEqual([['Cost', '120'], ['Status', 'Ordered'], ['Paid', null]])
     expect(fieldBadges({ project_id: null, fields: t.fields }, defs)).toEqual([])
   })
 
@@ -305,8 +305,8 @@ describe('inherited fields', () => {
       expect(task.fields?.[stage]).toBe('On order')
       const defs = await db.fields.toArray()
       const projects = await db.projects.toArray()
-      expect(fieldBadges(task, defs).map((b) => b.text)).toEqual([])
-      expect(fieldBadges(task, defs, undefined, (pid) => applicableFields(pid, projects, defs)).map((b) => b.text)).toEqual(['Stage On order'])
+      expect(fieldBadges(task, defs).map(({ name, value }) => [name, value])).toEqual([])
+      expect(fieldBadges(task, defs, undefined, (pid) => applicableFields(pid, projects, defs)).map(({ name, value }) => [name, value])).toEqual([['Stage', 'On order']])
       expect(countValues(stage, await db.tasks.toArray())).toBe(1)
     })
   })

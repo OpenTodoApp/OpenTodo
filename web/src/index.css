@@ -147,6 +147,16 @@
   /* The spring (tokens-v2 D9, motion-v2 D1): an ease-out quint that settles without
      overshoot, for the completion sequence, list reflow and overlay entrances. */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The stacking layers (z-raised ... z-tooltip). Within a component 0 to 9 stay bare (z-1). */
+  --z-index-raised: 10;
+  --z-index-sticky: 20;
+  --z-index-panel: 30;
+  --z-index-bar: 40;
+  --z-index-drawer: 45;
+  --z-index-toast: 46;
+  --z-index-overlay: 50;
+  --z-index-cover: 60;
+  --z-index-tooltip: 70;
 }
 
 :root, [data-theme="light"] {
@@ -732,7 +742,7 @@ html, body, #root {
   position: fixed;
   inset: 0 0 auto;
   height: var(--safe-top);
-  z-index: 20;
+  @apply z-sticky;
   background-color: var(--color-canvas);
 }
 /* Follow the visible viewport on phones (iOS toolbars), where supported. */
@@ -977,7 +987,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .linked-ref { @apply block min-w-0 space-y-0.5 rounded-control px-2 py-1.5 no-underline transition-colors duration-(--duration-ui) ease-calm hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised; }
 .linked-ref__link { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }
 .issue-chip { @apply inline-flex items-center gap-1 rounded-chip border border-default bg-sunken px-1 font-mono text-meta text-default no-underline; }
-.slash-menu { @apply z-50 w-64 max-w-[calc(100vw-2rem)] rounded-control border border-default bg-surface p-1 shadow-3 dark:bg-raised; }
+.slash-menu { @apply z-overlay w-64 max-w-[calc(100vw-2rem)] rounded-control border border-default bg-surface p-1 shadow-3 dark:bg-raised; }
 .slash-menu [aria-selected="true"] { @apply bg-accent-soft text-strong; }
 /* The `[[` picker (note-links D3): a little wider, its rows grouped by kind under quiet headings. */
 .slash-menu.link-menu { @apply w-80; }
@@ -992,9 +1002,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .connections-graph__edge { stroke: var(--ot-line-strong); stroke-width: 1; transition: stroke var(--duration-ui) var(--ease-calm); }
 .connections-graph__edge[data-hot] { stroke: var(--ot-accent); stroke-width: 1.5; }
 .connections-graph--moved .connections-graph__edges { animation: row-fade-in var(--duration-ui) var(--ease-calm) var(--duration-emphasis) both; }
-.connections-node { @apply absolute top-0 left-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-default bg-surface px-2.5 text-meta text-default transition-[transform,border-color,color] duration-(--duration-emphasis) ease-calm hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+.connections-node { @apply absolute top-0 left-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-default bg-surface px-2.5 text-meta text-default transition-[transform,border-color,color] duration-(--duration-emphasis) ease-calm hover:z-raised focus-visible:z-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
 .connections-node > svg { @apply text-muted; }
-.connections-node[data-hot] { @apply z-10 border-accent text-strong; }
+.connections-node[data-hot] { @apply z-raised border-accent text-strong; }
 .connections-node--centre { @apply border-accent bg-accent-soft px-3 text-body font-semibold text-strong; }
 .connections-node--centre > svg { @apply text-accent; }
 .connections-node--compact { @apply px-0; }
@@ -1029,7 +1039,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .formatting-toggle[aria-pressed="true"], .source-toggle[aria-pressed="true"] { @apply bg-selected text-strong; }
 /* One row at the top end for the Outline button, Markdown and Formatting (note-outline D2,
    note-markdown-source D4); the first block and the formatting row leave it room. */
-.notes-corner { @apply absolute end-0 top-0 z-10 flex items-center; }
+.notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
    It takes no room of its own, so a note without a code block reserves no corner. */
@@ -1443,7 +1453,7 @@ html[data-phone-nav]::view-transition-group(phone-task-title) { animation-durati
 html[data-phone-nav]::view-transition-old(phone-task-title), html[data-phone-nav]::view-transition-new(phone-task-title) { animation-duration: var(--duration-emphasis); height: 100%; object-fit: none; object-position: left top; }
 @media (prefers-reduced-motion: reduce) { [data-glance-ring] { transition: none; } }
 [data-phone-row][aria-current="true"]:dir(rtl) { box-shadow: inset -3px 0 0 var(--ot-accent); }
-[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-s-12 inset-e-0 top-0 z-[1] border-t border-soft; }
+[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-s-12 inset-e-0 top-0 z-1 border-t border-soft; }
 [data-phone-list] [data-phone-list-body] > section { @apply mb-5; }
 
 /* The phone UI's screens push and pop (phone-ui-trial D6): the task page comes in from the end edge over the list, which
@@ -1886,6 +1896,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .help-prose h2 { @apply mt-8 mb-2 scroll-mt-16 border-t border-default pt-4 text-h2 font-semibold; }
 .help-prose h3 { @apply mt-6 mb-1.5 scroll-mt-16 text-h3 font-semibold; }
 .help-prose h4 { @apply mt-4 mb-1 font-semibold; }
+/* The panel's header sits outside its scroller, so anchors land at the top. */
+[data-help-panel] .help-prose :is(h2, h3) { @apply scroll-mt-0; }
 .help-prose h1 + p { @apply text-muted; }
 .help-prose p, .help-prose ul, .help-prose ol, .help-prose details { @apply mb-3; }
 .help-prose ul { @apply list-disc ps-5; }

@@ -1,7 +1,7 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { hueName } from '../lib/colourNames'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
@@ -261,9 +261,9 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
       </button>
     )
     return (
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta text-muted" data-add-section onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" className="text-meta text-muted" data-add-section onClick={() => setOpen(true)}>
         {t('+ Add section')}
-      </button>
+      </Button>
     )
   }
   return (

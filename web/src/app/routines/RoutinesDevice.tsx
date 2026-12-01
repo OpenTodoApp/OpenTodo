@@ -11,7 +11,7 @@ import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { onRelayChange, relaySnapshot, routinesOptIn, routinesOptOut, type RecentRoutineRun, type RelayDevice } from '../../lib/relay'
 import { rowCopy } from '../../lib/settingsCopy'
-import { Badge, Button, Notice, SettingRow, StatusIndicator, Switch } from '../../ui'
+import { Badge, Button, ErrorText, Notice, SettingRow, StatusIndicator, Switch } from '../../ui'
 
 /** A recent run's outcome in words. */
 export function routineOutcomeText(r: Pick<RecentRoutineRun, 'outcome' | 'writes'>): string {
@@ -134,7 +134,7 @@ export function EncryptedRoutineNoteView(p: EncryptedRoutineNoteViewProps) {
             {t('Run my routines on this device')}
           </Button>
         )}
-        {p.error && <p className="mt-1 text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="inherit" className="mt-1" role={undefined}>{p.error}</ErrorText>}
       </Notice>
     </div>
   )

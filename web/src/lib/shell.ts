@@ -13,7 +13,7 @@ export const BRIDGE_VERSION = 1
 /** The oldest shell app version this web app expects (bumped when a shell bug needs a forced update). */
 export const MIN_SHELL_APP = '0.10.0'
 
-export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification'
+export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification' | 'badge'
 
 /**
  * One location reminder handed to the shell (location-reminders D3): the circle
@@ -65,7 +65,7 @@ export interface ShellWidgetData {
   count: number
   overdue: number
   /** `project`: the project's name (none for the Inbox); `date`: an overdue task's due date (android-widget-list D4). */
-  tasks: { id: string; title?: string; time?: string; date?: string; due?: string; project?: string; priority: number; overdue: boolean }[]
+  tasks: ({ id: string; title?: string; time?: string; date?: string; due?: string; project?: string; priority: number; overdue: boolean } & ShellWidgetDetails)[]
   /**
    * What the widget may ask of this web app (android-widget-list D3): `complete` opens `/?complete=<id>` in a
    * background run; `complete-on` lets a tick name its occurrence, `<id>@<due>` (android-upcoming-calendar-widgets D6).
@@ -85,7 +85,7 @@ export interface ShellWidgetData {
    * today in day order, at most 50; `date` is the day a row is listed under, `count` the
    * whole list. Locked: the count and no rows.
    */
-  upcoming?: { count: number; tasks: { id: string; title?: string; date: string; time?: string; due?: string; project?: string; priority: number }[] }
+  upcoming?: { count: number; tasks: ({ id: string; title?: string; date: string; time?: string; due?: string; project?: string; priority: number } & ShellWidgetDetails)[] }
   /**
    * The Calendar widget (android-upcoming-calendar-widgets D1): the number of open tasks per
    * day (days with none left out) from the first of this month to the end of the fifth month
@@ -93,6 +93,29 @@ export interface ShellWidgetData {
    * so a tap opens the day (else Upcoming). Locked: no `days`.
    */
   calendar?: { weekStart: number; dayView: boolean; days?: Record<string, number> }
+  /**
+   * The Inbox widget (inbox-widget D1): the app's Inbox in its order, subtasks after their
+   * parent, at most 50; `count` the whole list. Locked: the count and no rows.
+   */
+  inbox?: { count: number; tasks: ({ id: string; title?: string; priority: number } & ShellWidgetDetails)[] }
+  /** The account shows deadlines as dates, not as the countdown (deadline-dates D1; widget-rows-like-app D2); absent when off. */
+  deadlineDates?: true
+  /**
+   * The app icon badge (ios-app-icon-badge D1), only to a shell that lists `badge`: the count of
+   * each of the next 7 days for this device's Count setting; no counts when it is Off or nobody
+   * is signed in, which clears the badge. Numbers and dates only, also while locked.
+   */
+  badge?: { counts: Record<string, number> }
+}
+
+/**
+ * What a widget row shows under its title, as the app's row (widget-rows-like-app D1): the
+ * deadline (`YYYY-MM-DD`, written by the shell as the app writes it) and the subtasks done of
+ * all. Each only when set, and only while the account is readable.
+ */
+export interface ShellWidgetDetails {
+  deadline?: string
+  subtasks?: { done: number; total: number }
 }
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
@@ -354,7 +377,7 @@ export function biometricForget(): void {
   if (s && has('biometric')) s.biometricForget?.()
 }
 
-/** Sign-out: the shell drops the schedule, the widget data, the key behind the biometrics and the quick-add notification. */
+/** Sign-out: the shell drops the schedule, the widget data, the icon badge, the key behind the biometrics and the quick-add notification. */
 export function forgetShellData(): void {
   const s = shell()
   if (!s) return
@@ -363,7 +386,8 @@ export function forgetShellData(): void {
     sent.last = null
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
-  if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [] }))
+  // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
   if (has('focus')) publishFocus(NO_FOCUS, true)
@@ -416,13 +440,15 @@ export function allowUrgentAlarms(): boolean {
 /** What a background run saved, handed over with `backgroundDone` (android-quick-add-notification D4). */
 export interface ShellRunResult {
   added: string[]
+  /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
+  failed?: true
 }
 
 /** Tells a background run's shell the web app is done, with what it saved when anything; false outside such a run. */
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.failed) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

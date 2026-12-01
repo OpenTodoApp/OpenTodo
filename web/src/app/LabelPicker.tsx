@@ -1,10 +1,11 @@
 import { useLabels, useTask } from '../lib/localData'
 import { addLabel, createLabel, toggleLabel } from '../lib/labels'
 import type { Label } from '../lib/types'
-import { Combobox, ComboboxPanel, hueFor, LabelChip as UiLabelChip } from '../ui'
+import { Combobox, ComboboxPanel, ErrorText, hueFor, LabelChip as UiLabelChip } from '../ui'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { Dialog } from '../ui'
 
 /** A label as a chip (the design-system LabelChip), with a remove control when `onRemove` is given. */
 export function LabelChip({ label, onRemove }: { label: Label; onRemove?: () => void }) {
@@ -39,7 +40,18 @@ export function LabelPicker({ taskId, onClose, inline = false }: { taskId: strin
   return (
     <div>
       {inline ? <Combobox {...props} placeholder={t('Add label…')} /> : <ComboboxPanel {...props} placeholder={t('Type to find or create a label…')} />}
-      {error && <p role="alert" className="mt-1 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="mt-1">{error}</ErrorText>}
     </div>
+  )
+}
+
+/** The label picker of a list's cursor task (`L`) in a dialog; nothing while `taskId` is null. */
+export function LabelPickerDialog({ taskId, onClose, hint }: { taskId: string | null; onClose: () => void; hint?: boolean }) {
+  if (!taskId) return null
+  return (
+    <Dialog title={t('Labels')} label={t('Labels for task')} onClose={onClose}>
+      <LabelPicker taskId={taskId} onClose={onClose} />
+      {hint && <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Enter toggles or creates · Esc closes')}</p>}
+    </Dialog>
   )
 }

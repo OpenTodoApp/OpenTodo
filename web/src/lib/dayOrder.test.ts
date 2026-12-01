@@ -39,7 +39,7 @@ describe('Manual order of the day', () => {
   const rank = new Map([['b', 0], ['a', 1]])
 
   it('lists the placed tasks in the stored order under every grouping of Today, the others after them by due date', () => {
-    for (const groupBy of ['day', 'project', 'priority', 'label', 'none'] as const) {
+    for (const groupBy of ['day', 'project', 'deadline', 'priority', 'label', 'none'] as const) {
       const groups = listGroups(input({ tasks: [c, a, b], display: shown({ groupBy, sortBy: 'position' }), manualOrder: rank }))
       expect(groups.flatMap(titles), groupBy).toEqual(['B', 'A', 'C'])
     }

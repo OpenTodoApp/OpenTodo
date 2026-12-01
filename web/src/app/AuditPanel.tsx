@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Skeleton, Kbd } from '../ui'
+import { Skeleton, Kbd, ErrorText } from '../ui'
 import { Tooltip } from '../ui'
 import { api, ApiError, auditExportUrl, isNetworkError } from '../lib/api'
 import { useOnline } from '../lib/online'
@@ -192,7 +192,7 @@ export function AuditPanel() {
         <SettingsSection {...cardCopy('audit-settings')} testId="audit-settings">
           <RetentionRow days={settings.retentionDays} onSave={(retentionDays) => saveSettings({ retentionDays })} />
           <SettingRow label={rowCopy('audit', 'addresses').label}
-            description={ipError ? <span className="text-danger" role="alert" data-audit-ip-error>{ipError}</span> : rowCopy('audit', 'addresses').description}
+            description={ipError ? <ErrorText inline size="inherit" data-audit-ip-error>{ipError}</ErrorText> : rowCopy('audit', 'addresses').description}
             control={<Switch checked={settings.logIp} onChange={toggleAddresses} label={t('Record client addresses (IP)')} hideLabel />} />
         </SettingsSection>
       )}

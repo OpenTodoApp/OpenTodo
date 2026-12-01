@@ -20,7 +20,7 @@ import { fileErrorText, readThemeFile, THEME_FILE_SUFFIX, withoutFileKeys } from
 import type { ThemeDocument } from '../lib/theme/format'
 import { setInstanceThemes, useInstanceThemes, type InstanceThemeEntry, type InstanceThemes } from '../lib/theme/choice'
 import { createResolver } from '../lib/theme/resolver'
-import { Button, ConfirmDialog, Icon, LazyContrastBadge as ContrastBadge, Menu, MenuItem, ThemeList, ThemeSwatches, type ThemeCardData } from '../ui'
+import { Button, ConfirmDialog, Icon, LazyContrastBadge as ContrastBadge, Menu, MenuItem, ThemeList, ThemeSwatches, type ThemeCardData, ErrorText } from '../ui'
 import { DEFAULT_THEME } from '../lib/theme/choice'
 import { themeCards } from './ThemeRow'
 import { docSwatches, lowContrastBadge } from './themes/YourThemes'
@@ -145,7 +145,7 @@ export function BrandingThemesView({ value, online, busy, error, catalogue, warn
             ))}
           </ul>
         )}
-        {(fileError || error) && <p className="text-meta text-danger" role="alert">{fileError ?? error}</p>}
+        {(fileError || error) && <ErrorText>{fileError ?? error}</ErrorText>}
       </div>
       {confirm && (
         <ConfirmDialog tone="default" title={t('Make {name} the default?', { name: confirm.name })}

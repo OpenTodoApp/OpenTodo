@@ -20,6 +20,7 @@ import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
 import { ProjectsTable, type ProjectsSort } from './ProjectsTable'
 import { navigate } from './router'
+import { openedByLaunch } from './startView'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { useToday, useViewerZone } from './useViews'
 import { composing } from '../lib/composeKey'
@@ -90,7 +91,9 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
     else if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector<HTMLElement>('[data-projects-table] [data-project-open]')?.focus() }
   }
   // The find field takes focus where a keyboard is likely (`g r`, then type); a touch screen keeps its keyboard closed.
-  const autoFocus = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches && tab === 'active'
+  // Opened as the start view at launch, focus stays where the browser put it, so shortcuts still work (start-view-all-projects D7).
+  const [launched] = useState(openedByLaunch)
+  const autoFocus = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches && tab === 'active' && !launched
 
   return (
     <PageBody width="list" data-testid="projects-page">

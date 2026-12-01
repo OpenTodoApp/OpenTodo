@@ -1,5 +1,5 @@
 {
-  "description": "The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply's text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills.",
+  "description": "The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply's text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills. failed is true when the run's notification action was not stored (it failed or did not finish), and the shell runs that action again.",
   "capability": "quick-add-notification",
   "method": "quickAddNotification",
   "calls": [
@@ -65,11 +65,18 @@
       "added": [
         "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
         "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
-      ]
+      ],
+      "failed": false
     },
     {
       "json": null,
-      "added": []
+      "added": [],
+      "failed": false
+    },
+    {
+      "json": "{\"added\":[],\"failed\":true}",
+      "added": [],
+      "failed": true
     }
   ]
 }

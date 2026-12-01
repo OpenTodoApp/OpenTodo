@@ -1,4 +1,4 @@
-import { Icon, Menu, NumberInput, Select } from '../ui'
+import { Button, ErrorText, Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useReminderRows } from '../lib/localData'
@@ -198,7 +198,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
       {!task.deadline && reminders.some((r) => r.kind === 'deadline') && (
         <p className="text-meta text-faint">{t('Deadline reminders fire once the task has a deadline.')}</p>
       )}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }
@@ -273,9 +273,9 @@ function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
           <TimeField label={t('Reminder time')} hideLabel value={moment.time} onChange={(time) => time && setMoment((m) => ({ ...m, time }))} />
         </>
       )}
-      <button type="submit" className="ui-btn ui-btn--primary ui-btn--sm px-2 py-1 text-meta">{t('Save')}</button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-meta" onClick={onCancel}>{t('Cancel')}</button>
-      {error && <p className="w-full text-meta text-danger">{error}</p>}
+      <Button variant="primary" size="sm" type="submit" className="px-2 py-1 text-meta">{t('Save')}</Button>
+      <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={onCancel}>{t('Cancel')}</Button>
+      {error && <ErrorText className="w-full">{error}</ErrorText>}
     </form>
   )
 }

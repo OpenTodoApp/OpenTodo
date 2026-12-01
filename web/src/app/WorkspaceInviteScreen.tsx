@@ -12,7 +12,7 @@ import { inviterName } from '../lib/inviterName'
 import type { AuthStatus, User } from '../lib/types'
 import { workspaceApi, type WorkspaceInvitePreview } from '../lib/workspaceApi'
 import { switchTo } from '../lib/workspaces'
-import { Field, Input, LinkButton } from '../ui'
+import { Button, ErrorText, Field, Input, LinkButton } from '../ui'
 import { InviteCard as Card, LinkStateCard } from './LinkCard'
 import { AuthScreen } from './AuthScreen'
 import { rememberPendingInvite } from './pendingInvite'
@@ -65,16 +65,16 @@ export function WorkspaceInviteScreen({ token, user, status, onAuthenticated }: 
     <WorkspaceInviteView state={state} onRetry={() => void load()}>
       {user
         ? <>
-          {joinError && <p role="alert" className="text-body text-danger">{joinError}</p>}
+          {joinError && <ErrorText size="body">{joinError}</ErrorText>}
           <div className="flex flex-wrap gap-2">
-            <button className="ui-btn ui-btn--primary ui-btn--md" autoFocus disabled={!!p.alreadyMember} onClick={() => void join()}>{t('Join workspace')}</button>
+            <Button variant="primary" autoFocus disabled={!!p.alreadyMember} onClick={() => void join()}>{t('Join workspace')}</Button>
             <LinkButton href="/">{t('Not now')}</LinkButton>
           </div>
           {p.alreadyMember && <p role="status" className="text-body text-muted">{t('You are a member of this workspace already.')}</p>}
         </>
         : <div className="flex flex-col gap-2">
-          <button className="ui-btn ui-btn--primary ui-btn--md w-full" autoFocus onClick={() => { rememberPendingInvite(token); setStep('signin') }}>{t('I have an account: sign in to join')}</button>
-          {p.canCreateAccount && <button className="ui-btn ui-btn--ghost ui-btn--md w-full border border-input" onClick={() => setStep('register')}>{t('Create an account')}</button>}
+          <Button variant="primary" className="w-full" autoFocus onClick={() => { rememberPendingInvite(token); setStep('signin') }}>{t('I have an account: sign in to join')}</Button>
+          {p.canCreateAccount && <Button variant="ghost" className="w-full border border-input" onClick={() => setStep('register')}>{t('Create an account')}</Button>}
         </div>}
     </WorkspaceInviteView>
   )
@@ -102,7 +102,7 @@ function RegisterForm({ token, preview, onDone }: { token: string; preview: Work
         <Field label={t('Email')}><Input type="email" autoComplete="username" required value={email} readOnly={!!preview.email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label={t('Name')}><Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label={t('Password')} error={error ?? undefined}><Input type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-        <button className="ui-btn ui-btn--primary ui-btn--md w-full">{t('Create account and join')}</button>
+        <Button variant="primary" type="submit" className="w-full">{t('Create account and join')}</Button>
       </form>
     </Card>
   )

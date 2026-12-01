@@ -312,31 +312,12 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 	for _, e := range entries {
 		g := graphs[snap.scopeKey(e.project)]
 		for _, id := range e.list {
-			if reaches(g, []string{id}, e.taskID) {
+			if opsync.Reaches(g, []string{id}, e.taskID) {
 				return argErr(fmt.Sprintf("%sblocked_by: waiting for %s would close a cycle (that task already waits for this one, directly or through others)", e.prefix, id))
 			}
 		}
 	}
 	return nil
-}
-
-// reaches reports whether target is reachable from any of start (the sync rule).
-func reaches(graph map[string][]string, start []string, target string) bool {
-	seen := map[string]bool{}
-	stack := append([]string(nil), start...)
-	for len(stack) > 0 {
-		id := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if id == target {
-			return true
-		}
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		stack = append(stack, graph[id]...)
-	}
-	return false
 }
 
 // blockedNow reports whether any blocker is a live open task (task-dependencies

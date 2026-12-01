@@ -5,7 +5,7 @@
 // is a drop target: dragging a card onto it, or Shift+← / Shift+→, applies the rule.
 import { blockedMap } from '../lib/dependencies'
 import { beginDrag } from '../lib/dnd'
-import { Badge, Button, EmptyState, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
+import { Badge, Button, EmptyState, ErrorText, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from './collapsedGroups'
 import { useId, useMemo, useRef, useState } from 'react'
 import { resolveLabels } from '../lib/labels'
@@ -147,7 +147,7 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
             <Button variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>{editing ? t('Done') : t('Arrange')}</Button>
           </>}
           menu={<ViewMenu view={dashboard} />} />
-        {error && <p role="alert" className="mb-3 text-meta text-danger">{error}</p>}
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         {editing && (
           <ol className="mb-4 space-y-1 rounded-control border border-default p-2 text-body" aria-label={t('Arrange panels')}>
             {dashboard.panels.map((id, i) => (
@@ -155,9 +155,9 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
                 <span className="w-5 text-end text-meta text-faint">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
                 <ArrangeRule view={views.find((v) => v.id === id && !v.deleted_at && !isDashboard(v))} names={names} onEdit={setRuleFor} />
-                <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={i === 0} aria-label={t('Move {nameOf} earlier', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, -1))}><Icon name="arrow-up" /></button>
-                <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={i === dashboard.panels.length - 1} aria-label={t('Move {nameOf} later', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, 1))}><Icon name="arrow-down" /></button>
-                <button className="ui-btn ui-btn--danger ui-btn--sm px-2 py-0.5 text-meta" aria-label={t('Remove {nameOf} from the dashboard', { nameOf: nameOf(id) })} onClick={() => run(() => removePanel(dashboard.id, id))}>{t('Remove')}</button>
+                <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={i === 0} aria-label={t('Move {nameOf} earlier', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, -1))}><Icon name="arrow-up" /></Button>
+                <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={i === dashboard.panels.length - 1} aria-label={t('Move {nameOf} later', { nameOf: nameOf(id) })} onClick={() => run(() => movePanel(dashboard.id, id, 1))}><Icon name="arrow-down" /></Button>
+                <Button variant="danger" size="sm" className="px-2 py-0.5 text-meta" aria-label={t('Remove {nameOf} from the dashboard', { nameOf: nameOf(id) })} onClick={() => run(() => removePanel(dashboard.id, id))}>{t('Remove')}</Button>
               </li>
             ))}
             {dashboard.panels.length === 0 && <li className="text-meta text-faint">{t('No panels yet.')}</li>}
@@ -196,9 +196,7 @@ function ArrangeRule({ view, names, onEdit }: { view: View | undefined; names: R
   return (
     <>
       {text && <span className="hidden max-w-56 truncate text-meta text-muted sm:inline">{text}</span>}
-      <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" aria-label={t('Rule for {name}', { name: view.name })} onClick={() => onEdit(view)}>
-        <Icon name="zap" />{t('Rule')}
-      </button>
+      <Button variant="ghost" size="sm" icon="zap" className="px-2 py-0.5 text-meta" aria-label={t('Rule for {name}', { name: view.name })} onClick={() => onEdit(view)}>{t('Rule')}</Button>
     </>
   )
 }
@@ -229,7 +227,7 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
       <section data-panel-index={index} tabIndex={0} onFocus={onFocus} onBlur={onBlur} aria-label={t('Removed view')} className={`${ring} border-dashed`}>
         <p className="text-body font-medium text-muted">{t('View removed')}</p>
         <p className="mt-1 text-meta text-faint">{t('The saved view shown here was deleted.')}</p>
-        <button className="ui-btn ui-btn--ghost ui-btn--sm mt-2 border border-input text-meta" tabIndex={-1} onClick={onRemove}>{t('Remove panel')}</button>
+        <Button variant="ghost" size="sm" className="mt-2 border border-input text-meta" tabIndex={-1} onClick={onRemove}>{t('Remove panel')}</Button>
       </section>
     )
   }
@@ -275,11 +273,11 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
         )}
         {rule && <span id={ruleId} className="sr-only">{t('On drop: {rule}', { rule })}</span>}
         <span className="flex-1" />
-        <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</button>
+        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
         {onFold && <IconButton icon="chevrons-down-up" size="sm" tabIndex={-1} label={t('Fold panel')} aria-expanded onClick={() => onFold(true)} data-panel-fold />}
       </div>
       {!summary.ok ? (
-        <p role="alert" className="text-meta text-danger">{summary.error}</p>
+        <ErrorText>{summary.error}</ErrorText>
       ) : tasks.length === 0 ? (
         // The empty-state pattern with the sentence this panel needs (ux-audit-three-widths F2, F13).
         <EmptyState compact title={t('No tasks match this panel.')} />

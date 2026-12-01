@@ -627,7 +627,7 @@ func (e *engine) positions(m *mergeRun, group []string) {
 			j++
 		}
 		n := j - i
-		for k := 0; k < n; k++ {
+		for k := range n {
 			var p float64
 			switch {
 			case i > 0 && j < len(group):
@@ -656,7 +656,7 @@ func lis(seq []string, rank map[string]int) map[string]bool {
 	best := -1
 	for i := range seq {
 		length[i], prev[i] = 1, -1
-		for j := 0; j < i; j++ {
+		for j := range i {
 			if rank[seq[j]] < rank[seq[i]] && length[j]+1 > length[i] {
 				length[i], prev[i] = length[j]+1, j
 			}

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshViewerZone } from './dates'
-import { getMeta, useDatabase } from './db'
+import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } from './ops'
 import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
-  MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks,
+  MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
   movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewOptions, type ViewContext,
 } from './views'
 
@@ -109,6 +109,21 @@ describe('createView / updateView / deleteView', () => {
     // local writes in consecutive milliseconds) still resolves in its favour.
     await applyOps([{ id: 'r1', entity: 'view', entityId: id, field: 'sort_by', value: 'priority', ts: local!._clock.group_by.ts - 1, device: '~B' } as Op])
     expect(await db.views.get(id)).toMatchObject({ group_by: 'due', sort_by: 'priority' })
+  })
+})
+
+describe('grouping by deadline across builds (group-by-deadline D4)', () => {
+  it('syncs as the plain string it is, survives an older client\'s edit of another field, and an unknown grouping still reads as project', async () => {
+    const id = await createView({ name: 'Due soon', query: 'p1', group_by: 'deadline' })
+    expect((await db.outbox.toArray()).find((o) => o.field === 'group_by')?.value).toBe('deadline')
+    // An older client renames the view: its op names only the field it changed, so the grouping stays.
+    const ts = (await db.views.get(id))!._clock.group_by.ts + 1
+    await applyOps([{ id: 'old1', entity: 'view', entityId: id, field: 'name', value: 'Soon', ts, device: '~old' } as Op])
+    const row = (await db.views.get(id))!
+    expect(row).toMatchObject({ name: 'Soon', group_by: 'deadline' })
+    expect(viewOptions(row).groupBy).toBe('deadline')
+    // What an older build does with it: a value it does not know reads as the default, unrewritten.
+    expect(viewOptions({ ...row, group_by: 'deadline-by-week' }).groupBy).toBe('project')
   })
 })
 
@@ -413,6 +428,49 @@ describe('runView', () => {
     expect(viewOptions(view({ id: 'v', query: '@work', sort_by: storedSort })).sortBy).toBe(storedSort)
   })
 
+  it('groups by deadline: Earlier, Today, Tomorrow, each later date, No deadline (group-by-deadline D2)', () => {
+    const tasks = [
+      task({ id: 'none' }),
+      task({ id: 'later', deadline: '2026-10-20' }),
+      task({ id: 'passed', deadline: '2026-10-08', due: { date: '2026-10-11' } }),
+      task({ id: 'soon', deadline: '2026-10-12' }),
+      task({ id: 'tomorrow', deadline: '2026-10-11' }),
+      task({ id: 'today', deadline: TODAY, due: { date: '2026-10-20' } }),
+    ]
+    const groups = groupTasks(tasks, 'deadline', CTX)
+    expect(groups.map((g) => [g.key, g.heading, ids(g.tasks)])).toEqual([
+      ['deadline:overdue', 'Earlier', ['passed']],
+      ['deadline:today', 'Today', ['today']],
+      ['deadline:tomorrow', 'Tomorrow', ['tomorrow']],
+      ['deadline:2026-10-12', expect.any(String), ['soon']],
+      ['deadline:2026-10-20', expect.any(String), ['later']],
+      ['deadline:none', 'No deadline', ['none']],
+    ])
+    // The due date plays no part, and the order of the input is kept within a group.
+    expect(groupTasks([tasks[2], tasks[0], tasks[3]], 'deadline', CTX).map((g) => ids(g.tasks))).toEqual([['passed'], ['soon'], ['none']])
+    // Due-date groups keep their own keys, so folding one never folds the other.
+    expect(groupTasks(tasks, 'due', CTX).map((g) => g.key)).toEqual(['tomorrow', '2026-10-20', 'none'])
+  })
+
+  it('buckets deadlines by the logical today it is given, not the device clock', () => {
+    vi.useFakeTimers()
+    try {
+      // 01:30 on the 11th, still the 10th with a 04:00 day start: the caller passes the logical day.
+      vi.setSystemTime(new Date(2026, 9, 11, 1, 30))
+      const groups = groupTasks([task({ id: 'd10', deadline: TODAY }), task({ id: 'd11', deadline: '2026-10-11' })], 'deadline', CTX)
+      expect(groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Today', ['d10']], ['Tomorrow', ['d11']]])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a saved view grouped by deadline keeps it, and runs with it (group-by-deadline D4)', () => {
+    const v = view({ id: 'v', query: '@work', group_by: 'deadline' })
+    expect(viewOptions(v).groupBy).toBe('deadline')
+    const r = runView(v, { ...CTX, tasks: [task({ id: 'a', labels: ['lw'], deadline: '2026-10-11' }), task({ id: 'b', labels: ['lw'] })] })
+    expect(r.ok && r.groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Tomorrow', ['a']], ['No deadline', ['b']]])
+  })
+
   it('reads unknown option values as defaults', () => {
     const r = runView(view({ id: 'v', query: '@work', group_by: 'colour', sort_by: 'mood' }), CTX)
     expect(r.ok && r.groups[0].heading).toBe('No project')
@@ -543,6 +601,28 @@ describe('start view', () => {
     expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: false })
     await setStartView('view:never-existed')
     expect(await resolveStartView()).toMatchObject({ view: 'inbox', removed: true })
+  })
+
+  // OpenSpec start-view-all-projects, task 2.1.
+  it('opens All projects as a built-in start view, never falling back', async () => {
+    await setStartView('projects')
+    expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'projects', removed: false })
+    expect(await getMeta(START_VIEW_KEY, null)).toBe('projects')
+  })
+
+  it('opens the Inbox quietly for a value this version does not know, and keeps it', async () => {
+    await setMeta(START_VIEW_KEY, 'from-a-later-version')
+    expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: false })
+    expect(await getMeta(START_VIEW_KEY, null)).toBe('from-a-later-version')
+  })
+
+  it('knows which stored values this version can show in Settings', () => {
+    expect(isKnownStartView('projects', [])).toBe(true)
+    expect(isKnownStartView('last', [])).toBe(true)
+    expect(isKnownStartView('display:/display/today', [])).toBe(true)
+    expect(isKnownStartView('view:v1', ['v1'])).toBe(true)
+    expect(isKnownStartView('view:v2', ['v1'])).toBe(false)
+    expect(isKnownStartView('from-a-later-version', [])).toBe(false)
   })
 
   // OpenSpec display-mode, task 4.2 (custom-views "Start view per device", display routes).

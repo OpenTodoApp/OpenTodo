@@ -71,7 +71,7 @@ export function SaveBar({ dirty, invalid, disabledReason, busy, error, onSave, o
   if (!dirty) return null
   return (
     <div role="region" aria-label={t('Unsaved changes')} data-save-bar
-      className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-card border border-default bg-raised px-4 py-2.5 shadow-2">
+      className="sticky bottom-3 z-raised mt-4 flex flex-wrap items-center gap-3 rounded-card border border-default bg-raised px-4 py-2.5 shadow-2">
       <p className="min-w-0 flex-1 text-meta" aria-live="polite">
         {error
           ? <span className="text-danger">{error}</span>

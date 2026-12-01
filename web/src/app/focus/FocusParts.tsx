@@ -145,12 +145,11 @@ export function FocusDetails({ task, subtasks }: { task: Task; subtasks: readonl
   const done = subtasks.filter((c) => c.completed_at).length
   return (
     <div className="mt-12 flex w-full max-w-xl flex-col items-center" data-focus-details={open ? 'open' : 'closed'}>
-      <button type="button" aria-expanded={open} aria-controls={body} onClick={() => details.set(!open)} data-focus-details-toggle
-        className="ui-btn ui-btn--ghost ui-btn--sm text-muted">
+      <Button variant="ghost" size="sm" className="text-muted" aria-expanded={open} aria-controls={body} onClick={() => details.set(!open)} data-focus-details-toggle>
         <Icon name={open ? 'chevron-down' : 'chevron-right'} size="sm" />
         {t('Notes and subtasks')}
         {subtasks.length > 0 && <span className="tabular-nums text-faint">{done}/{subtasks.length}</span>}
-      </button>
+      </Button>
       {open && (
         <div id={body} className="mt-4 w-full space-y-4 text-start">
           {task.due && <p className="text-meta text-muted" data-focus-due>{t('Due {date}', { date: formatDueLong(task.due, zone) })}</p>}

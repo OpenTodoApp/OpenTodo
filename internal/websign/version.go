@@ -30,7 +30,7 @@ func CompareVersions(a, b string) int {
 	case !okB:
 		return 1
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if c := cmpInt(va.core[i], vb.core[i]); c != 0 {
 			return c
 		}
@@ -92,7 +92,7 @@ func validIdents(s string, pre bool) bool {
 	if s == "" {
 		return false
 	}
-	for _, id := range strings.Split(s, ".") {
+	for id := range strings.SplitSeq(s, ".") {
 		if id == "" {
 			return false
 		}

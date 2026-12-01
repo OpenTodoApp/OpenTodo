@@ -14,8 +14,10 @@ import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, op
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
-import { shellCalendar, shellCompleted, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { progressMap } from './subtasks'
 import { parseRoute } from '../app/router'
+import { shellBadge } from './appBadge'
 import { focusPayload } from './focus/shellPublish'
 import { FOCUS_DEFAULTS } from './focus/prefs'
 import { finish, idleState, pause, resume, start } from './focus/timer'
@@ -42,12 +44,21 @@ const reminder = (id: string, taskId: string, fireAt: number, extra: Partial<Rem
   ({ id, task_id: taskId, kind: 'absolute', offset_minutes: null, fire_at: fireAt, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, ...extra }) as unknown as Reminder
 
 const tasks = [
-  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1 }),
+  // widget-rows-like-app D1: a passed deadline, two subtasks (one done), a deadline ahead.
+  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1, deadline: '2026-10-21' }),
   task('late', { title: 'Überweisung «Miete»', due: { date: '2026-10-20' }, priority: 2, project_id: 'home' }),
+  task('late-1', { title: 'Find the IBAN', parent_id: 'late', completed_at: NOW - HOUR }),
+  task('late-2', { title: 'Sign it', parent_id: 'late' }),
   task('plain', { title: 'Water the plants', due: { date: TODAY } }),
   task('later', { title: 'Not today', due: { date: '2026-10-25' } }),
-  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home' }),
+  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home', deadline: '2026-10-30' }),
   task('done', { title: 'Done', due: { date: TODAY }, completed_at: NOW - HOUR }),
+]
+// The Inbox widget (inbox-widget D1): two undated tasks without a project, one with a subtask.
+const inboxed = [
+  task('idea', { title: 'Idee für «Garten»', position: 2, priority: 2 }),
+  task('ask', { title: 'Ask Sam about the 🚲', position: 1 }),
+  task('step', { title: 'Sketch it', parent_id: 'idea', position: 1 }),
 ]
 const reminders = [
   reminder('r-late', 'plain', NOW + 3 * HOUR),
@@ -180,13 +191,33 @@ function fixtures(): Record<string, Fixture> {
   // ios-urgent-alarms D3: the soon reminder urgent, the later one not.
   const urgent = shellReminders(reminders.map((r) => (r.id === 'r-soon' ? { ...r, urgent: true } : r)), tasks, NOW, { titles: true, encrypted: false })
   const projects = [{ id: 'home', name: 'Zuhause' }]
-  // As publishToday hands them over: Today, Upcoming and the calendar's days (android-upcoming-calendar-widgets D1).
-  const widget = { ...shellWidget(tasks, TODAY, NOW, false, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(tasks, TODAY, false, null, projects), calendar: shellCalendar(tasks, [], TODAY, false, 1, true) }
-  const locked = { ...shellWidget(tasks, TODAY, NOW, true, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(tasks, TODAY, true, null, projects), calendar: shellCalendar(tasks, [], TODAY, true, 1, true) }
-  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority })), more: Math.max(0, u.count - u.tasks.length) })
+  // As publishToday hands them over: Today, Upcoming, the calendar's days (android-upcoming-calendar-widgets D1) and the Inbox (inbox-widget D1).
+  const all = [...tasks, ...inboxed]
+  // The rows' details (widget-rows-like-app D1): each parent's subtasks over every stored row.
+  const progress = progressMap(all)
+  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects, progress), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false, { progress }) }
+  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects, progress), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true, { progress }) }
+  // A row's details as the shells read them: null when not published (widget-rows-like-app D1).
+  const details = (t: { deadline?: string; subtasks?: { done: number; total: number } }) => ({ deadline: t.deadline ?? null, subtasks: t.subtasks ?? null })
+  const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, i.count - i.tasks.length) })
+  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, u.count - u.tasks.length) })
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
+  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox) }
+  const datesWidget = { ...widget, deadlineDates: true as const }
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
+  // The app icon badge (ios-app-icon-badge D1, D2): the counts of the next 7 days, and when the shell reads which.
+  // `at`: the moments a shell reads the badge (UTC, day start 04:00) and the number it sets; null leaves it as it is.
+  const badgeWidget = { ...widget, badge: shellBadge(all, TODAY, null, 'today') }
+  const badgeOff = { ...widget, badge: shellBadge(all, TODAY, null, 'off') }
+  const badgeAt = (counts: Record<string, number>, off: boolean) => [
+    { now: NOW, count: off ? 0 : counts[TODAY] },
+    // Before the day start, still the app's today.
+    { now: Date.UTC(2026, 9, 23, 3, 0), count: off ? 0 : counts[TODAY] },
+    { now: Date.UTC(2026, 9, 23, 5, 0), count: off ? 0 : counts['2026-10-23'] },
+    // Past the 7 days published: no count for the day, so the badge is left alone.
+    { now: Date.UTC(2026, 10, 5, 12, 0), count: off ? 0 : null },
+  ]
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
   const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
@@ -240,19 +271,34 @@ function fixtures(): Record<string, Fixture> {
       method: 'scheduleReminders', payload: signOut.reminders, now: NOW, expect: [],
     },
     'widget.json': {
-      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1).",
+      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
-      expect: { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue })), more: Math.max(0, widget.count - widget.tasks.length), upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar) },
+      expect: widgetExpect,
+    },
+    'widget-deadline-dates.json': {
+      description: 'The account shows deadlines as dates (deadline-dates D1): the same lists with deadlineDates true, so the shells write a row\'s deadline as its date in the countdown\'s place, and still say the countdown in its accessible name (widget-rows-like-app D2).',
+      method: 'publishWidget', payload: JSON.stringify(datesWidget), now: NOW,
+      expect: { ...widgetExpect, deadlineDates: true },
     },
     'widget-locked.json': {
-      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming its count only, the calendar no days.',
+      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming and the Inbox their counts only, the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar) },
+      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox) },
+    },
+    'widget-badge.json': {
+      description: 'The app icon badge (ios-app-icon-badge), sent only to a shell that lists badge (the iPhone app; the Android app does not, and ignores it): the Today count of each of the next 7 days for this device\'s Count setting, numbers and dates only, also while locked. The shell sets the icon to the count of the app\'s logical today (dayStart included) on every publication, when the app becomes active and after notifications are allowed; a day with no count leaves the badge as it is.',
+      method: 'publishWidget', payload: JSON.stringify(badgeWidget), now: NOW,
+      expect: { counts: badgeWidget.badge.counts, at: badgeAt(badgeWidget.badge.counts, false) },
+    },
+    'widget-badge-off.json': {
+      description: 'Count set to Off, or signed out: no counts, so the shell clears the badge whatever the day.',
+      method: 'publishWidget', payload: JSON.stringify(badgeOff), now: NOW,
+      expect: { counts: {}, at: badgeAt({}, true) },
     },
     'widget-signed-out.json': {
       description: 'Sign-out: an empty, locked widget.',
       method: 'publishWidget', payload: JSON.stringify(signedOutWidget), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0 },
+      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0, deadlineDates: false },
     },
   }
 }
@@ -264,7 +310,12 @@ function actions() {
     // A time reminder's buttons in the shell's order (reminder-done-action): Done, Snooze 10 min, Dismiss.
     reminderActions: [
       { id: 'abc', action: 'done' }, { id: 'abc', action: 'snooze' }, { id: 'abc', action: 'dismiss' }, { id: 'r 1/ü', action: 'snooze' },
-    ].map(({ id, action }) => ({ id, action, path: `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}` })),
+      // #2183: the firing the notification showed, so a repeated Done does not complete a later occurrence.
+      { id: 'r-at', action: 'done', at: 1800000000000 },
+    ].map(({ id, action, at }: { id: string; action: string; at?: number }) => {
+      const path = `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}${at ? `&at=${at}` : ''}`
+      return { id, action, ...(at ? { at } : {}), path }
+    }),
     taskPaths: ['t1', 't/1'].map((taskId) => ({ taskId, path: `/?task=${encodeURIComponent(taskId)}` })),
     // location-reminders D2: a crossing's notification offers Done (complete the task) and Dismiss.
     locationActions: [
@@ -498,15 +549,17 @@ function quickAdd() {
   window.opentodoShell = { bridge: 1, platform: 'android', app: '1.8.0', capabilities: ['background'], backgroundDone: (json?: string) => void done.push(json) }
   backgroundDone({ added: ids.slice(0, 2) })
   backgroundDone({ added: [] })
+  // A run whose notification action was not stored (#2183).
+  backgroundDone({ added: [], failed: true })
   delete window.opentodoShell
   return {
-    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills.',
+    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills. failed is true when the run\'s notification action was not stored (it failed or did not finish), and the shell runs that action again.',
     capability: 'quick-add-notification' satisfies ShellCapability,
     method: 'quickAddNotification' as const,
     calls: calls.map((json) => ({ json, ...(JSON.parse(json) as object) })),
     answers: ['on', 'off', 'denied'],
     replies,
-    done: done.map((json) => ({ json: json ?? null, added: json ? (JSON.parse(json) as { added: string[] }).added : [] })),
+    done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
   }
 }
 
@@ -574,7 +627,7 @@ describe('Android bridge fixtures', () => {
 
   it('every address the shell opens is read back by the web app', () => {
     const a = actions()
-    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action })
+    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action, ...('at' in r ? { at: r.at } : {}) })
     expect(shellUrlAction(new URL(a.quickAdd.path, 'https://x').search)).toEqual({ kind: 'add', text: '' })
     for (const c of a.completePaths) {
       const on = Object.fromEntries(c.taskIds.filter((t) => t.includes('@')).map((t) => t.split('@')))

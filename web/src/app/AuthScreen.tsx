@@ -10,7 +10,7 @@ import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark, PoweredBy } from './InstanceBrand'
 import { roleName } from '../lib/roleNames'
-import { LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton } from '../ui'
 import { inviterName } from '../lib/inviterName'
 
 /** When set, the screen is the acceptance form of an invitation (OpenSpec `invitations`). */
@@ -240,7 +240,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
           <ProviderSignIn name={sso.provider} primary={!sso.local} />
         )}
         {sso.provider && mode === 'login' && sso.local && <OrDivider />}
-        {!sso.local && error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
+        {!sso.local && error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         {!sso.local && <p className="mt-3 text-center text-meta text-muted">{t('This server uses single sign-on for every account.')}</p>}
         {sso.breakGlass && (
           <p className="mb-3 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
@@ -255,9 +255,9 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
               {t.rich('We sent a link to <strong>{checkEmail}</strong>. Open it within 24 hours to create your account. Nothing is created until you do.', { checkEmail, strong: (chunks) => <strong className="text-default">{chunks}</strong> })}
             </p>
             {resent && <p className="text-meta text-muted">{t('A new link is on its way; the earlier one no longer works.')}</p>}
-            {error && <p className="text-meta text-danger" role="alert">{error}</p>}
-            <button type="button" className="ui-btn ui-btn--secondary ui-btn--md w-full" disabled={busy} onClick={() => void resend()}>{t('Send the link again')}</button>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md w-full" onClick={() => { setCheckEmail(null); setMode('login') }}>{t('Back to sign-in')}</button>
+            {error && <ErrorText>{error}</ErrorText>}
+            <Button className="w-full" disabled={busy} onClick={() => void resend()}>{t('Send the link again')}</Button>
+            <Button variant="ghost" className="w-full" onClick={() => { setCheckEmail(null); setMode('login') }}>{t('Back to sign-in')}</Button>
           </div>
         )}
         {sso.local && !status.demo && !checkEmail && <form onSubmit={(e) => void submit(e)} className="space-y-3">
@@ -300,26 +300,26 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
               </span>
             </label>
           )}
-          {error && <p className="text-body text-danger" role="alert">{error}</p>}
-          <button className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={busy}>
+          {error && <ErrorText size="body">{error}</ErrorText>}
+          <Button variant="primary" type="submit" className="w-full" disabled={busy}>
             {busy ? t('Please wait…') : mode === 'register' ? (status.setupRequired ? t('Create owner account') : invite?.project ? t('Create account and join') : invite ? t('Accept invitation') : t('Create account')) : t('Sign in')}
-          </button>
+          </Button>
         </form>}
 
         {passkeys && (
           <>
             <OrDivider />
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--md w-full border border-input" disabled={busy}
+            <Button variant="ghost" className="w-full border border-input" disabled={busy}
               onClick={() => void signInWithPasskey()}>
               {t('Sign in with a passkey')}
-            </button>
+            </Button>
           </>
         )}
 
         {sso.local && !status.setupRequired && status.signupAllowed && !invite && !checkEmail && (
-          <button className="ui-btn ui-btn--ghost ui-btn--md mt-3 w-full" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
+          <Button variant="ghost" className="mt-3 w-full" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
             {mode === 'login' ? t('Need an account? Sign up') : t('Have an account? Sign in')}
-          </button>
+          </Button>
         )}
         {invite && invite.onSignIn && (
           <p className="mt-3 text-center text-meta text-muted">
@@ -345,8 +345,8 @@ export function DemoPanel({ hours, busy, error, onTry }: { hours?: { idle: numbe
       <p className="mt-1 text-meta">
         {t('You get a private sandbox with sample data that only you can see. It is deleted after {idle} hours of inactivity, after {max} hours at most, and every night. No sign-up; don\'t store anything personal.', { idle, max })}
       </p>
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--md mt-3 w-full" disabled={busy} onClick={onTry}>{busy ? t('Preparing your sandbox…') : t('Try the demo')}</button>
-      {error && <p className="mt-2 text-body text-danger" role="alert" data-testid="demo-error">{error}</p>}
+      <Button variant="primary" className="mt-3 w-full" disabled={busy} onClick={onTry}>{busy ? t('Preparing your sandbox…') : t('Try the demo')}</Button>
+      {error && <ErrorText size="body" className="mt-2" data-testid="demo-error">{error}</ErrorText>}
     </div>
   )
 }
@@ -427,13 +427,13 @@ export function MfaStepView(p: MfaStepViewProps) {
         <input type="checkbox" checked={p.remember} onChange={(e) => p.onRemember(e.target.checked)} />
         {t('Remember this device for 30 days')}
       </label>
-      {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
-      <button className="ui-btn ui-btn--primary ui-btn--md w-full" disabled={p.busy}>{p.busy ? t('Please wait…') : t('Verify')}</button>
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
+      <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Please wait…') : t('Verify')}</Button>
       <div className="flex justify-between gap-2">
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => p.onRecovery(!p.recovery)}>
+        <Button variant="ghost" size="sm" className="text-meta" onClick={() => p.onRecovery(!p.recovery)}>
           {p.recovery ? t('Use a code from the app') : t('Use a recovery code')}
-        </button>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={p.onBack}>{t('Back')}</button>
+        </Button>
+        <Button variant="ghost" size="sm" className="text-meta" onClick={p.onBack}>{t('Back')}</Button>
       </div>
     </form>
   )

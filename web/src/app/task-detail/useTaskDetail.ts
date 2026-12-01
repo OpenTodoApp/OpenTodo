@@ -21,7 +21,6 @@ import { useShortcutScope } from '../shortcuts'
 import { commitTitleEdit } from '../titleEdit'
 import { completeWithUndo, deleteWithUndo } from '../undoable'
 import { useTaskPageStatus } from './taskPageStatus'
-import { useResetOnChange } from '../../lib/useResetOnChange'
 import { useCopy } from '../../ui'
 import { priorityUndoable, skipOccurrence } from '../../lib/undoActions'
 
@@ -97,7 +96,8 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
     titleBase.current = task.title
     setTitle(task.title)
   }, [task?.id, task?.title]) // eslint-disable-line react-hooks/exhaustive-deps -- reacts to the stored title only; the draft is read, not a trigger
-  useResetOnChange([taskId], resetCopied)
+  // Another task: its link is not the one copied.
+  useEffect(() => { resetCopied() }, [taskId, resetCopied])
   // The title grows with its text (up to eight lines). Widening the panel reflows it.
   useLayoutEffect(() => {
     const el = titleField.current

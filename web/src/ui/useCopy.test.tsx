@@ -90,6 +90,45 @@ describe('useCopy', () => {
     expect(await pending).toBe(true)
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('drops a copy still in flight on reset, and its timer', async () => {
+    vi.useFakeTimers()
+    let settle!: () => void
+    clipboard.mockImplementationOnce(() => new Promise<void>((ok) => { settle = ok }))
+    await render(<Probe resetMs={2000} />)
+    let pending!: Promise<boolean>
+    act(() => { pending = state.copy('old address') })
+    await act(async () => state.reset())
+    await act(async () => { settle(); await pending })
+    expect([state.copied, state.failed, state.target]).toEqual([false, false, null])
+    expect(vi.getTimerCount()).toBe(0)
+
+    await act(async () => { await state.copy('new address') })
+    expect(state.copied).toBe(true)
+    await act(async () => state.reset())
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('ends on the latest copy when an earlier one settles after it', async () => {
+    let settleA!: () => void
+    clipboard.mockImplementationOnce(() => new Promise<void>((ok) => { settleA = ok }))
+    await render(<Probe />)
+    let a!: Promise<boolean>
+    act(() => { a = state.copy('link A', 'A') })
+    await act(async () => { await state.copy('link B', 'B') })
+    expect([state.copied, state.target]).toEqual([true, 'B'])
+    await act(async () => { settleA(); await a })
+    expect([state.copied, state.target]).toEqual([true, 'B'])
+  })
+
+  it('keeps copy and reset the same functions across renders', async () => {
+    const r = await render(<Probe />)
+    const { copy, reset } = state
+    await act(async () => { await state.copy('a') })
+    await r.rerender(<Probe />)
+    expect(state.copy).toBe(copy)
+    expect(state.reset).toBe(reset)
+  })
 })
 
 describe('CopyButton', () => {

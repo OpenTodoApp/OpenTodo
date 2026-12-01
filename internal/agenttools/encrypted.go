@@ -2,6 +2,7 @@ package agenttools
 
 import (
 	"encoding/json"
+	"slices"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 )
@@ -45,10 +46,8 @@ func (a args) plainContent(name string) bool {
 				}
 			}
 		case []any:
-			for _, x := range t {
-				if walk(x) {
-					return true
-				}
+			if slices.ContainsFunc(t, walk) {
+				return true
 			}
 		}
 		return false

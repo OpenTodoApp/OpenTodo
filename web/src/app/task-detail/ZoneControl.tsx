@@ -143,10 +143,10 @@ export function ZoneControl({ task, readOnly = false, viewerZone, defaultOpen = 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       {inline || <><Tooltip label={canFix ? t('Time zone') : reason} shortcut={canFix ? ZONE_TOGGLE_KEY : undefined}>
-        <button
+        <Button
           ref={chip}
-          type="button"
-          className="ui-btn ui-btn--secondary ui-btn--sm"
+          size="sm"
+          icon="globe"
           aria-label={t('Time zone: {text}', { text })}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -155,8 +155,8 @@ export function ZoneControl({ task, readOnly = false, viewerZone, defaultOpen = 
           disabled={readOnly || !canFix}
           onClick={() => setOpen(true)}
         >
-          <Icon name="globe" size="sm" />{text}
-        </button>
+          {text}
+        </Button>
       </Tooltip>
       {!canFix && due && <span id={`zone-reason-${task.id}`} className="text-meta text-faint">{reason}</span>}</>}
       <Popover open={open} onClose={close} anchor={chip} label={t('Time zone')} align={variant === 'inline' ? 'end' : 'start'} width="sm:w-80" className="space-y-3 p-3">

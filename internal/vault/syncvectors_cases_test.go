@@ -80,7 +80,7 @@ var vxCases = []vxDef{
 			r.put("task", "t-done", map[string]any{"completed_at": ms("2026-11-02 09:00")})
 			r.sync(vxOpts{name: "completed in the app"})
 			var keep []string
-			for _, l := range strings.Split(r.read("Home.md"), "\n") {
+			for l := range strings.SplitSeq(r.read("Home.md"), "\n") {
 				if !strings.Contains(l, "idea") && !strings.Contains(l, "Water plants") && !strings.Contains(l, "Done thing") {
 					keep = append(keep, l)
 				}
@@ -239,7 +239,7 @@ var vxCases = []vxDef{
 			home(r)
 			r.sync(vxOpts{name: "init", init: true, device: "vault:vectors"})
 			line := ""
-			for _, l := range strings.Split(r.read("Inbox.md"), "\n") {
+			for l := range strings.SplitSeq(r.read("Inbox.md"), "\n") {
 				if strings.Contains(l, "Buy stamps") {
 					line = l
 				}
@@ -345,7 +345,7 @@ var vxCases = []vxDef{
 			r.sync(vxOpts{name: "init", init: true, device: "vault:vectors"})
 			saved := r.read("Home.md")
 			plumber := ""
-			for _, l := range strings.Split(saved, "\n") {
+			for l := range strings.SplitSeq(saved, "\n") {
 				if strings.Contains(l, "Call the plumber") {
 					plumber = l
 				}

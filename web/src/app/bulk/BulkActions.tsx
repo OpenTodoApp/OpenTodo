@@ -21,9 +21,9 @@ import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
-import { DESKTOP_HEADER_QUERY, Icon, Dialog, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
-import { DateField } from '../datetime/DateField'
+import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
@@ -427,7 +427,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
         else bulkDialog.set({ kind: 'review', title, plan: p })
       })
     },
-    pickDate: () => bulkDialog.set({ kind: 'date', ids, n }),
+    pickDate: () => bulkDialog.set({ kind: 'date', ids }),
     schedule: touch && ids.length === 1 ? () => openRowSchedule(ids[0]) : undefined,
     editTitle,
     openDetails,
@@ -435,7 +435,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
     expandedId,
     reorder,
     why,
-  }, besideRow), [ids, data, besideRow, touch, n, reorder, why, editTitle, openDetails, showDetails, expandedId])
+  }, besideRow), [ids, data, besideRow, touch, reorder, why, editTitle, openDetails, showDetails, expandedId])
   // One task on a phone: the sheet is named and headed by the task, not by "1 task" (phone-delight D4).
   const preview = useContext(RowPreviewContext)
   const only = preview && ids.length === 1 && data.tasks.length === 1 ? data.tasks[0] : null
@@ -451,7 +451,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
  * or the date for "Pick a date…". Held here and rendered by the Shell's host, not
  * by the menu, because a row's menu unmounts as it closes (issue 839).
  */
-type BulkDialog = { kind: 'review'; title: string; plan: ReviewPlan } | { kind: 'date'; ids: readonly string[]; n: number }
+type BulkDialog = { kind: 'review'; title: string; plan: ReviewPlan } | { kind: 'date'; ids: readonly string[] }
 const bulkDialog = createStore<BulkDialog | null>('bulkDialog', null)
 
 /** Renders the menu's follow-up dialog when one is asked. Mounted once by the Shell. */
@@ -460,11 +460,7 @@ export function BulkDialogHost() {
   const close = () => bulkDialog.set(null)
   if (!d) return null
   if (d.kind === 'review') return <Suspense fallback={null}><BulkReview title={d.title} plan={d.plan} onClose={close} /></Suspense>
-  return (
-    <Dialog title={t('Date for {tasks}', { tasks: tasksWord(d.n) })} onClose={close}>
-      <DateField label={t('Date')} autoFocus value={null} onChange={(iso) => { close(); if (iso) void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
-    </Dialog>
-  )
+  return <DateForTasksDialog key={d.ids.join()} ids={d.ids} onClose={close} onPick={(iso) => { void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
 }
 
 
@@ -531,7 +527,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
   if (!shown) return null
   return (
     <div data-selection-dock style={box ? { left: box.left, right: "auto", width: box.width } : undefined}
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-30 flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-panel flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
       <div className="pointer-events-auto flex w-full max-w-[40rem] items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
         <span role="status" className="min-w-0 flex-1 font-medium text-strong">{t('{count} selected', { count: ids.length })}</span>
         {ids.length > 0 && (menu
@@ -540,10 +536,10 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
         {ids.length > 0 && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" onClick={onClear}><Icon name="x" />{t('Clear')}</button>
+            <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear')}</Button>
           </Tooltip>
         )}
-        {onDone && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1 text-body font-medium" onClick={onDone} data-select-done>{t('Close')}</button>}
+        {onDone && <Button variant="ghost" size="sm" className="touch-target px-2 py-1 text-body font-medium" onClick={onDone} data-select-done>{t('Close')}</Button>}
       </div>
     </div>
   )

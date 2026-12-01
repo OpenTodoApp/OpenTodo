@@ -15,7 +15,7 @@ import { addableInputs, countText, extraInputs, inputLabel, PICK_MENU, PICK_WORD
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import { stepKind } from '../../lib/rules/steps'
 import { RULE_TRIGGERS, type RoutineArg, type RoutineStep, type RuleCondition, type RuleTrigger, type RuleTriggerKind } from '../../lib/types'
-import { Badge, Button, DataChip, Icon, WordButton, ActionMenu, type ActionGroup } from '../../ui'
+import { Badge, Button, DataChip, ErrorText, Icon, WordButton, ActionMenu, type ActionGroup } from '../../ui'
 import { ConditionFields, MANUAL_NOTE_LABEL, TRIGGER_LABEL, TriggerDetails, triggerHasDetails, triggerOf } from '../rules/RuleFields'
 import { isNoteTrigger } from '../../lib/rules/steps'
 import { pickerNames, useMatchCount, useNotesMatchCount } from './data'
@@ -288,10 +288,10 @@ export function StepCard({ step, index, total, state, events, depth = 0 }: {
         </p>
       )}
       {err && (
-        <p className="flex flex-wrap items-center gap-2 text-meta text-danger" role="alert" data-step-error>
+        <ErrorText className="flex flex-wrap items-center gap-2" data-step-error>
           <span>{err.text}</span>
           {err.fix && <Button size="sm" variant="secondary" onClick={() => events.fix(err.fix!)}>{err.fix.label}</Button>}
-        </p>
+        </ErrorText>
       )}
       {isPick(step.kind) && <PickOrder step={step} state={state} events={events} />}
       {step.kind === 'find_notes' && <NotesCount step={step} />}

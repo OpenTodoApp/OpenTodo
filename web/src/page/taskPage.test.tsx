@@ -3,7 +3,7 @@
 // themselves", "Encrypted task pages").
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { b64url } from '../lib/crypto'
+import { b64url } from '../lib/base64'
 import { encryptSnapshot, generateShareKey } from '../lib/taskPageCrypto'
 import type { TaskPageContent } from '../lib/types'
 import { click, render, type, waitFor } from '../ui/test-utils'

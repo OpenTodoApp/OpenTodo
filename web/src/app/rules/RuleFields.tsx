@@ -6,7 +6,7 @@ import { RULE_DUE, RULE_START, RULE_STATE, type Label, type Priority, type Proje
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { customPriorityName, priorityName } from '../../lib/priority'
 import { listOf } from '../../lib/rules/match'
-import { Field, Input, Switch } from '../../ui'
+import { Button, Field, Input, Switch } from '../../ui'
 import { Choice, LabelsField } from '../RuleEditor'
 import { ProjectPickerField } from '../ProjectPickerField'
 
@@ -98,10 +98,10 @@ export function TriggerDetails({ value, onChange, names, sharedProjects }: { val
             <Input type="time" value={value.at ?? ''} onChange={(e) => onChange({ ...value, at: e.target.value })} />
           </Field>
           <div className="flex flex-wrap gap-1" role="group" aria-label={t('Repeats')}>
-            <button type="button" aria-pressed={!monthly} className={`ui-btn ui-btn--sm ${!monthly ? 'ui-btn--primary' : 'ui-btn--ghost'}`}
-              onClick={() => onChange({ kind: 'schedule', at: value.at, weekdays: [7] })}>{t('Every week')}</button>
-            <button type="button" aria-pressed={monthly} className={`ui-btn ui-btn--sm ${monthly ? 'ui-btn--primary' : 'ui-btn--ghost'}`}
-              onClick={() => onChange({ kind: 'schedule', at: value.at, month_days: [1] })}>{t('Every month')}</button>
+            <Button variant={!monthly ? 'primary' : 'ghost'} size="sm" aria-pressed={!monthly}
+              onClick={() => onChange({ kind: 'schedule', at: value.at, weekdays: [7] })}>{t('Every week')}</Button>
+            <Button variant={monthly ? 'primary' : 'ghost'} size="sm" aria-pressed={monthly}
+              onClick={() => onChange({ kind: 'schedule', at: value.at, month_days: [1] })}>{t('Every month')}</Button>
           </div>
           {monthly ? (
             // Days of the month (routines-dynamic-data D5): 31 does not fire in April; "Last" does.
@@ -110,17 +110,16 @@ export function TriggerDetails({ value, onChange, names, sharedProjects }: { val
                 const on = monthDays.includes(d)
                 const next = on ? monthDays.filter((x) => x !== d) : [...monthDays, d]
                 return (
-                  <button key={d} type="button" aria-pressed={on} className={`ui-btn ui-btn--sm ${on ? 'ui-btn--primary' : 'ui-btn--ghost'}`}
-                    onClick={() => next.length && onChange({ ...value, month_days: next })}>{d === 'last' ? t('Last day') : d}</button>
+                  <Button key={d} variant={on ? 'primary' : 'ghost'} size="sm" aria-pressed={on}
+                    onClick={() => next.length && onChange({ ...value, month_days: next })}>{d === 'last' ? t('Last day') : d}</Button>
                 )
               })}
             </div>
           ) : (
             <div className="flex flex-wrap gap-1" role="group" aria-label={t('Days')}>
               {WEEKDAYS.map((d) => (
-                <button key={d} type="button" aria-pressed={days.includes(d)}
-                  className={`ui-btn ui-btn--sm ${days.includes(d) ? 'ui-btn--primary' : 'ui-btn--ghost'}`}
-                  onClick={() => onChange({ ...value, weekdays: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>{WEEKDAY_SHORT[d]}</button>
+                <Button key={d} variant={days.includes(d) ? 'primary' : 'ghost'} size="sm" aria-pressed={days.includes(d)}
+                  onClick={() => onChange({ ...value, weekdays: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>{WEEKDAY_SHORT[d]}</Button>
               ))}
             </div>
           )}

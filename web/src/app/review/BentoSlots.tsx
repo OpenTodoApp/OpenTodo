@@ -10,7 +10,7 @@ import { SLOT_HINTS, SLOT_NAMES } from '../../lib/bentoSlots'
 import { ESTIMATE_PRESETS, formatMinutes, parseDuration } from '../../lib/duration'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { Button, Dialog, Icon, Input } from '../../ui'
+import { Button, Dialog, ErrorText, Icon, Input } from '../../ui'
 
 // The slot's name lines up with the task titles (row padding, leading slot, check box and gaps).
 const LABEL = 'ps-15 pe-2 text-hint font-semibold uppercase tracking-wide text-faint'
@@ -106,7 +106,7 @@ export function SlotChooser({ task, free, editable, onPick, onEstimate, onClose 
               onChange={(e) => { setDraft(e.target.value); setError(false) }} />
             <Button type="submit" variant="primary">{t('Set')}</Button>
           </div>
-          {error && <p id="bento-estimate-error" role="alert" className="text-meta text-danger">{t('Use minutes or hours, for example 20, 45m, 1h30 (up to one week).')}</p>}
+          {error && <ErrorText id="bento-estimate-error">{t('Use minutes or hours, for example 20, 45m, 1h30 (up to one week).')}</ErrorText>}
         </form>
       )}
     </Dialog>

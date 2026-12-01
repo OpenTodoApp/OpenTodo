@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, PageBody, PageHeader } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -300,15 +300,15 @@ export function ImportView(p: ImportViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button className="ui-btn ui-btn--secondary ui-btn--md" disabled={disabled || !p.fileName} onClick={p.onPreview}>
+          <Button disabled={disabled || !p.fileName} onClick={p.onPreview}>
             {p.preview ? t('Refresh preview') : t('Preview')}
-          </button>
-          <button className="ui-btn ui-btn--primary ui-btn--md" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
+          </Button>
+          <Button variant="primary" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
             {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
-          </button>
+          </Button>
           {p.busy && <span className="text-meta text-faint">{t('Working…')}</span>}
         </div>
-        {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       </section>
 
       {p.job && (
@@ -413,7 +413,7 @@ export function ImportView(p: ImportViewProps) {
                 <p className="truncate text-meta text-muted">{jobSummary(j)}{j.message ? ` · ${j.message}` : ''}</p>
               </div>
               {(j.status === 'done' || j.status === 'failed') && (
-                <button className="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled={disabled} onClick={() => p.onUndo(j)}>{t('Undo')}</button>
+                <Button variant="danger" size="sm" className="text-meta" disabled={disabled} onClick={() => p.onUndo(j)}>{t('Undo')}</Button>
               )}
             </li>
           ))}

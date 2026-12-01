@@ -11,8 +11,9 @@ import { CONTENT_FIELDS, contentFromString, contentToString, isContentField } fr
 import { api, ApiError } from './api'
 import {
   checkRecordParams, createKeyRecord, decryptValue, KeyRecordParamsError, isEnvelope, stampOf, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase, unlockWithRecoveryKey,
-  b64url, fromB64url, type KeyRecord,
+  type KeyRecord,
 } from './crypto'
+import { b64url, fromB64url } from './base64'
 import { db, getMeta, setMeta, tableOf } from './db'
 import type { Entity, EncryptionStatus } from './types'
 import { t, msg } from './i18n'

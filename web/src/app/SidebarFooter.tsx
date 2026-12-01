@@ -1,10 +1,11 @@
 // The sidebar footer (quiet-sidebar D5, app-shell "Compact sidebar on a desktop"): one
 // row. The account control (avatar and name) opens the account menu with Settings,
-// Help, Keyboard shortcuts and Sign out; then the assistant launcher, notifications,
-// the sync dot and, from 1024 px, the collapse control. The icon rail stacks them.
+// Help, Keyboard shortcuts and Sign out; then the assistant launcher, notifications
+// and, from 1024 px, the collapse control. The icon rail stacks them.
 // While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6),
 // and so does a Focus break's (focus-break-visible D2).
 // Under the row, the brand line: the app's mark, name and version (sidebar-brand-and-row-grid D1).
+// While sync needs attention, its status takes the brand line's place (sync-indicator-attention D2).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
 import { IconButton, Menu, MenuItem, MenuSeparator, SidebarItem } from '../ui'
@@ -77,7 +78,6 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
-        <SyncStatus compact={collapsed} />
         {collapsed && onSearch && <SidebarItem icon="search" label={t('Search and commands')} collapsed onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />}
         {/* The header carries the toggle (precision-shell D2); the collapsed rail keeps an Expand button here. */}
         {onToggleCollapse && collapsed && (
@@ -85,8 +85,9 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
             className="hidden lg:inline-flex" onClick={onToggleCollapse} data-sidebar-collapse aria-expanded={false} />
         )}
       </div>
-      {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. */}
-      <SidebarBrandLine collapsed={collapsed} />
+      {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. A sync
+          that needs attention takes its slot, the same height, so nothing moves (sync-indicator-attention D2). */}
+      <SyncStatus compact={collapsed} fallback={<SidebarBrandLine collapsed={collapsed} />} />
       {signingOut && onSignOut && <SignOutDialog onConfirm={onSignOut} onCancel={() => setSigningOut(false)} />}
     </div>
   )
