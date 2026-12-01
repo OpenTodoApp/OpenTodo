@@ -90,7 +90,7 @@ A user SHALL be able to keep places: a `place` entity with `name` (required, at 
 - **THEN** the places and the tasks' links to them are restored
 
 ### Requirement: Places page
-A Locations page SHALL list the user's places (shown as saved locations) in their order, each with its address and its number of open tasks, with a map showing every place that has coordinates when maps are on. Opening a place SHALL list its open tasks like any task list. The page SHALL be reachable at its own address, from the command palette, and from the sidebar's More group in every "How you work" mode; it SHALL never become a primary destination unless the user promotes it. A row's menu SHALL offer Edit (name, address and coordinates in one form, writing one operation per changed field), Move up, Move down and Delete. Every edit SHALL work offline and converge per field like any place edit.
+A Locations page SHALL list the user's places (shown as saved locations) in their order, each with its address and its number of open tasks, with a map showing every place that has coordinates when maps are on. Opening a place SHALL list its open tasks like any task list. The page SHALL be reachable at its own address, from the command palette, and from the sidebar's More group in every "How you work" mode; it SHALL never become a primary destination unless the user promotes it. A row's menu SHALL offer Edit (name, address and coordinates in one form, writing one operation per field the user changed since the form opened, so a change made meanwhile on this or another device is kept), Move up, Move down and Delete. Every edit SHALL work offline and converge per field like any place edit.
 
 #### Scenario: Open a place
 - **WHEN** the user opens Locations and selects "Office"
@@ -167,8 +167,9 @@ The location editor's search field SHALL say, in one line, that what is typed th
 
 ### Requirement: Locations map
 On a screen at least 64 rem wide, with maps on, a browser that can draw a map and a connection, the Locations page SHALL show the list beside a map that fills the rest of the page; otherwise it SHALL show the list alone, with the map strip above it only when maps are on and a place has coordinates. In the two-pane layout:
-- Selecting a row SHALL show its place on the map and mark its pin, and clicking a pin SHALL select its row; the row's open-task count SHALL open the place's task list. Escape or a click on the map away from the pins SHALL clear the selection.
-- With nothing selected, a click on the map SHALL open the new-location form with those coordinates and a draft pin; with maps on and a connection, the nearest address SHALL fill the empty address and name fields through the server's reverse search. Cancel SHALL write nothing.
+- The map SHALL frame the places once, when it opens; adding, deleting or moving a place SHALL not reframe it.
+- Selecting a row SHALL show its place on the map and mark its pin, and clicking a pin SHALL select its row; selecting SHALL end adding. The row's open-task count SHALL open the place's task list. Escape SHALL cancel an open new-location form, and otherwise clear the selection; a click on the map away from the pins SHALL clear the selection.
+- With nothing selected, a click on the map SHALL open the new-location form with those coordinates and a draft pin; with maps on and a connection, the nearest address SHALL fill the address and, for a named place that is not a street, the name, through the server's reverse search, never over what the user typed. A new click SHALL first clear what the previous point filled. Cancel SHALL write nothing; Add location SHALL select the new place.
 - The selected pin SHALL be draggable, and dropping it SHALL write only the place's coordinates; Edit SHALL offer the same change without dragging.
 - Every armed arrive or leave reminder on an open task linked to a place with coordinates SHALL be drawn as a circle of its radius around the place, following reminders and tasks live.
 - In dark mode the map SHALL be drawn dark without requesting another style.
@@ -186,6 +187,14 @@ If the map cannot be shown (no WebGL, the style unavailable, offline at load), t
 #### Scenario: Add from the map
 - **WHEN** the user clicks an empty spot on the map with nothing selected
 - **THEN** the new-location form opens with that spot's coordinates and nearest address, and choosing Add location creates the place there
+
+#### Scenario: A second click
+- **WHEN** the user clicks a café, then clicks a spot the reverse search finds nothing for
+- **THEN** the form shows the second spot's coordinates with an empty name and address
+
+#### Scenario: Edit while the pin moves
+- **WHEN** the user opens Edit on "Office", drags its pin, then saves without changing a field
+- **THEN** nothing is written and Office keeps the dragged position
 
 #### Scenario: Add from the map offline
 - **WHEN** the device goes offline after the map loaded and the user clicks the map

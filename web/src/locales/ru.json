@@ -3738,7 +3738,6 @@
   "Optional": "Необязательно",
   "Optional for everyone": "Необязательно для всех",
   "Optional, required for the owner, or required for everyone": "Необязательно, обязательно для владельца или обязательно для всех",
-  "Optional, such as 45.4642, 9.19": "Необязательно, например 45.4642, 9.19",
   "Optional. It is never shown again.": "Необязательно. Больше никогда не будет показан.",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "Необязательно. С парольной фразой архивы шифруются (AES-256-GCM) до того, как покинут сервер.",
   "Optional: each one is derived until you set it.": "Необязательно: каждый вычисляется автоматически, пока вы его не зададите.",

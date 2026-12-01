@@ -13183,7 +13183,6 @@
   ],
   "Optional": [
     "web/src/app/assistant/AssistantSettings.tsx",
-    "web/src/app/locations/PlacesView.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
   "Optional for everyone": [
@@ -13191,9 +13190,6 @@
   ],
   "Optional, required for the owner, or required for everyone": [
     "web/src/app/settingsIndex.ts"
-  ],
-  "Optional, such as 45.4642, 9.19": [
-    "web/src/app/locations/PlacesView.tsx"
   ],
   "Optional. It is never shown again.": [
     "web/src/app/NotificationChannelEditor.tsx"

@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, setMeta, useDatabase } from '../../lib/db'
-import { createPlace, locationFromPlace, setTaskLocation } from '../../lib/locations'
+import { createPlace, locationFromPlace, setTaskLocation, updatePlace } from '../../lib/locations'
 import { completeTask, createTask, resetDeviceId } from '../../lib/ops'
 import { addReminder, dismissReminder } from '../../lib/reminders'
 import { click, flush, key, mockFetch, render, type, waitFor } from '../../ui/test-utils'
@@ -152,6 +152,49 @@ describe('add from the map', () => {
     const [place] = await db.places.toArray()
     expect(place).toMatchObject({ name: 'Bar Roma', address: 'Via Roma 3, Torino', geo: { lat: 45.071235, lon: 7.680123 } })
     await waitFor(() => !document.querySelector('[data-new-place]') && map.props!.draft === null, 'closed')
+    // The new place is selected, so the map moves to its pin and its row is marked.
+    await waitFor(() => map.props!.selected === place.id && row(place.id)?.dataset.selected === 'true', 'the new place selected')
+    await r.unmount()
+  })
+
+  it('a new point clears what the previous one filled, also when its lookup fails or is offline', async () => {
+    const r = await render(<PlacesView />)
+    await waitFor(() => !!map.props, 'the map')
+    await act(async () => map.props!.onPick?.({ lat: 45.07, lon: 7.68 }))
+    const inputs = () => [...document.querySelectorAll<HTMLInputElement>('[data-new-place] input')]
+    await waitFor(() => inputs()[1]?.value === 'Via Roma 3, Torino' && inputs()[0].value === 'Bar Roma', 'the first address')
+    reverse = null // the second lookup finds nothing
+    await act(async () => map.props!.onPick?.({ lat: 45.08, lon: 7.69 }))
+    await waitFor(() => inputs()[2].value === '45.08, 7.69', 'the second point')
+    await waitFor(() => requests.filter((p) => p.startsWith('/api/v1/maps/reverse')).length === 2, 'the second lookup')
+    expect([inputs()[0].value, inputs()[1].value]).toEqual(['', ''])
+    // A typed name stays; the address the third point filled goes once the device is offline.
+    reverse = { name: 'Bar Po', address: 'Via Po 9, Torino' }
+    await type(inputs()[0], 'Kiosk')
+    await act(async () => map.props!.onPick?.({ lat: 45.09, lon: 7.7 }))
+    await waitFor(() => inputs()[1].value === 'Via Po 9, Torino', 'the third address')
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    await act(async () => map.props!.onPick?.({ lat: 45.1, lon: 7.71 }))
+    await waitFor(() => inputs()[2].value === '45.1, 7.71', 'the fourth point')
+    expect([inputs()[0].value, inputs()[1].value]).toEqual(['Kiosk', ''])
+    expect(requests.filter((p) => p.startsWith('/api/v1/maps/reverse'))).toHaveLength(3)
+    await r.unmount()
+  })
+
+  it('Escape cancels the draft before it clears a selection; selecting a row ends adding', async () => {
+    const { office } = await seed()
+    const r = await render(<PlacesView />)
+    await waitFor(() => !!row(office) && !!map.props, 'the page')
+    await act(async () => map.props!.onPick?.({ lat: 45.1, lon: 7.7 }))
+    await waitFor(() => !!document.querySelector('[data-new-place]'), 'the form')
+    await key(document.querySelector('[data-new-place] input')!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-new-place]') && map.props!.draft === null, 'the draft cancelled')
+    await act(async () => map.props!.onPick?.({ lat: 45.1, lon: 7.7 }))
+    await waitFor(() => !!document.querySelector('[data-new-place]'), 'the form again')
+    await click(row(office)!.querySelector('[data-place-main]')!)
+    await waitFor(() => !document.querySelector('[data-new-place]') && map.props!.draft === null && map.props!.selected === office, 'adding ended, Office selected')
+    await key(row(office)!.querySelector('[data-place-main]')!, 'Escape')
+    await waitFor(() => map.props!.selected === null, 'the selection cleared')
     await r.unmount()
   })
 
@@ -233,6 +276,25 @@ describe('edit', () => {
     expect(place.geo).toBeNull()
     const ops = (await db.outbox.toArray()).slice(before).filter((o) => o.entity === 'place')
     expect(ops.map((o) => o.field).sort()).toEqual(['address', 'geo'])
+    await r.unmount()
+  })
+
+  it('Save keeps what changed while the form was open: a dragged pin and a synced rename', async () => {
+    const { office } = await seed()
+    const r = await render(<PlacesView />)
+    await waitFor(() => !!row(office), 'the row')
+    await click(document.querySelector('[aria-label="Menu for location Office"]')!)
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Edit'))!)
+    await waitFor(() => !!document.querySelector(`[data-edit-place="${office}"]`), 'the form')
+    // While the form is open the pin is dragged here and the place renamed on another device.
+    await act(async () => map.props!.onMove!(office, { lat: 45.0755, lon: 7.6955 }))
+    await updatePlace(office, { name: 'Studio' })
+    await waitFor(async () => (await db.places.get(office))?.name === 'Studio', 'both changes')
+    const before = await db.outbox.count()
+    await click(document.querySelector(`[data-edit-place="${office}"] button[type="submit"]`)!)
+    await waitFor(() => !document.querySelector(`[data-edit-place="${office}"]`), 'closed')
+    expect((await db.outbox.toArray()).slice(before).filter((o) => o.entity === 'place')).toEqual([])
+    expect(await db.places.get(office)).toMatchObject({ name: 'Studio', geo: { lat: 45.0755, lon: 7.6955 } })
     await r.unmount()
   })
 

@@ -48,6 +48,16 @@ Rejected: a dark style URL. The owner configures one style, and a second would m
 
 Nothing changes in what reaches a provider: the map loads only where it did (the Locations page with maps on), through the proxy. The new requests are a reverse search when the user clicks the map to add a place, and the tiles of the area they pan to. With maps off for the server or the user, the page renders no map and makes no request to a map route (scenario "Maps off"). Offline, the page doesn't mount the map, so no broken tiles show. A device that goes offline while the map is open keeps the tiles it has, and reverse search is skipped.
 
+### D8. Follow-ups from the review of pull request 2418
+
+- **Framing (D2).** Pins with ids frame the map once, the first time there are any. Adding, deleting or dragging a place never jumps the view back. After **Add location** the new place is selected, and the map eases to its pin as soon as the live list holds it. Pins without ids (the task panel's preview, the editor, the assistant) still reframe when they move. Rejected: refitting on every change of the set or of the circles, which threw away the user's pan and zoom.
+- **Escape and adding (D2, D3).** Escape cancels an open form first (the form handles it, with the input-method guard), and otherwise clears the selection. Selecting a row or a pin ends adding.
+- **Filled fields (D3).** The form remembers which fields the lookup filled. A new point clears those, but not typed ones, before its own lookup, so a failed or offline lookup never leaves another point's address.
+- **Roads (D3).** Photon names a road without a street part, so the address used to be only the city and the road's name went into Name. The server's map proxy now puts a road's name (`osm_key` `highway`) at the start of the address (`internal/maps` `address`), and the client's rule leaves Name empty for a result whose address starts with its name. Rejected: a `kind` field on the result. The address fix is smaller, and a road's address is better for every caller too.
+- **Edit (D4).** The form keeps the name, address and coordinates it opened with and writes only the fields that differ from those. A drag or a rename synced while the form is open is no longer written back.
+- **Dark circles and attribution (D6).** MapView reads the canvas's computed `filter` and draws the circles in the colour that the filter turns into the accent. Each filter function is an affine map of the sRGB channels, and their composition is inverted (`mapColour.ts`). Saturation is kept at 0.6 so the emerald accent is reachable; a more saturated accent comes out as the nearest colour the filter can make. In dark mode the "i" button of the attribution is drawn on the popover surface.
+- **Layout (D1).** The split map runs to the content surface's end and bottom edges, which clip it, with no border box. The form has no helper lines; the coordinates field keeps an example as its placeholder.
+
 ### Data model
 
 No change: places, task locations and reminders keep their fields; every write is an existing op (`place.name`, `address`, `geo`, `position`, `deleted_at`). Moving a pin is one `geo` op, which converges by last writer wins like any place edit. No dependency is added; MapLibre was already in its lazy chunk, so the first-load bundle doesn't change.

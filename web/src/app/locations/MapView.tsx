@@ -10,6 +10,7 @@ import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type StyleSp
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { Geo } from '../../lib/types'
+import { throughFilter } from './mapColour'
 
 setWorkerUrl(workerUrl)
 
@@ -111,9 +112,13 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
   handlers.current = { onPick, onSelect, onMove }
   const [ready, setReady] = useState(false)
   const [styled, setStyled] = useState(false)
-  // Pins reframe the map when the set changes; a pin with an id that only moved (a drag) does not.
-  const frameKey = points.map((p) => p.id ?? `${p.lat},${p.lon}`).join(';')
-  const pinKey = points.map((p) => `${p.id ?? ''}@${p.lat},${p.lon}`).join(';')
+  // Pins without ids (a task's preview, the editor, the assistant) reframe when they move.
+  // Pins with ids (the Locations page) frame the map once, the first time there are any:
+  // adding, deleting or dragging one never jumps the view back (locations-map D2).
+  const named = points.some((p) => p.id)
+  const fitted = useRef(false)
+  const frameKey = named ? String(points.length > 0) : points.map((p) => `${p.lat},${p.lon}`).join(';')
+  const pinKey = points.map((p) => `${p.id ?? ''}@${p.lat},${p.lon}@${p.label ?? ''}`).join(';')
 
   useEffect(() => {
     let live = true
@@ -180,29 +185,31 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `pinKey` stands for the points
   }, [pinKey, selected, !!onMove, ready])
 
-  // Framing: when the set of pins changes (and once the map exists).
+  // Framing: once the map exists, and again only for pins without ids that moved.
   useEffect(() => {
     const m = map.current
-    if (!m) return
+    if (!m || points.length === 0 || (named && fitted.current)) return
+    fitted.current = true
     if (points.length === 1 && !circles?.length) m.jumpTo({ center: [points[0].lon, points[0].lat], zoom: Math.max(m.getZoom(), 14) })
-    else if (points.length > 0) {
+    else {
       // The pins and their circles, with room for a pin's head above its point.
       const edge = [...points.map((p) => [p.lon, p.lat]), ...(circles ?? []).flatMap((c) => ring(c).filter((_, i) => i % 16 === 0))]
       const lons = edge.map((p) => p[0])
       const lats = edge.map((p) => p[1])
       m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: 64, bottom: 32, left: 40, right: 40 }, maxZoom: 15, animate: false })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `frameKey` stands for the set of points
-  }, [frameKey, ready, circles?.length])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `frameKey` stands for the points that frame the map
+  }, [frameKey, ready])
 
-  // The selected pin: the map moves to it.
+  // The selected pin: the map moves to it, also when a place just added is selected before its
+  // pin arrives from the live list.
+  const selectedPoint = selected ? points.find((x) => x.id === selected) : undefined
   useEffect(() => {
     const m = map.current
-    const p = selected ? points.find((x) => x.id === selected) : undefined
-    if (!m || !p) return
-    m.easeTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 15), duration: reducedMotion() ? 0 : 400 })
+    if (!m || !selectedPoint) return
+    m.easeTo({ center: [selectedPoint.lon, selectedPoint.lat], zoom: Math.max(m.getZoom(), 15), duration: reducedMotion() ? 0 : 400 })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- moves on a new selection, not on a drag of the selected pin
-  }, [selected, ready])
+  }, [selected, ready, !!selectedPoint])
 
   // The draft pin, in the muted tone.
   useEffect(() => {
@@ -220,14 +227,19 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
     const m = map.current
     if (!m || !styled || !circles) return
     const data = circlesData(circles)
+    const accent = srgb('--ot-accent')
+    if (!accent) return
+    // In dark mode the canvas is filtered (index.css): draw the colour the filter turns into the accent (D6).
+    const colour = throughFilter(accent, getComputedStyle(m.getCanvas()).filter)
     const src = m.getSource('ot-circles') as GeoJSONSource | undefined
-    if (src) src.setData(data)
-    else {
-      const accent = srgb('--ot-accent')
-      if (!accent) return
+    if (src) {
+      src.setData(data)
+      m.setPaintProperty('ot-circles-fill', 'fill-color', colour)
+      m.setPaintProperty('ot-circles-line', 'line-color', colour)
+    } else {
       m.addSource('ot-circles', { type: 'geojson', data })
-      m.addLayer({ id: 'ot-circles-fill', type: 'fill', source: 'ot-circles', paint: { 'fill-color': accent, 'fill-opacity': 0.14 } })
-      m.addLayer({ id: 'ot-circles-line', type: 'line', source: 'ot-circles', paint: { 'line-color': accent, 'line-width': 1.5, 'line-opacity': 0.7 } })
+      m.addLayer({ id: 'ot-circles-fill', type: 'fill', source: 'ot-circles', paint: { 'fill-color': colour, 'fill-opacity': 0.14 } })
+      m.addLayer({ id: 'ot-circles-line', type: 'line', source: 'ot-circles', paint: { 'line-color': colour, 'line-width': 1.5, 'line-opacity': 0.7 } })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `circleKey` stands for the circles
   }, [circleKey, styled])

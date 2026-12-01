@@ -3507,7 +3507,6 @@
   "Optional": "Optioneel",
   "Optional for everyone": "Voor iedereen optioneel",
   "Optional, required for the owner, or required for everyone": "Optioneel, verplicht voor de eigenaar, of verplicht voor iedereen",
-  "Optional, such as 45.4642, 9.19": "Optioneel, bijvoorbeeld 45.4642, 9.19",
   "Optional. It is never shown again.": "Optioneel. Het wordt nooit meer weergegeven.",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "Optioneel. Met een passphrase worden archieven versleuteld (AES-256-GCM) voordat ze de server verlaten.",
   "Optional: each one is derived until you set it.": "Optioneel: elk wordt afgeleid tot je het instelt.",

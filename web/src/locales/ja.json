@@ -3489,7 +3489,6 @@
   "Optional": "任意",
   "Optional for everyone": "全員任意",
   "Optional, required for the owner, or required for everyone": "任意、オーナーは必須、または全員必須",
-  "Optional, such as 45.4642, 9.19": "任意。例：45.4642, 9.19",
   "Optional. It is never shown again.": "任意。再表示されることはありません。",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "任意。パスフレーズを設定すると、アーカイブはサーバーを出る前に暗号化（AES-256-GCM）されます。",
   "Optional: each one is derived until you set it.": "任意：設定するまで、それぞれ自動で導出されます。",

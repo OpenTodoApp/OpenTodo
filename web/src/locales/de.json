@@ -3456,7 +3456,6 @@
   "Optional": "Optional",
   "Optional for everyone": "Für alle optional",
   "Optional, required for the owner, or required for everyone": "Optional, für den Eigentümer erforderlich oder für alle erforderlich",
-  "Optional, such as 45.4642, 9.19": "Optional, etwa 45.4642, 9.19",
   "Optional. It is never shown again.": "Optional. Er wird nie wieder angezeigt.",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "Optional. Mit einer Passphrase werden Archive verschlüsselt (AES-256-GCM), bevor sie den Server verlassen.",
   "Optional: each one is derived until you set it.": "Optional: Jede wird abgeleitet, bis du sie setzt.",

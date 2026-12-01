@@ -3744,7 +3744,6 @@
   "Optional": "İsteğe bağlı",
   "Optional for everyone": "Herkes için isteğe bağlı",
   "Optional, required for the owner, or required for everyone": "İsteğe bağlı, sahip için zorunlu veya herkes için zorunlu",
-  "Optional, such as 45.4642, 9.19": "İsteğe bağlı, örneğin 45.4642, 9.19",
   "Optional. It is never shown again.": "İsteğe bağlı. Bir daha asla gösterilmez.",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "İsteğe bağlı. Bir parola ifadesiyle arşivler sunucudan çıkmadan önce şifrelenir (AES-256-GCM).",
   "Optional: each one is derived until you set it.": "İsteğe bağlı: siz ayarlayana kadar her biri türetilir.",

@@ -3801,7 +3801,6 @@
   "Optional": "اختياري",
   "Optional for everyone": "اختياري للجميع",
   "Optional, required for the owner, or required for everyone": "اختياري، أو مطلوب للمالك، أو مطلوب للجميع",
-  "Optional, such as 45.4642, 9.19": "اختياري، مثل 45.4642، 9.19",
   "Optional. It is never shown again.": "اختياري. لا يُعرض مرة أخرى.",
   "Optional. With a passphrase, archives are encrypted (AES-256-GCM) before they leave the server.": "اختياري. مع عبارة مرور، تُشفَّر الأرشيفات (AES-256-GCM) قبل مغادرة الخادم.",
   "Optional: each one is derived until you set it.": "اختياري: يُشتق كل منها حتى تعيّنه.",

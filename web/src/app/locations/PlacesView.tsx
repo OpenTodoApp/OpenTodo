@@ -6,7 +6,8 @@
 // circles (locations-map D1–D5). Elsewhere the list stands alone under a map strip and a
 // row opens the location's open tasks. Places are created here or with "Save for reuse"
 // in a task's location editor; edit, move up and down and delete are in each row's menu.
-import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { composing } from '../../lib/composeKey'
 import { useOpenTasks } from '../../lib/liveTasks'
 import {
   createPlace, deletePlace, formatCoordinates, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, reorderPlaces, reverseAddress,
@@ -31,16 +32,30 @@ const sameGeo = (a: Geo | null, b: Geo | null) => (a === null || b === null ? a 
 /**
  * The location form: a new location (optionally at a point picked on the map, whose
  * nearest address fills the fields the user has not typed in), or an edit of one,
- * writing only the fields that changed (locations-map D3, D4).
+ * writing only the fields that changed since the form opened (locations-map D3, D4).
+ * Escape cancels it.
  */
-function PlaceForm({ place, at, onAt, onDone }: { place?: Place; at?: Geo | null; onAt?: (geo: Geo | null) => void; onDone: () => void }) {
-  const initialGeo = place ? geoOf(place) : null
-  const startGeo = initialGeo && initialGeo !== 'encrypted' ? initialGeo : null
-  const [name, setName] = useState(place?.name ?? '')
-  const [address, setAddress] = useState(place?.address ?? '')
-  const [coords, setCoords] = useState(startGeo ? formatCoordinates(startGeo.lat, startGeo.lon) : '')
+function PlaceForm({ place, at, onAt, onDone, onCreated }: {
+  place?: Place
+  at?: Geo | null
+  onAt?: (geo: Geo | null) => void
+  onDone: () => void
+  /** A new location was added, with its id. */
+  onCreated?: (id: string) => void
+}) {
+  // What the form opened with: an edit diffs against these, never against the live place, so a
+  // pin dragged or a rename synced while the form is open is not written back (locations-map D4).
+  const [initial] = useState(() => {
+    const g = place ? geoOf(place) : null
+    return { name: place?.name ?? '', address: place?.address ?? '', geo: g && g !== 'encrypted' ? g : null }
+  })
+  const [name, setName] = useState(initial.name)
+  const [address, setAddress] = useState(initial.address)
+  const [coords, setCoords] = useState(initial.geo ? formatCoordinates(initial.geo.lat, initial.geo.lon) : '')
   const [error, setError] = useState('')
+  // Typed by the user (never replaced) and filled from the map (replaced by the next point).
   const typed = useRef({ name: !!place, address: !!place })
+  const filled = useRef({ name: false, address: false })
 
   // A point from the map: its coordinates in the field.
   useEffect(() => {
@@ -49,21 +64,25 @@ function PlaceForm({ place, at, onAt, onDone }: { place?: Place; at?: Geo | null
     setError('')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the picked point only
   }, [at?.lat, at?.lon])
-  // ...and its nearest address (and a place's own name) where nothing is typed, once per point,
-  // with a connection; a point comes only from the map, so maps are on. An answer for a point
-  // no longer picked is dropped.
+  // ...and its nearest address (and a place's own name) where nothing is typed, once per point.
+  // What the previous point filled is cleared first, so a failed or offline lookup never leaves
+  // another point's address. A point comes only from the map, so maps are on; an answer for a
+  // point no longer picked is dropped.
   const looked = useRef<Geo | null>(null)
   const current = useRef(at)
   current.current = at
   useEffect(() => {
-    if (!at || !online() || (looked.current && sameGeo(looked.current, at))) return
+    if (!at || (looked.current && sameGeo(looked.current, at))) return
     const asked = at
     looked.current = asked
+    if (filled.current.address) { setAddress(''); filled.current.address = false }
+    if (filled.current.name) { setName(''); filled.current.name = false }
+    if (!online()) return
     void reverseAddress(asked.lat, asked.lon).then((r) => {
       if (!r || !current.current || !sameGeo(current.current, asked)) return
-      if (!typed.current.address && r.address) setAddress(r.address)
-      // A place's own name (a café, a station), not a street address the address line already reads.
-      if (!typed.current.name && r.name && !r.address?.startsWith(r.name)) setName(r.name)
+      if (!typed.current.address && r.address) { setAddress(r.address); filled.current.address = true }
+      // A place's own name (a café, a station), not a street the address line already reads.
+      if (!typed.current.name && r.name && !r.address?.startsWith(r.name)) { setName(r.name); filled.current.name = true }
     }).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the picked point only
   }, [at?.lat, at?.lon])
@@ -74,29 +93,41 @@ function PlaceForm({ place, at, onAt, onDone }: { place?: Place; at?: Geo | null
     const geo = coords.trim() ? parseCoordinates(coords) : null
     if (coords.trim() && !geo) { setError(t('Type coordinates as latitude, longitude, such as 45.4642, 9.19.')); return }
     try {
-      if (!place) await createPlace({ name, address, geo })
-      else {
-        const patch: Parameters<typeof updatePlace>[1] = {}
-        if (name.trim() !== place.name) patch.name = name
-        if (address.trim() !== place.address) patch.address = address
-        if (!sameGeo(geo, startGeo)) patch.geo = geo
-        if (Object.keys(patch).length) await updatePlace(place.id, patch)
+      if (!place) {
+        const id = await createPlace({ name, address, geo })
+        onDone()
+        onCreated?.(id)
+        return
       }
+      const patch: Parameters<typeof updatePlace>[1] = {}
+      if (name.trim() !== initial.name.trim()) patch.name = name
+      if (address.trim() !== initial.address.trim()) patch.address = address
+      if (!sameGeo(geo, initial.geo)) patch.geo = geo
+      if (Object.keys(patch).length) await updatePlace(place.id, patch)
       onDone()
     } catch (err) {
       reportActionError(err)
     }
   }
+  const type = (field: 'name' | 'address', set: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => {
+    typed.current[field] = true
+    filled.current[field] = false
+    set(e.target.value)
+  }
   return (
-    <form className="mb-4 space-y-2 rounded-control border border-default p-3" onSubmit={submit} data-new-place={place ? undefined : ''} data-edit-place={place?.id}>
+    <form className="mb-4 space-y-2 rounded-control border border-default p-3" onSubmit={submit} data-new-place={place ? undefined : ''} data-edit-place={place?.id}
+      onKeyDown={(e) => {
+        if (composing(e)) return
+        if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); onDone() }
+      }}>
       <Field label={t('Name')}>
-        <Input autoFocus value={name} maxLength={200} onChange={(e) => { typed.current.name = true; setName(e.target.value) }} placeholder={t('Home, Office, Gym…')} />
+        <Input autoFocus value={name} maxLength={200} onChange={type('name', setName)} placeholder={t('Home, Office, Gym…')} />
       </Field>
-      <Field label={t('Address')} description={t('Optional')}>
-        <Input value={address} maxLength={500} onChange={(e) => { typed.current.address = true; setAddress(e.target.value) }} />
+      <Field label={t('Address')}>
+        <Input value={address} maxLength={500} onChange={type('address', setAddress)} />
       </Field>
-      <Field label={t('Coordinates')} description={t('Optional, such as 45.4642, 9.19')} error={error || undefined}>
-        <Input value={coords} inputMode="decimal" onChange={(e) => {
+      <Field label={t('Coordinates')} error={error || undefined}>
+        <Input value={coords} inputMode="decimal" placeholder="45.4642, 9.19" onChange={(e) => {
           setCoords(e.target.value)
           setError('')
           onAt?.(e.target.value.trim() ? parseCoordinates(e.target.value) : null)
@@ -227,14 +258,20 @@ export function PlacesView() {
   }, [reminders, openTasks, geos])
   const order = places.map((p) => p.id)
 
-  // A selection that no longer exists (deleted, or the pin removed) is dropped.
+  // A selection whose place is gone (deleted here or on another device) is dropped. A place just
+  // added is selected before the live list holds it, so only a place that was listed counts.
+  const listed = useRef<ReadonlySet<string>>(new Set())
   useEffect(() => {
-    if (selected && !places.some((p) => p.id === selected)) setSelected(null)
+    const ids = new Set(places.map((p) => p.id))
+    if (selected && listed.current.has(selected) && !ids.has(selected)) setSelected(null)
+    listed.current = ids
   }, [places, selected])
 
   const startAdding = () => { setSelected(null); setAdding(true) }
   const stopAdding = () => { setAdding(false); setPicked(null); setTypedAt(undefined) }
+  // Selecting a place ends adding (locations-map D2).
   const select = (id: string) => {
+    stopAdding()
     setSelected(id)
     document.querySelector(`[data-place-row="${CSS.escape(id)}"]`)?.scrollIntoView?.({ block: 'nearest' })
   }
@@ -244,8 +281,11 @@ export function PlacesView() {
     setTypedAt(undefined)
     setAdding(true)
   }
+  // Escape cancels an open draft (the form cancels itself), otherwise clears the selection.
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && selected && !e.defaultPrevented) setSelected(null)
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    if (adding) stopAdding()
+    else if (selected) setSelected(null)
   }
 
   const header = (
@@ -254,12 +294,12 @@ export function PlacesView() {
   )
   const list = (
     <>
-      {adding && <PlaceForm at={picked} onAt={split ? setTypedAt : undefined} onDone={stopAdding} />}
+      {adding && <PlaceForm at={picked} onAt={split ? setTypedAt : undefined} onDone={stopAdding} onCreated={split ? select : undefined} />}
       {places.length > 0 && (
         <ul className="space-y-0.5" aria-label={t('Locations')}>
           {places.map((p, i) => (
             <PlaceRow key={p.id} place={p} count={counts.get(p.id) ?? 0} index={i} total={places.length} order={order}
-              split={split} selected={split && selected === p.id} onSelect={() => setSelected(p.id)} />
+              split={split} selected={split && selected === p.id} onSelect={() => select(p.id)} />
           ))}
         </ul>
       )}
@@ -274,11 +314,12 @@ export function PlacesView() {
     return (
       <PageBody width="full" flush className="page-fill flex flex-col" data-places-page data-places-layout="split" onKeyDown={onKeyDown}>
         {header}
-        <div className="flex min-h-0 flex-1 gap-4 pb-6">
-          <div className="-ms-2 w-80 shrink-0 overflow-y-auto ps-2 pe-1" data-places-list>{list}</div>
+        {/* The map runs to the content surface's end and bottom edges, which clip it (locations-map D1). */}
+        <div className="flex min-h-0 flex-1 gap-4 -me-4 md:-me-8">
+          <div className="-ms-2 w-80 shrink-0 overflow-y-auto ps-2 pe-1 pb-6" data-places-list>{list}</div>
           <LocationMap label={t('Map of your locations')} points={points} circles={circles} selected={selected} draft={draft}
             onSelect={select} onPick={pick} onMove={(id, geo) => act(updatePlace(id, { geo }))} onUnavailable={() => setFailed(true)}
-            className="min-w-0 flex-1 overflow-hidden rounded-control border border-default" />
+            className="min-w-0 flex-1 overflow-hidden rounded-ss-card" />
         </div>
       </PageBody>
     )
