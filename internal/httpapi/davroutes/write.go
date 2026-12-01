@@ -538,7 +538,8 @@ func (d *davRequest) update(v *davView, cur opsync.Entity, in *caldav.Inbound) (
 		if field == "labels" {
 			same = sameLabels(val, cur["labels"])
 		}
-		if field == "ical_extra" && isNullish(cur[field]) && isNullish(val) {
+		// Client data in another order is the same client data (issue #1941).
+		if field == "ical_extra" && caldav.SameExtra(idOf(cur[field]), idOf(val)) {
 			same = true
 		}
 		// No DESCRIPTION is how a missing description is served (issue #1033).
