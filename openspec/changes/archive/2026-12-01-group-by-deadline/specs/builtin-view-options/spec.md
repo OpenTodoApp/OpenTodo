@@ -27,17 +27,21 @@ None of the three SHALL offer Layout or Show on rows, and Upcoming and the Inbox
 ### Requirement: What each view keeps
 Display options SHALL change how a view lays out its tasks and never which tasks it lists, except Today's Completed tasks, which shows or hides the Done today group. Each view's task count, its sidebar count, the icon badge and the day page's briefing SHALL be unchanged by them. The Today and Upcoming duration filter, Upcoming's query filter, leaving out tasks assigned to someone else, Show calendar events and Start with Today SHALL work as before under any option.
 
-In Today, the chosen grouping SHALL lay out only the day's own tasks, which Time of day shows under Today, Morning, Afternoon and This Evening. **Earlier** SHALL stay the first group with its actions. **Blocked**, **Waiting for a slot** and **Done today** SHALL stay at the end, in that order, folded as before. The chosen order SHALL apply within Earlier, within each chosen group and within Blocked. Waiting for a slot SHALL keep its fill order, and Done today SHALL stay newest first. Grouping by Project, Deadline, Priority or Label SHALL use the headings and order of a saved view's grouping, listing each task once (a task with several labels under the first of them in label order). Under Group by Project, rows SHALL leave out the project their heading names. Under any grouping other than Time of day, a task's part of the day SHALL show on its row. Time of day's headings SHALL take day-part drops. Today under Project grouping SHALL take project drops as specified in OpenSpec manual-ordering. Manual order SHALL apply to the day's own groups under every grouping, and to the Today portion of Upcoming when Today is under Manual order. While it is selected, Earlier and Blocked SHALL use Today's default order.
+In Today, the chosen grouping SHALL lay out only the day's own tasks, which Time of day shows under Today, Morning, Afternoon and This Evening. **Earlier** SHALL stay the first group with its actions. **Blocked**, **Waiting for a slot** and **Done today** SHALL stay at the end, in that order, folded as before. The chosen order SHALL apply within Earlier, within each chosen group and within Blocked. Waiting for a slot SHALL keep its fill order, and Done today SHALL stay newest first. Grouping by Project, Deadline, Priority or Label SHALL use the headings and order of a saved view's grouping, listing each task once (a task with several labels under the first of them in label order). Under Group by Deadline, the group of passed deadlines SHALL be headed "Deadline passed" (OpenSpec `task-list-presentation` "Words for tasks that are late"). Under Group by Project, rows SHALL leave out the project their heading names. Under any grouping other than Time of day, a task's part of the day SHALL show on its row. Time of day's headings SHALL take day-part drops. Today under Project grouping SHALL take project drops as specified in OpenSpec manual-ordering. Manual order SHALL apply to the day's own groups under every grouping, and to the Today portion of Upcoming when Today is under Manual order. While it is selected, Earlier and Blocked SHALL use Today's default order.
 
 The Today limit SHALL fill its slots as before, whatever the grouping and order: the same tasks hold the slots, and the lead line counts them the same way.
 
-In Upcoming, one group per day SHALL stay. The chosen order SHALL apply within each day, Manual order included, and a drop on a day SHALL keep moving the task to that day.
+In Upcoming, one group per day SHALL stay. With Start with Today on and Today grouped by Deadline, Upcoming's Today portion SHALL list the day's own tasks as one Today group, so no deadline group repeats one of Upcoming's days. The chosen order SHALL apply within each day, Manual order included, and a drop on a day SHALL keep moving the task to that day.
 
 In the Inbox, grouping and order SHALL apply to top-level tasks, each keeping its subtasks under it in their manual order. Process the Inbox SHALL keep its queue in the Inbox's manual order.
 
 #### Scenario: Today by project
 - **WHEN** Today holds a task due yesterday in "Home", two tasks due today in "Work" and one in "Home", and one blocked task, and the user chooses Group by Project
 - **THEN** Today shows Earlier with the late task, then "Home" and "Work" with today's tasks under them, then Blocked folded, and Earlier still offers Move all to today
+
+#### Scenario: Upcoming with Today grouped by deadline
+- **WHEN** Start with Today is on, Today is grouped by Deadline and a task due today has its deadline tomorrow
+- **THEN** Upcoming lists that task under one "Today" group and shows a single "Tomorrow", its own day group
 
 #### Scenario: Order inside Earlier
 - **WHEN** Today is ordered by priority, descending, and Earlier holds a priority-3 task due Monday and a priority-1 task due Tuesday
@@ -61,7 +65,7 @@ In the Inbox, grouping and order SHALL apply to top-level tasks, each keeping it
 
 #### Scenario: Today by deadline
 - **WHEN** Today holds a task due yesterday, a task due today whose deadline passed on Monday, one due today with its deadline tomorrow, one due today without a deadline, and one blocked task, and the user chooses Group by Deadline
-- **THEN** Today shows Earlier with the late task first, with its actions, then the deadline groups "Earlier", "Tomorrow" and "No deadline" with today's tasks under them, then Blocked folded, and Today's count is unchanged
+- **THEN** Today shows Earlier with the late task first, with its actions, then "Deadline passed", "Tomorrow" and "No deadline" with today's tasks under them, then Blocked folded, and Today's count is unchanged
 
 ### Requirement: Manual order of the day
 Today and Upcoming SHALL share one personal day order: the existing synced `today_manual_order` list of the user's preferences (at most 500 task ids), so a task placed in Upcoming's Thursday keeps that place in Today on Thursday. Under Manual order, a group's tasks SHALL be listed with the placed ones in the stored order and the others after them in Due date order, so nothing moves until the user moves something.

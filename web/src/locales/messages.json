@@ -4866,7 +4866,8 @@
     "web/src/app/UrgencyChip.tsx"
   ],
   "Deadline passed": [
-    "web/src/app/UrgencyChip.tsx"
+    "web/src/app/UrgencyChip.tsx",
+    "web/src/lib/listGroups.ts"
   ],
   "Deadline reminders fire once the task has a deadline.": [
     "web/src/app/RemindersField.tsx"

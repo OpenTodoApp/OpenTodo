@@ -6,8 +6,8 @@ Today can be grouped by time of day, project, priority or label, but not by dead
 
 ## What Changes
 
-- **Group by: Deadline** wherever a list can be grouped: Today, a project's list, a label's page, the Inbox, and saved views (List and Board layouts, the New view page included). Upcoming keeps one group per day and no Group by.
-- The groups are the due-date grouping's, read from the deadline: **Earlier** (a deadline before today; the interface never says "overdue"), **Today**, **Tomorrow**, each later date, then **No deadline**. Today is the logical today, after the day start.
+- **Group by: Deadline** wherever a list can be grouped: Today, a project's list, a label's page, the Inbox, and saved views (List and Board layouts, the New view page included). Upcoming keeps one group per day and no Group by; with Start with Today, its Today portion lists Today grouped by deadline as one Today group.
+- The groups are the due-date grouping's, read from the deadline: **Earlier** (a deadline before today; the interface never says "overdue"; on Today, **Deadline passed**, since Earlier is already Today's first group), **Today**, **Tomorrow**, each later date, then **No deadline**. Today is the logical today, after the day start.
 - A drag between deadline groups reorders and never changes the deadline, as between due-date, priority and label groups. On Today, a line stays within its deadline group.
 - `r g e` sets it from the keyboard, where the panel offers it.
 - `/api/v1/views` accepts `group_by` `deadline`.
@@ -28,6 +28,7 @@ None.
 - `list-display-options`: projects and label pages offer Deadline.
 - `builtin-view-options`: Today and the Inbox offer Deadline; on Today a line stays within its deadline group.
 - `keyboard-shortcuts`: `r g e` groups by deadline.
+- `task-list-presentation`: "Deadline passed" names Today's passed-deadline group, an exception to the words for late tasks.
 
 ## Impact
 

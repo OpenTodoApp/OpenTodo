@@ -151,7 +151,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | habit_tally | `deleted_at` | number or null |
 | project_prefs | `feed_seen_at` | number (Unix ms: the activity-feed "seen until" time; personal scope only) |
 | project_prefs | `reviewed_at` | number (Unix ms: when this user last marked the project reviewed in the weekly review's project walk) |
-| project_prefs | `group_by`, `sort_by`, `sort_dir` | string (this user's display options of the project's list: `section`, `none`, `due`, `priority` or `label`; an order as for views; `""` = by section, manual order) |
+| project_prefs | `group_by`, `sort_by`, `sort_dir` | string (this user's display options of the project's list: `section`, `none`, `due`, `deadline`, `priority` or `label`; an order as for views; `""` = by section, manual order) |
 | user_prefs | `date_format` | string: `"system"`, `"day-month"`, `"month-day"` or `"iso"` (personal scope only) |
 | user_prefs | `time_format` | string: `"system"`, `"12h"` or `"24h"` |
 | user_prefs | `daily_notes`, `daily_notes_project`, `daily_notes_template` | boolean, default false; string, a project id or `""`; string, `""` (the built-in Daily), `"none"` or a note template's id (daily-notes) |

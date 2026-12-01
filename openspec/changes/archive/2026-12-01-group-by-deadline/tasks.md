@@ -2,7 +2,7 @@
 
 - [x] 1.1 `views.ts`: `groupTasks` groups by deadline (Earlier, Today, Tomorrow, each later date, No deadline) with the due grouping's day helper, keyed `deadline:`; the logical today it is given (`npm test -- views` "groups by deadline", "logical today")
 - [x] 1.2 `types.ts`, `listDisplay.ts`: Deadline offered on projects, label pages, Today, the Inbox and views, not Upcoming (`listDisplay.test.ts` "reads missing, empty and unknown values", `builtinViewOptions.test.tsx`, `listDisplayPanel.test.tsx`)
-- [x] 1.3 `listGroups.ts`: Today's chosen grouping by deadline keeps Earlier and Blocked in place and a line within its group; projects and the Inbox keep subtasks under their parent and Later last (`listGroups.test.ts` "Today by deadline", "Inbox by deadline", `listDisplay.test.ts` "groups by deadline", `dayOrderDrop.test.ts` "Today grouped by Deadline", `dayOrder.test.ts`)
+- [x] 1.3 `listGroups.ts`: Today's chosen grouping by deadline keeps Earlier and Blocked in place, heads its passed group "Deadline passed" and keeps a line within its group; Upcoming's Today portion lists it as one Today group (`listGroups.test.ts` "Start with Today: Today grouped by deadline"); projects and the Inbox keep subtasks under their parent and Later last (`listGroups.test.ts` "Today by deadline", "Inbox by deadline", `listDisplay.test.ts` "groups by deadline", `dayOrderDrop.test.ts` "Today grouped by Deadline", `dayOrder.test.ts`)
 
 ## 2. Keys, API and compatibility
 

@@ -713,7 +713,7 @@ describe('built-in view options (builtin-view-options)', () => {
     const g = listGroups(today([late, over, now, next2, next, free, stuck], { blocked: new Set([stuck.id]), display: d('today', { groupBy: 'deadline', sortBy: 'priority', sortDir: 'desc' }) }))
     expect(shape(g)).toEqual([
       ['earlier', 'Earlier', ['Late']],
-      ['day:deadline:overdue', 'Earlier', ['Over']],
+      ['day:deadline:overdue', 'Deadline passed', ['Over']],
       ['day:deadline:today', 'Today', ['Now']],
       ['day:deadline:tomorrow', 'Tomorrow', ['Next', 'Next p4']],
       ['day:deadline:none', 'No deadline', ['Free']],
@@ -774,6 +774,22 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:home', 'HOME', ['Home today']], ['day:work', 'WORK', ['Work today']], ['2026-10-15', 'Tomorrow', ['Apple', 'Zebra']]])
     // The headings of another grouping take no drop.
     expect(g.filter((x) => x.key.startsWith('day:')).every((x) => !x.dropDay)).toBe(true)
+  })
+
+  it('Start with Today: Today grouped by deadline lists its tasks as one Today group, so no second Tomorrow sits above Upcoming\'s (group-by-deadline D1)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' } })
+    const w = task({ title: 'Due today, deadline tomorrow', due: { date: TODAY }, deadline: '2026-10-15' })
+    const h = task({ title: 'Due today, deadline passed', due: { date: TODAY }, deadline: '2026-10-10' })
+    const z = task({ title: 'Zebra', due: { date: '2026-10-15' } })
+    const g = listGroups(input({
+      view: 'upcoming', tasks: [late, w, h, z], projects, projectMap, upcomingToday: true,
+      display: d('upcoming', { sortBy: 'title' }), todayDisplay: d('today', { groupBy: 'deadline', sortBy: 'title' }),
+    }))
+    expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['Due today, deadline passed', 'Due today, deadline tomorrow']], ['2026-10-15', 'Tomorrow', ['Zebra']]])
+    expect(g.filter((x) => x.heading === 'Tomorrow')).toHaveLength(1)
+    // Today itself keeps the deadline groups.
+    const today = listGroups(input({ view: 'today', tasks: [w, h], projects, projectMap, display: d('today', { groupBy: 'deadline' }) }))
+    expect(today.map((x) => x.heading)).toEqual(['Deadline passed', 'Tomorrow'])
   })
 
   it('Grouped by priority, renamed levels head their groups in the order 1 to 4 (priority-names)', () => {
