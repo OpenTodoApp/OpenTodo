@@ -9,13 +9,13 @@
 // next days in the `meta` row BADGE_META, and the service worker (src/push-sw.js)
 // sets the badge to the count of its day when a reminder push arrives. The row holds
 // numbers and dates only, never task content.
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { addDaysISO } from './dates'
 import { db } from './db'
 import { createStoredValue } from './deviceStorage'
 import { resettable } from './moduleState'
-import { archivedIds, assignedToSomeoneElse, listed } from './dayLists'
-import type { Project, Task } from './types'
+import { assignedToSomeoneElse, listed } from './dayLists'
+import type { Task } from './types'
 import { Derived, type TaskChange } from './taskDelta'
 import { inToday, overdueInToday } from './views'
 
@@ -136,11 +136,10 @@ async function storeCounts(row: BadgeRow): Promise<void> {
  * Keeps the badge on the app icon current while the signed-in app runs. `zone`
  * only re-runs it when the viewer's time zone changes (zoned dues move days).
  */
-export function useAppBadge(openTasks: readonly Task[], projects: readonly Project[], loaded: boolean, today: string, dayStart: number, zone: string, me?: string | null): void {
+export function useAppBadge(openTasks: readonly Task[], archived: ReadonlySet<string>, loaded: boolean, today: string, dayStart: number, zone: string, me?: string | null): void {
   const m = useBadgeMode()
   const supported = badgeSupported()
   // Counted from the rows each write changed (incremental-list-updates D2); a zone or mode change counts again.
-  const archived = useMemo(() => archivedIds(projects), [projects])
   const countsOf = useRef(new Derived<Record<string, number>, [string, number, string | null, BadgeMode, ReadonlySet<string>, string]>(
     (open, today, days, me, m, archived) => badgeCounts(open, today, days, me, m, archived),
     (prev, changes, open, today, days, me, m, archived) => patchBadgeCounts(prev, changes, open, today, days, me, m, archived),

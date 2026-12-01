@@ -86,7 +86,7 @@ describe('the Badging API', () => {
 })
 
 function Badge({ list, today }: { list: Task[]; today: string }) {
-  useAppBadge(list, [], true, today, 0, 'UTC')
+  useAppBadge(list, new Set(), true, today, 0, 'UTC')
   return null
 }
 

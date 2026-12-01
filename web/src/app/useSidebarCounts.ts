@@ -1,7 +1,6 @@
 import { useMemo, useRef } from 'react'
-import { archivedIds } from '../lib/dayLists'
 import { t } from '../lib/i18n'
-import { useFieldDefs, useLiveSections } from '../lib/localData'
+import { useArchivedIds, useFieldDefs, useLiveSections } from '../lib/localData'
 import { useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { rollUpCounts, type ProjectTree } from '../lib/projects'
 import { countLookups, patchSidebarCounts, sidebarCounts, type SidebarCounts } from '../lib/sidebarCounts'
@@ -54,7 +53,7 @@ export function useSidebarCounts({ userId, tree, collapsed, views, labels, allPr
   // Worked out from the rows each write changed (incremental-list-updates D2); deferred and
   // parked tasks are not counted (someday-and-evening D2). The Inbox looks up parents among every live task.
   const live = liveTasks ?? openTasks
-  const archived = useMemo(() => archivedIds(allProjects), [allProjects])
+  const archived = useArchivedIds()
   const countsOf = useRef(new Derived<SidebarCounts, [string, string, string, ReadonlySet<string>]>(
     (tasks, today, _zone, userId, archived) => sidebarCounts(tasks, today, userId, countLookups(tasks, archived)),
     (prev, changes, tasks, today, _zone, userId, archived) => patchSidebarCounts(prev, changes, tasks, today, userId, countLookups(tasks, archived)),
