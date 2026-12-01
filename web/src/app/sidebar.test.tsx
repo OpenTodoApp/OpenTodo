@@ -268,7 +268,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await r.unmount()
   })
 
-  it('puts Search beside the name; the footer is one row with the account menu, the bell, the sync dot and collapse', async () => {
+  it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
     const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} onToggleCollapse={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!

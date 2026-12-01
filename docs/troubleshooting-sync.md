@@ -28,9 +28,9 @@ The **New view** page with `search: word` (add `& completed` to include finished
 
 ## Changes don't show up on my other device
 
-- Look at the status at the top right of both devices. **Offline · 3 pending** means the changes are still waiting on that device; they're sent as soon as it's online.
-- Click the status to sync right away.
-- **Sync error**: hover over it to see the reason. If the server is down or being updated, it clears up once the server is back.
+- Look at the bottom of the sidebar on both devices. **Offline · 3 pending** means the changes are still waiting on that device; they're sent as soon as it's online.
+- Click the status to sync right away. When the sidebar shows nothing, the device is in sync; **Settings → Data** says when it last synced.
+- **Sync error**: click it to read the reason. If the server is down or being updated, it clears up once the server is back.
 - **Signed out**: your session ended. Sign in again; waiting changes are sent afterwards.
 - **Locked**: your account uses [encryption](e2ee.md). Enter your passphrase on that device.
 

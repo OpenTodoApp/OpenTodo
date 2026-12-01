@@ -81,7 +81,7 @@ A single request SHALL push the client's pending operations and pull operations 
 - **THEN** the response no longer lists Family, the device drops it from its cache and switcher, and the projects of Family the user had through grants are purged as for a removed project member
 
 ### Requirement: Sync triggers and status
-The client SHALL sync shortly after each local edit, except that a note document saved while typing is sent after the note's push cadence (`rich-text-editing` "Note push cadence": 3 seconds after the last save, at once when the editor is left, and at least every 60 seconds), when the network comes back, when the tab becomes visible, when the server signals that new operations are available, and periodically while open. Any exchange SHALL carry every pending change, note documents included. It SHALL show whether it is synced, syncing, offline (with the count of pending changes), signed out, or in error, SHALL show whether live updates are connected, and SHALL let the user trigger a sync manually. Offline, every pending change SHALL stay on the device until the next successful exchange, and convergence SHALL not depend on when a change is sent.
+The client SHALL sync shortly after each local edit, except that a note document saved while typing is sent after the note's push cadence (`rich-text-editing` "Note push cadence": 3 seconds after the last save, at once when the editor is left, and at least every 60 seconds), when the network comes back, when the tab becomes visible, when the server signals that new operations are available, and periodically while open. Any exchange SHALL carry every pending change, note documents included. It SHALL show whether it is synced, syncing, offline (with the count of pending changes), signed out, or in error, SHALL show whether live updates are connected (in Settings → Data while sync is healthy, since the sidebar then shows nothing), and SHALL let the user trigger a sync manually. Offline, every pending change SHALL stay on the device until the next successful exchange, and convergence SHALL not depend on when a change is sent.
 
 #### Scenario: Status while offline
 - **WHEN** the device is offline with unsent edits
@@ -91,13 +91,13 @@ The client SHALL sync shortly after each local edit, except that a note document
 - **WHEN** device A is signed in with live updates connected and device B (or an API client) records an operation for the same user
 - **THEN** device A runs a sync exchange within two seconds without user action and shows the change
 
-#### Scenario: Live state visible in the indicator
+#### Scenario: Live state visible in Settings
 - **WHEN** the live channel is connected, and later when it is disconnected
-- **THEN** the indicator distinguishes the two states, and in the disconnected state syncing still happens on the periodic timer
+- **THEN** Settings → Data distinguishes the two states, and in the disconnected state syncing still happens on the periodic timer
 
 #### Scenario: Note typing waits for a pause
 - **WHEN** the user types in a note with one-second pauses and changes nothing else
-- **THEN** no exchange runs for the note until a 3-second pause, the editor leaves focus, or 60 seconds pass, and the indicator shows the change as pending meanwhile
+- **THEN** no exchange runs for the note until a 3-second pause, the editor leaves focus, or 60 seconds pass, and Settings → Data shows the change as pending meanwhile
 
 ### Requirement: Clock safety
 Timestamps SHALL be strictly increasing per device even if the system clock moves backwards. An operation stamped more than five minutes ahead of the server's clock SHALL NOT be stored with that timestamp, so a wrong clock cannot make a field unchangeable: a device that announces the `clock_skew` feature SHALL get it refused with reason `clock_skew` and the server's time, SHALL correct its clock and SHALL send the same change again with a new timestamp, so the edit is kept; for a device that does not announce it, the server SHALL clamp the timestamp to five minutes ahead of its clock. The client SHALL follow the server's clock while the skew exceeds two seconds, SHALL drop its correction once its clock is right again, and SHALL bring a stored clock seed more than five minutes ahead of the server back to server time. Every operation a device or the `ot vault` receives SHALL move its clock to at least that operation's timestamp, and the stored seed with it, so its next change is stamped after every value it has seen even when its clock runs behind the writer's.
@@ -453,22 +453,22 @@ A device that copies an account for the first time (its pull starts from the beg
 
 ### Requirement: Sync error visible in compact layouts
 
-When sync fails with an error, the status control SHALL keep its text label in compact mode and SHALL show the error detail as an alert beside or below the control, not only in a tooltip. The alert SHALL be announced as an alert. When sync is idle with nothing pending, compact mode MAY keep the dot-only control.
+When sync fails with an error, the status control SHALL keep its label ("Sync error") beside the alert icon in the expanded sidebar, and on the icon rail SHALL show the alert icon in the danger tone with the label and the detail in its tooltip and accessible name. The failure SHALL be announced once as an alert, and activating the control SHALL show the detail in full in a toast, in both layouts, so it is readable without hovering. When sync is healthy, no control SHALL be shown in either layout.
 
 #### Scenario: Error in the icon rail
 
 - **WHEN** sync fails while the sidebar is in compact mode
-- **THEN** the pill keeps its label and the error text is visible as an alert without hovering
+- **THEN** the alert icon shows in the danger tone, "Sync error" is announced once, and a tap shows the error text in a toast
 
 #### Scenario: Healthy compact mode stays quiet
 
 - **WHEN** sync is idle with nothing pending in compact mode
-- **THEN** the control shows only its dot and no alert
+- **THEN** no sync control and no alert is shown
 
 #### Scenario: Error clears
 
 - **WHEN** a later sync succeeds
-- **THEN** the alert disappears and the control returns to its normal presentation
+- **THEN** the alert and the control disappear and the brand line returns
 
 ### Requirement: A refusal on an unknown field keeps the change on the device
 The client SHALL announce `invalid_ops`. It SHALL keep an operation the server refused with reason `unknown_field`: the row SHALL keep its value, the change SHALL count as pending, and it SHALL be offered again with the changes a server limit holds. A held change, of either kind, SHALL be dropped instead of offered again once its field was written again since (the row's clock for the field wins over the change's under the last-writer-wins rule, whether the newer write was made on this device or pulled from another). A held change whose row is in the Trash SHALL stay held and SHALL NOT be offered while the row is there; once the row is restored it SHALL be offered again. A held change of `deleted_at` itself SHALL be offered as before. The rest of the outbox SHALL keep syncing. While such a change is held, the sync status SHALL show the error state with a sentence that says a change could not be accepted and stays on the device. An operation refused with reason `invalid` SHALL end like any refused change: it SHALL NOT be held or offered again, the field SHALL take the server's value, or its default when the server has none, and the not-accepted notice SHALL say that the server could not accept the value.

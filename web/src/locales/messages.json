@@ -3587,9 +3587,6 @@
   "Click a task to": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Click to sync now": [
-    "web/src/app/SyncStatus.tsx"
-  ],
   "Client": [
     "web/src/app/AuditPanel.tsx"
   ],
@@ -9700,10 +9697,10 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Live updates connected": [
-    "web/src/app/SyncStatus.tsx"
+    "web/src/app/DataSettings.tsx"
   ],
   "Live updates disconnected; checking every 30 s": [
-    "web/src/app/SyncStatus.tsx"
+    "web/src/app/DataSettings.tsx"
   ],
   "Load more": [
     "web/src/app/AuditPanel.tsx"
@@ -14584,9 +14581,6 @@
     "web/src/app/calendar/ReplanPreview.tsx",
     "web/src/app/palette/registry.ts"
   ],
-  "Re-syncing after restore…": [
-    "web/src/app/SyncStatus.tsx"
-  ],
   "React": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
@@ -17916,9 +17910,6 @@
   "Sync your tasks with calendar and reminder apps; each project is a list.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Synced": [
-    "web/src/app/SyncStatus.tsx"
-  ],
   "Synced {ago}": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
@@ -17927,8 +17918,7 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Syncing…": [
-    "web/src/app/PullToSync.tsx",
-    "web/src/app/SyncStatus.tsx"
+    "web/src/app/PullToSync.tsx"
   ],
   "System": [
     "web/src/app/AppearanceSection.tsx",
@@ -26701,9 +26691,6 @@
   ],
   "{n} older": [
     "web/src/app/task-list/ListGroups.tsx"
-  ],
-  "{n} pending": [
-    "web/src/app/SyncStatus.tsx"
   ],
   "{n} pixels wide": [
     "web/src/app/sidePanel.tsx"
