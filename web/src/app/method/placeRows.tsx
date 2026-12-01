@@ -22,7 +22,7 @@ export function ProjectLink({ project }: { project: Project }) {
   const route = { view: 'project', id: project.id } as const
   return (
     <a href={routePath(route)} onClick={(e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); navigate(route) }}
-      className="flex min-w-0 items-center gap-2 rounded-chip text-body font-medium text-strong outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+      className="flex min-w-0 items-center gap-2 rounded-chip text-body font-medium text-strong outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus pointer-coarse:min-h-11">
       <ProjectMark project={project} /><span className="user-text truncate">{project.name}</span>
     </a>
   )
