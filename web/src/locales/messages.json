@@ -3585,6 +3585,9 @@
   "Click a task to": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Click the map to save a location.": [
+    "web/src/app/locations/PlacesView.tsx"
+  ],
   "Client": [
     "web/src/app/AuditPanel.tsx"
   ],
@@ -4718,12 +4721,12 @@
   "Date": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -4739,8 +4742,7 @@
     "web/src/lib/viewOrderMove.ts"
   ],
   "Date for {tasks}": [
-    "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/task-list/EarlierActions.tsx"
+    "web/src/app/bulk/DateForTasksDialog.tsx"
   ],
   "Date format": [
     "web/src/app/settingsIndex.ts",
@@ -5897,6 +5899,7 @@
     "web/src/app/LabelsView.tsx",
     "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -9085,9 +9088,6 @@
   "Keep the last {keep}, delete after {days, plural, one {# day} other {# days}}": [
     "web/src/app/BackupsPanel.tsx"
   ],
-  "Keep the locations you use often (home, the office, the gym) and give tasks a location in one step. A task’s location editor saves any address for reuse.": [
-    "web/src/app/locations/PlacesView.tsx"
-  ],
   "Keep this week": [
     "web/src/app/review/SectorReview.tsx"
   ],
@@ -11570,7 +11570,7 @@
   "No runs yet.": [
     "web/src/app/routines/RunHistory.tsx"
   ],
-  "No saved locations yet": [
+  "No saved locations yet.": [
     "web/src/app/locations/PlacesView.tsx"
   ],
   "No section": [
@@ -15016,9 +15016,6 @@
     "web/src/app/LabelsView.tsx",
     "web/src/app/palette/registry.ts"
   ],
-  "Rename location": [
-    "web/src/app/locations/PlacesView.tsx"
-  ],
   "Rename project": [
     "web/src/app/ProjectRowMenu.tsx",
     "web/src/app/palette/registry.ts"
@@ -15043,9 +15040,6 @@
   "Renamed “{from}” → “{to}”": [
     "web/src/lib/assistant.ts",
     "web/src/lib/undoActions.ts"
-  ],
-  "Rename…": [
-    "web/src/app/locations/PlacesView.tsx"
   ],
   "Reopen": [
     "web/src/app/RuleEditor.tsx",
@@ -15765,6 +15759,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
+    "web/src/app/locations/PlacesView.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -21229,6 +21224,9 @@
   "Unlock encryption on this device to add files.": [
     "web/src/lib/attachments.ts"
   ],
+  "Unlock encryption on this device to edit it.": [
+    "web/src/app/locations/PlacesView.tsx"
+  ],
   "Unlock encryption on this device to open this file.": [
     "web/src/lib/attachmentOpen.ts"
   ],
@@ -21237,9 +21235,6 @@
   ],
   "Unlock encryption on this device to publish this task.": [
     "web/src/app/task-detail/TaskPageDialog.tsx"
-  ],
-  "Unlock encryption on this device to rename it.": [
-    "web/src/app/locations/PlacesView.tsx"
   ],
   "Unlock this device first.": [
     "web/src/app/DataSettings.tsx"
@@ -25877,6 +25872,9 @@
   "{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}": [
     "web/src/app/TemplateDialogs.tsx"
   ],
+  "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": [
+    "web/src/app/locations/PlacesView.tsx"
+  ],
   "{n, plural, one {# open task matches now} other {# open tasks match now}}": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -26080,12 +26078,12 @@
     "web/src/app/TabBar.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",

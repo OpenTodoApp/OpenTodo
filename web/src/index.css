@@ -2144,3 +2144,14 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :is(pre, code, kbd, .ui-kbd):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
 /* A run of figures (a time range such as 08:00–10:00, a count) keeps its order inside right-to-left text. */
 span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+
+/* A dark map without a second style (locations-map D6): the canvas is inverted with its
+   hues kept, so land is dark, labels light, water blue and parks green. The pins and the
+   attribution are DOM elements and keep their own colours. */
+@layer components {
+  .ui-map .maplibregl-canvas {
+    @variant dark {
+      filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.92) contrast(0.9);
+    }
+  }
+}
