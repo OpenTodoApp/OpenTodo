@@ -10,7 +10,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { PHASE_OF as WEEKLY_PHASE_OF, PHASE_TITLES as WEEKLY_PHASE_TITLES, STEP_IDS as WEEKLY_IDS, STEP_TITLES as WEEKLY_STEP_TITLES, type PhaseId, type StepId } from '../../lib/review'
-import { Icon } from '../../ui'
+import { Icon, type IconName } from '../../ui'
 
 const WEEKLY_PHASES: readonly PhaseId[] = ['clear', 'current', 'creative']
 
@@ -25,8 +25,10 @@ interface ProgressProps<S extends string, P extends string> {
   phaseTitles?: Readonly<Record<P, string>>
   stepTitles?: Readonly<Record<S, string>>
   label?: string
-  /** The spoken status of a step that is not current (the weekly review's done / n left by default). */
+  /** The spoken status of a step (the weekly review's done / n left by default). */
   status?: (s: S) => string
+  /** The mark of a done step that is not current: a check by default (Close the day draws What moves decided with an arrow). */
+  doneIcon?: (s: S) => IconName
 }
 
 export function ReviewProgress<S extends string = StepId, P extends string = PhaseId>(props: ProgressProps<S, P>) {
@@ -65,7 +67,7 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
                     <div className="flex items-center">
                       <div className="group relative h-8 w-8 shrink-0">
                         <span aria-hidden="true" className={`flex h-full w-full items-center justify-center rounded-full text-meta font-semibold tabular-nums transition duration-(--duration-ui) group-hover:scale-105 motion-reduce:group-hover:scale-100 ${circle}`}>
-                          {done && !current ? <Icon name="check" size="sm" /> : i + 1}
+                          {done && !current ? <Icon name={props.doneIcon?.(s) ?? 'check'} size="sm" /> : i + 1}
                         </span>
                         {!done && !current && steps.left[s] > 0 && (
                           <span aria-hidden="true" className="absolute -inset-e-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning-soft px-1 text-hint font-semibold text-on-warning-soft">{steps.left[s]}</span>

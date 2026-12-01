@@ -7512,7 +7512,6 @@
   "decided, not moved yet": "entschieden, noch nicht verschoben",
   "focus <n-focus>{done} of {total}</n-focus>": "Fokus <n-focus>{done} von {total}</n-focus>",
   "not yet": "noch nicht",
-  "seen": "gesehen",
   "{n, plural, one {Day closed · # task carried over} other {Day closed · # tasks carried over}}": "{n, plural, one {Tag abgeschlossen · # Aufgabe weitergetragen} other {Tag abgeschlossen · # Aufgaben weitergetragen}}",
   "What got done": "Was erledigt ist",
   "Suggested next steps": "Vorgeschlagene nächste Schritte",

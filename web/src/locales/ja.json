@@ -7494,7 +7494,6 @@
   "decided, not moved yet": "判断済み、未移動",
   "focus <n-focus>{done} of {total}</n-focus>": "フォーカス <n-focus>{done} / {total}</n-focus>",
   "not yet": "まだ",
-  "seen": "確認済み",
   "{n, plural, one {Day closed · # task carried over} other {Day closed · # tasks carried over}}": "{n, plural, other {1日を締めました · #件のタスクを繰り越し}}",
   "What got done": "終えたこと",
   "Suggested next steps": "おすすめの次のステップ",

@@ -19,7 +19,8 @@ import {
   CLOSE_STEP_IDS, CLOSE_STEP_TITLES, closeTheDay, daySummary, decisionOf, tomorrowsTasks,
   type CarryDecision, type CarryTask, type CloseStepId, type DaySummary,
 } from '../../lib/closeDay'
-import { dayClosed, TOMORROW_NOTE_MAX } from '../../lib/review'
+import { closedAtNow, dayClosed, TOMORROW_NOTE_MAX } from '../../lib/review'
+import { canUndoBatch, useUndoneBatches } from '../../lib/undoHistory'
 import { canEditTask } from '../../lib/sharing'
 import type { Membership, Project, Task } from '../../lib/types'
 import { completeUndoable } from '../../lib/undoActions'
@@ -86,13 +87,35 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   const [menuOpen, setMenuOpen] = useState(false)
   const [closed, setClosed] = useState<Closed | null>(null)
   const [history, setHistory] = useState<UndoStep[]>([])
+  // The Done step's rows for as long as the wizard lasts (D4): every task shown done here,
+  // so a task unticked keeps its row, also after the step is left and opened again.
+  const [doneShown, setDoneShown] = useState<string[]>([])
   const closing = useRef(false)
   // Opening the screen, every step change and coming back from Done for today put focus on the step's title.
   const title = useRef<HTMLHeadingElement>(null)
   const loaded = !!summary
   useEffect(() => { if (loaded && !closed) title.current?.focus({ preventScroll: false }) }, [step, loaded, closed])
 
-  const unfinished = useMemo(() => summary?.unfinished ?? [], [summary])
+  useEffect(() => {
+    const add = (summary?.completed ?? []).map((x) => x.id).filter((id) => !doneShown.includes(id))
+    if (add.length) setDoneShown((ids) => [...ids, ...add])
+  }, [summary, doneShown])
+  // A task unticked on the Done step is on What moves too, also when Today does not list it
+  // (undated, or due later): it was done today, so tonight decides where it goes (D4).
+  const unfinished = useMemo(() => {
+    const today = summary?.unfinished ?? []
+    if (!input) return today
+    const listed = new Set(today.map((x) => x.task.id))
+    const byId = new Map(input.tasks.map((x) => [x.id, x]))
+    const memberships = input.memberships as Map<string, Membership>
+    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id))
+    return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships) }))]
+  }, [summary, input, doneShown])
+  // Batches this screen wrote that are undone already (from their toast, Ctrl+Z elsewhere): the
+  // wizard's Undo skips them, and one redone comes back in its place (D3).
+  const writeIds = history.flatMap((h) => (h.kind === 'write' ? [h.id] : []))
+  const undone = useUndoneBatches(writeIds)
+  const steps = history.filter((h) => h.kind === 'choice' || !undone.has(h.id))
   const rowAt = unfinished.find((x) => x.task.id === cursor) ?? unfinished[0] ?? null
   const tomorrow = useMemo(() => (input && day ? tomorrowsTasks(decisions, unfinished, day, input.tasks, input.me) : []), [input, day, decisions, unfinished])
   const chosen = first && tomorrow.some((x) => x.id === first) ? first : null
@@ -135,15 +158,18 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     setHistory((h) => [...h, { kind: 'write', id: r.entry!.id }])
   }
   const undo = async () => {
-    const last = history[history.length - 1]
+    const last = steps[steps.length - 1]
     if (!last) return
-    setHistory((h) => h.slice(0, -1))
+    setHistory((h) => h.filter((x) => x !== last))
     if (last.kind === 'choice') {
       setDecisions(last.decisions)
       setFirst(last.first)
-    } else await undoToast(last.id)
+    } else {
+      // Undone elsewhere since the live query last looked: nothing to do but drop it.
+      if (await canUndoBatch(last.id)) await undoToast(last.id)
+    }
     // The button goes with the last step: focus stays on the step, not on the page.
-    if (history.length === 1) title.current?.focus({ preventScroll: true })
+    if (steps.length === 1) title.current?.focus({ preventScroll: true })
   }
 
   const index = CLOSE_STEP_IDS.indexOf(step)
@@ -179,10 +205,13 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     if (review?.closed_at === closed.at) readBack.current = true
     else if (readBack.current) setClosed(null)
   }, [closed, review])
+  // Undo of the close (D6): only while Reopen would be offered, and only when it put the day back;
+  // when it restored nothing (the batch is gone or was changed since), the screen stays and offers Reopen.
   const undoClose = async () => {
     if (!closed?.undoId) return
-    await undoToast(closed.undoId)
-    setClosed(null)
+    if (await canUndoBatch(closed.undoId)) await undoToast(closed.undoId)
+    if (await closedAtNow() === closed.at) setClosed({ ...closed, undoId: null })
+    else setClosed(null)
   }
 
   const onRow = (fn: (x: CarryTask) => void) => () => {
@@ -213,7 +242,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     'close.keep': onRow((x) => choose(x, 'keep', true)),
     'close.done': onRow((x) => choose(x, 'done', true)),
     // Nothing done here yet: the ordinary undo of the device's last change runs instead.
-    'close.undo': () => { if (!history.length) return false; void act(undo()) },
+    'close.undo': () => { if (!steps.length) return false; void act(undo()) },
   }, { view: 'review', paused: !!picking || menuOpen, enabled: !closed })
 
   // The header and Reopen follow the day being closed and the live day: Reopen only while that day lasts.
@@ -223,12 +252,16 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const showReopen = reopenable && !!live && !closed
   const reopen = showReopen && <Button variant="secondary" size="sm" icon="rotate-ccw" onClick={() => reopenDayAction(live.today)} data-reopen-day>{t('Reopen the day')}</Button>
-  const undoButton = history.length > 0 && (
+  const bulk = step === 'moves' && unfinished.some((x) => x.editable)
+  const allButton = <Button variant="ghost" size="sm" onClick={allToTomorrow} aria-keyshortcuts="Shift+T" data-close-all-tomorrow>{t('All to tomorrow')}</Button>
+  const undoButton = steps.length > 0 && (
     <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
       <Button variant="ghost" size="sm" icon="undo-2" className="shrink-0" onClick={() => void act(undo())} aria-keyshortcuts="Control+Z Meta+Z" data-close-undo>{t('Undo')}</Button>
     </Tooltip>
   )
-  const progressStatus = (s: CloseStepId) => (s === step ? t('current step') : !seen.has(s) ? t('not yet') : s === 'moves' ? t('decided, not moved yet') : t('seen'))
+  // Spoken and drawn alike (D1): a step passed is done (a check), except What moves, which is
+  // decided but not yet moved (its own arrow) until the close writes.
+  const progressStatus = (s: CloseStepId) => (s === step ? t('current step') : !seen.has(s) ? t('not yet') : s === 'moves' ? t('decided, not moved yet') : t('done'))
   const doneOf = useMemo(() => Object.fromEntries(CLOSE_STEP_IDS.map((s) => [s, seen.has(s)])) as Record<CloseStepId, boolean>, [seen])
 
   return (
@@ -240,28 +273,25 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
       {!desktop && reopen && <div className="pt-2">{reopen}</div>}
       {closed && live ? (
         <DoneForToday figures={closed.figures} onBack={() => navigate({ view: 'today' })}
-          onUndo={closed.undoId ? () => void act(undoClose()) : undefined}
+          onUndo={closed.undoId && reopenable ? () => void act(undoClose()) : undefined}
           onReopen={!closed.undoId && reopenable ? () => { reopenDayAction(live.today); setClosed(null) } : undefined} />
       ) : !summary || !day || !input ? <Skeleton shape="row" count={4} /> : (
         <div className="pt-4">
           <ReviewProgress<CloseStepId, 'close'> steps={{ done: doneOf, left: NO_LEFT }} step={step} onStep={go} ids={CLOSE_STEP_IDS}
             phases={['close']} phaseOf={PHASE_OF} phaseTitles={{ close: '' }} stepTitles={CLOSE_STEP_TITLES}
-            label={t('Close the day progress')} status={progressStatus} />
+            label={t('Close the day progress')} status={progressStatus} doneIcon={(s) => (s === 'moves' ? 'arrow-right' : 'check')} />
           <StepCard step={step} data-close-step={step} titleRef={title} titleId="close-step-title" icon={STEP_ICONS[step]} title={CLOSE_STEP_TITLES[step]}
             position={t('Step {n} of {total}', { n: index + 1, total: CLOSE_STEP_IDS.length })}
-            badge={undoButton} navInside
+            badge={(undoButton || bulk) && <div className="flex shrink-0 items-center gap-1">{undoButton}{bulk && <span className="max-sm:hidden">{allButton}</span>}</div>} navInside
             onBack={prev ? () => go(prev) : null}
-            secondary={next && <Button variant="ghost" className="max-sm:px-2" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
+            secondary={next && <Button variant="ghost" className="max-sm:hidden" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
             next={next ? { label: t('Next'), onClick: () => go(next) } : { label: t('Close the day'), onClick: () => void act(finish()), finish: true }}>
-            {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} onToggle={(x) => void act(toggleDone(x))} />}
+            {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} ids={doneShown} onToggle={(x) => void act(toggleDone(x))} />}
             {step === 'moves' && (unfinished.length === 0
               ? <Quiet data-close-nothing>{t('Today is done: nothing to carry over.')}</Quiet>
               : <>
-                  {unfinished.some((x) => x.editable) && (
-                    <div className="-mt-1 mb-2 flex justify-end">
-                      <Button variant="ghost" size="sm" onClick={allToTomorrow} aria-keyshortcuts="Shift+T" data-close-all-tomorrow>{t('All to tomorrow')}</Button>
-                    </div>
-                  )}
+                  {/* Below 640 px the card's header has no room beside the title: All to tomorrow leads the list. */}
+                  {bulk && <div className="-mt-1 mb-2 flex justify-end sm:hidden">{allButton}</div>}
                   <MovesList rows={unfinished} day={day} decisions={decisions} projects={projects} cursor={rowAt?.task.id ?? null}
                     onCursor={setCursor} onChoose={(x, k) => choose(x, k)} onMenu={setMenuOpen} />
                 </>)}
@@ -312,20 +342,20 @@ function ProjectName({ task, projects }: { task: Task; projects: ReadonlyMap<str
  * unticked, the task is open again and moves on to What moves; the row stays, so a
  * second tick completes it again. A task the user may not edit keeps a plain tick.
  */
-function DoneStep({ summary, projects, memberships, tasks, onToggle }: {
+function DoneStep({ summary, projects, memberships, tasks, ids, onToggle }: {
   summary: DaySummary
+  /** Every task shown done since the wizard opened, in that order (CloseDay keeps them). */
+  ids: readonly string[]
   projects: ReadonlyMap<string, Project>
   memberships: Map<string, Membership>
   tasks: readonly Task[]
   onToggle: (task: Task) => void
 }) {
   const [all, setAll] = useState(false)
-  // The rows shown since the step opened, so a task ticked open keeps its place.
-  const [kept, setKept] = useState<string[]>([])
   const byId = useMemo(() => new Map(tasks.map((x) => [x.id, x])), [tasks])
-  const ids = useMemo(() => [...kept, ...summary.completed.map((x) => x.id).filter((id) => !kept.includes(id))], [kept, summary.completed])
-  useEffect(() => { if (ids.length !== kept.length) setKept(ids) }, [ids, kept.length])
-  const rows = ids.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at)
+  // The first render, before CloseDay has taken the day's completed tasks in, shows them as they are.
+  const order = ids.length ? ids : summary.completed.map((x) => x.id)
+  const rows = order.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at)
   if (summary.planned === 0 && rows.length === 0) return <Quiet data-close-empty>{t('Nothing was planned for today and nothing was completed.')}</Quiet>
   const shown = all ? rows : rows.slice(0, DONE_FOLD)
   const more = rows.length - shown.length

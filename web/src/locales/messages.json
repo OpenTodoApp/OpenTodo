@@ -15074,6 +15074,7 @@
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Reopened": [
+    "web/src/app/review/CarryOver.tsx",
     "web/src/lib/assistant.ts"
   ],
   "Reopened on the list": [
@@ -23413,6 +23414,7 @@
   ],
   "done": [
     "web/src/app/habits/habitText.ts",
+    "web/src/app/review/CloseDay.tsx",
     "web/src/app/review/ReviewProgress.tsx",
     "web/src/app/routines/words.tsx"
   ],
@@ -24523,9 +24525,6 @@
   ],
   "secure connection failed": [
     "web/src/app/auditFormat.ts"
-  ],
-  "seen": [
-    "web/src/app/review/CloseDay.tsx"
   ],
   "sends a webhook": [
     "web/src/lib/rules/summary.ts"

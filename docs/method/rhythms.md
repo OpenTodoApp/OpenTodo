@@ -60,7 +60,7 @@ A few minutes in the evening: open it from the end of the Today list, the Review
 
 Changed your mind on a step? **Undo** at the top of the step's card (or <kbd>Ctrl</kbd>+<kbd>Z</kbd>) takes back what you did on the screen, newest first: a row's choice, **All to tomorrow**, tomorrow's first thing or an untick.
 
-Nothing changes until you choose **Close the day**, which every step offers: a step you skip keeps its defaults. Then everything happens at once, as one change: the tasks move, tomorrow's first thing is set and the close is recorded, and **Undo** (or <kbd>Ctrl</kbd>+<kbd>Z</kbd> while the message shows) puts it all back in one step, your focus included; your line for tomorrow is kept.
+Nothing changes until you choose **Close the day**, which every step offers (on a phone, the last step): a step you skip keeps its defaults. Then everything happens at once, as one change: the tasks move, tomorrow's first thing is set and the close is recorded, and **Undo** (or <kbd>Ctrl</kbd>+<kbd>Z</kbd> while the message shows) puts it all back in one step, your focus included; your line for tomorrow is kept.
 
 The screen ends on **Done for today**: the time, the day's figures ("5 done, 3 moved to tomorrow, 1 kept"), tomorrow's first thing and your line for tomorrow. No streak, no score. Its **Undo** puts the evening back and returns you to the step you closed from, with your choices as you left them. **Back to Today** (or <kbd>Esc</kbd>) returns to Today, which then ends with **Day closed** and the time; so does the Review entry in the sidebar. You can close again later the same day. Close the day is never due: nothing reminds you of it.
 

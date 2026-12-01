@@ -2,10 +2,10 @@
 
 ### Requirement: Close the day steps
 Close the day SHALL be a guided sequence of three steps: Done, What moves, and Tomorrow's first thing.
-- A progress indicator SHALL fit 375 px. It SHALL be the weekly review's: a numbered circle and the name of each step, the current one filled, one already seen checked, without a phase row.
+- A progress indicator SHALL fit 360 px. It SHALL be the weekly review's: a numbered circle and the name of each step, the current one filled, without a phase row. A step passed SHALL be drawn and spoken alike: done with a check, except What moves, drawn with an arrow and spoken as decided, not moved yet.
 - One step SHALL be shown at a time in the weekly review's step card: the step's icon, its position ("Step 1 of 3"), its title, its content, then Back at the start of the card's footer and Next at its end.
 - `[` and `]` SHALL move between steps, and focus SHALL move to each step's title.
-- "Close the day" SHALL be offered on every step: as a secondary action before Next on the first two steps and as the primary action on the last. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
+- "Close the day" SHALL be offered on every step: as a secondary action before Next on the first two steps and as the primary action on the last. Below 640 px the first two steps SHALL offer Back and Next only, and Enter still closes from the last step; the footer never wraps a label. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
 - Every step SHALL work offline from local rows.
 
 The day being closed SHALL be the user's logical today at the moment the screen opened. It SHALL stay that day until the screen is left, whatever the clock does meanwhile. The figures, the tasks offered, the meaning of "Tomorrow", the carry-over record and the close all refer to it.
@@ -19,8 +19,8 @@ The day being closed SHALL be the user's logical today at the moment the screen 
 - **THEN** the stepper shows three numbered circles named What got done, What moves and Tomorrow's first thing, and the step card reads "Step 1 of 3" above "What got done", with Next in its footer as in the weekly review
 
 #### Scenario: Phone width
-- **WHEN** Close the day is shown on a 375 px wide screen
-- **THEN** the three steps are visible in the progress indicator without horizontal scrolling, each row's decision wraps under its title, and Back, Next and Close the day are reachable at the step's end
+- **WHEN** Close the day is shown on a 360 px wide screen in English, German, French, Russian or Arabic
+- **THEN** nothing scrolls sideways, the three steps are visible in the progress indicator, each row's menu stays on its title's line and its decision takes the line under it with every word whole, and Back and Next are at the step's end on one line each
 
 #### Scenario: Closing across midnight
 - **WHEN** the day start is `00:00`, the user opens Close the day at 23:59 on Wednesday with three tasks unfinished, leaves them on Tomorrow, and closes at 00:02 on Thursday
@@ -36,7 +36,7 @@ The Done step SHALL show, computed on the device from local rows with nothing wr
 - above them, one lead line with planned (the open and completed tasks Today listed on the day being closed) and done (tasks completed on that day, as Statistics counts completed);
 - when a focus was chosen for that day, the focus as "n of m".
 
-Unticking a row SHALL reopen its task as one ordinary write with its Undo toast, through the operation log like any reopen (offline through the outbox, converging per field by last-writer-wins); the task then counts as open, so the figures and What moves follow, and the row SHALL stay on the list until the step is left, so ticking it again completes the task. A task the user may not edit SHALL show its tick without offering the change. Nothing else on the step writes.
+Unticking a row SHALL reopen its task as one ordinary write with its Undo toast, through the operation log like any reopen (offline through the outbox, converging per field by last-writer-wins); the task then counts as open, so the figures follow, and What moves SHALL list it (with "Reopened" as its reason when Today does not list it, as for an undated task) so tonight decides where it goes. The row SHALL stay on the Done step for as long as the screen is open, also after leaving the step and coming back, so ticking it again completes the task. A task the user may not edit SHALL show its tick without offering the change. Nothing else on the step writes.
 
 More than eight completed tasks SHALL show the first eight and "and n more", which shows the rest in place. Deleted tasks and skipped habit occurrences SHALL count nowhere. No time, mood or score SHALL be shown, and every device SHALL show the same figures for the same rows.
 
@@ -100,7 +100,7 @@ A task the user may not edit SHALL show that it keeps its place and offer no cho
 
 #### Scenario: Row menu on a phone
 - **WHEN** the user opens a row's menu on a 390 px wide screen
-- **THEN** Keep in Today and Done already open next to the row's button, each with its icon and key, without a sheet over the page
+- **THEN** Keep in Today and Done already open next to the row's button, each with its icon (the `h` and `d` keys only with a fine pointer), without a sheet over the page
 
 #### Scenario: All to tomorrow
 - **WHEN** the user set Someday and Later on two of five rows and presses `Shift+T`
@@ -113,7 +113,7 @@ After "Close the day" has written the close, the Close the day screen SHALL show
 - one line with the figures of the Done step and the carry-over ("5 done, 3 moved to tomorrow, 1 kept");
 - tomorrow's first thing named when one was chosen, and the line for tomorrow quoted when one was written;
 - a primary "Back to Today" with focus;
-- Undo for the close just made, or "Reopen the day" where there is no such close to undo and Reopen is offered.
+- Undo for the close just made while Reopen would be offered (until the closed day ends), or "Reopen the day" where there is no such close to undo and Reopen is offered. An Undo that restores nothing (its batch is gone from the device) SHALL leave the state shown and offer "Reopen the day" in its place.
 
 When the close is undone (from this Undo, its toast or `Ctrl`/`⌘`+`Z`), the screen SHALL return to the step it was closed from with every decision as it was and focus on the step's title.
 
@@ -139,7 +139,7 @@ It SHALL show no streak, score, comparison or prompt to do more. The state is de
 
 ### Requirement: Undo in Close the day
 Close the day SHALL keep, while the screen is open, a list of what was done on it, newest last: each choice of What moves (a row's decision, a later day, All to tomorrow), each choice of tomorrow's first thing, and each tick on the Done step. Choosing what a row already has SHALL add nothing.
-- Undo SHALL be shown at the end of the step card's header on every step while the list holds something, and SHALL take back the newest item: a choice returns the decisions and the first thing to what they were before it, writing nothing; a tick is undone as its batch is from its toast, through the operation log, with a field changed since skipped and its task named.
+- Undo SHALL be shown at the end of the step card's header on every step while the list holds something, and SHALL take back the newest item: a choice returns the decisions and the first thing to what they were before it, writing nothing; a tick is undone as its batch is from its toast, through the operation log, with a field changed since skipped and its task named. A tick already undone elsewhere (its toast, `Ctrl`/`⌘`+`Z`) SHALL not count, and SHALL count again in its place once redone.
 - `Ctrl`/`⌘`+`Z` outside a text field SHALL do the same while the list holds something, and otherwise be the ordinary Undo of the device's last change.
 - Leaving the screen SHALL drop the list.
 
@@ -156,6 +156,10 @@ Choices stay device interface state: nothing is written or synced by making or u
 #### Scenario: Undo a tick
 - **WHEN** the user unticks a task on What got done and activates Undo in the step card
 - **THEN** the task is completed again and the toast says what was undone
+
+#### Scenario: A tick undone from its toast
+- **WHEN** the user unticks a task on What got done, then activates Undo on the toast
+- **THEN** the task is completed again and the step card shows no Undo for that tick; a redo with `Ctrl`/`⌘`+`Shift`+`Z` unticks it again and brings its Undo back
 
 #### Scenario: Nothing done here
 - **WHEN** the user completed a task on Today, opened Close the day and pressed `Ctrl`/`⌘`+`Z` before choosing anything

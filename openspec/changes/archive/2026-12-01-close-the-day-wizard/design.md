@@ -18,7 +18,7 @@ Observed (`web/src/app/review/CloseDay.tsx`, `CloseProgress.tsx`, `CarryOver.tsx
 
 **D1. The weekly review's stepper.**
 - `ReviewProgress` takes Close the day's three steps in one phase whose name is empty; an empty phase name draws no phase row and leaves the spoken position as "Step 1 of 3".
-- A step already seen shows the check of a done step; its spoken status stays "seen", and What moves says "decided, not moved yet" (a `status` callback on `ReviewProgress`), so "Carry-over is one batch" still holds.
+- A step passed is drawn and spoken alike: done, with a check; What moves is drawn with an arrow and spoken "decided, not moved yet" (`status` and `doneIcon` callbacks on `ReviewProgress`), so "Carry-over is one batch" still holds.
 - `CloseProgress` goes.
 - Alternative considered: keep the dots in the header. Rejected: the owner asked for one family, and the numbered stepper already fits 375 px with three steps.
 
@@ -29,7 +29,7 @@ Observed (`web/src/app/review/CloseDay.tsx`, `CloseProgress.tsx`, `CarryOver.tsx
 
 **D3. One Undo for the wizard.**
 - The screen keeps a stack of what was done in it, newest last: each choice records the decisions and first thing it replaced (device state), and each write on the Done step records its batch id.
-- Undo pops one: a choice puts the decisions and the first thing back; a batch is undone like the toast's Undo (`undoToast`), with its message.
+- Undo pops one: a choice puts the decisions and the first thing back; a batch is undone like the toast's Undo (`undoToast`), with its message. A batch already undone elsewhere (its toast, `Ctrl`/`⌘`+`Z`) is skipped, read live from the device's batch log, and a redo of it brings it back in its place, so the two stacks never disagree.
 - The button sits at the end of the step card's header, on every step, shown only while the stack has something, with the tooltip "Undo · Ctrl+Z". `close.undo` (`Ctrl`/`⌘`+`Z`, view scope, overriding `global.undo`) does the same; with an empty stack it yields, so the device's ordinary Undo runs. Text fields keep their own undo (the shortcut does not fire while typing).
 - No-op choices (the decision a row already has, All to tomorrow with nothing changed) record nothing.
 - Alternatives considered:
@@ -38,14 +38,16 @@ Observed (`web/src/app/review/CloseDay.tsx`, `CloseProgress.tsx`, `CarryOver.tsx
 
 **D4. Ticks on What got done.**
 - Each row's tick is a checkbox named by the task's title. Unticking writes the ordinary reopen (`completeUndoable`, the list's own path) with its toast; ticking again completes it. A task the user may not edit keeps a disabled tick.
-- The rows shown since the step opened stay in place, so an unticked row is still there to tick again; the figures and What moves follow the live rows (the task is open in Today again, so What moves lists it with Tomorrow).
+- The screen keeps every task it showed as done for as long as it is open, so an unticked row is still there after leaving the step and coming back. What moves lists every unticked task that Today does not list (an undated task, one due later) next to Today's, with "Reopened" as its reason, so nothing unticked drops out of the evening.
 - Alternative considered: a "Not done" item in a row menu. Rejected: the tick is already there and already means done.
 
 **D5. A compact row menu.**
-- The row menu is `anchored` (a small panel next to ⋯ below 640 px too, never a sheet) and `w-max`; its two items carry icons (`calendar-check`, Today's icon, and `circle-check-big`), so the item column is no longer an empty gutter. The menu and item primitives are untouched.
+- The row menu is `anchored` (a small panel next to ⋯ below 640 px too, never a sheet) and `w-max`; its two items carry icons (`calendar-check`, Today's icon, and `circle-check-big`), so the item column is no longer an empty gutter. Their `h` and `d` keys show only with a fine pointer. The menu and item primitives are untouched.
+- Below 640 px the ⋯ stays on the title's line and the three-way choice takes the line under it, each option as wide as its word plus a share of the row (`fill`), so the longest word (Russian "Когда-нибудь") stays whole and nothing scrolls sideways at 360 px. From 640 px up the row is one line as before.
+- All to tomorrow sits in the card's header next to Undo from 640 px up, and leads the list below it.
 
 **D6. Undo after closing.**
-- Done for today offers Undo (secondary, next to the primary "Back to Today") for the batch the close just wrote; "Reopen the day" stays where there is no such batch (the header and Today's row).
+- Done for today offers Undo (secondary, next to the primary "Back to Today") for the batch the close just wrote, for as long as Reopen would be offered (until the closed day ends); "Reopen the day" stays where there is no such batch (the header and Today's row). An Undo whose batch is gone or restores nothing leaves Done for today shown and offers Reopen in its place.
 - When the close's stamp leaves the review row after it was read back (Undo here, the toast's Undo, `Ctrl`/`⌘`+`Z`), the screen returns to the step it was closed from, decisions kept, focus on the step's title. A newer close or a reopen on another device does the same.
 
 ## Data model
@@ -65,4 +67,4 @@ No dependency. The review chunk is lazy; `CloseProgress` goes and `ReviewProgres
 
 - [Unticking on the first step writes at once, unlike the rest of the ritual] → it is the same reopen as the task list, with its toast and Undo, and the wizard's Undo reverses it; nothing else on the step writes.
 - [`Ctrl`/`⌘`+`Z` means "undo in the wizard" here] → with nothing done here it falls through to the ordinary Undo, and the wizard's steps are what the person just did.
-- [Phone footer with Back, Close the day and Next] → Close the day tightens its padding below 640 px and Next takes the rest of the row; checked at 360 and 390 px.
+- [Phone footer with Back, Close the day and Next] → below 640 px the first two steps show Back and Next only (Close the day is on the last step, and Enter closes from it); checked at 360 px in English, German, French, Russian and Arabic, with no sideways scroll and no wrapped label.
