@@ -89,7 +89,7 @@ func (l *Limits) field(key string) *int {
 // negative numbers are errors.
 func ParseLimits(raw string) (Limits, error) {
 	var l Limits
-	for _, part := range strings.Split(raw, ",") {
+	for part := range strings.SplitSeq(raw, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
 			continue

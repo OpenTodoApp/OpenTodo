@@ -5,7 +5,7 @@
 // then Back and Skip; More holds Delegate, Labels, Someday, Open and Trash. Both shapes
 // call the same functions as the keys, so a decision is written one way.
 import { useLayoutEffect, useRef } from 'react'
-import { Button, Icon, Menu, MenuItem, MenuSeparator, type IconName } from '../ui'
+import { Button, Icon, Kbd, Menu, MenuItem, MenuSeparator, type IconName } from '../ui'
 import { t } from '../lib/i18n'
 
 export interface Decision {
@@ -55,7 +55,7 @@ function PhoneBar({ decisions, onOpen, noDelegates, pinned }: { decisions: reado
     {/* What is left of the screen under a short card, and the gap a long one keeps above the bar. */}
     {pinned && <div aria-hidden className="min-h-4 flex-1" />}
     <div ref={bar} role="toolbar" aria-label={t('Decisions')} data-triage-bar="phone"
-      className={pinned ? 'sticky bottom-0 z-[5] -mx-4 border-t border-soft bg-canvas px-1 pt-1' : 'mt-4'}>
+      className={pinned ? 'sticky bottom-0 z-5 -mx-4 border-t border-soft bg-canvas px-1 pt-1' : 'mt-4'}>
       <div className="flex">
         {FIRST.map((k) => by.get(k)).filter((d): d is Decision => !!d).map((d) => (
           <button key={d.key} type="button" disabled={d.disabled} onClick={d.run} data-decision={d.key}
@@ -98,10 +98,10 @@ export function TriageBar({ decisions, onOpen, noDelegates, phone, pinned }: {
         {decisions.map((b) => (
           <Button key={b.key} size="sm" variant={b.key === 'today' ? 'primary' : 'secondary'} disabled={b.disabled} onClick={b.run}
             aria-keyshortcuts={b.hint === 'Del' ? 'Delete' : b.hint} data-decision={b.key}>
-            {b.label} <span className="ui-kbd ms-1">{b.hint}</span>
+            {b.label} <Kbd k={b.hint} only className="ms-1" />
           </Button>
         ))}
-        <Button size="sm" variant="ghost" onClick={onOpen} data-decision="open">{t('Open')} <span className="ui-kbd ms-1">Enter</span></Button>
+        <Button size="sm" variant="ghost" onClick={onOpen} data-decision="open">{t('Open')} <Kbd k="Enter" only className="ms-1" /></Button>
       </div>
       {noDelegates && <p className="mt-2 text-meta text-faint">{t('Delegating needs a project you share with someone.')}</p>}
     </>

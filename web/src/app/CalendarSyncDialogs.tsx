@@ -2,7 +2,7 @@
 // calendar-two-way): connect a CalDAV account, choose its calendars, enter a new
 // app password, and the owner's Google and Microsoft clients.
 import { useState } from 'react'
-import { Button, Combobox, Dialog, Field, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch } from '../ui'
+import { Button, Combobox, Dialog, DialogFooter, Field, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch } from '../ui'
 import { useProjectsOfEveryWorkspace } from '../lib/localData'
 import type { CalendarConnection, CalendarConnectionPatch, GoogleClientSetting, MicrosoftClientSetting, SyncCalendar } from '../lib/types'
 import { ago } from '../lib/dates'
@@ -44,10 +44,10 @@ export function CalDAVDialog({ draft, onChange, onSave, ...p }: FormProps & { dr
           <Input aria-label={t('Connection name')} maxLength={100} value={draft.name} onChange={(e) => onChange({ ...draft, name: e.target.value })} />
         </Field>
         {p.error && <Notice tone="danger">{p.error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected}>{t('Find calendars')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -62,10 +62,10 @@ export function PasswordDialog({ connection, onSave, ...p }: FormProps & { conne
           <Input aria-label={t('App password')} required type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} data-autofocus />
         </Field>
         {p.error && <Notice tone="danger">{p.error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected}>{t('Reconnect')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -160,10 +160,10 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
           </div>
         )}
         {p.error && <Notice tone="danger">{p.error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected || !target}>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -187,10 +187,10 @@ export function GoogleClientDialog({ setting, onSave, ...p }: FormProps & { sett
             onChange={(e) => setSecret(e.target.value)} />
         </Field>
         {p.error && <Notice tone="danger">{p.error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected || setting.from_env}>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -235,10 +235,10 @@ export function MicrosoftClientDialog({ setting, onSave, now, ...p }: FormProps 
             onChange={(e) => setSecret(e.target.value)} />
         </Field>
         {p.error && <Notice tone="danger">{p.error}</Notice>}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected || setting.from_env || !tenantOk}>{t('Save')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

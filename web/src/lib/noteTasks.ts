@@ -2,7 +2,7 @@
 // in a project or standalone note reads each line with quick-add syntax (D2), Make
 // subtask keeps the line as the title; the tasks are planned here and written by the
 // editor in one batch with the note (D3). Lazy chunk only (the notes editor).
-import { logicalToday, resolveDateTime, systemDateTime } from './dates'
+import { parseClock, resolveDateTime, systemDateTime } from './dates'
 import { db } from './db'
 import { dayPartsOn } from './dayParts'
 import { energyLevelsOn } from './energy'
@@ -18,10 +18,8 @@ async function parseContext(): Promise<Omit<ParseContext, 'dismissed'> | null> {
   if (!settings.enabled) return null
   const prefs = await db.userPrefs.get('me')
   const langs = preferredLanguages()
-  const now = new Date()
   return {
-    today: logicalToday(),
-    now: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+    ...parseClock(),
     languages: resolveLanguages(settings, langs),
     dayMonthOrder: resolveDayMonthOrder(settings, langs, prefs),
     weekStart: resolveDateTime({ date_format: prefs?.date_format ?? 'system', time_format: prefs?.time_format ?? 'system', week_start: prefs?.week_start ?? 'system' }, systemDateTime()).weekStart,

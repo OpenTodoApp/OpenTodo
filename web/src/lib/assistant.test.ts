@@ -2,10 +2,8 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from './db'
 import { applyOps, createTask, getDeviceId, mutate, resetDeviceId } from './ops'
-import {
-  applyChanges, describe as describeChange, dueWords, refreshReview, reviewChangeSet, sameValue, SSEParser, takeSentences,
-  turnMessages, undoChanges, UNDO_KEEP, usageLine,
-} from './assistant'
+import { applyChanges, describe as describeChange, dueWords, refreshReview, reviewChangeSet, sameValue, SSEParser, takeSentences, turnMessages, undoChanges, usageLine } from './assistant'
+import { UNDO_KEEP } from './undo'
 import { imagesUnsupportedMessage, isImagesUnsupported } from './assistantImages'
 import type { ProposedChange } from './assistantTypes'
 

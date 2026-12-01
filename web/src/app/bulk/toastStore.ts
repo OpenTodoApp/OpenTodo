@@ -42,7 +42,7 @@ export function showActionToast(label: string): void {
   actions.set({ key: ++actionSeq, label })
 }
 
-/** The background action's message now shown, if any. */
+/** The background action's message now shown, if any. @internal */
 export const actionToast = actions.get
 export const useActionToast = actions.use
 export function hideActionToast(key?: number): void {
@@ -70,9 +70,9 @@ export function useToastTimer(key: number | undefined, message: string | undefin
   useEffect(() => { left.current = ttl }, [key, message, ttl])
   useEffect(() => {
     if (key === undefined || held) return
-    const started = Date.now()
+    const started = performance.now()
     const timer = setTimeout(() => hide.current(key), left.current)
-    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (Date.now() - started)) }
+    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (performance.now() - started)) }
   }, [key, message, held])
 }
 

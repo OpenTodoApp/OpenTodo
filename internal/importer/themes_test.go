@@ -30,7 +30,7 @@ func TestThemesRoundTrip(t *testing.T) {
 		t.Fatalf("invalid theme imported: %v", bad)
 	}
 	prefs, _ := h.sync.Get(ctx, h.uid, "user_prefs", "me")
-	if str(prefs, "theme_dark") != "user:th1" {
+	if prefs.String("theme_dark") != "user:th1" {
 		t.Fatalf("prefs = %v", prefs)
 	}
 }

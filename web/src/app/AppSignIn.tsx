@@ -4,9 +4,10 @@
 // app's client id), which shows this; only Confirm asks the server for a code,
 // which the app receives at its own address.
 import { useState } from 'react'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { answerAppSignIn, appDevice, APP_REDIRECT } from '../lib/appSessions'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 
 export interface AppSignInViewProps {
   device: string
@@ -21,29 +22,23 @@ export function AppSignInView({ device, busy, onConfirm, onCancel }: AppSignInVi
   return (
     <Dialog title={title} onClose={onCancel} dismissable={false} size="sm" testId="app-sign-in">
       <p className="text-body text-muted">{t('Only confirm if you started signing in from the app just now.')}</p>
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter className="mt-4">
         <Button variant="ghost" onClick={onCancel} disabled={busy}>{t('Cancel')}</Button>
         <Button variant="primary" onClick={onConfirm} disabled={busy}>{t('Sign in')}</Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }
 
 /** Sends the person's answer and hands the sheet back to the app. */
 export function AppSignIn({ query, onDone }: { query: string; onDone: () => void }) {
-  const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const answer = async (allow: boolean) => {
-    setBusy(true)
-    try {
-      const { redirect } = await answerAppSignIn(query, allow)
-      if (redirect.startsWith(APP_REDIRECT + '?')) window.location.assign(redirect)
-      else onDone()
-    } catch {
-      setBusy(false)
-      setFailed(true)
-    }
-  }
+  const { busy, run } = useAction({ holdOnSuccess: true, describe: () => null, onError: () => setFailed(true) })
+  const answer = (allow: boolean) => run(async () => {
+    const { redirect } = await answerAppSignIn(query, allow)
+    if (redirect.startsWith(APP_REDIRECT + '?')) window.location.assign(redirect)
+    else onDone()
+  })
   if (failed) {
     return (
       <Dialog title={t('This sign-in request can’t be used')} onClose={onDone} size="sm" testId="app-sign-in-failed">

@@ -13,6 +13,7 @@
     "today": null,
     "dayStart": null,
     "rows": [],
-    "more": 0
+    "more": 0,
+    "deadlineDates": false
   }
 }

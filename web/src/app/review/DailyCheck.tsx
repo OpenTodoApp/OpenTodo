@@ -24,19 +24,19 @@ import { canEditTask } from '../../lib/sharing'
 import { qualifies } from '../../lib/triage'
 import type { Membership, Task } from '../../lib/types'
 import { overdueInToday } from '../../lib/views'
-import { Button, Dialog, Icon, MenuGroup, MenuItem, Notice, PageBody, PageHeader, Skeleton } from '../../ui'
+import { Button, Icon, MenuGroup, MenuItem, Notice, PageBody, PageHeader, Skeleton } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { BriefingText, useBriefing } from '../Briefing'
 import { requestFocusPick } from '../focus/focusRequest'
 import { useWithMethod } from '../help/MethodLink'
-import { LabelPicker } from '../LabelPicker'
+import { LabelPickerDialog } from '../LabelPicker'
 import { useMethodInput } from '../method/useMethodInput'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { setPanelTaskId } from '../panel'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
 import { TaskRow } from '../TaskRow'
-import { useListKeys } from '../useListKeys'
+import { useListKeys, useListState } from '../useListKeys'
 import { BentoSlotRows, SlotChooser } from './BentoSlots'
 
 export function DailyCheck() {
@@ -49,10 +49,9 @@ export function DailyCheck() {
   // Today's briefing opens the check (OpenSpec change briefing; weekly-review "Daily check").
   const briefing = useBriefing('today')
   const [message, setMessage] = useState<{ text: string; choose?: Task } | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  const list = useListState()
+  const { selected, setSelected, pickerFor, setPickerFor, openId } = list
   const [chooseFor, setChooseFor] = useState<Task | null>(null)
-  const openId = usePanelTaskId()
   const groups = useMemo(() => {
     if (!input) return null
     const archived = new Set(input.projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id))
@@ -78,8 +77,8 @@ export function DailyCheck() {
   // The time column (rows-v2 D2): one fact of the whole check.
   const timeColumn = hasTimeColumn(rows.map((r) => r.task))
   const slotsOff = listSlotsOff(rows.map((r) => r.task))
-  useListKeys({ rows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor, onIdleEscape: () => setSelected(null) })
-  useEffect(() => { if (selected && !rows.some((r) => r.key === selected)) setSelected(null) }, [rows, selected])
+  useListKeys({ ...list, rows, onIdleEscape: () => setSelected(null) })
+  useEffect(() => { if (selected && !rows.some((r) => r.key === selected)) setSelected(null) }, [rows, selected, setSelected])
   const focusIds = new Set(groups?.focus.map((x) => x.id) ?? [])
   const editable = (task: Task) => !!input && canEditTask(task, input.memberships as Map<string, Membership>)
 
@@ -204,11 +203,7 @@ export function DailyCheck() {
           onEstimate={(minutes) => { const task = chooseFor; setChooseFor(null); act(inTurn((ctx) => estimateAndPlace(ctx, task, minutes))) }}
           onClose={() => setChooseFor(null)} />
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </PageBody>
   )
 }

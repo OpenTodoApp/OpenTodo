@@ -11,7 +11,7 @@ import (
 func recordN(t *testing.T, r *Recorder, db *sql.DB, n int) []int64 {
 	t.Helper()
 	ctx := context.Background()
-	for i := 0; i < n; i++ {
+	for i := range n {
 		r.Record(WithRequest(ctx, "192.0.2.1", "test-agent"), Logout("u"+string(rune('a'+i%26))))
 	}
 	rows, err := db.Query("SELECT id FROM audit_events ORDER BY id")
@@ -225,7 +225,7 @@ func TestPruneKeepsTheChainContiguous(t *testing.T) {
 // are not covered and do not fail verification; the chain starts after them.
 func TestChainStartsAtTheTail(t *testing.T) {
 	r, db := newRecorder(t)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		mustExec(t, db, "INSERT INTO audit_events(ts,name,outcome) VALUES(1, 'logout', 'success')")
 	}
 	// What migration 0060 does on a database with events.

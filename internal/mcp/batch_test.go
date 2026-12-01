@@ -57,7 +57,7 @@ func TestBatchRefusedAfter20250326(t *testing.T) {
 
 func TestBatchResponseBudget(t *testing.T) {
 	f := newFixture(t)
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		f.task("u1", fmt.Sprintf("t%02d", i), strings.Repeat("long title ", 20), nil)
 	}
 	one := `{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"list_tasks","arguments":{}}}`

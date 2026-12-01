@@ -240,8 +240,7 @@ func (s *Server) handlePasskeyLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
 		return
 	case errors.Is(err, auth.ErrInvalidCredentials):
-		var f *auth.LoginFailure
-		if errors.As(err, &f) {
+		if f, ok := errors.AsType[*auth.LoginFailure](err); ok {
 			s.audit.Record(r.Context(), audit.LoginFailed(f.UserID, f.Email, f.Reason))
 		}
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "passkey not recognised")

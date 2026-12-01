@@ -1,55 +1,53 @@
-// knip in production mode over web/ (config: web/knip.json), run by `npm run knip`
-// and `npm run lint`. Unused files, unused or unlisted dependencies, unresolved
-// imports and duplicate exports fail outright. Unused exports (exported, but read only
-// by tests, stories or nothing) are a ratchet: the count may not differ from
-// MAX_UNUSED_EXPORTS; when it falls, lower the number in the same change.
+// knip over web/ (config: web/knip.json), run by `npm run knip` and `npm run lint`,
+// twice: in production mode (what the app, the shared pages and the scripts load) and
+// in default mode (tests and stories too). Any finding fails: an unused file, export,
+// type or dependency, an unlisted dependency or binary, an unresolved import, a
+// duplicate export. An export only tests or stories read carries `/** @internal */`:
+// production mode skips it, default mode still fails it once nothing reads it. An export
+// read where knip cannot see (a script's computed import) carries `@public`.
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
-export const MAX_UNUSED_EXPORTS = 96
-
-// Every finding of a knip JSON report, as `kind: file: name` lines.
+// Every finding of a knip 6 JSON report ({ issues: [{ file, <type>: [...] }] }), as
+// `type: file: name` lines; an unused file is `files: file`.
 export function findings(report) {
   const out = []
-  for (const file of report.files ?? []) out.push(`files: ${file}`)
   for (const issue of report.issues ?? []) {
-    for (const [kind, list] of Object.entries(issue)) {
-      if (kind === 'file' || kind === 'owners' || !list || typeof list !== 'object') continue
-      // enumMembers and classMembers are { parent: [members] }.
-      const items = Array.isArray(list) ? list : Object.values(list).flat()
-      for (const item of items) {
-        const name = Array.isArray(item) ? item.map((i) => i.name).join(' = ') : item.name
-        out.push(`${kind}: ${issue.file}: ${name}`)
+    for (const [type, list] of Object.entries(issue)) {
+      if (type === 'owners' || !Array.isArray(list)) continue
+      for (const item of list) {
+        if (type === 'files') out.push(`files: ${issue.file}`)
+        // duplicates and cycles are lists of symbols.
+        else if (Array.isArray(item)) out.push(`${type}: ${issue.file}: ${item.map((i) => i.name).join(type === 'cycles' ? ' -> ' : ' = ')}`)
+        // enumMembers and namespaceMembers name their parent.
+        else out.push(`${type}: ${issue.file}: ${item.namespace ? `${item.namespace}.` : ''}${item.name}`)
       }
     }
   }
   return out
 }
 
-// The failure lines: every finding but unused exports, and the export count off the ratchet.
-export function problems(lines, max = MAX_UNUSED_EXPORTS) {
-  const exports = lines.filter((l) => l.startsWith('exports: '))
-  const out = lines.filter((l) => !l.startsWith('exports: '))
-  if (exports.length > max) {
-    out.push(...exports, `unused exports: ${exports.length}, more than ${max}; use them, or drop the export keyword or the code`)
-  } else if (exports.length < max) {
-    out.push(`unused exports: ${exports.length}, fewer than ${max}; lower MAX_UNUSED_EXPORTS in web/scripts/knip.mjs to ${exports.length}`)
-  }
-  return out
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  const run = spawnSync('knip', ['--production', '--no-progress', '--reporter', 'json'], { cwd: web, encoding: 'utf8', maxBuffer: 64 << 20 })
+function knip(web, ...args) {
+  const run = spawnSync('knip', ['--no-progress', '--reporter', 'json', ...args], { cwd: web, encoding: 'utf8', maxBuffer: 64 << 20 })
   if (run.error || !run.stdout.trim()) {
     process.stderr.write(run.stderr || String(run.error))
     process.exit(2)
   }
-  const out = problems(findings(JSON.parse(run.stdout)))
+  try {
+    return findings(JSON.parse(run.stdout))
+  } catch (err) {
+    process.stderr.write(`knip: unreadable JSON report (${err.message})\n${run.stdout}\n${run.stderr}`)
+    process.exit(2)
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  const out = [...new Set([...knip(web, '--production'), ...knip(web)])]
   if (out.length) {
     console.error(out.join('\n'))
     process.exit(1)
   }
-  console.log(`knip: no unused files, dependencies or duplicate exports; ${MAX_UNUSED_EXPORTS} unused exports (the ratchet)`)
+  console.log('knip: no unused files, exports, types or dependencies, no duplicate exports')
 }

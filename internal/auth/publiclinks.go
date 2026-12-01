@@ -13,6 +13,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Public links (OpenSpec change `public-links`): reusable, revocable links that
@@ -124,23 +125,16 @@ func (s *Service) CreatePublicLink(ctx context.Context, creator *User, projectID
 
 // ListPublicLinks returns the active links of a project, newest first.
 func (s *Service) ListPublicLinks(ctx context.Context, projectID string) ([]PublicLink, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT p.id, p.project_id, p.rights, p.name, COALESCE(pl.layout, 'list'), p.created_by, u.name, p.created_at, p.expires_at, p.last_used_at
-		FROM public_links p JOIN users u ON u.id = p.created_by LEFT JOIN public_link_layouts pl ON pl.link_id = p.id
-		WHERE p.project_id = ? AND p.revoked_at IS NULL AND (p.expires_at IS NULL OR p.expires_at > ?) ORDER BY p.created_at DESC, p.id DESC`, projectID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []PublicLink{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []PublicLink{}, func(row store.Scanner) (PublicLink, error) {
 		var l PublicLink
-		if err := rows.Scan(&l.ID, &l.ProjectID, &l.Rights, &l.Name, &l.Layout, &l.CreatedBy, &l.CreatedByName, &l.CreatedAt, &l.ExpiresAt, &l.LastUsedAt); err != nil {
-			return nil, err
+		if err := row.Scan(&l.ID, &l.ProjectID, &l.Rights, &l.Name, &l.Layout, &l.CreatedBy, &l.CreatedByName, &l.CreatedAt, &l.ExpiresAt, &l.LastUsedAt); err != nil {
+			return l, err
 		}
 		l.CreatedByName = displayName(l.CreatedByName)
-		out = append(out, l)
-	}
-	return out, rows.Err()
+		return l, nil
+	}, `SELECT p.id, p.project_id, p.rights, p.name, COALESCE(pl.layout, 'list'), p.created_by, u.name, p.created_at, p.expires_at, p.last_used_at
+		FROM public_links p JOIN users u ON u.id = p.created_by LEFT JOIN public_link_layouts pl ON pl.link_id = p.id
+		WHERE p.project_id = ? AND p.revoked_at IS NULL AND (p.expires_at IS NULL OR p.expires_at > ?) ORDER BY p.created_at DESC, p.id DESC`, projectID, s.clock().UnixMilli())
 }
 
 // RevokePublicLink revokes a link of projectID. A link of another project is

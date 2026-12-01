@@ -96,6 +96,36 @@ describe('the Markdown source', () => {
     await unmount()
   })
 
+  it('the slash menu opens above the caret near the bottom of the window, 8 px inside its edges', async () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1024, configurable: true })
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 768, configurable: true })
+    const sizes = (['offsetWidth', 'offsetHeight'] as const).map((k) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)] as const)
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { get() { return (this as HTMLElement).hasAttribute('data-suggest') ? 256 : 0 }, configurable: true })
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get() { return (this as HTMLElement).hasAttribute('data-suggest') ? 200 : 0 }, configurable: true })
+    try {
+      const id = await createTask({ title: 'Trip' })
+      await mutate('task', id, { notes_doc: docOf([p('x')]) })
+      const { container, unmount } = await open(id)
+      const v = await viewOf(container)
+      // The caret on the last line of the window, near its right edge.
+      vi.spyOn(v, 'coordsAtPos').mockReturnValue({ left: 900, right: 900, top: 740, bottom: 760 })
+      await act(async () => { v.focus() })
+      for (const ch of ' /') {
+        const { from, to } = v.state.selection
+        await act(async () => { if (!v.someProp('handleTextInput', (f) => f(v, from, to, ch, () => v.state.tr.insertText(ch, from, to)))) v.dispatch(v.state.tr.insertText(ch, from, to)) })
+      }
+      const list = () => document.querySelector<HTMLElement>('[data-suggest="slash"]')
+      await waitFor(() => list()?.style.opacity === '1', 'the menu placed')
+      expect(list()!.style.top).toBe(`${740 - 4 - 200}px`)
+      expect(list()!.style.left).toBe(`${1024 - 8 - 256}px`)
+      await unmount()
+    } finally {
+      for (const [k, d] of sizes) if (d) Object.defineProperty(HTMLElement.prototype, k, d)
+      delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
+      delete (document.documentElement as unknown as { clientHeight?: number }).clientHeight
+    }
+  })
+
   it('Remote edit while typing: the new last paragraph shows, the caret stays where the user types', async () => {
     const id = await createTask({ title: 'Notes' })
     await mutate('task', id, { notes_doc: docOf([p('first'), p('middle'), p('last')]) })

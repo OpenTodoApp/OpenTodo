@@ -1,15 +1,16 @@
 import { type FormEvent, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, StatusIndicator } from '../ui'
+import { Button, Dialog, StatusIndicator, useCopy } from '../ui'
 import { Field, Input } from '../ui'
 import { Checkbox } from '../ui'
 import { ConfirmDialog } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { MIN_PASSPHRASE_LENGTH } from '../lib/crypto'
+import { formatInstant } from '../lib/dates'
 import {
   changePassphrase, commitEnable, disableEncryption, disableWithoutKey, lock, prepareEnable, purgeHistory,
-  resetPassphrase, useEncryption, type EncryptionSnapshot, type PreparedEnable,
+  resetPassphrase, reuploadKeyRecord, useEncryption, type EncryptionSnapshot, type PreparedEnable,
 } from '../lib/e2ee'
 import { startMigration } from '../lib/e2eeSync'
 import { FileMigrationPaused, runFileMigration, waitForUploads } from '../lib/attachments'
@@ -17,9 +18,9 @@ import { requestSync } from '../lib/sync'
 import { t, msg } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { useAction } from '../lib/useAction'
-import { copyText } from '../lib/clipboard'
 import { encryptionMessage, LostKeysConfirm } from './encryptionShared'
 // Loaded with the Encryption page only (routines-ai-step: Run my routines on this device).
+const OlderVersionsDialog = lazy(() => import('./OlderVersionsDialog').then((m) => ({ default: m.OlderVersionsDialog })))
 const RoutinesDeviceSettings = lazy(() => import('./routines/RoutinesDevice').then((m) => ({ default: m.RoutinesDeviceSettings })))
 
 // Settings → End-to-end encryption (OpenSpec `e2ee`, task 4.1). The pure
@@ -34,13 +35,15 @@ export const ENCRYPTED_FIELDS = msg('task titles, descriptions and calendar extr
 export type Mode =
   | { kind: 'idle' }
   | { kind: 'passphrase' }
-  | { kind: 'recovery'; recoveryKey: string; copied: boolean; acknowledged: boolean }
+  | { kind: 'recovery'; recoveryKey: string; acknowledged: boolean }
   | { kind: 'change' }
   | { kind: 'reset' }
-  | { kind: 'newRecovery'; recoveryKey: string; copied: boolean }
+  | { kind: 'newRecovery'; recoveryKey: string }
   | { kind: 'confirmPurge' }
   | { kind: 'confirmDisable' }
   | { kind: 'confirmLost' }
+  | { kind: 'older' }
+  | { kind: 'confirmReupload' }
 
 export interface EncryptionViewProps {
   state: EncryptionSnapshot
@@ -50,6 +53,8 @@ export interface EncryptionViewProps {
   notice: string | null
   onMode: (m: Mode) => void
   onSubmitPassphrase: (passphrase: string, confirm: string) => void
+  /** The recovery key shown is on the clipboard. */
+  copied?: boolean
   onCopy: () => void
   onDownload: () => void
   onAcknowledge: (v: boolean) => void
@@ -60,6 +65,8 @@ export interface EncryptionViewProps {
   onLock: () => void
   onDisable: () => void
   onLost: () => void
+  /** The server serves an older key record (e2ee-rollback D6): replace it with this device's. */
+  onReuploadRecord?: () => void
   /** "Run my routines on this device" (routines-ai-step D7), shown while encryption is on. */
   routines?: ReactNode
 }
@@ -113,6 +120,25 @@ export function EncryptionView(p: EncryptionViewProps) {
     <SettingsSection {...cardCopy('e2ee')}>
       {p.error && <Notice tone="danger">{p.error}</Notice>}
       {p.notice && <Notice tone="success">{p.notice}</Notice>}
+      {/* Older versions the server sent and this device refused (e2ee-rollback D4, D6). */}
+      {state.olderRecord && state.olderRecordDetail && (
+        <Notice tone="warning" action={p.onReuploadRecord && <Button variant="secondary" size="sm" disabled={p.busy} onClick={() => p.onMode({ kind: 'confirmReupload' })}>{t('Upload this device’s key record')}</Button>}>
+          {t('The server sent an older encryption key record (version {served}, {servedDate}) than this device’s (version {mine}, {mineDate}). This device kept its own.', {
+            served: state.olderRecordDetail.served.version, servedDate: formatInstant(state.olderRecordDetail.served.createdAt, 'date'),
+            mine: state.olderRecordDetail.mine.version, mineDate: formatInstant(state.olderRecordDetail.mine.createdAt, 'date'),
+          })}
+        </Notice>
+      )}
+      {mode.kind === 'confirmReupload' && state.olderRecordDetail && p.onReuploadRecord && (
+        <ConfirmDialog title={t('Upload this device’s key record?')} confirmLabel={t('Upload this device’s key record')} onCancel={idle} onConfirm={p.onReuploadRecord}
+          consequence={t('It replaces the key record on the server with this device’s, as version {next}. Other devices keep working and adopt it. If this device missed a passphrase change made elsewhere, its older passphrase is the one that works again.', { next: state.olderRecordDetail.served.version + 1 })} />
+      )}
+      {!!state.olderVersions && (
+        <Notice tone="warning" action={<Button variant="secondary" size="sm" onClick={() => p.onMode({ kind: 'older' })}>{t('Details')}</Button>}>
+          {t('The server sent older versions of {n, plural, one {# item} other {# items}}. This device kept its own.', { n: state.olderVersions })}
+        </Notice>
+      )}
+      {mode.kind === 'older' && <Suspense fallback={null}><OlderVersionsDialog onClose={idle} /></Suspense>}
       {progress && (
         <Notice>
           {t('{mode, select, encrypt {Encrypting} other {Decrypting}} your {what, select, files {files: {done} of {total} files} other {data: {done} of {total}}}…', { mode: progress.mode, what: progress.files ? 'files' : 'data', done: progress.done, total: progress.total })}
@@ -151,7 +177,7 @@ export function EncryptionView(p: EncryptionViewProps) {
 
       {mode.kind === 'recovery' && (
         <div className="space-y-3 py-3">
-          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={mode.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
+          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={!!p.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
           <Checkbox checked={mode.acknowledged} onChange={(e) => p.onAcknowledge(e.target.checked)}
             label={t('I saved the recovery key. I understand that if I lose both my passphrase and the recovery key, my encrypted content cannot be recovered by anyone, including the server owner.')} />
           <div className="flex justify-end gap-2">
@@ -216,7 +242,7 @@ export function EncryptionView(p: EncryptionViewProps) {
       {mode.kind === 'newRecovery' && (
         <div className="space-y-3 py-3">
           <Notice tone="success">{t('Passphrase reset. Your old recovery key no longer works.')}</Notice>
-          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={mode.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
+          <RecoveryKeyBox recoveryKey={mode.recoveryKey} copied={!!p.copied} onCopy={p.onCopy} onDownload={p.onDownload} />
           <div className="flex justify-end"><Button variant="primary" onClick={idle}>{t('I saved it')}</Button></div>
         </div>
       )}
@@ -251,6 +277,11 @@ export function EncryptionPanel() {
   const [notice, setNotice] = useState<string | null>(null)
   const { busy, error, setError, run } = useAction({ describe: encryptionMessage, onStart: () => setNotice(null) })
   const [prepared, setPrepared] = useState<PreparedEnable | null>(null)
+  // Only whether the copy worked: the key itself stays in `mode` (no copy target).
+  const recoveryCopy = useCopy()
+  // Bumped by every step the user picks (Cancel included): a key derivation that
+  // settles after it is dropped instead of showing its recovery key.
+  const step = useRef(0)
 
   const checkNew = (next: string, confirm: string) => {
     if (next.length < MIN_PASSPHRASE_LENGTH) throw new Error(t('The passphrase needs at least {n} characters.', { n: MIN_PASSPHRASE_LENGTH }))
@@ -260,20 +291,26 @@ export function EncryptionPanel() {
 
   return (
     <EncryptionView
-      state={state} mode={mode} busy={busy} error={error} notice={notice} routines={<Suspense fallback={null}><RoutinesDeviceSettings /></Suspense>}
-      onMode={(m) => { setError(null); setMode(m) }}
+      state={state} mode={mode} busy={busy} error={error} notice={notice} copied={recoveryCopy.copied} routines={<Suspense fallback={null}><RoutinesDeviceSettings /></Suspense>}
+      onMode={(m) => {
+        step.current++
+        // Leaving the recovery step forgets the key material prepared for it.
+        setPrepared(null)
+        recoveryCopy.reset()
+        setError(null)
+        setMode(m)
+      }}
       onSubmitPassphrase={(next, confirm) => void run(async () => {
         checkNew(next, confirm)
+        const mine = ++step.current
         const prep = await prepareEnable(next)
+        if (mine !== step.current) return
         setPrepared(prep)
-        setMode({ kind: 'recovery', recoveryKey: prep.recoveryKey, copied: false, acknowledged: false })
+        recoveryCopy.reset()
+        setMode({ kind: 'recovery', recoveryKey: prep.recoveryKey, acknowledged: false })
       })}
-      onCopy={() => {
-        // "Copied" only once the key is really on the clipboard (issue 525).
-        void copyText(recoveryText).then(() => {
-          if (mode.kind === 'recovery' || mode.kind === 'newRecovery') setMode({ ...mode, copied: true })
-        }, () => undefined)
-      }}
+      // "Copied" only once the key is really on the clipboard (issue 525).
+      onCopy={() => void recoveryCopy.copy(recoveryText)}
       onDownload={() => download(recoveryText)}
       onAcknowledge={(v) => mode.kind === 'recovery' && setMode({ ...mode, acknowledged: v })}
       onEnable={() => void run(async () => {
@@ -306,7 +343,8 @@ export function EncryptionPanel() {
       onReset={(recovery, next, confirm) => void run(async () => {
         checkNew(next, confirm)
         const { recoveryKey } = await resetPassphrase(recovery, next)
-        setMode({ kind: 'newRecovery', recoveryKey, copied: false })
+        recoveryCopy.reset()
+        setMode({ kind: 'newRecovery', recoveryKey })
         requestSync(0)
       })}
       onPurge={() => void run(async () => {
@@ -316,6 +354,10 @@ export function EncryptionPanel() {
       })}
       onLock={() => void run(async () => {
         await lock()
+      })}
+      onReuploadRecord={() => void run(async () => {
+        await reuploadKeyRecord()
+        setMode({ kind: 'idle' })
       })}
       onDisable={() => void run(async () => {
         // Files first, while the key record still exists: each is re-uploaded

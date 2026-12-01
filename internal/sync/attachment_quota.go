@@ -101,7 +101,7 @@ func (r *resolver) releaseHolds() {
 // restoreOverQuota reports whether op restores a removed, uploaded attachment
 // whose size no longer fits its author's quota. One that fits holds its size
 // in the ledger until the batch ends, so an upload starting meanwhile counts it.
-func (r *resolver) restoreOverQuota(op Op, st *attachmentState) (bool, error) {
+func (r *resolver) restoreOverQuota(op Op, st *childState) (bool, error) {
 	if r.attachmentQuota <= 0 || op.Field != "deleted_at" || string(op.Value) != "null" {
 		return false, nil
 	}

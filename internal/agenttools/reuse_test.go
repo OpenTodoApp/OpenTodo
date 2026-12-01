@@ -16,7 +16,7 @@ func TestReusableListTools(t *testing.T) {
 	out := f.mustCall(c, "create_project", map[string]any{"name": "Groceries", "client_request_id": "r-groc"})
 	pid := out["results"].([]map[string]any)[0]["id"].(string)
 	f.mustCall(c, "update_project", map[string]any{"id": pid, "reusable": true, "aisles": true})
-	if !boolean(f.entity("u1", "project", pid), "reusable") || !boolean(f.entity("u1", "project", pid), "aisles") {
+	if !f.entity("u1", "project", pid).Bool("reusable") || !f.entity("u1", "project", pid).Bool("aisles") {
 		t.Fatal("update_project did not set the mode")
 	}
 	if _, err := f.call(c, "update_project", map[string]any{"id": pid, "reusable": "yes"}); !isArgErr(err) {

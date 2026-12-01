@@ -45,7 +45,7 @@ import { useRowSwipe } from './task-list/RowSwipe'
 import { holdForRow } from './task-list/rowHold'
 import { TaskRowDrawContext } from './task-list/rowDraw'
 import { dragFeedback, dropIndent } from './listDrop'
-import { fieldBadges } from '../lib/fields'
+import { badgeText, fieldBadges, type FieldBadge } from '../lib/fields'
 import { useApplicableFields, useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
@@ -176,7 +176,14 @@ function TimeCell({ time, timeTone, slot, part, deadline, deadlineLabel }: { tim
   )
 }
 
-type FieldBadge = ReturnType<typeof fieldBadges>[number]
+/** A field badge (custom-fields "Field badges on a card"): the name muted, the value in the default tone. */
+function FieldBadgeText({ b, rowItem = false }: { b: FieldBadge; rowItem?: boolean }) {
+  return (
+    <ToneText data-field-badge={b.def.id} data-row-item={rowItem ? '' : undefined}>
+      {b.name}{b.value !== null && <>{' '}<span className="text-default">{b.value}</span></>}
+    </ToneText>
+  )
+}
 
 /** The values of the metadata line, computed once by the row. */
 interface MetaValues {
@@ -274,9 +281,9 @@ function CardMeta({ m }: { m: MetaValues }) {
       {m.startText && <ToneText icon={m.someday ? 'archive' : 'calendar-days'} data-start="">{m.startText}</ToneText>}
       <BlockMark m={m} />
       {m.streak && <ToneText icon="flame" data-streak="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>}
-      {m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id}>{b.text}</ToneText>)}
+      {m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} />)}
       {more.length > 0 && (
-        <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>
+        <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>
       )}
       {m.origin}
       {m.project}
@@ -339,8 +346,8 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
     m.sample && <ToneText key="sample" data-sample="">{t('Sample')}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
-    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id}>{b.text}</ToneText>),
-    more.length > 0 && <ToneText key="more" data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>,
+    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} />),
+    more.length > 0 && <ToneText key="more" data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>,
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex min-w-0 flex-col gap-0.5" data-row-meta="detailed">
@@ -386,8 +393,8 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
     m.startText && <ToneText key="start" icon={m.someday ? 'archive' : 'calendar-days'} data-start="" data-row-item="">{m.startText}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} rowItem />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-row-item="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
-    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id} data-row-item="">{b.text}</ToneText>),
-    more.length > 0 && <ToneText key="more" data-field-more="" data-row-item="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>,
+    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} rowItem />),
+    more.length > 0 && <ToneText key="more" data-field-more="" data-row-item="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>,
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
@@ -555,7 +562,7 @@ function SourceLine({ task }: { task: Task }) {
 
 const SOURCE_ICON: Record<SourceKind, IconName> = {
   email: 'mail', web: 'globe', issue: 'git-pull-request', import: 'download', calendar: 'calendar-sync',
-  assistant: 'sparkles', api: 'code', vault: 'file', app: 'plus',
+  assistant: 'sparkles', vault: 'file', app: 'plus',
 }
 
 /**
@@ -918,7 +925,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           className={`${feedback.line} ${dropIndicator === 'before' ? '-top-px' : '-bottom-px'}`} />
       )}
       {dropIndicator && dropNote && (
-        <span data-drop-note className={`pointer-events-none absolute end-2 z-10 rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
+        <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
       {!card && (
         // Every list reserves the same leading slot ("One row anatomy"), so checkboxes line

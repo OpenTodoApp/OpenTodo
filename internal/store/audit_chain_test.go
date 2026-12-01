@@ -17,15 +17,10 @@ func TestMigrationAuditChainStartsAtTheTail(t *testing.T) {
 	}
 	ctx := context.Background()
 	// Simulate a database from before migration 0060.
-	for _, q := range []string{
+	execAll(t, db,
 		"DROP TABLE audit_chain", "ALTER TABLE audit_events DROP COLUMN hash",
 		"INSERT INTO audit_events(ts,name,outcome) VALUES(1,'logout','success'),(2,'logout','success'),(3,'logout','success')",
-		"PRAGMA user_version = 59",
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		"PRAGMA user_version = 59")
 	db.Close()
 	if db, err = Open(dir); err != nil {
 		t.Fatalf("reopen: %v", err)

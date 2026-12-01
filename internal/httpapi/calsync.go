@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"maps"
 	"net/http"
 	"time"
 
@@ -193,9 +194,7 @@ func (s *Server) writeCalendarView(w http.ResponseWriter, r *http.Request, statu
 		return
 	}
 	out := map[string]any{"connection": v}
-	for k, x := range extra {
-		out[k] = x
-	}
+	maps.Copy(out, extra)
 	writeJSON(w, status, out)
 }
 

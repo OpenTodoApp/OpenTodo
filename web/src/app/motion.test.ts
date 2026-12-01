@@ -9,7 +9,8 @@ import { createTask, mutate, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { runBulk } from './bulk/BulkActions'
 import { hideBulkToast } from './bulk/toastStore'
-import { canReflow, canVibrate, REFLOW_CAP, registerList, resetHaptics, success, tick, withListTransition } from './motion'
+import { canReflow, canVibrate, REFLOW_CAP, registerList, success, tick, withListTransition } from './motion'
+import { resetHaptics } from '../lib/haptics'
 import { setDueWithUndo } from './undoable'
 
 type Update = () => Promise<void> | void

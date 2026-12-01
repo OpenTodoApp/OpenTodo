@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -104,6 +105,9 @@ type Row struct {
 	SourceID string
 	Kind     string
 	Title    string
+	// deviceSkip is the reason a device-content import skips the row
+	// (encrypted-reimport D2); empty otherwise.
+	deviceSkip string
 
 	Description     string
 	ProjectName     string
@@ -455,6 +459,13 @@ type Options struct {
 	// project, notes) to a column name, or to null for "not imported"; a role
 	// left out keeps the preview's guess (migration-everywhere D3).
 	Columns map[string]*string `json:"columns,omitempty"`
+	// Content is "device" when the file comes without its content values, which
+	// the importing device writes itself once the job is done (OpenSpec change
+	// encrypted-reimport, design D2); empty: the server imports the content.
+	Content string `json:"content,omitempty"`
+	// ClientToken is a random id the importing device chose and stored with the
+	// job, so it finds its own job again after a reload (encrypted-reimport D5).
+	ClientToken string `json:"clientToken,omitempty"`
 
 	loc *time.Location
 	// Set by the Service for one preview or job, never by the client:
@@ -472,6 +483,8 @@ type Options struct {
 	// ownFiles are the attachment files of an own ZIP export, by attachment id.
 	ownFiles map[string][]byte
 }
+
+var clientToken = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
 // DefaultMaxBytes is the upload limit when the Service was not told another.
 const DefaultMaxBytes = 20 << 20
@@ -516,6 +529,16 @@ func (o *Options) Normalize() error {
 	if err := oneOf(&o.Existing, "existing", "skip", "overwrite"); err != nil {
 		return err
 	}
+	switch o.Content = strings.TrimSpace(o.Content); o.Content {
+	case "", ContentServer:
+		o.Content = ""
+	case ContentDevice:
+	default:
+		return &OptionError{fmt.Sprintf("content: must be %q or %q", ContentServer, ContentDevice)}
+	}
+	if o.ClientToken != "" && !clientToken.MatchString(o.ClientToken) {
+		return &OptionError{"clientToken: 1 to 64 letters, digits, - or _"}
+	}
 	o.TargetProject = strings.TrimSpace(o.TargetProject)
 	o.Workspace = strings.TrimSpace(o.Workspace)
 	for role := range o.Columns {
@@ -546,10 +569,8 @@ func oneOf(v *string, name string, allowed ...string) error {
 		*v = allowed[0]
 		return nil
 	}
-	for _, a := range allowed {
-		if *v == a {
-			return nil
-		}
+	if slices.Contains(allowed, *v) {
+		return nil
 	}
 	return &OptionError{fmt.Sprintf("%s: must be one of %s", name, strings.Join(allowed, ", "))}
 }

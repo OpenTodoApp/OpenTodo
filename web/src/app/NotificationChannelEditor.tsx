@@ -2,7 +2,7 @@
 // the kind as four choices (fixed once saved), the name, the kind's fields with
 // secrets as password inputs that are never prefilled, the events and Include task
 // titles. The server's validation error is shown beside the field it names.
-import { Button, Dialog, Field, Icon, Input, Notice, Switch, type IconName } from '../ui'
+import { Button, Dialog, DialogFooter, ErrorText, Field, Icon, Input, Notice, Switch, type IconName } from '../ui'
 import { t } from '../lib/i18n'
 import { CHANNEL_EVENTS, CHANNEL_KINDS, NTFY_DEFAULT, type ChannelEvent, type ChannelInput, type ChannelKind, type NotificationChannel } from '../lib/notificationChannels'
 
@@ -144,7 +144,7 @@ export function NotificationChannelEditor({ draft: d, busy, connected, encrypted
           <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
             {CHANNEL_EVENTS.map((e) => <div key={e}><Switch checked={d.events.includes(e)} onChange={(on) => toggle(e, on)} label={eventName(e)} /></div>)}
           </div>
-          {at('events') && <p id="channel-events-error" className="text-meta text-danger">{at('events')}</p>}
+          {at('events') && <ErrorText id="channel-events-error" role={undefined}>{at('events')}</ErrorText>}
         </fieldset>
         <div className="space-y-1" data-channel-titles>
           <Switch checked={d.includeTitles && !encrypted} disabled={encrypted} onChange={(includeTitles) => set({ includeTitles })} label={t('Include task titles')} />
@@ -153,10 +153,10 @@ export function NotificationChannelEditor({ draft: d, busy, connected, encrypted
             : t('Off: messages only say what happened, such as “A reminder is due”.')}</p>
         </div>
         {general && <Notice tone="danger">{general}</Notice>}
-        <div className="sticky -bottom-4 -mx-4 flex justify-end gap-2 border-t border-default bg-surface px-4 py-3">
+        <DialogFooter className="sticky -bottom-4 -mx-4 border-t border-default bg-surface px-4 py-3">
           <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" busy={busy} disabled={!connected}>{d.id ? t('Save') : t('Add channel')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

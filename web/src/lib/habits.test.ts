@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from './db'
 import { logicalToday, setDayStart } from './dates'
 import { completeTask, createTask, resetDeviceId } from './ops'
-import { habitRule, habitStats, monthGrid, previousScheduled, recordsByDate, scheduled, type DayState, type HabitOptions, type HabitStats } from './habits'
+import { habitRule, habitStats, monthGrid, recordsByDate, scheduled, type DayState, type HabitOptions, type HabitStats } from './habits'
 import rawVectors from './habits.vectors.json'
 import { ownForExact } from './habitAmounts'
-import { detachedId, occurrenceId } from './ids'
+import { occurrenceId } from './ids'
 import { parseRule, type Rule } from './recurrence'
 import type { HabitTally, Task } from './types'
 
@@ -15,7 +15,6 @@ interface Case {
 }
 interface Vectors {
   cases: Case[]
-  previous: { rule: string; due: string; before: string; records: string[]; want: string | null }[]
   setAmount: { others: number; exact: number; want: number }[]
 }
 
@@ -90,13 +89,6 @@ describe('habit vectors', () => {
     it(`an exact ${c.exact} with ${c.others} from other devices`, () => expect(ownForExact(c.others, c.exact)).toBe(c.want))
   }
 
-  for (const p of vectors.previous) {
-    it(`previousScheduled ${p.rule} before ${p.before}`, () => {
-      const recs = new Map(p.records.map((d) => [d, 'done']))
-      expect(previousScheduled(mustRule(p.rule), p.due, p.before, recs)).toBe(p.want)
-    })
-  }
-
   it('the same rows give the same answer whatever their order', () => {
     const v = vectors.cases.find((c) => c.name.startsWith('every weekday'))!
     const all = rows(v.rule, v.due, v.records)
@@ -150,7 +142,7 @@ describe('records', () => {
       task({ id: occurrenceId(SERIES, '2026-10-12'), series_id: SERIES, due: { date: '2026-10-12' }, completed_at: 1 }),
       task({ id: occurrenceId(SERIES, '2026-10-13'), series_id: SERIES, due: { date: '2026-10-13' }, completed_at: null }),
       task({ id: occurrenceId(SERIES, '2026-10-11'), series_id: SERIES, due: { date: '2026-10-11' }, completed_at: 1, deleted_at: 2 }),
-      task({ id: detachedId(SERIES, '2026-10-10'), series_id: SERIES, due: { date: '2026-10-10' }, completed_at: 1 }),
+      task({ id: 'detached-copy', series_id: SERIES, due: { date: '2026-10-10' }, completed_at: 1 }),
     ]
     expect([...recordsByDate(SERIES, all)]).toEqual([['2026-10-12', 'done'], ['2026-10-13', 'open']])
   })

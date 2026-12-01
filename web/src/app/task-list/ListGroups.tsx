@@ -726,9 +726,12 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
     setGroupCollapsed('today', 'earlier', !collapsed)
     setGroupCollapsed('today', 'earlier:open', collapsed)
   }
+  // Every closed day of Upcoming that holds tasks reads as a summarised bar, however it was closed (#2203):
+  // a date, Today and its parts, or Today grouped by None (`day:all`). Other lists keep the count only.
+  const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
   return (
     // Upcoming's day groups take a dragged task anywhere on them (upcoming-drag), resolved by the drag as `drop:day:<date>`.
-    <section className={`${summary && collapsed ? 'mb-1' : 'mb-4'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={summary && collapsed ? '' : undefined}
+    <section className={`${closedDay ? 'mb-1' : 'mb-4'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
       data-drop-target={todayDropTarget?.(g) ? `today-group:${g.key}` : undefined}
       data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}>
       {g.folded !== undefined ? inTable(fieldColumns, barDrop(editable && g.dropProject ? taskDrop.project(g.dropProject) : undefined, (
@@ -738,7 +741,7 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
       ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
         <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
           hue={projectHue(project)} icon={project?.icon}
-          collapsed={collapsed} onToggle={toggle} detail={summary && collapsed ? <SummaryTitles rows={g.rows} /> : undefined}
+          collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
       ), g.dropPart))}
       {contextualDrag && todayDropTarget?.(g) && (
@@ -793,9 +796,15 @@ export function useCalmUpcoming<R extends Row>(on: boolean, groups: readonly Lis
   return { summarised, cursorRows }
 }
 
-/** A closed day's first titles, faint and cut with an ellipsis. */
+/** A closed Upcoming day's first titles, faint and cut with an ellipsis. */
 function SummaryTitles({ rows }: { rows: Row[] }) {
-  const titles = rows.filter((r) => !isGhost(r.task) && r.depth === 0).map((r) => r.task.title || t('Untitled'))
+  // Three titles, and a fourth root only to know whether to add the ellipsis.
+  const titles: string[] = []
+  for (const r of rows) {
+    if (isGhost(r.task) || r.depth !== 0) continue
+    titles.push(r.task.title || t('Untitled'))
+    if (titles.length > 3) break
+  }
   return <span className="text-faint" data-day-summary>{titles.slice(0, 3).join(', ')}{titles.length > 3 ? '…' : ''}</span>
 }
 

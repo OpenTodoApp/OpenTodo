@@ -31,6 +31,14 @@ describe('web layering', () => {
     expect(await rules('src/app/fake.test.tsx', "import { useLiveQuery } from 'dexie-react-hooks'\nexport const x = useLiveQuery\n")).toEqual([])
   })
 
+  it('imports Floating UI in one file only, behind useAnchored', async () => {
+    const code = "import { computePosition } from '@floating-ui/dom'\nexport const x = computePosition\n"
+    expect(await rules('src/ui/overlay/anchored.ts', code)).toEqual([])
+    for (const file of ['src/ui/overlay/Popover.tsx', 'src/ui/Tooltip.tsx', 'src/app/Fake.tsx', 'src/phone/Fake.tsx', 'src/lib/fake.ts', 'src/app/fake.test.tsx']) {
+      expect(await rules(file, code)).toEqual(['no-restricted-imports'])
+    }
+  })
+
   it('allows the lifecycle calls and tests', async () => {
     expect(await rules('src/app/Fake.tsx', "import { clearLocalData } from '../lib/db'\nexport const x = clearLocalData\n")).toEqual([])
     expect(await rules('src/app/fake.test.tsx', "import { db } from '../lib/db'\nexport const x = db.tasks\n")).toEqual([])

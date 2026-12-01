@@ -52,7 +52,7 @@ On first start, and whenever no server is configured, a shell SHALL show a scree
 - **THEN** the shell forgets the old server's storage, scheduled reminders and widget data, and shows the first-run screen
 
 ### Requirement: Offline start
-Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The first start SHALL need the network and SHALL say so when it is missing.
+Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The Android shell SHALL count a server that does not answer at all while its launch screen shows (a home address seen from another network) as unreachable after a few seconds, and at the latest when the launch screen's cap is reached: it SHALL then open from its copy, with the launch screen staying until the copy's page can be drawn, or show its error screen when it has none, and SHALL NOT leave an empty web view while the system waits for the connection. The first start SHALL need the network and SHALL say so when it is missing.
 
 #### Scenario: Opened in flight mode
 - **WHEN** the user has used the Android app before and opens it with no network
@@ -61,6 +61,14 @@ Once the web app has been loaded once, a shell SHALL open offline and show the a
 #### Scenario: Server on the local network switched off
 - **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again with that server switched off
 - **THEN** the Today list shows the locally stored tasks, and the sync indicator reads offline
+
+#### Scenario: Home address away from home
+- **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again on mobile data, where that address never answers
+- **THEN** within a few seconds the launch screen gives way to the Today list with the locally stored tasks, the sync indicator reads offline, and no empty screen shows in between
+
+#### Scenario: Home address away from home without a copy
+- **WHEN** the Android app has no copy of the web app and its server's address does not answer
+- **THEN** when the launch screen's five seconds are up, the screen says the server can't be reached, with Try again and Change server
 
 #### Scenario: First start offline
 - **WHEN** the app is opened for the first time with no network
@@ -486,7 +494,7 @@ A shell that runs the web app in the background MAY offer the bridge capability 
 - **THEN** the run ends at its limit, as before
 
 ### Requirement: Launch screen until the page shows
-A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server still gets the screens it had. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
+A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server that has answered still gets the screens it had. The Android shell has two exceptions (see "Offline start"): when the server has not answered at all by then, its error screen replaces the launch screen instead of the web view; and when it opens its stored copy because the server does not answer, the launch screen stays until the copy's page can be drawn, at most five seconds from the copy's load. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
 
 #### Scenario: Cold start on Android
 - **WHEN** the user taps the app's icon on an Android phone in dark mode with a server configured
@@ -501,8 +509,12 @@ A shell SHALL open on a launch screen in the web app's default canvas colour, li
 - **THEN** the launch screen goes with that frame, not when the page finishes loading or five seconds have passed
 
 #### Scenario: A slow server
-- **WHEN** the page has not loaded five seconds after the start
+- **WHEN** the server has answered but the page has not loaded five seconds after the start
 - **THEN** the launch screen goes and the web view shows what it has, as it did before
+
+#### Scenario: A server that never answers on Android
+- **WHEN** the Android app opens and its server has not answered at all
+- **THEN** with a stored copy, the launch screen stays until the copy's page can be drawn and Today follows; without one, the error screen replaces the launch screen at the five seconds; the web view never shows empty in between
 
 #### Scenario: The server cannot be reached
 - **WHEN** the load fails and no stored copy can stand in
@@ -780,3 +792,73 @@ On iOS 17 and later, when the web app's publication says it can complete tasks a
 #### Scenario: iOS 16
 - **WHEN** the app runs on iOS 16
 - **THEN** the Today widget's rows have no circle and a tap opens the task, as before
+
+### Requirement: Inbox widget
+The Android app and the iOS app SHALL each offer an **Inbox** home-screen widget beside the Today widget, listing the tasks the app's Inbox lists (open tasks of the current workspace without a project or a schedule whose parents are not placed either, without kept subtasks), in the Inbox's order as its Display options choose it, each subtask after its parent (ordered by urgency, the score leaves out a running timer, which the widget learns of only with the next publication), with each task's title and priority flag; a header with the count and the time of the last update. On Android the list SHALL scroll, up to the 50 the web app publishes, with a button that opens quick add and a last line naming how many more tasks the app has; on iPhone the widget SHALL show the first tasks that fit. A tap on a task SHALL open it in the app, and a tap on the header (on iPhone, anywhere outside a task) SHALL open the Inbox. When the publication says the web app can complete tasks, each row SHALL have a completion circle that completes the task as the Today widget's does: hidden at once, completed by the web app through its own operations in a background run (on iPhone, the next time the app runs: when it is opened or at its background refresh), stored on the device as an operation and synced with the next sync when offline, converging through the op log like any other completion, and shown again if no publication confirms it within 30 minutes (on iPhone, of the run that applied it). Below iOS 17 the rows SHALL have no circle. The widget SHALL read only data the web app published through the bridge with the Today list, stored in the app's private storage (on iOS, the app group the widget shares with the app), SHALL follow the theme in light and dark, and SHALL never make a request of its own. While an encrypted account is locked, the web app SHALL publish the Inbox's count alone, and the widget SHALL show that count without titles or circles. A publication from a web app that publishes no Inbox SHALL leave the widget asking the person to open the app.
+
+#### Scenario: Undated tasks on the home screen
+- **WHEN** the Inbox holds "Ask Sam about the bike" and "Idea for the garden" with its subtask "Sketch it", none with a date or a project
+- **THEN** the Inbox widget lists the three in the Inbox's order, "Sketch it" right after "Idea for the garden", and its header shows 3
+
+#### Scenario: The current workspace's Inbox
+- **WHEN** the person switches from the Personal workspace to Work
+- **THEN** the next publication lists Work's Inbox in the widget, not Personal's, and the header shows Work's count
+
+#### Scenario: The Inbox's order
+- **WHEN** the person orders the Inbox by title, descending, in its Display options
+- **THEN** the next publication lists the widget's tasks in that order, each subtask still after its parent
+
+#### Scenario: Placed tasks stay out
+- **WHEN** a task in the Inbox gets a due date or is moved to a project
+- **THEN** the Inbox widget no longer lists it after the next publication
+
+#### Scenario: Complete from the Inbox widget
+- **WHEN** the user taps the circle of "Ask Sam about the bike" in the Inbox widget
+- **THEN** the row disappears and the count drops at once, and the web app completes the task in a background run, so the laptop shows it completed after the next sync
+
+#### Scenario: Complete offline from the Inbox widget
+- **WHEN** the phone has no network and the user taps a row's circle in the Inbox widget
+- **THEN** the completion is stored on the phone as an operation and reaches the server with the next sync, and the widget does not list the task in the meantime
+
+#### Scenario: Open the Inbox
+- **WHEN** the user taps the Inbox widget's header
+- **THEN** the app opens on the Inbox
+
+#### Scenario: Locked encrypted account
+- **WHEN** the device is locked
+- **THEN** the Inbox widget shows the number of Inbox tasks without titles or circles
+
+#### Scenario: An older server
+- **WHEN** the web app's publication carries no Inbox
+- **THEN** the Inbox widget asks the person to open OpenTodo once
+
+### Requirement: Widget rows like the app's
+The Android app's Today, Upcoming and Inbox widgets and the iOS app's Today and Inbox widgets SHALL draw each task as the app's compact row does: a circle in the colour of the task's priority as the app draws it (P1 to P3 in the app's priority colours, P1 and P2 filled, P4 neutral), the title on one line, and the task's details in a muted line (on iPhone at the end of the row's line): the time where the widget shows it, the task's deadline in the words the app's rows use (a countdown such as "3d", Today or "2d over" from the app's day, or the date when the account shows deadlines as dates), in the overdue colour once the deadline has come, has passed or falls before the task's date and muted otherwise (two tones, simpler than the app's), and the number of its subtasks completed of all. On Android the project and an overdue task's date SHALL stay on that line. The details SHALL be published by the web app with the rows, only while the account is readable, and read from the last publication only, so they follow the app's data offline and converge with it once it syncs; the widget SHALL make no request of its own. The deadline's countdown SHALL follow the app's day at the start of the next day without waiting for a publication. Each row's accessible name SHALL say its priority, whether it is overdue and its deadline in words, not by colour alone, and the circle and the details SHALL keep their contrast in light and dark. Android rows SHALL be at most 40 dp high with a one-line title, the whole row opening the task and the circle completing it. A shell that does not read the details SHALL draw the rows as before, and a publication without them SHALL draw rows without details.
+
+#### Scenario: A task like in the app
+- **WHEN** the Today list holds the P1 task "Send the invoice" with a deadline in 3 days and 1 of its 3 subtasks completed
+- **THEN** the Today widget draws it with a filled circle in the P1 colour, the title, "3d" and "1/3", and a screen reader reads "Send the invoice, Priority 1, Deadline", the date, "3d, 1 of 3 subtasks completed"
+
+#### Scenario: A deadline that has passed
+- **WHEN** a task's deadline was two days ago
+- **THEN** its row shows "2d over" in the overdue colour
+
+#### Scenario: The next day without opening the app
+- **WHEN** the app's day starts and the app has not published since the evening before
+- **THEN** a deadline that read "1d" reads Today
+
+#### Scenario: Deadlines as dates
+- **WHEN** the account shows deadlines as dates
+- **THEN** the rows show the deadline's date in the countdown's place, and the accessible name still says the countdown
+
+#### Scenario: More tasks fit
+- **WHEN** a 4x2 Today widget on Android lists one-line tasks
+- **THEN** each row is at most 40 dp high, so the widget shows more rows than with 48 dp rows
+
+#### Scenario: Locked encrypted account
+- **WHEN** the device is locked
+- **THEN** no deadline or subtask count is published, and the widgets show counts only
+
+#### Scenario: An older web app
+- **WHEN** the publication carries no details
+- **THEN** each row shows its priority circle, title and the details it had before, without a deadline or subtasks

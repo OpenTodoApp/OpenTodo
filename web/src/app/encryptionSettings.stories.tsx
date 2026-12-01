@@ -16,9 +16,13 @@ const meta: Meta = { title: 'Settings/Encryption' }
 export default meta
 export const Off: StoryObj = { render: () => view(off) }
 export const Passphrase: StoryObj = { render: () => view(off, { kind: 'passphrase' }) }
-export const RecoveryKey: StoryObj = { render: () => view(off, { kind: 'recovery', recoveryKey: key, copied: false, acknowledged: false }) }
+export const RecoveryKey: StoryObj = { render: () => view(off, { kind: 'recovery', recoveryKey: key, acknowledged: false }) }
 export const On: StoryObj = { render: () => view(on, { kind: 'idle' }, { notice: 'Encryption is on.' }) }
 export const Locked: StoryObj = { render: () => view({ ...on, unlocked: false }) }
 export const Migrating: StoryObj = { render: () => view({ ...on, migration: { mode: 'encrypt', done: 340, total: 1200 } }) }
 export const WithError: StoryObj = { render: () => view(on, { kind: 'change' }, { error: 'That passphrase is not correct.' }) }
 export const ConfirmDisable: StoryObj = { render: () => view(on, { kind: 'confirmDisable' }) }
+export const OlderVersionsKept: StoryObj = { render: () => view({ ...on, olderVersions: 3 }) }
+const olderRecordDetail = { served: { version: 1, createdAt: Date.UTC(2026, 9, 1) }, mine: { version: 2, createdAt: Date.UTC(2026, 9, 1) } }
+export const OlderKeyRecord: StoryObj = { render: () => view({ ...on, olderRecord: true, olderRecordDetail }, { kind: 'idle' }, { onReuploadRecord: noop }) }
+export const ConfirmUploadKeyRecord: StoryObj = { render: () => view({ ...on, olderRecord: true, olderRecordDetail }, { kind: 'confirmReupload' }, { onReuploadRecord: noop }) }

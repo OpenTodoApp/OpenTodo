@@ -74,7 +74,7 @@ On first start the app asks for your server's address, the one you open in the b
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
 
-Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off or the phone in flight mode. That includes a server at a plain http address on your own network.
+Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 
 To use another server, long-press the app icon and choose **Change server**. This removes the current server's data from the phone (the offline copy, scheduled reminders, widget data and fingerprint unlock); changes not yet synced are lost.
 
@@ -179,19 +179,23 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Five home-screen widgets: **Today**, **Upcoming**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
+Six home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
 
 **Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), **+** for quick add, and the header to open Upcoming.
 
+**Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
+
+In all three, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
+
 **Calendar** shows a month, starting on your first day of the week (**Settings → Language and region → Date and time**), with a dot under each day that has open tasks (a repeating task on its next date) and today ringed. Tap a day to open it in [Day](calendar-views.md), or the month's name to open Month; while the current workspace has [Calendar switched off](workspace-features.md), both open Upcoming instead. The arrows move to the next five months and back; each Calendar widget keeps its own month.
 
-The widgets list the tasks the app's own lists show: open subtasks you [kept](keep-open-subtasks.md) when completing their parent stay out, and so do tasks of archived or trashed projects. They cover every workspace of your account.
+The widgets list the tasks the app's own lists show: open subtasks you [kept](keep-open-subtasks.md) when completing their parent stay out, and so do tasks of archived or trashed projects. They cover every workspace of your account, except Inbox, which follows the workspace you are in.
 
 **Completed** shows how many tasks you completed today and a bar for each of the last 7 days (counted as in [Statistics](statistics.md), which a tap opens), and **Quick add** opens the app's quick add.
 
-The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today and Upcoming widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
+The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming and Inbox widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
 
 ## Quick add in the notifications
 

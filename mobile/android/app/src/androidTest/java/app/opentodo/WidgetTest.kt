@@ -104,7 +104,9 @@ class WidgetTest {
                 fun t(id: Int) = v.findViewById<TextView>(id)?.takeIf { it.visibility == View.VISIBLE }?.text?.toString() ?: ""
                 val heading = v.findViewById<TextView>(R.id.heading)
                 out += if (heading != null) Line(heading.text.toString())
-                else Line(t(R.id.title), t(R.id.date), t(R.id.meta), v.findViewById<View>(R.id.check).visibility == View.VISIBLE)
+                // The muted details after the date, as one line: time, deadline, subtasks, project (widget-rows-like-app D1).
+                else Line(t(R.id.title), t(R.id.date), listOf(R.id.time, R.id.deadline, R.id.deadline_late, R.id.subtasks, R.id.project).map(::t).filter { it.isNotEmpty() }.joinToString(" · "),
+                    v.findViewById<View>(R.id.check).visibility == View.VISIBLE)
             }
         }
         return out

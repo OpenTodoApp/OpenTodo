@@ -668,6 +668,25 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(g.some((x) => x.dropPart)).toBe(false)
   })
 
+  it('Today by project names the tasks without a project "No project", since they are not in the Inbox (issue 2137)', () => {
+    const loose = task({ title: 'From the phone', due: { date: TODAY } })
+    const w1 = task({ title: 'W1', due: { date: TODAY }, project_id: 'work' })
+    const g = listGroups(today([loose, w1], { display: d('today', { groupBy: 'project' }) }))
+    expect(shape(g)).toEqual([['day:inbox', 'No project', ['From the phone']], ['day:work', 'WORK', ['W1']]])
+    const up = listGroups(input({ view: 'upcoming', tasks: [loose, w1], projects, projectMap, upcomingToday: true, todayDisplay: d('today', { groupBy: 'project' }) }))
+    expect(up.find((x) => x.key === 'day:inbox')?.heading).toBe('No project')
+  })
+
+  it('Someday, Anytime and a label head tasks without a project "Inbox" only when all are Inbox tasks (inbox-drop-unplaces D3)', () => {
+    const parked = task({ title: 'Learn Welsh', start: 'someday' })
+    const loose = task({ title: 'Loose' })
+    const dated = task({ title: 'Dated', due: { date: TODAY }, labels: ['l1'] })
+    const head = (over: Partial<GroupInput>) => listGroups(input({ projects, projectMap, ...over })).find((g) => g.key === 'inbox')?.heading
+    expect(head({ view: 'someday', tasks: [parked] })).toBe('No project')
+    expect(head({ view: 'anytime', tasks: [loose] })).toBe('Inbox')
+    expect(head({ view: 'label', tasks: [{ ...loose, labels: ['l1'] }, dated] })).toBe('No project')
+  })
+
   it('Today by priority, label and None: each task once, the part of the day on its row', () => {
     const l1 = { id: 'l1', name: 'Calls', color: '#000', position: 1, created_at: 0, deleted_at: null } as Label
     const l2 = { id: 'l2', name: 'Errands', color: '#000', position: 2, created_at: 0, deleted_at: null } as Label
@@ -681,6 +700,28 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(byLabel[1].rows[0].implied).toEqual({ date: TODAY })
     expect(shape(listGroups(today([a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['day:all', null, ['A', 'B']]])
     expect(shape(listGroups(today([late, a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['A', 'B']]])
+  })
+
+  it('Today by deadline: the day\'s own tasks under their deadline, Earlier and Blocked in place (group-by-deadline)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' }, deadline: '2026-10-13' })
+    const over = task({ title: 'Over', due: { date: TODAY }, deadline: '2026-10-12' })
+    const now = task({ title: 'Now', due: { date: TODAY }, deadline: TODAY })
+    const next = task({ title: 'Next', due: { date: TODAY }, deadline: '2026-10-15', priority: 1 })
+    const next2 = task({ title: 'Next p4', due: { date: TODAY }, deadline: '2026-10-15', evening: true })
+    const free = task({ title: 'Free', due: { date: TODAY } })
+    const stuck = task({ title: 'Stuck', due: { date: TODAY }, deadline: TODAY })
+    const g = listGroups(today([late, over, now, next2, next, free, stuck], { blocked: new Set([stuck.id]), display: d('today', { groupBy: 'deadline', sortBy: 'priority', sortDir: 'desc' }) }))
+    expect(shape(g)).toEqual([
+      ['earlier', 'Earlier', ['Late']],
+      ['day:deadline:overdue', 'Deadline passed', ['Over']],
+      ['day:deadline:today', 'Today', ['Now']],
+      ['day:deadline:tomorrow', 'Tomorrow', ['Next', 'Next p4']],
+      ['day:deadline:none', 'No deadline', ['Free']],
+      ['blocked', 'Blocked', []],
+    ])
+    // Generated headings that take no drops, the date implied, the part of the day on the row.
+    expect(g.slice(1, 5).every((x) => !x.named && !x.dropDay && !x.dropPart && x.daySlot && !x.daySlot.part && x.daySlot.date === undefined)).toBe(true)
+    expect(g[3].rows[1].implied).toEqual({ date: TODAY })
   })
 
   it('Order inside Earlier: by priority, descending, the priority-1 task first', () => {
@@ -735,6 +776,22 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(g.filter((x) => x.key.startsWith('day:')).every((x) => !x.dropDay)).toBe(true)
   })
 
+  it('Start with Today: Today grouped by deadline lists its tasks as one Today group, so no second Tomorrow sits above Upcoming\'s (group-by-deadline D1)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' } })
+    const w = task({ title: 'Due today, deadline tomorrow', due: { date: TODAY }, deadline: '2026-10-15' })
+    const h = task({ title: 'Due today, deadline passed', due: { date: TODAY }, deadline: '2026-10-10' })
+    const z = task({ title: 'Zebra', due: { date: '2026-10-15' } })
+    const g = listGroups(input({
+      view: 'upcoming', tasks: [late, w, h, z], projects, projectMap, upcomingToday: true,
+      display: d('upcoming', { sortBy: 'title' }), todayDisplay: d('today', { groupBy: 'deadline', sortBy: 'title' }),
+    }))
+    expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['Due today, deadline passed', 'Due today, deadline tomorrow']], ['2026-10-15', 'Tomorrow', ['Zebra']]])
+    expect(g.filter((x) => x.heading === 'Tomorrow')).toHaveLength(1)
+    // Today itself keeps the deadline groups.
+    const today = listGroups(input({ view: 'today', tasks: [w, h], projects, projectMap, display: d('today', { groupBy: 'deadline' }) }))
+    expect(today.map((x) => x.heading)).toEqual(['Deadline passed', 'Tomorrow'])
+  })
+
   it('Grouped by priority, renamed levels head their groups in the order 1 to 4 (priority-names)', () => {
     setPriorityNames(['Must', 'Should', '', ''])
     const tasks = [task({ title: 'D', priority: 4 }), task({ title: 'B', priority: 2 }), task({ title: 'C', priority: 3 }), task({ title: 'A', priority: 1 })]
@@ -756,6 +813,18 @@ describe('built-in view options (builtin-view-options)', () => {
     // Ordered by title, descending: top-level tasks only.
     const byTitle = listGroups(input({ view: 'inbox', tasks, tree: buildTaskTree(tasks), display: d('inbox', { sortBy: 'title', sortDir: 'desc' }) }))
     expect(byTitle[0].rows.map((r) => r.task.title)).toEqual(['Parent p2', 'Sub p4', 'Other p4'])
+  })
+
+  it('Inbox by deadline: a subtask stays under its parent, whatever its own deadline', () => {
+    const parent = task({ title: 'Parent', deadline: '2026-10-20' })
+    const sub = task({ title: 'Sub', deadline: TODAY, parent_id: parent.id })
+    const other = task({ title: 'Other' })
+    const tasks = [parent, sub, other]
+    const g = listGroups(input({ view: 'inbox', tasks, tree: buildTaskTree(tasks), display: d('inbox', { groupBy: 'deadline' }) }))
+    expect(g.map((x) => [x.key, x.rows.map((r) => [r.task.title, r.depth])])).toEqual([
+      ['deadline:2026-10-20', [['Parent', 0], ['Sub', 1]]],
+      ['deadline:none', [['Other', 0]]],
+    ])
   })
 
   describe('Nest subtasks (D5)', () => {

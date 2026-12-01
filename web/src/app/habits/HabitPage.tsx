@@ -15,11 +15,10 @@ import { useLiveTasks } from '../../lib/liveTasks'
 import { useProjects } from '../../lib/localData'
 import type { Task } from '../../lib/types'
 import { trashUndoable } from '../../lib/undoActions'
-import { Button, Icon, PageBody, PageHeader, Skeleton } from '../../ui'
+import { Button, Icon, PageBody, PageHeader, Skeleton, ActionMenu, type ActionItem } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { HabitHistory } from '../HabitHistory'
-import { ActionMenu, type ActionItem } from '../menus/ActionMenu'
 import { navigate } from '../router'
 import { useToday } from '../useViews'
 import { openHabitForm } from './habitFormStore'
@@ -39,7 +38,6 @@ import { DayNoteHost } from './DayNoteDialog'
 import { openDayNote } from './dayNoteStore'
 import { AmountHost } from './AmountDialog'
 import { useHabitOptions } from './useHabitOptions'
-
 
 
 type Undoable = Promise<{ entry: { id: string } | null; label: string } | null>
@@ -179,5 +177,3 @@ export function HabitPage({ id }: { id: string }) {
     </PageBody>
   )
 }
-
-export default HabitPage

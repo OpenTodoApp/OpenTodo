@@ -6,7 +6,6 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/flow"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
-	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // checkSector normalises the time sector of a task body (OpenSpec change
@@ -62,16 +61,4 @@ func taskBodyOK(w http.ResponseWriter, body map[string]json.RawMessage) bool {
 		}
 	}
 	return true
-}
-
-// presentSector gives a task representation its sector, null when none
-// (time-sectors D9, as the agent tools show it).
-func presentSector(e opsync.Entity) {
-	if e == nil {
-		return
-	}
-	var v string
-	if raw, ok := e["sector"]; !ok || json.Unmarshal(raw, &v) != nil || v == "" {
-		e["sector"] = json.RawMessage("null")
-	}
 }

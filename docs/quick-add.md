@@ -29,7 +29,7 @@ As you type, each thing OpenTodo recognises shows up as a chip under the input a
 | Never parse some text | Put it in double quotes: `Watch "Next Friday" tomorrow` → title *Watch Next Friday*, due tomorrow. The quotes are removed from the title. |
 | Turn parsing off on this device | Settings → Capture → Quick add → **Parse natural language**. Quick add then saves the line exactly as typed. |
 
-A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace only highlights a chip when that chip's text ends the line; otherwise Backspace deletes text as usual.
+A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace highlights a chip only when its text ends the line after a phrase, or after a space following a token or a link; otherwise it deletes a character.
 
 ## Long titles and notes
 
@@ -54,7 +54,7 @@ On a phone, the add sheet shows plain chips for what it understood, then a row o
 | `spent/estimate` | Time already spent and an estimate (see [Time spent](#time-spent)). | `30m/2h`, `1h/1h30`, `45min/2h` |
 | a link | An `http` or `https` address becomes a [link attachment](attachments.md#add-a-file-or-a-link) of the task and leaves the title; its chip shows the site. A full stop or comma right after it goes too. Up to five per line; a line that is only a link keeps it as the title. The same works while you edit a title, for a link you type in that edit. | `Review the mockup https://example.com/mockup tomorrow` → *Review the mockup*, due tomorrow, with the link attached |
 
-The same works when you edit a title in the task panel: type ` tomorrow p1` after the title and press <kbd>Enter</kbd>, and the date and priority are set with the title left as it was; only what you typed in this edit is read, and **Undo** takes it back.
+The same works when you edit a title in the task panel: type ` tomorrow p1` after the title and press <kbd>Enter</kbd>, and the date and priority are set with the title left as it was; only what you typed in this edit is read, and **Undo** takes it back. A time typed alone (` at 9`) on a task due after today keeps its date and time zone and sets only its time; on a task due today, overdue or without a date it means today, or tomorrow once that time has passed. A day word, a date, ` in 2 hours` or a repeat rule moves the date.
 
 Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it.
 
@@ -79,7 +79,7 @@ Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when
 | `3 Feb`, `Feb 3`, `3rd of February`, `December 25th 2027` | that date; without a year, the next time it comes round (today counts) |
 | `May`, `December` (full name alone) | the 1st of that month, but only when the line has no other date: a later date wins (`Collect the invoices from September and send them next Monday at 10am` is due next Monday at 10:00, and *September* stays in the title). Right after `from`, `since`, `of` or `for` (`seit`, `von`, `ab`, `für`; `depuis`, `de`, `du`; `da`, `di`, `del`; `desde`, `de`, `del`; `desde`, `de`, `do`) a month name alone is always text. Abbreviations (`mar`, `jan`) need a day number next to them. |
 | `12/11`, `12-11`, `12/11/2027`, `2026-11-03` | numeric dates; see day/month order below |
-| `at 3pm`, `3:30 pm`, `16:30`, `at 9`, `noon`, `midnight` | that time today, unless a date is also given. A time on its own always means today, even if it has passed. Without `am`/`pm`, hours are 24-hour (`at 3` is 03:00). |
+| `at 3pm`, `3:30 pm`, `16:30`, `at 9`, `noon`, `midnight` | that time today, or tomorrow if it has already passed (your [day start](dates-and-times.md#when-a-day-ends) counts); a date such as `today`, or a deadline of today (`by today`), keeps that day. Without `am`/`pm`, hours are 24-hour (`at 3` is 03:00). |
 | `in 3 hours` | that clock time, rolling to tomorrow past midnight |
 
 Words like `on` and `due` in front of a date are removed with it (`Pay bill on Friday` → *Pay bill*); `by` in front of a date sets the deadline instead (see **Deadlines** below). `last Friday` always means the last Friday of the month, never the one that has passed: in `Review notes from last Friday`, dismiss the chip (or quote the words) to keep them in the title. Bare numbers are never times (`Buy 3 apples` stays as typed): write `at 3`, `3pm` or `15:00`.

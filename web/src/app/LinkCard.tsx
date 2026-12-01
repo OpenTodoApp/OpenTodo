@@ -4,6 +4,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark } from './InstanceBrand'
+import { Button, ErrorText, LinkButton } from '../ui'
 
 /** A link screen's state: its preview once the server accepted the token. */
 export type LinkState<P> =
@@ -66,28 +67,28 @@ export function LinkStateCard({ state, checking, offline, invalidTitle, invalid,
       return (
         <Card title={t('You seem to be offline')}>
           <p className="text-body text-muted">{offline}</p>
-          <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onRetry}>{t('Retry now')}</button>
+          <Button variant="primary" onClick={onRetry}>{t('Retry now')}</Button>
         </Card>
       )
     case 'invalid':
       return (
         <Card title={invalidTitle}>
           <p className="text-body text-muted">{invalid}</p>
-          <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{back}</a>
+          <LinkButton href="/">{back}</LinkButton>
         </Card>
       )
     case 'rate-limited':
       return (
         <Card title={t('Too many attempts')}>
           <p className="text-body text-muted">{t('Wait a minute, then try again.')}</p>
-          <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onRetry}>{t('Retry')}</button>
+          <Button variant="primary" onClick={onRetry}>{t('Retry')}</Button>
         </Card>
       )
     case 'error':
       return (
         <Card title={t('Something went wrong')}>
-          <p className="text-body text-danger">{state.message}</p>
-          <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onRetry}>{t('Retry')}</button>
+          <ErrorText size="body" role={undefined}>{state.message}</ErrorText>
+          <Button variant="primary" onClick={onRetry}>{t('Retry')}</Button>
         </Card>
       )
   }

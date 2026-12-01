@@ -29,6 +29,6 @@ One page per tool, each row with its state (**Webhooks · 2**). Some need the se
 
 ## Data
 
-**Download export (JSON)** saves everything you can see in one file, the Trash included, as a personal copy or to move to another server; and **Download export with files (ZIP)** adds your attached files. **Import data** brings in tasks from a file. See [Import and export](import-export.md). **Attachments** shows how much of your total your files use and how large one file may be (see [Attachments](attachments.md)). The sync status of this device is shown too.
+**Download export (JSON)** saves everything you can see in one file, the Trash included; **Download export with files (ZIP)** adds your attached files. **Readable copy** saves tasks and notes as CSV, and with encryption on a decrypted JSON export. **Import data** brings in tasks from a file. See [Import and export](import-export.md). **Attachments** shows how much of your total your files use (see [Attachments](attachments.md)), next to this device's sync status.
 
 **Projects**: archive projects automatically after 30 days without open tasks. **Show archived projects** opens the Projects page at its archived projects, where **Restore** brings one back. See [Archived projects](archived-projects.md#bring-back-an-archived-project).

@@ -290,7 +290,7 @@ func TestWorkspaceInviteLinks(t *testing.T) {
 	}
 	resp, out = se.alice.do("DELETE", "/api/v1/workspaces/"+ws+"/invites/"+pending[0].(map[string]any)["id"].(string), nil)
 	se.alice.mustStatus(resp, http.StatusNoContent, out)
-	for i := 0; i < 17; i++ {
+	for range 17 {
 		workspaceLink(se.alice, ws, map[string]any{"role": "member"})
 	}
 	resp, out = se.alice.do("POST", "/api/v1/workspaces/"+ws+"/invites", map[string]any{"role": "member"})

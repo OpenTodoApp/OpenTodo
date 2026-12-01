@@ -2,9 +2,7 @@ package store
 
 import (
 	"context"
-	"io/fs"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -15,23 +13,14 @@ import (
 // an unknown task, and the names become per account.
 func TestMigrationCaldavResourcesPerAccount(t *testing.T) {
 	ctx := context.Background()
-	var version int
-	entries, _ := fs.ReadDir(migrations, "migrations")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_caldav_resources_per_account.sql") {
-			version, _ = strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-		}
-	}
-	if version == 0 {
-		t.Fatal("no *_caldav_resources_per_account.sql migration embedded")
-	}
+	_, version := migrationFile(t, "_caldav_resources_per_account.sql")
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{
-		"PRAGMA user_version = " + strconv.Itoa(version-1),
+	execAll(t, db,
+		"PRAGMA user_version = "+strconv.Itoa(version-1),
 		"DROP TABLE caldav_resources",
 		"CREATE TABLE caldav_resources (task_id TEXT PRIMARY KEY, name TEXT NOT NULL, uid TEXT NOT NULL)",
 		`INSERT INTO users(id,email,name,password_hash,created_at) VALUES('u1','u1@example.com','u1','h',1),('u2','u2@example.com','u2','h',1),('u3','u3@example.com','u3','h',1)`,
@@ -41,12 +30,7 @@ func TestMigrationCaldavResourcesPerAccount(t *testing.T) {
 			('user:u1','task','mine','title','"x"',1,'A'),
 			('project:p','task','ours','title','"y"',1,'A'),
 			('project:p','task','ours','project_id','"p"',1,'A')`,
-		`INSERT INTO caldav_resources(task_id,name,uid) VALUES('mine','a.ics','A'),('ours','b.ics','B'),('gone','c.ics','C')`,
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		`INSERT INTO caldav_resources(task_id,name,uid) VALUES('mine','a.ics','A'),('ours','b.ics','B'),('gone','c.ics','C')`)
 	db.Close()
 	db, err = Open(dir)
 	if err != nil {

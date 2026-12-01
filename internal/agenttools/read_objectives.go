@@ -58,7 +58,7 @@ func (r *Registry) objectivesOut(ctx context.Context, userID string, periods ...
 	}
 	out := []objectiveOut{}
 	for _, e := range rows {
-		period := rawStr(e, "period")
+		period := e.String("period")
 		if !want[period] {
 			continue
 		}
@@ -78,13 +78,13 @@ func (r *Registry) objectivesOut(ctx context.Context, userID string, periods ...
 }
 
 func objectiveRow(e opsync.Entity, period string) objectiveOut {
-	o := objectiveOut{ID: rawStr(e, "id"), Period: period, Position: num(e, "position")}
+	o := objectiveOut{ID: e.String("id"), Period: period, Position: e.Number("position")}
 	if title := rawStr(e, "title"); e2ee.IsCiphertext(title) {
 		o.Encrypted = true
 	} else {
 		o.Untrusted.Title = &title
 	}
-	if at := num(e, "done_at"); at != 0 {
+	if at := e.Number("done_at"); at != 0 {
 		o.Done = true
 		o.DoneAt = isoTime(at)
 	}

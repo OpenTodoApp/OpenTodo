@@ -2,10 +2,11 @@
 // listed with the sessions in Settings → Account next to the signed-in
 // OpenTodo apps (OpenSpec change connected-apps-list). Disconnect ends the
 // app's access: its refresh token and access token stop working.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog, Icon, ListRow, Menu, MenuItem } from '../ui'
 import { disconnectApp, listConnectedApps, type ConnectedApp } from '../lib/connectedApps'
 import { t } from '../lib/i18n'
+import { useLoaded } from '../lib/useLoaded'
 import { useWorkspaceChoices } from './WorkspaceChoice'
 import { tokenMeta, workspaceNames } from './TokensSection'
 
@@ -23,14 +24,10 @@ export function ConnectedApps({ load = listConnectedApps, disconnect = disconnec
   disconnect?: (id: string) => Promise<void>
   now?: number
 }) {
-  const [apps, setApps] = useState<ConnectedApp[]>([])
+  const { data: apps, setData: setApps } = useLoaded(() => load(), [load], { initial: [] })
   const [confirming, setConfirming] = useState<ConnectedApp | null>(null)
   const workspaces = useWorkspaceChoices()
-  useEffect(() => {
-    let live = true
-    load().then((list) => { if (live) setApps(list) }, () => undefined)
-    return () => { live = false }
-  }, [load])
+
   if (apps.length === 0) return null
   return (
     <div className="-mx-3" data-testid="connected-apps">

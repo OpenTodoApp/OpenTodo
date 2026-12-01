@@ -74,14 +74,14 @@ function CalendarScreen({ d }: { d: PreviewData }) {
       <span className="bg-surface px-1 text-hint text-faint" style={{ gridRow: 2 }}>{t('All day')}</span>
       {DAYS.map((i) => <span key={i} className="bg-surface" style={{ gridRow: 2, gridColumn: i + 2 }} />)}
       {d.allDay.map((a) => (
-        <span key={a.title} data-hue={a.hue} className="ui-block ui-block--row z-[1] m-0.5 truncate px-1.5 py-0.5" style={{ gridRow: 2, gridColumn: `${a.day + 2} / span ${a.span}` }}>{a.title}</span>
+        <span key={a.title} data-hue={a.hue} className="ui-block ui-block--row z-1 m-0.5 truncate px-1.5 py-0.5" style={{ gridRow: 2, gridColumn: `${a.day + 2} / span ${a.span}` }}>{a.title}</span>
       ))}
       {HOURS.map((h) => (
         <span key={h} className="bg-surface px-1 text-end text-hint text-faint" style={{ gridRow: row(h) }}>{h}</span>
       ))}
       {HOURS.flatMap((h) => DAYS.map((i) => <span key={`${h}-${i}`} className={i === 2 ? 'bg-raised' : 'bg-surface'} style={{ gridRow: row(h), gridColumn: i + 2 }} />))}
       {d.blocks.map((b) => (
-        <span key={b.title} data-hue={b.hue} className={`ui-block z-[1] m-0.5 overflow-hidden px-1.5 py-1 ${b.past ? 'ui-block--past' : ''}`}
+        <span key={b.title} data-hue={b.hue} className={`ui-block z-1 m-0.5 overflow-hidden px-1.5 py-1 ${b.past ? 'ui-block--past' : ''}`}
           style={{ gridColumn: b.day + 2, gridRow: `${row(b.from)} / ${row(b.to)}` }}>{b.title}</span>
       ))}
     </div>
@@ -112,7 +112,7 @@ function TaskScreen({ d }: { d: PreviewData }) {
         <p className="text-body text-default">{comment}</p>
         <p className="text-meta"><span className="rounded-chip bg-highlight px-1 text-on-highlight">{t('warm white')}</span> <a className="text-accent underline">{t('Paint chart')}</a></p>
       </div>
-      <div className="flex gap-2"><Button variant="primary">{t('Save')}</Button><Button variant="secondary">{t('Cancel')}</Button><Button variant="ghost" className="text-danger">{t('Delete')}</Button></div>
+      <div className="flex gap-2"><Button variant="primary">{t('Save')}</Button><Button variant="secondary">{t('Cancel')}</Button><Button variant="danger">{t('Delete')}</Button></div>
     </div>
   )
 }

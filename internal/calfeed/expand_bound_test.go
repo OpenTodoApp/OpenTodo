@@ -15,7 +15,7 @@ func manyDaily(t *testing.T, n int, dtstart string) []Event {
 	t.Helper()
 	var b strings.Builder
 	b.WriteString("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")
-	for i := 0; i < n; i++ {
+	for i := range n {
 		fmt.Fprintf(&b, "BEGIN:VEVENT\r\nUID:e%d\r\nSUMMARY:Daily %d\r\nDTSTART:%s\r\nDTEND:%s\r\nRRULE:FREQ=DAILY\r\nEND:VEVENT\r\n", i, i, dtstart, strings.Replace(dtstart, "T09", "T10", 1))
 	}
 	b.WriteString("END:VCALENDAR\r\n")

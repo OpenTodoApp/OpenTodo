@@ -1,0 +1,1 @@
+- **Projects and favourites are reachable on short screens again.** With several destinations shown in the sidebar, the destinations at the top took all of its height on a laptop or a short window, so Favourites, Projects, Labels and Views could not be scrolled to. Now everything between the workspace row and your account scrolls as one.

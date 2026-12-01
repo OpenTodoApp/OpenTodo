@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 // The sidebar footer is one row (OpenSpec change quiet-sidebar, design D5, app-shell
 // "Compact sidebar on a desktop"): the account menu (Settings, Help, Keyboard
-// shortcuts, Sign out), the assistant, notifications, the sync dot and collapse.
+// shortcuts, Sign out), the assistant, notifications and collapse. A healthy sync shows
+// nothing; one that needs attention takes the brand line's place (sync-indicator-attention).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { applyOps, createTask, resetDeviceId } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
 import { startTracking } from '../lib/timeEntries'
+import { breakSession, startSession } from '../lib/focus/session'
+import { FOCUS_DEFAULTS } from '../lib/focus/prefs'
 import type { User } from '../lib/types'
 import { click, key, render, spokenText, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
@@ -45,9 +48,10 @@ describe('one footer row', () => {
     const names = [...row.querySelectorAll('button')].slice(1).map((b) => b.getAttribute('aria-label') ?? '')
     expect(names[0]).toBe('Assistant')
     expect(names[1]).toBe('Notifications')
-    expect(names[2]).toMatch(/^(Synced|Offline|Syncing)/)
-    // The toggle is in the page header now (precision-shell D2).
-    expect(names).toHaveLength(3)
+    // A healthy sync shows nothing (sync-indicator-attention); the toggle is in the page header now (precision-shell D2).
+    expect(names).toHaveLength(2)
+    expect(row.querySelector('[data-sync-status]')).toBeNull()
+    expect(r.container.querySelector('[data-brand-line]')).not.toBeNull()
     await click(account(row))
     await waitFor(() => items().length > 0)
     expect(items().map((b) => b.getAttribute('data-menu-label'))).toEqual(['Settings', 'Help', "Something isn't working", 'Keyboard shortcuts', 'Sign out'])
@@ -85,7 +89,7 @@ describe('one footer row', () => {
     await r.unmount()
   })
 
-  it('the icon rail stacks the avatar, the bell, the sync dot, Search and collapse; the name is the tooltip', async () => {
+  it('the icon rail stacks the avatar, the bell, Search and collapse; the name is the tooltip', async () => {
     const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} onToggleCollapse={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons] [data-palette-button]'), 'the rail footer')
     const row = r.container.querySelector('[data-footer-icons]')!
@@ -190,6 +194,25 @@ describe('the running pill', () => {
     await waitFor(() => items().length > 0)
     expect(items().map((b) => b.getAttribute('data-menu-label'))).toEqual(['Open the tracked task', 'Stop'])
     await r.unmount()
+  })
+
+  it('A Focus break takes the name\'s place in the same row, and not on the Focus screen (focus-break-visible)', async () => {
+    await setCurrentUserId('u1')
+    const id = await createTask({ title: 'Write the report' })
+    await startSession(id, FOCUS_DEFAULTS, Date.now() - 10 * 60000)
+    await breakSession(FOCUS_DEFAULTS, Date.now() - 30_000)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
+    await waitFor(() => !!r.container.querySelector('[data-break-pill]'), 'the break pill')
+    expect(rows(r.container)).toHaveLength(1)
+    expect(r.container.querySelector('[data-footer-icons]')!.contains(r.container.querySelector('[data-break-pill]'))).toBe(true)
+    // The name gives way; the menu keeps the person's name.
+    expect(account(r.container).querySelector('.truncate')).toBeNull()
+    expect(account(r.container).getAttribute('aria-label')).toBe('Ada')
+    await r.unmount()
+    const f = await render(<SidebarFooter route={{ view: 'focus' }} user={user} collapsed={false} />)
+    await waitFor(() => !!account(f.container)?.querySelector('.truncate'), 'the name on Focus')
+    expect(f.container.querySelector('[data-break-pill]')).toBeNull()
+    await f.unmount()
   })
 
   it('Stopped on another device: the pill leaves on sync without a reload and the name returns', async () => {

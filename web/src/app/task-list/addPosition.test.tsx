@@ -151,6 +151,29 @@ describe('entry points follow the preference (2.2)', () => {
 })
 
 describe('the quick add stays reachable (3.1)', () => {
+  it('remeasures the sticky header when navigating between Today and a project', async () => {
+    const project = await createProject({ name: 'Work' })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.pageHead === 'day' ? 100 : 47
+    })
+    function Screen({ inProject }: { inProject: boolean }) {
+      return <>
+        <style>{'[data-page-header] { position: sticky; top: 20px; margin-bottom: 8px; }'}</style>
+        <TaskListView route={inProject ? { view: 'project', id: project } : { view: 'today' }} />
+      </>
+    }
+    const r = await render(<Screen inProject={false} />)
+    const addRow = () => r.container.querySelector<HTMLElement>('[data-quick-add-row]')
+    await waitFor(() => addRow()?.style.top === '128px', 'Today offset')
+    const row = addRow()
+    await r.rerender(<Screen inProject />)
+    await waitFor(() => addRow()?.style.top === '75px', 'project offset')
+    expect(addRow()).toBe(row)
+    await r.rerender(<Screen inProject={false} />)
+    await waitFor(() => addRow()?.style.top === '128px', 'Today offset after returning')
+    await r.unmount()
+  })
+
   it('the list page\'s quick add row carries the sticky classes from 768 px; Completed has none', async () => {
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => !!r.container.querySelector('[data-quick-add-row]'))

@@ -1,9 +1,9 @@
 import { type FormEvent, forwardRef, useCallback, type KeyboardEvent, type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
-import { useShortcutHints } from './shortcuts/hints'
-import { Icon } from '../ui'
-import { logicalToday } from '../lib/dates'
+import { useShortcutHints } from '../lib/shortcutHints'
+import { Icon, Kbd } from '../ui'
+import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
@@ -48,11 +48,6 @@ function caretIn(field: RefObject<HTMLTextAreaElement | null>, at: number, end =
     el.setSelectionRange(at, end)
   })
 }
-
-export function nowHHMM(d = new Date()): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-
 
 /** The picker's helper; a label created meanwhile (another tab, a sync) is reused. */
 export async function createLabelByName(name: string): Promise<string> {
@@ -134,8 +129,7 @@ function useParseContext(settings: QuickAddSettings, projects: readonly ProjectR
     if (!settings.enabled) return null
     const langs = preferredLanguages()
     return {
-      today: logicalToday(),
-      now: nowHHMM(),
+      ...parseClock(),
       languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
@@ -414,7 +408,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} onEdit={edit} /></span>}
         {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
-        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><span className="ui-kbd" data-quick-add-hint>{keysOf('list.quick-add')}</span></span>}
+        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
       {layout === 'line' && webCalendar && lineDate.open && <LineDatePicker id={lineDate.id} due={lineDate.due} onPick={lineDate.pick} onKeyDown={lineDate.escape} />}

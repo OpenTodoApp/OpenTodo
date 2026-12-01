@@ -6,11 +6,10 @@
 // (OpenSpec change board-polish, design D1).
 import { Suspense, useMemo, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { ListGroupHeader } from '../../ui'
+import { ListGroupHeader, ActionMenu } from '../../ui'
 import type { Project, Task, ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from '../collapsedGroups'
-import { ActionMenu } from '../menus/ActionMenu'
 import { projectHue } from '../projectHue'
 import { useShortcutScope } from '../shortcuts'
 import { mapTaskGroups } from '../task-list/taskGroupSeparators'

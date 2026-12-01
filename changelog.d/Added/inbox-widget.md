@@ -1,0 +1,1 @@
+- **An Inbox widget on Android and iPhone.** It lists the tasks in your Inbox, undated ones included, in the Inbox's order, with a circle to complete each; its header opens the Inbox. Add it from the home screen's widget list (#2147).

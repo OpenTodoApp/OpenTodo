@@ -21,6 +21,15 @@ describe('YourDataView', () => {
     expect(html).toContain('href="/settings/import"')
     expect(html).not.toContain('backups-link')
   })
+  it('says whether live updates are connected while healthy, since the sidebar shows nothing then (sync-indicator-attention D3)', () => {
+    // On the muted line below the badge, so the badge stays one short word.
+    const live = render({ sync: { ...idle, live: true } })
+    expect(live).toMatch(/data-testid="sync-live"[^>]*>Live updates connected</)
+    expect(live).toMatch(/data-status="ok"[^>]*><span[^>]*><\/span><span[^>]*>Up to date<\/span>/)
+    expect(render({ sync: { ...idle, state: 'syncing', live: false } })).toMatch(/data-testid="sync-live"[^>]*>Live updates disconnected; checking every 30 s</)
+    expect(render({ sync: { ...idle, state: 'offline', live: false } })).not.toContain('Live updates')
+    expect(render()).not.toContain('Live updates')
+  })
   it('summarises sync with a badge and what is waiting', () => {
     expect(render()).toMatch(/data-status="ok"[^>]*><span[^>]*><\/span><span[^>]*>Up to date<\/span>/)
     const waiting = render({ sync: { ...idle, state: 'offline', pending: 3 } })
@@ -50,5 +59,14 @@ describe('YourDataView', () => {
     expect(render({ attachments: { enabled: true, used_bytes: 0, quota_bytes: 0, max_file_bytes: MB } })).toContain('0 bytes used (no total)')
     expect(render({ demo: true, attachments: { enabled: false, used_bytes: 0, quota_bytes: 0, max_file_bytes: MB } })).not.toContain('format=zip')
     expect(render()).not.toContain('attachment-usage')
+  })
+  it('offers the readable copy: CSV for every account, JSON when the account encrypts', () => {
+    const plain = render()
+    expect(plain).toContain('Readable copy')
+    expect(plain).toContain('Tasks (CSV)')
+    expect(plain).not.toContain('>JSON<')
+    const encrypted = render({ readable: { encrypted: true, unlocked: true, offline: false } })
+    expect(encrypted).toContain('>JSON<')
+    expect(encrypted).toContain('Decrypted on this device')
   })
 })

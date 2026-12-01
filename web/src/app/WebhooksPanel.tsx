@@ -1,7 +1,7 @@
-import { Skeleton, Dialog, Menu, StatusIndicator, toneForHue } from '../ui'
+import { Skeleton, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { Tooltip } from '../ui'
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { Button } from '../ui'
 import { Field, Input, Select } from '../ui'
 import { Icon } from '../ui'
@@ -14,8 +14,9 @@ import { SettingRow, SettingsSection } from '../ui'
 import { Checkbox, Switch } from '../ui'
 import type { HueName } from '../ui'
 import { SecretReveal } from './TokensSection'
-import { api, isNetworkError } from '../lib/api'
+import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { useProjects } from '../lib/localData'
 import { useOnline } from '../lib/online'
 import type { Webhook, WebhookDelivery, WebhookEvent } from '../lib/types'
@@ -204,12 +205,12 @@ export function WebhooksView(p: WebhooksViewProps) {
                 <Checkbox checked={draft.enabled} onChange={(e) => p.onDraftChange({ ...draft, enabled: e.target.checked })} disabled={disabled} label={t('Enabled')} />
               )}
               {p.error && <Notice tone="danger">{p.error}</Notice>}
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={() => p.onDraftChange(null)}>{t('Cancel')}</Button>
                 <Button variant="primary" type="submit" busy={p.busy} disabled={disabled || draft.events.length === 0 || !draft.url.trim()}>
                   {draft.id ? t('Save') : t('Create webhook')}
                 </Button>
-              </div>
+              </DialogFooter>
             </form>
           )}
         </Dialog>
@@ -223,14 +224,32 @@ export function WebhooksView(p: WebhooksViewProps) {
 export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   const { enabled: encrypted } = useEncryption()
   const online = useOnline()
-  const [webhooks, setWebhooks] = useState<Webhook[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
-  const [allowPrivate, setAllowPrivate] = useState<boolean | null>(null)
-  useSettingsPending(webhooks === null)
   const { busy, error, setError, run } = useAction({
     describe: describeWebhookError,
-    onError: (err) => { if (isNetworkError(err)) setUnreachable(true) },
+    onError: (err) => { if (isNetworkError(err)) list.setError(err) },
   })
+  // Offline: the webhooks this device kept from the last load.
+  const cached = useLoaded(() => loadCachedWebhooks(), [], { initial: null }).data
+  // A read the server refuses shows its text, the list's over the policy's; one that cannot reach
+  // it marks the panel offline. A superseded read writes nothing.
+  const listRefused = useRef(false)
+  const report = useCallback((signal: AbortSignal, isList: boolean) => (err: unknown): never => {
+    if (!signal.aborted && !isNetworkError(err)) {
+      if (isList) listRefused.current = true
+      if (isList || !listRefused.current) setError(describeWebhookError(err))
+    }
+    throw err
+  }, [setError])
+  const list = useLoaded<Webhook[] | null>(async (signal) => {
+    listRefused.current = false
+    const { webhooks } = await api.listWebhooks().catch(report(signal, true))
+    if (!signal.aborted) void cacheWebhooks(webhooks)
+    return webhooks
+  }, [report], { initial: null, when: online })
+  const policy = useLoaded<boolean | null>(async (signal) => (await api.getWebhookPolicy().catch(report(signal, false))).allowPrivate, [report], { initial: null, when: online && isOwner })
+  const allowPrivate = policy.data
+  const webhooks = list.data ?? cached
+  useSettingsPending(webhooks === null)
   const [draft, setDraft] = useState<WebhookDraft | null>(null)
   const [secret, setSecret] = useState<{ webhookId: string; value: string } | null>(null)
   const [deleting, setDeleting] = useState<Webhook | null>(null)
@@ -238,32 +257,12 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
   const [log, setLog] = useState<{ webhookId: string; deliveries: WebhookDelivery[] | null } | null>(null)
   const projects = useProjects()
 
-  const fail = useCallback((err: unknown) => {
-    if (isNetworkError(err)) setUnreachable(true)
+  function fail(err: unknown) {
+    if (isNetworkError(err)) list.setError(err)
     setError(describeWebhookError(err))
-  }, [setError])
+  }
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.listWebhooks()
-      setWebhooks(res.webhooks)
-      setUnreachable(false)
-      void cacheWebhooks(res.webhooks)
-      if (isOwner) setAllowPrivate((await api.getWebhookPolicy()).allowPrivate)
-    } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeWebhookError(err))
-    }
-  }, [isOwner, setError])
-
-  useEffect(() => {
-    void loadCachedWebhooks().then((cached) => setWebhooks((cur) => cur ?? cached))
-  }, [])
-  useEffect(() => {
-    if (online) void load()
-  }, [online, load])
-
-  const connected = online && !unreachable
+  const connected = online && !isUnreachable(list.error) && !isUnreachable(policy.error)
 
   async function loadLog(webhookId: string) {
     setLog({ webhookId, deliveries: null })
@@ -293,12 +292,12 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
         if (res.webhook.secret) setSecret({ webhookId: res.webhook.id, value: res.webhook.secret })
       }
       setDraft(null)
-      await load()
+      await list.reload()
     }),
     onDismissSecret: () => setSecret(null),
     onToggleEnabled: (h) => void run(async () => {
       await api.updateWebhook(h.id, { enabled: !h.enabled })
-      await load()
+      await list.reload()
     }),
     onTest: (h) => void run(async () => {
       setTestResults((r) => ({ ...r, [h.id]: { ok: true, text: t('Sending ping…') } }))
@@ -320,7 +319,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
       await loadLog(d.webhookId)
     }),
     onPolicyChange: (allow) => void run(async () => {
-      setAllowPrivate((await api.setWebhookPolicy(allow)).allowPrivate)
+      policy.setData((await api.setWebhookPolicy(allow)).allowPrivate)
     }),
   }
   return (
@@ -332,7 +331,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
           onConfirm={async () => {
             await api.deleteWebhook(deleting.id)
             if (log?.webhookId === deleting.id) setLog(null)
-            await load()
+            await list.reload()
           }}
           onCancel={() => setDeleting(null)} />
       )}

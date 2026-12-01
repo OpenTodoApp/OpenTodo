@@ -12,6 +12,7 @@ package defaultreminder
 
 import (
 	"encoding/json"
+	"maps"
 	"regexp"
 	"strconv"
 	"time"
@@ -109,9 +110,7 @@ func (in Input) merged() map[string]map[string]json.RawMessage {
 			continue
 		}
 		cp := map[string]json.RawMessage{}
-		for k, v := range r {
-			cp[k] = v
-		}
+		maps.Copy(cp, r)
 		out[str(r["id"])] = cp
 	}
 	for _, c := range in.Batch {
@@ -123,9 +122,7 @@ func (in Input) merged() map[string]map[string]json.RawMessage {
 			row = map[string]json.RawMessage{}
 			out[c.ID] = row
 		}
-		for k, v := range c.Patch {
-			row[k] = v
-		}
+		maps.Copy(row, c.Patch)
 	}
 	return out
 }

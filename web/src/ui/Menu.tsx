@@ -3,7 +3,7 @@
 // roving keyboard model below.
 import { createContext, useContext, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
-import { inlineArrows } from '../lib/direction'
+import { Kbd } from './Kbd'
 
 /** Set by the overlay Menu (kind="menu"): closes it and returns focus to the trigger. */
 export const MenuCloseContext = createContext<(() => void) | null>(null)
@@ -68,7 +68,7 @@ export function MenuItem({ label, onSelect, icon, shortcut, description, danger,
         {description && <span id={`${id}-d`} aria-hidden className="block text-meta text-muted">{description}</span>}
       </span>
       {marker && <span aria-hidden className="mt-1 flex shrink-0 items-center" data-menu-marker>{marker}</span>}
-      {shortcut && <kbd id={`${id}-k`} aria-hidden className="ui-kbd mt-0.5 shrink-0">{inlineArrows(shortcut)}</kbd>}
+      {shortcut && <Kbd id={`${id}-k`} aria-hidden className="mt-0.5 shrink-0" k={shortcut} only />}
     </button>
   )
 }

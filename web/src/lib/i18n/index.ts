@@ -7,14 +7,11 @@ import {
 } from './catalog'
 import { intlLocale, resolveLanguage } from './locale'
 
-export {
-  t, msg, formatNumber, formatList, translatedMap, translatedList, currentLanguage, currentLocale, currentPreference, languageVersion, onLanguageChange,
-  mirroredPreference, SHIPPED, isShipped, type LanguageCode, type TFunction,
-} from './catalog'
-export { browserLanguages, intlLocale, isSimplifiedChineseTag, preferredLanguages, resolveLanguage } from './locale'
+export { t, msg, formatNumber, formatList, translatedMap, translatedList, currentLanguage, currentLocale } from './catalog'
+export { isSimplifiedChineseTag, preferredLanguages, resolveLanguage } from './locale'
 export { errorMessage } from './errors'
 export { stripIsolates } from './format'
-export { T, useLanguageVersion, useT } from './react'
+export { useLanguageVersion } from './react'
 
 /**
  * Applies a stored language preference ('system' or a shipped code): loads the

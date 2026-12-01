@@ -225,22 +225,7 @@ func (s *noteSession) resolveObjective(ctx context.Context, ref string) (*object
 	if err != nil {
 		return nil, err
 	}
-	var hit *objectiveRow
-	for i := range rows {
-		if rows[i].ID == ref {
-			return &rows[i], nil
-		}
-		if strings.HasPrefix(rows[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one objective; use more of its id", ref)
-			}
-			hit = &rows[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no objective %q (see `ot objectives`)", ref)
-	}
-	return hit, nil
+	return resolveRef(rows, ref, "objective", "ot objectives", func(o *objectiveRow) string { return o.ID }, nil, false)
 }
 
 func (a *App) objectivePatch(ctx context.Context, g *globalFlags, s *noteSession, o *objectiveRow, patch map[string]any, verb string) error {
@@ -307,40 +292,17 @@ func objectivesEdit(a *App, ctx context.Context, g *globalFlags, args []string) 
 }
 
 func objectivesDelete(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("objectives delete", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	pos, err := a.parse(g, fs, "objectives delete", args)
-	if err != nil {
-		return a.helpOr("objectives", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: ot objectives delete <id> [--yes]")
-	}
-	s, err := a.notesConnect(ctx, g)
-	if err != nil {
-		return err
-	}
-	o, err := s.resolveObjective(ctx, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], o.ID, o.Title, "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete objective %q?", o.Title))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := s.c.delete(ctx, "/objectives/"+o.ID); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(o.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(o.ID), o.Title)
-	return nil
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "objectives delete", help: "objectives", usage: "ot objectives delete <id> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			s, err := a.notesConnect(ctx, g)
+			if err != nil {
+				return nil, err
+			}
+			o, err := s.resolveObjective(ctx, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: s.c, id: o.ID, name: o.Title, path: "/objectives/" + o.ID, raw: o.Raw,
+				prompt: fmt.Sprintf("Delete objective %q?", o.Title)}, nil
+		}})
 }

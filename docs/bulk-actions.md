@@ -21,7 +21,7 @@ Tick tasks, then act on all of them in one go.
 
 ## Choose an action
 
-While tasks are ticked, a bar at the bottom says how many and offers **Actions** (or press <kbd>.</kbd>): complete or reopen, priority, labels (added to all, or removed from all), a date (today, tomorrow, next week, none, or one you pick), move to a project or section, assign, and move to the Trash. The usual keys work on the whole selection too: <kbd>c</kbd>, <kbd>1</kbd> to <kbd>4</kbd>, <kbd>L</kbd>, <kbd>Shift</kbd>+<kbd>A</kbd> and <kbd>Delete</kbd>. With nothing ticked, <kbd>.</kbd> opens it for the selected task. With one task ticked, **Actions** is that task's full menu, including **Start tracking** and **Start focus** ([Focus](focus.md)): on a phone, hold the task, then tap **Actions**. The hold vibrates only with haptic feedback on. It works in projects, the Inbox, Today, Upcoming, the Filter view and saved views, offline.
+While tasks are ticked, a bar at the bottom says how many and offers **Actions** (or press <kbd>.</kbd>): complete or reopen, priority, labels (added to all, or removed from all), a date (today, tomorrow, next week, none, or a day from the month), move to a project or section, assign, and move to the Trash. The usual keys work on the whole selection too: <kbd>c</kbd>, <kbd>1</kbd> to <kbd>4</kbd>, <kbd>L</kbd>, <kbd>Shift</kbd>+<kbd>A</kbd> and <kbd>Delete</kbd>. With nothing ticked, <kbd>.</kbd> opens it for the selected task. With one task ticked, **Actions** is that task's full menu, including **Start tracking** and **Start focus** ([Focus](focus.md)): on a phone, hold the task, then tap **Actions**. The hold vibrates only with haptic feedback on. It works in projects, the Inbox, Today, Upcoming, the Filter view and saved views, offline.
 
 ## Preview and undo
 
@@ -33,4 +33,4 @@ Today's **Earlier** group has two actions in its header: **Move all to today** a
 
 ## Drop on the sidebar
 
-From any list or board, drag a task onto a sidebar project or **Inbox** to move it, onto a label to add it, or onto **Today** to plan it today. A ticked task takes every ticked one along, there or among a list's rows (onto a task, they nest); one **Undo** reverts it. A project you can only view takes no drops, and dropping a task on a label it has changes nothing. Without a mouse, use **Move to project** in the task's menu (<kbd>.</kbd>) and <kbd>Shift</kbd>+<kbd>L</kbd> for labels.
+Drag a task onto a sidebar project to move it, onto **Inbox** to move it there (its date is cleared unless it repeats), onto a label to add it, or onto **Today** to plan it today. A ticked task takes every ticked one along, among a list's rows too (onto a task, they nest); one **Undo** reverts it. A view-only project takes no drops; a label it already has changes nothing. Without a mouse, use **Move to project** in the task's menu (<kbd>.</kbd>) and <kbd>Shift</kbd>+<kbd>L</kbd> for labels.

@@ -59,6 +59,11 @@ type State struct {
 	Notes []opsync.Entity
 	// Rules are the account's automation rules (automation-rules).
 	Rules []opsync.Entity
+	// Comments the account sees, deleted ones included (import-own-comments D4).
+	Comments []opsync.Entity
+	// TaskPages maps the ids of the account's task pages to their task
+	// (import-own-comments D5).
+	TaskPages map[string]string
 	// UserID is the importing account (own-export assignees are kept only for it).
 	UserID string
 	// Partition places the account's entities in its workspaces, and Workspace
@@ -127,7 +132,9 @@ type Totals struct {
 	// Places counts created live places (task-locations); additive.
 	Places int `json:"places"`
 	// Notes counts created live standalone notes (notes-overview); additive.
-	Notes    int `json:"notes"`
+	Notes int `json:"notes"`
+	// Comments counts created live comments (import-own-comments); additive.
+	Comments int `json:"comments"`
 	Entities int `json:"entities"`
 	Written  int `json:"written"`
 	Ops      int `json:"ops"`
@@ -211,14 +218,6 @@ func raw(v any) json.RawMessage {
 	return b
 }
 
-func str(e opsync.Entity, f string) string {
-	var s string
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &s)
-	}
-	return s
-}
-
 // validateFields runs the op schema check on every field so a row that the op log
 // would refuse is reported as a row error instead of failing a whole batch.
 func validateFields(entity, id string, fields []field) error {
@@ -266,6 +265,13 @@ type planner struct {
 	// (todoist-notes-comments).
 	commentCount, commentsCapped, commentsLarge int
 
+	// Own export comments (import-own-comments): ownComments holds the task of
+	// each comment the plan creates; foreignComments counts the live comments of
+	// other people it skips.
+	ownComments                map[string]string
+	cappedComments             map[string]bool // own comments past MaxComments
+	foreignComments, ownCapped int
+
 	// createdBySource maps a project row's source id to the id of the project this
 	// import creates (for view hints).
 	createdBySource map[string]string
@@ -292,7 +298,7 @@ func sectionKey(projectID, name string) string {
 func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID func() string) *Plan {
 	pl := &planner{opts: opts, st: st, now: now.UnixMilli(), newID: newID, position: now.UnixMilli(), files: parsed.Files,
 		byKind: map[string]map[string]opsync.Entity{KindProject: {}, KindLabel: {}, KindTask: {},
-			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}},
+			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindComment: {}},
 		projectByName: map[string]string{}, labelByName: map[string]string{}, fingerprints: map[string]string{},
 		implicitProj: map[string]*implicit{}, implicitByID: map[string]*implicit{}, implicitLbl: map[string]*implicit{},
 		sectionByKey: map[string]string{}, implicitSec: map[string]*implicit{}, createdBySource: map[string]string{}}
@@ -300,30 +306,30 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		st.Remembered = map[string][]string{}
 	}
 	for kind, list := range map[string][]opsync.Entity{KindProject: st.Projects, KindLabel: st.Labels, KindTask: st.Tasks,
-		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory} {
+		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindComment: st.Comments} {
 		for _, e := range list {
-			id := str(e, "id")
+			id := e.String("id")
 			pl.byKind[kind][id] = e
 		}
 	}
 	for _, e := range st.Projects {
-		if n := strings.ToLower(strings.TrimSpace(str(e, "name"))); n != "" && !e.Deleted() && pl.inTarget(KindProject, e) {
+		if n := strings.ToLower(strings.TrimSpace(e.String("name"))); n != "" && !e.Deleted() && pl.inTarget(KindProject, e) {
 			if _, ok := pl.projectByName[n]; !ok {
-				pl.projectByName[n] = str(e, "id")
+				pl.projectByName[n] = e.String("id")
 			}
 		}
 	}
 	for _, e := range st.Sections {
-		if n := strings.TrimSpace(str(e, "name")); n != "" && !e.Deleted() {
-			if _, ok := pl.sectionByKey[sectionKey(str(e, "project_id"), n)]; !ok {
-				pl.sectionByKey[sectionKey(str(e, "project_id"), n)] = str(e, "id")
+		if n := strings.TrimSpace(e.String("name")); n != "" && !e.Deleted() {
+			if _, ok := pl.sectionByKey[sectionKey(e.String("project_id"), n)]; !ok {
+				pl.sectionByKey[sectionKey(e.String("project_id"), n)] = e.String("id")
 			}
 		}
 	}
 	for _, e := range st.Labels {
-		if n := strings.ToLower(strings.TrimSpace(str(e, "name"))); n != "" && !e.Deleted() && pl.inTarget(KindLabel, e) {
+		if n := strings.ToLower(strings.TrimSpace(e.String("name"))); n != "" && !e.Deleted() && pl.inTarget(KindLabel, e) {
 			if _, ok := pl.labelByName[n]; !ok {
-				pl.labelByName[n] = str(e, "id")
+				pl.labelByName[n] = e.String("id")
 			}
 		}
 	}
@@ -337,13 +343,13 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		if v := e["due"]; !opsync.IsNull(v) {
 			_ = json.Unmarshal(v, &due)
 		}
-		place := str(e, "project_id")
+		place := e.String("project_id")
 		if place == "" && st.Partition != nil {
-			place = fingerprintPlace("", st.Partition.Task(str(e, "id")))
+			place = fingerprintPlace("", st.Partition.Task(e.String("id")))
 		}
-		key := fingerprint(str(e, "title"), place, due.Date)
+		key := fingerprint(e.String("title"), place, due.Date)
 		if _, ok := pl.fingerprints[key]; !ok {
-			pl.fingerprints[key] = str(e, "id")
+			pl.fingerprints[key] = e.String("id")
 		}
 	}
 
@@ -394,41 +400,11 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 			p.Totals.Warnings++
 		}
 	}
-	for _, c := range p.changes {
-		if c.created && c.entity == KindProject {
-			p.Totals.NewProjects++
-		}
-		if c.created && c.entity == KindLabel {
-			p.Totals.NewLabels++
-		}
-		live := opsync.IsNull(c.value("deleted_at"))
-		switch {
-		case c.created && c.entity == KindField && live:
-			p.Totals.Fields++
-		case c.created && c.entity == KindSection && live:
-			p.Totals.NewSections++
-		case c.entity == KindTask && live && !opsync.IsNull(c.value("recurrence")):
-			p.Totals.Recurring++
-		case c.created && c.entity == KindReminder && live:
-			p.Totals.Reminders++
-		}
-		if c.entity == KindTask && live && !opsync.IsNull(c.value("deadline")) {
-			p.Totals.Deadlines++
-		}
-		if c.created && c.entity == KindAttachment && live {
-			p.Totals.Attachments++
-		}
-		if c.created && c.entity == KindTimeEntry {
-			p.Totals.TimeEntries++
-		}
-		if c.created && c.entity == KindPlace && live {
-			p.Totals.Places++
-		}
-		if c.created && c.entity == KindNote && live {
-			p.Totals.Notes++
-		}
-	}
+	countChanges(&p.Totals, p.changes)
 	p.Totals.Entities = len(p.changes)
+	if parsed.Format == "opentodo" {
+		p.Notes = append(p.Notes, pl.ownCommentsNote(p.Totals.Comments)...)
+	}
 	seenHint := map[string]bool{}
 	for _, h := range parsed.ViewHints {
 		if id, ok := pl.createdBySource[h.ProjectSourceID]; ok && !seenHint[id] {
@@ -438,6 +414,49 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 	}
 	p.Rows, p.Truncated = previewRows(pl.results)
 	return p
+}
+
+// countChanges adds what the planned changes create to t: new projects,
+// labels and sections, recurring tasks, deadlines, reminders and the other
+// created live entities.
+func countChanges(t *Totals, changes []change) {
+	for _, c := range changes {
+		if c.created && c.entity == KindProject {
+			t.NewProjects++
+		}
+		if c.created && c.entity == KindLabel {
+			t.NewLabels++
+		}
+		live := opsync.IsNull(c.value("deleted_at"))
+		switch {
+		case c.created && c.entity == KindField && live:
+			t.Fields++
+		case c.created && c.entity == KindSection && live:
+			t.NewSections++
+		case c.entity == KindTask && live && !opsync.IsNull(c.value("recurrence")):
+			t.Recurring++
+		case c.created && c.entity == KindReminder && live:
+			t.Reminders++
+		}
+		if c.entity == KindTask && live && !opsync.IsNull(c.value("deadline")) {
+			t.Deadlines++
+		}
+		if c.created && c.entity == KindAttachment && live {
+			t.Attachments++
+		}
+		if c.created && c.entity == KindTimeEntry {
+			t.TimeEntries++
+		}
+		if c.created && c.entity == KindPlace && live {
+			t.Places++
+		}
+		if c.created && c.entity == KindNote && live {
+			t.Notes++
+		}
+		if c.created && c.entity == KindComment && live {
+			t.Comments++
+		}
+	}
 }
 
 func nonNil(s []string) []string {
@@ -502,7 +521,7 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 			return pp.id, pp.name, true
 		}
 		if id, ok := pl.remembered(KindProject, row.ProjectSourceID); ok {
-			return id, str(pl.byKind[KindProject][id], "name"), true
+			return id, pl.byKind[KindProject][id].String("name"), true
 		}
 		if row.ProjectName == "" {
 			res.Warnings = append(res.Warnings, "project not found; imported into the target project")
@@ -511,7 +530,7 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 	if name := strings.TrimSpace(row.ProjectName); name != "" {
 		key := strings.ToLower(name)
 		if id, ok := pl.projectByName[key]; ok {
-			return id, str(pl.byKind[KindProject][id], "name"), true
+			return id, pl.byKind[KindProject][id].String("name"), true
 		}
 		if pp, ok := byFileName[key]; ok {
 			return pp.id, pp.name, true
@@ -526,14 +545,14 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 		return ip.id, ip.name, true
 	}
 	if pl.opts.TargetProject != "" {
-		return pl.opts.TargetProject, str(pl.byKind[KindProject][pl.opts.TargetProject], "name"), false
+		return pl.opts.TargetProject, pl.byKind[KindProject][pl.opts.TargetProject].String("name"), false
 	}
 	return "", "", false
 }
 
 func (pl *planner) projectLabel(id string) string {
 	if e := pl.byKind[KindProject][id]; e != nil {
-		return str(e, "name")
+		return e.String("name")
 	}
 	if ip, ok := pl.implicitByID[id]; ok {
 		return ip.name

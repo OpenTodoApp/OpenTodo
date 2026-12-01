@@ -3,14 +3,9 @@ import type { Due } from './types'
 import type { DateTimePrefs } from './userPrefs'
 import { createSignal } from './store'
 import { onPageVisibility, platform } from './platform'
+import { addDaysISO, daysInMonth, pad, todayISO } from './dateParts'
 
-/** Local calendar date as YYYY-MM-DD. */
-export function todayISO(now = new Date()): string {
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
+export { addDaysISO, daysInMonth, todayISO } from './dateParts'
 
 // ---- the logical day (OpenSpec change day-boundary, design D2) ----
 //
@@ -52,10 +47,22 @@ export function logicalToday(dayStart: number = dayStartMinutes, now: number = D
   return logicalDay(now, dayStart)
 }
 
-export function addDaysISO(iso: string, days: number): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const dt = new Date(y, m - 1, d + days)
-  return todayISO(dt)
+/** The local wall time of a Date as `HH:MM`. */
+export function hhmmOf(d: Date): string {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/**
+ * What a quick-add line is read against, from one instant: the logical today, the wall
+ * time and the day start, so a time already past today means tomorrow (quick-add-past-time-tomorrow).
+ */
+export function parseClock(ms: number = Date.now()): { today: string; now: string; dayStart: number } {
+  return { today: logicalDay(ms), now: hhmmOf(new Date(ms)), dayStart: dayStartMinutes }
+}
+
+/** Minutes after midnight as `HH:MM`, unclamped (1440 is `24:00`); callers clamp when they must. */
+export function hhmmOfMinutes(minutes: number): string {
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 }
 
 // ---- zoned due values (OpenSpec change absolute-datetimes, design D2, D3, D5) ----
@@ -313,13 +320,13 @@ export function compareDue(a: Due | null, b: Due | null, zone?: string): number 
   return ta < tb ? -1 : ta > tb ? 1 : 0
 }
 
-export function describeDue(due: Due | null, today = logicalToday(), zone?: string, p: ResolvedDateTime = current): { label: string; day: string; tone: 'overdue' | 'today' | 'soon' | 'later'; time: string | null } | null {
+export function describeDue(due: Due | null, today = logicalToday(), zone?: string, p: ResolvedDateTime = current): { label: string; day: string; tone: 'overdue' | 'today' | 'soon' | 'later'; time: string | null; date: string } | null {
   if (!due) return null
   const local = localDueOf(due, zone)
   // The time on its own (calm-rows D4): a row under a heading that already names the day shows only this.
   const at = local.time ? formatTime(local.time, p) : null
-  // The day's words on their own (rows-v2 D3): a row whose time sits in the list's time column.
-  const words = (day: string, tone: 'overdue' | 'today' | 'soon' | 'later') => ({ label: at ? `${day} ${at}` : day, day, tone, time: at })
+  // The day's words on their own (rows-v2 D3): a row whose time sits in the list's time column. The local date, for a caller's own words (phone-calm D7).
+  const words = (day: string, tone: 'overdue' | 'today' | 'soon' | 'later') => ({ label: at ? `${day} ${at}` : day, day, tone, time: at, date: local.date })
   if (local.date < today) return words(formatDate(local.date, 'compact', p, today), 'overdue')
   if (local.date === today) return words(t('Today'), 'today')
   if (local.date === addDaysISO(today, 1)) return words(t('Tomorrow'), 'soon')
@@ -522,8 +529,6 @@ export function monthName(iso: string, style: 'long' | 'short' = 'long', withYea
   return formatDateParts(iso.slice(0, 7), { month: style, ...(withYear ? { year: 'numeric' } : {}) })
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 /**
  * A calendar date (`YYYY-MM-DD`) as text.
  * - compact: `14 Oct` / `Oct 14` (a year is added outside the current year)
@@ -613,8 +618,7 @@ export function formatInstant(ms: number, style: InstantStyle, p: ResolvedDateTi
   const d = new Date(ms)
   if (Number.isNaN(d.getTime())) return ''
   const iso = todayISO(d)
-  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const time = p.time === 'system' ? fmt({ hour: 'numeric', minute: '2-digit' }).format(d) : formatTime(hhmm, p)
+  const time = p.time === 'system' ? fmt({ hour: 'numeric', minute: '2-digit' }).format(d) : formatTime(hhmmOf(d), p)
   switch (style) {
     case 'time': return time
     case 'date': return formatDate(iso, 'compact', p, today)
@@ -656,7 +660,7 @@ export function quickChoices(kind: 'due' | 'start' | 'deadline', today = logical
   const dow = dateOf(today).getDay()
   const weekend = dow === 6 || dow === 0 ? today : addDaysISO(today, 6 - dow)
   const [y, m] = today.split('-').map(Number)
-  const endOfMonth = `${today.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`
+  const endOfMonth = `${today.slice(0, 7)}-${pad(daysInMonth(y, m))}`
   switch (kind) {
     case 'due': return [
       { id: 'today', label: t('Today'), date: today },
@@ -676,6 +680,20 @@ export function quickChoices(kind: 'due' | 'start' | 'deadline', today = logical
       { id: 'two-weeks', label: t('In 2 weeks'), date: addDaysISO(today, 14) },
     ]
   }
+}
+
+/**
+ * The quick choices without one whose date an earlier one already has (phone-ease D4): on a
+ * Sunday This weekend is Today and Next week is Tomorrow. Choices with no date are kept.
+ */
+export function distinctChoices<C extends { date: string | null | 'someday' }>(choices: readonly C[]): C[] {
+  const seen = new Set<string>()
+  return choices.filter((c) => {
+    if (typeof c.date !== 'string' || c.date === 'someday') return true
+    if (seen.has(c.date)) return false
+    seen.add(c.date)
+    return true
+  })
 }
 
 /** "just now", "5 min ago", "3 h ago", then the date: when something last happened (sessions, passkeys, sign-ins). */

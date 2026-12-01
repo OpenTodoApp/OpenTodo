@@ -20,11 +20,12 @@ describe('taskSource', () => {
     expect(taskSource(made('assistant:dev')).kind).toBe('assistant')
     expect(taskSource(made('import')).kind).toBe('import')
     expect(taskSource(made('vault:v1')).kind).toBe('vault')
-    expect(taskSource(made('server')).kind).toBe('api')
   })
 
-  it('says only "Added" for a task made in the app', () => {
+  it('says only "Added" for a task made in the app or through the API', () => {
     expect(taskSource(made('a-device-uuid'))).toEqual({ kind: 'app', text: 'Added' })
+    expect(taskSource(made('server'))).toEqual({ kind: 'app', text: 'Added' })
+    expect(taskSource(made('server:1a2b3c4d'))).toEqual({ kind: 'app', text: 'Added' })
     expect(taskSource({ origin: undefined, _clock: {} } as Pick<Task, 'origin' | '_clock'>).kind).toBe('app')
   })
 

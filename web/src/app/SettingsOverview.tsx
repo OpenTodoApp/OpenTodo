@@ -5,10 +5,10 @@
 // together, under the page's pending gate; offline they are left out. A warning or
 // danger state shows as a status dot in that tone, any other as plain text
 // (settings-foundation D5).
-import { useEffect, useState } from 'react'
 import type { User } from '../lib/types'
 import { Icon, StatusIndicator } from '../ui'
 import { useOnline } from '../lib/online'
+import { useLoaded } from '../lib/useLoaded'
 import { routePath } from './router'
 import { followLink } from './settingsLinks'
 import { useSettingsPending } from './settingsPending'
@@ -18,23 +18,14 @@ import { visiblePages, type SettingsSection } from './settingsSections'
 export function SettingsOverview({ section, user }: { section: SettingsSection; user: User }) {
   const pages = visiblePages(user, section)
   const online = useOnline()
-  const [status, setStatus] = useState<Record<string, PageState>>({})
-  const [loading, setLoading] = useState(online)
-  useSettingsPending(loading)
   const key = pages.map((p) => p.id).join(',')
-  useEffect(() => {
-    if (!online) { setLoading(false); return }
-    let live = true
-    setLoading(true)
-    void Promise.all(pages.map(async (p) => [p.id, await pageStatus(user, section.id, p.id)] as const)).then((pairs) => {
-      if (!live) return
-      setStatus(Object.fromEntries(pairs.filter((x): x is readonly [string, PageState] => !!x[1])))
-      setLoading(false)
-    })
-    return () => { live = false }
+  const { data: status, loading } = useLoaded<Record<string, PageState>>(async () => {
+    const pairs = await Promise.all(pages.map(async (p) => [p.id, await pageStatus(user, section.id, p.id)] as const))
+    return Object.fromEntries(pairs.filter((x): x is readonly [string, PageState] => !!x[1]))
     // The page list is keyed by its ids; the user only matters by identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [section.id, key, online, user.id])
+  }, [section.id, key, user.id], { initial: {}, when: online })
+  useSettingsPending(loading)
   return (
     <nav aria-label={section.label} data-settings-overview-list={section.id}>
       <ul className="divide-y divide-soft border-y border-soft">

@@ -70,7 +70,7 @@ Every task row's menu and the task panel SHALL offer Start tracking, or Stop tra
 - **THEN** the task is parked in Someday as before and no entry starts
 
 ### Requirement: Running indicator
-While the user has a running entry the sidebar footer (the bar below 768 px) SHALL show an indicator with the elapsed time (ticking every minute, `h:mm` from one hour) and the task's title, a Stop control, and SHALL open the task on activation. When the entry is the running work stretch of the user's Focus session, activation SHALL open the Focus screen with that session instead, and the footer pill's and the phone bar's accessible names SHALL start with "Go to Focus" followed by their visible text, while the icon rail's control, which opens a menu, SHALL keep its tracking name and offer "Go to Focus" as a menu item; below 768 px the bar's control SHALL then open the Focus screen directly rather than the sheet. The indicator SHALL be a keyboard-operable button with the focus ring at every width. It SHALL be announced once to assistive technology when tracking starts and stops, not on every tick, and SHALL show nothing when no entry runs. It reads the device's entry and Focus session and writes nothing, so it behaves the same offline and follows a session started, paused or ended on another device after sync.
+While the user has a running entry the sidebar footer (the bar below 768 px) SHALL show an indicator with the elapsed time (ticking every minute, `h:mm` from one hour) and the task's title, a Stop control, and SHALL open the task on activation. When the entry is the running work stretch of the user's Focus session, activation SHALL open the Focus screen with that session instead, and the footer pill's and the phone bar's accessible names SHALL start with "Go to Focus" followed by their visible text, while the icon rail's control, which opens a menu, SHALL keep its tracking name and offer "Go to Focus" as a menu item; below 768 px the bar's control SHALL then open the Focus screen directly rather than the sheet. The indicator SHALL be a keyboard-operable button with the focus ring at every width. It SHALL be announced once to assistive technology when tracking starts and stops, not on every tick, and SHALL show nothing when no entry runs, except a Focus break, which it shows as focus-mode's "Break in sight" says. It reads the device's entry and Focus session and writes nothing except End the break, as focus-mode's "Break in sight" says, so it behaves the same offline and follows a session started, paused or ended on another device after sync.
 
 #### Scenario: Indicator on a desktop
 - **WHEN** an entry on "Write the report" has run for 1 hour and 5 minutes on a 1280 px screen
@@ -112,7 +112,7 @@ The task panel SHALL have a Time tab listing the task's entries, newest first, e
 - **THEN** each entry names its author and the total sums both; only the author's entries carry Edit and Delete
 
 ### Requirement: Tracked time on rows and in Today
-When a task has entries its row SHALL show the tracked total in the estimate chip as `tracked / estimate` (`35m / 1h`), or `35m tracked` without an estimate; a running entry SHALL count to the current minute. Today's page header SHALL show the day's tracked total (the user's entries that started on the local day, running ones to now) beside the planned total (the estimates of the open tasks listed), both computed on the device and both live. Nothing SHALL be stored or sent for these figures.
+When a task has entries its row SHALL show the tracked total in the estimate chip as `tracked / estimate` (`35m / 1h`), or `35m tracked` without an estimate; a running entry SHALL count to the current minute. Today's page header SHALL show the day's tracked total (the user's entries that started on the local day, running ones to now) beside the planned total (the estimates of the open tasks listed), both computed on the device and both live; a total that is zero SHALL be left out, and with both zero the header shows neither. Nothing SHALL be stored or sent for these figures.
 
 #### Scenario: Chip with tracked and estimate
 - **WHEN** a task estimated at one hour has entries totalling 35 minutes
@@ -125,6 +125,10 @@ When a task has entries its row SHALL show the tracked total in the estimate chi
 #### Scenario: Offline totals
 - **WHEN** the device is offline
 - **THEN** rows and Today show the same totals from local data with no request
+
+#### Scenario: Nothing tracked yet
+- **WHEN** Today lists open tasks estimated at 3 hours and the user has tracked nothing today
+- **THEN** the header reads "3h planned", without "0m tracked"
 
 ### Requirement: Encrypted accounts
 For an account with end-to-end encryption the `note` of a time entry SHALL be encrypted on the device like a comment body, while `task_id`, `user_id`, `started_at`, `ended_at`, `device_id`, `created_at` and `deleted_at` SHALL stay plaintext. Server features that show notes (CSV export, the MCP tool) SHALL show a ciphertext note as "[encrypted]" and SHALL never fail because of it.

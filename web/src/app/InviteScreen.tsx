@@ -5,6 +5,7 @@ import type { AuthStatus, InvitationPreview, User } from '../lib/types'
 import { AuthScreen } from './AuthScreen'
 import { t } from '../lib/i18n'
 import { LinkCard as Card, LinkStateCard, type LinkState } from './LinkCard'
+import { Button, LinkButton } from '../ui'
 
 export type InviteState = LinkState<InvitationPreview>
 
@@ -77,8 +78,8 @@ export function InviteView({ state, user, form, onRetry, onLogout }: {
         </p>
         <p className="text-body text-muted">{t('Sign out first to accept it, or keep using your current account.')}</p>
         <div className="flex gap-2">
-          <button className="ui-btn ui-btn--primary ui-btn--md" onClick={onLogout}>{t('Sign out and continue')}</button>
-          <a className="ui-btn ui-btn--secondary ui-btn--md" href="/">{t('Back to my tasks')}</a>
+          <Button variant="primary" onClick={onLogout}>{t('Sign out and continue')}</Button>
+          <LinkButton href="/">{t('Back to my tasks')}</LinkButton>
         </div>
       </Card>
     )

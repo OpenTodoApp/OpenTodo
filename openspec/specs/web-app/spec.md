@@ -495,7 +495,7 @@ The app SHALL offer an Ask screen, reachable from the sidebar and with the keybo
 ### Requirement: Completed logbook
 The Completed view SHALL list completed tasks newest first, grouped by the logical day of completion ("Today", "Yesterday", then weekday and date, with the year outside the current year), each group with its count. It SHALL render the newest 100 and offer a keyboard-reachable "Show more" that renders the next 100, with no fixed cap. It SHALL be computed from local data, work offline and follow synced completions and reopenings.
 
-Its display options SHALL offer Group by Day (the default) or Project, and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project (the Inbox for tasks without one) SHALL be one group, in the order of its newest completion, with its rows newest first. A search field SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
+Its display options SHALL offer Group by Day (the default) or Project, and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project SHALL be one group, and the tasks without a project one group headed "No project" (a completed task is not in the Inbox, OpenSpec `project-organization` "Move to the Inbox"), in the order of its newest completion, with its rows newest first. A search field SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
 
 #### Scenario: Grouped by day
 - **WHEN** the user completed two tasks today, one yesterday and one on Monday 2026-10-12, and today is Friday 2026-10-16
@@ -515,7 +515,7 @@ Its display options SHALL offer Group by Day (the default) or Project, and the p
 
 #### Scenario: A weekly review of two projects
 - **WHEN** the user groups Completed by Project and chooses Work and the Inbox
-- **THEN** it lists a Work group and an Inbox group, the one with the newest completion first, and no task of another project
+- **THEN** it lists a Work group and a "No project" group, the one with the newest completion first, and no task of another project
 
 #### Scenario: Search
 - **WHEN** the user types "cafe invoice" in the search field
@@ -1424,7 +1424,7 @@ When a person opens a deeper page, the new page SHALL slide in from the end edge
 - **THEN** the list is back before the keys arrive, and they move to and complete a task in it
 
 ### Requirement: The back swipe follows the finger
-On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. It changes no data, so offline behaviour and convergence are unaffected.
+On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. From its first clearly sideways move to the right, the swipe SHALL hold the touch, so the browser neither scrolls nor pans the page under it nor cancels the touch, whatever is under the finger; a drift of a point or two and a move that goes up or down more than sideways before the swipe takes the touch SHALL be left to the scroll, and a move a lifted drag already holds SHALL be left to the drag. The swipe SHALL keep following when the page re-renders the element the touch started on. Once taken, a diagonal SHALL move the page sideways only, with the page's scroll position unchanged. A second finger, even one that only taps, or a touch the system cancels SHALL return the page to its place and do nothing. It changes no data, so offline behaviour and convergence are unaffected.
 
 #### Scenario: A short slow swipe
 - **WHEN** a person drags a task page a fifth of the way across and lets go slowly
@@ -1433,6 +1433,22 @@ On a touch device, a swipe from the start edge on a page with Back SHALL move th
 #### Scenario: A flick on a tablet
 - **WHEN** a person flicks a task page from the edge on a 1024 px wide tablet
 - **THEN** it goes back even though the finger moved less than a third of the width
+
+#### Scenario: Back from a task page on an iPhone
+- **WHEN** a person on an iPhone opens a task from Today and swipes right from the left edge of its page, over the notes, past a third of the width
+- **THEN** the page follows the finger all the way and Today is shown again, as when they tap the back arrow
+
+#### Scenario: A diagonal swipe
+- **WHEN** a person swipes from the left edge of a task page sideways first and then down and to the right, and lets go past a third of the width
+- **THEN** the page moves sideways only, does not scroll, and goes back
+
+#### Scenario: A steep move from the edge
+- **WHEN** a person's finger lands in the edge strip of a task page, drifts a point to the right, then moves up or down
+- **THEN** the page scrolls and stays, and nothing follows the finger
+
+#### Scenario: The system takes the touch
+- **WHEN** a swipe back is under way and the system cancels the touch
+- **THEN** the page returns to its place and the route stays
 
 ### Requirement: The focused field stays above the keyboard
 When the on-screen keyboard opens or changes height, the focused field SHALL be scrolled inside its own scroller so that its bottom edge is at least 12 px above the keyboard, without scrolling the document behind a sheet or panel. It changes no data, so offline behaviour and convergence are unaffected.

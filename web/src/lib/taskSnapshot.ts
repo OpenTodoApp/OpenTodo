@@ -53,7 +53,7 @@ export function changedTaskKeys(parts: ObservabilitySet, dbName: string): string
   return keys
 }
 
-/** `rows` (sorted by id) with the read rows of `keys` swapped in, added, or removed when gone. */
+/** `rows` (sorted by id) with the read rows of `keys` swapped in, added, or removed when gone. @internal */
 export function patchRows(rows: readonly Task[], keys: readonly string[], read: readonly (Task | undefined)[]): Task[] {
   return patchRowsWith(rows, keys, read).rows
 }

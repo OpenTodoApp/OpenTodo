@@ -1,8 +1,9 @@
 // Confirmation dialog (OpenSpec change ui-primitives, design D9): replaces the
 // browser's confirm(). Focus starts on Cancel; a destructive one ignores outside taps.
 import { useState, type ReactNode } from 'react'
-import { Dialog } from '../overlay/Dialog'
+import { Dialog, DialogFooter } from '../overlay/Dialog'
 import { Button } from '../Button'
+import { ErrorText } from '../ErrorText'
 import { t } from '../../lib/i18n'
 
 export interface ConfirmDialogProps {
@@ -32,13 +33,13 @@ export function ConfirmDialog({ title, consequence, confirmLabel, cancelLabel = 
     <Dialog title={title} onClose={onCancel} dismissable={tone !== 'danger'} role={tone === 'danger' ? 'alertdialog' : 'dialog'} testId="confirm-dialog">
       <div className="space-y-4">
         <div className="text-body text-default">{consequence}</div>
-        {error && <p role="alert" className="text-meta text-danger">{error}</p>}
-        <div className="flex flex-wrap justify-end gap-2">
+        {error && <ErrorText>{error}</ErrorText>}
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel} data-autofocus>{cancelLabel}</Button>
           <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={confirm} className={tone === 'danger' ? 'border border-current' : undefined}>
             {confirmLabel}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   )

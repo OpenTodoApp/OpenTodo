@@ -261,7 +261,7 @@ func (d *s3Dest) List(ctx context.Context) ([]Object, error) {
 	}
 	var out []Object
 	token := ""
-	for page := 0; page < 1000; page++ {
+	for range 1000 {
 		q := url.Values{"list-type": {"2"}, "prefix": {prefix}}
 		if token != "" {
 			q.Set("continuation-token", token)

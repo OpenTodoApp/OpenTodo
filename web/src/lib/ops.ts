@@ -1,8 +1,8 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
 import { OP_DEFAULTS } from '../generated/opSchema'
-import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow } from './db'
-import { dueToInstant, logicalToday, todayISO } from './dates'
+import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
+import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
@@ -124,7 +124,7 @@ const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
  * author (`op.actor`, else `opts.actor` for local edits) and old value.
  */
 export async function applyOps(
-  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string }> } = {},
+  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }> } = {},
 ): Promise<void> {
   if (ops.length === 0) return
   // The clock's receive rule (hlcReceive): a later local edit, including an
@@ -202,7 +202,12 @@ export async function applyOps(
           if (info) wire[op.field] = info.kind
           if (info?.raw) raw[op.field] = info.raw
           else delete raw[op.field]
-          row._e2ee = { wire, raw }
+          // The server holds this value as v2 (e2ee-rollback D4): a v1 value
+          // that would replace it later is an older version served again.
+          const v2 = { ...enc?.v2 }
+          if (info?.v2) v2[op.field] = true
+          else delete v2[op.field]
+          row._e2ee = { wire, raw, ...(Object.keys(v2).length ? { v2 } : {}) }
         }
       }
       rows.set(`${entity}:${entityId}`, row)
@@ -310,6 +315,8 @@ export interface MutateOptions {
   restore?: boolean
   /** When to push the batch: 'deferred' only for the note editor's timed save (default 'now'). */
   push?: PushTiming
+  /** The batch is an encrypted import's content: its ops leave the device only sealed (encrypted-reimport D4). */
+  seal?: boolean
 }
 
 /** The op device of a batch with this origin. */
@@ -460,7 +467,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
         .primaryKeys()
       if (stale.length) await db.outbox.bulkDelete(stale)
     }
-    await db.outbox.bulkAdd(ops)
+    await db.outbox.bulkAdd(opts.seal ? ops.map((o): OutboxOp => ({ ...o, seal: true })) : ops)
     await db.meta.put({ key: HLC_META, value: ts })
   })
   const info = { push: opts.push ?? 'now' }
@@ -809,7 +816,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
 
 /** The reminder ops for phrases typed in quick add, resolved against the task's due (quick-add-recurrence D3). */
 export function planReminders(taskId: string, due: Task['due'], phrases: readonly ReminderPhrase[] | undefined, now = new Date()): Change[] {
-  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  const hhmm = hhmmOf(now)
   return (phrases ?? []).map((phrase) => {
     const r = resolveReminder(phrase, due, todayISO(now), hhmm)
     const relative = r.kind === 'relative'
@@ -865,6 +872,7 @@ export async function planNewTasks(inputs: readonly NewTaskInput[], placement: P
  * Creates several tasks as one batch (a pasted list, paste-to-tasks D3): applied
  * locally first and uploaded together; a title too long to encrypt refuses the whole
  * batch before any op exists. Returns the new ids in input order.
+ * @internal
  */
 export async function createTasks(inputs: readonly NewTaskInput[], placement: Placement = 'bottom', now = new Date()): Promise<string[]> {
   const { ids, changes } = await planNewTasks(inputs, placement, now)
@@ -1382,7 +1390,7 @@ export function planRecurrence(
   return { ok: true, rule, patch: Object.keys(patch).length ? patch : null }
 }
 
-/** Deleting a task tombstones its whole subtree, one op per task, in one batch. */
+/** Deleting a task tombstones its whole subtree, one op per task, in one batch. @internal */
 export async function deleteTask(id: string): Promise<void> {
   const now = Date.now()
   const all = await liveTasks()

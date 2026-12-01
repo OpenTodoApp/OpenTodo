@@ -15,7 +15,7 @@ import (
 func fieldsOf(t *testing.T, body string) map[string][]string {
 	t.Helper()
 	out := map[string][]string{}
-	for _, line := range strings.Split(strings.TrimRight(body, "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(body, "\n"), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
 		}

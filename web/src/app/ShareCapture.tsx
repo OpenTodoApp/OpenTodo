@@ -13,13 +13,12 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { IconButton } from '../ui'
+import { Button, ErrorText, IconButton, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { navigate, type Route } from './router'
 import { useShortcutDispatcher, useShortcutScope } from './shortcuts'
-import { Kbd } from './shortcuts/Kbd'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { composing } from '../lib/composeKey'
@@ -42,7 +41,7 @@ if (typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') ===
   if (location.search) history.replaceState(history.state, '', '/share')
 }
 
-/** The shared payload waiting on the capture screen, if any. */
+/** The shared payload waiting on the capture screen, if any. @internal */
 export function pendingShare(): SharePayload | null {
   return pending
 }
@@ -251,13 +250,13 @@ export function ShareCapture() {
         </div>
         <SharedFiles files={listed} dropped={captured.dropped} demo={!!demo} disabled={limits?.enabled === false} mode={files.mode ?? null}
           onRemove={(key) => setRemoved((r) => new Set(r).add(key))} />
-        {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
+        {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         <div className="mt-4 flex items-center justify-end gap-2">
           <span className="me-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
-            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd k="Enter" />, esc: <Kbd k="Esc" /> })}
+            {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}
           </span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--md" onClick={() => leave({ view: 'inbox' })}>{t('Cancel')}</button>
-          <button type="submit" form="share-capture" className="ui-btn ui-btn--primary ui-btn--md" disabled={saving || !ready}>{saving ? t('Saving…') : t('Save')}</button>
+          <Button variant="ghost" onClick={() => leave({ view: 'inbox' })}>{t('Cancel')}</Button>
+          <Button variant="primary" type="submit" form="share-capture" disabled={saving || !ready}>{saving ? t('Saving…') : t('Save')}</Button>
         </div>
       </div>
     </div>

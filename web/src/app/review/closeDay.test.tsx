@@ -12,6 +12,7 @@ import { closeTheDay } from '../../lib/closeDay'
 import { canReopenDay, carryOverOf, closeDay, reopenDay } from '../../lib/review'
 import { SHORTCUTS } from '../../lib/shortcuts'
 import { undoBatch } from '../../lib/undo'
+import { setOthersTasksShown } from '../../lib/userPrefs'
 import type { Task, User } from '../../lib/types'
 import { click, flush, key, render, type, waitFor } from '../../ui/test-utils'
 import { hideBulkToast } from '../bulk/toastStore'
@@ -210,6 +211,50 @@ describe('Close the day steps', () => {
     await waitFor(() => location.pathname === '/today')
     expect(await db.outbox.count()).toBe(queued)
     for (const id of ids) expect(await task(id)).toMatchObject({ due: { date: TODAY }, completed_at: null })
+    await r.unmount()
+  })
+})
+
+describe('Close the day is the viewer’s (issue 2127)', () => {
+  it('From Today, a task assigned to someone else is never planned or listed, not even before the viewer is read', async () => {
+    const family = await createProject({ name: 'Family' })
+    await db.memberships.put({ projectId: family, role: 'owner', ownerId: 'u1', members: [] })
+    await createTask({ title: 'Mine', project_id: family, due: { date: TODAY }, assignee_id: 'u1' })
+    await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
+    await createTask({ title: 'Free', project_id: family, due: { date: TODAY } })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 2 && !!document.querySelector('[data-close-day]'))
+    // Every planned figure the screen ever shows, from its first frame.
+    const planned = new Set<string>()
+    const seen = new MutationObserver(() => { const n = figure('planned'); if (n) planned.add(n) })
+    seen.observe(document.body, { subtree: true, childList: true, characterData: true })
+    await click(document.querySelector('[data-close-day] button')!)
+    await waitFor(() => figure('planned') === '2')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 2)
+    seen.disconnect()
+    expect([...planned]).toEqual(['2'])
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
+    await r.unmount()
+  })
+
+  it('With Show tasks assigned to others on, Today lists Sam’s task and Close the day still leaves it out', async () => {
+    const family = await createProject({ name: 'Family' })
+    await db.memberships.put({ projectId: family, role: 'owner', ownerId: 'u1', members: [
+      { userId: 'u1', name: 'Ada', email: 'a@example.com', role: 'owner' },
+      { userId: 'u2', name: 'Sam', email: 's@example.com', role: 'editor' },
+    ] })
+    await setOthersTasksShown(true)
+    await createTask({ title: 'Mine', project_id: family, due: { date: TODAY }, assignee_id: 'u1' })
+    const theirs = await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
+    await createTask({ title: 'Free', project_id: family, due: { date: TODAY } })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => !!document.querySelector(`[data-task-id="${theirs}"]`) && !!document.querySelector('[data-close-day]'))
+    await click(document.querySelector('[data-close-day] button')!)
+    await waitFor(() => figure('planned') === '2')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 2)
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
     await r.unmount()
   })
 })

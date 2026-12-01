@@ -73,6 +73,8 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   // A long press that ticked the row turns swipes off mid-gesture; the lock reads the latest value.
   const live = useRef(enabled)
   live.current = enabled
+  // Whether the row is at the distance where letting go acts: reaching it ticks (phone-ease D8).
+  const armed = useRef(false)
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLElement>) => {
     if (!enabled) return
     const el = e.currentTarget
@@ -80,8 +82,14 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
       titleOnLeft: canEdit,
       canStart: () => live.current,
       onLock: (d) => { el.style.overflow = 'hidden'; setDir(d) },
-      onMove: (offset) => place(el, offset, false),
+      onMove: (offset) => {
+        const at = Math.abs(offset) >= SWIPE.commit
+        if (at && !armed.current) tick()
+        armed.current = at
+        place(el, offset, false)
+      },
       onEnd: (fire) => {
+        armed.current = false
         const reduced = prefersReducedMotion()
         place(el, 0, !reduced && !fire)
         const done = () => { el.style.overflow = ''; for (const c of movable(el)) { c.style.transition = ''; c.style.transform = '' }; setDir(null) }

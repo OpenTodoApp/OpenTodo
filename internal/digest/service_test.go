@@ -293,7 +293,7 @@ func TestDigestContent(t *testing.T) {
 		"review:me":      {"completed_at": ms("2026-10-16 18:00")},
 		"user_prefs:me":  {"week_start": "mon"},
 	}
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		fields[fmt.Sprintf("task:d%d", i)] = map[string]any{"title": fmt.Sprintf("Done %d", i), "project_id": "work",
 			"created_at": ms("2026-10-01 09:00"), "completed_at": ms(fmt.Sprintf("2026-10-%02d 10:00", 12+i%7))}
 	}

@@ -118,8 +118,7 @@ func (s *Server) showAppContinue(w http.ResponseWriter, r *http.Request, ticket 
 // returns to the app with its state alone, which the app takes as nothing
 // happened. The ticket is single use and only on that page.
 func (s *Server) handleOIDCAppContinue(w http.ResponseWriter, r *http.Request) {
-	if !s.oidcLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.oidcLimiter) {
 		return
 	}
 	// A browser sends Origin with a form post: the page's own post passes,

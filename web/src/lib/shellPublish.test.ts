@@ -3,8 +3,10 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { shellCalendar, shellCompleted, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
-import type { Reminder, Task } from './types'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { progressMap } from './subtasks'
+import type { Reminder, Task, Workspace } from './types'
+import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
 const HOUR = 60 * 60 * 1000
@@ -198,6 +200,149 @@ describe('the Upcoming widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('a locked encrypted account publishes the count only', () => {
     expect(shellUpcoming(tasks, today, true, 'me')).toEqual({ count: 3, tasks: [] })
+  })
+})
+
+describe('the Inbox widget (inbox-widget D1)', () => {
+  const tasks = [
+    task('b', { position: 2 } as Partial<Task>),
+    task('a', { position: 1, priority: 1 } as Partial<Task>),
+    task('sub', { position: 1, parent_id: 'b' } as Partial<Task>),
+    task('dated', { position: 0, due: { date: '2026-10-25' } }),
+    task('someday', { position: 0, due: { date: '2026-10-25' }, start: null, sector: 'evening' } as Partial<Task>),
+    task('filed', { position: 0, project_id: 'p1' }),
+    task('in-filed', { position: 0, parent_id: 'filed' } as Partial<Task>),
+    task('done', { position: 0, completed_at: NOW }),
+  ]
+
+  it('lists the app\'s Inbox in its order, each subtask after its parent, with title and priority only', () => {
+    const i = shellInbox(tasks, tasks, false)
+    expect(i).toEqual({
+      count: 3,
+      tasks: [
+        { id: 'a', title: 'Task a', priority: 1 },
+        { id: 'b', title: 'Task b', priority: 4 },
+        { id: 'sub', title: 'Task sub', priority: 4 },
+      ],
+    })
+  })
+
+  it('follows the Inbox\'s Order by, subtasks staying under their parent', () => {
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+  })
+
+  it('walks a subtask\'s parents among every stored row, also ones the widgets leave out', () => {
+    // The project of "filed" is archived, so the widgets' task set drops it; its subtask is still placed.
+    const open = tasks.filter((t) => t.id !== 'filed')
+    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+  })
+
+  it('at most 50 rows, the count of all', () => {
+    const many = Array.from({ length: 60 }, (_, i) => task(`t${i}`, { position: i } as Partial<Task>))
+    const i = shellInbox(many, many, false)
+    expect(i.count).toBe(60)
+    expect(i.tasks).toHaveLength(50)
+    expect(i.tasks[0].id).toBe('t0')
+  })
+
+  it('a locked encrypted account publishes the count only', () => {
+    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 3, tasks: [] })
+  })
+
+  it('lists the current workspace\'s Inbox only, a subtask following its parent\'s workspace', () => {
+    const ws = (id: string) => ({ id, name: id, default: id === 'home' }) as unknown as Workspace
+    const state = (current: string): WorkspaceState => ({ current, defaultId: 'home', list: [ws('home'), ws('work')] })
+    const rows = [
+      task('mine', { position: 1 }),
+      task('job', { position: 2, workspace_id: 'work' } as Partial<Task>),
+      task('job-step', { position: 1, parent_id: 'job' } as Partial<Task>),
+    ]
+    expect(shellInbox(rows, rows, false, { workspaces: state('work'), projects: [] })).toEqual({
+      count: 2, tasks: [{ id: 'job', title: 'Task job', priority: 4 }, { id: 'job-step', title: 'Task job-step', priority: 4 }],
+    })
+    expect(shellInbox(rows, rows, false, { workspaces: state('home'), projects: [] }).tasks.map((r) => r.id)).toEqual(['mine'])
+    // Locked, the count is the current workspace's too.
+    expect(shellInbox(rows, rows, true, { workspaces: state('home'), projects: [] })).toEqual({ count: 1, tasks: [] })
+  })
+
+  it('orders by urgency with the app\'s score, by due date without one', () => {
+    const today = '2026-10-22'
+    const rows = [
+      task('plain', { position: 1, created_at: NOW } as Partial<Task>),
+      task('p1', { position: 2, priority: 1, created_at: NOW } as Partial<Task>),
+      task('soon', { position: 3, deadline: '2026-10-20', created_at: NOW } as Partial<Task>),
+    ]
+    const score = inboxUrgency(rows, today, 'UTC', 0)
+    expect(score(rows[2])! > score(rows[1])!).toBe(true)
+    const display = { sortBy: 'urgency', sortDir: 'asc' } as const
+    const scoreOf = (pool: readonly Task[]) => inboxUrgency(pool, today, 'UTC', 0)
+    expect(shellInbox(rows, rows, false, { display, scoreOf }).tasks.map((r) => r.id)).toEqual(['soon', 'p1', 'plain'])
+    // Without a score the urgency order reads as due date, then priority (lib/views compareTasks).
+    expect(shellInbox(rows, rows, false, { display }).tasks.map((r) => r.id)).toEqual(['p1', 'plain', 'soon'])
+  })
+
+  it('scores each top-level task once, and only under the urgency order', () => {
+    const rows = Array.from({ length: 40 }, (_, i) => task(`t${String(i).padStart(2, '0')}`, { position: i, created_at: NOW } as Partial<Task>))
+    rows.push(task('t00-step', { position: 1, parent_id: 't00', created_at: NOW } as Partial<Task>))
+    const of = vi.fn((t: Task) => t.position)
+    const scoreOf = vi.fn(() => of)
+    const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf })
+    expect(scoreOf).toHaveBeenCalledTimes(1)
+    expect(of).toHaveBeenCalledTimes(40)
+    expect(i.tasks[0].id).toBe('t39')
+    shellInbox(rows, rows, false, { display: { sortBy: 'title', sortDir: 'asc' }, scoreOf })
+    expect(scoreOf).toHaveBeenCalledTimes(1)
+  })
+
+  it('scores over the tasks the app holds for the current workspace', () => {
+    const ws = (id: string) => ({ id, name: id, default: id === 'home' }) as unknown as Workspace
+    const workspaces: WorkspaceState = { current: 'home', defaultId: 'home', list: [ws('home'), ws('work')] }
+    const rows = [
+      task('a', { position: 1, created_at: NOW } as Partial<Task>),
+      task('b', { position: 2, created_at: NOW } as Partial<Task>),
+      // A deleted dependent and one in another workspace do not make "b" a blocker.
+      task('gone', { blocked_by: ['b'], deleted_at: NOW, created_at: NOW } as Partial<Task>),
+      task('there', { blocked_by: ['b'], workspace_id: 'work', created_at: NOW } as Partial<Task>),
+    ]
+    let pool: readonly Task[] = []
+    const scoreOf = (p: readonly Task[]) => { pool = p; return inboxUrgency(p, '2026-10-22', 'UTC', 0) }
+    const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf, workspaces, projects: [] })
+    expect(pool.map((t) => t.id)).toEqual(['a', 'b'])
+    expect(i.tasks.map((r) => r.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the rows\' details (widget-rows-like-app D1)', () => {
+  const today = '2026-10-22'
+  const tasks = [
+    task('plan', { due: { date: today }, deadline: '2026-10-25', priority: 2 }),
+    task('step1', { parent_id: 'plan', completed_at: NOW } as Partial<Task>),
+    task('step2', { parent_id: 'plan' } as Partial<Task>),
+    task('gone', { parent_id: 'plan', deleted_at: NOW } as Partial<Task>),
+    task('fri', { due: { date: '2026-10-23' }, deadline: '2026-10-23' }),
+    task('idea', { position: 1, deadline: '2026-11-02' } as Partial<Task>),
+    task('bare', { due: { date: today } }),
+  ]
+  const progress = progressMap(tasks)
+
+  it('each row carries its deadline and its subtasks done of all, only when set', () => {
+    const open = tasks.filter((t) => !t.completed_at && !t.deleted_at)
+    const w = shellWidget(open, today, NOW, false, null, [], progress)
+    expect(w.tasks.find((r) => r.id === 'plan')).toMatchObject({ deadline: '2026-10-25', subtasks: { done: 1, total: 2 } })
+    const bare = w.tasks.find((r) => r.id === 'bare')!
+    expect('deadline' in bare || 'subtasks' in bare).toBe(false)
+    expect(shellUpcoming(open, today, false, null, [], progress).tasks[0]).toMatchObject({ id: 'fri', deadline: '2026-10-23' })
+    expect(shellInbox(open, tasks, false, { progress }).tasks.find((r) => r.id === 'idea')).toMatchObject({ deadline: '2026-11-02' })
+  })
+
+  it('a locked encrypted account publishes no details', () => {
+    expect(shellWidget(tasks, today, NOW, true, null, [], progress).tasks).toEqual([])
+  })
+
+  it('without the subtasks counted, rows carry the deadline alone', () => {
+    expect(shellWidget(tasks, today, NOW, false).tasks.find((r) => r.id === 'plan')).not.toHaveProperty('subtasks')
   })
 })
 

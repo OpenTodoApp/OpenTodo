@@ -488,10 +488,9 @@ const shots = [
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
-    await p.getByRole('button', { name: 'New note' }).first().click(); await settle(p, 800)
+    // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
+    await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
     const title = p.locator('input[data-note-title-field]')
-    // The new note is first in the list: open it when it did not open by itself.
-    if (!(await title.count())) await p.locator('[data-note-key]').first().click()
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })
@@ -983,8 +982,10 @@ const shots = [
     await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
     await ctx.setOffline(true); await settle(p, 800)
     const qa = p.getByRole('combobox', { name: 'Add a task' }); await qa.click(); await qa.fill('Buy stamps'); await qa.press('Enter'); await settle(p, 1200)
-    const main = p.locator('main'); const b = await main.boundingBox()
-    return { x: b.x, y: b.y, width: b.width, height: 330 }
+    // The status shows only while it needs attention, in the brand line's place at the sidebar's end (sync-indicator-attention).
+    await p.locator('[data-sync-attention]').waitFor()
+    const a = await p.locator('aside').first().boundingBox()
+    return { x: a.x, y: a.y + a.height - 240, width: a.width, height: 240 }
   }, async after(p, { ctx }) { await ctx.setOffline(false); await settle(p, 2500) } },
   // Phone
   { name: 'mobile-today', card: true, server: D, phone: true, async run(p) { await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor()) } },

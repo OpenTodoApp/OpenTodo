@@ -4,7 +4,6 @@
 // items of a proposal.
 import { OP_DEFAULTS } from '../../../generated/opSchema'
 import { autoBlocker, MAX_AUTO_ITEMS } from '../steps'
-import { isNull } from './actions'
 import type { Change, MergedChange, ProposalItem, Row, RunPlan, RunRoutine, RunWorld } from './types'
 
 /** One entry per entity in plan order, its patches merged. */
@@ -56,6 +55,7 @@ function autoTaskPatch(w: RunWorld, patch: Record<string, unknown>, base: Row | 
 /**
  * What an auto run's plan may not do (D4): '' when it may be written without
  * asking, 'limit' past 20 items, 'disallowed_write' for a write auto mode does not allow.
+ * @internal
  */
 export function autoCheck(w: RunWorld, r: RunRoutine, plan: RunPlan): '' | 'limit' | 'disallowed_write' {
   if (autoBlocker(r.steps)) return 'disallowed_write'
@@ -119,4 +119,3 @@ export function proposalItems(w: RunWorld, plan: RunPlan): ProposalItem[] {
   return out.slice(0, 500)
 }
 
-export { isNull }

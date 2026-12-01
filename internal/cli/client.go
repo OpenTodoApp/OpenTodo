@@ -377,45 +377,41 @@ type user struct {
 	Role  string `json:"role"`
 }
 
-func (c *client) tasks(ctx context.Context) ([]task, error) {
-	var out struct {
-		Tasks []json.RawMessage `json:"tasks"`
-	}
-	if err := c.getJSON(ctx, "/tasks", &out); err != nil {
+// listRows GETs path and decodes the array under key, one row per element,
+// each handed to keep with its raw JSON (for --json). shape words the error for
+// an element that does not decode: "unexpected task shape".
+func listRows[T any](ctx context.Context, c *client, path, key, shape string, keep func(*T, json.RawMessage)) ([]T, error) {
+	var page map[string]json.RawMessage
+	if err := c.getJSON(ctx, path, &page); err != nil {
 		return nil, err
 	}
-	list := make([]task, 0, len(out.Tasks))
-	for _, raw := range out.Tasks {
-		var t task
-		if err := json.Unmarshal(raw, &t); err != nil {
-			return nil, serverErr("unexpected task shape: %v", err)
+	var raws []json.RawMessage
+	if err := decodeInto(page[key], &raws); err != nil {
+		return nil, err
+	}
+	list := make([]T, 0, len(raws))
+	for _, raw := range raws {
+		var row T
+		if err := json.Unmarshal(raw, &row); err != nil {
+			return nil, serverErr("unexpected %s shape: %v", shape, err)
 		}
-		t.Raw = raw
-		if t.Priority == 0 {
-			t.Priority = 4
-		}
-		list = append(list, t)
+		keep(&row, raw)
+		list = append(list, row)
 	}
 	return list, nil
 }
 
-func (c *client) projects(ctx context.Context) ([]project, error) {
-	var out struct {
-		Projects []json.RawMessage `json:"projects"`
-	}
-	if err := c.getJSON(ctx, "/projects", &out); err != nil {
-		return nil, err
-	}
-	list := make([]project, 0, len(out.Projects))
-	for _, raw := range out.Projects {
-		var p project
-		if err := json.Unmarshal(raw, &p); err != nil {
-			return nil, serverErr("unexpected project shape: %v", err)
+func (c *client) tasks(ctx context.Context) ([]task, error) {
+	return listRows(ctx, c, "/tasks", "tasks", "task", func(t *task, raw json.RawMessage) {
+		t.Raw = raw
+		if t.Priority == 0 {
+			t.Priority = 4
 		}
-		p.Raw = raw
-		list = append(list, p)
-	}
-	return list, nil
+	})
+}
+
+func (c *client) projects(ctx context.Context) ([]project, error) {
+	return listRows(ctx, c, "/projects", "projects", "project", func(p *project, raw json.RawMessage) { p.Raw = raw })
 }
 
 type label struct {
@@ -484,22 +480,7 @@ func (c *client) resolveLabels(ctx context.Context, refs []string) ([]string, er
 }
 
 func (c *client) tokens(ctx context.Context) ([]token, error) {
-	var out struct {
-		Tokens []json.RawMessage `json:"tokens"`
-	}
-	if err := c.getJSON(ctx, "/tokens", &out); err != nil {
-		return nil, err
-	}
-	list := make([]token, 0, len(out.Tokens))
-	for _, raw := range out.Tokens {
-		var t token
-		if err := json.Unmarshal(raw, &t); err != nil {
-			return nil, serverErr("unexpected token shape: %v", err)
-		}
-		t.Raw = raw
-		list = append(list, t)
-	}
-	return list, nil
+	return listRows(ctx, c, "/tokens", "tokens", "token", func(t *token, raw json.RawMessage) { t.Raw = raw })
 }
 
 // credential is the additive auth object of GET /api/v1/me (agent-ready-cli

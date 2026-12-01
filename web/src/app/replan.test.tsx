@@ -134,7 +134,8 @@ describe('entry points', () => {
     await createTask({ title: 'B', due: { date: DAY, time: '10:00' } })
     replanRequest.set('open')
     const r = await render(<CalendarView mode="day" />)
-    await waitFor(() => ghosts().length === 2, 'both moves')
+    // The grid draws the ghosts at once; the bar is a lazy chunk and can arrive a commit later.
+    await waitFor(() => ghosts().length === 2 && !!document.querySelector('[data-replan-summary]'), 'both moves and the summary')
     expect(document.querySelector('[data-replan-summary]')!.textContent).toBe('2 tasks move')
     await r.unmount()
   })

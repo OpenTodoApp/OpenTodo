@@ -55,7 +55,7 @@ export interface Project extends ProjectFields {
   description?: string
   /** The mergeable note document (an envelope), or '' / absent. */
   notes_doc?: string
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** The stored flow (project-flow-modes), kept as received; read it with `projectFlowOf` from lib/flow.ts. */
   flow_mode?: string
@@ -448,7 +448,7 @@ export interface Label extends LabelFields {
   position: number
   created_at: number
   deleted_at: number | null
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** The label page's display options (list-display-options D1); "" or absent reads as the default. Read with `listDisplayOf` from lib/listDisplay.ts. */
   group_by?: string
@@ -460,13 +460,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -533,7 +533,7 @@ export interface View extends ViewFields {
   subtasks?: string
   created_at: number
   deleted_at: number | null
-  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `workspaceOf` from lib/workspaces.ts. */
+  /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
   workspace_id?: string | null
   /** A catalogue icon name (sidebar-polish D4); null, absent or unknown shows the default icon of the view's kind. */
   icon?: string | null
@@ -1659,6 +1659,8 @@ export interface EncryptionStatus {
 export interface RowEncryption {
   wire?: Record<string, 'p' | 'c' | 'x'>
   raw?: Record<string, string>
+  /** Fields whose current value the server holds as a v2 envelope (e2ee-rollback D4); local only. */
+  v2?: Record<string, true>
 }
 
 /** Whether a provider is configured, as the sign-in screen needs it. */
@@ -2160,6 +2162,21 @@ export interface ImportOptions {
    * or null for "not imported"; a role left out keeps the preview's guess.
    */
   columns?: Partial<Record<NotionRole, string | null>>
+  /**
+   * 'device': the file comes without its content, which this device writes
+   * itself once the job is done (encrypted-reimport D2). Omitted: the server imports it.
+   */
+  content?: 'device'
+  /** A random id the device sends with such an import and finds its job by (encrypted-reimport D5). */
+  clientToken?: string
+}
+
+/** One entity an import job wrote (GET /api/v1/import/jobs/{id}/items). */
+export interface ImportItem {
+  sourceId: string
+  entity: Entity
+  entityId: string
+  action: 'created' | 'updated'
 }
 
 /** The roles a Notion database's columns can take, in the order the preview shows them. */
@@ -2186,6 +2203,8 @@ export interface ImportTotals {
   timeEntries?: number
   /** Created custom field definitions (more-importers); absent on older jobs. */
   fields?: number
+  /** Created live comments (import-own-comments); absent on older jobs. */
+  comments?: number
   entities: number
   written: number
   ops: number

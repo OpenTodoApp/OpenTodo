@@ -30,7 +30,7 @@ For viewers, the project is read-only: the add box and edit controls are switche
 
 Adding someone by email who shares no project or [workspace](workspaces.md) with you yet sends them an invitation instead of the project: it shows in their notifications with **Accept** and **Decline**, in **Settings → Account → Invitations**, and by email when your server sends email. The project reaches them only once they accept. Until then **Share** lists the address under **Waiting for an answer**, where **Cancel** withdraws it. Adding someone to a workspace works the same way.
 
-The dialog answers the same whether or not the address has an account, so nobody can use it to find out who is on the server: an address without an account simply never answers. Invitations expire after 14 days, and someone who declines is not asked again by the same project for 14 days. For someone without an account, use an [invite link](sharing.md#invite-with-a-link).
+The dialog answers the same whether or not the address has an account, so nobody can use it to find out who is on the server: an address without an account never answers; re-add it once it has one. Invitations expire after 14 days, and someone who declines is not asked again by the same project for 14 days. For someone without an account, use an [invite link](sharing.md#invite-with-a-link).
 
 ## Take turns
 

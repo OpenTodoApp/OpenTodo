@@ -31,6 +31,11 @@ updates:
     groups:
       web-minor-and-patch:
         update-types: [minor, patch]
+    # Node 22: typescript-eslint 8.73 adds the optional peer @typescript/native, and
+    # npm 10 (Node 22's npm) then rejects the lockfile in `npm ci`.
+    ignore:
+      - dependency-name: typescript-eslint
+        versions: [">= 8.73.0"]
 
   # The Android app (native-shells): AndroidX, the Android Gradle plugin, Kotlin.
   - package-ecosystem: gradle

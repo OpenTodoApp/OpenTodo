@@ -3,7 +3,7 @@
 // field changes"): change sets from the server's op log as versions with a summary,
 // readable diffs and restore. Read live from the server; offline it says so and
 // shows nothing stale. Loaded lazily with its tab.
-import { Skeleton } from '../../ui'
+import { ErrorText, Skeleton } from '../../ui'
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { isNetworkError } from '../../lib/api'
 import { zoneCity } from '../../lib/dates'
@@ -173,7 +173,7 @@ export function HistoryView(props: HistoryViewProps) {
   if (state === 'empty') return <EmptyState icon="history" title={t('No history on the server yet')} body={t('Changes appear here once this task has synced.')} />
   return (
     <div className="space-y-3 text-body">
-      {state === 'error' && <p role="alert" className="text-meta text-danger">{t('History could not be loaded.')}</p>}
+      {state === 'error' && <ErrorText>{t('History could not be loaded.')}</ErrorText>}
       {state === 'loading' && versions.length === 0 && <Skeleton shape="line" count={4} label={t('Loading history')} />}
       {message && <p role="status" className="text-meta text-success">{message}</p>}
       {versions.length > 0 && (
@@ -286,5 +286,3 @@ export function HistoryTab({ taskId, readOnly, onRestored }: HistoryTabProps) {
       onRestoreValue={restoreOne} onRestoreVersion={restoreVersion} message={message} />
   )
 }
-
-export default HistoryTab

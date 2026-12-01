@@ -157,7 +157,7 @@ func StripSubjectPrefixes(s string) string {
 }
 
 func firstLine(body string) string {
-	for _, l := range strings.Split(body, "\n") {
+	for l := range strings.SplitSeq(body, "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			return trimCut(l, 200)
 		}

@@ -9,6 +9,7 @@ import { activeLanguages, normalize, VOCABULARIES, vocabulariesFor } from './voc
 // Friday 9 October 2026, 10:00 local: the reference date used by the spec scenarios.
 const TODAY = '2026-10-09'
 const NOW = '10:00'
+const TOMORROW = '2026-10-10'
 
 const PROJECTS: ProjectRef[] = [
   { id: 'p-work', name: 'Work' },
@@ -275,30 +276,27 @@ describe('date phrases (English)', () => {
 })
 
 describe('time phrases', () => {
+  // At 10:00 a time still ahead is today and one already past is tomorrow (quick-add-past-time-tomorrow).
   it.each([
-    ['at 3pm', '15:00'],
-    ['3pm', '15:00'],
-    ['3 pm', '15:00'],
-    ['3:30pm', '15:30'],
-    ['3:30 p.m.', '15:30'],
-    ['12am', '00:00'],
-    ['12pm', '12:00'],
-    ['11:15 am', '11:15'],
-    ['16:30', '16:30'],
-    ['at 16:30', '16:30'],
-    ['at 9', '09:00'],
-    ['at 9.30', '09:30'],
-    ['noon', '12:00'],
-    ['at midnight', '00:00'],
-    ['in 3 hours', '13:00'],
-  ])('%s → today %s', (phrase, time) => {
+    ['at 3pm', '15:00', TODAY],
+    ['3pm', '15:00', TODAY],
+    ['3 pm', '15:00', TODAY],
+    ['3:30pm', '15:30', TODAY],
+    ['3:30 p.m.', '15:30', TODAY],
+    ['12am', '00:00', TOMORROW],
+    ['12pm', '12:00', TODAY],
+    ['11:15 am', '11:15', TODAY],
+    ['16:30', '16:30', TODAY],
+    ['at 16:30', '16:30', TODAY],
+    ['at 9', '09:00', TOMORROW],
+    ['at 9.30', '09:30', TOMORROW],
+    ['noon', '12:00', TODAY],
+    ['at midnight', '00:00', TOMORROW],
+    ['in 3 hours', '13:00', TODAY],
+  ])('%s → %s on %s', (phrase, time, date) => {
     const r = dueOf(phrase)
-    expect(r.due).toEqual({ date: TODAY, time })
+    expect(r.due).toEqual({ date, time })
     expect(r.title).toBe('')
-  })
-
-  it('a time alone means today, even if already past', () => {
-    expect(dueOf('at 8am').due).toEqual({ date: TODAY, time: '08:00' })
   })
 
   it('"in N hours" crosses midnight', () => {
@@ -351,7 +349,7 @@ describe('date and time phrases in other languages', () => {
     ['de', '12.11', { date: '2026-11-12' }],
     ['de', '9.30', null],
     ['de', '14:30 Uhr', { date: TODAY, time: '14:30' }],
-    ['de', 'um 9', { date: TODAY, time: '09:00' }],
+    ['de', 'um 9', { date: TOMORROW, time: '09:00' }],
     ['de', 'März 3', { date: '2027-03-03' }],
     // French
     ['fr', "aujourd'hui", { date: '2026-10-09' }],
@@ -366,7 +364,7 @@ describe('date and time phrases in other languages', () => {
     ['fr', 'semaine prochaine', { date: '2026-10-12' }],
     ['fr', '3 février', { date: '2027-02-03' }],
     ['fr', '15h30', { date: TODAY, time: '15:30' }],
-    ['fr', 'à 9 heures', { date: TODAY, time: '09:00' }],
+    ['fr', 'à 9 heures', { date: TOMORROW, time: '09:00' }],
     ['fr', 'midi', { date: TODAY, time: '12:00' }],
     // Italian
     ['it', 'oggi', { date: '2026-10-09' }],
@@ -390,7 +388,7 @@ describe('date and time phrases in other languages', () => {
     ['es', 'dentro de 2 semanas', { date: '2026-10-23' }],
     ['es', '3 de febrero', { date: '2027-02-03' }],
     ['es', 'el 25 de diciembre', { date: '2026-12-25' }],
-    ['es', 'a las 9', { date: TODAY, time: '09:00' }],
+    ['es', 'a las 9', { date: TOMORROW, time: '09:00' }],
     // Portuguese
     ['pt', 'hoje', { date: '2026-10-09' }],
     ['pt', 'amanhã às 15h', { date: '2026-10-10', time: '15:00' }],
@@ -401,7 +399,7 @@ describe('date and time phrases in other languages', () => {
     ['pt', 'daqui a 3 dias', { date: '2026-10-12' }],
     ['pt', 'em 2 semanas', { date: '2026-10-23' }],
     ['pt', '3 de fevereiro', { date: '2027-02-03' }],
-    ['pt', 'às 9', { date: TODAY, time: '09:00' }],
+    ['pt', 'às 9', { date: TOMORROW, time: '09:00' }],
   ])('[%s] %s', (lang, phrase, due) => {
     const r = dueOf(phrase, [lang])
     if (due === null) {
@@ -581,7 +579,7 @@ describe('parse: energy (task-energy D4)', () => {
 describe('parse: precedence and passthrough', () => {
   it('no match passes the line through, whitespace collapsed', () => {
     const r = parse('  Buy   oat milk  ', ctx())
-    expect(r).toEqual({ title: 'Buy oat milk', due: null, deadline: null, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], chips: [], unmatched: [] })
+    expect(r).toEqual({ title: 'Buy oat milk', due: null, dueTimeOnly: false, deadline: null, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], chips: [], unmatched: [] })
   })
 
   it('first match of each attribute wins; later ones stay in the title', () => {

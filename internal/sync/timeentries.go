@@ -36,13 +36,6 @@ type batchTimeEntry struct {
 	started    *Op
 }
 
-// timeEntryState is what the resolver learned about one entry id.
-type timeEntryState struct {
-	found      bool   // stored before this batch
-	scope      string // the stored entry's scope ("" when invisible to the submitter)
-	task, user string
-}
-
 // noteTimeEntry collects the winning task_id and user_id of entries created in
 // a batch, so a new entry's ops can be placed whatever their order.
 func (r *resolver) noteTimeEntry(op Op) {
@@ -56,9 +49,9 @@ func (r *resolver) noteTimeEntry(op Op) {
 	}
 	switch op.Field {
 	case "task_id":
-		b.task = idValue(op.Value)
+		b.task = StringOf(op.Value)
 	case "user_id":
-		b.user = idValue(op.Value)
+		b.user = StringOf(op.Value)
 	default:
 		if b.started == nil || Wins(op.TS, op.Device, b.started.TS, b.started.Device) {
 			o := op
@@ -72,7 +65,7 @@ func (r *resolver) noteTimeEntry(op Op) {
 // stored in scope. An entry without a known start accepts any instant.
 func (r *resolver) plannedEndOK(op Op, scope string) (bool, error) {
 	var end int64
-	if isNullValue(op.Value) || json.Unmarshal(op.Value, &end) != nil {
+	if IsNull(op.Value) || json.Unmarshal(op.Value, &end) != nil {
 		return true, nil
 	}
 	var started int64
@@ -110,31 +103,16 @@ func (r *resolver) resolveTimeEntry(op Op) (scope, reason string, err error) {
 	return scope, "", nil
 }
 
-// timeEntry looks an entry up in every scope (once per batch,
-// entity-id-ownership).
-func (r *resolver) timeEntry(id string) (*timeEntryState, error) {
-	if st, ok := r.timeEntries[id]; ok {
-		return st, nil
-	}
-	st := &timeEntryState{}
-	var err error
-	if st.found, st.scope, st.task, st.user, err = r.pairHome("time_entry", id, "task_id", "user_id"); err != nil {
-		return nil, err
-	}
-	r.timeEntries[id] = st
-	return st, nil
-}
-
 // placeTimeEntry places a time entry op in its task's scope and applies the
 // authorship rules above.
 func (r *resolver) placeTimeEntry(op Op) (scope, reason string, err error) {
-	st, err := r.timeEntry(op.EntityID)
+	st, err := r.childHome(r.timeEntries, "time_entry", "user_id", op.EntityID)
 	if err != nil {
 		return "", "", err
 	}
 	if st.found {
-		reason, done := r.existingAuthored(op, st.scope, st.user, map[string]string{"user_id": st.user, "task_id": st.task})
-		if !done && st.user != r.acc.userID {
+		reason, done := r.existingAuthored(op, st.scope, st.author, map[string]string{"user_id": st.author, "task_id": st.task})
+		if !done && st.author != r.acc.userID {
 			reason = ReasonForbidden
 		}
 		if reason != "" {
@@ -148,33 +126,12 @@ func (r *resolver) placeTimeEntry(op Op) (scope, reason string, err error) {
 	if b == nil || b.task == "" || b.user != r.acc.userID {
 		return "", ReasonForbidden, nil
 	}
-	if (op.Field == "user_id" && idValue(op.Value) != b.user) || (op.Field == "task_id" && idValue(op.Value) != b.task) {
+	if (op.Field == "user_id" && StringOf(op.Value) != b.user) || (op.Field == "task_id" && StringOf(op.Value) != b.task) {
 		return "", ReasonForbidden, nil
 	}
-	scope, found, err := r.existingTaskScope(b.task)
-	if err != nil {
-		return "", "", err
-	}
-	if !found {
-		if !r.batchTasks[b.task] {
-			// A purged task takes its late entries with it; one that never
-			// existed cannot be tracked.
-			var one int
-			err := r.tx.QueryRowContext(r.ctx, `SELECT 1 FROM purges WHERE entity = 'task' AND entity_id = ? LIMIT 1`, b.task).Scan(&one)
-			if err == nil {
-				return "", reasonDiscard, nil
-			}
-			if !errors.Is(err, sql.ErrNoRows) {
-				return "", "", err
-			}
-			return "", ReasonForbidden, nil
-		}
-		if scope, err = r.scopeOfChild("task", b.task); err != nil {
-			return "", "", err
-		}
-	}
-	if scope == "" || !r.acc.canSee(scope) {
-		return "", ReasonForbidden, nil
+	scope, reason, err = r.newChildScope(b.task)
+	if err != nil || reason != "" {
+		return "", reason, err
 	}
 	// Tracking is work on the task: whoever may edit tasks there may track.
 	if !CanWrite(r.acc.roleIn(scope), "task", "title") {

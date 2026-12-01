@@ -36,9 +36,6 @@ import { act } from './actionError'
 import { TitleField } from './TitleField'
 import { commitTitleEdit } from './titleEdit'
 
-/** Someday (`y`) needs the `start` field of someday-and-evening, which has landed. */
-export const HAS_SOMEDAY = true
-
 type Picker = 'schedule' | 'move' | 'delegate' | 'labels' | null
 
 export interface DelegateEntry {
@@ -72,7 +69,7 @@ function TriageTitle({ task, projects, labels, onLeave }: { task: Task; projects
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? t('the project')
   return (
     <h2 className="user-text text-h2 font-semibold text-strong">
-      <TitleField multiline title={task.title} value={draft} onChange={setDraft}
+      <TitleField multiline title={task.title} due={task.due} value={draft} onChange={setDraft}
         onCommit={(plan) => {
           if (revert.current) { revert.current = false; setDraft(task.title); return }
           setDraft(typeof plan.patch.title === 'string' ? plan.patch.title : task.title)
@@ -274,7 +271,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
       case 'today': await setDueWithUndo(item.id, { ...(item.due ?? {}), date: logicalToday() }); next(t('Due today: {title}.', { title: item.title || t('Untitled') })); break
       case 'complete': await completeWithUndo(item.id, true); next(t('Completed: {title}.', { title: item.title || t('Untitled') })); break
       case 'trash': await deleteWithUndo(item.id); next(t('Moved to the Trash: {title}.', { title: item.title || t('Untitled') })); break
-      case 'someday': if (HAS_SOMEDAY) { await parkWithUndo(item.id); next(t('Parked in Someday: {title}.', { title: item.title || t('Untitled') })) } break
+      case 'someday': await parkWithUndo(item.id); next(t('Parked in Someday: {title}.', { title: item.title || t('Untitled') })); break
       case 'skip': next(t('Skipped: {title}.', { title: item.title || t('Untitled') })); break
     }
   }, [task, next, hold])
@@ -341,7 +338,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     'triage.move': () => { if (!task || openId) return false; setPicker('move') },
     'triage.labels': () => { if (!task || openId) return false; setPicker('labels') },
     'triage.delegate': () => { if (!task || openId || !delegates.length) return false; setPicker('delegate') },
-    'triage.someday': () => { if (!task || openId || !HAS_SOMEDAY) return false; void decide('someday') },
+    'triage.someday': () => { if (!task || openId) return false; void decide('someday') },
   }, { view: 'triage', paused: !!picker })
 
   // Back from the panel: the card takes the focus again.
@@ -353,7 +350,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     { key: 'move', hint: 'm', label: t('Move'), run: () => setPicker('move') },
     { key: 'delegate', hint: 'a', label: t('Delegate'), run: () => setPicker('delegate'), disabled: delegates.length === 0 },
     { key: 'labels', hint: 'l', label: t('Labels'), run: () => setPicker('labels') },
-    ...(HAS_SOMEDAY ? [{ key: 'someday', hint: 'y', label: t('Someday'), run: () => void decide('someday') }] : []),
+    { key: 'someday', hint: 'y', label: t('Someday'), run: () => void decide('someday') },
     { key: 'complete', hint: 'c', label: t('Complete'), run: () => void decide('complete') },
     { key: 'trash', hint: 'Del', label: t('Trash'), run: () => void decide('trash') },
     { key: 'skip', hint: 'j', label: t('Skip'), run: () => void decide('skip') },

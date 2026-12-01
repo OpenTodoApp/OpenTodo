@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"embed"
+	"slices"
 	"sort"
 	"strings"
 
@@ -41,10 +42,8 @@ func cmdCompletion(a *App, _ context.Context, g *globalFlags, args []string) err
 }
 
 func completionScript(shell string) ([]byte, error) {
-	for _, s := range completionShells {
-		if s == shell {
-			return completionFS.ReadFile("completion/ot." + shell)
-		}
+	if slices.Contains(completionShells, shell) {
+		return completionFS.ReadFile("completion/ot." + shell)
 	}
 	return nil, usageErr("unknown shell %q: ot completion knows bash, zsh and fish", shell)
 }
@@ -246,10 +245,8 @@ func findSpecOrAlias(name string) *cmdSpec {
 		if cmdSpecs[i].Name == name {
 			return &cmdSpecs[i]
 		}
-		for _, al := range cmdSpecs[i].Aliases {
-			if al == name {
-				return &cmdSpecs[i]
-			}
+		if slices.Contains(cmdSpecs[i].Aliases, name) {
+			return &cmdSpecs[i]
 		}
 	}
 	return nil

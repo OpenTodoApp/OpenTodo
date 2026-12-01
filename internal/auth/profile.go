@@ -162,10 +162,15 @@ func (s *Service) checkNewEmail(ctx context.Context, q rowQuerier, u *User, emai
 // the secret of a 24-hour confirmation link; a newer request replaces earlier
 // ones. Records account.email_change_requested. CancelEmailChange drops the
 // request again when the link could not be sent.
+//
+// An account whose email its sign-in provider manages cannot change it, but may
+// confirm its current, unconfirmed address the same way (checkNewEmail refuses a
+// confirmed one): single sign-on may have created it from an address nobody
+// confirmed, and the link is its only way to prove the mailbox (#2174).
 func (s *Service) RequestEmailChange(ctx context.Context, u *User, email string) (secret, normalized string, err error) {
 	if by, err := s.emailManagedBy(ctx, u); err != nil {
 		return "", "", err
-	} else if by != "" {
+	} else if by != "" && normalizeEmail(email) != normalizeEmail(u.Email) {
 		return "", "", ErrEmailManaged
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -216,6 +221,10 @@ func (s *Service) CancelEmailChange(ctx context.Context, userID string) error {
 // sent for: ErrInvalidLink when the link is unknown, used or expired, and
 // ErrForbidden when another account opens it. Sessions stay signed in.
 func (s *Service) ConfirmEmailChange(ctx context.Context, u *User, secret string) (*User, error) {
+	managedBy, err := s.emailManagedBy(ctx, u)
+	if err != nil {
+		return nil, err
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -232,6 +241,10 @@ func (s *Service) ConfirmEmailChange(ctx context.Context, u *User, secret string
 	}
 	if owner != u.ID {
 		return nil, ErrForbidden
+	}
+	// A managed address may only be confirmed, never changed (#2174).
+	if managedBy != "" && normalizeEmail(email) != normalizeEmail(u.Email) {
+		return nil, ErrEmailManaged
 	}
 	if _, err := s.checkNewEmail(ctx, tx, u, email, true); err != nil {
 		return nil, err

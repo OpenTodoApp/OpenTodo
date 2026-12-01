@@ -9,8 +9,7 @@ import { projectPath, rollUpCounts, type ProjectTree } from '../lib/projects'
 import type { Project } from '../lib/types'
 import { isDashboard, type ViewSummary } from '../lib/views'
 import { t } from '../lib/i18n'
-import { hueFor, ReadAs, SidebarGroup, SidebarItem } from '../ui'
-import { ActionMenu } from './menus/ActionMenu'
+import { hueFor, ReadAs, SidebarGroup, SidebarItem, ActionMenu } from '../ui'
 import { pinItem } from './menus/pinItem'
 import { act } from './actionError'
 import { taskDrop } from './taskDrop'
@@ -18,8 +17,8 @@ import { useMembershipMap } from '../lib/localData'
 import { canEditTasks, roleOf } from '../lib/sharing'
 import { LabelMenu } from './LabelsView'
 import { ProjectRowMenu } from './ProjectRowMenu'
-import { navigate, type Route } from './router'
-import { openTasksLabel } from './Sidebar'
+import { navigateFromSidebar, type Route } from './router'
+import { openTasksLabel } from './useSidebarCounts'
 import { ProjectMark } from './ProjectMark'
 import { ViewMark, ViewMenu } from './ViewsView'
 
@@ -87,7 +86,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
       {favourites.map((f) => {
         const common = {
           'data-favourite': keyOf(f), active: isActive(f), collapsed, onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => onKey(e, f),
-          onClick: () => navigate(f.kind === 'note' ? { view: 'notes', id: f.id } : { view: f.kind, id: f.id } as Route),
+          onClick: () => navigateFromSidebar(f.kind === 'note' ? { view: 'notes', id: f.id } : { view: f.kind, id: f.id } as Route),
         }
         let item
         let menu

@@ -10,6 +10,7 @@ package habits
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
@@ -77,7 +78,7 @@ const markOpen = "open"
 // IsHabit reports a live habit series: the habit flag on a task that is not an
 // occurrence record.
 func IsHabit(t opsync.Entity) bool {
-	return string(t["habit"]) == "true" && !t.Deleted() && str(t, "series_id") == ""
+	return string(t["habit"]) == "true" && !t.Deleted() && t.String("series_id") == ""
 }
 
 // IsOpen reports an open, live habit series (graduated ones included).
@@ -91,7 +92,7 @@ func IsGraduated(t opsync.Entity) bool { return !opsync.IsNull(t["habit_graduate
 // Rule is the calendar rule of a task, ok false for none, an invalid one or a
 // completion-relative one.
 func Rule(t opsync.Entity) (recurrence.Rule, bool) {
-	text := str(t, "recurrence")
+	text := t.String("recurrence")
 	if text == "" {
 		return recurrence.Rule{}, false
 	}
@@ -332,8 +333,8 @@ func ComputeWith(id string, series opsync.Entity, tasks []opsync.Entity, today s
 		}
 	}
 	current := 0
-	for i := len(past) - 1; i >= 0; i-- {
-		r := m.records[past[i]]
+	for _, p := range slices.Backward(past) {
+		r := m.records[p]
 		if !marks(r) {
 			break
 		}
@@ -473,7 +474,7 @@ func Editable(d Day, today string) bool {
 }
 
 // PreviousScheduled is the latest scheduled date strictly before before, ""
-// when the history (from its first record) has none (web previousScheduled).
+// when the history (from its first record) has none.
 func PreviousScheduled(r recurrence.Rule, due, before string, records map[string]bool) string {
 	first := due
 	for d := range records {
@@ -489,5 +490,3 @@ func PreviousScheduled(r recurrence.Rule, due, before string, records map[string
 	}
 	return ""
 }
-
-func str(t opsync.Entity, f string) string { return opsync.StringOf(t[f]) }

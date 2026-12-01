@@ -3,7 +3,7 @@
 // 3 days, 1 week, 2 weeks and 1 month before. A choice before today is left out;
 // the others keep their keys (1 to 6). "1 month before" is the same day number a
 // month earlier, or that month's last day when it has no such day. Pure.
-import { addDaysISO } from './dates'
+import { addDaysISO, daysInMonth } from './dates'
 import { t } from './i18n'
 
 export interface RelativeChoice {
@@ -20,7 +20,7 @@ export function monthBefore(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   const year = m === 1 ? y - 1 : y
   const month = m === 1 ? 12 : m - 1
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  const last = daysInMonth(year, month)
   return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
 }
 
