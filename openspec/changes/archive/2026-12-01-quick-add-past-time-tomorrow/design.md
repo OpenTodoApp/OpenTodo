@@ -18,7 +18,7 @@ The day moves only when the line has a time, no date phrase (including `today`, 
 
 ### D4. Routine runs read times on the run's day
 
-A routine run can start late for legitimate reasons: the one-minute tick, catch-up after downtime, or the device run of an encrypted account up to 24 hours after its time. Rolling there would turn `Standup at 9:30` from a 09:00 routine run at 12:00 into tomorrow's standup and double it up the next day. The context gains `rollPastTime` (`RollPastTime *bool` in Go, nil meaning true), and both routine runners (`internal/rules/routine_more.go`, `web/src/lib/rules/run/more.ts`) set it false, keeping the behaviour from before this change. Both also pass the day start, so a device run reads a line exactly as the server does; a shared vector with a day start and the rule off, and use case 46 (a late run), pin it in both languages.
+A routine run can start late for legitimate reasons: the one-minute tick, catch-up after downtime, or the device run of an encrypted account up to 24 hours after its time. Rolling there would turn `Standup at 9:30` from a 09:00 routine run at 12:00 into tomorrow's standup and double it up the next day. The context gains `rollPastTime` (`RollPastTime *bool` in Go, nil meaning true), and both routine runners (`internal/rules/routine_more.go`, `web/src/lib/rules/run/more.ts`) set it false, keeping the behaviour from before this change. Both also pass the day start, so a device run reads a line exactly as the server does; a shared vector with a day start and the rule off, and use case 47 (a late run), pin it in both languages.
 
 ## Data model
 

@@ -624,7 +624,7 @@
       "expect": {"appended": {"journal": ["Completed: 2 tasks"]}}
     },
     {
-      "row": 46,
+      "row": 47,
       "name": "A late run keeps a passed time on the run's day: Standup at 9:30 run at 12:00 is due today (quick-add-past-time-tomorrow D4)",
       "projects": [{"id": "daily", "name": "Daily", "description": "- Standup at 9:30\n- Review at 4pm\n"}],
       "trigger": {"kind": "schedule", "at": "09:00", "weekdays": [1, 2, 3, 4, 5]},
