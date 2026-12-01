@@ -31,4 +31,13 @@ describe('the widgets\' priority colours (widget-rows-like-app D3)', () => {
     expect(ios('light')).toEqual(want(lightTokens))
     expect(ios('dark')).toEqual(want(darkTokens))
   })
+
+  it('the iPhone widget\'s overdue colour is the Android widgets\' overdue pair, readable as small text', () => {
+    const swift = mobile('ios/OpenTodoWidget/TodayWidget.swift')
+    const ios = (name: string) => new RegExp(`static let ${name}: UInt32 = 0x([0-9A-F]{6})`).exec(swift)?.[1]
+    const android = (dir: string) => /<color name="overdue">#FF([0-9A-F]{6})<\/color>/.exec(mobile(`android/app/src/main/res/${dir}/colors.xml`))?.[1]
+    expect(ios('overdueLight')).toBe(android('values'))
+    expect(ios('overdueDark')).toBe(android('values-night'))
+    expect(ios('overdueLight')).toBeTruthy()
+  })
 })

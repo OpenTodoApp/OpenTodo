@@ -379,8 +379,9 @@ async function publishToday(now = Date.now()): Promise<void> {
       display: inboxDisplay, workspaces, projects, progress,
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
-    // Deadlines as dates (deadline-dates D1): the shells write a row's deadline as the app's rows do.
-    ...(deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
+    // Deadlines as dates (deadline-dates D1): the shells write a row's deadline as the app's rows do. A
+    // locked account publishes no rows, so not this either.
+    ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
   })
 }
 

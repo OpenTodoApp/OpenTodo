@@ -525,7 +525,7 @@ final class WidgetPublicationTests: XCTestCase {
     /// BridgeFixtureTest reads them too): the list and the Inbox, a locked app and a sign-out. `more` is the
     /// Android widget's own count of rows it has no room for, so it is not read here.
     func testTheSharedWidgetPayloadsReadAsTheFixtureSays() throws {
-        for name in ["widget", "widget-locked", "widget-signed-out"] {
+        for name in ["widget", "widget-deadline-dates", "widget-locked", "widget-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")

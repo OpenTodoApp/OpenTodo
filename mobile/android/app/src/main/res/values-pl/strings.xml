@@ -71,6 +71,7 @@
     <string name="widget_deadline_label">Termin %1$s, %2$s</string>
     <string name="widget_subtasks_label">ukończono %1$d z %2$d podzadań</string>
     <string name="widget_priority">Priorytet %1$d</string>
+    <string name="widget_overdue">Po terminie</string>
     <string name="setup_old_webview">Android System WebView na tym telefonie jest stary (wersja %1$s). Zaktualizuj go ze sklepu z aplikacjami, aby OpenTodo działało w pełni.</string>
     <string name="site_bar_host">Logowanie na %1$s</string>
     <string name="site_bar_close">Wróć do OpenTodo</string>

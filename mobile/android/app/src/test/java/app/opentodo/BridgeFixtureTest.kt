@@ -116,6 +116,9 @@ class BridgeFixtureTest {
 
     @Test fun lockedWidget() = checkWidget("widget-locked.json")
 
+    /** widget-rows-like-app D2: deadlines as dates. */
+    @Test fun deadlineDatesWidget() = checkWidget("widget-deadline-dates.json")
+
     @Test fun signOutEmptiesTheWidget() = checkWidget("widget-signed-out.json")
 
     /** completed-widget D1: the days and today's count the web app publishes, and counts only once locked. */

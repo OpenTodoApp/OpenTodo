@@ -407,6 +407,27 @@ enum WidgetPublication {
     }
 }
 
+/// The publication: the fields an older shell read stay as strict as before; the ones added for the
+/// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
+/// whole publication.
+extension WidgetPublication.Publication {
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(updatedAt: try c.decode(Double.self, forKey: .updatedAt),
+                  locked: try c.decode(Bool.self, forKey: .locked),
+                  count: try c.decode(Int.self, forKey: .count),
+                  overdue: try c.decode(Int.self, forKey: .overdue),
+                  tasks: try c.decode([WidgetPublication.Task].self, forKey: .tasks),
+                  actions: try c.decodeIfPresent([String].self, forKey: .actions),
+                  inbox: try c.decodeIfPresent(WidgetPublication.Inbox.self, forKey: .inbox),
+                  today: try? c.decodeIfPresent(String.self, forKey: .today),
+                  dayStart: try? c.decodeIfPresent(Int.self, forKey: .dayStart),
+                  deadlineDates: try? c.decodeIfPresent(Bool.self, forKey: .deadlineDates))
+    }
+}
+
 /// A Today row: the fields an older shell read stay as strict as before; the details
 /// (widget-rows-like-app D1) are read leniently, so one that cannot be read is left out
 /// and never costs the publication.

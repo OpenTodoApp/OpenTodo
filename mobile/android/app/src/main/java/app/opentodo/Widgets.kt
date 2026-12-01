@@ -404,6 +404,8 @@ internal object WidgetRows {
         setContentDescription(R.id.body, TodayWidget.rowLabel(listOf(
             title,
             row.priority.takeIf { it in 1..3 }?.let { context.getString(R.string.widget_priority, it) },
+            // Said in words, not by the red date alone (D5).
+            if (row.overdue) context.getString(R.string.widget_overdue) else null,
             shownDate,
             row.time,
             countdown?.let { context.getString(R.string.widget_deadline_label, TodayWidget.shortDate(row.deadline!!, style.longDate), it) },
