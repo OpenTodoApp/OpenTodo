@@ -107,10 +107,10 @@ export function CapacityFigure({ load, dayLength, hidden = 0 }: { load: PlanLoad
   const [planned, of] = formatPlanLoad(load, dayLength).split(' / ')
   return (
     <Tooltip label={<CapacityLegend load={load} dayLength={dayLength} hidden={hidden} />}>
-      {/* The `/ 8h` wraps onto a clipped second line where the line has no room for it. */}
+      {/* The hours never shrink (min-w-min: the box is at least as wide as they are; basis-0: the row wraps the date and the total apart only when the hours alone do not fit); only the `/ 8h` wraps onto the clipped second line where it has no room. */}
       <span data-capacity data-over={load.over || undefined}
-        className={`inline-flex h-4 min-w-0 flex-wrap justify-end overflow-hidden whitespace-nowrap text-hint tabular-nums ${load.over ? 'font-semibold text-danger' : 'text-muted'}`}>
-        <span>{planned}</span><span className={`whitespace-pre ${load.over ? '' : 'text-faint'}`}> / {of}</span>
+        className={`inline-flex h-4 min-w-min flex-1 basis-0 flex-wrap justify-end overflow-hidden whitespace-nowrap text-hint tabular-nums ${load.over ? 'font-semibold text-danger' : 'text-muted'}`}>
+        <span data-capacity-planned className="shrink-0">{planned}</span><span data-capacity-of className={`whitespace-pre ${load.over ? '' : 'text-faint'}`}> / {of}</span>
         {load.over && <span className="sr-only">{' '}{t('over capacity')}</span>}
       </span>
     </Tooltip>

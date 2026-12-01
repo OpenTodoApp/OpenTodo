@@ -502,6 +502,12 @@ describe('the capacity bar (calendar-quarter-and-plan-polish)', () => {
     const r = await plan()
     await waitFor(() => day(r.container, '2026-10-14').querySelector('[data-capacity]') !== null)
     expect(day(r.container, '2026-10-15').querySelector('[data-capacity]')).toBeNull()
+    // The hours never shrink: the figure is at least as wide as they are, and only the `/ 8h` can wrap out of sight.
+    const figure = day(r.container, '2026-10-14').querySelector<HTMLElement>('[data-capacity]')!
+    expect(figure.className.split(' ')).toContain('min-w-min')
+    expect(figure.querySelector('[data-capacity-planned]')!.textContent).toBe('1h 30m')
+    expect(figure.querySelector('[data-capacity-planned]')!.className).toContain('shrink-0')
+    expect(figure.querySelector('[data-capacity-of]')!.textContent).toBe(' / 8h')
     expect(day(r.container, '2026-10-15').querySelector('[data-plan-capacity] [data-segment]')).toBeNull()
     const bar = day(r.container, '2026-10-14').querySelector<HTMLElement>('[data-plan-capacity]')!
     expect([...bar.querySelectorAll('[data-segment]')].map((s) => [s.getAttribute('data-segment'), (s as HTMLElement).style.width])).toEqual([['tasks', '18.75%']])

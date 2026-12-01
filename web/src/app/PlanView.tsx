@@ -348,7 +348,7 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, onFocusDay,
                 {/* Named by its content (WCAG 2.5.3 Label in Name): the date, the counts and the load first, then the rows' own names. */}
                 <span className="sr-only">{[formatShort(d), tasks ? t('{n, plural, one {# task} other {# tasks}}', { n: tasks }) : '', day.load.over ? t('over capacity') : ''].filter(Boolean).join(', ')}</span>
                 {/* The date and the day's total on one line, the bar under them (calendar-quarter-and-plan-polish D3). */}
-                <div className="flex min-w-0 items-center justify-between gap-1">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2">
                   <span aria-hidden className={`inline-flex h-6 shrink-0 items-center justify-center rounded-full text-meta tabular-nums ${d === today ? 'bg-accent px-2 font-semibold text-on-accent' : d < today ? 'px-0.5 text-faint' : 'px-0.5 text-default'}`}>{formatShort(d)}</span>
                   <CapacityFigure load={day.load} dayLength={dayLength} hidden={day.hidden} />
                 </div>
