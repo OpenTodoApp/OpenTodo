@@ -485,6 +485,59 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertNil(Completed.parse(Data(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String).utf8)))
     }
 
+    /// ios-app-icon-badge D1, D2: the badge of the shared bridge fixtures widget-badge and widget-badge-off
+    /// (written by the web app's tests): the counts as published, and the number set at each moment,
+    /// the app's logical today with its day start; nil leaves the badge as it is.
+    func testTheBadgeReadsTheSharedPayloads() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        for name in ["widget-badge", "widget-badge-off"] {
+            let fixture = try bridgeFixture(name)
+            XCTAssertEqual(fixture["method"] as? String, "publishWidget", name)
+            let want = try XCTUnwrap(fixture["expect"] as? [String: Any], name)
+            let payload = try XCTUnwrap(fixture["payload"] as? String, name)
+            let decoded = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(payload.utf8))
+            let counts = try XCTUnwrap(want["counts"] as? [String: Int], name)
+            XCTAssertEqual(decoded.badge, WidgetPublication.Badge(counts: counts), name)
+            for moment in try XCTUnwrap(want["at"] as? [[String: Any]], name) {
+                let now = Date(timeIntervalSince1970: try XCTUnwrap(moment["now"] as? Double, name) / 1000)
+                XCTAssertEqual(decoded.badgeCount(now: now, calendar: utc), moment["count"] as? Int, "\(name) at \(now)")
+            }
+        }
+        // The fixtures of a shell without `badge` carry none: the badge is left alone.
+        let plain = try JSONDecoder().decode(WidgetPublication.Publication.self,
+                                             from: Data(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String).utf8))
+        XCTAssertNil(plain.badge)
+        XCTAssertNil(plain.badgeCount())
+    }
+
+    /// ios-app-icon-badge D1: an older web app sends no badge, and one that cannot be read is left
+    /// out without costing the publication; days only, and never below zero.
+    func testTheBadgeIsReadLeniently() throws {
+        let base = #""updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[]"#
+        func decode(_ badge: String) throws -> WidgetPublication.Publication {
+            try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(base)\(badge)}".utf8))
+        }
+        XCTAssertNil(try decode("").badge)
+        XCTAssertNil(try decode(#","badge":"nonsense""#).badge)
+        XCTAssertNil(try decode(#","badge":{}"#).badge)
+        XCTAssertNil(try decode(#","badge":{"counts":{"2026-10-22":"3"}}"#).badge)
+        XCTAssertEqual(try decode(#","badge":{"counts":{"2026-10-22":-2,"later":4}}"#).badge,
+                       WidgetPublication.Badge(counts: ["2026-10-22": 0]))
+        // Locked: the count is published as usual, it carries no task content.
+        XCTAssertEqual(try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(
+            #"{"updatedAt":1,"locked":true,"count":2,"overdue":1,"tasks":[],"badge":{"counts":{"2026-10-22":2}}}"#.utf8)).badge?.count(today: "2026-10-22"), 2)
+    }
+
+    /// ios-app-icon-badge D2: the decision, pure. No counts clears it, a day without one leaves it.
+    func testTheBadgeDecision() {
+        let badge = WidgetPublication.Badge(counts: ["2026-10-22": 3, "2026-10-23": 0])
+        XCTAssertEqual(badge.count(today: "2026-10-22"), 3)
+        XCTAssertEqual(badge.count(today: "2026-10-23"), 0)
+        XCTAssertNil(badge.count(today: "2026-11-05"))
+        XCTAssertEqual(WidgetPublication.Badge(counts: [:]).count(today: "2026-10-22"), 0)
+    }
+
     /// The cases of Android's CompletedModelTest.
     func testTheCompletedModelKeepsOnlyWhatItCanShow() {
         XCTAssertEqual(Completed.parse(Data(#"{"updatedAt":5,"locked":true,"completed":{"today":3,"days":[{"day":"2026-11-21","done":3}]}}"#.utf8)),
@@ -877,7 +930,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics"])
+                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -886,7 +939,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -918,13 +971,16 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(background.isSuperset(of: both), "\(background)")
         XCTAssertTrue(background.isDisjoint(with: visibleOnly), "\(background)")
         XCTAssertFalse(background.contains("biometric"))
+        XCTAssertTrue(background.contains("badge"))
 
         for biometric in [true, false] {
             for haptics in [true, false] {
                 let visible = Set(Bridge.capabilities(biometric: biometric, share: true, haptics: haptics))
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability])), "\(visible)")
+                // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge"])), "\(visible)")
+                XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
                 XCTAssertFalse(visible.contains("alarm-settings"))

@@ -144,6 +144,8 @@ final class Reminders {
                 _ = await AlarmScheduler.replace([], interactive: false)
                 return "denied"
             }
+            // The badge waited for this answer (ios-app-icon-badge D3).
+            Self.showBadge()
         }
         registerCategory()
         // Urgent reminders still ahead ring as alarms where AlarmKit is there and allowed; the
@@ -180,6 +182,7 @@ final class Reminders {
     func test() async -> Bool {
         let center = UNUserNotificationCenter.current()
         guard await requestAuthorization(center) else { return false }
+        Self.showBadge()
         registerCategory()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "OpenTodo reminder")
@@ -189,6 +192,15 @@ final class Reminders {
         content.userInfo = ["reminder": Notifications.testReminder, "task": ""]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
         return (try? await center.add(UNNotificationRequest(identifier: Self.identifierPrefix + "test", content: content, trigger: trigger))) != nil
+    }
+
+    /// The app icon badge (ios-app-icon-badge D2): the count the stored publication gives for the
+    /// app's today, set when it is published, when the app becomes active and once notifications
+    /// are allowed. Never asks: iOS shows it only once notifications (with `.badge`, which every
+    /// request here includes) are allowed, and refuses quietly before that.
+    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date()) {
+        guard let count = publication?.badgeCount(now: now) else { return }
+        UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
     }
 
     /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.

@@ -13,7 +13,7 @@ export const BRIDGE_VERSION = 1
 /** The oldest shell app version this web app expects (bumped when a shell bug needs a forced update). */
 export const MIN_SHELL_APP = '0.10.0'
 
-export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification'
+export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification' | 'badge'
 
 /**
  * One location reminder handed to the shell (location-reminders D3): the circle
@@ -100,6 +100,12 @@ export interface ShellWidgetData {
   inbox?: { count: number; tasks: ({ id: string; title?: string; priority: number } & ShellWidgetDetails)[] }
   /** The account shows deadlines as dates, not as the countdown (deadline-dates D1; widget-rows-like-app D2); absent when off. */
   deadlineDates?: true
+  /**
+   * The app icon badge (ios-app-icon-badge D1), only to a shell that lists `badge`: the count of
+   * each of the next 7 days for this device's Count setting; no counts when it is Off or nobody
+   * is signed in, which clears the badge. Numbers and dates only, also while locked.
+   */
+  badge?: { counts: Record<string, number> }
 }
 
 /**
@@ -371,7 +377,7 @@ export function biometricForget(): void {
   if (s && has('biometric')) s.biometricForget?.()
 }
 
-/** Sign-out: the shell drops the schedule, the widget data, the key behind the biometrics and the quick-add notification. */
+/** Sign-out: the shell drops the schedule, the widget data, the icon badge, the key behind the biometrics and the quick-add notification. */
 export function forgetShellData(): void {
   const s = shell()
   if (!s) return
@@ -380,7 +386,8 @@ export function forgetShellData(): void {
     sent.last = null
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
-  if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [] }))
+  // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
   if (has('focus')) publishFocus(NO_FOCUS, true)
