@@ -230,6 +230,20 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
+  it("A year of done tasks: a month starting in the last weeks ends on the grid's end, so its name is never cut", async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-12-01" weekStart={1} period="this-week" />)
+    const months = [...r.container.querySelectorAll<HTMLElement>('[data-heatmap] [aria-hidden="true"] > span[style]')]
+    const last = months.at(-1)!
+    const weeks = Number(/\/ (\d+)$/.exec(last.style.gridColumn)![1]) - 1
+    expect(last.textContent).toBe('Dec')
+    expect(last.hasAttribute('data-month-end')).toBe(true)
+    expect(last.className).toContain('justify-self-end')
+    // Every other month spans its weeks up to the next one and starts on its first week.
+    expect(months.slice(0, -1).every((m) => !m.hasAttribute('data-month-end'))).toBe(true)
+    expect(weeks).toBeGreaterThan(50)
+    await r.unmount()
+  })
+
   it('Phone: a chart or table wider than the screen fades at the edge where more is hidden, and the page never takes the scroll (phone-rest)', async () => {
     // jsdom has no layout: every sideways region is 1400 px of content in 358 px.
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>

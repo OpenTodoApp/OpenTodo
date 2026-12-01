@@ -496,7 +496,14 @@ export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels =
       <div className="inline-grid shrink-0 grid-cols-[2rem_auto] gap-x-1 [--heat:14px] @min-[72rem]/stats:[--heat:18px] pointer-coarse:[--heat:24px]">
         <span aria-hidden="true" />
         <div className="grid grid-flow-col auto-cols-(--heat) gap-[2px] pb-1 text-hint text-muted" aria-hidden="true">
-          {columnLabels.map((m, i) => <span key={i} className="overflow-visible whitespace-nowrap">{m}</span>)}
+          {/* Each month spans its weeks; one with too few weeks left for its name ends on the grid's end, so the name runs inward, never cut. */}
+          {columnLabels.map((m, i) => {
+            if (!m) return null
+            const next = columnLabels.findIndex((n, j) => j > i && n !== '')
+            const end = next === -1 ? columnLabels.length : next
+            const atEnd = next === -1 && end - i < 3
+            return <span key={i} style={{ gridColumn: `${i + 1} / ${end + 1}` }} className={`overflow-visible whitespace-nowrap ${atEnd ? 'justify-self-end' : ''}`} data-month-end={atEnd || undefined}>{m}</span>
+          })}
         </div>
         <div className="grid grid-rows-7 gap-[2px] text-hint text-muted" aria-hidden="true">
           {rowLabels.map((l, i) => <span key={i} className="h-(--heat) leading-(--heat)">{i % 2 === 0 ? l : ''}</span>)}
