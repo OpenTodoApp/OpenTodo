@@ -61,6 +61,13 @@ const ProjectInviteScreen = lazy(() => import('./ProjectInviteScreen').then((m) 
 const WorkspaceInviteScreen = lazy(() => import('./WorkspaceInviteScreen').then((m) => ({ default: m.WorkspaceInviteScreen })))
 const DisplayScreen = lazy(() => import('./display/DisplayScreen').then((m) => ({ default: m.DisplayScreen })))
 
+/**
+ * How long the first status read may keep a device that holds an account on the
+ * cold-start skeleton before the app opens from its local copy, as it does offline
+ * (#2296). A healthy connection answers well within it.
+ */
+const START_WAIT_MS = 2_000
+
 type Phase =
   | { kind: 'loading' }
   | { kind: 'offline-unknown' }
@@ -82,6 +89,13 @@ async function prepareAccount(id: string): Promise<void> {
   // this account is never left under a null marker (client-data-safety).
   await setCurrentUserId(id)
   setSyncAccount(id)
+}
+
+/** Server unreachable: trust the last known account so the app still opens offline. */
+async function offlinePhase(): Promise<Phase> {
+  const cached = localStorage.getItem('opentodo.user')
+  await loadEncryptionState().catch(() => undefined)
+  return cached ? { kind: 'ready', user: JSON.parse(cached) as User } : { kind: 'offline-unknown' }
 }
 
 // Re-read the auth status whenever a window event fires — and, where a library
@@ -124,9 +138,20 @@ export function App() {
   useTouchZoom() // keep the page viewport in step with this device's "Allow pinch zoom" setting (#1386)
   useTextScale() // and its root font size with this device's text size and the system's (#1414)
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (start = false) => {
+    // A weak connection is no slower than none (#2296): on start, a device that holds an
+    // account opens its local copy once the server has not answered in START_WAIT_MS. The
+    // request keeps its own deadline, and its answer, when it comes, is applied as below;
+    // a fallback still reading the local state never replaces an answer, and a request
+    // that fails after it leaves the open copy as it is.
+    let answered = false
+    let opened = false
+    const wait = start && localStorage.getItem('opentodo.user') !== null
+      ? setTimeout(() => void offlinePhase().then((p) => { if (!answered) { opened = true; setPhase(p) } }), START_WAIT_MS)
+      : undefined
     try {
-      const status = await api.authStatus()
+      const status = await api.authStatus().finally(() => clearTimeout(wait))
+      answered = true
       setDemo(status.demo)
       setHosted(status.hosted)
       setBranding(status.branding)
@@ -163,16 +188,12 @@ export function App() {
         setPhase({ kind: 'anonymous', status })
       }
     } catch {
-      // Server unreachable: trust the last known account so the app still opens offline.
-      const cached = localStorage.getItem('opentodo.user')
-      await loadEncryptionState().catch(() => undefined)
-      if (cached) setPhase({ kind: 'ready', user: JSON.parse(cached) as User })
-      else setPhase({ kind: 'offline-unknown' })
+      if (!opened) setPhase(await offlinePhase())
     }
   }, [])
 
   useEffect(() => {
-    void refresh()
+    void refresh(true)
     // No account on this device: the sign-in screen is fetched while the status is.
     if (localStorage.getItem('opentodo.user') === null) AuthScreen.preload().catch(() => undefined)
   }, [refresh])

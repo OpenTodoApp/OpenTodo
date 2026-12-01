@@ -70,7 +70,7 @@ node scripts/e2e-phone.mjs
 
 ## `e2e-offline.mjs`
 
-Offline start of the built app, run by `make e2e`: it sets up the owner on a **fresh** server, adds a task, waits until the built service worker controls the page and checks the web app manifest, then turns the network off and reloads. The app must open from the precache with the task from IndexedDB, a request to `/api/*` must fail rather than be answered from a cache, and a task added offline must reach the server once the network is back.
+Offline start of the built app, run by `make e2e`: it sets up the owner on a **fresh** server, adds a task, waits until the built service worker controls the page and checks the web app manifest, then turns the network off and reloads. The app must open from the precache with the task from IndexedDB, a request to `/api/*` must fail rather than be answered from a cache, and a task added offline must reach the server once the network is back. Last, with `/api/*` held unanswered (a weak connection), a reload must open the local copy within ten seconds, well before the request's own deadline.
 
 ```bash
 make build
