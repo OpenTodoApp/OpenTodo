@@ -7968,5 +7968,6 @@
   "{n} in Someday": "いつか に {n}",
   "{n} open": "未完了 {n}",
   "Add next step": "次のステップを追加",
+  "Add next step for {name}": "次のステップを追加（{name}）",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {#週間進捗なし}}"
 }

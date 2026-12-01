@@ -7968,5 +7968,6 @@
   "{n} in Someday": "{n} in Ooit",
   "{n} open": "{n} open",
   "Add next step": "Volgende stap toevoegen",
+  "Add next step for {name}": "Volgende stap toevoegen voor {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Geen voortgang in # week} other {Geen voortgang in # weken}}"
 }

@@ -66,6 +66,8 @@ describe('Next view (method-views)', () => {
     expect(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-facts]`)?.textContent).toBe('Empty')
     // A quiet "Add next step" until asked; the summary's link opens the first one's field.
     expect(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-add-next]`)).toBeNull()
+    // Its name starts with its visible text (WCAG 2.5.3 label in name).
+    expect(r.container.querySelector(`[data-next-project="${garden}"] [data-add-next-open]`)?.getAttribute('aria-label')).toBe('Add next step for Garden')
     await click(r.container.querySelector<HTMLAnchorElement>('[data-next-without]')!)
     await waitFor(() => document.activeElement === r.container.querySelector(`[data-next-project="${garden}"] [data-loop-add-next]`), 'the open field')
     await r.unmount()

@@ -1244,6 +1244,9 @@
   "Add next step": [
     "web/src/app/method/placeRows.tsx"
   ],
+  "Add next step for {name}": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "Add notes": [
     "web/src/app/focus/FocusParts.tsx"
   ],

@@ -7968,5 +7968,6 @@
   "{n} in Someday": "{n} в «Когда-нибудь»",
   "{n} open": "{n} открыто",
   "Add next step": "Добавить следующий шаг",
+  "Add next step for {name}": "Добавить следующий шаг для {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Нет прогресса # неделю} few {Нет прогресса # недели} many {Нет прогресса # недель} other {Нет прогресса # недели}}"
 }

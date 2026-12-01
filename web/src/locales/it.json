@@ -7968,5 +7968,6 @@
   "{n} in Someday": "{n} in Un giorno",
   "{n} open": "{n} aperte",
   "Add next step": "Aggiungi il passo successivo",
+  "Add next step for {name}": "Aggiungi il passo successivo per {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Nessun progresso da # settimana} other {Nessun progresso da # settimane}}"
 }

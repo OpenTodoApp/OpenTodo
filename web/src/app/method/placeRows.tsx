@@ -102,7 +102,7 @@ export function AddNext({ project, choices, onAdded, compact = false }: { projec
   if (!open) {
     return (
       <Button size="sm" variant="ghost" icon="plus" className="text-muted" onClick={() => setOpen(true)} data-add-next-open={project.id}
-        aria-label={t('Next action for {name}', { name: project.name })}>{t('Add next step')}</Button>
+        aria-label={t('Add next step for {name}', { name: project.name })}>{t('Add next step')}</Button>
     )
   }
   return (

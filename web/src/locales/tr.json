@@ -7968,5 +7968,6 @@
   "{n} in Someday": "{n} Bir gün’de",
   "{n} open": "{n} açık",
   "Add next step": "Sonraki adımı ekle",
+  "Add next step for {name}": "Sonraki adımı ekle ({name})",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {# haftadır ilerleme yok} other {# haftadır ilerleme yok}}"
 }
