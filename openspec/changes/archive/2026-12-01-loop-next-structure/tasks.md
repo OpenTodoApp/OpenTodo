@@ -21,4 +21,4 @@
 
 - [x] 4.1 `docs/method/place.md`, `docs/method/places.md`, `docs/method/do.md`, `docs/method/overview.md`, `docs/api.md`; `make docs`, `make docs-check`
 - [x] 4.2 Changelog fragment `changelog.d/Added/loop-next-structure.md`; i18n catalogs (`make i18n-check`)
-- [ ] 4.3 `npm test` on touched areas, `npm run typecheck`, `npm run lint`, `go test ./...` for touched packages, `make openspec-validate`, `make repo-check`
+- [x] 4.3 `npm test` on touched areas, `npm run typecheck`, `npm run lint`, `go test ./...` for touched packages, `make openspec-validate`, `make repo-check`
