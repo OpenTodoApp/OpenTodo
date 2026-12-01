@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshViewerZone } from './dates'
-import { getMeta, useDatabase } from './db'
+import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } from './ops'
 import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
-  MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks,
+  MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
   movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewOptions, type ViewContext,
 } from './views'
 
@@ -543,6 +543,28 @@ describe('start view', () => {
     expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: false })
     await setStartView('view:never-existed')
     expect(await resolveStartView()).toMatchObject({ view: 'inbox', removed: true })
+  })
+
+  // OpenSpec start-view-all-projects, task 2.1.
+  it('opens All projects as a built-in start view, never falling back', async () => {
+    await setStartView('projects')
+    expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'projects', removed: false })
+    expect(await getMeta(START_VIEW_KEY, null)).toBe('projects')
+  })
+
+  it('opens the Inbox quietly for a value this version does not know, and keeps it', async () => {
+    await setMeta(START_VIEW_KEY, 'from-a-later-version')
+    expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: false })
+    expect(await getMeta(START_VIEW_KEY, null)).toBe('from-a-later-version')
+  })
+
+  it('knows which stored values this version can show in Settings', () => {
+    expect(isKnownStartView('projects', [])).toBe(true)
+    expect(isKnownStartView('last', [])).toBe(true)
+    expect(isKnownStartView('display:/display/today', [])).toBe(true)
+    expect(isKnownStartView('view:v1', ['v1'])).toBe(true)
+    expect(isKnownStartView('view:v2', ['v1'])).toBe(false)
+    expect(isKnownStartView('from-a-later-version', [])).toBe(false)
   })
 
   // OpenSpec display-mode, task 4.2 (custom-views "Start view per device", display routes).

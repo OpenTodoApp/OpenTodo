@@ -14,7 +14,7 @@ import { render, minWidthPx, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
-import { openStartView, recordList } from './startView'
+import { openStartView, openedByLaunch, recordList } from './startView'
 import { openTaskPage, resetTaskTrail } from './taskTrail'
 
 // Spies over the real functions: a launch can be held mid-resolve, and the lists recorded are seen.
@@ -155,5 +155,76 @@ describe('the Last used start view on launch', () => {
     await waitFor(async () => (await lastList())?.view === 'today', 'Today is remembered')
     expect(location.pathname).toBe('/today')
     await link.unmount()
+  })
+})
+
+// OpenSpec start-view-all-projects, task 2.2: a built-in start view, through the same launch.
+describe('the All projects start view on launch', () => {
+  it('opens the Projects page when the app opens at its root', async () => {
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => location.pathname === '/projects', 'the Projects page opens')
+    await waitFor(() => document.body.textContent?.includes('Groceries') ?? false, 'the project is listed')
+    expect(document.body.textContent).not.toContain('start view was deleted')
+    await r.unmount()
+  })
+
+  it('opens the Projects page on a phone too, through the shared shell', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('min-width') ? minWidthPx(q) <= 390 : false, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => location.pathname === '/projects', 'the Projects page opens')
+    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'Projects', 'the phone header names it')
+    await waitFor(() => document.body.textContent?.includes('Groceries') ?? false, 'the project is listed')
+    await r.unmount()
+  })
+
+  it('leaves a notification tap alone', async () => {
+    const tid = await createTask({ title: 'Milk' })
+    await setStartView('projects')
+    history.replaceState(null, '', `/?task=${tid}`)
+    const push = vi.spyOn(history, 'pushState')
+    const replace = vi.spyOn(history, 'replaceState')
+    const r = await launch()
+    await waitFor(() => location.pathname === `/task/${tid}`, 'the task opens')
+    const paths = [...push.mock.calls, ...replace.mock.calls].map((c) => String(c[2] ?? ''))
+    expect(paths.some((p) => p.startsWith('/projects'))).toBe(false)
+    expect(vi.mocked(openStartView)).not.toHaveBeenCalled()
+    push.mockRestore(); replace.mockRestore()
+    await r.unmount()
+  })
+
+  // start-view-all-projects D7: the launch keeps focus where the browser put it, so a shortcut typed at once works.
+  it('does not focus the find field when the launch opens it, but does when Projects is opened', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('pointer: fine') || (q.includes('min-width') && minWidthPx(q) <= 1280), media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => !!document.querySelector('[data-projects-find]'), 'the find field is shown')
+    expect(openedByLaunch()).toBe(true)
+    expect(document.activeElement?.hasAttribute('data-projects-find')).toBe(false)
+    navigate({ view: 'today' })
+    await waitFor(() => !document.querySelector('[data-projects-find]'), 'Today is shown')
+    navigate({ view: 'projects' })
+    await waitFor(() => document.activeElement?.hasAttribute('data-projects-find') ?? false, 'opened normally, the find field takes focus')
+    expect(openedByLaunch()).toBe(false)
+    await r.unmount()
+  })
+
+  it('opens the Inbox for a start view this version does not know', async () => {
+    await db.meta.put({ key: 'startView', value: 'from-a-later-version' })
+    const r = await launch()
+    await opened()
+    expect(location.pathname).toBe('/')
+    expect(document.body.textContent).not.toContain('start view was deleted')
+    await r.unmount()
   })
 })

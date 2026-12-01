@@ -40,6 +40,25 @@ describe('Preferences rows', () => {
     await unmount()
   })
 
+  it('start view: All projects is a built-in choice (start-view-all-projects)', async () => {
+    const onChange = vi.fn()
+    const { container, unmount } = await render(<StartViewView views={[]} startView="projects" onChange={onChange} />)
+    const select = container.querySelector('select[aria-label="Start view on this device"]') as HTMLSelectElement
+    const builtIn = [...select.querySelectorAll('optgroup[label="Built-in"] option')].map((o) => o.textContent)
+    expect(builtIn.slice(0, 4)).toEqual(['Inbox', 'Today', 'Upcoming', 'All projects'])
+    expect(select.value).toBe('projects')
+    await choose(select, 'today')
+    expect(onChange).toHaveBeenCalledWith('today')
+    await unmount()
+  })
+
+  it('start view: a value this version does not know shows as the Inbox it opens', async () => {
+    const { container, unmount } = await render(<StartViewView views={[]} startView={'from-a-later-version' as never} onChange={vi.fn()} />)
+    const select = container.querySelector('select[aria-label="Start view on this device"]') as HTMLSelectElement
+    expect(select.value).toBe('inbox')
+    await unmount()
+  })
+
   it('start view: lists Display: Today and Display: Upcoming, and a display pinned from the display itself (display-mode 4.2)', async () => {
     const onChange = vi.fn()
     const { container, rerender, unmount } = await render(<StartViewView views={[]} startView="inbox" onChange={onChange} />)

@@ -1559,6 +1559,7 @@
     "web/src/app/filter/FilterBuilder.tsx"
   ],
   "All projects": [
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/WorkspaceActivity.tsx",

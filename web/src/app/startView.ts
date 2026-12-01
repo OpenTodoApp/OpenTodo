@@ -23,6 +23,19 @@ export async function openStartView(opts: { replace?: boolean; still?: () => boo
     if (start.view !== 'inbox' || !opts.replace) navigate({ view: start.view }, how)
     if (start.removed) showActionToast(t('Your start view was deleted, so the Inbox opened instead.'))
   }
+  if (opts.replace) markLaunch()
+}
+
+const LAUNCH_MARK = 'startViewLaunch'
+
+/** Marks the history entry the launch opened (start-view-all-projects D7); other keys of its state are kept. */
+function markLaunch(): void {
+  history.replaceState({ ...((history.state as Record<string, unknown> | null) ?? {}), [LAUNCH_MARK]: true }, '')
+}
+
+/** Whether the launch's start view opened this page: it then keeps focus where the browser put it (pageFocus). */
+export function openedByLaunch(): boolean {
+  return !!(history.state as Record<string, unknown> | null)?.[LAUNCH_MARK]
 }
 
 /** A last list whose feature the workspace switched off (the Calendar pages) is gone too: the Inbox opens quietly. */
