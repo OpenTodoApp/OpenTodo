@@ -495,3 +495,48 @@ describe('span and phone', () => {
     })
   })
 })
+
+describe('the capacity bar (calendar-quarter-and-plan-polish)', () => {
+  it('An empty day: the date and an empty bar, no 0m / 8h; a planned day: its total beside the date and one segment per source', async () => {
+    await createTask({ title: 'Ship it', due: { date: '2026-10-14' }, estimate_minutes: 90 })
+    const r = await plan()
+    await waitFor(() => day(r.container, '2026-10-14').querySelector('[data-capacity]') !== null)
+    expect(day(r.container, '2026-10-15').querySelector('[data-capacity]')).toBeNull()
+    expect(day(r.container, '2026-10-15').querySelector('[data-plan-capacity] [data-segment]')).toBeNull()
+    const bar = day(r.container, '2026-10-14').querySelector<HTMLElement>('[data-plan-capacity]')!
+    expect([...bar.querySelectorAll('[data-segment]')].map((s) => [s.getAttribute('data-segment'), (s as HTMLElement).style.width])).toEqual([['tasks', '18.75%']])
+    expect(bar.querySelector('[data-capacity-limit]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Over capacity: the bar rescales to the total with a notch where the day ends, and the figure says so', async () => {
+    await createTask({ title: 'Long', due: { date: '2026-10-13' }, estimate_minutes: 9 * 60 })
+    const r = await plan()
+    await waitFor(() => day(r.container, '2026-10-13').querySelector('[data-capacity][data-over]') !== null)
+    const cell = day(r.container, '2026-10-13')
+    expect(cell.querySelector('[data-capacity]')!.textContent).toBe('9h / 8h over capacity')
+    expect(cell.querySelector<HTMLElement>('[data-segment="tasks"]')!.style.width).toBe('100%')
+    expect(cell.querySelector<HTMLElement>('[data-capacity-limit]')!.style.insetInlineStart).toMatch(/^88\.88/)
+    await r.unmount()
+  })
+
+  it('The legend by keyboard: the focused day describes itself with the legend, Escape closes it', async () => {
+    await createTask({ title: 'One', due: { date: '2026-10-13' }, estimate_minutes: 30 })
+    await createTask({ title: 'Two', due: { date: '2026-10-13' } })
+    const r = await plan()
+    await waitFor(() => r.container.querySelectorAll('[data-plan-task]').length === 2)
+    await key(document.body, 'Shift')
+    await act(async () => { day(r.container, '2026-10-12').focus() })
+    // Nothing planned on the 12th: no legend.
+    expect(document.querySelector('[data-plan-tip]')).toBeNull()
+    await key(day(r.container, '2026-10-12'), 'ArrowRight')
+    await waitFor(() => document.querySelector('[data-plan-tip="2026-10-13"]') !== null, 'the legend')
+    const tip = document.querySelector('[data-plan-tip="2026-10-13"]')!
+    expect([...tip.querySelectorAll('[data-capacity-legend] > span')].map((s) => s.textContent)).toEqual(['30m of tasks', '1 task without estimate'])
+    expect(tip.querySelector('[data-legend="tasks"] .ui-load--tasks')).not.toBeNull()
+    expect(day(r.container, '2026-10-13').getAttribute('aria-describedby')).toBe('plan-day-tip')
+    await key(day(r.container, '2026-10-13'), 'Escape')
+    await waitFor(() => document.querySelector('[data-plan-tip]') === null, 'closed')
+    await r.unmount()
+  })
+})
