@@ -159,10 +159,12 @@
   --radius-popover: var(--ot-radius-popover, 12px);
   /* A card of phone rows and a phone tile (phone-modern-look D3): rounder than a desktop card, as a phone's grouped lists are. */
   --radius-phone-card: var(--ot-radius-phone-card, 16px);
-  /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. */
+  /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. Each
+     elevation is a close and a far layer in the theme's shadow ink, so it also reads on a
+     dark canvas (floating-surfaces D2). */
   --shadow-1: 0 0 #0000;
-  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.10);
-  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.16);
+  --shadow-2: 0 1px 2px var(--ot-shadow-near), 0 4px 12px -2px var(--ot-shadow-far);
+  --shadow-3: 0 2px 6px var(--ot-shadow-near), 0 12px 32px -4px var(--ot-shadow-far);
   --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* The spring (tokens-v2 D9, motion-v2 D1): an ease-out quint that settles without
      overshoot, for the completion sequence, list reflow and overlay entrances. */
@@ -194,6 +196,10 @@
   --ot-selected: oklch(0.9333 0.0046 258.33);
   --ot-selected-row: oklch(0.9632 0.0034 247.86);
   --ot-line-strong: oklch(0.878 0.0064 255.48);
+  /* The shadow ink of the elevations (floating-surfaces D2). */
+  --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
+  --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
+  color-scheme: light;
   --ot-text: oklch(0.2126 0.0067 258.37);
   --ot-muted: oklch(0.491 0.0142 259.82);
   --ot-faint: oklch(0.5145 0.0133 252.19);
@@ -315,6 +321,9 @@
     --ot-selected: oklch(0.2728 0.0097 268.32);
     --ot-selected-row: oklch(0.2389 0.0082 264.41);
     --ot-line-strong: oklch(0.3122 0.0099 260.71);
+    --ot-shadow-near: oklch(0 0 0 / 0.32);
+    --ot-shadow-far: oklch(0 0 0 / 0.48);
+    color-scheme: dark;
     --ot-text: oklch(0.9459 0.0029 264.54);
     --ot-muted: oklch(0.7273 0.0111 261.78);
     --ot-faint: oklch(0.66 0.0147 262.36);
@@ -383,6 +392,9 @@
   --ot-selected: oklch(0.2728 0.0097 268.32);
   --ot-selected-row: oklch(0.2389 0.0082 264.41);
   --ot-line-strong: oklch(0.3122 0.0099 260.71);
+  --ot-shadow-near: oklch(0 0 0 / 0.32);
+  --ot-shadow-far: oklch(0 0 0 / 0.48);
+  color-scheme: dark;
   --ot-text: oklch(0.9459 0.0029 264.54);
   --ot-muted: oklch(0.7273 0.0111 261.78);
   --ot-faint: oklch(0.66 0.0147 262.36);
@@ -873,6 +885,9 @@ body {
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
 .surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
+/* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
+   option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
+.pop-option { @apply flex min-h-8 items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11; }
 /* Shared Button (src/ui/Button.tsx, OpenSpec change ui-primitives D3): the same
    tokens as the legacy classes, plus sizes, icon-only and busy states. */
 /* Labels may wrap on narrow screens instead of pushing the page sideways; heights are minimums. */
@@ -1007,8 +1022,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .linked-ref { @apply block min-w-0 space-y-0.5 rounded-control px-2 py-1.5 no-underline transition-colors duration-(--duration-ui) ease-calm hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised; }
 .linked-ref__link { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }
 .issue-chip { @apply inline-flex items-center gap-1 rounded-chip border border-default bg-sunken px-1 font-mono text-meta text-default no-underline; }
-.slash-menu { @apply z-overlay w-64 max-w-[calc(100vw-2rem)] rounded-control border border-default bg-surface p-1 shadow-3 dark:bg-raised; }
-.slash-menu [aria-selected="true"] { @apply bg-accent-soft text-strong; }
+/* The editor's `/`, `@` and `[[` lists are floating lists: the overlay surface (floating-surfaces D1). */
+.slash-menu { @apply z-overlay max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-popover border border-strong bg-pop p-1 shadow-3; }
+.slash-menu [aria-selected="true"] { @apply bg-selected text-strong; }
 /* The `[[` picker (note-links D3): a little wider, its rows grouped by kind under quiet headings. */
 .slash-menu.link-menu { @apply w-80; }
 .link-menu__group { @apply px-2 pt-2 pb-0.5 text-meta font-medium text-faint first:pt-1; }
@@ -1821,6 +1837,17 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .ui-scroller::-webkit-scrollbar { width: 6px; }
 .ui-scroller::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--ot-border); }
 @media (hover: hover) { .ui-scroller:hover::-webkit-scrollbar-thumb { background: var(--ot-border-input); } }
+/* Floating lists (floating-surfaces D5): menus, popovers, sheets, suggestion lists and
+   pickers scroll with a thin scrollbar in the theme's control edge. Standard properties
+   only, never ::-webkit-scrollbar, so an overlay scrollbar (macOS, iOS, Android) stays an
+   overlay one; forced colours keep the system's scrollbar. */
+:where(.surface-overlay, [data-overlay], [role="listbox"], [role="menu"], .slash-menu, .surface-overlay *, [data-overlay] *) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ot-border-input) transparent;
+}
+@media (forced-colors: active) {
+  :where(.surface-overlay, [data-overlay], [role="listbox"], [role="menu"], .slash-menu, .surface-overlay *, [data-overlay] *) { scrollbar-color: auto; }
+}
 .ui-scroller[data-fade-top] { --fade-top: 0.75rem; }
 .ui-scroller[data-fade-bottom] { --fade-bottom: 1rem; }
 /* Sideways (a tab row wider than the screen in a long translation): the tabs fade out at

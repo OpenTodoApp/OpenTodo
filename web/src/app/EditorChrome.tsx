@@ -170,7 +170,7 @@ function SuggestList({ id, open, items, active, onPick }: { id: string; open: { 
         return [
           group && <li key={`g:${item.kind === 'link' ? item.c.kind : ''}`} role="presentation" className="link-menu__group">{group}</li>,
           <li key={itemKey(item)} id={`${id}-${i}`} role="option" aria-selected={i === active}
-            className={`flex items-center gap-2 rounded-control px-2 text-body min-h-11 py-1${link ? ' sm:min-h-9' : ''}`}
+            className="pop-option"
             onMouseDown={(e) => { e.preventDefault(); onPick(item) }}>
             {item.kind === 'command'
               ? <><Icon name={item.cmd.icon} size="sm" className="text-muted" />{item.cmd.label}</>
