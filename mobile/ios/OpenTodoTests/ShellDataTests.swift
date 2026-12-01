@@ -1196,13 +1196,16 @@ final class AppModelTests: XCTestCase {
     }
 
     func testReminderActionsBuildTheFixturesAddresses() throws {
-        let cases = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: String]])
-        XCTAssertEqual(Set(cases.filter { $0["id"] == "abc" }.compactMap { $0["action"] }), Set(Notifications.actions))
+        let all = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: Any]])
+        // A case with `at` (the occurrence's time) is Android's: iOS's Done carries no `at` yet (#2367).
+        let cases = all.filter { $0["at"] == nil }
+        XCTAssertFalse(cases.isEmpty)
+        XCTAssertEqual(Set(cases.filter { $0["id"] as? String == "abc" }.compactMap { $0["action"] as? String }), Set(Notifications.actions))
         let model = AppModel()
         for c in cases {
-            let id = try XCTUnwrap(c["id"])
-            let path = try XCTUnwrap(c["path"])
-            model.show(reminder: id, action: c["action"])
+            let id = try XCTUnwrap(c["id"] as? String)
+            let path = try XCTUnwrap(c["path"] as? String)
+            model.show(reminder: id, action: c["action"] as? String)
             let built = try XCTUnwrap(model.pendingPath)
             // Android writes a space as "+", this shell as "%20": the same query for the web app,
             // and the same address for every id without a space.
