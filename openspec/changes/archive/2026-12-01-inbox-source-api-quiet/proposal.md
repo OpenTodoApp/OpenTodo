@@ -32,5 +32,5 @@ None.
 - `web/src/lib/taskSource.ts` (the `api` kind removed), `web/src/app/TaskRow.tsx` (its icon).
 - Catalogs: "Added through the API" removed from every language.
 - Docs: none; `docs/process-the-inbox.md` and `docs/task-history.md` stay true.
-- Baselines: none; no story renders an API-created task's source line.
+- Baselines: none; the one story that stamps `'server'` (`taskList.stories.tsx`, the attic task) gives that task an email origin, so it still reads "From email".
 - Phone: nothing under `web/src/phone` shows the line.

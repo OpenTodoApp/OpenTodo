@@ -190,7 +190,7 @@ function Split({ children }: { children: ReactNode }) {
 
 const HOUR = 3_600_000
 
-/** Four Inbox tasks from four sources (inbox-split D4): a page, this app, a calendar app and the API. */
+/** Four Inbox tasks from four sources (inbox-split D4): a page, this app, a calendar app and an email sent in through the API. */
 async function seedInboxSources(select: boolean): Promise<void> {
   await seedBase()
   const now = Date.now()
