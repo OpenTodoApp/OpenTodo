@@ -321,13 +321,6 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, eventHue, o
   const tipPanel = useRef<HTMLDivElement>(null)
   const tipAnchor = useMemo(() => ({ current: tipShown ? bars.current.get(tipShown.date) ?? null : null }), [tipShown])
   const tipPos = useAnchored(!!tipShown, tipAnchor, tipPanel, { placement: 'bottom', gap: 6, padding: 8 })
-  // Escape closes it wherever the key lands, as it closes a tooltip.
-  useEffect(() => {
-    if (!tipShown) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setTipDay(null) }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [tipShown])
   return (
     <>
     <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="w-full min-w-0 select-none" data-plan-grid>
@@ -346,6 +339,8 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, eventHue, o
                 onClick={() => onFocusDay(d)}
                 onFocus={(e) => { if (e.target !== e.currentTarget) return; onFocusDay(d, true); setTipDay(focusFromKeyboard() ? d : null) }}
                 onBlur={(e) => { if (e.target === e.currentTarget) setTipDay(null) }}
+                // Escape on the day closes its legend; the key then reaches the dispatcher (plan.escape) as before.
+                onKeyDown={(e) => { if (e.key === 'Escape') setTipDay(null) }}
                 className={`group relative flex min-h-40 min-w-0 flex-col gap-2 border-b border-s border-default p-2 outline-none first:border-s-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus data-[drop-active]:bg-accent-soft ${d < today ? 'bg-sunken' : ''} ${isFocused ? 'bg-accent-soft/40' : ''}`}>
                 {/* Named by its content (WCAG 2.5.3 Label in Name): the date, the counts and the load first, then the rows' own names. */}
                 <span className="sr-only">{[formatShort(d), tasks ? t('{n, plural, one {# task} other {# tasks}}', { n: tasks }) : '', day.load.over ? t('over capacity') : ''].filter(Boolean).join(', ')}</span>
