@@ -33,7 +33,7 @@ const SPANS = {
   quarter: {
     step: 3, prev: () => t('Previous quarter'), next: () => t('Next quarter'),
     // The page's height, three Month-shaped blocks side by side (calendar-quarter-and-plan-polish D1).
-    container: '@container/quarter flex flex-1 flex-col', grid: 'grid flex-1 grid-cols-1 gap-x-6 gap-y-6 @3xl/quarter:grid-cols-3',
+    container: '@container/quarter flex flex-1 flex-col', grid: 'grid flex-1 grid-cols-1 gap-x-3 gap-y-6 @xl/quarter:grid-cols-3 @3xl/quarter:gap-x-6',
     page: 'min-h-full', menuToggle: false, kbdKeep: false,
   },
   year: {
@@ -79,6 +79,13 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const openMonth = useCallback((m: string) => go('month', focused.slice(0, 7) === m ? focused : `${m}-01`), [go, focused])
 
   const gridRef = useRef<HTMLDivElement>(null)
+  // Months stacked (a phone): open on the anchor's month, as the page would otherwise start two months early (calendar-quarter-and-plan-polish D1).
+  useEffect(() => {
+    const g = gridRef.current
+    const first = g?.querySelector<HTMLElement>('[data-year-month]')
+    const own = g?.querySelector<HTMLElement>(`[data-year-month="${anchor.slice(0, 7)}"]`)
+    if (mode === 'quarter' && first && own && own.offsetTop > first.offsetTop + 8) own.scrollIntoView?.({ block: 'start' })
+  }, [mode, anchor])
   const [tip, setTip] = useState<{ date: string; day: HTMLElement } | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(hoverTimer.current), [])
@@ -113,7 +120,8 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
     showTip(el, 0)
   }, [focused, showTip])
 
-  const weekdays = monthGrid(from, resolved.weekStart)[0].map((d) => formatDateParts(d, { weekday: mode === 'quarter' ? 'short' : 'narrow' }))
+  const weekdays = monthGrid(from, resolved.weekStart)[0].map((d) => formatDateParts(d, { weekday: 'narrow' }))
+  const quarterWeekdays = monthGrid(from, resolved.weekStart)[0].map((d) => ({ narrow: formatDateParts(d, { weekday: 'narrow' }), short: formatDateParts(d, { weekday: 'short' }) }))
   // Quarter: each month's own weeks, padded to the longest month's so the blocks line up; on a phone each month keeps its own.
   const weeksOf = (m: string) => monthGrid(`${m}-01`, resolved.weekStart)
   const ownWeeks = (m: string) => weeksOf(m).filter((w) => w.some((d) => d.slice(0, 7) === m)).length
@@ -157,7 +165,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
             const total = weeks.flat().reduce((n, d) => n + (d.slice(0, 7) === m ? dayOf(d).count : 0), 0)
             const eventDays = weeks.flat().reduce((n, d) => n + (d.slice(0, 7) === m && eventsOf(d) > 0 ? 1 : 0), 0)
             const cells = mode === 'quarter' ? (
-              <QuarterCells weeks={weeks} month={m} today={today} focused={focused} tipped={tip?.date} weekdays={weekdays} interactive={!narrow}
+              <QuarterCells weeks={weeks} month={m} today={today} focused={focused} tipped={tip?.date} weekdays={quarterWeekdays} interactive={!narrow}
                 day={dayOf} events={eventsOf} over={over} hueOf={chrome.color.hueOf} label={name} tipId={`${mode}-day-tip`} />
             ) : (
               <MonthCells weeks={weeks} month={m} today={today} focused={focused} tipped={tip?.date} weekdays={weekdays} interactive={!narrow}

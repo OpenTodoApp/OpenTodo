@@ -1173,54 +1173,30 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   border-radius: 9999px;
   border: 1.5px solid var(--ot-muted);
 }
-/* A thing planned on a Quarter day (calendar-quarter-and-plan-polish D2): Month's chip
-   seen from afar. A short bar in the hue, dashed for a repeating occurrence as a
-   projected block is; where the cell is wide enough it is the chip itself, with its
-   title. The past is dimmed by mixing, as for blocks. */
-.ui-quarter-mark {
-  display: block;
-  min-width: 0;
-  height: 0.375rem;
-  border-radius: 9999px;
-  background: var(--hue-solid);
+/* A thing planned on a Quarter day (calendar-quarter-and-plan-polish D2): Month's chip,
+   the block recipe itself (.ui-block, --past, --projected and their high-contrast
+   outline), with its title. Where the day is too narrow for a title (its marks' box under
+   3.5 rem) the chip is seen from afar: a short bar in the hue, a projected one a lighter
+   fill with a dashed edge. A day of another month is hatched, apart from the days in
+   light and dark alike. */
+.ui-quarter-mark { display: block; min-width: 0; padding-inline: 0.25rem; font-size: var(--text-hint); line-height: var(--text-hint--line-height); }
+.ui-quarter-mark > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container quarter-marks (max-width: 3.5rem) {
+  .ui-quarter-mark.ui-block { height: 0.375rem; padding: 0; border: 0; border-radius: 9999px; background: var(--hue-solid); }
+  .ui-quarter-mark.ui-block > span { display: none; }
+  .ui-quarter-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
+  .ui-quarter-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
 }
-.ui-quarter-mark > span { display: none; }
-.ui-quarter-mark--projected { background: transparent; border: 1px dashed var(--hue-solid); }
-.ui-quarter-mark--past { background: color-mix(in oklab, var(--hue-solid) 45%, var(--ot-surface)); }
-.ui-quarter-mark--projected.ui-quarter-mark--past { background: transparent; border-color: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
-@container (min-width: 4.5rem) {
-  .ui-quarter-mark {
-    height: auto;
-    padding-inline: 0.25rem;
-    border-radius: var(--radius-chip);
-    border-inline-start: 3px solid var(--hue-solid);
-    background: var(--hue-soft);
-    color: var(--ot-text-strong);
-    font-size: var(--text-hint);
-    line-height: var(--text-hint--line-height);
-  }
-  .ui-quarter-mark > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ui-quarter-mark--projected {
-    border: 0;
-    border-inline-start: 3px dashed var(--hue-solid);
-    background: color-mix(in oklab, var(--hue-soft) 40%, var(--ot-surface));
-    color: var(--ot-muted);
-  }
-  .ui-quarter-mark--past {
-    background: color-mix(in oklab, var(--hue-soft) 55%, var(--ot-surface));
-    border-inline-start-color: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface));
-    color: var(--ot-faint);
-  }
-}
+.ui-quarter-outside { background: repeating-linear-gradient(-45deg, var(--ot-border) 0 1px, transparent 1px 6px), var(--ot-sunken); }
 /* The Plan's capacity bar (calendar-quarter-and-plan-polish D4): each segment drawn like
-   the rows it counts. Tasks are the solid accent; calendar events are hatched in their
-   calendar's hue, like an event row's edge; repeating occurrences are dashed, like a
-   projected row. The track is the day length, in the divider tone so it shows on a past
-   day's sunken cell too. */
+   the rows it counts. Tasks are the solid accent; calendar events take an event row's
+   neutral hatch; repeating occurrences a lighter accent, as a projected row is a fainter
+   block. The track is the day length, in the divider tone so it shows on a past day's
+   sunken cell too. */
 .ui-load-track { background: var(--ot-border); }
 .ui-load--tasks { background: var(--ot-accent); }
-.ui-load--events { background: repeating-linear-gradient(-45deg, var(--hue-solid) 0 2px, color-mix(in oklab, var(--hue-solid) 35%, var(--ot-surface)) 2px 4px); }
-.ui-load--projected { background: repeating-linear-gradient(90deg, var(--ot-accent) 0 4px, transparent 4px 6px); }
+.ui-load--events { background: repeating-linear-gradient(-45deg, var(--ot-muted) 0 2px, var(--ot-border-input) 2px 4px); }
+.ui-load--projected { background: var(--ot-chart-seq-2); }
 .ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
 .ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
 /* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */

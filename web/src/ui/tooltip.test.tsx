@@ -329,3 +329,19 @@ describe('a tooltip on something that is not a control, by touch', () => {
     await r.unmount()
   })
 })
+
+describe('controlled tooltip (calendar-quarter-and-plan-polish D5)', () => {
+  it('opens and closes with its open prop only: hover leaves it alone, and it describes its control while open', async () => {
+    const r = await render(<Tooltip label="Legend" open={false}><span data-cell>Day</span></Tooltip>)
+    const cell = r.container.querySelector('[data-cell]')!
+    await pointer(cell, 'pointerenter')
+    await advance(500)
+    expect(tip()).toBeNull()
+    await r.rerender(<Tooltip label="Legend" open><span data-cell>Day</span></Tooltip>)
+    expect(tip()!.textContent).toBe('Legend')
+    expect(r.container.querySelector('[data-cell]')!.getAttribute('aria-describedby')).toBe(tip()!.id)
+    await pointer(r.container.querySelector('[data-cell]')!, 'pointerleave')
+    expect(tip()).not.toBeNull()
+    await r.unmount()
+  })
+})

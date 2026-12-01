@@ -8,11 +8,10 @@ import { Button } from '../../ui'
 import type { PlanRowProps } from '../PlanView'
 import { CapacityBar, CapacityFigure, PlanDayRows, type PlanDayData } from './PlanRow'
 
-export function PlanAgenda({ days, today, dayLength, eventHue, onAdd, rowProps }: {
+export function PlanAgenda({ days, today, dayLength, onAdd, rowProps }: {
   days: PlanDayData[]
   today: string
   dayLength: number
-  eventHue?: string
   onAdd: (date: string) => void
   rowProps: PlanRowProps
 }) {
@@ -24,11 +23,11 @@ export function PlanAgenda({ days, today, dayLength, eventHue, onAdd, rowProps }
         return (
           <section key={day.date} data-agenda-day={day.date} aria-labelledby={`plan-${day.date}`}>
             <div className="space-y-1.5 border-b border-default px-1 pb-2">
-              <div className="@container flex min-w-0 items-baseline justify-between gap-2">
+              <div className="flex min-w-0 items-baseline justify-between gap-2">
                 <h2 id={`plan-${day.date}`} className={`min-w-0 truncate text-body font-semibold ${day.date === today ? 'text-accent' : 'text-strong'}`}>{name}</h2>
-                <CapacityFigure load={day.load} dayLength={dayLength} eventHue={eventHue} hidden={day.hidden} />
+                <CapacityFigure load={day.load} dayLength={dayLength} hidden={day.hidden} />
               </div>
-              <CapacityBar load={day.load} dayLength={dayLength} eventHue={eventHue} hidden={day.hidden} />
+              <CapacityBar load={day.load} dayLength={dayLength} hidden={day.hidden} />
             </div>
             {empty
               // One quiet line per empty day (not an empty-view landmark: fourteen of them would repeat one name).

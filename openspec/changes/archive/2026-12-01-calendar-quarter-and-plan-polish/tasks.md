@@ -14,7 +14,7 @@
 
 ## 3. Stories, docs and release
 
-- [x] 3.1 Update the Quarter story's description. Neither the Quarter nor the Plan story has a committed UI baseline (`web/src/ui/__screenshots__/`), so there is nothing to refresh.
+- [x] 3.1 Update the Quarter story's description, and add the stories Plan over capacity, Plan legend open and Quarter with titles. Refresh the baselines of `screens-quarter-*` and `screens-calendar--plan*`, which live on the `ui-baselines` branch, with the `ui-baselines` workflow, and commit the PNGs in `web/src/ui/__screenshots__/`.
 - [x] 3.2 Describe the new Quarter and the bar's legend in `docs/quarter-calendar.md` and `docs/calendar-views.md`. Verify `make docs` and `make docs-check`.
 - [x] 3.3 Add `changelog.d/Changed/calendar-quarter-and-plan-polish.md`. Verify `make docs-check`.
-- [x] 3.4 Run `npm run typecheck`, `npm run lint`, vitest on `src/app/calendar`, `src/app` and `src/phone`, `make i18n-check`, `make openspec-validate` and `make repo-check`.
+- [x] 3.4 Run `tsc` (both configs), eslint on the touched files, knip, vitest on the Plan, Quarter, Year, calendar, projections, objectives, shortcuts, tooltip, `src/lib` plan/year and `src/phone` files (one file at a time where the shared machine's load timed them out), `make ui-lint`, `make i18n-check`, `make openspec-validate`, `make docs-check` and `make repo-check`. The whole `src/app` suite was not run on this machine; CI runs it.

@@ -25,3 +25,12 @@ export const WithEvents: StoryObj = {
   ...withSeed(seedCalendarEvents(seedCalendarYear())),
   render: () => <Column><QuarterView /></Column>,
 }
+
+/**
+ * Titles where the cells are wide enough (calendar-quarter-and-plan-polish D2): the page as a
+ * 1830 px window shows it, drawn at 70 % so it fits the capture; each mark is Month's chip
+ * with its title.
+ */
+export const QuarterWithTitles: StoryObj = {
+  render: () => <Column><div className="h-[calc(100%/0.7)] [zoom:0.7]"><QuarterView /></div></Column>,
+}
