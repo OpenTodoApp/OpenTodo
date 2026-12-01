@@ -2,8 +2,10 @@
 // the text typed in this edit is read; the title as it was when the edit began is
 // treated as quoted, so "Review may report" never gains a date on a later edit. On
 // commit the recognised attributes become one patch: scalar fields overwrite, labels
-// are added to the task's, reminders are new records. Pure: no reads, no writes.
-import type { Task } from '../types'
+// are added to the task's, reminders are new records. A time typed alone moves only the
+// time of a task that has a date (#2378). Pure: no reads, no writes.
+import { localDueOf } from '../dates'
+import type { Due, Task } from '../types'
 import { parse, type ParseContext, type ParseResult } from './parse'
 import type { Span } from './tokenize'
 
@@ -33,6 +35,21 @@ export interface EditPlan {
   reminders: ParseResult['reminders']
   /** URLs typed in this edit, attached as links on commit (quick-add-links D5). */
   links?: string[]
+  /** The due is a time typed alone: `dueOnTaskDay` keeps the task's date when it has one. */
+  timeOnly?: true
+}
+
+/** A time typed alone keeps the date the task already has (as the viewer sees it); any other due stands. */
+export function dueOnTaskDay(due: Due, timeOnly: boolean | undefined, current: Due | null | undefined): Due {
+  const day = timeOnly && due.time ? localDueOf(current)?.date : undefined
+  return day ? { date: day, time: due.time } : due
+}
+
+/** The parse as it applies to a task with `current` as its due: a time alone stays on the task's date. */
+export function onTaskDay(r: ParseResult, current: Due | null | undefined): ParseResult {
+  if (!r.due || !r.dueTimeOnly || !current) return r
+  const due = dueOnTaskDay(r.due, true, current)
+  return { ...r, due, chips: r.chips.map((c) => (c.kind === 'due' ? { ...c, value: due } : c)) }
 }
 
 /** The plan for a parse of an edited title; an empty patch apart from the title when nothing was recognised. */
@@ -50,5 +67,5 @@ export function editPlan(task: Pick<Task, 'title' | 'project_id'>, r: ParseResul
   if (r.estimateMinutes) patch.estimate_minutes = r.estimateMinutes
   if (r.recurrence) patch.recurrence = r.recurrence
   if (r.projectId && r.projectId !== (task.project_id ?? null)) patch.project_id = r.projectId
-  return { patch, labels: r.labels, reminders: r.reminders, ...(r.links.length ? { links: r.links } : {}) }
+  return { patch, labels: r.labels, reminders: r.reminders, ...(r.links.length ? { links: r.links } : {}), ...(r.due && r.dueTimeOnly ? { timeOnly: true as const } : {}) }
 }

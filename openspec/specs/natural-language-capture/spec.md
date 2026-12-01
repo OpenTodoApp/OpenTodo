@@ -443,7 +443,7 @@ When the caret leaves a `#token` that resolves to no project, the preview SHALL 
 - **THEN** the label chip reads "New label “urgent”"
 
 ### Requirement: Parsing while editing a title
-The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. Fields of tasks the user cannot edit SHALL not parse.
+The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has and set only its time, even when that time is already past on that date; the due chip SHALL show that date before the commit. A task without a date SHALL get the date quick add gives the same line, and a date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. Fields of tasks the user cannot edit SHALL not parse.
 
 #### Scenario: Add a date and a priority while editing
 - **WHEN** a task is titled "Call the bank" and the user appends ` tomorrow p1` in the panel title and presses Enter
@@ -468,6 +468,22 @@ The task panel's title field and the inline title editor SHALL parse the text th
 #### Scenario: Viewer
 - **WHEN** a viewer of a shared project focuses a task title
 - **THEN** the title is not editable and nothing is parsed
+
+#### Scenario: A time alone keeps the date
+- **WHEN** a task titled "Call Anna" is due Friday 2026-10-16, it is 10:00 on 2026-10-09, and the user appends ` at 9` and commits
+- **THEN** the title is "Call Anna" and the task is due `{date: "2026-10-16", time: "09:00"}`, not today or tomorrow, and the due chip read Friday before the commit
+
+#### Scenario: A day word still moves the date
+- **WHEN** the same task is edited by appending ` tomorrow at 9`
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`
+
+#### Scenario: A task without a date
+- **WHEN** a task with no due date is edited by appending ` at 9` at 10:00 on 2026-10-09
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`, as quick add reads the same line
+
+#### Scenario: A repeating task
+- **WHEN** a task repeating `every week` with its occurrence on 2030-01-07 is edited by appending ` at 7`
+- **THEN** the task is due `{date: "2030-01-07", time: "07:00"}` and still repeats `every week`
 
 ### Requirement: Ordinal weekday phrases
 The parser SHALL recognise an ordinal weekday as a one-off date: an optional article, an ordinal (`first`…`fourth`, `last`, or a number from 1 to 4 with an ordinal suffix such as `2nd`, `2.`, `2º`, `2e`), a weekday name, and optionally `of` with a month name (and optional year) or the bundled "of the month" phrase, each in every active language. The phrase SHALL be removed from the title and SHALL combine with a time like any date.
