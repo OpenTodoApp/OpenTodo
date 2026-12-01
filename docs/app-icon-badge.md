@@ -29,10 +29,10 @@ The [Android app](android-app.md) has no badge of its own: Android launchers dra
 
 iOS shows the badge only once notifications are allowed for the app. Turn on **Enable notifications on this device** in the same settings page and allow notifications when asked ([Push notifications](push-notifications.md)).
 
-In the iPhone app, nothing asks for the badge itself: the app asks to allow notifications when your first reminder is there, or when you tap **Send a test notification**, and the badge appears from then on. The count, the **Count** choice and Off are the same as in the installed app, and so is an [encrypted account](e2ee.md) while it is locked: the badge is a number only.
+In the iPhone app, nothing asks for the badge itself: the app asks to allow notifications when your first reminder is there, or when you tap **Send a test notification**, and the badge appears from then on. The count, the **Count** choice and Off are the same as in the installed app. While an [encrypted account](e2ee.md) is locked the badge keeps its number, since it holds counts and dates only, never task names.
 
 ## While the app is closed
 
 Nothing on a phone can run a web app on a schedule, so the badge keeps its last number until you open the app again, or until a reminder push arrives. While it runs, the app keeps the counts of the next seven days as this device sees them; when a push arrives, the badge takes the count for the current day. A task due today that is still open is counted as overdue tomorrow, so a morning reminder brings the right number.
 
-Changes made on another device while the app was closed show the next time you open it. The iPhone app has no push; it updates the badge whenever iOS lets it refresh in the background (about hourly, when iOS decides) and when you open it, and takes the new day's number when the day turns. The push itself carries no count and nothing else new, so [end-to-end encryption](e2ee.md) and what a push contains are unchanged.
+Changes made on another device while the app was closed show the next time you open it. The iPhone app has no push; it updates the badge whenever iOS lets it refresh in the background (about hourly, when iOS decides) and when you open it. Nothing runs at the day start while the app is closed, so the new day's number shows when you open the app or at the next background refresh after the day turns. The push itself carries no count and nothing else new, so [end-to-end encryption](e2ee.md) and what a push contains are unchanged.

@@ -42,7 +42,7 @@ Two limits come from iOS. A WKWebView cannot receive web push, so unlike the [in
 
 ### App icon badge
 
-The app's icon shows how many of today's tasks are open, the same number as **Today** and as the [installed web app's badge](app-icon-badge.md), and **Settings → Notifications → App icon badge** chooses what it counts on this phone (Today, Earlier or Off). It follows every change while the app runs and changes synced at its background refresh, takes the new day's number when the day turns, and goes away when nothing is left. iOS shows it only once notifications are allowed; the app never asks for it on its own, so allow notifications with your first reminder or **Send a test notification**.
+The app's icon shows how many of today's tasks are open, the same number as **Today** and as the [installed web app's badge](app-icon-badge.md), and **Settings → Notifications → App icon badge** chooses what it counts on this phone (Today, Earlier or Off). It follows every change while the app runs and changes synced at its background refresh, takes the new day's number when you open the app or at the next background refresh after the day turns, and goes away when nothing is left. iOS shows it only once notifications are allowed; the app never asks for it on its own, so allow notifications with your first reminder or **Send a test notification**.
 
 ### Urgent reminders
 
