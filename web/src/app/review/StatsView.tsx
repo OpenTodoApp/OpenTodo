@@ -201,10 +201,9 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
           const task = tasks.get(entry.task_id)
           const line = entryParts(entry, now, dt.resolved)
           const taskTitle = task?.title || t('Untitled')
-          const name = [taskTitle, line.span, line.running ? t('running') : '', line.spoken, entry.note ?? ''].filter(Boolean).join(', ')
           return (
             <li key={entry.id}>
-              <a href={`/task/${encodeURIComponent(entry.task_id)}`} aria-label={name} data-task-id={entry.task_id} data-entry-id={entry.id} data-running={line.running || undefined}
+              <a href={`/task/${encodeURIComponent(entry.task_id)}`} data-task-id={entry.task_id} data-entry-id={entry.id} data-running={line.running || undefined}
                 className="touch-target block rounded-control px-1 py-2 text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -212,13 +211,17 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
                   opened = { id: entry.id, shown, address: currentAddress() }
                   openTaskOnTab(entry.task_id, 'time')
                 }}>
+                {/* The visible text is the link's name (WCAG 2.5.3): hidden separators keep its parts apart, and
+                    "running" is said in words beside the "–now" that shows it. */}
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-default">{taskTitle}</span>
+                  <span className="min-w-0 truncate text-default" data-entry-title>{taskTitle}</span>
+                  <span className="sr-only">, </span>
                   <span className="shrink-0 tabular-nums text-default" data-entry-duration>{line.duration}</span>
                 </span>
+                <span className="sr-only">, </span>
                 <span className="flex min-w-0 gap-x-2 text-meta text-muted">
-                  <span className="shrink-0 tabular-nums" data-entry-span>{oneDay ? line.span : `${line.dayText} · ${line.span}`}</span>
-                  {entry.note && <span className="user-text min-w-0 truncate" data-entry-note>{entry.note}</span>}
+                  <span className="shrink-0 tabular-nums" data-entry-span>{oneDay ? line.span : `${line.dayText} · ${line.span}`}{line.running && <span className="sr-only">, {t('running')}</span>}</span>
+                  {entry.note && <><span className="sr-only">, </span><span className="user-text min-w-0 truncate" data-entry-note>{entry.note}</span></>}
                 </span>
               </a>
             </li>

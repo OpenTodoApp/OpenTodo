@@ -85,7 +85,7 @@ A year can hold thousands of entries (the dashboard budget is 5,000). Options:
 ### D8. Accessibility
 
 - The panel is a `section` labelled by its heading. The rows are a `ul` with the accessible name "Time entries" (the existing message), one link per row.
-- Each link's accessible name is its visible text in reading order: "Write the report, 09:00–10:15, 1 h 15 min, first draft". A running entry says "running" in words, both visibly ("–now") and in the name ("Call Mara, since 14:05, running, 25 min"). Durations use the spoken forms the row chip already uses.
+- Each link has no `aria-label`: its visible text is its accessible name (WCAG 2.5.3, Label in Name), in the DOM's order, with visually hidden ", " between the parts: "Write the report, 1h 15m, 09:00–10:15, first draft". A running entry adds a visually hidden "running" after its visible "–now" ("Call Mara, 25m, 14:05–now, running"). An earlier `aria-label` with spoken durations and a reordered day failed the workbench's label-content-name-mismatch check, and was dropped.
 - The ticking duration is ordinary text, not a live region, so nothing is announced each minute. The sidebar's running indicator already announces start and stop.
 - Rows are at least 44 px tall on touch (`touch-target`), and pointer targets are well above 24 × 24 px. The focus ring follows the slipping list's buttons (`focus-visible:outline-focus`).
 - "Show more" is a button after the list. Its name says how many more: "Show 50 more", or fewer for the last step. After activation, focus moves to the first row it added, so it never falls to the page when the last step removes the button.

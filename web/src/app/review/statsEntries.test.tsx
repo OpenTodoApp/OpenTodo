@@ -12,7 +12,7 @@ import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { logTime, toggleTracking, updateTimeEntry } from '../../lib/timeEntries'
 import { BOM } from '../../lib/time'
 import type { TimeEntry } from '../../lib/types'
-import { click, render, waitFor } from '../../ui/test-utils'
+import { click, render, spokenText, visibleText, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { navigate, useRoute } from '../router'
 import { openedTask, resetTaskPage, TaskPageHost } from '../taskPage.testkit'
@@ -45,7 +45,7 @@ afterEach(() => {
 })
 
 const rows = (root: ParentNode) => [...root.querySelectorAll<HTMLAnchorElement>('[data-panel="entries"] [data-entry-id]')]
-const lines = (root: ParentNode) => rows(root).map((a) => [a.querySelector('.truncate')!.textContent, a.querySelector('[data-entry-span]')!.textContent, a.querySelector('[data-entry-duration]')!.textContent, a.querySelector('[data-entry-note]')?.textContent ?? ''].join(' | '))
+const lines = (root: ParentNode) => rows(root).map((a) => [a.querySelector('[data-entry-title]')!.textContent, visibleText(a.querySelector('[data-entry-span]')!), a.querySelector('[data-entry-duration]')!.textContent, a.querySelector('[data-entry-note]')?.textContent ?? ''].join(' | '))
 const tile = (root: ParentNode, k: string) => root.querySelector(`[data-tile="${k}"] [data-tile-value]`)?.textContent ?? ''
 
 /** Statistics where the shell would render it, beside the task page, settling the trail on each route as the shell does. */
@@ -72,7 +72,10 @@ describe('Statistics: time entries', () => {
     const r = await render(<StatsView />)
     await waitFor(() => rows(r.container).length === 2, 'two rows')
     expect(lines(r.container)).toEqual(['Call Mara | 14:05–now | 25m | ', 'Write the report | 09:00–10:15 | 1h 15m | first draft'])
-    expect(rows(r.container)[0].getAttribute('aria-label')).toBe('Call Mara, 14:05–now, running, 25 minutes')
+    // The visible text is the name, with hidden separators and "running" in words (WCAG 2.5.3).
+    expect(rows(r.container)[0].hasAttribute('aria-label')).toBe(false)
+    expect(spokenText(rows(r.container)[0])).toBe('Call Mara, 25m, 14:05–now, running')
+    expect(spokenText(rows(r.container)[1])).toBe('Write the report, 1h 15m, 09:00–10:15, first draft')
     expect(rows(r.container)[0].hasAttribute('aria-live')).toBe(false)
     expect(tile(r.container, 'tracked')).toBe('1h 40m')
     // Under the tiles, before the chart panels.
@@ -135,7 +138,7 @@ describe('Statistics: time entries', () => {
     const r = await render(<StatsView />)
     await waitFor(() => rows(r.container).length === 1)
     expect(lines(r.container)[0]).toMatch(/^Untitled \|/)
-    expect(rows(r.container)[0].getAttribute('aria-label')).toMatch(/^Untitled, /)
+    expect(spokenText(rows(r.container)[0])).toMatch(/^Untitled, /)
     await r.unmount()
   })
 
