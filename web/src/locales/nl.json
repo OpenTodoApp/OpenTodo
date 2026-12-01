@@ -1829,7 +1829,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Bestanden bij taken en reacties, opgeslagen in de gegevensmap en meegenomen in back-ups.",
   "Files to attach": "Bij te voegen bestanden",
   "Filter": "Filter",
-  "Filter Upcoming": "Binnenkort filteren",
   "Filter activity by kind": "Activiteit filteren op soort",
   "Filter activity by person": "Activiteit filteren op persoon",
   "Filter by duration": "Filteren op duur",
@@ -3096,7 +3095,6 @@
   "No task has a time sector.": "Geen enkele taak heeft een tijdvak.",
   "No task holds a value for it.": "Geen taak heeft er een waarde voor.",
   "No task is linked to this location.": "Geen taak is gekoppeld aan deze locatie.",
-  "No task matches this duration filter.": "Geen taak past bij dit duurfilter.",
   "No task matches this filter.": "Geen taak past bij dit filter.",
   "No task matches this view": "Geen taak past bij deze weergave",
   "No task matches this view.": "Geen taak past bij deze weergave.",
@@ -7852,7 +7850,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Ze verdwijnen met hun subprojecten uit de zijbalk. Je kunt ze terughalen uit het archief via Instellingen → Gegevens.",
   "Archived {projects}": "{projects} gearchiveerd",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "De filtertaal van opgeslagen weergaven, bijvoorbeeld search: milk & p1 of @errand.",
-  "Filter {name}": "“{name}” filteren",
   "Show deadlines as dates": "Deadlines als datum tonen",
   "The date on task rows instead of the days left": "De datum in taakregels in plaats van de resterende dagen",
   "{name} assigned you a task": "{name} heeft je een taak toegewezen",
@@ -7945,5 +7942,6 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# item op dit apparaat staat nog niet op de server en ontbreekt in het bestand. Synchroniseer eerst.} other {# items op dit apparaat staan nog niet op de server en ontbreken in het bestand. Synchroniseer eerst.}}",
   "Text written on this device.": "Tekst op dit apparaat geschreven.",
   "Writing the text of your import on this device…": "De tekst van je import wordt op dit apparaat geschreven…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst op dit apparaat geschreven. # waarde is niet geschreven.} other {Tekst op dit apparaat geschreven. # waarden zijn niet geschreven.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst op dit apparaat geschreven. # waarde is niet geschreven.} other {Tekst op dit apparaat geschreven. # waarden zijn niet geschreven.}}",
+  "Edit quick filters": "Snelfilters bewerken"
 }

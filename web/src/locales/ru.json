@@ -1914,7 +1914,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Файлы задач и комментариев, хранятся в каталоге данных и включаются в резервные копии.",
   "Files to attach": "Файлы для прикрепления",
   "Filter": "Фильтр",
-  "Filter Upcoming": "Фильтр предстоящих",
   "Filter activity by kind": "Фильтр активности по типу",
   "Filter activity by person": "Фильтр активности по человеку",
   "Filter activity by project": "Фильтр активности по проекту",
@@ -3285,7 +3284,6 @@
   "No task has a time sector.": "Ни у одной задачи нет временного сектора.",
   "No task holds a value for it.": "Ни у одной задачи нет значения для него.",
   "No task is linked to this location.": "С этим местом не связана ни одна задача.",
-  "No task matches this duration filter.": "Нет задач, подходящих под этот фильтр длительности.",
   "No task matches this filter.": "Нет задач, подходящих под этот фильтр.",
   "No task matches this view": "Нет задач, подходящих под этот вид",
   "No task matches this view.": "Нет задач, подходящих под этот вид.",
@@ -7852,7 +7850,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Они исчезнут с боковой панели вместе со своими подпроектами. Вернуть их из архива можно в Настройки → Данные.",
   "Archived {projects}": "В архиве: {projects}",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "Язык фильтров сохранённых представлений, например search: milk & p1 или @errand.",
-  "Filter {name}": "Фильтр «{name}»",
   "Show deadlines as dates": "Показывать крайние сроки датами",
   "The date on task rows instead of the days left": "Дата в строках задач вместо оставшихся дней",
   "Completed or reopened": "Выполнена или открыта снова",
@@ -7945,5 +7942,6 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# элемент на этом устройстве ещё не на сервере и не попал в файл. Сначала синхронизируйте.} few {# элемента на этом устройстве ещё не на сервере и не попали в файл. Сначала синхронизируйте.} many {# элементов на этом устройстве ещё не на сервере и не попали в файл. Сначала синхронизируйте.} other {# элемента на этом устройстве ещё не на сервере и не попали в файл. Сначала синхронизируйте.}}",
   "Text written on this device.": "Текст записан на этом устройстве.",
   "Writing the text of your import on this device…": "Текст импорта записывается на этом устройстве…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Текст записан на этом устройстве. # значение не записано.} few {Текст записан на этом устройстве. # значения не записаны.} many {Текст записан на этом устройстве. # значений не записано.} other {Текст записан на этом устройстве. # значения не записано.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Текст записан на этом устройстве. # значение не записано.} few {Текст записан на этом устройстве. # значения не записаны.} many {Текст записан на этом устройстве. # значений не записано.} other {Текст записан на этом устройстве. # значения не записано.}}",
+  "Edit quick filters": "Изменить быстрые фильтры"
 }

@@ -1914,7 +1914,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Pliki przy zadaniach i komentarzach, przechowywane w katalogu danych i objęte kopią zapasową.",
   "Files to attach": "Pliki do załączenia",
   "Filter": "Filtruj",
-  "Filter Upcoming": "Filtruj Nadchodzące",
   "Filter activity by kind": "Filtruj aktywność według rodzaju",
   "Filter activity by person": "Filtruj aktywność według osoby",
   "Filter activity by project": "Filtruj aktywność według projektu",
@@ -3287,7 +3286,6 @@
   "No task has a time sector.": "Żadne zadanie nie ma okresu planowania.",
   "No task holds a value for it.": "Żadne zadanie nie ma wartości tego pola.",
   "No task is linked to this location.": "Żadne zadanie nie jest powiązane z tym miejscem.",
-  "No task matches this duration filter.": "Żadne zadanie nie pasuje do tego filtra czasu trwania.",
   "No task matches this filter.": "Żadne zadanie nie pasuje do tego filtra.",
   "No task matches this view": "Żadne zadanie nie pasuje do tego widoku",
   "No task matches this view.": "Żadne zadanie nie pasuje do tego widoku.",
@@ -7852,7 +7850,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Znikną z paska bocznego razem ze swoimi podprojektami. Możesz je przywrócić z archiwum w Ustawienia → Dane.",
   "Archived {projects}": "Zarchiwizowano: {projects}",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "Język filtrów zapisanych widoków, np. search: milk & p1 albo @errand.",
-  "Filter {name}": "Filtruj „{name}”",
   "Show deadlines as dates": "Pokazuj terminy jako daty",
   "The date on task rows instead of the days left": "Data w wierszach zadań zamiast pozostałych dni",
   "{name} assigned you a task": "{name} przypisał(a) ci zadanie",
@@ -7945,5 +7942,6 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# element na tym urządzeniu nie jest jeszcze na serwerze i nie ma go w pliku. Najpierw zsynchronizuj.} few {# elementy na tym urządzeniu nie są jeszcze na serwerze i nie ma ich w pliku. Najpierw zsynchronizuj.} many {# elementów na tym urządzeniu nie jest jeszcze na serwerze i nie ma ich w pliku. Najpierw zsynchronizuj.} other {# elementu na tym urządzeniu nie ma jeszcze na serwerze ani w pliku. Najpierw zsynchronizuj.}}",
   "Text written on this device.": "Tekst zapisany na tym urządzeniu.",
   "Writing the text of your import on this device…": "Zapisywanie tekstu importu na tym urządzeniu…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst zapisany na tym urządzeniu. # wartość nie została zapisana.} few {Tekst zapisany na tym urządzeniu. # wartości nie zostały zapisane.} many {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.} other {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst zapisany na tym urządzeniu. # wartość nie została zapisana.} few {Tekst zapisany na tym urządzeniu. # wartości nie zostały zapisane.} many {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.} other {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.}}",
+  "Edit quick filters": "Edytuj szybkie filtry"
 }

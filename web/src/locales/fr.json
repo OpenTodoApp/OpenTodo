@@ -1853,7 +1853,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Fichiers des tâches et commentaires, stockés dans le dossier de données et sauvegardés.",
   "Files to attach": "Fichiers à joindre",
   "Filter": "Filtre",
-  "Filter Upcoming": "Filtrer À venir",
   "Filter activity by kind": "Filtrer l’activité par type",
   "Filter activity by person": "Filtrer l’activité par personne",
   "Filter by duration": "Filtrer par durée",
@@ -3061,7 +3060,6 @@
   "No task carries it.": "Aucune tâche ne la porte.",
   "No task holds a value for it.": "Aucune tâche n’a de valeur pour ce champ.",
   "No task is linked to this location.": "Aucune tâche n’est liée à ce lieu.",
-  "No task matches this duration filter.": "Aucune tâche ne correspond à ce filtre de durée.",
   "No task matches this filter.": "Aucune tâche ne correspond à ce filtre.",
   "No task matches this view": "Aucune tâche ne correspond à cette vue",
   "No task matches this view.": "Aucune tâche ne correspond à cette vue.",
@@ -7852,7 +7850,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Ils quittent la barre latérale avec leurs sous-projets. Tu peux les désarchiver depuis Réglages → Données.",
   "Archived {projects}": "Archivé : {projects}",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "Le langage de filtre des vues enregistrées, par exemple search: milk & p1 ou @errand.",
-  "Filter {name}": "Filtrer « {name} »",
   "Show deadlines as dates": "Afficher les dates limites comme dates",
   "The date on task rows instead of the days left": "La date sur les lignes de tâches au lieu des jours restants",
   "{name} assigned you a task": "{name} t’a attribué une tâche",
@@ -7945,5 +7942,6 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# élément de cet appareil n’est pas encore sur le serveur et manque dans le fichier. Synchronisez d’abord.} other {# éléments de cet appareil ne sont pas encore sur le serveur et manquent dans le fichier. Synchronisez d’abord.}}",
   "Text written on this device.": "Texte écrit sur cet appareil.",
   "Writing the text of your import on this device…": "Écriture du texte de votre import sur cet appareil…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Texte écrit sur cet appareil. # valeur n’a pas été écrite.} other {Texte écrit sur cet appareil. # valeurs n’ont pas été écrites.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Texte écrit sur cet appareil. # valeur n’a pas été écrite.} other {Texte écrit sur cet appareil. # valeurs n’ont pas été écrites.}}",
+  "Edit quick filters": "Modifier les filtres rapides"
 }

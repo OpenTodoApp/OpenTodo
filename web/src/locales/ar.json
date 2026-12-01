@@ -1950,7 +1950,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "ملفات على المهام والتعليقات، مخزّنة ضمن مجلد البيانات ومنسوخة احتياطيًا.",
   "Files to attach": "ملفات للإرفاق",
   "Filter": "تصفية",
-  "Filter Upcoming": "تصفية القادمة",
   "Filter activity by kind": "تصفية النشاط حسب النوع",
   "Filter activity by person": "تصفية النشاط حسب الشخص",
   "Filter activity by project": "تصفية النشاط حسب المشروع",
@@ -1963,7 +1962,6 @@
   "Filter results": "تصفية النتائج",
   "Filter runs": "تصفية عمليات التشغيل",
   "Filter the calendar": "تصفية التقويم",
-  "Filter {name}": "تصفية {name}",
   "Filter: {words}. Edit the filter": "عامل التصفية: {words}. عدّل عامل التصفية",
   "Filters": "عوامل التصفية",
   "Filter…": "تصفية…",
@@ -3341,7 +3339,6 @@
   "No task has a time sector.": "لا مهمة لها قطاع زمني.",
   "No task holds a value for it.": "لا مهمة تحمل قيمة له.",
   "No task is linked to this location.": "لا مهمة مرتبطة بهذا الموقع.",
-  "No task matches this duration filter.": "لا مهمة تطابق عامل تصفية المدة هذا.",
   "No task matches this filter.": "لا مهمة تطابق عامل التصفية هذا.",
   "No task matches this view": "لا مهمة تطابق طريقة العرض هذه",
   "No task matches this view.": "لا مهمة تطابق طريقة العرض هذه.",
@@ -7945,5 +7942,6 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, zero {لا شيء ينتظر المزامنة.} one {عنصر واحد على هذا الجهاز ليس على الخادم بعد ولا في الملف. زامِن أولًا.} two {عنصران على هذا الجهاز ليسا على الخادم بعد ولا في الملف. زامِن أولًا.} few {# عناصر على هذا الجهاز ليست على الخادم بعد ولا في الملف. زامِن أولًا.} many {# عنصرًا على هذا الجهاز ليس على الخادم بعد ولا في الملف. زامِن أولًا.} other {# عنصر على هذا الجهاز ليس على الخادم بعد ولا في الملف. زامِن أولًا.}}",
   "Text written on this device.": "كُتب النص على هذا الجهاز.",
   "Writing the text of your import on this device…": "تجري كتابة نص الاستيراد على هذا الجهاز…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {كُتب النص على هذا الجهاز. لم تُكتب قيمة واحدة.} two {كُتب النص على هذا الجهاز. لم تُكتب قيمتان.} few {كُتب النص على هذا الجهاز. لم تُكتب # قيم.} other {كُتب النص على هذا الجهاز. لم تُكتب # قيمة.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {كُتب النص على هذا الجهاز. لم تُكتب قيمة واحدة.} two {كُتب النص على هذا الجهاز. لم تُكتب قيمتان.} few {كُتب النص على هذا الجهاز. لم تُكتب # قيم.} other {كُتب النص على هذا الجهاز. لم تُكتب # قيمة.}}",
+  "Edit quick filters": "تعديل عوامل التصفية السريعة"
 }

@@ -51,6 +51,14 @@ describe('withEllipsis', () => {
 })
 
 describe('ActionMenu', () => {
+  it('startPicker opens a step item too, and headless draws no trigger (quick-filters D1, D7)', async () => {
+    const step: ActionGroup[] = [{ items: [{ kind: 'step', id: 'custom', label: 'Custom', step: { title: 'Custom', render: () => <input data-step-field /> } }] }]
+    const r = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless onOpenChange={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-step-field]'), 'the step')
+    expect(r.container.querySelector('button[aria-label="Filter"]')).toBeNull()
+    await r.unmount()
+  })
+
   it('shows one "…" on a picker whose label already ends in one (#2028)', async () => {
     const menu: ActionGroup[] = [{ items: [{ kind: 'picker', id: 'move-workspace', label: 'In Arbeitsbereich verschieben…', picker: {
       title: 'Move to workspace', source: targets, getKey: (t) => t.id, getLabel: (t) => t.name, onPick: () => {} } }] }]

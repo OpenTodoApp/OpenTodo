@@ -210,7 +210,7 @@ export function Confirmation({ spec, onClose }: { spec: ConfirmSpec; onClose: ()
  * Renders a menu from groups. `picker` (with `open`) starts directly in that
  * picker step, as the project menu's `m` shortcut does.
  */
-export function ActionMenu({ label, title, groups, header, trigger, triggerClassName, triggerProps, align = 'end', width = 'sm:w-64', open: openProp, onOpenChange, startPicker, anchor, pending = false }: {
+export function ActionMenu({ label, title, groups, header, trigger, triggerClassName, triggerProps, align = 'end', width = 'sm:w-64', open: openProp, onOpenChange, startPicker, anchor, pending = false, headless = false }: {
   label: string
   /** Content above the first group (the project colour swatches). */
   header?: ReactNode
@@ -224,10 +224,12 @@ export function ActionMenu({ label, title, groups, header, trigger, triggerClass
   width?: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Id of a picker item to open straight into (keyboard shortcut). */
+  /** Id of a picker or step item to open straight into (keyboard shortcut, a chip). */
   startPicker?: string | null
   /** Places the menu at this element instead of its trigger. */
   anchor?: RefObject<HTMLElement | null>
+  /** No trigger: opened with `open`, placed at `anchor` (Menu's `headless`). */
+  headless?: boolean
   /**
    * The groups still wait for data: an open menu is held back until they are final, so
    * it is placed once, complete, instead of growing and moving after its first paint (issue 840).
@@ -248,8 +250,10 @@ export function ActionMenu({ label, title, groups, header, trigger, triggerClass
   // A shortcut can open the menu straight into one picker step.
   useEffect(() => {
     if (!open || !startPicker) return
-    const item = groups.flatMap((g) => g.items).find((i) => i.kind === 'picker' && i.id === startPicker && !i.disabled)
-    if (item && item.kind === 'picker') setPicker({ id: item.id, spec: item.picker })
+    const item = groups.flatMap((g) => g.items).find((i) => (i.kind === 'picker' || i.kind === 'step') && i.id === startPicker && !i.disabled)
+    if (item?.kind === 'picker') setPicker({ id: item.id, spec: item.picker })
+    // A step too (quick-filters D1: the query chip opens Custom…).
+    if (item?.kind === 'step') setStep(item.step)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the menu opens with a requested picker; groups is rebuilt every render
   }, [open, startPicker])
   // The open picker follows the menu's groups, so marks read after it opened (the bulk
@@ -276,7 +280,7 @@ export function ActionMenu({ label, title, groups, header, trigger, triggerClass
         trigger={trigger ?? <Icon name="ellipsis" />}
         triggerClassName={triggerClassName ?? 'ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-faint'}
         triggerProps={triggerProps}
-        open={open && !pending} anchor={anchor}
+        open={open && !pending} anchor={anchor} headless={headless}
         onOpenChange={(v) => {
           // The first Escape (or outside tap) in a picker step or a submenu goes back to the items.
           if (!v && (current || step || subItems)) { setPicker(null); setStep(null); setSubmenu(null); return }
