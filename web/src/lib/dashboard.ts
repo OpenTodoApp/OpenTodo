@@ -51,6 +51,13 @@ interface Tracked {
   minutes: number
 }
 
+/** A counted entry for the time entries list (statistics-time-entries D5). */
+export interface ListedEntry {
+  day: string
+  entry: EntryLike
+  minutes: number
+}
+
 export interface DashboardModel<T extends DashTask = Task> {
   today: string
   weekStart: number
@@ -60,6 +67,8 @@ export interface DashboardModel<T extends DashTask = Task> {
   /** Completed tasks with an estimate, for the estimates panel. */
   estimated: Done<T>[]
   entries: Tracked[]
+  /** The same counted entries newest first, by start then id (statistics-time-entries D5). */
+  listed: ListedEntry[]
   /** The user's own tracked minutes per task, all time. */
   minutesByTask: Map<string, number>
   tasks: Map<string, T>
@@ -114,6 +123,7 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
   const trashed = new Set(input.projects.filter((p) => p.deleted_at).map((p) => p.id))
   const live = new Map(input.tasks.filter((x) => !x.deleted_at && !(x.project_id && trashed.has(x.project_id))).map((x) => [x.id, x]))
   const entries: Tracked[] = []
+  const listed: ListedEntry[] = []
   const minutesByTask = new Map<string, number>()
   for (const e of (input.entries ?? []) as readonly EntryLike[]) {
     const task = live.get(e.task_id)
@@ -126,9 +136,11 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
     x.minutes += m
     add(x.tracked, task.project_id ?? '', m)
     entries.push({ day, taskId: task.id, minutes: m })
+    listed.push({ day, entry: e, minutes: m })
   }
+  listed.sort((a, b) => b.entry.started_at - a.entry.started_at || (a.entry.id < b.entry.id ? 1 : a.entry.id > b.entry.id ? -1 : 0))
   return {
-    today, weekStart, dayStart, first, days, estimated, entries, minutesByTask, tasks: live,
+    today, weekStart, dayStart, first, days, estimated, entries, listed, minutesByTask, tasks: live,
     projectNames: new Map(input.projects.map((p) => [p.id, p.name])),
     labelNames: new Map((input.labels ?? []).map((l) => [l.id, l.name])),
   }
@@ -393,6 +405,25 @@ export function estimatesOf<T extends DashTask>(m: DashboardModel<T>, r: Range):
   return { ok: true, median: median(ratios.map((x) => x.ratio)), count: ratios.length, groups: ranked.slice(0, 3) }
 }
 
+/**
+ * The time entries list of a range: the counted entries whose logical day is in it,
+ * newest first. `listed` is sorted by start, so its days never increase along it and
+ * the range is found by two binary searches, not a pass (statistics-time-entries D5).
+ */
+export function entriesOf<T extends DashTask>(m: DashboardModel<T>, r: Range): ListedEntry[] {
+  const first = (pred: (x: ListedEntry) => boolean) => {
+    let lo = 0
+    let hi = m.listed.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (pred(m.listed[mid])) hi = mid
+      else lo = mid + 1
+    }
+    return lo
+  }
+  return m.listed.slice(first((x) => x.day <= r.end), first((x) => x.day < r.start))
+}
+
 export interface Dashboard {
   tiles: Tiles
   keepingUp: Bucket[]
@@ -400,6 +431,8 @@ export interface Dashboard {
   heatmap: Heatmap
   hours: HourGrid
   estimates: Estimates
+  /** The period's own time entries, newest first. */
+  entries: ListedEntry[]
 }
 
 /** Every panel of a period from the model: slicing only, no row is read again. */
@@ -411,5 +444,6 @@ export function dashboardOf<T extends DashTask>(m: DashboardModel<T>, p: Period,
     heatmap: heatmapOf(m),
     hours: hoursOf(m, p),
     estimates: estimatesOf(m, p),
+    entries: entriesOf(m, p),
   }
 }

@@ -2,7 +2,7 @@
 // 2.4): the spec scenarios of "Headline tiles", "Dashboard panels" and "Dashboard
 // on large accounts", computed from one model and sliced per period.
 import { describe, expect, it } from 'vitest'
-import { buildModel, dashboardOf, estimatesOf, heatmapOf, hoursOf, keepingUpOf, streakOf, tilesOf, timeOf, type DashboardInput } from './dashboard'
+import { buildModel, dashboardOf, entriesOf, estimatesOf, heatmapOf, hoursOf, keepingUpOf, streakOf, tilesOf, timeOf, type DashboardInput } from './dashboard'
 import { comparisonOf, compute, periodFor, type PeriodKind } from './stats'
 import type { Project, Task } from './types'
 
@@ -212,7 +212,7 @@ describe('large accounts (design D8)', () => {
       const m = buildModel({ tasks, projects, shared: new Set(), me: 'me', today: TODAY, weekStart: 1, dayStart: 0, entries, now: base, labels: [{ id: 'l1', name: 'one' }] })
       built = Math.min(built, performance.now() - t0)
       const t1 = performance.now()
-      for (const kind of ['this-week', 'this-month', 'this-quarter', 'this-year', 'last-week'] as const) {
+      for (const kind of ['today', 'this-week', 'this-month', 'this-quarter', 'this-year', 'last-week'] as const) {
         const p = periodFor(kind, TODAY, 1)
         dashboardOf(m, p, comparisonOf(p, 1))
       }
@@ -222,5 +222,41 @@ describe('large accounts (design D8)', () => {
     if (process.env.PERF) console.log(`model ${built.toFixed(1)} ms, five periods ${sliced.toFixed(1)} ms`)
     expect(built).toBeLessThan(250)
     expect(sliced).toBeLessThan(250)
+  })
+})
+
+describe('time entries list (statistics-time-entries D5)', () => {
+  const tasks = [task('a'), task('b'), task('gone', { deleted_at: at('2026-10-13') }), task('trashed', { project_id: 'old' })]
+  const projects = [project('old', 'Old', { deleted_at: at('2026-10-13') })]
+  it('own live entries newest first, ties by the greater id; the period by the day each started', () => {
+    const entries: { id: string; task_id: string; user_id: string; started_at: number; ended_at: number | null; deleted_at: number | null }[] = [
+      entry('e1', 'a', at('2026-10-12', 9), 30),
+      entry('e3', 'b', at('2026-10-14', 9), 30),
+      entry('e2', 'a', at('2026-10-14', 9), 30),
+      entry('late', 'a', at('2026-10-13', 23, 30), 60), // across midnight: Tuesday's
+      entry('theirs', 'a', at('2026-10-14', 10), 30, 'someone'),
+      entry('del', 'b', at('2026-10-14', 11), 30),
+      entry('x', 'gone', at('2026-10-14', 12), 30),
+      entry('y', 'trashed', at('2026-10-14', 12), 30),
+    ]
+    entries[5] = { ...entries[5], deleted_at: at('2026-10-14', 12) }
+    const m = model(tasks, { projects, entries })
+    const ids = (kind: PeriodKind) => entriesOf(m, periodFor(kind, TODAY, 1)).map((x) => x.entry.id)
+    expect(ids('today')).toEqual(['e3', 'e2'])
+    expect(ids('this-week')).toEqual(['e3', 'e2', 'late', 'e1'])
+    expect(ids('last-week')).toEqual([])
+    const today = periodFor('today', TODAY, 1)
+    expect(dashboardOf(m, today, comparisonOf(today, 1)).entries.map((x) => x.minutes)).toEqual([30, 30])
+    // The same entries the Tracked tile counts.
+    expect(tilesOf(m, today, comparisonOf(today, 1)).tracked.minutes).toBe(60)
+  })
+
+  it('a period change slices the sorted list: no row is read again', () => {
+    const entries = Array.from({ length: 5_000 }, (_, i) => entry(`e${String(i).padStart(4, '0')}`, 'a', at(TODAY, 9) - (i % 300) * 86_400_000 - i * 1000, 25))
+    const m = model([task('a')], { entries })
+    const year = entriesOf(m, periodFor('this-year', TODAY, 1))
+    for (let i = 1; i < year.length; i++) expect(year[i - 1].entry.started_at >= year[i].entry.started_at).toBe(true)
+    expect(year.length).toBe(entries.filter((e) => e.started_at >= at('2026-01-01', 0)).length)
+    expect(entriesOf(m, periodFor('today', TODAY, 1)).length).toBe(entries.filter((e) => e.started_at >= at(TODAY, 0)).length)
   })
 })

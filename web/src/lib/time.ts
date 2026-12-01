@@ -194,12 +194,14 @@ export function elapsedText(minutes: number): string {
 }
 
 /** Today's header figures (time-tracking D4): "3h planned · 1h 20m tracked"; null when both are zero. */
-export function dayTotalsText(planned: number, tracked: number): string | null {
-  // A zero half is left out (phone-calm D9): "3h planned", not "3h planned · 0m tracked".
-  if (!tracked) return planned ? t('{planned} planned', { planned: formatMinutes(planned) }) : null
-  if (!planned) return t('{tracked} tracked', { tracked: formatMinutes(tracked) })
-  return t('{planned} planned · {tracked} tracked', { planned: formatMinutes(planned), tracked: formatMinutes(tracked) })
+/** Today's two totals apart, a zero one left out (phone-calm D9): the tracked one is a link (statistics-time-entries D7). */
+export function dayTotalsParts(planned: number, tracked: number): { planned: string | null; tracked: string | null } {
+  return {
+    planned: planned ? t('{planned} planned', { planned: formatMinutes(planned) }) : null,
+    tracked: tracked ? t('{tracked} tracked', { tracked: formatMinutes(tracked) }) : null,
+  }
 }
+
 
 // ---- the CSV export (design D8) ----
 
