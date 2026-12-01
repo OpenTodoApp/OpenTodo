@@ -49,6 +49,10 @@ describe('what counts', () => {
     for (const d of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-28']) expect(c.get(d)?.count, d).toBe(1)
     expect(c.get('2026-10-26')).toBeUndefined()
     expect(['2026-11-10', '2026-11-11', '2026-11-12'].map((d) => c.get(d)?.count)).toEqual([1, 1, 1])
+    // The Quarter's marks (calendar-quarter-and-plan-polish D2): the task itself, a projection marked as one.
+    expect(c.get('2026-11-02')!.marks).toEqual([{ task: weekly, projected: false }])
+    expect(c.get('2026-11-09')!.marks).toEqual([{ task: weekly, projected: true }])
+    expect(c.get('2026-11-11')!.marks).toEqual([{ task: trip, projected: false }])
     // A span's estimate is on its due day only.
     expect(['2026-11-10', '2026-11-12'].map((d) => c.get(d)?.minutes)).toEqual([0, 120])
     // Without the series (the switch off), the projections do not count; the current occurrence still does.
@@ -73,7 +77,7 @@ describe('what counts', () => {
     expect(c.get('2026-11-11')?.count).toBe(1)
     expect(c.get('2026-11-12')).toBeUndefined()
     expect(c.get('2026-11-13')).toBeUndefined()
-    expect(c.get('2026-11-14')).toEqual({ count: 0, minutes: 60, titles: [] })
+    expect(c.get('2026-11-14')).toEqual({ count: 0, minutes: 60, titles: [], marks: [] })
   })
 
   it('Events do not count: a day with only meetings has no entry (events are never an input)', () => {

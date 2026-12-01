@@ -92,6 +92,7 @@
     "web/src/app/calendar/MonthWeek.tsx"
   ],
   "+{n}": [
+    "web/src/app/calendar/QuarterCells.tsx",
     "web/src/app/connections/ConnectionsGraph.tsx"
   ],
   "+{n} min": [
@@ -21328,6 +21329,7 @@
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthRow.tsx",
     "web/src/app/calendar/PlanRow.tsx",
+    "web/src/app/calendar/QuarterCells.tsx",
     "web/src/app/calendar/ReplanPreview.tsx",
     "web/src/app/calendar/SectorGroups.tsx",
     "web/src/app/calendar/SidebarSchedule.tsx",
@@ -24280,7 +24282,8 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/calendar/CapacityLine.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
-    "web/src/app/calendar/PlanRow.tsx"
+    "web/src/app/calendar/PlanRow.tsx",
+    "web/src/app/calendar/QuarterCells.tsx"
   ],
   "over with meetings": [
     "web/src/app/calendar/CapacityLine.tsx"
@@ -25761,7 +25764,8 @@
   "{n, plural, one {# event} other {# events}}": [
     "web/src/app/auditFormat.ts",
     "web/src/app/calendar/MonthDensityCells.tsx",
-    "web/src/app/calendar/MonthWeek.tsx"
+    "web/src/app/calendar/MonthWeek.tsx",
+    "web/src/app/calendar/QuarterCells.tsx"
   ],
   "{n, plural, one {# graduated habit} other {# graduated habits}}": [
     "web/src/app/habits/HabitsScreen.tsx"
@@ -26096,6 +26100,7 @@
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
+    "web/src/app/calendar/QuarterCells.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
     "web/src/app/task-list/useListDrag.ts",
@@ -26930,7 +26935,8 @@
   ],
   "{title} calendar": [
     "web/src/app/MonthView.tsx",
-    "web/src/app/calendar/MonthDensityCells.tsx"
+    "web/src/app/calendar/MonthDensityCells.tsx",
+    "web/src/app/calendar/QuarterCells.tsx"
   ],
   "{title} changed in your calendar; your edit was not applied": [
     "web/src/lib/calendarEventEdits.ts"
