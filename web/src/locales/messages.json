@@ -8037,9 +8037,6 @@
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/lib/shortcuts.ts"
   ],
-  "Hide done today": [
-    "web/src/app/task-list/ClosedListActions.tsx"
-  ],
   "Hide sidebar": [
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -16684,7 +16681,6 @@
   ],
   "Show done today": [
     "web/src/app/ClosedListSettings.tsx",
-    "web/src/app/task-list/ClosedListActions.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Show full task titles": [

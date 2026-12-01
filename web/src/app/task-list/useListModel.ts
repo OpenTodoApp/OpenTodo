@@ -106,10 +106,10 @@ function useProjectLayout(projectId: string | null) {
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted } = d ?? {}
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
-    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull])
+    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}) }
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -253,9 +253,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs
-  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it.
+  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and a stored Completed tasks choice (today-show-completed D2).
   const todayOrder = route.view === 'today' || route.view === 'upcoming' ? accountPrefs?.today_manual_order : undefined
-  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, route.view === 'today' && !!todayOrder?.length)
+  const todayStored = route.view === 'today' && (!!todayOrder?.length || !!accountPrefs?.today_done)
+  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayStored)
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   // The urgency order (urgency-sort D4): scores follow every write and sync, worked out only while it is chosen.

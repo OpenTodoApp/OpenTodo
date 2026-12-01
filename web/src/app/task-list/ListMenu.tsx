@@ -52,7 +52,7 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => act(setDayParts(!partsOn))} />
   )
   // The closed list (today-closed-list D5): in the method modes, or once a limit is set.
-  const closedItems = route.view === 'today' && closedListOffered(prefs) && <ClosedListMenuItems prefs={prefs} />
+  const closedItems = route.view === 'today' && closedListOffered(prefs) && <ClosedListMenuItems />
   // Start with Today (upcoming-start-with-today D1): Today's own groups lead Upcoming; synced per account.
   const withToday = upcomingStartsWithToday(prefs)
   const startItem = route.view === 'upcoming' && (
