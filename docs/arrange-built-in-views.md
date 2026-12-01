@@ -20,7 +20,7 @@ order: 22
 | **Upcoming** | One group per day | Within each day, as in Today | Off |
 | **Inbox** | **None**, Due date, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
-Bold is the default. Each view also has **Rows** (One line or Detailed) and, under **More options**, the direction.
+Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today).
 
 Grouped by **Project**, headers show each project's icon.
 
