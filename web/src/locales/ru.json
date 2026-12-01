@@ -7966,5 +7966,13 @@
   "Add next step": "Добавить следующий шаг",
   "Add next step for {name}": "Добавить следующий шаг для {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Нет прогресса # неделю} few {Нет прогресса # недели} many {Нет прогресса # недель} other {Нет прогресса # недели}}",
-  "Edit quick filters": "Изменить быстрые фильтры"
+  "Edit quick filters": "Изменить быстрые фильтры",
+  "Completed tasks per label: {values}.": "Выполненные задачи по меткам: {values}.",
+  "Last quarter": "Прошлый квартал",
+  "Last year": "Прошлый год",
+  "No time tracked: completed tasks per label": "Время не учтено: выполненные задачи по меткам",
+  "The week before": "Неделя до этого",
+  "Tracked time per label: {values}.": "Учтённое время по меткам: {values}.",
+  "{a} completed, {b} created": "Выполнено: {a}, создано: {b}",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# выполнена после срока} few {# выполнены после срока} many {# выполнено после срока} other {# выполнено после срока}}"
 }

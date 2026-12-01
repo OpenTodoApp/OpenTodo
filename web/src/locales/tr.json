@@ -7966,5 +7966,13 @@
   "Add next step": "Sonraki adımı ekle",
   "Add next step for {name}": "Sonraki adımı ekle ({name})",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {# haftadır ilerleme yok} other {# haftadır ilerleme yok}}",
-  "Edit quick filters": "Hızlı filtreleri düzenle"
+  "Edit quick filters": "Hızlı filtreleri düzenle",
+  "Completed tasks per label: {values}.": "Etikete göre tamamlanan görevler: {values}.",
+  "Last quarter": "Geçen çeyrek",
+  "Last year": "Geçen yıl",
+  "No time tracked: completed tasks per label": "Süre kaydedilmedi: etikete göre tamamlanan görevler",
+  "The week before": "Önceki hafta",
+  "Tracked time per label: {values}.": "Etikete göre kaydedilen süre: {values}.",
+  "{a} completed, {b} created": "{a} tamamlandı, {b} oluşturuldu",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# görev son tarihinden sonra tamamlandı} other {# görev son tarihinden sonra tamamlandı}}"
 }

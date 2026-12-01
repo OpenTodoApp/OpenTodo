@@ -7966,5 +7966,13 @@
   "Add next step": "إضافة الخطوة التالية",
   "Add next step for {name}": "إضافة الخطوة التالية لـ {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, zero {لا تقدم} one {لا تقدم منذ أسبوع} two {لا تقدم منذ أسبوعين} few {لا تقدم منذ # أسابيع} many {لا تقدم منذ # أسبوعًا} other {لا تقدم منذ # أسبوع}}",
-  "Edit quick filters": "تعديل عوامل التصفية السريعة"
+  "Edit quick filters": "تعديل عوامل التصفية السريعة",
+  "Completed tasks per label: {values}.": "المهام المكتملة حسب الوسم: {values}.",
+  "Last quarter": "الربع الماضي",
+  "Last year": "العام الماضي",
+  "No time tracked: completed tasks per label": "لم يُسجَّل وقت: المهام المكتملة حسب الوسم",
+  "The week before": "الأسبوع الذي قبله",
+  "Tracked time per label: {values}.": "الوقت المسجَّل حسب الوسم: {values}.",
+  "{a} completed, {b} created": "{a} مكتملة، {b} أُنشئت",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}"
 }

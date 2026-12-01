@@ -7966,5 +7966,13 @@
   "Add next step": "Volgende stap toevoegen",
   "Add next step for {name}": "Volgende stap toevoegen voor {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Geen voortgang in # week} other {Geen voortgang in # weken}}",
-  "Edit quick filters": "Snelfilters bewerken"
+  "Edit quick filters": "Snelfilters bewerken",
+  "Completed tasks per label: {values}.": "Voltooide taken per label: {values}.",
+  "Last quarter": "Vorig kwartaal",
+  "Last year": "Vorig jaar",
+  "No time tracked: completed tasks per label": "Geen tijd bijgehouden: voltooide taken per label",
+  "The week before": "De week ervoor",
+  "Tracked time per label: {values}.": "Bijgehouden tijd per label: {values}.",
+  "{a} completed, {b} created": "{a} voltooid, {b} aangemaakt",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# voltooid na de deadline} other {# voltooid na de deadline}}"
 }

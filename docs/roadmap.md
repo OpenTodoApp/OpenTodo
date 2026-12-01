@@ -54,6 +54,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
 | `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped |
+| `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped |
 
 ## Next
 

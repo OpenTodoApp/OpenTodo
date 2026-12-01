@@ -7966,5 +7966,13 @@
   "Add next step": "次のステップを追加",
   "Add next step for {name}": "次のステップを追加（{name}）",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {#週間進捗なし}}",
-  "Edit quick filters": "クイックフィルターを編集"
+  "Edit quick filters": "クイックフィルターを編集",
+  "Completed tasks per label: {values}.": "ラベル別の完了タスク: {values}。",
+  "Last quarter": "前四半期",
+  "Last year": "昨年",
+  "No time tracked: completed tasks per label": "記録時間なし: ラベル別の完了タスク",
+  "The week before": "その前の週",
+  "Tracked time per label: {values}.": "ラベル別の記録時間: {values}。",
+  "{a} completed, {b} created": "{a}件完了、{b}件作成",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {#件が期日後に完了}}"
 }

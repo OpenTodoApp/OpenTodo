@@ -7966,5 +7966,13 @@
   "Add next step": "添加下一步",
   "Add next step for {name}": "添加下一步（{name}）",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {# 周没有进展}}",
-  "Edit quick filters": "编辑快速筛选"
+  "Edit quick filters": "编辑快速筛选",
+  "Completed tasks per label: {values}.": "按标签的已完成任务：{values}。",
+  "Last quarter": "上季度",
+  "Last year": "去年",
+  "No time tracked: completed tasks per label": "未记录时间：按标签的已完成任务",
+  "The week before": "再上一周",
+  "Tracked time per label: {values}.": "按标签的记录时间：{values}。",
+  "{a} completed, {b} created": "完成 {a} 个，创建 {b} 个",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {# 个在截止日期后完成}}"
 }

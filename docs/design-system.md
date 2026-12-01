@@ -238,9 +238,9 @@ Five surface styles, each a class in `@layer components` built from tokens (`Fou
 
 | Style | Class | Used for |
 |---|---|---|
-| Card | `surface-card` | statistics tiles |
-| Flat section | `ui-section-flat`, `ui-settings-section` | statistics panels; settings sections (rows between hairlines, no card) |
-| Column | `ui-column`, `ui-cards--lift`, `ui-drop-placeholder` | board columns, lifting cards, where a dragged card lands |
+| Card | `surface-card` | statistics tiles and panels |
+| Flat section | `ui-section-flat`, `ui-settings-section` | settings sections (rows between hairlines, no card) |
+| Column | `ui-column`, `ui-cards--lift`, `ui-drop-placeholder` | board columns, the Statistics dashboard's well of cards, lifting cards, where a dragged card lands |
 | Block | `ui-block` (`--row`, `--dashed`, `--past`, `--late`) | calendar blocks, Month and Plan rows, timeline bars |
 | Event | `ui-block--event`, `ui-block-dot` | events from other calendars |
 

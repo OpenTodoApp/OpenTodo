@@ -7966,5 +7966,13 @@
   "Add next step": "Nächsten Schritt hinzufügen",
   "Add next step for {name}": "Nächsten Schritt hinzufügen für {name}",
   "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Seit # Woche kein Fortschritt} other {Seit # Wochen kein Fortschritt}}",
-  "Edit quick filters": "Schnellfilter bearbeiten"
+  "Edit quick filters": "Schnellfilter bearbeiten",
+  "Completed tasks per label: {values}.": "Erledigte Aufgaben pro Label: {values}.",
+  "Last quarter": "Letztes Quartal",
+  "Last year": "Letztes Jahr",
+  "No time tracked: completed tasks per label": "Keine Zeit erfasst: erledigte Aufgaben pro Label",
+  "The week before": "Die Woche davor",
+  "Tracked time per label: {values}.": "Erfasste Zeit pro Label: {values}.",
+  "{a} completed, {b} created": "{a} erledigt, {b} erstellt",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}"
 }

@@ -3619,6 +3619,7 @@
     "web/src/app/method/LoopHome.tsx",
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/review/StatsDetail.tsx",
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/sidePanel.tsx",
@@ -3978,6 +3979,9 @@
   ],
   "Completed tasks": [
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Completed tasks per label: {values}.": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "Completed tasks per project: {values}.": [
     "web/src/app/review/StatsView.tsx"
@@ -7808,6 +7812,7 @@
   ],
   "Group by": [
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx",
     "web/src/lib/shortcuts.ts"
@@ -9177,10 +9182,12 @@
     "web/src/app/calendar/colorByControls.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/lib/dashboard.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Label (optional)": [
@@ -9222,6 +9229,7 @@
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/entries.ts",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-detail/Facets.tsx",
@@ -9343,7 +9351,11 @@
   ],
   "Last month": [
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/notes/NoteSearchField.tsx"
+    "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/review/StatsView.tsx"
+  ],
+  "Last quarter": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "Last review {ago}": [
     "web/src/app/sidebarDestinations.tsx"
@@ -9387,7 +9399,11 @@
   ],
   "Last week": [
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/lib/stats.ts"
+  ],
+  "Last year": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "Late": [
     "web/src/app/ProjectsTable.tsx",
@@ -11364,6 +11380,7 @@
     "web/src/app/MembersPanel.tsx"
   ],
   "No label": [
+    "web/src/lib/dashboard.ts",
     "web/src/lib/views.ts"
   ],
   "No label named \"{name}\"": [
@@ -11707,6 +11724,9 @@
   ],
   "No time tracked yet.": [
     "web/src/app/task-detail/TimeTab.tsx"
+  ],
+  "No time tracked: completed tasks per label": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "No time tracked: completed tasks per project": [
     "web/src/app/review/StatsView.tsx"
@@ -14333,6 +14353,7 @@
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/palette/entries.ts",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/lib/review.ts",
@@ -19388,6 +19409,9 @@
   "The warm white looked best in the evening light.": [
     "web/src/app/themes/previewData.ts"
   ],
+  "The week before": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "The weekly digest is not available on this demo instance: it would send email.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20801,6 +20825,9 @@
   "Tracked time in this occurrence": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "Tracked time per label: {values}.": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "Tracked time per project: {values}.": [
     "web/src/app/review/StatsView.tsx"
   ],
@@ -21398,6 +21425,7 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/review/SectorReview.tsx",
+    "web/src/app/review/StatsDetail.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx",
@@ -22439,6 +22467,7 @@
     "web/src/app/auditFormat.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/lib/logbook.ts",
     "web/src/phone/rowModel.tsx"
   ],
@@ -25327,6 +25356,9 @@
   "{at} of {n}: {title}": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "{a} completed, {b} created": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{browser} on {os}": [
     "web/src/app/auditFormat.ts"
   ],
@@ -25745,6 +25777,9 @@
     "web/src/app/TaskRow.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{n, plural, one {# completed task hidden by display options} other {# completed tasks hidden by display options}}": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -25765,7 +25800,8 @@
   ],
   "{n, plural, one {# day late} other {# days late}}": [
     "web/src/app/TimelineView.tsx",
-    "web/src/app/assistant/blocks/TimelineBlock.tsx"
+    "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/review/StatsView.tsx"
   ],
   "{n, plural, one {# day left} other {# days left}}": [
     "web/src/app/TrashView.tsx"
@@ -26340,6 +26376,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "{n, plural, one {Show # more} other {Show # more}}": [
+    "web/src/app/review/StatsDetail.tsx",
     "web/src/app/review/StatsView.tsx"
   ],
   "{n, plural, one {Start # minute} other {Start # minutes}}": [
