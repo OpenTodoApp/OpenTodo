@@ -5,8 +5,8 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { habitGoal, habitRule, isGraduated, scheduled } from './habits'
-import { habitStep, planAmount, type AmountChange } from './habitAmounts'
+import { habitGoal, habitRule, habitStep, isGraduated, scheduled } from './habits'
+import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
 import { lineageRows } from './lineageRows'
