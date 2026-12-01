@@ -5,15 +5,30 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { edgeCommits, edgeSwipeAction, watchEdgeSwipe, watchesEdge } from './edgeSwipe'
 import { beginSwipe, SWIPE } from './rowSwipe'
 
-const ptr = (type: string, x: number, y = 300, pointerType = 'touch') =>
-  window.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType, clientX: x, clientY: y }))
+// Touch events as WebKit sends them: `touches` holds the fingers still down,
+// `changedTouches` the one that started, moved or lifted; cancelable, so the swipe can hold them.
+type Pt = { x: number; y: number }
+const touchEvent = (type: string, down: Pt[], changed: Pt[] = down) => {
+  const e = new Event(type, { bubbles: true, cancelable: true }) as Event & { touches: unknown[]; changedTouches: unknown[] }
+  const t = (p: Pt) => ({ identifier: 1, clientX: p.x, clientY: p.y })
+  e.touches = down.map(t)
+  e.changedTouches = changed.map(t)
+  return e
+}
+const fire = (type: string, x: number, y = 300) => {
+  const e = type === 'touchend' || type === 'touchcancel' ? touchEvent(type, [], [{ x, y }]) : touchEvent(type, [{ x, y }])
+  window.dispatchEvent(e)
+  return e
+}
 
-function swipe(path: [number, number][], pointerType = 'touch') {
+/** A one-finger swipe along `path`; returns the touchmove events, to read which were held. */
+function swipe(path: [number, number][]) {
   const [[x0, y0], ...rest] = path
-  ptr('pointerdown', x0, y0, pointerType)
-  for (const [x, y] of rest) ptr('pointermove', x, y, pointerType)
+  fire('touchstart', x0, y0)
+  const moves = rest.map(([x, y]) => fire('touchmove', x, y))
   const [xe, ye] = path[path.length - 1]
-  ptr('pointerup', xe, ye, pointerType)
+  fire('touchend', xe, ye)
+  return moves
 }
 
 let stop: (() => void) | null = null
@@ -35,7 +50,9 @@ describe('edge swipe', () => {
     swipe([[5, 300], [8, 340], [120, 360]])
     swipe([[15, 300], [2, 300]])
     swipe([[SWIPE.edge + 5, 300], [60, 300], [160, 300]])
-    swipe([[5, 300], [60, 300], [160, 300]], 'mouse')
+    // A mouse sends no touch events.
+    for (const [type, x] of [['pointerdown', 5], ['pointermove', 60], ['pointermove', 160], ['pointerup', 160]] as const)
+      window.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', clientX: x, clientY: 300 }))
     on = false
     swipe([[5, 300], [60, 300], [160, 300]])
     expect(open).not.toHaveBeenCalled()
@@ -44,8 +61,8 @@ describe('edge swipe', () => {
   it('a row never takes a press in the edge strip', () => {
     const onLock = vi.fn()
     beginSwipe({ pointerId: 1, pointerType: 'touch', clientX: 5, clientY: 300 }, { onLock, onMove: () => {}, onEnd: () => {} })
-    ptr('pointermove', 80, 300)
-    ptr('pointerup', 80, 300)
+    window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'touch', clientX: 80, clientY: 300 }))
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'touch', clientX: 80, clientY: 300 }))
     expect(onLock).not.toHaveBeenCalled()
   })
 
@@ -110,10 +127,90 @@ describe('a follower', () => {
   it('a cancelled touch springs back', () => {
     const settled: boolean[] = []
     stop = watchEdgeSwipe(() => {}, () => true, { width: () => 390, follow: () => ({ move() {}, settle: (c) => void settled.push(c) }) })
-    ptr('pointerdown', 5)
-    ptr('pointermove', 60)
-    ptr('pointermove', 200)
-    window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'touch' }))
+    fire('touchstart', 5)
+    fire('touchmove', 60)
+    fire('touchmove', 200)
+    fire('touchcancel', 200)
     expect(settled).toEqual([false])
+  })
+})
+
+// GitHub issue 2280: on a page with a back arrow (a task's page) the swipe slid the page a
+// little, then sprang back. The page lets the browser pan sideways, so WebKit took the
+// unheld drag for its own scroll and cancelled the touch. The swipe now holds every
+// sideways move from the edge, so the browser never pans, and a diagonal goes back cleanly.
+describe('a back-arrow page on an iPhone (issue 2280)', () => {
+  // The task page, as the phone draws it: the page scroller with the back arrow in its bar.
+  function taskPage() {
+    document.body.innerHTML = '<main><div id="content"><header><button data-page-back>Back</button></header><p>Notes</p></div></main>'
+    const content = document.getElementById('content')!
+    const back = vi.fn()
+    const moved: number[] = []
+    const settled: [boolean, number][] = []
+    stop = watchEdgeSwipe(() => edgeSwipeAction(back, () => { throw new Error('the menu opened') })(), () => true, {
+      width: () => 390,
+      follow: () => ({
+        move: (dx) => { moved.push(dx); content.style.transform = `translateX(${dx}px)` },
+        settle: (c, dx) => { settled.push([c, dx]); content.style.transform = '' },
+      }),
+    })
+    return { content, back, moved, settled }
+  }
+  afterEach(() => { document.body.innerHTML = '' })
+
+  it('holds every sideways move from the first, so WebKit never pans or cancels the touch, and goes back', () => {
+    const p = taskPage()
+    // WebKit's first moves are a few points apart, with the drift of a thumb.
+    const moves = swipe([[4, 420], [9, 421], [16, 423], [40, 426], [90, 430], [170, 433], [220, 434]])
+    expect(moves.map((m) => m.defaultPrevented)).toEqual([true, true, true, true, true, true])
+    expect(p.moved.at(-1)).toBe(216)
+    expect(p.settled).toEqual([[true, 216]])
+    expect(p.back).toHaveBeenCalledTimes(1)
+  })
+
+  it('a downward diagonal once taken goes back without scrolling the page under it', () => {
+    const p = taskPage()
+    const moves = swipe([[4, 300], [12, 303], [20, 306], [70, 340], [130, 390], [190, 450]])
+    expect(moves.every((m) => m.defaultPrevented)).toBe(true)
+    expect(p.settled).toEqual([[true, 186]])
+    expect(p.back).toHaveBeenCalledTimes(1)
+  })
+
+  it('a move that is mostly down is the scroll: never held, nothing follows, no Back', () => {
+    const p = taskPage()
+    const moves = swipe([[4, 300], [6, 306], [9, 320], [60, 400], [160, 480]])
+    expect(moves.some((m) => m.defaultPrevented)).toBe(false)
+    expect(p.moved).toEqual([])
+    expect(p.back).not.toHaveBeenCalled()
+  })
+
+  it('a touchcancel (the system took the touch) springs the page back and does not go back', () => {
+    const p = taskPage()
+    fire('touchstart', 4, 420)
+    fire('touchmove', 20, 422)
+    fire('touchmove', 140, 425)
+    fire('touchcancel', 140, 425)
+    // The finger's later events belong to no swipe.
+    fire('touchend', 300, 425)
+    expect(p.settled).toEqual([[false, 136]])
+    expect(p.content.style.transform).toBe('')
+    expect(p.back).not.toHaveBeenCalled()
+  })
+
+  it('a second finger ends the swipe, and a move a lifted drag already holds is left to it', () => {
+    const p = taskPage()
+    fire('touchstart', 4, 420)
+    fire('touchmove', 30, 421)
+    window.dispatchEvent(touchEvent('touchmove', [{ x: 80, y: 421 }, { x: 200, y: 500 }]))
+    fire('touchend', 200, 421)
+    expect(p.settled).toEqual([[false, 26]])
+    const held = new Event('touchmove', { cancelable: true }) as Event & { touches: unknown[] }
+    held.touches = [{ identifier: 1, clientX: 60, clientY: 420 }]
+    fire('touchstart', 4, 420)
+    held.preventDefault()
+    window.dispatchEvent(held)
+    fire('touchmove', 200, 420)
+    fire('touchend', 200, 420)
+    expect(p.back).not.toHaveBeenCalled()
   })
 })

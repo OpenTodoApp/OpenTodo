@@ -45,16 +45,33 @@ export interface EdgeOptions {
   follow?: () => EdgeFollower | null
 }
 
+/** The touch with this identifier among `list`, if it is still there. */
+function touchOf(list: TouchList, id: number): Touch | undefined {
+  for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i]
+  return undefined
+}
+
 /**
  * Listens for edge swipes on the window while `enabled()` says the swipe may act, and
  * calls `open` on a right swipe that commits (edgeCommits). Returns a function that
  * stops listening.
+ *
+ * Touch events, not pointer events (GitHub issue 2280): the page lets the browser pan
+ * sideways (`touch-action: manipulation`), and a page that follows the finger overflows
+ * its frame, so WebKit took a sideways drag on a page with Back for its own scroll and
+ * cancelled the pointer, and the page sprang back. A touchmove can be prevented: from
+ * the first sideways move the swipe holds the touch, so the browser neither scrolls nor
+ * cancels it, and a move that is not clearly sideways is left to the scroll.
  */
 export function watchEdgeSwipe(open: () => void, enabled: () => boolean, opts: EdgeOptions = {}): () => void {
-  const down = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' || fromStartEdge(e.clientX) >= SWIPE.edge || !enabled()) return
-    const x0 = e.clientX
-    const y0 = e.clientY
+  let abort = () => {}
+  const start = (e: TouchEvent) => {
+    const t0 = e.changedTouches[0]
+    if (e.touches.length !== 1 || !t0 || fromStartEdge(t0.clientX) >= SWIPE.edge || !enabled()) return
+    abort()
+    const id = t0.identifier
+    const x0 = t0.clientX
+    const y0 = t0.clientY
     let taken = false
     let dx = 0
     let last = { x: x0, t: performance.now() }
@@ -62,42 +79,59 @@ export function watchEdgeSwipe(open: () => void, enabled: () => boolean, opts: E
     let follower: EdgeFollower | null = null
     let width = 3 * SWIPE.commit
     const stop = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('touchmove', move)
+      window.removeEventListener('touchend', end)
+      window.removeEventListener('touchcancel', cancel)
+      abort = () => {}
     }
     const cancel = () => {
       stop()
-      follower?.settle(false, Math.max(0, dx))
+      if (taken) follower?.settle(false, Math.max(0, dx))
     }
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return
-      dx = inlineDelta(ev.clientX - x0)
+    const move = (ev: TouchEvent) => {
+      const p = touchOf(ev.touches, id)
+      // A second finger (a pinch) ends the swipe.
+      if (!p || ev.touches.length > 1) return cancel()
+      dx = inlineDelta(p.clientX - x0)
+      const dy = p.clientY - y0
       if (!taken) {
-        const lock = lockOf(dx, ev.clientY - y0)
+        // A move another gesture already holds (a lifted drag) is not the swipe's.
+        if (ev.defaultPrevented) return stop()
+        const lock = lockOf(dx, dy)
         if (lock === 'scroll' || (lock === 'swipe' && dx < 0)) return stop()
-        if (lock !== 'swipe') return
+        // Undecided: a move that goes more sideways than down is held, so the browser
+        // does not start its own pan before the swipe can take the touch.
+        if (lock !== 'swipe') {
+          if (dx > 0 && dx > Math.abs(dy) && ev.cancelable) ev.preventDefault()
+          return
+        }
         taken = true
         width = opts.width?.() ?? width
         follower = opts.follow?.() ?? null
       }
+      // Taken: the page neither scrolls nor pans under the finger, whatever the angle.
+      if (ev.cancelable) ev.preventDefault()
       follower?.move(Math.max(0, dx))
       const now = performance.now()
-      if (now > last.t) velocity = inlineDelta(ev.clientX - last.x) / (now - last.t)
-      last = { x: ev.clientX, t: now }
+      if (now > last.t) velocity = inlineDelta(p.clientX - last.x) / (now - last.t)
+      last = { x: p.clientX, t: now }
     }
-    const up = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return
+    const end = (ev: TouchEvent) => {
+      if (touchOf(ev.touches, id)) return
       stop()
       if (!taken) return
       const commit = edgeCommits(dx, velocity, width) && enabled()
       follower?.settle(commit, Math.max(0, dx))
       if (commit) open()
     }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('touchmove', move, { passive: false })
+    window.addEventListener('touchend', end)
+    window.addEventListener('touchcancel', cancel)
+    abort = cancel
   }
-  window.addEventListener('pointerdown', down, { passive: true })
-  return () => window.removeEventListener('pointerdown', down)
+  window.addEventListener('touchstart', start, { passive: true })
+  return () => {
+    abort()
+    window.removeEventListener('touchstart', start)
+  }
 }

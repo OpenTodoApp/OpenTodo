@@ -1,0 +1,1 @@
+- **Swiping back from the left edge works on a task's page on iPhone.** On a page with a back arrow the page slid a little, then sprang back; a diagonal swipe sometimes went back with the page scrolling under it. The edge swipe now does what the back arrow does, and a diagonal moves the page sideways only.

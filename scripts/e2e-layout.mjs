@@ -530,19 +530,21 @@ async function pinnedComposer(p, base) {
 // 10 px every 40 ms (0.25 px/ms), so neither drag is a flick. Returns the problems.
 async function swipeBack(p, base, width) {
   const problems = []
-  const drag = (to, release) => p.evaluate(async ({ to, release }) => {
-    const pause = () => new Promise((r) => setTimeout(r, 40))
-    const ev = (type, x) => window.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 400, bubbles: true }))
-    ev('pointerdown', 5)
+  // Real touch input through the browser (GitHub issue 2280), so the browser's own pan
+  // handling runs as on a phone: a drag it took for a scroll would cancel the swipe.
+  const cdp = await p.context().newCDPSession(p)
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 400, id: 7 }] })
+  const drag = async (to, release) => {
+    await touch('touchStart', 5)
     let mid = ''
-    for (let x = 5; x <= to; x += 10) {
-      ev('pointermove', x)
-      await pause()
-      if (!mid && x >= to / 2) mid = document.getElementById('content')?.style.transform ?? ''
+    for (let x = 15; x <= to; x += 10) {
+      await touch('touchMove', x)
+      await p.waitForTimeout(40)
+      if (!mid && x >= to / 2) mid = await p.evaluate(() => document.getElementById('content')?.style.transform ?? '')
     }
-    if (release) ev('pointerup', to)
+    if (release) await touch('touchEnd', to)
     return mid
-  }, { to, release })
+  }
   const open = async () => {
     await openScreen(p, base + '/inbox')
     await p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first().waitFor()
