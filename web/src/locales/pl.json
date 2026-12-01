@@ -7684,7 +7684,6 @@
   "{pct}% left the Inbox": "{pct}% opuściło Skrzynkę",
   "{pct}% of your {cap, number}-token limit, resets {date}": "{pct}% twojego limitu {cap, number} tokenów, odnowienie {date}",
   "{pending} pending": "oczekujące: {pending}",
-  "{planned} planned · {tracked} tracked": "zaplanowano {planned} · zarejestrowano {tracked}",
   "{projects} lose access through this group. People with their own access keep it.": "{projects} tracą dostęp przez tę grupę. Osoby z własnym dostępem go zachowują.",
   "{project} · moved {n, plural, one {# time} other {# times}}": "{project} · przeniesiono {n, plural, one {# raz} few {# razy} many {# razy} other {# raza}}",
   "{provider} did not confirm a verified email address for you, so it cannot be matched to an account. Verify your email there, or ask the owner.": "{provider} nie potwierdził zweryfikowanego adresu e-mail, więc nie można go dopasować do konta. Zweryfikuj tam adres e-mail albo zapytaj właściciela.",
@@ -7943,5 +7942,10 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# element na tym urządzeniu nie jest jeszcze na serwerze i nie ma go w pliku. Najpierw zsynchronizuj.} few {# elementy na tym urządzeniu nie są jeszcze na serwerze i nie ma ich w pliku. Najpierw zsynchronizuj.} many {# elementów na tym urządzeniu nie jest jeszcze na serwerze i nie ma ich w pliku. Najpierw zsynchronizuj.} other {# elementu na tym urządzeniu nie ma jeszcze na serwerze ani w pliku. Najpierw zsynchronizuj.}}",
   "Text written on this device.": "Tekst zapisany na tym urządzeniu.",
   "Writing the text of your import on this device…": "Zapisywanie tekstu importu na tym urządzeniu…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst zapisany na tym urządzeniu. # wartość nie została zapisana.} few {Tekst zapisany na tym urządzeniu. # wartości nie zostały zapisane.} many {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.} other {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst zapisany na tym urządzeniu. # wartość nie została zapisana.} few {Tekst zapisany na tym urządzeniu. # wartości nie zostały zapisane.} many {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.} other {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.}}",
+  "running": "w toku",
+  "vs yesterday": "w porównaniu z wczoraj",
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Dziś {done, plural, one {ukończono # zadanie} few {ukończono # zadania} many {ukończono # zadań} other {ukończono # zadania}} i {created, plural, one {utworzono # zadanie} few {utworzono # zadania} many {utworzono # zadań} other {utworzono # zadania}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane."
 }

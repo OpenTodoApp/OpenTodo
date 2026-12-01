@@ -16,11 +16,12 @@ export { countedTasks, overdueOf } from './statsCounted'
  * The periods Statistics offers (stats-dashboard D3), plus `4-weeks`, which the
  * Monthly look reads and the chooser does not offer.
  */
-export type PeriodKind = 'this-week' | 'this-month' | 'this-quarter' | 'this-year' | 'last-week' | '4-weeks'
+export type PeriodKind = 'today' | 'this-week' | 'this-month' | 'this-quarter' | 'this-year' | 'last-week' | '4-weeks'
 export type DashboardPeriod = Exclude<PeriodKind, '4-weeks'>
-export const PERIOD_KINDS: readonly DashboardPeriod[] = ['this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
+/** Today first (statistics-time-entries D6); this week stays the default. */
+export const PERIOD_KINDS: readonly DashboardPeriod[] = ['today', 'this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
 export const PERIOD_LABELS = translatedMap<PeriodKind>({
-  'this-week': msg('This week'), 'this-month': msg('This month'), 'this-quarter': msg('This quarter'), 'this-year': msg('This year'),
+  today: msg('Today'), 'this-week': msg('This week'), 'this-month': msg('This month'), 'this-quarter': msg('This quarter'), 'this-year': msg('This year'),
   'last-week': msg('Last week'), '4-weeks': msg('Last 4 weeks'),
 })
 
@@ -60,6 +61,8 @@ const period = (kind: PeriodKind, start: string, end: string, unit: PeriodUnit):
 export function periodFor(kind: PeriodKind, today: string, weekStart: number): Period {
   const week = (offset: number) => resolveRange({ type: 'period', unit: 'week', offset }, today, weekStart)
   switch (kind) {
+    case 'today':
+      return period(kind, today, today, 'day')
     case 'last-week': {
       const r = week(-1)
       return period(kind, r.start, r.end, 'day')
@@ -91,6 +94,7 @@ export function comparisonOf(p: Period, weekStart: number): Pick<Period, 'start'
     return { start, end: end < unitEnd ? end : unitEnd }
   }
   switch (p.kind) {
+    case 'today': return { start: shiftISO(p.start, -1), end: shiftISO(p.start, -1) }
     case 'this-month': return from(monthStartOf(p.start, -1), shiftISO(p.start, -1))
     case 'this-quarter': return from(monthStartOf(p.start, -3), shiftISO(p.start, -1))
     case 'this-year': return from(`${Number(p.start.slice(0, 4)) - 1}-01-01`, shiftISO(p.start, -1))

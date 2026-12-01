@@ -3,7 +3,8 @@
 // /focus/<id> parse and print back, and Esc on the Focus screen returns to the
 // last view shown before it.
 import { describe, expect, it } from 'vitest'
-import { addressOf, navigate, NOTES_VIEW_KEY, parseRoute, routeBeforeFocus, routePath, setLeaveGuard } from './router'
+import { addressOf, navigate, NOTES_VIEW_KEY, parseRoute, routeBeforeFocus, routePath, setLeaveGuard, STATS_PERIODS } from './router'
+import { PERIOD_KINDS } from '../lib/stats'
 
 describe('focus routes', () => {
   it('parses and prints /focus and /focus/<task id>', () => {
@@ -107,5 +108,22 @@ describe('daily note routes', () => {
     expect(parseRoute('/notes/day/2026-11-12')).toEqual({ view: 'notes', day: '2026-11-12' })
     expect(routePath({ view: 'notes', day: '2026-11-12' })).toBe('/notes/day/2026-11-12')
     expect(parseRoute('/notes/day/tomorrow')).not.toHaveProperty('day')
+  })
+})
+
+describe('Statistics on a period (statistics-time-entries D7)', () => {
+  it('parses and prints /stats?period=<kind> for every offered period; anything else is plain /stats', () => {
+    for (const period of STATS_PERIODS) {
+      expect(parseRoute(`/stats?period=${period}`)).toEqual({ view: 'stats', period })
+      expect(routePath({ view: 'stats', period })).toBe(`/stats?period=${period}`)
+    }
+    expect(parseRoute('/stats')).toEqual({ view: 'stats' })
+    expect(parseRoute('/stats?period=fortnight')).toEqual({ view: 'stats' })
+    expect(parseRoute('/stats?period=4-weeks')).toEqual({ view: 'stats' })
+    expect(routePath({ view: 'stats' })).toBe('/stats')
+  })
+
+  it('accepts exactly the periods Statistics offers', () => {
+    expect(STATS_PERIODS).toEqual(PERIOD_KINDS)
   })
 })
