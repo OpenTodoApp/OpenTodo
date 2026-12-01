@@ -10,7 +10,7 @@
 
 ## 3. Stories and docs
 
-- [ ] 3.1 Story `ProjectThirdLevel` in `web/src/app/taskList.stories.tsx`; baselines from the UI baselines workflow for it and for `ProjectWithSubProjects` and `ProjectWithSubProjectsOpen`. Verified by the workflow run and `make ui-lint`.
+- [x] 3.1 Story `ProjectThirdLevel` in `web/src/app/taskList.stories.tsx`; baselines from the UI baselines workflow for it and for `ProjectWithSubProjects` and `ProjectWithSubProjectsOpen` (run 46546423482: four new PNGs for the new story; the other two show the top-level Work and are unchanged). Verified by the workflow run and `make ui-lint`.
 - [x] 3.2 `docs/projects.md` (Sub-projects) names the path. Verified by `make docs` and `make docs-check`.
 - [x] 3.3 Changelog fragment `changelog.d/Added/project-ancestors-path.md`. Verified by `make repo-check`.
 
