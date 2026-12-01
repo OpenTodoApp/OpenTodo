@@ -1,0 +1,1 @@
+- **Tab names stay in their tabs at large text sizes.** At the Largest text size on a phone, a name too long for its tab, such as Upcoming, now ends in an ellipsis instead of running into the next tab.

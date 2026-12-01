@@ -86,11 +86,28 @@ for (const story of STORIES) {
   })
 }
 
-test(`the tab bar's names and the page title are whole at the largest text size at ${WIDTH} px`, async ({ page }) => {
+test(`the tab bar's names stay in their tabs and the page title is whole at the largest text size at ${WIDTH} px`, async ({ page }) => {
   await open(page, 'screens-shell--list-only', '[data-tab-bar]')
   // The names themselves: beside them, Today's icon carries its count badge (placed outside
   // the icon on purpose) and an sr-only ", 2 tasks", which both overflow their boxes by design.
-  const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-tab-bar] [data-tab-label]:not(.sr-only), [data-phone-bar] [data-phone-title]')]
-    .filter((s) => s.scrollWidth > s.clientWidth + 0.5).map((s) => s.textContent))
-  expect(cut).toEqual([])
+  // A name too long for its tab ends in an ellipsis inside it (appearance-preferences "Text
+  // size per device"); the whole name stays the tab's accessible name.
+  const m = await page.evaluate(() => {
+    const cut = (s: HTMLElement) => s.scrollWidth > s.clientWidth + 0.5
+    const tabs = [...document.querySelectorAll<HTMLElement>('[data-tab-bar] [data-tab]')].map((tab) => {
+      const label = tab.querySelector<HTMLElement>('[data-tab-label]:not(.sr-only)')
+      if (!label) return null
+      // Were the label only as wide as its text, a long name would run past the button whole
+      // without `truncate` cutting it: its box must sit inside the button's, within 1 px.
+      const t = tab.getBoundingClientRect()
+      const l = label.getBoundingClientRect()
+      const inside = l.left >= t.left - 1 && l.right <= t.right + 1 && l.top >= t.top - 1 && l.bottom <= t.bottom + 1
+      return { name: label.textContent, inside }
+    }).filter((x) => x !== null)
+    const titles = [...document.querySelectorAll<HTMLElement>('[data-phone-bar] [data-phone-title]')].filter(cut).map((s) => s.textContent)
+    return { tabs, titles }
+  })
+  expect(m.tabs.map((t) => t.name), 'the four tab names are shown').toEqual(['Inbox', 'Today', 'Upcoming', 'Search'])
+  expect(m.tabs.filter((t) => !t.inside).map((t) => t.name), 'every tab name stays inside its tab').toEqual([])
+  expect(m.titles, 'the page title is whole').toEqual([])
 })

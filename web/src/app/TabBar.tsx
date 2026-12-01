@@ -123,8 +123,9 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
                 </span>
               )}
             </span>
-            {/* Minimised, the word stays the tab's name for assistive technology. */}
-            <span data-tab-label className={minimised ? 'sr-only' : 'truncate'}>{item.label}</span>
+            {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab,
+                so a name too long for it (a large text size, a long translation) ends in an ellipsis inside it. */}
+            <span data-tab-label className={minimised ? 'sr-only' : 'w-full truncate text-center'}>{item.label}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
