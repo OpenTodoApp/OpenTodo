@@ -2208,6 +2208,7 @@
   "Group by": "Gruplama ölçütü",
   "Group by day part": "Günün bölümüne göre grupla",
   "Group by due date": "Bitiş tarihine göre grupla",
+  "Group by deadline": "Son teslim tarihine göre grupla",
   "Group by label (in a project, a saved view, Today or the Inbox)": "Etikete göre grupla (bir projede, kayıtlı görünümde, Bugün’de veya Gelen Kutusu’nda)",
   "Group by part of the day": "Günün bölümüne göre grupla",
   "Group by priority": "Önceliğe göre grupla",

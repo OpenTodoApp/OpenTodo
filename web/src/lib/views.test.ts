@@ -112,6 +112,21 @@ describe('createView / updateView / deleteView', () => {
   })
 })
 
+describe('grouping by deadline across builds (group-by-deadline D4)', () => {
+  it('syncs as the plain string it is, survives an older client\'s edit of another field, and an unknown grouping still reads as project', async () => {
+    const id = await createView({ name: 'Due soon', query: 'p1', group_by: 'deadline' })
+    expect((await db.outbox.toArray()).find((o) => o.field === 'group_by')?.value).toBe('deadline')
+    // An older client renames the view: its op names only the field it changed, so the grouping stays.
+    const ts = (await db.views.get(id))!._clock.group_by.ts + 1
+    await applyOps([{ id: 'old1', entity: 'view', entityId: id, field: 'name', value: 'Soon', ts, device: '~old' } as Op])
+    const row = (await db.views.get(id))!
+    expect(row).toMatchObject({ name: 'Soon', group_by: 'deadline' })
+    expect(viewOptions(row).groupBy).toBe('deadline')
+    // What an older build does with it: a value it does not know reads as the default, unrewritten.
+    expect(viewOptions({ ...row, group_by: 'deadline-by-week' }).groupBy).toBe('project')
+  })
+})
+
 describe('on-drop rules (rule-boards)', () => {
   it('a rule set offline is on the row at once and survives a rename from a client without the field', async () => {
     const id = await createView({ name: 'Errands', query: '@errand' })
@@ -411,6 +426,49 @@ describe('runView', () => {
     const result = runView(view({ id: 'v', query: '@work', group_by: 'none', sort_by: storedSort }), { ...CTX, tasks: [late, early], fields })
     expect(result.ok && ids(result.tasks)).toEqual(['early', 'late'])
     expect(viewOptions(view({ id: 'v', query: '@work', sort_by: storedSort })).sortBy).toBe(storedSort)
+  })
+
+  it('groups by deadline: Earlier, Today, Tomorrow, each later date, No deadline (group-by-deadline D2)', () => {
+    const tasks = [
+      task({ id: 'none' }),
+      task({ id: 'later', deadline: '2026-10-20' }),
+      task({ id: 'passed', deadline: '2026-10-08', due: { date: '2026-10-11' } }),
+      task({ id: 'soon', deadline: '2026-10-12' }),
+      task({ id: 'tomorrow', deadline: '2026-10-11' }),
+      task({ id: 'today', deadline: TODAY, due: { date: '2026-10-20' } }),
+    ]
+    const groups = groupTasks(tasks, 'deadline', CTX)
+    expect(groups.map((g) => [g.key, g.heading, ids(g.tasks)])).toEqual([
+      ['deadline:overdue', 'Earlier', ['passed']],
+      ['deadline:today', 'Today', ['today']],
+      ['deadline:tomorrow', 'Tomorrow', ['tomorrow']],
+      ['deadline:2026-10-12', expect.any(String), ['soon']],
+      ['deadline:2026-10-20', expect.any(String), ['later']],
+      ['deadline:none', 'No deadline', ['none']],
+    ])
+    // The due date plays no part, and the order of the input is kept within a group.
+    expect(groupTasks([tasks[2], tasks[0], tasks[3]], 'deadline', CTX).map((g) => ids(g.tasks))).toEqual([['passed'], ['soon'], ['none']])
+    // Due-date groups keep their own keys, so folding one never folds the other.
+    expect(groupTasks(tasks, 'due', CTX).map((g) => g.key)).toEqual(['tomorrow', '2026-10-20', 'none'])
+  })
+
+  it('buckets deadlines by the logical today it is given, not the device clock', () => {
+    vi.useFakeTimers()
+    try {
+      // 01:30 on the 11th, still the 10th with a 04:00 day start: the caller passes the logical day.
+      vi.setSystemTime(new Date(2026, 9, 11, 1, 30))
+      const groups = groupTasks([task({ id: 'd10', deadline: TODAY }), task({ id: 'd11', deadline: '2026-10-11' })], 'deadline', CTX)
+      expect(groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Today', ['d10']], ['Tomorrow', ['d11']]])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a saved view grouped by deadline keeps it, and runs with it (group-by-deadline D4)', () => {
+    const v = view({ id: 'v', query: '@work', group_by: 'deadline' })
+    expect(viewOptions(v).groupBy).toBe('deadline')
+    const r = runView(v, { ...CTX, tasks: [task({ id: 'a', labels: ['lw'], deadline: '2026-10-11' }), task({ id: 'b', labels: ['lw'] })] })
+    expect(r.ok && r.groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Tomorrow', ['a']], ['No deadline', ['b']]])
   })
 
   it('reads unknown option values as defaults', () => {

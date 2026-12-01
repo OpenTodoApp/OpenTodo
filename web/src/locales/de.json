@@ -7305,6 +7305,7 @@
   "No member named \"{name}\"": "Kein Mitglied namens „{name}“",
   "Group and order": "Gruppieren und sortieren",
   "Group by due date": "Nach Fälligkeitsdatum gruppieren",
+  "Group by deadline": "Nach Frist gruppieren",
   "Group by label (in a project, a saved view, Today or the Inbox)": "Nach Label gruppieren (in einem Projekt, einer gespeicherten Ansicht, Heute oder dem Eingang)",
   "Group by priority": "Nach Priorität gruppieren",
   "Group by project (on a label page, in a saved view or on Today)": "Nach Projekt gruppieren (auf einer Label-Seite, in einer gespeicherten Ansicht oder in Heute)",

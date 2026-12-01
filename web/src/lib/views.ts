@@ -580,6 +580,30 @@ export function noProjectHeading(tasks: readonly Task[], parentOf?: InboxParentO
 }
 
 /**
+ * Date groups of the due and deadline groupings: the passed days in one group (Earlier), Today,
+ * Tomorrow, each later date, then the tasks without one. `today` is the logical today.
+ * Deadline keys carry a prefix so a folded group never folds its due-date namesake.
+ */
+function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string): ViewGroup[] {
+  const tomorrow = addDaysISO(today, 1)
+  const buckets = new Map<string, Task[]>()
+  for (const task of tasks) {
+    const date = dateOf(task)
+    const key = !date ? 'none' : date < today ? 'overdue' : date === today ? 'today' : date === tomorrow ? 'tomorrow' : date
+    const list = buckets.get(key)
+    if (list) list.push(task)
+    else buckets.set(key, [task])
+  }
+  const dates = [...buckets.keys()].filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort()
+  const order: [string, string][] = [
+    ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
+    ...dates.map((d): [string, string] => [d, formatDateHeading(d, today)]),
+    ['none', none],
+  ]
+  return order.filter(([k]) => buckets.has(k)).map(([key, heading]) => ({ key: prefix + key, heading, tasks: buckets.get(key)! }))
+}
+
+/**
  * Split sorted tasks into headed groups; headings come in a fixed, meaningful order.
  * `once` (a project or label page, list-display-options D3): a task with several
  * labels is listed once, under the first of them in label order, since a list page
@@ -600,28 +624,12 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
     case 'priority':
       for (const tk of tasks) put(`p${tk.priority}`, tk)
       return emit([1, 2, 3, 4].map((p) => [`p${p}`, priorityName(p)]))
-    case 'due': {
-      const today = ctx.today
-      const tomorrow = addDaysISO(today, 1)
-      const dates = new Set<string>()
-      for (const item of tasks) {
-        // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
-        const date = localDate(item.due)
-        if (!date) put('none', item)
-        else if (date < today) put('overdue', item)
-        else if (date === today) put('today', item)
-        else if (date === tomorrow) put('tomorrow', item)
-        else {
-          put(date, item)
-          dates.add(date)
-        }
-      }
-      return emit([
-        ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
-        ...[...dates].sort().map((d): [string, string] => [d, formatDateHeading(d, today)]),
-        ['none', t('No date')],
-      ])
-    }
+    case 'due':
+      // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
+      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'))
+    case 'deadline':
+      // A deadline is a floating date; its passed days are Earlier, as a due date's (group-by-deadline D2).
+      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'))
     case 'label': {
       // A task with several labels appears under each of them.
       const labels = activeLabels([...ctx.labels])

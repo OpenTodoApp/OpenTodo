@@ -1020,7 +1020,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |
@@ -2741,7 +2741,7 @@ An option outside the allowed set, or a query that does not parse, is refused an
 ```bash
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"p1","group_by":"colour"}'
-# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, priority, label, none"}}
+# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, deadline, priority, label, none"}}
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"@work p1"}'
 # 400 {"error":{"code":"invalid_input","message":"view.query: Expected \"\u0026\" or \"|\" before \"p1\" at position 7"}}

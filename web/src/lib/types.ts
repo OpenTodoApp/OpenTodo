@@ -460,13 +460,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'

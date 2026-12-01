@@ -7294,6 +7294,7 @@
   "No member named \"{name}\"": "\"{name}\" という名前のメンバーはいません",
   "Group and order": "グループ化と並べ替え",
   "Group by due date": "予定日でグループ化",
+  "Group by deadline": "締め切りでグループ化",
   "Group by label (in a project, a saved view, Today or the Inbox)": "ラベルでグループ化（プロジェクト、保存したビュー、今日、インボックスで）",
   "Group by priority": "優先度でグループ化",
   "Group by project (on a label page, in a saved view or on Today)": "プロジェクトでグループ化（ラベルページ、保存したビュー、今日で）",

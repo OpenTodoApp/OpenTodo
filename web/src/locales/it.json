@@ -7305,6 +7305,7 @@
   "No member named \"{name}\"": "Nessun membro chiamato «{name}»",
   "Group and order": "Raggruppa e ordina",
   "Group by due date": "Raggruppa per data di scadenza",
+  "Group by deadline": "Raggruppa per termine",
   "Group by label (in a project, a saved view, Today or the Inbox)": "Raggruppa per etichetta (in un progetto, in una vista salvata, in Oggi o in «In arrivo»)",
   "Group by priority": "Raggruppa per priorità",
   "Group by project (on a label page, in a saved view or on Today)": "Raggruppa per progetto (nella pagina di un’etichetta, in una vista salvata o in Oggi)",

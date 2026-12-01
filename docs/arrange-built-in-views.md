@@ -1,6 +1,6 @@
 ---
 title: Arrange Today, Upcoming and the Inbox
-summary: Group Today by project, priority or label, order Today, Upcoming's days or the Inbox your way, nest subtasks under their parent, and Reset back to the default.
+summary: Group Today by project, deadline, priority or label, order Today, Upcoming's days or the Inbox your way, nest subtasks under their parent, and Reset back to the default.
 audience: user
 section: Guides
 specs: [builtin-view-options, list-display-options]
@@ -16,13 +16,13 @@ order: 22
 
 | View | Group by | Order by | Nest subtasks |
 | --- | --- | --- | --- |
-| **Today** | **Time of day**, Project, Priority, Label or None | **Due date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
+| **Today** | **Time of day**, Project, Deadline, Priority, Label or None | **Due date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
 | **Upcoming** | One group per day | Within each day, as in Today | Off |
-| **Inbox** | **None**, Due date, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
+| **Inbox** | **None**, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
 Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today).
 
-Grouped by **Project**, headers show each project's icon.
+Grouped by **Project**, headers show project icons; by **Deadline**, Today names passed ones **Deadline passed**.
 
 ## What stays in place
 
@@ -32,7 +32,7 @@ Grouped by **Project**, headers show each project's icon.
 
 ## Arrange your day by hand
 
-Today and Upcoming share one **Manual order**: arrange tomorrow in Upcoming, and Today keeps it tomorrow. Drag a task between rows, press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> (with <kbd>Shift</kbd>, to the top or bottom) or use **Move up** and **Move down** in its menu. It moves within its part of the day, project, priority or label, or its day in Upcoming; the first move switches to **Manual order**. Earlier and Blocked keep their order.
+Today and Upcoming share one **Manual order**: arrange tomorrow in Upcoming, and Today keeps it. Drag a task between rows, press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> (with <kbd>Shift</kbd>, to the top or bottom) or use **Move up** and **Move down** in its menu. It moves within its group, or its day in Upcoming; the first move switches to **Manual order**. Earlier and Blocked keep their order.
 
 Dropped at a line in another day or [part of the day](day-parts.md), a task takes it too, keeping its time, with one **Undo**. A date edited elsewhere keeps its place. With day parts on, **Due date** lists a day as Time of day does.
 
