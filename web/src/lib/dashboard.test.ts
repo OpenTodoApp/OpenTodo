@@ -38,13 +38,13 @@ describe('headline tiles', () => {
     for (let i = 0; i < 4; i++) tasks.push(task(`undated${i}`, { completed_at: at('2026-10-12') }))
     const { p, prev } = slice('this-week')
     const tiles = tilesOf(model(tasks), p, prev)
-    expect(tiles.onTime).toMatchObject({ value: 80, dated: 10 })
+    expect(tiles.onTime).toMatchObject({ value: 80, dated: 10, late: 2 })
     expect(tiles.done.value).toBe(14)
   })
 
   it('No due dates: On time has no value and says why', () => {
     const { p, prev } = slice('this-week')
-    expect(tilesOf(model([task('a', { completed_at: at('2026-10-13') })]), p, prev).onTime).toEqual({ value: null, previous: null, dated: 0 })
+    expect(tilesOf(model([task('a', { completed_at: at('2026-10-13') })]), p, prev).onTime).toEqual({ value: null, previous: null, dated: 0, late: 0 })
   })
 
   it('compares with the same days of the previous unit', () => {
@@ -177,7 +177,7 @@ describe('excluded rows and shared projects (task 2.4)', () => {
     ]
     const m = model(tasks, { shared: new Set(['s']), projects: [project('s', 'Household'), project('gone', 'Gone', { deleted_at: 1 })], entries: [entry('1', 'trashed', at('2026-10-13', 9), 30)] })
     const d = dashboardOf(m, periodFor('this-week', TODAY, 1), comparisonOf(periodFor('this-week', TODAY, 1), 1))
-    expect([d.tiles.done.value, d.tiles.onTime.dated, d.tiles.streak.current, d.tiles.tracked.minutes, d.heatmap.total, d.hours.total, d.time.rows.length]).toEqual([0, 0, 0, 0, 0, 0, 0])
+    expect([d.tiles.done.value, d.tiles.onTime.dated, d.tiles.streak.current, d.tiles.tracked.minutes, d.heatmap.total, d.hours.total, timeOf(m, periodFor('this-week', TODAY, 1)).rows.length]).toEqual([0, 0, 0, 0, 0, 0, 0])
     expect(d.estimates).toEqual({ ok: false, count: 0 })
   })
 
@@ -273,6 +273,12 @@ describe('breakdowns and details', () => {
   const entries = [entry('e1', 'report', at('2026-10-13', 9), 120), entry('e2', 'slides', at('2026-10-13', 12), 60), entry('e3', 'call', at('2026-10-12', 10), 30), entry('e0', 'report', at('2026-10-06', 9), 50)]
   const m = model(tasks, { entries, projects, labels })
   const { p, prev } = slice('this-week')
+
+  it('A deleted label counts nowhere: a task carrying only it counts as "No label"', () => {
+    const gone = model(tasks, { entries, projects, labels: [{ id: 'deep', name: 'deep', deleted_at: 5 }, { id: 'writing', name: 'writing' }] })
+    expect(timeOf(gone, p, 'label').rows.map((r) => [r.name, r.value])).toEqual([['writing', 180], ['No label', 30]])
+    expect(inShare(gone, 'label', { id: 'deep' }, tasks[0])).toBe(false)
+  })
 
   it('Time by label: once per label, unknown labels ignored, no label as "No label"', () => {
     expect(timeOf(m, p, 'label').rows.map((r) => [r.name, r.value])).toEqual([['writing', 180], ['deep', 120], ['No label', 30]])

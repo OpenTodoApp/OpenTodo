@@ -461,11 +461,11 @@ Activating a mark of a chart or the Done, On time or Tracked tile SHALL show, in
 - for a weekday and hour of "When do I get things done?": the tasks completed in the period on that logical weekday in that clock hour;
 - for Done: the period's completions, newest first; for On time: the completions with a due date that came after it, each with how many days late; for Tracked: the tasks the period's own time went on, most time first, with their time.
 
-Each listed task SHALL show its title and its project, with the time of completion or the tracked time, and activating it SHALL open the task the way any task opens on that screen size. The details SHALL list ten tasks first and a "Show more" button for the rest. They SHALL follow the counting rules of every statistic, so their count equals the mark's or tile's value (for a label, the tasks carrying it). Activating the same mark or tile again, Escape in the chart, or the details' close button SHALL hide them, and the close button SHALL return focus to the mark or tile. One selection SHALL be shown per panel and one for the tiles; a period change SHALL hide every selection. A selection SHALL not be kept when the user leaves Statistics.
+Each listed task SHALL show its title and its project, with the time of completion or the tracked time, and activating it SHALL open the task the way any task opens on that screen size. The details SHALL list ten tasks first and a "Show more" button for the rest. They SHALL follow the counting rules of every statistic, so their count equals the mark's or tile's value (for a label, the tasks carrying it). Activating the same mark or tile again, Escape on the mark, the tile or in the details, or the details' close button SHALL hide them, and Escape in the details or the close button SHALL return focus to the mark or tile. A mark or tile with nothing behind it (a day without completions, On time with no late completion) SHALL not be selectable. One selection SHALL be shown per panel and one for the tiles; a period change SHALL hide every selection. A selection SHALL be kept by what it names (a day, a project or label, a weekday and hour), so it stays on the same item when a sync or a new day moves the marks, and SHALL end when that item is gone. A selection SHALL not be kept when the user leaves Statistics.
 
 Like every statistic the details SHALL be computed on the device from the rows the dashboard already holds, offline too, with no request and no write, and synced devices SHALL list the same tasks for the same selection. There is nothing to converge, since nothing is written. For an encrypted account titles SHALL be the decrypted values the device holds.
 
-The details SHALL be a region labelled by their heading, announced politely when they appear, with focus left on the mark so the arrow keys keep exploring. A tile SHALL be a button whose name is its visible label and value and which says whether its details are shown. Each listed task SHALL be at least 44 px tall on a touch screen.
+The details SHALL be a region labelled by their own heading, announced politely when the user selects, never when a sync changes a count, with focus left on the mark so the arrow keys keep exploring. A tile SHALL be a button whose name is its visible label and value and which says whether its details are shown. Each listed task SHALL be at least 44 px tall on a touch screen.
 
 #### Scenario: The tasks of a day
 - **WHEN** the user activates Tuesday in "Am I keeping up?" for this week, which reads 5 completed and 2 created
@@ -486,6 +486,10 @@ The details SHALL be a region labelled by their heading, announced politely when
 #### Scenario: Offline
 - **WHEN** the device is offline and the user activates a heatmap day
 - **THEN** the details list that day's completions from local data and no request is made
+
+#### Scenario: A selection follows its item
+- **WHEN** the details of "Home" are shown and a sync adds time that moves "Home" to the first bar
+- **THEN** "Home" stays selected with its new total, and the polite region does not announce the new count
 
 #### Scenario: Period change
 - **WHEN** details are shown and the user chooses another period

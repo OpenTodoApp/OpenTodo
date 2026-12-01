@@ -16,7 +16,7 @@ type DashTask = Pick<Task, 'id' | 'title' | 'project_id' | 'created_at' | 'compl
   & Partial<Pick<Task, 'skipped' | 'completed_by'>>
 
 export interface DashboardInput<T extends DashTask = Task> extends StatsInput<T> {
-  labels?: readonly { id: string; name: string }[]
+  labels?: readonly { id: string; name: string; deleted_at?: number | null }[]
   /** First day of the week, 0 = Sunday. */
   weekStart: number
   /** The day start in minutes after midnight (day-boundary); the device's by default. */
@@ -113,7 +113,8 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
   const estimated: Done<T>[] = []
   const completions: StatRecord<T>[] = []
   const creations: StatRecord<T>[] = []
-  const labelNames = new Map((input.labels ?? []).map((l) => [l.id, l.name]))
+  // Deleted labels count nowhere: a task still carrying one counts as without it (statistics-inspect review).
+  const labelNames = new Map((input.labels ?? []).filter((l) => !l.deleted_at).map((l) => [l.id, l.name]))
   // A task's labels that still exist, or '' for none (statistics-inspect D5).
   const labelsOf = (task: DashTask): string[] => {
     const ids = (task.labels ?? []).filter((id) => labelNames.has(id))
@@ -197,7 +198,8 @@ function sum(m: { days: Map<string, Day> }, r: Range, pick: (x: Day) => number):
 export interface Tiles {
   done: { value: number; previous: number }
   /** Whole percent; null when nothing completed in the period had a due date. */
-  onTime: { value: number | null; previous: number | null; dated: number }
+  /** `late`: dated completions after their due day, what the details list. */
+  onTime: { value: number | null; previous: number | null; dated: number; late: number }
   streak: { current: number; best: number }
   tracked: { minutes: number; previous: number; estimate: number; noEstimate: number; tasks: number }
 }
@@ -247,7 +249,7 @@ export function tilesOf<T extends DashTask>(m: DashboardModel<T>, period: Range,
   const tracked = trackedIn(m, period)
   return {
     done: { value: sum(m, period, (x) => x.done), previous: sum(m, previous, (x) => x.done) },
-    onTime: { value: percent(sum(m, period, (x) => x.onTime), dated), previous: percent(sum(m, previous, (x) => x.onTime), prevDated), dated },
+    onTime: { value: percent(sum(m, period, (x) => x.onTime), dated), previous: percent(sum(m, previous, (x) => x.onTime), prevDated), dated, late: dated - sum(m, period, (x) => x.onTime) },
     streak: streakOf(m),
     tracked: { ...tracked, previous: trackedIn(m, previous).minutes },
   }
@@ -501,9 +503,6 @@ export function entriesOf<T extends DashTask>(m: DashboardModel<T>, r: Range): L
 export interface Dashboard {
   tiles: Tiles
   keepingUp: Bucket[]
-  time: TimeShares
-  /** Whether the period used a label: "Where time goes" offers Labels then. */
-  labelsUsed: boolean
   heatmap: Heatmap
   hours: HourGrid
   estimates: Estimates
@@ -512,12 +511,10 @@ export interface Dashboard {
 }
 
 /** Every panel of a period from the model: slicing only, no row is read again. */
-export function dashboardOf<T extends DashTask>(m: DashboardModel<T>, p: Period, previous: Range, by: Breakdown = 'project'): Dashboard {
+export function dashboardOf<T extends DashTask>(m: DashboardModel<T>, p: Period, previous: Range): Dashboard {
   return {
     tiles: tilesOf(m, p, previous),
     keepingUp: keepingUpOf(m, p),
-    time: timeOf(m, p, by, previous),
-    labelsUsed: labelsUsed(m, p),
     heatmap: heatmapOf(m),
     hours: hoursOf(m, p),
     estimates: estimatesOf(m, p),

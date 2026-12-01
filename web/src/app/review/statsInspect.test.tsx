@@ -151,13 +151,16 @@ describe('Statistics: looking behind a number', () => {
     await r.unmount()
   })
 
-  it("A heatmap day lists that day's completions; a day without any shows nothing", async () => {
+  it("A heatmap day lists that day's completions; a day without any is not selectable", async () => {
     const r = await render(view())
     const fig = r.container.querySelector('[data-panel="heatmap"]')!
     await click(fig.querySelector<HTMLElement>('[data-day="2026-10-12"]')!)
     expect(titles(detailIn(fig))).toEqual(['Call'])
-    await click(fig.querySelector<HTMLElement>('[data-day="2026-10-14"]')!)
-    expect(detailIn(fig)).toBeNull()
+    const empty = fig.querySelector<HTMLElement>('[data-day="2026-10-14"]')!
+    expect(empty.hasAttribute('data-selectable')).toBe(false)
+    await click(empty)
+    expect(empty.getAttribute('aria-selected')).toBe('false')
+    expect(titles(detailIn(fig))).toEqual(['Call'])
     await r.unmount()
   })
 
@@ -205,6 +208,75 @@ describe('Statistics: looking behind a number', () => {
     const axe = (await import('axe-core')).default
     const res = await axe.run(r.container, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } })
     expect(res.violations.map((v) => v.id)).toEqual([])
+    await r.unmount()
+  })
+
+  it('Two lists open: each is named by its own heading (unique ids)', async () => {
+    const r = await render(view())
+    await click(r.container.querySelector<HTMLButtonElement>('[data-tile-toggle="done"]')!)
+    await click(r.container.querySelector<HTMLElement>('[data-panel="time"] [data-bar="Work"]')!)
+    const lists = [...r.container.querySelectorAll<HTMLElement>('[data-detail]')]
+    expect(lists).toHaveLength(2)
+    const ids = lists.map((l) => l.getAttribute('aria-labelledby')!)
+    expect(new Set(ids).size).toBe(2)
+    expect(lists.map((l) => r.container.querySelector(`[id="${ids[lists.indexOf(l)]}"]`)!.textContent)).toEqual(['Done · 3', 'Work · 3h'])
+    await r.unmount()
+  })
+
+  it('A selection is kept by what it names: a bar that moves stays selected, one that goes away ends it', async () => {
+    const r = await render(view())
+    const fig = () => r.container.querySelector('[data-panel="time"]')!
+    await click(fig().querySelector<HTMLElement>('[data-bar="Home"]')!)
+    expect(titles(detailIn(fig()))).toEqual(['Call'])
+    // A sync brings 5 more hours on Home: it moves to the first row, and the selection follows it.
+    const more = [...entries, entry('e9', 'call', at(14, 8), 300)]
+    await r.rerender(<StatsContent tasks={week} projects={projects} labels={labels} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" entries={more} now={NOW.getTime()} />)
+    expect(fig().querySelectorAll('[data-bar]')[0].getAttribute('data-bar')).toBe('Home')
+    expect(fig().querySelector('[data-bar="Home"]')!.getAttribute('aria-selected')).toBe('true')
+    expect(detailIn(fig())!.querySelector('[data-detail-title]')!.textContent).toBe('Home · 5h 30m')
+    // The polite region keeps what it said on selection; a count that a sync changed is not read out.
+    expect(fig().querySelector('[data-detail-announce]')!.textContent).toBe('Home · 30m')
+    // Home's time is gone (its task trashed): the selection ends.
+    await r.rerender(<StatsContent tasks={week.map((x) => (x.id === 'call' ? { ...x, deleted_at: at(14) } : x))} projects={projects} labels={labels} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" entries={more} now={NOW.getTime()} />)
+    expect(detailIn(fig())).toBeNull()
+    await r.unmount()
+  })
+
+  it('A heatmap day stays selected when a new week shifts the columns', async () => {
+    const r = await render(view())
+    const fig = () => r.container.querySelector('[data-panel="heatmap"]')!
+    await click(fig().querySelector<HTMLElement>('[data-day="2026-10-12"]')!)
+    await r.rerender(<StatsContent tasks={week} projects={projects} labels={labels} memberships={[]} me="u1" today="2026-10-19" weekStart={1} period="this-week" entries={entries} now={NOW.getTime()} />)
+    expect(fig().querySelector('[data-day="2026-10-12"]')!.getAttribute('aria-selected')).toBe('true')
+    expect(titles(detailIn(fig()))).toEqual(['Call'])
+    await r.unmount()
+  })
+
+  it('Escape on a tile or in its list hides the details and leaves focus on the tile', async () => {
+    const r = await render(view())
+    const toggle = r.container.querySelector<HTMLButtonElement>('[data-tile-toggle="done"]')!
+    await click(toggle)
+    toggle.focus()
+    await key(toggle, 'Escape')
+    expect(r.container.querySelector('[data-stats-tiles-block] [data-detail]')).toBeNull()
+    await click(toggle)
+    const row = r.container.querySelector<HTMLElement>('[data-stats-tiles-block] [data-detail-task]')!
+    row.focus()
+    await key(row, 'Escape')
+    expect(r.container.querySelector('[data-stats-tiles-block] [data-detail]')).toBeNull()
+    expect(document.activeElement).toBe(toggle)
+    await r.unmount()
+  })
+
+  it('On time is a toggle only while a completion was late; it closes when none is any more', async () => {
+    const r = await render(view())
+    await click(r.container.querySelector<HTMLButtonElement>('[data-tile-toggle="on-time"]')!)
+    expect(r.container.querySelector('[data-stats-tiles-block] [data-detail]')).toBeTruthy()
+    // The late task's due date moves (a sync): nothing is late, so no toggle and no details.
+    const onTime = week.map((x) => (x.id === 'slides' ? { ...x, due: { date: '2026-10-13' } } : x))
+    await r.rerender(<StatsContent tasks={onTime} projects={projects} labels={labels} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" entries={entries} now={NOW.getTime()} />)
+    expect(r.container.querySelector('[data-tile-toggle="on-time"]')).toBeNull()
+    expect(r.container.querySelector('[data-stats-tiles-block] [data-detail]')).toBeNull()
     await r.unmount()
   })
 })

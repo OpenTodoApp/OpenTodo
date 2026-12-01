@@ -3,7 +3,7 @@
 // local rows by lib/dashboard.ts. It sends nothing and writes nothing, so it works
 // offline and every synced device shows the same numbers, except "keeps slipping",
 // which reads this device's own activity record and says so (design D5).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
 import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
 import { currentDayStart, formatDate, formatTime, hhmmOf, monthName, weekdayName } from '../../lib/dates'
@@ -21,7 +21,7 @@ import { entryParts } from '../task-detail/EntryLine'
 import { useToday } from '../useViews'
 import { navigate, useRoute } from '../router'
 import { ChartFigure, DayRow, DotGrid, EmptyPanel, HBars, Heatmap, LineChart, Meter, PANEL_CARD, SparkBars, StatTile, type Cell, type Direction, type HeatDay, type LinePoint } from './charts'
-import { Details, type DetailData, type DetailItem } from './StatsDetail'
+import { Details, group, type DetailData, type DetailItem } from './StatsDetail'
 import { formatMinutes } from '../../lib/duration'
 import { useLiveEntries, useMinuteNow } from '../../lib/timeEntries'
 import { useTimeExport } from './timeExport'
@@ -135,12 +135,15 @@ function useWords(names: ReadonlyMap<string, string>): Words {
   }), [names, dt])
 }
 
-const doneItems = (records: readonly StatRecord<Task>[], w: Words, oneDay: boolean): DetailItem[] =>
-  records.map((x) => ({ key: `d${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: `${w.project(x.task)} · ${w.when(x, oneDay)}` }))
-const createdItems = (records: readonly StatRecord<Task>[], w: Words, oneDay: boolean): DetailItem[] =>
-  records.map((x) => ({ key: `c${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: oneDay ? w.project(x.task) : `${w.project(x.task)} · ${formatDate(x.day, 'compact')}` }))
-const trackedItems = (rows: readonly { task: Task; minutes: number }[], w: Words): DetailItem[] =>
-  rows.map((x) => ({ key: `t${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: `${w.project(x.task)} · ${formatMinutes(x.minutes)}` }))
+/** How a list words its rows: `project` false when every row is of one project, which the heading names. */
+interface Wording { oneDay: boolean; project: boolean }
+const meta = (...parts: string[]) => parts.filter(Boolean).join(' · ')
+const doneWord = (w: Words, o: Wording) => (x: StatRecord<Task>): DetailItem =>
+  ({ key: `d${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: meta(o.project ? w.project(x.task) : '', w.when(x, o.oneDay)) })
+const createdWord = (w: Words, o: Wording) => (x: StatRecord<Task>): DetailItem =>
+  ({ key: `c${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: meta(o.project ? w.project(x.task) : '', o.oneDay ? '' : formatDate(x.day, 'compact')) })
+const trackedWord = (w: Words, o: Pick<Wording, 'project'>) => (x: { task: Task; minutes: number }): DetailItem =>
+  ({ key: `t${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: meta(o.project ? w.project(x.task) : '', formatMinutes(x.minutes)) })
 
 interface PanelProps {
   dash: Dashboard
@@ -298,10 +301,17 @@ type TileKey = 'done' | 'on-time' | 'tracked'
 
 function Tiles({ dash, model, range, words, vs }: PanelProps & { vs: string }) {
   const { done, onTime, streak, tracked } = dash.tiles
-  const [open, setOpen] = useState<TileKey | null>(null)
+  const [chosen, setOpen] = useState<TileKey | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const oneDay = range.start === range.end
+  // A tile is a toggle only while something is behind it; one that stops being one closes (statistics-inspect review).
+  const has: Record<TileKey, boolean> = { done: done.value > 0, 'on-time': onTime.late > 0, tracked: tracked.minutes > 0 }
+  const open = chosen && has[chosen] ? chosen : null
+  const stale = chosen !== null && !has[chosen]
+  useEffect(() => { if (stale) setOpen(null) }, [stale])
   const toggle = (k: TileKey) => setOpen((o) => (o === k ? null : k))
+  const close = () => setOpen(null)
+  const tileKeys = (k: TileKey) => (e: KeyboardEvent) => { if (e.key === 'Escape' && open === k) { e.preventDefault(); close() } }
   const trackedNote = [
     tracked.estimate > 0 ? t('against {time} estimated', { time: formatMinutes(tracked.estimate) }) : '',
     tracked.noEstimate > 0 ? t('{n, plural, one {# tracked task has no estimate} other {# tracked tasks have no estimate}}', { n: tracked.noEstimate }) : '',
@@ -310,68 +320,73 @@ function Tiles({ dash, model, range, words, vs }: PanelProps & { vs: string }) {
   const buckets = dash.keepingUp.length > 1 ? dash.keepingUp : null
   const days = dash.heatmap.weeks.flat().filter((d): d is HeatDay => d !== null).slice(-14).map((d) => d.count > 0)
   const detailId = 'stats-tile-details'
-  const detail: DetailData | null = (() => {
-    if (open === 'done') {
-      const recs = completedIn(model, range)
-      return { id: detailId, title: `${t('Done')} · ${recs.length}`, groups: [{ items: doneItems(recs, words, oneDay) }], onClose: () => setOpen(null) }
-    }
-    if (open === 'on-time') {
-      const late = lateIn(model, range)
-      return {
-        id: detailId, title: t('{n, plural, one {# completed after its due date} other {# completed after their due date}}', { n: late.length }),
-        groups: [{ items: late.map(({ record, days: n }) => ({ key: `l${record.task.id}`, taskId: record.task.id, title: record.task.title, meta: `${words.project(record.task)} · ${t('{n, plural, one {# day late} other {# days late}}', { n })}` })) }],
-        onClose: () => setOpen(null),
+  // The rows behind the open tile, found once per model, period and tile; worded only as far as shown.
+  const rows = useMemo(() => (open === 'done' ? { done: completedIn(model, range) } : open === 'on-time' ? { late: lateIn(model, range) } : open === 'tracked' ? { tracked: trackedTasksIn(model, range) } : null), [open, model, range])
+  const wording = { oneDay, project: true }
+  const detail: DetailData | null = !rows ? null
+    : rows.done ? { key: 'tile:done', id: detailId, title: `${t('Done')} · ${rows.done.length}`, groups: [group(rows.done, doneWord(words, wording))], onClose: close }
+      : rows.late ? {
+        key: 'tile:on-time', id: detailId,
+        title: t('{n, plural, one {# completed after its due date} other {# completed after their due date}}', { n: rows.late.length }),
+        groups: [group(rows.late, ({ record, days: n }) => ({ key: `l${record.task.id}`, taskId: record.task.id, title: record.task.title, meta: meta(words.project(record.task), t('{n, plural, one {# day late} other {# days late}}', { n })) }))],
+        onClose: close,
       }
-    }
-    if (open === 'tracked') {
-      return { id: detailId, title: `${t('Tracked')} · ${formatMinutes(tracked.minutes)}`, groups: [{ items: trackedItems(trackedTasksIn(model, range), words) }], onClose: () => setOpen(null) }
-    }
-    return null
-  })()
+        : rows.tracked ? { key: 'tile:tracked', id: detailId, title: `${t('Tracked')} · ${formatMinutes(tracked.minutes)}`, groups: [group(rows.tracked, trackedWord(words, wording))], onClose: close } : null
+  const toggleProps = (k: TileKey) => (has[k] ? { open: open === k, onToggle: () => toggle(k), onKeyDown: tileKeys(k), controls: detailId } : {})
   return (
     <div ref={box} data-stats-tiles-block>
       <dl className="grid grid-cols-1 gap-3 @min-[21.25rem]/stats:grid-cols-2 @min-[40rem]/stats:grid-cols-4" data-testid="stats-tiles">
         <StatTile roomy testId="done" label={t('Done')} value={String(done.value)} change={change(done.value, done.previous, vs)} note={t('including each day of a recurring task')}
-          shape={buckets && <SparkBars values={buckets.map((b) => b.done)} />}
-          open={open === 'done'} onToggle={done.value > 0 ? () => toggle('done') : undefined} controls={detailId} />
+          shape={buckets && <SparkBars values={buckets.map((b) => b.done)} />} {...toggleProps('done')} />
         {onTime.value === null
           ? <StatTile roomy testId="on-time" label={t('On time')} value="–" note={t('No due dates in this period')} />
           : <StatTile roomy testId="on-time" label={t('On time')} value={`${onTime.value} %`}
             change={onTime.previous === null ? undefined : change(onTime.value, onTime.previous, vs, 'points')}
             note={t('{n, plural, one {of # task with a due date} other {of # tasks with a due date}}', { n: onTime.dated })}
-            shape={<Meter percent={onTime.value} />}
-            open={open === 'on-time'} onToggle={onTime.value < 100 ? () => toggle('on-time') : undefined} controls={detailId} />}
+            shape={<Meter percent={onTime.value} />} {...toggleProps('on-time')} />}
         <StatTile roomy testId="streak" label={t('Streak')} value={t('{n, plural, one {# day} other {# days}}', { n: streak.current })}
           note={t('Best: {n, plural, one {# day} other {# days}} in the last 53 weeks', { n: streak.best })}
           shape={<DayRow days={days} />} />
         <StatTile roomy testId="tracked" label={t('Tracked')} value={formatMinutes(tracked.minutes)}
           change={tracked.minutes === 0 && tracked.previous === 0 ? undefined : change(tracked.minutes, tracked.previous, vs, 'percent', formatMinutes)}
           note={trackedNote || (tracked.minutes === 0 ? t('your own time entries') : undefined)}
-          shape={buckets && tracked.minutes > 0 && <SparkBars values={buckets.map((b) => b.minutes)} />}
-          open={open === 'tracked'} onToggle={tracked.minutes > 0 ? () => toggle('tracked') : undefined} controls={detailId} />
+          shape={buckets && tracked.minutes > 0 && <SparkBars values={buckets.map((b) => b.minutes)} />} {...toggleProps('tracked')} />
       </dl>
-      <div className={detail ? 'surface-card mt-3 p-2' : ''}>
-        <Details data={detail} className="" returnFocus={() => box.current?.querySelector<HTMLElement>(`[data-tile-toggle="${open}"]`) ?? null} />
-      </div>
+      {/* One surface: the details are a card of their own on the well, not a well inside a card. */}
+      <Details data={detail} className="surface-card mt-3 p-2" returnFocus={() => box.current?.querySelector<HTMLElement>(`[data-tile-toggle="${open}"]`) ?? null} />
     </div>
   )
 }
 
-/** A selection in a panel: which mark, and the details it shows. */
-function useSelection() {
-  const [cell, setCell] = useState<Cell | null>(null)
-  return { selected: cell, onSelect: setCell, clear: () => setCell(null) }
+/**
+ * A selection in a panel, kept by what it names (a day, a project or label id, a weekday and
+ * hour), never by its position: after a sync or a new week the same key finds its mark again,
+ * or the selection ends if it is gone (statistics-inspect review).
+ */
+function useSelection<K extends string>(cellOf: (key: K) => Cell | null, keyOf: (cell: Cell) => K) {
+  const [key, setKey] = useState<K | null>(null)
+  const selected = key === null ? null : cellOf(key)
+  useEffect(() => { if (key !== null && selected === null) setKey(null) }, [key, selected])
+  return {
+    key: selected ? key : null,
+    selected,
+    onSelect: (cell: Cell | null) => setKey(cell ? keyOf(cell) : null),
+    clear: () => setKey(null),
+  }
 }
 
 function KeepingUp({ dash, model, range, words }: PanelProps) {
   const title = t('Am I keeping up?')
-  const pick = useSelection()
+  const buckets = dash.keepingUp
+  const pick = useSelection((start: string) => { const c = buckets.findIndex((b) => b.start === start); return c < 0 ? null : { r: 0, c } }, (cell) => buckets[cell.c].start)
   const short = range.kind === 'this-week' || range.kind === 'last-week'
-  const points: LinePoint[] = dash.keepingUp.map((b) => ({
+  const points: LinePoint[] = buckets.map((b) => ({
     a: b.done, b: b.created,
     label: range.unit === 'month' ? monthName(b.start, 'short') : short ? weekdayName(new Date(`${b.start}T12:00:00Z`).getUTCDay(), 'short') : formatDate(b.start, 'compact'),
     name: range.unit === 'month' ? monthName(b.start, 'long', true) : range.unit === 'week' ? t('Week of {date}', { date: formatDate(b.start, 'long') }) : formatDate(b.start, 'heading'),
   }))
+  const bucket = pick.selected ? buckets[pick.selected.c] : undefined
+  const rows = useMemo(() => (bucket ? { done: completedIn(model, bucket), created: createdIn(model, bucket) } : null), [bucket, model])
   const done = points.reduce((n, p) => n + p.a, 0)
   const created = points.reduce((n, p) => n + p.b, 0)
   const span = '@min-[80rem]/stats:col-span-2'
@@ -389,35 +404,40 @@ function KeepingUp({ dash, model, range, words }: PanelProps) {
   }
   const best = points.reduce((a, p) => (p.a > a.a ? p : a), points[0])
   const summary = t('{done} completed and {created} created in this period; most completed: {name}, {n}.', { done, created, name: best.name, n: best.a })
-  const bucket = pick.selected ? dash.keepingUp[pick.selected.c] : undefined
-  const detail: DetailData | null = bucket ? (() => {
-    const r = { start: bucket.start, end: bucket.end }
-    const oneDay = r.start === r.end
-    const point = points[pick.selected!.c]
+  const detail: DetailData | null = bucket && rows && pick.key ? (() => {
+    const wording = { oneDay: bucket.start === bucket.end, project: true }
     return {
-      title: `${point.name} · ${t('{a} completed, {b} created', { a: bucket.done, b: bucket.created })}`,
-      groups: [{ name: t('Completed'), items: doneItems(completedIn(model, r), words, oneDay) }, { name: t('Created'), items: createdItems(createdIn(model, r), words, oneDay) }],
+      key: `bucket:${pick.key}`,
+      title: `${points[pick.selected!.c].name} · ${t('{a} completed, {b} created', { a: bucket.done, b: bucket.created })}`,
+      groups: [group(rows.done, doneWord(words, wording), t('Completed')), group(rows.created, createdWord(words, wording), t('Created'))],
       onClose: pick.clear,
     }
   })() : null
   return (
     <ChartFigure title={title} summary={summary} testId="keeping-up" className={span} detail={detail}
       table={{ head: [t('Period'), t('Completed'), t('Created')], rows: points.map((p) => [p.name, String(p.a), String(p.b)]) }}>
-      <LineChart points={points} aName={t('Completed')} bName={t('Created')} summary={summary} selected={pick.selected} onSelect={pick.onSelect} />
+      <LineChart points={points} aName={t('Completed')} bName={t('Created')} summary={summary} selected={pick.selected} onSelect={pick.onSelect}
+        canSelect={(_r, c) => (buckets[c]?.done ?? 0) + (buckets[c]?.created ?? 0) > 0} />
     </ChartFigure>
   )
 }
 
 function WhereTimeGoes({ model, range, words, previous, previousName: prevName }: PanelProps & { previous: Range; previousName: string }) {
   const title = t('Where does my time go?')
-  const pick = useSelection()
   const [stored, setStored] = useState<Breakdown>(() => readEnum(BREAKDOWN_KEY, BREAKDOWNS, 'project'))
   const offered = useMemo(() => labelsUsed(model, range), [model, range])
   const by: Breakdown = offered ? stored : 'project'
   const { kind, rows } = useMemo(() => timeOf(model, range, by, previous), [model, range, by, previous])
+  const pick = useSelection((id: string) => { const r = rows.findIndex((x) => x.id === id); return r < 0 ? null : { r, c: 0 } }, (cell) => rows[cell.r].id)
+  const share = pick.selected ? rows[pick.selected.r] : undefined
+  const tasksOf = useMemo(() => {
+    if (!share) return null
+    const keep = (task: Task) => inShare(model, by, share, task)
+    return kind === 'tracked' ? { tracked: trackedTasksIn(model, range, keep) } : { done: completedIn(model, range, (x) => keep(x.task)) }
+  }, [share, model, range, by, kind])
   const choose = (b: Breakdown) => { pick.clear(); setStored(b); writeString(BREAKDOWN_KEY, b) }
   const head = offered && (
-    <SegmentedControl label={t('Group by')} value={by} onChange={choose} className="ms-auto" data-breakdown
+    <SegmentedControl label={t('Group by')} value={by} onChange={choose} data-breakdown
       options={[{ id: 'project', label: t('Projects') }, { id: 'label', label: t('Labels') }]} />
   )
   if (rows.length === 0) return <EmptyPanel title={title} testId="time">{t('No time tracked and nothing completed in this period.')}</EmptyPanel>
@@ -427,14 +447,12 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
   const summary = kind === 'tracked'
     ? (by === 'label' ? t('Tracked time per label: {values}.', { values }) : t('Tracked time per project: {values}.', { values }))
     : (by === 'label' ? t('Completed tasks per label: {values}.', { values }) : t('Completed tasks per project: {values}.', { values }))
-  const share = pick.selected ? rows[pick.selected.r] : undefined
-  const detail: DetailData | null = share ? {
+  // A project's own list names the project once, in its heading; "Other" and labels keep it per row.
+  const wording = { oneDay: range.start === range.end, project: by === 'label' || share?.id === 'other' }
+  const detail: DetailData | null = share && tasksOf && pick.key ? {
+    key: `share:${by}:${pick.key}`,
     title: `${share.name} · ${text(share.value)}`,
-    groups: [{
-      items: kind === 'tracked'
-        ? trackedItems(trackedTasksIn(model, range, (task) => inShare(model, by, share, task)), words)
-        : doneItems(completedIn(model, range, (x) => inShare(model, by, share, x.task)), words, range.start === range.end),
-    }],
+    groups: [tasksOf.tracked ? group(tasksOf.tracked, trackedWord(words, wording)) : group(tasksOf.done ?? [], doneWord(words, wording))],
     onClose: pick.clear,
   } : null
   const note = kind === 'tracked' ? undefined : by === 'label' ? t('No time tracked: completed tasks per label') : t('No time tracked: completed tasks per project')
@@ -448,9 +466,16 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
 
 function YearOfDone({ dash, model, words, weekStart, streak }: PanelProps & { weekStart: number; streak: number }) {
   const title = t('A year of done tasks')
-  const pick = useSelection()
   const { weeks, total, busiest } = dash.heatmap
+  // Kept by its date: a new week shifts the columns, not the day selected.
+  const pick = useSelection((date: string) => {
+    for (let c = 0; c < weeks.length; c++) { const r = weeks[c].findIndex((d) => d?.date === date); if (r >= 0) return { r, c } }
+    return null
+  }, (cell) => weeks[cell.c][cell.r]!.date)
   const tip = useCallback((d: HeatDay) => t('{date}: {n} completed', { date: formatDate(d.date, 'long'), n: d.count }), [])
+  const canSelect = useCallback((r: number, c: number) => (weeks[c]?.[r]?.count ?? 0) > 0, [weeks])
+  const day = pick.selected ? weeks[pick.selected.c]?.[pick.selected.r] ?? null : null
+  const rows = useMemo(() => (day ? completedIn(model, { start: day.date, end: day.date }) : null), [day, model])
   const days = weeks.flat().filter((d): d is HeatDay => d !== null)
   const summary = busiest
     ? t('{total} completed in the last 53 weeks; busiest day {date} with {n}; current streak {streak, plural, one {# day} other {# days}}.', { total, date: formatDate(busiest.date, 'long'), n: busiest.count, streak })
@@ -467,15 +492,13 @@ function YearOfDone({ dash, model, words, weekStart, streak }: PanelProps & { we
     const first = col.find((d) => d && Number(d.date.slice(8)) <= 7 && d.date.slice(8) === '01') ?? col.find((d) => d?.date.slice(8) === '01')
     return first ? monthName(first.date, 'short') : ''
   })
-  const day = pick.selected ? weeks[pick.selected.c]?.[pick.selected.r] ?? null : null
-  // A day without completions has nothing behind it: selecting it shows nothing.
-  const detail: DetailData | null = day && day.count > 0 ? {
-    title: tip(day), groups: [{ items: doneItems(completedIn(model, { start: day.date, end: day.date }), words, true) }], onClose: pick.clear,
+  const detail: DetailData | null = day && rows && day.count > 0 ? {
+    key: `day:${day.date}`, title: tip(day), groups: [group(rows, doneWord(words, { oneDay: true, project: true }))], onClose: pick.clear,
   } : null
   return (
     <ChartFigure title={title} summary={summary} className="col-span-full" testId="heatmap" detail={detail}
       table={{ head: [t('Month'), ...Array.from({ length: 31 }, (_, i) => String(i + 1))], rows: [...months.entries()].map(([m, r]) => [monthName(m, 'long', true), ...r]) }}>
-      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={columnLabels} selected={pick.selected} onSelect={pick.onSelect}
+      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={columnLabels} selected={pick.selected} onSelect={pick.onSelect} canSelect={canSelect}
         rowLabels={Array.from({ length: 7 }, (_, i) => weekdayName((weekStart + i) % 7, 'short'))} />
     </ChartFigure>
   )
@@ -484,18 +507,26 @@ function YearOfDone({ dash, model, words, weekStart, streak }: PanelProps & { we
 function WhenDone({ dash, model, range, words }: PanelProps) {
   const grid = dash.hours
   const title = t('When do I get things done?')
-  const pick = useSelection()
+  const pick = useSelection((key: string) => {
+    const [wd, h] = key.split(':').map(Number)
+    const r = grid.weekdays.indexOf(wd)
+    const c = grid.hours.indexOf(h)
+    return r < 0 || c < 0 || grid.counts[r][c] === 0 ? null : { r, c }
+  }, (cell) => `${grid.weekdays[cell.r]}:${grid.hours[cell.c]}`)
   const tip = useCallback((r: number, c: number) => t('{day} {hour}: {n} completed', { day: weekdayName(grid.weekdays[r], 'long'), hour: hourText(grid.hours[c]), n: grid.counts[r][c] }), [grid])
+  const sel = pick.selected
+  const rows = useMemo(() => {
+    if (!pick.key) return null
+    const [wd, h] = pick.key.split(':').map(Number)
+    return completedAt(model, range, wd, h)
+  }, [pick.key, model, range])
   const span = '@min-[80rem]/stats:col-span-2'
   if (grid.total === 0) return <EmptyPanel title={title} testId="hours" className={span}>{t('Complete a few tasks in this period to see when you work best.')}</EmptyPanel>
   let best = { r: 0, c: 0 }
   grid.counts.forEach((row, r) => row.forEach((n, c) => { if (n > grid.counts[best.r][best.c]) best = { r, c } }))
   const summary = t('{total} completions by weekday and hour; most often on {day} at {hour}.', { total: grid.total, day: weekdayName(grid.weekdays[best.r], 'long'), hour: hourText(grid.hours[best.c]) })
-  const sel = pick.selected
-  const detail: DetailData | null = sel && grid.counts[sel.r][sel.c] > 0 ? {
-    title: tip(sel.r, sel.c),
-    groups: [{ items: doneItems(completedAt(model, range, grid.weekdays[sel.r], grid.hours[sel.c]), words, range.start === range.end) }],
-    onClose: pick.clear,
+  const detail: DetailData | null = sel && rows && pick.key ? {
+    key: `hour:${pick.key}`, title: tip(sel.r, sel.c), groups: [group(rows, doneWord(words, { oneDay: range.start === range.end, project: true }))], onClose: pick.clear,
   } : null
   return (
     <ChartFigure title={title} summary={summary} testId="hours" className={span} detail={detail}

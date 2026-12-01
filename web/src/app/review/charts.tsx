@@ -8,7 +8,7 @@
 // (statistics-inspect D4). Marks wear the chart tokens; every text wears text tokens.
 // physical-file: a time axis drawn from computed left offsets, kept left to right in a dir="ltr" box (arabic-rtl D8).
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Icon, type IconName, useScrollEdges } from '../../ui'
+import { Icon, type IconName, useNarrow, useScrollEdges } from '../../ui'
 import { Details, type DetailData } from './StatsDetail'
 import { t } from '../../lib/i18n'
 
@@ -50,12 +50,13 @@ export function ChartFigure({ title, summary, table, children, note, head, detai
         <h2 id={`${id}-h`} className="text-body font-semibold text-strong">{title}</h2>
         {note && <p className="text-meta text-muted">{note}</p>}
         {head}
-        <button type="button" className="ms-auto touch-target rounded-control px-2 py-1 text-meta text-muted hover:text-default focus-visible:outline-2 focus-visible:outline-focus"
+        <button type="button" className="ms-auto shrink-0 touch-target whitespace-nowrap rounded-control px-2 py-1 text-meta text-muted hover:text-default focus-visible:outline-2 focus-visible:outline-focus"
           aria-expanded={open} aria-controls={`${id}-t`} onClick={() => setOpen(!open)} data-show-table>
           {open ? t('Hide table') : t('Show as table')}
         </button>
       </div>
-      <div data-chart-summary={summary} dir="ltr">{children}</div>
+      {/* The drawing takes the card's spare height, so a card stretched by its row has no empty band (statistics-inspect review). */}
+      <div className="flex min-h-0 flex-1 flex-col" data-chart-summary={summary} dir="ltr">{children}</div>
       <Details data={detail ?? null} returnFocus={() => figure.current?.querySelector<HTMLElement>('[role="gridcell"][aria-selected="true"]') ?? null} />
       <div ref={tableBox} id={`${id}-t`} className={`ui-scroller ${open ? 'block' : 'hidden'} mt-3 max-w-full overflow-x-auto forced-colors:block`} data-scroll-x data-chart-table>
         <table className="w-full border-collapse text-meta tabular-nums">
@@ -104,10 +105,12 @@ export interface Selectable {
   selected?: Cell | null
   /** A click, a tap, Enter or Space on a mark: selects it, or clears it when it is the selected one. */
   onSelect?: (cell: Cell | null) => void
+  /** Whether a mark has anything behind it; one without (an empty day) is not selectable. */
+  canSelect?: (r: number, c: number) => boolean
 }
 
 export function useChartGrid(rows: number, cols: number, label: (r: number, c: number) => string | null, start?: Cell, byDay = false, pick: Selectable = {}) {
-  const { selected = null, onSelect } = pick
+  const { selected = null, onSelect, canSelect = () => true } = pick
   const first = useCallback((): Cell => {
     if (start && label(start.r, start.c) !== null) return start
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (label(r, c) !== null) return { r, c }
@@ -158,7 +161,12 @@ export function useChartGrid(rows: number, cols: number, label: (r: number, c: n
   }
 
   const isSelected = (r: number, c: number) => selected !== null && selected.r === r && selected.c === c
-  const choose = (r: number, c: number) => { if (label(r, c) !== null) onSelect?.(isSelected(r, c) ? null : { r, c }) }
+  // Selecting hides the tooltip, so it never covers the value it points at; the details say it.
+  const choose = (r: number, c: number) => {
+    if (!onSelect || label(r, c) === null || !canSelect(r, c)) return
+    onSelect(isSelected(r, c) ? null : { r, c })
+    setShown(null)
+  }
   const cellProps = (r: number, c: number) => {
     const text = label(r, c)
     return {
@@ -171,7 +179,7 @@ export function useChartGrid(rows: number, cols: number, label: (r: number, c: n
       onMouseEnter: () => setShown({ r, c }),
       onMouseLeave: () => setShown(null),
       onClick: () => { setActive({ r, c }); setShown({ r, c }); choose(r, c) },
-      ...(onSelect ? { 'aria-selected': isSelected(r, c), 'data-selected': isSelected(r, c) || undefined } : {}),
+      ...(onSelect ? { 'aria-selected': isSelected(r, c), 'data-selected': isSelected(r, c) || undefined, 'data-selectable': canSelect(r, c) || undefined } : {}),
     }
   }
   const tooltip = shown ? { text: label(shown.r, shown.c), el: refs.current.get(key(shown.r, shown.c)) ?? null } : null
@@ -179,7 +187,7 @@ export function useChartGrid(rows: number, cols: number, label: (r: number, c: n
 }
 
 /** How a mark that can be selected looks: a pointer, and a ring in the strong edge while selected, not colour alone. */
-export const SELECTABLE = 'cursor-pointer data-selected:outline-2 data-selected:outline-solid data-selected:outline-offset-1 data-selected:outline-(--ot-muted)'
+export const SELECTABLE = 'data-selectable:cursor-pointer data-selected:outline-2 data-selected:outline-solid data-selected:outline-offset-1 data-selected:outline-(--ot-muted)'
 
 /** The tooltip over a mark, placed inside the chart's box and kept within it. */
 export function ChartTooltip({ tip, box }: { tip: { text: string | null; el: HTMLElement | null } | null; box: React.RefObject<HTMLElement | null> }) {
@@ -214,7 +222,7 @@ const ARROW: Record<Direction, IconName> = { up: 'arrow-up', down: 'arrow-down',
  * the shape of its value as decoration (statistics-inspect D3). With `onToggle` the whole
  * tile is a button that shows the tasks behind it (D4); its name is the label and value.
  */
-export function StatTile({ label, value, change, note, shape, open, onToggle, controls, roomy = false, testId }: {
+export function StatTile({ label, value, change, note, shape, open, onToggle, onKeyDown, controls, roomy = false, testId }: {
   label: string
   value: string
   /** The comparison, already worded ("+12 % vs last month"). */
@@ -224,6 +232,8 @@ export function StatTile({ label, value, change, note, shape, open, onToggle, co
   shape?: ReactNode
   open?: boolean
   onToggle?: () => void
+  /** Escape on the tile closes its details (statistics-inspect review). */
+  onKeyDown?: (e: KeyboardEvent) => void
   /** The id of the details the tile shows. */
   controls?: string
   /** Statistics' larger card (statistics-inspect D2); other screens keep the compact tile. */
@@ -245,7 +255,7 @@ export function StatTile({ label, value, change, note, shape, open, onToggle, co
         <dd className="contents">
           {/* Stretched over the tile, so the whole card is the target; its name is the visible label and value (WCAG 2.5.3). */}
           <button type="button" className="absolute inset-0 cursor-pointer rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            aria-label={`${label} ${value}`} aria-expanded={open ?? false} aria-controls={controls} onClick={onToggle} data-tile-toggle={testId} />
+            aria-label={`${label} ${value}`} aria-expanded={open ?? false} aria-controls={controls} onClick={onToggle} onKeyDown={onKeyDown} data-tile-toggle={testId} />
         </dd>
       )}
     </div>
@@ -295,8 +305,10 @@ export interface LinePoint {
 
 const PLOT_H = 100
 /** Two series over time (D2): `a` solid in the chart hue, `b` dashed in the neutral, labelled at the line ends. */
-export function LineChart({ points, aName, bName, summary, selected = null, onSelect }: { points: readonly LinePoint[]; aName: string; bName: string; summary: string } & Selectable) {
+export function LineChart({ points, aName, bName, summary, selected = null, onSelect, canSelect }: { points: readonly LinePoint[]; aName: string; bName: string; summary: string } & Selectable) {
   const box = useRef<HTMLDivElement>(null)
+  // A narrow plot labels fewer points, so a month's dates never cut each other (statistics-inspect review).
+  const [frame, narrow] = useNarrow<HTMLDivElement>(undefined, 30)
   const max = Math.max(1, ...points.flatMap((p) => [p.a, p.b]))
   const n = points.length
   // Points sit at the centre of their slice, under their axis label and hover target.
@@ -308,8 +320,8 @@ export function LineChart({ points, aName, bName, summary, selected = null, onSe
     return p ? t('{name}: {a} {aName}, {b} {bName}', { name: p.name, a: p.a, aName: aName.toLowerCase(), b: p.b, bName: bName.toLowerCase() }) : null
   }, [points, aName, bName])
   const start = useMemo(() => ({ r: 0, c: n - 1 }), [n])
-  const grid = useChartGrid(1, n, label, start, false, { selected, onSelect })
-  const every = Math.max(1, Math.ceil(n / 7))
+  const grid = useChartGrid(1, n, label, start, false, { selected, onSelect, canSelect })
+  const every = Math.max(1, Math.ceil(n / (narrow ? 4 : 7)))
   const last = points[n - 1]
   // End labels at their line's height, pulled apart when the lines end close together.
   const ends = (() => {
@@ -329,13 +341,13 @@ export function LineChart({ points, aName, bName, summary, selected = null, onSe
     return { a, b }
   })()
   return (
-    <div>
+    <div ref={frame} className="flex flex-1 flex-col">
       <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted" aria-hidden="true" data-legend>
         <li className="flex items-center gap-1.5"><svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" className="stroke-chart-base" strokeWidth="2" strokeLinecap="round" /></svg>{aName}</li>
         <li className="flex items-center gap-1.5"><svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" className="stroke-(--ot-border-input)" strokeWidth="2" strokeDasharray="4 3" strokeLinecap="round" /></svg>{bName}</li>
       </ul>
-      <div className="flex gap-2">
-        <div ref={box} className="relative h-40 min-w-0 flex-1">
+      <div className="flex min-h-40 flex-1 gap-2">
+        <div ref={box} className="relative min-h-40 min-w-0 flex-1">
           <svg role="img" aria-label={summary} viewBox={`0 0 100 ${PLOT_H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" data-line-chart>
             {/* Recessive guides at a third and two thirds of the scale, then the baseline. */}
             {[1 / 3, 2 / 3].map((f) => <line key={f} x1="0" x2="100" y1={y(max * f)} y2={y(max * f)} className="stroke-(--ot-border-soft)" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />)}
@@ -374,8 +386,13 @@ export function LineChart({ points, aName, bName, summary, selected = null, onSe
           </div>
         )}
       </div>
-      <div className="mt-1 flex text-hint text-muted" aria-hidden="true">
-        {points.map((p, i) => <span key={i} className="min-w-0 flex-1 truncate text-center">{i % every === 0 || i === n - 1 ? p.label : ''}</span>)}
+      {/* Labels centred under their point and allowed past its slice, so "1 Oct" is never cut; the spacing of `every` keeps them apart. */}
+      <div className="mt-1 flex text-hint text-muted" aria-hidden="true" data-axis>
+        <div className="relative h-4 min-w-0 flex-1">
+          {points.map((p, i) => ((i % every === 0 && (n - 1 - i >= every || i === 0)) || i === n - 1) && (
+            <span key={i} className="absolute top-0 -translate-x-1/2 whitespace-nowrap" style={{ left: `${x(i)}%` }}>{p.label}</span>
+          ))}
+        </div>
         <span className="w-24 shrink-0" />
       </div>
     </div>
@@ -445,7 +462,7 @@ const LEVEL_CLASS = ['bg-chart-seq-1', 'bg-chart-seq-2', 'bg-chart-seq-3', 'bg-c
  * Weeks as columns, weekdays as rows, five shades (D4). It scrolls sideways inside
  * the figure on narrow screens, with the current week in view.
  */
-export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels = LEVEL_CLASS, legend = true, selected = null, onSelect }: Selectable & {
+export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels = LEVEL_CLASS, legend = true, selected = null, onSelect, canSelect }: Selectable & {
   weeks: readonly (HeatDay | null)[][]
   /** The class of each level (a habit's year draws its states, habits-complete D7); the five shades by default. */
   levels?: readonly string[]
@@ -463,7 +480,7 @@ export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels =
   const lastCol = weeks.length - 1
   const todayRow = weeks[lastCol]?.reduce((at, d, i) => (d ? i : at), 0) ?? 0
   const start = useMemo(() => ({ r: todayRow, c: lastCol }), [todayRow, lastCol])
-  const grid = useChartGrid(7, weeks.length, label, start, true, { selected, onSelect })
+  const grid = useChartGrid(7, weeks.length, label, start, true, { selected, onSelect, canSelect })
   const scroller = useRef<HTMLDivElement>(null)
   useScrollEdges(scroller, 'x')
   return (
@@ -519,24 +536,27 @@ export function DotGrid({ counts, max, rowLabels, columnLabels, tip, summary, se
 }) {
   const box = useRef<HTMLDivElement>(null)
   const label = useCallback((r: number, c: number) => (counts[r]?.[c] === undefined ? null : tip(r, c)), [counts, tip])
-  const grid = useChartGrid(counts.length, columnLabels.length, label, undefined, false, { selected, onSelect })
+  // A weekday and hour without completions has nothing behind it (statistics-inspect review).
+  const hasAny = useCallback((r: number, c: number) => (counts[r]?.[c] ?? 0) > 0, [counts])
+  const grid = useChartGrid(counts.length, columnLabels.length, label, undefined, false, { selected, onSelect, canSelect: hasAny })
   const scroller = useRef<HTMLDivElement>(null)
   useScrollEdges(scroller, 'x')
   return (
-    <div ref={box} className="relative min-w-0">
-    <div ref={scroller} className="ui-scroller max-w-full overflow-x-auto" data-scroll-x data-dot-grid>
-      <div className="inline-grid grid-cols-[2.5rem_repeat(24,var(--dot))] items-center [--dot:18px] pointer-coarse:[--dot:24px]" aria-hidden="true">
+    // Rows share the card's spare height, so a card stretched by its row has no empty band (statistics-inspect review).
+    <div ref={box} className="relative flex min-w-0 flex-1 flex-col">
+    <div ref={scroller} className="ui-scroller flex max-w-full flex-1 flex-col overflow-x-auto" data-scroll-x data-dot-grid>
+      <div className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:18px] pointer-coarse:[--dot:24px]" aria-hidden="true">
         <span />
         {columnLabels.map((h, i) => <span key={i} className="text-center text-hint text-muted">{i % 6 === 0 ? h : ''}</span>)}
       </div>
-      <div {...grid.gridProps} role="grid" aria-label={summary} className="grid" data-chart-grid>
+      <div {...grid.gridProps} role="grid" aria-label={summary} className="grid min-w-max flex-1 auto-rows-fr" data-chart-grid>
         {counts.map((row, r) => (
-          <div key={r} role="row" className="inline-grid grid-cols-[2.5rem_repeat(24,var(--dot))] items-center [--dot:18px] pointer-coarse:[--dot:24px]">
+          <div key={r} role="row" className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:18px] pointer-coarse:[--dot:24px]">
             <span className="text-hint text-muted" aria-hidden="true">{rowLabels[r]}</span>
             {row.map((n, c) => {
               const d = n === 0 ? 3 : 5 + 11 * Math.sqrt(n / Math.max(1, max))
               return (
-                <div key={c} {...grid.cellProps(r, c)} className={`flex size-(--dot) items-center justify-center rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${onSelect && n > 0 ? SELECTABLE : ''}`} data-count={n}>
+                <div key={c} {...grid.cellProps(r, c)} className={`flex h-(--dot) min-w-(--dot) items-center justify-center rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${onSelect ? SELECTABLE : ''}`} data-count={n}>
                   <span className={`rounded-full ${n === 0 ? 'bg-(--ot-border)' : 'bg-chart-base'}`} style={{ width: d, height: d }} aria-hidden="true" />
                 </div>
               )
