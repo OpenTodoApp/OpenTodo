@@ -10,6 +10,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType,
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
 import { openStartView } from './startView'
+import { rememberList } from '../lib/lastList'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
 import { canonicalPath, navigate, offersQuickAdd, useRoute } from './router'
@@ -289,7 +290,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     setSidebarOpen(false)
     // The panel belongs to the page that opened it (app-shell D1); a return from the task page restores its list's scroll.
     closePanelIfStale(location.pathname)
-    settleTrail(currentAddress())
+    settleTrail(currentAddress()); void rememberList(route) // and the Last used start view's list (start-view-last-used)
   }, [route])
 
   // Whether the owner turned the assistant on for this account (cached offline).

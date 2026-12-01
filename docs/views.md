@@ -62,6 +62,8 @@ A dashboard puts up to six saved views side by side, for a morning review on one
 
 Each device can open on a different view, a display included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
 
+Choose **Last used** to open on the list you were in last, such as a shopping list you add to over the week. Each device and each workspace keeps its own. A task page or Settings doesn't count: the list you opened it from does. If that list is gone, the Inbox opens. A link or a notification still opens its own page.
+
 ## Tips
 
 - Views that sort by date (Today, Upcoming, labels, filters) can't be reordered by hand. Projects and the Inbox can.

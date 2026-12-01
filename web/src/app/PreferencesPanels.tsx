@@ -78,6 +78,7 @@ export function StartViewView({ views, startView, onChange }: { views: View[]; s
         <Select id="start-view-select" className="sm:w-56" aria-label={t('Start view on this device')} value={startIsKnown ? startView : 'inbox'}
           onChange={(e) => onChange(e.target.value as StartView)}>
           <optgroup label={t('Built-in')}>
+            <option value="last">{t('Last used')}</option>
             <option value="inbox">{t('Inbox')}</option>
             <option value="today">{t('Today')}</option>
             <option value="upcoming">{t('Upcoming')}</option>

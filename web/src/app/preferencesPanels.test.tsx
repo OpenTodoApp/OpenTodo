@@ -26,6 +26,17 @@ describe('Preferences rows', () => {
     await unmount()
   })
 
+  it('start view: Last used is the first built-in choice (start-view-last-used)', async () => {
+    const onChange = vi.fn()
+    const { container, unmount } = await render(<StartViewView views={[]} startView="last" onChange={onChange} />)
+    const select = container.querySelector('select[aria-label="Start view on this device"]') as HTMLSelectElement
+    expect(select.querySelector('optgroup[label="Built-in"] option')?.textContent).toBe('Last used')
+    expect(select.value).toBe('last')
+    await choose(select, 'today')
+    expect(onChange).toHaveBeenCalledWith('today')
+    await unmount()
+  })
+
   it('start view: lists Display: Today and Display: Upcoming, and a display pinned from the display itself (display-mode 4.2)', async () => {
     const onChange = vi.fn()
     const { container, rerender, unmount } = await render(<StartViewView views={[]} startView="inbox" onChange={onChange} />)

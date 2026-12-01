@@ -24,6 +24,7 @@ import { inboxParents, isInboxTask, type InboxParentOf } from './inbox'
 import { priorityName } from './priority'
 import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
+import { lastList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
 
@@ -725,12 +726,13 @@ export function dashboardPanels(dashboard: View, views: View[], summaries: Map<s
 export const START_VIEW_KEY = 'startView'
 
 /**
- * Built-in views that can be a start view, plus `view:<id>` for a saved view and
- * `display:<path>` for a display route with its options (OpenSpec `display-mode`).
+ * Built-in views that can be a start view, plus `last` for the last list used on
+ * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
+ * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
 export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
-export type StartView = BuiltinStartView | `view:${string}` | `display:${string}`
+export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
 
 /** The display start views offered in Settings; projects and saved views are pinned from the display itself. */
 export const DISPLAY_START_VIEWS = [
@@ -751,6 +753,8 @@ export type ResolvedStart =
   | { kind: 'saved'; id: string }
   /** A display route (`/display/...?...`), to be parsed by the router. */
   | { kind: 'display'; path: string }
+  /** The last list used in this workspace on this device. */
+  | { kind: 'last'; list: LastList }
 
 /** The project or saved view a display start path names, or null for Today and Upcoming. */
 function displayEntity(path: string): { kind: 'project' | 'view'; id: string } | null | 'invalid' {
@@ -772,10 +776,15 @@ function displayEntity(path: string): { kind: 'project' | 'view'; id: string } |
  * The start view to open on launch. A saved view, or the project or view of a
  * display, that is missing or deleted (for example deleted on another device)
  * falls back to the Inbox with `removed: true`, and the preference is reset so
- * the notice is shown once.
+ * the notice is shown once. Last used falls back to the Inbox without a notice.
  */
 export async function resolveStartView(): Promise<ResolvedStart> {
   const v = await getStartView()
+  // Last used: no list yet, or one that is gone, opens the Inbox quietly; the choice stays.
+  if (v === 'last') {
+    const list = await lastList()
+    return list ? { kind: 'last', list } : { kind: 'builtin', view: 'inbox', removed: false }
+  }
   const removed = async (): Promise<ResolvedStart> => {
     await setStartView('inbox')
     return { kind: 'builtin', view: 'inbox', removed: true }
