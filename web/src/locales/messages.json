@@ -14235,6 +14235,9 @@
   "Project outline": [
     "web/src/lib/assistantBlocks.ts"
   ],
+  "Project path": [
+    "web/src/app/ProjectHeader.tsx"
+  ],
   "Project shared with a group": [
     "web/src/app/auditFormat.ts"
   ],
