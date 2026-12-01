@@ -1,0 +1,1 @@
+- **Custom field values stand out in task rows and cards.** A badge such as "Cost 1,200" keeps the field's name muted and shows the value in the default text colour, so the two no longer run together.
