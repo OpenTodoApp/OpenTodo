@@ -118,7 +118,7 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
 export function LineDatePopover({ date }: { date: LineDate }) {
   if (!date.open) return null
   return (
-    <FloatingPanel anchor={date.button} onClose={date.hide} className="w-[22rem]">
+    <FloatingPanel anchor={date.button} onClose={date.hide} className="w-[23rem]">
       <LineDatePicker id={date.id} due={date.due} onPick={date.pick} onKeyDown={date.escape} floating />
     </FloatingPanel>
   )
