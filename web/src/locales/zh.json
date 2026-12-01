@@ -1808,7 +1808,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "任务和评论中的文件，存储在数据目录下并会包含在备份中。",
   "Files to attach": "要附加的文件",
   "Filter": "筛选",
-  "Filter Upcoming": "筛选即将到来",
   "Filter activity by kind": "按类型筛选动态",
   "Filter activity by person": "按成员筛选动态",
   "Filter by duration": "按时长筛选",
@@ -3071,7 +3070,6 @@
   "No task has a time sector.": "没有任务设有时间区段。",
   "No task holds a value for it.": "没有任务为此字段设置值。",
   "No task is linked to this location.": "没有与此位置关联的任务。",
-  "No task matches this duration filter.": "没有符合此时长筛选条件的任务。",
   "No task matches this filter.": "没有符合此筛选条件的任务。",
   "No task matches this view": "没有符合此视图的任务",
   "No task matches this view.": "没有符合此视图的任务。",
@@ -7847,7 +7845,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "它们将连同子项目一起从侧边栏移出。你可以在“设置 → 数据”中取消归档。",
   "Archived {projects}": "已归档{projects}",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "已保存视图的筛选语法，例如 search: milk & p1 或 @errand。",
-  "Filter {name}": "筛选“{name}”",
   "Show deadlines as dates": "将最后期限显示为日期",
   "The date on task rows instead of the days left": "在任务行中显示日期，而不是剩余天数",
   "{name} assigned you a task": "{name} 给你分配了一项任务",
@@ -7969,5 +7966,6 @@
   "{n} open": "{n} 个未完成",
   "Add next step": "添加下一步",
   "Add next step for {name}": "添加下一步（{name}）",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {# 周没有进展}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {# 周没有进展}}",
+  "Edit quick filters": "编辑快速筛选"
 }

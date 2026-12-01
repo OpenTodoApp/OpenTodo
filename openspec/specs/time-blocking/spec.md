@@ -217,7 +217,7 @@ Blocks that overlap in time SHALL be laid out side by side without hiding each o
 - **THEN** that day counts no event minutes and its tooltip says calendars are unavailable offline for that day
 
 ### Requirement: Duration filter
-Inbox, Today, Upcoming and project views SHALL offer a duration filter with "Quick wins" (15 minutes or less), "Under 30 min", "Over 1 h" and "Unestimated" from the Filter action in the page header. The options SHALL not be shown while no filter is active; an active filter SHALL be one chip in the header with a clear control. The filter SHALL apply to the local data, persist per device across reloads, and use one duration predicate that later filter features can reuse.
+Inbox, Today, Upcoming and project views SHALL offer a duration filter with "Quick wins" (15 minutes or less), "Under 30 min", "Over 1 h" and "Unestimated" as quick filters of the Filter action in the page header (OpenSpec `filter-queries`, "Quick filters menu"), each one line without a description. The options SHALL not be shown while no filter is active; an active filter SHALL be one chip in the header with a clear control. The filter SHALL apply to the local data, persist per device across reloads, and use one duration predicate that later filter features can reuse.
 
 #### Scenario: Quick wins
 - **WHEN** the user opens Filter in Today's page header and turns on "Quick wins"

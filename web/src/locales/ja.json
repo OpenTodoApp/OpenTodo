@@ -1808,7 +1808,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "タスクやコメントのファイル。データディレクトリに保存され、バックアップされます。",
   "Files to attach": "添付するファイル",
   "Filter": "フィルター",
-  "Filter Upcoming": "近日予定を絞り込む",
   "Filter activity by kind": "アクティビティを種類で絞り込む",
   "Filter activity by person": "アクティビティを人で絞り込む",
   "Filter by duration": "所要時間で絞り込む",
@@ -3071,7 +3070,6 @@
   "No task has a time sector.": "時間区分のあるタスクはありません。",
   "No task holds a value for it.": "このフィールドに値を持つタスクはありません。",
   "No task is linked to this location.": "この場所に紐付いたタスクはありません。",
-  "No task matches this duration filter.": "この所要時間のフィルターに一致するタスクはありません。",
   "No task matches this filter.": "このフィルターに一致するタスクはありません。",
   "No task matches this view": "このビューに一致するタスクはありません",
   "No task matches this view.": "このビューに一致するタスクはありません。",
@@ -7840,7 +7838,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "サブプロジェクトとともにサイドバーから消えます。設定 → データ からアーカイブを解除できます。",
   "Archived {projects}": "{projects} をアーカイブしました",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "保存したビューのフィルター言語。例：search: milk & p1 または @errand。",
-  "Filter {name}": "{name} を絞り込む",
   "Show deadlines as dates": "締め切りを日付で表示",
   "The date on task rows instead of the days left": "タスクの行に残り日数ではなく日付を表示",
   "{name} assigned you a task": "{name} があなたにタスクを割り当てました",
@@ -7969,5 +7966,6 @@
   "{n} open": "未完了 {n}",
   "Add next step": "次のステップを追加",
   "Add next step for {name}": "次のステップを追加（{name}）",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {#週間進捗なし}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {#週間進捗なし}}",
+  "Edit quick filters": "クイックフィルターを編集"
 }

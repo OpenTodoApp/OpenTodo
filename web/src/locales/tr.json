@@ -1912,7 +1912,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Görev ve yorumlardaki dosyalar; veri dizini altında saklanır ve yedeklenir.",
   "Files to attach": "Eklenecek dosyalar",
   "Filter": "Filtrele",
-  "Filter Upcoming": "Yaklaşanı filtrele",
   "Filter activity by kind": "Etkinliği türe göre filtrele",
   "Filter activity by person": "Etkinliği kişiye göre filtrele",
   "Filter activity by project": "Etkinliği projeye göre filtrele",
@@ -3285,7 +3284,6 @@
   "No task has a time sector.": "Hiçbir görevin zaman bölümü yok.",
   "No task holds a value for it.": "Hiçbir görev bunun için değer tutmuyor.",
   "No task is linked to this location.": "Bu konuma bağlı görev yok.",
-  "No task matches this duration filter.": "Bu süre filtresine uyan görev yok.",
   "No task matches this filter.": "Bu filtreye uyan görev yok.",
   "No task matches this view": "Bu görünüme uyan görev yok",
   "No task matches this view.": "Bu görünüme uyan görev yok.",
@@ -7847,7 +7845,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Alt projeleriyle birlikte kenar çubuğundan ayrılırlar. Ayarlar → Veri bölümünden arşivden çıkarabilirsiniz.",
   "Archived {projects}": "{projects} arşivlendi",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "Kayıtlı görünümlerin filtre dili, örneğin search: milk & p1 veya @errand.",
-  "Filter {name}": "“{name}” filtrele",
   "Show deadlines as dates": "Son teslim tarihlerini tarih olarak göster",
   "The date on task rows instead of the days left": "Görev satırlarında kalan günler yerine tarih",
   "{name} assigned you a task": "{name} sana bir görev atadı",
@@ -7969,5 +7966,6 @@
   "{n} open": "{n} açık",
   "Add next step": "Sonraki adımı ekle",
   "Add next step for {name}": "Sonraki adımı ekle ({name})",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {# haftadır ilerleme yok} other {# haftadır ilerleme yok}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {# haftadır ilerleme yok} other {# haftadır ilerleme yok}}",
+  "Edit quick filters": "Hızlı filtreleri düzenle"
 }

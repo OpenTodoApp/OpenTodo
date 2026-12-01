@@ -1946,7 +1946,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "ملفات على المهام والتعليقات، مخزّنة ضمن مجلد البيانات ومنسوخة احتياطيًا.",
   "Files to attach": "ملفات للإرفاق",
   "Filter": "تصفية",
-  "Filter Upcoming": "تصفية القادمة",
   "Filter activity by kind": "تصفية النشاط حسب النوع",
   "Filter activity by person": "تصفية النشاط حسب الشخص",
   "Filter activity by project": "تصفية النشاط حسب المشروع",
@@ -1959,7 +1958,6 @@
   "Filter results": "تصفية النتائج",
   "Filter runs": "تصفية عمليات التشغيل",
   "Filter the calendar": "تصفية التقويم",
-  "Filter {name}": "تصفية {name}",
   "Filter: {words}. Edit the filter": "عامل التصفية: {words}. عدّل عامل التصفية",
   "Filters": "عوامل التصفية",
   "Filter…": "تصفية…",
@@ -3337,7 +3335,6 @@
   "No task has a time sector.": "لا مهمة لها قطاع زمني.",
   "No task holds a value for it.": "لا مهمة تحمل قيمة له.",
   "No task is linked to this location.": "لا مهمة مرتبطة بهذا الموقع.",
-  "No task matches this duration filter.": "لا مهمة تطابق عامل تصفية المدة هذا.",
   "No task matches this filter.": "لا مهمة تطابق عامل التصفية هذا.",
   "No task matches this view": "لا مهمة تطابق طريقة العرض هذه",
   "No task matches this view.": "لا مهمة تطابق طريقة العرض هذه.",
@@ -7969,5 +7966,6 @@
   "{n} open": "{n} مفتوحة",
   "Add next step": "إضافة الخطوة التالية",
   "Add next step for {name}": "إضافة الخطوة التالية لـ {name}",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, zero {لا تقدم} one {لا تقدم منذ أسبوع} two {لا تقدم منذ أسبوعين} few {لا تقدم منذ # أسابيع} many {لا تقدم منذ # أسبوعًا} other {لا تقدم منذ # أسبوع}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, zero {لا تقدم} one {لا تقدم منذ أسبوع} two {لا تقدم منذ أسبوعين} few {لا تقدم منذ # أسابيع} many {لا تقدم منذ # أسبوعًا} other {لا تقدم منذ # أسبوع}}",
+  "Edit quick filters": "تعديل عوامل التصفية السريعة"
 }

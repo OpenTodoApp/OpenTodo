@@ -1826,7 +1826,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "Bestanden bij taken en reacties, opgeslagen in de gegevensmap en meegenomen in back-ups.",
   "Files to attach": "Bij te voegen bestanden",
   "Filter": "Filter",
-  "Filter Upcoming": "Binnenkort filteren",
   "Filter activity by kind": "Activiteit filteren op soort",
   "Filter activity by person": "Activiteit filteren op persoon",
   "Filter by duration": "Filteren op duur",
@@ -3093,7 +3092,6 @@
   "No task has a time sector.": "Geen enkele taak heeft een tijdvak.",
   "No task holds a value for it.": "Geen taak heeft er een waarde voor.",
   "No task is linked to this location.": "Geen taak is gekoppeld aan deze locatie.",
-  "No task matches this duration filter.": "Geen taak past bij dit duurfilter.",
   "No task matches this filter.": "Geen taak past bij dit filter.",
   "No task matches this view": "Geen taak past bij deze weergave",
   "No task matches this view.": "Geen taak past bij deze weergave.",
@@ -7847,7 +7845,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Ze verdwijnen met hun subprojecten uit de zijbalk. Je kunt ze terughalen uit het archief via Instellingen → Gegevens.",
   "Archived {projects}": "{projects} gearchiveerd",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "De filtertaal van opgeslagen weergaven, bijvoorbeeld search: milk & p1 of @errand.",
-  "Filter {name}": "“{name}” filteren",
   "Show deadlines as dates": "Deadlines als datum tonen",
   "The date on task rows instead of the days left": "De datum in taakregels in plaats van de resterende dagen",
   "{name} assigned you a task": "{name} heeft je een taak toegewezen",
@@ -7969,5 +7966,6 @@
   "{n} open": "{n} open",
   "Add next step": "Volgende stap toevoegen",
   "Add next step for {name}": "Volgende stap toevoegen voor {name}",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Geen voortgang in # week} other {Geen voortgang in # weken}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Geen voortgang in # week} other {Geen voortgang in # weken}}",
+  "Edit quick filters": "Snelfilters bewerken"
 }

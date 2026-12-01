@@ -1002,6 +1002,12 @@ var Schema = map[string]map[string]Field{
 		// no period and is kept (ParseAway). Not content: the server holds
 		// reminders with it. Setting it is paired with the period's skips.
 		"away": {Kind: kString, Default: `""`},
+		// The quick filters of a list's Filter menu (OpenSpec change
+		// quick-filters, design D5): their ids in order, comma-separated, a
+		// hidden one prefixed with "-" ("under30,quick,-over60"). "" reads as
+		// every quick filter in the default order; ids missing from it follow
+		// in that order, shown; unknown ids are ignored and kept. Not content.
+		"quick_filters": {Kind: kString, Default: `""`},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
 	// plan-objectives, design D1). Personal like place: it resolves to the

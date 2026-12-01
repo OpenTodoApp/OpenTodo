@@ -3549,7 +3549,7 @@
   "Clear filter": [
     "web/src/app/calendar/QueryFilterDialog.tsx",
     "web/src/app/calendar/queryFilter.tsx",
-    "web/src/app/task-list/ListChrome.tsx"
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Clear memory?": [
     "web/src/app/assistant/MemorySettings.tsx"
@@ -4584,6 +4584,7 @@
   "Custom": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/ClosedListSettings.tsx",
+    "web/src/app/task-list/ListFilter.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/ui/AccentPicker.tsx"
   ],
@@ -5834,6 +5835,9 @@
   "Edit question": [
     "web/src/app/assistant/MessageActions.tsx"
   ],
+  "Edit quick filters": [
+    "web/src/app/task-list/ListFilter.tsx"
+  ],
   "Edit scope": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -6834,13 +6838,10 @@
     "web/src/app/quickadd/PendingFiles.tsx"
   ],
   "Filter": [
-    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListFilter.tsx",
     "web/src/app/views/FilterChips.tsx",
     "web/src/app/views/ViewToolbar.tsx",
     "web/src/lib/rules/sentence.ts"
-  ],
-  "Filter Upcoming": [
-    "web/src/app/task-list/listExtras.tsx"
   ],
   "Filter activity by kind": [
     "web/src/app/ProjectActivity.tsx"
@@ -6878,9 +6879,6 @@
   ],
   "Filter the calendar": [
     "web/src/app/calendar/useCalendarChrome.tsx"
-  ],
-  "Filter {name}": [
-    "web/src/app/task-list/listExtras.tsx"
   ],
   "Filter: {words}. Edit the filter": [
     "web/src/app/calendar/queryFilter.tsx"
@@ -9217,7 +9215,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
-    "web/src/app/calendar/QueryFilterDialog.tsx",
+    "web/src/app/calendar/QueryFilterForm.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/entries.ts",
@@ -10648,10 +10646,12 @@
     "web/src/app/task-detail/subtaskOrder.ts"
   ],
   "Move {name} down": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Move {name} up": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Move {notes} to the Trash?": [
     "web/src/app/notes/NoteBulkActions.tsx"
@@ -11646,11 +11646,9 @@
   "No task is linked to this location.": [
     "web/src/app/locations/PlacesView.tsx"
   ],
-  "No task matches this duration filter.": [
-    "web/src/app/task-list/ListChrome.tsx"
-  ],
   "No task matches this filter.": [
-    "web/src/app/FilterView.tsx"
+    "web/src/app/FilterView.tsx",
+    "web/src/app/task-list/ListChrome.tsx"
   ],
   "No task matches this view": [
     "web/src/app/display/DisplayScreen.tsx"
@@ -14514,7 +14512,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Query": [
-    "web/src/app/calendar/QueryFilterDialog.tsx"
+    "web/src/app/calendar/QueryFilterForm.tsx"
   ],
   "Query is too long: {count} characters, at most {max}": [
     "web/src/lib/filter/parse.ts"
@@ -16759,8 +16757,7 @@
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Show only the tasks a query matches": [
-    "web/src/app/calendar/useCalendarChrome.tsx",
-    "web/src/app/task-list/ListChrome.tsx"
+    "web/src/app/calendar/useCalendarChrome.tsx"
   ],
   "Show or hide the project activity; Tab reaches the person and kind filters": [
     "web/src/lib/shortcuts.ts"
@@ -18182,7 +18179,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Tasks with any of the ticked labels.": [
-    "web/src/app/calendar/QueryFilterDialog.tsx"
+    "web/src/app/calendar/QueryFilterForm.tsx"
   ],
   "Tasks with no time": [
     "web/src/lib/settingsCopy.ts"
@@ -18697,7 +18694,7 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "The filter language of saved views, for example search: milk & p1 or @errand.": [
-    "web/src/app/calendar/QueryFilterDialog.tsx"
+    "web/src/app/calendar/QueryFilterForm.tsx"
   ],
   "The first": [
     "web/src/lib/rules/sentence.ts"

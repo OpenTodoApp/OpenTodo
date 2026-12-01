@@ -1850,7 +1850,6 @@
   "Files on tasks and comments, stored under the data directory and backed up.": "File di attività e commenti, salvati nella cartella dei dati e inclusi nei backup.",
   "Files to attach": "File da allegare",
   "Filter": "Filtro",
-  "Filter Upcoming": "Filtra In programma",
   "Filter activity by kind": "Filtra l’attività per tipo",
   "Filter activity by person": "Filtra l’attività per persona",
   "Filter by duration": "Filtra per durata",
@@ -3056,7 +3055,6 @@
   "No task carries it.": "Nessuna attività la ha.",
   "No task holds a value for it.": "Nessuna attività ha un valore per esso.",
   "No task is linked to this location.": "Nessuna attività è collegata a questo luogo.",
-  "No task matches this duration filter.": "Nessuna attività corrisponde a questo filtro di durata.",
   "No task matches this filter.": "Nessuna attività corrisponde a questo filtro.",
   "No task matches this view": "Nessuna attività corrisponde a questa vista",
   "No task matches this view.": "Nessuna attività corrisponde a questa vista.",
@@ -7847,7 +7845,6 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": "Lasciano la barra laterale con i loro sottoprogetti. Puoi estrarli dall’archivio da Impostazioni → Dati.",
   "Archived {projects}": "Archiviato: {projects}",
   "The filter language of saved views, for example search: milk & p1 or @errand.": "Il linguaggio dei filtri delle viste salvate, per esempio search: milk & p1 o @errand.",
-  "Filter {name}": "Filtra «{name}»",
   "Show deadlines as dates": "Mostra i termini come date",
   "The date on task rows instead of the days left": "La data nelle righe delle attività invece dei giorni rimanenti",
   "{name} assigned you a task": "{name} ti ha assegnato un’attività",
@@ -7969,5 +7966,6 @@
   "{n} open": "{n} aperte",
   "Add next step": "Aggiungi il passo successivo",
   "Add next step for {name}": "Aggiungi il passo successivo per {name}",
-  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Nessun progresso da # settimana} other {Nessun progresso da # settimane}}"
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Nessun progresso da # settimana} other {Nessun progresso da # settimane}}",
+  "Edit quick filters": "Modifica filtri rapidi"
 }
