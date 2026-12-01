@@ -53,7 +53,7 @@ describe('PageHeader lead line (page-rhythm D1)', () => {
     const r = await render(<PageHeader title="Home renovation" meta="2 · owner" actions={<button>Share</button>} help="project" />)
     const row = r.container.querySelector('[data-page-header-row]')!
     expect(r.container.querySelector('[data-page-title]')!.className).toContain('text-h3')
-    expect(row.className).toContain('min-h-[2.875rem]')
+    expect(row.className).toContain('min-h-page-row')
     expect(row.contains(r.container.querySelector('[data-page-lead]'))).toBe(true)
     expect(row.querySelector('[data-page-actions]')).not.toBeNull()
     await r.unmount()
@@ -128,5 +128,40 @@ describe('opening the panel moves nothing (list-stays-still D1)', () => {
       expect(src, path).toContain('min-[56.25rem]:w-(--panel-w)')
       expect(src, path).not.toMatch(/min-\[1440px\]:w-|lg:w-\[26rem\]/)
     }
+  })
+})
+
+describe('one page rhythm (page-rhythm-tokens D1–D3)', () => {
+  it('defines the rhythm as spacing tokens: a 16 px gutter, 24 px from 768 px, 8 px above a 40 px header row, 8 px under it', async () => {
+    const css = (await import('../../index.css?raw')).default
+    expect(css).toMatch(/--spacing-page-gutter:\s*1rem;/)
+    expect(css).toMatch(/@media \(min-width: 48rem\)\s*\{\s*:root\s*\{\s*--spacing-page-gutter:\s*1\.5rem;\s*\}\s*\}/)
+    expect(css).toMatch(/--spacing-page-top:\s*0\.5rem;/)
+    expect(css).toMatch(/--spacing-page-row:\s*2\.5rem;/)
+    expect(css).toMatch(/--spacing-page-gap:\s*0\.5rem;/)
+  })
+
+  it('PageBody and both heads apply the tokens: the gutter, the room above and under the header', async () => {
+    stubMedia(1280)
+    const tool = await render(<PageBody><PageHeader title="Inbox" /></PageBody>)
+    expect(tool.container.querySelector('[data-page-body]')!.className).toContain('px-page-gutter')
+    const head = tool.container.querySelector('[data-page-header]')!.className
+    expect(head).toContain('pt-page-top')
+    expect(head).toContain('mb-page-gap')
+    expect(head).toContain('-mx-page-gutter')
+    expect(head).not.toMatch(/md:px-8|page-head-top/)
+    await tool.unmount()
+    const day = await render(<PageBody><PageHeader kind="day" title="Today" /></PageBody>)
+    const dayHead = day.container.querySelector('[data-page-header]')!.className
+    expect(dayHead).toContain('pt-page-top')
+    expect(dayHead).toContain('pb-page-gap')
+    expect(day.container.querySelector('[data-page-top-row]')!.className).toContain('min-h-page-row')
+    await day.unmount()
+  })
+
+  it('no view sets its own page padding: the screens use the tokens', () => {
+    const sources = import.meta.glob(['../../app/**/*.tsx', '!../../app/**/*.test.tsx', '!../../app/**/*.stories.tsx', '!../../app/display/**', '!../../app/PublicListScreen.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+    const offenders = Object.entries(sources).filter(([, src]) => /px-4 (?:py-5 )?md:px-8|md:-mx-8|page-head-top|lg:px-16/.test(src)).map(([path]) => path)
+    expect(offenders).toEqual([])
   })
 })

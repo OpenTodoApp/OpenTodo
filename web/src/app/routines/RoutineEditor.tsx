@@ -508,7 +508,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   }
 
   return (
-    <div ref={root} className={`${PAGE_FRAME} px-4 md:px-8`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
+    <div ref={root} className={`${PAGE_FRAME} px-page-gutter`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
       <PageHeader title={desktop ? crumbs : name} titleRef={heading} titleTabIndex={-1} help="routines"
         back={desktop ? undefined : { label: t('Routines'), href: '/routines', onClick: onBack }}
         actions={desktop ? <>{status}{actions}</> : undefined} />

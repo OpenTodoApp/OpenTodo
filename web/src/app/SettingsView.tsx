@@ -163,18 +163,18 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const wide = shown.id === 'workspaces'
   return (
     <div ref={pageRef} className="outline-none" data-settings-section={shown.id} data-settings-page={sub?.id}>
-      <div className="px-4 md:px-8">
+      <div className="px-page-gutter">
         <PageHeader title={title} leading={crumb} titleRef={headingRef} titleTabIndex={-1} help={sub?.help ?? PAGE_HELP_SCREENS[shown.id]} sticky={false}
           back={twoColumn && sub ? undefined : back} />
       </div>
       <div className="lg:-mt-2 lg:grid lg:grid-cols-[14.25rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+          <aside className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact />
           </aside>
         )}
         {/* workspaces-settings-v2 D2: the Workspaces page's two panes need 56 rem; every other section keeps 45 (precision-settings D3). */}
-        <div className={`min-w-0 space-y-8 px-4 pt-4 pb-10 md:px-8 lg:px-16 lg:pt-10 ${wide ? 'lg:max-w-[64rem]' : 'lg:max-w-[53rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
+        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 ${wide ? 'lg:max-w-[59rem]' : 'lg:max-w-[48rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
           <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
             <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
               lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : shown.description(user)} />
