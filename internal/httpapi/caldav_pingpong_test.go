@@ -141,12 +141,18 @@ func TestCaldavClientsDoNotPingPong(t *testing.T) {
 		return reserialise(ics, slices.Reverse[[]string], fmt.Sprintf("20270101T0000%02dZ", n),
 			func(u string) string { return u + "-apple" }, "X-APPLE-SORT-ORDER:731", "X-APPLE-UNIVERSALID:abc")
 	}
-	// Planify: sorted properties, a property of its own, no alarm UIDs.
+	// Planify: sorted properties, a property of its own, alarm UIDs of its
+	// own on every save.
 	planifySave := func(ics string) string {
 		n++
 		return reserialise(ics, slices.Sort[[]string], fmt.Sprintf("20270102T0000%02dZ", n),
-			func(string) string { return "" }, "X-PLANIFY-PINNED:FALSE")
+			func(string) string { return fmt.Sprintf("planify-%d", n) }, "X-PLANIFY-PINNED:FALSE")
 	}
+	// A sound alarm, which no reminder can express: kept as client data with
+	// the UID the app gave it, which each app then renews or drops.
+	_, ics := apple.must("GET", path, "", 200)
+	ics = strings.Replace(ics, "END:VTODO", "BEGIN:VALARM\r\nUID:k1\r\nX-WR-ALARMUID:k1\r\nACTION:AUDIO\r\nTRIGGER:-PT5M\r\nREPEAT:2\r\nDURATION:PT1M\r\nEND:VALARM\r\nEND:VTODO", 1)
+	apple.must("PUT", path, ics, 204)
 	// Each app first adds its own properties: real client data, written once.
 	for _, c := range []struct {
 		dav  *davClient
@@ -179,8 +185,8 @@ func TestCaldavClientsDoNotPingPong(t *testing.T) {
 	if rs := e.reminders(id); len(rs) != 2 {
 		t.Fatalf("reminders: %v", rs)
 	}
-	_, ics := apple.must("GET", path, "", 200)
-	for _, want := range []string{"X-APPLE-SORT-ORDER:731", "X-APPLE-UNIVERSALID:abc", "X-PLANIFY-PINNED:FALSE", "TRIGGER;RELATED=END:-PT15M"} {
+	_, ics = apple.must("GET", path, "", 200)
+	for _, want := range []string{"X-APPLE-SORT-ORDER:731", "X-APPLE-UNIVERSALID:abc", "X-PLANIFY-PINNED:FALSE", "TRIGGER;RELATED=END:-PT15M", "ACTION:AUDIO"} {
 		if !strings.Contains(ics, want) {
 			t.Errorf("served VTODO lost %q:\n%s", want, ics)
 		}
@@ -216,5 +222,91 @@ func TestCaldavReserialisedChangesStillWrite(t *testing.T) {
 		"X-A:1", "X-B:3", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT30M", "END:VALARM"), 204)
 	if _, ics := c.must("GET", c.cal("inbox")+"t1.ics", "", 200); !strings.Contains(ics, "X-B:3") {
 		t.Fatalf("client data not stored:\n%s", ics)
+	}
+}
+
+// fireAt is a task's reminders by id with their firing times.
+func fireAt(e *env, taskID string) map[string]float64 {
+	e.t.Helper()
+	out := map[string]float64{}
+	for _, r := range e.reminders(taskID) {
+		out[r["id"].(string)], _ = r["fire_at"].(float64)
+	}
+	return out
+}
+
+// dropAlarmUIDs removes every VALARM's UID and X-WR-ALARMUID.
+func dropAlarmUIDs(ics string) string {
+	ls := icsLines(ics)
+	in := false
+	ls = slices.DeleteFunc(ls, func(l string) bool {
+		switch l {
+		case "BEGIN:VALARM":
+			in = true
+		case "END:VALARM":
+			in = false
+		}
+		return in && (strings.HasPrefix(l, "UID:") || strings.HasPrefix(l, "X-WR-ALARMUID:"))
+	})
+	return strings.Join(ls, "\r\n") + "\r\n"
+}
+
+// Two absolute reminders a second apart, sent back without UIDs in the other
+// order: each alarm keeps the reminder closest to its time.
+func TestCaldavAbsoluteAlarmsWithoutUIDsKeepTheirReminders(t *testing.T) {
+	e, c := davSetup(t)
+	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "A", "due": map[string]any{"date": "2027-03-02"}})
+	e.mustStatus(resp, 201, out)
+	id := out["id"].(string)
+	const a, b = int64(1803452459000), int64(1803452460000) // 07:00:59 and 07:01:00 UTC
+	for _, at := range []int64{a, b} {
+		resp, out = e.do("POST", "/api/v1/reminders", map[string]any{"task_id": id, "fire_at": at})
+		e.mustStatus(resp, 201, out)
+	}
+	before := fireAt(e, id)
+	_, ics := c.must("GET", c.cal("inbox")+id+".ics", "", 200)
+	// The second alarm first.
+	first := strings.Index(ics, "BEGIN:VALARM")
+	second := strings.LastIndex(ics, "BEGIN:VALARM")
+	end := strings.Index(ics[second:], "END:VALARM\r\n") + second + len("END:VALARM\r\n")
+	ics = ics[:first] + ics[second:end] + ics[first:second] + ics[end:]
+	ops := opCount(e)
+	c.must("PUT", c.cal("inbox")+id+".ics", dropAlarmUIDs(ics), 204)
+	if got := opCount(e) - ops; got != 0 {
+		t.Errorf("wrote %d ops", got)
+	}
+	if after := fireAt(e, id); fmt.Sprint(after) != fmt.Sprint(before) {
+		t.Fatalf("reminders %v, want %v", after, before)
+	}
+}
+
+// A client that sends one served UID on two equal alarms keeps both reminders.
+func TestCaldavDuplicateAlarmUIDTakesTheEqualReminder(t *testing.T) {
+	e, c := davSetup(t)
+	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "A", "due": map[string]any{"date": "2027-03-02", "time": "09:00"}})
+	e.mustStatus(resp, 201, out)
+	id := out["id"].(string)
+	var ids []string
+	for range 2 {
+		resp, out = e.do("POST", "/api/v1/reminders", map[string]any{"task_id": id, "kind": "relative", "offset_minutes": -15})
+		e.mustStatus(resp, 201, out)
+		ids = append(ids, out["id"].(string))
+	}
+	_, ics := c.must("GET", c.cal("inbox")+id+".ics", "", 200)
+	ics = strings.ReplaceAll(ics, ids[1], ids[0])
+	ops := opCount(e)
+	c.must("PUT", c.cal("inbox")+id+".ics", ics, 204)
+	if got := opCount(e) - ops; got != 0 {
+		t.Errorf("wrote %d ops", got)
+	}
+	rs := e.reminders(id)
+	got := []string{}
+	for _, r := range rs {
+		got = append(got, r["id"].(string))
+	}
+	slices.Sort(got)
+	slices.Sort(ids)
+	if !slices.Equal(got, ids) {
+		t.Fatalf("reminders %v, want %v", got, ids)
 	}
 }

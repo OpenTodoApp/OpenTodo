@@ -84,10 +84,11 @@ func (d *davRequest) alarmWrites(v *davView, in *caldav.Inbound, current opsync.
 			continue
 		}
 		mapped++
-		if _, served := byID[a.UID]; !served {
+		if _, served := byID[a.UID]; !served || matched[a.UID] {
 			// An alarm without a served UID (a client that drops or renews alarm
-			// UIDs) that equals a served reminder is that reminder: replacing it
-			// would write ops and a new UID for nothing (issue #1941).
+			// UIDs), or with one an earlier alarm of this write took, that equals
+			// a served reminder is that reminder: replacing it would write ops and
+			// a new UID for nothing (issue #1941).
 			a.UID = sameReminder(existing, matched, named, kind, offset, fire, a.UID)
 		}
 		if r, served := byID[a.UID]; served && !matched[a.UID] {
@@ -218,20 +219,35 @@ func (d *davRequest) newReminderID(v *davView, uid string) (string, error) {
 	return uid, nil
 }
 
-// sameReminder is the id of the oldest served reminder not yet matched or
-// named by another alarm with this kind and offset (an absolute one: within a
-// minute of fire), or uid when there is none.
+// sameReminder is the id of the served reminder not yet matched or named by
+// another alarm with this kind and offset, the oldest first; for an absolute
+// one, the reminder closest to fire within a minute, the oldest on a tie. uid
+// when there is none.
 func sameReminder(existing []opsync.Entity, matched, named map[string]bool, kind string, offset int, fire json.RawMessage, uid string) string {
+	best, bestDiff := uid, int64(alarmMinuteMs)
 	for _, r := range sortedReminders(existing) {
 		id := idOf(r["id"])
 		if matched[id] || named[id] || idOf(r["kind"]) != kind {
 			continue
 		}
-		if kind == "absolute" && closeInstant(r["fire_at"], fire) || kind != "absolute" && int(numberOf(r["offset_minutes"])) == offset {
-			return id
+		if kind != "absolute" {
+			if int(numberOf(r["offset_minutes"])) == offset {
+				return id
+			}
+			continue
+		}
+		if isNullish(r["fire_at"]) || isNullish(fire) {
+			continue
+		}
+		diff := int64(numberOf(r["fire_at"])) - int64(numberOf(fire))
+		if diff < 0 {
+			diff = -diff
+		}
+		if diff < bestDiff {
+			best, bestDiff = id, diff
 		}
 	}
-	return uid
+	return best
 }
 
 func closeInstant(a, b json.RawMessage) bool {

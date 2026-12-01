@@ -11,8 +11,8 @@ Each such write moved the ETag and the CTag, so the other app fetched the task a
 
 ## What Changes
 
-- A VALARM whose UID matches no served reminder, but whose kind and trigger equal a served reminder that no other alarm of the write claims, is that reminder: nothing is written.
-- `ical_extra` is compared as a set of properties and components: the same client data in another order writes nothing, and the stored order stays.
+- A VALARM whose UID matches no served reminder (or one an earlier alarm of the write took), but whose kind and trigger equal a served reminder that no other alarm of the write claims, is that reminder: nothing is written. An absolute alarm takes the closest reminder within a minute.
+- `ical_extra` is compared as a set of properties and components, ignoring the UIDs of alarms kept there: the same client data in another order, or a kept alarm under a new UID, writes nothing, and the stored text stays.
 - A real change still writes as before: a changed trigger without a UID replaces the reminder, changed client data is stored, and every mapped field is still compared field by field.
 
 Out of scope: what makes a calendar app write back a task it did not change; DTSTAMP, LAST-MODIFIED and SEQUENCE, which were already ignored.
