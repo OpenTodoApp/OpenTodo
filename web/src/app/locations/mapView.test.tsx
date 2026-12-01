@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, setMeta, useDatabase } from '../../lib/db'
 import { createPlace } from '../../lib/locations'
 import { resetDeviceId } from '../../lib/ops'
-import { applyFilter, throughFilter } from './mapColour'
+import { filterAffine, throughFilter } from './mapColour'
 import { click, mockFetch, render, waitFor } from '../../ui/test-utils'
 
 const fake = vi.hoisted(() => {
@@ -128,8 +128,11 @@ describe('circle colour in dark mode', () => {
     const accent = '#047857'
     const drawn = throughFilter(accent, filter)
     expect(drawn).not.toBe(accent)
-    const back = applyFilter(drawn, filter)
-    const d = [1, 3, 5].map((i) => Math.abs(parseInt(back.slice(i, i + 2), 16) - parseInt(accent.slice(i, i + 2), 16)))
+    // Through the filter, as the browser draws it, the circle's colour is the accent again.
+    const f = filterAffine(filter)!
+    const c = [1, 3, 5].map((i) => parseInt(drawn.slice(i, i + 2), 16) / 255)
+    const back = f.m.map((row, k) => Math.round((row[0] * c[0] + row[1] * c[1] + row[2] * c[2] + f.b[k]) * 255))
+    const d = [1, 3, 5].map((i, k) => Math.abs(back[k] - parseInt(accent.slice(i, i + 2), 16)))
     expect(Math.max(...d)).toBeLessThanOrEqual(3)
     expect(throughFilter(accent, 'none')).toBe(accent)
   })

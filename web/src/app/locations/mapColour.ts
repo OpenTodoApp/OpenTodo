@@ -87,12 +87,3 @@ export function throughFilter(target: string, filter: string): string {
   const t: Vec = [1, 3, 5].map((i) => parseInt(target.slice(i, i + 2), 16) / 255) as Vec
   return hex(apply(inv, [t[0] - f.b[0], t[1] - f.b[1], t[2] - f.b[2]]))
 }
-
-/** Applies `filter` to a colour, as the browser does (for tests and checks). */
-export function applyFilter(colour: string, filter: string): string {
-  const f = filterAffine(filter)
-  if (!f) return colour
-  const c: Vec = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255) as Vec
-  const r = apply(f.m, c)
-  return hex([r[0] + f.b[0], r[1] + f.b[1], r[2] + f.b[2]])
-}
