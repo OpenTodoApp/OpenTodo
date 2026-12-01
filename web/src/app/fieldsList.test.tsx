@@ -55,6 +55,9 @@ describe('field badges', () => {
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => badgesOf(r.container, id).length === 3)
     expect(badgesOf(r.container, id)).toEqual(['Cost 120', 'Status Ordered', 'Paid'])
+    // The name keeps the badge's muted tone, the value stands out in the default one; a checked box is its name alone.
+    const values = [...r.container.querySelectorAll(`[data-task-id="${id}"] [data-field-badge] .text-default`)].map((e) => e.textContent)
+    expect(values).toEqual(['120', 'Ordered'])
     expect(r.container.querySelector('[data-board]')).not.toBeNull()
     await r.unmount()
   })
