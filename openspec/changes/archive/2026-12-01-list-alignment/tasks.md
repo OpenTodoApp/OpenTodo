@@ -17,6 +17,6 @@
 
 ## 4. Checks, docs, release
 
-- [ ] 4.1 Visual baselines regenerated (UI baselines workflow). Verified: CI "UI check".
+- [x] 4.1 Visual baselines regenerated (UI baselines workflow). Verified: CI "UI check".
 - [x] 4.2 `npm run typecheck`, `npm run lint`, `make i18n-check`, `make openspec-validate`, `make docs-check`, `make repo-check`.
 - [x] 4.3 Changelog fragment `changelog.d/Changed/list-alignment.md`.
