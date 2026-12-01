@@ -10,6 +10,7 @@ import { listState } from './listActions'
 import { navigate, parseRoute } from './router'
 import { selectTask } from './signals'
 import { resettable } from '../lib/moduleState'
+import { taskOpening } from './taskOpenHooks'
 
 export interface TaskTrail {
   /** The address the task was opened from (path, query and hash). */
@@ -76,6 +77,7 @@ interface PageEntry { taskTrail?: number; taskStep?: number }
  * list to return to when the task is opened from somewhere that is not one.
  */
 export function openTaskPage(id: string, origin?: { from: string; label?: string }, step = false): void {
+  taskOpening()
   const here = currentAddress()
   if (TASK_PATH.test(here)) {
     if (origin) trail = { from: origin.from, label: origin.label ?? '', ids: [], scroll: 0, list: true, depth: 0 }

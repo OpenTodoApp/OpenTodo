@@ -13,14 +13,14 @@ order: 25
 
 ## Statistics
 
-Open **Statistics** under More, or press <kbd>g</kbd> <kbd>Shift+S</kbd>. Choose today, this week, this month, this quarter, this year or last week with the arrow keys (on narrow screens, tap it). Weeks start on your [first day of the week](dates-and-times.md), and days begin at your [day start](dates-and-times.md#when-a-day-ends): with 04:00, a task completed at 01:30 counts for the day before. A period to date is compared with the same days of the previous one: on 10 October, this month is 1–10 October against 1–10 September; today against yesterday.
+Open **Statistics** under More, or press <kbd>g</kbd> <kbd>Shift+S</kbd>. Choose today, this week, month, quarter or year, or last week with the arrow keys (on narrow screens, tap the period). Weeks start on your [first day of the week](dates-and-times.md), and days begin at your [day start](dates-and-times.md#when-a-day-ends): with 04:00, a task completed at 01:30 counts for the day before. A period to date is compared with the same days of the previous one: on 10 October, this month is 1–10 October against 1–10 September.
 
 The four tiles:
 
 - **Done**: tasks and subtasks completed. Each day of a recurring task counts once; a skipped habit day never counts.
 - **On time**: of the completions whose task had a due date, the share done on or before that day.
 - **Streak**: days in a row with a completion, up to today (or yesterday while today has none yet), and your best run in the last 53 weeks.
-- **Tracked**: your own [time entries](time-tracking.md) that started in the period, against the estimates of the tasks they were tracked on, and how many of those tasks have no estimate. Below them: the period's [entries](time-tracking.md#entries-in-statistics).
+- **Tracked**: your own [time entries](time-tracking.md#entries-in-statistics) that started in the period, against the estimates of the tasks they were tracked on, and how many of those tasks have no estimate.
 
 Each panel answers one question:
 
@@ -41,6 +41,6 @@ Statistics are computed on this device: nothing is sent or stored, they work off
 
 ## Weekly digest by email
 
-In **Settings → Notifications → Weekly digest**, turn on an email for your review day: last week's numbers, what is still open, what is due in the next seven days, projects without a next action, when you last reviewed, and a link to the review. What counts as without a next action is in [Places](method/places.md#projects-without-a-next-action). Pick the day and hour; your time zone and language, from the browser, are shown on the card.
+In **Settings → Notifications → Weekly digest**, turn on an email for your review day: last week's numbers, what is still open, what is due in the next seven days, projects without a next action, when you last reviewed, and a link to the review. What counts as without a next action is in [Places](method/places.md#projects-without-a-next-action). Pick the day and hour; your time zone and language come from the browser and are shown on the card.
 
-The digest uses the same definitions as Statistics, your day start included. It needs [outgoing email](self-hosting/outgoing-email.md) set up by the server owner, contains task names, and turning on end-to-end encryption switches it off. A failed send is retried for six hours.
+The digest uses the same definitions as Statistics, your day start included. It needs [outgoing email](self-hosting/outgoing-email.md) set up by the server owner, contains task names, and is not available with end-to-end encryption: turning encryption on switches it off. A failed send is retried for six hours.

@@ -5,6 +5,7 @@
 import { readEnum, writeString } from '../../lib/deviceStorage'
 import { openTaskPanel } from '../panel'
 import { resettable } from '../../lib/moduleState'
+import { onTaskOpening } from '../taskOpenHooks'
 
 export const TASK_TAB_KEY = 'ot.taskTab'
 export type TaskTab = 'comments' | 'activity' | 'history' | 'time'
@@ -18,13 +19,17 @@ export function writeTaskTab(tab: TaskTab): void {
   writeString(TASK_TAB_KEY, tab) // device-local convenience only
 }
 
-const listeners = new Set<(tab: TaskTab) => void>()
+const listeners = new Set<(id: string, tab: TaskTab) => void>()
 /** The tab one task opens on, once, without touching the remembered one. */
 let once: { id: string; tab: TaskTab } | null = null
-resettable('taskTabOnce', () => { once = null; listeners.clear() })
+/** True while `openTaskOnTab` itself opens the task, so its own open does not expire `once`. */
+let arming = false
+resettable('taskTabOnce', () => { once = null; arming = false })
+// Any other open of a task expires a request no tab area took (a page that never mounted).
+onTaskOpening(() => { if (!arming) once = null })
 
-/** A mounted tab area follows a tab asked for while it shows (a docked task that stays open). */
-export function onTaskTabRequest(fn: (tab: TaskTab) => void): () => void {
+/** A mounted tab area hears a one-off request; it acts only when `id` is the task it shows or is about to show. */
+export function onTaskTabRequest(fn: (id: string, tab: TaskTab) => void): () => void {
   listeners.add(fn)
   return () => { listeners.delete(fn) }
 }
@@ -34,9 +39,12 @@ export function initialTaskTab(taskId: string): TaskTab {
   return once?.id === taskId ? once.tab : readTaskTab()
 }
 
-/** The area for `taskId` has opened: a one-off request for it is used up. */
-export function tookTaskTab(taskId: string): void {
-  if (once?.id === taskId) once = null
+/** The area showing `taskId` takes a one-off request for it: the tab, or null; used up either way. */
+export function takeTaskTab(taskId: string): TaskTab | null {
+  if (once?.id !== taskId) return null
+  const { tab } = once
+  once = null
+  return tab
 }
 
 /**
@@ -45,7 +53,8 @@ export function tookTaskTab(taskId: string): void {
  */
 export function openTaskOnTab(id: string, tab: TaskTab): void {
   once = { id, tab }
-  // An area already showing takes it at once (it does not mount again), and uses it up.
-  if (listeners.size > 0) { once = null; for (const fn of listeners) fn(tab) }
-  openTaskPanel(id)
+  // An area already showing that task takes it at once (it does not mount again).
+  for (const fn of listeners) fn(id, tab)
+  arming = true
+  try { openTaskPanel(id) } finally { arming = false }
 }

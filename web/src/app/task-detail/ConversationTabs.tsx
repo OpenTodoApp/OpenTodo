@@ -17,7 +17,7 @@ import { spokenMinutes } from '../../lib/time'
 import { useTaskEntries } from '../../lib/timeEntries'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
-import { initialTaskTab, onTaskTabRequest, tookTaskTab, writeTaskTab, type TaskTab } from './taskTab'
+import { initialTaskTab, onTaskTabRequest, takeTaskTab, writeTaskTab, type TaskTab } from './taskTab'
 
 const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
@@ -99,8 +99,19 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
 
   useEffect(() => { setFocusComment(null); setMinHeight(undefined) }, [task.id])
   // A task opened for one tab while this area shows (statistics-time-entries D4).
-  useEffect(() => { tookTaskTab(task.id) }, [task.id])
-  useEffect(() => onTaskTabRequest(setTabState), [])
+  // A one-off tab for this task (statistics-time-entries D4): taken when the area opens on it or
+  // moves to it, and when it is asked for while the area already shows it. Other tasks' requests pass by.
+  const shownId = useRef(task.id)
+  useEffect(() => {
+    shownId.current = task.id
+    const asked = takeTaskTab(task.id)
+    if (asked) setTabState(asked)
+  }, [task.id])
+  useEffect(() => onTaskTabRequest((id) => {
+    if (id !== shownId.current) return
+    const asked = takeTaskTab(id)
+    if (asked) setTabState(asked)
+  }), [])
   // No Time tab while the current workspace has Time tracking off (workspace-feature-switches D4).
   const tracking = useFeature('time-tracking')
   useEffect(() => { if (!tracking && tab === 'time') setTabState('comments') }, [tracking, tab, setTabState])

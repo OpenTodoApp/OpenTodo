@@ -46,7 +46,7 @@ Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open ta
 
 ## Entries in Statistics
 
-[Statistics](statistics.md) lists the period's entries under its tiles, newest first: the task, start and end, duration and note, and the day when the period is longer than today. They are your own entries, the ones the Tracked tile counts. A running entry counts up. Select one to open its task on the Time tab and correct it; Back returns to the same period. The ten newest show first, and **Show more** adds more. Select the tracked total in Today's header to open Statistics on today.
+[Statistics](statistics.md) lists the period's entries under its tiles, newest first, and offers **Today**, compared with yesterday: the task, start and end, duration and note, and the day when the period is longer than today. They are your own entries, the ones the Tracked tile counts. A running entry counts up. Select one to open its task on the Time tab and correct it; Back returns to the same period. The ten newest show first, and **Show more** adds more. Select the tracked total in Today's header to open Statistics on today.
 
 **Export time entries** there downloads the same period as a CSV, which also holds other members' entries in a shared project.
 

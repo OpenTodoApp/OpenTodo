@@ -12,6 +12,7 @@ import { click, key, render, waitFor } from '../../ui/test-utils'
 import { ConversationTabs } from './ConversationTabs'
 import { setRichComposer } from './Composer'
 import { openTaskOnTab, readTaskTab, TASK_TAB_KEY } from './taskTab'
+import { openTaskPanel } from '../panel'
 import { act } from 'react'
 
 // The plain composer field (the rich editor has its own tests in richComposer.test.tsx).
@@ -82,6 +83,23 @@ describe('ConversationTabs', () => {
       await next.unmount()
     }
     expect(localStorage.getItem(TASK_TAB_KEY)).toBe('activity')
+  })
+
+  it('a one-off tab is taken only by the area of its task, and expires on any other open (statistics-time-entries D4)', async () => {
+    localStorage.setItem(TASK_TAB_KEY, 'activity')
+    const both = await render(<><div data-area="a"><ConversationTabs task={a} userId="me" readOnly={false} /></div><div data-area="b"><ConversationTabs task={b} userId="me" readOnly={false} /></div></>)
+    const area = (k: string) => both.container.querySelector<HTMLElement>(`[data-area="${k}"]`)!
+    await waitFor(() => selected(area('a')) === 'Activity' && selected(area('b')) === 'Activity', 'both areas')
+    await act(async () => { openTaskOnTab(b.id, 'time') })
+    await waitFor(() => !!selected(area('b'))?.startsWith('Time'), 'b on Time')
+    expect(selected(area('a'))).toBe('Activity')
+    await both.unmount()
+    // Asked for a task whose area never mounted, then another open: the request is gone.
+    await act(async () => { openTaskOnTab(a.id, 'time') })
+    await act(async () => { openTaskPanel(b.id) })
+    const later = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
+    await waitFor(() => selected(later.container) === 'Activity', 'the remembered tab, not Time')
+    await later.unmount()
   })
 
   it('falls back to Comments when storage is unreadable or holds junk', () => {
