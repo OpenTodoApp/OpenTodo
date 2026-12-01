@@ -6,10 +6,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
 import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
-import { currentDayStart, formatDate, monthName, weekdayName } from '../../lib/dates'
+import { currentDayStart, formatDate, formatTime, hhmmOf, monthName, weekdayName } from '../../lib/dates'
 import { useMe } from '../../lib/sharing'
 import { comparisonOf, PERIOD_KINDS, PERIOD_LABELS, periodFor, sharedIds, type DashboardPeriod, type Period } from '../../lib/stats'
-import { buildModel, dashboardOf, type Dashboard, type HourGrid, type ListedEntry } from '../../lib/dashboard'
+import { buildModel, completedAt, completedIn, createdIn, dashboardOf, inShare, labelsUsed, lateIn, timeOf, trackedTasksIn, type Breakdown, type Dashboard, type DashboardModel, type ListedEntry, type Range, type StatRecord } from '../../lib/dashboard'
 import { slippingFrom, useSlipRows } from '../../lib/statsSlipping'
 import type { Label, Membership, Project, Task, TimeEntry } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -20,7 +20,8 @@ import { openTaskOnTab } from '../task-detail/taskTab'
 import { entryParts } from '../task-detail/EntryLine'
 import { useToday } from '../useViews'
 import { navigate, useRoute } from '../router'
-import { ChartFigure, DotGrid, EmptyPanel, HBars, Heatmap, LineChart, StatTile, type Direction, type HeatDay, type LinePoint } from './charts'
+import { ChartFigure, DayRow, DotGrid, EmptyPanel, HBars, Heatmap, LineChart, Meter, PANEL_CARD, SparkBars, StatTile, type Cell, type Direction, type HeatDay, type LinePoint } from './charts'
+import { Details, type DetailData, type DetailItem } from './StatsDetail'
 import { formatMinutes } from '../../lib/duration'
 import { useLiveEntries, useMinuteNow } from '../../lib/timeEntries'
 import { useTimeExport } from './timeExport'
@@ -101,6 +102,53 @@ interface Slip {
   moves: number
 }
 
+/** The previous period's name, for the tick on a bar and its column (statistics-inspect D5). */
+function previousName(kind: DashboardPeriod): string {
+  switch (kind) {
+    case 'today': return t('Yesterday')
+    case 'this-month': return t('Last month')
+    case 'this-quarter': return t('Last quarter')
+    case 'this-year': return t('Last year')
+    case 'last-week': return t('The week before')
+    default: return t('Last week')
+  }
+}
+
+const BREAKDOWN_KEY = 'ot.stats.breakdown'
+const BREAKDOWNS = ['project', 'label'] as const
+
+/** How the details word a task: its project, and when it was completed or how long it took (statistics-inspect D4). */
+interface Words {
+  project: (task: Task) => string
+  /** "Tue 13 Oct · 14:20", or "14:20" within one day. */
+  when: (rec: StatRecord<Task>, oneDay: boolean) => string
+}
+
+function useWords(names: ReadonlyMap<string, string>): Words {
+  const dt = useDateTimeFormat().resolved
+  return useMemo(() => ({
+    project: (task: Task) => (task.project_id ? names.get(task.project_id) ?? t('Project') : t('Inbox')),
+    when: (rec: StatRecord<Task>, oneDay: boolean) => {
+      const clock = rec.task.completed_at === null ? '' : formatTime(hhmmOf(new Date(rec.task.completed_at)), dt)
+      return oneDay ? clock : `${formatDate(rec.day, 'compact', dt)} · ${clock}`
+    },
+  }), [names, dt])
+}
+
+const doneItems = (records: readonly StatRecord<Task>[], w: Words, oneDay: boolean): DetailItem[] =>
+  records.map((x) => ({ key: `d${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: `${w.project(x.task)} · ${w.when(x, oneDay)}` }))
+const createdItems = (records: readonly StatRecord<Task>[], w: Words, oneDay: boolean): DetailItem[] =>
+  records.map((x) => ({ key: `c${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: oneDay ? w.project(x.task) : `${w.project(x.task)} · ${formatDate(x.day, 'compact')}` }))
+const trackedItems = (rows: readonly { task: Task; minutes: number }[], w: Words): DetailItem[] =>
+  rows.map((x) => ({ key: `t${x.task.id}`, taskId: x.task.id, title: x.task.title, meta: `${w.project(x.task)} · ${formatMinutes(x.minutes)}` }))
+
+interface PanelProps {
+  dash: Dashboard
+  model: DashboardModel<Task>
+  range: Period
+  words: Words
+}
+
 /** The screen's content for given rows; the view below feeds it live rows. */
 export function StatsContent({ tasks, projects, labels = [], memberships, me, today, weekStart, dayStart = 0, period, entries, now, slipping = [], returnTo = null }: {
   tasks: readonly Task[]
@@ -124,22 +172,30 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   const model = useMemo(() => buildModel({ tasks, projects, labels, shared: sharedIds(memberships), me, today, weekStart, dayStart, entries, now }),
     [tasks, projects, labels, memberships, me, today, weekStart, dayStart, entries, now])
   const range = useMemo(() => periodFor(period, today, weekStart), [period, today, weekStart])
-  const dash = useMemo(() => dashboardOf(model, range, comparisonOf(range, weekStart)), [model, range, weekStart])
+  const previous = useMemo(() => comparisonOf(range, weekStart), [range, weekStart])
+  const dash = useMemo(() => dashboardOf(model, range, previous), [model, range, previous])
   const names = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects])
+  const words = useWords(names)
   const vs = versus(period)
+  const panel: PanelProps = { dash, model, range, words }
   return (
-    <div className="space-y-4" data-stats-content>
-      <Tiles dash={dash} vs={vs} />
+    // One well of the column surface holds the cards (statistics-inspect D2); its width, not the window's, sets the columns (D1).
+    <div className="@container/stats ui-column space-y-3 p-2 sm:p-3" data-stats-content>
+      {/* Keyed by the period: a new period starts with no selection and the list's first rows. */}
+      <Tiles key={`tiles-${period}`} {...panel} vs={vs} />
       <TimeEntries key={period} entries={dash.entries} tasks={model.tasks} oneDay={period === 'today'} now={now ?? Date.now()} returnTo={returnTo} />
-      <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-2" data-testid="stats-panels">
-        <KeepingUp dash={dash} range={range} />
-        <WhereTimeGoes dash={dash} />
-        <YearOfDone dash={dash} weekStart={weekStart} streak={dash.tiles.streak.current} />
-        <WhenDone grid={dash.hours} />
-        <EstimatesPanel dash={dash} />
-        <KeepsSlipping slipping={slipping} projectOf={(task) => (task.project_id ? names.get(task.project_id) ?? t('Project') : t('Inbox'))} />
+      <div key={`panels-${period}`} className="grid grid-cols-1 gap-3 @min-[40rem]/stats:grid-cols-2 @min-[80rem]/stats:grid-cols-3" data-testid="stats-panels">
+        <KeepingUp {...panel} />
+        <WhereTimeGoes {...panel} previous={previous} previousName={previousName(period)} />
+        <WhenDone {...panel} />
+        {/* In three columns these two share the third, stacked; below that they are cells of their own (D1). */}
+        <div className="contents @min-[80rem]/stats:flex @min-[80rem]/stats:flex-col @min-[80rem]/stats:gap-3" data-stats-stack>
+          <EstimatesPanel dash={dash} />
+          <KeepsSlipping slipping={slipping} projectOf={words.project} />
+        </div>
+        <YearOfDone {...panel} weekStart={weekStart} streak={dash.tiles.streak.current} />
       </div>
-      <p className="flex flex-wrap items-center gap-2 text-meta text-muted" data-testid="stats-local">
+      <p className="flex flex-wrap items-center gap-2 px-2 text-meta text-muted" data-testid="stats-local">
         {range.start === range.end
           ? t('{date}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long') })
           : t('{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long'), date2: formatDate(range.end, 'long') })}
@@ -194,15 +250,16 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
   const title = t('Time entries')
   const rest = entries.length - shown
   return (
-    <section className="ui-section-flat ui-panel-flat min-w-0" aria-labelledby="stats-entries-h" data-panel="entries">
-      <h2 id="stats-entries-h" className="mb-2 text-body font-semibold text-default">{title}</h2>
-      <ul ref={list} className="divide-y divide-(--ot-border)" aria-label={title}>
+    <section className={`${PANEL_CARD} col-span-full`} aria-labelledby="stats-entries-h" data-panel="entries">
+      <h2 id="stats-entries-h" className="mb-2 text-body font-semibold text-strong">{title}</h2>
+      {/* From 64 rem of content the rows flow in two columns, row by row (statistics-inspect D1). */}
+      <ul ref={list} className="grid grid-cols-1 gap-x-6 @min-[64rem]/stats:grid-cols-2" aria-label={title}>
         {entries.slice(0, shown).map(({ entry }) => {
           const task = tasks.get(entry.task_id)
           const line = entryParts(entry, now, dt.resolved)
           const taskTitle = task?.title || t('Untitled')
           return (
-            <li key={entry.id}>
+            <li key={entry.id} className="min-w-0 border-t border-(--ot-border)">
               <a href={`/task/${encodeURIComponent(entry.task_id)}`} data-task-id={entry.task_id} data-entry-id={entry.id} data-running={line.running || undefined}
                 className="touch-target block rounded-control px-1 py-2 text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
                 onClick={(e) => {
@@ -229,7 +286,7 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
         })}
       </ul>
       {rest > 0 && (
-        <Button variant="ghost" size="sm" className="mt-2" onClick={() => { firstNew.current = shown; setShown((n) => n + ENTRIES_STEP) }} data-entries-more>
+        <Button variant="ghost" size="sm" className="mt-2 self-start" onClick={() => { firstNew.current = shown; setShown((n) => n + ENTRIES_STEP) }} data-entries-more>
           {t('{n, plural, one {Show # more} other {Show # more}}', { n: Math.min(rest, ENTRIES_STEP) })}
         </Button>
       )}
@@ -237,31 +294,78 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
   )
 }
 
-function Tiles({ dash, vs }: { dash: Dashboard; vs: string }) {
+type TileKey = 'done' | 'on-time' | 'tracked'
+
+function Tiles({ dash, model, range, words, vs }: PanelProps & { vs: string }) {
   const { done, onTime, streak, tracked } = dash.tiles
+  const [open, setOpen] = useState<TileKey | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const oneDay = range.start === range.end
+  const toggle = (k: TileKey) => setOpen((o) => (o === k ? null : k))
   const trackedNote = [
     tracked.estimate > 0 ? t('against {time} estimated', { time: formatMinutes(tracked.estimate) }) : '',
     tracked.noEstimate > 0 ? t('{n, plural, one {# tracked task has no estimate} other {# tracked tasks have no estimate}}', { n: tracked.noEstimate }) : '',
   ].filter(Boolean).join(' · ')
+  // The shapes (statistics-inspect D3): the period's buckets, left out for one day; the last 14 days of the streak.
+  const buckets = dash.keepingUp.length > 1 ? dash.keepingUp : null
+  const days = dash.heatmap.weeks.flat().filter((d): d is HeatDay => d !== null).slice(-14).map((d) => d.count > 0)
+  const detailId = 'stats-tile-details'
+  const detail: DetailData | null = (() => {
+    if (open === 'done') {
+      const recs = completedIn(model, range)
+      return { id: detailId, title: `${t('Done')} · ${recs.length}`, groups: [{ items: doneItems(recs, words, oneDay) }], onClose: () => setOpen(null) }
+    }
+    if (open === 'on-time') {
+      const late = lateIn(model, range)
+      return {
+        id: detailId, title: t('{n, plural, one {# completed after its due date} other {# completed after their due date}}', { n: late.length }),
+        groups: [{ items: late.map(({ record, days: n }) => ({ key: `l${record.task.id}`, taskId: record.task.id, title: record.task.title, meta: `${words.project(record.task)} · ${t('{n, plural, one {# day late} other {# days late}}', { n })}` })) }],
+        onClose: () => setOpen(null),
+      }
+    }
+    if (open === 'tracked') {
+      return { id: detailId, title: `${t('Tracked')} · ${formatMinutes(tracked.minutes)}`, groups: [{ items: trackedItems(trackedTasksIn(model, range), words) }], onClose: () => setOpen(null) }
+    }
+    return null
+  })()
   return (
-    <dl className="grid grid-cols-1 gap-3 min-[21.25rem]:grid-cols-2 lg:grid-cols-4" data-testid="stats-tiles">
-      <StatTile testId="done" label={t('Done')} value={String(done.value)} change={change(done.value, done.previous, vs)} note={t('including each day of a recurring task')} />
-      {onTime.value === null
-        ? <StatTile testId="on-time" label={t('On time')} value="–" note={t('No due dates in this period')} />
-        : <StatTile testId="on-time" label={t('On time')} value={`${onTime.value} %`}
-          change={onTime.previous === null ? undefined : change(onTime.value, onTime.previous, vs, 'points')}
-          note={t('{n, plural, one {of # task with a due date} other {of # tasks with a due date}}', { n: onTime.dated })} />}
-      <StatTile testId="streak" label={t('Streak')} value={t('{n, plural, one {# day} other {# days}}', { n: streak.current })}
-        note={t('Best: {n, plural, one {# day} other {# days}} in the last 53 weeks', { n: streak.best })} />
-      <StatTile testId="tracked" label={t('Tracked')} value={formatMinutes(tracked.minutes)}
-        change={tracked.minutes === 0 && tracked.previous === 0 ? undefined : change(tracked.minutes, tracked.previous, vs, 'percent', formatMinutes)}
-        note={trackedNote || (tracked.minutes === 0 ? t('your own time entries') : undefined)} />
-    </dl>
+    <div ref={box} data-stats-tiles-block>
+      <dl className="grid grid-cols-1 gap-3 @min-[21.25rem]/stats:grid-cols-2 @min-[40rem]/stats:grid-cols-4" data-testid="stats-tiles">
+        <StatTile roomy testId="done" label={t('Done')} value={String(done.value)} change={change(done.value, done.previous, vs)} note={t('including each day of a recurring task')}
+          shape={buckets && <SparkBars values={buckets.map((b) => b.done)} />}
+          open={open === 'done'} onToggle={done.value > 0 ? () => toggle('done') : undefined} controls={detailId} />
+        {onTime.value === null
+          ? <StatTile roomy testId="on-time" label={t('On time')} value="–" note={t('No due dates in this period')} />
+          : <StatTile roomy testId="on-time" label={t('On time')} value={`${onTime.value} %`}
+            change={onTime.previous === null ? undefined : change(onTime.value, onTime.previous, vs, 'points')}
+            note={t('{n, plural, one {of # task with a due date} other {of # tasks with a due date}}', { n: onTime.dated })}
+            shape={<Meter percent={onTime.value} />}
+            open={open === 'on-time'} onToggle={onTime.value < 100 ? () => toggle('on-time') : undefined} controls={detailId} />}
+        <StatTile roomy testId="streak" label={t('Streak')} value={t('{n, plural, one {# day} other {# days}}', { n: streak.current })}
+          note={t('Best: {n, plural, one {# day} other {# days}} in the last 53 weeks', { n: streak.best })}
+          shape={<DayRow days={days} />} />
+        <StatTile roomy testId="tracked" label={t('Tracked')} value={formatMinutes(tracked.minutes)}
+          change={tracked.minutes === 0 && tracked.previous === 0 ? undefined : change(tracked.minutes, tracked.previous, vs, 'percent', formatMinutes)}
+          note={trackedNote || (tracked.minutes === 0 ? t('your own time entries') : undefined)}
+          shape={buckets && tracked.minutes > 0 && <SparkBars values={buckets.map((b) => b.minutes)} />}
+          open={open === 'tracked'} onToggle={tracked.minutes > 0 ? () => toggle('tracked') : undefined} controls={detailId} />
+      </dl>
+      <div className={detail ? 'surface-card mt-3 p-2' : ''}>
+        <Details data={detail} className="" returnFocus={() => box.current?.querySelector<HTMLElement>(`[data-tile-toggle="${open}"]`) ?? null} />
+      </div>
+    </div>
   )
 }
 
-function KeepingUp({ dash, range }: { dash: Dashboard; range: Period }) {
+/** A selection in a panel: which mark, and the details it shows. */
+function useSelection() {
+  const [cell, setCell] = useState<Cell | null>(null)
+  return { selected: cell, onSelect: setCell, clear: () => setCell(null) }
+}
+
+function KeepingUp({ dash, model, range, words }: PanelProps) {
   const title = t('Am I keeping up?')
+  const pick = useSelection()
   const short = range.kind === 'this-week' || range.kind === 'last-week'
   const points: LinePoint[] = dash.keepingUp.map((b) => ({
     a: b.done, b: b.created,
@@ -270,47 +374,81 @@ function KeepingUp({ dash, range }: { dash: Dashboard; range: Period }) {
   }))
   const done = points.reduce((n, p) => n + p.a, 0)
   const created = points.reduce((n, p) => n + p.b, 0)
+  const span = '@min-[80rem]/stats:col-span-2'
   if (done === 0 && created === 0) {
-    return <EmptyPanel title={title} testId="keeping-up">{t('Nothing completed or created in this period yet.')}</EmptyPanel>
+    return <EmptyPanel title={title} testId="keeping-up" className={span}>{t('Nothing completed or created in this period yet.')}</EmptyPanel>
   }
   // One day is one point per line: its two counts read as a sentence (statistics-time-entries D6).
   if (range.kind === 'today') {
     return (
-      <section className="ui-section-flat ui-panel-flat min-w-0" aria-label={title} data-panel="keeping-up" data-one-day>
-        <h2 className="inline text-body font-semibold text-default">{title}</h2>
-        <span className="text-meta text-muted"> · {t('{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.', { done, created })}</span>
+      <section className={`${PANEL_CARD} ${span}`} aria-label={title} data-panel="keeping-up" data-one-day>
+        <h2 className="text-body font-semibold text-strong">{title}</h2>
+        <p className="mt-1 text-meta text-muted">{t('{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.', { done, created })}</p>
       </section>
     )
   }
   const best = points.reduce((a, p) => (p.a > a.a ? p : a), points[0])
   const summary = t('{done} completed and {created} created in this period; most completed: {name}, {n}.', { done, created, name: best.name, n: best.a })
+  const bucket = pick.selected ? dash.keepingUp[pick.selected.c] : undefined
+  const detail: DetailData | null = bucket ? (() => {
+    const r = { start: bucket.start, end: bucket.end }
+    const oneDay = r.start === r.end
+    const point = points[pick.selected!.c]
+    return {
+      title: `${point.name} · ${t('{a} completed, {b} created', { a: bucket.done, b: bucket.created })}`,
+      groups: [{ name: t('Completed'), items: doneItems(completedIn(model, r), words, oneDay) }, { name: t('Created'), items: createdItems(createdIn(model, r), words, oneDay) }],
+      onClose: pick.clear,
+    }
+  })() : null
   return (
-    <ChartFigure title={title} summary={summary} testId="keeping-up"
+    <ChartFigure title={title} summary={summary} testId="keeping-up" className={span} detail={detail}
       table={{ head: [t('Period'), t('Completed'), t('Created')], rows: points.map((p) => [p.name, String(p.a), String(p.b)]) }}>
-      <LineChart points={points} aName={t('Completed')} bName={t('Created')} summary={summary} />
+      <LineChart points={points} aName={t('Completed')} bName={t('Created')} summary={summary} selected={pick.selected} onSelect={pick.onSelect} />
     </ChartFigure>
   )
 }
 
-function WhereTimeGoes({ dash }: { dash: Dashboard }) {
+function WhereTimeGoes({ model, range, words, previous, previousName: prevName }: PanelProps & { previous: Range; previousName: string }) {
   const title = t('Where does my time go?')
-  const { kind, rows } = dash.time
+  const pick = useSelection()
+  const [stored, setStored] = useState<Breakdown>(() => readEnum(BREAKDOWN_KEY, BREAKDOWNS, 'project'))
+  const offered = useMemo(() => labelsUsed(model, range), [model, range])
+  const by: Breakdown = offered ? stored : 'project'
+  const { kind, rows } = useMemo(() => timeOf(model, range, by, previous), [model, range, by, previous])
+  const choose = (b: Breakdown) => { pick.clear(); setStored(b); writeString(BREAKDOWN_KEY, b) }
+  const head = offered && (
+    <SegmentedControl label={t('Group by')} value={by} onChange={choose} className="ms-auto" data-breakdown
+      options={[{ id: 'project', label: t('Projects') }, { id: 'label', label: t('Labels') }]} />
+  )
   if (rows.length === 0) return <EmptyPanel title={title} testId="time">{t('No time tracked and nothing completed in this period.')}</EmptyPanel>
   const text = (v: number) => (kind === 'tracked' ? formatMinutes(v) : String(v))
-  const bars = rows.map((r) => ({ label: r.name, value: r.value, text: text(r.value) }))
+  const bars = rows.map((r) => ({ label: r.name, value: r.value, text: text(r.value), previous: r.previous, previousText: r.previous === undefined ? undefined : text(r.previous) }))
+  const values = bars.map((b) => `${b.label} ${b.text}`).join(', ')
   const summary = kind === 'tracked'
-    ? t('Tracked time per project: {values}.', { values: bars.map((b) => `${b.label} ${b.text}`).join(', ') })
-    : t('Completed tasks per project: {values}.', { values: bars.map((b) => `${b.label} ${b.text}`).join(', ') })
+    ? (by === 'label' ? t('Tracked time per label: {values}.', { values }) : t('Tracked time per project: {values}.', { values }))
+    : (by === 'label' ? t('Completed tasks per label: {values}.', { values }) : t('Completed tasks per project: {values}.', { values }))
+  const share = pick.selected ? rows[pick.selected.r] : undefined
+  const detail: DetailData | null = share ? {
+    title: `${share.name} · ${text(share.value)}`,
+    groups: [{
+      items: kind === 'tracked'
+        ? trackedItems(trackedTasksIn(model, range, (task) => inShare(model, by, share, task)), words)
+        : doneItems(completedIn(model, range, (x) => inShare(model, by, share, x.task)), words, range.start === range.end),
+    }],
+    onClose: pick.clear,
+  } : null
+  const note = kind === 'tracked' ? undefined : by === 'label' ? t('No time tracked: completed tasks per label') : t('No time tracked: completed tasks per project')
   return (
-    <ChartFigure title={title} summary={summary} testId="time" note={kind === 'tracked' ? undefined : t('No time tracked: completed tasks per project')}
-      table={{ head: [t('Project'), kind === 'tracked' ? t('Tracked') : t('Completed')], rows: bars.map((b) => [b.label, b.text]) }}>
-      <HBars bars={bars} summary={summary} />
+    <ChartFigure title={title} summary={summary} testId="time" note={note} head={head} detail={detail}
+      table={{ head: [by === 'label' ? t('Label') : t('Project'), kind === 'tracked' ? t('Tracked') : t('Completed'), prevName], rows: bars.map((b) => [b.label, b.text, b.previousText ?? '–']) }}>
+      <HBars bars={bars} summary={summary} previousName={prevName} selected={pick.selected} onSelect={pick.onSelect} />
     </ChartFigure>
   )
 }
 
-function YearOfDone({ dash, weekStart, streak }: { dash: Dashboard; weekStart: number; streak: number }) {
+function YearOfDone({ dash, model, words, weekStart, streak }: PanelProps & { weekStart: number; streak: number }) {
   const title = t('A year of done tasks')
+  const pick = useSelection()
   const { weeks, total, busiest } = dash.heatmap
   const tip = useCallback((d: HeatDay) => t('{date}: {n} completed', { date: formatDate(d.date, 'long'), n: d.count }), [])
   const days = weeks.flat().filter((d): d is HeatDay => d !== null)
@@ -329,26 +467,40 @@ function YearOfDone({ dash, weekStart, streak }: { dash: Dashboard; weekStart: n
     const first = col.find((d) => d && Number(d.date.slice(8)) <= 7 && d.date.slice(8) === '01') ?? col.find((d) => d?.date.slice(8) === '01')
     return first ? monthName(first.date, 'short') : ''
   })
+  const day = pick.selected ? weeks[pick.selected.c]?.[pick.selected.r] ?? null : null
+  // A day without completions has nothing behind it: selecting it shows nothing.
+  const detail: DetailData | null = day && day.count > 0 ? {
+    title: tip(day), groups: [{ items: doneItems(completedIn(model, { start: day.date, end: day.date }), words, true) }], onClose: pick.clear,
+  } : null
   return (
-    <ChartFigure title={title} summary={summary} wide testId="heatmap"
+    <ChartFigure title={title} summary={summary} className="col-span-full" testId="heatmap" detail={detail}
       table={{ head: [t('Month'), ...Array.from({ length: 31 }, (_, i) => String(i + 1))], rows: [...months.entries()].map(([m, r]) => [monthName(m, 'long', true), ...r]) }}>
-      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={columnLabels}
+      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={columnLabels} selected={pick.selected} onSelect={pick.onSelect}
         rowLabels={Array.from({ length: 7 }, (_, i) => weekdayName((weekStart + i) % 7, 'short'))} />
     </ChartFigure>
   )
 }
 
-function WhenDone({ grid }: { grid: HourGrid }) {
+function WhenDone({ dash, model, range, words }: PanelProps) {
+  const grid = dash.hours
   const title = t('When do I get things done?')
+  const pick = useSelection()
   const tip = useCallback((r: number, c: number) => t('{day} {hour}: {n} completed', { day: weekdayName(grid.weekdays[r], 'long'), hour: hourText(grid.hours[c]), n: grid.counts[r][c] }), [grid])
-  if (grid.total === 0) return <EmptyPanel title={title} testId="hours">{t('Complete a few tasks in this period to see when you work best.')}</EmptyPanel>
+  const span = '@min-[80rem]/stats:col-span-2'
+  if (grid.total === 0) return <EmptyPanel title={title} testId="hours" className={span}>{t('Complete a few tasks in this period to see when you work best.')}</EmptyPanel>
   let best = { r: 0, c: 0 }
   grid.counts.forEach((row, r) => row.forEach((n, c) => { if (n > grid.counts[best.r][best.c]) best = { r, c } }))
   const summary = t('{total} completions by weekday and hour; most often on {day} at {hour}.', { total: grid.total, day: weekdayName(grid.weekdays[best.r], 'long'), hour: hourText(grid.hours[best.c]) })
+  const sel = pick.selected
+  const detail: DetailData | null = sel && grid.counts[sel.r][sel.c] > 0 ? {
+    title: tip(sel.r, sel.c),
+    groups: [{ items: doneItems(completedAt(model, range, grid.weekdays[sel.r], grid.hours[sel.c]), words, range.start === range.end) }],
+    onClose: pick.clear,
+  } : null
   return (
-    <ChartFigure title={title} summary={summary} testId="hours"
+    <ChartFigure title={title} summary={summary} testId="hours" className={span} detail={detail}
       table={{ head: [t('Day'), ...grid.hours.map(hourText)], rows: grid.counts.map((row, r) => [weekdayName(grid.weekdays[r], 'long'), ...row.map(String)]) }}>
-      <DotGrid counts={grid.counts} max={grid.max} tip={tip} summary={summary}
+      <DotGrid counts={grid.counts} max={grid.max} tip={tip} summary={summary} selected={pick.selected} onSelect={pick.onSelect}
         rowLabels={grid.weekdays.map((d) => weekdayName(d, 'short'))} columnLabels={grid.hours.map((h) => String(h).padStart(2, '0'))} />
     </ChartFigure>
   )
@@ -359,14 +511,15 @@ const times = (ratio: number) => `${ratio.toFixed(1)}×`
 function EstimatesPanel({ dash }: { dash: Dashboard }) {
   const title = t('How good are my estimates?')
   const e = dash.estimates
+  const fill = '@min-[80rem]/stats:flex-1'
   if (!e.ok) {
-    return <EmptyPanel title={title} testId="estimates">{t('Needs at least three completed tasks with an estimate and tracked time; {n} so far.', { n: e.count })}</EmptyPanel>
+    return <EmptyPanel title={title} testId="estimates" className={fill}>{t('Needs at least three completed tasks with an estimate and tracked time; {n} so far.', { n: e.count })}</EmptyPanel>
   }
   const sentence = t('Most tasks take {ratio} their estimate ({n} tasks).', { ratio: times(e.median), n: e.count })
   const bars = e.groups.map((g) => ({ label: g.kind === 'label' ? `@${g.name}` : g.name, value: g.median, text: times(g.median) }))
   const summary = bars.length ? `${sentence} ${t('Furthest from the estimate: {values}.', { values: bars.map((b) => `${b.label} ${b.text}`).join(', ') })}` : sentence
   return (
-    <ChartFigure title={title} summary={summary} testId="estimates"
+    <ChartFigure title={title} summary={summary} testId="estimates" className={fill}
       table={{ head: [t('Group'), t('Tracked ÷ estimate'), t('Tasks')], rows: [[t('All tasks'), times(e.median), String(e.count)], ...e.groups.map((g, i) => [bars[i].label, bars[i].text, String(g.count)])] }}>
       <p className="mb-3 text-body text-default" data-estimate-median>{sentence}</p>
       {bars.length > 0 && <HBars bars={bars} summary={summary} />}
@@ -377,19 +530,21 @@ function EstimatesPanel({ dash }: { dash: Dashboard }) {
 function KeepsSlipping({ slipping, projectOf }: { slipping: readonly Slip[]; projectOf: (task: Task) => string }) {
   const title = t('What keeps slipping?')
   const note = t("Based on this device's history")
+  // Both columns in two, its share of the third in three (statistics-inspect D1).
+  const span = '@min-[40rem]/stats:col-span-2 @min-[80rem]/stats:flex-1'
   if (slipping.length === 0) {
-    return <EmptyPanel title={title} testId="slipping">{t('No open task was moved later three times or more in the last 90 days, on this device.')}</EmptyPanel>
+    return <EmptyPanel title={title} testId="slipping" className={span}>{t('No open task was moved later three times or more in the last 90 days, on this device.')}</EmptyPanel>
   }
   return (
-    <section className="ui-section-flat ui-panel-flat min-w-0" aria-label={title} data-panel="slipping">
+    <section className={`${PANEL_CARD} ${span}`} aria-label={title} data-panel="slipping">
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-body font-semibold text-default">{title}</h2>
+        <h2 className="text-body font-semibold text-strong">{title}</h2>
         <p className="text-meta text-muted">{note}</p>
       </div>
       <ul className="divide-y divide-(--ot-border)">
         {slipping.map(({ task, moves }) => (
           <li key={task.id}>
-            <button type="button" className="flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-control px-1 py-2 text-start text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
+            <button type="button" className="touch-target flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-control px-1 py-2 text-start text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
               onClick={() => setPanelTaskId(task.id)} data-slipping={task.id}>
               <span className="min-w-0 truncate text-default">{task.title}</span>
               <span className="text-meta text-muted">{t('{project} · moved {n, plural, one {# time} other {# times}}', { project: projectOf(task), n: moves })}</span>
@@ -446,7 +601,7 @@ export function StatsView() {
   const chooser = <PeriodChooser value={period} narrow={narrow} onChange={choose} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
-    <PageBody ref={room} width="full" className="max-w-5xl" data-stats-page>
+    <PageBody ref={room} width="full" className="max-w-[100rem]" data-stats-page>
       {/* A header's own row narrower than PERIOD_ROW_REM holds the period button and the menu beside the title: one row (tablet-header-room). */}
       <PageHeader title={t('Statistics')} icon="chart-column" titleRef={title} titleTabIndex={-1}
         actions={inRow ? chooser : undefined} overflow={inRow ? exportItem : undefined}>

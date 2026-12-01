@@ -38,10 +38,21 @@ interface Day {
   /** Own tracked minutes, in total and per project. */
   minutes: number
   tracked: Map<string, number>
+  /** Completions and own tracked minutes per label ('' = no label; statistics-inspect D5). */
+  labelsDone: Map<string, number>
+  labelsTracked: Map<string, number>
 }
 
 interface Done<T> {
   day: string
+  task: T
+}
+
+/** A completion or creation kept for the details of a selection (statistics-inspect D6). */
+export interface StatRecord<T> {
+  day: string
+  /** The local clock hour of a completion. */
+  hour: number
   task: T
 }
 
@@ -66,6 +77,9 @@ export interface DashboardModel<T extends DashTask = Task> {
   days: Map<string, Day>
   /** Completed tasks with an estimate, for the estimates panel. */
   estimated: Done<T>[]
+  /** Completions and creations in the window, newest first, for the details of a selection. */
+  completions: StatRecord<T>[]
+  creations: StatRecord<T>[]
   entries: Tracked[]
   /** The same counted entries newest first, by start then id (statistics-time-entries D5). */
   listed: ListedEntry[]
@@ -76,7 +90,7 @@ export interface DashboardModel<T extends DashTask = Task> {
   labelNames: Map<string, string>
 }
 
-const emptyDay = (): Day => ({ done: 0, created: 0, dated: 0, onTime: 0, hours: new Array(24).fill(0), projects: new Map(), minutes: 0, tracked: new Map() })
+const emptyDay = (): Day => ({ done: 0, created: 0, dated: 0, onTime: 0, hours: new Array(24).fill(0), projects: new Map(), minutes: 0, tracked: new Map(), labelsDone: new Map(), labelsTracked: new Map() })
 const add = (m: Map<string, number>, k: string, n = 1) => m.set(k, (m.get(k) ?? 0) + n)
 
 /** The first day of the 53-week heatmap: its first column starts on the first day of the week. */
@@ -97,6 +111,14 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
   const dayAt = (d: string) => { let x = days.get(d); if (!x) { x = emptyDay(); days.set(d, x) } return x }
   const inWindow = (d: string) => d >= first && d <= today
   const estimated: Done<T>[] = []
+  const completions: StatRecord<T>[] = []
+  const creations: StatRecord<T>[] = []
+  const labelNames = new Map((input.labels ?? []).map((l) => [l.id, l.name]))
+  // A task's labels that still exist, or '' for none (statistics-inspect D5).
+  const labelsOf = (task: DashTask): string[] => {
+    const ids = (task.labels ?? []).filter((id) => labelNames.has(id))
+    return ids.length ? [...new Set(ids)] : ['']
+  }
   const counted = countedTasks(input)
   for (const item of counted) {
     if (item.completed_at !== null) {
@@ -104,8 +126,11 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
       if (inWindow(day)) {
         const x = dayAt(day)
         x.done++
-        x.hours[hourOf(item.completed_at)]++
+        const hour = hourOf(item.completed_at)
+        x.hours[hour]++
         add(x.projects, item.project_id ?? '')
+        for (const l of labelsOf(item)) add(x.labelsDone, l)
+        completions.push({ day, hour, task: item })
         if (item.due) {
           x.dated++
           if (day <= item.due.date) x.onTime++
@@ -115,7 +140,10 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
     }
     if (item.series_id === null) {
       const day = dayOf(item.created_at)
-      if (inWindow(day)) dayAt(day).created++
+      if (inWindow(day)) {
+        dayAt(day).created++
+        creations.push({ day, hour: 0, task: item })
+      }
     }
   }
   // Own entries on live tasks (time-tracking D3), counted whole on the day they started.
@@ -135,14 +163,17 @@ export function buildModel<T extends DashTask>(input: DashboardInput<T>): Dashbo
     const x = dayAt(day)
     x.minutes += m
     add(x.tracked, task.project_id ?? '', m)
+    for (const l of labelsOf(task)) add(x.labelsTracked, l, m)
     entries.push({ day, taskId: task.id, minutes: m })
     listed.push({ day, entry: e, minutes: m })
   }
+  completions.sort((a, b) => (b.task.completed_at ?? 0) - (a.task.completed_at ?? 0) || (a.task.id < b.task.id ? -1 : 1))
+  creations.sort((a, b) => b.task.created_at - a.task.created_at || (a.task.id < b.task.id ? -1 : 1))
   listed.sort((a, b) => b.entry.started_at - a.entry.started_at || (a.entry.id < b.entry.id ? 1 : a.entry.id > b.entry.id ? -1 : 0))
   return {
-    today, weekStart, dayStart, first, days, estimated, entries, listed, minutesByTask, tasks: live,
+    today, weekStart, dayStart, first, days, estimated, completions, creations, entries, listed, minutesByTask, tasks: live,
     projectNames: new Map(input.projects.map((p) => [p.id, p.name])),
-    labelNames: new Map((input.labels ?? []).map((l) => [l.id, l.name])),
+    labelNames,
   }
 }
 
@@ -228,6 +259,8 @@ export interface Bucket {
   end: string
   done: number
   created: number
+  /** Own tracked minutes, for the Tracked tile's shape (statistics-inspect D3). */
+  minutes: number
 }
 
 /** "Keeping up": completions and creations per day, week or month of the period (D3). */
@@ -238,42 +271,83 @@ export function keepingUpOf<T extends DashTask>(m: DashboardModel<T>, p: Pick<Pe
     const next = p.unit === 'day' ? shiftISO(start, 1) : p.unit === 'week' ? shiftISO(start, 7) : monthStartOf(start, 1)
     const last = shiftISO(next, -1)
     const end = last < p.end ? last : p.end
-    out.push({ start, end, done: sum(m, { start, end }, (x) => x.done), created: sum(m, { start, end }, (x) => x.created) })
+    out.push({ start, end, done: sum(m, { start, end }, (x) => x.done), created: sum(m, { start, end }, (x) => x.created), minutes: sum(m, { start, end }, (x) => x.minutes) })
     start = next
   }
   return out
 }
 
 export interface Share {
-  /** The project id, '' for the Inbox, 'other' for the rest. */
+  /** The project id ('' for the Inbox) or label id ('' for no label), 'other' for the rest. */
   id: string
   name: string
   value: number
+  /** For "other": the ids folded into it. */
+  members?: string[]
+  /** The same project's or label's value in the previous period (statistics-inspect D5). */
+  previous?: number
 }
 
+/** What "Where time goes" splits by. */
+export type Breakdown = 'project' | 'label'
+
 /** Five with most, then "other", in descending order. */
-function topFive(totals: Map<string, number>, names: Map<string, string>): Share[] {
+function topFive(totals: Map<string, number>, name: (id: string) => string): Share[] {
   const ranked = [...totals.entries()].filter(([, v]) => v > 0)
-    .map(([id, value]) => ({ id, name: id ? names.get(id) ?? t('Project') : t('Inbox'), value }))
+    .map(([id, value]) => ({ id, name: name(id), value }))
     .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
-  const top = ranked.slice(0, 5)
-  const rest = ranked.slice(5).reduce((n, x) => n + x.value, 0)
-  if (rest > 0) top.push({ id: 'other', name: t('Other'), value: rest })
+  const top: Share[] = ranked.slice(0, 5)
+  const rest = ranked.slice(5)
+  const sumRest = rest.reduce((n, x) => n + x.value, 0)
+  if (sumRest > 0) top.push({ id: 'other', name: t('Other'), value: sumRest, members: rest.map((x) => x.id) })
   return top
 }
 
-/** "Where time goes": tracked minutes per project, or completions per project when nothing was tracked. */
-export function timeOf<T extends DashTask>(m: DashboardModel<T>, r: Range): { kind: 'tracked' | 'completed'; rows: Share[] } {
-  const tracked = new Map<string, number>()
-  const done = new Map<string, number>()
+function totalsIn<T extends DashTask>(m: DashboardModel<T>, r: Range, pick: (x: Day) => Map<string, number>): Map<string, number> {
+  const out = new Map<string, number>()
+  eachDay(r, (d) => { const x = m.days.get(d); if (x) for (const [k, v] of pick(x)) add(out, k, v) })
+  return out
+}
+
+export interface TimeShares {
+  kind: 'tracked' | 'completed'
+  by: Breakdown
+  rows: Share[]
+}
+
+/**
+ * "Where time goes": tracked minutes per project (or label), or completions when nothing was
+ * tracked; with `previous`, each row also carries its value in the previous period (D5).
+ */
+export function timeOf<T extends DashTask>(m: DashboardModel<T>, r: Range, by: Breakdown = 'project', previous?: Range): TimeShares {
+  const name = by === 'project'
+    ? (id: string) => (id ? m.projectNames.get(id) ?? t('Project') : t('Inbox'))
+    : (id: string) => (id ? m.labelNames.get(id) ?? t('Label') : t('No label'))
+  const trackedMap = (x: Day) => (by === 'project' ? x.tracked : x.labelsTracked)
+  const doneMap = (x: Day) => (by === 'project' ? x.projects : x.labelsDone)
+  let kind: TimeShares['kind'] = 'tracked'
+  let rows = topFive(totalsIn(m, r, trackedMap), name)
+  if (rows.length === 0) { kind = 'completed'; rows = topFive(totalsIn(m, r, doneMap), name) }
+  if (previous) {
+    const before = totalsIn(m, previous, kind === 'tracked' ? trackedMap : doneMap)
+    rows = rows.map((row) => {
+      const v = row.members ? row.members.reduce((n, id) => n + (before.get(id) ?? 0), 0) : before.get(row.id) ?? 0
+      return v > 0 ? { ...row, previous: v } : row
+    })
+  }
+  return { kind, by, rows }
+}
+
+/** Whether a label was used in the range: the Labels choice is offered only then (D5). */
+export function labelsUsed<T extends DashTask>(m: DashboardModel<T>, r: Range): boolean {
+  let used = false
   eachDay(r, (d) => {
     const x = m.days.get(d)
-    if (!x) return
-    for (const [k, v] of x.tracked) add(tracked, k, v)
-    for (const [k, v] of x.projects) add(done, k, v)
+    if (!x || used) return
+    for (const k of x.labelsDone.keys()) if (k) { used = true; return }
+    for (const k of x.labelsTracked.keys()) if (k) { used = true; return }
   })
-  const rows = topFive(tracked, m.projectNames)
-  return rows.length > 0 ? { kind: 'tracked', rows } : { kind: 'completed', rows: topFive(done, m.projectNames) }
+  return used
 }
 
 export interface HeatCell {
@@ -427,7 +501,9 @@ export function entriesOf<T extends DashTask>(m: DashboardModel<T>, r: Range): L
 export interface Dashboard {
   tiles: Tiles
   keepingUp: Bucket[]
-  time: ReturnType<typeof timeOf>
+  time: TimeShares
+  /** Whether the period used a label: "Where time goes" offers Labels then. */
+  labelsUsed: boolean
   heatmap: Heatmap
   hours: HourGrid
   estimates: Estimates
@@ -436,14 +512,63 @@ export interface Dashboard {
 }
 
 /** Every panel of a period from the model: slicing only, no row is read again. */
-export function dashboardOf<T extends DashTask>(m: DashboardModel<T>, p: Period, previous: Range): Dashboard {
+export function dashboardOf<T extends DashTask>(m: DashboardModel<T>, p: Period, previous: Range, by: Breakdown = 'project'): Dashboard {
   return {
     tiles: tilesOf(m, p, previous),
     keepingUp: keepingUpOf(m, p),
-    time: timeOf(m, p),
+    time: timeOf(m, p, by, previous),
+    labelsUsed: labelsUsed(m, p),
     heatmap: heatmapOf(m),
     hours: hoursOf(m, p),
     estimates: estimatesOf(m, p),
     entries: entriesOf(m, p),
   }
+}
+
+// ---------------------------------------------------------------- details (statistics-inspect D4, D6)
+
+/** Whether a task belongs to a share of "Where time goes". */
+export function inShare<T extends DashTask>(m: DashboardModel<T>, by: Breakdown, share: Pick<Share, 'id' | 'members'>, task: DashTask): boolean {
+  const ids = share.members ?? [share.id]
+  if (by === 'project') return ids.includes(task.project_id ?? '')
+  const own = (task.labels ?? []).filter((id) => m.labelNames.has(id))
+  return own.length ? own.some((id) => ids.includes(id)) : ids.includes('')
+}
+
+/** The completions of a range, newest first, optionally narrowed. */
+export function completedIn<T extends DashTask>(m: DashboardModel<T>, r: Range, keep: (x: StatRecord<T>) => boolean = () => true): StatRecord<T>[] {
+  return m.completions.filter((x) => x.day >= r.start && x.day <= r.end && keep(x))
+}
+
+/** The creations of a range, newest first. */
+export function createdIn<T extends DashTask>(m: DashboardModel<T>, r: Range): StatRecord<T>[] {
+  return m.creations.filter((x) => x.day >= r.start && x.day <= r.end)
+}
+
+/** Completions of a range on a logical weekday (0 = Sunday) in a clock hour. */
+export function completedAt<T extends DashTask>(m: DashboardModel<T>, r: Range, weekday: number, hour: number): StatRecord<T>[] {
+  return completedIn(m, r, (x) => x.hour === hour && weekdayOf(x.day) === weekday)
+}
+
+/** Completions of a range whose task had a due date before the day it was completed, with the days late. */
+export function lateIn<T extends DashTask>(m: DashboardModel<T>, r: Range): { record: StatRecord<T>; days: number }[] {
+  const out: { record: StatRecord<T>; days: number }[] = []
+  for (const x of completedIn(m, r)) {
+    const due = x.task.due?.date
+    if (!due || x.day <= due) continue
+    out.push({ record: x, days: Math.round((Date.parse(`${x.day}T12:00:00Z`) - Date.parse(`${due}T12:00:00Z`)) / 86_400_000) })
+  }
+  return out
+}
+
+/** The tasks the own time of a range went on, most time first, optionally narrowed. */
+export function trackedTasksIn<T extends DashTask>(m: DashboardModel<T>, r: Range, keep: (task: T) => boolean = () => true): { task: T; minutes: number }[] {
+  const per = new Map<string, number>()
+  for (const e of m.entries) if (e.day >= r.start && e.day <= r.end) add(per, e.taskId, e.minutes)
+  const out: { task: T; minutes: number }[] = []
+  for (const [id, minutes] of per) {
+    const task = m.tasks.get(id)
+    if (task && minutes > 0 && keep(task)) out.push({ task, minutes })
+  }
+  return out.sort((a, b) => b.minutes - a.minutes || (a.task.id < b.task.id ? -1 : 1))
 }

@@ -7949,5 +7949,13 @@
   "vs yesterday": "对比昨天",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {再显示 # 项}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今天已完成 {done, plural, other {# 项}}，并创建了 {created, plural, other {# 项}}。",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。在此设备上根据你的任务计算得出；不会向任何地方发送数据。"
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。在此设备上根据你的任务计算得出；不会向任何地方发送数据。",
+  "Completed tasks per label: {values}.": "按标签的已完成任务：{values}。",
+  "Last quarter": "上季度",
+  "Last year": "去年",
+  "No time tracked: completed tasks per label": "未记录时间：按标签的已完成任务",
+  "The week before": "再上一周",
+  "Tracked time per label: {values}.": "按标签的记录时间：{values}。",
+  "{a} completed, {b} created": "完成 {a} 个，创建 {b} 个",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {# 个在截止日期后完成}}"
 }

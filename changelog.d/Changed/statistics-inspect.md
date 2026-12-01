@@ -1,0 +1,1 @@
+- **Statistics uses the room and lets you look behind every number:** the dashboard widens to three columns on large screens, its tiles and panels are cards with a small chart of their own, and selecting a tile, a day, a bar or an hour lists the tasks behind it. "Where does my time go?" can split by label and marks last period's value on each bar.

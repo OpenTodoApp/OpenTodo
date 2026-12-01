@@ -7949,5 +7949,13 @@
   "vs yesterday": "w porównaniu z wczoraj",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Dziś {done, plural, one {ukończono # zadanie} few {ukończono # zadania} many {ukończono # zadań} other {ukończono # zadania}} i {created, plural, one {utworzono # zadanie} few {utworzono # zadania} many {utworzono # zadań} other {utworzono # zadania}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane.",
+  "Completed tasks per label: {values}.": "Ukończone zadania według etykiety: {values}.",
+  "Last quarter": "Poprzedni kwartał",
+  "Last year": "Poprzedni rok",
+  "No time tracked: completed tasks per label": "Brak zarejestrowanego czasu: ukończone zadania według etykiety",
+  "The week before": "Tydzień wcześniej",
+  "Tracked time per label: {values}.": "Zarejestrowany czas według etykiety: {values}.",
+  "{a} completed, {b} created": "Ukończone: {a}, utworzone: {b}",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# ukończone po terminie} few {# ukończone po terminie} many {# ukończonych po terminie} other {# ukończonego po terminie}}"
 }

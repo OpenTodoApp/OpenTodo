@@ -188,8 +188,10 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
-  it('Surfaces: tiles are cards with the display figure; panels are flat, with no border or shadow class of their own (surfaces-v2)', async () => {
+  it('Surfaces: tiles and panels are cards on one column well, with no shadow (statistics-inspect D2)', async () => {
     const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
+    const well = r.container.querySelector('[data-stats-content]')!
+    expect(well.className.split(' ')).toEqual(expect.arrayContaining(['ui-column', '@container/stats']))
     for (const tl of r.container.querySelectorAll('[data-tile]')) {
       expect(tl.className).toContain('surface-card')
       expect(tl.querySelector('[data-tile-value]')!.className).toMatch(/\btext-display\b.*\btabular-nums\b/)
@@ -197,19 +199,31 @@ describe('Statistics dashboard', () => {
     const panels = [...r.container.querySelectorAll('[data-panel]')]
     expect(panels.length).toBe(6)
     for (const p of panels) {
-      expect(p.className).toContain('ui-section-flat')
-      expect(p.className).not.toMatch(/\b(rounded-card|shadow-\d|border-dashed|border-input|surface-card)\b/)
+      expect(p.className).toContain('surface-card')
+      expect(p.className).not.toMatch(/\b(ui-section-flat|shadow-\d|border-dashed)\b/)
     }
     await r.unmount()
   })
 
-  it('Phone: tiles wrap to two per row, panels stack in one column, the heatmap scrolls inside its figure', async () => {
+  it("Columns follow the content's width: tiles 1, 2, 4; panels 1, 2, 3; the wide panels span; the year last and full (statistics-inspect D1)", async () => {
     const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
     const tiles = r.container.querySelector('[data-testid="stats-tiles"]')!.className
     expect(tiles).toMatch(/\bgrid-cols-1\b/)
-    expect(tiles).toMatch(/min-\[21.25rem\]:grid-cols-2/)
-    expect(tiles).toMatch(/\blg:grid-cols-4\b/)
-    expect(r.container.querySelector('[data-testid="stats-panels"]')!.className).toMatch(/\bgrid-cols-1 .*lg:grid-cols-2/)
+    expect(tiles).toContain('@min-[21.25rem]/stats:grid-cols-2')
+    expect(tiles).toContain('@min-[40rem]/stats:grid-cols-4')
+    const grid = r.container.querySelector('[data-testid="stats-panels"]')!
+    expect(grid.className).toMatch(/\bgrid-cols-1 .*@min-\[40rem\]\/stats:grid-cols-2 .*@min-\[80rem\]\/stats:grid-cols-3/)
+    for (const id of ['keeping-up', 'hours']) expect(grid.querySelector(`[data-panel="${id}"]`)!.className).toContain('@min-[80rem]/stats:col-span-2')
+    expect(grid.querySelector('[data-panel="slipping"]')!.className).toContain('@min-[40rem]/stats:col-span-2')
+    expect(grid.querySelector('[data-stats-stack]')!.className.split(' ')).toContain('contents')
+    const panels = [...grid.querySelectorAll('[data-panel]')].map((p) => p.getAttribute('data-panel'))
+    expect(panels.at(-1)).toBe('heatmap')
+    expect(grid.querySelector('[data-panel="heatmap"]')!.className).toContain('col-span-full')
+    await r.unmount()
+  })
+
+  it('Phone: the heatmap scrolls inside its figure', async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
     const heatmap = r.container.querySelector('[data-heatmap]')!
     expect(heatmap.hasAttribute('data-scroll-x')).toBe(true)
     expect(heatmap.className).toMatch(/overflow-x-auto/)

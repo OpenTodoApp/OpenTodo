@@ -7949,5 +7949,13 @@
   "vs yesterday": "مقارنة بالأمس",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {عرض واحدة أخرى} two {عرض اثنتين أخريين} few {عرض # أخرى} many {عرض # أخرى} other {عرض # أخرى}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "اليوم: {done, plural, one {اكتملت مهمة واحدة} two {اكتملت مهمتان} few {اكتملت # مهام} many {اكتملت # مهمة} other {اكتملت # مهمة}} و{created, plural, one {أُنشئت مهمة واحدة} two {أُنشئت مهمتان} few {أُنشئت # مهام} many {أُنشئت # مهمة} other {أُنشئت # مهمة}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. محسوبة على هذا الجهاز من مهامك؛ لا يُرسل شيء إلى أي مكان."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. محسوبة على هذا الجهاز من مهامك؛ لا يُرسل شيء إلى أي مكان.",
+  "Completed tasks per label: {values}.": "المهام المكتملة حسب الوسم: {values}.",
+  "Last quarter": "الربع الماضي",
+  "Last year": "العام الماضي",
+  "No time tracked: completed tasks per label": "لم يُسجَّل وقت: المهام المكتملة حسب الوسم",
+  "The week before": "الأسبوع الذي قبله",
+  "Tracked time per label: {values}.": "الوقت المسجَّل حسب الوسم: {values}.",
+  "{a} completed, {b} created": "{a} مكتملة، {b} أُنشئت",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}"
 }

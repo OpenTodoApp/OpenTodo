@@ -7949,5 +7949,13 @@
   "vs yesterday": "düne göre",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {# tane daha göster} other {# tane daha göster}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Bugün {done, plural, one {# görev tamamlandı} other {# görev tamamlandı}} ve {created, plural, one {# görev oluşturuldu} other {# görev oluşturuldu}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Görevlerinizden bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Görevlerinizden bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez.",
+  "Completed tasks per label: {values}.": "Etikete göre tamamlanan görevler: {values}.",
+  "Last quarter": "Geçen çeyrek",
+  "Last year": "Geçen yıl",
+  "No time tracked: completed tasks per label": "Süre kaydedilmedi: etikete göre tamamlanan görevler",
+  "The week before": "Önceki hafta",
+  "Tracked time per label: {values}.": "Etikete göre kaydedilen süre: {values}.",
+  "{a} completed, {b} created": "{a} tamamlandı, {b} oluşturuldu",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# görev son tarihinden sonra tamamlandı} other {# görev son tarihinden sonra tamamlandı}}"
 }

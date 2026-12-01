@@ -7949,5 +7949,13 @@
   "vs yesterday": "к вчерашнему дню",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Показать ещё #} few {Показать ещё #} many {Показать ещё #} other {Показать ещё #}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Сегодня {done, plural, one {выполнена # задача} few {выполнено # задачи} many {выполнено # задач} other {выполнено # задачи}} и {created, plural, one {создана # задача} few {создано # задачи} many {создано # задач} other {создано # задачи}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Рассчитано на этом устройстве по вашим задачам; никуда ничего не отправляется."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Рассчитано на этом устройстве по вашим задачам; никуда ничего не отправляется.",
+  "Completed tasks per label: {values}.": "Выполненные задачи по меткам: {values}.",
+  "Last quarter": "Прошлый квартал",
+  "Last year": "Прошлый год",
+  "No time tracked: completed tasks per label": "Время не учтено: выполненные задачи по меткам",
+  "The week before": "Неделя до этого",
+  "Tracked time per label: {values}.": "Учтённое время по меткам: {values}.",
+  "{a} completed, {b} created": "Выполнено: {a}, создано: {b}",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# выполнена после срока} few {# выполнены после срока} many {# выполнено после срока} other {# выполнено после срока}}"
 }

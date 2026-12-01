@@ -7949,5 +7949,13 @@
   "vs yesterday": "昨日比",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {さらに # 件表示}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今日は完了 {done, plural, other {# 件}}、作成 {created, plural, other {# 件}}。",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。タスクからこの端末で算出しています。どこにも何も送信されません。"
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。タスクからこの端末で算出しています。どこにも何も送信されません。",
+  "Completed tasks per label: {values}.": "ラベル別の完了タスク: {values}。",
+  "Last quarter": "前四半期",
+  "Last year": "昨年",
+  "No time tracked: completed tasks per label": "記録時間なし: ラベル別の完了タスク",
+  "The week before": "その前の週",
+  "Tracked time per label: {values}.": "ラベル別の記録時間: {values}。",
+  "{a} completed, {b} created": "{a}件完了、{b}件作成",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {#件が期日後に完了}}"
 }

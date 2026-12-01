@@ -7949,5 +7949,13 @@
   "vs yesterday": "t.o.v. gisteren",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Nog # tonen} other {Nog # tonen}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Vandaag {done, plural, one {# voltooid} other {# voltooid}} en {created, plural, one {# aangemaakt} other {# aangemaakt}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Op dit apparaat berekend uit je taken; er wordt niets verstuurd."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Op dit apparaat berekend uit je taken; er wordt niets verstuurd.",
+  "Completed tasks per label: {values}.": "Voltooide taken per label: {values}.",
+  "Last quarter": "Vorig kwartaal",
+  "Last year": "Vorig jaar",
+  "No time tracked: completed tasks per label": "Geen tijd bijgehouden: voltooide taken per label",
+  "The week before": "De week ervoor",
+  "Tracked time per label: {values}.": "Bijgehouden tijd per label: {values}.",
+  "{a} completed, {b} created": "{a} voltooid, {b} aangemaakt",
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# voltooid na de deadline} other {# voltooid na de deadline}}"
 }
