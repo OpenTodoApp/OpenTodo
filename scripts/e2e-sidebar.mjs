@@ -37,6 +37,9 @@ const pref = (field, value, n) => ({ id: `e2e-sidebar-${field}-${ts}`, entity: '
 await call('POST', '/api/v1/sync', { device: 'e2e-sidebar', cursor: 0, ops: [
   pref('sidebar_destinations', 'loop,next,waiting,anytime,someday,assigned,completed,feed,trash,filter,focus,habits', 1),
   pref('favourites', [...projects.slice(0, 4).map((id) => `project:${id}`), `label:${labels[0]}`].join(','), 2),
+  // The welcome note and the first-run card are already behind this account, so nothing covers the sidebar.
+  pref('welcome', 'seen', 3),
+  pref('first_run', 'done', 4),
 ] })
 
 for (const [width, height] of [[1024, 600], [800, 500], [1280, 720], [512, 1036], [390, 640]]) {
@@ -46,8 +49,6 @@ for (const [width, height] of [[1024, 600], [800, 500], [1280, 720], [512, 1036]
   await page.setViewportSize({ width, height })
   await page.goto(`${base}/today`)
   await page.locator('[data-sidebar-scroll] [data-sidebar-group="Projects"] [data-sidebar-item]').first().waitFor({ state: 'attached', timeout: 15000 })
-  // The first-run thanks dialog, when it shows.
-  await page.getByRole('button', { name: 'Start using OpenTodo' }).click({ timeout: 3000 }).catch(() => {})
   if (width < 768) {
     await page.locator('[data-phone-header] button[aria-label="Open menu"]').first().click()
     // The drawer has slid in and nothing in it still moves.

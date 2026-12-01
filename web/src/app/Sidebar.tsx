@@ -37,9 +37,9 @@ import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
 
 /**
- * From 768 px with a fine pointer, More is a menu after the primary destinations instead
- * of a group in the scroller (sidebar-compact-desktop): the projects keep their room.
- * Touch keeps the inline group, which scrolls with the rest (sidebar-drawer-scroll).
+ * From 768 px with a fine pointer, More is a menu row after the primary destinations
+ * instead of a group above Favourites (sidebar-compact-desktop): the projects keep their
+ * room. Touch keeps the inline group; both scroll with the rest (sidebar-small-screens).
  */
 export const MORE_MENU_QUERY = '(min-width: 48rem) and (pointer: fine)'
 
@@ -128,22 +128,25 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} size={24} />} railLabel={workspace.name}
           collapsed={collapsed} onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
       </div>
-      <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1 pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
-      {on('notes') && <SpaceSwitch space={space} collapsed={collapsed} />}
-      {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
-      {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
-      {space === 'notes' ? (
-        <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
-          {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
-          {item({ view: 'notes', graph: true }, t('Graph'), 'waypoints') /* notes-graph-page D1: the page's Graph mode */}
-        </nav>
-      ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
-        {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
-        {moreAsMenu && rest.length > 0 && (
-          <MoreMenu entries={rest} collapsed={collapsed} hints={hints}
-            active={rest.some((m) => m.route.view === route.view)} extra={<StartGuideMoreMenuItems />} />
-        )}
-      </nav>}
+      <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
+      {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
+      <div className="pt-1">
+        {on('notes') && <SpaceSwitch space={space} collapsed={collapsed} />}
+        {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
+        {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
+        {space === 'notes' ? (
+          <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
+            {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
+            {item({ view: 'notes', graph: true }, t('Graph'), 'waypoints') /* notes-graph-page D1: the page's Graph mode */}
+          </nav>
+        ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
+          {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
+          {moreAsMenu && rest.length > 0 && (
+            <MoreMenu entries={rest} collapsed={collapsed} hints={hints}
+              active={rest.some((m) => m.route.view === route.view)} extra={<StartGuideMoreMenuItems />} />
+          )}
+        </nav>}
+      </div>
       {space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>

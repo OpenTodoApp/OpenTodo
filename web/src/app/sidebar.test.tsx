@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The sidebar scrolls as one (OpenSpec change ux-overhaul, app-shell "Sidebar
-// structure"): the name and primary destinations are pinned at the top, Help and
-// the account at the bottom, and views, projects and labels share one scroller.
+// The sidebar scrolls as one (OpenSpec changes ux-overhaul and sidebar-small-screens,
+// app-shell "Sidebar structure"): the workspace row is pinned at the top, the account
+// at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPromoted } from '../lib/appearance'

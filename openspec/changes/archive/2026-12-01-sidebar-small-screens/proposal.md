@@ -18,4 +18,4 @@ Out of scope: the number of destinations that can be promoted, the phone tab bar
 
 ## Impact
 
-`web/src/app/Sidebar.tsx` (the space switch, Add task and the primary destinations move into the scroller), the header row's bottom margin in `web/src/ui/patterns/Sidebar.tsx` (the scroller's top padding takes its place, so nothing moves), `web/src/app/sidebar.test.tsx`, and a browser check `scripts/e2e-sidebar.mjs` run by `scripts/e2e.sh`. No dependency, no bundle change worth naming.
+`web/src/app/Sidebar.tsx` (the space switch, Add task and the primary destinations move into the scroller, in a block whose top padding takes the place of the header row's bottom margin in `web/src/ui/patterns/Sidebar.tsx`, so nothing moves), `web/src/app/sidebar.test.tsx`, and a browser check `scripts/e2e-sidebar.mjs` run by `scripts/e2e.sh`. No dependency, no bundle change worth naming.
