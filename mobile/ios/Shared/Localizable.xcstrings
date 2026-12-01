@@ -66,55 +66,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld von %2$lld Unteraufgaben erledigt"
+            "value": "%lld von %lld Unteraufgaben erledigt"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld de %2$lld subtareas completadas"
+            "value": "%lld de %lld subtareas completadas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld sous-tâches terminées sur %2$lld"
+            "value": "%lld sous-tâches terminées sur %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld di %2$lld sottoattività completate"
+            "value": "%lld di %lld sottoattività completate"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld de %2$lld subtarefas concluídas"
+            "value": "%lld de %lld subtarefas concluídas"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld alt görevden %1$lld tanesi tamamlandı"
+            "value": "%lld / %lld alt görev tamamlandı"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "已完成 %1$lld / %2$lld 个子任务"
+            "value": "已完成 %lld / %lld 个子任务"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld van %2$lld subtaken voltooid"
+            "value": "%lld van %lld subtaken voltooid"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ukończono %1$lld z %2$lld podzadań"
+            "value": "ukończono %lld z %lld podzadań"
           }
         }
       }
@@ -892,55 +892,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frist %1$@, %2$@"
+            "value": "Frist %@, %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fecha límite %1$@, %2$@"
+            "value": "Fecha límite %@, %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Date limite %1$@, %2$@"
+            "value": "Date limite %@, %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termine %1$@, %2$@"
+            "value": "Termine %@, %@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prazo %1$@, %2$@"
+            "value": "Prazo %@, %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son teslim tarihi %1$@, %2$@"
+            "value": "Son teslim tarihi %@, %@"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "最后期限 %1$@，%2$@"
+            "value": "最后期限 %@，%@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deadline %1$@, %2$@"
+            "value": "Deadline %@, %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termin %1$@, %2$@"
+            "value": "Termin %@, %@"
           }
         }
       }
