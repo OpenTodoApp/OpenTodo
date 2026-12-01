@@ -1,1 +1,1 @@
-- **A time typed into a task's title keeps its date.** Editing the title of a task due Friday to `Call Anna at 9` moved it to today (or tomorrow) at 09:00; it now stays on Friday at 09:00. A day word or a date in the title still moves it.
+- **A time typed into a task's title keeps its date.** Editing the title of a task due Friday to `Call Anna at 9` moved it to today (or tomorrow) at 09:00; it now stays on Friday at 09:00, in the task's time zone. A task due today or overdue gets the next 09:00 still ahead, and a day word or a date in the title still moves it.

@@ -32,7 +32,7 @@ export async function applyTitleEdit(task: Task, plan: EditPlan, labels: readonl
     id = await moveWithUndo(task.id, projectId, projectId ? projectName?.(projectId) ?? t('the project') : t('Inbox'))
   }
   const patch: Partial<Task> = { ...rest }
-  // A time typed alone keeps the task's date (#2378).
+  // A time typed alone keeps a date after today, in the task's zone (title-time-keeps-date).
   if (rest.due) patch.due = dueOnTaskDay(rest.due, plan.timeOnly, task.due)
   if (plan.labels.length) {
     const ids = [...task.labels]

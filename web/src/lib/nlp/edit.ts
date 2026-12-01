@@ -3,8 +3,8 @@
 // treated as quoted, so "Review may report" never gains a date on a later edit. On
 // commit the recognised attributes become one patch: scalar fields overwrite, labels
 // are added to the task's, reminders are new records. A time typed alone moves only the
-// time of a task that has a date (#2378). Pure: no reads, no writes.
-import { localDueOf } from '../dates'
+// time of a task due after today (title-time-keeps-date, #2378). No writes.
+import { dueFromView, localDueOf, logicalToday, viewerZone } from '../dates'
 import type { Due, Task } from '../types'
 import { parse, type ParseContext, type ParseResult } from './parse'
 import type { Span } from './tokenize'
@@ -35,20 +35,31 @@ export interface EditPlan {
   reminders: ParseResult['reminders']
   /** URLs typed in this edit, attached as links on commit (quick-add-links D5). */
   links?: string[]
-  /** The due is a time typed alone: `dueOnTaskDay` keeps the task's date when it has one. */
+  /** The due is a time typed alone: `dueOnTaskDay` keeps the task's date when it is after today. */
   timeOnly?: true
 }
 
-/** A time typed alone keeps the date the task already has (as the viewer sees it); any other due stands. */
-export function dueOnTaskDay(due: Due, timeOnly: boolean | undefined, current: Due | null | undefined): Due {
-  const day = timeOnly && due.time ? localDueOf(current)?.date : undefined
-  return day ? { date: day, time: due.time } : due
+/**
+ * The due a time typed alone means on a task, as the viewer sees it: the task's date when
+ * that is after the logical `today`; otherwise (today, overdue, no date) the quick-add day
+ * the parser gave, today or the next day the time is still ahead (title-time-keeps-date D4).
+ */
+function viewOnTaskDay(due: Due, current: Due | null | undefined, today: string): Due {
+  const day = due.time ? localDueOf(current)?.date : undefined
+  return day && day > today ? { date: day, time: due.time } : due
 }
 
-/** The parse as it applies to a task with `current` as its due: a time alone stays on the task's date. */
-export function onTaskDay(r: ParseResult, current: Due | null | undefined): ParseResult {
+/** The due a committed edit writes: a time typed alone as above, in the task's zone when it has one. Any other due stands. */
+export function dueOnTaskDay(due: Due, timeOnly: boolean | undefined, current: Due | null | undefined, today = logicalToday(), zone = viewerZone()): Due {
+  if (!timeOnly || !current) return due
+  const view = viewOnTaskDay(due, current, today)
+  return dueFromView(current, view, zone) ?? view
+}
+
+/** The parse as the viewer sees it on a task with `current` as its due: the due and its chip on the day the commit writes. */
+export function onTaskDay(r: ParseResult, current: Due | null | undefined, today: string): ParseResult {
   if (!r.due || !r.dueTimeOnly || !current) return r
-  const due = dueOnTaskDay(r.due, true, current)
+  const due = viewOnTaskDay(r.due, current, today)
   return { ...r, due, chips: r.chips.map((c) => (c.kind === 'due' ? { ...c, value: due } : c)) }
 }
 

@@ -22,7 +22,7 @@ import { useTokenSuggest } from './TokenSuggest'
 export interface TitleFieldProps {
   /** The stored title. */
   title: string
-  /** The stored due: a time typed alone keeps its date (#2378). */
+  /** The stored due: a time typed alone keeps a date after today (title-time-keeps-date). */
   due?: Due | null
   /** The draft shown in the field (the caller keeps it across remote changes). */
   value: string
@@ -77,11 +77,12 @@ export function TitleField({ title, due, value, onChange, onCommit, onCancel, pr
   const parsed = useMemo(() => {
     if (!parsing || !focused || value === base.current) return null
     const langs = preferredLanguages()
+    const clock = parseClock()
     return onTaskDay(parseEdit(base.current, value, {
-      ...parseClock(), languages: resolveLanguages(settings, langs),
+      ...clock, languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs), weekStart: resolved.weekStart, projects, dismissed, dayParts, energy,
       links: signedIn, // links typed in this edit become attachments (quick-add-links D5)
-    }), due)
+    }), due, clock.today)
   }, [parsing, focused, value, settings, dtPrefs, resolved, projects, dismissed, dayParts, energy, signedIn, due])
 
   const change = (next: string) => {
