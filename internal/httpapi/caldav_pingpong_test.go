@@ -251,15 +251,23 @@ func dropAlarmUIDs(ics string) string {
 	return strings.Join(ls, "\r\n") + "\r\n"
 }
 
-// Two absolute reminders a second apart, sent back without UIDs in the other
-// order: each alarm keeps the reminder closest to its time.
+// Two absolute reminders close together, sent back without UIDs (and without
+// seconds) in the other order: each alarm keeps the reminder it was served from.
 func TestCaldavAbsoluteAlarmsWithoutUIDsKeepTheirReminders(t *testing.T) {
+	for name, times := range map[string][2]int64{
+		"a second apart":          {1803452459000, 1803452460000}, // 07:00:59 and 07:01:00 UTC
+		"half a minute each side": {1803452430000, 1803452490000}, // 07:00:30 and 07:01:30 UTC
+	} {
+		t.Run(name, func(t *testing.T) { absoluteAlarmsSentBack(t, times) })
+	}
+}
+
+func absoluteAlarmsSentBack(t *testing.T, times [2]int64) {
 	e, c := davSetup(t)
 	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "A", "due": map[string]any{"date": "2027-03-02"}})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
-	const a, b = int64(1803452459000), int64(1803452460000) // 07:00:59 and 07:01:00 UTC
-	for _, at := range []int64{a, b} {
+	for _, at := range times {
 		resp, out = e.do("POST", "/api/v1/reminders", map[string]any{"task_id": id, "fire_at": at})
 		e.mustStatus(resp, 201, out)
 	}

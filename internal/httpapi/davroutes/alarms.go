@@ -221,8 +221,8 @@ func (d *davRequest) newReminderID(v *davView, uid string) (string, error) {
 
 // sameReminder is the id of the served reminder not yet matched or named by
 // another alarm with this kind and offset, the oldest first; for an absolute
-// one, the reminder closest to fire within a minute, the oldest on a tie. uid
-// when there is none.
+// one, the oldest reminder in fire's minute, else the one closest to fire
+// within a minute, the oldest on a tie. uid when there is none.
 func sameReminder(existing []opsync.Entity, matched, named map[string]bool, kind string, offset int, fire json.RawMessage, uid string) string {
 	best, bestDiff := uid, int64(alarmMinuteMs)
 	for _, r := range sortedReminders(existing) {
@@ -239,7 +239,13 @@ func sameReminder(existing []opsync.Entity, matched, named map[string]bool, kind
 		if isNullish(r["fire_at"]) || isNullish(fire) {
 			continue
 		}
-		diff := int64(numberOf(r["fire_at"])) - int64(numberOf(fire))
+		at, want := int64(numberOf(r["fire_at"])), int64(numberOf(fire))
+		if at/alarmMinuteMs == want/alarmMinuteMs {
+			// The same minute: an alarm's trigger carries no seconds, so this is
+			// the reminder it was served from, whatever is closer in seconds.
+			return id
+		}
+		diff := at - want
 		if diff < 0 {
 			diff = -diff
 		}
