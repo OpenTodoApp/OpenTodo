@@ -66,6 +66,12 @@
     <string name="widget_calendar_day">%1$s, tasks: %2$d</string>
     <string name="widget_previous_month">Previous month</string>
     <string name="widget_next_month">Next month</string>
+    <string name="widget_deadline_days">%1$dd</string>
+    <string name="widget_deadline_over">%1$dd over</string>
+    <string name="widget_deadline_label">Deadline %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%1$d of %2$d subtasks completed</string>
+    <string name="widget_priority">Priority %1$d</string>
+    <string name="widget_overdue">Overdue</string>
     <string name="setup_old_webview">This phone\'s Android System WebView is old (version %1$s). Update it from your app store so OpenTodo works fully.</string>
     <string name="site_bar_host">Signing in on %1$s</string>
     <string name="site_bar_close">Back to OpenTodo</string>

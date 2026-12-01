@@ -14,6 +14,7 @@
     "dayStart": 240,
     "rows": [],
     "more": 3,
+    "deadlineDates": false,
     "upcoming": {
       "count": 2,
       "rows": [],

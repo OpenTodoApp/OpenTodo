@@ -66,6 +66,12 @@
     <string name="widget_calendar_day">%1$s, taken: %2$d</string>
     <string name="widget_previous_month">Vorige maand</string>
     <string name="widget_next_month">Volgende maand</string>
+    <string name="widget_deadline_days">%1$d d</string>
+    <string name="widget_deadline_over">%1$d d te laat</string>
+    <string name="widget_deadline_label">Deadline %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%1$d van %2$d subtaken voltooid</string>
+    <string name="widget_priority">Prioriteit %1$d</string>
+    <string name="widget_overdue">Verlopen</string>
     <string name="setup_old_webview">De Android System WebView van deze telefoon is oud (versie %1$s). Werk deze bij in de app store, zodat OpenTodo volledig werkt.</string>
     <string name="site_bar_host">Aangemeld bij %1$s</string>
     <string name="site_bar_close">Terug naar OpenTodo</string>

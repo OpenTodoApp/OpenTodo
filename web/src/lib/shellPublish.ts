@@ -14,9 +14,10 @@ import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
+import { deadlineDatesOn } from './deadlineDates'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
-import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData } from './shell'
+import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData, type ShellWidgetDetails } from './shell'
 import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
 import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
@@ -24,7 +25,7 @@ import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Project, Reminder, Task } from './types'
-import { buildTaskTree, withoutKept } from './subtasks'
+import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
@@ -75,15 +76,31 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   return out.sort((a, b) => a.fireAt - b.fireAt)
 }
 
+const NO_PROGRESS: ReadonlyMap<string, Progress> = new Map()
+
+/**
+ * A row's details (widget-rows-like-app D1): the deadline as stored and the subtasks done of
+ * all (lib/subtasks progressMap, as the app's rows count them), each only when set. The shells
+ * write them as the app's row does, so the countdown follows the day without a publication.
+ */
+function widgetDetails(task: Task, progress: ReadonlyMap<string, Progress>): ShellWidgetDetails {
+  const sub = progress.get(task.id)
+  return {
+    ...(task.deadline ? { deadline: task.deadline } : {}),
+    ...(sub && sub.total > 0 ? { subtasks: { done: sub.done, total: sub.total } } : {}),
+  }
+}
+
 /**
  * The widgets' Today list: titles, times, the project's name and an overdue task's
  * date only while the account is readable on this device, counts otherwise.
  * `actions` tells the shell what it may ask of this web app (android-widget-list D3):
  * `complete`, the widget's completion circle (`/?complete=<id>` in a background run), and
  * `complete-on`, a tick naming its occurrence (`<id>@<due>`, android-upcoming-calendar-widgets
- * D6); `due` is a row's due date, the occurrence the widget names.
+ * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
+ * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = []): ShellWidgetData {
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS): ShellWidgetData {
   const list = todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me)
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
@@ -97,6 +114,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       ...(overdue && due && !locked ? { date: due.date } : {}),
       ...(due && !locked ? { due: due.date } : {}),
       ...(project && !locked ? { project } : {}),
+      ...(locked ? {} : widgetDetails(task, progress)),
       priority: task.priority,
       overdue,
     }
@@ -119,9 +137,9 @@ export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Proj
 /**
  * The Upcoming widget's rows (android-upcoming-calendar-widgets D1): the app's Upcoming
  * after today, by day, at most 50, each with the day it is listed under. Titles, times and
- * projects only while readable; locked, the count alone.
+ * projects only while readable; locked, the count alone. `progress` as shellWidget's.
  */
-export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = []): NonNullable<ShellWidgetData['upcoming']> {
+export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['upcoming']> {
   const days = groupUpcoming(upcomingList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), today)
   const listed = days.flatMap((d) => d.tasks.map((task) => ({ task, date: d.date })))
   if (locked) return { count: listed.length, tasks: [] }
@@ -137,6 +155,7 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
       ...(due?.time && due.date === date ? { time: due.time } : {}),
       ...(due ? { due: due.date } : {}),
       ...(project ? { project } : {}),
+      ...widgetDetails(task, progress),
       priority: task.priority,
     }
   })
@@ -152,13 +171,14 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
  * current workspace (taskSnapshot deriveSets: visible, not kept, this workspace) pick the
  * list and are what the urgency order scores: `opts.scoreOf` makes the scorer from them
  * (inboxUrgency), and each top-level task is scored once. Without it that order reads as due
- * date. Titles only while readable; locked, the count alone.
+ * date. Titles and details (`opts.progress`, as shellWidget's) only while readable; locked, the count alone.
  */
 export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, opts: {
   display?: Pick<ListDisplay, 'sortBy' | 'sortDir'>
   scoreOf?: (pool: readonly Task[]) => (task: Task) => number | null
   workspaces?: WorkspaceState
   projects?: readonly Project[]
+  progress?: ReadonlyMap<string, Progress>
 } = {}): NonNullable<ShellWidgetData['inbox']> {
   const { display = defaultListDisplay('inbox'), scoreOf, workspaces } = opts
   const pool = workspaces ? deriveSets(byIdOrder(all), opts.projects ?? [], workspaces).here : all
@@ -179,7 +199,7 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
   const sorted = order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots
   const list = flattenTree(sorted).map((n) => n.item)
   if (locked) return { count: list.length, tasks: [] }
-  return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, priority: task.priority })) }
+  return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, ...widgetDetails(task, opts.progress ?? NO_PROGRESS), priority: task.priority })) }
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -343,20 +363,25 @@ async function publishToday(now = Date.now()): Promise<void> {
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
   const inboxDisplay = listDisplayOf('inbox', prefs)
+  // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
+  const progress = progressMap(tasks)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects),
+    ...shellWidget(open, today, now, locked, me, projects, progress),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects),
+    upcoming: shellUpcoming(open, today, locked, me, projects, progress),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {
-      display: inboxDisplay, workspaces, projects,
+      display: inboxDisplay, workspaces, projects, progress,
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
+    // Deadlines as dates (deadline-dates D1): the shells write a row's deadline as the app's rows do. A
+    // locked account publishes no rows, so not this either.
+    ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
   })
 }
 

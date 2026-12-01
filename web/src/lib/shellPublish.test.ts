@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
 import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { progressMap } from './subtasks'
 import type { Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
@@ -310,6 +311,38 @@ describe('the Inbox widget (inbox-widget D1)', () => {
     const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf, workspaces, projects: [] })
     expect(pool.map((t) => t.id)).toEqual(['a', 'b'])
     expect(i.tasks.map((r) => r.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the rows\' details (widget-rows-like-app D1)', () => {
+  const today = '2026-10-22'
+  const tasks = [
+    task('plan', { due: { date: today }, deadline: '2026-10-25', priority: 2 }),
+    task('step1', { parent_id: 'plan', completed_at: NOW } as Partial<Task>),
+    task('step2', { parent_id: 'plan' } as Partial<Task>),
+    task('gone', { parent_id: 'plan', deleted_at: NOW } as Partial<Task>),
+    task('fri', { due: { date: '2026-10-23' }, deadline: '2026-10-23' }),
+    task('idea', { position: 1, deadline: '2026-11-02' } as Partial<Task>),
+    task('bare', { due: { date: today } }),
+  ]
+  const progress = progressMap(tasks)
+
+  it('each row carries its deadline and its subtasks done of all, only when set', () => {
+    const open = tasks.filter((t) => !t.completed_at && !t.deleted_at)
+    const w = shellWidget(open, today, NOW, false, null, [], progress)
+    expect(w.tasks.find((r) => r.id === 'plan')).toMatchObject({ deadline: '2026-10-25', subtasks: { done: 1, total: 2 } })
+    const bare = w.tasks.find((r) => r.id === 'bare')!
+    expect('deadline' in bare || 'subtasks' in bare).toBe(false)
+    expect(shellUpcoming(open, today, false, null, [], progress).tasks[0]).toMatchObject({ id: 'fri', deadline: '2026-10-23' })
+    expect(shellInbox(open, tasks, false, { progress }).tasks.find((r) => r.id === 'idea')).toMatchObject({ deadline: '2026-11-02' })
+  })
+
+  it('a locked encrypted account publishes no details', () => {
+    expect(shellWidget(tasks, today, NOW, true, null, [], progress).tasks).toEqual([])
+  })
+
+  it('without the subtasks counted, rows carry the deadline alone', () => {
+    expect(shellWidget(tasks, today, NOW, false).tasks.find((r) => r.id === 'plan')).not.toHaveProperty('subtasks')
   })
 })
 

@@ -65,7 +65,7 @@ export interface ShellWidgetData {
   count: number
   overdue: number
   /** `project`: the project's name (none for the Inbox); `date`: an overdue task's due date (android-widget-list D4). */
-  tasks: { id: string; title?: string; time?: string; date?: string; due?: string; project?: string; priority: number; overdue: boolean }[]
+  tasks: ({ id: string; title?: string; time?: string; date?: string; due?: string; project?: string; priority: number; overdue: boolean } & ShellWidgetDetails)[]
   /**
    * What the widget may ask of this web app (android-widget-list D3): `complete` opens `/?complete=<id>` in a
    * background run; `complete-on` lets a tick name its occurrence, `<id>@<due>` (android-upcoming-calendar-widgets D6).
@@ -85,7 +85,7 @@ export interface ShellWidgetData {
    * today in day order, at most 50; `date` is the day a row is listed under, `count` the
    * whole list. Locked: the count and no rows.
    */
-  upcoming?: { count: number; tasks: { id: string; title?: string; date: string; time?: string; due?: string; project?: string; priority: number }[] }
+  upcoming?: { count: number; tasks: ({ id: string; title?: string; date: string; time?: string; due?: string; project?: string; priority: number } & ShellWidgetDetails)[] }
   /**
    * The Calendar widget (android-upcoming-calendar-widgets D1): the number of open tasks per
    * day (days with none left out) from the first of this month to the end of the fifth month
@@ -97,7 +97,19 @@ export interface ShellWidgetData {
    * The Inbox widget (inbox-widget D1): the app's Inbox in its order, subtasks after their
    * parent, at most 50; `count` the whole list. Locked: the count and no rows.
    */
-  inbox?: { count: number; tasks: { id: string; title?: string; priority: number }[] }
+  inbox?: { count: number; tasks: ({ id: string; title?: string; priority: number } & ShellWidgetDetails)[] }
+  /** The account shows deadlines as dates, not as the countdown (deadline-dates D1; widget-rows-like-app D2); absent when off. */
+  deadlineDates?: true
+}
+
+/**
+ * What a widget row shows under its title, as the app's row (widget-rows-like-app D1): the
+ * deadline (`YYYY-MM-DD`, written by the shell as the app writes it) and the subtasks done of
+ * all. Each only when set, and only while the account is readable.
+ */
+export interface ShellWidgetDetails {
+  deadline?: string
+  subtasks?: { done: number; total: number }
 }
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
