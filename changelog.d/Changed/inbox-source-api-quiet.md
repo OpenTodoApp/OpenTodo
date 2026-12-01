@@ -1,0 +1,1 @@
+- **Inbox rows no longer say "Added through the API".** A task created through the API or the CLI reads "Added · 2 h ago", like one typed into the app; its History still names the API. Other sources, such as "From email" and "Added by an AI assistant", are unchanged. ([Task history](docs/task-history.md), `inbox-source-api-quiet`, closes #2093)

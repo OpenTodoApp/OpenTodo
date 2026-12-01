@@ -1386,9 +1386,6 @@
   "Added by an AI assistant": [
     "web/src/lib/taskSource.ts"
   ],
-  "Added through the API": [
-    "web/src/lib/taskSource.ts"
-  ],
   "Added to Inbox": [
     "web/src/app/palette/addFromBar.ts"
   ],
