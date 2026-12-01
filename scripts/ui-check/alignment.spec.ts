@@ -3,7 +3,9 @@
 // icon) or with nothing keep their date and label cells in one column at 1280 and 768 px,
 // and the phone row's date ends at one place at 390 px. No import id is shown or read out.
 import { expect, test } from '@playwright/test'
-import { storyPath } from './serve.mjs'
+import { storyPath, waitForStory, watchStory } from './serve.mjs'
+
+test.beforeEach(({ page }) => watchStory(page))
 
 const IMPORT_IDS = /dfc92cb10aed05a4|32dc159c4ebf721d|5f3a9c1e2b7d4a00/
 
@@ -12,7 +14,7 @@ for (const width of [1280, 768, 390]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto(storyPath('screens-task-row--imported-alignment', 'theme:light'))
     await page.locator('[data-alignment-list] > li[data-task-id]').first().waitFor()
-    await page.evaluate(() => document.fonts.ready)
+    await waitForStory(page)
     const m = await page.evaluate(() => {
       const rows = [...document.querySelectorAll('[data-alignment-list] > li[data-task-id]')]
       const box = (row: Element, sel: string) => {
@@ -55,7 +57,7 @@ test('slots line up when values are missing, on the title\'s first baseline', as
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(storyPath('screens-task-row--slot-grid', 'theme:light'))
   await page.locator('li[data-task-id]').first().waitFor()
-  await page.evaluate(() => document.fonts.ready)
+  await waitForStory(page)
   const m = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('li[data-task-id]')]
     const cell = (row: Element, slot: string) => {

@@ -165,6 +165,28 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
   }
 })
 
+test('every UI check measures a story once it has settled (waitForStory)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  // Every check that opens stories: all but the server, the baselines tool and the config.
+  const dir = new URL('./ui-check/', import.meta.url)
+  const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts'].includes(f))
+  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
+  for (const f of checks) {
+    const src = readFileSync(new URL(f, dir), 'utf8')
+    assert.match(src, /(await|=>) watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)
+    assert.match(src, /waitForStory\(page\)/, `${f}: wait for the story with waitForStory (serve.mjs)`)
+    assert.doesNotMatch(src, /waitForTimeout|data-story-pending/, `${f}: no fixed sleep or own pending wait, waitForStory covers it`)
+  }
+})
+
+test('the UI checks wait for useSettledValue: SETTLE_MS is at most SHORT_TIMER_MS', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { SHORT_TIMER_MS } = await import('./ui-check/serve.mjs')
+  const settle = Number(readFileSync(new URL('../web/src/lib/useSettledValue.ts', import.meta.url), 'utf8').match(/export const SETTLE_MS = (\d+)/)?.[1])
+  assert.ok(settle > 0, 'SETTLE_MS not found in web/src/lib/useSettledValue.ts')
+  assert.ok(settle <= SHORT_TIMER_MS, `SETTLE_MS (${settle}) is longer than SHORT_TIMER_MS (${SHORT_TIMER_MS}): waitForStory would capture a story before its settled values show`)
+})
+
 test('prune lists every orphan in a dry run, removes them otherwise, and refuses a build that lost most stories without removing any', async () => {
   const { mkdtempSync, mkdirSync, writeFileSync, readdirSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')

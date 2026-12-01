@@ -70,10 +70,12 @@ export const Empty: StoryObj = {
   render: () => <div className="-m-4 bg-canvas"><HabitsScreen /></div>,
 }
 
-/** Today with Habits on: one quiet line above the tasks, a habit kept today with a filled ring. */
+/** Today with Habits on: a row of cards above the tasks, a habit kept today filled and tinted, the tiny version half filled, an amount by its share, the rest in "+N" (today-habits-cards). */
 export const TodayStrip: StoryObj = {
   ...withSeed(async () => {
     await seedHabits()
+    const glasses = await habit('Glasses of water', 'every day', TODAY, { habit_amount: 8, habit_unit: 'glasses', day_part: 'morning' })
+    for (let i = 0; i < 3; i++) await checkIn(glasses, false, { today: TODAY })
     await createTask({ title: 'Send the invoice', due: { date: TODAY } })
   }),
   render: () => <div className="-m-4 bg-canvas"><TaskListView route={{ view: 'today' }} /></div>,

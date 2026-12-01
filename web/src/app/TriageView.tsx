@@ -69,7 +69,7 @@ function TriageTitle({ task, projects, labels, onLeave }: { task: Task; projects
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? t('the project')
   return (
     <h2 className="user-text text-h2 font-semibold text-strong">
-      <TitleField multiline title={task.title} value={draft} onChange={setDraft}
+      <TitleField multiline title={task.title} due={task.due} value={draft} onChange={setDraft}
         onCommit={(plan) => {
           if (revert.current) { revert.current = false; setDraft(task.title); return }
           setDraft(typeof plan.patch.title === 'string' ? plan.patch.title : task.title)

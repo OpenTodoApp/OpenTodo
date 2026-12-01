@@ -150,19 +150,25 @@ export function formatValue(def: Pick<FieldDef, 'type'>, value: FieldValue | und
 /**
  * The badges of a task (spec "Field badges on a card"): the non-empty values of
  * its project's live definitions in definition order. A checked checkbox reads as
- * its name, an unchecked one shows nothing.
+ * its name, an unchecked one shows nothing. The name and the value are apart, so a
+ * row can draw the name muted and the value in the default tone.
  */
-export function fieldBadges(task: Pick<Task, 'project_id' | 'fields'>, defs: readonly FieldDef[], p?: ResolvedDateTime, fieldsOf?: (projectId: string | null | undefined) => FieldDef[]): { def: FieldDef; text: string }[] {
+export interface FieldBadge { def: FieldDef; name: string; value: string | null }
+
+export function fieldBadges(task: Pick<Task, 'project_id' | 'fields'>, defs: readonly FieldDef[], p?: ResolvedDateTime, fieldsOf?: (projectId: string | null | undefined) => FieldDef[]): FieldBadge[] {
   const values = taskFields(task)
-  const out: { def: FieldDef; text: string }[] = []
+  const out: FieldBadge[] = []
   // With a lookup (inherited-custom-fields) the badges include the fields the project inherits.
   for (const def of fieldsOf ? fieldsOf(task.project_id) : liveFields(task.project_id, defs)) {
     const v = values[def.id]
     if (v === null || v === undefined || v === '' || v === false) continue
-    out.push({ def, text: v === true && def.type === 'checkbox' ? def.name : `${def.name} ${formatValue(def, v, p)}` })
+    out.push({ def, name: def.name, value: v === true && def.type === 'checkbox' ? null : formatValue(def, v, p) })
   }
   return out
 }
+
+/** A badge as one phrase ("Cost 120"), for the "+n" summary. */
+export const badgeText = (b: FieldBadge): string => (b.value === null ? b.name : `${b.name} ${b.value}`)
 
 /** How many live tasks hold a value for a definition (the delete confirmation). */
 export function countValues(defId: string, tasks: readonly Task[]): number {

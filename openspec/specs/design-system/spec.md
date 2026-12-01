@@ -474,7 +474,7 @@ The client SHALL offer one tooltip that opens on hover after 400 ms and on keybo
 - **THEN** the lint fails naming the file and line
 
 #### Scenario: Tap on a phone
-- **WHEN** the user taps the sync dot in the drawer on a 360 px touch screen, or holds a finger on it and lifts it
+- **WHEN** the user taps the sync status in the drawer on a 360 px touch screen, or holds a finger on it and lifts it
 - **THEN** the button has focus and no tooltip appears, at once or later
 
 #### Scenario: Tap a word that explains itself

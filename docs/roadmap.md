@@ -53,6 +53,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
+| `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped |
 
 ## Next
 
@@ -245,6 +246,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `project-icons-in-ui` | Project icons appear at existing project marks across the app and beside tinted project group names | Shipped in 1.5 |
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
+| `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped |
 
 ## Habits area
 
@@ -256,6 +258,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habit-targets` | Times per week or month, and daily amounts that add up exactly across devices | Shipped in 1.5 |
 | `habits-complete` | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | Shipped in 1.10 |
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
+| `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped |
 
 ## Shells that feel native
 

@@ -982,8 +982,10 @@ const shots = [
     await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
     await ctx.setOffline(true); await settle(p, 800)
     const qa = p.getByRole('combobox', { name: 'Add a task' }); await qa.click(); await qa.fill('Buy stamps'); await qa.press('Enter'); await settle(p, 1200)
-    const main = p.locator('main'); const b = await main.boundingBox()
-    return { x: b.x, y: b.y, width: b.width, height: 330 }
+    // The status shows only while it needs attention, in the brand line's place at the sidebar's end (sync-indicator-attention).
+    await p.locator('[data-sync-attention]').waitFor()
+    const a = await p.locator('aside').first().boundingBox()
+    return { x: a.x, y: a.y + a.height - 240, width: a.width, height: 240 }
   }, async after(p, { ctx }) { await ctx.setOffline(false); await settle(p, 2500) } },
   // Phone
   { name: 'mobile-today', card: true, server: D, phone: true, async run(p) { await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor()) } },

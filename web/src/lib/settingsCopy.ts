@@ -276,7 +276,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/day-parts',
     rows: { group: { label: msg('Group by day part'), description: msg('Morning, Afternoon and This Evening; a task with a time goes to its part.') } },
   },
-  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done, as in Today's menu.
+  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (today-show-completed).
   'today-limit': {
     title: msg('Today limit'),
     icon: 'list-checks',

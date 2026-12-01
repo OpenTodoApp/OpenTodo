@@ -25,7 +25,8 @@ import { canEditTasks, roleOf } from '../../lib/sharing'
 import { isNarrowed } from '../../lib/completedDisplay'
 import { createTaskThenSuggest } from '../../lib/assistantSuggest'
 import { getPlace, locationFromPlace } from '../../lib/locations'
-import { dayTotalsText } from '../../lib/time'
+import { dayTotalsParts } from '../../lib/time'
+import { TrackedLink } from './TrackedLink'
 import { useDayTotals } from '../../lib/timeEntries'
 import { nextViewMode, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
@@ -371,7 +372,10 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Today's planned and tracked totals sit in the header's meta, not a new row (time-tracking D4).
   const listedTasks = useMemo(() => (route.view === 'today' ? m.ownRows.map((r) => r.task) : []), [route.view, m.ownRows])
   const totals = useDayTotals(listedTasks, today, route.view === 'today'), tracking = useFeature('time-tracking') // the totals belong to Time tracking (workspace-feature-switches D4)
-  const todayMeta /* with the closed list's "3 of 5 · 4 done" (today-closed-list D1, D6) and "Away until Friday" (away-periods D4) */ = [m.dt.formatDate(today, 'heading'), useAwayMeta(today, route.view === 'today'), closedListMeta(m.closed), tracking ? dayTotalsText(totals.planned, totals.tracked) : null].filter(Boolean).join(' · ')
+  const totalParts = tracking ? dayTotalsParts(totals.planned, totals.tracked) : null
+  const todayText /* with the closed list's "3 of 5 · 4 done" (today-closed-list D1, D6) and "Away until Friday" (away-periods D4) */ = [m.dt.formatDate(today, 'heading'), useAwayMeta(today, route.view === 'today'), closedListMeta(m.closed), totalParts?.planned].filter(Boolean).join(' · ')
+  // The tracked total opens Statistics on Today, where the day's entries are listed (statistics-time-entries D7).
+  const todayMeta = totalParts?.tracked ? <>{todayText} · <TrackedLink text={totalParts.tracked} /></> : todayText
   const meta = useWithMethod(methodMove, route.view === 'today' ? todayMeta : route.view === 'label' ? rows.length : route.view === 'inbox' ? inbox.meta : undefined)
   const methodSubtitle = useWithMethod(methodMove, undefined)
   const title = listTitle(route.view, currentProject?.name, currentLabel?.name, currentPlace?.name)

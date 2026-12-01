@@ -106,7 +106,7 @@ export function InlineEditor({ task, caret, compact = false, projects, labelMap,
   return (
     <div ref={root} className="min-w-0 flex-1" onBlur={onBlur} data-inline-editor={task.id} data-inline-compact={compact || undefined}
       aria-description={compact ? undefined : t('Editing. Enter saves, Escape cancels, Shift+Enter opens the details.')}>
-      <TitleField title={task.title} value={draft} onChange={setDraft} onCommit={commit}
+      <TitleField title={task.title} due={task.due} value={draft} onChange={setDraft} onCommit={commit}
         onCancel={cancel}
         projects={projects} labels={labels} autoFocus initialCaret={caret} onKeyDownFirst={onKeyDownFirst}
         enterKeyHint={compact ? 'done' : undefined}

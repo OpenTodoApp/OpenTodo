@@ -365,6 +365,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'arrange.group-project', keys: ['r g j'], label: 'Project', description: 'Group by project (on a label page, in a saved view or on Today)', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-none', keys: ['r g n'], label: 'None', description: 'No grouping', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-due', keys: ['r g d'], label: 'Due date', description: 'Group by due date', section: 'arrange', scope: 'list' },
+  { id: 'arrange.group-deadline', keys: ['r g e'], label: 'Deadline', description: 'Group by deadline', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-priority', keys: ['r g p'], label: 'Priority', description: 'Group by priority', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-label', keys: ['r g l'], label: 'Label', description: 'Group by label (in a project, a saved view, Today or the Inbox)', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-time', keys: ['r g t'], label: 'Time of day', description: 'Group by time of day (on Today)', section: 'arrange', scope: 'list' },

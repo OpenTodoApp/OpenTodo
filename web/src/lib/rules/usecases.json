@@ -622,6 +622,18 @@
         {"id": "h", "kind": "append_to_note", "in": {"of": {"ref": "g"}, "text": {"ref": "f"}}}
       ],
       "expect": {"appended": {"journal": ["Completed: 2 tasks"]}}
+    },
+    {
+      "row": 47,
+      "name": "A late run keeps a passed time on the run's day: Standup at 9:30 run at 12:00 is due today (quick-add-past-time-tomorrow D4)",
+      "projects": [{"id": "daily", "name": "Daily", "description": "- Standup at 9:30\n- Review at 4pm\n"}],
+      "trigger": {"kind": "schedule", "at": "09:00", "weekdays": [1, 2, 3, 4, 5]},
+      "steps": [
+        {"id": "a", "kind": "note_text", "in": {"of": {"literal": {"project": "daily"}}}},
+        {"id": "b", "kind": "split_lines", "in": {"text": {"ref": "a"}}},
+        {"id": "c", "kind": "create_tasks", "in": {"text": {"ref": "b"}, "project": {"literal": {"project": "daily"}}}}
+      ],
+      "expect": {"created": [{"title": "Review", "due": "2026-10-21", "project_id": "daily"}, {"title": "Standup", "due": "2026-10-21", "project_id": "daily"}]}
     }
   ]
 }

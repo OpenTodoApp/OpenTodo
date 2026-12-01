@@ -46,7 +46,7 @@ Open [display mode](display-mode.md) and make it the device's start view. For a 
 
 ## Keep using it offline
 
-The installed app keeps a full copy of your tasks on the device. You can open it on a plane, add and complete tasks, and it syncs when you're online again. The status at the top right tells you where things stand. More in [Offline and sync](offline-and-sync.md).
+The installed app keeps a full copy of your tasks on the device. You can open it on a plane, add and complete tasks, and it syncs when you're online again. The sidebar's end shows when sync needs a look. More in [Offline and sync](offline-and-sync.md).
 
 ## Updates
 

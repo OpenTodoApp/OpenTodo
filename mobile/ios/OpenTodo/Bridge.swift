@@ -156,9 +156,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// visible app shows the Focus session as a Live Activity (focus-live-activity). No `files`: WebKit
     /// downloads what the web app saves (shell-repairs D3). No `alarm-settings`: iOS has
     /// no exact-alarm permission. `background` (shell-reminders-on D4) is only ever
-    /// listed without a screen: the run that can be told it is done.
+    /// listed without a screen: the run that can be told it is done. `badge`: the app sets its
+    /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
     static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true) -> [String] {
-        var caps = ["reminders", "widgets"]
+        var caps = ["reminders", "widgets", "badge"]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }

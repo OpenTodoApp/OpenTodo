@@ -52,7 +52,7 @@ export function stopAlert(): void {
   stop?.()
 }
 
-/** Whether an alert is playing. */
+/** Whether an alert is playing. @internal */
 export function alertPlaying(): boolean {
   return stop !== null
 }

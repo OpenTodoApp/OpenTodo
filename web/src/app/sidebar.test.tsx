@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The sidebar scrolls as one (OpenSpec change ux-overhaul, app-shell "Sidebar
-// structure"): the name and primary destinations are pinned at the top, Help and
-// the account at the bottom, and views, projects and labels share one scroller.
+// The sidebar scrolls as one (OpenSpec changes ux-overhaul and sidebar-small-screens,
+// app-shell "Sidebar structure"): the workspace row is pinned at the top, the account
+// at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPromoted } from '../lib/appearance'
@@ -55,7 +55,7 @@ function openGroups(...ids: ('labels' | 'filters')[]) {
 
 
 describe('one scroller', () => {
-  it('only the middle part scrolls; More and labels live in it, the account row and the primary navigation outside it', async () => {
+  it('everything between the workspace row and the footer scrolls as one, the destinations included (sidebar-small-screens, issue 2193)', async () => {
     for (let i = 0; i < 40; i++) await createProject({ name: `Project ${i}` })
     await createLabel({ name: 'errand' })
     openGroups('labels')
@@ -71,14 +71,16 @@ describe('one scroller', () => {
     expect(labels).toBeTruthy()
     expect(scroller.contains(labels)).toBe(true)
     expect(side.querySelector('nav[aria-label="Projects"]')!.contains(labels)).toBe(false)
-    // On a desktop More is a menu among the primary destinations (sidebar-compact-desktop).
-    expect(scroller.contains(side.querySelector('[data-sidebar-more-menu]'))).toBe(false)
+    // On a desktop More is a menu among the primary destinations (sidebar-compact-desktop), and both scroll with the groups:
+    // many promoted destinations on a short screen never leave the projects without room.
     expect(side.querySelector('nav[data-sidebar-primary] [data-sidebar-more-menu]')).not.toBeNull()
-    // Pinned ends: Inbox and the account row are outside the scroller.
+    expect(scroller.contains(side.querySelector('nav[data-sidebar-primary]'))).toBe(true)
     const inbox = [...side.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Inbox'))!
+    expect(scroller.contains(inbox)).toBe(true)
+    // Pinned ends: the workspace row and the account row are outside the scroller.
     const account = side.querySelector('[data-account-menu]')!
     expect(account.textContent).toContain('Ada')
-    expect(scroller.contains(inbox)).toBe(false)
+    expect(scroller.contains(side.querySelector('[data-sidebar-header]'))).toBe(false)
     expect(scroller.contains(account)).toBe(false)
     expect(side.querySelector('[data-sidebar-footer]')!.contains(account)).toBe(true)
     await r.unmount()
@@ -266,7 +268,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await r.unmount()
   })
 
-  it('puts Search beside the name; the footer is one row with the account menu, the bell, the sync dot and collapse', async () => {
+  it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
     const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} onToggleCollapse={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!

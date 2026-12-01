@@ -22,6 +22,7 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-OPENTODO_RESET") {
             prefs.serverOrigin = nil
             prefs.insecureLocalServer = false
+            prefs.loadedOrigin = nil
         }
         #endif
         if let override = prefs.addressOverride, case let .ok(origin, _) = ServerAddress.parse(override), let url = URL(string: origin) {
@@ -37,17 +38,20 @@ final class AppModel: ObservableObject {
     }
 
     /// Back to the first-run screen, keeping the address to edit; the old server's
-    /// storage, schedule, widget data and biometric key go with it.
+    /// storage, schedule, widget data, icon badge and biometric key go with it.
     func forgetServer() {
         webDataCleanup()
         Task { await Reminders.shared.clear() }
         WidgetPublication.clearCompletions()
-        WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[]}")
+        // No counts: the old server's icon badge goes too (ios-app-icon-badge D1).
+        WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[],\"badge\":{\"counts\":{}}}")
+        Reminders.showBadge()
         ShareInbox.clear()
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
         prefs.serverOrigin = nil
         prefs.systemBars = nil
+        prefs.loadedOrigin = nil
         StatusBar.show(lightIcons: nil)
         // The http warning belonged to the old address; the next one is checked afresh.
         prefs.insecureLocalServer = false
@@ -57,7 +61,7 @@ final class AppModel: ObservableObject {
     /// `opentodo://task/<id>`, `opentodo://reminder/<id>?action=done|snooze|dismiss`,
     /// `opentodo://focus[?action=pause|resume]` from the Focus Live Activity,
     /// `opentodo://share?files=1` from the share extension, `opentodo://add` and
-    /// `opentodo://today` from the icon's quick actions. Any app may open these, so the
+    /// `opentodo://today` from the icon's quick actions, `opentodo://inbox` from the Inbox widget. Any app may open these, so the
     /// values are treated as data and never pasted into a path.
     func handle(url: URL) {
         // ios-app-banner: Safari's banner on a task's page hands over that page's address.
@@ -85,6 +89,9 @@ final class AppModel: ObservableObject {
             pendingPath = "/stats"
         case "today":
             pendingPath = "/today"
+        case "inbox":
+            // The Inbox widget opens the Inbox (inbox-widget D1).
+            pendingPath = "/inbox"
         default:
             break
         }

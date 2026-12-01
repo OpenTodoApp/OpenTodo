@@ -143,7 +143,7 @@ export interface SidebarHeaderProps {
 /** The sidebar's first row (sidebar-v2 D1): a slot on the left, search and commands on the right. */
 export function SidebarHeader({ left, rail, railLabel, collapsed = false, onSearch, searchLabel, searchShortcut }: SidebarHeaderProps) {
   return (
-    <div data-sidebar-header className={`mb-3 flex min-h-9 items-center gap-2 pointer-fine:mb-2 pointer-fine:min-h-8 ${collapsed ? 'justify-center' : 'px-1'}`}>
+    <div data-sidebar-header className={`mb-2 flex min-h-9 items-center gap-2 pointer-fine:mb-1 pointer-fine:min-h-8 ${collapsed ? 'justify-center' : 'px-1'}`}>
       {collapsed
         ? <Tooltip label={railLabel} side="right"><span role="img" aria-label={railLabel} className="flex">{rail}</span></Tooltip>
         : <div className="flex min-w-0 flex-1 items-center gap-2">{left}</div>}
