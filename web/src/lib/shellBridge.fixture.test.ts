@@ -15,6 +15,7 @@ import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
 import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { progressMap } from './subtasks'
 import { parseRoute } from '../app/router'
 import { focusPayload } from './focus/shellPublish'
 import { FOCUS_DEFAULTS } from './focus/prefs'
@@ -42,11 +43,14 @@ const reminder = (id: string, taskId: string, fireAt: number, extra: Partial<Rem
   ({ id, task_id: taskId, kind: 'absolute', offset_minutes: null, fire_at: fireAt, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, ...extra }) as unknown as Reminder
 
 const tasks = [
-  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1 }),
+  // widget-rows-like-app D1: a passed deadline, two subtasks (one done), a deadline ahead.
+  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1, deadline: '2026-10-21' }),
   task('late', { title: 'Überweisung «Miete»', due: { date: '2026-10-20' }, priority: 2, project_id: 'home' }),
+  task('late-1', { title: 'Find the IBAN', parent_id: 'late', completed_at: NOW - HOUR }),
+  task('late-2', { title: 'Sign it', parent_id: 'late' }),
   task('plain', { title: 'Water the plants', due: { date: TODAY } }),
   task('later', { title: 'Not today', due: { date: '2026-10-25' } }),
-  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home' }),
+  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home', deadline: '2026-10-30' }),
   task('done', { title: 'Done', due: { date: TODAY }, completed_at: NOW - HOUR }),
 ]
 // The Inbox widget (inbox-widget D1): two undated tasks without a project, one with a subtask.
@@ -188,10 +192,14 @@ function fixtures(): Record<string, Fixture> {
   const projects = [{ id: 'home', name: 'Zuhause' }]
   // As publishToday hands them over: Today, Upcoming, the calendar's days (android-upcoming-calendar-widgets D1) and the Inbox (inbox-widget D1).
   const all = [...tasks, ...inboxed]
-  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false) }
-  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true) }
-  const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority })), more: Math.max(0, i.count - i.tasks.length) })
-  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority })), more: Math.max(0, u.count - u.tasks.length) })
+  // The rows' details (widget-rows-like-app D1): each parent's subtasks over every stored row.
+  const progress = progressMap(all)
+  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects, progress), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false, { progress }) }
+  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects, progress), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true, { progress }) }
+  // A row's details as the shells read them: null when not published (widget-rows-like-app D1).
+  const details = (t: { deadline?: string; subtasks?: { done: number; total: number } }) => ({ deadline: t.deadline ?? null, subtasks: t.subtasks ?? null })
+  const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, i.count - i.tasks.length) })
+  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, u.count - u.tasks.length) })
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
@@ -248,19 +256,19 @@ function fixtures(): Record<string, Fixture> {
       method: 'scheduleReminders', payload: signOut.reminders, now: NOW, expect: [],
     },
     'widget.json': {
-      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1).",
+      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
-      expect: { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue })), more: Math.max(0, widget.count - widget.tasks.length), upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox) },
+      expect: { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox) },
     },
     'widget-locked.json': {
       description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming and the Inbox their counts only, the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox) },
+      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox) },
     },
     'widget-signed-out.json': {
       description: 'Sign-out: an empty, locked widget.',
       method: 'publishWidget', payload: JSON.stringify(signedOutWidget), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0 },
+      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0, deadlineDates: false },
     },
   }
 }

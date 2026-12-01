@@ -66,6 +66,11 @@
     <string name="widget_calendar_day">%1$s, tareas: %2$d</string>
     <string name="widget_previous_month">Mes anterior</string>
     <string name="widget_next_month">Mes siguiente</string>
+    <string name="widget_deadline_days">%1$d d</string>
+    <string name="widget_deadline_over">%1$d d de retraso</string>
+    <string name="widget_deadline_label">Fecha límite %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%1$d de %2$d subtareas completadas</string>
+    <string name="widget_priority">Prioridad %1$d</string>
     <string name="setup_old_webview">El Android System WebView de este teléfono es antiguo (versión %1$s). Actualízalo desde la tienda de apps para que OpenTodo funcione por completo.</string>
     <string name="site_bar_host">Iniciando sesión en %1$s</string>
     <string name="site_bar_close">Volver a OpenTodo</string>

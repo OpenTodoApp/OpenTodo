@@ -42,6 +42,10 @@ class BridgeFixtureTest {
         }, got)
     }
 
+    /** A row's subtasks, done of all (widget-rows-like-app D1); null when the fixture says none. */
+    private fun subtasks(r: JSONObject): WidgetModel.Subtasks? =
+        r.optJSONObject("subtasks")?.let { WidgetModel.Subtasks(it.getInt("done"), it.getInt("total")) }
+
     private fun checkWidget(name: String) {
         val f = fixture(name)
         assertEquals(name, "publishWidget", f.getString("method"))
@@ -55,7 +59,7 @@ class BridgeFixtureTest {
             canComplete = want.getBoolean("canComplete"),
             rows = (0 until rows.length()).map { i ->
                 val r = rows.getJSONObject(i)
-                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), nullableString(r, "date"), nullableString(r, "project"), r.getInt("priority"), r.getBoolean("overdue"), nullableString(r, "due"))
+                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), nullableString(r, "date"), nullableString(r, "project"), r.getInt("priority"), r.getBoolean("overdue"), nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
             },
             more = want.getInt("more"),
             upcoming = want.optJSONObject("upcoming")?.let { u ->
@@ -64,7 +68,7 @@ class BridgeFixtureTest {
                     count = u.getInt("count"),
                     rows = (0 until up.length()).map { i ->
                         val r = up.getJSONObject(i)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"))
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
                     },
                     more = u.getInt("more"),
                 )
@@ -76,7 +80,7 @@ class BridgeFixtureTest {
                     count = i.getInt("count"),
                     rows = (0 until list.length()).map { n ->
                         val r = list.getJSONObject(n)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), null, null, null, r.getInt("priority"), false)
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), null, null, null, r.getInt("priority"), false, deadline = nullableString(r, "deadline"), subtasks = subtasks(r))
                     },
                     more = i.getInt("more"),
                 )
@@ -84,6 +88,7 @@ class BridgeFixtureTest {
             canCompleteOn = want.getBoolean("canCompleteOn"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),
+            deadlineDates = want.getBoolean("deadlineDates"),
         )
         val payload = f.getString("payload")
         assertEquals(name, expected, WidgetModel.parse(payload))

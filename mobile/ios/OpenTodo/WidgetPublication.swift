@@ -22,6 +22,10 @@ enum WidgetPublication {
         let overdue: Bool
         /// The task's due date, the occurrence a tick names (android-upcoming-calendar-widgets D6).
         var due: String? = nil
+        /// The task's deadline, `YYYY-MM-DD` (widget-rows-like-app D1); absent from an older web app.
+        var deadline: String? = nil
+        /// Its subtasks, done of all; nil without any (widget-rows-like-app D1).
+        var subtasks: Subtasks? = nil
 
         /// Priorities run 1 (highest) to 4, which means "no priority"; only 1-3 get a flag.
         var flagged: Bool { (1...3).contains(priority) }
@@ -29,6 +33,18 @@ enum WidgetPublication {
         /// `opentodo://task/<id>`, or nil for an id that cannot be a link. The id comes from
         /// the server's data, so it is percent-encoded rather than trusted to be URL-safe.
         var link: URL? { WidgetPublication.taskLink(id) }
+    }
+
+    /// A row's subtasks: `done` of `total`, as the app's row counts them (widget-rows-like-app D1).
+    struct Subtasks: Decodable, Equatable {
+        let done: Int
+        let total: Int
+
+        /// Nil unless `total` is positive and `done` within it.
+        static func valid(_ s: Subtasks?) -> Subtasks? {
+            guard let s, s.total > 0, (0...s.total).contains(s.done) else { return nil }
+            return s
+        }
     }
 
     /// Unreserved characters only, so a slash, a space or a `?` in an id stays inside the
@@ -60,6 +76,20 @@ enum WidgetPublication {
             let id: String
             let title: String?
             let priority: Int?
+            let deadline: String?
+            let subtasks: Subtasks?
+
+            private enum CodingKeys: String, CodingKey { case id, title, priority, deadline, subtasks }
+
+            /// The details are read leniently: one that cannot be read is left out, not the row.
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(String.self, forKey: .id)
+                title = try c.decodeIfPresent(String.self, forKey: .title)
+                priority = try c.decodeIfPresent(Int.self, forKey: .priority)
+                deadline = try? c.decodeIfPresent(String.self, forKey: .deadline)
+                subtasks = try? c.decodeIfPresent(Subtasks.self, forKey: .subtasks)
+            }
         }
 
         /// A row that cannot be read is left out, not a reason to drop the whole list.
@@ -79,7 +109,8 @@ enum WidgetPublication {
             }
             count = max(0, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? 0)
             tasks = ((try? c.decodeIfPresent([LenientRow].self, forKey: .tasks)) ?? []).compactMap(\.row).filter { !$0.id.isEmpty }.map {
-                Task(id: $0.id, title: $0.title, time: nil, priority: $0.priority ?? 4, overdue: false)
+                Task(id: $0.id, title: $0.title, time: nil, priority: $0.priority ?? 4, overdue: false,
+                     deadline: $0.deadline.flatMap { WidgetPublication.isDay($0) ? $0 : nil }, subtasks: Subtasks.valid($0.subtasks))
             }
         }
     }
@@ -95,6 +126,29 @@ enum WidgetPublication {
         var actions: [String]? = nil
         /// The Inbox widget's list (inbox-widget D1); absent from an older web app.
         var inbox: Inbox? = nil
+        /// The app's logical today and the minutes after midnight its day starts (android-upcoming-calendar-widgets D7).
+        var today: String? = nil
+        var dayStart: Int? = nil
+        /// The account shows deadlines as dates, not as the countdown (deadline-dates D1, widget-rows-like-app D2).
+        var deadlineDates: Bool? = nil
+
+        /// The app's logical today at `now`, `YYYY-MM-DD`, as Android's WidgetModel.logicalToday: the
+        /// phone's date `dayStart` minutes earlier; without one the published `today`, else the phone's date.
+        func logicalToday(now: Date = Date(), calendar: Calendar = .current) -> String {
+            if let dayStart, (0..<(24 * 60)).contains(dayStart) {
+                return WidgetPublication.day(now.addingTimeInterval(-Double(dayStart) * 60), calendar: calendar)
+            }
+            if let today, WidgetPublication.isDay(today) { return today }
+            return WidgetPublication.day(now, calendar: calendar)
+        }
+
+        /// When the app's next day begins after `now`: the next `dayStart` minutes past a midnight
+        /// (Android's CalendarWidget.nextDayStart).
+        func nextDayStart(after now: Date, calendar: Calendar = .current) -> Date? {
+            let minutes = dayStart.flatMap { (0..<(24 * 60)).contains($0) ? $0 : nil } ?? 0
+            guard let start = calendar.date(byAdding: .minute, value: minutes, to: calendar.startOfDay(for: now)) else { return nil }
+            return start > now ? start : calendar.date(byAdding: .day, value: 1, to: start)
+        }
 
         /// The completion circle (ios-widget-complete D1): a web app that applies `?complete=`, and an unlocked account.
         var canComplete: Bool { !locked && (actions ?? []).contains("complete") }
@@ -128,6 +182,33 @@ enum WidgetPublication {
         savePending(Pending.prune(loadPending(), published: publication, now: Date().timeIntervalSince1970 * 1000))
         reload()
         return publication.count >= 0
+    }
+
+    /// `date`'s day in `calendar`, `YYYY-MM-DD`.
+    static func day(_ date: Date, calendar: Calendar) -> String {
+        let d = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", d.year ?? 0, d.month ?? 0, d.day ?? 0)
+    }
+
+    /// Days from `today` to `deadline` (deadlines D2), negative once it has passed; nil when either is not a day.
+    static func deadlineDays(_ deadline: String, today: String) -> Int? {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        func date(_ s: String) -> Date? {
+            guard isDay(s) else { return nil }
+            let p = s.split(separator: "-").compactMap { Int($0) }
+            let c = DateComponents(year: p[0], month: p[1], day: p[2])
+            // Rejects a day the month does not have (2026-02-30), as Android's LocalDate.parse does.
+            guard c.isValidDate(in: utc) else { return nil }
+            return utc.date(from: c)
+        }
+        guard let from = date(today), let to = date(deadline) else { return nil }
+        return utc.dateComponents([.day], from: from, to: to).day
+    }
+
+    /// Whether a deadline shows as late, as the app's row tones it: on or after its day, or the task planned after it.
+    static func deadlineLate(days: Int, deadline: String, due: String?) -> Bool {
+        days <= 0 || (due.map { $0 > deadline } ?? false)
     }
 
     /// `YYYY-MM-DD` in ASCII digits and nothing after, as Kotlin's Regex.matches on Android.
@@ -323,5 +404,24 @@ enum WidgetPublication {
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         #endif
+    }
+}
+
+/// A Today row: the fields an older shell read stay as strict as before; the details
+/// (widget-rows-like-app D1) are read leniently, so one that cannot be read is left out
+/// and never costs the publication.
+extension WidgetPublication.Task {
+    private enum CodingKeys: String, CodingKey { case id, title, time, priority, overdue, due, deadline, subtasks }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(id: try c.decode(String.self, forKey: .id),
+                  title: try c.decodeIfPresent(String.self, forKey: .title),
+                  time: try c.decodeIfPresent(String.self, forKey: .time),
+                  priority: try c.decode(Int.self, forKey: .priority),
+                  overdue: try c.decode(Bool.self, forKey: .overdue),
+                  due: try c.decodeIfPresent(String.self, forKey: .due),
+                  deadline: (try? c.decodeIfPresent(String.self, forKey: .deadline)).flatMap { WidgetPublication.isDay($0) ? $0 : nil },
+                  subtasks: WidgetPublication.Subtasks.valid(try? c.decodeIfPresent(WidgetPublication.Subtasks.self, forKey: .subtasks)))
     }
 }

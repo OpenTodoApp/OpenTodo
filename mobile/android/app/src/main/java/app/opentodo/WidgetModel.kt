@@ -26,6 +26,8 @@ data class WidgetModel(
     val dayStart: Int? = null,
     /** The Inbox in the app's order (inbox-widget D1). */
     val inbox: Inbox? = null,
+    /** The account shows deadlines as dates, not as the countdown (deadline-dates D1, widget-rows-like-app D2). */
+    val deadlineDates: Boolean = false,
 ) {
     data class Row(
         val id: String,
@@ -37,7 +39,14 @@ data class WidgetModel(
         val overdue: Boolean,
         /** The task's due date, the occurrence a tick names (android-upcoming-calendar-widgets D6). */
         val due: String? = null,
+        /** The task's deadline, `YYYY-MM-DD` (widget-rows-like-app D1). */
+        val deadline: String? = null,
+        /** Its subtasks, done of all; null without any (widget-rows-like-app D1). */
+        val subtasks: Subtasks? = null,
     )
+
+    /** A row's subtasks: [done] of [total], as the app's row counts them. */
+    data class Subtasks(val done: Int, val total: Int)
 
     /** The Upcoming list (android-upcoming-calendar-widgets D1): rows in day order, each [Row.date] the day it is under. */
     data class Upcoming(val count: Int, val rows: List<Row>, val more: Int)
@@ -157,6 +166,8 @@ data class WidgetModel(
                     priority = t.optInt("priority", 4).coerceIn(1, 4),
                     overdue = t.optBoolean("overdue", false),
                     due = text(t, "due", 10)?.takeIf { DATE.matches(it) },
+                    deadline = deadline(t),
+                    subtasks = subtasks(t),
                 )
             }
             val rows = all.filter { it.id.isNotEmpty() }.take(MAX_ROWS)
@@ -178,6 +189,8 @@ data class WidgetModel(
                         priority = t.optInt("priority", 4).coerceIn(1, 4),
                         overdue = false,
                         due = text(t, "due", 10)?.takeIf { DATE.matches(it) },
+                        deadline = deadline(t),
+                        subtasks = subtasks(t),
                     )
                 }
                 val shown = upRows.filter { it.id.isNotEmpty() }.take(MAX_ROWS)
@@ -197,6 +210,8 @@ data class WidgetModel(
                         project = null,
                         priority = t.optInt("priority", 4).coerceIn(1, 4),
                         overdue = false,
+                        deadline = deadline(t),
+                        subtasks = subtasks(t),
                     )
                 }
                 val shown = inRows.filter { it.id.isNotEmpty() }.take(MAX_ROWS)
@@ -216,7 +231,19 @@ data class WidgetModel(
                 more = (count - rows.size).coerceAtLeast(0),
                 upcoming = upcoming,
                 inbox = inbox,
+                deadlineDates = o.optBoolean("deadlineDates", false),
             )
+        }
+
+        /** A row's deadline (widget-rows-like-app D1); null when absent or not a date. */
+        private fun deadline(t: JSONObject): String? = text(t, "deadline", 10)?.takeIf { DATE.matches(it) }
+
+        /** A row's subtasks (widget-rows-like-app D1); null when absent, empty or not counts. */
+        private fun subtasks(t: JSONObject): Subtasks? {
+            val s = t.optJSONObject("subtasks") ?: return null
+            val total = s.optInt("total", 0)
+            val done = s.optInt("done", -1)
+            return if (total > 0 && done in 0..total) Subtasks(done, total) else null
         }
 
         /**

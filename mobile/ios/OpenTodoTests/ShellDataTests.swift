@@ -543,21 +543,78 @@ final class WidgetPublicationTests: XCTestCase {
                 tasks: try rows.map { r in
                     WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: r["time"] as? String,
                                            priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
-                                           due: r["due"] as? String)
+                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
                 },
                 actions: decoded.actions,
                 // inbox-widget D1: the Inbox in the app's order, title and priority only.
                 inbox: try (want["inbox"] as? [String: Any]).map { i in
                     WidgetPublication.Inbox(count: try XCTUnwrap(i["count"] as? Int, name), tasks: try XCTUnwrap(i["rows"] as? [[String: Any]], name).map { r in
                         WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: nil,
-                                               priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: false)
+                                               priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: false,
+                                               deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
                     })
-                })
+                },
+                today: want["today"] as? String,
+                dayStart: want["dayStart"] as? Int,
+                deadlineDates: decoded.deadlineDates)
+            // widget-rows-like-app D2: deadlines as dates only when the web app says so.
+            XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
             // ios-widget-complete D1: the circle, and whether a tick names its occurrence (Android's WidgetModel).
             XCTAssertEqual(decoded.canComplete, try XCTUnwrap(want["canComplete"] as? Bool, name), name)
             XCTAssertEqual(decoded.canCompleteOn, try XCTUnwrap(want["canCompleteOn"] as? Bool, name), name)
         }
+    }
+
+    /// A fixture row's subtasks, done of all (widget-rows-like-app D1).
+    private func subtasks(_ value: Any?) -> WidgetPublication.Subtasks? {
+        guard let o = value as? [String: Any], let done = o["done"] as? Int, let total = o["total"] as? Int else { return nil }
+        return WidgetPublication.Subtasks(done: done, total: total)
+    }
+
+    // MARK: widget-rows-like-app
+
+    /// D1: the details are read leniently; one that cannot be read is left out, never the row or the publication.
+    func testRowDetailsAreReadLeniently() throws {
+        let json = #"{"updatedAt":1,"locked":false,"count":3,"overdue":0,"tasks":[{"id":"a","priority":1,"overdue":false,"deadline":"2026-10-25","subtasks":{"done":1,"total":3}},{"id":"b","priority":4,"overdue":false,"deadline":"soon","subtasks":{"done":4,"total":3}},{"id":"c","priority":4,"overdue":false,"deadline":7,"subtasks":"2/3"}],"inbox":{"count":1,"tasks":[{"id":"i","priority":2,"deadline":"2026-11-02","subtasks":{"done":"x"}}]},"deadlineDates":true}"#
+        let p = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8))
+        XCTAssertEqual(p.tasks.map(\.deadline), ["2026-10-25", nil, nil])
+        XCTAssertEqual(p.tasks.map(\.subtasks), [WidgetPublication.Subtasks(done: 1, total: 3), nil, nil])
+        XCTAssertEqual(p.inbox?.tasks.first?.deadline, "2026-11-02")
+        XCTAssertNil(p.inbox?.tasks.first?.subtasks)
+        XCTAssertEqual(p.deadlineDates, true)
+    }
+
+    /// D2: the countdown's days from the app's logical today, and when a deadline reads as late.
+    func testTheDeadlineCountdown() {
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-25", today: "2026-10-22"), 3)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-22", today: "2026-10-22"), 0)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-20", today: "2026-10-22"), -2)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2027-01-01", today: "2026-12-31"), 1)
+        XCTAssertNil(WidgetPublication.deadlineDays("2026-02-30", today: "2026-10-22"))
+        XCTAssertFalse(WidgetPublication.deadlineLate(days: 3, deadline: "2026-10-25", due: "2026-10-22"))
+        XCTAssertTrue(WidgetPublication.deadlineLate(days: 0, deadline: "2026-10-22", due: nil))
+        XCTAssertTrue(WidgetPublication.deadlineLate(days: 3, deadline: "2026-10-25", due: "2026-10-26"))
+    }
+
+    /// D2: the logical today, as Android's WidgetModel.logicalToday: the day start first, then the published day.
+    func testTheLogicalToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let at = Date(timeIntervalSince1970: 1_792_634_400) // 2026-10-22 02:00 UTC
+        let base = WidgetPublication.Publication(updatedAt: 1, locked: false, count: 0, overdue: 0, tasks: [])
+        var p = base
+        p.dayStart = 240
+        XCTAssertEqual(p.logicalToday(now: at, calendar: calendar), "2026-10-21")
+        p = base
+        p.today = "2026-10-20"
+        XCTAssertEqual(p.logicalToday(now: at, calendar: calendar), "2026-10-20")
+        XCTAssertEqual(base.logicalToday(now: at, calendar: calendar), "2026-10-22")
+        // The next day start: 04:00 today while it is 02:00, midnight tomorrow without a day start.
+        p = base
+        p.dayStart = 240
+        XCTAssertEqual(p.nextDayStart(after: at, calendar: calendar), Date(timeIntervalSince1970: 1_792_641_600))
+        XCTAssertEqual(base.nextDayStart(after: at, calendar: calendar), Date(timeIntervalSince1970: 1_792_713_600))
     }
 
     // MARK: ios-widget-complete

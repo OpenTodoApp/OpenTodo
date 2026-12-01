@@ -66,6 +66,11 @@
     <string name="widget_calendar_day">%1$s, görevler: %2$d</string>
     <string name="widget_previous_month">Önceki ay</string>
     <string name="widget_next_month">Gelecek ay</string>
+    <string name="widget_deadline_days">%1$dg</string>
+    <string name="widget_deadline_over">%1$dg gecikmiş</string>
+    <string name="widget_deadline_label">Son teslim tarihi %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%2$d alt görevden %1$d tanesi tamamlandı</string>
+    <string name="widget_priority">Öncelik %1$d</string>
     <string name="setup_old_webview">Bu telefonun Android System WebView sürümü eski (sürüm %1$s). OpenTodo’nun tam çalışması için uygulama mağazanızdan güncelleyin.</string>
     <string name="site_bar_host">%1$s üzerinde oturum açılıyor</string>
     <string name="site_bar_close">OpenTodo’ya dön</string>
