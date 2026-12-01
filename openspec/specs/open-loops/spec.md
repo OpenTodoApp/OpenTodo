@@ -231,14 +231,15 @@ The full pulse SHALL link to the Statistics screen. With end-to-end encryption t
 - **THEN** a popover shows the four figures, the 14-day strip with its text alternative and a link to Statistics, and Esc closes it with focus back on the line
 
 ### Requirement: Place facts and actions
-The Place move SHALL list, in two groups each headed with its count, the working projects without a next action ("Without a next action") and the stalled projects that are not in the first group ("Stalled"). A project in the first group that is also stalled SHALL say so in its facts. Each row SHALL show the project as a link, one line of facts computed on the device from the local rows, and its actions.
+The Place move SHALL list, in two groups each headed with its count, the working projects without a next action ("Without a next action") and the stalled projects that are not in the first group ("Stalled"). Each row SHALL show the project as a link, one line of facts computed on the device from the local rows, and its actions.
 
-Facts, in this order, each only when it applies:
-- for a project without a next action, what it holds: "n in Someday", "n waiting", or "Empty";
-- "Stalled", for a project of the first group that is also stalled;
-- the last completion in the project: "Nothing done since <day and month>", or "Nothing done yet" when none was ever completed;
+Facts of a project without a next action, in this order, each only when it applies:
+- what it holds: "n in Someday", "n waiting", or "Empty";
+- the last completion in the project: "Nothing done since <day and month>", or "Nothing done yet" when none was ever completed and it has open tasks;
 - "n open", the open top-level tasks;
 - "n from earlier", the open tasks whose do-on date is before the user's local date.
+
+Facts of a stalled project SHALL lead with why it is stalled: "No progress in n weeks", counted from its last completion or, when none, from the creation of its oldest open task; then "n open" and "n from earlier".
 
 Actions:
 - a project without a next action: its field to add or choose a next action (choose-next-action);
@@ -249,7 +250,7 @@ Everything SHALL work offline and follow remote changes live.
 
 #### Scenario: Why Family is stalled
 - **WHEN** "Family" has a next action "Plan the trip", 4 open tasks, one planned for last Monday, and nothing completed since 3 October, and today is 1 December
-- **THEN** Place lists "Family" under "Stalled" with "Nothing done since 3 Oct · 4 open · 1 from earlier", "Plan the trip" and "Do today"
+- **THEN** Place lists "Family" under "Stalled" with "No progress in 8 weeks · 4 open · 1 from earlier", "Plan the trip" and "Do today"
 
 #### Scenario: Do today
 - **WHEN** the user activates "Do today" on "Family"

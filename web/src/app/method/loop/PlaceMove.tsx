@@ -16,9 +16,8 @@ export default function PlaceMove({ data }: MoveProps) {
     const fields = list.current?.querySelectorAll<HTMLInputElement>('[data-loop-add-next]')
     fields?.[Math.min(index, fields.length - 1)]?.focus()
   })
-  const stalledIds = new Set(data.stalled.map((p) => p.id))
   const stalled = data.stalled.filter((p) => !data.withoutNext.includes(p))
-  const facts = (id: string, withoutNext: boolean) => factLine(data.facts.get(id)!, { withoutNext, stalled: stalledIds.has(id) })
+  const facts = (id: string, stalled: boolean) => factLine(data.facts.get(id)!, { stalled, now: data.now })
   return (
     <div data-loop-part="place">
       <div className="divide-y divide-soft">
@@ -28,7 +27,7 @@ export default function PlaceMove({ data }: MoveProps) {
           ) : (
             <ul ref={list} className="flex flex-col" data-loop-without-next>
               {data.withoutNext.map((p, i) => (
-                <PlaceRow key={p.id} project={p} facts={facts(p.id, true)} canChange={data.canChange.has(p.id)} data-loop-project={p.id}
+                <PlaceRow key={p.id} project={p} facts={facts(p.id, false)} canChange={data.canChange.has(p.id)} data-loop-project={p.id}
                   action={<AddNext project={p} choices={data.choices.get(p.id) ?? []} onAdded={() => focusNext(i)} />} />
               ))}
             </ul>
@@ -39,7 +38,7 @@ export default function PlaceMove({ data }: MoveProps) {
             <ul className="flex flex-col">
               {stalled.map((p) => {
                 const next = data.nextOf.get(p.id)
-                return <PlaceRow key={p.id} project={p} facts={facts(p.id, false)} canChange={data.canChange.has(p.id)} data-loop-stalled-project={p.id}
+                return <PlaceRow key={p.id} project={p} facts={facts(p.id, true)} canChange={data.canChange.has(p.id)} data-loop-stalled-project={p.id}
                   action={next ? <DoToday task={next} today={data.today} /> : null} />
               })}
             </ul>

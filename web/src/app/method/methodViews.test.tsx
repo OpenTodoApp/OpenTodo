@@ -63,9 +63,11 @@ describe('Next view (method-views)', () => {
     expect(r.container.querySelector('[data-group] [data-group-count]')!.textContent).toContain('1')
     expect(r.container.querySelector('h1')?.parentElement?.textContent ?? '').not.toMatch(/\d/)
     // The projects without one follow the list, each with its field; the summary's link moves there.
-    expect(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-facts]`)?.textContent).toBe('Empty·Nothing done yet')
+    expect(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-facts]`)?.textContent).toBe('Empty')
+    // A quiet "Add next step" until asked; the summary's link opens the first one's field.
+    expect(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-add-next]`)).toBeNull()
     await click(r.container.querySelector<HTMLAnchorElement>('[data-next-without]')!)
-    expect(document.activeElement).toBe(r.container.querySelector(`[data-next-project="${garden}"] [data-loop-add-next]`))
+    await waitFor(() => document.activeElement === r.container.querySelector(`[data-next-project="${garden}"] [data-loop-add-next]`), 'the open field')
     await r.unmount()
   })
 

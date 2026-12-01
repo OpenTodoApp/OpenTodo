@@ -7967,5 +7967,7 @@
   "{name} needs a next action again": "{name} يحتاج إلى إجراء تالٍ من جديد",
   "{n} from earlier": "{n} من قبل",
   "{n} in Someday": "{n} في «يومًا ما»",
-  "{n} open": "{n} مفتوحة"
+  "{n} open": "{n} مفتوحة",
+  "Add next step": "إضافة الخطوة التالية",
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, zero {لا تقدم} one {لا تقدم منذ أسبوع} two {لا تقدم منذ أسبوعين} few {لا تقدم منذ # أسابيع} many {لا تقدم منذ # أسبوعًا} other {لا تقدم منذ # أسبوع}}"
 }

@@ -28,20 +28,31 @@ export function ProjectLink({ project }: { project: Project }) {
   )
 }
 
-/** The row's one line of facts (open-loops "Place facts and actions"), joined by middle dots. */
-export function factLine(f: PlaceFacts, o: { withoutNext: boolean; stalled: boolean }): string[] {
+/**
+ * The row's one line of facts (open-loops "Place facts and actions"). A project
+ * without a next action: what it holds, the last completion, what is open and from
+ * earlier. A stalled project leads with why it is stalled: how long nothing moved,
+ * since its last completion or, with none, since its oldest open task.
+ */
+export function factLine(f: PlaceFacts, o: { stalled: boolean; now: number }): string[] {
   const out: string[] = []
-  if (o.withoutNext) {
+  if (o.stalled) {
+    const since = f.lastDone ?? f.oldestOpen ?? o.now
+    out.push(t('{n, plural, one {No progress in # week} other {No progress in # weeks}}', { n: Math.max(1, Math.floor((o.now - since) / WEEK_MS)) }))
+  } else {
     if (f.someday) out.push(t('{n} in Someday', { n: f.someday }))
     else if (f.waiting) out.push(t('{n} waiting', { n: f.waiting }))
     else if (!f.open) out.push(t('Empty'))
-    if (o.stalled) out.push(t('Stalled'))
+    // An empty project that never held a done task needs no second fact.
+    if (f.lastDone !== null) out.push(t('Nothing done since {date}', { date: formatInstant(f.lastDone, 'date') }))
+    else if (f.open) out.push(t('Nothing done yet'))
   }
-  out.push(f.lastDone === null ? t('Nothing done yet') : t('Nothing done since {date}', { date: formatInstant(f.lastDone, 'date') }))
   if (f.open) out.push(t('{n} open', { n: f.open }))
   if (f.earlier) out.push(t('{n} from earlier', { n: f.earlier }))
   return out
 }
+
+const WEEK_MS = 7 * 86_400_000
 
 export function Facts({ items }: { items: string[] }) {
   return (
@@ -67,9 +78,14 @@ export function RowMenu({ project, canChange }: { project: Project; canChange: b
   )
 }
 
-export function AddNext({ project, choices, onAdded }: { project: Project; choices: readonly NextChoice[]; onAdded: () => void }) {
+/**
+ * The next-step field. `compact` (Next, loop-next-structure D6) starts as a quiet
+ * "Add next step" button that opens the field, and closes it again when it is left empty.
+ */
+export function AddNext({ project, choices, onAdded, compact = false }: { project: Project; choices: readonly NextChoice[]; onAdded: () => void; compact?: boolean }) {
   const [title, setTitle] = useState('')
   const [focused, setFocused] = useState(false)
+  const [open, setOpen] = useState(!compact)
   // Typing lists the project's open tasks; ↓ and Enter choose one, Enter alone adds the text.
   const suggest = useTickedSuggest({
     kind: 'next', items: choices, query: title, enabled: focused, hintOf: choiceHint,
@@ -83,11 +99,17 @@ export function AddNext({ project, choices, onAdded }: { project: Project; choic
     await act(createTask({ title: text, project_id: project.id }))
     onAdded()
   }
+  if (!open) {
+    return (
+      <Button size="sm" variant="ghost" icon="plus" className="text-muted" onClick={() => setOpen(true)} data-add-next-open={project.id}
+        aria-label={t('Next action for {name}', { name: project.name })}>{t('Add next step')}</Button>
+    )
+  }
   return (
-    <form onSubmit={(e) => void submit(e)} className="relative min-w-0 flex-1">
-      <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('What is the next step?')}
+    <form onSubmit={(e) => void submit(e)} className={`relative min-w-0 flex-1 ${compact ? 'max-w-md' : ''}`}>
+      <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('What is the next step?')} autoFocus={compact}
         aria-label={t('Next action for {name}', { name: project.name })} enterKeyHint="done" data-loop-add-next={project.id}
-        autoComplete="off" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        autoComplete="off" onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); if (compact && !title.trim()) setOpen(false) }}
         onKeyDown={(e) => { suggest.onKeyDown(e) }} {...suggest.aria} />
       {suggest.list}{suggest.live}
     </form>
@@ -108,9 +130,10 @@ export function DoToday({ task, today }: { task: Task; today: string }) {
 }
 
 /** One row: the project and its facts, its action, its menu; below 640 px the action takes a line of its own. */
-export function PlaceRow({ project, facts, canChange, action, ...rest }: { project: Project; facts: string[]; canChange: boolean; action: ReactNode } & Record<`data-${string}`, string | undefined>) {
+export function PlaceRow({ project, facts, canChange, action, inset = false, ...rest }: { project: Project; facts: string[]; canChange: boolean; action: ReactNode; inset?: boolean } & Record<`data-${string}`, string | undefined>) {
+  // `inset`: in a task list, the project mark starts on the rows' checkbox edge, after the 24 px leading slot.
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 rounded-card px-2 py-2 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4" {...rest}>
+    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 rounded-card py-2 pe-2 ${inset ? 'ps-8' : 'ps-2'} sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4`} {...rest}>
       <div className="col-start-1 row-start-1 min-w-0">
         <ProjectLink project={project} />
         <Facts items={facts} />

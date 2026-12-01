@@ -1240,6 +1240,9 @@
     "web/src/app/settingsIndex.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Add next step": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "Add notes": [
     "web/src/app/focus/FocusParts.tsx"
   ],
@@ -5446,8 +5449,7 @@
     "web/src/app/calendar/ReplanPreview.tsx"
   ],
   "Doesn’t need a next action": [
-    "web/src/app/method/placeRows.tsx",
-    "web/src/app/palette/registry.ts"
+    "web/src/app/method/placeRows.tsx"
   ],
   "Doesn’t repeat": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -17417,7 +17419,6 @@
   ],
   "Stalled": [
     "web/src/app/method/loop/PlaceMove.tsx",
-    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -26298,6 +26299,9 @@
   ],
   "{n, plural, one {Moving this task moves its subtask too.} other {Moving this task moves its subtasks too.}}": [
     "web/src/app/task-detail/Facets.tsx"
+  ],
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": [
+    "web/src/app/method/placeRows.tsx"
   ],
   "{n, plural, one {Once a month} other {# times a month}}": [
     "web/src/app/habits/habitRule.ts"

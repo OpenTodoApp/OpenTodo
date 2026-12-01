@@ -7967,5 +7967,7 @@
   "{name} needs a next action again": "{name} は再び次のアクションが必要です",
   "{n} from earlier": "以前から {n}",
   "{n} in Someday": "いつか に {n}",
-  "{n} open": "未完了 {n}"
+  "{n} open": "未完了 {n}",
+  "Add next step": "次のステップを追加",
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, other {#週間進捗なし}}"
 }

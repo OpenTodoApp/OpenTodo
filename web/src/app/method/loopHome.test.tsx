@@ -275,7 +275,7 @@ describe('Loop home', () => {
     await waitFor(() => !!q(`[data-loop-stalled-project="${family}"]`), 'the stalled row')
     expect(q('[data-loop-meta]')?.textContent).toBe('1 project without a next action')
     expect(q(`[data-loop-project="${italian}"] [data-loop-facts]`)?.textContent).toBe('2 in Someday·Nothing done yet·2 open')
-    expect(q(`[data-loop-stalled-project="${family}"] [data-loop-facts]`)?.textContent).toBe('Nothing done yet·2 open·1 from earlier')
+    expect(q(`[data-loop-stalled-project="${family}"] [data-loop-facts]`)?.textContent).toBe('No progress in 5 weeks·2 open·1 from earlier')
     expect(q('#loop-stalled')?.parentElement?.textContent).toContain('Stalled1')
     expect(q(`[data-loop-stalled-next="${trip}"]`)?.textContent).toContain('Plan the trip')
     const footer = q<HTMLAnchorElement>('[data-loop-move="place"] [data-loop-footer]')!

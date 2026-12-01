@@ -57,8 +57,9 @@ export interface LoopData {
   nextOf: ReadonlyMap<string, Task>
   /** The listed projects whose fields the user may change (the row menu's settings). */
   canChange: ReadonlySet<string>
-  /** The user's local date. */
+  /** The user's local date, and the instant the data was computed at. */
   today: string
+  now: number
   contexts: { key: string; heading: string; tasks: Task[] }[]
   nextCount: number
   rhythms: RhythmLine[]
@@ -124,7 +125,7 @@ function useLoopData(): LoopData | null {
     const closedAt = review && dayClosed(review, input.today) ? review.closed_at : null
     const latest = [...inboxTasks].sort((a, b) => b.created_at - a.created_at)
     const up = nextMove({ inbox: inboxTasks.length, withoutNext: withoutNext.length, rhythm, nextCount })
-    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, facts, nextOf, canChange, today: input.today, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
+    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, facts, nextOf, canChange, today: input.today, now, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
   }, [input, labels, review, prefs, reviewedAt, weekStart]) // eslint-disable-line react-hooks/exhaustive-deps -- reviewedAt: the walk's stamps change what Place counts
 }
 
@@ -169,9 +170,12 @@ export function LoopHome({ move }: { move?: MoveId }) {
         <div onKeyDown={move && move !== 'clarify' ? escCloses(close) : undefined}>
           {!page && (
             <>
-              <NextStepCard step={data.up} onOpen={open} open={move} />
-              <Stepper data={data} open={move} up={data.up.move} onOpen={open} items={items.current} />
-              <PulseLine pulse={data.pulse} />
+              {/* One card holds the next step, the five moves and the pulse (loop-next-structure D4), so the page has one anchor with or without an open move. */}
+              <section aria-labelledby="loop-next" className="surface-card mt-2" data-loop-overview>
+                <NextStepCard step={data.up} onOpen={open} open={move} />
+                <Stepper data={data} open={move} up={data.up.move} onOpen={open} items={items.current} />
+                <PulseLine pulse={data.pulse} />
+              </section>
             </>
           )}
           {move && <MovePart move={move} data={data} page={page} left={left} onLeft={setLeft} onClose={close} />}
@@ -222,8 +226,7 @@ function NextStepCard({ step, onOpen, open }: { step: NextStep; onOpen: (id: Mov
   // A due rhythm opens its own screen; every other step opens its move in place.
   const run = () => (step.move === 'review' && step.rhythm ? navigate(RHYTHM_ROUTES[step.rhythm]) : onOpen(step.move))
   return (
-    <section aria-labelledby="loop-next" data-loop-next={step.move}
-      className="mt-2 flex flex-col gap-4 rounded-surface border border-default bg-surface p-5 shadow-1 sm:flex-row sm:items-center sm:gap-5">
+    <div data-loop-next={step.move} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5">
       <span aria-hidden="true" className={`hidden h-10 w-10 shrink-0 place-items-center rounded-full sm:grid ${closed ? 'bg-success-soft text-on-success-soft' : 'bg-accent-soft text-on-accent-soft'}`}>
         <Icon name={closed ? 'circle-check-big' : ICONS[step.move]} size="md" />
       </span>
@@ -232,7 +235,7 @@ function NextStepCard({ step, onOpen, open }: { step: NextStep; onOpen: (id: Mov
         <p className="mt-0.5 text-h2 text-strong" data-loop-reason>{reason}</p>
       </div>
       {open !== step.move && <Button variant="primary" iconEnd="arrow-right" className="self-start sm:self-auto" onClick={run} data-loop-action>{action}</Button>}
-    </section>
+    </div>
   )
 }
 
@@ -270,7 +273,7 @@ function Stepper({ data, open, up, onOpen, items }: { data: LoopData; open?: Mov
     items[to]?.focus()
   }
   return (
-    <nav aria-label={t('The five moves')} className="mt-6">
+    <nav aria-label={t('The five moves')} className="px-3 pb-3 sm:px-4 sm:pb-4">
       <ol onKeyDown={onKey} className="grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1" data-loop-stepper>
         {ORDER.map((id) => {
           const f = stepFacts(id, data)
@@ -281,7 +284,7 @@ function Stepper({ data, open, up, onOpen, items }: { data: LoopData; open?: Mov
             <li key={id} className="min-w-0" data-loop-step={id} data-loop-up={lit || undefined}>
               <button ref={(el) => { items[id] = el }} type="button" tabIndex={id === focus ? 0 : -1} aria-expanded={expanded} aria-controls={expanded ? 'loop-move' : undefined}
                 onClick={() => onOpen(id)} onFocus={() => setFocus(id)}
-                className={`flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-1 py-1.5 outline-none transition duration-(--duration-ui) ease-calm focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus md:flex-row md:justify-between md:gap-2 md:px-3 md:py-2.5 ${expanded ? 'bg-surface shadow-1' : 'hover:bg-hover'}`}>
+                className={`flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-1 py-1.5 outline-none transition duration-(--duration-ui) ease-calm focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus md:flex-row md:justify-between md:gap-2 md:px-3 md:py-2.5 border ${expanded ? 'border-default bg-surface shadow-1' : 'border-transparent hover:bg-hover'}`}>
                 <span className={`flex min-w-0 items-center gap-1.5 text-meta font-medium md:text-body ${lit ? 'text-accent' : expanded ? 'text-strong' : 'text-default'}`}>
                   {lit && <span aria-hidden="true" className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-accent md:block" />}
                   <span className="truncate">{termName(term(id))}</span>
@@ -309,7 +312,7 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
   return (
     <>
       <button ref={anchor} type="button" aria-haspopup="dialog" aria-expanded={shown} onClick={() => setShown(true)} data-loop-pulse-line
-        className="mt-2 flex w-full min-w-0 items-center gap-1.5 rounded-control px-3 py-1.5 text-start text-meta text-muted outline-none hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+        className="flex min-h-10 w-full min-w-0 items-center gap-1.5 rounded-b-card border-t border-soft px-4 py-2 text-start text-meta text-muted outline-none hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus sm:px-5">
         <span className="min-w-0 flex-1 tabular-nums">
           {t('{n} done this week', { n: pulse.week })}
           <span aria-hidden="true"> · </span><span className="sr-only">, </span>
@@ -356,12 +359,14 @@ function MovePart({ move, data, page, left, onLeft, onClose }: { move: MoveId; d
 /** The loading state has the final layout's shape, so nothing shifts when the rows arrive. */
 export function LoopSkeleton() {
   return (
-    <div data-loop-skeleton aria-hidden="true">
-      <Skeleton shape="card" count={1} label="" />
-      <div className="mt-6 grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1">
-        {ORDER.map((id) => <span key={id} className="h-12 rounded-control" />)}
+    <div data-loop-skeleton aria-hidden="true" className="surface-card mt-2">
+      <div className="p-5"><Skeleton shape="line" count={2} label="" /></div>
+      <div className="grid grid-cols-5 gap-1 px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="col-span-5 grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1">
+          {ORDER.map((id) => <span key={id} className="h-12 rounded-control" />)}
+        </div>
       </div>
-      <Skeleton shape="line" count={1} className="mt-3" label="" />
+      <div className="min-h-10 border-t border-soft" />
     </div>
   )
 }

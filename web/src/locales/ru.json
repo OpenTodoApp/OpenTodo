@@ -7967,5 +7967,7 @@
   "{name} needs a next action again": "{name}: снова нужно следующее действие",
   "{n} from earlier": "{n} с прошлых дней",
   "{n} in Someday": "{n} в «Когда-нибудь»",
-  "{n} open": "{n} открыто"
+  "{n} open": "{n} открыто",
+  "Add next step": "Добавить следующий шаг",
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Нет прогресса # неделю} few {Нет прогресса # недели} many {Нет прогресса # недель} other {Нет прогресса # недели}}"
 }

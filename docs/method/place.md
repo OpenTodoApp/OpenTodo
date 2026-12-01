@@ -25,7 +25,7 @@ The full list, with the screen for each, is in [Places](places.md).
 
 ## Projects without a next action
 
-The Loop home's **Place** move lists every project without a next action, then the stalled ones, each group with its count. Each row says why it is there: what the project holds ("2 in Someday", "Empty"), when something in it was last done, how many tasks are open and how many are from earlier.
+The Loop home's **Place** move lists every project without a next action, then the stalled ones, each group with its count. Each row says why it is there. A project without a next action says what it holds ("2 in Someday", "Empty") and when something in it was last done; a stalled one says how long nothing has moved ("No progress in 5 weeks"). Both say how many tasks are open and how many are from earlier.
 
 A project without a next action has a field. Type the next step and press <kbd>Enter</kbd> to add it. To choose a task the project already holds, such as a Someday task, type a few letters of it (or press <kbd>↓</kbd> in the empty field), move to it with <kbd>↓</kbd> and press <kbd>Enter</kbd>: it leaves Someday or its later start, and **Undo** puts it back. In the weekly review, a task listed after the project's current next action also moves just above it. The weekly review's project walk does the same with <kbd>q</kbd>.
 

@@ -195,6 +195,8 @@ export interface PlaceFacts {
   earlier: number
   /** The latest completion in the project, or null when nothing was ever completed. */
   lastDone: number | null
+  /** When its oldest open top-level task was created, or null with none open. */
+  oldestOpen: number | null
 }
 
 /** The facts of one project for Place, from the same rows as the rules. */
@@ -208,7 +210,8 @@ export function placeFacts(rules: MethodRules, projectId: string): PlaceFacts {
     if (t.completed_at) { if (lastDone === null || t.completed_at > lastDone) lastDone = t.completed_at; continue }
     if (t.due?.date && t.due.date < today) earlier++
   }
-  return { someday: top.filter((t) => isSomeday(t)).length, waiting: rules.waitingIn(projectId).length, open: top.length, earlier, lastDone }
+  const oldestOpen = top.length ? Math.min(...top.map((t) => t.created_at)) : null
+  return { someday: top.filter((t) => isSomeday(t)).length, waiting: rules.waitingIn(projectId).length, open: top.length, earlier, lastDone, oldestOpen }
 }
 
 /** The working projects without a next action, in sidebar order (the review, the Loop home and the digest). @internal */

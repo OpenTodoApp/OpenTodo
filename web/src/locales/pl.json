@@ -7967,5 +7967,7 @@
   "{name} needs a next action again": "{name} znów wymaga następnego kroku",
   "{n} from earlier": "{n} z wcześniej",
   "{n} in Someday": "{n} w Kiedyś",
-  "{n} open": "{n} otwartych"
+  "{n} open": "{n} otwartych",
+  "Add next step": "Dodaj następny krok",
+  "{n, plural, one {No progress in # week} other {No progress in # weeks}}": "{n, plural, one {Brak postępu od # tygodnia} few {Brak postępu od # tygodni} many {Brak postępu od # tygodni} other {Brak postępu od # tygodnia}}"
 }

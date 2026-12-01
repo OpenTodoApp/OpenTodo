@@ -17,7 +17,7 @@ Work from your next actions, by context, one step at a time. Choosing what to do
 
 **Next** (<kbd>g</kbd> <kbd>Shift+N</kbd>) shows the next action of every project: its first task, in the project's order, that you can do now. A task is left out while it waits for another open task, is assigned to someone else, is deferred to a later start date or parked in Someday. Complete one with <kbd>c</kbd> and the project's following step takes its place.
 
-The line above the list says how many next actions there are and how many projects have none. Those projects follow the list under **Without a next action**, each with a field for its next step, as in the Loop home's Place move.
+The line above the list says how many next actions there are and how many projects have none. Those projects follow the list under **Without a next action**, each with **Add next step**, which opens a field as in the Loop home's Place move; select the count above the list to open the first one.
 
 ## Contexts
 

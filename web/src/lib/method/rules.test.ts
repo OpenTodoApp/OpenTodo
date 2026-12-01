@@ -142,7 +142,7 @@ describe('method-views scenarios', () => {
       { id: 'idea', start: 'someday' }, { id: 'ana', assignee_id: 'ana' }, { id: 'late', due: { date: '2026-10-12' } as Task['due'] },
       { id: 'sub', parent_id: 'late', due: { date: '2026-10-01' } as Task['due'] }, { id: 'done', completed_at: 5 }, { id: 'done2', completed_at: 9 }, { id: 'gone', deleted_at: 1, completed_at: 20 },
     ]))
-    expect(placeFacts(rules, 'p')).toEqual({ someday: 1, waiting: 1, open: 3, earlier: 2, lastDone: 9 })
+    expect(placeFacts(rules, 'p')).toEqual({ someday: 1, waiting: 1, open: 3, earlier: 2, lastDone: 9, oldestOpen: 0 })
     expect(placeFacts(new MethodRules(base([{ id: 'a', start: 'someday' }])), 'p').lastDone).toBeNull()
   })
 

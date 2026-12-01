@@ -62,7 +62,10 @@ export function NextView() {
     : { title: t('Nothing to do next.'), label: t('Walk your projects'), onClick: () => navigate({ view: 'review', step: 'projects' }) }
   const toWithout = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
-    document.querySelector<HTMLInputElement>('[data-next-without-group] [data-loop-add-next]')?.focus()
+    // The first project's field: open it (it takes the focus), or focus it when it is open.
+    const first = document.querySelector<HTMLElement>('[data-next-without-group] [data-add-next-open], [data-next-without-group] [data-loop-add-next]')
+    if (first?.matches('[data-add-next-open]')) first.click()
+    else first?.focus()
   }
   const summary = (count: number) => (
     <>
@@ -84,9 +87,9 @@ export function NextView() {
       <div id="next-without-title"><ListGroupHeader title={t('Without a next action')} count={without} countLabel={(n) => t('{n, plural, one {# project} other {# projects}}', { n })} /></div>
       <ul className="flex flex-col">
         {place.without.map((p) => (
-          <PlaceRow key={p.id} project={p} facts={factLine(placeFacts(rules, p.id), { withoutNext: true, stalled: rules.stalled(p.id, Date.now()) })}
-            canChange={canEditProject(roleOf(p.id, rules.input.memberships as Map<string, Membership>))} data-next-project={p.id}
-            action={<AddNext project={p} choices={rules.nextActionChoices(p.id)} onAdded={() => {}} />} />
+          <PlaceRow key={p.id} project={p} facts={factLine(placeFacts(rules, p.id), { stalled: false, now: Date.now() })}
+            canChange={canEditProject(roleOf(p.id, rules.input.memberships as Map<string, Membership>))} data-next-project={p.id} inset
+            action={<AddNext compact project={p} choices={rules.nextActionChoices(p.id)} onAdded={() => {}} />} />
         ))}
       </ul>
     </section>
@@ -139,7 +142,7 @@ function MethodList({ title, icon, move, help, groups, empty, summary, countLabe
       ) : (
         <>
           {bulk.render(rows.find((r) => r.key === selected)?.task.id ?? null)}
-          <p className="mb-2 px-2 text-meta tabular-nums text-muted" data-method-summary>{summary(count)}</p>
+          <p className="mb-3 mt-1 px-2 text-meta tabular-nums text-muted" data-method-summary>{summary(count)}</p>
           <div role="region" aria-label={title}>
             {groups.map((g) => (
               <section key={g.key} data-group={g.key} className="mb-4" aria-labelledby={`method-group-${g.key}`}>
