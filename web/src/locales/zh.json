@@ -7472,6 +7472,7 @@
   "A line for tomorrow": "给明天的一句话",
   "All to tomorrow": "全部移到明天",
   "Close the day, What moves: every row to tomorrow": "每日收尾，顺延事项：所有行移到明天",
+  "Close the day: undo the last thing done in it": "每日收尾：撤销在这里做的最后一件事",
   "Close the day, What moves: keep the current row in Today": "每日收尾，顺延事项：当前行保留在“今天”中",
   "Close the day, What moves: pick a later day for the current row": "每日收尾，顺延事项：为当前行选择以后的某一天",
   "Close the day, What moves: the current row moves to Someday": "每日收尾，顺延事项：当前行移到“将来某天”",

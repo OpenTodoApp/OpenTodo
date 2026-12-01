@@ -276,10 +276,10 @@ The app SHALL offer Close the day at `/review/close`, reachable in every mode fr
 
 ### Requirement: Close the day steps
 Close the day SHALL be a guided sequence of three steps: Done, What moves, and Tomorrow's first thing.
-- A progress indicator SHALL fit 375 px.
-- One step SHALL be shown at a time as a titled section with its content, then Back and Next at its end.
+- A progress indicator SHALL fit 375 px. It SHALL be the weekly review's: a numbered circle and the name of each step, the current one filled, one already seen checked, without a phase row.
+- One step SHALL be shown at a time in the weekly review's step card: the step's icon, its position ("Step 1 of 3"), its title, its content, then Back at the start of the card's footer and Next at its end.
 - `[` and `]` SHALL move between steps, and focus SHALL move to each step's title.
-- "Close the day" SHALL be offered on every step: as a secondary action on the first two steps and as the primary action on the last. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
+- "Close the day" SHALL be offered on every step: as a secondary action before Next on the first two steps and as the primary action on the last. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
 - Every step SHALL work offline from local rows.
 
 The day being closed SHALL be the user's logical today at the moment the screen opened. It SHALL stay that day until the screen is left, whatever the clock does meanwhile. The figures, the tasks offered, the meaning of "Tomorrow", the carry-over record and the close all refer to it.
@@ -287,6 +287,10 @@ The day being closed SHALL be the user's logical today at the moment the screen 
 #### Scenario: Walk the three steps
 - **WHEN** the user opens Close the day and presses `]` twice
 - **THEN** the screen shows What moves, then Tomorrow's first thing with the third dot of the progress indicator current, the primary action reads "Close the day", and each move puts focus on the step's title
+
+#### Scenario: One family with the weekly review
+- **WHEN** the user opens Close the day on its first step
+- **THEN** the stepper shows three numbered circles named What got done, What moves and Tomorrow's first thing, and the step card reads "Step 1 of 3" above "What got done", with Next in its footer as in the weekly review
 
 #### Scenario: Phone width
 - **WHEN** Close the day is shown on a 375 px wide screen
@@ -302,15 +306,21 @@ The day being closed SHALL be the user's logical today at the moment the screen 
 
 ### Requirement: How the day went
 The Done step SHALL show, computed on the device from local rows with nothing written:
-- the tasks completed on the day being closed, in completion order, as compact read-only rows;
+- the tasks completed on the day being closed, in completion order, as compact rows whose tick is a checkbox;
 - above them, one lead line with planned (the open and completed tasks Today listed on the day being closed) and done (tasks completed on that day, as Statistics counts completed);
 - when a focus was chosen for that day, the focus as "n of m".
+
+Unticking a row SHALL reopen its task as one ordinary write with its Undo toast, through the operation log like any reopen (offline through the outbox, converging per field by last-writer-wins); the task then counts as open, so the figures and What moves follow, and the row SHALL stay on the list until the step is left, so ticking it again completes the task. A task the user may not edit SHALL show its tick without offering the change. Nothing else on the step writes.
 
 More than eight completed tasks SHALL show the first eight and "and n more", which shows the rest in place. Deleted tasks and skipped habit occurrences SHALL count nowhere. No time, mood or score SHALL be shown, and every device SHALL show the same figures for the same rows.
 
 #### Scenario: A day with a focus
 - **WHEN** Today listed eight tasks, five were completed on the local date, and two of the three focus tasks are done
 - **THEN** the step lists the five completed tasks and its lead reads 5 of 8 done and focus 2 of 3
+
+#### Scenario: Not done after all
+- **WHEN** the step lists three completed tasks and the user unticks "Renew passport"
+- **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "Task reopened" with Undo, and What moves lists the task on Tomorrow
 
 #### Scenario: Agrees with Statistics
 - **WHEN** the step says 5 done today and the user opens Statistics for this week on the same day
@@ -323,7 +333,7 @@ More than eight completed tasks SHALL show the first eight and "and n more", whi
 ### Requirement: Carry over unfinished tasks
 The What moves step SHALL list every open task Today lists on the day being closed on one list. Each row SHALL show the task's title, its project and why it is in Today (due that day, open since an earlier day, or started), with:
 - a choice of Tomorrow (the default, selected), Later (a day picked in a date dialog, which the row then shows) and Someday;
-- a row menu holding Keep in Today and Done already.
+- a row menu holding Keep in Today and Done already, opened as a small menu beside its button at every width, as wide as its two items.
 
 The step SHALL offer "All to tomorrow", which sets every editable row to Tomorrow.
 
@@ -361,6 +371,10 @@ A task the user may not edit SHALL show that it keeps its place and offer no cho
 #### Scenario: No accidental completion
 - **WHEN** the user clicks anywhere on a row or the list
 - **THEN** no task is completed or rescheduled until the user closes the day
+
+#### Scenario: Row menu on a phone
+- **WHEN** the user opens a row's menu on a 390 px wide screen
+- **THEN** Keep in Today and Done already open next to the row's button, each with its icon and key, without a sheet over the page
 
 #### Scenario: All to tomorrow
 - **WHEN** the user set Someday and Later on two of five rows and presses `Shift+T`
@@ -473,13 +487,19 @@ After "Close the day" has written the close, the Close the day screen SHALL show
 - one line with the figures of the Done step and the carry-over ("5 done, 3 moved to tomorrow, 1 kept");
 - tomorrow's first thing named when one was chosen, and the line for tomorrow quoted when one was written;
 - a primary "Back to Today" with focus;
-- "Reopen the day" where that is offered.
+- Undo for the close just made, or "Reopen the day" where there is no such close to undo and Reopen is offered.
+
+When the close is undone (from this Undo, its toast or `Ctrl`/`⌘`+`Z`), the screen SHALL return to the step it was closed from with every decision as it was and focus on the step's title.
 
 It SHALL show no streak, score, comparison or prompt to do more. The state is device interface state: showing it writes nothing, Escape and "Back to Today" return to Today, and reloading the route shows the ordinary first step. Under reduced motion the state SHALL appear with a crossfade only. It SHALL work offline from local rows.
 
 #### Scenario: Close with carry-over
 - **WHEN** 5 tasks were completed, the user moved 3 to tomorrow, kept 1 in Today, picked "Send the invoice" as the first thing, wrote "Start with the invoice" and activates Close the day at 18:42
 - **THEN** the screen shows the notebook-and-moon drawing, "Day closed, 18:42", "5 done, 3 moved to tomorrow, 1 kept", "Send the invoice" as tomorrow's first thing, the quoted line, focus on "Back to Today", and Enter opens Today with "Day closed, 18:42" at its end
+
+#### Scenario: Undo the close from Done for today
+- **WHEN** the user kept one task in Today, closed the day from What moves, and activates Undo on Done for today
+- **THEN** the moved tasks are due today again, the day is open, and What moves is shown with the kept task still on Keep in Today
 
 #### Scenario: Nothing was planned
 - **WHEN** Today listed nothing and the user closes the day without a note or a first thing
@@ -703,3 +723,27 @@ While Habits is on and the user has at least one open habit, the weekly review's
 #### Scenario: Habits off
 - **WHEN** Habits is off
 - **THEN** the review shows no Habits section
+
+### Requirement: Undo in Close the day
+Close the day SHALL keep, while the screen is open, a list of what was done on it, newest last: each choice of What moves (a row's decision, a later day, All to tomorrow), each choice of tomorrow's first thing, and each tick on the Done step. Choosing what a row already has SHALL add nothing.
+- Undo SHALL be shown at the end of the step card's header on every step while the list holds something, and SHALL take back the newest item: a choice returns the decisions and the first thing to what they were before it, writing nothing; a tick is undone as its batch is from its toast, through the operation log, with a field changed since skipped and its task named.
+- `Ctrl`/`⌘`+`Z` outside a text field SHALL do the same while the list holds something, and otherwise be the ordinary Undo of the device's last change.
+- Leaving the screen SHALL drop the list.
+
+Choices stay device interface state: nothing is written or synced by making or undoing them, offline or not.
+
+#### Scenario: Undo a decision
+- **WHEN** the user presses `y` on the first row of What moves, `h` on the second, then activates Undo
+- **THEN** the second row is back on Tomorrow, the first still on Someday, and a second Undo (or `Ctrl`/`⌘`+`Z`) puts the first back on Tomorrow and hides Undo
+
+#### Scenario: Undo All to tomorrow
+- **WHEN** the user set Someday on one row, pressed `Shift+T`, then activates Undo
+- **THEN** the row is on Someday again
+
+#### Scenario: Undo a tick
+- **WHEN** the user unticks a task on What got done and activates Undo in the step card
+- **THEN** the task is completed again and the toast says what was undone
+
+#### Scenario: Nothing done here
+- **WHEN** the user completed a task on Today, opened Close the day and pressed `Ctrl`/`⌘`+`Z` before choosing anything
+- **THEN** no Undo is shown in the step card and the ordinary Undo reopens that task

@@ -2479,7 +2479,6 @@
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
-    "web/src/app/review/CloseDay.tsx",
     "web/src/app/review/StepCard.tsx",
     "web/src/ui/ActionMenu.tsx"
   ],
@@ -3639,7 +3638,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Close the day progress": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx"
   ],
   "Close the day, What moves: every row to tomorrow": [
     "web/src/lib/shortcuts.ts"
@@ -3672,6 +3671,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Close the day: the next step; on the last step, close the day": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Close the day: undo the last thing done in it": [
     "web/src/lib/shortcuts.ts"
   ],
   "Close the filter": [
@@ -4718,12 +4720,12 @@
   "Date": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -4739,8 +4741,7 @@
     "web/src/lib/viewOrderMove.ts"
   ],
   "Date for {tasks}": [
-    "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/task-list/EarlierActions.tsx"
+    "web/src/app/bulk/DateForTasksDialog.tsx"
   ],
   "Date format": [
     "web/src/app/settingsIndex.ts",
@@ -17598,7 +17599,8 @@
     "web/src/app/FirstRun.tsx"
   ],
   "Step {n} of {total}": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx",
+    "web/src/app/review/ReviewProgress.tsx"
   ],
   "Step {n} of {total} · {phase}": [
     "web/src/app/review/ReviewProgress.tsx",
@@ -21113,6 +21115,8 @@
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/focus/startFocus.ts",
     "web/src/app/palette/routineCommand.ts",
+    "web/src/app/review/CloseDay.tsx",
+    "web/src/app/review/DoneForToday.tsx",
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
@@ -23305,7 +23309,7 @@
     "web/src/app/routines/words.tsx"
   ],
   "current step": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx"
   ],
   "custom fields, task locations and the links tasks came from": [
     "web/src/lib/assistantDisclosure.ts"
@@ -23349,7 +23353,7 @@
     "web/src/lib/facets.ts"
   ],
   "decided, not moved yet": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx"
   ],
   "declined on the device": [
     "web/src/app/auditFormat.ts"
@@ -24137,7 +24141,7 @@
     "web/src/lib/rules/summary.ts"
   ],
   "not yet": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx"
   ],
   "not yet encrypted": [
     "web/src/app/TaskRow.tsx"
@@ -24515,7 +24519,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "seen": [
-    "web/src/app/review/CloseProgress.tsx"
+    "web/src/app/review/CloseDay.tsx"
   ],
   "sends a webhook": [
     "web/src/lib/rules/summary.ts"
@@ -26080,12 +26084,12 @@
     "web/src/app/TabBar.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",

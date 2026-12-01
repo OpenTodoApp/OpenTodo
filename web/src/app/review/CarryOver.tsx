@@ -2,7 +2,8 @@
 // task of the day on one list, a row each with its title, its project and why it is
 // in Today, and a three-way choice: Tomorrow (the default), Later (a day from the
 // date dialog, which the row then shows) and Someday. The row's menu holds Keep in
-// Today and Done already. A row the user may not edit keeps its place. Nothing here
+// Today and Done already, a small menu beside its button on every width, sized to
+// its two items (close-the-day-wizard D5). A row the user may not edit keeps its place. Nothing here
 // writes: the decisions are device state until the day is closed (D5).
 import { localDueOf } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -76,10 +77,10 @@ export function MovesList({ rows, day, decisions, projects, cursor, onCursor, on
                 <SegmentedControl<Choice> options={choices} label={t('What happens to {title}', { title })} data-carry-choices
                   value={d.kind === 'tomorrow' || d.kind === 'day' || d.kind === 'someday' ? d.kind : ('' as Choice)}
                   onChange={(c) => onChoose(x, c)} />
-                <Menu kind="menu" label={t('More for {title}', { title })} trigger={<Icon name="ellipsis" />} onOpenChange={onMenu}
+                <Menu kind="menu" label={t('More for {title}', { title })} trigger={<Icon name="ellipsis" />} onOpenChange={onMenu} anchored width="w-max"
                   triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon touch-target" triggerProps={{ 'data-carry-menu': x.task.id }}>
-                  <MenuItem label={t('Keep in Today')} shortcut="h" checked={d.kind === 'keep'} onSelect={() => onChoose(x, 'keep')} data-carry-choice="keep" />
-                  <MenuItem label={t('Done already')} shortcut="d" checked={d.kind === 'done'} onSelect={() => onChoose(x, 'done')} data-carry-choice="done" />
+                  <MenuItem label={t('Keep in Today')} icon="calendar-check" shortcut="h" checked={d.kind === 'keep'} onSelect={() => onChoose(x, 'keep')} data-carry-choice="keep" />
+                  <MenuItem label={t('Done already')} icon="circle-check-big" shortcut="d" checked={d.kind === 'done'} onSelect={() => onChoose(x, 'done')} data-carry-choice="done" />
                 </Menu>
               </div>
             ) : (

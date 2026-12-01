@@ -1044,6 +1044,7 @@
   "Close the day": "Günü kapat",
   "Close the day progress": "Günü kapatma ilerlemesi",
   "Close the day, What moves: every row to tomorrow": "Günü kapat, Taşınanlar: tüm satırlar yarına",
+  "Close the day: undo the last thing done in it": "Günü kapat: burada yapılan son şeyi geri al",
   "Close the day, What moves: keep the current row in Today": "Günü kapat, Taşınanlar: geçerli satırı Bugün’de tut",
   "Close the day, What moves: pick a later day for the current row": "Günü kapat, Taşınanlar: geçerli satır için sonraki bir gün seç",
   "Close the day, What moves: the current row moves to Someday": "Günü kapat, Taşınanlar: geçerli satır Bir Gün’e taşınır",

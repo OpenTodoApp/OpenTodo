@@ -5,7 +5,8 @@
 // groups share the width in proportion to their steps but never shrink below their
 // name, so the stepper fits a 375 px screen without scrolling (and, tighter, a 320 px one:
 // accessibility-aa). Close the day
-// (close-the-day D2) passes its own steps and its one phase.
+// (close-the-day-wizard D1) passes its own steps, one phase without a name (no phase
+// row) and its own spoken status for a step already passed.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { PHASE_OF as WEEKLY_PHASE_OF, PHASE_TITLES as WEEKLY_PHASE_TITLES, STEP_IDS as WEEKLY_IDS, STEP_TITLES as WEEKLY_STEP_TITLES, type PhaseId, type StepId } from '../../lib/review'
@@ -24,6 +25,8 @@ interface ProgressProps<S extends string, P extends string> {
   phaseTitles?: Readonly<Record<P, string>>
   stepTitles?: Readonly<Record<S, string>>
   label?: string
+  /** The spoken status of a step that is not current (the weekly review's done / n left by default). */
+  status?: (s: S) => string
 }
 
 export function ReviewProgress<S extends string = StepId, P extends string = PhaseId>(props: ProgressProps<S, P>) {
@@ -35,11 +38,11 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
   const STEP_TITLES = props.stepTitles ?? (WEEKLY_STEP_TITLES as unknown as Record<S, string>)
   const at = STEP_IDS.indexOf(step)
   const columns = PHASES.map((p) => `minmax(min-content, ${STEP_IDS.filter((s) => PHASE_OF[s] === p).length}fr)`).join(' ')
-  const status = (s: S) => (steps.done[s] ? t('done') : t('{n} left', { n: steps.left[s] }))
+  const status = props.status ?? ((s: S) => (steps.done[s] ? t('done') : t('{n} left', { n: steps.left[s] })))
   const { list, tight } = usePhasesFit(PHASES.map((p) => PHASE_TITLES[p]).join('|'))
   return (
     <nav aria-label={props.label ?? t('Review progress')} className="mb-5" data-review-progress>
-      <p className="sr-only">{t('Step {n} of {total} · {phase}', { n: at + 1, total: STEP_IDS.length, phase: PHASE_TITLES[PHASE_OF[step]] })}</p>
+      <p className="sr-only">{PHASE_TITLES[PHASE_OF[step]] ? t('Step {n} of {total} · {phase}', { n: at + 1, total: STEP_IDS.length, phase: PHASE_TITLES[PHASE_OF[step]] }) : t('Step {n} of {total}', { n: at + 1, total: STEP_IDS.length })}</p>
       {/* Below 360 px (a 320 px screen, 400% zoom, large text) the phases wrap onto more lines instead of scrolling sideways (WCAG 1.4.10). */}
       <ol ref={list} data-tight={tight || undefined} className="grid max-[359px]:flex max-[359px]:flex-wrap max-[359px]:gap-y-2 data-[tight]:flex data-[tight]:flex-wrap data-[tight]:gap-y-2" style={{ gridTemplateColumns: columns }}>
         {PHASES.map((phase) => (
@@ -47,7 +50,7 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
           <li key={phase} className="min-w-0" style={{ flexGrow: STEP_IDS.filter((s) => PHASE_OF[s] === phase).length }} data-phase={phase}>
             {/* Below 360 px (a 320 px screen, or 400% zoom) the names lose their letter spacing and the
                 joins narrow, so the stepper still fits without scrolling sideways (WCAG 1.4.10). */}
-            <p className={`mb-2 whitespace-nowrap ${phase === PHASES[PHASES.length - 1] ? '' : 'pe-3 max-[359px]:pe-2'} text-hint font-semibold uppercase tracking-wide max-[359px]:tracking-normal ${PHASE_OF[step] === phase ? 'text-accent' : 'text-faint'}`}>{PHASE_TITLES[phase]}</p>
+            {PHASE_TITLES[phase] && <p className={`mb-2 whitespace-nowrap ${phase === PHASES[PHASES.length - 1] ? '' : 'pe-3 max-[359px]:pe-2'} text-hint font-semibold uppercase tracking-wide max-[359px]:tracking-normal ${PHASE_OF[step] === phase ? 'text-accent' : 'text-faint'}`}>{PHASE_TITLES[phase]}</p>}
             <ol className="flex">
               {STEP_IDS.filter((s) => PHASE_OF[s] === phase).map((s) => {
                 const i = STEP_IDS.indexOf(s)
@@ -70,7 +73,7 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
                         {/* The button carries the spoken name only; the circle above is its picture. */}
                         <button type="button" onClick={() => onStep(s)} aria-current={current ? 'step' : undefined} data-progress-step={s}
                           className="absolute inset-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
-                          <span className="sr-only">{`${PHASE_TITLES[phase]}: ${STEP_TITLES[s]}, ${status(s)}`}</span>
+                          <span className="sr-only">{`${PHASE_TITLES[phase] ? `${PHASE_TITLES[phase]}: ` : ''}${STEP_TITLES[s]}, ${status(s)}`}</span>
                         </button>
                       </div>
                       {!last && <span aria-hidden="true" className={`mx-1 max-[359px]:mx-0.5 h-0.5 flex-1 rounded-full ${i < at || (done && steps.done[STEP_IDS[i + 1]]) ? 'bg-accent' : 'bg-faint/30'}`} />}
