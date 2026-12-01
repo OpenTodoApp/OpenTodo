@@ -150,7 +150,8 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   // Filter… opens the Filter sheet (Custom…, Edit quick filters…); the quick filters the person shows stay one tap away (quick-filters D7).
   const quick = useShownQuickFilters()
   if (filterKey) {
-    items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: () => requestListFilter() })
+    // Upcoming and projects only, as before: the phone screen's Inbox and Today menus stay as they were (its owner decides).
+    if (route.view === 'upcoming' || route.view === 'project') items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: () => requestListFilter() })
     for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
   }
   const slots = (

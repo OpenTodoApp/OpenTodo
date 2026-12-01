@@ -38,7 +38,7 @@ Rejected: device-only storage (the owner's other preferences of the same kind, t
 
 ### D7. Phone
 
-The overflow keeps the quick filters the person shows as its "Filter by duration" group, in their order (two taps, as today), and **Filter…** opens the same Filter menu as a sheet (**Custom…**, **Edit quick filters…**). The menu has no button in the bar: `ActionMenu` and `Menu` learn `headless`, opened by the overflow item and placed at (and giving focus back to) the overflow's button. The chips in the bar are unchanged. The Inbox and Today gain the **Filter…** item, as Upcoming and projects had.
+The overflow keeps the quick filters the person shows as its "Filter by duration" group, in their order (two taps, as today), and **Filter…** opens the same Filter menu as a sheet (**Custom…**, **Edit quick filters…**). The menu has no button in the bar: `ActionMenu` and `Menu` learn `headless`, opened by the overflow item and placed at (and giving focus back to) the overflow's button. The chips in the bar are unchanged. The phone overflow offers **Filter…** in Upcoming and projects, as before; the Inbox's and Today's phone menus are unchanged for now (the phone screen's owner decides), so there their query filter and Edit quick filters… are reached from wider screens.
 
 Rejected: one **Filter…** item replacing the group (a third tap for the most common choice); **Custom…** in the group opening the sheet at its step (Edit quick filters… only behind a Back).
 

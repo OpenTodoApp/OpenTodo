@@ -10,7 +10,7 @@ Quick filters, GitHub issue [#2399](https://github.com/OpenTodoApp/OpenTodo/issu
 - **Custom…** swaps the items for the query editor in the same popover: the query field, the parser's error and the label checkboxes. Every valid edit applies at once; Enter closes it, Escape goes back to the items. The modal dialog is gone from lists (the Calendar keeps its dialog). The chip of an active query opens the popover at this step.
 - Inbox and Today gain the query filter of Upcoming and projects, each its own, per device.
 - **Edit quick filters…** lists every quick filter with a checkbox and a move handle (Alt+↑/↓, or Move up and Move down from the handle); changes apply at once. Which quick filters show and their order is one synced preference of the account.
-- On a phone the overflow keeps the shown quick filters as its "Filter by duration" group, in the person's order, and **Filter…** (now also in the Inbox and Today) opens the Filter menu as a sheet.
+- On a phone the overflow keeps the shown quick filters as its "Filter by duration" group, in the person's order, and **Filter…** (Upcoming and projects, as before) opens the Filter menu as a sheet.
 
 Out of scope: new quick filters beyond the four duration ones (the list is built so more can be added), saving a custom query as a quick filter (saved views do that), the Calendar's filter dialog. No ROADMAP.md item; it follows `phone-bar-overflow` and `project-query-filter`. Nothing is **BREAKING**: `user_prefs.quick_filters` is an additive op field, empty for every existing account, which reads as the four filters in today's order.
 
