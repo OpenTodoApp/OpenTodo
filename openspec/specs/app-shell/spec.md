@@ -377,7 +377,7 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
 
 ### Requirement: Resizable sidebar
-From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle in the page header (and, on the collapsed rail, an Expand control in its footer) and the shortcut `[`.
+From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
 
 #### Scenario: Collapse to icons
 - **WHEN** the user presses `[` outside a text field on a desktop
@@ -443,7 +443,7 @@ The browser tab title SHALL name the current page and the instance ("Today – O
 - **THEN** focus moves to the page heading
 
 ### Requirement: Compact sidebar on a desktop
-From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available, notifications and, while the sidebar is the collapsed rail, an Expand control (the page header's sidebar toggle collapses it). The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
+From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available and notifications; the sidebar toggle is on the sidebar's edge, not in the footer. The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
 
 #### Scenario: Short desktop window
 - **WHEN** a user with twelve projects opens the app in a 1280×600 window with a mouse
@@ -650,21 +650,6 @@ Below 768 px, the menu button at the start of the shell's bar SHALL open a drawe
 #### Scenario: Something isn't working from the drawer
 - **WHEN** the user taps the account row in the drawer's footer and chooses Something isn't working
 - **THEN** the feedback dialog opens and the drawer is closed
-
-### Requirement: Sidebar toggle in the header
-From 1024 px every page header SHALL begin with the sidebar toggle: an icon button that collapses the sidebar to its icon rail and expands it again, shows its state (pressed while the sidebar is expanded), names the action as its accessible name ("Hide sidebar" or "Show sidebar") and shows its shortcut `[` in its tooltip. The toggle SHALL be the same control on every page, so it stays in one place when the user moves between pages. Below 1024 px the header shows no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
-
-#### Scenario: Collapse from the header
-- **WHEN** the user clicks the sidebar toggle at the start of the Inbox's header on a 1440 px screen
-- **THEN** the sidebar becomes the icon rail, the toggle shows itself not pressed with the name "Show sidebar", and the content surface widens
-
-#### Scenario: Same place on every page
-- **WHEN** the user moves from Today to a project and to Settings → General
-- **THEN** each page header starts with the sidebar toggle, and on Today and the project it is at the same position
-
-#### Scenario: No toggle on a tablet
-- **WHEN** the window is 900 px wide
-- **THEN** no page header shows the sidebar toggle
 
 ### Requirement: Schedule in the sidebar
 The sidebar SHALL offer a Schedule section between its scroller and its footer, folding like a sidebar group, closed until the user opens it and remembered on the device. Open, it SHALL show the current time and today's timed tasks and timed calendar events that have not ended, in start order, marking the one in progress, at most five, with a link to the Day calendar that counts the rest. A task SHALL open in the side panel where the page has one, an event SHALL open its details. The section SHALL not scroll on its own and SHALL not show in the icon rail or the phone drawer.
@@ -1197,3 +1182,45 @@ From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under
 #### Scenario: Phone
 - **WHEN** the screen is narrower than 768 px and the user opens the menu
 - **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add
+
+### Requirement: Sidebar toggle on the sidebar's edge
+From 1024 px the sidebar SHALL have one toggle, centred on the boundary between the sidebar and the page and level with the sidebar's header row: a round icon button of 24 px that collapses the sidebar to its icon rail and expands it again, names the action as its accessible name ("Hide sidebar" or "Show sidebar"), exposes the sidebar's state as expanded or collapsed, shows its shortcut `[` in its tooltip, points the way the sidebar goes and mirrors right to left. With a fine pointer it SHALL show while the pointer is over the sidebar, while it or the sidebar's drag edge has keyboard focus, and always while the sidebar is the icon rail; it SHALL stay in the Tab order and the accessibility tree while hidden. On a touch screen it SHALL always show, with a target of at least 44 × 44 px. While the sidebar is folded to its rail for a docked panel, the toggle SHALL open it as `[` does. No page header SHALL show a sidebar toggle, and the rail's footer SHALL have no Expand control. Below 1024 px there is no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
+
+#### Scenario: Collapse from the edge
+- **WHEN** the user on a 1440 px screen with a mouse points at the sidebar and clicks the round button on its edge
+- **THEN** the sidebar becomes the icon rail, the content surface widens, and the button stays on the rail's edge, named "Show sidebar" and shown as collapsed
+
+#### Scenario: Out of the way at rest
+- **WHEN** the pointer is over the page and the sidebar is expanded
+- **THEN** the toggle is not shown, and pointing at the sidebar shows it without moving anything
+
+#### Scenario: Keyboard
+- **WHEN** a keyboard user tabs past the sidebar's drag edge
+- **THEN** focus reaches the toggle, which shows with its focus ring and its tooltip "Hide sidebar · [", and Enter collapses the sidebar
+
+#### Scenario: Same place on every page
+- **WHEN** the user moves from Today to a project and to Settings → General
+- **THEN** the toggle stays at the same place on the sidebar's edge, and each page header starts with its own title or path
+
+#### Scenario: Touch
+- **WHEN** the sidebar is shown on a 1180 px touch screen
+- **THEN** the toggle is shown without hovering and its target is at least 44 × 44 px
+
+#### Scenario: Right to left
+- **WHEN** the interface is in Arabic and the sidebar is expanded
+- **THEN** the toggle is on the sidebar's left edge and its chevron points right, toward the sidebar's edge
+
+#### Scenario: No toggle on a tablet
+- **WHEN** the window is 900 px wide
+- **THEN** neither the sidebar's edge nor any page header shows a sidebar toggle
+
+### Requirement: The sidebar keeps its width between spaces
+The sidebar's rows and the space switch SHALL keep their size and place when the user switches between the Tasks and Notes spaces, whether or not one space's content needs a scrollbar: where scrollbars take room, the expanded sidebar SHALL keep that room in both spaces, and the icon rail SHALL draw no scrollbar and keep scrolling. The switch's two options SHALL be equal halves of the row in every language; a label longer than its half SHALL be cut in its half with its full name still announced, never widening its half.
+
+#### Scenario: Switch spaces with scrollbars shown
+- **WHEN** a user on Windows with twenty projects switches from Tasks to Notes and back on a 1280 px screen
+- **THEN** the switch's two halves keep the same width and position, and the rows above the groups do not move
+
+#### Scenario: A long translation
+- **WHEN** the interface is in German ("Aufgaben" and "Notizen")
+- **THEN** the switch's two halves are equally wide in both spaces

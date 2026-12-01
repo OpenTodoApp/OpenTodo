@@ -15,12 +15,10 @@ import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, 
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { Button, IconButton, LinkButton } from '../Button'
+import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
-import { useSidebarToggle } from './sidebarToggle'
-import { Tooltip } from '../Tooltip'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
 import { useCut, useNarrow } from '../useHeaderRoom'
 import { t } from '../../lib/i18n'
@@ -123,21 +121,6 @@ function LeadLine({ children }: { children: ReactNode }) {
   return <div ref={ref} className={`min-w-0 flex-1 basis-0 truncate text-meta text-muted has-[button]:min-w-fit ${cut ? 'invisible' : ''}`} data-page-lead data-page-meta>{children}</div>
 }
 
-/** The sidebar toggle, first in every header from 1024 px, where the sidebar collapses (precision-shell D2). */
-function SidebarToggleButton() {
-  const toggle = useSidebarToggle()
-  const wide = useMediaQuery('(min-width: 64rem)')
-  if (!toggle || !wide) return null
-  const label = toggle.collapsed ? t('Show sidebar') : t('Hide sidebar')
-  return (
-    <Tooltip label={label} shortcut={toggle.shortcut}>
-      <Button variant="ghost" size="sm" className={`touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`} aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}>
-        <Icon name={toggle.collapsed ? 'panel-left-open' : 'panel-left-close'} />
-      </Button>
-    </Tooltip>
-  )
-}
-
 /**
  * What draws a page's header in place of this component (OpenSpec change phone-lists,
  * design D3): the phone UI gives its own bar and large title, fed by the same props, so
@@ -215,13 +198,11 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         </div>
         {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
         <div className="order-first flex min-h-9 items-center gap-2" data-page-top-row>
-          <SidebarToggleButton />
           {backLink}
           {toolsEnd}
         </div>
       </div>}
       {ownRow && !day && <div className="flex min-h-[2.875rem] min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
-        <SidebarToggleButton />
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
         {leading}

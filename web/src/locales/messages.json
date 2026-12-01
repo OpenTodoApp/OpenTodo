@@ -3711,9 +3711,6 @@
   "Collapse or expand the sidebar (from 1024 px)": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Collapse sidebar": [
-    "web/src/app/SidebarFooter.tsx"
-  ],
   "Collapse subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/phone/components/PhoneRow.tsx"
@@ -4718,12 +4715,12 @@
   "Date": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -4739,8 +4736,7 @@
     "web/src/lib/viewOrderMove.ts"
   ],
   "Date for {tasks}": [
-    "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/task-list/EarlierActions.tsx"
+    "web/src/app/bulk/DateForTasksDialog.tsx"
   ],
   "Date format": [
     "web/src/app/settingsIndex.ts",
@@ -6578,9 +6574,6 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
   ],
-  "Expand sidebar": [
-    "web/src/app/SidebarFooter.tsx"
-  ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/phone/components/PhoneRow.tsx"
@@ -8041,7 +8034,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Hide sidebar": [
-    "web/src/ui/patterns/PageHeader.tsx"
+    "web/src/app/SidebarEdgeToggle.tsx"
   ],
   "Hide steps": [
     "web/src/app/import/SwitchFromPicker.tsx"
@@ -16745,7 +16738,7 @@
     "web/src/app/PreferencesPanels.tsx"
   ],
   "Show sidebar": [
-    "web/src/ui/patterns/PageHeader.tsx"
+    "web/src/app/SidebarEdgeToggle.tsx"
   ],
   "Show steps": [
     "web/src/app/import/SwitchFromPicker.tsx"
@@ -26080,12 +26073,12 @@
     "web/src/app/TabBar.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",

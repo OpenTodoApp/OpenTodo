@@ -1718,6 +1718,18 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 }
 .ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
+/* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
+   the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
+   rail draws no scrollbar (its fades show what is hidden), so its icons stay centred. */
+[data-sidebar-scroll] { scrollbar-gutter: stable; }
+[data-sidebar-collapsed] [data-sidebar-scroll] { scrollbar-width: none; }
+[data-sidebar-collapsed] [data-sidebar-scroll]::-webkit-scrollbar { display: none; }
+/* The sidebar's edge toggle (sidebar-edge-toggle D2): with a mouse, shown while the pointer is
+   over the sidebar or it or the drag edge has keyboard focus, and always while the sidebar is the rail. */
+@media (hover: hover) and (pointer: fine) {
+  [data-sidebar-edge][aria-expanded="true"] { opacity: 0; transition: opacity var(--duration-ui); }
+  aside[data-sidebar]:hover [data-sidebar-edge], aside[data-sidebar]:has([data-sidebar-resizer]:focus-visible) [data-sidebar-edge], [data-sidebar-edge]:focus-visible { opacity: 1; }
+}
 /* A tab row's baseline (tab-row-scrollbar D1): an inset box-shadow on the bar around the
    row, not a border, so the selected tab's underline covers it without overflowing the
    row; the row inside scrolls sideways only and never shows a vertical scrollbar (GitHub
