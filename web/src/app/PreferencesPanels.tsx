@@ -9,7 +9,7 @@ import { useLanguageStatus, type LanguageStatus } from './LanguageProvider'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
-import { DISPLAY_START_VIEWS, setStartView, type StartView } from '../lib/views'
+import { DISPLAY_START_VIEWS, isKnownStartView, setStartView, type StartView } from '../lib/views'
 import type { View } from '../lib/types'
 import { useStartView, useViews } from './useViews'
 import { setVimEnabled, useVimEnabled } from './vim/prefs'
@@ -69,7 +69,8 @@ export function StartViewSection() {
 
 /** Presentational part of the start view setting, rendered without effects for tests and stories. */
 export function StartViewView({ views, startView, onChange }: { views: View[]; startView: StartView; onChange: (v: StartView) => void }) {
-  const startIsKnown = !startView.startsWith('view:') || views.some((v) => `view:${v.id}` === startView)
+  // A deleted saved view, or a value a later version wrote, shows as the Inbox it opens (start-view-all-projects D2).
+  const startIsKnown = isKnownStartView(startView, views.map((v) => v.id))
   // A display pinned from the display itself (a project, a saved view, other options) is listed while it is the start view.
   const pinnedDisplay = startView.startsWith('display:') && !DISPLAY_START_VIEWS.some((d) => d.value === startView) ? startView : null
   return (
@@ -83,6 +84,7 @@ export function StartViewView({ views, startView, onChange }: { views: View[]; s
             <option value="inbox">{t('Inbox')}</option>
             <option value="today">{t('Today')}</option>
             <option value="upcoming">{t('Upcoming')}</option>
+            <option value="projects">{t('All projects')}</option>
             <option value="completed">{t('Completed')}</option>
             <option value="filter">{t('New view')}</option>
             <option value="loop">{t('Loop home')}</option>

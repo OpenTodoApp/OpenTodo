@@ -726,11 +726,12 @@ export function dashboardPanels(dashboard: View, views: View[], summaries: Map<s
 export const START_VIEW_KEY = 'startView'
 
 /**
- * Built-in views that can be a start view, plus `last` for the last list used on
+ * Built-in views that can be a start view (`projects` is the All projects page,
+ * OpenSpec change start-view-all-projects), plus `last` for the last list used on
  * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
  * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
-export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
+export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'projects', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
 export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
 
@@ -739,6 +740,16 @@ export const DISPLAY_START_VIEWS = [
   { value: 'display:/display/today', label: msg('Display: Today') },
   { value: 'display:/display/upcoming', label: msg('Display: Upcoming') },
 ] as const satisfies readonly { value: StartView; label: string }[]
+
+/**
+ * Whether this version knows `v`. A value written by a later version (or a saved view
+ * no longer listed) reads as the Inbox, which is what `resolveStartView` opens for it.
+ */
+export function isKnownStartView(v: string, viewIds: readonly string[]): boolean {
+  if (v === 'last' || v.startsWith('display:')) return true
+  if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
+  return (BUILTIN_START_VIEWS as readonly string[]).includes(v)
+}
 
 export async function getStartView(): Promise<StartView> {
   return getMeta<StartView>(START_VIEW_KEY, 'inbox')

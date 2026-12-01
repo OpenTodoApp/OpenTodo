@@ -157,3 +157,48 @@ describe('the Last used start view on launch', () => {
     await link.unmount()
   })
 })
+
+// OpenSpec start-view-all-projects, task 2.2: a built-in start view, through the same launch.
+describe('the All projects start view on launch', () => {
+  it('opens the Projects page when the app opens at its root', async () => {
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => location.pathname === '/projects', 'the Projects page opens')
+    await waitFor(() => document.body.textContent?.includes('Groceries') ?? false, 'the project is listed')
+    expect(document.body.textContent).not.toContain('start view was deleted')
+    await r.unmount()
+  })
+
+  it('opens the Projects page on a phone too, through the shared shell', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('min-width') ? minWidthPx(q) <= 390 : false, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => location.pathname === '/projects', 'the Projects page opens')
+    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'Projects', 'the phone header names it')
+    await waitFor(() => document.body.textContent?.includes('Groceries') ?? false, 'the project is listed')
+    await r.unmount()
+  })
+
+  it('leaves a notification tap alone', async () => {
+    const tid = await createTask({ title: 'Milk' })
+    await setStartView('projects')
+    history.replaceState(null, '', `/?task=${tid}`)
+    const r = await launch()
+    await waitFor(() => location.pathname === `/task/${tid}`, 'the task opens')
+    await r.unmount()
+  })
+
+  it('opens the Inbox for a start view this version does not know', async () => {
+    await db.meta.put({ key: 'startView', value: 'from-a-later-version' })
+    const r = await launch()
+    await opened()
+    expect(location.pathname).toBe('/')
+    expect(document.body.textContent).not.toContain('start view was deleted')
+    await r.unmount()
+  })
+})
