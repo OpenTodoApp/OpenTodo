@@ -103,11 +103,6 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
       )}
       {queryFilter?.query && <FilterQueryChip query={queryFilter.query} onOpen={queryFilter.onOpen} onClear={queryFilter.onClear} />}
       {filterKey && <DurationFilterControl active={duration} onChange={onDuration} onQuery={queryFilter?.onOpen} />}
-      {(route.view === 'today' || route.view === 'upcoming') && (
-        // Display mode (display-mode D6): this view in large type, for a tablet or an e-ink panel.
-        <IconButton size="sm" icon="monitor" label={t('Display mode')} data-display-mode
-          onClick={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
-      )}
       {extra}
     </>
   )

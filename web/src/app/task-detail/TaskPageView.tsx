@@ -106,7 +106,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
   )
 
   return (
-    <div ref={rootRef} className={`${PAGE_FRAME} px-4 md:px-8`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
+    <div ref={rootRef} className={`${PAGE_FRAME} px-page-gutter`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
       <PageHeader title={crumbs} help="task-panel" barActions
         back={desktop ? undefined : { label: t('Back to the list'), onClick: nav.onBack }}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen} />}

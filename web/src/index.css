@@ -46,6 +46,26 @@
 @custom-variant focus-visible (&:where(:not([data-tap])):focus-visible);
 @custom-variant focus-ring (&:where(:not([data-tap])):focus);
 
+/* The page rhythm (OpenSpec change page-rhythm-tokens): one set of spacing tokens for
+   every page, so each title, first row and section sits at the same place. `page-gutter`
+   is the side padding (16 px on a phone, 24 px from 768 px), `page-top` the room above
+   the header row, `page-row` the compact header row, `page-gap` the room between the
+   header and the content, `page-section` the room above a page column's first section
+   (Settings beside its pane); the room between sections stays with each page. Plain
+   @theme (not inline): the utilities read the variable, so the gutter can follow the
+   width below. Use them as px-page-gutter, -mx-page-gutter, pt-page-top, min-h-page-row,
+   mb-page-gap, space-y-page-section. */
+@theme {
+  --spacing-page-gutter: 1rem;
+  --spacing-page-top: 0.5rem;
+  --spacing-page-row: 2.5rem;
+  --spacing-page-gap: 0.75rem;
+  --spacing-page-section: 1.5rem;
+}
+@media (min-width: 48rem) {
+  :root { --spacing-page-gutter: 1.5rem; }
+}
+
 @theme inline {
   /* A theme may set --ot-font (theme-engine D1: a system, serif, monospace or installed
      font, never one from another host); without it the bundled Inter applies. */
@@ -1023,7 +1043,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    under the header, edge to edge, above a hairline; the zoom buttons and the centre's
    depth sit in its lower corners as a map's controls do. The canvas takes every touch
    (pan and pinch are the graph's own). */
-.notes-graph { @apply relative -mx-4 min-h-80 flex-1 md:-mx-8; }
+.notes-graph { @apply relative -mx-page-gutter min-h-80 flex-1; }
 .notes-graph__area { @apply absolute inset-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus; }
 .notes-graph__canvas { @apply block cursor-grab touch-none select-none; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }

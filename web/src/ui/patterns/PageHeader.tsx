@@ -3,7 +3,7 @@
 // PageBody that fills the content surface (precision-shell D3). Two heads
 // (precision-shell D1): a day page (Today, Upcoming) has a top row with the sidebar
 // toggle and the actions, then the title at the display step, then an optional
-// briefing; every other page has one compact 46 px row: the toggle, the title at the
+// briefing; every other page has one compact 40 px row (`page-row`): the toggle, the title at the
 // header step, the lead line beside it, the actions, the overflow menu and Help. The
 // header stays visible while the content scrolls. Below 768 px the shell's bar takes
 // the title and the actions, except on a day page, whose title, date and briefing stay
@@ -11,6 +11,9 @@
 // than 40 rem (a tablet beside the sidebar, a list beside the docked task panel) keeps
 // its row as the phone bar does: Help joins the menu, the title gives way before the
 // actions wrap, and the lead line shows whole or not at all (tablet-header-room).
+// Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
+// `page-top` above the header row and `page-gap` between the header and the content,
+// spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
 import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
@@ -53,7 +56,7 @@ export interface PageBodyProps extends HTMLAttributes<HTMLDivElement> {
 export function PageBody({ width = 'list', flush = false, frame, className, children, ...rest }: PageBodyProps) {
   const kind = frameKind(width, frame)
   return (
-    <div {...rest} data-page-body={width} data-page-frame={kind} className={`${PAGE_FRAME} px-4 md:px-8 ${flush ? '' : 'pb-6'}${className ? ` ${className}` : ''}`}>
+    <div {...rest} data-page-body={width} data-page-frame={kind} className={`${PAGE_FRAME} px-page-gutter ${flush ? '' : 'pb-6'}${className ? ` ${className}` : ''}`}>
       {children}
     </div>
   )
@@ -194,7 +197,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-[var(--page-head-top,0px)] z-raised -mx-4 bg-canvas px-4 md:-mx-8 md:bg-surface md:px-8 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--page-head-top,0px)] before:bg-inherit' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-3 pb-3' : 'mb-2 border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? (day ? 'pt-2' : '') : '') : 'pt-5'}`}>
+      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -207,20 +210,20 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
       {/* The title comes first in reading order, the top row's buttons after it; the top row is still drawn first (order-first). */}
       {ownRow && day && <div className="flex flex-col">
-        <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
+        <div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
           {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
           {leading}
           {heading}
           {lead}
         </div>
         {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
-        <div className="order-first flex min-h-9 items-center gap-2" data-page-top-row>
+        <div className="order-first flex min-h-page-row items-center gap-2" data-page-top-row>
           <SidebarToggleButton />
           {backLink}
           {toolsEnd}
         </div>
       </div>}
-      {ownRow && !day && <div className="flex min-h-[2.875rem] min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
+      {ownRow && !day && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
         <SidebarToggleButton />
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
