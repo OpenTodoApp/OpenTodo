@@ -33,6 +33,28 @@ describe('DateForTasksDialog', () => {
     await r.unmount()
   })
 
+  it('Earlier’s overdue tasks sharing a past date open on today’s month, empty', async () => {
+    const a = await createTask({ title: 'A', due: { date: '2026-09-30' } })
+    const b = await createTask({ title: 'B', due: { date: '2026-09-30' } })
+    const { r } = await open([a, b])
+    expect(heading()).toMatch(/October 2026/)
+    expect(document.querySelector<HTMLInputElement>('[data-overlay] input')!.value).toBe('')
+    expect(document.querySelector('[data-date="2026-10-14"]')!.getAttribute('aria-current')).toBe('date')
+    await r.unmount()
+  })
+
+  it('new ids from the parent keep the open dialog', async () => {
+    const a = await createTask({ title: 'A', due: { date: '2026-12-03' } })
+    const b = await createTask({ title: 'B', due: { date: '2026-12-03' } })
+    const onPick = vi.fn()
+    const r = await render(<DateForTasksDialog ids={[a]} onPick={onPick} onClose={() => {}} />)
+    await waitFor(() => !!grid(), 'the calendar')
+    const before = grid()
+    await r.rerender(<DateForTasksDialog ids={[a, b]} onPick={onPick} onClose={() => {}} />)
+    expect(grid()).toBe(before)
+    await r.unmount()
+  })
+
   it('with different dates opens on today’s month, nothing selected', async () => {
     const a = await createTask({ title: 'A', due: { date: '2026-12-03' } })
     const b = await createTask({ title: 'B' })

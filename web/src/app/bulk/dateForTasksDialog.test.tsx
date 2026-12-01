@@ -2,6 +2,7 @@
 // "Date for N tasks" (OpenSpec change date-dialog-calendar): the month calendar shows
 // under the focused field at once, on the tasks' shared date or else today's month,
 // and both typing and picking a day set the date.
+import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setDateTime } from '../../lib/dates'
 import { KEYBOARD_ATTR } from '../../lib/keyboardLikely'
@@ -32,11 +33,17 @@ async function open(date: string | null, n = 1) {
 
 describe('sharedDate', () => {
   it('is the date every task has, else null', () => {
-    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: { date: '2026-10-21', time: '09:00' } }])).toBe('2026-10-21')
-    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: { date: '2026-10-22' } }])).toBeNull()
-    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: null }])).toBeNull()
-    expect(sharedDate([{ due: null }])).toBeNull()
-    expect(sharedDate([])).toBeNull()
+    const today = '2026-10-14'
+    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: { date: '2026-10-21', time: '09:00' } }], today)).toBe('2026-10-21')
+    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: { date: '2026-10-22' } }], today)).toBeNull()
+    expect(sharedDate([{ due: { date: '2026-10-21' } }, { due: null }], today)).toBeNull()
+    expect(sharedDate([{ due: null }], today)).toBeNull()
+    expect(sharedDate([], today)).toBeNull()
+  })
+
+  it('a shared date before today opens on today’s month instead (Earlier)', () => {
+    expect(sharedDate([{ due: { date: '2026-10-10' } }], '2026-10-14')).toBeNull()
+    expect(sharedDate([{ due: { date: '2026-10-14' } }], '2026-10-14')).toBe('2026-10-14')
   })
 })
 
@@ -84,6 +91,31 @@ describe('Date for N tasks', () => {
     await type(field(), '2026-04-02')
     await key(field(), 'Enter')
     expect(onPick).toHaveBeenCalledWith('2026-04-02')
+    await r.unmount()
+  })
+
+  it('typed "fri", then a clicked 24 Oct: the clicked day is picked', async () => {
+    const { onPick, onClose, r } = await open('2026-10-21')
+    await type(field(), 'fri')
+    // A pointer on the month leaves focus in the field, so the field never blurs before the click.
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    await act(async () => { day('2026-10-24').dispatchEvent(down) })
+    expect(down.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(field())
+    await click(day('2026-10-24'))
+    expect(onPick.mock.calls).toEqual([['2026-10-24']])
+    expect(onClose).toHaveBeenCalledTimes(1)
+    await r.unmount()
+  })
+
+  it('Tab from a typed field into the calendar keeps the dialog open; leaving both commits the text', async () => {
+    const { onPick, onClose, r } = await open('2026-10-21')
+    await type(field(), '2026-11-05')
+    await act(async () => { day('2026-10-21').focus() })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(onPick).not.toHaveBeenCalled()
+    await act(async () => { document.querySelector<HTMLElement>('[data-overlay-close]')!.focus() })
+    expect(onPick).toHaveBeenCalledWith('2026-11-05')
     await r.unmount()
   })
 

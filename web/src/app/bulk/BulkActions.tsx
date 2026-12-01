@@ -460,7 +460,7 @@ export function BulkDialogHost() {
   const close = () => bulkDialog.set(null)
   if (!d) return null
   if (d.kind === 'review') return <Suspense fallback={null}><BulkReview title={d.title} plan={d.plan} onClose={close} /></Suspense>
-  return <DateForTasksDialog ids={d.ids} onClose={close} onPick={(iso) => { void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
+  return <DateForTasksDialog key={d.ids.join()} ids={d.ids} onClose={close} onPick={(iso) => { void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
 }
 
 

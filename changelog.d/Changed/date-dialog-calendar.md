@@ -1,1 +1,1 @@
-- **"Pick a date…" shows the month at once.** The "Date for N tasks" dialog, from a task's right-click menu or Today's Reschedule, shows the calendar under its date field: type a date or click a day. When every task has the same date, it opens on that month with the day selected.
+- **"Pick a date…" shows the month at once.** The "Date for N tasks" dialog, from a task's right-click menu or Today's Reschedule, shows the calendar under its date field: type a date or click a day. When every task has the same date, today or later, it opens on that month with the day selected.

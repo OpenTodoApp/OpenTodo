@@ -1,7 +1,8 @@
 // "Date for N tasks" (OpenSpec change date-dialog-calendar): the date that "Pick a
 // date…" of the Actions menu and of Today's Reschedule gives every task, typed into
 // the focused field or picked in the month shown under it, the row's calendar.
-import { useMemo } from 'react'
+import { useState } from 'react'
+import { logicalToday } from '../../lib/dates'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { useTasksByIdRead } from '../../lib/localData'
@@ -9,12 +10,13 @@ import { Dialog } from '../../ui'
 import { DateField } from '../datetime/DateField'
 
 /**
- * The date every task shares, else null (date-dialog-calendar D2): the calendar opens
- * on it, selected, and on today's month when the tasks differ or have none.
+ * The date every task shares, today or later, else null (date-dialog-calendar D2): the
+ * calendar opens on it, selected, and on today's month when the tasks differ, have
+ * none, or share a past date (Earlier's tasks, which are being moved on).
  */
-export function sharedDate(tasks: readonly Pick<Task, 'due'>[]): string | null {
+export function sharedDate(tasks: readonly Pick<Task, 'due'>[], today: string = logicalToday()): string | null {
   const first = tasks[0]?.due?.date ?? null
-  return first && tasks.every((tk) => tk.due?.date === first) ? first : null
+  return first && first >= today && tasks.every((tk) => tk.due?.date === first) ? first : null
 }
 
 /**
@@ -33,11 +35,10 @@ export function DateForTasks({ n, date, onPick, onClose }: { n: number; date: st
 
 /** Reads the tasks' dates, then shows the dialog; `onPick` runs only for a new date. */
 export function DateForTasksDialog({ ids, onPick, onClose }: { ids: readonly string[]; onPick: (iso: string) => void; onClose: () => void }) {
-  // The same ids in a new array (a parent's render) are not a new read.
-  const key = ids.join()
-  const stable = useMemo(() => (key ? key.split(',') : []), [key])
-  const { tasks, read } = useTasksByIdRead(stable)
+  // The tasks as the dialog opened on them: a parent's new ids never unmount it mid-pick.
+  const [opened] = useState(ids)
+  const { tasks, read } = useTasksByIdRead(opened)
   // A local read of a few rows: waiting for it opens the calendar on the right month at once.
   if (!read) return null
-  return <DateForTasks n={tasks.length || ids.length} date={sharedDate(tasks)} onPick={onPick} onClose={onClose} />
+  return <DateForTasks n={tasks.length || opened.length} date={sharedDate(tasks)} onPick={onPick} onClose={onClose} />
 }

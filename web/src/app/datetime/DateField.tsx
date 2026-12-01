@@ -5,7 +5,7 @@
 // move by day and week, Page Up/Down by month, Home/End to the week's edges, Enter
 // picks and Escape closes. With `inlineCalendar` (the "Date for N tasks" dialog,
 // OpenSpec change date-dialog-calendar) the month shows under the field at once.
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { addDaysISO, formatDate, logicalToday, weekStartOf, type ResolvedDateTime, formatDateParts, monthName } from '../../lib/dates'
 import { addMonths } from '../../lib/nlp/dates'
 import { loadQuickAddSettings, resolveLanguages } from '../../lib/nlp/settings'
@@ -103,20 +103,24 @@ export function DateField({ value, onChange, label, hideLabel, disabled, classNa
   // Inline, the field asks for focus only where there is a keyboard: on a touch-only
   // device its keyboard would cover the calendar (touch-sheet-focus).
   const focusProps = inlineCalendar && autoFocus ? pickerField() : { autoFocus }
+  // Inline, typed text is committed by Enter or when focus leaves the field and the
+  // calendar together: Tab into the month keeps it, and a pointer on the month never
+  // takes focus from the field, so a clicked day is the one picked (date-dialog-calendar D3).
+  const leaves = (e: FocusEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commit() }
 
   return (
-    <div className={className}>
+    <div className={className} onBlur={inlineCalendar ? leaves : undefined}>
       <Field label={label} hideLabel={hideLabel} error={error}>
         <div className="flex items-center gap-1">
           <Input className={inputClassName} value={draft} disabled={disabled} autoComplete="off" spellCheck={false} {...focusProps}
             placeholder={formatDate(logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
-            onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={onKey} />
+            onChange={(e) => setDraft(e.target.value)} onBlur={inlineCalendar ? undefined : commit} onKeyDown={onKey} />
           {!inlineCalendar && <IconButton ref={button} icon="calendar-days" label={t('Open calendar')} disabled={disabled}
             aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} />}
         </div>
       </Field>
       {inlineCalendar
-        ? <div ref={calendar} className="mt-3" data-inline-calendar><CalendarGrid value={value} prefs={resolved} onPick={pick} compact /></div>
+        ? <div ref={calendar} className="mt-3" data-inline-calendar onMouseDown={(e) => e.preventDefault()}><CalendarGrid value={value} prefs={resolved} onPick={pick} compact /></div>
         : <Popover open={open} onClose={() => setOpen(false)} anchor={button} label={t('Choose a date')} width="sm:w-72" className="p-3">
           <CalendarGrid value={value} prefs={resolved} onPick={(iso) => { setOpen(false); pick(iso) }} />
         </Popover>}
