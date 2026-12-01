@@ -165,6 +165,16 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
   }
 })
 
+test('the a11y gate and the visual check measure a story once it has settled (waitForStory)', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['a11y.mjs', 'visual.spec.ts']) {
+    const src = readFileSync(new URL(`./ui-check/${f}`, import.meta.url), 'utf8')
+    assert.match(src, /await watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)
+    assert.match(src, /waitForStory\(page\)/, `${f}: wait for the story with waitForStory (serve.mjs)`)
+    assert.doesNotMatch(src, /waitForTimeout|data-story-pending/, `${f}: no fixed sleep or own pending wait, waitForStory covers it`)
+  }
+})
+
 test('prune lists every orphan in a dry run, removes them otherwise, and refuses a build that lost most stories without removing any', async () => {
   const { mkdtempSync, mkdirSync, writeFileSync, readdirSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')

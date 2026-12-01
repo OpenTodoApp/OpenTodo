@@ -77,6 +77,105 @@ export async function restyle(page, theme) {
   await page.evaluate(() => window.scrollTo(0, 0))
 }
 
+// The requests in flight of each watched page (a lazy chunk, a font, a stylesheet).
+const inflight = new WeakMap()
+
+// A timer at most this long is part of loading: React reveals a Suspense boundary's content
+// up to 300 ms late, useSettledValue follows its source after 1 s. A longer one, such as a
+// running timer's 60 s tick, is not waited for.
+const SHORT_TIMER_MS = 1000
+
+/**
+ * Lets waitForStory see a page's loading: call it once on a new page, before its first
+ * story. Counts the page's requests in flight (a lazy chunk), and in the page its open
+ * IndexedDB transactions and open or delete requests (each answer of a live query over
+ * the seeded database) and its pending short timers and idle callbacks.
+ */
+export async function watchStory(page) {
+  const requests = { open: new Set(), started: 0 }
+  inflight.set(page, requests)
+  page.on('request', (r) => { requests.open.add(r); requests.started++ })
+  page.on('requestfinished', (r) => requests.open.delete(r))
+  page.on('requestfailed', (r) => requests.open.delete(r))
+  await page.addInitScript((short) => {
+    const io = { db: new Set(), timers: new Set(), started: 0 }
+    window.__storyIO = io
+    const track = (item, events) => {
+      io.db.add(item)
+      io.started++
+      for (const e of events) item.addEventListener(e, () => io.db.delete(item), { once: true })
+      return item
+    }
+    const transaction = IDBDatabase.prototype.transaction
+    IDBDatabase.prototype.transaction = function (...args) { return track(transaction.apply(this, args), ['complete', 'abort']) }
+    for (const name of ['open', 'deleteDatabase']) {
+      const call = IDBFactory.prototype[name]
+      IDBFactory.prototype[name] = function (...args) { return track(call.apply(this, args), ['success', 'error']) }
+    }
+    // Timers: the handle a page gets back is the real one, so clearing it works as before.
+    const wrap = (set, clear, isShort) => {
+      window[set] = new Proxy(window[set], { apply(fn, self, [callback, ...rest]) {
+        if (typeof callback !== 'function' || !isShort(rest[0])) return Reflect.apply(fn, self, [callback, ...rest])
+        const key = {}
+        const handle = Reflect.apply(fn, self, [function (...a) { io.timers.delete(key); return callback.apply(this, a) }, ...rest])
+        key.handle = handle
+        io.timers.add(key)
+        io.started++
+        return handle
+      } })
+      window[clear] = new Proxy(window[clear], { apply(fn, self, args) {
+        for (const key of io.timers) if (key.handle === args[0]) io.timers.delete(key)
+        return Reflect.apply(fn, self, args)
+      } })
+    }
+    wrap('setTimeout', 'clearTimeout', (ms) => !(Number(ms) > short))
+    if (window.requestIdleCallback) wrap('requestIdleCallback', 'cancelIdleCallback', () => true)
+  }, SHORT_TIMER_MS)
+}
+
+/**
+ * Waits until a story has finished rendering, as the UI checks measure and capture it: its
+ * fonts loaded, nothing loading (no request, IndexedDB transaction, short timer or idle
+ * callback pending, see watchStory), no `data-story-pending` (a story that scripts its state
+ * after mounting), and then two animation frames in which none of that starts again and
+ * nothing in the document changes. A screen story's root has its first child before its live
+ * queries answer, so without this a check could miss its labels or a header button. Throws,
+ * naming what was still loading, after `timeout` ms. The page must be watched (watchStory).
+ */
+export async function waitForStory(page, timeout = 10000) {
+  const requests = inflight.get(page)
+  if (!requests) throw new Error('waitForStory: call watchStory(page) before the first load')
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const started = requests.started
+    const pending = requests.open.size
+    const quiet = await page.evaluate(settled)
+    if (quiet === true && pending === 0 && requests.open.size === 0 && requests.started === started) return
+    if (Date.now() > deadline) {
+      const why = requests.open.size ? `${requests.open.size} request(s) in flight (${[...requests.open].map((r) => r.url()).join(', ')})` : quiet === true ? 'requests kept starting' : quiet
+      throw new Error(`the story did not settle in ${timeout / 1000} s: ${why}`)
+    }
+  }
+}
+
+// In the page: true once two frames pass with nothing loading and no change, else what was busy.
+async function settled() {
+  await document.fonts.ready
+  const io = window.__storyIO
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const busy = () => (io.db.size ? 'an IndexedDB transaction stayed open' : io.timers.size ? 'a short timer or idle callback stayed pending'
+    : document.querySelector('[data-story-pending]') ? 'the story stayed data-story-pending' : '')
+  if (busy()) { await frame(); return busy() || 'still loading' }
+  const started = io.started
+  let changed = false
+  const observer = new MutationObserver(() => { changed = true })
+  observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+  await frame()
+  await frame()
+  observer.disconnect()
+  return busy() || (io.started !== started ? 'loading started again' : changed ? 'the document kept changing' : true)
+}
+
 /**
  * The stories with visual checks: every story but those tagged `no-visual` (for example
  * every accent theme, OpenSpec theming), which the a11y gate checks alone. visual.spec.ts

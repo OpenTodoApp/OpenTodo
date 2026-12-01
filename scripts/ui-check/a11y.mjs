@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { loadPlaywright, RELOAD, restyle, serveStatic, storyIds, storyPath } from './serve.mjs'
+import { loadPlaywright, RELOAD, restyle, serveStatic, storyIds, storyPath, waitForStory, watchStory } from './serve.mjs'
 import { focusWalk, installHelpers } from '../ux-audit/audit-measures.mjs'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
@@ -75,6 +75,7 @@ async function show(page, id, theme) {
   } else {
     await page?.close()
     page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    await watchStory(page)
     // A story whose root stays empty is loaded once more, on a busy runner the first load can
     // miss its chunk (seen three times in the merge queue on shard 2, never locally); a second
     // empty root is reported with the story's id instead of ending the whole check unnamed.
@@ -92,11 +93,10 @@ async function show(page, id, theme) {
     await page.addStyleTag({ content: '*, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }' })
     await page.addScriptTag({ content: AXE })
   }
-  // A story that scripts its state after mounting (opens a menu, focuses a row) marks itself
-  // data-story-pending until that state is in place; measure that state, as visual.spec.ts does.
-  const settled = await page.waitForFunction(() => !document.querySelector('[data-story-pending]'), null, { timeout: 5000 }).then(() => true, () => false)
-  if (!settled) { failures.push(`${id} [${theme}]: the story stayed data-story-pending for 5 s`); await page.close(); return null }
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  // Measure the story once it has finished loading (its live queries answered, its scripted
+  // state in place), as visual.spec.ts captures it.
+  const unsettled = await waitForStory(page).then(() => null, (e) => e.message)
+  if (unsettled) { failures.push(`${id} [${theme}]: ${unsettled}`); await page.close(); return null }
   return page
 }
 
