@@ -43,11 +43,11 @@ function useShownStatus(): ReturnType<typeof useSyncStatus> & { retrying: boolea
 }
 
 /**
- * Whether this device has not synced for too long while it says it is fine (idle or
- * syncing): data stopped arriving without an error, so the footer must say so.
+ * Whether this device has not synced for too long while it says it is fine (idle,
+ * syncing or re-syncing after a restore): data stopped arriving without an error, so the footer must say so.
  */
 export function syncStale(state: string, lastSyncedAt: number | null, now: number, openedAt = OPENED_AT): boolean {
-  if (state !== 'idle' && state !== 'syncing') return false
+  if (state !== 'idle' && state !== 'syncing' && state !== 'reseeding') return false
   return now - (lastSyncedAt ?? openedAt) > STALE_SYNC_MS
 }
 
@@ -56,11 +56,12 @@ export type SyncSeverity = 'healthy' | 'warning' | 'error'
 
 /**
  * Healthy (synced, syncing, re-syncing after a restore) shows nothing; a warning goes
- * away on its own (offline, a stale sync); an error waits for the person: sign in,
- * unlock, set up two-factor, free space under a limit, or a change the server refused.
+ * away on its own (offline, a stale sync, a demo's write budget, which refills and which
+ * the demo banner explains); an error waits for the person: sign in, unlock, set up
+ * two-factor, free space under a server's limit, or a change the server refused.
  */
-export function syncSeverity(state: SyncState, stale: boolean): SyncSeverity {
-  if (stale || state === 'offline') return 'warning'
+export function syncSeverity(state: SyncState, stale: boolean, demo = false): SyncSeverity {
+  if (stale || state === 'offline' || (demo && state === 'limited')) return 'warning'
   if (state === 'idle' || state === 'syncing' || state === 'reseeding') return 'healthy'
   return 'error'
 }
@@ -90,7 +91,7 @@ type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
   const dt = useDateTimeFormat()
   const stale = syncStale(s.state, s.lastSyncedAt, now)
-  const severity = syncSeverity(s.state, stale)
+  const severity = syncSeverity(s.state, stale, demo)
   if (severity === 'healthy') return <>{fallback}</>
   const since = s.lastSyncedAt
     ? t('Not synced since {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') })
@@ -119,7 +120,8 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   const look = LOOK[severity]
   return (
     <div className="min-w-0" data-sync-attention={severity}>
-      <Tooltip label={compact ? name : detail ?? text} side={compact ? 'right' : 'top'}>
+      {/* Expanded, the words are visible: the tooltip carries only a detail they do not say. */}
+      <Tooltip label={compact ? name : detail ?? text} disabled={!compact && !detail} side={compact ? 'right' : 'top'}>
         <button
           type="button"
           onClick={() => {

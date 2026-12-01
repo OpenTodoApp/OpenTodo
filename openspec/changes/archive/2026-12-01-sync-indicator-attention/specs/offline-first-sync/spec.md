@@ -11,7 +11,7 @@ The client SHALL sync shortly after each local edit, except that a note document
 - **WHEN** device A is signed in with live updates connected and device B (or an API client) records an operation for the same user
 - **THEN** device A runs a sync exchange within two seconds without user action and shows the change
 
-#### Scenario: Live state visible in the indicator
+#### Scenario: Live state visible in Settings
 - **WHEN** the live channel is connected, and later when it is disconnected
 - **THEN** Settings → Data distinguishes the two states, and in the disconnected state syncing still happens on the periodic timer
 

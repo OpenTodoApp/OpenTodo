@@ -22,8 +22,11 @@ describe('YourDataView', () => {
     expect(html).not.toContain('backups-link')
   })
   it('says whether live updates are connected while healthy, since the sidebar shows nothing then (sync-indicator-attention D3)', () => {
-    expect(render({ sync: { ...idle, live: true } })).toContain('Up to date · Live updates connected')
-    expect(render({ sync: { ...idle, state: 'syncing', live: false } })).toContain('Syncing · Live updates disconnected; checking every 30 s')
+    // On the muted line below the badge, so the badge stays one short word.
+    const live = render({ sync: { ...idle, live: true } })
+    expect(live).toMatch(/data-testid="sync-live"[^>]*>Live updates connected</)
+    expect(live).toMatch(/data-status="ok"[^>]*><span[^>]*><\/span><span[^>]*>Up to date<\/span>/)
+    expect(render({ sync: { ...idle, state: 'syncing', live: false } })).toMatch(/data-testid="sync-live"[^>]*>Live updates disconnected; checking every 30 s</)
     expect(render({ sync: { ...idle, state: 'offline', live: false } })).not.toContain('Live updates')
     expect(render()).not.toContain('Live updates')
   })

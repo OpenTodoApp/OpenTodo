@@ -28,7 +28,7 @@ vi.mock('../lib/sync', async (importOriginal) => {
     requestSync: () => {},
   }
 })
-const { SyncStatus, syncSeverity, syncStale, STALE_SYNC_MS } = await import('./SyncStatus')
+const { SyncStatus, SyncStatusView, syncSeverity, syncStale, STALE_SYNC_MS } = await import('./SyncStatus')
 const { ToastActionHost: Toast } = await import('./ToastActionHost')
 const { bulkToast, hideActionToast, hideBulkToast, showBulkToast } = await import('./bulk/toastStore')
 
@@ -83,6 +83,10 @@ describe('SyncStatus severity', () => {
     expect(syncSeverity('offline', false)).toBe('warning')
     expect(syncSeverity('idle', true)).toBe('warning')
     expect(syncSeverity('syncing', true)).toBe('warning')
+    expect(syncSeverity('reseeding', true)).toBe('warning')
+    // A demo's write budget refills by itself and the demo banner explains it; a server's limit waits for someone.
+    expect(syncSeverity('limited', false, true)).toBe('warning')
+    expect(syncSeverity('limited', false, false)).toBe('error')
     for (const state of ['error', 'unauthenticated', 'restricted', 'locked', 'limited'] as const) expect(syncSeverity(state, false)).toBe('error')
   })
 
@@ -136,6 +140,44 @@ describe('SyncStatus severity', () => {
     await waitFor(() => button() !== null, 'the warning')
     expect(button()!.className).toContain('h-6')
     expect(button()!.className).toContain('touch-target')
+    await r.unmount()
+  })
+})
+
+describe('SyncStatusView', () => {
+  const now = Date.UTC(2026, 11, 1, 12, 0)
+  const shown = { state: 'idle' as const, pending: 0, lastSyncedAt: now - 60_000, error: null, retrying: false }
+
+  it('a demo\'s used-up budget is a warning with its words; a server\'s limit stays an error', async () => {
+    const r = await render(<SyncStatusView status={{ ...shown, state: 'limited', pending: 2 }} now={now} demo />)
+    expect(attention()).toBe('warning')
+    expect(button()!.textContent).toBe('Demo limit · 2 waiting')
+    expect(button()!.querySelector('svg.text-warning')).toBeTruthy()
+    await r.unmount()
+    const server = await render(<SyncStatusView status={{ ...shown, state: 'limited', pending: 2 }} now={now} />)
+    expect(attention()).toBe('error')
+    expect(button()!.textContent).toBe('Server limit · 2 waiting')
+    await server.unmount()
+  })
+
+  it('expanded, the tooltip carries only a detail the visible words do not say; the rail\'s carries the words', async () => {
+    const stale = { ...shown, lastSyncedAt: now - 3_600_000 }
+    const r = await render(<SyncStatusView status={stale} now={now} />)
+    expect(button()!.textContent).toMatch(/^Not synced since/)
+    expect(button()!.hasAttribute('data-tip')).toBe(false)
+    await r.unmount()
+    const offline = await render(<SyncStatusView status={{ ...shown, state: 'offline' }} now={now} />)
+    expect(button()!.getAttribute('data-tip')).toMatch(/^Last synced /)
+    await offline.unmount()
+    const rail = await render(<SyncStatusView status={stale} now={now} compact />)
+    expect(button()!.getAttribute('data-tip')).toMatch(/^Not synced since/)
+    await rail.unmount()
+  })
+
+  it('a reseed that has not synced for 15 minutes reads as stale', async () => {
+    const r = await render(<SyncStatusView status={{ ...shown, state: 'reseeding', lastSyncedAt: now - 3_600_000 }} now={now} fallback={BRAND} />)
+    expect(attention()).toBe('warning')
+    expect(button()!.textContent).toMatch(/^Not synced since/)
     await r.unmount()
   })
 })
@@ -243,6 +285,9 @@ describe('SyncStatus when the sync went quiet', () => {
     expect(syncStale('idle', now - STALE_SYNC_MS + 60_000, now)).toBe(false)
     expect(syncStale('idle', now - STALE_SYNC_MS - 60_000, now)).toBe(true)
     expect(syncStale('syncing', now - 3_600_000, now)).toBe(true)
+    // A reseed after a restore that has not landed a sync for as long is stale too.
+    expect(syncStale('reseeding', now - 3_600_000, now)).toBe(true)
+    expect(syncStale('reseeding', now - 60_000, now)).toBe(false)
     // A tab that never synced: counted from when it opened.
     expect(syncStale('idle', null, now, now - 60_000)).toBe(false)
     expect(syncStale('idle', null, now, now - STALE_SYNC_MS - 60_000)).toBe(true)

@@ -106,8 +106,8 @@ export function YourDataView({ demo, isOwner, sync, attachments = null, readable
   const dt = useDateTimeFormat()
   const s = SYNC[sync.state] ?? { label: sync.state, hue: 'slate' as HueName }
   // While it syncs, whether changes arrive within seconds or on the 30-second check (offline-first-sync "Sync triggers and status").
-  const live = sync.live === undefined || (sync.state !== 'idle' && sync.state !== 'syncing') ? ''
-    : ` · ${sync.live ? t('Live updates connected') : t('Live updates disconnected; checking every 30 s')}`
+  const live = sync.live === undefined || (sync.state !== 'idle' && sync.state !== 'syncing') ? null
+    : sync.live ? t('Live updates connected') : t('Live updates disconnected; checking every 30 s')
   return (
     <SettingsSection {...cardCopy('data')} testId="data-panel">
       <SettingRow {...rowCopy('data', 'export')}
@@ -134,10 +134,12 @@ export function YourDataView({ demo, isOwner, sync, attachments = null, readable
         status={(
           // The badge on its own line: its word changes while syncing and must not rewrap the sentence (motion-polish D2).
           <span className="flex flex-col items-start gap-1" data-testid="sync-summary">
-            <StatusIndicator tone={toneForHue(s.hue)}>{s.label}{live}</StatusIndicator>
+            <StatusIndicator tone={toneForHue(s.hue)}>{s.label}</StatusIndicator>
             <span className="text-muted">
               {sync.pending ? t('{n, plural, one {# change waiting to upload.} other {# changes waiting to upload.}}', { n: sync.pending }) : t('No changes waiting.')}
               {sync.lastSyncedAt ? ` ${t('Last synced {instant}.', { instant: dt.formatInstant(sync.lastSyncedAt, 'datetime') })}` : ''}
+              {/* Its own line in the muted text, so the badge stays one short word (sync-indicator-attention D3). */}
+              {live && <span className="block" data-testid="sync-live">{live}</span>}
             </span>
           </span>
         )} />

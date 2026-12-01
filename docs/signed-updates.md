@@ -51,7 +51,7 @@ The server was rolled back to an older release. Your device keeps the newer one,
 
 There is no reset button, on purpose: someone who controls a server could talk people into pressing it. Instead:
 
-1. Make sure everything synced: the sync indicator shows no changes waiting.
+1. Make sure everything synced: **Settings → Data** reads **No changes waiting**.
 2. Remove the site's data for the server's address:
    - **Chrome, Edge:** click the icon left of the address, then **Site settings** → **Delete data**.
    - **Firefox:** click the padlock, then **Clear cookies and site data**.

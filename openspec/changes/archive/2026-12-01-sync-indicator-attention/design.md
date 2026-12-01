@@ -13,10 +13,10 @@
 | Severity | States | Look |
 | --- | --- | --- |
 | healthy | `idle`, `syncing`, `reseeding`, not stale | nothing |
-| warning | `offline`, or stale | `hourglass`, `text-warning`; words `text-muted` |
-| error | `error`, `unauthenticated`, `restricted`, `locked`, `limited` | `circle-alert`, icon and words `text-danger` |
+| warning | `offline`, or stale (a reseed included), or `limited` in the demo | `hourglass`, `text-warning`; words `text-muted` |
+| error | `error`, `unauthenticated`, `restricted`, `locked`, `limited` (a server's limit) | `circle-alert`, icon and words `text-danger` |
 
-Warning means it goes away by itself: the network returns, the next exchange lands. Error means it waits for the person: sign in, unlock, set up two-factor, free space or ask the owner (a limit holds changes until something changes), or read what the server refused. A demo's limit is an error too: those changes will not be stored. Both icons are already in the sprite; both tones are existing tokens. The shape differs as well as the colour, so the rail's icon alone still says which.
+Warning means it goes away by itself: the network returns, the next exchange lands. Error means it waits for the person: sign in, unlock, set up two-factor, free space or ask the owner (a limit holds changes until something changes), or read what the server refused. A demo's write budget is the exception: it refills by itself and the demo banner already explains it, so there it is a warning. Both icons are already in the sprite; both tones are existing tokens. The shape differs as well as the colour, so the rail's icon alone still says which.
 
 A retry keeps the settled state's severity (`useShownStatus`), with the icon pulsing (`motion-reduce:animate-none`).
 
@@ -26,11 +26,11 @@ The footer row is full (account, assistant, bell, relay, rail controls). An indi
 
 `SyncStatus` takes a `fallback` (the brand line) and renders it while healthy, so the footer stays one expression and `SyncStatus` alone decides. `SyncStatusView` is the pure rendering for the workbench.
 
-The two-line error detail under the control is gone for the same reason (it grew the footer by two lines). The sentence is in the accessible name and the tooltip, announced once through the `role="alert"` region, and a click shows it in full in a toast in both layouts (it was rail-only).
+The two-line error detail under the control is gone for the same reason (it grew the footer by two lines). The sentence is in the accessible name and the tooltip (expanded, the tooltip carries only such a detail, never the visible words again), announced once through the `role="alert"` region, and a click shows it in full in a toast in both layouts (it was rail-only).
 
 ### D3: Where a healthy sync is read
 
-No new chrome. Settings → Data already reads "Up to date", the pending count and "Last synced"; its badge now adds whether live updates are connected ("Up to date · Live updates connected"), so `offline-first-sync` "Sync triggers and status" still holds. "Sync now" stays in the command palette, and pull to sync on touch.
+No new chrome. Settings → Data already reads "Up to date", the pending count and "Last synced"; the muted line under its badge now adds whether live updates are connected, so the badge stays one short word, so `offline-first-sync` "Sync triggers and status" still holds. "Sync now" stays in the command palette, and pull to sync on touch.
 
 ### D4: Changes that cannot sync for a long time
 
