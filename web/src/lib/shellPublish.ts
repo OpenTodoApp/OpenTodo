@@ -6,11 +6,12 @@
 // Outside a shell nothing here runs.
 import { liveQuery, type Subscription } from 'dexie'
 import { calendarTasks } from './calendar'
-import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask } from './dates'
+import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
+import { liveBlocked } from './dependencies'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
@@ -27,7 +28,8 @@ import { buildTaskTree, withoutKept } from './subtasks'
 import { flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
-import { readWorkspaceState } from './workspaces'
+import { blocksCount, urgency } from './urgency'
+import { readWorkspaceState, tasksIn, type ProjectLike, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -143,16 +145,37 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
 /**
  * The Inbox widget's rows (inbox-widget D1): the app's Inbox (open tasks without a project
  * or a schedule, and no placed parent), in the order its Display options choose, each subtask
- * after its parent, at most 50. `tasks` are the widget's tasks (widgetTasks), `all` every
- * stored row (a subtask's parents decide). Titles only while readable; locked, the count alone.
+ * after its parent, at most 50, of the current workspace only, as the app's Inbox (workspaces).
+ * `tasks` are the widget's tasks (widgetTasks), `all` every stored row (a subtask's parents and
+ * workspace decide); `opts.workspaces` with every project row picks the current workspace's
+ * tasks, `opts.score` is the urgency order's score (inboxUrgency), without which that order
+ * reads as due date. Titles only while readable; locked, the count alone.
  */
-export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, display: Pick<ListDisplay, 'sortBy' | 'sortDir'> = defaultListDisplay('inbox')): NonNullable<ShellWidgetData['inbox']> {
-  const roots = buildTaskTree(inboxTasks(tasks, all)).roots
+export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, opts: {
+  display?: Pick<ListDisplay, 'sortBy' | 'sortDir'>
+  score?: (task: Task) => number | null
+  workspaces?: WorkspaceState
+  projects?: readonly ProjectLike[]
+} = {}): NonNullable<ShellWidgetData['inbox']> {
+  const { display = defaultListDisplay('inbox'), score, workspaces } = opts
+  const here = workspaces && new Set(tasksIn(workspaces, opts.projects ?? [], all).map((task) => task.id))
+  const roots = buildTaskTree(inboxTasks(here ? tasks.filter((task) => here.has(task.id)) : tasks, all)).roots
   // Order by Position, ascending, is the tree's own order (listGroups displayOrder).
-  const order = display.sortBy === 'position' && display.sortDir === 'asc' ? null : compareTasks(display.sortBy, display.sortDir)
+  const order = display.sortBy === 'position' && display.sortDir === 'asc' ? null : compareTasks(display.sortBy, display.sortDir, score ? { projects: [], score } : undefined)
   const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
   if (locked) return { count: list.length, tasks: [] }
   return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, priority: task.priority })) }
+}
+
+/**
+ * The urgency order's score for the Inbox widget (urgency-sort D2, as app/useUrgency's
+ * urgencyOf): due, deadline, priority, blocking, age and deferral from the stored rows.
+ * A running timer's bonus is left out: the publisher does not follow time entries.
+ */
+export function inboxUrgency(all: readonly Task[], today: string, zone: string, dayStart: number): (task: Task) => number | null {
+  const blocks = blocksCount(all)
+  const blocked = liveBlocked(all)
+  return (task) => urgency(task, { today, zone, dayStart, blocks: blocks.get(task.id) ?? 0, blocked: blocked.has(task.id), timer: false })?.score ?? null
 }
 
 /** The months the Calendar widget can show: this one and the next five (android-upcoming-calendar-widgets D4). */
@@ -297,6 +320,7 @@ async function publishToday(now = Date.now()): Promise<void> {
   const open = widgetTasks(tasks, projects)
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
+  const inboxDisplay = listDisplayOf('inbox', prefs)
   publishWidget({
     ...shellWidget(open, today, now, locked, me, projects),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
@@ -305,8 +329,12 @@ async function publishToday(now = Date.now()): Promise<void> {
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
-    // The Inbox's own order (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
-    inbox: shellInbox(open, tasks, locked, listDisplayOf('inbox', prefs)),
+    // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
+    // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
+    inbox: shellInbox(open, tasks, locked, {
+      display: inboxDisplay, workspaces, projects,
+      score: inboxDisplay.sortBy === 'urgency' ? inboxUrgency(tasks, today, viewerZone(), currentDayStart()) : undefined,
+    }),
   })
 }
 

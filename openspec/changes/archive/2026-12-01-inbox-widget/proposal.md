@@ -6,7 +6,7 @@ An **Inbox** home-screen widget (GitHub issue [#2147](https://github.com/OpenTod
 
 ## What Changes
 
-- The web app publishes the **Inbox list** with the other widgets' data: the app's Inbox (open tasks without a project or a schedule, and no placed parent), in the order the Inbox's Display options choose, each subtask after its parent, at most 50, with title and priority; the count of the whole list. Locked: the count only.
+- The web app publishes the **Inbox list** with the other widgets' data: the current workspace's Inbox (open tasks without a project or a schedule, and no placed parent), in the order the Inbox's Display options choose, each subtask after its parent, at most 50, with title and priority; the count of the whole list. Locked: the count only.
 - A new **Inbox** widget on Android, a list like Upcoming's without headings: the count, quick add, the update time, tasks with their completion circle, a tap on a task opening it, the header opening the Inbox.
 - A new **Inbox** widget on iPhone, beside Today and Completed: up to five tasks with their circles (iOS 17), a tap on a task opening it, a tap elsewhere opening the Inbox.
 

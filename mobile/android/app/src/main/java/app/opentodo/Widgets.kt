@@ -264,7 +264,7 @@ class InboxWidget : AppWidgetProvider() {
             }
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.widget_inbox)
-                v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/inbox", 140))
+                v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/inbox", 160))
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
                 v.setTextViewText(R.id.count, model?.inbox?.let { model.inboxCount(pending).toString() } ?: "")
                 v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")

@@ -62,11 +62,23 @@ enum WidgetPublication {
             let priority: Int?
         }
 
+        /// A row that cannot be read is left out, not a reason to drop the whole list.
+        private struct LenientRow: Decodable {
+            let row: Row?
+            init(from decoder: Decoder) throws { row = try? Row(from: decoder) }
+        }
+
         /// A row is a Today row without a time, never overdue, so the widget draws it the same way.
+        /// Never throws: a malformed `inbox` reads as an empty one, so the Today and Completed
+        /// widgets still read the rest of the publication.
         init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            count = try c.decode(Int.self, forKey: .count)
-            tasks = (try c.decodeIfPresent([Row].self, forKey: .tasks) ?? []).map {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else {
+                count = 0
+                tasks = []
+                return
+            }
+            count = max(0, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? 0)
+            tasks = ((try? c.decodeIfPresent([LenientRow].self, forKey: .tasks)) ?? []).compactMap(\.row).filter { !$0.id.isEmpty }.map {
                 Task(id: $0.id, title: $0.title, time: nil, priority: $0.priority ?? 4, overdue: false)
             }
         }

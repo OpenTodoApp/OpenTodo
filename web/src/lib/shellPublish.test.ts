@@ -3,8 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
-import type { Reminder, Task } from './types'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import type { Reminder, Task, Workspace } from './types'
+import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
 const HOUR = 60 * 60 * 1000
@@ -226,9 +227,9 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   })
 
   it('follows the Inbox\'s Order by, subtasks staying under their parent', () => {
-    expect(shellInbox(tasks, tasks, false, { sortBy: 'position', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { sortBy: 'title', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { sortBy: 'priority', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
   })
 
   it('walks a subtask\'s parents among every stored row, also ones the widgets leave out', () => {
@@ -247,6 +248,37 @@ describe('the Inbox widget (inbox-widget D1)', () => {
 
   it('a locked encrypted account publishes the count only', () => {
     expect(shellInbox(tasks, tasks, true)).toEqual({ count: 3, tasks: [] })
+  })
+
+  it('lists the current workspace\'s Inbox only, a subtask following its parent\'s workspace', () => {
+    const ws = (id: string) => ({ id, name: id, default: id === 'home' }) as unknown as Workspace
+    const state = (current: string): WorkspaceState => ({ current, defaultId: 'home', list: [ws('home'), ws('work')] })
+    const rows = [
+      task('mine', { position: 1 }),
+      task('job', { position: 2, workspace_id: 'work' } as Partial<Task>),
+      task('job-step', { position: 1, parent_id: 'job' } as Partial<Task>),
+    ]
+    expect(shellInbox(rows, rows, false, { workspaces: state('work'), projects: [] })).toEqual({
+      count: 2, tasks: [{ id: 'job', title: 'Task job', priority: 4 }, { id: 'job-step', title: 'Task job-step', priority: 4 }],
+    })
+    expect(shellInbox(rows, rows, false, { workspaces: state('home'), projects: [] }).tasks.map((r) => r.id)).toEqual(['mine'])
+    // Locked, the count is the current workspace's too.
+    expect(shellInbox(rows, rows, true, { workspaces: state('home'), projects: [] })).toEqual({ count: 1, tasks: [] })
+  })
+
+  it('orders by urgency with the app\'s score, by due date without one', () => {
+    const today = '2026-10-22'
+    const rows = [
+      task('plain', { position: 1, created_at: NOW } as Partial<Task>),
+      task('p1', { position: 2, priority: 1, created_at: NOW } as Partial<Task>),
+      task('soon', { position: 3, deadline: '2026-10-20', created_at: NOW } as Partial<Task>),
+    ]
+    const score = inboxUrgency(rows, today, 'UTC', 0)
+    expect(score(rows[2])! > score(rows[1])!).toBe(true)
+    const display = { sortBy: 'urgency', sortDir: 'asc' } as const
+    expect(shellInbox(rows, rows, false, { display, score }).tasks.map((r) => r.id)).toEqual(['soon', 'p1', 'plain'])
+    // Without a score the urgency order reads as due date, then priority (lib/views compareTasks).
+    expect(shellInbox(rows, rows, false, { display }).tasks.map((r) => r.id)).toEqual(['p1', 'plain', 'soon'])
   })
 })
 

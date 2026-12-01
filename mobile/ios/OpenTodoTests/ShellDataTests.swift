@@ -693,6 +693,21 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertFalse(WidgetPublication.complete(taskID: "idea"))
     }
 
+    /// A malformed Inbox reads as an empty one: the Today list of the same publication still decodes.
+    func testAMalformedInboxNeverBreaksTheTodayWidget() throws {
+        let today = #""updatedAt":1,"locked":false,"count":1,"overdue":0,"tasks":[{"id":"a","priority":4,"overdue":false}],"actions":["complete"]"#
+        for inbox in [#""inbox":"nonsense""#, #""inbox":[1,2]"#, #""inbox":{"count":"three","tasks":{"id":"x"}}"#, #""inbox":{}"#] {
+            let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(today),\(inbox)}".utf8))
+            XCTAssertEqual(publication.tasks.map(\.id), ["a"], inbox)
+            XCTAssertEqual(publication.inbox, WidgetPublication.Inbox(count: 0, tasks: []), inbox)
+        }
+        // Bad rows are left out, the good ones kept.
+        let mixed = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{\#(today),"inbox":{"count":3,"tasks":[{"title":"no id"},7,{"id":"","priority":1},{"id":"b","title":"Task b","priority":"high"},{"id":"c","priority":2}]}}"#.utf8))
+        XCTAssertEqual(mixed.inbox, WidgetPublication.Inbox(count: 3, tasks: [.init(id: "c", title: nil, time: nil, priority: 2, overdue: false)]))
+        XCTAssertTrue(WidgetPublication.publish(#"{\#(today),"inbox":"nonsense"}"#))
+        addTeardownBlock { self.clearWidget() }
+    }
+
     /// A tap on the Inbox widget opens the Inbox.
     @MainActor
     func testTheInboxWidgetOpensTheInbox() throws {
