@@ -180,7 +180,8 @@ function nextActionCommand(row: Project): Command {
   return {
     id: noNext ? 'project:needs-next-action' : 'project:no-next-action', icon: 'arrow-right',
     label: noNext ? t('Project “{name}”: Needs a next action', { name }) : t('Project “{name}”: Doesn’t need a next action', { name }),
-    menuLabel: noNext ? t('Needs a next action') : t('Doesn’t need a next action'), keywords: 'next action stalled place optional mute', run: () => setNoNextAction(row, !noNext),
+    // The menu's check item keeps one label whatever its state; the palette's label says what choosing it does.
+    menuLabel: t('Needs a next action'), keywords: 'next action stalled place optional mute', run: () => setNoNextAction(row, !noNext),
   }
 }
 
