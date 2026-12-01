@@ -28,6 +28,8 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load of this launch has already fallen back to the web view's cache, so a
     /// second offline failure is a real failure, not another reason to retry (#1458).
     private var triedCache = false
+    /// The load under way is the one from the cache, not yet committed: its failure is the cache's.
+    private var cacheLoad = false
     /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
     private var answers = AnswerWatch()
     private var bridge: Bridge?
@@ -187,6 +189,7 @@ final class ShellController: NSObject, ObservableObject {
     func load(path: String? = nil) {
         flow.started(origin)
         triedCache = false
+        cacheLoad = false
         // A load still under way is replaced: this one's first policy decision is not its redirect.
         provisional = false
         var request = URLRequest(url: path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL } ?? origin)
@@ -221,6 +224,7 @@ final class ShellController: NSObject, ObservableObject {
     /// still fails, and then the offline screen is shown.
     private func loadFromCache() {
         triedCache = true
+        cacheLoad = true
         if !revealed { holdLaunch() }
         var request = URLRequest(url: origin)
         request.cachePolicy = .returnCacheDataDontLoad
@@ -280,20 +284,39 @@ final class ShellController: NSObject, ObservableObject {
     private func record(_ error: Error) {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
-        let kind = Self.failureKind(of: nsError, triedCache: triedCache)
-        if Self.shouldRetryFromCache(kind: kind, triedCache: triedCache, loaded: loaded) {
+        let plan = Self.plan(for: nsError, cacheLoad: cacheLoad, triedCache: triedCache, loaded: loaded)
+        cacheLoad = false
+        // The cache no longer holds the app (evicted): the next load waits for the server again.
+        if plan.copyGone { Prefs.shared.loadedOrigin = nil }
+        if plan.retryFromCache {
             loadFromCache()
             return
         }
-        failure = Failure(kind: kind, detail: nsError.localizedDescription)
+        failure = Failure(kind: plan.kind, detail: nsError.localizedDescription)
         reveal()
     }
 
-    /// After the cache was tried, an unexplained failure is the cache's miss (for instance
+    /// What a failed load leads to: the failure's kind, whether the cache is tried next, and
+    /// whether the copy in the cache is gone because the load from it failed (#2297).
+    struct FailurePlan: Equatable {
+        let kind: Failure.Kind
+        let retryFromCache: Bool
+        let copyGone: Bool
+    }
+
+    /// Pinned by OfflineStartTests.testAFailedCacheLoadForgetsTheCopy.
+    static func plan(for error: NSError, cacheLoad: Bool, triedCache: Bool, loaded: Bool) -> FailurePlan {
+        let kind = failureKind(of: error, cacheLoad: cacheLoad)
+        return FailurePlan(kind: kind, retryFromCache: shouldRetryFromCache(kind: kind, triedCache: triedCache, loaded: loaded),
+                           copyGone: cacheLoad)
+    }
+
+    /// The load from the cache failing for no named reason is the cache's miss (for instance
     /// `NSURLErrorResourceUnavailable`): the server is still the one that cannot be reached.
-    static func failureKind(of error: NSError, triedCache: Bool) -> Failure.Kind {
+    /// Any later failure keeps its own kind.
+    static func failureKind(of error: NSError, cacheLoad: Bool) -> Failure.Kind {
         let found = Self.kind(of: error)
-        return triedCache && found == .other ? .offline : found
+        return cacheLoad && found == .other ? .offline : found
     }
 
     /// What kind of failure an error of a load is. Offline is every way the connection to the
@@ -501,6 +524,7 @@ extension ShellController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
+        cacheLoad = false
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()

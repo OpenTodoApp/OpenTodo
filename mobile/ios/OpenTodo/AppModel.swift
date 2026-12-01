@@ -22,6 +22,7 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-OPENTODO_RESET") {
             prefs.serverOrigin = nil
             prefs.insecureLocalServer = false
+            prefs.loadedOrigin = nil
         }
         #endif
         if let override = prefs.addressOverride, case let .ok(origin, _) = ServerAddress.parse(override), let url = URL(string: origin) {

@@ -327,13 +327,28 @@ final class OfflineStartTests: XCTestCase {
         XCTAssertEqual(ShellController.kind(of: NSError(domain: NSURLErrorDomain, code: NSURLErrorBadURL)), .other)
     }
 
-    /// #2297: a miss of the cache after an offline failure still says the server can't be reached.
+    /// #2297: a miss of the cache load still says the server can't be reached; a later failure keeps its kind.
     func testACacheMissReadsAsOffline() {
         let miss = NSError(domain: NSURLErrorDomain, code: NSURLErrorResourceUnavailable)
-        XCTAssertEqual(ShellController.failureKind(of: miss, triedCache: true), .offline)
-        XCTAssertEqual(ShellController.failureKind(of: miss, triedCache: false), .other)
+        XCTAssertEqual(ShellController.failureKind(of: miss, cacheLoad: true), .offline)
+        XCTAssertEqual(ShellController.failureKind(of: miss, cacheLoad: false), .other, "not the cache load's own failure")
         let certificate = NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateUntrusted)
-        XCTAssertEqual(ShellController.failureKind(of: certificate, triedCache: true), .untrusted)
+        XCTAssertEqual(ShellController.failureKind(of: certificate, cacheLoad: true), .untrusted)
+    }
+
+    /// #2297: the load from the cache failing forgets the copy, so the next Try again waits for the
+    /// server instead of cutting it at the deadline; any other failure keeps it.
+    func testAFailedCacheLoadForgetsTheCopy() {
+        let miss = NSError(domain: NSURLErrorDomain, code: NSURLErrorResourceUnavailable)
+        XCTAssertEqual(ShellController.plan(for: miss, cacheLoad: true, triedCache: true, loaded: false),
+                       ShellController.FailurePlan(kind: .offline, retryFromCache: false, copyGone: true))
+        let refused = NSError(domain: NSURLErrorDomain, code: NSURLErrorCannotConnectToHost)
+        XCTAssertEqual(ShellController.plan(for: refused, cacheLoad: false, triedCache: false, loaded: false),
+                       ShellController.FailurePlan(kind: .offline, retryFromCache: true, copyGone: false))
+        // A later failure in an app opened from the cache: the copy stays, the kind is its own.
+        let other = NSError(domain: NSURLErrorDomain, code: NSURLErrorBadURL)
+        XCTAssertEqual(ShellController.plan(for: other, cacheLoad: false, triedCache: true, loaded: false),
+                       ShellController.FailurePlan(kind: .other, retryFromCache: false, copyGone: false))
     }
 
     /// #2297: the deadline only when the cache holds a copy of this origin's app, as on Android.
