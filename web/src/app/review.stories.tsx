@@ -242,14 +242,14 @@ async function seedCloseDay() {
   await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', focus_date: TODAY, focus: done.slice(0, 2).join(','), _clock: {} })
 }
 
-/** Close the day's first step (close-the-day-redesign D2): what got done as a quiet list, the figures in the lead. */
+/** Close the day's first step (close-the-day-wizard D2, D4): the weekly review's stepper and card; what got done with ticks that reopen, the figures in the lead. */
 export const CloseTheDaySummary: StoryObj = {
   name: 'Close the day · how it went',
   ...withSeed(seedCloseDay),
   render: () => <CloseDay />,
 }
 
-/** Close the day on What moves (close-the-day-redesign D3): one list, Tomorrow / Later / Someday per row, All to tomorrow. */
+/** Close the day on What moves (close-the-day-redesign D3, wizard D2): one list in the step card, Tomorrow / Later / Someday per row, All to tomorrow. */
 export const CloseTheDay: StoryObj = {
   name: 'Close the day',
   ...withSeed(seedCloseDay),
@@ -263,14 +263,14 @@ export const CloseTheDayNote: StoryObj = {
   render: () => <CloseDay initialStep="first" />,
 }
 
-/** Done for today (moments-and-onboarding D6): the calm final state after the close. */
+/** Done for today (moments-and-onboarding D6, close-the-day-wizard D6): the calm final state after the close, with Undo for it. */
 export const CloseTheDayDone: StoryObj = {
   name: 'Close the day · done for today',
   render: () => (
     <PageBody width="list">
       <PageHeader title="Close the day" icon="moon" meta="Day closed, 18:42" />
       <DoneForToday figures={{ time: '18:42', planned: 9, done: 5, carried: { tomorrow: 3, day: 0, someday: 0, keep: 0, done: 0 }, kept: 1, note: 'Start with the invoice', first: 'Send the invoice to Northwind' }}
-        onBack={() => {}} onReopen={() => {}} />
+        onBack={() => {}} onUndo={() => {}} />
     </PageBody>
   ),
 }

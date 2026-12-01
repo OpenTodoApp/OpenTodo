@@ -464,6 +464,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'close.keep', keys: ['h'], description: 'Close the day, What moves: keep the current row in Today', section: 'review', scope: 'view', views: ['review'] },
   { id: 'close.done', keys: ['d'], description: 'Close the day, What moves: the current row was done already (completed with the close)', section: 'review', scope: 'view', views: ['review'], overrides: ['vim.delete'] },
   { id: 'close.all-tomorrow', keys: ['Shift+T'], description: 'Close the day, What moves: every row to tomorrow', section: 'review', scope: 'view', views: ['review'] },
+  // Close the day's Undo (close-the-day-wizard D3): its own steps first; with none left, the ordinary undo runs.
+  { id: 'close.undo', keys: ['Ctrl+Z', '⌘+Z'], description: 'Close the day: undo the last thing done in it', section: 'review', scope: 'view', views: ['review'], overrides: ['global.undo'] },
 
   // ---- display mode (display-mode D5): the shell's shortcuts (`g` sequences, `q`, `?`) are not active there
   { id: 'display.down', keys: ['j', '↓', '→'], description: 'Move the focus to the next row, across the day columns', section: 'display', scope: 'view', views: ['display'] },
