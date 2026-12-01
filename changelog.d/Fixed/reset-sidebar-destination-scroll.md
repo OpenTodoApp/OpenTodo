@@ -1,0 +1,1 @@
+- **Sidebar list navigation starts at the top.** On desktop, Quick Add stays visible beneath the list header after changing views (#2212).

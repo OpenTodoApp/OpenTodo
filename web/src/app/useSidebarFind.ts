@@ -5,7 +5,7 @@ import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import type { Label, View } from '../lib/types'
 import { useResetOnChange } from '../lib/useResetOnChange'
-import { navigate } from './router'
+import { navigateFromSidebar } from './router'
 import { sidebarFind } from './signals'
 
 export type SidebarFind = ReturnType<typeof useSidebarFind>
@@ -35,9 +35,9 @@ export function useSidebarFind({ tree, collapsed, labels, views, rail }: { tree:
   const isActiveMatch = (kind: 'project' | 'label' | 'view', id: string) => active?.kind === kind && active.id === id
   useResetOnChange([query], () => setActiveMatch(0))
   const openMatch = (m: { kind: 'project' | 'label' | 'view'; id: string }) => {
-    if (m.kind === 'project') navigate({ view: 'project', id: m.id })
-    else if (m.kind === 'label') navigate({ view: 'label', id: m.id })
-    else navigate({ view: 'view', id: m.id })
+    if (m.kind === 'project') navigateFromSidebar({ view: 'project', id: m.id })
+    else if (m.kind === 'label') navigateFromSidebar({ view: 'label', id: m.id })
+    else navigateFromSidebar({ view: 'view', id: m.id })
   }
   const refocusOpener = useRef(false)
   const closeFind = (refocus = true) => {
