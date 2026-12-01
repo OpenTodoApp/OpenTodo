@@ -231,6 +231,37 @@ describe('shell address actions', () => {
       expect(await applyReminderAction('unknown', 'done')).toBe(false)
     })
 
+    it('Done run twice for one firing of an absolute reminder of a daily series advances it once', async () => {
+      const id = await createTask({ title: 'Water the plants' })
+      await mutate('task', id, { due: { date: '2026-10-23', time: '09:00' }, recurrence: 'every day' })
+      const fired = new Date(2026, 9, 23, 9, 0).getTime()
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: fired })
+      const done = at(`?reminder=${rid}&action=done&at=${fired}`)
+      expect(shellUrlAction(done.search)).toEqual({ kind: 'reminder', id: rid, action: 'done', at: fired })
+      await handleShellUrl(() => false, done, hist, async () => undefined)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      // The shell ran it again (it did not hear the first run): nothing more is written.
+      const before = await db.outbox.count()
+      const applied = reminderActionsApplied()
+      await handleShellUrl(() => false, done, hist, async () => undefined)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      expect(await db.outbox.count()).toBe(before)
+      expect(reminderActionsApplied()).toBe(applied + 1)
+    })
+
+    it('an occurrence completed elsewhere after the firing is not completed again by a repeated Done', async () => {
+      const id = await createTask({ title: 'Water the plants' })
+      await mutate('task', id, { due: { date: '2026-10-23', time: '09:00' }, recurrence: 'every day' })
+      const fired = new Date(2026, 9, 23, 9, 0).getTime()
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: fired })
+      await completeTask(id)
+      await applyReminderAction(rid, 'done', Date.now(), fired)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      // A completion before the firing (yesterday's occurrence) does not stop today's Done.
+      await applyReminderAction(rid, 'done', Date.now(), Date.now() + 1)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-25')
+    })
+
     it('Snooze and Dismiss do not wait for the sync', async () => {
       const { rid } = await dailyAt9('2026-10-23')
       let waited = 0

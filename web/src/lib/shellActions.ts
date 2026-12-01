@@ -16,6 +16,7 @@
 import { localDueOf } from './dates'
 import { db } from './db'
 import { completeTask } from './ops'
+import { lineageRows } from './lineageRows'
 import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
@@ -29,7 +30,7 @@ export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
 
 export type ShellUrlAction =
-  | { kind: 'reminder'; id: string; action: ReminderAction }
+  | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
@@ -40,7 +41,11 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const p = new URLSearchParams(search)
   const id = p.get('reminder')
   const action = p.get('action')
-  if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) return { kind: 'reminder', id, action }
+  if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
+    // The firing the notification showed (#2183); the Android app adds it, a location reminder's is the crossing.
+    const at = Number(p.get('at'))
+    return Number.isSafeInteger(at) && at > 0 ? { kind: 'reminder', id, action, at } : { kind: 'reminder', id, action }
+  }
   // One run carries every tick queued since the last one: `?complete=a&complete=b`;
   // `a@2026-10-23` is the occurrence due that day (android-upcoming-calendar-widgets D6).
   const ids: string[] = []
@@ -75,11 +80,13 @@ const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
  * rather than complete the next occurrence too, and only when the stored `fire_at` is
  * that far ahead as well: a snooze set elsewhere, a server clock ahead or a firing
  * written in another time zone does not stop a Done; a series moves by at least a day. Absolute
- * and location reminders have no occurrence to compare with and are not guarded.
- * False when Done found neither the reminder nor its task on the device, so the shell tries
- * it again later (#2183); true when it wrote its operation or had nothing left to do.
+ * and location reminders have no occurrence to compare with; for them, and for every reminder
+ * whose address names the firing shown ([at], #2183), Done leaves a series alone when one of
+ * its occurrences was completed at or after that firing: a repeated run, or another device,
+ * already answered it. False when Done found neither the reminder nor its task on the device,
+ * so the shell tries it again later; true when it wrote its operation or had nothing left to do.
  */
-export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now()): Promise<boolean> {
+export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number): Promise<boolean> {
   if (action === 'snooze') await snoozeReminder(id, '10m', now)
   else if (action === 'dismiss') await dismissReminder(id, now)
   else {
@@ -87,10 +94,15 @@ export async function applyReminderAction(id: string, action: ReminderAction, no
     const task = r ? await db.tasks.get(r.task_id) : undefined
     if (!r || !task) return false
     if (task.deleted_at || task.completed_at) return true
-    if (seriesRule(task) && movedOn(r, task, now)) return true
+    if (seriesRule(task) && (movedOn(r, task, now) || (at !== undefined && await answeredSince(task.id, at)))) return true
     await completeTask(task.id, { now })
   }
   return true
+}
+
+/** Whether an occurrence of the series was completed at or after `at`, the firing a notification showed. */
+async function answeredSince(seriesId: string, at: number): Promise<boolean> {
+  return (await lineageRows(seriesId)).some((tk) => tk.completed_at != null && tk.completed_at >= at)
 }
 
 /** A series moves by at least a day; within this margin a firing is still the one shown. */
@@ -167,8 +179,9 @@ export async function applyFocusAction(action: FocusAction, now?: number): Promi
 let pendingAdd: string | null = null
 let applied = 0
 let failed = 0
+let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = [] })
+resettable('shellActions', () => { added = []; stopped = false })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -178,6 +191,14 @@ export function reminderActionsApplied(): number {
 /** How many it could not write (it threw, or Done found nothing to complete): the shell tries those again (#2183). */
 export function reminderActionsFailed(): number {
   return failed
+}
+
+/**
+ * The background run told the shell its action did not apply, so the shell runs it again: a
+ * Done still waiting for the sync stops rather than write as well (#2183).
+ */
+export function stopShellActions(): void {
+  stopped = true
 }
 
 /** Runs one shell action and counts it as applied only when it was (#2183). */
@@ -204,13 +225,17 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   if (!action) return null
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  if (action.kind === 'reminder') p.delete('at')
   if (action.kind === 'add') p.delete('id')
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
     await counted(async () => {
-      if (action.action === 'done') await synced()
-      return applyReminderAction(action.id, action.action)
+      if (action.action === 'done') {
+        await synced()
+        if (stopped) return false
+      }
+      return applyReminderAction(action.id, action.action, Date.now(), action.at)
     })
   }
   else if (action.kind === 'complete') {

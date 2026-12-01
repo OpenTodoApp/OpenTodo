@@ -264,7 +264,12 @@ function actions() {
     // A time reminder's buttons in the shell's order (reminder-done-action): Done, Snooze 10 min, Dismiss.
     reminderActions: [
       { id: 'abc', action: 'done' }, { id: 'abc', action: 'snooze' }, { id: 'abc', action: 'dismiss' }, { id: 'r 1/ü', action: 'snooze' },
-    ].map(({ id, action }) => ({ id, action, path: `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}` })),
+      // #2183: the firing the notification showed, so a repeated Done does not complete a later occurrence.
+      { id: 'r-at', action: 'done', at: 1800000000000 },
+    ].map(({ id, action, at }: { id: string; action: string; at?: number }) => {
+      const path = `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}${at ? `&at=${at}` : ''}`
+      return { id, action, ...(at ? { at } : {}), path }
+    }),
     taskPaths: ['t1', 't/1'].map((taskId) => ({ taskId, path: `/?task=${encodeURIComponent(taskId)}` })),
     // location-reminders D2: a crossing's notification offers Done (complete the task) and Dismiss.
     locationActions: [
@@ -576,7 +581,7 @@ describe('Android bridge fixtures', () => {
 
   it('every address the shell opens is read back by the web app', () => {
     const a = actions()
-    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action })
+    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action, ...('at' in r ? { at: r.at } : {}) })
     expect(shellUrlAction(new URL(a.quickAdd.path, 'https://x').search)).toEqual({ kind: 'add', text: '' })
     for (const c of a.completePaths) {
       const on = Object.fromEntries(c.taskIds.filter((t) => t.includes('@')).map((t) => t.split('@')))

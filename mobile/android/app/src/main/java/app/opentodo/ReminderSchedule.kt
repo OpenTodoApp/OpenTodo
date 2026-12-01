@@ -94,9 +94,13 @@ object ReminderSchedule {
     /** The actions the web app's address accepts (`shellActions.ts`); anything else is ignored. */
     fun isAction(action: String?): Boolean = action == "done" || action == "snooze" || action == "dismiss"
 
-    /** The address a notification action opens in the background (handled by the web app like the service worker's notification actions). */
-    fun actionPath(id: String, action: String): String =
-        "/?reminder=" + java.net.URLEncoder.encode(id, "UTF-8") + "&action=" + action
+    /**
+     * The address a notification action opens in the background (handled by the web app like the
+     * service worker's notification actions). [at] is the firing the notification showed (a location
+     * reminder: the crossing), so a repeated run's Done does not complete a later occurrence (#2183).
+     */
+    fun actionPath(id: String, action: String, at: Long = 0): String =
+        "/?reminder=" + java.net.URLEncoder.encode(id, "UTF-8") + "&action=" + action + (if (at > 0) "&at=$at" else "")
 
     fun taskPath(taskId: String): String = "/?task=" + java.net.URLEncoder.encode(taskId, "UTF-8")
 

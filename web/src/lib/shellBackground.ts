@@ -6,7 +6,7 @@
 import { db } from './db'
 import { resettable } from './moduleState'
 import { backgroundDone, has } from './shell'
-import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction } from './shellActions'
+import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
 import { syncSnapshot } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
@@ -59,15 +59,13 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
-  let actionPending = wantsAction
   for (;;) {
     const snap = syncSnapshot()
     const outbox = await db.outbox.count().catch(() => 0)
-    actionPending = wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart
     const settled = backgroundSettled({
       elapsed: now() - started,
       sync: { state: snap.state, lastSyncedAt: snap.lastSyncedAt },
-      actionPending,
+      actionPending: wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart,
       outbox,
     })
     if (settled) break
@@ -77,7 +75,9 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // A new endpoint from the UnifiedPush app is subscribed before the run ends (shell-push D6).
   if (has('push')) await Promise.race([import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined), sleep(BACKGROUND_PUSH_MS)])
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
-  // An action that failed or never finished is `failed`: the shell runs it again (#2183).
-  const failed = actionPending || reminderActionsFailed() !== failedAtStart
+  // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
+  // again, so one still waiting stops rather than write as well (#2183).
+  const failed = wantsAction && reminderActionsApplied() === appliedAtStart
+  if (failed) stopShellActions()
   backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
 }

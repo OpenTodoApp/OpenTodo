@@ -46,18 +46,29 @@ class HiddenRunTest {
     }
 
     @Test fun aNotificationActionThatWasNotStoredRunsAgainAFewTimes() {
-        val done = ReminderSchedule.actionPath("r 1", "done")
+        val done = ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000)
         val failed = "{\"added\":[],\"failed\":true}"
         // Stored: the run ends.
-        assertFalse(retriesAction(done, heard = true, result = null, attempt = 0))
-        // Failed, or not heard within the limit (the page never loaded, the web app hung): again.
-        assertTrue(retriesAction(done, heard = true, result = failed, attempt = 0))
-        assertTrue(retriesAction(done, heard = false, result = null, attempt = 0))
-        assertTrue(retriesAction(ReminderSchedule.actionPath("r", "snooze"), heard = false, result = null, attempt = 0))
+        assertFalse(retriesAction(done, heard = true, loadFailed = false, result = null, attempt = 0))
+        // The web app says it did not store it, or the page did not load: again.
+        assertTrue(retriesAction(done, heard = true, loadFailed = false, result = failed, attempt = 0))
+        assertTrue(retriesAction(done, heard = false, loadFailed = true, result = null, attempt = 0))
+        assertTrue(retriesAction(ReminderSchedule.actionPath("r", "snooze"), heard = false, loadFailed = true, result = null, attempt = 0))
         // Not forever.
-        assertTrue(retriesAction(done, heard = false, result = null, attempt = HiddenRunWorker.ACTION_ATTEMPTS - 2))
-        assertFalse(retriesAction(done, heard = false, result = null, attempt = HiddenRunWorker.ACTION_ATTEMPTS - 1))
+        assertTrue(retriesAction(done, heard = false, loadFailed = true, result = null, attempt = HiddenRunWorker.ACTION_ATTEMPTS - 2))
+        assertFalse(retriesAction(done, heard = false, loadFailed = true, result = null, attempt = HiddenRunWorker.ACTION_ATTEMPTS - 1))
         // The hourly refresh and other runs are not repeated.
-        assertFalse(retriesAction("/", heard = false, result = failed, attempt = 0))
+        assertFalse(retriesAction("/", heard = false, loadFailed = true, result = failed, attempt = 0))
+    }
+
+    /** An older server's web app applies Done without calling backgroundDone: its run ends at the limit, as before. */
+    @Test fun aPageThatLoadedAndSaidNothingIsNotRunAgain() {
+        val done = ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000)
+        assertFalse(retriesAction(done, heard = false, loadFailed = false, result = null, attempt = 0))
+    }
+
+    @Test fun theActionNamesTheFiringItAnswers() {
+        assertEquals("/?reminder=r+1&action=done&at=1800000000000", ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000))
+        assertEquals("/?reminder=r+1&action=done", ReminderSchedule.actionPath("r 1", "done"))
     }
 }

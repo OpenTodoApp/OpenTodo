@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from './db'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
+import { addReminder } from './reminders'
+import { createTask, mutate } from './ops'
 import { handleShellUrl } from './shellActions'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
@@ -99,6 +101,24 @@ describe('startBackgroundRun', () => {
     await startBackgroundRun({ ...c, search: '?complete=t1' })
     expect(done).toHaveBeenCalledTimes(1)
     expect(c.at()).toBeGreaterThanOrEqual(BACKGROUND_LIMIT_MS)
+  })
+
+  it('a Done still waiting when the run says it failed does not write afterwards (#2183)', async () => {
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const id = await createTask({ title: 'Water the plants' })
+    await mutate('task', id, { due: { date: '2026-10-23', time: '09:00' }, recurrence: 'every day' })
+    const rid = await addReminder(id, { kind: 'absolute', fire_at: 1 })
+    const search = `?reminder=${rid}&action=done&at=1`
+    let release = () => {}
+    const synced = new Promise<void>((r) => { release = r })
+    const late = handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist, () => synced)
+    await startBackgroundRun({ ...clock(), search })
+    expect(done).toHaveBeenCalledWith('{"added":[],"failed":true}')
+    const before = await db.outbox.count()
+    release()
+    await late
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-23')
+    expect(await db.outbox.count()).toBe(before)
   })
 
   it('runs once per page', async () => {

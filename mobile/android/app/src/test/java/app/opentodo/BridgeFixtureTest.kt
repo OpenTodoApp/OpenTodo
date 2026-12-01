@@ -372,7 +372,7 @@ class BridgeFixtureTest {
         val actions = f.getJSONArray("reminderActions")
         for (i in 0 until actions.length()) {
             val a = actions.getJSONObject(i)
-            assertEquals(a.getString("path"), ReminderSchedule.actionPath(a.getString("id"), a.getString("action")))
+            assertEquals(a.getString("path"), ReminderSchedule.actionPath(a.getString("id"), a.getString("action"), a.optLong("at", 0)))
         }
         val tasks = f.getJSONArray("taskPaths")
         for (i in 0 until tasks.length()) {

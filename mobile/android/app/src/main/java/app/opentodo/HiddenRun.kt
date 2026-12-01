@@ -7,9 +7,12 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -35,8 +38,9 @@ import java.util.concurrent.TimeUnit
  * reminder (shell-push D4) or a quick-add notification's reply. The run ends when the web app
  * says it is done (shell-reminders-on D4: capability `background`, `backgroundDone()`), or
  * after 90 seconds when nothing is heard (an older web app, a server that does not answer).
- * A notification action's run that was not heard, or whose action the web app says it did
- * not store, is run again by WorkManager, a few times at most (#2183).
+ * A notification action's run whose action the web app says it did not store, or whose page
+ * did not load, is run again by WorkManager, a few times at most (#2183). A page that loaded
+ * and said nothing (an older web app) ends as before: it may have applied the action.
  */
 class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     @SuppressLint("SetJavaScriptEnabled")
@@ -52,6 +56,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
         var result: String? = null
         var heard = false
+        var loadFailed = false
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
             web.settings.javaScriptEnabled = true
@@ -62,6 +67,15 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 // (the next time the app is opened, the wall asks in the app).
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                     !SignInFlow.hiddenRunStays(request.url.toString(), origin)
+
+                // #2183: the page itself did not load (no network, the server down or answering an error).
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame) loadFailed = true
+                }
+
+                override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                    if (request.isForMainFrame) loadFailed = true
+                }
             }
             val done = CompletableDeferred<Unit>()
             Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
@@ -69,7 +83,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
-        return if (retriesAction(path, heard, result, runAttemptCount)) Result.retry() else Result.success()
+        return if (retriesAction(path, heard, loadFailed, result, runAttemptCount)) Result.retry() else Result.success()
     }
 
     /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
@@ -113,11 +127,13 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
 
 /**
  * #2183: whether a notification action's run ([path], as ReminderSchedule.actionPath writes it)
- * is run again: the web app was not [heard], or its `backgroundDone` [result] says `failed`, and
- * fewer than [HiddenRunWorker.ACTION_ATTEMPTS] runs were made ([attempt] counts from 0).
+ * is run again: its `backgroundDone` [result] says `failed`, or the web app was not [heard]
+ * because its page did not load ([loadFailed]), and fewer than [HiddenRunWorker.ACTION_ATTEMPTS]
+ * runs were made ([attempt] counts from 0). A page that loaded and was not heard (an older web
+ * app, which applies the action without saying so) is not run again.
  */
-internal fun retriesAction(path: String, heard: Boolean, result: String?, attempt: Int): Boolean =
-    path.startsWith("/?reminder=") && (!heard || runFailed(result)) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+internal fun retriesAction(path: String, heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
+    path.startsWith("/?reminder=") && (runFailed(result) || (!heard && loadFailed)) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
 
 /** The `failed` of a run's `backgroundDone(json)`; false for none, an older web app or malformed JSON. */
 internal fun runFailed(json: String?): Boolean = try {
@@ -141,7 +157,10 @@ object HiddenRun {
 
     /** A notification action: applied locally at once and synced when there is a network; run again when it was not stored (#2183). */
     fun enqueueOnce(context: Context, path: String) {
-        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path)).build()
+        // Five runs over about a quarter of an hour (#2183).
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+            .build()
         WorkManager.getInstance(context).enqueue(req)
     }
 
