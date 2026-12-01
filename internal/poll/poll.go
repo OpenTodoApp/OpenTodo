@@ -11,7 +11,7 @@ import (
 )
 
 // Base is the logger and clock a poller embeds. The zero value logs to
-// slog.Default and reads the wall clock.
+// slog.Default and reads the wall clock; a worker that ignores time never calls Now.
 type Base struct {
 	Log *slog.Logger
 	now func() time.Time
@@ -34,22 +34,6 @@ func (b *Base) Now() time.Time {
 		return b.now()
 	}
 	return time.Now()
-}
-
-// Pass handles up to 50 items due now, at most limit at a time, and waits for
-// them; it does nothing while enabled reports off. A failed due query is
-// logged as "<name>: due".
-func Pass[T any](ctx context.Context, b *Base, name string, enabled func(context.Context) bool,
-	due func(context.Context, int) ([]T, error), limit int, fn func(*T)) {
-	if enabled != nil && !enabled(ctx) {
-		return
-	}
-	items, err := due(ctx, 50)
-	if err != nil {
-		b.Logger().Error(name+": due", "err", err)
-		return
-	}
-	Each(items, limit, fn)
 }
 
 // Each runs fn for every item, at most limit at a time, and waits for all.

@@ -70,7 +70,15 @@ func (w *Worker) SetClock(now func() time.Time) { w.Base.SetClock(now); w.Store.
 // RunOnce polls the connections due now, at most InFlight at a time (Poll also
 // shares its slots with hand-triggered syncs), and waits for them.
 func (w *Worker) RunOnce(ctx context.Context) {
-	poll.Pass(ctx, &w.Base, "issue connections", w.Enabled, w.Store.Due, InFlight, func(c *Connection) { _, _ = w.Poll(ctx, c) })
+	if w.Enabled != nil && !w.Enabled(ctx) {
+		return
+	}
+	due, err := w.Store.Due(ctx, 50)
+	if err != nil {
+		w.Logger().Error("issue connections: due", "err", err)
+		return
+	}
+	poll.Each(due, InFlight, func(c *Connection) { _, _ = w.Poll(ctx, c) })
 }
 
 // Check asks the provider for the token's account and records the result on

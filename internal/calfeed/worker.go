@@ -43,7 +43,15 @@ func (w *Worker) release() { <-w.slots }
 // RunOnce fetches the subscriptions due now, at most InFlight at a time, and
 // waits for them.
 func (w *Worker) RunOnce(ctx context.Context) {
-	poll.Pass(ctx, &w.Base, "calendar feeds", w.Enabled, w.Store.Due, InFlight, func(sub *Subscription) { _, _ = w.Refresh(ctx, sub) })
+	if w.Enabled != nil && !w.Enabled(ctx) {
+		return
+	}
+	due, err := w.Store.Due(ctx, 50)
+	if err != nil {
+		w.Logger().Error("calendar feeds: due", "err", err)
+		return
+	}
+	poll.Each(due, InFlight, func(sub *Subscription) { _, _ = w.Refresh(ctx, sub) })
 }
 
 // Refresh fetches one subscription now and records the outcome (also used by
