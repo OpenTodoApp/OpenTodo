@@ -193,7 +193,7 @@ const edgeToggle = (root: HTMLElement) => root.querySelector<HTMLElement>('[data
 export const EdgeToggle: StoryObj = {
   render: () => (
     <Acting find={edgeToggle} act={(el) => el.focus()}>
-      <div className="flex gap-12">
+      <div className="flex gap-48">
         <aside data-sidebar id="story-sidebar" className="relative"><Column><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>
           <SidebarEdgeToggle collapsed={false} onToggle={noop} controls="story-sidebar" /></aside>
         <aside data-sidebar id="story-rail" className="relative"><Column width="w-14"><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} collapsed /></Column>
