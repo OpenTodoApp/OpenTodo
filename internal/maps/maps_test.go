@@ -253,3 +253,19 @@ func TestSearchAndReverse(t *testing.T) {
 		t.Fatalf("search while down: %v", err)
 	}
 }
+
+// A road clicked on the map (locations-map D3): Photon names it without a street part.
+func TestAddressOfARoad(t *testing.T) {
+	road := map[string]any{"osm_key": "highway", "osm_value": "residential", "name": "Via San Tommaso", "postcode": "10121", "city": "Turin", "country": "Italy"}
+	if got := address(road); got != "Via San Tommaso, 10121 Turin, Italy" {
+		t.Fatalf("road address = %q", got)
+	}
+	cafe := map[string]any{"osm_key": "amenity", "name": "Bar Roma", "street": "Via Po", "housenumber": "3", "city": "Torino"}
+	if got := address(cafe); got != "Via Po 3, Torino" {
+		t.Fatalf("named place address = %q", got)
+	}
+	square := map[string]any{"osm_key": "place", "name": "Centro", "city": "Torino"}
+	if got := address(square); got != "Torino" {
+		t.Fatalf("a named area keeps its name out of the address: %q", got)
+	}
+}
