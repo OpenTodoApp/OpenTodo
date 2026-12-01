@@ -17,21 +17,10 @@ import { spokenMinutes } from '../../lib/time'
 import { useTaskEntries } from '../../lib/timeEntries'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
-import { readEnum, writeString } from '../../lib/deviceStorage'
+import { onTaskTabRequest, readTaskTab, writeTaskTab, type TaskTab } from './taskTab'
 
 const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
-export const TASK_TAB_KEY = 'ot.taskTab'
-export type TaskTab = 'comments' | 'activity' | 'history' | 'time'
-const TABS: readonly TaskTab[] = ['comments', 'activity', 'history', 'time']
-
-export function readTaskTab(): TaskTab {
-  return readEnum(TASK_TAB_KEY, TABS, 'comments')
-}
-
-function writeTaskTab(tab: TaskTab) {
-  writeString(TASK_TAB_KEY, tab) // device-local convenience only
-}
 
 export interface ConversationTabsProps {
   task: Task
@@ -109,6 +98,8 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
   }, [tab])
 
   useEffect(() => { setFocusComment(null); setMinHeight(undefined) }, [task.id])
+  // A task opened for one tab while this area shows (statistics-time-entries D4).
+  useEffect(() => onTaskTabRequest(setTabState), [])
   // No Time tab while the current workspace has Time tracking off (workspace-feature-switches D4).
   const tracking = useFeature('time-tracking')
   useEffect(() => { if (!tracking && tab === 'time') setTabState('comments') }, [tracking, tab, setTabState])

@@ -49,7 +49,7 @@ None.
 - `web/src/lib/dashboard.ts`: the model's one pass keeps the user's counted entries, newest first. The period slices them, as it slices the per-day figures.
 - `web/src/app/review/StatsView.tsx`: the period chooser with six options and a new width threshold (`PERIOD_ROW_REM`), a `TimeEntries` panel under the tiles, the one-day Keeping up sentence, and reading the period from the address.
 - `web/src/app/task-detail/TimeTab.tsx`: the entry's line (duration, day, start–end, note) moves to a shared component that the Statistics rows reuse. The Time tab looks the same.
-- `web/src/app/task-detail/ConversationTabs.tsx` / `web/src/app/panel.ts`: a way to open a task on a given tab.
+- `web/src/app/task-detail/taskTab.ts` (new) and `ConversationTabs.tsx`: the remembered tab and a way to open a task on a given tab.
 - `web/src/app/router.ts`: `{ view: 'stats', period? }` ↔ `/stats?period=<kind>`.
 - `web/src/app/task-list/useListScreen.tsx` and `web/src/lib/time.ts`: Today's header meta as nodes, with the tracked half as a link.
 - `web/src/app/review/timeExport.ts`: unchanged in behaviour. It receives the new period.

@@ -7177,7 +7177,6 @@
   "{pct}% left the Inbox": "{pct}% がインボックスから移動",
   "{pct}% of your {cap, number}-token limit, resets {date}": "{cap, number} トークンの上限の {pct}%、{date} にリセット",
   "{pending} pending": "保留中 {pending} 件",
-  "{planned} planned · {tracked} tracked": "計画 {planned} · 記録 {tracked}",
   "{projects} lose access through this group. People with their own access keep it.": "{projects} はこのグループを通じたアクセスを失います。個別にアクセス権を持つ人はそのままです。",
   "{project} · moved {n, plural, one {# time} other {# times}}": "{project} · {n, plural, other {#回移動}}",
   "{provider} did not confirm a verified email address for you, so it cannot be matched to an account. Verify your email there, or ask the owner.": "{provider} があなたの確認済みメールアドレスを示さなかったため、アカウントと照合できません。そちらでメールアドレスを確認するか、オーナーに問い合わせてください。",
@@ -7945,5 +7944,9 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, other {このデバイスの #件はまだサーバーになく、ファイルに含まれていません。先に同期してください。}}",
   "Text written on this device.": "このデバイスでテキストを書き込みました。",
   "Writing the text of your import on this device…": "インポートのテキストをこのデバイスで書き込んでいます…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, other {このデバイスでテキストを書き込みました。# 件の値は書き込まれませんでした。}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, other {このデバイスでテキストを書き込みました。# 件の値は書き込まれませんでした。}}",
+  "running": "計測中",
+  "vs yesterday": "昨日比",
+  "{done} completed and {created} created today.": "今日は完了 {done} 件、作成 {created} 件。",
+  "Show {n} more": "さらに {n} 件表示"
 }

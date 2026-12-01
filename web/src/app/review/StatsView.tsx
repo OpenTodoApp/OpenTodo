@@ -4,24 +4,28 @@
 // offline and every synced device shows the same numbers, except "keeps slipping",
 // which reads this device's own activity record and says so (design D5).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
 import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
 import { currentDayStart, formatDate, monthName, weekdayName } from '../../lib/dates'
 import { useMe } from '../../lib/sharing'
 import { comparisonOf, PERIOD_KINDS, PERIOD_LABELS, periodFor, sharedIds, type DashboardPeriod, type Period } from '../../lib/stats'
-import { buildModel, dashboardOf, type Dashboard, type HourGrid } from '../../lib/dashboard'
+import { buildModel, dashboardOf, type Dashboard, type HourGrid, type ListedEntry } from '../../lib/dashboard'
 import { slippingFrom, useSlipRows } from '../../lib/statsSlipping'
 import type { Label, Membership, Project, Task, TimeEntry } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { HelpLink } from '../help/HelpLink'
 import { setPanelTaskId } from '../panel'
+import { openTaskOnTab } from '../task-detail/taskTab'
+import { entryParts } from '../task-detail/EntryLine'
 import { useToday } from '../useViews'
+import { navigate, useRoute } from '../router'
 import { ChartFigure, DotGrid, EmptyPanel, HBars, Heatmap, LineChart, StatTile, type Direction, type HeatDay, type LinePoint } from './charts'
 import { formatMinutes } from '../../lib/duration'
 import { useLiveEntries, useMinuteNow } from '../../lib/timeEntries'
 import { useTimeExport } from './timeExport'
 import { t } from '../../lib/i18n'
 import { readEnum, writeString } from '../../lib/deviceStorage'
+import { resettable } from '../../lib/moduleState'
 
 const PERIOD_KEY = 'ot.stats.period'
 /** The stored period; a value this version no longer offers (the 4 and 12 weeks) opens on this week. */
@@ -33,14 +37,16 @@ function writePeriod(p: DashboardPeriod): void {
 }
 
 /**
- * The column the five periods need side by side, each label whole: French, the longest
- * locale, fits from 51 rem with the page's padding, at any text size (the limit scales with rem).
+ * The column the six periods need side by side, each label whole: French, the longest
+ * locale, fits from 58 rem with the page's padding, at any text size (the limit scales with rem).
+ * Measured with Today added (statistics-time-entries D6), Chromium: the French group is 53.3 rem
+ * wide (Italian 52.7, English 35.1), and the page's padding and the menu take 4 rem.
  */
-const PERIOD_ROW_REM = 51
+const PERIOD_ROW_REM = 58
 
 /**
  * The period chooser: a radio group with roving focus; the arrow keys change the period.
- * Below 768 px it is one button with the period's name that opens the five as a menu
+ * Below 768 px it is one button with the period's name that opens the six as a menu
  * (phone-stats-period), as the calendar's views are, so it shares its row with the page's menu.
  * `narrow`: the same button in a column narrower than `PERIOD_ROW_REM` (tablet-header-room).
  */
@@ -65,6 +71,7 @@ export function PeriodChooser({ value, onChange, narrow = false }: { value: Dash
 /** What a period is compared with, in words. */
 function versus(kind: DashboardPeriod): string {
   switch (kind) {
+    case 'today': return t('vs yesterday')
     case 'this-month': return t('vs last month')
     case 'this-quarter': return t('vs last quarter')
     case 'this-year': return t('vs last year')
@@ -120,6 +127,7 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   return (
     <div className="space-y-4" data-stats-content>
       <Tiles dash={dash} vs={vs} />
+      <TimeEntries key={period} entries={dash.entries} tasks={model.tasks} oneDay={range.start === range.end} now={now ?? Date.now()} />
       <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-2" data-testid="stats-panels">
         <KeepingUp dash={dash} range={range} />
         <WhereTimeGoes dash={dash} />
@@ -133,6 +141,72 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
         <HelpLink screen="stats" topic={t('Statistics')} />
       </p>
     </div>
+  )
+}
+
+/** Rows the time entries list shows first, and how many more each "Show more" adds (statistics-time-entries D5). */
+export const ENTRIES_FIRST = 10
+export const ENTRIES_STEP = 50
+
+/** The row opened from the list, focused again when its task is closed (D4); one return only. */
+let opened: { id: string; shown: number } | null = null
+resettable('statsOpenedEntry', () => { opened = null })
+
+/**
+ * "Time entries" (statistics-time-entries): the period's own entries, newest first, as
+ * the Tracked tile counts them; a row opens its task on the Time tab, where it is edited.
+ * Left out when the period has none: the Tracked tile already reads 0m (D2).
+ */
+function TimeEntries({ entries, tasks, oneDay, now }: { entries: readonly ListedEntry[]; tasks: ReadonlyMap<string, Task>; oneDay: boolean; now: number }) {
+  const dt = useDateTimeFormat()
+  const back = opened && entries.some((x) => x.entry.id === opened?.id) ? opened : null
+  const [shown, setShown] = useState(() => Math.max(ENTRIES_FIRST, back?.shown ?? 0))
+  const list = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    if (!back) return
+    opened = null
+    list.current?.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(back.id)}"]`)?.focus()
+  }, [back])
+  if (entries.length === 0) return null
+  const title = t('Time entries')
+  const rest = entries.length - shown
+  return (
+    <section className="ui-section-flat ui-panel-flat min-w-0" aria-labelledby="stats-entries-h" data-panel="entries">
+      <h2 id="stats-entries-h" className="mb-2 text-body font-semibold text-default">{title}</h2>
+      <ul ref={list} className="divide-y divide-(--ot-border)" aria-label={title}>
+        {entries.slice(0, shown).map(({ entry }) => {
+          const task = tasks.get(entry.task_id)
+          const line = entryParts(entry, now, dt.resolved)
+          const name = [task?.title ?? '', line.span, line.running ? t('running') : '', line.spoken, entry.note ?? ''].filter(Boolean).join(', ')
+          return (
+            <li key={entry.id}>
+              <a href={`/task/${encodeURIComponent(entry.task_id)}`} aria-label={name} data-task-id={entry.task_id} data-entry-id={entry.id} data-running={line.running || undefined}
+                className="touch-target block rounded-control px-1 py-2 text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
+                onClick={(e) => {
+                  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  opened = { id: entry.id, shown }
+                  openTaskOnTab(entry.task_id, 'time')
+                }}>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-default">{task?.title}</span>
+                  <span className="shrink-0 tabular-nums text-default" data-entry-duration>{line.duration}</span>
+                </span>
+                <span className="flex min-w-0 gap-x-2 text-meta text-muted">
+                  <span className="shrink-0 tabular-nums" data-entry-span>{oneDay ? line.span : `${line.dayText} · ${line.span}`}</span>
+                  {entry.note && <span className="user-text min-w-0 truncate" data-entry-note>{entry.note}</span>}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      {rest > 0 && (
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShown((n) => n + ENTRIES_STEP)} data-entries-more>
+          {t('Show {n} more', { n: Math.min(rest, ENTRIES_STEP) })}
+        </Button>
+      )}
+    </section>
   )
 }
 
@@ -171,6 +245,15 @@ function KeepingUp({ dash, range }: { dash: Dashboard; range: Period }) {
   const created = points.reduce((n, p) => n + p.b, 0)
   if (done === 0 && created === 0) {
     return <EmptyPanel title={title} testId="keeping-up">{t('Nothing completed or created in this period yet.')}</EmptyPanel>
+  }
+  // One day is one point per line: its two counts read as a sentence (statistics-time-entries D6).
+  if (range.kind === 'today') {
+    return (
+      <section className="ui-section-flat ui-panel-flat min-w-0" aria-label={title} data-panel="keeping-up" data-one-day>
+        <h2 className="inline text-body font-semibold text-default">{title}</h2>
+        <span className="text-meta text-muted"> · {t('{done} completed and {created} created today.', { done, created })}</span>
+      </section>
+    )
   }
   const best = points.reduce((a, p) => (p.a > a.a ? p : a), points[0])
   const summary = t('{done} completed and {created} created in this period; most completed: {name}, {n}.', { done, created, name: best.name, n: best.a })
@@ -308,7 +391,17 @@ export function StatsView() {
   // The panels wait for the tasks and this device's date changes: panels that fill in stages move the page (ux-fixes-phone, audit M12).
   const ready = tasks !== NO_TASK_ROWS && read !== null
   const slipping = useMemo(() => slippingFrom(rows, { tasks, projects, shared: sharedIds(memberships), me }, Date.now()), [rows, tasks, projects, memberships, me])
-  const [period, setPeriod] = useState<DashboardPeriod>(readPeriod)
+  // `/stats?period=today` opens on that period without remembering it; a choice is remembered
+  // and drops it from the address (statistics "Opening Statistics on a period", D7).
+  const route = useRoute()
+  const addressed = route.view === 'stats' ? route.period : undefined
+  const [stored, setStored] = useState<DashboardPeriod>(readPeriod)
+  const period = addressed ?? stored
+  const choose = (p: DashboardPeriod) => {
+    setStored(p)
+    writePeriod(p)
+    if (addressed) navigate({ view: 'stats' }, { replace: true })
+  }
   const exportCsv = useTimeExport(entries, tasks, projects, period, today, weekStart)
   const title = useRef<HTMLHeadingElement>(null)
   // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard").
@@ -316,7 +409,7 @@ export function StatsView() {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [room, narrow] = useNarrow<HTMLDivElement>(undefined, PERIOD_ROW_REM)
   const inRow = desktop && narrow
-  const chooser = <PeriodChooser value={period} narrow={narrow} onChange={(p) => { setPeriod(p); writePeriod(p) }} />
+  const chooser = <PeriodChooser value={period} narrow={narrow} onChange={choose} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
     <PageBody ref={room} width="full" className="max-w-5xl" data-stats-page>

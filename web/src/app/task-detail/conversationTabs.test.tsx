@@ -9,8 +9,10 @@ import { createTask, resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { HistoryPage, Task } from '../../lib/types'
 import { click, key, render, waitFor } from '../../ui/test-utils'
-import { ConversationTabs, readTaskTab, TASK_TAB_KEY } from './ConversationTabs'
+import { ConversationTabs } from './ConversationTabs'
 import { setRichComposer } from './Composer'
+import { openTaskOnTab, readTaskTab, TASK_TAB_KEY } from './taskTab'
+import { act } from 'react'
 
 // The plain composer field (the rich editor has its own tests in richComposer.test.tsx).
 setRichComposer(false)
@@ -56,6 +58,16 @@ describe('ConversationTabs', () => {
     await waitFor(() => selected(next.container) === 'Activity', 'the remembered tab')
     expect(selected(next.container)).toBe('Activity')
     await next.unmount()
+  })
+
+  it('openTaskOnTab remembers the tab, switches a tab area already showing, and opens the task (statistics-time-entries D4)', async () => {
+    const v = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
+    await waitFor(() => !!selected(v.container)?.startsWith('Comments'), 'the tabs')
+    await act(async () => { openTaskOnTab(a.id, 'time') })
+    expect(readTaskTab()).toBe('time')
+    await waitFor(() => !!selected(v.container)?.startsWith('Time'), 'the Time tab')
+    expect(location.pathname).toBe(`/task/${a.id}`)
+    await v.unmount()
   })
 
   it('falls back to Comments when storage is unreadable or holds junk', () => {

@@ -7041,7 +7041,6 @@
   "{pct}% left the Inbox": "{pct} % salieron de la Bandeja",
   "{pct}% of your {cap, number}-token limit, resets {date}": "{pct} % de tu límite de {cap, number} tokens, se reinicia el {date}",
   "{pending} pending": "{pending} pendientes",
-  "{planned} planned · {tracked} tracked": "{planned} previsto · {tracked} registrado",
   "{projects} lose access through this group. People with their own access keep it.": "{projects} pierden el acceso a través de este grupo. Quien tenga acceso propio lo conserva.",
   "{project} · moved {n, plural, one {# time} other {# times}}": "{project} · aplazada {n, plural, one {# vez} other {# veces}}",
   "{provider} did not confirm a verified email address for you, so it cannot be matched to an account. Verify your email there, or ask the owner.": "{provider} no confirmó un correo verificado para ti, así que no se puede asociar a una cuenta. Verifica tu correo allí o pregunta a la persona propietaria.",
@@ -7945,5 +7944,9 @@
   "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": "{n, plural, one {# elemento de este dispositivo aún no está en el servidor y falta en el archivo. Sincroniza primero.} other {# elementos de este dispositivo aún no están en el servidor y faltan en el archivo. Sincroniza primero.}}",
   "Text written on this device.": "Texto escrito en este dispositivo.",
   "Writing the text of your import on this device…": "Escribiendo el texto de tu importación en este dispositivo…",
-  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Texto escrito en este dispositivo. # valor no se escribió.} other {Texto escrito en este dispositivo. # valores no se escribieron.}}"
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Texto escrito en este dispositivo. # valor no se escribió.} other {Texto escrito en este dispositivo. # valores no se escribieron.}}",
+  "running": "en curso",
+  "vs yesterday": "frente a ayer",
+  "{done} completed and {created} created today.": "{done} completadas y {created} creadas hoy.",
+  "Show {n} more": "Mostrar {n} más"
 }

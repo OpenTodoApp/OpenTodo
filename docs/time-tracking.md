@@ -42,17 +42,17 @@ Once a task has entries, its row shows the tracked time with the estimate, `35m 
 
 A [repeating task](recurrence.md) is one task that moves on to its next date, so its entries stay on it from one occurrence to the next. Its total against the estimate counts only the current occurrence: the entries that started since it was last completed (or, for a [habit](recurrence.md#habits), skipped). An entry counts whole for the occurrence it started in. The Time tab still lists every entry and adds **All occurrences** with their sum under the total. Skipping a repeating task that is not a habit leaves no record of the skipped day, so its time stays with the next occurrence. Statistics, the CSV export, Today's tracked total and the routine step **Tracked time** count every entry by the day it started, as before. The filter term `tracked`, the routine condition on tracked time and `tracked_minutes` for [AI assistants](mcp.md) also keep counting every entry, as in 1.0; `tracked occurrence` and `tracked_minutes_occurrence` give the current occurrence.
 
-Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open tasks listed, and your own entries that started today, each counted whole on the day it started even across midnight, with your [day start](dates-and-times.md#when-a-day-ends) applied.
+Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open tasks listed, and your own entries that started today, each counted whole on the day it started even across midnight, with your [day start](dates-and-times.md#when-a-day-ends) applied. Select the tracked total to open [Statistics on today](statistics.md#time-entries), which lists today's entries; select one to open its task's Time tab and correct it.
 
 ## Statistics, filters and quick add
 
-- [Statistics](statistics.md) shows the time you tracked in the period, per day and per project.
+- [Statistics](statistics.md) shows the time you tracked in the period, per day and per project, and [lists its entries](statistics.md#time-entries), each opening its task's Time tab.
 - The filter terms `tracked` and `tracked > 1h` list tasks by their tracked time, every entry counted; `tracked occurrence > 1h` counts a repeating task's current occurrence only; see [Filter queries](filters.md).
 - In [quick add](quick-add.md#time-spent), `30m/2h` means 30 minutes already spent and a two-hour estimate.
 
 ## Export
 
-**Export time entries** in Statistics downloads a CSV of the chosen period, made on your device. Its columns are `date`, `start`, `end`, `minutes`, `task`, `project`, `labels` (joined by `;`) and `note`, then one column per custom field of the projects present. Times are in your time zone, a running entry has no end and counts up to the export, and the file starts with a byte-order mark so spreadsheets read it as UTF-8. The server writes the same file for `ot time export` and the API; see [Command-line client](cli.md#time) and the [HTTP API](api.md#time-entries).
+**Export time entries** in Statistics downloads a CSV of the chosen period, today included, made on your device. Its columns are `date`, `start`, `end`, `minutes`, `task`, `project`, `labels` (joined by `;`) and `note`, then one column per custom field of the projects present. Times are in your time zone, a running entry has no end and counts up to the export, and the file starts with a byte-order mark so spreadsheets read it as UTF-8. The server writes the same file for `ot time export` and the API; see [Command-line client](cli.md#time) and the [HTTP API](api.md#time-entries).
 
 ## Shared projects and encryption
 

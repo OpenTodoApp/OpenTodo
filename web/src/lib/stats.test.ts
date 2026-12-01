@@ -87,6 +87,12 @@ describe('periods and week start', () => {
     expect(comparisonOf(periodFor('this-week', TODAY, 0), 0)).toEqual({ start: '2026-10-04', end: '2026-10-07' })
   })
 
+  it('today is the logical day, compared with yesterday (statistics-time-entries D6)', () => {
+    expect(periodFor('today', TODAY, 1)).toMatchObject({ kind: 'today', start: TODAY, end: TODAY, unit: 'day', weeks: 1 })
+    expect(comparisonOf(periodFor('today', TODAY, 1), 1)).toEqual({ start: '2026-10-13', end: '2026-10-13' })
+    expect(comparisonOf(periodFor('today', '2026-10-01', 0), 0)).toEqual({ start: '2026-09-30', end: '2026-09-30' })
+  })
+
   it('per-day chart of this week has one bar per day from the week start to today', () => {
     expect(run([], { weekStart: 1 }).perDay.map((d) => d.date)).toEqual(['2026-10-12', '2026-10-13', '2026-10-14'])
   })
@@ -230,6 +236,17 @@ describe('day start (day-boundary D4)', () => {
     setDayStart(0)
     // With midnight it is a late completion on Thursday (outside "this week" up to Wednesday).
     expect(run([task('late-night', { due, completed_at: new Date(2026, 9, 15, 1, 30).getTime() })], { kind: 'this-week' }).completed).toBe(0)
+  })
+
+  it('Today at the day start: at 02:00 on Thursday with 04:00, today is Wednesday and compares with Tuesday', () => {
+    setDayStart(240)
+    const today = logicalToday(240, new Date(2026, 9, 15, 2, 0).getTime())
+    expect(today).toBe('2026-10-14')
+    const p = periodFor('today', today, 1)
+    expect(p).toMatchObject({ start: '2026-10-14', end: '2026-10-14' })
+    expect(comparisonOf(p, 1)).toEqual({ start: '2026-10-13', end: '2026-10-13' })
+    const s = run([task('night', { completed_at: new Date(2026, 9, 15, 1, 30).getTime() })], { kind: 'today' })
+    expect(s.completed).toBe(1)
   })
 
   it('Week end at the day start: 02:00 on Monday still belongs to the previous week', () => {

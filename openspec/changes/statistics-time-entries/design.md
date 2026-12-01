@@ -42,13 +42,13 @@ A row is one `<a href="/task/<id>">` (the address works when opened in a new tab
 1. The task's title (truncated to one line) and, at the end, the duration in tabular figures.
 2. In the muted tone: the day (only when the period spans more than one day), `09:00–10:15` or `14:05–now`, then the note on the same line, truncated, with `user-text`.
 
-The duration, span and note rendering moves out of `TimeTab.tsx`'s `EntryRow` into a shared `EntryLine` (next to `TimeTab.tsx`, e.g. `task-detail/EntryLine.tsx`), with a `showDay` option. The Time tab's row keeps its avatar, author, warning and menu around it, and its output is unchanged. This reuses the clock format, the `–now` wording and the duration formatting instead of copying them, so the Time tab and the list cannot drift apart.
+How an entry reads (its duration, its compact day, `09:00–10:15` or `14:05–now`, and the spoken duration) moves out of `TimeTab.tsx`'s `EntryRow` into a shared `entryParts(entry, now, dateTimePrefs)` in `task-detail/EntryLine.tsx`. The Time tab's row keeps its avatar, author, warning and menu around it, and its output is unchanged. The Statistics row lays the same parts out on its own two lines. This reuses the clock format, the `–now` wording and the duration formatting instead of copying them, so the Time tab and the list cannot drift apart.
 
-No project name and no author: the list is the user's own entries, and the title is what the user recognises. The project is one activation away, and dropping it keeps each row to two lines on a phone.
+No project name and no author (the owner confirmed this on review): the list is the user's own entries, and the title is what the user recognises. The project is one activation away, and dropping it keeps each row to two lines on a phone.
 
 ### D4. Opening a task on the Time tab
 
-`ConversationTabs.tsx` exports `openTaskOnTab(id, 'time')`. It writes the remembered tab (`writeTaskTab`) and then calls `openTaskPanel(id)`, the one way to open a task, so the task opens as it would from any row on that screen size: as the task's page on Statistics, which keeps no split. Writing the remembered tab is honest about what happened: the user went to that task's Time tab, and the next task they open shows Time too, as if they had clicked the tab. That is the existing behaviour of the tab memory.
+A small module, `task-detail/taskTab.ts`, holds the remembered tab (`readTaskTab` and `writeTaskTab`, moved out of `ConversationTabs.tsx`) and `openTaskOnTab(id, 'time')`. Keeping it free of components means Statistics imports it without pulling the task panel into its chunk. `openTaskOnTab` writes the remembered tab, tells a tab area that is already showing to switch (a docked task that stays mounted), and then calls `openTaskPanel(id)`, the one way to open a task, so the task opens as it would from any row on that screen size: as the task's page on Statistics, which keeps no split. Writing the remembered tab is honest about what happened: the user went to that task's Time tab, and the next task they open shows Time too, as if they had clicked the tab. That is the existing behaviour of the tab memory.
 
 Rejected: a `?tab=time` query on `/task/<id>`. It is a second way to choose the tab that would have to be kept in step with the remembered one, plus a router change for the task page. The remembered tab already does the job.
 
@@ -70,7 +70,8 @@ A year can hold thousands of entries (the dashboard budget is 5,000). Options:
 - The default stays This week, and the remembered period still decides the screen's period. Making Today the default was rejected: it changes what every existing user sees on opening Statistics, and the issue's flow arrives through the Today header link anyway (D7).
 - **Keeping up with one day** is one point per line, which says nothing as a chart. For today the panel states the counts in one sentence ("4 completed and 2 created today.") with no chart and no Show as table. A per-hour chart was rejected: completions per hour already exist in "When do I get things done?", and creations are not kept per hour.
 - The other panels work unchanged on one day. "When do I get things done?" shows one weekday row, "Estimates" usually collapses (fewer than three tasks), and the heatmap ignores the period.
-- **The header's width.** Six names need more room than five. `PERIOD_ROW_REM` is re-measured with six options in the longest locale (French "Aujourd'hui", "Ce trimestre", …). Below it the existing button-and-menu form is used, so no name is cut at any width. The measurement goes in the constant's comment, as before.
+- **The header's width.** Six names need more room than five. The radio group's columns are equal, so its width is six times its longest name. Measured in Chromium, the French group is 53.3 rem (Italian 52.7, English 35.1). With the page's padding and the menu, `PERIOD_ROW_REM` goes from 51 to 58 rem. Below it the existing button-and-menu form is used, so no name is cut at any width. The measurement is in the constant's comment, as before.
+- **The phone menu opens on its first item**, Today, as every menu does. Choosing This month from This week by keyboard is therefore Enter, ArrowDown twice and Enter; the spec scenario says so.
 
 ### D7. Today's header link and `/stats?period=`
 
@@ -85,7 +86,7 @@ A year can hold thousands of entries (the dashboard budget is 5,000). Options:
 - Each link's accessible name is its visible text in reading order: "Write the report, 09:00–10:15, 1 h 15 min, first draft". A running entry says "running" in words, both visibly ("–now") and in the name ("Call Mara, since 14:05, running, 25 min"). Durations use the spoken forms the row chip already uses.
 - The ticking duration is ordinary text, not a live region, so nothing is announced each minute. The sidebar's running indicator already announces start and stop.
 - Rows are at least 44 px tall on touch (`touch-target`), and pointer targets are well above 24 × 24 px. The focus ring follows the slipping list's buttons (`focus-visible:outline-focus`).
-- "Show more" is a button after the list. After activation, focus stays on it, the new rows come before it, and its name says how many more ("Show 50 more").
+- "Show more" is a button after the list. After activation, the same button stays in place after the new rows, so focus stays on it. Its name says how many more: "Show 50 more", or fewer for the last step.
 - Keyboard order on Statistics stays: heading (focused on open), period chooser, menu, then the list, then the charts. The period chooser remains the first control.
 
 ### D9. Phone
@@ -123,6 +124,12 @@ The list re-renders from the live entry rows, so an edit on this device or a syn
 - **Shortcuts:** none added. `g Shift+S` stays.
 - **Today's header:** it gains a link inside its existing lead line, with no new row.
 
+### D13. The owner's answers on review
+
+- **The CSV keeps its scope.** "Export time entries" stays as time-tracking "CSV export of entries" defines it: every visible entry of the period, including other members' entries on shared tasks, the same as the server's CSV and `ot time export`. The list shows only the user's own entries, as Statistics counts them. This is a known difference, and `docs/statistics.md` states it. Changing the CSV would also change the server's file.
+- **No project on rows.** See D3.
+- **A partial today is compared with all of yesterday.** This is the rule every current period already follows (see Risks). The tiles keep neutral colours and words.
+
 ### Data model, size and memory
 
 - No data model change: no new entity, field or op, and the op schema is untouched.
@@ -131,10 +138,10 @@ The list re-renders from the live entry rows, so an edit on this device or a syn
 
 ## Risks / Trade-offs
 
-- [A partial day is compared with a whole one: at 09:00 "Done 1, −4 vs yesterday" looks like a fall] → The same rule already applies to this week, month and so on (a current period is compared with the same number of whole days). It is shown in neutral colours and words. A time-of-day comparison would need a different rule for one period, so it was not adopted. It can be revisited with the owner.
+- [A partial day is compared with a whole one: at 09:00 "Done 1, −80 % vs yesterday" looks like a fall] → The same rule already applies to this week, month and so on (a current period is compared with the same number of whole days). It is shown in neutral colours and words. A time-of-day comparison would need a different rule for one period, so it was not adopted. The owner accepted the rule (D13).
 - [Writing the remembered tab when opening from the list changes which tab the next task opens on] → It is exactly what clicking the Time tab does today, and the tab memory is a device convenience. The alternative, a second tab mechanism, costs more than it saves.
 - [Six options do not fit the header in more languages, so more widths show the menu button] → The fallback already exists and is tested per locale. `PERIOD_ROW_REM` is re-measured, and the test for "no period name is cut" covers it.
-- [The CSV holds other members' entries on shared tasks while the list shows only the user's] → This is existing behaviour, kept for parity with the server's CSV. It is flagged for the owner below.
+- [The CSV holds other members' entries on shared tasks while the list shows only the user's] → This is existing behaviour, kept for parity with the server's CSV. The owner accepted it (D13), and the guide says so.
 - [The Today header gains a Tab stop before the list] → It is one stop, only when something was tracked today, and it is in the header where it belongs. `j`/`k` list navigation is unaffected.
 
 ## Migration Plan
@@ -143,5 +150,4 @@ Nothing to migrate: no stored data changes. A device whose remembered period is 
 
 ## Open Questions
 
-- **Should "Export time entries" export only the user's own entries, to match the list?** Today the device CSV, like the server's CSV and `ot time export`, holds every visible member's entries on shared tasks, with no author column. This change keeps that, as "the CSV defined by the time-tracking capability". If the owner prefers the CSV to match the list (own entries only), that is a small follow-up change to `time-tracking` "CSV export of entries" that touches the server's CSV too. It does not change this plan's list, period or link.
-- **Should a row also show the project?** The plan leaves it out to keep rows to two lines. Adding it later is a presentation change within the same requirement.
+None. The owner answered the proposal's three questions on review (D13).

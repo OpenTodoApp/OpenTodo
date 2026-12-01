@@ -1518,6 +1518,12 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .briefing-link { @apply inline cursor-pointer rounded-chip text-inherit underline-offset-2 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; font: inherit; text-align: inherit; }
 }
 
+/* A link inside a page header's lead line (statistics-time-entries D7): the line's own
+   colour and size, always underlined so it is not told apart by colour alone; on touch,
+   block padding gives a 44 px target without moving the line (inline padding takes no room). */
+.lead-link { @apply rounded-chip text-inherit underline decoration-dotted underline-offset-2 outline-none hover:decoration-solid focus-visible:decoration-solid focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; }
+@media (pointer: coarse) { .lead-link { padding-block: 0.75rem; } }
+
 /* The property column (precision-rows D1 to D3, sidebar-brand-and-row-grid D2 and D3,
    task-list-presentation "One row anatomy"). Every list row is its own size container.
    From 40 rem of row width the open control is a grid: the title with its marks on the

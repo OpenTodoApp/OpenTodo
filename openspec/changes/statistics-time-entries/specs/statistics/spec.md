@@ -93,11 +93,11 @@ Statistics SHALL be shown for one of, in this order: today, this week, this mont
 
 #### Scenario: Today at the day start
 - **WHEN** the day start is `04:00`, it is 02:00 on Thursday 2026-10-15 and the user picks today
-- **THEN** the period is Wednesday 2026-10-14, an entry started at 01:30 counts in it, and the tiles compare with Tuesday 2026-10-13, for example "+1 vs yesterday"
+- **THEN** the period is Wednesday 2026-10-14, an entry started at 01:30 counts in it, and the tiles compare with Tuesday 2026-10-13, "vs yesterday"
 
 #### Scenario: Today against yesterday
 - **WHEN** the user completed 3 tasks yesterday and 2 so far today, and picks today
-- **THEN** the Done tile reads 2 with "−1 vs yesterday" and a downward arrow, in the muted tone
+- **THEN** the Done tile reads 2 with "−33 % vs yesterday" and a downward arrow, in the muted tone
 
 #### Scenario: Stored period no longer offered
 - **WHEN** a device last showed "last 12 weeks" before this change
@@ -115,7 +115,7 @@ Below 768 px the Statistics screen SHALL have one row between the shell's bar an
 - **THEN** the button reads "This quarter", the tiles and panels show the quarter, and opening the menu again shows This quarter checked
 
 #### Scenario: Choose a period by keyboard
-- **WHEN** the user focuses the period button with this week chosen, presses Enter, ArrowDown and Enter
+- **WHEN** the user focuses the period button with this week chosen and presses Enter, which opens the menu on its first item, Today, then ArrowDown twice and Enter
 - **THEN** This month is chosen and focus is back on the period button
 
 #### Scenario: Today first

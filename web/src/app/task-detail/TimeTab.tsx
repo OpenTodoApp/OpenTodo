@@ -7,10 +7,11 @@ import { type FormEvent, useId, useMemo, useState } from 'react'
 import { PersonAvatar } from '../PersonAvatar'
 import { Button, ErrorText, Field, Icon, Input, Menu, MenuItem } from '../../ui'
 import { formatMinutes, parseDuration } from '../../lib/duration'
-import { formatDate, formatTime, hhmmOf, logicalToday, todayISO } from '../../lib/dates'
+import { hhmmOf, logicalToday, todayISO } from '../../lib/dates'
 import { keysOf } from '../../lib/shortcuts'
 import { memberName } from '../../lib/sharing'
-import { isRunning, minutesOf, entryDay } from '../../lib/time'
+import { isRunning, minutesOf } from '../../lib/time'
+import { entryParts } from './EntryLine'
 import { deleteTimeEntry, logTime, TimeRangeError, toggleTracking, updateTimeEntry, useMe, useMinuteNow, useOccurrenceStart, useRunningEntry, useTaskEntries } from '../../lib/timeEntries'
 import type { Task, TimeEntry } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -147,17 +148,15 @@ function EditEntry({ entry, onDone }: { entry: TimeEntry; onDone: () => void }) 
 /** One entry: day, times, duration, note, and the author in a shared project. */
 function EntryRow({ entry, now, author, own, onEdit }: { entry: TimeEntry; now: number; author: string | null; own: boolean; onEdit: () => void }) {
   const dt = useDateTimeFormat()
-  const day = entryDay(entry.started_at)
-  const span = `${formatTime(hhmm(entry.started_at), dt.resolved)}–${entry.ended_at === null ? t('now') : formatTime(hhmm(entry.ended_at), dt.resolved)}`
-  const minutes = minutesOf(entry, now)
+  const line = entryParts(entry, now, dt.resolved)
   const inverted = entry.ended_at !== null && entry.ended_at < entry.started_at
   return (
     <li className="flex items-start gap-2 rounded-control px-2 py-1.5 hover:bg-sunken dark:hover:bg-raised" data-time-entry={entry.id} data-running={entry.ended_at === null || undefined}>
       {author && <PersonAvatar id={entry.user_id} name={author} className="mt-0.5" />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 text-body">
-          <span className="font-medium tabular-nums" data-time-duration-text>{formatMinutes(minutes)}</span>
-          <span className="text-meta tabular-nums text-muted">{formatDate(day, 'compact', dt.resolved)} · {span}</span>
+          <span className="font-medium tabular-nums" data-time-duration-text>{line.duration}</span>
+          <span className="text-meta tabular-nums text-muted">{line.dayText} · {line.span}</span>
           {author && <span className="text-meta text-muted" data-time-author>{author}</span>}
           {inverted && <span className="text-meta text-on-warning-soft">{t('The end is before the start; edit it to repair')}</span>}
         </div>
