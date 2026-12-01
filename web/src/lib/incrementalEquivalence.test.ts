@@ -183,7 +183,7 @@ function run(seed: number, steps: number) {
     (prev, changes, open, today, user) => { const out = patchSidebarCounts(prev, changes, open, today, user, look(live)); if (out) used.counts++; return out },
   )
   const labels = new Derived<Map<string, number>, [ReadonlySet<string>]>(labelCounts, patchLabelCounts)
-  const badge = new Derived<Record<string, number>, [string, number]>((open, today, days) => badgeCounts(open, today, days, 'me'), (prev, ch, open, today, days) => patchBadgeCounts(prev, ch, open, today, days, 'me'))
+  const badge = new Derived<Record<string, number>, [string, number]>((open, today, days) => badgeCounts(open, today, days, 'me', 'today', archived), (prev, ch, open, today, days) => patchBadgeCounts(prev, ch, open, today, days, 'me', 'today', archived))
   const doneToday = new Derived<Task[], [string]>((tasks, today) => completedOn(tasks, today),
     (prev, ch, _t, today) => patchOrdered(prev, ch, (x) => x.completed_at !== null && !x.deleted_at && !x.skipped && logicalDay(x.completed_at, currentDayStart()) === today,
       (a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0) || byId(a, b)))
@@ -295,7 +295,8 @@ function run(seed: number, steps: number) {
     // The counts are the lists' lengths.
     expect([c.inbox.size, c.today], at).toEqual([tasksForView({ view: 'inbox' }, all, projects, TODAY, 'me').length, tasksForView({ view: 'today' }, all, projects, TODAY, 'me').length])
     expect(entries(labels.get(open, archived)), at).toEqual(entries(labelCounts(open, archived)))
-    expect(badge.get(open, TODAY, 3), at).toEqual(badgeCounts(open, TODAY, 3, 'me'))
+    expect(badge.get(open, TODAY, 3), at).toEqual(badgeCounts(open, TODAY, 3, 'me', 'today', archived))
+    expect(badge.get(open, TODAY, 3)[TODAY], at).toBe(c.today)
 
   }
   // The patches did the work: most steps were followed row by row, not worked out in full.

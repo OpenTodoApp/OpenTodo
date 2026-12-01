@@ -4,9 +4,9 @@
 // first open task due today at a time still ahead.
 import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
-import { archivedIds, listed } from '../lib/dayLists'
+import { listed } from '../lib/dayLists'
 import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
-import { useProjects, useWorkspaceState } from '../lib/localData'
+import { useArchivedIds, useWorkspaceState } from '../lib/localData'
 import { useMe } from '../lib/sharing'
 import { isInboxTask } from '../lib/inbox'
 import { countLookups, sidebarCounts } from '../lib/sidebarCounts'
@@ -22,8 +22,8 @@ export function useTabCounts(): { inbox: number; today: number } {
   const me = useMe()
   // All workspaces has no Inbox: its tab opens the default workspace's, so it carries no dot (all-workspaces Q4).
   const all = !!useWorkspaceState().all
-  const projects = useProjects()
-  return useMemo(() => tabCountsOf(live, today, me, all, archivedIds(projects)), [live, today, me, all, projects])
+  const archived = useArchivedIds()
+  return useMemo(() => tabCountsOf(live, today, me, all, archived), [live, today, me, all, archived])
 }
 
 /** The tab bar's two numbers for `live`, worked out as `useTabCounts` does. */
@@ -59,15 +59,14 @@ export function shellCounts(tab: { inbox: number; today: number }, live: readonl
  */
 export function useInboxCount(on = true): number {
   const live = useLiveTasks()
-  const projects = useProjects()
+  const archived = useArchivedIds()
   return useMemo(() => {
     if (!on || !live) return 0
     const parentOf = (id: string) => taskIndexOf(live).get(id)
-    const archived = archivedIds(projects)
     let n = 0
     for (const task of live) if (!task.completed_at && listed(task, archived) && isInboxTask(task, parentOf)) n++
     return n
-  }, [on, live, projects])
+  }, [on, live, archived])
 }
 
 /** The first open task due today at a time still ahead, or null. */
