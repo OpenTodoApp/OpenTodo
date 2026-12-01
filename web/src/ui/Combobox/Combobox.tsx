@@ -13,7 +13,7 @@ import { t } from '../../lib/i18n'
 export const WINDOW_ABOVE = 200
 const OVERSCAN = 8
 const LIST_HEIGHT = 320
-const rowHeight = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 44 : 36)
+const rowHeight = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 44 : 32)
 
 /**
  * `default`: the picker look. `palette` (the command bar, palette-quick-add D5): a
@@ -151,8 +151,8 @@ function OptionRow<T>({ state, o, i, renderLeading, renderTrailing, renderSecond
       onClick={() => void state.pick(o)}
       className={palette
         ? `relative flex items-center gap-2.5 px-4 text-body ${active ? 'row-selected' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`
-        : `flex items-center gap-2.5 rounded-control px-2.5 text-body ${active ? 'bg-sunken dark:bg-raised' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`}
-      style={windowed ? { position: 'absolute', top: i * rh + 4, left: palette ? 0 : 4, right: palette ? 0 : 4, height: rh } : { minHeight: rh, paddingTop: palette ? 4 : 6, paddingBottom: palette ? 4 : 6, paddingInlineStart: o.kind === 'item' ? (palette ? 16 : 10) + o.depth * 16 : undefined }}
+        : `flex items-center gap-2 rounded-control px-2 text-body ${active ? 'bg-selected' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`}
+      style={windowed ? { position: 'absolute', top: i * rh + 4, left: palette ? 0 : 4, right: palette ? 0 : 4, height: rh } : { minHeight: rh, paddingTop: palette ? 4 : 6, paddingBottom: palette ? 4 : 6, paddingInlineStart: o.kind === 'item' ? (palette ? 16 : 8) + o.depth * 16 : undefined }}
     >
       {o.kind === 'create' ? (
         <>{t.rich('{icon}<span>Create “{query}”</span>', { icon: <Icon name="plus" />, query: o.query, span: (chunks) => <span className="truncate">{chunks}</span> })}</>

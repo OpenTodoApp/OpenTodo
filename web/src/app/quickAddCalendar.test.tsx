@@ -122,4 +122,23 @@ describe('the calendar in quick add on the web', () => {
     expect(q('[data-line-date-picker]')).toBeNull()
     await p.unmount()
   })
+  it('a list: the calendar floats under its button and a press outside closes it, keeping the line (floating-surfaces)', async () => {
+    const r = await render(<QuickAdd layout="line" placeholder="Add a task" onAdd={vi.fn()} />)
+    await type(field(), 'Plan the trip')
+    await click(q('[data-quick-add-calendar]')!)
+    await waitFor(() => !!q('[data-line-date-picker]'), 'the picker')
+    const panel = q('[data-line-date-picker]')!.closest('[data-floating-panel]')!
+    expect(panel.className).toContain('surface-overlay')
+    expect(panel.className).toContain('fixed')
+    // The panel follows the field's buttons in keyboard order.
+    expect(q('[data-quick-add-calendar]')!.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // A press inside it or on the button is not outside.
+    await act(async () => { q('[data-choice="tomorrow"]')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })) })
+    expect(q('[data-line-date-picker]')).not.toBeNull()
+    await act(async () => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })) })
+    await waitFor(() => !q('[data-line-date-picker]'), 'the picker closed')
+    expect(field().value).toBe('Plan the trip')
+    expect(q('[data-quick-add-calendar]')!.getAttribute('aria-expanded')).toBe('false')
+    await r.unmount()
+  })
 })
