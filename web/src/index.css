@@ -1770,6 +1770,18 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 }
 .ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
+/* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
+   the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
+   rail draws no scrollbar (its fades show what is hidden), so its icons stay centred. */
+[data-sidebar-scroll] { scrollbar-gutter: stable; }
+[data-sidebar-collapsed] [data-sidebar-scroll] { scrollbar-width: none; }
+[data-sidebar-collapsed] [data-sidebar-scroll]::-webkit-scrollbar { display: none; }
+/* The sidebar's edge toggle (sidebar-edge-toggle D2): with a mouse, shown while the pointer is
+   over the sidebar or it or the drag edge has keyboard focus, and always while the sidebar is the rail. */
+@media (hover: hover) and (pointer: fine) {
+  [data-sidebar-edge][aria-expanded="true"] { opacity: 0; transition: opacity var(--duration-ui); }
+  aside[data-sidebar]:hover [data-sidebar-edge], aside[data-sidebar]:has([data-sidebar-resizer]:focus-visible) [data-sidebar-edge], [data-sidebar-edge]:focus-visible { opacity: 1; }
+}
 /* A tab row's baseline (tab-row-scrollbar D1): an inset box-shadow on the bar around the
    row, not a border, so the selected tab's underline covers it without overflowing the
    row; the row inside scrolls sideways only and never shows a vertical scrollbar (GitHub
@@ -1935,6 +1947,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   li[data-task-id] [data-row-details] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   li[data-task-id] :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
   :where(button, [role="button"], summary, select, a.ui-btn) { min-height: 44px; min-width: 44px; }
+  /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
+     target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
+  [data-sidebar-edge] { min-height: 0; min-width: 0; }
   /* A hold on a group's or a board column's name is the start of a drag or nothing: not a text selection with Android's Copy and Share bar. */
   [data-group-label], [data-timeline-group], [data-timeline-name] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]), textarea) { min-height: 44px; }

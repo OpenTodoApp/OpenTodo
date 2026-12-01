@@ -1,9 +1,9 @@
 // The page template (OpenSpec change ux-overhaul, design-system "Page template
 // primitives", app-shell "Page template"): every view renders a PageHeader inside a
 // PageBody that fills the content surface (precision-shell D3). Two heads
-// (precision-shell D1): a day page (Today, Upcoming) has a top row with the sidebar
-// toggle and the actions, then the title at the display step, then an optional
-// briefing; every other page has one compact 40 px row (`page-row`): the toggle, the title at the
+// (precision-shell D1): a day page (Today, Upcoming) has one row with the title at the
+// display step, the date line beside it and the actions at its end, then an optional
+// briefing; every other page has one compact 40 px row (`page-row`): the title at the
 // header step, the lead line beside it, the actions, the overflow menu and Help. The
 // header stays visible while the content scrolls. Below 768 px the shell's bar takes
 // the title and the actions, except on a day page, whose title, date and briefing stay
@@ -18,12 +18,10 @@ import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, 
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { Button, IconButton, LinkButton } from '../Button'
+import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
-import { useSidebarToggle } from './sidebarToggle'
-import { Tooltip } from '../Tooltip'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
 import { useCut, useNarrow } from '../useHeaderRoom'
 import { t } from '../../lib/i18n'
@@ -126,21 +124,6 @@ function LeadLine({ children }: { children: ReactNode }) {
   return <div ref={ref} className={`min-w-0 flex-1 basis-0 truncate text-meta text-muted has-[button]:min-w-fit ${cut ? 'invisible' : ''}`} data-page-lead data-page-meta>{children}</div>
 }
 
-/** The sidebar toggle, first in every header from 1024 px, where the sidebar collapses (precision-shell D2). */
-function SidebarToggleButton() {
-  const toggle = useSidebarToggle()
-  const wide = useMediaQuery('(min-width: 64rem)')
-  if (!toggle || !wide) return null
-  const label = toggle.collapsed ? t('Show sidebar') : t('Hide sidebar')
-  return (
-    <Tooltip label={label} shortcut={toggle.shortcut}>
-      <Button variant="ghost" size="sm" className={`touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`} aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}>
-        <Icon name={toggle.collapsed ? 'panel-left-open' : 'panel-left-close'} />
-      </Button>
-    </Tooltip>
-  )
-}
-
 /**
  * What draws a page's header in place of this component (OpenSpec change phone-lists,
  * design D3): the phone UI gives its own bar and large title, fed by the same props, so
@@ -208,23 +191,21 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
-      {/* The title comes first in reading order, the top row's buttons after it; the top row is still drawn first (order-first). */}
-      {ownRow && day && <div className="flex flex-col">
-        <div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
-          {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
-          {leading}
-          {heading}
-          {lead}
-        </div>
-        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
-        <div className="order-first flex min-h-page-row items-center gap-2" data-page-top-row>
-          <SidebarToggleButton />
+      {/* One row: the title, the date line beside it, then the actions at the end (sidebar-edge-toggle: no top row of its own). */}
+      {ownRow && day && <>
+        <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-page-header-row>
           {backLink}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
+            {leading}
+            {heading}
+            {lead}
+          </div>
           {toolsEnd}
         </div>
-      </div>}
+        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
+      </>}
       {ownRow && !day && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
-        <SidebarToggleButton />
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
         {leading}

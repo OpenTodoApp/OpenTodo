@@ -3709,9 +3709,6 @@
   "Collapse or expand the sidebar (from 1024 px)": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Collapse sidebar": [
-    "web/src/app/SidebarFooter.tsx"
-  ],
   "Collapse subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/phone/components/PhoneRow.tsx"
@@ -6575,9 +6572,6 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
   ],
-  "Expand sidebar": [
-    "web/src/app/SidebarFooter.tsx"
-  ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/phone/components/PhoneRow.tsx"
@@ -8038,7 +8032,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Hide sidebar": [
-    "web/src/ui/patterns/PageHeader.tsx"
+    "web/src/app/SidebarEdgeToggle.tsx"
   ],
   "Hide steps": [
     "web/src/app/import/SwitchFromPicker.tsx"
@@ -16742,7 +16736,7 @@
     "web/src/app/PreferencesPanels.tsx"
   ],
   "Show sidebar": [
-    "web/src/ui/patterns/PageHeader.tsx"
+    "web/src/app/SidebarEdgeToggle.tsx"
   ],
   "Show steps": [
     "web/src/app/import/SwitchFromPicker.tsx"

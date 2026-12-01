@@ -27,10 +27,11 @@ describe('PageHeader lead line (page-rhythm D1)', () => {
     expect(lead.textContent).toBe('Wednesday 21 October · 5 h 15 m planned')
     expect(lead.className).toContain('text-muted')
     expect(lead.className).toContain('text-prose')
-    // The title's row holds the title and the date line; the actions are in the top row above it, and the briefing follows.
+    // One row holds the title, the date line and, at its end, the actions (no top row above it); the briefing follows.
     const row = r.container.querySelector('[data-page-header-row]')!
     expect(row.contains(lead)).toBe(true)
-    expect(r.container.querySelector('[data-page-top-row] [data-page-actions]')).not.toBeNull()
+    expect(row.querySelector('[data-page-actions]')).not.toBeNull()
+    expect(r.container.querySelector('[data-page-top-row]')).toBeNull()
     expect(r.container.querySelector('[data-page-briefing]')!.className).toContain('text-prose')
     // One header element: the lead line is inside it (the interface budget counts elements).
     expect(r.container.querySelectorAll('[data-page-header]')).toHaveLength(1)
@@ -38,13 +39,13 @@ describe('PageHeader lead line (page-rhythm D1)', () => {
     await r.unmount()
   })
 
-  it('a day page\'s title comes before its top row in reading order, and the top row is drawn first', async () => {
+  it('a day page\'s title comes before its actions in reading order and on screen', async () => {
     stubMedia(1280)
     const r = await render(<PageHeader kind="day" title="Today" meta="Wednesday" actions={<button>Add</button>} help="today" />)
     const title = r.container.querySelector('[data-page-title]')!
-    const top = r.container.querySelector('[data-page-top-row]')!
-    expect(title.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(top.className).toContain('order-first')
+    const actions = r.container.querySelector('[data-page-actions]')!
+    expect(title.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(actions.className).not.toContain('order-first')
     await r.unmount()
   })
 
@@ -155,7 +156,7 @@ describe('one page rhythm (page-rhythm-tokens D1–D3)', () => {
     const dayHead = day.container.querySelector('[data-page-header]')!.className
     expect(dayHead).toContain('pt-page-top')
     expect(dayHead).toContain('mb-page-gap')
-    expect(day.container.querySelector('[data-page-top-row]')!.className).toContain('min-h-page-row')
+    expect(day.container.querySelector('[data-page-header-row]')!.className).toContain('min-h-page-row')
     await day.unmount()
   })
 
