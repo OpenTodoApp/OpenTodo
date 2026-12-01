@@ -165,11 +165,15 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
   }
 })
 
-test('the a11y gate and the visual check measure a story once it has settled (waitForStory)', async () => {
-  const { readFileSync } = await import('node:fs')
-  for (const f of ['a11y.mjs', 'visual.spec.ts']) {
-    const src = readFileSync(new URL(`./ui-check/${f}`, import.meta.url), 'utf8')
-    assert.match(src, /await watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)
+test('every UI check measures a story once it has settled (waitForStory)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  // Every check that opens stories: all but the server, the baselines tool and the config.
+  const dir = new URL('./ui-check/', import.meta.url)
+  const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts'].includes(f))
+  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
+  for (const f of checks) {
+    const src = readFileSync(new URL(f, dir), 'utf8')
+    assert.match(src, /(await|=>) watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)
     assert.match(src, /waitForStory\(page\)/, `${f}: wait for the story with waitForStory (serve.mjs)`)
     assert.doesNotMatch(src, /waitForTimeout|data-story-pending/, `${f}: no fixed sleep or own pending wait, waitForStory covers it`)
   }
