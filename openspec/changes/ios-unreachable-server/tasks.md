@@ -1,0 +1,10 @@
+## 1. iPhone shell
+
+- [x] 1.1 `AnswerWatch` (ticket, answer, newer load) and the 3 s deadline under the five-second cap; `kind(of:)` counts the POSIX connection errors as offline. Verified by `OfflineStartTests.testAServerThatNeverAnswersMeetsTheDeadline` and `testConnectionFailuresCountAsOffline` in `make ios` (CI's iOS job, in the merge queue)
+- [x] 1.2 `ShellController.load` takes a ticket, voided by the main frame's response, a redirect or an error other than a cancellation; at the deadline it stops the load and records it as offline (the cache once, then the offline screen); the page's process ending loads the server's page again through `load`. Verified by code review and the unit tests of 1.1
+
+- [ ] 1.3 On an iPhone (built with Xcode): open the app once on a server reached over Tailscale, switch the server off, then (a) relaunch: the cached Today shows within about 3 s with no black screen; (b) leave it in the background until iOS ends its page (or end it from Safari's Web Inspector) and open it: the same; (c) with the cache cleared (Change server, then back): the offline screen with Try again; (d) with the server back, the app syncs. Observable on the device
+
+## 2. Check
+
+- [x] 2.1 `make openspec-validate`, `make docs` and `make docs-check`

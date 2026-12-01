@@ -28,6 +28,8 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load of this launch has already fallen back to the web view's cache, so a
     /// second offline failure is a real failure, not another reason to retry (#1458).
     private var triedCache = false
+    /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
+    private var answers = AnswerWatch()
     private var bridge: Bridge?
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
@@ -175,9 +177,29 @@ final class ShellController: NSObject, ObservableObject {
     func load(path: String? = nil) {
         flow.started(origin)
         triedCache = false
+        // A load still under way is replaced: this one's first policy decision is not its redirect.
+        provisional = false
         var request = URLRequest(url: path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL } ?? origin)
         request.cachePolicy = .useProtocolCachePolicy
         webView.load(request)
+        watchForAnswer()
+    }
+
+    /// A server that does not answer at all (switched off behind a VPN such as Tailscale, a home
+    /// address away from home) makes iOS wait a minute or more for the connection, with an
+    /// empty web view once the launch screen's cap has passed. After `AnswerWatch.deadline`
+    /// without an answer the load counts as offline, as a refused connection does: the app
+    /// opens from the cache, or the offline screen shows (#2297).
+    private func watchForAnswer() {
+        let ticket = answers.start()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(AnswerWatch.deadline * 1_000_000_000))
+            guard let self, self.answers.isUnanswered(ticket) else { return }
+            self.answers.answered()
+            self.webView.stopLoading()
+            self.loaded = false
+            self.record(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
+        }
     }
 
     /// Opens the app from the web view's own cache, without the network. The portable build
@@ -248,7 +270,19 @@ final class ShellController: NSObject, ObservableObject {
         reveal()
     }
 
-    private static func kind(of error: NSError) -> Failure.Kind {
+    /// What kind of failure an error of a load is. Offline is every way the connection to the
+    /// server can fail, including the POSIX errors a VPN's tunnel can hand on as they are
+    /// (#2297). Pinned by OfflineStartTests.testConnectionFailuresCountAsOffline.
+    static func kind(of error: NSError) -> Failure.Kind {
+        if error.domain == NSPOSIXErrorDomain {
+            switch error.code {
+            case Int(ENETDOWN), Int(ENETUNREACH), Int(ECONNABORTED), Int(ECONNRESET), Int(ETIMEDOUT),
+                 Int(ECONNREFUSED), Int(EHOSTDOWN), Int(EHOSTUNREACH):
+                return .offline
+            default:
+                return .other
+            }
+        }
         switch error.code {
         case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
              NSURLErrorServerCertificateHasUnknownRoot, NSURLErrorServerCertificateNotYetValid,
@@ -367,6 +401,8 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
+        // A redirect of the page is the server's answer.
+        if provisional && action.targetFrame?.isMainFrame == true { answers.answered() }
         // A file the web app saves (an anchor with `download`): from the server or its own
         // object URLs it becomes a download; from anywhere else nothing is saved, and an
         // address of another site goes on as any link to it does.
@@ -413,6 +449,7 @@ extension ShellController: WKNavigationDelegate {
     /// other answer is shown as before.
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if response.isForMainFrame { answers.answered() }
         guard let url = response.response.url,
               Downloads.saves(response: url, server: origin, isAttachment: Downloads.isAttachment(response.response),
                               canShowMIMEType: response.canShowMIMEType)
@@ -454,11 +491,15 @@ extension ShellController: WKNavigationDelegate {
         handOverShareIfNeeded()
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { record(error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        answered(unlessCancelled: error)
+        record(error)
+    }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         provisional = false
         refresher.endRefreshing()
+        answered(unlessCancelled: error)
         // A step the policy cancelled ("frame load interrupted": a link handed to the browser, a
         // refused redirect with its own message) leaves the page that shows in place. Before
         // issue #1188 the provider's redirect ended here, as "The app could not be loaded".
@@ -468,7 +509,44 @@ extension ShellController: WKNavigationDelegate {
         record(error)
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    /// An error ends the wait for an answer, except a load cancelled by a newer one.
+    private func answered(unlessCancelled error: Error) {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
+        answers.answered()
+    }
+
+    /// iOS ended the page's process (it does so to an app left in the background). A page of
+    /// the server opens again the way a launch does, with the deadline and the cache behind
+    /// it, not with a reload that waits on a server that is gone (#2297); a sign-in page reloads.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if foreignHost != nil {
+            webView.reload()
+            return
+        }
+        loaded = false
+        load(path: webView.url.flatMap { Origin.same($0, origin) ? $0.absoluteString : nil })
+    }
+}
+
+/// The deadline on the first load of a launch (#2297), as on Android (AnswerWatch.kt): each
+/// load takes a ticket, any answer of the server voids it, and a newer load replaces it.
+struct AnswerWatch {
+    /// How long a server may stay silent before the app opens from the cache: under the
+    /// launch screen's cap, so the cached page or the offline screen follows the launch screen.
+    static let deadline: TimeInterval = 3
+    private var ticket = 0
+    private var waiting = false
+
+    mutating func start() -> Int {
+        ticket += 1
+        waiting = true
+        return ticket
+    }
+
+    mutating func answered() { waiting = false }
+
+    func isUnanswered(_ ticket: Int) -> Bool { waiting && ticket == self.ticket }
 }
 
 extension ShellController: WKUIDelegate {

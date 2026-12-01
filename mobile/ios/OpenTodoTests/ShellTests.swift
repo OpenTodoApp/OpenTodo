@@ -310,6 +310,38 @@ final class OfflineStartTests: XCTestCase {
             XCTAssertFalse(ShellController.shouldRetryFromCache(kind: other, triedCache: false, loaded: false))
         }
     }
+
+    /// #2297: a server switched off behind Tailscale fails in any of these ways, and each opens the cache.
+    func testConnectionFailuresCountAsOffline() {
+        let url = [NSURLErrorTimedOut, NSURLErrorCannotConnectToHost, NSURLErrorCannotFindHost,
+                   NSURLErrorDNSLookupFailed, NSURLErrorNetworkConnectionLost, NSURLErrorNotConnectedToInternet]
+        for code in url {
+            XCTAssertEqual(ShellController.kind(of: NSError(domain: NSURLErrorDomain, code: code)), .offline, "\(code)")
+        }
+        for code in [ECONNREFUSED, EHOSTUNREACH, EHOSTDOWN, ENETUNREACH, ENETDOWN, ETIMEDOUT, ECONNRESET, ECONNABORTED] {
+            XCTAssertEqual(ShellController.kind(of: NSError(domain: NSPOSIXErrorDomain, code: Int(code))), .offline, "\(code)")
+        }
+        // A certificate stays a certificate; anything else is not offline, a POSIX code with a URL code's number included.
+        XCTAssertEqual(ShellController.kind(of: NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateUntrusted)), .untrusted)
+        XCTAssertEqual(ShellController.kind(of: NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))), .other)
+        XCTAssertEqual(ShellController.kind(of: NSError(domain: NSURLErrorDomain, code: NSURLErrorBadURL)), .other)
+    }
+
+    /// #2297: the first load's deadline, mirrored from Android's AnswerWatch.
+    func testAServerThatNeverAnswersMeetsTheDeadline() {
+        // Under the launch screen's cap, so the cache or the offline screen follows the launch screen.
+        XCTAssertLessThan(AnswerWatch.deadline, ShellController.revealCap)
+        var watch = AnswerWatch()
+        let first = watch.start()
+        XCTAssertTrue(watch.isUnanswered(first))
+        watch.answered()
+        XCTAssertFalse(watch.isUnanswered(first), "an answer voids the ticket")
+        // A newer load replaces the ticket: the older deadline does nothing.
+        let second = watch.start()
+        let third = watch.start()
+        XCTAssertFalse(watch.isUnanswered(second))
+        XCTAssertTrue(watch.isUnanswered(third))
+    }
 }
 
 /// The bridge on a real page (ios-bridge-portable): the shell loads a page from a small
