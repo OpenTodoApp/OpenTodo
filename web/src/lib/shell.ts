@@ -416,13 +416,15 @@ export function allowUrgentAlarms(): boolean {
 /** What a background run saved, handed over with `backgroundDone` (android-quick-add-notification D4). */
 export interface ShellRunResult {
   added: string[]
+  /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
+  failed?: true
 }
 
 /** Tells a background run's shell the web app is done, with what it saved when anything; false outside such a run. */
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.failed) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

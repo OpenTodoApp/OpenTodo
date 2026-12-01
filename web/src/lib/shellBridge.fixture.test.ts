@@ -264,7 +264,12 @@ function actions() {
     // A time reminder's buttons in the shell's order (reminder-done-action): Done, Snooze 10 min, Dismiss.
     reminderActions: [
       { id: 'abc', action: 'done' }, { id: 'abc', action: 'snooze' }, { id: 'abc', action: 'dismiss' }, { id: 'r 1/ü', action: 'snooze' },
-    ].map(({ id, action }) => ({ id, action, path: `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}` })),
+      // #2183: the firing the notification showed, so a repeated Done does not complete a later occurrence.
+      { id: 'r-at', action: 'done', at: 1800000000000 },
+    ].map(({ id, action, at }: { id: string; action: string; at?: number }) => {
+      const path = `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}${at ? `&at=${at}` : ''}`
+      return { id, action, ...(at ? { at } : {}), path }
+    }),
     taskPaths: ['t1', 't/1'].map((taskId) => ({ taskId, path: `/?task=${encodeURIComponent(taskId)}` })),
     // location-reminders D2: a crossing's notification offers Done (complete the task) and Dismiss.
     locationActions: [
@@ -498,15 +503,17 @@ function quickAdd() {
   window.opentodoShell = { bridge: 1, platform: 'android', app: '1.8.0', capabilities: ['background'], backgroundDone: (json?: string) => void done.push(json) }
   backgroundDone({ added: ids.slice(0, 2) })
   backgroundDone({ added: [] })
+  // A run whose notification action was not stored (#2183).
+  backgroundDone({ added: [], failed: true })
   delete window.opentodoShell
   return {
-    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills.',
+    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills. failed is true when the run\'s notification action was not stored (it failed or did not finish), and the shell runs that action again.',
     capability: 'quick-add-notification' satisfies ShellCapability,
     method: 'quickAddNotification' as const,
     calls: calls.map((json) => ({ json, ...(JSON.parse(json) as object) })),
     answers: ['on', 'off', 'denied'],
     replies,
-    done: done.map((json) => ({ json: json ?? null, added: json ? (JSON.parse(json) as { added: string[] }).added : [] })),
+    done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
   }
 }
 
@@ -574,7 +581,7 @@ describe('Android bridge fixtures', () => {
 
   it('every address the shell opens is read back by the web app', () => {
     const a = actions()
-    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action })
+    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action, ...('at' in r ? { at: r.at } : {}) })
     expect(shellUrlAction(new URL(a.quickAdd.path, 'https://x').search)).toEqual({ kind: 'add', text: '' })
     for (const c of a.completePaths) {
       const on = Object.fromEntries(c.taskIds.filter((t) => t.includes('@')).map((t) => t.split('@')))
