@@ -1,5 +1,5 @@
-import { Button, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, type ActionGroup } from '../ui'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Button, DESKTOP_HEADER_QUERY, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, useMediaQuery, type ActionGroup } from '../ui'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
 import { useOnline } from '../lib/online'
@@ -20,6 +20,10 @@ import { saveShowCompleted } from '../lib/sections'
 import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
 import { composing } from '../lib/composeKey'
+import { useProjects } from '../lib/localData'
+import { ancestors } from '../lib/tree'
+import { navigate } from './router'
+import { TaskPath } from './task-detail/TaskPath'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -114,6 +118,19 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
     <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
   ) : <span className="user-text min-w-0 truncate" data-project-name>{project.name}</span>
 
+  // A sub-project's path, top-level project first (project-ancestors-path); below 768 px the phone draws its own bar.
+  // A narrow header has the phone's slots and keeps only the nearest step, as a back arrow (tablet-header-room).
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const projects = useProjects()
+  const above = useMemo(() => desktop ? ancestors(project.id, new Map(projects.map((p) => [p.id, p]))).reverse() : [], [desktop, project.id, projects])
+  const mark = <ProjectMark project={project} size="md" />
+  const heading = above.length === 0 ? title : (
+    <TaskPath heading label={t('Project path')} nearestOnly={!!phone} back={!!phone}
+      project={{ label: above[0].name, onClick: () => navigate({ view: 'project', id: above[0].id }) }}
+      parents={above.slice(1).map((p) => ({ id: p.id, title: p.name }))} current={<>{mark}{title}</>}
+      onOpen={(id) => navigate({ view: 'project', id })} />
+  )
+
   // The list page waits for the membership (audit M12), so this row has its final content at first paint.
   const meta = (
     <span className="flex flex-wrap items-center gap-x-2">
@@ -165,7 +182,7 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
 
   return (
     <>
-      <PageHeader title={title} subtitle={phone ? (subtitle ?? phoneMeta) : subtitle} leading={<ProjectMark project={project} size="md" />} meta={phone ? phoneMeta : meta} help="project"
+      <PageHeader title={heading} subtitle={phone ? (subtitle ?? phoneMeta) : subtitle} leading={above.length === 0 && mark} meta={phone ? phoneMeta : meta} help="project"
         barActions={!!phone}
         actions={phone ? phone.slots : <>
           {layout}

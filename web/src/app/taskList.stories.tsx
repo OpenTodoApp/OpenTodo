@@ -160,6 +160,18 @@ export const ProjectWithSubProjectsOpen: StoryObj = {
   render: () => <Column><TaskListView route={{ view: 'project', id: seeded.work }} userId={storyUser.id} userRole={storyUser.role} /></Column>,
 }
 
+/** A third-level project (project-ancestors-path, GitHub issue 2348): "Work › Hiring" before its name, each a step back up. */
+export const ProjectThirdLevel: StoryObj = {
+  ...withSeed(async () => {
+    await seedBase()
+    const hiring = await createProject({ name: 'Hiring', color: HEX.orange, parent_id: seeded.work })
+    seeded.interviews = await createProject({ name: 'Interviews', color: HEX.violet, parent_id: hiring })
+    await createTask({ title: 'Book the interview room', project_id: seeded.interviews, due: { date: TOMORROW } })
+    await createTask({ title: 'Send the questions to the panel', project_id: seeded.interviews })
+  }),
+  render: () => <Column><TaskListView route={{ view: 'project', id: seeded.interviews }} userId={storyUser.id} userRole={storyUser.role} /></Column>,
+}
+
 /** Nothing due today: one sentence, Add a task and the Open Upcoming link. */
 export const Empty: StoryObj = {
   ...withSeed(async () => {}),
