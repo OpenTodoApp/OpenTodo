@@ -61,7 +61,7 @@ export type ActionItem =
   | (ItemBase & { kind: 'confirm'; confirm: ConfirmSpec })
   // A step swaps the items for its own content in the same overlay (the icon picker,
   // a colour palette); `done` closes the menu, `back` returns to the items.
-  | (ItemBase & { kind: 'step'; step: StepSpec })
+  | (ItemBase & { kind: 'step'; step: StepSpec; /** Checked while what the step sets is on (the Filter menu's Custom…). */ checked?: boolean })
   // A submenu swaps the items for its own in the same menu (still a menu: arrow keys,
   // type-ahead, an item closes it); its first item and Escape go back.
   | (ItemBase & { kind: 'submenu'; items: ActionItem[] })
@@ -142,7 +142,7 @@ function Items({ groups, onPicker, onStep, onConfirm, onSubmenu }: {
                 case 'confirm':
                   return <NoClose key={item.id}><MenuItem {...common} label={withEllipsis(item.label)} onSelect={() => { close?.(); onConfirm(item.confirm) }} /></NoClose>
                 case 'step':
-                  return <NoClose key={item.id}><MenuItem {...common} label={withEllipsis(item.label)} onSelect={() => onStep(item.step)} /></NoClose>
+                  return <NoClose key={item.id}><MenuItem {...common} checked={item.checked} label={withEllipsis(item.label)} onSelect={() => onStep(item.step)} /></NoClose>
                 case 'submenu':
                   return <NoClose key={item.id}><MenuItem {...common} label={withEllipsis(item.label)} onSelect={() => onSubmenu(item.id)} /></NoClose>
               }

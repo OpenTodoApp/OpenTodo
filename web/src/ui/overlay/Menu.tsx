@@ -55,7 +55,7 @@ export function Menu({ label, title, trigger, triggerClassName = '', triggerProp
   const tail = useContext(MenuTailContext)
   const [holdsTail, setHoldsTail] = useState(kind === 'menu')
   if (kind === 'menu' && !holdsTail) setHoldsTail(true)
-  useLayoutEffect(() => (tail && holdsTail ? tail.claim() : undefined), [tail, holdsTail])
+  useLayoutEffect(() => (tail && holdsTail && !headless ? tail.claim() : undefined), [tail, holdsTail, headless])
   const content = typeof children === 'function' ? children(close) : children
   const button = (
     <button ref={ref} type="button" {...triggerProps} className={triggerClassName} aria-label={namedByContent ? undefined : label} aria-haspopup={kind} aria-expanded={open}
@@ -66,9 +66,10 @@ export function Menu({ label, title, trigger, triggerClassName = '', triggerProp
   return (
     <>
       {headless ? null : tipText ? <Tooltip label={tipText} side={tipSide} shortcut={tipShortcut}>{button}</Tooltip> : button}
-      <Popover open={open} onClose={close} anchor={anchor?.current ? anchor : ref} label={title ?? label} align={align} width={width} className={className} role={kind} anchored={anchored}>
+      {/* Headless, it opens only at an anchor: there is no trigger to place it at or give focus back to. */}
+      <Popover open={open && (!headless || !!anchor?.current)} onClose={close} anchor={anchor?.current ? anchor : ref} label={title ?? label} align={align} width={width} className={className} role={kind} anchored={anchored}>
         {kind === 'menu'
-          ? <MenuCloseContext.Provider value={close}><div role="none" onKeyDown={roving}><MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>{tail && <><MenuSeparator />{tail.render(ref.current)}</>}</div></MenuCloseContext.Provider>
+          ? <MenuCloseContext.Provider value={close}><div role="none" onKeyDown={roving}><MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>{tail && !headless && <><MenuSeparator />{tail.render(ref.current)}</>}</div></MenuCloseContext.Provider>
           : <MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>}
       </Popover>
     </>

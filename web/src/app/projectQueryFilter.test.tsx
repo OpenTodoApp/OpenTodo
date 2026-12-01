@@ -81,7 +81,7 @@ describe('a project\'s query filter', () => {
 
     // An invalid edit keeps the last valid filter and shows the parser's error.
     await typeInto(document.querySelector<HTMLInputElement>('[data-query-filter-input]')!, 'search: tile &')
-    await waitFor(() => !!document.querySelector('[data-query-filter-form] .text-danger'), 'the error')
+    await waitFor(() => !!document.querySelector('[data-query-filter-error]')?.textContent, 'the error')
     expect(await getMeta(`project.filter.${project}`, '')).toBe('search: tile')
     expect(card(r.container, ids.paint)).toBeNull()
 

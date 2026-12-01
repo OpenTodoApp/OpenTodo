@@ -51,12 +51,19 @@ describe('withEllipsis', () => {
 })
 
 describe('ActionMenu', () => {
-  it('startPicker opens a step item too, and headless draws no trigger (quick-filters D1, D7)', async () => {
+  it('startPicker opens a step item too, and headless draws no trigger and opens only at an anchor (quick-filters D1, D7)', async () => {
     const step: ActionGroup[] = [{ items: [{ kind: 'step', id: 'custom', label: 'Custom', step: { title: 'Custom', render: () => <input data-step-field /> } }] }]
-    const r = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless onOpenChange={() => {}} />)
+    const nowhere = { current: null }
+    const lost = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless anchor={nowhere} onOpenChange={() => {}} />)
+    expect(document.querySelector('[data-overlay]')).toBeNull()
+    await lost.unmount()
+    const at = document.createElement('button')
+    document.body.append(at)
+    const r = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless anchor={{ current: at }} onOpenChange={() => {}} />)
     await waitFor(() => !!document.querySelector('[data-step-field]'), 'the step')
     expect(r.container.querySelector('button[aria-label="Filter"]')).toBeNull()
     await r.unmount()
+    at.remove()
   })
 
   it('shows one "…" on a picker whose label already ends in one (#2028)', async () => {

@@ -22,6 +22,8 @@ Rejected: descriptions as tooltips (a menu item's tooltip is not reachable by to
 
 `QueryFilterForm` holds the query field, its error and the label checkboxes, lifted out of `QueryFilterDialog`; the dialog (Calendar) wraps it, the **Custom…** step renders it compact. The helper sentence and the "Tasks with any of the ticked labels" line are cut in the step; the field's placeholder shows an example. It loads lazily, as the dialog did, so the first load does not grow.
 
+Typing stays immediate, applying waits: a valid query is applied 150 ms after the last key, inside `startTransition`, so a long list (a 1,200-task Inbox took 1.85 s per keystroke in review) re-filters once per pause and never holds up the field; a label tick, Enter and leaving the step apply at once. The parser's error shows after 500 ms without typing, on Enter or on blur, so `p` and `search:` on the way to a valid query never flash red, and the compact step keeps the error line's height so the panel does not jump. Rejected: applying on every valid key (the review's long tasks); applying only on Enter (the list no longer follows the edit).
+
 ### D4. Inbox and Today get the query filter
 
 **Custom…** is the same in every list that has quick filters: Inbox and Today get their own device meta keys (`inbox.filter`, `today.filter`), evaluated with the duration filter, also on Today's context rows. Rejected: **Custom…** opening the New view page from Inbox and Today (leaves the list; two meanings for one item).
@@ -34,11 +36,15 @@ Rejected: device-only storage (the owner's other preferences of the same kind, t
 
 ### D6. Editing
 
-**Edit quick filters…** lists every quick filter in the stored order: a checkbox named by the filter, and a `MoveHandle` (Alt+↑ and Alt+↓ on it, or its Move up and Move down menu). Each change writes the whole string at once; no Save. Hiding every quick filter leaves **Custom…** and **Edit quick filters…**, so the edit is always reachable.
+**Edit quick filters…** lists every quick filter in the stored order: a checkbox named by the filter, then Move up and Move down icon buttons (disabled at the ends); Alt+↑ and Alt+↓ anywhere on the row do the same. Each change writes the whole string at once; no Save. The editor keeps its own order and ignores the values it wrote as they read back one by one, so quick moves never take back each other; a value it did not write (another device's) replaces its rows.
+
+Rejected: `MoveHandle` (a grip that suggests dragging, and its Move up/Move down menu is a popover in a popover, a sheet over a sheet on a phone). Hiding every quick filter leaves **Custom…** and **Edit quick filters…**, so the edit is always reachable.
 
 ### D7. Phone
 
-The overflow keeps the quick filters the person shows as its "Filter by duration" group, in their order (two taps, as today), and **Filter…** opens the same Filter menu as a sheet (**Custom…**, **Edit quick filters…**). The menu has no button in the bar: `ActionMenu` and `Menu` learn `headless`, opened by the overflow item and placed at (and giving focus back to) the overflow's button. The chips in the bar are unchanged. The phone overflow offers **Filter…** in Upcoming and projects, as before; the Inbox's and Today's phone menus are unchanged for now (the phone screen's owner decides), so there their query filter and Edit quick filters… are reached from wider screens.
+The overflow keeps the quick filters the person shows as its "Filter by duration" group, in their order (two taps, as today), and **Filter…** opens the same Filter menu as a sheet (**Custom…**, **Edit quick filters…**). The menu has no button in the bar: `ActionMenu` and `Menu` learn `headless`, opened by the overflow item and placed at (and giving focus back to) the overflow's button. The chips in the bar are unchanged. The phone overflow offers **Filter…** in Upcoming and projects, as before; the Inbox's and Today's phone menus are unchanged.
+
+This PR leaves two phone questions to the phone screen's owner: the overflow shows the quick filters as its own group and again inside the Filter sheet, and the Inbox and Today have no **Filter…** on a phone, so their query filter and **Edit quick filters…** are not reachable there yet.
 
 Rejected: one **Filter…** item replacing the group (a third tap for the most common choice); **Custom…** in the group opening the sheet at its step (Edit quick filters… only behind a Back).
 
@@ -48,7 +54,7 @@ Rejected: one **Filter…** item replacing the group (a third tap for the most c
 
 ## Interface budget
 
-No new row of chrome: the button and the chips stay where they were. No task property, sidebar destination, scroll region or shortcut is added. The popover is about 40 % of the menu's former height.
+No new row of chrome: the button and the chips stay where they were. No task property, sidebar destination, scroll region or shortcut is added. The popover is about 40 % of the menu's former height, at the menu width of `sm:w-56`: the query field and the editor's rows (a name and two 28 px buttons) fit in it.
 
 ## Size
 

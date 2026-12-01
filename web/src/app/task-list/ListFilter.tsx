@@ -9,8 +9,8 @@ import { DURATION_FILTERS, type DurationFilter } from '../../lib/filters'
 import { lazy } from '../../lib/lazy'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
-import { moveQuickFilter, quickFilterLayout, saveQuickFilters, type QuickFilterEntry } from '../../lib/quickFilters'
-import { ActionMenu, Icon, MoveHandle, type ActionGroup } from '../../ui'
+import { moveQuickFilter, quickFilterLayout, saveQuickFilters, writeQuickFilters, type QuickFilterEntry } from '../../lib/quickFilters'
+import { ActionMenu, Icon, IconButton, type ActionGroup } from '../../ui'
 import { act } from '../actionError'
 import { FilterQueryChip, type QueryFilter } from '../calendar/queryFilter'
 
@@ -50,7 +50,8 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
     // Placed at, and gives focus back to, what has focus then: the overflow's button.
     const show = (e: Event) => {
       const at = document.activeElement
-      anchor.current = at instanceof HTMLElement && at !== document.body ? at : null
+      // Without one (focus lost on the way), the phone bar's menu button.
+      anchor.current = at instanceof HTMLElement && at !== document.body ? at : document.querySelector<HTMLElement>('[data-phone-header] button[aria-haspopup="menu"]')
       setStart((e as CustomEvent<Start | null>).detail)
       setOpen(true)
     }
@@ -66,7 +67,7 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
   const groups: ActionGroup[] = [
     { items: shown.map((f) => ({ kind: 'check' as const, id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, onSelect: () => onDuration(duration === f.kind ? null : f.kind) })) },
     { items: [
-      ...(query ? [{ kind: 'step' as const, id: 'custom', label: t('Custom'), icon: 'filter' as const, step: { title: t('Custom'), render: (done: () => void) => (
+      ...(query ? [{ kind: 'step' as const, id: 'custom', label: t('Custom'), icon: 'filter' as const, checked: !!query.query, step: { title: t('Custom'), render: (done: () => void) => (
         <Suspense fallback={null}><QueryFilterForm compact query={query.query} ctx={query.ctx} onApply={query.setQuery} onDone={done} /></Suspense>
       ) } }] : []),
       { kind: 'step' as const, id: 'edit', label: t('Edit quick filters'), icon: 'pencil' as const, step: { title: t('Edit quick filters'), render: () => <QuickFiltersEditor /> } },
@@ -78,7 +79,7 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
     <span className="flex items-center gap-1" data-duration-filter={phone ? undefined : ''}>
       {query?.query && <FilterQueryChip query={query.query} onOpen={() => openAt('custom')} onClear={() => query.setQuery('')} />}
       {current && (phone ? <PhoneDurationChip label={current.label} onClear={() => onDuration(null)} /> : <DurationChip label={current.label} onClear={() => onDuration(null)} />)}
-      <ActionMenu label={t('Filter')} groups={groups} open={open} startPicker={start} anchor={phone ? anchor : undefined} headless={phone}
+      <ActionMenu label={t('Filter')} groups={groups} width="sm:w-56" open={open} startPicker={start} anchor={phone ? anchor : undefined} headless={phone}
         onOpenChange={(v) => { setOpen(v); if (!v) setStart(null) }}
         trigger={<Icon name="filter" />}
         triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1 ${active ? 'text-accent' : ''}`}
@@ -87,40 +88,55 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
   )
 }
 
-/** Edit quick filters… (quick-filters D6): a checkbox and a move handle per quick filter, each change saved at once. */
+/** Edit quick filters… (quick-filters D6): a checkbox and Move up and Move down per quick filter, each change saved at once. */
 function QuickFiltersEditor() {
   const row = useUserPrefsRow()
-  const raw = row?.quick_filters
-  // Edits build on the last one at once, before the stored row reads back; a change from another device replaces them.
+  const raw = row?.quick_filters ?? ''
+  // Edits build on the last one at once, before the stored row reads back. The values this editor
+  // wrote come back as `raw` one by one, late: only a value it did not write (another device's) replaces them.
   const [entries, setEntries] = useState(() => quickFilterLayout(raw))
-  useEffect(() => { setEntries(quickFilterLayout(raw)) }, [raw])
+  const current = useRef(entries)
+  const written = useRef(new Set<string>())
+  useEffect(() => {
+    if (written.current.has(raw)) return
+    current.current = quickFilterLayout(raw)
+    setEntries(current.current)
+  }, [raw])
   const list = useRef<HTMLUListElement>(null)
   const save = (next: QuickFilterEntry[]) => {
+    current.current = next
     setEntries(next)
+    written.current.add(writeQuickFilters(next, raw))
     act(saveQuickFilters(row, next))
   }
-  const move = (index: number, delta: -1 | 1) => {
-    const kind = entries[index].kind
-    save(moveQuickFilter(entries, index, delta))
-    // The handle keeps focus as its row moves.
-    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-quick-filter-move="${kind}"]`)?.focus())
+  const move = (kind: DurationFilter, delta: -1 | 1) => {
+    const index = current.current.findIndex((e) => e.kind === kind)
+    save(moveQuickFilter(current.current, index, delta))
+    // Focus stays on the moved row: on the same button, or on its checkbox once that button is disabled at an end.
+    requestAnimationFrame(() => {
+      const button = list.current?.querySelector<HTMLButtonElement>(`[data-quick-filter-move="${kind}"][data-delta="${delta}"]`)
+      ;(button && !button.disabled ? button : list.current?.querySelector<HTMLElement>(`[data-quick-filter-shown="${kind}"]`))?.focus()
+    })
   }
-  const keys = (index: number) => (e: KeyboardEvent<HTMLButtonElement>) => {
+  // Alt+↑ and Alt+↓ anywhere on a row move it.
+  const keys = (kind: DurationFilter) => (e: KeyboardEvent<HTMLLIElement>) => {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
-    move(index, e.key === 'ArrowUp' ? -1 : 1)
+    move(kind, e.key === 'ArrowUp' ? -1 : 1)
   }
   return (
     <ul ref={list} className="px-1 pb-1" data-quick-filters-edit>
       {entries.map((e, i) => (
-        <li key={e.kind} className="flex items-center gap-1">
+        <li key={e.kind} className="flex items-center gap-0.5" onKeyDown={keys(e.kind)}>
           <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-1.5 text-body hover:bg-hover sm:min-h-8">
             <input type="checkbox" className="h-4 w-4 shrink-0 accent-(--ot-accent)" autoFocus={i === 0} checked={e.shown} data-quick-filter-shown={e.kind}
-              onChange={(ev) => save(entries.map((x) => (x.kind === e.kind ? { ...x, shown: ev.target.checked } : x)))} />
+              onChange={(ev) => save(current.current.map((x) => (x.kind === e.kind ? { ...x, shown: ev.target.checked } : x)))} />
             <span className="min-w-0 truncate">{labelOf(e.kind)}</span>
           </label>
-          <MoveHandle label={t('Move {name} (Alt+Up or Alt+Down)', { name: labelOf(e.kind) })} first={i === 0} last={i === entries.length - 1}
-            onMove={(delta) => move(i, delta)} onKeyDown={keys(i)} data-quick-filter-move={e.kind} />
+          <IconButton icon="arrow-up" size="sm" label={t('Move {name} up', { name: labelOf(e.kind) })} disabled={i === 0} aria-keyshortcuts="Alt+ArrowUp"
+            onClick={() => move(e.kind, -1)} data-quick-filter-move={e.kind} data-delta="-1" />
+          <IconButton icon="arrow-down" size="sm" label={t('Move {name} down', { name: labelOf(e.kind) })} disabled={i === entries.length - 1} aria-keyshortcuts="Alt+ArrowDown"
+            onClick={() => move(e.kind, 1)} data-quick-filter-move={e.kind} data-delta="1" />
         </li>
       ))}
     </ul>

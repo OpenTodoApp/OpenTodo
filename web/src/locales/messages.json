@@ -10636,14 +10636,15 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
-    "web/src/app/task-detail/subtaskOrder.ts",
-    "web/src/app/task-list/ListFilter.tsx"
+    "web/src/app/task-detail/subtaskOrder.ts"
   ],
   "Move {name} down": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Move {name} up": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Move {notes} to the Trash?": [
     "web/src/app/notes/NoteBulkActions.tsx"
