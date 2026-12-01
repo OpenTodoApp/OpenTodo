@@ -8,9 +8,9 @@ The swipe listens to pointer events. Every element allows the browser to pan (`t
 
 ## What Changes
 
-- The edge swipe listens to touch events instead and holds the touch (prevents its moves) from the first sideways move from the edge, so the browser neither pans, scrolls nor cancels it while the page follows the finger. A move that goes down more than sideways is left to the scroll, untouched.
+- The edge swipe listens to touch events instead and holds the touch (prevents its moves) from the first clearly sideways move from the edge, so the browser neither pans, scrolls nor cancels it while the page follows the finger. A drift of a point or two, a move that goes up or down more than sideways, and a move a lifted drag holds are left alone. It keeps following when a render replaces the element the touch started on.
 - Once taken, a diagonal follows sideways only, with the page still under it, and goes back by the same rule (a third of the width or a flick).
-- A second finger or a `touchcancel` springs the page back and does nothing.
+- A second finger (even a tap) or a `touchcancel` springs the page back and does nothing.
 
 Out of scope: the iOS web view's own history gesture (stays off), the row swipes and the drag, which keep pointer events, and the thresholds of the swipe (unchanged). No Swift change. Advances the ROADMAP's "Shells that feel native".
 

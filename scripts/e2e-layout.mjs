@@ -571,6 +571,8 @@ async function swipeBack(p, base, width) {
     if (!(width >= 600 ? /^\/(inbox)?$/ : /\/inbox$/).test(new URL(p.url()).pathname)) problems.push(`a drag past a third did not go back to the Inbox (${p.url()})`)
   } catch (e) {
     problems.push(`could not be checked: ${e.message.split('\n')[0]}`)
+  } finally {
+    await cdp.detach().catch(() => {})
   }
   return problems
 }

@@ -6,18 +6,22 @@ import { edgeCommits, edgeSwipeAction, watchEdgeSwipe, watchesEdge } from './edg
 import { beginSwipe, SWIPE } from './rowSwipe'
 
 // Touch events as WebKit sends them: `touches` holds the fingers still down,
-// `changedTouches` the one that started, moved or lifted; cancelable, so the swipe can hold them.
-type Pt = { x: number; y: number }
+// `changedTouches` the one that started, moved or lifted; cancelable, so the swipe can
+// hold them. Each event is 100 ms after the one before (its timeStamp), so no step is a flick.
+type Pt = { x: number; y: number; id?: number }
+let clock = 0
 const touchEvent = (type: string, down: Pt[], changed: Pt[] = down) => {
   const e = new Event(type, { bubbles: true, cancelable: true }) as Event & { touches: unknown[]; changedTouches: unknown[] }
-  const t = (p: Pt) => ({ identifier: 1, clientX: p.x, clientY: p.y })
+  const t = (p: Pt) => ({ identifier: p.id ?? 1, clientX: p.x, clientY: p.y })
   e.touches = down.map(t)
   e.changedTouches = changed.map(t)
+  Object.defineProperty(e, 'timeStamp', { value: (clock += 100) })
   return e
 }
-const fire = (type: string, x: number, y = 300) => {
+/** One finger's event, dispatched on `at` (the window by default), as the browser sends it to the node the touch started on. */
+const fire = (type: string, x: number, y = 300, at: EventTarget = window) => {
   const e = type === 'touchend' || type === 'touchcancel' ? touchEvent(type, [], [{ x, y }]) : touchEvent(type, [{ x, y }])
-  window.dispatchEvent(e)
+  at.dispatchEvent(e)
   return e
 }
 
@@ -111,8 +115,6 @@ describe('a follower', () => {
     const open = vi.fn()
     const follower = { move: (dx: number) => void moves.push(dx), settle: (c: boolean, dx: number) => void settled.push([c, dx]) }
     // A slow drag: 100 ms between the events, so no step is a flick.
-    let t = 0
-    vi.spyOn(performance, 'now').mockImplementation(() => (t += 100))
     stop = watchEdgeSwipe(open, () => true, { width: () => 390, follow: () => follower })
     swipe([[5, 300], [30, 302], [80, 303], [100, 304]])
     expect(moves).toEqual([25, 75, 95])
@@ -121,7 +123,6 @@ describe('a follower', () => {
     swipe([[5, 300], [30, 302], [90, 303], [140, 304]])
     expect(settled.at(-1)).toEqual([true, 135])
     expect(open).toHaveBeenCalledTimes(1)
-  vi.restoreAllMocks()
   })
 
   it('a cancelled touch springs back', () => {
@@ -158,6 +159,18 @@ describe('a back-arrow page on an iPhone (issue 2280)', () => {
   }
   afterEach(() => { document.body.innerHTML = '' })
 
+  it('holds the page with its own touchmove listener, there before any touch starts (iOS reads them at touchstart)', () => {
+    stop?.()
+    const add = vi.spyOn(window, 'addEventListener')
+    stop = watchEdgeSwipe(() => {}, () => true)
+    expect(add.mock.calls.some(([type, , o]) => String(type) === 'touchmove' && typeof o === 'object' && o.passive === false)).toBe(true)
+    const remove = vi.spyOn(window, 'removeEventListener')
+    stop()
+    stop = null
+    expect(remove.mock.calls.some(([type]) => String(type) === 'touchmove')).toBe(true)
+    vi.restoreAllMocks()
+  })
+
   it('holds every sideways move from the first, so WebKit never pans or cancels the touch, and goes back', () => {
     const p = taskPage()
     // WebKit's first moves are a few points apart, with the drift of a thumb.
@@ -184,6 +197,54 @@ describe('a back-arrow page on an iPhone (issue 2280)', () => {
     expect(p.back).not.toHaveBeenCalled()
   })
 
+  it('a first drift of a point or two to the right is not held: the scroll that follows is the browser\'s', () => {
+    const p = taskPage()
+    // iOS sends every point: (+2, +1) first, then the thumb goes down.
+    const moves = swipe([[4, 300], [6, 301], [7, 304], [7, 312], [8, 360], [9, 460]])
+    expect(moves.map((m) => m.defaultPrevented)).toEqual([false, false, false, false, false])
+    expect(p.moved).toEqual([])
+    expect(p.back).not.toHaveBeenCalled()
+  })
+
+  it('keeps following when a render replaces the node the touch started on', () => {
+    const p = taskPage()
+    const notes = p.content.querySelector('p')!
+    fire('touchstart', 4, 420, notes)
+    fire('touchmove', 30, 421, notes)
+    fire('touchmove', 90, 422, notes)
+    expect(p.content.style.transform).toBe('translateX(86px)')
+    // The page re-renders: the node leaves the document, and its events no longer reach the window.
+    notes.replaceWith(notes.cloneNode(true))
+    const late = fire('touchmove', 160, 423, notes)
+    expect(late.defaultPrevented).toBe(true)
+    fire('touchend', 160, 423, notes)
+    expect(p.settled).toEqual([[true, 156]])
+    expect(p.content.style.transform).toBe('')
+    expect(p.back).toHaveBeenCalledTimes(1)
+  })
+
+  it('handles an event once while the node is in the page', () => {
+    const p = taskPage()
+    const notes = p.content.querySelector('p')!
+    fire('touchstart', 4, 420, notes)
+    for (const x of [30, 60, 90]) fire('touchmove', x, 421, notes)
+    fire('touchend', 90, 421, notes)
+    expect(p.moved).toEqual([26, 56, 86])
+    expect(p.settled).toEqual([[false, 86]])
+  })
+
+  it('a second finger that only taps ends the swipe', () => {
+    const p = taskPage()
+    fire('touchstart', 4, 420)
+    fire('touchmove', 40, 421)
+    window.dispatchEvent(touchEvent('touchstart', [{ x: 40, y: 421 }, { x: 200, y: 500, id: 2 }], [{ x: 200, y: 500, id: 2 }]))
+    window.dispatchEvent(touchEvent('touchend', [{ x: 40, y: 421 }], [{ x: 200, y: 500, id: 2 }]))
+    fire('touchmove', 200, 421)
+    fire('touchend', 200, 421)
+    expect(p.settled).toEqual([[false, 36]])
+    expect(p.back).not.toHaveBeenCalled()
+  })
+
   it('a touchcancel (the system took the touch) springs the page back and does not go back', () => {
     const p = taskPage()
     fire('touchstart', 4, 420)
@@ -201,7 +262,7 @@ describe('a back-arrow page on an iPhone (issue 2280)', () => {
     const p = taskPage()
     fire('touchstart', 4, 420)
     fire('touchmove', 30, 421)
-    window.dispatchEvent(touchEvent('touchmove', [{ x: 80, y: 421 }, { x: 200, y: 500 }]))
+    window.dispatchEvent(touchEvent('touchmove', [{ x: 80, y: 421 }, { x: 200, y: 500, id: 2 }], [{ x: 80, y: 421 }]))
     fire('touchend', 200, 421)
     expect(p.settled).toEqual([[false, 26]])
     const held = new Event('touchmove', { cancelable: true }) as Event & { touches: unknown[] }

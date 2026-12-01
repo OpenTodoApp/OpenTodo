@@ -1424,7 +1424,7 @@ When a person opens a deeper page, the new page SHALL slide in from the end edge
 - **THEN** the list is back before the keys arrive, and they move to and complete a task in it
 
 ### Requirement: The back swipe follows the finger
-On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. From its first move that goes more sideways than down, the swipe SHALL hold the touch, so the browser neither scrolls nor pans the page under it nor cancels the touch, whatever is under the finger; a move that goes down more than sideways before the swipe takes the touch SHALL be left to the scroll. Once taken, a diagonal SHALL move the page sideways only, with the page's scroll position unchanged. A second finger, or a touch the system cancels, SHALL return the page to its place and do nothing. It changes no data, so offline behaviour and convergence are unaffected.
+On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. From its first clearly sideways move to the right, the swipe SHALL hold the touch, so the browser neither scrolls nor pans the page under it nor cancels the touch, whatever is under the finger; a drift of a point or two and a move that goes up or down more than sideways before the swipe takes the touch SHALL be left to the scroll, and a move a lifted drag already holds SHALL be left to the drag. The swipe SHALL keep following when the page re-renders the element the touch started on. Once taken, a diagonal SHALL move the page sideways only, with the page's scroll position unchanged. A second finger, even one that only taps, or a touch the system cancels SHALL return the page to its place and do nothing. It changes no data, so offline behaviour and convergence are unaffected.
 
 #### Scenario: A short slow swipe
 - **WHEN** a person drags a task page a fifth of the way across and lets go slowly
@@ -1443,7 +1443,7 @@ On a touch device, a swipe from the start edge on a page with Back SHALL move th
 - **THEN** the page moves sideways only, does not scroll, and goes back
 
 #### Scenario: A steep move from the edge
-- **WHEN** a person's finger lands in the edge strip of a task page and moves down more than sideways
+- **WHEN** a person's finger lands in the edge strip of a task page, drifts a point to the right, then moves up or down
 - **THEN** the page scrolls and stays, and nothing follows the finger
 
 #### Scenario: The system takes the touch

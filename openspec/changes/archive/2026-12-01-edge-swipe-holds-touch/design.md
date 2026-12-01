@@ -12,15 +12,17 @@
 
 ## Decisions
 
-### D1. Touch events, held from the first sideways move
+### D1. Touch events, held from the first clearly sideways move
 
-The swipe listens for `touchstart` on the window (passive) and, only while a touch that started in the strip is down, for `touchmove` (not passive), `touchend` and `touchcancel`, as pull to sync does. While undecided, a move that goes right more than down is prevented, so the browser never starts a pan before the lock (12 px across, under 8 px down) can take the touch; once taken, every move is prevented. A move that goes down more than sideways is not prevented, and one that reaches the vertical lock first hands the touch to the scroll.
+The swipe listens for `touchstart` on the window (passive), and for `touchmove` (not passive), `touchend` and `touchcancel` on the window for as long as it watches: iOS WebKit decides whether a touch may scroll from the listeners present when the touch starts, so a listener added by the swipe's own `touchstart` could not hold the page (the pattern of `lib/dnd.ts` `holdPage`). Between swipes the listeners do nothing. While undecided, a move at least 4 px to the right and at least twice as far sideways as up or down is prevented, so the browser never starts a pan before the lock (12 px across, under 8 px up or down) can take the touch; once taken, every move is prevented. A drift of a point or two, and any move that goes up or down more than that, is not prevented, so iOS (which sends every point) still lets that touch scroll; one that reaches the vertical lock first hands the touch to the scroll.
+
+Touch events go to the node the touch started on, even after a render takes it out of the document, and then they no longer bubble to the window. While a swipe is under way it also listens on that node, and acts there only while the node is out of the document, so an event in the page is handled once, on the window, after any gesture that holds it first.
 
 Rejected: `touch-action: pan-y` on the page under 768 px. The page would lose sideways panning that some content needs (a wide table in a note, code blocks), and an element's own `touch-action` still wins over it. Rejected: an invisible strip at the edge with `touch-action: none`. It would take taps meant for controls at the edge.
 
 ### D2. What ends a swipe
 
-A `touchcancel` (the system took the touch, a call came in) and a second finger spring the page back and do nothing. A move another gesture already prevented (a lifted drag) is never taken. A mouse sends no touch events, so it never starts the swipe, as before.
+A `touchcancel` (the system took the touch, a call came in) and a second finger, even one that only taps, spring the page back and do nothing. Velocity is read from the events' own time stamps. A move another gesture already prevented (a lifted drag) is never taken. A mouse sends no touch events, so it never starts the swipe, as before.
 
 ## Interface budget
 
@@ -32,5 +34,6 @@ None. No server change, no dependency, no effect on image size or memory.
 
 ## Risks
 
-- A vertical scroll that starts in the 20 px strip and first moves a little to the right is held for those first moves; it scrolls once the move is clearly vertical. The strip already belongs to the edge swipe.
+- A touch that starts in the 20 px strip and first moves clearly to the right (4 px or more, at least twice as far as up or down) is held, and a vertical scroll can no longer start from it; a drift of a point or two is not held. The strip already belongs to the edge swipe.
+- Sideways scrolling (a wide table in a note, a code block) can no longer start from the 20 px strip: a rightward move there is the edge swipe's. It still starts anywhere else.
 - Not compiled or run on a device here; the Swift shell is unchanged.
