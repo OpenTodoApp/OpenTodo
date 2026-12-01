@@ -7,8 +7,7 @@
 // so it stops counting the row as soon as it no longer sticks.
 // No scroll padding on the scroller: the browser would read the stuck field itself
 // as covered and scroll the list back up each time the field takes focus.
-import { type RefObject, useEffect } from 'react'
-import { pinnedBottom, revealRow, scrollParent } from './revealRow'
+import type { RefObject } from 'react'
 import { type BelowHeader, useBelowStickyHeader } from '../bulk/useBelowStickyHeader'
 
 /**
@@ -21,43 +20,5 @@ export const STICKY_QUICK_ADD = 'pins:sticky pins:z-9 pins:bg-surface pins:befor
 
 /** Where the sticky quick add sticks: just below the sticky page header, where it rests. */
 export function useStickyQuickAdd(el: RefObject<HTMLElement | null>, active: boolean): BelowHeader {
-  const offset = useBelowStickyHeader(el, active)
-  useEffect(() => {
-    const row = el.current
-    const scroller = row?.closest<HTMLElement>('[data-main-scroller]')
-    if (!active || !row || !scroller) return
-    // A wrapping draft grows the sticky row. Scroll anchoring would keep a task
-    // below it in place and could pull the focused title back under the header.
-    const start = () => { scroller.dataset.quickAddFocused = '' }
-    const stop = () => { delete scroller.dataset.quickAddFocused }
-    const blur = (ev: FocusEvent) => { if (!row.contains(ev.relatedTarget as Node | null)) stop() }
-    row.addEventListener('focusin', start)
-    row.addEventListener('focusout', blur)
-    if (row.contains(document.activeElement)) start()
-    return () => {
-      row.removeEventListener('focusin', start)
-      row.removeEventListener('focusout', blur)
-      stop()
-    }
-  }, [el, active])
-  return offset
-}
-
-/** Reveal the title before focusing it, without asking the browser to scroll again. */
-export function focusQuickAdd(input: HTMLTextAreaElement): void {
-  const scroller = scrollParent(input)
-  const header = input.closest('[data-page-body]')?.querySelector<HTMLElement>('[data-page-header]')
-  const box = input.getBoundingClientRect()
-  const headerBox = header?.getBoundingClientRect()
-  const pinned = header && getComputedStyle(header)
-  if (scroller && headerBox && pinned?.position === 'sticky' && box.top < headerBox.bottom) {
-    // At the end of a list, both sticky elements can travel together until the
-    // header reaches its resting position. Clear that position, not just its current edge.
-    const top = Number.parseFloat(pinned.top) || 0
-    const restingBottom = scroller.getBoundingClientRect().top + top + headerBox.height
-    scroller.scrollTop -= Math.max(headerBox.bottom, restingBottom) - box.top + 4
-  } else if (!scroller || box.top < pinnedBottom(scroller, input) || box.bottom > scroller.getBoundingClientRect().bottom) {
-    revealRow(input)
-  }
-  input.focus({ preventScroll: true })
+  return useBelowStickyHeader(el, active)
 }
