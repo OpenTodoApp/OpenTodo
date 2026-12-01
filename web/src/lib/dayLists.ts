@@ -18,8 +18,8 @@ export function archivedIds(projects: readonly Pick<Project, 'id' | 'archived'>[
  * a task of an archived project is only in that project's own list (`keepProject`).
  * The sidebar counts and the app badge count by the same rule, so they match the lists.
  */
-export function listed(task: Pick<Task, 'project_id' | 'habit_graduated_at'>, archived: ReadonlySet<string>, keepProject?: string): boolean {
-  return task.habit_graduated_at == null && (!task.project_id || !archived.has(task.project_id) || task.project_id === keepProject)
+export function listed(task: Pick<Task, 'project_id' | 'habit_graduated_at'>, archived?: ReadonlySet<string>, keepProject?: string): boolean {
+  return task.habit_graduated_at == null && (!task.project_id || !archived?.has(task.project_id) || task.project_id === keepProject)
 }
 
 /** The tasks the cross-project views consider: the ones `listed` keeps. */
