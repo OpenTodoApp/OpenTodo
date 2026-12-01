@@ -1018,9 +1018,6 @@
   "Add a next action to {name}": [
     "web/src/app/review/ReviewView.tsx"
   ],
-  "Add a next step to a project.": [
-    "web/src/app/method/MethodListView.tsx"
-  ],
   "Add a note": [
     "web/src/app/ProjectNote.tsx",
     "web/src/app/habits/CheckInNote.tsx",
@@ -4718,12 +4715,12 @@
   "Date": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -4739,8 +4736,7 @@
     "web/src/lib/viewOrderMove.ts"
   ],
   "Date for {tasks}": [
-    "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/task-list/EarlierActions.tsx"
+    "web/src/app/bulk/DateForTasksDialog.tsx"
   ],
   "Date format": [
     "web/src/app/settingsIndex.ts",
@@ -5433,6 +5429,9 @@
     "web/src/app/task-list/RowSchedule.tsx",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
+  "Do today": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "Do today: {title}": [
     "web/src/app/calendar/SectorGroups.tsx"
   ],
@@ -5445,6 +5444,10 @@
   ],
   "Doesn’t fit today": [
     "web/src/app/calendar/ReplanPreview.tsx"
+  ],
+  "Doesn’t need a next action": [
+    "web/src/app/method/placeRows.tsx",
+    "web/src/app/palette/registry.ts"
   ],
   "Doesn’t repeat": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -5994,6 +5997,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Empty": [
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx"
   ],
   "Empty Trash": [
@@ -6417,6 +6421,9 @@
   ],
   "Every project always shows its very next action.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Every project has a next action": [
+    "web/src/app/method/loop/PlaceMove.tsx"
   ],
   "Every project has a next action.": [
     "web/src/app/review/ProjectWalk.tsx"
@@ -10239,7 +10246,8 @@
     "web/src/app/FavouritesGroup.tsx"
   ],
   "Menu for project {name}": [
-    "web/src/app/ProjectRowMenu.tsx"
+    "web/src/app/ProjectRowMenu.tsx",
+    "web/src/app/method/placeRows.tsx"
   ],
   "Menu for routine {name}": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -10839,6 +10847,10 @@
   "Needs a connection.": [
     "web/src/app/DataSettings.tsx"
   ],
+  "Needs a next action": [
+    "web/src/app/menus/reviewMenu.ts",
+    "web/src/app/palette/registry.ts"
+  ],
   "Needs a subscription first.": [
     "web/src/lib/push.ts"
   ],
@@ -11063,7 +11075,7 @@
   ],
   "Next action for {name}": [
     "web/src/app/method/chooseNext.ts",
-    "web/src/app/method/loop/PlaceMove.tsx",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/ReviewView.tsx"
   ],
   "Next actions": [
@@ -11541,6 +11553,7 @@
   ],
   "No projects yet.": [
     "web/src/app/SidebarProjects.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/routines/words.tsx"
   ],
   "No recent activity.": [
@@ -12086,6 +12099,12 @@
   "Nothing delivered yet; send a test.": [
     "web/src/lib/push.ts"
   ],
+  "Nothing done since {date}": [
+    "web/src/app/method/placeRows.tsx"
+  ],
+  "Nothing done yet": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "Nothing due today.": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -12209,6 +12228,9 @@
   "Nothing to change": [
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/app/routines/RunHistory.tsx"
+  ],
+  "Nothing to do next.": [
+    "web/src/app/method/MethodListView.tsx"
   ],
   "Nothing to re-plan": [
     "web/src/app/calendar/useReplanPreview.ts"
@@ -12902,6 +12924,9 @@
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/method/loop/DoMove.tsx"
   ],
+  "Open Projects": [
+    "web/src/app/method/MethodListView.tsx"
+  ],
   "Open Settings": [
     "web/src/app/EmailScreens.tsx"
   ],
@@ -12997,7 +13022,8 @@
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
     "web/src/app/assistant/blocks/ProjectBlock.tsx",
-    "web/src/app/assistant/blocks/TimelineBlock.tsx"
+    "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/method/placeRows.tsx"
   ],
   "Open recurring task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -14275,10 +14301,16 @@
   "Project “{name}”: Colour {colour}": [
     "web/src/app/palette/registry.ts"
   ],
+  "Project “{name}”: Doesn’t need a next action": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Project “{name}”: End maintenance": [
     "web/src/app/palette/registry.ts"
   ],
   "Project “{name}”: Keep away from AI assistants": [
+    "web/src/app/palette/registry.ts"
+  ],
+  "Project “{name}”: Needs a next action": [
     "web/src/app/palette/registry.ts"
   ],
   "Project “{name}”: Put in maintenance": [
@@ -14468,6 +14500,7 @@
   ],
   "Put in maintenance": [
     "web/src/app/menus/reviewMenu.ts",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -17384,6 +17417,7 @@
   ],
   "Stalled": [
     "web/src/app/method/loop/PlaceMove.tsx",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -20552,6 +20586,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusPicker.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
@@ -21353,6 +21388,7 @@
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/TodayStrip.tsx",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
@@ -22018,7 +22054,7 @@
     "web/src/app/review/CarryOver.tsx"
   ],
   "What is the next step?": [
-    "web/src/app/method/loop/PlaceMove.tsx",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/ReviewView.tsx"
   ],
   "What is {method}?": [
@@ -22200,6 +22236,10 @@
   ],
   "Within days": [
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Without a next action": [
+    "web/src/app/method/MethodListView.tsx",
+    "web/src/app/method/loop/PlaceMove.tsx"
   ],
   "Without encryption, no sign-in can be used and messages travel in the clear.": [
     "web/src/lib/settingsCopy.ts"
@@ -25613,8 +25653,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "{n, plural, =0 {Every project has a next action} one {# project without a next action} other {# projects without a next action}}": [
-    "web/src/app/method/LoopHome.tsx",
-    "web/src/app/method/loop/PlaceMove.tsx"
+    "web/src/app/method/LoopHome.tsx"
   ],
   "{n, plural, =0 {No next action} one {# next action} other {# next actions}}": [
     "web/src/app/method/LoopHome.tsx"
@@ -25856,6 +25895,9 @@
   "{n, plural, one {# next action is ready.} other {# next actions are ready.}}": [
     "web/src/app/method/LoopHome.tsx"
   ],
+  "{n, plural, one {# next action} other {# next actions}}": [
+    "web/src/app/method/MethodListView.tsx"
+  ],
   "{n, plural, one {# not due yet, {paused} of them paused} other {# not due yet, {paused} of them paused}}": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -25931,8 +25973,12 @@
   "{n, plural, one {# project still has no next action: {names}.} other {# projects still have no next action: {names}.}}": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "{n, plural, one {# project without one} other {# projects without one}}": [
+    "web/src/app/method/MethodListView.tsx"
+  ],
   "{n, plural, one {# project} other {# projects}}": [
     "web/src/app/TemplateDialogs.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/undoActions.ts"
@@ -26065,6 +26111,9 @@
   "{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}": [
     "web/src/lib/undoActions.ts"
   ],
+  "{n, plural, one {# task waiting} other {# tasks waiting}}": [
+    "web/src/app/method/MethodListView.tsx"
+  ],
   "{n, plural, one {# task will be updated.} other {# tasks will be updated.}}": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -26080,12 +26129,13 @@
     "web/src/app/TabBar.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/bulk/DateForTasksDialog.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
-    "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",
@@ -26412,6 +26462,9 @@
   "{name} completed a task": [
     "web/src/push-sw.js"
   ],
+  "{name} doesn’t need a next action": [
+    "web/src/app/menus/reviewMenu.ts"
+  ],
   "{name} failed · {why}": [
     "web/src/lib/rules/inbox.ts"
   ],
@@ -26460,6 +26513,9 @@
     "web/src/app/LabelsView.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/subtaskOrder.ts"
+  ],
+  "{name} needs a next action again": [
+    "web/src/app/menus/reviewMenu.ts"
   ],
   "{name} no longer exists": [
     "web/src/lib/rules/fixes.ts"
@@ -26602,8 +26658,14 @@
   "{n} failed ({error})": [
     "web/src/app/NotificationsSettings.tsx"
   ],
+  "{n} from earlier": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "{n} from earlier: complete them with c, or open one to give it a new date.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{n} in Someday": [
+    "web/src/app/method/placeRows.tsx"
   ],
   "{n} kept": [
     "web/src/app/review/DoneForToday.tsx"
@@ -26685,6 +26747,9 @@
   "{n} older": [
     "web/src/app/task-list/ListGroups.tsx"
   ],
+  "{n} open": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "{n} pixels wide": [
     "web/src/app/sidePanel.tsx"
   ],
@@ -26717,7 +26782,8 @@
     "web/src/app/method/loop/PulseDetails.tsx"
   ],
   "{n} waiting": [
-    "web/src/app/calendar/SectorGroups.tsx"
+    "web/src/app/calendar/SectorGroups.tsx",
+    "web/src/app/method/placeRows.tsx"
   ],
   "{n} with deadlines": [
     "web/src/app/ImportScreen.tsx"

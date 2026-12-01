@@ -57,10 +57,11 @@ Rejected: *a badge per reason*: four pills per row break "LabelChips are the onl
 ### D6. Next
 
 - Context groups render through `ListGroupHeader` (the group bar every list uses) with the group's count, so Next looks like Today and Upcoming. Rows are unchanged.
-- One line above the list, at the metadata size: "n next actions" and, when some project has none, "· m projects without one" as a link to `/loop/place`. That is the second of the two chrome rows the interface budget allows, so the page header carries no count (only the method link, as before).
-- Empty states (one sentence, one action, task-list-presentation "Empty views"): no working project → "No projects yet." with **New project**; projects without a next action → "n projects have no next action." with **Add next steps** (Place); otherwise "Nothing to do next." with **Walk your projects**.
+- After them, the group bar **Without a next action** with its count, and the same rows as Place (`placeRows.tsx`: project, facts, next-step field, menu). The page that promises the next step of every project now offers to fill the missing ones where the user is looking, instead of an empty page or a link away.
+- One line above the list, at the metadata size: "n next actions" and, when some project has none, "· m projects without one", a link that moves the focus to the first of their fields. That is the second of the two chrome rows the interface budget allows, so the page header carries no count (only the method link, as before).
+- Empty state (one sentence, one action, task-list-presentation "Empty views"), only when nothing at all is listed: no working project → "No projects yet." with **Open Projects**; otherwise "Nothing to do next." with **Walk your projects**.
 
-Rejected: *group by project*: every project gives one row, so each group would hold one task. *A stat tile row*: three tiles for two numbers is chrome, not content.
+Rejected: *group by project*: every project gives one row, so each group would hold one task. *A stat tile row*: three tiles for two numbers is chrome, not content. *Only a link to Place*: it sends the user away from the page that should answer "what next?".
 
 ## Interface budget
 

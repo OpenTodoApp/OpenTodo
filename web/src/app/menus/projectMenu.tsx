@@ -15,7 +15,7 @@ import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { pinItem } from './pinItem'
 import { projectFlowItem } from './flowMenu'
-import { maintenanceItem, reviewEveryItem } from './reviewMenu'
+import { maintenanceItem, nextActionItem, reviewEveryItem } from './reviewMenu'
 import type { MethodMode } from '../../lib/method/mode'
 import { openTaskCount } from '../../lib/liveTasks'
 import { listModeItem } from './listMenu'
@@ -87,6 +87,8 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
   const flow = o.mode ? projectFlowItem(project, { mode: o.mode, canEdit: true }) : null
   // "Put in maintenance" / "End maintenance" (project-review-cadence D6): owner and admins, like the flow.
   const maintenance = o.mode ? maintenanceItem(project, { mode: o.mode, canEdit: true }) : null
+  // "Needs a next action" (loop-next-structure D3): owner and admins, like the flow.
+  const nextAction = o.mode ? nextActionItem(project, { mode: o.mode, canEdit: true }) : null
   return [
     ...pin,
     ...copies,
@@ -112,6 +114,7 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
       projectIconItem(project),
       ...(flow ? [flow] : []),
       ...(maintenance ? [maintenance] : []),
+      ...(nextAction ? [nextAction] : []),
       { kind: 'confirm', id: 'archive', label: subCount ? t('Archive with sub-projects') : t('Archive'), icon: 'archive', confirm: {
         title: t('Archive “{name}”?', { name: project.name }), tone: 'default', confirmLabel: t('Archive'),
         body: withCount((tasks) => subCount

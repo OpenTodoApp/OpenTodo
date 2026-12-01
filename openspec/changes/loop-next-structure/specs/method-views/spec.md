@@ -18,11 +18,10 @@ A project whose "Needs a next action" setting is off (project-organization "Need
 ## MODIFIED Requirements
 
 ### Requirement: Next view
-The app SHALL offer a Next view at `/next`, reachable from the More group, the command palette, `g` then `Shift+N` and the Loop home, and choosable as a start view and as a promoted sidebar destination. It SHALL list each project's next action, grouped by context label with tasks without a context under "Anywhere", each group under the list group bar with its count, with the project shown on each row and the usual row and list shortcuts. One line above the list SHALL say how many next actions it holds and, when some project is without a next action, how many, as a link that opens the Loop home's Place move. The page header SHALL carry no count. Completing a next action SHALL replace it with the project's following next action. The view SHALL work offline.
+The app SHALL offer a Next view at `/next`, reachable from the More group, the command palette, `g` then `Shift+N` and the Loop home, and choosable as a start view and as a promoted sidebar destination. It SHALL list each project's next action, grouped by context label with tasks without a context under "Anywhere", each group under the list group bar with its count, with the project shown on each row and the usual row and list shortcuts. After them, under the group bar "Without a next action" with its count, it SHALL list the projects without a next action with the facts and the next-step field of the Loop home's Place move (open-loops "Place facts and actions"). One line above the list SHALL say how many next actions it holds and, when some project is without a next action, how many, as a link that moves the focus to the first of their fields. The page header SHALL carry no count. Completing a next action SHALL replace it with the project's following next action. The view SHALL work offline.
 
-The empty view SHALL say why it is empty, with one action:
-- no working project: "No projects yet." with "New project";
-- some project without a next action: "n projects have no next action." with "Add next steps", which opens Place;
+The empty view, shown only when there is neither a next action nor a project without one, SHALL say why, with one action:
+- no working project: "No projects yet." with "Open Projects";
 - otherwise: "Nothing to do next." with "Walk your projects".
 
 #### Scenario: Complete and continue
@@ -31,12 +30,16 @@ The empty view SHALL say why it is empty, with one action:
 
 #### Scenario: What the list holds
 - **WHEN** five projects have a next action, two of them under `@calls`, and two projects have none
-- **THEN** the line above the list reads "5 next actions · 2 projects without one", the `@calls` bar shows 2, and activating "2 projects without one" opens `/loop/place`
+- **THEN** the line above the list reads "5 next actions · 2 projects without one", the `@calls` bar shows 2, the two projects follow under "Without a next action" with their fields, and activating "2 projects without one" moves the focus to the first field
 
-#### Scenario: Empty
+#### Scenario: Only projects without a next action
 - **WHEN** two projects exist and neither has a next action
-- **THEN** the empty state reads "2 projects have no next action." and "Add next steps" opens Place
+- **THEN** the line reads "0 next actions · 2 projects without one" and both are listed with their fields, with no empty state
 
 #### Scenario: No projects
 - **WHEN** the user has no project
-- **THEN** the empty state reads "No projects yet." and "New project" starts a new project
+- **THEN** the empty state reads "No projects yet." and "Open Projects" opens the Projects page
+
+#### Scenario: Empty
+- **WHEN** the only project needs no next action and has no open task
+- **THEN** the empty state reads "Nothing to do next." and "Walk your projects" opens the review's project walk

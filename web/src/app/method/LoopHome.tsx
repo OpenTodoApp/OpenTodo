@@ -13,11 +13,12 @@ import { BENTO_SLOTS, orderedFocusIds, readBento, readFocusStyle } from '../../l
 import { move as term, RHYTHMS, termName, type MoveId, type RhythmId } from '../../lib/method'
 import { nextGroups } from '../../lib/method/groups'
 import { decided, INBOX_AGE_CAUTION_DAYS, inboxAge, lastDays, nextMove, type NextStep } from '../../lib/method/pulse'
-import { MethodRules, type NextChoice } from '../../lib/method/rules'
+import { MethodRules, placeFacts, type NextChoice, type PlaceFacts } from '../../lib/method/rules'
+import { canEditProject, roleOf } from '../../lib/sharing'
 import { dailyDue, dayClosed, FOCUS_MAX, focusTasks, monthlyDue, reviewAgo, reviewDue } from '../../lib/review'
 import { compute, periodFor, sharedIds } from '../../lib/stats'
 import { qualifies } from '../../lib/triage'
-import type { Project, Task } from '../../lib/types'
+import type { Membership, Project, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, Icon, IconButton, PageBody, PageHeader, Skeleton, useMediaQuery, type IconName } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { MethodLink } from '../help/MethodLink'
@@ -50,6 +51,14 @@ export interface LoopData {
   /** Per project without a next action, the open tasks that may be chosen as one (choose-next-action). */
   choices: ReadonlyMap<string, NextChoice[]>
   stalled: Project[]
+  /** Place's facts per listed project (loop-next-structure D5). */
+  facts: ReadonlyMap<string, PlaceFacts>
+  /** A stalled project's next action, for "Do today". */
+  nextOf: ReadonlyMap<string, Task>
+  /** The listed projects whose fields the user may change (the row menu's settings). */
+  canChange: ReadonlySet<string>
+  /** The user's local date. */
+  today: string
   contexts: { key: string; heading: string; tasks: Task[] }[]
   nextCount: number
   rhythms: RhythmLine[]
@@ -87,6 +96,10 @@ function useLoopData(): LoopData | null {
     const withoutNext = rules.working.filter((p) => rules.needsNextAction(p.id))
     const choices = new Map(withoutNext.map((p) => [p.id, rules.nextActionChoices(p.id)]))
     const stalled = rules.working.filter((p) => rules.stalled(p.id, now))
+    const listed = [...new Set([...withoutNext, ...stalled])]
+    const facts = new Map(listed.map((p) => [p.id, placeFacts(rules, p.id)]))
+    const nextOf = new Map(stalled.flatMap((p) => { const n = rules.nextActionOf(p.id); return n ? [[p.id, n] as const] : [] }))
+    const canChange = new Set(listed.filter((p) => canEditProject(roleOf(p.id, input.memberships as Map<string, Membership>))).map((p) => p.id))
     const contexts = nextGroups(input, labels)
     const nextCount = new Set(contexts.flatMap((g) => g.tasks.map((x) => x.id))).size
     const due = { daily: dailyDue(review?.daily_at, input.today), weekly: reviewDue(review?.completed_at, now), monthly: monthlyDue(review?.monthly_at, now) }
@@ -111,7 +124,7 @@ function useLoopData(): LoopData | null {
     const closedAt = review && dayClosed(review, input.today) ? review.closed_at : null
     const latest = [...inboxTasks].sort((a, b) => b.created_at - a.created_at)
     const up = nextMove({ inbox: inboxTasks.length, withoutNext: withoutNext.length, rhythm, nextCount })
-    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
+    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, facts, nextOf, canChange, today: input.today, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
   }, [input, labels, review, prefs, reviewedAt, weekStart]) // eslint-disable-line react-hooks/exhaustive-deps -- reviewedAt: the walk's stamps change what Place counts
 }
 
@@ -316,22 +329,26 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
   )
 }
 
-/** The open move below the stepper (D4), or the page of its own on a phone (D7). */
+/** The open move below the stepper (D4) as one card (loop-next-structure D4), or the page of its own on a phone (D7). */
 function MovePart({ move, data, page, left, onLeft, onClose }: { move: MoveId; data: LoopData; page: boolean; left: number | null; onLeft: (n: number) => void; onClose: () => void }) {
   const props: MoveProps = { data, onClose, onLeft }
   const part: ReactNode = move === 'catch' ? <Catch {...props} /> : move === 'clarify' ? <Clarify {...props} /> : move === 'place' ? <Place {...props} />
     : move === 'do' ? <Do {...props} /> : <Review {...props} />
-  const meta = move === 'clarify' && left ? t('{n} left', { n: left }) : null
+  // What the count means, said once in the card's header ("2 projects without a next action").
+  const meta = move === 'clarify' ? (left ? t('{n} left', { n: left }) : null) : move === 'review' ? null : stepFacts(move, data).sentence
   return (
-    <section id="loop-move" aria-labelledby="loop-move-title" data-loop-move={move} className={page ? '' : 'mt-8'}>
+    <section id="loop-move" aria-labelledby="loop-move-title" data-loop-move={move} className={page ? '' : 'surface-card mt-3'}>
       {page ? <h2 id="loop-move-title" className="sr-only">{termName(term(move))}</h2> : (
-        <div className="mb-3 flex items-center gap-3 border-b border-soft pb-2">
-          <h2 id="loop-move-title" className="text-title text-strong">{termName(term(move))}</h2>
-          {meta && <span className="text-meta tabular-nums text-muted" data-loop-left>{meta}</span>}
-          <IconButton icon="x" size="sm" label={t('Close')} className="ms-auto" onClick={onClose} data-loop-close />
-        </div>
+        <header className="flex items-center gap-3 border-b border-soft py-2.5 ps-4 pe-2 sm:ps-5">
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-raised text-muted"><Icon name={ICONS[move]} /></span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+            <h2 id="loop-move-title" className="text-title text-strong">{termName(term(move))}</h2>
+            {meta && <span className="text-meta tabular-nums text-muted" data-loop-left={move === 'clarify' || undefined} data-loop-meta>{meta}</span>}
+          </div>
+          <IconButton icon="x" size="sm" label={t('Close')} onClick={onClose} data-loop-close />
+        </header>
       )}
-      <Suspense fallback={<Skeleton shape="row" count={3} />}>{part}</Suspense>
+      <Suspense fallback={<div className="p-3"><Skeleton shape="row" count={3} /></div>}>{part}</Suspense>
     </section>
   )
 }
