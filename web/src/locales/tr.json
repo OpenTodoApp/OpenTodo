@@ -422,7 +422,6 @@
   "Add your first task": "İlk görevinizi ekleyin",
   "Add {input}": "{input} ekle",
   "Add {step}": "{step} ekle",
-  "Add {step} to {title}": "{title} için {step} ekle",
   "Add {text} to the note of {of}": "{of} notuna {text} ekle",
   "Add “{text}” as a task": "“{text}” metnini görev olarak ekle",
   "Added": "Eklendi",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "düne göre",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {# tane daha göster} other {# tane daha göster}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Bugün {done, plural, one {# görev tamamlandı} other {# görev tamamlandı}} ve {created, plural, one {# görev oluşturuldu} other {# görev oluşturuldu}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Görevlerinizden bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Görevlerinizden bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez.",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {{title} için bir ekle} other {{title} için # ekle}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {{title} için bir ekle} other {{title} için # {unit} ekle}}"
 }

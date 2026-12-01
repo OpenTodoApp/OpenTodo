@@ -33,7 +33,7 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-While Habits is on, Today starts with a card for each habit due today: its ring, title and how many of the last seven you kept. Tap the ring to check in (again to take it back) and the card to open the habit; **+N** opens the rest. They take no [Today limit](today-limit.md) slot.
+While Habits is on, Today starts with a card per habit due today: its ring, title and, when wide, a measure such as **5 of last 7**. The ring checks in (again undoes), the card opens the habit; kept cards take its colour. **+N** opens the rest. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 

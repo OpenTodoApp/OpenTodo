@@ -167,13 +167,17 @@ describe('the Today strip', () => {
     await r.unmount()
   })
   it('Cards on one row: wide cards beside each other, stacked ones on a phone, the rest in "+N" (today-habits-cards D2, D3)', () => {
-    // 950 px at 16 px a rem: five wide cards; a 358 px phone list: four stacked ones; 200% text halves them.
-    expect(stripGrid(950, 16)).toEqual({ cols: 5, stacked: false })
-    expect(stripGrid(500, 16)).toEqual({ cols: 3, stacked: false })
-    expect(stripGrid(358, 16)).toEqual({ cols: 4, stacked: true })
-    expect(stripGrid(328, 16)).toEqual({ cols: 4, stacked: true })
-    expect(stripGrid(358, 32)).toEqual({ cols: 2, stacked: true })
-    expect(stripGrid(40, 16).cols).toBe(1)
+    // A laptop's 950 px list: six wide cards, or all three of three; seven habits leave room for "+1".
+    expect(stripGrid(950, 16, 3)).toEqual({ cols: 6, shown: 3, stacked: false })
+    expect(stripGrid(950, 16, 7)).toEqual({ cols: 6, shown: 6, stacked: false })
+    expect(stripGrid(500, 16, 4)).toEqual({ cols: 3, shown: 3, stacked: false })
+    // A 358 px and a 328 px phone list: three stacked cards and "+N"; 200% text: one and "+N".
+    expect(stripGrid(358, 16, 7)).toEqual({ cols: 3, shown: 3, stacked: true })
+    expect(stripGrid(328, 16, 9)).toEqual({ cols: 3, shown: 3, stacked: true })
+    expect(stripGrid(358, 32, 7)).toEqual({ cols: 1, shown: 1, stacked: true })
+    // Never only "+N": one column still shows a habit beside it.
+    expect(stripGrid(120, 16, 3).shown).toBe(1)
+    expect(stripGrid(358, 16, 4)).toEqual({ cols: 4, shown: 4, stacked: true })
   })
 
   it('A card shows the measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-cards D1)', async () => {
@@ -185,11 +189,11 @@ describe('the Today strip', () => {
     const card = (id: string) => document.querySelector<HTMLElement>(`[data-strip-chip="${id}"]`)!
     expect(card(read).hasAttribute('data-kept-card')).toBe(true)
     expect(card(read).querySelector('[data-ring="done"]')).not.toBeNull()
-    expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of 4')
+    expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of last 4')
     expect(card(read).querySelector('[data-strip-check]')!.getAttribute('aria-pressed')).toBe('true')
     // An amount habit's mark adds a step and is no toggle.
     const add = card(water).querySelector<HTMLElement>('[data-strip-check]')!
-    expect(add.getAttribute('aria-label')).toBe('Add 1 glasses to Water')
+    expect(add.getAttribute('aria-label')).toBe('Add one to Water')
     expect(add.hasAttribute('aria-pressed')).toBe(false)
     expect(card(water).hasAttribute('data-kept-card')).toBe(false)
     await click(add)

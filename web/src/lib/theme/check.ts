@@ -5,7 +5,7 @@
 // as the CI gate in contrast.test.ts, without its stylesheet parser, for the editor's
 // live warnings; the test asserts both agree on every shipped theme. Lazy chunk only.
 import { composite, hexToRgb, labToRgb, lchToLab, ratioOf, rgbToLab, type Lab, type Rgba } from '../colourMath'
-import { GLYPH_PAIRS, PAIRS, type Pair } from '../../ui/tokens/pairs'
+import { GLYPH_PAIRS, PAIRS, pairsFor, type Pair } from '../../ui/tokens/pairs'
 import referenceJson from './reference.json'
 import type { ResolvedTheme } from './derive'
 
@@ -61,7 +61,7 @@ export function checkTheme(t: ResolvedTheme, pairs: readonly Pair[] = [...PAIRS,
     return composite(c, s.a >= 1 ? s : composite(s, white))
   }
   const out: ContrastFailure[] = []
-  for (const p of pairs) {
+  for (const p of pairsFor(pairs, t.kind)) {
     const back = opaque(p.bg)
     const front = labToRgb(get(p.fg))
     const ratio = ratioOf(front.a >= 1 ? front : composite(front, back), back)

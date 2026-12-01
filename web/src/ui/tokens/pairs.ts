@@ -2,7 +2,13 @@
 // UI is allowed to use, with its WCAG minimum. contrast.test.ts checks them against
 // the real values in index.css for light and dark. Add a pair here before using a
 // new foreground/background combination in src/ui.
-export type Pair = { fg: string; bg: string; min: number; kind: 'text' | 'ui' | 'chip' }
+/** `mode` limits a pair to the dark or the light side, for a combination only that side draws (a `dark:` surface). */
+export type Pair = { fg: string; bg: string; min: number; kind: 'text' | 'ui' | 'chip'; mode?: 'light' | 'dark' }
+
+/** The pairs a mode is measured against: every pair without a `mode`, and those of that mode. */
+export function pairsFor<T extends Pair>(pairs: readonly T[], mode: 'light' | 'dark'): T[] {
+  return pairs.filter((p) => !p.mode || p.mode === mode)
+}
 
 const SURFACES = ['canvas', 'surface', 'raised', 'sunken']
 const TEXT = ['text-strong', 'text', 'muted', 'faint']
@@ -65,6 +71,9 @@ export const PAIRS: Pair[] = [
     // A coloured section's header (section-tint): the label, the count, the chevron,
     // the actions and Show on the tinted bar or board strip. No accent tone sits there.
     ...['text', 'muted', 'faint'].flatMap((fg) => text(fg, [`hue-${h}-tint`])),
+    // Today's habit cards (today-habits-cards D1) are `bg-surface dark:bg-raised`: the
+    // ring of a habit's mark on the raised card, which only dark draws.
+    { fg: `hue-${h}-solid`, bg: 'raised', min: 3, kind: 'ui', mode: 'dark' },
   ]),
 ]
 

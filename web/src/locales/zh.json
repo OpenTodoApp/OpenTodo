@@ -7739,7 +7739,6 @@
   "back on track": "重回正轨",
   "the tiny version": "最小版本",
   "Add {step}": "加 {step}",
-  "Add {step} to {title}": "给{title}加 {step}",
   "Amount": "数量",
   "Amount ({unit})": "数量（{unit}）",
   "Amount per day": "每天的数量",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "对比昨天",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {再显示 # 项}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今天已完成 {done, plural, other {# 项}}，并创建了 {created, plural, other {# 项}}。",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。在此设备上根据你的任务计算得出；不会向任何地方发送数据。"
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。在此设备上根据你的任务计算得出；不会向任何地方发送数据。",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {给{title}加 1} other {给{title}加 #}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {给{title}加 1} other {给{title}加 # {unit}}}"
 }
