@@ -9,18 +9,18 @@ order: 25
 ---
 # Statistics and the weekly digest
 
-<picture><source srcset="images/stats-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/stats-light.webp" alt="The Statistics dashboard for this week: the period chooser, four tiles (done, on time, streak, tracked) with their change against last week, a line chart of completed and created tasks, time per project as bars, and a year of done tasks as a grid of shaded days."></picture>
+<picture><source srcset="images/stats-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/stats-light.webp" alt="The Statistics dashboard for this week: the period chooser from Today to Last week, four tiles (done, on time, streak, tracked) with their change against last week, a line chart of completed and created tasks, time per project as bars, and a year of done tasks as a grid of shaded days."></picture>
 
 ## Statistics
 
-Open **Statistics** under More, or press <kbd>g</kbd> <kbd>Shift+S</kbd>. Choose this week, this month, this quarter, this year or last week with the arrow keys (on narrow screens, tap the period). Weeks start on your [first day of the week](dates-and-times.md), and days begin at your [day start](dates-and-times.md#when-a-day-ends): with 04:00, a task completed at 01:30 counts for the day before. A period to date is compared with the same days of the previous one: on 10 October, this month is 1–10 October against 1–10 September.
+Open **Statistics** under More, or press <kbd>g</kbd> <kbd>Shift+S</kbd>. Choose today, this week, month, quarter or year, or last week with the arrow keys (on narrow screens, tap the period). Weeks start on your [first day of the week](dates-and-times.md), and days begin at your [day start](dates-and-times.md#when-a-day-ends): with 04:00, a task completed at 01:30 counts for the day before. A period to date is compared with the same days of the previous one: on 10 October, this month is 1–10 October against 1–10 September.
 
 The four tiles:
 
 - **Done**: tasks and subtasks completed. Each day of a recurring task counts once; a skipped habit day never counts.
 - **On time**: of the completions whose task had a due date, the share done on or before that day.
 - **Streak**: days in a row with a completion, up to today (or yesterday while today has none yet), and your best run in the last 53 weeks.
-- **Tracked**: your own [time entries](time-tracking.md) that started in the period, against the estimates of the tasks they were tracked on, and how many of those tasks have no estimate.
+- **Tracked**: your own [time entries](time-tracking.md#entries-in-statistics) that started in the period, against the estimates of the tasks they were tracked on, and how many of those tasks have no estimate.
 
 Each panel answers one question:
 
