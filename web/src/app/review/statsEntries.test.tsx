@@ -17,6 +17,8 @@ import { resetPanel } from '../panel'
 import { navigate, useRoute } from '../router'
 import { openedTask, resetTaskPage, TaskPageHost } from '../taskPage.testkit'
 import { readTaskTab } from '../task-detail/taskTab'
+import { currentAddress, settleTrail } from '../taskTrail'
+import { useEffect } from 'react'
 import { ENTRIES_FIRST, StatsContent, StatsView } from './StatsView'
 
 const NOW = new Date(2026, 9, 14, 14, 30) // Wednesday 14 October 2026, 14:30
@@ -46,9 +48,10 @@ const rows = (root: ParentNode) => [...root.querySelectorAll<HTMLAnchorElement>(
 const lines = (root: ParentNode) => rows(root).map((a) => [a.querySelector('.truncate')!.textContent, a.querySelector('[data-entry-span]')!.textContent, a.querySelector('[data-entry-duration]')!.textContent, a.querySelector('[data-entry-note]')?.textContent ?? ''].join(' | '))
 const tile = (root: ParentNode, k: string) => root.querySelector(`[data-tile="${k}"] [data-tile-value]`)?.textContent ?? ''
 
-/** Statistics where the shell would render it, beside the task page. */
+/** Statistics where the shell would render it, beside the task page, settling the trail on each route as the shell does. */
 function Host() {
   const route = useRoute()
+  useEffect(() => { settleTrail(currentAddress()) }, [route])
   return <>{route.view === 'stats' && <StatsView />}<TaskPageHost userId="u1" /></>
 }
 
@@ -105,6 +108,37 @@ describe('Statistics: time entries', () => {
     await r.unmount()
   })
 
+  it('The first day of a longer period still shows the day; Today\'s footer names one date', async () => {
+    vi.setSystemTime(new Date(2026, 9, 12, 14, 30)) // Monday, the week's first day
+    const id = await createTask({ title: 'Plan the week' })
+    await logTime(id, at(12, 9), at(12, 10))
+    const r = await render(<StatsView />)
+    await waitFor(() => rows(r.container).length === 1)
+    expect(lines(r.container)).toEqual(['Plan the week | 12 Oct · 09:00–10:00 | 1h | '])
+    // One day of the week so far: one date here too.
+    expect(r.container.querySelector('[data-testid="stats-local"]')!.textContent).toMatch(/^Mon 12 Oct\. Computed/)
+    await r.unmount()
+    localStorage.setItem('ot.stats.period', 'today')
+    const t2 = await render(<StatsView />)
+    await waitFor(() => rows(t2.container).length === 1)
+    expect(lines(t2.container)).toEqual(['Plan the week | 09:00–10:00 | 1h | '])
+    const footer = t2.container.querySelector('[data-testid="stats-local"]')!.textContent!
+    expect(footer).not.toContain(' – ')
+    expect(footer).toContain('. Computed on this device')
+    await t2.unmount()
+  })
+
+  it('An untitled task reads Untitled', async () => {
+    const id = await createTask({ title: '' })
+    await logTime(id, at(14, 9), at(14, 10))
+    localStorage.setItem('ot.stats.period', 'today')
+    const r = await render(<StatsView />)
+    await waitFor(() => rows(r.container).length === 1)
+    expect(lines(r.container)[0]).toMatch(/^Untitled \|/)
+    expect(rows(r.container)[0].getAttribute('aria-label')).toMatch(/^Untitled, /)
+    await r.unmount()
+  })
+
   it('Nothing tracked in the period: no panel, the Tracked tile reads 0m', async () => {
     const id = await createTask({ title: 'Old' })
     await logTime(id, at(5, 9), at(5, 10)) // last week
@@ -128,11 +162,14 @@ describe('Statistics: time entries', () => {
     await click(more()!)
     await waitFor(() => rows(r.container).length === 60)
     expect(more()).toBe(button)
-    // The same button, after the new rows: focus stays where it was.
+    // Focus moves to the first row the step added.
+    await waitFor(() => document.activeElement === rows(r.container)[10], 'focus on row 11')
     expect(more()!.textContent).toBe('Show 10 more')
     await click(more()!)
     await waitFor(() => rows(r.container).length === 70)
+    // The last step removes the button: focus is on the first added row, not on the page.
     expect(more()).toBeNull()
+    await waitFor(() => document.activeElement === rows(r.container)[60], 'focus on row 61')
     await r.unmount()
   })
 
@@ -146,7 +183,8 @@ describe('Statistics: time entries', () => {
     await click(row)
     await waitFor(() => !!r.container.querySelector('[data-time-tab]'), 'the Time tab')
     expect(openedTask()).toBe(row.dataset.taskId)
-    expect(readTaskTab()).toBe('time')
+    // For this open only: the remembered tab stays the user's own.
+    expect(readTaskTab()).toBe('comments')
     // Offline edit through the Time tab's own write.
     await updateTimeEntry(first, { ended_at: at(14, 10, 30) })
     history.back()
@@ -158,15 +196,36 @@ describe('Statistics: time entries', () => {
     await r.unmount()
   })
 
+  it('Leaving the task some other way and coming back opens as usual: the heading focused, ten rows', async () => {
+    const { report } = await seedToday()
+    for (let i = 0; i < 12; i++) await logTime(report, at(14, 6, i * 2), at(14, 6, i * 2 + 1))
+    navigate({ view: 'stats', period: 'today' })
+    const r = await render(<Host />)
+    await waitFor(() => rows(r.container).length === ENTRIES_FIRST, 'first ten')
+    await click(r.container.querySelector<HTMLElement>('[data-entries-more]')!)
+    await waitFor(() => rows(r.container).length === 14, 'all fourteen')
+    await click(rows(r.container)[12])
+    await waitFor(() => !!r.container.querySelector('[data-time-tab]'), 'the Time tab')
+    // Away to the Inbox, then Statistics on Today again from a link.
+    navigate({ view: 'inbox' })
+    await waitFor(() => location.pathname === '/', 'the inbox')
+    navigate({ view: 'stats', period: 'today' })
+    await waitFor(() => rows(r.container).length === ENTRIES_FIRST, 'ten rows')
+    await waitFor(() => document.activeElement === r.container.querySelector('h1'), 'the heading focused')
+    await r.unmount()
+  })
+
   it('A modified click is left to the browser (a new tab)', async () => {
     await seedToday()
-    localStorage.setItem('ot.stats.period', 'today')
-    const r = await render(<StatsView />)
+    navigate({ view: 'stats', period: 'today' })
+    const r = await render(<Host />)
     await waitFor(() => rows(r.container).length === 2)
     const ev = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
     rows(r.container)[0].dispatchEvent(ev)
     expect(ev.defaultPrevented).toBe(false)
-    expect(readTaskTab()).toBe('comments')
+    // The app did not navigate: its route is still Statistics, and no task page is shown.
+    expect(r.container.querySelector('[data-stats-page]')).not.toBeNull()
+    expect(r.container.querySelector('[data-time-tab]')).toBeNull()
     await r.unmount()
   })
 })

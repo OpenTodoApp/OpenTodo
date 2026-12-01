@@ -60,14 +60,28 @@ describe('ConversationTabs', () => {
     await next.unmount()
   })
 
-  it('openTaskOnTab remembers the tab, switches a tab area already showing, and opens the task (statistics-time-entries D4)', async () => {
-    const v = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
-    await waitFor(() => !!selected(v.container)?.startsWith('Comments'), 'the tabs')
+  it('openTaskOnTab shows the Time tab for that open only; the next normal open keeps the user\'s own last tab (statistics-time-entries D4)', async () => {
+    localStorage.setItem(TASK_TAB_KEY, 'activity')
+    // A task opened on Time: its area opens there, and the remembered tab is untouched.
     await act(async () => { openTaskOnTab(a.id, 'time') })
-    expect(readTaskTab()).toBe('time')
-    await waitFor(() => !!selected(v.container)?.startsWith('Time'), 'the Time tab')
     expect(location.pathname).toBe(`/task/${a.id}`)
-    await v.unmount()
+    const opened = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
+    await waitFor(() => !!selected(opened.container)?.startsWith('Time'), 'the Time tab')
+    expect(readTaskTab()).toBe('activity')
+    // A tab area already showing switches too.
+    await opened.unmount()
+    const shown = await render(<ConversationTabs task={b} userId="me" readOnly={false} />)
+    await waitFor(() => selected(shown.container) === 'Activity', 'the user\'s own tab')
+    await act(async () => { openTaskOnTab(b.id, 'time') })
+    await waitFor(() => !!selected(shown.container)?.startsWith('Time'), 'switched to Time')
+    await shown.unmount()
+    // The next normal open of either task shows the user's own last tab.
+    for (const task of [a, b]) {
+      const next = await render(<ConversationTabs task={task} userId="me" readOnly={false} />)
+      await waitFor(() => selected(next.container) === 'Activity', 'the remembered tab')
+      await next.unmount()
+    }
+    expect(localStorage.getItem(TASK_TAB_KEY)).toBe('activity')
   })
 
   it('falls back to Comments when storage is unreadable or holds junk', () => {

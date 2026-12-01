@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst zapisany na tym urządzeniu. # wartość nie została zapisana.} few {Tekst zapisany na tym urządzeniu. # wartości nie zostały zapisane.} many {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.} other {Tekst zapisany na tym urządzeniu. # wartości nie zostało zapisanych.}}",
   "running": "w toku",
   "vs yesterday": "w porównaniu z wczoraj",
-  "{done} completed and {created} created today.": "Dziś ukończono {done} i utworzono {created}.",
-  "Show {n} more": "Pokaż jeszcze {n}"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Dziś {done, plural, one {ukończono # zadanie} few {ukończono # zadania} many {ukończono # zadań} other {ukończono # zadania}} i {created, plural, one {utworzono # zadanie} few {utworzono # zadania} many {utworzono # zadań} other {utworzono # zadania}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane."
 }

@@ -15,6 +15,7 @@ import type { Label, Membership, Project, Task, TimeEntry } from '../../lib/type
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { HelpLink } from '../help/HelpLink'
 import { setPanelTaskId } from '../panel'
+import { currentAddress, returningTo } from '../taskTrail'
 import { openTaskOnTab } from '../task-detail/taskTab'
 import { entryParts } from '../task-detail/EntryLine'
 import { useToday } from '../useViews'
@@ -101,7 +102,7 @@ interface Slip {
 }
 
 /** The screen's content for given rows; the view below feeds it live rows. */
-export function StatsContent({ tasks, projects, labels = [], memberships, me, today, weekStart, dayStart = 0, period, entries, now, slipping = [] }: {
+export function StatsContent({ tasks, projects, labels = [], memberships, me, today, weekStart, dayStart = 0, period, entries, now, slipping = [], returnTo = null }: {
   tasks: readonly Task[]
   projects: readonly Project[]
   labels?: readonly Label[]
@@ -116,6 +117,8 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   now?: number
   /** "Keeps slipping", from this device's activity record. */
   slipping?: readonly Slip[]
+  /** The entry opened from the list, back from its task: shown and focused again (D4). */
+  returnTo?: OpenedEntry | null
 }) {
   // One pass over the rows; a period change only slices it (design D8).
   const model = useMemo(() => buildModel({ tasks, projects, labels, shared: sharedIds(memberships), me, today, weekStart, dayStart, entries, now }),
@@ -127,7 +130,7 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   return (
     <div className="space-y-4" data-stats-content>
       <Tiles dash={dash} vs={vs} />
-      <TimeEntries key={period} entries={dash.entries} tasks={model.tasks} oneDay={range.start === range.end} now={now ?? Date.now()} />
+      <TimeEntries key={period} entries={dash.entries} tasks={model.tasks} oneDay={period === 'today'} now={now ?? Date.now()} returnTo={returnTo} />
       <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-2" data-testid="stats-panels">
         <KeepingUp dash={dash} range={range} />
         <WhereTimeGoes dash={dash} />
@@ -137,7 +140,9 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
         <KeepsSlipping slipping={slipping} projectOf={(task) => (task.project_id ? names.get(task.project_id) ?? t('Project') : t('Inbox'))} />
       </div>
       <p className="flex flex-wrap items-center gap-2 text-meta text-muted" data-testid="stats-local">
-        {t('{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long'), date2: formatDate(range.end, 'long') })}
+        {range.start === range.end
+          ? t('{date}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long') })
+          : t('{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long'), date2: formatDate(range.end, 'long') })}
         <HelpLink screen="stats" topic={t('Statistics')} />
       </p>
     </div>
@@ -148,25 +153,43 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
 export const ENTRIES_FIRST = 10
 export const ENTRIES_STEP = 50
 
-/** The row opened from the list, focused again when its task is closed (D4); one return only. */
-let opened: { id: string; shown: number } | null = null
+/** An entry opened from the list: which, and how many rows were shown (D4). */
+export interface OpenedEntry { id: string; shown: number; address: string }
+/**
+ * The entry last opened from the list. Statistics honours it only on the return
+ * `taskTrail` reports to the same address, and drops it as soon as it has been read,
+ * so leaving the task some other way and coming back later opens as usual.
+ */
+let opened: OpenedEntry | null = null
 resettable('statsOpenedEntry', () => { opened = null })
+
+/** The opened entry if this render is the return to `address`, else null. Pure: the screen drops it once mounted. */
+function openedOnReturn(address: string): OpenedEntry | null {
+  return opened && opened.address === address && returningTo(address) ? opened : null
+}
 
 /**
  * "Time entries" (statistics-time-entries): the period's own entries, newest first, as
  * the Tracked tile counts them; a row opens its task on the Time tab, where it is edited.
  * Left out when the period has none: the Tracked tile already reads 0m (D2).
  */
-function TimeEntries({ entries, tasks, oneDay, now }: { entries: readonly ListedEntry[]; tasks: ReadonlyMap<string, Task>; oneDay: boolean; now: number }) {
+function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: readonly ListedEntry[]; tasks: ReadonlyMap<string, Task>; oneDay: boolean; now: number; returnTo: OpenedEntry | null }) {
   const dt = useDateTimeFormat()
-  const back = opened && entries.some((x) => x.entry.id === opened?.id) ? opened : null
-  const [shown, setShown] = useState(() => Math.max(ENTRIES_FIRST, back?.shown ?? 0))
+  const [shown, setShown] = useState(() => Math.max(ENTRIES_FIRST, returnTo?.shown ?? 0))
   const list = useRef<HTMLUListElement>(null)
+  // After "Show more": focus to the first row it added, since the button may be gone (D8).
+  const firstNew = useRef<number | null>(null)
   useEffect(() => {
-    if (!back) return
-    opened = null
-    list.current?.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(back.id)}"]`)?.focus()
-  }, [back])
+    if (!returnTo) return
+    // The entry may be gone (deleted in the Time tab): then the page's heading, as on any open.
+    const row = list.current?.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(returnTo.id)}"]`)
+    ;(row ?? document.querySelector<HTMLElement>('[data-stats-page] [data-page-title], [data-stats-page] h1'))?.focus()
+  }, [returnTo])
+  useEffect(() => {
+    if (firstNew.current === null) return
+    list.current?.querySelectorAll<HTMLElement>('[data-entry-id]')[firstNew.current]?.focus()
+    firstNew.current = null
+  }, [shown])
   if (entries.length === 0) return null
   const title = t('Time entries')
   const rest = entries.length - shown
@@ -177,7 +200,8 @@ function TimeEntries({ entries, tasks, oneDay, now }: { entries: readonly Listed
         {entries.slice(0, shown).map(({ entry }) => {
           const task = tasks.get(entry.task_id)
           const line = entryParts(entry, now, dt.resolved)
-          const name = [task?.title ?? '', line.span, line.running ? t('running') : '', line.spoken, entry.note ?? ''].filter(Boolean).join(', ')
+          const taskTitle = task?.title || t('Untitled')
+          const name = [taskTitle, line.span, line.running ? t('running') : '', line.spoken, entry.note ?? ''].filter(Boolean).join(', ')
           return (
             <li key={entry.id}>
               <a href={`/task/${encodeURIComponent(entry.task_id)}`} aria-label={name} data-task-id={entry.task_id} data-entry-id={entry.id} data-running={line.running || undefined}
@@ -185,11 +209,11 @@ function TimeEntries({ entries, tasks, oneDay, now }: { entries: readonly Listed
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                   e.preventDefault()
-                  opened = { id: entry.id, shown }
+                  opened = { id: entry.id, shown, address: currentAddress() }
                   openTaskOnTab(entry.task_id, 'time')
                 }}>
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-default">{task?.title}</span>
+                  <span className="min-w-0 truncate text-default">{taskTitle}</span>
                   <span className="shrink-0 tabular-nums text-default" data-entry-duration>{line.duration}</span>
                 </span>
                 <span className="flex min-w-0 gap-x-2 text-meta text-muted">
@@ -202,8 +226,8 @@ function TimeEntries({ entries, tasks, oneDay, now }: { entries: readonly Listed
         })}
       </ul>
       {rest > 0 && (
-        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShown((n) => n + ENTRIES_STEP)} data-entries-more>
-          {t('Show {n} more', { n: Math.min(rest, ENTRIES_STEP) })}
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => { firstNew.current = shown; setShown((n) => n + ENTRIES_STEP) }} data-entries-more>
+          {t('{n, plural, one {Show # more} other {Show # more}}', { n: Math.min(rest, ENTRIES_STEP) })}
         </Button>
       )}
     </section>
@@ -251,7 +275,7 @@ function KeepingUp({ dash, range }: { dash: Dashboard; range: Period }) {
     return (
       <section className="ui-section-flat ui-panel-flat min-w-0" aria-label={title} data-panel="keeping-up" data-one-day>
         <h2 className="inline text-body font-semibold text-default">{title}</h2>
-        <span className="text-meta text-muted"> · {t('{done} completed and {created} created today.', { done, created })}</span>
+        <span className="text-meta text-muted"> · {t('{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.', { done, created })}</span>
       </section>
     )
   }
@@ -398,14 +422,21 @@ export function StatsView() {
   const [stored, setStored] = useState<DashboardPeriod>(readPeriod)
   const period = addressed ?? stored
   const choose = (p: DashboardPeriod) => {
+    setReturnTo(null) // the return applies to the period it came back to
     setStored(p)
     writePeriod(p)
     if (addressed) navigate({ view: 'stats' }, { replace: true })
   }
   const exportCsv = useTimeExport(entries, tasks, projects, period, today, weekStart)
   const title = useRef<HTMLHeadingElement>(null)
-  // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard").
-  useEffect(() => { title.current?.focus() }, [])
+  // Back from a task opened from the list: that entry is focused instead of the heading (D4).
+  const [returnTo, setReturnTo] = useState(() => openedOnReturn(currentAddress()))
+  const returning = useRef(returnTo !== null)
+  // Used or stale, it is gone once the screen is up: a later visit opens as usual.
+  useEffect(() => { opened = null }, [])
+  // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard"),
+  // unless a return is pending: then the list focuses its row once it has rendered.
+  useEffect(() => { if (!returning.current) title.current?.focus() }, [])
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [room, narrow] = useNarrow<HTMLDivElement>(undefined, PERIOD_ROW_REM)
   const inRow = desktop && narrow
@@ -429,7 +460,7 @@ export function StatsView() {
         )}
       </PageHeader>
       {ready && <StatsContent tasks={tasks} projects={projects} labels={labels} memberships={memberships} me={me} today={today} weekStart={weekStart}
-        dayStart={currentDayStart()} entries={entries} now={now} period={period} slipping={slipping} />}
+        dayStart={currentDayStart()} entries={entries} now={now} period={period} slipping={slipping} returnTo={returnTo} />}
     </PageBody>
   )
 }

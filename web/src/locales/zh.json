@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, other {文本已在此设备上写入。# 个值未写入。}}",
   "running": "计时中",
   "vs yesterday": "对比昨天",
-  "{done} completed and {created} created today.": "今天已完成 {done} 项并创建了 {created} 项。",
-  "Show {n} more": "再显示 {n} 项"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {再显示 # 项}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今天已完成 {done, plural, other {# 项}}，并创建了 {created, plural, other {# 项}}。",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。在此设备上根据你的任务计算得出；不会向任何地方发送数据。"
 }

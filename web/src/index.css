@@ -1519,10 +1519,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 }
 
 /* A link inside a page header's lead line (statistics-time-entries D7): the line's own
-   colour and size, always underlined so it is not told apart by colour alone; on touch,
-   block padding gives a 44 px target without moving the line (inline padding takes no room). */
+   colour and size, always underlined so it is not told apart by colour alone. On touch it
+   is an inline box 44 px tall that takes real room in the line, so its target overlaps
+   nothing around it (the day pages' lead line does not truncate, so nothing clips it). */
 .lead-link { @apply rounded-chip text-inherit underline decoration-dotted underline-offset-2 outline-none hover:decoration-solid focus-visible:decoration-solid focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; }
-@media (pointer: coarse) { .lead-link { padding-block: 0.75rem; } }
+@media (pointer: coarse) { .lead-link { display: inline-flex; align-items: center; min-block-size: 44px; } }
 
 /* The property column (precision-rows D1 to D3, sidebar-brand-and-row-grid D2 and D3,
    task-list-presentation "One row anatomy"). Every list row is its own size container.

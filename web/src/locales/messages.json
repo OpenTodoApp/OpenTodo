@@ -16793,9 +16793,6 @@
   "Show {name} among the primary items": [
     "web/src/app/AppearanceSection.tsx"
   ],
-  "Show {n} more": [
-    "web/src/app/review/StatsView.tsx"
-  ],
   "Showing the first rows; rows with errors, skips and warnings are listed first. The totals count every row.": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -21368,6 +21365,7 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/review/SectorReview.tsx",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-detail/Subtasks.tsx",
@@ -25371,6 +25369,9 @@
   "{date}, {n, plural, one {# old note version} other {# old note versions}} removed, {bytes} reclaimed": [
     "web/src/app/DatabaseStoragePanel.tsx"
   ],
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{date}: already done": [
     "web/src/lib/seriesDates.ts"
   ],
@@ -25395,10 +25396,10 @@
   "{decided} of {caught} decided": [
     "web/src/app/method/LoopHome.tsx"
   ],
-  "{done} completed and {created} created in this period; most completed: {name}, {n}.": [
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": [
     "web/src/app/review/StatsView.tsx"
   ],
-  "{done} completed and {created} created today.": [
+  "{done} completed and {created} created in this period; most completed: {name}, {n}.": [
     "web/src/app/review/StatsView.tsx"
   ],
   "{done} of {total}": [
@@ -26282,6 +26283,9 @@
   ],
   "{n, plural, one {Show # completed} other {Show # completed}}": [
     "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "{n, plural, one {Show # more} other {Show # more}}": [
+    "web/src/app/review/StatsView.tsx"
   ],
   "{n, plural, one {Start # minute} other {Start # minutes}}": [
     "web/src/app/focus/FocusParts.tsx"

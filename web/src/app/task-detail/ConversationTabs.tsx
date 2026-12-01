@@ -17,7 +17,7 @@ import { spokenMinutes } from '../../lib/time'
 import { useTaskEntries } from '../../lib/timeEntries'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
-import { onTaskTabRequest, readTaskTab, writeTaskTab, type TaskTab } from './taskTab'
+import { initialTaskTab, onTaskTabRequest, tookTaskTab, writeTaskTab, type TaskTab } from './taskTab'
 
 const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
@@ -45,7 +45,7 @@ function scrollerOf(el: HTMLElement): HTMLElement {
 }
 
 export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost, page = false }: ConversationTabsProps) {
-  const [tab, setTabState] = useState<TaskTab>(readTaskTab)
+  const [tab, setTabState] = useState<TaskTab>(() => initialTaskTab(task.id))
   // The tab bar stays where it is on screen when the tab changes (task-panel-polish D5):
   // its position before the switch, and the height that keeps a shorter tab from pulling it down.
   const section = useRef<HTMLElement | null>(null)
@@ -99,6 +99,7 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
 
   useEffect(() => { setFocusComment(null); setMinHeight(undefined) }, [task.id])
   // A task opened for one tab while this area shows (statistics-time-entries D4).
+  useEffect(() => { tookTaskTab(task.id) }, [task.id])
   useEffect(() => onTaskTabRequest(setTabState), [])
   // No Time tab while the current workspace has Time tracking off (workspace-feature-switches D4).
   const tracking = useFeature('time-tracking')

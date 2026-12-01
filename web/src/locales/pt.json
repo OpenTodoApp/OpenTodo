@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Texto escrito neste dispositivo. # valor não foi escrito.} other {Texto escrito neste dispositivo. # valores não foram escritos.}}",
   "running": "em curso",
   "vs yesterday": "face a ontem",
-  "{done} completed and {created} created today.": "{done} concluídas e {created} criadas hoje.",
-  "Show {n} more": "Mostrar mais {n}"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Mostrar mais #} many {Mostrar mais #} other {Mostrar mais #}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Hoje, {done, plural, one {# concluída} many {# concluídas} other {# concluídas}} e {created, plural, one {# criada} many {# criadas} other {# criadas}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Calculado neste dispositivo a partir das suas tarefas; nada é enviado a lugar nenhum."
 }

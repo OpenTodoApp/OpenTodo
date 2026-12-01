@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Текст записан на этом устройстве. # значение не записано.} few {Текст записан на этом устройстве. # значения не записаны.} many {Текст записан на этом устройстве. # значений не записано.} other {Текст записан на этом устройстве. # значения не записано.}}",
   "running": "идёт",
   "vs yesterday": "к вчерашнему дню",
-  "{done} completed and {created} created today.": "Сегодня выполнено {done} и создано {created}.",
-  "Show {n} more": "Показать ещё {n}"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Показать ещё #} few {Показать ещё #} many {Показать ещё #} other {Показать ещё #}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Сегодня {done, plural, one {выполнена # задача} few {выполнено # задачи} many {выполнено # задач} other {выполнено # задачи}} и {created, plural, one {создана # задача} few {создано # задачи} many {создано # задач} other {создано # задачи}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Рассчитано на этом устройстве по вашим задачам; никуда ничего не отправляется."
 }

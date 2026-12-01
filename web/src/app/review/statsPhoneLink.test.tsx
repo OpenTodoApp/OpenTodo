@@ -41,6 +41,11 @@ describe('Today header link on a phone', () => {
     await waitFor(() => !!link(), 'the link in the phone lead line')
     expect(link()!.textContent).toBe('18m tracked')
     expect(link()!.getAttribute('href')).toBe('/stats?period=today')
+    // Its 44 px box on touch is not clipped: no ancestor truncates or hides overflow.
+    for (let el: HTMLElement | null = link()!.parentElement; el && el !== document.body; el = el.parentElement) {
+      expect(el.className.toString().split(/\s+/)).not.toContain('truncate')
+      if (el.closest('[data-phone-head]') === el) break
+    }
     await click(link()!)
     await waitFor(() => !!document.querySelector('[data-stats-page] [data-panel="entries"] [data-entry-id]'), 'Statistics on Today with its entries')
     expect(location.pathname + location.search).toBe('/stats?period=today')

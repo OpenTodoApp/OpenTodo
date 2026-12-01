@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, other {このデバイスでテキストを書き込みました。# 件の値は書き込まれませんでした。}}",
   "running": "計測中",
   "vs yesterday": "昨日比",
-  "{done} completed and {created} created today.": "今日は完了 {done} 件、作成 {created} 件。",
-  "Show {n} more": "さらに {n} 件表示"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {さらに # 件表示}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今日は完了 {done, plural, other {# 件}}、作成 {created, plural, other {# 件}}。",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。タスクからこの端末で算出しています。どこにも何も送信されません。"
 }

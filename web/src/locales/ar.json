@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {كُتب النص على هذا الجهاز. لم تُكتب قيمة واحدة.} two {كُتب النص على هذا الجهاز. لم تُكتب قيمتان.} few {كُتب النص على هذا الجهاز. لم تُكتب # قيم.} other {كُتب النص على هذا الجهاز. لم تُكتب # قيمة.}}",
   "running": "قيد التشغيل",
   "vs yesterday": "مقارنة بالأمس",
-  "{done} completed and {created} created today.": "اكتملت {done} وأُنشئت {created} اليوم.",
-  "Show {n} more": "عرض {n} أخرى"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {عرض واحدة أخرى} two {عرض اثنتين أخريين} few {عرض # أخرى} many {عرض # أخرى} other {عرض # أخرى}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "اليوم: {done, plural, one {اكتملت مهمة واحدة} two {اكتملت مهمتان} few {اكتملت # مهام} many {اكتملت # مهمة} other {اكتملت # مهمة}} و{created, plural, one {أُنشئت مهمة واحدة} two {أُنشئت مهمتان} few {أُنشئت # مهام} many {أُنشئت # مهمة} other {أُنشئت # مهمة}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. محسوبة على هذا الجهاز من مهامك؛ لا يُرسل شيء إلى أي مكان."
 }

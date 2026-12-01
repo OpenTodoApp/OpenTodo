@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Tekst op dit apparaat geschreven. # waarde is niet geschreven.} other {Tekst op dit apparaat geschreven. # waarden zijn niet geschreven.}}",
   "running": "loopt",
   "vs yesterday": "t.o.v. gisteren",
-  "{done} completed and {created} created today.": "{done} voltooid en {created} aangemaakt vandaag.",
-  "Show {n} more": "Nog {n} tonen"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Nog # tonen} other {Nog # tonen}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Vandaag {done, plural, one {# voltooid} other {# voltooid}} en {created, plural, one {# aangemaakt} other {# aangemaakt}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Op dit apparaat berekend uit je taken; er wordt niets verstuurd."
 }

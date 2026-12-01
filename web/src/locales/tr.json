@@ -7947,6 +7947,7 @@
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Metin bu cihazda yazıldı. # değer yazılmadı.} other {Metin bu cihazda yazıldı. # değer yazılmadı.}}",
   "running": "sürüyor",
   "vs yesterday": "düne göre",
-  "{done} completed and {created} created today.": "Bugün {done} görev tamamlandı ve {created} görev oluşturuldu.",
-  "Show {n} more": "{n} tane daha göster"
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {# tane daha göster} other {# tane daha göster}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Bugün {done, plural, one {# görev tamamlandı} other {# görev tamamlandı}} ve {created, plural, one {# görev oluşturuldu} other {# görev oluşturuldu}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Görevlerinizden bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez."
 }

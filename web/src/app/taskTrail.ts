@@ -181,6 +181,18 @@ function restoreScroll(top: number, id: string): void {
   requestAnimationFrame(tick)
 }
 
+/**
+ * Whether the page now at `address` is the end of a task page's return to it: the page's
+ * own back (`leaveTaskPage`) or the browser's Back to the address the task was opened
+ * from, read while that page renders, before the shell settles the trail. A page that
+ * restores something of its own on return (Statistics focusing the opened entry,
+ * statistics-time-entries D4) asks this instead of keeping its own guess.
+ */
+export function returningTo(address: string): boolean {
+  if (returning) return returning.from === address
+  return !!trail && trail.from === address
+}
+
 export function taskTrail(): TaskTrail | null {
   return trail
 }
