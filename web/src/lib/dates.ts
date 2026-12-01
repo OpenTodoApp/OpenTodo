@@ -52,6 +52,14 @@ export function hhmmOf(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/**
+ * What a quick-add line is read against, from one instant: the logical today, the wall
+ * time and the day start, so a time already past today means tomorrow (quick-add-past-time-tomorrow).
+ */
+export function parseClock(ms: number = Date.now()): { today: string; now: string; dayStart: number } {
+  return { today: logicalDay(ms), now: hhmmOf(new Date(ms)), dayStart: dayStartMinutes }
+}
+
 /** Minutes after midnight as `HH:MM`, unclamped (1440 is `24:00`); callers clamp when they must. */
 export function hhmmOfMinutes(minutes: number): string {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`

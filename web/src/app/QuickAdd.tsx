@@ -3,7 +3,7 @@ import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
 import { Icon, Kbd } from '../ui'
-import { hhmmOf, logicalToday } from '../lib/dates'
+import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
@@ -129,8 +129,7 @@ function useParseContext(settings: QuickAddSettings, projects: readonly ProjectR
     if (!settings.enabled) return null
     const langs = preferredLanguages()
     return {
-      today: logicalToday(),
-      now: hhmmOf(new Date()),
+      ...parseClock(),
       languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
