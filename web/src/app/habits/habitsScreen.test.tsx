@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // The Habits screen, the Today strip, the form and Habits off (OpenSpec change
-// habits-home, tasks 3.2, 4.1, 4.4, 5.1, 6.1, 6.2, 7.1, 8.1), and habits-polish.
+// habits-home, tasks 3.2, 4.1, 4.4, 5.1, 6.1, 6.2, 7.1, 8.1), habits-polish, and
+// today-habits-cards (Today's habits as cards).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
@@ -17,7 +18,7 @@ import { TaskListView } from '../TaskListView'
 import { RecurrenceField } from '../RecurrenceField'
 import { HabitFormDialog } from './HabitForm'
 import HabitsScreen from './HabitsScreen'
-import { stripHabits } from './TodayStrip'
+import { stripGrid, stripHabits } from './TodayStrip'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 const originalMedia = window.matchMedia
@@ -163,6 +164,37 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe(`/habits/${read}`)
     await click(document.querySelector<HTMLElement>('[data-strip-habits]')!)
     expect(location.pathname).toBe('/habits')
+    await r.unmount()
+  })
+  it('Cards on one row: wide cards beside each other, stacked ones on a phone, the rest in "+N" (today-habits-cards D2, D3)', () => {
+    // 950 px at 16 px a rem: five wide cards; a 358 px phone list: four stacked ones; 200% text halves them.
+    expect(stripGrid(950, 16)).toEqual({ cols: 5, stacked: false })
+    expect(stripGrid(500, 16)).toEqual({ cols: 3, stacked: false })
+    expect(stripGrid(358, 16)).toEqual({ cols: 4, stacked: true })
+    expect(stripGrid(328, 16)).toEqual({ cols: 4, stacked: true })
+    expect(stripGrid(358, 32)).toEqual({ cols: 2, stacked: true })
+    expect(stripGrid(40, 16).cols).toBe(1)
+  })
+
+  it('A card shows the measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-cards D1)', async () => {
+    const read = await habit('Read', 'every day', '2026-11-08')
+    for (const d of ['08', '09', '10', '11']) await completeTask(read, { today: `2026-11-${d}` })
+    const water = await habit('Water', 'every day', '2026-11-11', { habit_amount: 8, habit_unit: 'glasses' })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => !!document.querySelector(`[data-strip-chip="${water}"]`), 'the cards')
+    const card = (id: string) => document.querySelector<HTMLElement>(`[data-strip-chip="${id}"]`)!
+    expect(card(read).hasAttribute('data-kept-card')).toBe(true)
+    expect(card(read).querySelector('[data-ring="done"]')).not.toBeNull()
+    expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of 4')
+    expect(card(read).querySelector('[data-strip-check]')!.getAttribute('aria-pressed')).toBe('true')
+    // An amount habit's mark adds a step and is no toggle.
+    const add = card(water).querySelector<HTMLElement>('[data-strip-check]')!
+    expect(add.getAttribute('aria-label')).toBe('Add 1 glasses to Water')
+    expect(add.hasAttribute('aria-pressed')).toBe(false)
+    expect(card(water).hasAttribute('data-kept-card')).toBe(false)
+    await click(add)
+    await waitFor(() => card(water).querySelector('[data-strip-measure]')?.textContent === '1 of 8 glasses', 'one glass of eight')
+    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.backgroundImage).toContain('45deg')
     await r.unmount()
   })
 })

@@ -1,6 +1,6 @@
 ---
 title: Habits
-summary: "A calm place for habits: a row each with the last seven days, a line in Today, a page per habit with its notes and its year, a reminder, a forgiving measure and a tiny version for hard days."
+summary: "A calm place for habits: a row each with the last seven days, cards in Today, a page per habit with its notes and its year, a reminder, a forgiving measure and a tiny version for hard days."
 audience: user
 section: Guides
 specs: [habits]
@@ -11,13 +11,13 @@ order: 51
 
 <picture><source srcset="images/habits-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/habits-light.webp" alt="The Habits screen: Run, Stretch and Read by part of the day, each with its last seven days, how many were kept and a check button."></picture>
 
-A habit is a repeating task you want to keep, such as reading every evening. Habits get their own screen, a line at the top of Today, a page each, notes, and [numbers that forgive a bad day](habit-days.md).
+A habit is a repeating task you want to keep, such as reading every evening. Habits get their own screen, cards at the top of Today, a page each, notes, and [numbers that forgive a bad day](habit-days.md).
 
 ## Turn Habits on or off
 
 **Settings → Account → How you work → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
 
-**Off means off**: no Habits screen, line in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
+**Off means off**: no Habits screen, cards in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
 
 ## The Habits screen
 
@@ -33,7 +33,7 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-While Habits is on, Today starts with one quiet line: **Habits**, then each habit due today or earlier as a ring and its title. Tap a ring to check in, a title to open the habit. They are not listed again among Today's tasks and take no [Today limit](today-limit.md) slot.
+While Habits is on, Today starts with a card for each habit due today: its ring, title and how many of the last seven you kept. Tap the ring to check in (again to take it back) and the card to open the habit; **+N** opens the rest. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 

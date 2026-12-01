@@ -1,0 +1,1 @@
+- **Today's habits are cards.** Each habit due today has a small card in its colour with the Habits screen's ring (half filled for the tiny version, filled by its share for an amount), its title and how many of the last seven you kept. A kept card takes the habit's colour. On a phone the cards stack the ring above the title, so four fit in a row instead of two.
