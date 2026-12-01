@@ -7039,7 +7039,6 @@
   "{pct}% left the Inbox": "{pct} % haben den Eingang verlassen",
   "{pct}% of your {cap, number}-token limit, resets {date}": "{pct} % deines Limits von {cap, number} Tokens, setzt sich am {date} zurück",
   "{pending} pending": "{pending} ausstehend",
-  "{planned} planned · {tracked} tracked": "{planned} geplant · {tracked} erfasst",
   "{projects} lose access through this group. People with their own access keep it.": "{projects} verlieren den Zugriff über diese Gruppe. Wer eigenen Zugriff hat, behält ihn.",
   "{project} · moved {n, plural, one {# time} other {# times}}": "{project} · {n, plural, one {# Mal} other {# Mal}} verschoben",
   "{provider} did not confirm a verified email address for you, so it cannot be matched to an account. Verify your email there, or ask the owner.": "{provider} hat keine bestätigte E-Mail-Adresse für dich übermittelt, daher kann kein Konto zugeordnet werden. Bestätige deine E-Mail-Adresse dort oder frag den Eigentümer.",
@@ -7943,5 +7942,10 @@
   "Text written on this device.": "Text auf diesem Gerät geschrieben.",
   "Writing the text of your import on this device…": "Der Text deines Imports wird auf diesem Gerät geschrieben…",
   "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": "{n, plural, one {Text auf diesem Gerät geschrieben. # Wert wurde nicht geschrieben.} other {Text auf diesem Gerät geschrieben. # Werte wurden nicht geschrieben.}}",
+  "running": "läuft",
+  "vs yesterday": "ggü. gestern",
+  "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {# weitere anzeigen} other {# weitere anzeigen}}",
+  "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Heute {done, plural, one {# erledigt} other {# erledigt}} und {created, plural, one {# erstellt} other {# erstellt}}.",
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Auf diesem Gerät aus deinen Aufgaben berechnet; nichts wird irgendwohin gesendet.",
   "Edit quick filters": "Schnellfilter bearbeiten"
 }

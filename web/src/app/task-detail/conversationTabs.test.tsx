@@ -9,8 +9,11 @@ import { createTask, resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { HistoryPage, Task } from '../../lib/types'
 import { click, key, render, waitFor } from '../../ui/test-utils'
-import { ConversationTabs, readTaskTab, TASK_TAB_KEY } from './ConversationTabs'
+import { ConversationTabs } from './ConversationTabs'
 import { setRichComposer } from './Composer'
+import { openTaskOnTab, readTaskTab, TASK_TAB_KEY } from './taskTab'
+import { openTaskPanel } from '../panel'
+import { act } from 'react'
 
 // The plain composer field (the rich editor has its own tests in richComposer.test.tsx).
 setRichComposer(false)
@@ -56,6 +59,47 @@ describe('ConversationTabs', () => {
     await waitFor(() => selected(next.container) === 'Activity', 'the remembered tab')
     expect(selected(next.container)).toBe('Activity')
     await next.unmount()
+  })
+
+  it('openTaskOnTab shows the Time tab for that open only; the next normal open keeps the user\'s own last tab (statistics-time-entries D4)', async () => {
+    localStorage.setItem(TASK_TAB_KEY, 'activity')
+    // A task opened on Time: its area opens there, and the remembered tab is untouched.
+    await act(async () => { openTaskOnTab(a.id, 'time') })
+    expect(location.pathname).toBe(`/task/${a.id}`)
+    const opened = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
+    await waitFor(() => !!selected(opened.container)?.startsWith('Time'), 'the Time tab')
+    expect(readTaskTab()).toBe('activity')
+    // A tab area already showing switches too.
+    await opened.unmount()
+    const shown = await render(<ConversationTabs task={b} userId="me" readOnly={false} />)
+    await waitFor(() => selected(shown.container) === 'Activity', 'the user\'s own tab')
+    await act(async () => { openTaskOnTab(b.id, 'time') })
+    await waitFor(() => !!selected(shown.container)?.startsWith('Time'), 'switched to Time')
+    await shown.unmount()
+    // The next normal open of either task shows the user's own last tab.
+    for (const task of [a, b]) {
+      const next = await render(<ConversationTabs task={task} userId="me" readOnly={false} />)
+      await waitFor(() => selected(next.container) === 'Activity', 'the remembered tab')
+      await next.unmount()
+    }
+    expect(localStorage.getItem(TASK_TAB_KEY)).toBe('activity')
+  })
+
+  it('a one-off tab is taken only by the area of its task, and expires on any other open (statistics-time-entries D4)', async () => {
+    localStorage.setItem(TASK_TAB_KEY, 'activity')
+    const both = await render(<><div data-area="a"><ConversationTabs task={a} userId="me" readOnly={false} /></div><div data-area="b"><ConversationTabs task={b} userId="me" readOnly={false} /></div></>)
+    const area = (k: string) => both.container.querySelector<HTMLElement>(`[data-area="${k}"]`)!
+    await waitFor(() => selected(area('a')) === 'Activity' && selected(area('b')) === 'Activity', 'both areas')
+    await act(async () => { openTaskOnTab(b.id, 'time') })
+    await waitFor(() => !!selected(area('b'))?.startsWith('Time'), 'b on Time')
+    expect(selected(area('a'))).toBe('Activity')
+    await both.unmount()
+    // Asked for a task whose area never mounted, then another open: the request is gone.
+    await act(async () => { openTaskOnTab(a.id, 'time') })
+    await act(async () => { openTaskPanel(b.id) })
+    const later = await render(<ConversationTabs task={a} userId="me" readOnly={false} />)
+    await waitFor(() => selected(later.container) === 'Activity', 'the remembered tab, not Time')
+    await later.unmount()
   })
 
   it('falls back to Comments when storage is unreadable or holds junk', () => {
