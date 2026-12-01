@@ -63,7 +63,7 @@ changeLog:
   - date: 2026-11-29
     description: Update to 1.12.0
   - date: 2026-12-01
-    description: Update to 1.13.1
+    description: Update to 1.13.2
 links:
   - label: Website
     url: https://open-todo.app/
@@ -87,7 +87,7 @@ schema:
     appServiceImage:
       type: string
       title: App Service Image
-      default: ghcr.io/opentodoapp/opentodo:1.13.1
+      default: ghcr.io/opentodoapp/opentodo:1.13.2
 benefits:
   - title: Your Tasks, Your Server
     description:

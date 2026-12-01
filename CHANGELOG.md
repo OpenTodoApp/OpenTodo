@@ -6,9 +6,9 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.13.1] - 2026-12-01
+## [1.13.2] - 2026-12-01
 
-A new look across the app and a fuller Loop. Every page has the same, tighter frame, the sidebar's toggle sits on its edge, task rows line up with their group headers, a list's **Filter** button opens a compact panel of quick filters with **Custom…** for a query, and pickers and menus open next to their buttons. Today shows habits as cards and can show what you completed today, Close the day takes the weekly review's steps and gains **Undo**, the calendar's Quarter shows its tasks and the Plan's bar explains itself, and the Loop home and Next say why each project is listed and what to do, with projects that never need a next action. Statistics lists the tasks behind every tile, day, bar and hour and shows your time entries, Locations has a map beside the list, and Android and iPhone get an Inbox widget. Among the fixes, emptying a large Trash takes seconds instead of hours, two calendar apps no longer keep a task bouncing between them, and on a weak connection the app opens your tasks after two seconds. 1.13.0 was tagged by mistake and never published; 1.13.1 is the first 1.13 release.
+A new look across the app and a fuller Loop. Every page has the same, tighter frame, the sidebar's toggle sits on its edge, task rows line up with their group headers, a list's **Filter** button opens a compact panel of quick filters with **Custom…** for a query, and pickers and menus open next to their buttons. Today shows habits as cards and can show what you completed today, Close the day takes the weekly review's steps and gains **Undo**, the calendar's Quarter shows its tasks and the Plan's bar explains itself, and the Loop home and Next say why each project is listed and what to do, with projects that never need a next action. Statistics lists the tasks behind every tile, day, bar and hour and shows your time entries, Locations has a map beside the list, and Android and iPhone get an Inbox widget. Among the fixes, emptying a large Trash takes seconds instead of hours, two calendar apps no longer keep a task bouncing between them, and on a weak connection the app opens your tasks after two seconds. 1.13.0 and 1.13.1 were tagged by mistake and never published; 1.13.2 is the first 1.13 release.
 
 ### Upgrade notes
 
@@ -2299,8 +2299,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.1...HEAD
-[1.13.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.1
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.2...HEAD
+[1.13.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.2
 [1.12.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.10.3...v1.11.0
 [1.10.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.10.2...v1.10.3
