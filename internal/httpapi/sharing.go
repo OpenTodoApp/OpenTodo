@@ -343,6 +343,7 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 	for _, e := range list {
 		defaultFlowMode(e)
 		defaultProjectStatus(e)
+		defaultNoNextAction(e)
 		presentReusable(e)
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)

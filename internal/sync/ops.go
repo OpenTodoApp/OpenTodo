@@ -114,6 +114,13 @@ var Schema = map[string]map[string]Field{
 		// not user text, so not content; additive.
 		"reusable": {Kind: kBool, Default: `false`},
 		"aisles":   {Kind: kBool, Default: `false`},
+		// The project needs no next action (OpenSpec change loop-next-structure,
+		// design D1): true mutes "without a next action" and the stalled marker,
+		// like maintenance, but leaves the health words alone; its tasks are
+		// unchanged. Shown as "Needs a next action", on while false. Shared and
+		// written by those who may change the project's other fields. A flag,
+		// not user text, so not content; additive.
+		"no_next_action": {Kind: kBool, Default: `false`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
