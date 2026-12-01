@@ -48,6 +48,7 @@ final class AppModel: ObservableObject {
         FocusLive.shared.clear()
         prefs.serverOrigin = nil
         prefs.systemBars = nil
+        prefs.loadedOrigin = nil
         StatusBar.show(lightIcons: nil)
         // The http warning belonged to the old address; the next one is checked afresh.
         prefs.insecureLocalServer = false
