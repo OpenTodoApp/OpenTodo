@@ -5,10 +5,10 @@ import java.time.LocalDateTime
 import org.json.JSONObject
 
 /**
- * What the Today and Upcoming widgets show, built from the web app's last publication only
+ * What the Today, Upcoming and Inbox widgets show, built from the web app's last publication only
  * (native-shells D6): every published row (at most [MAX_ROWS]), whether the web app can complete
- * a task from the widget (android-widget-list D3), and the Upcoming list by day, null when the
- * web app publishes none (android-upcoming-calendar-widgets D1). Pure for tests.
+ * a task from the widget (android-widget-list D3), the Upcoming list by day and the Inbox, each null
+ * when the web app publishes none (android-upcoming-calendar-widgets D1, inbox-widget D1). Pure for tests.
  */
 data class WidgetModel(
     val updatedAt: Long,
@@ -24,6 +24,8 @@ data class WidgetModel(
     /** The app's logical today when published, and the minutes after midnight its day starts (D7). */
     val today: String? = null,
     val dayStart: Int? = null,
+    /** The Inbox in the app's order (inbox-widget D1). */
+    val inbox: Inbox? = null,
 ) {
     data class Row(
         val id: String,
@@ -39,6 +41,9 @@ data class WidgetModel(
 
     /** The Upcoming list (android-upcoming-calendar-widgets D1): rows in day order, each [Row.date] the day it is under. */
     data class Upcoming(val count: Int, val rows: List<Row>, val more: Int)
+
+    /** The Inbox (inbox-widget D1): rows with a title and a priority only, in the app's order. */
+    data class Inbox(val count: Int, val rows: List<Row>, val more: Int)
 
     /** One line of a list: a group heading, a day heading (Upcoming) or a task (android-widget-list D1). */
     sealed interface Item {
@@ -100,9 +105,25 @@ data class WidgetModel(
         return out
     }
 
-    /** The row a tick is for: in Today ([date] null) or in Upcoming on [date]; null when the publication does not list it. */
+    /** The Inbox header's count once the [pending] completions are hidden. */
+    fun inboxCount(pending: Set<String>): Int {
+        val ids = WidgetPending.ids(pending)
+        return inbox?.let { i -> (i.count - i.rows.count { it.id in ids }).coerceAtLeast(0) } ?: 0
+    }
+
+    /** The Inbox list's lines: its rows in the app's order, then the tasks not published. */
+    fun inboxItems(pending: Set<String>): List<Item> {
+        val i = inbox ?: return emptyList()
+        if (locked) return emptyList()
+        val ids = WidgetPending.ids(pending)
+        val tasks = i.rows.filter { it.id !in ids }.map { Item.Task(it) }
+        return if (i.more > 0) tasks + Item.More(i.more) else tasks
+    }
+
+    /** The row a tick is for: in Today or the Inbox ([date] null) or in Upcoming on [date]; null when the publication does not list it. */
     fun row(taskId: String, date: String?): Row? =
-        if (date == null) rows.firstOrNull { it.id == taskId } else upcoming?.rows?.firstOrNull { it.id == taskId && it.date == date }
+        if (date == null) rows.firstOrNull { it.id == taskId } ?: inbox?.rows?.firstOrNull { it.id == taskId }
+        else upcoming?.rows?.firstOrNull { it.id == taskId && it.date == date }
 
     fun lists(taskId: String, date: String?): Boolean = row(taskId, date) != null
 
@@ -163,6 +184,25 @@ data class WidgetModel(
                 val upCount = u.optInt("count", shown.size).coerceAtLeast(0)
                 Upcoming(upCount, shown, (upCount - shown.size).coerceAtLeast(0))
             }
+            val inbox = o.optJSONObject("inbox")?.let { i ->
+                val list = i.optJSONArray("tasks")
+                val inRows = ArrayList<Row>()
+                if (!locked && list != null) for (n in 0 until list.length()) {
+                    val t = list.optJSONObject(n) ?: continue
+                    inRows += Row(
+                        id = t.optString("id"),
+                        title = text(t, "title", 200),
+                        time = null,
+                        date = null,
+                        project = null,
+                        priority = t.optInt("priority", 4).coerceIn(1, 4),
+                        overdue = false,
+                    )
+                }
+                val shown = inRows.filter { it.id.isNotEmpty() }.take(MAX_ROWS)
+                val inCount = i.optInt("count", shown.size).coerceAtLeast(0)
+                Inbox(inCount, shown, (inCount - shown.size).coerceAtLeast(0))
+            }
             return WidgetModel(
                 updatedAt = o.optLong("updatedAt", 0),
                 locked = locked,
@@ -175,6 +215,7 @@ data class WidgetModel(
                 rows = rows,
                 more = (count - rows.size).coerceAtLeast(0),
                 upcoming = upcoming,
+                inbox = inbox,
             )
         }
 
@@ -223,9 +264,10 @@ object WidgetPending {
     fun active(pending: Map<String, Long>, now: Long): Set<String> =
         pending.filterValues { now - it in 0 until HIDE_MS }.keys
 
-    /** After a new publication: keep only the ticks it still lists (Today by id, Upcoming by occurrence) and that are not too old. */
+    /** After a new publication: keep only the ticks it still lists (Today and the Inbox by id, Upcoming by occurrence) and that are not too old. */
     fun prune(pending: Map<String, Long>, published: WidgetModel?, now: Long): Map<String, Long> {
-        val listed = (published?.rows?.map { it.id }.orEmpty() + published?.upcoming?.rows?.map { key(it.id, it.date) }.orEmpty()).toSet()
+        val listed = (published?.rows?.map { it.id }.orEmpty() + published?.inbox?.rows?.map { it.id }.orEmpty() +
+            published?.upcoming?.rows?.map { key(it.id, it.date) }.orEmpty()).toSet()
         return pending.filter { (id, at) -> id in listed && now - at in 0 until HIDE_MS }
     }
 

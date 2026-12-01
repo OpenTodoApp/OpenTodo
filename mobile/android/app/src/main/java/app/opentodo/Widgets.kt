@@ -62,6 +62,8 @@ object WidgetStore {
         if (done.isNotEmpty()) CompletedWidget.draw(context, m, done)
         val upcoming = m.getAppWidgetIds(ComponentName(context, UpcomingWidget::class.java))
         if (upcoming.isNotEmpty()) UpcomingWidget.draw(context, m, upcoming)
+        val inbox = m.getAppWidgetIds(ComponentName(context, InboxWidget::class.java))
+        if (inbox.isNotEmpty()) InboxWidget.draw(context, m, inbox)
         val calendar = m.getAppWidgetIds(ComponentName(context, CalendarWidget::class.java))
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         // Day headings and the calendar's ring move at the start of the app's next day (D7).
@@ -243,7 +245,79 @@ internal class UpcomingListFactory(private val context: Context) : RemoteViewsSe
     }
 }
 
-/** A list line of the Today and Upcoming widgets: a heading, or a task with its circle (android-widget-list D1, D4). */
+/**
+ * The Inbox widget (inbox-widget D1): the app's Inbox as a list like Today's, without headings,
+ * the header opening the Inbox. Rows, circles and taps are the Today widget's.
+ */
+class InboxWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = draw(context, manager, ids)
+
+    companion object {
+        fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            val model = WidgetModel.parse(Prefs(context).widget)
+            val pending = WidgetStore.pending(context)
+            val message = when {
+                model == null -> context.getString(R.string.widget_open_app)
+                model.locked -> context.getString(R.string.widget_inbox_locked, model.inbox?.count ?: 0)
+                model.inbox == null -> context.getString(R.string.widget_open_app)
+                else -> context.getString(R.string.widget_inbox_empty)
+            }
+            for (id in ids) {
+                val v = RemoteViews(context.packageName, R.layout.widget_inbox)
+                v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/inbox", 140))
+                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                v.setTextViewText(R.id.count, model?.inbox?.let { model.inboxCount(pending).toString() } ?: "")
+                v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
+                v.setTextViewText(R.id.message, message)
+                val service = Intent(context, InboxListService::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .setData(Uri.parse("opentodo-widget-inbox:$id"))
+                @Suppress("DEPRECATION")
+                v.setRemoteAdapter(R.id.list, service)
+                v.setEmptyView(R.id.list, R.id.message)
+                v.setPendingIntentTemplate(R.id.list, WidgetAction.template(context))
+                manager.updateAppWidget(id, v)
+            }
+            @Suppress("DEPRECATION")
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.list)
+        }
+    }
+}
+
+/** Fills the Inbox widget's list from the stored publication; reads private storage only. */
+class InboxListService : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = InboxListFactory(applicationContext)
+}
+
+/** The Inbox list's lines from [WidgetModel.inboxItems]. */
+internal class InboxListFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
+    private var items: List<WidgetModel.Item> = emptyList()
+    private var canComplete = false
+
+    override fun onCreate() {}
+    override fun onDestroy() {}
+
+    override fun onDataSetChanged() {
+        val model = WidgetModel.parse(Prefs(context).widget)
+        items = model?.inboxItems(WidgetStore.pending(context)) ?: emptyList()
+        canComplete = model?.canComplete == true
+    }
+
+    override fun getCount(): Int = items.size
+    override fun getViewTypeCount(): Int = 2
+    override fun hasStableIds(): Boolean = true
+    override fun getLoadingView(): RemoteViews? = null
+
+    override fun getItemId(position: Int): Long = WidgetRows.itemId(items.getOrNull(position))
+
+    override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, null, null)
+        is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), WidgetAction.fillOpenInbox())
+        is WidgetModel.Item.Heading, is WidgetModel.Item.Day, null -> WidgetRows.heading(context, "", null)
+    }
+}
+
+/** A list line of the Today, Upcoming and Inbox widgets: a heading, or a task with its circle (android-widget-list D1, D4). */
 internal object WidgetRows {
     fun itemId(item: WidgetModel.Item?): Long = when (item) {
         is WidgetModel.Item.Task -> (item.row.id + "@" + item.row.date).hashCode().toLong() shl 2
@@ -332,13 +406,15 @@ sealed interface WidgetAction {
         const val EXTRA_DATE = "date"
         const val KIND_OPEN = "open"
         const val KIND_OPEN_UPCOMING = "upcoming"
+        const val KIND_OPEN_INBOX = "inbox"
         const val KIND_COMPLETE = "complete"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
-        /** `open` opens the task, or Today without one; `upcoming` opens Upcoming; `complete` needs a task; anything else is nothing. */
+        /** `open` opens the task, or Today without one; `upcoming` and `inbox` open those lists; `complete` needs a task; anything else is nothing. */
         fun route(kind: String?, id: String?, date: String? = null): WidgetAction? = when (kind) {
             KIND_OPEN -> Open(if (id.isNullOrEmpty()) "/today" else ReminderSchedule.taskPath(id))
             KIND_OPEN_UPCOMING -> Open("/upcoming")
+            KIND_OPEN_INBOX -> Open("/inbox")
             KIND_COMPLETE -> if (id.isNullOrEmpty()) null else Complete(id, date?.takeIf { DATE.matches(it) })
             else -> null
         }
@@ -356,13 +432,14 @@ sealed interface WidgetAction {
         fun fillOpen(taskId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN).putExtra(EXTRA_ID, taskId)
         fun fillOpenToday(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN)
         fun fillOpenUpcoming(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_UPCOMING)
+        fun fillOpenInbox(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_INBOX)
         fun fillComplete(taskId: String, date: String? = null): Intent =
             Intent().putExtra(EXTRA_KIND, KIND_COMPLETE).putExtra(EXTRA_ID, taskId).apply { if (date != null) putExtra(EXTRA_DATE, date) }
     }
 }
 
 /**
- * The Today and Upcoming widgets' row taps, with no window of its own (Theme.NoDisplay): `open` forwards to the
+ * The Today, Upcoming and Inbox widgets' row taps, with no window of its own (Theme.NoDisplay): `open` forwards to the
  * app at the task, `complete` hides the row and queues the completion for the web app, and the
  * activity finishes before it would draw. Not exported; only the widget's template reaches it.
  */

@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Je volgende taken, per dag</string>
     <string name="widget_upcoming_empty">Niets gepland.</string>
     <string name="widget_upcoming_locked">Vergrendeld. Komende taken: %1$d</string>
+    <string name="widget_inbox">Inbox</string>
+    <string name="widget_inbox_description">Je taken zonder project of datum</string>
+    <string name="widget_inbox_empty">Niets in de inbox.</string>
+    <string name="widget_inbox_locked">Vergrendeld. Taken in de inbox: %1$d</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">De maand, met de dagen waarop taken staan</string>

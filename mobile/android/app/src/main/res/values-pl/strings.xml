@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Twoje kolejne zadania, według dni</string>
     <string name="widget_upcoming_empty">Nic nie nadchodzi.</string>
     <string name="widget_upcoming_locked">Zablokowane. Nadchodzące zadania: %1$d</string>
+    <string name="widget_inbox">Skrzynka</string>
+    <string name="widget_inbox_description">Twoje zadania bez projektu i daty</string>
+    <string name="widget_inbox_empty">Skrzynka jest pusta.</string>
+    <string name="widget_inbox_locked">Zablokowane. Zadania w skrzynce: %1$d</string>
     <string name="widget_tomorrow">Jutro</string>
     <string name="widget_calendar">Kalendarz</string>
     <string name="widget_calendar_description">Miesiąc z dniami, w które są zadania</string>

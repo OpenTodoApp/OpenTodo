@@ -11,6 +11,8 @@ import { reminderBody } from './reminderBody'
 import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
+import { inboxTasks } from './inbox'
+import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
 import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData } from './shell'
@@ -21,7 +23,9 @@ import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Project, Reminder, Task } from './types'
-import { withoutKept } from './subtasks'
+import { buildTaskTree, withoutKept } from './subtasks'
+import { flattenTree } from './tree'
+import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
 import { readWorkspaceState } from './workspaces'
 
@@ -134,6 +138,21 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
     }
   })
   return { count: listed.length, tasks: rows }
+}
+
+/**
+ * The Inbox widget's rows (inbox-widget D1): the app's Inbox (open tasks without a project
+ * or a schedule, and no placed parent), in the order its Display options choose, each subtask
+ * after its parent, at most 50. `tasks` are the widget's tasks (widgetTasks), `all` every
+ * stored row (a subtask's parents decide). Titles only while readable; locked, the count alone.
+ */
+export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, display: Pick<ListDisplay, 'sortBy' | 'sortDir'> = defaultListDisplay('inbox')): NonNullable<ShellWidgetData['inbox']> {
+  const roots = buildTaskTree(inboxTasks(tasks, all)).roots
+  // Order by Position, ascending, is the tree's own order (listGroups displayOrder).
+  const order = display.sortBy === 'position' && display.sortDir === 'asc' ? null : compareTasks(display.sortBy, display.sortDir)
+  const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
+  if (locked) return { count: list.length, tasks: [] }
+  return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, priority: task.priority })) }
 }
 
 /** The months the Calendar widget can show: this one and the next five (android-upcoming-calendar-widgets D4). */
@@ -269,10 +288,10 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   return permission
 }
 
-/** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days and the completions. */
+/** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState()])
+  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
@@ -286,6 +305,8 @@ async function publishToday(now = Date.now()): Promise<void> {
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
+    // The Inbox's own order (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
+    inbox: shellInbox(open, tasks, locked, listDisplayOf('inbox', prefs)),
   })
 }
 

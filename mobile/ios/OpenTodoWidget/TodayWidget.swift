@@ -21,7 +21,11 @@ struct TodayProvider: TimelineProvider {
                 .init(id: "1", title: "Call the plumber", time: "09:00", priority: 2, overdue: true),
                 .init(id: "2", title: "Send the invoice", time: "11:30", priority: 1, overdue: false),
                 .init(id: "3", title: "Water the plants", time: nil, priority: 4, overdue: false),
-            ]))
+            ],
+            inbox: .init(count: 2, tasks: [
+                .init(id: "4", title: "Plan the trip", time: nil, priority: 4, overdue: false),
+                .init(id: "5", title: "Read the article", time: nil, priority: 3, overdue: false),
+            ])))
     }
 
     private func entry(at date: Date) -> TodayEntry {
@@ -163,11 +167,94 @@ struct TodayWidget: Widget {
     }
 }
 
+/// The Inbox widget (inbox-widget D1): the app's Inbox from the same publication, in the app's
+/// order, with the Today widget's circles and row links; a tap elsewhere opens the Inbox.
+struct InboxWidgetView: View {
+    let entry: TodayEntry
+
+    private var rows: [WidgetPublication.Task] {
+        Array((entry.publication?.visibleInbox(hidden: entry.hidden) ?? []).prefix(5))
+    }
+
+    private var canComplete: Bool { entry.publication?.canComplete ?? false }
+
+    private var count: Int { entry.publication?.visibleInboxCount(hidden: entry.hidden) ?? 0 }
+
+    private var updated: String {
+        guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
+        let date = Date(timeIntervalSince1970: at / 1000)
+        return String(localized: "Updated \(date.formatted(date: .omitted, time: .shortened))")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Inbox").font(.headline)
+                Spacer()
+                if entry.publication?.inbox != nil { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if entry.publication?.inbox == nil {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if rows.isEmpty {
+                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing in the Inbox.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                ForEach(rows, id: \.id) { task in
+                    HStack(spacing: 6) {
+                        if canComplete { circle(task) }
+                        if let link = task.link {
+                            Link(destination: link) { row(task) }
+                        } else {
+                            row(task)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
+        }
+        .modifier(WidgetBackground())
+        .widgetURL(URL(string: "opentodo://inbox"))
+    }
+
+    /// Below iOS 17 a widget cannot run an intent, as in the Today widget.
+    @ViewBuilder
+    private func circle(_ task: WidgetPublication.Task) -> some View {
+        if #available(iOS 17.0, *) {
+            Button(intent: CompleteTaskIntent(taskID: task.id)) {
+                Image(systemName: "circle").font(.caption).foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Complete \(task.title ?? String(localized: "Task"))"))
+        }
+    }
+
+    private func row(_ task: WidgetPublication.Task) -> some View {
+        HStack(spacing: 6) {
+            Text(task.title ?? "Task").lineLimit(1).font(.caption)
+            Spacer(minLength: 4)
+            if task.flagged { Image(systemName: "flag.fill").font(.caption2) }
+        }
+    }
+}
+
+struct InboxWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetPublication.inboxKind, provider: TodayProvider()) { entry in
+            InboxWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Inbox")
+        .description("Your tasks without a project or a date")
+        .supportedFamilies([.systemMedium])
+    }
+}
+
 @main
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         FocusActivityWidget()
         CompletedWidget()
+        InboxWidget()
     }
 }

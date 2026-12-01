@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Your next tasks, by day</string>
     <string name="widget_upcoming_empty">Nothing upcoming.</string>
     <string name="widget_upcoming_locked">Locked. Upcoming tasks: %1$d</string>
+    <string name="widget_inbox">Inbox</string>
+    <string name="widget_inbox_description">Your tasks without a project or a date</string>
+    <string name="widget_inbox_empty">Nothing in the Inbox.</string>
+    <string name="widget_inbox_locked">Locked. Inbox tasks: %1$d</string>
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_calendar">Calendar</string>
     <string name="widget_calendar_description">The month, with the days that have tasks</string>

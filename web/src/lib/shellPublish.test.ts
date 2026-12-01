@@ -3,7 +3,7 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { shellCalendar, shellCompleted, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
 import type { Reminder, Task } from './types'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -198,6 +198,55 @@ describe('the Upcoming widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('a locked encrypted account publishes the count only', () => {
     expect(shellUpcoming(tasks, today, true, 'me')).toEqual({ count: 3, tasks: [] })
+  })
+})
+
+describe('the Inbox widget (inbox-widget D1)', () => {
+  const tasks = [
+    task('b', { position: 2 } as Partial<Task>),
+    task('a', { position: 1, priority: 1 } as Partial<Task>),
+    task('sub', { position: 1, parent_id: 'b' } as Partial<Task>),
+    task('dated', { position: 0, due: { date: '2026-10-25' } }),
+    task('someday', { position: 0, due: { date: '2026-10-25' }, start: null, sector: 'evening' } as Partial<Task>),
+    task('filed', { position: 0, project_id: 'p1' }),
+    task('in-filed', { position: 0, parent_id: 'filed' } as Partial<Task>),
+    task('done', { position: 0, completed_at: NOW }),
+  ]
+
+  it('lists the app\'s Inbox in its order, each subtask after its parent, with title and priority only', () => {
+    const i = shellInbox(tasks, tasks, false)
+    expect(i).toEqual({
+      count: 3,
+      tasks: [
+        { id: 'a', title: 'Task a', priority: 1 },
+        { id: 'b', title: 'Task b', priority: 4 },
+        { id: 'sub', title: 'Task sub', priority: 4 },
+      ],
+    })
+  })
+
+  it('follows the Inbox\'s Order by, subtasks staying under their parent', () => {
+    expect(shellInbox(tasks, tasks, false, { sortBy: 'position', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { sortBy: 'title', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { sortBy: 'priority', sortDir: 'desc' }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+  })
+
+  it('walks a subtask\'s parents among every stored row, also ones the widgets leave out', () => {
+    // The project of "filed" is archived, so the widgets' task set drops it; its subtask is still placed.
+    const open = tasks.filter((t) => t.id !== 'filed')
+    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+  })
+
+  it('at most 50 rows, the count of all', () => {
+    const many = Array.from({ length: 60 }, (_, i) => task(`t${i}`, { position: i } as Partial<Task>))
+    const i = shellInbox(many, many, false)
+    expect(i.count).toBe(60)
+    expect(i.tasks).toHaveLength(50)
+    expect(i.tasks[0].id).toBe('t0')
+  })
+
+  it('a locked encrypted account publishes the count only', () => {
+    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 3, tasks: [] })
   })
 })
 

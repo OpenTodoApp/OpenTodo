@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Deine nächsten Aufgaben, nach Tag</string>
     <string name="widget_upcoming_empty">Nichts geplant.</string>
     <string name="widget_upcoming_locked">Gesperrt. Anstehende Aufgaben: %1$d</string>
+    <string name="widget_inbox">Eingang</string>
+    <string name="widget_inbox_description">Deine Aufgaben ohne Projekt oder Datum</string>
+    <string name="widget_inbox_empty">Nichts im Eingang.</string>
+    <string name="widget_inbox_locked">Gesperrt. Aufgaben im Eingang: %1$d</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">Der Monat, mit den Tagen, an denen Aufgaben anstehen</string>

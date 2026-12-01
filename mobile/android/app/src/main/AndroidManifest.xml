@@ -186,6 +186,17 @@
             android:name=".UpcomingListService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- inbox-widget D1: the Inbox, a list like Today's through the same row-tap activity. -->
+        <receiver android:name=".InboxWidget" android:exported="false" android:label="@string/widget_inbox">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_inbox" />
+        </receiver>
+        <service
+            android:name=".InboxListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <receiver android:name=".CalendarWidget" android:exported="false" android:label="@string/widget_calendar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
