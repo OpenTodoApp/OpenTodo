@@ -11,7 +11,7 @@ import { reminderBody } from './reminderBody'
 import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
-import { liveBlocked } from './dependencies'
+import { blockedMap } from './dependencies'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
@@ -29,7 +29,8 @@ import { flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
-import { readWorkspaceState, tasksIn, type ProjectLike, type WorkspaceState } from './workspaces'
+import { deriveSets } from './taskSnapshot'
+import { readWorkspaceState, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -146,35 +147,56 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
  * The Inbox widget's rows (inbox-widget D1): the app's Inbox (open tasks without a project
  * or a schedule, and no placed parent), in the order its Display options choose, each subtask
  * after its parent, at most 50, of the current workspace only, as the app's Inbox (workspaces).
- * `tasks` are the widget's tasks (widgetTasks), `all` every stored row (a subtask's parents and
- * workspace decide); `opts.workspaces` with every project row picks the current workspace's
- * tasks, `opts.score` is the urgency order's score (inboxUrgency), without which that order
- * reads as due date. Titles only while readable; locked, the count alone.
+ * `tasks` are the widget's tasks (widgetTasks), `all` every stored row (a subtask's parents
+ * decide). With `opts.workspaces` and every project row, the tasks the app holds for the
+ * current workspace (taskSnapshot deriveSets: visible, not kept, this workspace) pick the
+ * list and are what the urgency order scores: `opts.scoreOf` makes the scorer from them
+ * (inboxUrgency), and each top-level task is scored once. Without it that order reads as due
+ * date. Titles only while readable; locked, the count alone.
  */
 export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, opts: {
   display?: Pick<ListDisplay, 'sortBy' | 'sortDir'>
-  score?: (task: Task) => number | null
+  scoreOf?: (pool: readonly Task[]) => (task: Task) => number | null
   workspaces?: WorkspaceState
-  projects?: readonly ProjectLike[]
+  projects?: readonly Project[]
 } = {}): NonNullable<ShellWidgetData['inbox']> {
-  const { display = defaultListDisplay('inbox'), score, workspaces } = opts
-  const here = workspaces && new Set(tasksIn(workspaces, opts.projects ?? [], all).map((task) => task.id))
+  const { display = defaultListDisplay('inbox'), scoreOf, workspaces } = opts
+  const pool = workspaces ? deriveSets(byIdOrder(all), opts.projects ?? [], workspaces).here : all
+  const here = workspaces && new Set(pool.map((task) => task.id))
   const roots = buildTaskTree(inboxTasks(here ? tasks.filter((task) => here.has(task.id)) : tasks, all)).roots
   // Order by Position, ascending, is the tree's own order (listGroups displayOrder).
-  const order = display.sortBy === 'position' && display.sortDir === 'asc' ? null : compareTasks(display.sortBy, display.sortDir, score ? { projects: [], score } : undefined)
-  const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
+  let order: ((a: Task, b: Task) => number) | null = null
+  if (!(display.sortBy === 'position' && display.sortDir === 'asc')) {
+    let score: ((task: Task) => number | null) | undefined
+    if (display.sortBy === 'urgency' && scoreOf) {
+      // Once per task, not per comparison (app/useUrgency urgencyOf caches the same way).
+      const of = scoreOf(pool)
+      const scores = new Map(roots.map((n) => [n.id, of(n.item)]))
+      score = (task) => scores.get(task.id) ?? null
+    }
+    order = compareTasks(display.sortBy, display.sortDir, score ? { projects: [], score } : undefined)
+  }
+  const sorted = order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots
+  const list = flattenTree(sorted).map((n) => n.item)
   if (locked) return { count: list.length, tasks: [] }
   return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, priority: task.priority })) }
 }
 
+/** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
+function byIdOrder(rows: readonly Task[]): readonly Task[] {
+  for (let i = 1; i < rows.length; i++) if (rows[i - 1].id > rows[i].id) return [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return rows
+}
+
 /**
  * The urgency order's score for the Inbox widget (urgency-sort D2, as app/useUrgency's
- * urgencyOf): due, deadline, priority, blocking, age and deferral from the stored rows.
- * A running timer's bonus is left out: the publisher does not follow time entries.
+ * urgencyOf) over `pool`, the tasks the app holds for the current workspace: due, deadline,
+ * priority, blocking, age and deferral. A running timer's bonus is left out: the publisher
+ * does not follow time entries. `blockedMap`, not the app's shared liveBlocked memory.
  */
-export function inboxUrgency(all: readonly Task[], today: string, zone: string, dayStart: number): (task: Task) => number | null {
-  const blocks = blocksCount(all)
-  const blocked = liveBlocked(all)
+export function inboxUrgency(pool: readonly Task[], today: string, zone: string, dayStart: number): (task: Task) => number | null {
+  const blocks = blocksCount(pool)
+  const blocked = blockedMap(pool)
   return (task) => urgency(task, { today, zone, dayStart, blocks: blocks.get(task.id) ?? 0, blocked: blocked.has(task.id), timer: false })?.score ?? null
 }
 
@@ -333,7 +355,7 @@ async function publishToday(now = Date.now()): Promise<void> {
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {
       display: inboxDisplay, workspaces, projects,
-      score: inboxDisplay.sortBy === 'urgency' ? inboxUrgency(tasks, today, viewerZone(), currentDayStart()) : undefined,
+      scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
   })
 }

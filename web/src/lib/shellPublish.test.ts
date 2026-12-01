@@ -276,9 +276,40 @@ describe('the Inbox widget (inbox-widget D1)', () => {
     const score = inboxUrgency(rows, today, 'UTC', 0)
     expect(score(rows[2])! > score(rows[1])!).toBe(true)
     const display = { sortBy: 'urgency', sortDir: 'asc' } as const
-    expect(shellInbox(rows, rows, false, { display, score }).tasks.map((r) => r.id)).toEqual(['soon', 'p1', 'plain'])
+    const scoreOf = (pool: readonly Task[]) => inboxUrgency(pool, today, 'UTC', 0)
+    expect(shellInbox(rows, rows, false, { display, scoreOf }).tasks.map((r) => r.id)).toEqual(['soon', 'p1', 'plain'])
     // Without a score the urgency order reads as due date, then priority (lib/views compareTasks).
     expect(shellInbox(rows, rows, false, { display }).tasks.map((r) => r.id)).toEqual(['p1', 'plain', 'soon'])
+  })
+
+  it('scores each top-level task once, and only under the urgency order', () => {
+    const rows = Array.from({ length: 40 }, (_, i) => task(`t${String(i).padStart(2, '0')}`, { position: i, created_at: NOW } as Partial<Task>))
+    rows.push(task('t00-step', { position: 1, parent_id: 't00', created_at: NOW } as Partial<Task>))
+    const of = vi.fn((t: Task) => t.position)
+    const scoreOf = vi.fn(() => of)
+    const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf })
+    expect(scoreOf).toHaveBeenCalledTimes(1)
+    expect(of).toHaveBeenCalledTimes(40)
+    expect(i.tasks[0].id).toBe('t39')
+    shellInbox(rows, rows, false, { display: { sortBy: 'title', sortDir: 'asc' }, scoreOf })
+    expect(scoreOf).toHaveBeenCalledTimes(1)
+  })
+
+  it('scores over the tasks the app holds for the current workspace', () => {
+    const ws = (id: string) => ({ id, name: id, default: id === 'home' }) as unknown as Workspace
+    const workspaces: WorkspaceState = { current: 'home', defaultId: 'home', list: [ws('home'), ws('work')] }
+    const rows = [
+      task('a', { position: 1, created_at: NOW } as Partial<Task>),
+      task('b', { position: 2, created_at: NOW } as Partial<Task>),
+      // A deleted dependent and one in another workspace do not make "b" a blocker.
+      task('gone', { blocked_by: ['b'], deleted_at: NOW, created_at: NOW } as Partial<Task>),
+      task('there', { blocked_by: ['b'], workspace_id: 'work', created_at: NOW } as Partial<Task>),
+    ]
+    let pool: readonly Task[] = []
+    const scoreOf = (p: readonly Task[]) => { pool = p; return inboxUrgency(p, '2026-10-22', 'UTC', 0) }
+    const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf, workspaces, projects: [] })
+    expect(pool.map((t) => t.id)).toEqual(['a', 'b'])
+    expect(i.tasks.map((r) => r.id)).toEqual(['a', 'b'])
   })
 })
 
