@@ -1,1 +1,0 @@
-- **The app can open on all your projects.** Choose **All projects** as the start view in Settings → General, and the device opens on the Projects page. Each device keeps its own (#2302).

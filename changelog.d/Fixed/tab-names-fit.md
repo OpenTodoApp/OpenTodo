@@ -1,1 +1,0 @@
-- **Tab names stay in their tabs.** On a phone, a tab name too long for its tab now wraps to two lines at a space, or ends in an ellipsis, instead of running into the next tab. This fixes names that overlapped at the Largest text size, and at the default size in several languages, such as French "Boîte de réception".

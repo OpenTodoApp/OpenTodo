@@ -1,1 +1,0 @@
-- **Projects that never have a next step.** Uncheck **Needs a next action** in a project's menu, or choose **Doesn’t need a next action** in the Loop home's Place move, and the project is no longer flagged as without a next action or stalled, in the app, the weekly review and the weekly email.

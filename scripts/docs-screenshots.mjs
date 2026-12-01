@@ -121,7 +121,8 @@ async function unfold(p, button) { if ((await button.getAttribute('aria-expanded
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
-  await link.click(); await p.getByRole('heading', { level: 1, name }).waitFor(); await settle(p)
+  // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
+  await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
 }
 /** One subscribed calendar's events for today (UTC, the contexts' zone), as the events route answers. */
 function agendaDay() {
