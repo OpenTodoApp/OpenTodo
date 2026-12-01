@@ -1367,9 +1367,6 @@
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx"
   ],
-  "Add {step} to {title}": [
-    "web/src/app/habits/HabitRow.tsx"
-  ],
   "Add {text} to the note of {of}": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -25520,7 +25517,8 @@
     "web/src/app/vim/VimLayer.tsx"
   ],
   "{kept} of last {of}": [
-    "web/src/app/habits/HabitSection.tsx"
+    "web/src/app/habits/HabitSection.tsx",
+    "web/src/app/habits/TodayStrip.tsx"
   ],
   "{kept} of {due} today": [
     "web/src/app/habits/useHabitsModel.ts"
@@ -26850,6 +26848,12 @@
   ],
   "{start}–{end}": [
     "web/src/app/assistant/blocks/FreeTimeBlock.tsx"
+  ],
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": [
+    "web/src/app/habits/habitText.ts"
+  ],
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": [
+    "web/src/app/habits/habitText.ts"
   ],
   "{step} can take only one item here": [
     "web/src/lib/rules/fixes.ts"

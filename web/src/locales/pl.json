@@ -420,7 +420,6 @@
   "Add your first task": "Dodaj swoje pierwsze zadanie",
   "Add {input}": "Dodaj {input}",
   "Add {step}": "Dodaj {step}",
-  "Add {step} to {title}": "Dodaj {step} do: {title}",
   "Add {text} to the note of {of}": "Dodaj {text} do notatki: {of}",
   "Add “{text}” as a task": "Dodaj „{text}” jako zadanie",
   "Added": "Dodano",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "w porównaniu z wczoraj",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Dziś {done, plural, one {ukończono # zadanie} few {ukończono # zadania} many {ukończono # zadań} other {ukończono # zadania}} i {created, plural, one {utworzono # zadanie} few {utworzono # zadania} many {utworzono # zadań} other {utworzono # zadania}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Wyliczone na tym urządzeniu z twoich zadań; nic nie jest nigdzie wysyłane.",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Dodaj jeden do: {title}} other {Dodaj # do: {title}}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Dodaj jeden do: {title}} other {Dodaj # {unit} do: {title}}}"
 }

@@ -7750,7 +7750,6 @@
   "back on track": "de retour sur les rails",
   "the tiny version": "la version minimale",
   "Add {step}": "Ajouter {step}",
-  "Add {step} to {title}": "Ajouter {step} à {title}",
   "Amount": "Quantité",
   "Amount ({unit})": "Quantité ({unit})",
   "Amount per day": "Quantité par jour",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "par rapport à hier",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Afficher # de plus} many {Afficher # de plus} other {Afficher # de plus}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Aujourd’hui, {done, plural, one {# terminée} many {# terminées} other {# terminées}} et {created, plural, one {# créée} many {# créées} other {# créées}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Calculé sur cet appareil à partir de tes tâches ; rien n’est envoyé nulle part."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Calculé sur cet appareil à partir de tes tâches ; rien n’est envoyé nulle part.",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Ajouter un à {title}} other {Ajouter # à {title}}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Ajouter un à {title}} other {Ajouter # {unit} à {title}}}"
 }

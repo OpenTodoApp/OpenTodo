@@ -7732,7 +7732,6 @@
   "back on track": "軌道に戻った",
   "the tiny version": "小さな一歩",
   "Add {step}": "{step} を追加",
-  "Add {step} to {title}": "{title} に {step} を追加",
   "Amount": "量",
   "Amount ({unit})": "量（{unit}）",
   "Amount per day": "1日あたりの量",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "昨日比",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, other {さらに # 件表示}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "今日は完了 {done, plural, other {# 件}}、作成 {created, plural, other {# 件}}。",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。タスクからこの端末で算出しています。どこにも何も送信されません。"
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}。タスクからこの端末で算出しています。どこにも何も送信されません。",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {{title} に 1 を追加} other {{title} に # を追加}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {{title} に 1 を追加} other {{title} に # {unit} を追加}}"
 }

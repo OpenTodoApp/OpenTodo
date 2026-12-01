@@ -7739,7 +7739,6 @@
   "back on track": "weer op koers",
   "the tiny version": "de mini-versie",
   "Add {step}": "{step} toevoegen",
-  "Add {step} to {title}": "{step} toevoegen aan {title}",
   "Amount": "Hoeveelheid",
   "Amount ({unit})": "Hoeveelheid ({unit})",
   "Amount per day": "Hoeveelheid per dag",
@@ -7949,5 +7948,7 @@
   "vs yesterday": "t.o.v. gisteren",
   "{n, plural, one {Show # more} other {Show # more}}": "{n, plural, one {Nog # tonen} other {Nog # tonen}}",
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": "Vandaag {done, plural, one {# voltooid} other {# voltooid}} en {created, plural, one {# aangemaakt} other {# aangemaakt}}.",
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Op dit apparaat berekend uit je taken; er wordt niets verstuurd."
+  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": "{date}. Op dit apparaat berekend uit je taken; er wordt niets verstuurd.",
+  "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Eén toevoegen aan {title}} other {# toevoegen aan {title}}}",
+  "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Eén toevoegen aan {title}} other {# {unit} toevoegen aan {title}}}"
 }

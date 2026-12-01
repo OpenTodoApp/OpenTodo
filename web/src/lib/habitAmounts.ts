@@ -10,12 +10,6 @@ import { lineageOf } from './lineage'
 import type { Change } from './ops'
 import type { HabitTally, Task } from './types'
 
-/** The check button's step: the habit's, else 1. */
-export function habitStep(task: Pick<Task, 'habit_step'>): number {
-  const s = task.habit_step ?? 1
-  return s > 0 ? s : 1
-}
-
 /** The own tally a device writes for an exact amount: the amount minus the other devices' counts, never below zero (habit-targets D2). */
 export function ownForExact(others: number, exact: number): number {
   return Math.max(0, exact - others)
