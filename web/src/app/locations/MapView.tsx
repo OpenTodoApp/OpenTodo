@@ -221,6 +221,21 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
     draftMarker.current.getElement().dataset.draftPin = 'true'
   }, [draft?.lat, draft?.lon, ready]) // eslint-disable-line react-hooks/exhaustive-deps -- the draft's coordinates
 
+  // The theme (system preference or data-theme): a switch redraws the circles in the colour
+  // the new canvas filter needs (D6).
+  const [theme, setTheme] = useState(0)
+  useEffect(() => {
+    const bump = () => setTheme((n) => n + 1)
+    const mql = window.matchMedia?.('(prefers-color-scheme: dark)')
+    mql?.addEventListener?.('change', bump)
+    const watch = typeof MutationObserver === 'function' ? new MutationObserver(bump) : null
+    watch?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => {
+      mql?.removeEventListener?.('change', bump)
+      watch?.disconnect()
+    }
+  }, [])
+
   // Reminder circles: one GeoJSON source with a fill and an outline in the accent.
   const circleKey = (circles ?? []).map((c) => `${c.lat},${c.lon},${c.radius_m}`).join(';')
   useEffect(() => {
@@ -242,7 +257,7 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
       m.addLayer({ id: 'ot-circles-line', type: 'line', source: 'ot-circles', paint: { 'line-color': colour, 'line-width': 1.5, 'line-opacity': 0.7 } })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `circleKey` stands for the circles
-  }, [circleKey, styled])
+  }, [circleKey, styled, theme])
 
   return <div ref={box} role="region" aria-label={label} tabIndex={0} className={`ui-map ${className ?? ''}`} data-map />
 }
