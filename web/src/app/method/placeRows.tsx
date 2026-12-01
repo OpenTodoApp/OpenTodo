@@ -133,7 +133,7 @@ export function DoToday({ task, today }: { task: Task; today: string }) {
 export function PlaceRow({ project, facts, canChange, action, inset = false, ...rest }: { project: Project; facts: string[]; canChange: boolean; action: ReactNode; inset?: boolean } & Record<`data-${string}`, string | undefined>) {
   // `inset`: in a task list, the project mark starts on the rows' checkbox edge, after the 24 px leading slot.
   return (
-    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 rounded-card py-2 pe-2 ${inset ? 'ps-8' : 'ps-2'} sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4`} {...rest}>
+    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 rounded-card py-2 pe-2 ${inset ? 'ps-8' : 'ps-2'} sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4`} {...rest}>
       <div className="col-start-1 row-start-1 min-w-0">
         <ProjectLink project={project} />
         <Facts items={facts} />

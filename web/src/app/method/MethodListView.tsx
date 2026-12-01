@@ -142,7 +142,7 @@ function MethodList({ title, icon, move, help, groups, empty, summary, countLabe
       ) : (
         <>
           {bulk.render(rows.find((r) => r.key === selected)?.task.id ?? null)}
-          <p className="mb-3 mt-1 px-2 text-meta tabular-nums text-muted" data-method-summary>{summary(count)}</p>
+          <p className="mb-3 mt-2 px-2 text-meta tabular-nums text-muted" data-method-summary>{summary(count)}</p>
           <div role="region" aria-label={title}>
             {groups.map((g) => (
               <section key={g.key} data-group={g.key} className="mb-4" aria-labelledby={`method-group-${g.key}`}>
