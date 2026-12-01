@@ -109,7 +109,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     const byId = new Map(input.tasks.map((x) => [x.id, x]))
     const memberships = input.memberships as Map<string, Membership>
     const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id))
-    return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships) }))]
+    return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships), reopened: true }))]
   }, [summary, input, doneShown])
   // Batches this screen wrote that are undone already (from their toast, Ctrl+Z elsewhere): the
   // wizard's Undo skips them, and one redone comes back in its place (D3).
@@ -145,10 +145,14 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     remember()
     setFirst(id)
   }
+  // All to tomorrow resets Today's rows to Tomorrow; a reopened row that Today does not list keeps
+  // its own choice (by default it stays as it is), since "not done after all" is no reason to date it (D4).
   const allToTomorrow = () => {
-    if (decisions.size === 0) return
+    const keepIds = new Set(unfinished.filter((x) => x.reopened).map((x) => x.task.id))
+    const next = new Map([...decisions].filter(([id]) => keepIds.has(id)))
+    if (next.size === decisions.size) return
     remember()
-    setDecisions(new Map())
+    setDecisions(next)
   }
   // A tick on the Done step (D4): the task reopens, or completes again, as one ordinary write with its toast.
   const toggleDone = async (task: Task) => {

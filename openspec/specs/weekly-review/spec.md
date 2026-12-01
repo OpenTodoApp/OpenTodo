@@ -310,7 +310,7 @@ The Done step SHALL show, computed on the device from local rows with nothing wr
 - above them, one lead line with planned (the open and completed tasks Today listed on the day being closed) and done (tasks completed on that day, as Statistics counts completed);
 - when a focus was chosen for that day, the focus as "n of m".
 
-Unticking a row SHALL reopen its task as one ordinary write with its Undo toast, through the operation log like any reopen (offline through the outbox, converging per field by last-writer-wins); the task then counts as open, so the figures follow, and What moves SHALL list it (with "Reopened" as its reason when Today does not list it, as for an undated task) so tonight decides where it goes. The row SHALL stay on the Done step for as long as the screen is open, also after leaving the step and coming back, so ticking it again completes the task. A task the user may not edit SHALL show its tick without offering the change. Nothing else on the step writes.
+Unticking a row SHALL reopen its task as one ordinary write with its Undo toast, through the operation log like any reopen (offline through the outbox, converging per field by last-writer-wins); the task then counts as open, so the figures follow, and What moves SHALL list it. A task that Today does not list (undated, due later, in Someday) SHALL show "Reopened" as its reason and no choice selected, and SHALL stay as it is when the day is closed (counted as kept) unless the user chooses Tomorrow, Later, Someday or Done already for it; its menu offers "Leave as it is" in place of Keep in Today. The row SHALL stay on the Done step for as long as the screen is open, also after leaving the step and coming back, so ticking it again completes the task. A task the user may not edit SHALL show its tick without offering the change. Nothing else on the step writes.
 
 More than eight completed tasks SHALL show the first eight and "and n more", which shows the rest in place. Deleted tasks and skipped habit occurrences SHALL count nowhere. No time, mood or score SHALL be shown, and every device SHALL show the same figures for the same rows.
 
@@ -321,6 +321,10 @@ More than eight completed tasks SHALL show the first eight and "and n more", whi
 #### Scenario: Not done after all
 - **WHEN** the step lists three completed tasks and the user unticks "Renew passport"
 - **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "Task reopened" with Undo, and What moves lists the task on Tomorrow
+
+#### Scenario: Not done after all, not due today
+- **WHEN** the user unticks a task due next Tuesday and a task in Someday, then closes the day without choosing anything for them
+- **THEN** both are listed on What moves as Reopened with no choice selected, the first is still due next Tuesday and the second still in Someday after the close, and choosing Tomorrow for one of them would have moved it to tomorrow
 
 #### Scenario: Agrees with Statistics
 - **WHEN** the step says 5 done today and the user opens Statistics for this week on the same day
@@ -335,7 +339,7 @@ The What moves step SHALL list every open task Today lists on the day being clos
 - a choice of Tomorrow (the default, selected), Later (a day picked in a date dialog, which the row then shows) and Someday;
 - a row menu holding Keep in Today and Done already, opened as a small menu beside its button at every width, as wide as its two items.
 
-The step SHALL offer "All to tomorrow", which sets every editable row to Tomorrow.
+The step SHALL offer "All to tomorrow", which sets every editable row that Today lists to Tomorrow; a reopened row that Today does not list keeps its own choice.
 
 Keys:
 - `j` and `k` SHALL move between rows.

@@ -73,7 +73,7 @@ export function MovesList({ rows, day, decisions, projects, cursor, onCursor, on
                     {t('Moves to {date}', { date: dt.formatDate(d.date, 'compact') })}
                   </button>
                 </>}
-                {d.kind === 'keep' && x.editable && <><span aria-hidden="true">·</span><span className="text-default" data-carry-note>{t('Stays in Today')}</span></>}
+                {d.kind === 'keep' && x.editable && <><span aria-hidden="true">·</span><span className="text-default" data-carry-note>{x.reopened ? t('Keeps its place') : t('Stays in Today')}</span></>}
                 {d.kind === 'done' && <><span aria-hidden="true">·</span><span className="text-default" data-carry-note>{t('Done already')}</span></>}
               </p>
             </div>
@@ -87,7 +87,7 @@ export function MovesList({ rows, day, decisions, projects, cursor, onCursor, on
                   onChange={(c) => onChoose(x, c)} />
                 <Menu kind="menu" label={t('More for {title}', { title })} trigger={<Icon name="ellipsis" />} onOpenChange={onMenu} anchored width="w-max"
                   triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon touch-target shrink-0" triggerProps={{ 'data-carry-menu': x.task.id }}>
-                  <MenuItem label={t('Keep in Today')} icon="calendar-check" shortcut={fine ? 'h' : undefined} checked={d.kind === 'keep'} onSelect={() => onChoose(x, 'keep')} data-carry-choice="keep" />
+                  <MenuItem label={x.reopened ? t('Leave as it is') : t('Keep in Today')} icon="calendar-check" shortcut={fine ? 'h' : undefined} checked={d.kind === 'keep'} onSelect={() => onChoose(x, 'keep')} data-carry-choice="keep" />
                   <MenuItem label={t('Done already')} icon="circle-check-big" shortcut={fine ? 'd' : undefined} checked={d.kind === 'done'} onSelect={() => onChoose(x, 'done')} data-carry-choice="done" />
                 </Menu>
               </>

@@ -9435,6 +9435,9 @@
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceGeneral.tsx"
   ],
+  "Leave as it is": [
+    "web/src/app/review/CarryOver.tsx"
+  ],
   "Leave display mode for the same view in the app": [
     "web/src/lib/shortcuts.ts"
   ],

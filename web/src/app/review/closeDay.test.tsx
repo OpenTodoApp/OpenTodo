@@ -814,26 +814,48 @@ describe('Undo in Close the day', () => {
     await r.unmount()
   })
 
-  it('An undated task unticked joins What moves, and keeps its rows when going back and forth', async () => {
-    const id = await createTask({ title: 'Undated' })
-    await setTaskCompleted(id, true)
+  it('Tasks unticked that Today does not list join What moves as they are, and only an explicit choice dates them', async () => {
+    const undated = await createTask({ title: 'Undated' })
+    const later = await createTask({ title: 'Later on', due: { date: '2026-10-20' } })
+    const parked = await createTask({ title: 'Parked' })
+    await db.tasks.update(parked, { start: 'someday' })
+    for (const id of [undated, later, parked]) await setTaskCompleted(id, true)
     const r = await shell({ view: 'review', step: 'close' })
-    await waitFor(() => doneRows().includes('Undated'))
-    const toggle = () => document.querySelector<HTMLElement>(`[data-close-done-row="${id}"] [data-close-done-toggle]`)!
-    await click(toggle())
-    await waitFor(async () => !(await task(id)).completed_at)
+    await waitFor(() => doneRows().length === 3)
+    const toggle = (id: string) => document.querySelector<HTMLElement>(`[data-close-done-row="${id}"] [data-close-done-toggle]`)!
+    for (const id of [undated, later, parked]) {
+      await click(toggle(id))
+      await waitFor(async () => !(await task(id)).completed_at)
+    }
     await key(document.body, ']')
-    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
-    expect(row('Undated').querySelector('[data-carry-reason]')!.textContent).toBe('Reopened')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 3)
+    // No choice made for them: they stay as they are, and say so.
+    for (const title of ['Undated', 'Later on', 'Parked']) {
+      expect(rowDecision(title)).toBe('keep')
+      expect(row(title).querySelector('[data-carry-reason]')!.textContent).toBe('Reopened')
+      expect(row(title).querySelector('[data-carry-choices] [aria-checked="true"]')).toBeNull()
+    }
+    await click(row('Undated').querySelector('[data-carry-menu]')!)
+    await waitFor(() => !!document.querySelector('[data-carry-choice="keep"]'))
+    expect(document.querySelector('[data-carry-choice="keep"]')!.textContent).toContain('Leave as it is')
+    await key(document.activeElement!, 'Escape')
+    // All to tomorrow leaves them alone; an explicit Tomorrow moves one.
+    await key(document.body, 'T', { shiftKey: true })
+    expect(rowDecision('Later on')).toBe('keep')
+    await click(row('Undated').querySelector('[data-segment="tomorrow"]')!)
+    await waitFor(() => rowDecision('Undated') === 'tomorrow')
+    // Back and forth keeps the rows on both steps.
     await key(document.body, '[')
-    await waitFor(() => stepOf() === 'done' && doneRows().includes('Undated'))
-    expect(toggle().getAttribute('aria-checked')).toBe('false')
+    await waitFor(() => stepOf() === 'done' && doneRows().length === 3)
+    expect(toggle(undated).getAttribute('aria-checked')).toBe('false')
     await key(document.body, ']')
-    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
-    // Closing moves it to tomorrow like the rest.
+    await waitFor(() => stepOf() === 'moves' && rows().length === 3)
     await click(document.querySelector('[data-close-now]')!)
     await waitFor(() => !!doneState())
-    await waitFor(async () => (await task(id)).due?.date === '2026-10-15')
+    await waitFor(async () => (await task(undated)).due?.date === '2026-10-15')
+    expect((await task(later)).due).toEqual({ date: '2026-10-20' })
+    expect((await task(parked)).start).toBe('someday')
+    expect((await task(parked)).due ?? null).toBeNull()
     await r.unmount()
   })
 

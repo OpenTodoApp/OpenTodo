@@ -39,6 +39,8 @@ Observed (`web/src/app/review/CloseDay.tsx`, `CloseProgress.tsx`, `CarryOver.tsx
 **D4. Ticks on What got done.**
 - Each row's tick is a checkbox named by the task's title. Unticking writes the ordinary reopen (`completeUndoable`, the list's own path) with its toast; ticking again completes it. A task the user may not edit keeps a disabled tick.
 - The screen keeps every task it showed as done for as long as it is open, so an unticked row is still there after leaving the step and coming back. What moves lists every unticked task that Today does not list (an undated task, one due later) next to Today's, with "Reopened" as its reason, so nothing unticked drops out of the evening.
+- Such a row starts with no choice selected and stays as it is when the day closes (Keep, counted as kept): "not done after all" says nothing about its date, so the close must not give an undated task, a later task or a Someday task an earlier date. Tomorrow, Later, Someday or Done already chosen for it apply as on any row; its menu says "Leave as it is" instead of "Keep in Today", which it never was in.
+- All to tomorrow resets the rows Today lists to Tomorrow and leaves a reopened row's own choice alone, so one key cannot date tasks the person never planned for today. Rejected: applying it to every row, which would quietly undo the default above.
 - Alternative considered: a "Not done" item in a row menu. Rejected: the tick is already there and already means done.
 
 **D5. A compact row menu.**
