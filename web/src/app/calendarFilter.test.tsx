@@ -106,6 +106,23 @@ describe('the Calendar\'s filter', () => {
     await r.unmount()
   })
 
+  it('Clear filter drops a query typed just before it, still waiting to apply', async () => {
+    await seed()
+    await setMeta('calendar.filter', '##Work')
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => blocks(r.container).length === 2, 'the filter applied')
+    await click(chip()!.querySelector('button')!)
+    await waitFor(() => !!document.querySelector('[data-query-filter-input]'), 'the dialog')
+    await typeInto(document.querySelector<HTMLInputElement>('[data-query-filter-input]')!, 'p1')
+    await click(document.querySelector('[data-query-filter-remove]')!)
+    await waitFor(() => !document.querySelector('[data-testid="query-filter"]'), 'the dialog closed')
+    await waitFor(async () => (await getMeta('calendar.filter', 'x')) === '', 'cleared')
+    // Past the pause, the typed query has not come back.
+    await waitFor(() => !chip(), 'no chip')
+    expect(await getMeta('calendar.filter', 'x')).toBe('')
+    await r.unmount()
+  })
+
   it('is remembered on the device for Day, Week, Month and Plan, and the chip clears it', async () => {
     const ids = await seed()
     await setMeta('calendar.filter', '##Work')

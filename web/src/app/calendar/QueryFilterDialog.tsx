@@ -15,9 +15,9 @@ export default function QueryFilterDialog({ title, query, ctx, onApply, onClose 
 }) {
   return (
     <Dialog title={title} onClose={onClose} size="md" testId="query-filter">
-      <QueryFilterForm query={query} ctx={ctx} onApply={onApply} onDone={onClose} footer={(valid) => (
+      <QueryFilterForm query={query} ctx={ctx} onApply={onApply} onDone={onClose} footer={(valid, discard) => (
         <DialogFooter className="items-center">
-          {query && <Button variant="ghost" onClick={() => { onApply(''); onClose() }} data-query-filter-remove>{t('Clear filter')}</Button>}
+          {query && <Button variant="ghost" onClick={() => { discard(); onApply(''); onClose() }} data-query-filter-remove>{t('Clear filter')}</Button>}
           <Button type="submit" variant="primary" disabled={!valid}>{t('Done')}</Button>
         </DialogFooter>
       )} />

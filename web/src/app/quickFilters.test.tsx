@@ -132,7 +132,7 @@ describe('the Filter menu', () => {
     await waitFor(async () => (await getMeta('inbox.filter', '')) === 'p1', 'applied after the pause')
     // Half-typed, no red: the error line keeps its place, empty, until typing stops.
     await typeInto(input(), 'p1 &')
-    expect(document.querySelector('[data-query-filter-error]')!.textContent).toBe('')
+    expect(document.querySelector('[data-query-filter-error]')?.textContent ?? '').toBe('')
     await waitFor(() => !!document.querySelector('[data-query-filter-error]')?.textContent, 'the error after the pause')
     expect(await getMeta('inbox.filter', '')).toBe('p1')
     await r.unmount()
