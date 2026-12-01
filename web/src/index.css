@@ -1222,6 +1222,21 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    preference", precision-tokens D5): comfortable rows are 36 px, compact 32 px. Touch
    targets keep 44 px on coarse pointers through the rules further down. */
 .row-pad { padding-block: 0.5rem; }
+/* The row's leading edge (OpenSpec change list-alignment, design D1): every list row's
+   checkbox stands at the row's 8 px inset, in line with the group bar's chevron and the
+   page title, in flat and tree lists alike. Nothing is reserved before it: the fold arrow
+   of a task with subtasks hangs in the inset and the page gutter before the checkbox. On a
+   coarse pointer the row keeps 24 px before the checkbox (`--row-lead`), so the arrow's
+   44 px area ends where the checkbox's begins; the group bar keeps the same lead, so the
+   two stay aligned on every device. `.row-lead` is the leading slot in a row whose items
+   are 8 px apart (gap-2): it takes no width and cancels the gap on a fine pointer. A level
+   of subtasks is one checkbox and its gap (1.75 rem), so a subtask's checkbox stands under
+   its parent's title. */
+:root { --row-lead: 0rem; }
+@media (pointer: coarse) { :root { --row-lead: 1.5rem; } }
+.row-lead { flex: none; width: 0; margin-inline-end: calc(var(--row-lead) - 0.5rem); }
+/* A group bar's inset: the rows' 8 px and their lead, so its chevron stands over the checkboxes. */
+.row-inset { padding-inline: calc(0.5rem + var(--row-lead)) 0.5rem; }
 /* The marks beside a row's title (sidebar-brand-and-row-grid D3): the priority, the repeat
    mark and the counts in one run at the metadata size with 12 px icons. A zero-width
    character gives the run a text baseline, so it sits on the title's first baseline
@@ -1237,7 +1252,8 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    what the browser skips (D6). A row not drawn yet holds the average height of the
    rows drawn first (RowEstimate; a one-line row until then), so the scroll height is
    close before every row has been drawn once. */
-.row-offscreen { content-visibility: auto; contain-intrinsic-size: auto var(--row-estimate, 2.375rem); overflow-clip-margin: 0.25rem; }
+/* The clip margin keeps the fold arrow that hangs before the checkbox drawn (list-alignment D1). */
+.row-offscreen { content-visibility: auto; contain-intrinsic-size: auto var(--row-estimate, 2.375rem); overflow-clip-margin: 1.5rem; }
 /* Not in WebKit (only it supports hanging-punctuation): its layout check twice found rows
    on screen left skipped, the list drawn blank and a tap on the checkbox landing on the
    row (release 0.22.0). Safari draws every row, as before list-rendering-at-scale. */
@@ -1246,7 +1262,7 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    test walked all of them. A block far from the viewport is skipped; its rows are drawn
    with it. A block holding a row that draws normally (above) draws normally too. Its
    size until drawn: its rows at the row estimate. */
-.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 0.25rem; }
+.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 1.5rem; }
 .row-block .row-offscreen, .row-block:has(> ul > li[data-task-id]:not(.row-offscreen)) { content-visibility: visible; }
 @supports (hanging-punctuation: first) {
   .row-offscreen, .row-block { content-visibility: visible; }
@@ -1507,7 +1523,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A row with a fold arrow draws normally (phone-row-controls D2): the arrow's 44 px target
      reaches back over the page's gutter, and a row that may be skipped takes no tap outside
      its own box. In a long list's block the block is the box, and the gutter stays dead. */
-  .row-offscreen:has(> [data-leading-slot] > button) { content-visibility: visible; }
+  .row-offscreen:has(> [data-leading-slot] button) { content-visibility: visible; }
   :root[data-density="compact"] [data-sidebar-item] { min-height: 2.75rem; }
 }
 /* User-written text wraps instead of pushing the page sideways. */
@@ -1556,7 +1572,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @container row (width >= 40rem) {
   /* align-content: on touch the open control is at least 44 px tall (the coarse-pointer
      button rule); the lines stay at its top, on the circle's line, not in its middle. */
-  [data-row-open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: first baseline; align-content: start; column-gap: 0; row-gap: 0.125rem; }
+  /* column-gap: the title and its marks stay clear of the column's first value (list-alignment D3). */
+  [data-row-open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: first baseline; align-content: start; column-gap: 0.75rem; row-gap: 0.125rem; }
   [data-row-head] { grid-area: 1 / 1; }
   [data-row-meta="row"] { display: contents; }
   /* On the title's first baseline, also when the title takes two (task-list-width D1). */
@@ -1571,7 +1588,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-props][data-slots-off~="estimate"] { --slot-estimate: 0rem; }
   [data-row-props][data-slots-off~="date"] { --slot-date: 0rem; }
   [data-row-props][data-slots-off~="assignee"] { --slot-assignee: 0rem; }
-  [data-row-cell] { grid-row: 1; overflow: clip; padding-inline-start: 0.75rem; }
+  [data-row-cell] { grid-row: 1; overflow: clip; }
+  /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
+  [data-row-props] > [data-row-cell] { padding-inline-start: 0.75rem; }
   /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline. */
   [data-row-cell] .truncate { overflow: clip; }
   [data-row-cell="labels"] [data-label-chip] > .truncate { min-width: 0; }
@@ -1605,9 +1624,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A readable measure on a very wide list (task-list-width D1): a long title wraps
      at about 100 characters before its two lines end, whatever room the column leaves. */
   [data-row-title] { max-width: 48rem; }
-  /* The Inbox's source line, in the column's place: on the title's first line too. */
-  /* At most 16 rem and 40 % of the row, cut with an ellipsis, so the title keeps most of a narrow row (GitHub issue 1258). */
-  [data-row-source] { align-self: start; min-height: 1.25rem; margin-top: 0; margin-inline-start: 0.75rem; max-width: min(16rem, 40cqw); }
+  /* The Inbox's source line is the line under the title on every row (inbox-triage "Inbox source lines",
+     list-alignment D3), after the facts' line when there is one, never in the column's place. */
+  [data-row-source] { grid-column: 1 / 3; }
 }
 @container row (40rem <= width < 48rem) {
   [data-row-props] { --slot-estimate: 0rem; --slot-assignee: 0rem; }

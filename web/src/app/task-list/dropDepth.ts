@@ -70,8 +70,8 @@ export function gapAround(groups: readonly ListGroup[] | undefined, own: Readonl
   return { above: above ? gapRow(above) : null, below: below ? gapRow(below) : null }
 }
 
-/** One level of a drag's sideways movement: a row's indent step (1.5 rem). */
+/** One level of a drag's sideways movement: a row's indent step (1.75 rem, list-alignment D1). */
 export function indentStep(): number {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-  return (Number.isFinite(rem) && rem > 0 ? rem : 16) * 1.5
+  return (Number.isFinite(rem) && rem > 0 ? rem : 16) * 1.75
 }
