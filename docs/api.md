@@ -828,7 +828,7 @@ curl -sS -X POST "$OT/api/v1/tasks/<study>/split" -H "Authorization: Bearer $TOK
 
 ### Quick-add parse
 
-`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
+`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). `now` also sets the date: a time without a date that is already past at `now` is due the next day (`Get milk at 4pm` at 16:05 is tomorrow), so send the device's own time; `today 4pm` keeps today. The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
 
 The answer is `{title, fields, chips, unmatched, origin}`:
 
@@ -1020,7 +1020,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |
@@ -2741,7 +2741,7 @@ An option outside the allowed set, or a query that does not parse, is refused an
 ```bash
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"p1","group_by":"colour"}'
-# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, priority, label, none"}}
+# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, deadline, priority, label, none"}}
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"@work p1"}'
 # 400 {"error":{"code":"invalid_input","message":"view.query: Expected \"\u0026\" or \"|\" before \"p1\" at position 7"}}

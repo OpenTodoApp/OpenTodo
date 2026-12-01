@@ -2,14 +2,15 @@
 // source line under each Inbox row ("From email · yesterday"). Read on the device
 // from what the row already holds: the task's origin first (a mail, a web page, an
 // issue, an import), else the device that wrote its creation (a calendar app, an AI
-// assistant, the API, a Markdown vault). A task made in this app says nothing more
-// than when it was added. No request, no new field.
+// assistant, a Markdown vault). A task made in this app or through the API says
+// nothing more than when it was added (inbox-source-api-quiet D1: History names the
+// API). No request, no new field.
 import { t } from './i18n'
 import type { Task } from './types'
 import { originText } from './originText'
 import { originHost, originLabel, originOf } from './taskOrigin'
 
-export type SourceKind = 'email' | 'web' | 'issue' | 'import' | 'calendar' | 'assistant' | 'api' | 'vault' | 'app'
+export type SourceKind = 'email' | 'web' | 'issue' | 'import' | 'calendar' | 'assistant' | 'vault' | 'app'
 
 export interface TaskSource {
   kind: SourceKind
@@ -44,6 +45,5 @@ export function taskSource(task: Pick<Task, 'origin' | '_clock'>): TaskSource {
   if (device.startsWith('agent:') || device.startsWith('assistant:')) return { kind: 'assistant', text: t('Added by an AI assistant') }
   if (device === 'import') return { kind: 'import', text: t('Imported') }
   if (device.startsWith('vault:')) return { kind: 'vault', text: t('From a Markdown vault') }
-  if (device === 'server' || device.startsWith('server:')) return { kind: 'api', text: t('Added through the API') }
   return { kind: 'app', text: t('Added') }
 }

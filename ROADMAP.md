@@ -53,6 +53,7 @@ Open changes, most of them part built.
 | [`first-copy-skeleton`](openspec/changes/first-copy-skeleton/) | A new device keeps the skeleton until its first copy arrives, instead of an empty list |  |
 | [`precache-device-language`](openspec/changes/precache-device-language/) | A first install downloads the device's language only, not all of them | [#1746](https://github.com/OpenTodoApp/OpenTodo/issues/1746) |
 | [`perf-relative-budgets`](openspec/changes/perf-relative-budgets/) | Server time budgets relative to the speed of the machine that runs the benchmark | [#1656](https://github.com/OpenTodoApp/OpenTodo/issues/1656) |
+| [`statistics-time-entries`](openspec/changes/archive/2026-12-01-statistics-time-entries/) | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | [#2392](https://github.com/OpenTodoApp/OpenTodo/issues/2392) |
 
 ### Next
 
@@ -286,6 +287,7 @@ These changes come from the owner's November review of the screens used every da
 | [`project-icons-in-ui`](openspec/changes/archive/2026-11-15-project-icons-in-ui/) | Project icons appear at existing project marks across the app and beside tinted project group names | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089), [#1210](https://github.com/OpenTodoApp/OpenTodo/issues/1210) |
 | [`task-group-separators`](openspec/changes/archive/2026-11-21-task-group-separators/) | Wide One line and Detailed lists show a faint separator between top-level task groups | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089) |
 | [`p3-completion-outline`](openspec/changes/archive/2026-11-22-p3-completion-outline/) | Open P3 tasks use an empty blue completion circle | [#1752](https://github.com/OpenTodoApp/OpenTodo/issues/1752) |
+| [`date-dialog-calendar`](openspec/changes/archive/2026-12-01-date-dialog-calendar/) | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | [#2256](https://github.com/OpenTodoApp/OpenTodo/issues/2256) |
 
 Each change ships on its own, in any order. Only `sidebar-brand-and-row-grid` adds an op field: an additive `user_prefs.upcoming_later`. The others change interface only, and every value they write reads the same in 1.0 clients.
 

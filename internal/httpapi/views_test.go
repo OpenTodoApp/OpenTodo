@@ -80,6 +80,14 @@ func TestViewsCrud(t *testing.T) {
 	if out["query"] != "@waiting & !@someday" || out["group_by"] != "due" || out["sort_dir"] != "desc" {
 		t.Fatalf("patched view = %v", out)
 	}
+	// Grouping by deadline (OpenSpec change group-by-deadline) is one of the allowed values.
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "deadline"})
+	e.mustStatus(resp, 200, out)
+	if out["group_by"] != "deadline" {
+		t.Fatalf("group_by = %v", out["group_by"])
+	}
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "due"})
+	e.mustStatus(resp, 200, out)
 
 	// A dashboard with the list view as a panel.
 	resp, out = e.do("POST", "/api/v1/views", map[string]any{"name": "Morning", "kind": "dashboard", "panels": []string{id}})

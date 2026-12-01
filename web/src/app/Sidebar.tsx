@@ -37,9 +37,9 @@ import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
 
 /**
- * From 768 px with a fine pointer, More is a menu after the primary destinations instead
- * of a group in the scroller (sidebar-compact-desktop): the projects keep their room.
- * Touch keeps the inline group, which scrolls with the rest (sidebar-drawer-scroll).
+ * From 768 px with a fine pointer, More is a menu row after the primary destinations
+ * instead of a group above Favourites (sidebar-compact-desktop): the projects keep their
+ * room. Touch keeps the inline group; both scroll with the rest (sidebar-small-screens).
  */
 export const MORE_MENU_QUERY = '(min-width: 48rem) and (pointer: fine)'
 
@@ -118,16 +118,19 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on })
 
   return (
-    // One scroller (ux-overhaul, app-shell "Sidebar structure"): the name and the
-    // primary destinations stay at the top, Help and the account at the bottom, and
-    // only the More group, filters, projects and labels between them scroll. More
-    // scrolls too, so opening it on a short phone screen never leaves the scroller
-    // without room (sidebar-drawer-scroll).
+    // One scroller (ux-overhaul, app-shell "Sidebar structure"): the workspace row stays
+    // at the top, the account at the bottom, and everything between them scrolls as one,
+    // the destinations included, so many promoted destinations on a short screen never
+    // leave the projects without room (sidebar-small-screens, GitHub issue 2193).
     <div className="flex h-full flex-col" data-sidebar-collapsed={collapsed || undefined}>
       <div className={`shrink-0 pt-[max(0.75rem,var(--safe-top))] ${collapsed ? 'px-1.5' : 'px-3'}`}>
         {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6); search beside it, in the rail's footer when collapsed. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} size={24} />} railLabel={workspace.name}
           collapsed={collapsed} onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
+      </div>
+      <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
+      {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
+      <div className="pt-1">
         {on('notes') && <SpaceSwitch space={space} collapsed={collapsed} />}
         {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
         {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
@@ -144,7 +147,6 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           )}
         </nav>}
       </div>
-      <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>

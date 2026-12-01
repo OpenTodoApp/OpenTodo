@@ -15,7 +15,7 @@ Projects keep related tasks together and can sit inside other projects.
 
 ## Organise with projects
 
-To create a project, use **+** next to **Projects**. Enter a name, optionally pick a colour and icon with **Appearance**, then choose **Create**. Pick a parent for a sub-project. [Quick add](quick-add.md) inside a project puts tasks there. See [workspaces](workspaces.md).
+To create a project, use **+** next to **Projects**. Enter a name, optionally a colour and icon with **Appearance**, then **Create**. Pick a parent for a sub-project. [Quick add](quick-add.md) inside a project puts tasks there. See [workspaces](workspaces.md).
 
 The **Project** menu at the top right of a project lets you:
 
@@ -49,7 +49,7 @@ Inside a project you can also group tasks into sections and show them as a board
 
 ## Sub-projects
 
-Sub-projects work like folders: "Work" can hold "Q4 launch". A project's page lists them; the arrow before one shows its tasks in place; its name opens it. Drop a task on one to move it. The sidebar folds them with <kbd>←</kbd> / <kbd>→</kbd>. The **+** menu next to **Projects** has **Collapse all**, **Expand all** and **Sort by name**; a project's menu has **Sort sub-projects by name**. Each sorts once, with Undo: "2" before "10". The magnifier (<kbd>g</kbd> then <kbd>/</kbd>) finds a project.
+Sub-projects work like folders: "Work" can hold "Q4 launch", whose page links back up. A project's page lists them; the arrow before one shows its tasks in place; its name opens it. Drop a task on one to move it. The sidebar folds them with <kbd>←</kbd> / <kbd>→</kbd>. The **+** menu next to **Projects** has **Collapse all**, **Expand all** and **Sort by name**; a project's menu has **Sort sub-projects by name**. Each sorts once, with Undo: "2" before "10". The magnifier (<kbd>g</kbd> then <kbd>/</kbd>) finds a project.
 
 ## Duplicate a project or task
 

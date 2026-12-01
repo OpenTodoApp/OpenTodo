@@ -7,7 +7,8 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, shellUrlAction, takeQuickAddPrefill } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddPrefill } from './shellActions'
+import type { Op } from './types'
 
 beforeEach(async () => {
   await db.delete()
@@ -194,6 +195,70 @@ describe('shell address actions', () => {
       const rid = await addReminder(id, { kind: 'absolute', fire_at: new Date(2026, 9, 23, 9, 0).getTime() })
       await completeTask(id)
       await applyReminderAction(rid, 'done')
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-25')
+    })
+
+    it('Done from the shell writes the completion as ops: the occurrence is recorded and the series moves on', async () => {
+      const { id, rid } = await dailyAt9('2026-10-23')
+      const applied = reminderActionsApplied()
+      await handleShellUrl(() => false, at(`?reminder=${rid}&action=done`), hist, async () => undefined)
+      const record = occurrenceId(id, '2026-10-23')
+      const ops = (await db.outbox.toArray()) as Op[]
+      expect(ops.some((op) => op.entityId === record && op.field === 'completed_at' && op.value != null)).toBe(true)
+      expect(ops.some((op) => op.entityId === id && op.field === 'due' && (op.value as { date?: string } | null)?.date === '2026-10-24')).toBe(true)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      expect(reminderActionsApplied()).toBe(applied + 1)
+    })
+
+    it('a Done that did not apply is not counted as applied, so the shell tries it again', async () => {
+      const { id, rid } = await dailyAt9('2026-10-23')
+      const applied = reminderActionsApplied()
+      const failed = reminderActionsFailed()
+      // The reminder is not on the device (its data never arrived): nothing is written.
+      await handleShellUrl(() => false, at('?reminder=unknown&action=done'), hist, async () => undefined)
+      // The completion throws.
+      await expect(handleShellUrl(() => false, at(`?reminder=${rid}&action=done`), hist, async () => { throw new Error('storage') })).rejects.toThrow('storage')
+      expect(reminderActionsApplied()).toBe(applied)
+      expect(reminderActionsFailed()).toBe(failed + 2)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-23')
+    })
+
+    it('Done on a task completed or deleted elsewhere has nothing left to do, and counts as applied', async () => {
+      const id = await createTask({ title: 'Renew passport' })
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 1000 })
+      await completeTask(id)
+      expect(await applyReminderAction(rid, 'done')).toBe(true)
+      expect(await applyReminderAction('unknown', 'done')).toBe(false)
+    })
+
+    it('Done run twice for one firing of an absolute reminder of a daily series advances it once', async () => {
+      const id = await createTask({ title: 'Water the plants' })
+      await mutate('task', id, { due: { date: '2026-10-23', time: '09:00' }, recurrence: 'every day' })
+      const fired = new Date(2026, 9, 23, 9, 0).getTime()
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: fired })
+      const done = at(`?reminder=${rid}&action=done&at=${fired}`)
+      expect(shellUrlAction(done.search)).toEqual({ kind: 'reminder', id: rid, action: 'done', at: fired })
+      await handleShellUrl(() => false, done, hist, async () => undefined)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      // The shell ran it again (it did not hear the first run): nothing more is written.
+      const before = await db.outbox.count()
+      const applied = reminderActionsApplied()
+      await handleShellUrl(() => false, done, hist, async () => undefined)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      expect(await db.outbox.count()).toBe(before)
+      expect(reminderActionsApplied()).toBe(applied + 1)
+    })
+
+    it('an occurrence completed elsewhere after the firing is not completed again by a repeated Done', async () => {
+      const id = await createTask({ title: 'Water the plants' })
+      await mutate('task', id, { due: { date: '2026-10-23', time: '09:00' }, recurrence: 'every day' })
+      const fired = new Date(2026, 9, 23, 9, 0).getTime()
+      const rid = await addReminder(id, { kind: 'absolute', fire_at: fired })
+      await completeTask(id)
+      await applyReminderAction(rid, 'done', Date.now(), fired)
+      expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-24')
+      // A completion before the firing (yesterday's occurrence) does not stop today's Done.
+      await applyReminderAction(rid, 'done', Date.now(), Date.now() + 1)
       expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-25')
     })
 

@@ -57,6 +57,10 @@ const mode = createStoredValue<BadgeMode>(BADGE_KEY, {
 }, { crossTab: true, server: 'today' })
 
 export const useBadgeMode = mode.use
+/** What the badge counts on this device, outside React (the iPhone app's publication, ios-app-icon-badge D1). */
+export const badgeMode = mode.get
+/** Calls `fn` whenever the choice changes, here or in another tab; returns the unsubscribe. */
+export const onBadgeModeChange = mode.subscribe
 
 /** Sets what the badge counts on this device; Off clears it at once. */
 export function setBadgeMode(m: BadgeMode): void {
@@ -100,6 +104,15 @@ export function patchBadgeCounts(prev: Record<string, number>, changes: readonly
     }
   }
   return out
+}
+
+/**
+ * What the iPhone app sets its icon badge from (ios-app-icon-badge D1): the counts of the next
+ * `BADGE_DAYS` days, as the service worker's row, for the chosen Count. Off (and sign-out) is no
+ * counts, which clears the badge. Numbers and dates only, so the same while the account is locked.
+ */
+export function shellBadge(openTasks: readonly Task[], today: string, me: string | null | undefined, m: BadgeMode): { counts: Record<string, number> } {
+  return { counts: m === 'off' ? {} : badgeCounts(openTasks, today, BADGE_DAYS, me, m) }
 }
 
 /** Shows `count` on the icon, or clears it at zero. Never throws (no permission, not installed). */
