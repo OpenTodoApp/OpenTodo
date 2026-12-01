@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Parsing while editing a title
-The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time, a recurrence or a deadline typed in the edit SHALL set the date as in quick add, and the due SHALL never be after a deadline typed in the same line. A repeating task SHALL keep its current occurrence's date and its rule. Fields of tasks the user cannot edit SHALL not parse.
+The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today and not after a deadline typed in the same edit, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, after a deadline typed in the same edit, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. Fields of tasks the user cannot edit SHALL not parse.
 
 #### Scenario: Add a date and a priority while editing
 - **WHEN** a task is titled "Call the bank" and the user appends ` tomorrow p1` in the panel title and presses Enter
@@ -39,9 +39,13 @@ The task panel's title field and the inline title editor SHALL parse the text th
 - **WHEN** the day start is 04:00, it is 00:30 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and a task due 2026-10-09 is edited by appending ` at 2am`
 - **THEN** the task is due `{date: "2026-10-10", time: "02:00"}`, still ahead
 
-#### Scenario: A deadline in the same edit
-- **WHEN** it is 01:00 on 2026-10-10 with a 04:00 day start, and a task due 2026-10-16 is edited by appending ` at 12:30am by tomorrow`
-- **THEN** the deadline is 2026-10-10 and the task is due `{date: "2026-10-10", time: "00:30"}`, not after its deadline
+#### Scenario: A date after a deadline typed in the same edit
+- **WHEN** it is 10:00 on Friday 2026-10-09 and a task due Monday 2026-10-19 is edited by appending ` 9am deadline friday`
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-10", time: "09:00"}`, the quick-add day, because its Monday is after the deadline
+
+#### Scenario: A date before a deadline typed in the same edit
+- **WHEN** a task due Wednesday 2026-10-14 is edited by appending ` 9am deadline friday` on 2026-10-09
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-14", time: "09:00"}`
 
 #### Scenario: A zoned due
 - **WHEN** a task is due 23:30 on 2026-10-16 in America/New_York, the viewer is in UTC (03:30 on the 17th), and the user appends ` at 9`

@@ -59,7 +59,7 @@ export interface ParseContext {
 export interface ParseResult {
   title: string
   due: Due | null
-  /** The due came from a time alone: no date phrase, no time with its own date (`in 2 hours`), no recurrence, no deadline (a deadline names the day). A title edit then keeps a later date the task has (#2378). */
+  /** The due came from a time alone: no date phrase, no time with its own date (`in 2 hours`), no recurrence, no deadline of today. A title edit then keeps a later date the task has (#2378). */
   dueTimeOnly: boolean
   /** "YYYY-MM-DD" from a deadline phrase ("deadline friday"), or null. */
   deadline: string | null
@@ -140,7 +140,7 @@ function daysAhead(time: string, ctx: ParseContext): number {
  * after today or its start phrase; a date phrase is the first occurrence even off the
  * rule's weekday (quick-add-weekday-recurrence D2, D3). A time without a date or start
  * phrase that is already past today counts from the first day it is still ahead, unless
- * a deadline of today names the day (quick-add-past-time-tomorrow), and never after a deadline the line names.
+ * a deadline of today names the day (quick-add-past-time-tomorrow).
  * The rule is then stored in the form a 1.0 client reads when one means the same thing
  * (recurrence-1-0-compatible).
  */
@@ -151,9 +151,7 @@ function lineDue(
   if (!date && !time && !recurrence) return null
   // A deadline of today names the day as well (`9am by today`): the due date stays on it.
   const days = !date && time && !time.date && !recurrence?.start && deadline !== ctx.today ? daysAhead(time.value, ctx) : 0
-  // Never after the deadline the line names (`at 12:30am by tomorrow` before the day start).
-  const later = days ? addDaysISO(ctx.today, days) : ctx.today
-  const from = deadline && later > deadline ? deadline : later
+  const from = days ? addDaysISO(ctx.today, days) : ctx.today
   const due: Due = { date: date?.value ?? (recurrence ? firstOccurrence(recurrence.value, recurrence.start ?? from) : time?.date ?? from) }
   if (time) due.time = time.value
   if (recurrence) recurrence.value = compatibleRule(recurrence.value, due.date)
@@ -391,7 +389,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   return {
     title: stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
     due,
-    dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && !deadline,
+    dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
     sector: sectored && sector ? sector.value : null,

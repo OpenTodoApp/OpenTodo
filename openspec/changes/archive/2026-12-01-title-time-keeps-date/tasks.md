@@ -1,8 +1,7 @@
 ## 1. Parser and plan
 
 - [x] 1.1 `web/src/lib/nlp/parse.ts`: `ParseResult.dueTimeOnly`; verified by `npx vitest run src/lib/nlp`
-- [x] 1.2 `web/src/lib/nlp/edit.ts`: `dueOnTaskDay` (kept date only after the logical today, zone kept through `dueFromView`), `onTaskDay`, `EditPlan.timeOnly`; `web/src/lib/nlp/edit.test.ts` covers a time alone with a later date, a past time with a future date, today and overdue tasks, the day start, a day word, `in 2 hours`, a recurrence, a deadline in the edit, no prior date and a zoned due under UTC
-- [x] 1.3 A time alone is never counted past a deadline the line names, in `lineDue` and `internal/quickadd/parse.go`; a shared vector in `quickadd.vectors.json`; verified by `npx vitest run src/lib/nlp/vectors.test.ts` and `go test ./internal/quickadd`
+- [x] 1.2 `web/src/lib/nlp/edit.ts`: `dueOnTaskDay` (kept date only after the logical today and not after a deadline typed in the edit, zone kept through `dueFromView`), `onTaskDay`, `EditPlan.timeOnly`; `web/src/lib/nlp/edit.test.ts` covers a time alone with a later date, a past time with a future date, today and overdue tasks, the day start, a day word, `in 2 hours`, a recurrence, a deadline in the edit before and after the date, no prior date and a zoned due under UTC
 
 ## 2. Editors
 

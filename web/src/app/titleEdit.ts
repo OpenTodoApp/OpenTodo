@@ -33,7 +33,7 @@ export async function applyTitleEdit(task: Task, plan: EditPlan, labels: readonl
   }
   const patch: Partial<Task> = { ...rest }
   // A time typed alone keeps a date after today, in the task's zone (title-time-keeps-date).
-  if (rest.due) patch.due = dueOnTaskDay(rest.due, plan.timeOnly, task.due)
+  if (rest.due) patch.due = dueOnTaskDay(rest.due, task.due, { timeOnly: plan.timeOnly, deadline: rest.deadline })
   if (plan.labels.length) {
     const ids = [...task.labels]
     for (const name of plan.labels) {

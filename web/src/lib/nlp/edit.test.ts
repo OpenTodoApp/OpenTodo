@@ -55,7 +55,7 @@ describe('a time alone on a task that has a date', () => {
   const plan = (draft: string, now: string, due: D | null, dayStart?: number) => editPlan(task, view(draft, now, due, dayStart))
   const written = (draft: string, now: string, due: D | null, dayStart?: number) => {
     const p = plan(draft, now, due, dayStart)
-    return p.patch.due && dueOnTaskDay(p.patch.due, p.timeOnly, due, ctx.today, 'UTC')
+    return p.patch.due && dueOnTaskDay(p.patch.due, due, { timeOnly: p.timeOnly, deadline: p.patch.deadline, today: ctx.today, zone: 'UTC' })
   }
 
   it('keeps a later date and sets the time; the chip shows that date', () => {
@@ -100,12 +100,15 @@ describe('a time alone on a task that has a date', () => {
     expect(plan('Call Anna every day at 9', '08:00', friday).patch).toMatchObject({ due: { date: '2026-10-09', time: '09:00' }, recurrence: 'every day' })
   })
 
-  it('a deadline typed in the edit names the day, and the due is never after it', () => {
-    const p = plan('Call Anna at 9 by tomorrow', '10:00', friday)
-    expect(p.timeOnly).toBeUndefined()
-    expect(p.patch).toMatchObject({ due: { date: '2026-10-10', time: '09:00' }, deadline: '2026-10-10' })
-    // Day start 04:00 at 01:00: the next 00:30 still ahead would be Sunday, after the deadline.
-    expect(plan('Call Anna at 12:30am by tomorrow', '01:00', friday, 240).patch.due).toEqual({ date: '2026-10-10', time: '00:30' })
+  it('a deadline typed in the edit: the date is kept only when it is not after the deadline', () => {
+    // Due Monday 19 Oct, `deadline friday` (16 Oct): Monday is after it, so the quick-add day.
+    const mon = plan('Call Anna 9am deadline friday', '08:00', { date: '2026-10-19' })
+    expect(mon.patch.deadline).toBe('2026-10-16')
+    expect(written('Call Anna 9am deadline friday', '08:00', { date: '2026-10-19' })).toEqual({ date: '2026-10-09', time: '09:00' })
+    expect(written('Call Anna 9am deadline friday', '10:00', { date: '2026-10-19' })).toEqual({ date: '2026-10-10', time: '09:00' })
+    // Due Wednesday 14 Oct: before the deadline, so kept.
+    expect(view('Call Anna 9am deadline friday', '08:00', { date: '2026-10-14' }).due).toEqual({ date: '2026-10-14', time: '09:00' })
+    expect(written('Call Anna 9am deadline friday', '08:00', { date: '2026-10-14' })).toEqual({ date: '2026-10-14', time: '09:00' })
   })
 
   it('a task without a date (a deadline alone included) keeps the quick-add rule', () => {

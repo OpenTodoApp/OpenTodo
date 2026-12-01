@@ -92,6 +92,15 @@ describe('a time typed into the title of a dated task', () => {
     expect(t.deadline).toBe('2026-10-16')
   })
 
+  it('a deadline typed in the same edit: a date after it gives way, a date before it stays', async () => {
+    const mon = await createTask({ title: 'Call Anna', due: { date: '2026-10-19' } })
+    const t = await edit(mon, 'Call Anna 9am deadline friday')
+    expect(t.deadline).toBe('2026-10-16')
+    expect(t.due).toEqual({ date: '2026-10-10', time: '09:00' })
+    const wed = await createTask({ title: 'Call Bob', due: { date: '2026-10-14' } })
+    expect((await edit(wed, 'Call Bob 9am deadline friday')).due).toEqual({ date: '2026-10-14', time: '09:00' })
+  })
+
   it("a repeating task keeps its occurrence's date and its rule", async () => {
     const id = await createTask({ title: 'Take the bins out', due: { date: '2030-01-07' }, recurrence: 'every week' })
     const t = await edit(id, 'Take the bins out at 7')

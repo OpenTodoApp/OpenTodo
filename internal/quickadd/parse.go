@@ -424,17 +424,8 @@ func (p *parser) phrase(i int) int {
 // today is the day a line without a date phrase counts from: the first day on
 // which its time, with no start phrase, is still ahead of now
 // (quick-add-past-time-tomorrow D1), else today. Exactly now is not past. A
-// deadline of today names the day, and RollPastTime false keeps it. It is
-// never after a deadline the line names (title-time-keeps-date).
+// deadline of today names the day, and RollPastTime false keeps it.
 func (p *parser) today() string {
-	d := p.ahead()
-	if p.deadline.set && d > p.deadline.value {
-		return p.deadline.value
-	}
-	return d
-}
-
-func (p *parser) ahead() string {
 	if p.date.set || !p.timeV.set || p.timeV.date != "" || p.recStart != "" || p.ctx.Now == "" ||
 		p.deadline.value == p.ctx.Today || (p.ctx.RollPastTime != nil && !*p.ctx.RollPastTime) {
 		return p.ctx.Today
