@@ -11,8 +11,8 @@
 //
 // The header follows the rows' columns (OpenSpec change list-alignment, D1 and D2): the
 // bar has the rows' 8 px inset and lead, so a collapsible header's chevron stands in the
-// checkboxes' 20 px column and its label where the titles start; a header without a
-// chevron starts its label at the checkboxes. The count is a small pill on the selected
+// checkboxes' 20 px column and its label where the titles start; a bar without a
+// chevron keeps the chevron's place, so every bar's label starts at the titles. The count is a small pill on the selected
 // surface, apart from the label, so "Wednesday 9 Dec" and "3" never read as one.
 import { createContext, use, type ReactNode } from 'react'
 import type { HueName } from '../tokens/palette'
@@ -102,7 +102,10 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
             <Icon name="chevron-right" size="xs" className={`shrink-0 text-faint transition-transform duration-(--duration-ui) ${columns ? 'ms-1 me-1.5' : ''} ${collapsed ? '' : 'rotate-90'}`} />
             {text}
           </button>
-        ) : <span className="flex min-w-0 items-center gap-1.5 py-1">{text}</span>}
+        ) : (
+          // A bar without a chevron keeps its place (list-alignment D2): every bar's label starts where the titles start.
+          <span className="flex min-w-0 items-center gap-1.5 py-1">{columns && <span aria-hidden="true" className="ms-1 me-1.5 w-3 shrink-0" data-group-chevron-slot />}{text}</span>
+        )}
       </H>
       {note && <span className="text-meta text-faint" data-group-note>{note}</span>}
       {actions && <span className={`flex items-center gap-0.5 ${actionsAlwaysVisible ? 'flex-wrap' : 'hover-reveal'}`} data-group-actions={actionsAlwaysVisible ? 'always' : ''}>{actions}</span>}

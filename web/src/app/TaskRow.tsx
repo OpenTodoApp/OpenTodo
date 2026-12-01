@@ -44,7 +44,7 @@ import { prefersReducedMotion } from './motion'
 import { useRowSwipe } from './task-list/RowSwipe'
 import { holdForRow } from './task-list/rowHold'
 import { TaskRowDrawContext } from './task-list/rowDraw'
-import { dragFeedback, dropIndent } from './listDrop'
+import { dragFeedback, dropIndent, ROW_STEP_REM } from './listDrop'
 import { badgeText, fieldBadges, type FieldBadge } from '../lib/fields'
 import { useApplicableFields, useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
@@ -1004,7 +1004,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
 
 /**
  * A row's fold arrow (list-alignment D1), in a leading slot that takes no width: it hangs
- * before the checkbox, 2 px clear of it on a fine pointer; on a coarse pointer its 44 px
+ * before the checkbox, 4 px clear of it on a fine pointer, so its 2 px focus ring keeps a gap; on a coarse pointer its 44 px
  * area ends where the checkbox's begins and reaches back over the indent and the page's
  * gutter (phone-row-controls D2), its glyph at the end of the area.
  */
@@ -1012,15 +1012,16 @@ export function FoldButton({ collapsed, onToggle, label, attrs }: { collapsed: b
   return (
     <span className="relative flex w-0 self-stretch">
       <button type="button" aria-label={label} aria-expanded={!collapsed} onClick={onToggle} {...attrs}
-        className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised end-[calc(0.125rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:active:animate-none">
-        <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
+        className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus dark:hover:bg-raised end-[calc(0.25rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:focus-visible:outline-none pointer-coarse:active:animate-none">
+        {/* On touch the ring is the glyph's 28 px circle, not the 44 px area's square, 2 px clear of the checkbox. */}
+        <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected pointer-coarse:group-focus-visible/fold:outline-2 pointer-coarse:group-focus-visible/fold:outline-focus"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
       </button>
     </span>
   )
 }
 
 /** A row's inline-start padding at a depth (list-alignment D1): the 8 px inset, then one checkbox and its gap per level. */
-export const rowIndent = (depth: number): string => `${Math.min(depth, MAX_INDENT) * 1.75 + 0.5}rem`
+export const rowIndent = (depth: number): string => `${Math.min(depth, MAX_INDENT) * ROW_STEP_REM + 0.5}rem`
 
 /**
  * The row's selection box, drawn by the app rather than the platform (bulk-actions on

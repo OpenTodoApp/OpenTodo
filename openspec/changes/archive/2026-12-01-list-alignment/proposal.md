@@ -8,7 +8,7 @@ Measured at 1280 px: every row reserves a 16 px slot for a fold arrow it rarely 
 
 ## What Changes
 
-- **One leading edge.** The circle stands at the row's 8 px inset, where the group bar's chevron starts. Nothing is reserved before it on a mouse: the fold arrow hangs before the circle. On touch the row keeps a 24 px lead so the arrow's 44 px area still ends where the circle's begins; the bar keeps the same lead. One level of subtasks is one circle and its gap, so a subtask's circle stands under its parent's title.
+- **One leading edge.** The circle stands at the row's 8 px inset, where the group bar's chevron starts. Nothing is reserved before it on a mouse: the fold arrow hangs before the circle. On touch the row keeps a 24 px lead so the arrow's 44 px area still ends where the circle's begins; the bar keeps the same lead. One level of subtasks is one circle and its gap, so in a list without a time column a subtask's circle stands under its parent's title.
 - **Group headers follow the rows.** A collapsible header's chevron stands over the circles and its label where the titles start. The count is a small pill after the label, on every group header (lists, boards, the phone).
 - **Calmer facts.** 12 px always between the title (with its marks) and the property column; the Detailed details line starts under the title; the Inbox's source line is always the line under the title; the row's end takes no room when no task of the list has an origin or an urgency score.
 - **One group rhythm.** 12 px under every group's last row.

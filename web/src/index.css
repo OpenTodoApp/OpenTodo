@@ -1230,13 +1230,19 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    44 px area ends where the checkbox's begins; the group bar keeps the same lead, so the
    two stay aligned on every device. `.row-lead` is the leading slot in a row whose items
    are 8 px apart (gap-2): it takes no width and cancels the gap on a fine pointer. A level
-   of subtasks is one checkbox and its gap (1.75 rem), so a subtask's checkbox stands under
-   its parent's title. */
+   of subtasks is one checkbox and its gap (1.75 rem), so without a time column a subtask's
+   checkbox stands under its parent's title. */
 :root { --row-lead: 0rem; }
 @media (pointer: coarse) { :root { --row-lead: 1.5rem; } }
 .row-lead { flex: none; width: 0; margin-inline-end: calc(var(--row-lead) - 0.5rem); }
+/* A level's indent as drawn, which a drag reads for its sideways step (indentStep): the task
+   row's 1.75 rem (rowIndent), and the phone's own row's 1.5 rem (PhoneRow's INDENT_REM). */
+:root { --row-step: 1.75rem; }
+[data-phone-row] { --row-step: 1.5rem; }
 /* A group bar's inset: the rows' 8 px and their lead, so its chevron stands over the checkboxes. */
 .row-inset { padding-inline: calc(0.5rem + var(--row-lead)) 0.5rem; }
+/* Where a row's title starts when the list has no time column: the inset, the lead, the 20 px checkbox and its 8 px gap. */
+.row-title-inset { padding-inline: calc(2.25rem + var(--row-lead)) 0.5rem; }
 /* The marks beside a row's title (sidebar-brand-and-row-grid D3): the priority, the repeat
    mark and the counts in one run at the metadata size with 12 px icons. A zero-width
    character gives the run a text baseline, so it sits on the title's first baseline
@@ -1252,8 +1258,10 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    what the browser skips (D6). A row not drawn yet holds the average height of the
    rows drawn first (RowEstimate; a one-line row until then), so the scroll height is
    close before every row has been drawn once. */
-/* The clip margin keeps the fold arrow that hangs before the checkbox drawn (list-alignment D1). */
-.row-offscreen { content-visibility: auto; contain-intrinsic-size: auto var(--row-estimate, 2.375rem); overflow-clip-margin: 1.5rem; }
+.row-offscreen { content-visibility: auto; contain-intrinsic-size: auto var(--row-estimate, 2.375rem); overflow-clip-margin: 0.25rem; }
+/* A row whose fold arrow hangs before its checkbox (list-alignment D1) draws normally, so its
+   arrow outside the row's box is never clipped by the row's paint containment; such rows are few. */
+.row-offscreen:has(> [data-leading-slot] button) { content-visibility: visible; }
 /* Not in WebKit (only it supports hanging-punctuation): its layout check twice found rows
    on screen left skipped, the list drawn blank and a tap on the checkbox landing on the
    row (release 0.22.0). Safari draws every row, as before list-rendering-at-scale. */
@@ -1262,7 +1270,10 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    test walked all of them. A block far from the viewport is skipped; its rows are drawn
    with it. A block holding a row that draws normally (above) draws normally too. Its
    size until drawn: its rows at the row estimate. */
-.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 1.5rem; }
+.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 0.25rem;
+  /* The block's box reaches 1 rem into the gutter, its rows where they were, so a top-level fold
+     arrow (16 px before the row with a mouse) is inside the box the block's containment clips to. */
+  margin-inline-start: -1rem; padding-inline-start: 1rem; }
 .row-block .row-offscreen, .row-block:has(> ul > li[data-task-id]:not(.row-offscreen)) { content-visibility: visible; }
 @supports (hanging-punctuation: first) {
   .row-offscreen, .row-block { content-visibility: visible; }
@@ -1520,10 +1531,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   :root[data-density="compact"] .row-pad { padding-block: 0.5rem; }
   .row-offscreen { contain-intrinsic-size: auto var(--row-estimate, 2.625rem); }
   .row-block { contain-intrinsic-size: auto calc(var(--row-estimate, 2.625rem) * var(--block-rows, 50)); }
-  /* A row with a fold arrow draws normally (phone-row-controls D2): the arrow's 44 px target
-     reaches back over the page's gutter, and a row that may be skipped takes no tap outside
-     its own box. In a long list's block the block is the box, and the gutter stays dead. */
-  .row-offscreen:has(> [data-leading-slot] button) { content-visibility: visible; }
+  /* A row with a fold arrow draws normally at every pointer (the rule above; phone-row-controls
+     D2): the arrow's 44 px target reaches back over the page's gutter. In a long list's block the
+     block's box reaches 1 rem into the gutter, and the rest of the target stays dead. */
   :root[data-density="compact"] [data-sidebar-item] { min-height: 2.75rem; }
 }
 /* User-written text wraps instead of pushing the page sideways. */
