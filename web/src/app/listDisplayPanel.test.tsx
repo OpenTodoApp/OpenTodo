@@ -49,7 +49,7 @@ describe('Display options on a project page', () => {
     const panel = document.querySelector('[data-display-panel]')!
     // The project's panel: grouping and order, no layout or row properties of a view.
     expect(panel.querySelector('[data-display-layout]')).toBeNull()
-    expect([...panel.querySelectorAll('select[aria-label="Group by"] option')].map((o) => o.textContent)).toEqual(['Section', 'None', 'Due date', 'Priority', 'Label'])
+    expect([...panel.querySelectorAll('select[aria-label="Group by"] option')].map((o) => o.textContent)).toEqual(['Section', 'None', 'Due date', 'Deadline', 'Priority', 'Label'])
     expect([...panel.querySelectorAll('select[aria-label="Order by"] option')].map((o) => o.textContent)).toEqual(['Manual order', 'Priority', 'Due date', 'Created', 'Deadline', 'Title', 'Urgency'])
     await choose('Group by', 'priority')
     await choose('Order by', 'title')
@@ -126,7 +126,7 @@ describe('Display options on a label page', () => {
     await waitFor(() => titles().length === 2, 'rows')
     await click(document.querySelector('[data-display-trigger]')!)
     await waitFor(() => !!document.querySelector('[data-display-panel]'), 'the panel')
-    expect([...document.querySelectorAll('[data-display-panel] select[aria-label="Group by"] option')].map((o) => o.textContent)).toEqual(['Project', 'None', 'Due date', 'Priority'])
+    expect([...document.querySelectorAll('[data-display-panel] select[aria-label="Group by"] option')].map((o) => o.textContent)).toEqual(['Project', 'None', 'Due date', 'Deadline', 'Priority'])
     await choose('Order by', 'priority')
     await click(document.querySelector('[data-display-more]')!)
     await choose('Sort direction', 'desc')

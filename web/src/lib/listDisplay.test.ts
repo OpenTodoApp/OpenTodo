@@ -54,6 +54,12 @@ describe('listDisplayOf', () => {
     expect(listDisplayOf('label', { sort_by: 'urgency' }).sortBy).toBe('urgency')
     expect(listDisplayOf('inbox', { inbox_sort_by: 'urgency' }).sortBy).toBe('urgency')
     expect(listDisplayOf('today', { today_sort_by: 'urgency' }).sortBy).toBe('due')
+    // group-by-deadline: offered wherever a page groups, Upcoming excepted (its days are its groups).
+    expect(listDisplayOf('project', { group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('label', { group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('today', { today_group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('inbox', { inbox_group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('upcoming', { upcoming_group_by: 'deadline' }).groupBy).toBe('none')
     expect(isDefaultDisplay('project', defaultListDisplay('project'))).toBe(true)
     expect(isDefaultDisplay('label', { groupBy: 'project', sortBy: 'title', sortDir: 'asc', rowLayout: 'line' })).toBe(false)
   })
@@ -182,6 +188,24 @@ describe('project list with display options', () => {
     const g = listGroups({ ...projectInput([undated, later, today]), display: { groupBy: 'due', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
     expect(g.map((x) => x.key)).toEqual(['today', '2026-10-30', 'none'])
   })
+
+  it('groups by deadline with subtasks under their parent and Later at the end (group-by-deadline)', () => {
+    const parent = task({ title: 'Parent', deadline: '2026-10-30' })
+    const child = task({ title: 'Child', parent_id: parent.id })
+    const late = task({ title: 'Late', deadline: '2026-10-01', priority: 1 })
+    const late2 = task({ title: 'Late p4', deadline: '2026-10-13' })
+    const bare = task({ title: 'Bare', due: { date: TODAY } })
+    const parked = task({ title: 'Parked', start: 'someday', deadline: TODAY })
+    const base = projectInput([parent, child, late2, late, bare], { laterTasks: [parked] })
+    const g = listGroups({ ...base, display: { groupBy: 'deadline', sortBy: 'priority', sortDir: 'desc', rowLayout: 'line' } })
+    expect(g.map((x) => [x.key, x.heading, titles(x)])).toEqual([
+      ['deadline:overdue', 'Earlier', ['Late', 'Late p4']],
+      ['deadline:2026-10-30', expect.any(String), ['Parent', 'Child']],
+      ['deadline:none', 'No deadline', ['Bare']],
+      ['later', 'Later', ['Parked']],
+    ])
+    expect(g[1].rows[1]).toMatchObject({ depth: 1, parent: parent.id })
+  })
 })
 
 describe('label page with display options', () => {
@@ -217,6 +241,14 @@ describe('label page with display options', () => {
     expect(listGroups({ ...base, display: { groupBy: 'project', sortBy: 'title', sortDir: 'asc', rowLayout: 'line' } }).map(titles)).toEqual([['Alpha', 'Beta']])
     const byPriority = listGroups({ ...base, display: { groupBy: 'priority', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
     expect(byPriority.map((g) => [g.heading, titles(g)])).toEqual([['Priority 1', ['Beta']], ['Priority 3', ['Alpha']]])
+  })
+
+  it('groups by deadline instead, each task once (group-by-deadline)', () => {
+    const a = task({ title: 'Soon', project_id: null, deadline: '2026-10-15' })
+    const b = task({ title: 'Free', project_id: null })
+    const base: GroupInput = { ...projectInput([]), view: 'label', tree: null, buckets: null, tasks: [b, a] }
+    const g = listGroups({ ...base, display: { groupBy: 'deadline', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
+    expect(g.map((x) => [x.key, x.heading, titles(x)])).toEqual([['deadline:tomorrow', 'Tomorrow', ['Soon']], ['deadline:none', 'No deadline', ['Free']]])
   })
 
   it('lists its own manual order first, then the rest by position (view-manual-order)', () => {

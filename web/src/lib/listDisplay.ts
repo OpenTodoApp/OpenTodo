@@ -42,9 +42,9 @@ export const LIST_SORT_OPTIONS: readonly SortBy[] = ['position', 'priority', 'du
 /** The date views' common orders; Today and Upcoming add their shared day order (listSortOptions). */
 export const DAY_SORT_OPTIONS: readonly SortBy[] = ['due', 'priority', 'created', 'deadline', 'title']
 /** A project groups by its sections by default; projects make no sense inside one project. */
-export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'priority', 'label']
+export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'deadline', 'priority', 'label']
 /** A label page groups by project by default; its own label would be the only group. */
-export const LABEL_GROUP_OPTIONS: readonly ListGroupBy[] = ['project', 'none', 'due', 'priority']
+export const LABEL_GROUP_OPTIONS: readonly ListGroupBy[] = ['project', 'none', 'due', 'deadline', 'priority']
 
 const SORT_DIRS: readonly SortDir[] = ['asc', 'desc']
 
@@ -67,10 +67,10 @@ interface DisplayKind {
 export const DISPLAY_KINDS: Record<DisplayScope['kind'], DisplayKind> = {
   project: { groups: PROJECT_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', fields: true },
   label: { groups: LABEL_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'project', sortBy: 'position', fields: true },
-  today: { groups: ['day', 'project', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
+  today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
   // Upcoming is its days: no Group by.
   upcoming: { groups: [], sorts: DAY_SORT_OPTIONS, groupBy: 'none', sortBy: 'due', nest: true, later: true, fields: true },
-  inbox: { groups: ['none', 'due', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'none', sortBy: 'position', fields: false },
+  inbox: { groups: ['none', 'due', 'deadline', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'none', sortBy: 'position', fields: false },
 }
 
 const isBuiltin = (kind: DisplayScope['kind']): kind is BuiltinDisplayKind => kind === 'today' || kind === 'upcoming' || kind === 'inbox'

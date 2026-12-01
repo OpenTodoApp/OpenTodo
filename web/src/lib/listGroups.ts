@@ -906,13 +906,13 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
  */
 function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['groupBy'], afterEarlier: boolean, inUpcoming: boolean, rows: (list: Task[]) => ListRow[]): ListGroup[] {
   const implied: RowImplied = { date: p.today }
-  if (groupBy === 'project' || groupBy === 'priority' || groupBy === 'label') {
+  if (groupBy === 'project' || groupBy === 'deadline' || groupBy === 'priority' || groupBy === 'label') {
     const named = (key: string) => (groupBy === 'project' ? key !== 'inbox' && key !== 'unknown' : groupBy === 'label' && key !== 'none')
     return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true).map((x) => ({
       key: `day:${x.key}`, heading: x.heading, rows: withImplied(rows(x.tasks), groupBy === 'project' ? { ...implied, project: true } : implied),
       ...(named(x.key) ? { named: true as const } : {}),
       ...(groupBy === 'project' && named(x.key) ? { project: x.key } : {}),
-      // A line stays within a priority or label group (day-manual-order D2); projects take project drops.
+      // A line stays within a deadline, priority or label group (day-manual-order D2, group-by-deadline D3); projects take project drops.
       ...(groupBy !== 'project' && !inUpcoming ? { daySlot: SLOT_NONE } : {}),
     }))
   }

@@ -97,6 +97,20 @@ describe('Today grouped by Priority', () => {
   })
 })
 
+describe('Today grouped by Deadline (group-by-deadline D3)', () => {
+  it('keeps a line within the task\'s own deadline group and never writes a deadline', () => {
+    const friday = task({ title: 'Friday', due: { date: TODAY }, deadline: addDaysISO(TODAY, 2) })
+    const none = task({ title: 'None', due: { date: TODAY } })
+    const noneToo = task({ title: 'None too', due: { date: TODAY } })
+    const groups = groupsOf({ tasks: [friday, none, noneToo], display: { ...defaultListDisplay('today'), groupBy: 'deadline' } })
+    expect(groups.map((g) => g.key)).toEqual(['day:deadline:' + addDaysISO(TODAY, 2), 'day:deadline:none'])
+    render(groups)
+    const c = { groups, parts: false, canEdit: () => true }
+    expect(dayOrderDrop(c, friday, `task:${none.id}`, 0, rowY(groups, none.id, 'top'))).toBeNull()
+    expect(dayOrderDrop(c, noneToo, `task:${none.id}`, 0, rowY(groups, none.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: none.id } })
+  })
+})
+
 describe('Upcoming', () => {
   const call = task({ title: 'Call Ada', due: { date: addDaysISO(TODAY, 1) } })
   const gym = task({ title: 'Gym', due: { date: THURSDAY } })

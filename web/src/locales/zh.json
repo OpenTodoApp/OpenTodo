@@ -7295,6 +7295,7 @@
   "No member named \"{name}\"": "没有名为“{name}”的成员",
   "Group and order": "分组和排序",
   "Group by due date": "按截止日期分组",
+  "Group by deadline": "按最后期限分组",
   "Group by label (in a project, a saved view, Today or the Inbox)": "按标签分组（在项目、已保存视图、今天或收件箱中）",
   "Group by priority": "按优先级分组",
   "Group by project (on a label page, in a saved view or on Today)": "按项目分组（在标签页面、已保存视图或今天中）",
