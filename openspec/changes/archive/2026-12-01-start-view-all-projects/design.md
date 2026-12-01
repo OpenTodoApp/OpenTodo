@@ -27,3 +27,7 @@ One `<option>` in an existing select. No new row, chrome, scroll region, sidebar
 ## D6. Data model, size, memory
 
 No op, field, table or migration; the stored value is one more string in the existing meta row. No dependency; a few bytes of first-load code.
+
+## D7. Focus at launch
+
+The Projects page focuses its find field on a fine pointer. As a start view that would put focus in "Find a project…" on a cold desktop launch, against the rule of `pageFocus.tsx` that the first load and its start-view redirect keep focus where the browser put it, and a single-key shortcut typed at once would land in the field. `openStartView` called by the launch (`replace: true`) marks the history entry it leaves on (`startViewLaunch` in `history.state`, beside the keys others keep there), and the page reads `openedByLaunch()` once when it mounts: marked, no autofocus. A page opened any other way, the Tasks space included (no `replace`), is a new entry without the mark and keeps the autofocus. The mark lives with the entry, so a reload of that entry keeps focus where it is too, which matches the first-load rule. No ref shared across modules and no timing: the shell's `launching` ref is cleared once the launch resolves, before the page mounts.

@@ -14,7 +14,7 @@ import { render, minWidthPx, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
-import { openStartView, recordList } from './startView'
+import { openStartView, openedByLaunch, recordList } from './startView'
 import { openTaskPage, resetTaskTrail } from './taskTrail'
 
 // Spies over the real functions: a launch can be held mid-resolve, and the lists recorded are seen.
@@ -188,8 +188,34 @@ describe('the All projects start view on launch', () => {
     const tid = await createTask({ title: 'Milk' })
     await setStartView('projects')
     history.replaceState(null, '', `/?task=${tid}`)
+    const push = vi.spyOn(history, 'pushState')
+    const replace = vi.spyOn(history, 'replaceState')
     const r = await launch()
     await waitFor(() => location.pathname === `/task/${tid}`, 'the task opens')
+    const paths = [...push.mock.calls, ...replace.mock.calls].map((c) => String(c[2] ?? ''))
+    expect(paths.some((p) => p.startsWith('/projects'))).toBe(false)
+    expect(vi.mocked(openStartView)).not.toHaveBeenCalled()
+    push.mockRestore(); replace.mockRestore()
+    await r.unmount()
+  })
+
+  // start-view-all-projects D7: the launch keeps focus where the browser put it, so a shortcut typed at once works.
+  it('does not focus the find field when the launch opens it, but does when Projects is opened', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('pointer: fine') || (q.includes('min-width') && minWidthPx(q) <= 1280), media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await createProject({ name: 'Groceries' })
+    await setStartView('projects')
+    const r = await launch()
+    await waitFor(() => !!document.querySelector('[data-projects-find]'), 'the find field is shown')
+    expect(openedByLaunch()).toBe(true)
+    expect(document.activeElement?.hasAttribute('data-projects-find')).toBe(false)
+    navigate({ view: 'today' })
+    await waitFor(() => !document.querySelector('[data-projects-find]'), 'Today is shown')
+    navigate({ view: 'projects' })
+    await waitFor(() => document.activeElement?.hasAttribute('data-projects-find') ?? false, 'opened normally, the find field takes focus')
+    expect(openedByLaunch()).toBe(false)
     await r.unmount()
   })
 

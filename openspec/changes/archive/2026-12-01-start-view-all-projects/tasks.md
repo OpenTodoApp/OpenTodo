@@ -7,6 +7,8 @@
 - [x] 2.1 `web/src/lib/views.ts`: `projects` is a built-in start view. Verified by `web/src/lib/views.test.ts` (it resolves to the Projects page; an unknown value resolves to the Inbox without a notice and is kept).
 - [x] 2.2 Launch opens the Projects page at the root and a deep link keeps its page. Verified by `web/src/app/startViewLastUsed.test.tsx`.
 
+- [x] 2.3 Opened by the launch, the Projects page does not focus its find field; opened from the sidebar it does (design D7). Verified by `web/src/app/startViewLastUsed.test.tsx`.
+
 ## 3. Settings, docs
 
 - [x] 3.1 "All projects" in the Built-in group of the Start view select; an unknown value shows as the Inbox. Verified by `web/src/app/preferencesPanels.test.tsx`.
