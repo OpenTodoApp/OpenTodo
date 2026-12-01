@@ -16,8 +16,9 @@ export const TAB_BAR_FRAME = 'fixed inset-s-[calc(0.75rem+var(--safe-start))] bo
 export function tabBarFrame(withAdd: boolean): string {
   return `${TAB_BAR_FRAME} ${withAdd ? 'inset-e-[calc(5.25rem+var(--safe-end))]' : 'inset-e-[calc(0.75rem+var(--safe-end))]'} transition-[inset-inline-end] duration-(--duration-ui)`
 }
-/** One tab's box; its height is `TAB_HEIGHT`, or `min-h-10` minimised. The current one sits on a pill. */
-export const TAB_FRAME = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
+/** One tab's box; its height is `TAB_HEIGHT`, or `min-h-10` minimised. The current one sits on a pill. No
+ * side padding: a tab's name may take its whole width before it ends in an ellipsis (tab-names-fit). */
+export const TAB_FRAME = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full'
 /**
  * A tab's height, 56 px (the bar is `TAB_BAR_HEIGHT_REM` with its padding). Important, because the touch rule that
  * makes every button at least 44 px is outside the layers and would otherwise replace
