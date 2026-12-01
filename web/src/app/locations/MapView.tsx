@@ -136,10 +136,9 @@ export default function MapView({ points, onPick, label, onUnavailable, classNam
         m.on('error', () => undefined) // a missing tile is not a broken map
         // MapLibre opens the compact attribution until the first interaction, covering a small
         // map; start it closed, its "i" button still opens it.
-        m.once('load', () => {
-          box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
-          if (live) setStyled(true)
-        })
+        m.once('load', () => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
+        // Circles can be added once the style is parsed, before every tile and glyph has arrived.
+        m.once('style.load', () => { if (live) setStyled(true) })
         map.current = m
         setReady(true)
       } catch {

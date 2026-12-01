@@ -49,8 +49,9 @@ function PlaceForm({ place, at, onAt, onDone }: { place?: Place; at?: Geo | null
     setError('')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the picked point only
   }, [at?.lat, at?.lon])
-  // ...and its nearest address where nothing is typed, once per point, with a connection (a
-  // point comes only from a map, so maps are on). An answer for a point no longer picked is dropped.
+  // ...and its nearest address (and a place's own name) where nothing is typed, once per point,
+  // with a connection; a point comes only from the map, so maps are on. An answer for a point
+  // no longer picked is dropped.
   const looked = useRef<Geo | null>(null)
   const current = useRef(at)
   current.current = at
@@ -61,7 +62,8 @@ function PlaceForm({ place, at, onAt, onDone }: { place?: Place; at?: Geo | null
     void reverseAddress(asked.lat, asked.lon).then((r) => {
       if (!r || !current.current || !sameGeo(current.current, asked)) return
       if (!typed.current.address && r.address) setAddress(r.address)
-      if (!typed.current.name && r.name) setName(r.name)
+      // A place's own name (a café, a station), not a street address the address line already reads.
+      if (!typed.current.name && r.name && !r.address?.startsWith(r.name)) setName(r.name)
     }).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the picked point only
   }, [at?.lat, at?.lon])

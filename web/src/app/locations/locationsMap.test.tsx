@@ -155,6 +155,16 @@ describe('add from the map', () => {
     await r.unmount()
   })
 
+  it('leaves the name empty when the nearest result is a street address', async () => {
+    reverse = { name: 'Via Roma 3', address: 'Via Roma 3, Torino' }
+    const r = await render(<PlacesView />)
+    await waitFor(() => !!map.props, 'the map')
+    await act(async () => map.props!.onPick?.({ lat: 45.07, lon: 7.68 }))
+    await waitFor(() => document.querySelectorAll<HTMLInputElement>('[data-new-place] input')[1]?.value === 'Via Roma 3, Torino', 'the address')
+    expect(document.querySelector<HTMLInputElement>('[data-new-place] input')!.value).toBe('')
+    await r.unmount()
+  })
+
   it('never overwrites what the user typed, and Cancel writes nothing', async () => {
     let answer!: () => void
     const late = new Promise<void>((ok) => { answer = ok })

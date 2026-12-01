@@ -90,7 +90,7 @@ A user SHALL be able to keep places: a `place` entity with `name` (required, at 
 - **THEN** the places and the tasks' links to them are restored
 
 ### Requirement: Places page
-A Locations page SHALL list the user's places (shown as saved locations) in their order, each with its address and its number of open tasks, with a map showing every place that has coordinates when maps are on. Opening a place SHALL list its open tasks like any task list. The page SHALL be reachable at its own address, from the command palette, and from the sidebar's More group in every "How you work" mode; it SHALL never become a primary destination unless the user promotes it.
+A Locations page SHALL list the user's places (shown as saved locations) in their order, each with its address and its number of open tasks, with a map showing every place that has coordinates when maps are on. Opening a place SHALL list its open tasks like any task list. The page SHALL be reachable at its own address, from the command palette, and from the sidebar's More group in every "How you work" mode; it SHALL never become a primary destination unless the user promotes it. A row's menu SHALL offer Edit (name, address and coordinates in one form, writing one operation per changed field), Move up, Move down and Delete. Every edit SHALL work offline and converge per field like any place edit.
 
 #### Scenario: Open a place
 - **WHEN** the user opens Locations and selects "Office"
@@ -103,6 +103,10 @@ A Locations page SHALL list the user's places (shown as saved locations) in thei
 #### Scenario: Maps off
 - **WHEN** maps are off for the user and they open Locations
 - **THEN** the page lists the places with their addresses and counts, and shows no map and no request to a map route
+
+#### Scenario: Edit a place offline
+- **WHEN** the user, offline, edits "Gym" and changes its address and coordinates, then reconnects
+- **THEN** the place has the new address and coordinates on every device after sync, its name is unchanged, and the tasks linked to it show the new address
 
 ### Requirement: Map proxy
 The server SHALL serve maps through its own routes for the map style, tiles, fonts, sprites, address search and reverse search, each fetching from the configured provider, caching tiles on disk under the data directory within a size cap, sending an identifying User-Agent, and forwarding no cookie, account information or client address. Every map route SHALL require a signed-in session or a full token, SHALL be on the demo deny list, and SHALL answer 404 `maps_disabled` when maps are off for the server. Search SHALL be rate limited per user. The map SHALL show the provider's attribution. On a self-hosted server only the hosts of the configured style and search URLs MAY be on a private network; every other address, including tile, font and sprite addresses named by the provider's style and redirect targets, SHALL pass the outbound deny list. On a hosted tenant the map proxy SHALL reach no private network address. Link-local and cloud metadata addresses SHALL never be reached.
@@ -160,3 +164,45 @@ The location editor's search field SHALL say, in one line, that what is typed th
 #### Scenario: Before the first search
 - **WHEN** the user opens the location editor with maps on
 - **THEN** the line under the search field names the provider and says the search text is sent to it through this server
+
+### Requirement: Locations map
+On a screen at least 64 rem wide, with maps on, a browser that can draw a map and a connection, the Locations page SHALL show the list beside a map that fills the rest of the page; otherwise it SHALL show the list alone, with the map strip above it only when maps are on and a place has coordinates. In the two-pane layout:
+- Selecting a row SHALL show its place on the map and mark its pin, and clicking a pin SHALL select its row; the row's open-task count SHALL open the place's task list. Escape or a click on the map away from the pins SHALL clear the selection.
+- With nothing selected, a click on the map SHALL open the new-location form with those coordinates and a draft pin; with maps on and a connection, the nearest address SHALL fill the empty address and name fields through the server's reverse search. Cancel SHALL write nothing.
+- The selected pin SHALL be draggable, and dropping it SHALL write only the place's coordinates; Edit SHALL offer the same change without dragging.
+- Every armed arrive or leave reminder on an open task linked to a place with coordinates SHALL be drawn as a circle of its radius around the place, following reminders and tasks live.
+- In dark mode the map SHALL be drawn dark without requesting another style.
+
+If the map cannot be shown (no WebGL, the style unavailable, offline at load), the page SHALL show the list alone and keep every action except adding from the map.
+
+#### Scenario: Select in the list
+- **WHEN** the user on a 1280 px screen selects "Office" in the list
+- **THEN** the map moves to Office's pin and marks it, and the list does not navigate away
+
+#### Scenario: Select on the map
+- **WHEN** the user clicks the "Gym" pin
+- **THEN** the "Gym" row is selected and scrolled into view
+
+#### Scenario: Add from the map
+- **WHEN** the user clicks an empty spot on the map with nothing selected
+- **THEN** the new-location form opens with that spot's coordinates and nearest address, and choosing Add location creates the place there
+
+#### Scenario: Add from the map offline
+- **WHEN** the device goes offline after the map loaded and the user clicks the map
+- **THEN** the form opens with the coordinates only, and no reverse search is sent
+
+#### Scenario: Move a pin
+- **WHEN** the user drags the selected "Office" pin to another street
+- **THEN** one change of Office's coordinates is written, its address is unchanged, and its linked tasks and their location reminders follow the new pin
+
+#### Scenario: Reminder circles
+- **WHEN** an open task linked to "Post office" has an arrive reminder of 150 m
+- **THEN** a 150 m circle is drawn around the Post office pin, and it disappears once the reminder is dismissed or the task completed
+
+#### Scenario: Narrow screen
+- **WHEN** the user opens Locations at 390 px with maps on
+- **THEN** the list is shown with the map strip above it, and selecting a row opens its task list
+
+#### Scenario: Map unavailable
+- **WHEN** the map style answers 502 `maps_unavailable` on a wide screen
+- **THEN** the page shows the list alone, with New location, Edit and the counts working
