@@ -29,7 +29,7 @@ function Shape({ shape, i }: { shape: SkeletonShape; i: number }) {
   }
   return (
     <div className="flex min-h-(--size-row) items-center gap-2 px-2 py-2">
-      <span className="h-5 w-4 shrink-0" />
+      <span className="row-lead h-5" />
       <div className={`h-5 w-5 shrink-0 rounded-full ${BLOCK}`} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className={`h-3.5 rounded-chip ${BLOCK}`} style={{ width: `${[72, 48, 64, 56][i % 4]}%` }} />

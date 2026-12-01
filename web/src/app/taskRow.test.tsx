@@ -686,11 +686,18 @@ describe('the touch grip', () => {
   it('on touch the fold arrow, the checkbox and the grip each have a target of their own (phone-row-controls)', async () => {
     const r = await render(<ul><TaskRow task={task({})} selected={false} showProject={false} hasChildren onToggleCollapse={() => {}} onToggle={() => {}} onOpen={() => {}} onTick={() => {}} onGripDown={() => {}} onGripClick={() => {}} /></ul>)
     const fold = r.container.querySelector<HTMLElement>('[data-leading-slot] button')!
-    // 44 px that end where the checkbox's begin (its -m-3 around a 20 px slot, 8 px after the 16 px leading slot) and reach back over the indent.
-    for (const cls of ['pointer-coarse:w-11', 'pointer-coarse:h-11', 'pointer-coarse:-ms-8', 'pointer-coarse:me-1', 'pointer-coarse:justify-end']) expect(fold.className).toContain(cls)
+    // 44 px that end where the checkbox's begin (its -m-3 around the circle, 24 px of lead after the slot) and reach back over the indent (list-alignment D1).
+    for (const cls of ['pointer-coarse:w-11', 'pointer-coarse:h-11', 'pointer-coarse:end-[calc(0.75rem-var(--row-lead))]', 'pointer-coarse:justify-end']) expect(fold.className).toContain(cls)
+    // With a mouse it hangs before the circle, 4 px clear of it, and the slot takes no width.
+    expect(fold.className).toContain('end-[calc(0.25rem-var(--row-lead))]')
+    // The app's focus ring: around the button with a mouse, around the glyph's circle on touch.
+    expect(fold.className).toContain('focus-visible:outline-focus')
+    expect(fold.className).toContain('pointer-coarse:focus-visible:outline-none')
+    expect(r.container.querySelector('[data-leading-slot]')!.className).toContain('row-lead')
     expect(fold.className).not.toContain('-mx-3.5')
     // Its pressed circle is the glyph's, not the target's, and the press does not dim it.
     const mark = fold.querySelector<HTMLElement>('[data-fold-mark]')!
+    expect(mark.className).toContain('pointer-coarse:group-focus-visible/fold:outline-focus')
     expect(mark.className).toContain('pointer-coarse:group-active/fold:bg-selected')
     expect(mark.className).toContain('pointer-events-none')
     expect(fold.className).toContain('pointer-coarse:active:animate-none')
