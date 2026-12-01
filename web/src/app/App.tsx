@@ -162,8 +162,8 @@ export function App() {
     const wait = cached === null ? undefined : openAfterWait(cached, () => answered || !current(), (p) => { opened = true; setPhase(p) })
     reads.current.wait = wait ?? reads.current.wait
     try {
-      const status = await api.authStatus().finally(() => clearTimeout(wait))
-      answered = true
+      // Answered or failed: either way the start fallback no longer applies.
+      const status = await api.authStatus().finally(() => { answered = true; clearTimeout(wait) })
       setDemo(status.demo)
       setHosted(status.hosted)
       setBranding(status.branding)
