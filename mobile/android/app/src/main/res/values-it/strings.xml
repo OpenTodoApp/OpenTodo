@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Le tue prossime attività, per giorno</string>
     <string name="widget_upcoming_empty">Niente in programma.</string>
     <string name="widget_upcoming_locked">Bloccato. Attività in programma: %1$d</string>
+    <string name="widget_inbox">In arrivo</string>
+    <string name="widget_inbox_description">Le tue attività senza progetto né data</string>
+    <string name="widget_inbox_empty">Niente in arrivo.</string>
+    <string name="widget_inbox_locked">Bloccato. Attività in arrivo: %1$d</string>
     <string name="widget_tomorrow">Domani</string>
     <string name="widget_calendar">Calendario</string>
     <string name="widget_calendar_description">Il mese, con i giorni che hanno attività</string>

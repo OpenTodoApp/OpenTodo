@@ -522,7 +522,7 @@ final class WidgetPublicationTests: XCTestCase {
     }
 
     /// The web app's publishWidget payloads of the shared bridge fixtures (the Android app's
-    /// BridgeFixtureTest reads them too): the list, a locked app and a sign-out. `more` is the
+    /// BridgeFixtureTest reads them too): the list and the Inbox, a locked app and a sign-out. `more` is the
     /// Android widget's own count of rows it has no room for, so it is not read here.
     func testTheSharedWidgetPayloadsReadAsTheFixtureSays() throws {
         for name in ["widget", "widget-locked", "widget-signed-out"] {
@@ -545,7 +545,14 @@ final class WidgetPublicationTests: XCTestCase {
                                            priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
                                            due: r["due"] as? String)
                 },
-                actions: decoded.actions)
+                actions: decoded.actions,
+                // inbox-widget D1: the Inbox in the app's order, title and priority only.
+                inbox: try (want["inbox"] as? [String: Any]).map { i in
+                    WidgetPublication.Inbox(count: try XCTUnwrap(i["count"] as? Int, name), tasks: try XCTUnwrap(i["rows"] as? [[String: Any]], name).map { r in
+                        WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: nil,
+                                               priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: false)
+                    })
+                })
             XCTAssertEqual(decoded, expected, name)
             // ios-widget-complete D1: the circle, and whether a tick names its occurrence (Android's WidgetModel).
             XCTAssertEqual(decoded.canComplete, try XCTUnwrap(want["canComplete"] as? Bool, name), name)
@@ -655,6 +662,58 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.hidden(now: taken.addingTimeInterval(29 * 60)), ["plain"])
         XCTAssertEqual(WidgetPublication.hidden(now: taken.addingTimeInterval(30 * 60)), [])
         XCTAssertEqual(WidgetPublication.nextReturn(after: taken), taken.addingTimeInterval(30 * 60))
+    }
+
+    /// inbox-widget D1: a tick in the Inbox widget hides its row and lowers the Inbox's count, leaves
+    /// Today alone, and queues the task itself (an Inbox task has no due date to name).
+    func testAnInboxTickHidesTheRowAndQueuesTheTask() throws {
+        try publishFixture()
+        let publication = try XCTUnwrap(WidgetPublication.load())
+        XCTAssertEqual(publication.visibleInbox(hidden: []).map(\.id), ["ask", "idea", "step"])
+        XCTAssertTrue(WidgetPublication.complete(taskID: "idea"))
+        let hidden = WidgetPublication.hidden()
+        XCTAssertEqual(publication.visibleInbox(hidden: hidden).map(\.id), ["ask", "step"])
+        XCTAssertEqual(publication.visibleInboxCount(hidden: hidden), 2)
+        XCTAssertEqual(publication.visibleCount(hidden: hidden), publication.count)
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["idea"])
+        XCTAssertEqual(WidgetPublication.takeCompletePath(), "/?complete=idea")
+        // Still listed by the next publication: still hidden; left out: confirmed.
+        XCTAssertTrue(WidgetPublication.publish(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String)))
+        XCTAssertEqual(WidgetPublication.hidden(), ["idea"])
+        XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":2,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"inbox":{"count":1,"tasks":[{"id":"ask","title":"Ask","priority":4}]}}"#))
+        XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
+    }
+
+    /// Locked: the Inbox's count without rows, and no tick.
+    func testALockedInboxShowsTheCountOnly() throws {
+        try publishFixture("widget-locked")
+        let publication = try XCTUnwrap(WidgetPublication.load())
+        XCTAssertEqual(publication.inbox?.count, 3)
+        XCTAssertTrue(publication.visibleInbox(hidden: []).isEmpty)
+        XCTAssertFalse(WidgetPublication.complete(taskID: "idea"))
+    }
+
+    /// A malformed Inbox reads as an empty one: the Today list of the same publication still decodes.
+    func testAMalformedInboxNeverBreaksTheTodayWidget() throws {
+        let today = #""updatedAt":1,"locked":false,"count":1,"overdue":0,"tasks":[{"id":"a","priority":4,"overdue":false}],"actions":["complete"]"#
+        for inbox in [#""inbox":"nonsense""#, #""inbox":[1,2]"#, #""inbox":{"count":"three","tasks":{"id":"x"}}"#, #""inbox":{}"#] {
+            let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(today),\(inbox)}".utf8))
+            XCTAssertEqual(publication.tasks.map(\.id), ["a"], inbox)
+            XCTAssertEqual(publication.inbox, WidgetPublication.Inbox(count: 0, tasks: []), inbox)
+        }
+        // Bad rows are left out, the good ones kept.
+        let mixed = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{\#(today),"inbox":{"count":3,"tasks":[{"title":"no id"},7,{"id":"","priority":1},{"id":"b","title":"Task b","priority":"high"},{"id":"c","priority":2}]}}"#.utf8))
+        XCTAssertEqual(mixed.inbox, WidgetPublication.Inbox(count: 3, tasks: [.init(id: "c", title: nil, time: nil, priority: 2, overdue: false)]))
+        XCTAssertTrue(WidgetPublication.publish(#"{\#(today),"inbox":"nonsense"}"#))
+        addTeardownBlock { self.clearWidget() }
+    }
+
+    /// A tap on the Inbox widget opens the Inbox.
+    @MainActor
+    func testTheInboxWidgetOpensTheInbox() throws {
+        let model = AppModel()
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://inbox")))
+        XCTAssertEqual(model.pendingPath, "/inbox")
     }
 
     /// A hidden run opens the queue's address on the configured server.

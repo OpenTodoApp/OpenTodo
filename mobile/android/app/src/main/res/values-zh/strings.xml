@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">你接下来的任务，按天</string>
     <string name="widget_upcoming_empty">没有即将到来的任务。</string>
     <string name="widget_upcoming_locked">已锁定。即将到来的任务：%1$d</string>
+    <string name="widget_inbox">收件箱</string>
+    <string name="widget_inbox_description">没有项目或日期的任务</string>
+    <string name="widget_inbox_empty">收件箱是空的。</string>
+    <string name="widget_inbox_locked">已锁定。收件箱任务：%1$d</string>
     <string name="widget_tomorrow">明天</string>
     <string name="widget_calendar">日历</string>
     <string name="widget_calendar_description">本月，标出有任务的日子</string>

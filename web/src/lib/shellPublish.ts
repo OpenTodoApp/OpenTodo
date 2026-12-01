@@ -6,11 +6,14 @@
 // Outside a shell nothing here runs.
 import { liveQuery, type Subscription } from 'dexie'
 import { calendarTasks } from './calendar'
-import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask } from './dates'
+import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
+import { blockedMap } from './dependencies'
+import { inboxTasks } from './inbox'
+import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
 import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData } from './shell'
@@ -21,9 +24,13 @@ import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Project, Reminder, Task } from './types'
-import { withoutKept } from './subtasks'
+import { buildTaskTree, withoutKept } from './subtasks'
+import { flattenTree } from './tree'
+import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
-import { readWorkspaceState } from './workspaces'
+import { blocksCount, urgency } from './urgency'
+import { deriveSets } from './taskSnapshot'
+import { readWorkspaceState, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -134,6 +141,63 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
     }
   })
   return { count: listed.length, tasks: rows }
+}
+
+/**
+ * The Inbox widget's rows (inbox-widget D1): the app's Inbox (open tasks without a project
+ * or a schedule, and no placed parent), in the order its Display options choose, each subtask
+ * after its parent, at most 50, of the current workspace only, as the app's Inbox (workspaces).
+ * `tasks` are the widget's tasks (widgetTasks), `all` every stored row (a subtask's parents
+ * decide). With `opts.workspaces` and every project row, the tasks the app holds for the
+ * current workspace (taskSnapshot deriveSets: visible, not kept, this workspace) pick the
+ * list and are what the urgency order scores: `opts.scoreOf` makes the scorer from them
+ * (inboxUrgency), and each top-level task is scored once. Without it that order reads as due
+ * date. Titles only while readable; locked, the count alone.
+ */
+export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked: boolean, opts: {
+  display?: Pick<ListDisplay, 'sortBy' | 'sortDir'>
+  scoreOf?: (pool: readonly Task[]) => (task: Task) => number | null
+  workspaces?: WorkspaceState
+  projects?: readonly Project[]
+} = {}): NonNullable<ShellWidgetData['inbox']> {
+  const { display = defaultListDisplay('inbox'), scoreOf, workspaces } = opts
+  const pool = workspaces ? deriveSets(byIdOrder(all), opts.projects ?? [], workspaces).here : all
+  const here = workspaces && new Set(pool.map((task) => task.id))
+  const roots = buildTaskTree(inboxTasks(here ? tasks.filter((task) => here.has(task.id)) : tasks, all)).roots
+  // Order by Position, ascending, is the tree's own order (listGroups displayOrder).
+  let order: ((a: Task, b: Task) => number) | null = null
+  if (!(display.sortBy === 'position' && display.sortDir === 'asc')) {
+    let score: ((task: Task) => number | null) | undefined
+    if (display.sortBy === 'urgency' && scoreOf) {
+      // Once per task, not per comparison (app/useUrgency urgencyOf caches the same way).
+      const of = scoreOf(pool)
+      const scores = new Map(roots.map((n) => [n.id, of(n.item)]))
+      score = (task) => scores.get(task.id) ?? null
+    }
+    order = compareTasks(display.sortBy, display.sortDir, score ? { projects: [], score } : undefined)
+  }
+  const sorted = order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots
+  const list = flattenTree(sorted).map((n) => n.item)
+  if (locked) return { count: list.length, tasks: [] }
+  return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, priority: task.priority })) }
+}
+
+/** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
+function byIdOrder(rows: readonly Task[]): readonly Task[] {
+  for (let i = 1; i < rows.length; i++) if (rows[i - 1].id > rows[i].id) return [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return rows
+}
+
+/**
+ * The urgency order's score for the Inbox widget (urgency-sort D2, as app/useUrgency's
+ * urgencyOf) over `pool`, the tasks the app holds for the current workspace: due, deadline,
+ * priority, blocking, age and deferral. A running timer's bonus is left out: the publisher
+ * does not follow time entries. `blockedMap`, not the app's shared liveBlocked memory.
+ */
+export function inboxUrgency(pool: readonly Task[], today: string, zone: string, dayStart: number): (task: Task) => number | null {
+  const blocks = blocksCount(pool)
+  const blocked = blockedMap(pool)
+  return (task) => urgency(task, { today, zone, dayStart, blocks: blocks.get(task.id) ?? 0, blocked: blocked.has(task.id), timer: false })?.score ?? null
 }
 
 /** The months the Calendar widget can show: this one and the next five (android-upcoming-calendar-widgets D4). */
@@ -269,15 +333,16 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   return permission
 }
 
-/** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days and the completions. */
+/** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState()])
+  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
+  const inboxDisplay = listDisplayOf('inbox', prefs)
   publishWidget({
     ...shellWidget(open, today, now, locked, me, projects),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
@@ -286,6 +351,12 @@ async function publishToday(now = Date.now()): Promise<void> {
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
+    // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
+    // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
+    inbox: shellInbox(open, tasks, locked, {
+      display: inboxDisplay, workspaces, projects,
+      scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
+    }),
   })
 }
 

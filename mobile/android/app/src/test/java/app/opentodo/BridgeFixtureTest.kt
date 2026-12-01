@@ -69,6 +69,18 @@ class BridgeFixtureTest {
                     more = u.getInt("more"),
                 )
             },
+            // inbox-widget D1: the Inbox in the app's order, title and priority only.
+            inbox = want.optJSONObject("inbox")?.let { i ->
+                val list = i.getJSONArray("rows")
+                WidgetModel.Inbox(
+                    count = i.getInt("count"),
+                    rows = (0 until list.length()).map { n ->
+                        val r = list.getJSONObject(n)
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), null, null, null, r.getInt("priority"), false)
+                    },
+                    more = i.getInt("more"),
+                )
+            },
             canCompleteOn = want.getBoolean("canCompleteOn"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),

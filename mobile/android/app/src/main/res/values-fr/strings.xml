@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Vos prochaines tâches, par jour</string>
     <string name="widget_upcoming_empty">Rien à venir.</string>
     <string name="widget_upcoming_locked">Verrouillé. Tâches à venir : %1$d</string>
+    <string name="widget_inbox">Boîte de réception</string>
+    <string name="widget_inbox_description">Vos tâches sans projet ni date</string>
+    <string name="widget_inbox_empty">Rien dans la boîte de réception.</string>
+    <string name="widget_inbox_locked">Verrouillé. Tâches dans la boîte de réception : %1$d</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_calendar">Calendrier</string>
     <string name="widget_calendar_description">Le mois, avec les jours qui ont des tâches</string>

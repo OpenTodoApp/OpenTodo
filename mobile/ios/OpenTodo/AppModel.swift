@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
     /// `opentodo://task/<id>`, `opentodo://reminder/<id>?action=done|snooze|dismiss`,
     /// `opentodo://focus[?action=pause|resume]` from the Focus Live Activity,
     /// `opentodo://share?files=1` from the share extension, `opentodo://add` and
-    /// `opentodo://today` from the icon's quick actions. Any app may open these, so the
+    /// `opentodo://today` from the icon's quick actions, `opentodo://inbox` from the Inbox widget. Any app may open these, so the
     /// values are treated as data and never pasted into a path.
     func handle(url: URL) {
         // ios-app-banner: Safari's banner on a task's page hands over that page's address.
@@ -87,6 +87,9 @@ final class AppModel: ObservableObject {
             pendingPath = "/stats"
         case "today":
             pendingPath = "/today"
+        case "inbox":
+            // The Inbox widget opens the Inbox (inbox-widget D1).
+            pendingPath = "/inbox"
         default:
             break
         }

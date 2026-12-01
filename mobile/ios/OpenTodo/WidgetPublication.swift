@@ -11,6 +11,8 @@ enum WidgetPublication {
     static let kind = "TodayWidget"
     /// The Completed widget (completed-widget D1), drawn from the same publication.
     static let completedKind = "CompletedWidget"
+    /// The Inbox widget (inbox-widget D1), drawn from the same publication.
+    static let inboxKind = "InboxWidget"
 
     struct Task: Decodable, Equatable {
         let id: String
@@ -42,6 +44,46 @@ enum WidgetPublication {
         return components.url
     }
 
+    /// The Inbox widget's list (inbox-widget D1): the app's Inbox in its order, title and
+    /// priority only, at most 50; `count` is the whole list. Locked: the count and no rows.
+    struct Inbox: Decodable, Equatable {
+        let count: Int
+        let tasks: [Task]
+
+        init(count: Int, tasks: [Task]) {
+            self.count = count
+            self.tasks = tasks
+        }
+
+        private enum CodingKeys: String, CodingKey { case count, tasks }
+        private struct Row: Decodable {
+            let id: String
+            let title: String?
+            let priority: Int?
+        }
+
+        /// A row that cannot be read is left out, not a reason to drop the whole list.
+        private struct LenientRow: Decodable {
+            let row: Row?
+            init(from decoder: Decoder) throws { row = try? Row(from: decoder) }
+        }
+
+        /// A row is a Today row without a time, never overdue, so the widget draws it the same way.
+        /// Never throws: a malformed `inbox` reads as an empty one, so the Today and Completed
+        /// widgets still read the rest of the publication.
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else {
+                count = 0
+                tasks = []
+                return
+            }
+            count = max(0, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? 0)
+            tasks = ((try? c.decodeIfPresent([LenientRow].self, forKey: .tasks)) ?? []).compactMap(\.row).filter { !$0.id.isEmpty }.map {
+                Task(id: $0.id, title: $0.title, time: nil, priority: $0.priority ?? 4, overdue: false)
+            }
+        }
+    }
+
     struct Publication: Decodable, Equatable {
         let updatedAt: Double
         let locked: Bool
@@ -51,6 +93,8 @@ enum WidgetPublication {
         /// What the web app applies from the widget (android-widget-list D3): `complete`, and
         /// `complete-on` when a tick may name its occurrence. Absent from an older web app.
         var actions: [String]? = nil
+        /// The Inbox widget's list (inbox-widget D1); absent from an older web app.
+        var inbox: Inbox? = nil
 
         /// The completion circle (ios-widget-complete D1): a web app that applies `?complete=`, and an unlocked account.
         var canComplete: Bool { !locked && (actions ?? []).contains("complete") }
@@ -69,6 +113,10 @@ enum WidgetPublication {
         /// The header's counts: the published ones less the rows hidden as completed.
         func visibleCount(hidden: Set<String>) -> Int { max(0, count - tasks.filter { hidden.contains($0.id) }.count) }
         func visibleOverdue(hidden: Set<String>) -> Int { max(0, overdue - tasks.filter { $0.overdue && hidden.contains($0.id) }.count) }
+
+        /// The Inbox rows still shown, and its count, once the `hidden` ticks are left out (inbox-widget D1).
+        func visibleInbox(hidden: Set<String>) -> [Task] { locked ? [] : (inbox?.tasks ?? []).filter { !hidden.contains($0.id) } }
+        func visibleInboxCount(hidden: Set<String>) -> Int { max(0, (inbox?.count ?? 0) - (inbox?.tasks ?? []).filter { hidden.contains($0.id) }.count) }
     }
 
     @discardableResult
@@ -112,7 +160,7 @@ enum WidgetPublication {
 
         /// After a publication: only the ticks it still lists and that are not too old.
         static func prune(_ pending: [String: Double], published: Publication?, now: Double) -> [String: Double] {
-            let listed = Set(published?.tasks.map(\.id) ?? [])
+            let listed = Set((published?.tasks ?? []).map(\.id) + (published?.inbox?.tasks ?? []).map(\.id))
             return pending.filter { listed.contains($0.key) && now - $0.value >= 0 && now - $0.value < hideFor }
         }
 
@@ -159,13 +207,13 @@ enum WidgetPublication {
             .map { Date(timeIntervalSince1970: $0 / 1000) }
     }
 
-    /// The circle's tap: hide the row now and queue the completion for the web app, which
+    /// The circle's tap (Today or Inbox): hide the row now and queue the completion for the web app, which
     /// applies it as its own op the next time the app runs; never written here. False, with
     /// nothing changed, when the stored publication cannot complete or does not list the task.
     @discardableResult
     static func complete(taskID id: String, now: Date = Date()) -> Bool {
         guard let publication = load(), publication.canComplete,
-              let task = publication.tasks.first(where: { $0.id == id }) else { return false }
+              let task = (publication.tasks + (publication.inbox?.tasks ?? [])).first(where: { $0.id == id }) else { return false }
         var pending = loadPending()
         pending[id] = now.timeIntervalSince1970 * 1000
         savePending(pending)
@@ -273,6 +321,7 @@ enum WidgetPublication {
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         #endif
     }
 }

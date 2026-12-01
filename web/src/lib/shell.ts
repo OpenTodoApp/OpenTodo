@@ -93,6 +93,11 @@ export interface ShellWidgetData {
    * so a tap opens the day (else Upcoming). Locked: no `days`.
    */
   calendar?: { weekStart: number; dayView: boolean; days?: Record<string, number> }
+  /**
+   * The Inbox widget (inbox-widget D1): the app's Inbox in its order, subtasks after their
+   * parent, at most 50; `count` the whole list. Locked: the count and no rows.
+   */
+  inbox?: { count: number; tasks: { id: string; title?: string; priority: number }[] }
 }
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
