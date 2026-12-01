@@ -47,6 +47,20 @@ function useWaitedPastGrace(waiting: boolean): boolean {
 }
 
 /**
+ * The sync status as the footer shows it (sync-retry-keeps-words, #1941): every exchange publishes `syncing`
+ * before its outcome, so a retry from offline, an error or a limit keeps that state's words and detail
+ * until it settles, instead of dropping them for the bare dot on each attempt.
+ */
+function useShownStatus(): ReturnType<typeof useSyncStatus> & { retrying: boolean } {
+  const s = useSyncStatus()
+  const [held, setHeld] = useState(s)
+  // The last settled status (React's "storing information from previous renders").
+  if (s.state !== 'syncing' && s !== held) setHeld(s)
+  const retrying = s.state === 'syncing' && held.state !== 'idle' && held.state !== 'syncing'
+  return retrying ? { ...s, state: held.state, error: held.error, retrying } : { ...s, retrying }
+}
+
+/**
  * Whether this device has not synced for too long while it says it is fine (idle or
  * syncing): data stopped arriving without an error, so the dot must not stay green.
  */
@@ -57,7 +71,7 @@ export function syncStale(state: string, lastSyncedAt: number | null, now: numbe
 
 export function SyncStatus({ compact = false }: { compact?: boolean } = {}) {
   const dt = useDateTimeFormat()
-  const s = useSyncStatus()
+  const s = useShownStatus()
   const demo = !!useDemo()
   const now = useMinute()
   const stale = syncStale(s.state, s.lastSyncedAt, now)
@@ -113,7 +127,7 @@ export function SyncStatus({ compact = false }: { compact?: boolean } = {}) {
       data-sync-status={s.state}
       className={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-meta text-muted hover:bg-sunken dark:hover:bg-raised pointer-coarse:w-full ${compact ? 'justify-center px-0' : 'px-2 py-1'}`}
     >
-      <span className={`h-2 w-2 shrink-0 rounded-full ${map.dot}`} />
+      <span className={`h-2 w-2 shrink-0 rounded-full ${map.dot}${s.retrying ? ' animate-pulse' : ''}`} />
       {/* Words show only where they fit whole (touch-sidebar-names); changes still pending after the grace
           keep "{n} pending" through each sync, so the row does not change with every sync (#1941). */}
       {(!quiet && !compact || failed) && <span className="ui-whole min-w-0 truncate"><span>{map.text}</span></span>}
