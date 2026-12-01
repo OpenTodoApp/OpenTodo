@@ -1,5 +1,5 @@
 {
-  "about": "Shared vectors for the Open Loops rules (OpenSpec change open-loops-method, design D3): web/src/lib/method/rules.ts and internal/digest WithoutNextAction both evaluate this file. Change them together. Projects carry flow_mode (OpenSpec change project-flow-modes): areas are never without a next action, and a sequential project offers one step at a time. Projects carry status (OpenSpec change project-review-cadence): a project in maintenance is never stalled or without a next action, its next action is still listed, and an unknown status reads as active.",
+  "about": "Shared vectors for the Open Loops rules (OpenSpec change open-loops-method, design D3): web/src/lib/method/rules.ts and internal/digest WithoutNextAction both evaluate this file. Change them together. Projects carry flow_mode (OpenSpec change project-flow-modes): areas are never without a next action, and a sequential project offers one step at a time. Projects carry status (OpenSpec change project-review-cadence): a project in maintenance is never stalled or without a next action, its next action is still listed, and an unknown status reads as active. Projects carry no_next_action (OpenSpec change loop-next-structure): a project that needs no next action is never stalled or without a next action, its next action is still listed, and false reads as unset.",
   "me": "me",
   "today": "2026-10-18",
   "now": 1792324800000,
@@ -111,6 +111,24 @@
       "name": "Shed",
       "position": 19,
       "status": "on-hold"
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "position": 20,
+      "no_next_action": true
+    },
+    {
+      "id": "cards",
+      "name": "Cards",
+      "position": 21,
+      "no_next_action": true
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "position": 22,
+      "no_next_action": false
     }
   ],
   "sections": [
@@ -531,13 +549,53 @@
       "project_id": "shed",
       "position": 1,
       "created_at": 1791892800000
+    },
+    {
+      "parent_id": null,
+      "completed_at": null,
+      "start": "someday",
+      "blocked_by": [],
+      "assignee_id": null,
+      "section_id": null,
+      "deleted_at": null,
+      "id": "fa1",
+      "project_id": "family",
+      "position": 1,
+      "created_at": 1787140800000
+    },
+    {
+      "parent_id": null,
+      "completed_at": null,
+      "start": null,
+      "blocked_by": [],
+      "assignee_id": null,
+      "section_id": null,
+      "deleted_at": null,
+      "id": "ca1",
+      "project_id": "cards",
+      "position": 1,
+      "created_at": 1787140800000
+    },
+    {
+      "parent_id": null,
+      "completed_at": null,
+      "start": "someday",
+      "blocked_by": [],
+      "assignee_id": null,
+      "section_id": null,
+      "deleted_at": null,
+      "id": "no1",
+      "project_id": "notes",
+      "position": 1,
+      "created_at": 1791892800000
     }
   ],
   "expected": {
     "withoutNextAction": [
       "learn",
       "garden",
-      "shed"
+      "shed",
+      "notes"
     ],
     "nextAction": {
       "garage": "g2",
@@ -555,7 +613,10 @@
       "chores": "ch2",
       "lawn": null,
       "roses": "ro1",
-      "shed": null
+      "shed": null,
+      "family": null,
+      "cards": "ca1",
+      "notes": null
     },
     "stalled": [
       "taxes"

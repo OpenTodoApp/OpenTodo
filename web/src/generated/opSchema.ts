@@ -61,6 +61,15 @@ export interface ProjectFields {
    */
   reusable?: boolean
   aisles?: boolean
+  /**
+   * The project needs no next action (OpenSpec change loop-next-structure,
+   * design D1): true mutes "without a next action" and the stalled marker,
+   * like maintenance, but leaves the health words alone; its tasks are
+   * unchanged. Shown as "Needs a next action", on while false. Shared and
+   * written by those who may change the project's other fields. A flag,
+   * not user text, so not content; additive.
+   */
+  no_next_action?: boolean
 }
 
 /**
@@ -1368,7 +1377,7 @@ export interface ReviewFields {
 /** The row a field op creates when its entity is new: one key per op field, a family (`fields.<id>`) in one key named after its prefix. */
 export const OP_DEFAULTS = {
   project: {
-    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false,
+    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
     title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, fields: {}, appends: {},

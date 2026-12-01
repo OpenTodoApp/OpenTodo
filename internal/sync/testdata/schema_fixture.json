@@ -118,6 +118,7 @@
       "flow_mode",
       "icon",
       "name",
+      "no_next_action",
       "notes_doc",
       "parent_id",
       "position",
