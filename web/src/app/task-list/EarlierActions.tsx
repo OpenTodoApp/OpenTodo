@@ -5,8 +5,8 @@
 import { useState } from 'react'
 import { applyGroupDue, type DuePick } from '../../lib/bulk'
 import { t } from '../../lib/i18n'
-import { Button, Dialog, Icon, Menu, MenuItem } from '../../ui'
-import { DateField } from '../datetime/DateField'
+import { Button, Icon, Menu, MenuItem } from '../../ui'
+import { DateForTasksDialog } from '../bulk/DateForTasksDialog'
 import { showBulkToast } from '../bulk/toastStore'
 import { act } from '../actionError'
 
@@ -32,11 +32,7 @@ export function RescheduleChoices({ ids, onPickDate }: { ids: readonly string[];
 
 /** A date picked for every task of the group. */
 export function GroupDateDialog({ ids, onClose }: { ids: readonly string[]; onClose: () => void }) {
-  return (
-    <Dialog title={t('Date for {tasks}', { tasks: t('{n, plural, one {# task} other {# tasks}}', { n: ids.length }) })} onClose={onClose}>
-      <DateField label={t('Date')} autoFocus value={null} onChange={(iso) => { onClose(); if (iso) act(runGroupDue(ids, iso)) }} />
-    </Dialog>
-  )
+  return <DateForTasksDialog ids={ids} onClose={onClose} onPick={(iso) => act(runGroupDue(ids, iso))} />
 }
 
 export function EarlierActions({ ids, compact = false }: { ids: readonly string[]; compact?: boolean }) {
