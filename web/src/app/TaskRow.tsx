@@ -1012,8 +1012,8 @@ export function FoldButton({ collapsed, onToggle, label, attrs }: { collapsed: b
   return (
     <span className="relative flex w-0 self-stretch">
       <button type="button" aria-label={label} aria-expanded={!collapsed} onClick={onToggle} {...attrs}
-        className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus dark:hover:bg-raised end-[calc(0.25rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:focus-visible:outline-none pointer-coarse:active:animate-none">
-        {/* On touch the ring is the glyph's 28 px circle, not the 44 px area's square, 2 px clear of the checkbox. */}
+        className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus dark:hover:bg-raised end-[calc(0.25rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:focus-visible:outline-transparent pointer-coarse:active:animate-none">
+        {/* On touch the ring is the glyph's 28 px circle, not the 44 px area's square (its outline turns transparent), 2 px clear of the checkbox. */}
         <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected pointer-coarse:group-focus-visible/fold:outline-2 pointer-coarse:group-focus-visible/fold:outline-focus"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
       </button>
     </span>

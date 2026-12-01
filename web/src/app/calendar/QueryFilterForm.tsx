@@ -16,7 +16,7 @@ import { literalName } from '../../lib/filter/names'
 import { composing } from '../../lib/composeKey'
 import { t } from '../../lib/i18n'
 import { activeLabels } from '../../lib/labels'
-import { Field, hueFor, Input } from '../../ui'
+import { Field, hueFor, Input, TruncatedText } from '../../ui'
 import { queryError } from './queryFilter'
 
 export interface QueryFilterFormProps {
@@ -96,11 +96,11 @@ export default function QueryFilterForm({ query, ctx, onApply, onDone, compact =
           onBlur={() => setErrorShown(true)} aria-invalid={shownError ? true : undefined} autoComplete="off" data-query-filter-input
           placeholder="search: milk & p1" />
       </Field>
-      {/* The compact step shows the error in the Labels heading's row, on one line (the whole text in its tooltip
+      {/* The compact step shows the error in the Labels heading's row, on one line (the whole text in its Tooltip
           and for assistive technology): nothing moves as it comes and goes, and no empty line is kept for it. */}
       {compact && (labels.length > 0 || shownError) && (
         <div className="flex h-5 min-w-0 items-center px-1 text-meta">
-          <span aria-live="polite" title={shownError ?? undefined} className={shownError ? 'min-w-0 truncate text-danger' : 'sr-only'} data-query-filter-error>{shownError}</span>
+          <span aria-live="polite" className={shownError ? 'flex min-w-0' : 'sr-only'} data-query-filter-error>{shownError && <TruncatedText text={shownError} className="min-w-0 text-danger" />}</span>
           {!shownError && <span aria-hidden className="font-medium text-muted">{t('Labels')}</span>}
         </div>
       )}

@@ -12,7 +12,7 @@ import { rowIndent } from '../TaskRow'
 import { indentStep } from './dropDepth'
 
 const css = readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
-const stepOf = (selector: string) => Number(css.match(new RegExp(`${selector.replace(/[[\]]/g, '\\$&')} \\{ --row-step: ([0-9.]+)rem; \\}`))?.[1])
+const stepOf = (selector: string) => Number(css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{ --row-step: ([0-9.]+)rem; \\}`))?.[1])
 
 afterEach(() => { document.head.querySelectorAll('style[data-test-step]').forEach((s) => s.remove()) })
 

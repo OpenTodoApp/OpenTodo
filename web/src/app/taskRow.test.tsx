@@ -692,7 +692,7 @@ describe('the touch grip', () => {
     expect(fold.className).toContain('end-[calc(0.25rem-var(--row-lead))]')
     // The app's focus ring: around the button with a mouse, around the glyph's circle on touch.
     expect(fold.className).toContain('focus-visible:outline-focus')
-    expect(fold.className).toContain('pointer-coarse:focus-visible:outline-none')
+    expect(fold.className).toContain('pointer-coarse:focus-visible:outline-transparent')
     expect(r.container.querySelector('[data-leading-slot]')!.className).toContain('row-lead')
     expect(fold.className).not.toContain('-mx-3.5')
     // Its pressed circle is the glyph's, not the target's, and the press does not dim it.
