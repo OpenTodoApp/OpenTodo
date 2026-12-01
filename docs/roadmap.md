@@ -53,6 +53,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
+| `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped |
 
 ## Next
 
@@ -61,7 +62,6 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `routines-shared-notify` | A "members" recipient for Notify me in shared routines, mutable per routine | Planned |
 | `telegram-channel` | Telegram as a notification channel (postponed by the owner on 2026-11-10) | Planned |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | Planned |
-| `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Planned |
 | `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
 
 ## 0.17 "Calm constraints"
