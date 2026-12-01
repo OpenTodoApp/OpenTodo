@@ -6,7 +6,7 @@ Guarantees that the client works without a network, that every edit is captured 
 ## Requirements
 
 ### Requirement: Local store is the source of truth
-The client SHALL keep a complete copy of the user's projects and tasks in browser storage and SHALL render every view from that copy. Edits SHALL be applied to the local copy before any network activity.
+The client SHALL keep a complete copy of the user's projects and tasks in browser storage and SHALL render every view from that copy. Edits SHALL be applied to the local copy before any network activity. When a device that holds a signed-in account gets no answer to its first status read at start, it SHALL open its local copy after about two seconds; sync SHALL wait for the server's answer or a failure, and the answer SHALL then apply as it would have on time (another account's session clears the copy, a signed-out session shows the sign-in screen). A failure counts as offline, as before. Edits made meanwhile are queued like offline edits, and convergence is unchanged.
 
 #### Scenario: Edit with no network
 - **WHEN** the device is offline and the user creates, edits, completes or deletes tasks
@@ -15,6 +15,10 @@ The client SHALL keep a complete copy of the user's projects and tasks in browse
 #### Scenario: App loads offline
 - **WHEN** the installed app is opened with no network after at least one successful sign-in
 - **THEN** it opens to the user's tasks without an error page
+
+#### Scenario: Server does not answer at start
+- **WHEN** the app is opened on a device that holds a signed-in account and the server does not answer the status read
+- **THEN** the device's copy opens after about two seconds, and sync starts only once the server answers or the request fails
 
 ### Requirement: Field-level operations
 Every change SHALL be expressed as operations that each set one field of one entity and carry a unique id, a timestamp in milliseconds from a monotonic hybrid clock, and the id of the device that produced it. The server SHALL validate entity, field and value type against a published schema and SHALL reject a batch containing an invalid operation. For a device that announces the feature `invalid_ops`, the server SHALL instead refuse each operation that fails validation, or names a device only the server may write, alone in `rejected`, with reason `unknown_field` when it names an entity or field the server does not know and reason `invalid` otherwise, SHALL send back the server's value of each field refused as `invalid` as for any refused operation (except to a request limited to workspaces), and SHALL apply and answer the rest of the request as usual. This replaces every whole-batch `invalid_op` refusal of the sync exchange for such a device, except a batch over the size limit.
