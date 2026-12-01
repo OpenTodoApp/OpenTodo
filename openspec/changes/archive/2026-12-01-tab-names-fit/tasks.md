@@ -6,4 +6,4 @@
 
 ## 2. Check
 
-- [ ] 2.1 The `screens-shell--largest-text` baselines at 375 px from the UI baselines workflow; CI green
+- [x] 2.1 The baselines of the stories with the tab bar from the UI baselines workflow (run 46583925515): `screens-shell--largest-text` and `screens-right-to-left--inbox` light and dark, `screens-shell--list-only` light, at 375 px; the other 27 captures stay within the gate
