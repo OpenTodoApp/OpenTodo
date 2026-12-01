@@ -110,6 +110,23 @@ describe('the display option', () => {
     expect((await prefs()).today_done).toBe('hidden')
   })
 
+  it('a stored choice equal to the mode\'s default offers no Reset; one that differs does', async () => {
+    await setMethodMode('first')
+    await mutate('user_prefs', USER_PREFS_ID, { today_done: 'shown' })
+    await createTask({ title: 'Open thing', due: { date: TODAY } })
+    await show('today')
+    await waitFor(() => !!row('Open thing'), 'rows')
+    await openPanel()
+    expect(completedSelect()!.value).toBe('show')
+    expect(panel()!.querySelector('[data-display-reset]')).toBeNull()
+    await choose(completedSelect()!, 'hide')
+    await waitFor(() => !!panel()!.querySelector('[data-display-reset]'), 'Reset offered')
+    // Back in Simple lists, the stored Hide is the default again: no Reset, and the Settings choice is kept.
+    await setMethodMode('lists')
+    await waitFor(() => !panel()!.querySelector('[data-display-reset]'), 'Reset gone')
+    expect((await prefs()).today_done).toBe('hidden')
+  })
+
   it('Upcoming and the Inbox offer no Completed tasks', async () => {
     await createTask({ title: 'Tomorrow', due: { date: '2026-10-31' } })
     await show('upcoming')

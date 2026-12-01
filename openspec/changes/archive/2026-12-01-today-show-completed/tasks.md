@@ -1,7 +1,7 @@
 ## 1. Display option
 
 - [x] 1.1 `listDisplay.ts`: Today's `showCompleted`, read with the Done today default and stored as `today_done` (`shown` / `hidden`), cleared by Reset; Upcoming and the Inbox have none (`npm test -- listDisplay`)
-- [x] 1.2 `useListModel.ts`, `useListDisplay.tsx`: the panel shows Completed tasks on Today; Reset is offered while `today_done` or a day order is stored (`todayShowCompleted.test.tsx` "the display option")
+- [x] 1.2 `useListModel.ts`, `useListDisplay.tsx`: the panel shows Completed tasks on Today; Reset is offered while Completed tasks differs from the mode's default or a day order is stored (`todayShowCompleted.test.tsx` "the display option")
 - [x] 1.3 Today's menu keeps "Limit Today…" only; "Hide done today" removed from every catalog (`closedListToday.test.tsx`, `make i18n-check`)
 
 ## 2. Rule and counts

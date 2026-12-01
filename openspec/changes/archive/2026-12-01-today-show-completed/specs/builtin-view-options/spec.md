@@ -60,7 +60,7 @@ In the Inbox, grouping and order SHALL apply to top-level tasks, each keeping it
 - **THEN** Today's sidebar count and the icon badge show the same number as before
 
 ### Requirement: Reset
-On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, which then reads as the mode's default. Because that default follows the mode, Reset SHALL be offered on Today while a Completed tasks choice is stored, as while a manual order is saved.
+On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, which then reads as the mode's default. Because that default follows the mode, Reset SHALL be offered on Today while Completed tasks reads differently from the mode's default (as while a manual order is saved), and SHALL not be offered for a stored choice that equals the default, such as Done today shown in a method mode.
 
 #### Scenario: Back to the default
 - **WHEN** Today is grouped by project, ordered by title and nests subtasks, and the user chooses Reset
@@ -73,6 +73,10 @@ On Today, Upcoming and the Inbox, while any option differs from that view's defa
 #### Scenario: Completed tasks back to the mode's default
 - **WHEN** a user in "Simple lists" chose Completed tasks: Show on Today and chooses Reset
 - **THEN** Done today is hidden again, the stored choice is empty, and Reset is no longer shown
+
+#### Scenario: A stored choice equal to the default
+- **WHEN** a user in "Full Open Loops method" once switched Done today off and on again, so the stored choice reads Show, and opens Display options on Today with every other option at its default
+- **THEN** the panel shows Completed tasks: Show and no Reset
 
 ## ADDED Requirements
 

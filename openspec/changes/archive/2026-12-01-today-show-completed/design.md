@@ -20,7 +20,7 @@ Rejected: a device preference keyed like a project's (`completed:today`). Today 
 
 ### D2. Reset
 
-Reset writes `""` to `today_done` with Today's other fields, so Completed tasks goes back to the mode's default. Because that default depends on the mode, `isDefaultDisplay` leaves the option out; Reset is offered while `today_done` is stored, as it is while Today keeps a day order.
+Reset writes `""` to `today_done` with Today's other fields, so Completed tasks goes back to the mode's default. Because that default depends on the mode, `isDefaultDisplay` leaves the option out; Reset is offered while Completed tasks reads differently from the mode's default (`doneTodayChanged`), as it is while Today keeps a day order. A stored value equal to the default (an upgrader who once used the old menu item or the Settings switch) shows no Reset, so Reset never clears a Settings choice the panel does not show as changed.
 
 ### D3. Which completed tasks Today shows
 

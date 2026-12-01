@@ -21,6 +21,7 @@ import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
 import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { useClosedList, useWaitingNow } from './useClosedList'
+import { doneTodayChanged } from '../../lib/closedListPrefs'
 import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
@@ -253,10 +254,11 @@ export function useListModel(route: ListRoute, userId?: string) {
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs
-  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and a stored Completed tasks choice (today-show-completed D2).
+  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and is offered while
+  // Completed tasks differs from the mode's default (today-show-completed D2).
   const todayOrder = route.view === 'today' || route.view === 'upcoming' ? accountPrefs?.today_manual_order : undefined
-  const todayStored = route.view === 'today' && (!!todayOrder?.length || !!accountPrefs?.today_done)
-  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayStored)
+  const todayChanged = route.view === 'today' && (!!todayOrder?.length || doneTodayChanged(accountPrefs))
+  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayChanged)
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   // The urgency order (urgency-sort D4): scores follow every write and sync, worked out only while it is chosen.

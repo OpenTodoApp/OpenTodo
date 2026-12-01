@@ -125,7 +125,7 @@ A contextual row SHALL show its own future date information when present, have a
 - **THEN** the one ordinary task row replaces the contextual row and the count follows normal Today membership, with the date change and result following the existing sync behavior
 
 ### Requirement: Reset
-On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, which then reads as the mode's default. Because that default follows the mode, Reset SHALL be offered on Today while a Completed tasks choice is stored, as while a manual order is saved.
+On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, which then reads as the mode's default. Because that default follows the mode, Reset SHALL be offered on Today while Completed tasks reads differently from the mode's default (as while a manual order is saved), and SHALL not be offered for a stored choice that equals the default, such as Done today shown in a method mode.
 
 #### Scenario: Back to the default
 - **WHEN** Today is grouped by project, ordered by title and nests subtasks, and the user chooses Reset
@@ -138,6 +138,10 @@ On Today, Upcoming and the Inbox, while any option differs from that view's defa
 #### Scenario: Completed tasks back to the mode's default
 - **WHEN** a user in "Simple lists" chose Completed tasks: Show on Today and chooses Reset
 - **THEN** Done today is hidden again, the stored choice is empty, and Reset is no longer shown
+
+#### Scenario: A stored choice equal to the default
+- **WHEN** a user in "Full Open Loops method" once switched Done today off and on again, so the stored choice reads Show, and opens Display options on Today with every other option at its default
+- **THEN** the panel shows Completed tasks: Show and no Reset
 
 ### Requirement: Built-in view options are stored per view and synced
 Each view's options SHALL be stored in the user's personal preferences, separately for Today, Upcoming and the Inbox, as one operation per changed field written locally first. They SHALL work offline, follow the user to their own devices after sync, survive a restart and never reach other members of a shared project. Concurrent changes SHALL converge per field (last writer wins): a grouping changed on one device and an order changed on another SHALL both survive. A missing, empty, unknown or not-offered stored value SHALL read as that option's default and SHALL not be rewritten. A client that does not know these options SHALL show the views as before and keep the stored values. The values are settings, not content: they SHALL not be encrypted and SHALL be included in the export and restored by its import.
