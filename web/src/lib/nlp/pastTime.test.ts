@@ -86,12 +86,42 @@ describe('the logical day', () => {
   it('after midnight, before the day start, a time later that night or day is the next logical day', () => {
     expect(dueAt('Call at 4pm', '01:00', late)).toEqual({ date: TOMORROW, time: '16:00' })
     expect(dueAt('Call at 2am', '01:00', late)).toEqual({ date: TOMORROW, time: '02:00' })
-    expect(dueAt('Call at 12:30am', '01:00', late)).toEqual({ date: TOMORROW, time: '00:30' })
+  })
+
+  it('a time between midnight and now is the first one still ahead, two days on', () => {
+    expect(dueAt('Call at 12:30am', '01:00', late)).toEqual({ date: '2026-10-11', time: '00:30' })
+    expect(dueAt('Call 00:59', '01:00', late)).toEqual({ date: '2026-10-11', time: '00:59' })
+    expect(dueAt('Call 01:00', '01:00', late)).toEqual({ date: TOMORROW, time: '01:00' })
   })
 
   it('after the day start it behaves like midnight', () => {
     expect(dueAt('Call at 4am', '05:00', late)).toEqual({ date: TOMORROW, time: '04:00' })
     expect(dueAt('Call at 6am', '05:00', late)).toEqual({ date: TODAY, time: '06:00' })
+  })
+})
+
+describe('a deadline of today names the day', () => {
+  it('"by today" and "by tonight" keep the due date on today', () => {
+    expect(parse('Call 9am by today', { today: TODAY, now: '10:00', languages: ['en'], projects: [] })).toMatchObject({ due: { date: TODAY, time: '09:00' }, deadline: TODAY })
+    expect(dueAt('Call at 9am by tonight', '10:00')).toEqual({ date: TODAY, time: '09:00' })
+  })
+
+  it('a later deadline does not', () => {
+    expect(dueAt('Call at 9am deadline tomorrow', '10:00')).toEqual({ date: TOMORROW, time: '09:00' })
+  })
+})
+
+describe('rollPastTime off (routine runs)', () => {
+  const run = { rollPastTime: false }
+
+  it('a late run keeps a passed time on the run\'s day', () => {
+    expect(dueAt('Standup at 9:30', '12:00', run)).toEqual({ date: TODAY, time: '09:30' })
+    expect(dueAt('Stretch every day at 4pm', '16:05', run)).toEqual({ date: TODAY, time: '16:00' })
+    expect(dueAt('Call at 2am', '01:00', { ...run, dayStart: 240 })).toEqual({ date: TODAY, time: '02:00' })
+  })
+
+  it('still reads relative times from now', () => {
+    expect(dueAt('Call in 2 hours', '23:30', run)).toEqual({ date: TOMORROW, time: '01:30' })
   })
 })
 

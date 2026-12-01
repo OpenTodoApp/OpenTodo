@@ -13,7 +13,10 @@ type Context struct {
 	Now   string `json:"now"`   // HH:MM
 	// DayStart is the day start in minutes after midnight (day-boundary): a Now
 	// before it is the calendar day after a logical Today.
-	DayStart      int       `json:"dayStart,omitempty"`
+	DayStart int `json:"dayStart,omitempty"`
+	// RollPastTime false keeps a time already past on Today (rollPastTime in
+	// parse.ts): routine runs read times on the run's day. Nil means true.
+	RollPastTime  *bool     `json:"rollPastTime,omitempty"`
 	Languages     []string  `json:"languages"`
 	Projects      []Project `json:"projects"`
 	DayMonthOrder string    `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
@@ -418,21 +421,28 @@ func (p *parser) phrase(i int) int {
 	return i + 1
 }
 
-// today is the day a line without a date phrase counts from: tomorrow when its
-// time, with no start phrase, is already past on the logical today
-// (quick-add-past-time-tomorrow D1), else today. Exactly now is not past.
+// today is the day a line without a date phrase counts from: the first day on
+// which its time, with no start phrase, is still ahead of now
+// (quick-add-past-time-tomorrow D1), else today. Exactly now is not past. A
+// deadline of today names the day, and RollPastTime false keeps it.
 func (p *parser) today() string {
-	if p.date.set || !p.timeV.set || p.timeV.date != "" || p.recStart != "" || p.ctx.Now == "" {
+	if p.date.set || !p.timeV.set || p.timeV.date != "" || p.recStart != "" || p.ctx.Now == "" ||
+		p.deadline.value == p.ctx.Today || (p.ctx.RollPastTime != nil && !*p.ctx.RollPastTime) {
 		return p.ctx.Today
 	}
 	now := minutesOf(p.ctx.Now)
 	if now < p.ctx.DayStart {
 		now += 1440 // the calendar day after the logical today
 	}
-	if minutesOf(p.timeV.value) < now {
+	t := minutesOf(p.timeV.value)
+	switch {
+	case t >= now:
+		return p.ctx.Today
+	case t+1440 >= now:
 		return addDays(p.ctx.Today, 1)
+	default:
+		return addDays(p.ctx.Today, 2) // between midnight and now, before the day start
 	}
-	return p.ctx.Today
 }
 
 // due is the due date the line sets: its date, or the recurrence's first

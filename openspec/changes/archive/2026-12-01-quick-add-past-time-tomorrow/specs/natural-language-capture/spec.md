@@ -18,7 +18,7 @@ The parser SHALL recognise relative day words, weekday names with an optional "n
 ## ADDED Requirements
 
 ### Requirement: A time already past today means tomorrow
-When a quick-add line has a time and no date phrase, no time that fixes its own date (`in 2 hours`) and no recurrence start phrase, and that time is earlier than now on the viewer's logical today, the due date SHALL be the next day; a time still ahead, or exactly now, SHALL stay today. A day the line names (`today`, `tonight`, a part of the day, a weekday or a date) SHALL keep its date even when the time has passed. A recurrence without a date or start phrase SHALL start on its first occurrence on or after tomorrow in that case, so the first occurrence is the first one whose time is still ahead. The comparison SHALL use the viewer's day start: while the wall clock is before the day start, now belongs to the calendar day after the logical today. The due chip SHALL show the resolved day before the task is saved. Parsing stays pure and offline: the reference date, time and day start come from the device, the result is written as the usual local operation set and converges like any created task.
+When a quick-add line has a time and no date phrase, no time that fixes its own date (`in 2 hours`), no recurrence start phrase and no deadline of today, and that time is earlier than now on the viewer's logical today, the due date SHALL be the first day after the logical today on which that time is still ahead of now; a time still ahead, or exactly now, SHALL stay today. A day the line names (`today`, `tonight`, a part of the day, a weekday, a date, or a deadline of today such as `by today`) SHALL keep its date even when the time has passed. A recurrence without a date or start phrase SHALL start on its first occurrence on or after that day in that case, so the first occurrence is the first one whose time is still ahead. The comparison SHALL use the viewer's day start: while the wall clock is before the day start, now belongs to the calendar day after the logical today, so a time between midnight and now falls two days after the logical today. A routine run SHALL NOT apply this rule: it reads a line's times against the run's day, so a run that starts late keeps a passed time on that day. The due chip SHALL show the resolved day before the task is saved. Parsing stays pure and offline: the reference date, time and day start come from the device, the result is written as the usual local operation set and converges like any created task.
 
 #### Scenario: A past time is tomorrow
 - **WHEN** it is 16:05 on Friday 2026-10-09 and the user enters `Get milk at 4pm` or `Get milk 4pm`
@@ -51,6 +51,18 @@ When a quick-add line has a time and no date phrase, no time that fixes its own 
 #### Scenario: The day start
 - **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 4pm` or `Call at 2am`
 - **THEN** the task is due on 2026-10-10 at 16:00 or 02:00, and the chip reads Tomorrow
+
+#### Scenario: A time between midnight and now before the day start
+- **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 12:30am`
+- **THEN** the task is due `{date: "2026-10-11", time: "00:30"}`, the first 00:30 still ahead
+
+#### Scenario: A deadline of today names the day
+- **WHEN** it is 10:00 on 2026-10-09 and the user enters `Call 9am by today` or `Call at 9am by tonight`
+- **THEN** the task is due `{date: "2026-10-09", time: "09:00"}` with the deadline 2026-10-09, not a due date after its deadline
+
+#### Scenario: A routine run reads times against the run's day
+- **WHEN** a routine scheduled at 09:00 runs late, at 12:00 on 2026-10-21, and its Create tasks step reads the line `Standup at 9:30`
+- **THEN** the task is due `{date: "2026-10-21", time: "09:30"}`, the run's day, on the server and in a device run alike
 
 #### Scenario: The device's time zone
 - **WHEN** the device is in Tokyo and it is 07:05 UTC on 2026-10-09 (16:05 there), and the user enters `Get milk at 4pm`
