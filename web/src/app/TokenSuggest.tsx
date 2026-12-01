@@ -139,8 +139,10 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
    */
   const openAt = (end: number, from?: HTMLElement) => {
     setClosedAt(null)
-    anchor.current = from ?? null
-    setAnchoredEnd(from ? end : null)
+    // A button with no box (hidden below 640 px) has nowhere to anchor: the list stays under the field.
+    const shown = from && from.getClientRects().length > 0 ? from : null
+    anchor.current = shown
+    setAnchoredEnd(shown ? end : null)
     requestAnimationFrame(() => {
       const el = input.current
       if (!el) return
@@ -174,7 +176,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   const list = shown ? (
     <ul ref={listRef} id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : t('Labels')} data-token-suggestions={at!.kind}
       data-anchored={placed ? '' : undefined}
-      className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-60'}`}
+      className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72'}`}
       style={placed ? { /* physical: useAnchored returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 } : undefined}>
       {items.map((item, i) => (
         <li key={item.key} id={`${listId}-${i}`} role="option" aria-selected={i === Math.min(active, items.length - 1)}
@@ -191,7 +193,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
               ? <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] ${PRIORITY_RING[item.level ?? 4]}`} />
               : <span aria-hidden="true" data-hue={item.color ? hueFor(item.color) : undefined} className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${item.color ? 'bg-hue-solid' : 'bg-faint'}`} />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
-          {item.secondary && <span className="shrink-0 truncate text-meta text-faint">{item.secondary}</span>}
+          {item.secondary && <span className="min-w-0 max-w-[50%] truncate text-meta text-faint">{item.secondary}</span>}
         </li>
       ))}
     </ul>

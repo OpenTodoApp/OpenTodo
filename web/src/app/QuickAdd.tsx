@@ -411,7 +411,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
-      {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} />}
+      {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
       {notes !== null && (
         <NotesLine ref={notesField.ref} value={notes} onChange={notesField.setNotes} onClose={notesField.close}

@@ -144,6 +144,8 @@ describe('field buttons in quick add in a list', () => {
   it('a button opens its suggestions next to it; a token typed by hand keeps them under the field (floating-surfaces)', async () => {
     const r = await render(<QuickAdd layout="line" placeholder="Add a task" projects={projects} labels={labels} onAdd={vi.fn()} />)
     await type(field(), 'Call the bank')
+    // A shown button has a box (happy-dom lays nothing out).
+    tool('priority').getClientRects = () => [new DOMRect(0, 0, 28, 28)] as unknown as DOMRectList
     await click(tool('priority'))
     await waitFor(() => q('[data-token-suggestions]')?.getAttribute('data-token-suggestions') === 'priority', 'the levels')
     expect(q('[data-token-suggestions]')!.hasAttribute('data-anchored')).toBe(true)
@@ -152,6 +154,16 @@ describe('field buttons in quick add in a list', () => {
     await waitFor(() => field().value.trim() === 'Call the bank p1', 'p1 written')
     await type(field(), ' #')
     await waitFor(() => q('[data-token-suggestions]')?.getAttribute('data-token-suggestions') === 'project', 'the projects')
+    expect(q('[data-token-suggestions]')!.hasAttribute('data-anchored')).toBe(false)
+    expect(q('[data-token-suggestions]')!.className).toContain('absolute')
+    await r.unmount()
+  })
+  it('a button with no box (hidden below 640 px) leaves the list under the field (floating-surfaces)', async () => {
+    const r = await render(<QuickAdd layout="line" placeholder="Add a task" projects={projects} labels={labels} onAdd={vi.fn()} />)
+    await type(field(), 'Call the bank')
+    tool('priority').getClientRects = () => [] as unknown as DOMRectList
+    await click(tool('priority'))
+    await waitFor(() => q('[data-token-suggestions]')?.getAttribute('data-token-suggestions') === 'priority', 'the levels')
     expect(q('[data-token-suggestions]')!.hasAttribute('data-anchored')).toBe(false)
     expect(q('[data-token-suggestions]')!.className).toContain('absolute')
     await r.unmount()

@@ -69,14 +69,18 @@ export function useLineDate({ input, value, chips, context, change }: {
 }
 
 const ROW_SCROLL = '-mx-1 flex gap-0.5 overflow-x-auto [scrollbar-width:none]'
-const ROW_WRAP = 'flex flex-wrap gap-0.5'
+// On the floating surface the chips sit in a grid, so a longer translation wraps inside its
+// cell instead of leaving a ragged second line (floating-surfaces D4).
+const DATES_GRID = 'grid grid-cols-2 gap-0.5'
+const TIMES_GRID = 'grid grid-cols-4 items-center gap-0.5'
+const CELL = 'justify-center text-center'
 
 const option = (on: boolean) =>
   `touch-target inline-flex min-h-8 shrink-0 items-center rounded-control px-2.5 text-meta ${on ? 'bg-selected font-semibold text-strong' : 'text-muted hover:bg-sunken hover:text-default dark:hover:bg-raised'}`
 
 export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToday(), floating = false }: {
   id: string; due: Due | null; onPick: (due: Due | null) => void; onKeyDown?: (e: KeyboardEvent) => void; today?: string
-  /** Drawn on a floating surface (LineDatePopover): no top hairline, and the rows wrap instead of scrolling sideways. */
+  /** Drawn on a floating surface (LineDatePopover): no top hairline, and the chips in a grid instead of rows that scroll sideways. */
   floating?: boolean
 }) {
   const { resolved } = useDateTimeFormat()
@@ -86,25 +90,31 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
   const setTime = (next?: string) => onPick(next ? { date: date ?? today, time: next } : { date: date ?? today })
   // A tap on a button leaves the focus in the line; the time field takes it, to type a time.
   const keep = (e: MouseEvent) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault() }
+  const cell = floating ? CELL : ''
+  const noTime = (
+    <button type="button" role="radio" aria-checked={!!date && !time} disabled={!date} className={`${option(!!date && !time)} ${floating ? `${CELL} col-span-2` : ''} disabled:opacity-40`}
+      onClick={() => setTime()}>{t('No time of day')}</button>
+  )
   return (
     <div id={id} role="group" aria-label={t('When')} onMouseDown={keep} onKeyDown={onKeyDown} className={`space-y-2 ${floating ? 'p-2' : 'border-t border-default px-3 py-2'}`} data-line-date-picker>
-      <div role="radiogroup" aria-label={t('Quick dates')} className={floating ? ROW_WRAP : ROW_SCROLL} data-scroll-x={floating ? undefined : ''}>
+      <div role="radiogroup" aria-label={t('Quick dates')} className={floating ? DATES_GRID : ROW_SCROLL} data-scroll-x={floating ? undefined : ''}>
         {quickChoices('due', today, resolved).map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={c.date === date} data-choice={c.id}
-            aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={option(c.date === date)}
+            aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={`${option(c.date === date)} ${cell}`}
             onClick={() => setDate(c.date as string)}>{c.label}</button>
         ))}
-        {date && <button type="button" className={option(false)} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
+        {date && <button type="button" className={`${option(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
       </div>
       <CalendarGrid value={date} prefs={resolved} onPick={setDate} today={today} compact />
-      <div role="radiogroup" aria-label={t('Time')} className={`items-center ${floating ? ROW_WRAP : ROW_SCROLL}`} data-scroll-x={floating ? undefined : ''}>
-        <button type="button" role="radio" aria-checked={!!date && !time} disabled={!date} className={`${option(!!date && !time)} disabled:opacity-40`}
-          onClick={() => setTime()}>{t('No time of day')}</button>
+      <div role="radiogroup" aria-label={t('Time')} className={floating ? TIMES_GRID : `items-center ${ROW_SCROLL}`} data-scroll-x={floating ? undefined : ''}>
+        {/* Floating: the four times on the first line, then No time of day and the time field, two cells each. */}
+        {!floating && noTime}
         {TIMES.map((tm) => (
-          <button key={tm} type="button" role="radio" aria-checked={time === tm} data-time={tm} className={option(time === tm)}
+          <button key={tm} type="button" role="radio" aria-checked={time === tm} data-time={tm} className={`${option(time === tm)} ${cell}`}
             onClick={() => setTime(tm)}>{formatTime(tm, resolved)}</button>
         ))}
-        <input type="time" aria-label={t('Time')} className={`ui-input h-8 text-meta ${floating ? 'min-w-28 flex-1' : 'w-28 shrink-0'}`} value={time ?? ''}
+        {floating && noTime}
+        <input type="time" aria-label={t('Time')} className={`ui-input h-8 text-meta ${floating ? 'col-span-2 w-full' : 'w-28 shrink-0'}`} value={time ?? ''}
           onChange={(e) => { if (e.target.value) setTime(e.target.value) }} data-line-date-time />
       </div>
     </div>
@@ -113,13 +123,15 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
 
 /**
  * Quick add in a list: the calendar on a floating surface under its button (floating-surfaces
- * D4), closed by a press outside it, Escape, the button or a pick. Focus stays in the line.
+ * D4). The quick add line counts as inside, so pressing in its field keeps it open; a press or
+ * the focus leaving the line and the panel closes it, as do Escape and the button. A pick keeps
+ * it open, showing the picked day. Focus stays in the line; Escape inside it returns there.
  */
-export function LineDatePopover({ date }: { date: LineDate }) {
+export function LineDatePopover({ date, field }: { date: LineDate; field: RefObject<HTMLTextAreaElement | null> }) {
   if (!date.open) return null
   return (
-    <FloatingPanel anchor={date.button} onClose={date.hide} className="w-[23rem]">
-      <LineDatePicker id={date.id} due={date.due} onPick={date.pick} onKeyDown={date.escape} floating />
+    <FloatingPanel anchor={date.button} scope="form[data-quick-add-layout]" returnFocus={field} onClose={date.hide} className="w-[23rem]">
+      <LineDatePicker id={date.id} due={date.due} onPick={date.pick} floating />
     </FloatingPanel>
   )
 }
