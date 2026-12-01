@@ -68,12 +68,12 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => act(setUpcomingEventsShown(!upcomingEvents))} />
   )
   // Show tasks assigned to others (others-tasks-toggle D3): the personal lists, in a shared workspace; checked while on.
-  // Off, the eye with a slash says they are hidden; on, the kit's check (others-tasks-toggle-icon D1).
+  // Off, its subject (people); on, the kit's check. No eye: beside it the briefing's eye names an action (others-tasks-toggle-icon D1).
   const me = useMe()
   const shared = useMemberships().some((ms) => (ms.members ?? []).some((u) => !!me && !!u.userId && u.userId !== me))
   const othersShown = othersTasksShown(prefs)
   const othersItem = shared && (day || route.view === 'anytime' || route.view === 'someday') && (
-    <MenuItem icon="eye-off" label={t('Show tasks assigned to others')} checked={othersShown} data-others-tasks-toggle
+    <MenuItem icon="users" label={t('Show tasks assigned to others')} checked={othersShown} data-others-tasks-toggle
       onSelect={() => act(setOthersTasksShown(!othersShown))} />
   )
   // Brief me (assistant-in-context): the brief-today skill, from Today while the assistant is available.

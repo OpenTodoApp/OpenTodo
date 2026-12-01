@@ -170,9 +170,9 @@ describe('the option', () => {
     await waitFor(() => !!others())
     expect(others()!.getAttribute('role')).toBe('menuitemcheckbox')
     expect(others()!.getAttribute('aria-checked')).toBe('false')
-    // Off draws the eye with a slash, never an open eye (issue 2136).
-    expect(others()!.querySelector('[data-icon="eye-off"]')).not.toBeNull()
-    expect(others()!.querySelector('[data-icon="eye"]')).toBeNull()
+    // Off draws its subject, people, and no eye, which beside it names the briefing's action (issue 2136).
+    expect(others()!.querySelector('[data-icon="users"]')).not.toBeNull()
+    expect(others()!.querySelector('[data-icon="eye"], [data-icon="eye-off"]')).toBeNull()
     await click(others()!)
     await waitFor(() => r.container.textContent?.includes('Sam task') === true)
     expect(r.container.textContent).toContain('Ada task')
@@ -182,6 +182,7 @@ describe('the option', () => {
     await click(menu())
     await waitFor(() => others()?.getAttribute('aria-checked') === 'true')
     expect(others()!.querySelector('[data-icon="check"]')).not.toBeNull()
+    expect(others()!.querySelector('[data-icon="users"]')).toBeNull()
     expect(others()!.textContent).toContain('Show tasks assigned to others')
     await click(others()!)
     await waitFor(() => r.container.textContent?.includes('Sam task') === false)

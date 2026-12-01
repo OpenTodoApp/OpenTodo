@@ -1,7 +1,7 @@
 ## 1. Web app
 
-- [x] 1.1 The item draws `eye-off` while off and the check while on, with the same label and `aria-checked` (`todayAgenda.test.tsx`)
-- [x] 1.2 The UI baselines of the stories that show the item, from the UI baselines workflow
+- [x] 1.1 The item draws `users` while off and the check while on, never an eye, with the same label and `aria-checked` (`todayAgenda.test.tsx`)
+- [x] 1.2 UI baselines: no story shows the item (it is in a closed menu, and only in a shared workspace), so no baseline changes; the UI baselines workflow on the branch reported none
 
 ## 2. Docs and check
 
