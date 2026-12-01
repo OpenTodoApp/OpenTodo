@@ -166,6 +166,60 @@ describe('SyncStatus while changes are pending online', () => {
   })
 })
 
+// sync-retry-keeps-words (#1941): every exchange publishes `syncing` before its outcome (exchange in
+// lib/sync.ts), so a retry from a state that needs attention must not drop its words for the bare dot.
+describe('SyncStatus while a sync retries a state that needs attention', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }) })
+  afterEach(() => { vi.useRealTimers() })
+  const button = () => document.querySelector<HTMLElement>('[data-sync-status]')!
+  const set = (patch: Partial<typeof status>) => act(() => setState(patch))
+  const message = 'The server refused the exchange: bad cursor'
+
+  for (const [settled, words] of [
+    [{ state: 'error', error: message, pending: 0 }, 'Sync error'],
+    [{ state: 'offline', error: null, pending: 2 }, 'Offline · 2 pending'],
+    [{ state: 'limited', error: 'Storage limit reached', pending: 2 }, 'Server limit · 2 waiting'],
+  ] as const) {
+    it(`keeps "${words}" beside a pulsing dot through each retry`, async () => {
+      const r = await render(<SyncStatus />)
+      set(settled)
+      expect(button().textContent).toBe(words)
+      for (let retry = 0; retry < 3; retry++) {
+        set({ state: 'syncing', error: null })
+        expect(button().textContent).toBe(words)
+        expect(button().querySelector('.animate-pulse')).toBeTruthy()
+        act(() => { vi.advanceTimersByTime(PENDING_GRACE_MS * 2) })
+        expect(button().textContent).toBe(words)
+        set(settled)
+        expect(button().textContent).toBe(words)
+      }
+      await r.unmount()
+    })
+  }
+
+  it('keeps one announcement and the detail while a failed sync retries', async () => {
+    const r = await render(<SyncStatus />)
+    set({ state: 'error', error: message })
+    const alert = document.querySelector('[role="alert"]')
+    set({ state: 'syncing', error: null })
+    expect(document.querySelector('[role="alert"]')).toBe(alert)
+    expect(document.body.textContent).toContain(message)
+    await r.unmount()
+  })
+
+  it('a retry that succeeds settles on the quiet dot', async () => {
+    const r = await render(<SyncStatus />)
+    set({ state: 'offline', pending: 2 })
+    set({ state: 'syncing' })
+    set({ state: 'idle', pending: 0, lastSyncedAt: Date.now() })
+    expect(button().textContent).toBe('')
+    // The next routine sync starts from synced, so it keeps the quiet dot.
+    set({ state: 'syncing' })
+    expect(button().textContent).toBe('')
+    await r.unmount()
+  })
+})
+
 // touch-sidebar-names: on touch the dot is the state; words show whole or not at all.
 describe('SyncStatus words on touch', () => {
   const words = () => document.querySelector('[data-sync-status] .ui-whole')
