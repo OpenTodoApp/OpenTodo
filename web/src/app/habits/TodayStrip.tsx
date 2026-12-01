@@ -159,7 +159,7 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
           className={`min-w-0 max-w-full rounded-card text-default after:absolute after:inset-0 after:rounded-card max-md:after:rounded-phone-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus
             ${stacked ? 'line-clamp-2 text-hint break-words' : 'truncate text-start text-body'}`}>{title}</button>
         {measure ? <span className={stacked ? 'sr-only' : 'truncate text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
-          : measured && <span aria-hidden className="text-hint">&nbsp;</span>}
+          : measured && <span aria-hidden className="text-hint">{'\u00a0'}</span>}
       </div>
     </li>
   )
