@@ -1199,15 +1199,15 @@ From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under
 - **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add
 
 ### Requirement: One page rhythm
-Every page SHALL follow one rhythm, defined once as spacing tokens and applied by the page template, so no view sets its own page padding: the side gutter (16 px below 768 px, 24 px from 768 px), the room above the header (8 px), the compact header row (40 px), and the room between the header and the content (8 px; a day page's head ends 16 px above the content, since it has no hairline). The room above the header SHALL belong to the sticky header, so a page that scrolls under it shows no content above it. A page with a navigation pane (Settings from 1024 px) SHALL start its pane's controls and its page column at the same gutter. The safe areas stay with the shell: the content surface keeps its distance from the window and the notch, and the gutter is measured inside it. This is presentation only: it reads nothing from the server and behaves the same offline.
+Every page SHALL follow one rhythm, defined once as spacing tokens and applied by the page template, so no view sets its own page padding: the side gutter (16 px below 768 px, 24 px from 768 px), the room above the header (8 px), the compact header row (40 px), and the room between the header and the content (12 px; a day page's head ends 16 px above the content, since it has no hairline). The room above the header SHALL belong to the sticky header, so a page that scrolls under it shows no content above it. A page with a navigation pane (Settings from 1024 px) SHALL start its pane's controls and its page column at the same gutter. The safe areas stay with the shell: the content surface keeps its distance from the window and the notch, and the gutter is measured inside it. This is presentation only: it reads nothing from the server and behaves the same offline.
 
 #### Scenario: The same place on every page
 - **WHEN** the user moves between the Inbox, Today, Upcoming, Calendar, Plan, Loop, Next, Statistics, Locations, Notes and Settings on a 1280 px screen
-- **THEN** the sidebar toggle is 20 px from the content surface's left edge and 12 px from its top on every page, and every title and first row start at the surface's left edge plus 24 px
+- **THEN** the sidebar toggle is 20 px from the content surface's left edge and 12 px from its top on every page, every first row starts at the surface's left edge plus 24 px, and every title starts right after the sidebar toggle, or after the back button, icon or breadcrumb that leads it
 
 #### Scenario: A list is not lower than other pages
 - **WHEN** the Inbox and Labels are open on a 1280 px screen
-- **THEN** both headers start at the top of the content surface, with the same 8 px above their 40 px row, and the quick add or first row starts 8 px under the header's hairline
+- **THEN** both headers start at the top of the content surface, with the same 8 px above their 40 px row, and the quick add or first row starts 12 px under the header's hairline
 
 #### Scenario: Scrolling under the header
 - **WHEN** a long Inbox is scrolled on a 1280 px screen

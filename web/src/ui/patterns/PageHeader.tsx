@@ -197,7 +197,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-page-gap' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
+      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -210,7 +210,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
       {/* The title comes first in reading order, the top row's buttons after it; the top row is still drawn first (order-first). */}
       {ownRow && day && <div className="flex flex-col">
-        <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
+        <div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
           {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
           {leading}
           {heading}

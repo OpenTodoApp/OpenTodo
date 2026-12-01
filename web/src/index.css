@@ -50,7 +50,8 @@
    every page, so each title, first row and section sits at the same place. `page-gutter`
    is the side padding (16 px on a phone, 24 px from 768 px), `page-top` the room above
    the header row, `page-row` the compact header row, `page-gap` the room between the
-   header and the content, `page-section` the room between a page's sections. Plain
+   header and the content, `page-section` the room above a page column's first section
+   (Settings beside its pane); the room between sections stays with each page. Plain
    @theme (not inline): the utilities read the variable, so the gutter can follow the
    width below. Use them as px-page-gutter, -mx-page-gutter, pt-page-top, min-h-page-row,
    mb-page-gap, space-y-page-section. */
@@ -58,7 +59,7 @@
   --spacing-page-gutter: 1rem;
   --spacing-page-top: 0.5rem;
   --spacing-page-row: 2.5rem;
-  --spacing-page-gap: 0.5rem;
+  --spacing-page-gap: 0.75rem;
   --spacing-page-section: 1.5rem;
 }
 @media (min-width: 48rem) {

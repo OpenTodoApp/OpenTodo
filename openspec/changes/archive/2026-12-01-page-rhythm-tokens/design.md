@@ -7,7 +7,7 @@
 ## Decisions
 
 ### D1: The rhythm is five spacing tokens in the theme
-`@theme { --spacing-page-gutter; --spacing-page-top; --spacing-page-row; --spacing-page-gap; --spacing-page-section }` in `index.css`, plain `@theme` (not `inline`), so Tailwind emits `px-page-gutter`, `-mx-page-gutter`, `pt-page-top`, `min-h-page-row`, `mb-page-gap` that read the variable, and the gutter changes from 1 rem to 1.5 rem in one `@media (min-width: 48rem)` rule. Views name the token, never a number.
+`@theme { --spacing-page-gutter; --spacing-page-top; --spacing-page-row; --spacing-page-gap; --spacing-page-section }` (`page-section` is only the room above a page column's first section, Settings beside its pane; the room between sections stays with each page) in `index.css`, plain `@theme` (not `inline`), so Tailwind emits `px-page-gutter`, `-mx-page-gutter`, `pt-page-top`, `min-h-page-row`, `mb-page-gap` that read the variable, and the gutter changes from 1 rem to 1.5 rem in one `@media (min-width: 48rem)` rule. Views name the token, never a number.
 - Rejected: a `--page-pad` custom property used through arbitrary values (`px-(--page-pad)`) — longer to write, invisible to Tailwind's spacing scale and its negative and inset utilities.
 - Rejected: `.page-gutter` component classes — one more vocabulary beside the utilities, and the negative margin of the sticky header and the quick add's painted gutter would each need their own class.
 
@@ -17,7 +17,7 @@ The sidebar toggle (28 px, pulled 4 px into the gutter) then sits 20 px from the
 - Rejected: keeping 32 px with less above — the side room is what reads as wasted on a 1280 px screen beside a 256 px sidebar.
 
 ### D3: The room above the header belongs to the sticky header
-The header carries `pt-page-top` and sticks at `top-0`, so when the list scrolls under it nothing shows in the 8 px above the row; the `--page-head-top` variable and its painted pseudo-element go. The list's wrapper keeps only the gutter and the bottom padding. A day page's head (no hairline) ends with `pb-page-gap mb-page-gap`, 16 px; its title follows the 40 px top row with 4 px.
+The header carries `pt-page-top` and sticks at `top-0`, so when the list scrolls under it nothing shows in the 8 px above the row; the `--page-head-top` variable and its painted pseudo-element go. The list's wrapper keeps only the gutter and the bottom padding. The gap is 12 px: 8 px let a bordered first element (the Statistics cards, the Loop card) nearly touch the header's hairline. A day page's head (no hairline) ends with `pb-1 mb-page-gap`, 16 px; its title follows the 40 px top row with 8 px.
 - Rejected: top padding on `PageBody` — a sticky header inside it would stick under that padding and let rows show above it.
 
 ### D4: Display mode is a menu item
@@ -25,7 +25,11 @@ Today's and Upcoming's headers had Filter, Display mode, Display options, the me
 - Rejected: keeping the icon and hiding Help — Help is the one action every page has in the same place.
 
 ### D5: A source check keeps the views on the tokens
-`pageRhythm.test.tsx` reads the screens under `app/` (not the display and public pages, which have no shell) and fails on `px-4 md:px-8`, `md:-mx-8`, `lg:px-16` or `page-head-top`, naming the file.
+`pageRhythm.test.tsx` reads every `.ts` and `.tsx` under `app/` (not the display and public pages, which have no shell) and fails, naming the file and the classes, on a page-scale side padding with a wider one from a breakpoint in either order (`px-4 md:px-8`, `md:px-8 px-4`), a negative side margin on a sticky bar on the page's background (`sticky -mx-4 bg-canvas`) or from a breakpoint (`md:-mx-8`), a painted inset into the gutter (`-inset-x-8`), Settings' old `lg:px-16`, or `page-head-top`. Component padding (`px-2 lg:px-3`, a card's `px-4 sm:px-6`), a dialog footer that bleeds its own padding on the surface, a fixed layer and the conversation tabs (which span their section's own 16 px) are left alone; the test lists those cases.
+
+### D6: Settings' pane is 240 px
+The pane's controls start at the gutter (24 px) instead of 12 px; to keep the names' room ("End-to-end encryption") the pane grows by the same 12 px, from 228 to 240 px, so every row is as wide as before. German's "Ende-zu-Ende-Verschlüsselung" was already cut at 228 px and stays cut with its full accessible name; showing it whole would take a pane of about 300 px.
+- Rejected: 300 px for the German name — it takes 60 px from every page in every language.
 
 ## Pages audited
 

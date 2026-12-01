@@ -2,7 +2,7 @@
 
 - [x] 1.1 The five `page-*` spacing tokens in `index.css`, the gutter 1.5 rem from 48 rem; `pageRhythm.test.tsx` reads them
 - [x] 1.2 `PageBody` and `PageHeader` use them: the gutter, `pt-page-top` in the sticky header at `top-0`, the 40 px row, `mb-page-gap`; the day head's top row and its 16 px end; `pageRhythm.test.tsx`
-- [x] 1.3 The list wrapper, the loading screen, the task page, the routine editor, Settings (header, pane, page column), the notes graph and the sticky quick add use the tokens; the source check in `pageRhythm.test.tsx` fails on hand-set page padding
+- [x] 1.3 The list wrapper, the routine editor's phone action bar, the Process the Inbox bar, the loading screen, the task page, the routine editor, Settings (header, pane, page column), the notes graph and the sticky quick add use the tokens; the source check in `pageRhythm.test.tsx` (`.ts` and `.tsx`) fails on hand-set page padding and gutter bleeds; Settings' pane is 240 px, checked in English (whole) and German ("Ende-zu-Ende-Verschlüsselung" cut as on main)
 
 ## 2. Display mode
 
