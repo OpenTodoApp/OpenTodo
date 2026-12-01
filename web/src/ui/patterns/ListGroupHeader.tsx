@@ -98,7 +98,8 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
             }}>
             {/* In the checkboxes' column, the label then where the titles start (list-alignment D1). */}
             {/* On a board column and a phone's quiet heading, the chevron stays beside the label. */}
-            <span className={`flex shrink-0 ${columns ? '-me-1.5 w-7' : ''}`} data-group-chevron><span className={`flex justify-center ${columns ? 'w-5' : ''}`}><Icon name="chevron-right" size="xs" className={`text-faint transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span></span>
+            {/* In a bar the 12 px glyph is centred over the 20 px checkboxes (4 px each side) and the label starts 8 px after them. */}
+            <Icon name="chevron-right" size="xs" className={`shrink-0 text-faint transition-transform duration-(--duration-ui) ${columns ? 'ms-1 me-1.5' : ''} ${collapsed ? '' : 'rotate-90'}`} />
             {text}
           </button>
         ) : <span className="flex min-w-0 items-center gap-1.5 py-1">{text}</span>}

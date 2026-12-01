@@ -45,7 +45,8 @@ describe('project group tint', () => {
     for (const title of ['Studio', 'Travel', 'Inbox']) {
       const label = byTitle(title).querySelector('[data-group-label]')!
       expect(label.previousElementSibling?.getAttribute('data-icon') ?? null).toBe(layout === 'list' ? 'chevron-right' : null)
-      expect(byTitle(title).querySelector('.rounded-full')).toBeNull()
+      // No colour dot: the only round shape is the count's pill (list-alignment D2).
+      expect(byTitle(title).querySelector('.rounded-full:not([data-group-count])')).toBeNull()
     }
     expect(byTitle('Inbox').hasAttribute('data-hue')).toBe(false)
     await flush()

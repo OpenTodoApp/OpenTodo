@@ -79,7 +79,11 @@ describe('generated groups', () => {
     expect(earlier.className).toContain('bg-raised')
     // The DOM keeps the word's case for assistive technology.
     expect(label.textContent).toBe('Earlier')
-    expect(earlier.querySelector('[data-group-count]')!.className).toContain('text-faint')
+    // The count is a quiet pill apart from the label (list-alignment D2): a neutral surface and a muted figure, never red.
+    const count = earlier.querySelector('[data-group-count]')!
+    expect(count.className).toContain('bg-selected')
+    expect(count.className).toContain('text-muted')
+    expect(count.className).not.toMatch(/danger|warning/)
     expect(earlier.querySelector('[class*="text-danger"]')).toBeNull()
     const section = r.container.querySelector('[data-group="earlier"]')!
     expect([...section.querySelectorAll('[data-date]')].every((d) => d.className.includes('text-danger'))).toBe(true)

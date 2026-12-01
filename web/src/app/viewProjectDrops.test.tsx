@@ -18,6 +18,7 @@ import { mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { SavedViewRoute } from './SavedViewView'
 import { TaskListView } from './TaskListView'
 import { undoEntry } from '../test/undoEntry'
+import { indentStep } from './task-list/dropDepth'
 
 describe('Today grouped by Project', () => {
   async function todayFixture() {
@@ -159,7 +160,8 @@ describe('Today grouped by Project', () => {
       expect(rowOf(child).getAttribute('data-drop-target')).toBe(`task:${child}`)
       expect(await drag(f.a, rowOf(child), 120)).toEqual({ line: null, note: 'Move to Work' })
       await waitFor(async () => (await db.tasks.get(f.a))?.parent_id === child)
-      expect(await drag(f.b, rowOf(child), 136, 50)).toEqual({ line: 'after', note: 'Move to Work', depth: '2' })
+      // Two indents to the right: the offset follows the rows' indent step (list-alignment D1).
+      expect(await drag(f.b, rowOf(child), 136, 2 * indentStep() + 2)).toEqual({ line: 'after', note: 'Move to Work', depth: '2' })
       await waitFor(async () => (await db.tasks.get(f.b))?.parent_id === child)
       expect(await db.tasks.get(f.b)).toMatchObject({ project_id: f.work, due: f.due })
       expect((await db.tasks.get(f.b))!.position).toBeLessThan((await db.tasks.get(f.a))!.position)
@@ -254,7 +256,7 @@ describe('a view grouped by Project', () => {
     const r = await render(<SavedViewRoute id={view} />)
     try {
       await waitFor(() => !!targetOf(s.work, first) && !!rowOf(s.paint), 'both groups and the nested rows')
-      expect(await drag(s.paint, targetOf(s.work, s.deck)!, 136, 50)).toEqual({ line: 'after', note: 'Move to Work', depth: '2' })
+      expect(await drag(s.paint, targetOf(s.work, s.deck)!, 136, 2 * indentStep() + 2)).toEqual({ line: 'after', note: 'Move to Work', depth: '2' })
       await waitFor(async () => (await db.tasks.get(s.paint))?.parent_id === s.deck, 'nested under the subtask')
       const task = (await db.tasks.get(s.paint))!
       expect(task.project_id).toBe(s.work)
