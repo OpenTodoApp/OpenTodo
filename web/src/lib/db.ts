@@ -216,276 +216,34 @@ class OpenTodoDB extends Dexie {
 
   constructor(name = 'opentodo') {
     super(name)
+    // Each version declares only the stores it adds or changes; Dexie keeps every store of the
+    // versions before it. A skipped version (8, 11) was reserved by a parallel change: versions
+    // only need to increase.
     this.version(1).stores({ projects: 'id, position', tasks: 'id, project_id, completed_at, position', outbox: '++local, id', meta: 'key' })
-    // v2 (subtask-trees): index tasks by parent so subtree lookups stay cheap.
-    this.version(2).stores({
-      tasks: 'id, project_id, parent_id, completed_at, position',
-    })
-    // v3 (labels): add the labels table. Additive; every store is redeclared for clarity.
-    this.version(3).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position',
-      labels: 'id, position',
-      outbox: '++local, id',
-      meta: 'key',
-    })
-    // v4 (custom-views): add the views table. Additive; every store is redeclared.
-    this.version(4).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position',
-      labels: 'id, position',
-      views: 'id, position',
-      outbox: '++local, id',
-      meta: 'key',
-    })
-    // v5 (project-sharing): cache of the caller's shared-project memberships. Additive.
-    this.version(5).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position',
-      labels: 'id, position',
-      views: 'id, position',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-    })
-    // v6 (reminders): add the reminders table, indexed by task and firing time.
-    // Additive; every store is redeclared.
-    this.version(6).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-    })
-    // v7 (task-assignment): index tasks by assignee for "Assigned to me" and cache
-    // in-app notifications. Additive.
-    this.version(7).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-    })
-    // v9 (board-view): sections of projects, and tasks indexed by section. Additive;
-    // every store is redeclared. (v8 was reserved by a parallel change; Dexie only
-    // needs versions to increase, so a database that skips 8 upgrades fine.)
-    this.version(9).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-    })
-    // v10 (comments-and-activity): comments (synced entity, indexed by task) and the
-    // local activity log derived from ops, bounded per project. Additive; every
-    // store is redeclared.
-    this.version(10).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-    })
-    // v12 (activity-feed): personal per-project preferences (`project_prefs` ops),
-    // keyed by project id. Additive; every store is redeclared. (v11 is reserved
-    // by a parallel change; a database that skips a version upgrades fine.)
-    this.version(12).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-    })
-    // v13 (in-app-assistant): device-local conversations and undo batches.
-    // Additive; every store is redeclared. Never synced and never in the outbox.
-    this.version(13).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-    })
-    // v14 (ui-primitives): device-local pick history for picker ranking.
-    // Additive; every store is redeclared. Never synced and never in the outbox.
-    this.version(14).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-    })
-    // v15 (date-time-preferences): the synced personal `user_prefs` row.
-    // Additive; every store is redeclared.
-    this.version(15).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-      userPrefs: 'id',
-    })
-    // v16 (attachments): the synced `attachment` entity and the device-local bytes
-    // waiting for upload. Additive; every store is redeclared.
-    this.version(16).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-      userPrefs: 'id',
-      attachments: 'id, task_id, comment_id',
-      attachmentBlobs: 'id',
-    })
-    // v17 (calendar-feeds): cached events of subscribed calendars and the
-    // subscriptions. Server data adopted on refresh; every store is redeclared.
-    this.version(17).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-      userPrefs: 'id',
-      attachments: 'id, task_id, comment_id',
-      attachmentBlobs: 'id',
-      calendarEvents: 'id, subscriptionId, start.date',
-      calendarSubscriptions: 'id',
-    })
-    // v18 (custom-fields): the synced `field` definitions, a child of the project
-    // like sections. Task values live on the task row. Additive; every store is
-    // redeclared.
-    this.version(18).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      fields: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-      userPrefs: 'id',
-      attachments: 'id, task_id, comment_id',
-      attachmentBlobs: 'id',
-      calendarEvents: 'id, subscriptionId, start.date',
-      calendarSubscriptions: 'id',
-    })
-    // v19 (stats-and-review): the synced personal `review` row (the last weekly review); every store is redeclared.
-    this.version(19).stores({
-      projects: 'id, position',
-      tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id',
-      labels: 'id, position',
-      views: 'id, position',
-      reminders: 'id, task_id, fire_at',
-      sections: 'id, [project_id+position], project_id',
-      fields: 'id, [project_id+position], project_id',
-      outbox: '++local, id',
-      meta: 'key',
-      memberships: 'projectId',
-      notifications: 'id, createdAt',
-      comments: 'id, task_id',
-      activity: 'id, [projectKey+ts], taskId, entityId',
-      prefs: 'id',
-      assistantThreads: 'id, updated_at',
-      assistantUndo: 'id, created_at',
-      pickHistory: 'id, context',
-      userPrefs: 'id',
-      attachments: 'id, task_id, comment_id',
-      attachmentBlobs: 'id',
-      calendarEvents: 'id, subscriptionId, start.date',
-      calendarSubscriptions: 'id',
-      review: 'id',
-    })
-    // v20 (time-tracking): the synced `time_entry` entity. Dexie keeps every
-    // store of v19, so only the new one is declared. No index on ended_at:
+    this.version(2).stores({ tasks: 'id, project_id, parent_id, completed_at, position' }) // v2 (subtask-trees): tasks by parent, so subtree lookups stay cheap.
+    this.version(3).stores({ labels: 'id, position' }) // v3 (labels)
+    this.version(4).stores({ views: 'id, position' }) // v4 (custom-views)
+    this.version(5).stores({ memberships: 'projectId' }) // v5 (project-sharing): the caller's shared-project memberships.
+    this.version(6).stores({ reminders: 'id, task_id, fire_at' }) // v6 (reminders): by task and firing time.
+    // v7 (task-assignment): tasks by assignee for "Assigned to me", and the in-app notifications.
+    this.version(7).stores({ tasks: 'id, project_id, parent_id, completed_at, position, assignee_id', notifications: 'id, createdAt' })
+    // v9 (board-view): sections of projects, and tasks by section.
+    this.version(9).stores({ tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id', sections: 'id, [project_id+position], project_id' })
+    // v10 (comments-and-activity): comments (synced, by task) and the local activity log derived from ops, bounded per project.
+    this.version(10).stores({ comments: 'id, task_id', activity: 'id, [projectKey+ts], taskId, entityId' })
+    this.version(12).stores({ prefs: 'id' }) // v12 (activity-feed): personal per-project preferences (`project_prefs` ops), by project id.
+    // v13 (in-app-assistant): device-local conversations and undo batches; never synced, never in the outbox.
+    this.version(13).stores({ assistantThreads: 'id, updated_at', assistantUndo: 'id, created_at' })
+    this.version(14).stores({ pickHistory: 'id, context' }) // v14 (ui-primitives): device-local pick history for picker ranking.
+    this.version(15).stores({ userPrefs: 'id' }) // v15 (date-time-preferences): the synced personal `user_prefs` row.
+    // v16 (attachments): the synced `attachment` entity and the device-local bytes waiting for upload.
+    this.version(16).stores({ attachments: 'id, task_id, comment_id', attachmentBlobs: 'id' })
+    // v17 (calendar-feeds): cached events of subscribed calendars and the subscriptions, adopted from the server on refresh.
+    this.version(17).stores({ calendarEvents: 'id, subscriptionId, start.date', calendarSubscriptions: 'id' })
+    // v18 (custom-fields): the synced `field` definitions, a child of the project like sections; task values live on the task row.
+    this.version(18).stores({ fields: 'id, [project_id+position], project_id' })
+    this.version(19).stores({ review: 'id' }) // v19 (stats-and-review): the synced personal `review` row (the last weekly review).
+    // v20 (time-tracking): the synced `time_entry` entity. No index on ended_at:
     // IndexedDB does not index null, the running entry is found by user_id.
     this.version(20).stores({ timeEntries: 'id, task_id, user_id, started_at' })
     this.version(21).stores({ focus: 'id' }) // v21 (focus-mode D2): the focus timer's one device-local row; never an op, never exported.
