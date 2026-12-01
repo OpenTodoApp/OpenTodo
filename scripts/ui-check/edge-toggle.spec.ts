@@ -1,7 +1,8 @@
 // The sidebar's edge toggle on a touch screen (OpenSpec change sidebar-edge-toggle, D3;
 // pull request 2414 review): the circle stays 24 px instead of the 44 px every touch button
-// gets, its 44 px target reaches toward the page, and neither covers Search beside the
-// expanded sidebar nor the workspace picture on the rail.
+// gets, its target is 44 px tall and at least 24 px wide, and it covers neither Search beside
+// the expanded sidebar, the workspace picture on the rail, nor the page header's first control,
+// which starts after the page's 24 px gutter and its 1 px border.
 import { expect, test } from '@playwright/test'
 import { storyPath, waitForStory, watchStory } from './serve.mjs'
 
@@ -30,19 +31,22 @@ test('on touch the edge toggle keeps a 24 px circle and a target clear of the si
       return {
         collapsed: edge.getAttribute('aria-expanded') === 'false',
         size: [Math.round(r.width), Math.round(r.height)],
-        // The target, 44 × 44 px: the circle, 18 px further toward the page, 10 px above and below.
-        target: [hits(cx, cy), hits(r.right + 16, cy), hits(cx, r.top - 8), hits(cx, r.bottom + 8)],
+        // The target: the circle and 10 px above and below it.
+        target: [hits(cx, cy), hits(cx, r.top - 8), hits(cx, r.bottom + 8)],
+        // Its extent along the row, scanned pixel by pixel.
+        span: (() => { let a = cx, b = cx; while (hits(a - 1, cy)) a--; while (hits(b + 1, cy)) b++; return [a, b + 1] })(),
+        // Where the page header's first control starts: the sidebar's edge, the 24 px gutter and the frame's border.
+        page: aside.getBoundingClientRect().right + 25,
         own: own.length > 0 && own.every((h) => !h),
-        // At most 3 px of it inside the sidebar beyond the circle.
-        inside: hits(r.left - 5, cy),
       }
     })
   })
   expect(m.map((s) => s.collapsed)).toEqual([false, true])
   for (const s of m) {
     expect(s.size).toEqual([24, 24])
-    expect(s.target).toEqual([true, true, true, true])
+    expect(s.target).toEqual([true, true, true])
+    expect(s.span[1] - s.span[0]).toBeGreaterThanOrEqual(24)
+    expect(s.span[1]).toBeLessThanOrEqual(s.page - 4)
     expect(s.own).toBe(true)
-    expect(s.inside).toBe(false)
   }
 })

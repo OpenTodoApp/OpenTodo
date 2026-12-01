@@ -12,10 +12,13 @@ const COLUMN = '-inset-e-3'
 const RAIL = '-inset-e-4.5'
 /**
  * On touch (D3): the circle keeps its 24 px (index.css lifts the 44 px minimum every touch
- * button gets), and a 44 px target reaches mostly toward the page (3 px into the sidebar), never over the workspace
- * control or Search inside the sidebar.
+ * button gets), and its target is 44 px tall and as wide as the room allows: clear of Search
+ * or the rail's workspace picture inside the sidebar, and ending 4 px before the page's first
+ * header control (the page's 24 px gutter). 36 px wide beside the sidebar, 33 px beside the rail.
  */
-const TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.75 pointer-coarse:before:-inset-s-1 pointer-coarse:before:-inset-e-4.5 pointer-coarse:before:content-['']"
+const TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.75 pointer-coarse:before:content-['']"
+const TOUCH_COLUMN = 'pointer-coarse:before:-inset-s-1 pointer-coarse:before:-inset-e-2.5'
+const TOUCH_RAIL = 'pointer-coarse:before:-inset-s-1.75 pointer-coarse:before:-inset-e-1'
 
 export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   /** The sidebar is the icon rail. */
@@ -28,7 +31,7 @@ export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   return (
     <Tooltip label={label} shortcut={keysOf('global.sidebar')} side="right">
       <button type="button" aria-label={label} aria-expanded={!collapsed} aria-controls={controls} onClick={onToggle} data-sidebar-edge
-        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-6 items-center justify-center rounded-full border border-default bg-surface text-muted shadow-1 outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? RAIL : COLUMN} ${TOUCH}`}>
+        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-6 items-center justify-center rounded-full border border-default bg-surface text-muted shadow-1 outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
         <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="xs" />
       </button>
     </Tooltip>
