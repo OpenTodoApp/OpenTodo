@@ -45,6 +45,8 @@ final class ShellController: NSObject, ObservableObject {
     static let revealCap: TimeInterval = 5
     /// The web view shows: the page drew its first frame or loaded, a load failed, or the cap passed (shell-first-paint).
     private(set) var revealed = false
+    /// The launch screen's cap, started again when the app opens from the cache (#2297).
+    private var revealTimer: Task<Void, Never>?
     /// The bars the web app asked for last; their icons come with the web view.
     private var bars: SystemBars?
     /// Single sign-on running in the system browser (app-sso-system-browser).
@@ -74,10 +76,7 @@ final class ShellController: NSObject, ObservableObject {
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
         webView.alpha = 0
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(ShellController.revealCap * 1_000_000_000))
-            self?.reveal()
-        }
+        holdLaunch()
         webView.navigationDelegate = self
         webView.uiDelegate = self
         // No history back gesture (edge-swipe-menu, GitHub issue 1232): in an app an edge swipe
@@ -136,6 +135,17 @@ final class ShellController: NSObject, ObservableObject {
         webView.underPageBackgroundColor = color
     }
 
+    /// The web view shows at the latest `revealCap` from now. Started again when the app opens
+    /// from the cache, so the cached page gets the whole cap to draw, as on Android (`LaunchHold.extend`).
+    private func holdLaunch() {
+        revealTimer?.cancel()
+        revealTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(ShellController.revealCap * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.reveal()
+        }
+    }
+
     /// Shows the web view in place of the launch colour, with the status bar icons of its bars.
     func reveal() {
         guard !revealed else { return }
@@ -189,8 +199,10 @@ final class ShellController: NSObject, ObservableObject {
     /// address away from home) makes iOS wait a minute or more for the connection, with an
     /// empty web view once the launch screen's cap has passed. After `AnswerWatch.deadline`
     /// without an answer the load counts as offline, as a refused connection does: the app
-    /// opens from the cache, or the offline screen shows (#2297).
+    /// opens from the cache, or the offline screen shows (#2297). Only when the cache holds a
+    /// copy: without one the load waits for the system, so a slow server still opens.
     private func watchForAnswer() {
+        guard Self.hasCopy(loadedOrigin: Prefs.shared.loadedOrigin, origin: origin) else { return }
         let ticket = answers.start()
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(AnswerWatch.deadline * 1_000_000_000))
@@ -209,9 +221,16 @@ final class ShellController: NSObject, ObservableObject {
     /// still fails, and then the offline screen is shown.
     private func loadFromCache() {
         triedCache = true
+        if !revealed { holdLaunch() }
         var request = URLRequest(url: origin)
         request.cachePolicy = .returnCacheDataDontLoad
         webView.load(request)
+    }
+
+    /// Whether the web view's cache holds a copy of this origin's app: one of its pages finished
+    /// loading before (`Prefs.loadedOrigin`). Pinned by OfflineStartTests.testTheDeadlineNeedsACopy.
+    static func hasCopy(loadedOrigin: String?, origin: URL) -> Bool {
+        loadedOrigin == Origin.signature(origin)
     }
 
     /// Whether an errored load should fall back to the cache instead of showing the failure:
@@ -261,13 +280,20 @@ final class ShellController: NSObject, ObservableObject {
     private func record(_ error: Error) {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
-        let kind = Self.kind(of: nsError)
+        let kind = Self.failureKind(of: nsError, triedCache: triedCache)
         if Self.shouldRetryFromCache(kind: kind, triedCache: triedCache, loaded: loaded) {
             loadFromCache()
             return
         }
         failure = Failure(kind: kind, detail: nsError.localizedDescription)
         reveal()
+    }
+
+    /// After the cache was tried, an unexplained failure is the cache's miss (for instance
+    /// `NSURLErrorResourceUnavailable`): the server is still the one that cannot be reached.
+    static func failureKind(of error: NSError, triedCache: Bool) -> Failure.Kind {
+        let found = Self.kind(of: error)
+        return triedCache && found == .other ? .offline : found
     }
 
     /// What kind of failure an error of a load is. Offline is every way the connection to the
@@ -485,6 +511,7 @@ extension ShellController: WKNavigationDelegate {
         provisional = false
         showSite(webView.url)
         loaded = true
+        if let url = webView.url, Origin.same(url, origin) { Prefs.shared.loadedOrigin = Origin.signature(origin) }
         failure = nil
         reveal()
         refresher.endRefreshing()

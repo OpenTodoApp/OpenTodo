@@ -327,6 +327,24 @@ final class OfflineStartTests: XCTestCase {
         XCTAssertEqual(ShellController.kind(of: NSError(domain: NSURLErrorDomain, code: NSURLErrorBadURL)), .other)
     }
 
+    /// #2297: a miss of the cache after an offline failure still says the server can't be reached.
+    func testACacheMissReadsAsOffline() {
+        let miss = NSError(domain: NSURLErrorDomain, code: NSURLErrorResourceUnavailable)
+        XCTAssertEqual(ShellController.failureKind(of: miss, triedCache: true), .offline)
+        XCTAssertEqual(ShellController.failureKind(of: miss, triedCache: false), .other)
+        let certificate = NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateUntrusted)
+        XCTAssertEqual(ShellController.failureKind(of: certificate, triedCache: true), .untrusted)
+    }
+
+    /// #2297: the deadline only when the cache holds a copy of this origin's app, as on Android.
+    func testTheDeadlineNeedsACopy() throws {
+        let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))
+        XCTAssertFalse(ShellController.hasCopy(loadedOrigin: nil, origin: origin), "never loaded: wait for the server")
+        XCTAssertTrue(ShellController.hasCopy(loadedOrigin: Origin.signature(origin), origin: origin))
+        let other = try XCTUnwrap(URL(string: "https://other.example.com"))
+        XCTAssertFalse(ShellController.hasCopy(loadedOrigin: Origin.signature(other), origin: origin), "another server's copy")
+    }
+
     /// #2297: the first load's deadline, mirrored from Android's AnswerWatch.
     func testAServerThatNeverAnswersMeetsTheDeadline() {
         // Under the launch screen's cap, so the cache or the offline screen follows the launch screen.
