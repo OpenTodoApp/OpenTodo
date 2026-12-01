@@ -78,6 +78,26 @@ export const StatisticsThisYear: StoryObj = {
   render: () => <StatsContent tasks={[...dense.tasks, ...rows]} entries={dense.entries} projects={projects} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="this-year" slipping={slipping} />,
 }
 
+// Today's own entries (statistics-time-entries): one running since 11:20, two closed, one with a note.
+const todayTasks: Task[] = [
+  task({ id: 'rep', title: 'Write the quarterly report', project_id: 'work', estimate_minutes: 120, created_at: at(10) }),
+  task({ id: 'call', title: 'Call Mara about the workshop', project_id: 'work', created_at: at(12) }),
+  task({ id: 'tax', title: 'Sort the tax papers', project_id: 'home', created_at: at(11) }),
+]
+const entry = (id: string, taskId: string, from: [number, number], to: [number, number] | null, note = ''): TimeEntry =>
+  ({ id, task_id: taskId, user_id: 'u-ada', started_at: new Date(2026, 9, 14, ...from).getTime(), ended_at: to ? new Date(2026, 9, 14, ...to).getTime() : null, device_id: 'd', note, created_at: 0, deleted_at: null } as TimeEntry)
+const todayEntries = [
+  entry('t1', 'rep', [8, 30], [10, 5], 'first draft, sections 1–3'),
+  entry('t2', 'tax', [10, 15], [10, 50]),
+  entry('t3', 'call', [11, 20], null),
+]
+
+/** Today (statistics-time-entries): the tiles against yesterday, the day's entries under them, newest first, one running; Keeping up as a sentence. */
+export const StatisticsToday: StoryObj = {
+  decorators: [withClock],
+  render: () => <StatsContent tasks={[...rows, ...todayTasks]} entries={todayEntries} projects={projects} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="today" />,
+}
+
 /** Nothing completed yet: zeros and one line per panel instead of empty charts. */
 export const StatisticsEmpty: StoryObj = {
   decorators: [withClock],
@@ -272,13 +292,13 @@ export const DigestUnavailable: StoryObj = { decorators: [withClock], render: ()
 export const DigestEncrypted: StoryObj = { decorators: [withClock], render: () => card({ kind: 'ready', digest: { ...digest, encryption: true } }) }
 export const DigestOffline: StoryObj = { decorators: [withClock], render: () => card({ kind: 'offline' }) }
 
-/** The Statistics period chooser at the narrowest column that keeps the row (51 rem less the page's padding): every label whole; at 375 px the period menu button. */
+/** The Statistics period chooser at the narrowest column that keeps the row (58 rem less the page's padding): every label whole; at 375 px the period menu button. */
 function Periods() {
   const [value, setValue] = useState<DashboardPeriod>('this-month')
-  return <div className="w-[47rem] max-w-full bg-surface"><PeriodChooser value={value} onChange={setValue} /></div>
+  return <div className="w-[54rem] max-w-full bg-surface"><PeriodChooser value={value} onChange={setValue} /></div>
 }
 
-export const FivePeriods: StoryObj = { name: 'Five periods (Statistics)', render: () => <Periods /> }
+export const SixPeriods: StoryObj = { name: 'Six periods (Statistics)', render: () => <Periods /> }
 
 /** The same in French, the longest locale. */
-export const FivePeriodsFrench: StoryObj = { name: 'Five periods (Statistics), French', globals: { locale: 'fr' }, render: () => <Periods /> }
+export const SixPeriodsFrench: StoryObj = { name: 'Six periods (Statistics), French', globals: { locale: 'fr' }, render: () => <Periods /> }
