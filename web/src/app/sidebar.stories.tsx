@@ -191,6 +191,8 @@ const edgeToggle = (root: HTMLElement) => root.querySelector<HTMLElement>('[data
  * sidebar it shows on hover or focus (focused here); on the icon rail it always shows.
  */
 export const EdgeToggle: StoryObj = {
+  // The toggle exists from 1024 px only: no 375 px capture.
+  tags: ['desktop-only'],
   render: () => (
     <Acting find={edgeToggle} act={(el) => el.focus()}>
       <div className="flex gap-48">

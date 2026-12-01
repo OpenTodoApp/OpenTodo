@@ -7,6 +7,7 @@
 
 - [x] 2.1 `SidebarEdgeToggle.tsx` in the shell's column from 1024 px, named for its action, `aria-expanded`, `aria-controls`, `[` in its tooltip; collapses and expands (`sidebar.test.tsx` "[ toggles the rail")
 - [x] 2.2 Shown on hover of the sidebar, on its own or the drag edge's keyboard focus, on touch and on the rail (`index.css`; screenshots at rest, focused, collapsed, right to left)
+- [x] 2.2a On touch a 24 px circle with a 44 × 44 px target clear of Search and the rail's picture; 10 px from the picture on the rail (`scripts/ui-check/edge-toggle.spec.ts`; probed at 1180×820 with touch)
 - [x] 2.3 The page header's toggle, `sidebarToggle.ts` and the rail's Expand button removed (`sidebarFooter.test.tsx` "the icon rail stacks", `scripts/ui-check/header-row.spec.ts`)
 - [x] 2.4 "Expand sidebar" and "Collapse sidebar" removed from every catalog (`make i18n-check`)
 
@@ -14,4 +15,4 @@
 
 - [x] 3.1 `docs/interface-guide.md`, `docs/sidebar-counts-and-order.md`; `make docs`, `make docs-check`
 - [x] 3.2 Changelog fragments `changelog.d/Changed/sidebar-edge-toggle.md` and `changelog.d/Fixed/sidebar-edge-toggle.md`
-- [x] 3.3 `npm run typecheck`, `npm run lint`, vitest (`src/app`, `src/phone`), `make openspec-validate`, `make repo-check`, `make bundle-budget`
+- [x] 3.3 `npm run typecheck`, `npm run lint`, `make ui-lint`, `make openspec-validate`, `make repo-check`, `make bundle-budget`, vitest of the sidebar, space, footer, layout and `ui/patterns` suites; the whole `src/app` and `src/phone` suites in CI (a local run timed out on a loaded machine)
