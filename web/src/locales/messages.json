@@ -9388,6 +9388,9 @@
   "Last synced {time}": [
     "web/src/app/SyncStatus.tsx"
   ],
+  "Last used|start view": [
+    "web/src/app/PreferencesPanels.tsx"
+  ],
   "Last week": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/lib/stats.ts"

@@ -77,6 +77,8 @@ export function StartViewView({ views, startView, onChange }: { views: View[]; s
       <SettingRow {...rowCopy('start-view', 'open')} htmlFor="start-view-select" control={
         <Select id="start-view-select" className="sm:w-56" aria-label={t('Start view on this device')} value={startIsKnown ? startView : 'inbox'}
           onChange={(e) => onChange(e.target.value as StartView)}>
+          {/* First, outside the groups: the list this device showed last (start-view-last-used). */}
+          <option value="last">{t('Last used', { context: 'start view' })}</option>
           <optgroup label={t('Built-in')}>
             <option value="inbox">{t('Inbox')}</option>
             <option value="today">{t('Today')}</option>
