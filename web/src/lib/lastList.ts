@@ -1,6 +1,7 @@
 // The last list this device showed, per workspace (OpenSpec change start-view-last-used):
 // what the "Last used" start view reopens. Device state in `meta`, never an op.
 import { db, getMeta, setMeta } from './db'
+import { resettable } from './moduleState'
 import { currentWorkspaceId, workspaceOfEntity } from './workspaces'
 
 export const LAST_LIST_KEY = 'lastList'
@@ -32,6 +33,7 @@ type Stored = Record<string, LastList>
 
 // Writes run one after another, and after the launch's own read (holdLastList).
 let queue: Promise<unknown> = Promise.resolve()
+resettable('lastList', () => { queue = Promise.resolve() })
 function enqueue<T>(fn: () => Promise<T>): Promise<T> {
   const run = queue.then(fn)
   queue = run.catch(() => undefined)
