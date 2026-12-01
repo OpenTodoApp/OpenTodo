@@ -10,7 +10,9 @@ Rejected: every ancestor in full. Four levels push the name out of the row; the 
 
 ## D2. Ancestors from local data
 
-The header reads the workspace's live projects (`useProjects`) and walks `parent_id` with `ancestors()` from `lib/tree.ts`, which stops at a cycle and at a missing parent. Deleted projects are not in that list, so a deleted or unknown parent ends the path, matching where the sidebar shows the project. A move on another device changes the path once it syncs, without a reload.
+The header reads the workspace's live projects (`useProjects`) and walks the effective parents of the sidebar's tree (`projectAncestors` in `lib/projects.ts`, over `buildProjectTree`). A missing, deleted or archived parent ends the path, and a cycle breaks at the member whose parent has the newest clock, so the header always agrees with where the sidebar shows the project.
+
+Rejected: `ancestors()` over the raw `parent_id`. It stops only on a revisit, so in a cycle the project on top of the sidebar would read as a child of the one below it. A move on another device changes the path once it syncs, without a reload.
 
 ## D3. Narrow header
 

@@ -8,7 +8,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { applyCatalog } from '../lib/i18n/catalog'
-import { createProject, deleteProject, moveProject, resetDeviceId } from '../lib/ops'
+import { applyOps, createProject, deleteProject, moveProject, resetDeviceId } from '../lib/ops'
+import type { Op } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
 import { ProjectHeader } from './ProjectHeader'
 import { navigate } from './router'
@@ -134,6 +135,29 @@ describe('the path above a sub-project', () => {
     await waitFor(() => reads() === 'Seasonal › Client A', 'the path after the delete')
     await act(async () => { await db.projects.update(s.clientA, { parent_id: s.halloween }) })
     await waitFor(() => !path(), 'no path while the parent is gone')
+    await r.unmount()
+  })
+
+  it('an archived parent ends the path, as the sidebar shows the project at the top level', async () => {
+    const s = await tree()
+    await moveProject(s.clients, null)
+    const r = await render(<ProjectHeader project={await row(s.clientA)} />)
+    await waitFor(() => !!path() && reads() === 'Clients › Halloween › Client A', 'the path')
+    await act(async () => { await db.projects.update(s.halloween, { archived: true }) })
+    await waitFor(() => !path(), 'no path while the parent is archived')
+    await r.unmount()
+  })
+
+  it('a cycle from concurrent moves breaks where the sidebar breaks it', async () => {
+    // Device A puts Y under X at ts 100; device B puts X under Y at ts 200: the newest, so X is the top.
+    const op = (entityId: string, field: string, value: unknown, ts: number, device: string): Op => ({ id: crypto.randomUUID(), entity: 'project', entityId, field, value, ts, device })
+    const base = (id: string) => [op(id, 'name', id, 1, 'A'), op(id, 'color', '#000', 1, 'A'), op(id, 'created_at', 1, 1, 'A')]
+    await applyOps([...base('X'), ...base('Y'), op('Y', 'parent_id', 'X', 100, 'A'), op('X', 'parent_id', 'Y', 200, 'B')])
+    const r = await render(<ProjectHeader project={await row('Y')} />)
+    await waitFor(() => !!path() && reads() === 'X › Y', 'Y under X')
+    await r.rerender(<ProjectHeader project={await row('X')} />)
+    await waitFor(() => document.querySelector('[data-page-header] h1 [data-project-name]')?.textContent === 'X', 'the header')
+    expect(path()).toBeNull()
     await r.unmount()
   })
 })

@@ -21,7 +21,7 @@ import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
 import { composing } from '../lib/composeKey'
 import { useProjects } from '../lib/localData'
-import { ancestors } from '../lib/tree'
+import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
 import { TaskPath } from './task-detail/TaskPath'
 
@@ -118,11 +118,11 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
     <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
   ) : <span className="user-text min-w-0 truncate" data-project-name>{project.name}</span>
 
-  // A sub-project's path, top-level project first (project-ancestors-path); below 768 px the phone draws its own bar.
+  // A sub-project's path as the sidebar nests it, top-level project first (project-ancestors-path); below 768 px the phone draws its own bar.
   // A narrow header has the phone's slots and keeps only the nearest step, as a back arrow (tablet-header-room).
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const projects = useProjects()
-  const above = useMemo(() => desktop ? ancestors(project.id, new Map(projects.map((p) => [p.id, p]))).reverse() : [], [desktop, project.id, projects])
+  const above = useMemo(() => desktop ? projectAncestors(project.id, projects).reverse() : [], [desktop, project.id, projects])
   const mark = <ProjectMark project={project} size="md" />
   const heading = above.length === 0 ? title : (
     <TaskPath heading label={t('Project path')} nearestOnly={!!phone} back={!!phone}

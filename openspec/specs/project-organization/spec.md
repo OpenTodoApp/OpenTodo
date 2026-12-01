@@ -643,7 +643,7 @@ Wherever the app heads or names the place of tasks without a project, it SHALL s
 - **THEN** their group is headed "Inbox"
 
 ### Requirement: The path above a sub-project
-From 768 px, a sub-project's page header SHALL show the projects above it before its name, in the same pattern as a task's path: the top-level project first, then the parents down to the nearest one, each followed by a chevron, then the sub-project's mark and name as the page's title, which can still be renamed there. Every project above SHALL be reachable from the path by pointer and by keyboard: the top-level project and the nearest parent are steps that open their project with a click, Enter or Space, and two or more projects between them fold into one "…" menu button whose items open them, as a task's parents in between do. The path SHALL be a navigation landmark named "Project path" and SHALL read from the start of the line in a right-to-left language, its chevrons pointing along it. A top-level project's header SHALL be as before, with no path. The path SHALL follow the stored `parent_id` of each project: a missing, deleted or cyclic parent ends it, as it does in the sidebar. It is derived from local data, so it is correct offline and follows a project moved on another device once that syncs, without a reload; it writes nothing.
+From 768 px, a sub-project's page header SHALL show the projects above it before its name, in the same pattern as a task's path: the top-level project first, then the parents down to the nearest one, each followed by a chevron, then the sub-project's mark and name as the page's title, which can still be renamed there. Every project above SHALL be reachable from the path by pointer and by keyboard: the top-level project and the nearest parent are steps that open their project with a click, Enter or Space, and two or more projects between them fold into one "…" menu button whose items open them, as a task's parents in between do. The path SHALL be a navigation landmark named "Project path" and SHALL read from the start of the line in a right-to-left language, its chevrons pointing along it. A top-level project's header SHALL be as before, with no path. The path SHALL name the projects the sidebar nests the sub-project under: a missing, deleted or archived parent ends it, and a cycle from concurrent moves breaks where the sidebar breaks it, so no project is shown as its own ancestor. It is derived from local data, so it is correct offline and follows a project moved on another device once that syncs, without a reload; it writes nothing.
 
 #### Scenario: Three levels
 - **WHEN** the user opens "Client A", under "Halloween" under "Clients", in a 1280 px window
@@ -672,3 +672,11 @@ From 768 px, a sub-project's page header SHALL show the projects above it before
 #### Scenario: A parent that is gone
 - **WHEN** "Halloween" is deleted while "Client A" still names it as parent
 - **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: An archived parent
+- **WHEN** "Halloween" is archived while "Client A" is not
+- **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: A cycle from concurrent moves
+- **WHEN** one device puts "Halloween" under "Client A" while another puts "Client A" under "Halloween", and the sidebar shows "Client A" on top with "Halloween" under it
+- **THEN** "Client A" shows no path and "Halloween" reads "Client A › Halloween"

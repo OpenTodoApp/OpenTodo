@@ -5,7 +5,7 @@
 ## 2. Header
 
 - [x] 2.1 `TaskPath` takes `label` and `heading`: a page title as its last step, kept beside the back step. Verified by `npx vitest run src/app/task-detail/taskPathBack.test.tsx` (the task page unchanged).
-- [x] 2.2 `ProjectHeader` shows a sub-project's ancestors through `TaskPath`, the nearest only as a back step in a narrow header; a top-level project unchanged. Verified by `npx vitest run src/app/projectPath.test.tsx src/app/projectHeader.test.tsx` (three and four levels, keyboard, right to left, narrow, a move from another device).
+- [x] 2.2 `ProjectHeader` shows a sub-project's ancestors through `TaskPath`, the nearest only as a back step in a narrow header; a top-level project unchanged. Verified by `npx vitest run src/app/projectPath.test.tsx src/app/projectHeader.test.tsx` (three and four levels, keyboard, right to left, narrow, a move from another device, an archived parent, a cycle) and `npx vitest run src/lib/tree.test.ts` (`projectAncestors`).
 - [x] 2.3 "Project path" in every catalog. Verified by `make i18n-check`.
 
 ## 3. Stories and docs
