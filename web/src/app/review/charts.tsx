@@ -189,8 +189,8 @@ export function useChartGrid(rows: number, cols: number, label: (r: number, c: n
   return { gridProps: { role: 'grid', onKeyDown: move }, cellProps, tooltip }
 }
 
-/** How a mark that can be selected looks: a pointer, and a ring in the strong edge while selected, not colour alone. */
-export const SELECTABLE = 'data-selectable:cursor-pointer data-selected:outline-2 data-selected:outline-solid data-selected:outline-offset-1 data-selected:outline-(--ot-muted)'
+/** How a mark that can be selected looks: a pointer, and a ring in the strong edge while selected, not colour alone; with keyboard focus the focus ring takes its place. */
+export const SELECTABLE = 'data-selectable:cursor-pointer data-selected:not-focus-visible:outline-2 data-selected:not-focus-visible:outline-solid data-selected:not-focus-visible:outline-offset-1 data-selected:not-focus-visible:outline-(--ot-muted)'
 
 /** The tooltip over a mark, placed inside the chart's box and kept within it. */
 export function ChartTooltip({ tip, box }: { tip: { text: string | null; el: HTMLElement | null } | null; box: React.RefObject<HTMLElement | null> }) {
