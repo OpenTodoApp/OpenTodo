@@ -2817,7 +2817,7 @@
   "Look over the whole system on a rhythm, so you can trust it.": "Регулярно просматривайте всю систему, чтобы ей можно было доверять.",
   "Looks good": "Всё хорошо",
   "Loop home": "Главная Loop",
-  "Last used": "Последний открытый список",
+  "Last used|start view": "Последний открытый список",
   "Loop pulse · last {n} days": "Пульс Loop · последние {n} дн.",
   "Lost both keys": "Оба ключа утеряны",
   "Lost both keys?": "Утеряны оба ключа?",

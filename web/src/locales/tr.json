@@ -2821,7 +2821,7 @@
   "Look over the whole system on a rhythm, so you can trust it.": "Sistemin tamamını düzenli bir ritimde gözden geçirin ki ona güvenebilesiniz.",
   "Looks good": "İyi görünüyor",
   "Loop home": "Döngü ana sayfası",
-  "Last used": "Son kullanılan liste",
+  "Last used|start view": "Son kullanılan liste",
   "Loop pulse · last {n} days": "Döngü nabzı · son {n} gün",
   "Lost both keys": "İki anahtarı da kaybettim",
   "Lost both keys?": "İki anahtarı da kaybettiniz mi?",

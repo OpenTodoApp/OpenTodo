@@ -1,19 +1,37 @@
 // @vitest-environment happy-dom
 // The Last used start view on launch (OpenSpec change start-view-last-used): the shell
-// remembers each list it shows, reopens it when the app opens at its root, keeps the
-// list under a task page, and leaves a deep link alone.
+// remembers each list it shows while Last used is the start view, reopens it when the app
+// opens at its root, keeps the list under a task page, and leaves a deep link alone.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { lastList, lastListSettled, rememberList } from '../lib/lastList'
+import { LAST_LIST_KEY, lastList, rememberList } from '../lib/lastList'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
-import type { User } from '../lib/types'
-import { setStartView } from '../lib/views'
+import type { User, Workspace } from '../lib/types'
+import { resolveStartView, setStartView } from '../lib/views'
+import { switchTo } from '../lib/workspaces'
 import { render, minWidthPx, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
+import { openStartView, recordList } from './startView'
 import { openTaskPage, resetTaskTrail } from './taskTrail'
+
+// Spies over the real functions: a launch can be held mid-resolve, and the lists recorded are seen.
+vi.mock('../lib/views', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/views')>()
+  return { ...actual, resolveStartView: vi.fn(actual.resolveStartView) }
+})
+vi.mock('./startView', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./startView')>()
+  return { ...actual, recordList: vi.fn(actual.recordList), openStartView: vi.fn(actual.openStartView) }
+})
+/** The launch's start view, once it has opened. */
+const opened = async () => {
+  await waitFor(() => vi.mocked(openStartView).mock.results.length === 1, 'the launch opens its start view')
+  await vi.mocked(openStartView).mock.results[0].value
+}
+const recorded = () => vi.mocked(recordList).mock.calls.map(([r]) => r.view)
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
@@ -29,6 +47,8 @@ beforeEach(async () => {
     addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
+  vi.mocked(recordList).mockClear()
+  vi.mocked(openStartView).mockClear()
   navigate({ view: 'inbox' })
 })
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
@@ -43,9 +63,36 @@ describe('the Last used start view on launch', () => {
     const r = await launch()
     await waitFor(() => document.querySelector('[data-page-title]')?.textContent === 'Groceries', 'the project opens')
     expect(location.pathname).toBe(`/project/${pid}`)
-    // The root shown meanwhile is not remembered over it.
-    await lastListSettled()
     expect(await lastList()).toEqual({ view: 'project', id: pid })
+    await r.unmount()
+  })
+
+  it('does not record the root shown while the start view resolves', async () => {
+    const pid = await createProject({ name: 'Groceries' })
+    await setStartView('last')
+    await rememberList({ view: 'project', id: pid })
+    // Hold the launch's answer: the root's Inbox is on screen meanwhile.
+    let release = () => {}
+    const real = (await vi.importActual<typeof import('../lib/views')>('../lib/views')).resolveStartView
+    vi.mocked(resolveStartView).mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve(real()) }))
+    const r = await launch()
+    expect(location.pathname).toBe('/')
+    expect(recorded()).toEqual([])
+    release()
+    await waitFor(() => recorded().includes('project'), 'the project is recorded once open')
+    expect(recorded()).not.toContain('inbox')
+    expect(await lastList()).toEqual({ view: 'project', id: pid })
+    await r.unmount()
+  })
+
+  it('records nothing unless the start view is Last used', async () => {
+    const pid = await createProject({ name: 'Groceries' })
+    navigate({ view: 'project', id: pid })
+    const r = await launch()
+    navigate({ view: 'today' })
+    await waitFor(() => vi.mocked(recordList).mock.results.length === 2, 'both pages asked')
+    await Promise.all(vi.mocked(recordList).mock.results.map((x) => x.value))
+    expect(await db.meta.get(LAST_LIST_KEY)).toBeUndefined()
     await r.unmount()
   })
 
@@ -73,9 +120,20 @@ describe('the Last used start view on launch', () => {
     await setStartView('last')
     await rememberList({ view: 'project', id: 'deleted-elsewhere' })
     const r = await launch()
-    await waitFor(async () => (await lastList())?.view === 'inbox', 'the Inbox is the last list now')
+    await opened()
     expect(location.pathname).toBe('/')
     expect(document.body.textContent).not.toContain('start view was deleted')
+    await r.unmount()
+  })
+
+  it('falls back to the Inbox when the list\'s feature is off in the workspace', async () => {
+    await db.workspaces.bulkPut([{ id: 'home', name: 'Home', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features: { calendar: false } } as Workspace])
+    await switchTo('home')
+    await setStartView('last')
+    await rememberList({ view: 'week' })
+    const r = await launch()
+    await opened()
+    expect(location.pathname).toBe('/')
     await r.unmount()
   })
 

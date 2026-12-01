@@ -4,7 +4,6 @@
 // otherwise; opening an entity of another workspace switches first and says so.
 import { useEffect } from 'react'
 import { t } from '../lib/i18n'
-import { rememberList } from '../lib/lastList'
 import { onCurrentWorkspaceGone, readWorkspaceState, switchTo, workspaceLabel, workspaceOfEntity, type PartitionedKind } from '../lib/workspaces'
 import { getTask, useWorkspaceState } from '../lib/localData'
 import type { Task } from '../lib/types'
@@ -26,8 +25,6 @@ export async function switchWorkspace(id: string, route: Route, focus = false): 
   await switchTo(id)
   const next = routeAfterSwitch(route)
   if (next !== route) navigate(next)
-  else void rememberList(next) // the same page is now this workspace's last list
-
   if (focus) {
     // After the views re-render on the new workspace's data; nothing to focus once the
     // document is gone (a page unloading, or a test environment torn down before the tick).

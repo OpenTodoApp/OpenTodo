@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Last used start view
-The start view choices SHALL include "Last used", which opens the device on the last list it showed in the current workspace. A list SHALL be a page of tasks or an overview of lists: a built-in list such as the Inbox, Today or Upcoming, a project, a label, a saved view, a calendar page (opened on today) or the Projects, Labels and Views overviews. A task page, Settings, a new view's query, Help, Notes, Focus, the rituals, search and dialogs SHALL not count, so the list under them stays the last one. The last list SHALL be kept per device and per workspace in local device state, never synced and never written as an operation, so it works offline and has nothing to converge. When the last list no longer exists (a deleted or archived project, a deleted label or saved view, a project no longer shared, an entity now in another workspace) or there is none yet, the Inbox SHALL open without a notice and the choice SHALL stay Last used. Like every start view it SHALL apply only when the app opens at its root; a deep link, a notification tap and a reload of another page SHALL keep their page.
+The start view choices SHALL include "Last used", first and outside the groups of choices, which opens the device on the last list it showed. A list SHALL be a page of tasks or an overview of lists: a built-in list such as the Inbox, Today or Upcoming, a project, a label, a saved view, a calendar page (opened on today) or the Projects, Labels and Views overviews. A task page, Settings, a new view's query, Help, Notes, Focus, the rituals, search and dialogs SHALL not count, so the list under them stays the last one. The device SHALL keep one last list in local device state, never synced and never written as an operation, so it works offline and has nothing to converge, and SHALL record it only while Last used is its start view. When the app opens, the last list SHALL be checked against the current workspace: when it no longer exists (a deleted or archived project, a deleted label or saved view, a project no longer shared), belongs to another workspace, is a page of a feature the workspace switched off (the Calendar), or there is none yet, the Inbox SHALL open without a notice and the choice SHALL stay Last used. Like every start view it SHALL apply only when the app opens at its root; a deep link, a notification tap and a reload of another page SHALL keep their page.
 
 #### Scenario: The last list reopens
 - **WHEN** the start view is Last used, the user adds items to the "Groceries" project, closes the app and opens it again
@@ -19,6 +19,10 @@ The start view choices SHALL include "Last used", which opens the device on the 
 - **WHEN** the start view is Last used and the app opens from a notification or a link to a task or another page
 - **THEN** that task or page opens, not the last list
 
-#### Scenario: Per workspace
-- **WHEN** the user's last list is "Groceries" in Home and "Sprint" in Work, and the app opens while Work is the current workspace
-- **THEN** "Sprint" opens; switching to Home and opening the app again opens "Groceries"
+#### Scenario: A list of another workspace falls back
+- **WHEN** the last list is the "Sprint" project in Work, and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice
+
+#### Scenario: Nothing recorded without Last used
+- **WHEN** the start view is Today and the user opens projects and lists
+- **THEN** nothing is written for the last list

@@ -1,7 +1,6 @@
-// The last list this device showed, per workspace (OpenSpec change start-view-last-used):
-// what the "Last used" start view reopens. Device state in `meta`, never an op.
+// The last list this device showed (OpenSpec change start-view-last-used): what the
+// "Last used" start view reopens. Device state in `meta`, never an op.
 import { db, getMeta, setMeta } from './db'
-import { resettable } from './moduleState'
 import { currentWorkspaceId, workspaceOfEntity } from './workspaces'
 
 export const LAST_LIST_KEY = 'lastList'
@@ -29,52 +28,23 @@ export function listOf(route: { view: string; id?: unknown }): LastList | null {
   return null
 }
 
-type Stored = Record<string, LastList>
-
-// Writes run one after another, and after the launch's own read (holdLastList).
-let queue: Promise<unknown> = Promise.resolve()
-resettable('lastList', () => { queue = Promise.resolve() })
-function enqueue<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn)
-  queue = run.catch(() => undefined)
-  return run
-}
-
-/** @internal Resolves once every write asked for so far is done (tests). */
-export function lastListSettled(): Promise<unknown> {
-  return queue
-}
-
-/** Hold every later write until `p` settles: the launch reads the last list before the root it opens on is remembered. */
-export function holdLastList(p: Promise<unknown>): void {
-  queue = queue.then(() => p).catch(() => undefined)
-}
-
-/** Remember `route` as the current workspace's last list (an entity's own workspace for a project, label or view). */
-export function rememberList(route: { view: string; id?: unknown }): Promise<void> {
+/** Remember `route` as the device's last list; a page that is not a list leaves the last one. One small write, no reads. */
+export async function rememberList(route: { view: string; id?: unknown }): Promise<void> {
   const list = listOf(route)
-  if (!list) return Promise.resolve()
-  return enqueue(async () => {
-    const ws = ('id' in list ? await workspaceOfEntity(list.view, list.id) : null) ?? (await currentWorkspaceId())
-    const all = await getMeta<Stored | null>(LAST_LIST_KEY, null)
-    const was = all?.[ws]
-    if (was && was.view === list.view && ('id' in was ? was.id : '') === ('id' in list ? list.id : '')) return
-    await setMeta(LAST_LIST_KEY, { ...(all ?? {}), [ws]: list })
-  })
+  if (list) await setMeta(LAST_LIST_KEY, list)
 }
 
 /**
- * The current workspace's last list, or null when there is none or it is gone: a
- * project deleted, archived or no longer shared, a label or view deleted, or an
- * entity that now belongs to another workspace.
+ * The device's last list, or null when there is none or it is gone: a project
+ * deleted, archived or no longer shared, a label or view deleted, or an entity
+ * that belongs to another workspace than the current one. Read once, at launch.
  */
 export async function lastList(): Promise<LastList | null> {
-  const [ws, all] = await Promise.all([currentWorkspaceId(), getMeta<Stored | null>(LAST_LIST_KEY, null)])
-  const saved = all?.[ws]
-  const list = saved && typeof saved === 'object' ? listOf(saved) : null
+  const saved = await getMeta<unknown>(LAST_LIST_KEY, null)
+  const list = saved && typeof saved === 'object' ? listOf(saved as { view: string; id?: unknown }) : null
   if (!list || !('id' in list)) return list
   const row = list.view === 'project' ? await db.projects.get(list.id) : list.view === 'label' ? await db.labels.get(list.id) : await db.views.get(list.id)
   if (!row || row.deleted_at || ('archived' in row && row.archived)) return null
-  const home = await workspaceOfEntity(list.view, list.id)
+  const [home, ws] = await Promise.all([workspaceOfEntity(list.view, list.id), currentWorkspaceId()])
   return home && home !== ws ? null : list
 }

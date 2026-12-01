@@ -1,21 +1,17 @@
 // Opening the device's start view (OpenSpec `custom-views`): on launch at the app's
 // root, and from the sidebar's Tasks space (notes-space D2), through one function.
-import { holdLastList } from '../lib/lastList'
-import { resolveStartView } from '../lib/views'
+import { featureOn } from '../lib/features'
+import { listOf, rememberList } from '../lib/lastList'
+import { getStartView, resolveStartView, type ResolvedStart } from '../lib/views'
+import { readWorkspaceState } from '../lib/workspaces'
 import { t } from '../lib/i18n'
 import { showActionToast } from './bulk/toastStore'
 import { navigate, parseRoute } from './router'
+import { ROUTE_FEATURES } from './screens'
 
 /** Resolves the start view and opens it; `still()` false drops a late answer (the user went elsewhere). */
-export function openStartView(opts: { replace?: boolean; still?: () => boolean } = {}): Promise<void> {
-  // The page shown meanwhile (the root's Inbox) is remembered only after the last list was read (start-view-last-used).
-  const run = open(opts)
-  holdLastList(run)
-  return run
-}
-
-async function open(opts: { replace?: boolean; still?: () => boolean }): Promise<void> {
-  const start = await resolveStartView()
+export async function openStartView(opts: { replace?: boolean; still?: () => boolean } = {}): Promise<void> {
+  const start = await withFeatures(await resolveStartView())
   if (opts.still && !opts.still()) return
   const how = { replace: !!opts.replace }
   if (start.kind === 'saved') navigate({ view: 'view', id: start.id }, how)
@@ -27,4 +23,21 @@ async function open(opts: { replace?: boolean; still?: () => boolean }): Promise
     if (start.view !== 'inbox' || !opts.replace) navigate({ view: start.view }, how)
     if (start.removed) showActionToast(t('Your start view was deleted, so the Inbox opened instead.'))
   }
+}
+
+/** A last list whose feature the workspace switched off (the Calendar pages) is gone too: the Inbox opens quietly. */
+async function withFeatures(start: ResolvedStart): Promise<ResolvedStart> {
+  if (start.kind !== 'last') return start
+  const feature = ROUTE_FEATURES[start.list.view]
+  if (!feature) return start
+  const { current, list } = await readWorkspaceState()
+  return featureOn(list.find((w) => w.id === current), feature) ? start : { kind: 'builtin', view: 'inbox', removed: false }
+}
+
+/**
+ * Remembers `route` for the Last used start view (start-view-last-used): only a list,
+ * and only while Last used is this device's start view, so nothing is written otherwise.
+ */
+export async function recordList(route: { view: string; id?: unknown }): Promise<void> {
+  if (listOf(route) && (await getStartView()) === 'last') await rememberList(route)
 }

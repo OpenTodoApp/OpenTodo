@@ -1,10 +1,10 @@
 // The Last used start view's memory (OpenSpec change start-view-last-used): which pages
-// count, the fallback when the list is gone, one list per workspace, never an op.
+// count, the fallback when the list is gone, one list checked against the workspace, never an op.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getMeta, useDatabase } from './db'
 import { applyOps, createProject, getDeviceId, resetDeviceId } from './ops'
 import { createLabel } from './labels'
-import { LAST_LIST_KEY, holdLastList, lastList, listOf, rememberList } from './lastList'
+import { LAST_LIST_KEY, lastList, listOf, rememberList } from './lastList'
 import { createView, resolveStartView, setStartView } from './views'
 import { switchTo } from './workspaces'
 import type { Workspace } from './types'
@@ -59,21 +59,6 @@ describe('the Last used start view', () => {
     expect(await resolveStartView()).toEqual({ kind: 'last', list: { view: 'project', id: pid } })
   })
 
-  it('holds the root shown at launch until the last list was read', async () => {
-    const pid = await createProject({ name: 'Groceries' })
-    await rememberList({ view: 'project', id: pid })
-    let release = () => {}
-    holdLastList(new Promise<void>((resolve) => { release = resolve }))
-    let done = false
-    const written = rememberList({ view: 'inbox' }).then(() => { done = true })
-    // Reads are not held: while the launch is open, the project is still the last list and nothing was written.
-    for (let i = 0; i < 5; i++) expect(await lastList()).toEqual({ view: 'project', id: pid })
-    expect(done).toBe(false)
-    release()
-    await written
-    expect(await lastList()).toEqual({ view: 'inbox' })
-  })
-
   it('opens the Inbox quietly with no list yet, and keeps the choice', async () => {
     await setStartView('last')
     expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: false })
@@ -117,33 +102,24 @@ describe('the Last used start view', () => {
     expect(await lastList()).toBeNull()
   })
 
-  it('keeps one last list per workspace', async () => {
+  it('keeps one list for the device, reopened only in the workspace it belongs to', async () => {
     await db.workspaces.bulkPut([ws('home', true), ws('work')])
     await setStartView('last')
-    const groceries = await createProject({ name: 'Groceries' })
-    await rememberList({ view: 'project', id: groceries })
     await switchTo('work')
-    expect(await lastList()).toBeNull()
     const sprint = await createProject({ name: 'Sprint' })
     await rememberList({ view: 'project', id: sprint })
     expect(await lastList()).toEqual({ view: 'project', id: sprint })
+    // Opened in Home (another device switched this one, or the user did): the Inbox, quietly.
     await switchTo('home')
-    expect(await lastList()).toEqual({ view: 'project', id: groceries })
-  })
-
-  it('files a list under its own workspace, and drops one that moved to another', async () => {
-    await db.workspaces.bulkPut([ws('home', true), ws('work')])
-    await setStartView('last')
-    await switchTo('work')
-    const sprint = await createProject({ name: 'Sprint' })
-    await switchTo('home')
-    // Opening another workspace's project switches the device after the page shows.
-    await rememberList({ view: 'project', id: sprint })
     expect(await lastList()).toBeNull()
     await switchTo('work')
     expect(await lastList()).toEqual({ view: 'project', id: sprint })
     // Moved to Home on another device: Work no longer reopens it.
     await remove('project', sprint, 'workspace_id', null)
     expect(await lastList()).toBeNull()
+    // A list that is not an entity reopens in any workspace.
+    await rememberList({ view: 'today' })
+    await switchTo('home')
+    expect(await lastList()).toEqual({ view: 'today' })
   })
 })
