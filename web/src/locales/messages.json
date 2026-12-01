@@ -1386,9 +1386,6 @@
   "Added by an AI assistant": [
     "web/src/lib/taskSource.ts"
   ],
-  "Added through the API": [
-    "web/src/lib/taskSource.ts"
-  ],
   "Added to Inbox": [
     "web/src/app/palette/addFromBar.ts"
   ],
@@ -1563,6 +1560,7 @@
     "web/src/app/filter/FilterBuilder.tsx"
   ],
   "All projects": [
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/WorkspaceActivity.tsx",

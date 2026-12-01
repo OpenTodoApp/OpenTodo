@@ -562,7 +562,7 @@ function SourceLine({ task }: { task: Task }) {
 
 const SOURCE_ICON: Record<SourceKind, IconName> = {
   email: 'mail', web: 'globe', issue: 'git-pull-request', import: 'download', calendar: 'calendar-sync',
-  assistant: 'sparkles', api: 'code', vault: 'file', app: 'plus',
+  assistant: 'sparkles', vault: 'file', app: 'plus',
 }
 
 /**
