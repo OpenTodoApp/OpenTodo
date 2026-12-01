@@ -39,7 +39,7 @@ func (st *runState) lang() string {
 func (st *runState) quickAddLine(line string, item map[string]any) {
 	prefs := st.prefs()
 	ws := int(st.w.weekStart)
-	ctx := quickadd.Context{Today: st.w.today, Now: time.UnixMilli(st.nowMs).In(time.FixedZone("", st.w.offset*60)).Format("15:04"),
+	ctx := quickadd.Context{Today: st.w.today, Now: time.UnixMilli(st.nowMs).In(time.FixedZone("", st.w.offset*60)).Format("15:04"), DayStart: ruleval.DayStartMinutes(st.w.dayStart),
 		Languages: []string{st.lang()}, WeekStart: &ws, Energy: st.env.Energy, DayParts: prefs.String("day_parts") == "on"}
 	for id, p := range st.projects {
 		ctx.Projects = append(ctx.Projects, quickadd.Project{ID: id, Name: p.String("name"), ParentID: p.String("parent_id"), Deleted: !opsync.IsNull(p["deleted_at"]),

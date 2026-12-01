@@ -9,8 +9,11 @@ import (
 
 // Context is the reference state of one parse (ParseContext in parse.ts).
 type Context struct {
-	Today         string    `json:"today"` // YYYY-MM-DD
-	Now           string    `json:"now"`   // HH:MM
+	Today string `json:"today"` // YYYY-MM-DD
+	Now   string `json:"now"`   // HH:MM
+	// DayStart is the day start in minutes after midnight (day-boundary): a Now
+	// before it is the calendar day after a logical Today.
+	DayStart      int       `json:"dayStart,omitempty"`
 	Languages     []string  `json:"languages"`
 	Projects      []Project `json:"projects"`
 	DayMonthOrder string    `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
@@ -415,8 +418,25 @@ func (p *parser) phrase(i int) int {
 	return i + 1
 }
 
+// today is the day a line without a date phrase counts from: tomorrow when its
+// time, with no start phrase, is already past on the logical today
+// (quick-add-past-time-tomorrow D1), else today. Exactly now is not past.
+func (p *parser) today() string {
+	if p.date.set || !p.timeV.set || p.timeV.date != "" || p.recStart != "" || p.ctx.Now == "" {
+		return p.ctx.Today
+	}
+	now := minutesOf(p.ctx.Now)
+	if now < p.ctx.DayStart {
+		now += 1440 // the calendar day after the logical today
+	}
+	if minutesOf(p.timeV.value) < now {
+		return addDays(p.ctx.Today, 1)
+	}
+	return p.ctx.Today
+}
+
 // due is the due date the line sets: its date, or the recurrence's first
-// date, the time's own date or today when only those were given.
+// date, the time's own date or today (see today) when only those were given.
 func (p *parser) due() *Due {
 	if !p.date.set && !p.timeV.set && !p.rec.set {
 		return nil
@@ -428,7 +448,7 @@ func (p *parser) due() *Due {
 			// The rule's first date on or after its start phrase, or today. A date
 			// phrase is the first occurrence even off the rule's weekday
 			// (quick-add-weekday-recurrence D2, D3).
-			from := p.ctx.Today
+			from := p.today()
 			if p.recStart != "" {
 				from = p.recStart
 			}
@@ -437,7 +457,7 @@ func (p *parser) due() *Due {
 		case p.timeV.date != "":
 			d = p.timeV.date
 		default:
-			d = p.ctx.Today
+			d = p.today()
 		}
 	}
 	due := &Due{Date: d}

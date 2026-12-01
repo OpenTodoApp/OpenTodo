@@ -1,0 +1,1 @@
+- **A time already past means tomorrow in quick add:** at 4:05 pm, `Get milk at 4pm` is due tomorrow at 4 pm, and the chip says so before you save. `today 4pm` stays today, `in 2 hours` is unchanged, `every day at 4pm` starts on its next occurrence still ahead, and your day start counts (#2266).
