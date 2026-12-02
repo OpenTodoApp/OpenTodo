@@ -7974,5 +7974,6 @@
   "The week before": "Die Woche davor",
   "Tracked time per label: {values}.": "Erfasste Zeit pro Label: {values}.",
   "{a} completed, {b} created": "{a} erledigt, {b} erstellt",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu."
 }

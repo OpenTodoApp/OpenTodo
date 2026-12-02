@@ -230,3 +230,31 @@ func TestNoteRoutesOnEncryptedAccount(t *testing.T) {
 		t.Fatalf("sealed to-task: %v", out)
 	}
 }
+
+// A replacement read from a projection the document is ahead of is refused
+// with 409 note_ahead (note-followups D2); an append still works.
+func TestNoteReplacementRefusedWhileTheDocumentIsAhead(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/notes", map[string]any{"title": "Long", "description": "short", "notes_doc": "ydoc:v1:AAAA"})
+	e.mustStatus(resp, 201, out)
+	id := out["id"].(string)
+	// The document travels without its projection (it did not fit the value cap).
+	resp, out = e.do("PATCH", "/api/v1/notes/"+id, map[string]any{"notes_doc": "ydoc:v1:BBBB"})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("GET", "/api/v1/notes/"+id, nil)
+	e.mustStatus(resp, 200, out)
+	version := out["body_version"].(string)
+	resp, out = e.do("PATCH", "/api/v1/notes/"+id, map[string]any{"description": "short, edited"}, "If-Match", `"`+version+`"`)
+	if resp.StatusCode != 409 || errCode(out) != "note_ahead" {
+		t.Fatalf("replacement: %d %v", resp.StatusCode, out)
+	}
+	resp, out = e.do("GET", "/api/v1/notes/"+id, nil)
+	e.mustStatus(resp, 200, out)
+	if out["description"] != "short" {
+		t.Fatalf("description written: %v", out)
+	}
+	resp, out = e.do("POST", "/api/v1/notes/"+id+"/append", map[string]any{"text": "more"})
+	if resp.StatusCode >= 300 {
+		t.Fatalf("append: %d %v", resp.StatusCode, out)
+	}
+}

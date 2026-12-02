@@ -7974,5 +7974,6 @@
   "The week before": "Tydzień wcześniej",
   "Tracked time per label: {values}.": "Zarejestrowany czas według etykiety: {values}.",
   "{a} completed, {b} created": "Ukończone: {a}, utworzone: {b}",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# ukończone po terminie} few {# ukończone po terminie} many {# ukończonych po terminie} other {# ukończonego po terminie}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# ukończone po terminie} few {# ukończone po terminie} many {# ukończonych po terminie} other {# ukończonego po terminie}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Ta notatka ma nowszy tekst niż ta kopia. Edytuj ją w aplikacji lub dopisz do niej."
 }

@@ -23,7 +23,51 @@ const (
 	// ReasonAppendTaken: a non-empty value for an append id that already has
 	// a value (an append is written once and never edited).
 	ReasonAppendTaken = "append_taken"
+	// ReasonNoteAhead: a plain-text replacement of a note whose document holds
+	// text its stored projection does not show (note-followups D2).
+	ReasonNoteAhead = "note_ahead"
 )
+
+// NoteAheadMessage explains ReasonNoteAhead to a REST or MCP writer.
+const NoteAheadMessage = "the note holds newer text than this read shows: edit it in the app, or add text with append"
+
+// noteAhead refuses a server-side replacement of a note's projection while the
+// stored document is newer than it (note-followups D2): a plain-text writer
+// reads the last projection the server accepted, so it has not seen the
+// document's newer text. A document and its projection written together share
+// one clock; the document is newer only when it travelled alone.
+func (b *applyBatch) noteAhead(op Op, scope string) (string, error) {
+	rows, err := b.tx.QueryContext(b.ctx, `SELECT field, ts, device, value != '""' FROM scope_fields
+		WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field IN ('description', 'notes_doc')`,
+		scope, op.Entity, op.EntityID)
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	var docTS, descTS int64
+	var docDev, descDev string
+	hasDoc := false
+	for rows.Next() {
+		var field, dev string
+		var ts int64
+		var set bool
+		if err := rows.Scan(&field, &ts, &dev, &set); err != nil {
+			return "", err
+		}
+		if field == "notes_doc" {
+			docTS, docDev, hasDoc = ts, dev, set
+		} else {
+			descTS, descDev = ts, dev
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	if hasDoc && Wins(docTS, docDev, descTS, descDev) {
+		return ReasonNoteAhead, nil
+	}
+	return "", nil
+}
 
 // checkAppend applies the receipt rules of one `appends.<id>` op the author
 // may write in scope: "" is always accepted (a device folded the text); a
