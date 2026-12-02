@@ -139,8 +139,8 @@ In `first` mode the primary destinations SHALL never exceed six and SHALL keep t
 ### Requirement: Page template
 Every view SHALL render a page header and, below it, its content, inside one inset content surface (precision-shell D1). There SHALL be two page heads:
 
-- A **day page** (Today and Upcoming) SHALL have a top row with the sidebar toggle on the left and the page's actions on the right, then the title at the display step with its lead line (the date and the day's totals) beside it at the prose step, in the muted tone, then an optional briefing at the prose step: one or two sentences about the day.
-- Every other page SHALL have a **compact header**, one 46 px row: the sidebar toggle, then the title at the header title step (a colour dot or icon, or a breadcrumb, before it), then the lead line (the page's meta: totals, members and role, a count, a read-only note) in the muted tone at the metadata size beside the title, then at most two visible actions, an overflow menu for the rest and the Help action at the right.
+- A **day page** (Today and Upcoming) SHALL have one row, the page row's height under the room above the header: the title at the display step with its lead line (the date and the day's totals) beside it at the prose step, in the muted tone, and the page's actions at the row's end; then an optional briefing at the prose step: one or two sentences about the day. A day page SHALL have no row above its title.
+- Every other page SHALL have a **compact header**, one 40 px row (the page row) under the room above the header: the title at the header title step (a colour dot or icon, or a breadcrumb, before it), then the lead line (the page's meta: totals, members and role, a count, a read-only note) in the muted tone at the metadata size beside the title, then at most two visible actions, an overflow menu for the rest and the Help action at the right.
 
 A second header row MAY hold the page's view tabs or filter chips on the left and its view tools (filter, display, panel) on the right. The header SHALL stay visible while the content scrolls. Content SHALL use the full width of the content surface, with the same side padding on every page, so every page's title and first row start at the same horizontal position; a settings or form page keeps its fields at 42 rem from that left edge. A board or a timeline scrolls sideways inside the surface rather than widening it, and switching a project between list, board and timeline SHALL not move its title or actions.
 
@@ -154,7 +154,7 @@ When the panel opens as a column, the content surface SHALL narrow by the panel'
 
 #### Scenario: A lead line under the title
 - **WHEN** Today is opened on a 1280 px screen with 5 h 15 m planned and 40 m tracked
-- **THEN** the top row holds the sidebar toggle and the page's actions, and "Today" is at the display step with "Wednesday 21 October · 5 h 15 m planned · 40 m tracked" beside it in the muted tone
+- **THEN** one row holds "Today" at the display step with "Wednesday 21 October · 5 h 15 m planned · 40 m tracked" beside it in the muted tone and the page's actions at its end, with no row above it
 
 #### Scenario: Centred on a wide screen
 - **WHEN** Today is open with the panel closed on a 2560 px screen with the sidebar at its default width
@@ -214,7 +214,7 @@ When the panel opens as a column, the content surface SHALL narrow by the panel'
 
 #### Scenario: Compact header on a tool page
 - **WHEN** a project, the Inbox or Settings is open on a 1440 px screen
-- **THEN** the header is one 46 px row: the sidebar toggle, the title at 14 px with its dot or icon, the lead line beside it, then the actions, the overflow menu and Help at the right
+- **THEN** the header is one 40 px row, 8 px below the content surface's top edge: the title at 14 px with its dot or icon, the lead line beside it, then the actions, the overflow menu and Help at the right
 
 ### Requirement: No desktop top bar
 From 768 px wide the shell SHALL have no bar above the content column; search SHALL be a button beside the app name in the sidebar, notifications, sync status and help SHALL live in the sidebar footer, and page actions in the page header. Below 768 px a bar SHALL show the menu button, the page title and up to two page actions, with the remaining actions in an overflow menu. On a day page (Today, Upcoming) the bar SHALL show no title and no dividing line, since the page shows its own head (see "Page template"). On a page that offers Back (the task page, a nested page) Back SHALL take the menu button's place.
@@ -377,7 +377,7 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
 
 ### Requirement: Resizable sidebar
-From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle in the page header (and, on the collapsed rail, an Expand control in its footer) and the shortcut `[`.
+From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
 
 #### Scenario: Collapse to icons
 - **WHEN** the user presses `[` outside a text field on a desktop
@@ -443,7 +443,7 @@ The browser tab title SHALL name the current page and the instance ("Today – O
 - **THEN** focus moves to the page heading
 
 ### Requirement: Compact sidebar on a desktop
-From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available, notifications and, while the sidebar is the collapsed rail, an Expand control (the page header's sidebar toggle collapses it). The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
+From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available and notifications; the sidebar toggle is on the sidebar's edge, not in the footer. The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
 
 #### Scenario: Short desktop window
 - **WHEN** a user with twelve projects opens the app in a 1280×600 window with a mouse
@@ -650,21 +650,6 @@ Below 768 px, the menu button at the start of the shell's bar SHALL open a drawe
 #### Scenario: Something isn't working from the drawer
 - **WHEN** the user taps the account row in the drawer's footer and chooses Something isn't working
 - **THEN** the feedback dialog opens and the drawer is closed
-
-### Requirement: Sidebar toggle in the header
-From 1024 px every page header SHALL begin with the sidebar toggle: an icon button that collapses the sidebar to its icon rail and expands it again, shows its state (pressed while the sidebar is expanded), names the action as its accessible name ("Hide sidebar" or "Show sidebar") and shows its shortcut `[` in its tooltip. The toggle SHALL be the same control on every page, so it stays in one place when the user moves between pages. Below 1024 px the header shows no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
-
-#### Scenario: Collapse from the header
-- **WHEN** the user clicks the sidebar toggle at the start of the Inbox's header on a 1440 px screen
-- **THEN** the sidebar becomes the icon rail, the toggle shows itself not pressed with the name "Show sidebar", and the content surface widens
-
-#### Scenario: Same place on every page
-- **WHEN** the user moves from Today to a project and to Settings → General
-- **THEN** each page header starts with the sidebar toggle, and on Today and the project it is at the same position
-
-#### Scenario: No toggle on a tablet
-- **WHEN** the window is 900 px wide
-- **THEN** no page header shows the sidebar toggle
 
 ### Requirement: Schedule in the sidebar
 The sidebar SHALL offer a Schedule section between its scroller and its footer, folding like a sidebar group, closed until the user opens it and remembered on the device. Open, it SHALL show the current time and today's timed tasks and timed calendar events that have not ended, in start order, marking the one in progress, at most five, with a link to the Day calendar that counts the rest. A task SHALL open in the side panel where the page has one, an event SHALL open its details. The section SHALL not scroll on its own and SHALL not show in the icon rail or the phone drawer.
@@ -1197,3 +1182,64 @@ From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under
 #### Scenario: Phone
 - **WHEN** the screen is narrower than 768 px and the user opens the menu
 - **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add
+
+### Requirement: One page rhythm
+Every page SHALL follow one rhythm, defined once as spacing tokens and applied by the page template, so no view sets its own page padding: the side gutter (16 px below 768 px, 24 px from 768 px), the room above the header (8 px), the compact header row (40 px), and the room between the header and the content (12 px; a day page's head ends 16 px above the content, since it has no hairline). The room above the header SHALL belong to the sticky header, so a page that scrolls under it shows no content above it. A page with a navigation pane (Settings from 1024 px) SHALL start its pane's controls and its page column at the same gutter. The safe areas stay with the shell: the content surface keeps its distance from the window and the notch, and the gutter is measured inside it. This is presentation only: it reads nothing from the server and behaves the same offline.
+
+#### Scenario: The same place on every page
+- **WHEN** the user moves between the Inbox, Today, Upcoming, Calendar, Plan, Loop, Next, Statistics, Locations, Notes and Settings on a 1280 px screen
+- **THEN** every header row starts 8 px below the content surface's top edge, every title and first row start at the surface's left edge plus 24 px, and a title led by a back button, icon or breadcrumb starts right after it
+
+#### Scenario: A list is not lower than other pages
+- **WHEN** the Inbox and Labels are open on a 1280 px screen
+- **THEN** both headers start at the top of the content surface, with the same 8 px above their 40 px row, and the quick add or first row starts 12 px under the header's hairline
+
+#### Scenario: Scrolling under the header
+- **WHEN** a long Inbox is scrolled on a 1280 px screen
+- **THEN** the header stays at the top of the content surface with its 8 px above the row, and no row shows above it
+
+#### Scenario: A phone keeps its gutter
+- **WHEN** any page is open on a 390 px screen
+- **THEN** its content starts 16 px from the screen's edge inside the safe area, as before
+
+### Requirement: Sidebar toggle on the sidebar's edge
+From 1024 px the sidebar SHALL have one toggle on the boundary between the sidebar and the page, level with the sidebar's header row (centred on the boundary beside the expanded sidebar; beside the icon rail further toward the page, at least 8 px from the workspace picture): a round icon button of 24 px that collapses the sidebar to its icon rail and expands it again, names the action as its accessible name ("Hide sidebar" or "Show sidebar"), exposes the sidebar's state as expanded or collapsed, shows its shortcut `[` in its tooltip, points the way the sidebar goes and mirrors right to left. With a fine pointer it SHALL show while the pointer is over the sidebar, while it or the sidebar's drag edge has keyboard focus, and always while the sidebar is the icon rail; it SHALL stay in the Tab order and the accessibility tree while hidden. On a touch screen it SHALL always show, its circle SHALL stay 24 px, and its target SHALL be 44 px tall and at least 24 px wide, covering neither Search, the workspace picture nor the page header's first control. While the sidebar is folded to its rail for a docked panel, the toggle SHALL open it as `[` does. No page header SHALL show a sidebar toggle, and the rail's footer SHALL have no Expand control. Below 1024 px there is no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
+
+#### Scenario: Collapse from the edge
+- **WHEN** the user on a 1440 px screen with a mouse points at the sidebar and clicks the round button on its edge
+- **THEN** the sidebar becomes the icon rail, the content surface widens, and the button stays on the rail's edge, named "Show sidebar" and shown as collapsed
+
+#### Scenario: Out of the way at rest
+- **WHEN** the pointer is over the page and the sidebar is expanded
+- **THEN** the toggle is not shown, and pointing at the sidebar shows it without moving anything
+
+#### Scenario: Keyboard
+- **WHEN** a keyboard user tabs past the sidebar's drag edge
+- **THEN** focus reaches the toggle, which shows with its focus ring and its tooltip "Hide sidebar · [", and Enter collapses the sidebar
+
+#### Scenario: Same place on every page
+- **WHEN** the user moves from Today to a project and to Settings → General
+- **THEN** the toggle stays at the same place on the sidebar's edge, and each page header starts with its own title or path
+
+#### Scenario: Touch
+- **WHEN** the sidebar is shown on a 1180×820 touch screen, expanded and then as the rail
+- **THEN** the toggle is shown without hovering as a 24 px circle, its target is 44 px tall and at least 24 px wide, and a tap on Search, on the rail's workspace picture or on the page header's first control reaches that control, not the toggle
+
+#### Scenario: Right to left
+- **WHEN** the interface is in Arabic and the sidebar is expanded
+- **THEN** the toggle is on the sidebar's left edge and its chevron points right, toward the sidebar's edge
+
+#### Scenario: No toggle on a tablet
+- **WHEN** the window is 900 px wide
+- **THEN** neither the sidebar's edge nor any page header shows a sidebar toggle
+
+### Requirement: The sidebar keeps its width between spaces
+The sidebar's rows and the space switch SHALL keep their size and place when the user switches between the Tasks and Notes spaces, whether or not one space's content needs a scrollbar: where scrollbars take room, the expanded sidebar SHALL keep that room in both spaces, and the icon rail SHALL draw no scrollbar and keep scrolling. The switch's two options SHALL be equal halves of the row in every language; a label longer than its half SHALL be cut in its half with its full name still announced, never widening its half.
+
+#### Scenario: Switch spaces with scrollbars shown
+- **WHEN** a user on Windows with twenty projects switches from Tasks to Notes and back on a 1280 px screen
+- **THEN** the switch's two halves keep the same width and position, and the rows above the groups do not move
+
+#### Scenario: A long translation
+- **WHEN** the interface is in German ("Aufgaben" and "Notizen")
+- **THEN** the switch's two halves are equally wide in both spaces

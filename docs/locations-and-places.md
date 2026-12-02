@@ -1,6 +1,6 @@
 ---
 title: Locations
-summary: Give a task a location by address, coordinates, a point on the map or your current position, keep the locations you use often, and see them on OpenStreetMap maps you can turn off.
+summary: Give a task a location by address, coordinates, a point on the map or your current position, keep the locations you use often on a map of their own, and turn the OpenStreetMap maps off if you like.
 audience: user
 section: Guides
 specs: [task-management, task-locations]
@@ -32,7 +32,16 @@ A task with a point on the map can also remind you when you arrive there or leav
 
 **Save for reuse** keeps a task's location under a name such as *Office*. A task linked to a saved location follows it: rename the location or move its pin, and every linked task shows the change. Delete it, and the tasks keep the address they had.
 
-**Locations**, in the sidebar's **More** group, lists your saved locations with their open tasks and a map of all of them. Open one to see its tasks as a list; a task you add there gets that location. Rename, reorder or delete a location from its menu. Saved locations are yours alone; they are never shared.
+**Locations**, in the sidebar's **More** group, lists your saved locations. A location's menu edits its name, address and coordinates, reorders or deletes it. Saved locations are yours alone; they are never shared.
+
+On a computer with maps on, a map sits beside the list:
+
+- **Select** a location to see it on the map, or click a pin to find it in the list.
+- **Click the map**, with nothing selected, to add a location there with its nearest address.
+- **Drag** the selected pin to move it; linked tasks and their reminders follow.
+- A **circle** is the radius of a [location reminder](location-reminders.md) on an open task.
+
+The open-task count opens the location's tasks; a task added there gets that location. On a phone, in a narrow window or offline, the page is the list, and a location opens its tasks.
 
 ## Maps and privacy
 

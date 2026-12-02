@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
-import { RELOAD, restyle, storyPath, visualStoryIds, waitForStory, watchStory } from './serve.mjs'
+import { RELOAD, restyle, storyPath, visualStoryIds, visualWidths, waitForStory, watchStory } from './serve.mjs'
 
 const root = process.env.STORYBOOK_DIR ?? join(__dirname, '../../web/storybook-static')
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8')) as { entries: Record<string, { id: string; type: string; tags?: string[] }> }
@@ -51,7 +51,7 @@ for (const id of ids) {
   // The four captures of a story run in order in one worker, so they share its page.
   test.describe(id, () => {
     test.describe.configure({ mode: 'default' })
-    for (const width of [375, 1280]) {
+    for (const width of visualWidths(index.entries[id])) {
       for (const theme of ['light', 'dark']) {
         test(`${id} ${theme} ${width}`, async ({ shared }) => {
           const restyled = shared.story === `${id} ${width}` && !RELOAD.has(id)

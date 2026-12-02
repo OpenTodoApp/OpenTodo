@@ -1,5 +1,5 @@
 // A tool page's header is one row at desktop widths (app-shell "compact header"; GitHub issue
-// 2134): a subtask with a 250-character title keeps the sidebar toggle, the path and Close,
+// 2134): a subtask with a 250-character title keeps the path and Close,
 // Task actions and Help on the line its short sibling uses, the title is cut inside the path,
 // and the steps up (the project, the parent) keep their whole names.
 import { expect, test, type Page } from '@playwright/test'
@@ -19,7 +19,7 @@ async function header(page: Page, id: string, width: number) {
     const crumbs = [...head.querySelectorAll<HTMLElement>('[data-crumb]:not([data-crumb="task"])')]
     return {
       height: head.offsetHeight,
-      middles: ['[data-sidebar-toggle]', '[data-breadcrumb]', '[data-task-close]', '[data-help-screen]'].map((s) => mid(box(s))),
+      middles: ['[data-breadcrumb]', '[data-task-close]', '[data-help-screen]'].map((s) => mid(box(s))),
       // The text's own width against its box: an ellipsis can take a fraction of a pixel that scrollWidth rounds away.
       stepsCut: crumbs.some((c) => [...c.querySelectorAll('*'), c].some((el) => {
         const text = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())

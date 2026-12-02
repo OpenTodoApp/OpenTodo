@@ -50,7 +50,7 @@ Switching views keeps the date you're looking at. On a phone, each day shows how
 
 <picture><source srcset="images/plan-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/plan-light.webp" alt="The Plan: fourteen days as two rows of seven columns, each with a capacity bar and its tasks, and dimmed projected occurrences of repeating tasks."></picture>
 
-**Plan** shows the next days as columns, seven to a row, each with its tasks under a bar of planned time against your day length. The bar counts estimates, busy [meetings](other-calendars.md) and the coming occurrences of [repeating tasks](recurrence.md).
+**Plan** shows the next days as columns, seven to a row, each with its tasks under a bar of planned time against your day length. The bar counts estimates, busy [meetings](other-calendars.md) and the coming occurrences of [repeating tasks](recurrence.md); [read the bar](quarter-calendar.md#read-the-plans-bar).
 
 [Objectives](objectives.md), when on, sit in a strip above the columns.
 

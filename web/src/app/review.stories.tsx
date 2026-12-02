@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DashboardPeriod } from '../lib/stats'
 import { createProject, createTask, mutate, REVIEW_DEFAULTS, setTaskCompleted, updateProject } from '../lib/ops'
 import { db } from '../lib/db'
 import { addDaysISO } from '../lib/dates'
-import type { EmailDigest, Task, TimeEntry } from '../lib/types'
+import type { EmailDigest, Label, Task, TimeEntry } from '../lib/types'
 import { DigestView, type DigestState } from './DigestCard'
 import { CloseDay } from './review/CloseDay'
 import { DailyCheck } from './review/DailyCheck'
@@ -54,7 +54,8 @@ function year(): { tasks: Task[]; entries: TimeEntry[] } {
       const est = rand() < 0.5 ? 30 + 30 * Math.floor(rand() * 3) : null
       const completed = base - back * 86_400_000 + (hour - 9) * 3_600_000
       const due = rand() < 0.6 ? new Date(completed + (rand() < 0.8 ? 0 : -2) * 86_400_000).toISOString().slice(0, 10) : null
-      tasks.push(task({ id, title: `Task ${id}`, project_id: p, completed_at: completed, created_at: completed - 3 * 86_400_000, estimate_minutes: est, due: due ? { date: due } : null }))
+      const label = rand() < 0.5 ? ['deep'] : rand() < 0.5 ? ['admin'] : []
+      tasks.push(task({ id, title: `Task ${id}`, project_id: p, completed_at: completed, created_at: completed - 3 * 86_400_000, estimate_minutes: est, due: due ? { date: due } : null, labels: label }))
       if (est && back < 60) entries.push({ id: `e${id}`, task_id: id, user_id: 'u-ada', started_at: completed - 2 * 3_600_000, ended_at: completed - 2 * 3_600_000 + est * (0.8 + rand()) * 60_000, device_id: 'd', note: '', created_at: completed, deleted_at: null } as TimeEntry)
     }
   }
@@ -72,11 +73,31 @@ export const StatisticsThisWeek: StoryObj = {
   render: () => <StatsContent tasks={rows} projects={projects} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="this-week" />,
 }
 
-/** This year on a busy account: monthly keeping up, tracked time, estimates and the slipping list. */
+const labels = [{ id: 'deep', name: 'deep', color: HEX.blue }, { id: 'admin', name: 'admin', color: HEX.orange }] as Label[]
+
+/** This year on a busy account: monthly keeping up, tracked time with last year's ticks, estimates and the slipping list. */
 export const StatisticsThisYear: StoryObj = {
   decorators: [withClock],
-  render: () => <StatsContent tasks={[...dense.tasks, ...rows]} entries={dense.entries} projects={projects} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="this-year" slipping={slipping} />,
+  render: () => <StatsContent tasks={[...dense.tasks, ...rows]} entries={dense.entries} projects={projects} labels={labels} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="this-year" slipping={slipping} />,
 }
+
+/** Opens the Done tile's details and the first bar's, as a click would (statistics-inspect D4). */
+function Inspecting() {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    box.current?.querySelector<HTMLElement>('[data-tile-toggle="on-time"]')?.click()
+    box.current?.querySelector<HTMLElement>('[data-panel="time"] [data-bar]')?.click()
+    box.current?.querySelector<HTMLElement>('[data-panel="keeping-up"] [data-point="12"]')?.click()
+  }, [])
+  return (
+    <div ref={box}>
+      <StatsContent tasks={[...dense.tasks, ...rows]} entries={dense.entries} projects={projects} labels={labels} memberships={[]} me="u-ada" today={TODAY} weekStart={1} period="this-month" slipping={slipping} />
+    </div>
+  )
+}
+
+/** Looking behind a number: the late completions under the tiles, a project's tasks and a day's tasks under their charts. */
+export const StatisticsDetails: StoryObj = { decorators: [withClock], render: () => <Inspecting /> }
 
 // Today's own entries (statistics-time-entries): one running since 11:20, two closed, one with a note.
 const todayTasks: Task[] = [
@@ -242,14 +263,14 @@ async function seedCloseDay() {
   await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', focus_date: TODAY, focus: done.slice(0, 2).join(','), _clock: {} })
 }
 
-/** Close the day's first step (close-the-day-redesign D2): what got done as a quiet list, the figures in the lead. */
+/** Close the day's first step (close-the-day-wizard D2, D4): the weekly review's stepper and card; what got done with ticks that reopen, the figures in the lead. */
 export const CloseTheDaySummary: StoryObj = {
   name: 'Close the day · how it went',
   ...withSeed(seedCloseDay),
   render: () => <CloseDay />,
 }
 
-/** Close the day on What moves (close-the-day-redesign D3): one list, Tomorrow / Later / Someday per row, All to tomorrow. */
+/** Close the day on What moves (close-the-day-redesign D3, wizard D2): one list in the step card, Tomorrow / Later / Someday per row, All to tomorrow. */
 export const CloseTheDay: StoryObj = {
   name: 'Close the day',
   ...withSeed(seedCloseDay),
@@ -263,14 +284,14 @@ export const CloseTheDayNote: StoryObj = {
   render: () => <CloseDay initialStep="first" />,
 }
 
-/** Done for today (moments-and-onboarding D6): the calm final state after the close. */
+/** Done for today (moments-and-onboarding D6, close-the-day-wizard D6): the calm final state after the close, with Undo for it. */
 export const CloseTheDayDone: StoryObj = {
   name: 'Close the day · done for today',
   render: () => (
     <PageBody width="list">
       <PageHeader title="Close the day" icon="moon" meta="Day closed, 18:42" />
       <DoneForToday figures={{ time: '18:42', planned: 9, done: 5, carried: { tomorrow: 3, day: 0, someday: 0, keep: 0, done: 0 }, kept: 1, note: 'Start with the invoice', first: 'Send the invoice to Northwind' }}
-        onBack={() => {}} onReopen={() => {}} />
+        onBack={() => {}} onUndo={() => {}} />
     </PageBody>
   ),
 }

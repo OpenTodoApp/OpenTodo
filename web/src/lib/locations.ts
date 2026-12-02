@@ -13,7 +13,7 @@ import { uuid } from './ids'
 import { mutate, mutateMany } from './ops'
 import { locationUndoable } from './undoActions'
 import { USER_PREFS_ID } from './userPrefs'
-import type { Geo, Place, Task, TaskLocation, UserPrefs } from './types'
+import type { Geo, Place, Reminder, Task, TaskLocation, UserPrefs } from './types'
 
 /** Longest name and address the server accepts ("Location validation"). */
 export const MAX_NAME = 200
@@ -224,6 +224,13 @@ export function usePlace(id: string | null): Place | null | undefined {
 /** One place, read once (quick add in a location's list). */
 export function getPlace(id: string): Promise<Place | undefined> {
   return db.places.get(id)
+}
+
+const NO_REMINDERS: Reminder[] = []
+
+/** The armed location reminders (arrive or leave, not deleted, not dismissed), live (locations-map D5). */
+export function useLocationReminders(): Reminder[] {
+  return useLiveQuery(() => db.reminders.filter((r) => (r.kind === 'arrive' || r.kind === 'leave') && !r.deleted_at && !r.dismissed_at).toArray(), [], NO_REMINDERS) ?? NO_REMINDERS
 }
 
 /** The user's own maps switch, live. */

@@ -93,7 +93,7 @@ export function EventChip({ ev, sub, zone }: { ev: CalendarEvent; sub?: Calendar
 export type EventRowVariant = 'plan' | 'agenda' | 'cell'
 
 const ROW_CLASS: Record<EventRowVariant, string> = {
-  plan: 'gap-1 px-1 py-0.5 text-meta',
+  plan: 'min-h-6 gap-1 px-1 py-0.5 text-meta',
   agenda: 'min-h-11 gap-2 px-2 py-1 text-body',
   cell: 'min-h-6 gap-1 px-1 py-0.5 text-meta',
 }

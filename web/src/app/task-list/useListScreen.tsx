@@ -6,7 +6,7 @@
 // so neither holds list logic of its own.
 import { useFeature } from '../../lib/features'
 import { useWithMethod } from '../help/MethodLink'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useListExtras } from './listExtras'
 import { t } from '../../lib/i18n'
@@ -352,7 +352,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Vim's `o` inserts by project position: only where positions are the order (manual: projectManual).
   const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, projectReadOnly: m.projectReadOnly, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
 
-  const { edgeOf, boardGroups, queryControl: queryFilter, queryHost, cardNotes } = useListExtras(board, m.queryFilter, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId, m.currentProject?.name) // Colour by on boards, Upcoming's and each project's query filter (calendar-clarity, project-query-filter)
+  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId) // Colour by on boards (calendar-clarity)
+  const queryFilter = m.queryFilter // the Filter menu's Custom… (quick-filters D4)
 
   // The list's own rows: Today's Done today group is not part of them (today-closed-list D6).
   const own = m.ownRows
@@ -387,7 +388,9 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
     upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, editTitle, menuItems, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
     quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddMany,
-    toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, queryHost, cardNotes, own, hiddenDone, showCompleted,
+    toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, cardNotes,
+    // The query filter is the Filter menu's Custom… step now (quick-filters D1); kept for the phone screen, which still renders it.
+    queryHost: null as ReactNode, own, hiddenDone, showCompleted,
     displayControl, completedNarrowed, currentProject, currentLabel, currentPlace, phone, room, phoneActions, meta, methodSubtitle, title, agenda, ready, briefing,
   }
 }

@@ -3,7 +3,7 @@ import css from '../../index.css?raw'
 import { parseRgba, resolveToken, toHex, tokenContrast } from './resolve'
 import { ACCENT_TOKENS } from './accents'
 import { parseAccents, parseContrastOverride, parseThemes } from './css'
-import { DERIVED_TOKENS, GLYPH_PAIRS, OVERRIDE_PAIRS, PAIRS, type Pair } from './pairs'
+import { DERIVED_TOKENS, GLYPH_PAIRS, OVERRIDE_PAIRS, PAIRS, pairsFor, type Pair } from './pairs'
 import { deriveAccent, RED_GUARD, redDistance, type DerivedAccent } from '../../lib/accentDerive'
 import { deriveTheme, type ResolvedTheme } from '../../lib/theme/derive'
 import { checkTheme, describeFailure } from '../../lib/theme/check'
@@ -18,7 +18,7 @@ const darkAttr = { ...themes.darkTokens, ...DERIVED_TOKENS }
 describe('token contrast', () => {
   for (const [theme, tokens] of [['light', light], ['dark', darkAttr]] as const) {
     it(`every pair meets its minimum in ${theme}`, () => {
-      const failures = [...PAIRS, ...GLYPH_PAIRS].flatMap(({ fg, bg, min, kind }) => {
+      const failures = pairsFor([...PAIRS, ...GLYPH_PAIRS], theme).flatMap(({ fg, bg, min, kind }) => {
         if (!(fg in tokens) || !(bg in tokens)) return [`${fg} on ${bg}: token missing in ${theme}`]
         const ratio = tokenContrast(tokens, fg, bg)
         return ratio + 1e-9 >= min ? [] : [`${fg} on ${bg} (${kind}) in ${theme}: ${ratio.toFixed(2)}:1, needs ${min}:1`]
@@ -129,7 +129,7 @@ describe('high-contrast override', () => {
 
   for (const [mode, tokens] of [['light', hc.light], ['dark', hc.dark]] as const) {
     it(`every pair meets the raised minimum in ${mode}`, () => {
-      expect(failures('contrast-high', mode, { ...tokens, ...DERIVED_TOKENS }, OVERRIDE_PAIRS['contrast-high'])).toEqual([])
+      expect(failures('contrast-high', mode, { ...tokens, ...DERIVED_TOKENS }, pairsFor(OVERRIDE_PAIRS['contrast-high'], mode))).toEqual([])
     })
   }
 
@@ -186,7 +186,7 @@ describe('theme documents', () => {
   /** Every failing pair of a resolved theme, naming the theme, the pair and both ratios. */
   function themeFailures(name: string, t: ResolvedTheme): string[] {
     const tokens = { ...t.tokens, ...DERIVED_TOKENS }
-    return [...PAIRS, ...GLYPH_PAIRS].flatMap(({ fg, bg, min, kind }) => {
+    return pairsFor([...PAIRS, ...GLYPH_PAIRS], t.kind).flatMap(({ fg, bg, min, kind }) => {
       const ratio = tokenContrast(tokens, fg, bg)
       return ratio + 1e-9 >= min ? [] : [`${name}: ${fg} on ${bg} (${kind}) ${ratio.toFixed(2)}:1, needs ${min}:1`]
     })

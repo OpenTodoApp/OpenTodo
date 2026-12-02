@@ -26,14 +26,14 @@ export function useRangeEvents(from: string, to: string) {
   return { feeds, counts }
 }
 
-/** The density counts of [from, to]: the calendar's selection, the scope and filter, and the projections while shown. */
-export function useRangeCounts(from: string, to: string, today: string) {
+/** The density counts of [from, to]: the calendar's selection, the scope and filter, and the projections while shown. `colorBy`: the Quarter's marks take the Colour by hue (calendar-quarter-and-plan-polish D2). */
+export function useRangeCounts(from: string, to: string, today: string, { colorBy = false }: { colorBy?: boolean } = {}) {
   const zone = useViewerZone()
   const projects = useProjects()
   const rawTasks = useLiveTasks() ?? NO_TASKS
   const viewed = useMemo(() => rawTasks.map((task) => viewedTask(task, zone)), [rawTasks, zone])
   const viewedMap = useMemo(() => new Map(viewed.map((task) => [task.id, task])), [viewed])
-  const chrome = useCalendarChrome(viewed, projects, { projections: true, colorBy: false })
+  const chrome = useCalendarChrome(viewed, projects, { projections: true, colorBy })
   const projectionsOn = useCalendarProjectionsOn()
   const keeps = chrome.keeps
   const shown = useMemo(() => calendarTasks(viewed, projects, from, to), [viewed, projects, from, to])

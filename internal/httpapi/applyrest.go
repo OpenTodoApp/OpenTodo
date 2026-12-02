@@ -67,6 +67,9 @@ func (s *Server) applyREST(w http.ResponseWriter, ctx context.Context, uid strin
 	case isRej && rej.Reason == opsync.ReasonStaleCiphertext:
 		cur, _ := strconv.ParseInt(rej.Detail, 10, 64)
 		writeErrorWith(w, http.StatusConflict, "stale_ciphertext", "the encrypted value is stamped before the field's current value; seal it again with a later stamp", map[string]any{"currentTs": cur})
+	// A replacement of a note whose document is ahead of its text (note-followups D2).
+	case isRej && rej.Reason == opsync.ReasonNoteAhead:
+		writeError(w, http.StatusConflict, "note_ahead", opsync.NoteAheadMessage)
 	case isRej && rej.Reason == opsync.ReasonClockSkew:
 		writeErrorWith(w, http.StatusBadRequest, "clock_skew", "the encrypted value is stamped too far ahead of the server's clock", map[string]any{"serverTime": s.now().UnixMilli()})
 	case isRej && reasons[rej.Reason] != nil:

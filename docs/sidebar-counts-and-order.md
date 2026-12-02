@@ -41,3 +41,7 @@ On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with 
 ## Open the sidebar on Android
 
 Once scrolling stops and the bottom bar is full, swipe inward from the small mark on the first tab. A tap still opens that tab. The menu at the top also opens the sidebar.
+
+## Fold the sidebar to icons
+
+From 1024 px, a small round button on the sidebar's edge, by the workspace name, folds it to a column of icons and back; press <kbd>[</kbd> for the same. With a mouse it shows while you point at the sidebar; on a touch screen and while folded it is always there. The width you dragged the edge to comes back when it opens.

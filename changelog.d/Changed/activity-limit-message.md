@@ -1,1 +1,0 @@
-- **The activity routes word a bad `limit` like the other list routes:** `limit: must be an integer from 1 to 200`.

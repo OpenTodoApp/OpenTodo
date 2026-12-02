@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fixture from '../../../../internal/digest/testdata/next_action_fixture.json'
 import type { Label, Membership, Project, Section, Task } from '../types'
-import { MethodRules, contextsOf, nextActions, oldSomeday, waitingTasks, withoutNextAction, type MethodInput } from './rules'
+import { MethodRules, contextsOf, nextActions, oldSomeday, placeFacts, waitingTasks, withoutNextAction, type MethodInput } from './rules'
 
 const DAY = 86_400_000
 
@@ -27,7 +27,7 @@ describe('shared vectors (internal/digest/testdata/next_action_fixture.json)', (
     for (const [projectId, want] of Object.entries(fixture.expected.nextAction)) {
       expect(rules.nextActionOf(projectId)?.id ?? null, projectId).toBe(want)
     }
-    expect(nextActions(input).map((n) => n.task.id)).toEqual(['g2', 't1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1'])
+    expect(nextActions(input).map((n) => n.task.id)).toEqual(['g2', 't1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1', 'ca1'])
   })
 
   it('marks stalled projects', () => {
@@ -137,6 +137,25 @@ describe('method-views scenarios', () => {
     expect(contextsOf({ labels: ['a', 'b', 'c'] }, labels).map((l) => l.name)).toEqual(['@calls', '@errands'])
   })
 
+  it('Place facts (loop-next-structure D5): Someday, waiting, open, from earlier and the last completion', () => {
+    const rules = new MethodRules(base([
+      { id: 'idea', start: 'someday' }, { id: 'ana', assignee_id: 'ana' }, { id: 'late', due: { date: '2026-10-12' } as Task['due'] },
+      { id: 'sub', parent_id: 'late', due: { date: '2026-10-01' } as Task['due'] }, { id: 'done', completed_at: 5 }, { id: 'done2', completed_at: 9 }, { id: 'gone', deleted_at: 1, completed_at: 20 },
+    ]))
+    expect(placeFacts(rules, 'p')).toEqual({ someday: 1, waiting: 1, open: 3, earlier: 2, lastDone: 9, oldestOpen: 0 })
+    expect(placeFacts(new MethodRules(base([{ id: 'a', start: 'someday' }])), 'p').lastDone).toBeNull()
+  })
+
+  it('a project that needs no next action is never without one nor stalled (loop-next-structure D2)', () => {
+    const input = base([{ id: 'idea', start: 'someday', created_at: 0 }])
+    expect(new MethodRules(input).needsNextAction('p')).toBe(true)
+    expect(new MethodRules(input).stalled('p', 100 * DAY)).toBe(true)
+    ;(input.projects[0] as Project).no_next_action = true
+    const rules = new MethodRules(input)
+    expect(rules.needsNextAction('p')).toBe(false)
+    expect(rules.stalled('p', 100 * DAY)).toBe(false)
+  })
+
   it('old someday items are those older than 90 days, oldest first', () => {
     const now = Date.UTC(2026, 9, 18)
     const tasks = base([{ id: 'new', start: 'someday', created_at: now - 10 * DAY }, { id: 'old', start: 'someday', created_at: now - 200 * DAY }, { id: 'older', start: 'someday', created_at: now - 300 * DAY }]).tasks
@@ -154,7 +173,7 @@ describe('Next and Waiting groups', () => {
     const groups = nextGroups(input, labels)
     expect(groups.map((g) => g.heading)).toEqual(['@calls', '@errands', 'Anywhere'])
     expect(groups[0].tasks.map((x) => x.id)).toEqual(['g2'])
-    expect(groups[2].tasks.map((x) => x.id)).toEqual(['t1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1'])
+    expect(groups[2].tasks.map((x) => x.id)).toEqual(['t1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1', 'ca1'])
   })
 
   it('Waiting groups by person, then blocked tasks with their first open blocker', async () => {

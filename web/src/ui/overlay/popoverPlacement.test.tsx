@@ -132,6 +132,30 @@ describe('an anchored popover', () => {
     await tall.r.unmount()
   })
 
+  it('places itself again in the next frame after a size change, not inside the ResizeObserver callback', async () => {
+    // Placing drops and sets the panel's caps: done inside the callback, it resizes what the
+    // observer watches in the same frame, a ResizeObserver loop (WebKit at 768 px, 1.13.0).
+    const resized: ResizeObserverCallback[] = []
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: ResizeObserverCallback) { resized.push(cb) } observe() {} unobserve() {} disconnect() {} })
+    natural = { width: 224, height: 900 }
+    const at = { top: 100, bottom: 130, left: 300, right: 340 }
+    const p = await placed(at)
+    expect(p.el.style.maxHeight).toBe(`${viewport.height - 134 - MARGIN}px`)
+    // The trigger's box changes (it is now lower, so the room below it shrinks) and the
+    // observer fires: nothing is placed inside the callback, only in the next frame.
+    Object.assign(at, { top: 400, bottom: 430 })
+    const caps: string[] = []
+    const watch = new MutationObserver(() => caps.push(p.el.style.maxHeight))
+    watch.observe(p.el, { attributes: true, attributeFilter: ['style'] })
+    for (const cb of resized) cb([], {} as ResizeObserver)
+    // The callback and the microtasks after it, which a browser runs before it looks for resizes again.
+    for (let i = 0; i < 20; i++) await Promise.resolve()
+    expect(caps).toEqual([])
+    await waitFor(() => p.el.style.maxHeight === `${viewport.height - 434 - MARGIN}px`, 'placed again in the next frame')
+    watch.disconnect()
+    await p.r.unmount()
+  })
+
   it('is placed in the layout viewport: pinch zoom does not move it', async () => {
     // Next to the left edge: kept 8 px from the layout viewport's edge, not the zoomed-in area's.
     const at = { top: 900, bottom: 930, left: 20, right: 50 }

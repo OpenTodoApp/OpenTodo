@@ -1,13 +1,14 @@
 // The Do move in place (loop-guided-dashboard D4): today's focus from the Daily check
 // with how many of the chosen tasks are done (or the offer to pick them), then the
-// next actions by context, up to five each, and Next.
+// next actions by context, up to five each, and Next as the card's footer row
+// (loop-next-structure D4).
 import { t } from '../../../lib/i18n'
 import type { Task } from '../../../lib/types'
 import { Button } from '../../../ui'
 import { requestFocusPick } from '../../focus/focusRequest'
 import { navigate } from '../../router'
 import type { MoveProps } from '../LoopHome'
-import { GroupHeading, Rows } from './rows'
+import { GroupHeading, MoveFooter, MoveGroup, Rows } from './rows'
 
 const PER_CONTEXT = 5
 
@@ -18,7 +19,7 @@ function Focus({ tasks, room }: { tasks: Task[]; room: boolean }) {
   const c = 2 * Math.PI * r
   const add = room && <Button size="sm" variant="ghost" icon="plus" className="mt-1 ms-1" data-focus-add onClick={() => requestFocusPick({ mode: 'task', slot: null })}>{t('Add to focus')}</Button>
   return (
-    <section aria-labelledby="loop-focus" data-loop-focus>
+    <section aria-labelledby="loop-focus" className="px-2 py-3 sm:px-3" data-loop-focus>
       <GroupHeading id="loop-focus" end={tasks.length > 0 && (
         <span className="flex items-center gap-1.5 text-meta tabular-nums text-muted" data-loop-focus-progress>
           <svg aria-hidden="true" viewBox="0 0 18 18" className="h-4 w-4 -rotate-90">
@@ -48,14 +49,15 @@ function Focus({ tasks, room }: { tasks: Task[]; room: boolean }) {
 export default function DoMove({ data }: MoveProps) {
   return (
     <div data-loop-part="do">
-      <Focus tasks={data.focus} room={data.room} />
-      {data.contexts.map((g) => (
-        <section key={g.key} className="mt-6" aria-labelledby={`loop-context-${g.key}`} data-loop-context={g.key}>
-          <GroupHeading id={`loop-context-${g.key}`} end={g.tasks.length > PER_CONTEXT && <span className="text-meta tabular-nums text-faint">{g.tasks.length}</span>}>{g.heading}</GroupHeading>
-          <Rows tasks={g.tasks.slice(0, PER_CONTEXT)} />
-        </section>
-      ))}
-      <Button size="sm" variant="ghost" iconEnd="arrow-right" className="mt-3" onClick={() => navigate({ view: 'next' })}>{t('Open Next')}</Button>
+      <div className="divide-y divide-soft">
+        <Focus tasks={data.focus} room={data.room} />
+        {data.contexts.map((g) => (
+          <MoveGroup key={g.key} id={`loop-context-${g.key}`} title={g.heading} count={g.tasks.length} data-loop-context={g.key}>
+            <Rows tasks={g.tasks.slice(0, PER_CONTEXT)} />
+          </MoveGroup>
+        ))}
+      </div>
+      <MoveFooter route={{ view: 'next' }}>{t('Open Next')}</MoveFooter>
     </div>
   )
 }

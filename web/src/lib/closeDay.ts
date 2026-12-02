@@ -23,6 +23,11 @@ export const CLOSE_STEP_TITLES = translatedMap<CloseStepId>({ done: msg('What go
 export interface CarryTask {
   task: Task
   editable: boolean
+  /**
+   * Unticked on the Done step but not in Today (undated, due later, in Someday;
+   * close-the-day-wizard D4): it stays as it is unless a decision is chosen for it.
+   */
+  reopened?: boolean
 }
 
 export interface DaySummary {
@@ -77,9 +82,10 @@ export function planCarryOver(
   memberships?: Map<string, Membership>, keep = false,
 ): Change[] {
   const out: Change[] = []
-  for (const { task, editable } of tasks) {
-    const d = decisions.get(task.id) ?? { kind: 'tomorrow' }
-    if (!editable || d.kind === 'keep') continue
+  for (const x of tasks) {
+    const { task } = x
+    const d = decisionOf(decisions, x)
+    if (d.kind === 'keep') continue
     if (d.kind === 'done') {
       out.push(...planComplete([task], all, now, today, memberships, keep))
       continue
@@ -98,9 +104,10 @@ export function planCarryOver(
   return mergeChanges(out)
 }
 
-/** The decision of a row: the chosen one, else Tomorrow; Keep for a task the user may not edit. */
+/** The decision of a row: the chosen one, else Tomorrow (Keep for a reopened row that Today does not list); Keep for a task the user may not edit. */
 export function decisionOf(decisions: ReadonlyMap<string, CarryDecision>, x: CarryTask): CarryDecision {
-  return x.editable ? decisions.get(x.task.id) ?? { kind: 'tomorrow' } : { kind: 'keep' }
+  if (!x.editable) return { kind: 'keep' }
+  return decisions.get(x.task.id) ?? (x.reopened ? { kind: 'keep' } : { kind: 'tomorrow' })
 }
 
 /** What a close carried, by decision. */

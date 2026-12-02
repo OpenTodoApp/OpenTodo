@@ -8,11 +8,13 @@
 // towards keeping a slot: a hole is better than a value cut away.
 import { useMemo } from 'react'
 import { useAnyTracked } from './timeEntries'
+import { originOf, rowOrigin } from './taskOrigin'
 import type { RowProperty, Task } from './types'
 
-export type RowSlot = 'project' | 'labels' | 'estimate' | 'date' | 'assignee'
+/** The column's slots, then the row's end: `origin` is the trailing group, which takes no width when no row has an origin (list-alignment D4). */
+export type RowSlot = 'project' | 'labels' | 'estimate' | 'date' | 'assignee' | 'origin'
 
-type SlotFields = Pick<Task, 'id' | 'project_id' | 'labels' | 'estimate_minutes' | 'due' | 'sector' | 'start' | 'evening' | 'day_part' | 'assignee_id'>
+type SlotFields = Pick<Task, 'id' | 'project_id' | 'labels' | 'estimate_minutes' | 'due' | 'sector' | 'start' | 'evening' | 'day_part' | 'assignee_id'> & Partial<Pick<Task, 'origin'>>
 
 export interface SlotOptions {
   /** The label whose view is open: its chip is left out of every row. */
@@ -31,10 +33,11 @@ function filled(task: SlotFields, omitLabel: string | undefined, dateShown?: (ta
   if (task.estimate_minutes) out.push('estimate')
   if ((task.due || task.sector || task.start || task.evening || task.day_part) && (!dateShown || dateShown(task))) out.push('date')
   if (task.assignee_id) out.push('assignee')
+  if (rowOrigin(originOf(task))) out.push('origin')
   return out
 }
 
-const ALL: readonly RowSlot[] = ['project', 'labels', 'estimate', 'date', 'assignee']
+const ALL: readonly RowSlot[] = ['project', 'labels', 'estimate', 'date', 'assignee', 'origin']
 
 /**
  * The list's unused slots as the row's `slotsOff` value, space separated ("" when every

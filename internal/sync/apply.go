@@ -126,6 +126,9 @@ type applyBatch struct {
 	// existing tasks whose due it writes (series_move_check.go).
 	creates  map[string]bool
 	dueMoves map[string]*seriesMove
+	// docs (strict only): the notes whose document the batch writes (key: entity
+	// NUL id); a projection written without one is a plain-text replacement.
+	docs     map[string]bool
 	splits   map[string]map[string]string // per scope: piece -> the series it continues
 	newestTS int64                        // the newest stored timestamp, for the server clock
 	res      ApplyResult
@@ -147,11 +150,14 @@ func (s *Service) newApplyBatch(ctx context.Context, tx *sql.Tx, userID string, 
 		refuseSkew: ctx.Value(skewKey{}) != nil, acc: acc, rs: rs,
 		pc:      &purgeChecker{ctx: ctx, q: tx, acc: acc, cache: map[string]bool{}},
 		tracker: newChangeTracker(userID), touched: map[string]bool{},
-		creates: map[string]bool{}, dueMoves: map[string]*seriesMove{}}
+		creates: map[string]bool{}, dueMoves: map[string]*seriesMove{}, docs: map[string]bool{}}
 	if strict {
 		for _, op := range ops {
 			if op.Entity == "task" && op.Field == "created_at" {
 				b.creates[op.EntityID] = true
+			}
+			if op.Field == "notes_doc" && IsDocField(op.Entity, op.Field) {
+				b.docs[op.Entity+"\x00"+op.EntityID] = true
 			}
 		}
 	}
@@ -218,6 +224,11 @@ func (b *applyBatch) applyOne(op Op) error {
 	if reason == reasonDiscard {
 		b.res.Duplicates++
 		return nil
+	}
+	if reason == "" && b.strict && op.Field == "description" && IsDocField(op.Entity, "notes_doc") && !b.docs[op.Entity+"\x00"+op.EntityID] {
+		if reason, err = b.noteAhead(op, scope); err != nil {
+			return err
+		}
 	}
 	if reason == "" && b.admit != nil {
 		reason = b.admit(op)
