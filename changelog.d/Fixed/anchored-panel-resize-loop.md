@@ -1,0 +1,1 @@
+- **Anchored panels no longer start a ResizeObserver loop.** A popover whose content grew while it was open (the task panel's Location editor, at 768 px in Safari) placed itself again inside the size observer's callback and reported "ResizeObserver loop completed with undelivered notifications"; it now places itself again in the next frame.
