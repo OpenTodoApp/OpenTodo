@@ -298,3 +298,59 @@ func TestNoteTemplateMark(t *testing.T) {
 		t.Fatalf("viewer: %+v", res)
 	}
 }
+
+// A plain-text replacement of a note whose document travelled without its
+// projection is refused (note-followups D2): the writer has not seen the
+// document's newer text.
+func TestReplacementRefusedWhileTheDocumentIsAhead(t *testing.T) {
+	f := newSharing(t)
+	strict := func(ops ...Op) error {
+		for i := range ops {
+			ops[i].Device = "server"
+		}
+		_, err := f.s.ApplyStrict(f.ctx, "alice", ops)
+		return err
+	}
+	pair := func(id string) []Op {
+		d, p := f.op("note", id, "notes_doc", `"ydoc:v1:AAAA"`), f.op("note", id, "description", `"short"`)
+		p.TS = d.TS
+		return []Op{d, p}
+	}
+	// A pair shares one clock: a replacement is accepted.
+	f.apply("alice", "A", pair("n1")...)
+	if err := strict(f.op("note", "n1", "description", `"replaced"`)); err != nil {
+		t.Fatalf("replacement of a paired note: %v", err)
+	}
+	// A document published alone is ahead of the projection: refused, nothing written.
+	f.apply("alice", "A", pair("n2")...)
+	f.apply("alice", "B", f.op("note", "n2", "notes_doc", `"ydoc:v1:BBBB"`))
+	err := strict(f.op("note", "n2", "description", `"stale copy"`), f.op("note", "n2", "title", `"t"`))
+	var rej *RejectedError
+	if !errors.As(err, &rej) || rej.Reason != ReasonNoteAhead {
+		t.Fatalf("replacement of a note ahead: %v", err)
+	}
+	if got := f.field("alice", "note", "n2", "description"); got != `"short"` {
+		t.Fatalf("description written: %s", got)
+	}
+	// Writing the document with it, a device's own sync and an append still work.
+	if err := strict(f.op("note", "n2", "notes_doc", `"ydoc:v1:CCCC"`), f.op("note", "n2", "description", `"both"`)); err != nil {
+		t.Fatalf("pair written by the server: %v", err)
+	}
+	f.apply("alice", "B", f.op("note", "n2", "notes_doc", `"ydoc:v1:DDDD"`))
+	if res := f.apply("alice", "A", f.op("note", "n2", "description", `"device"`)); len(res.Rejected) != 0 {
+		t.Fatalf("device write refused: %+v", res)
+	}
+	f.apply("alice", "B", f.op("note", "n2", "notes_doc", `"ydoc:v1:EEEE"`))
+	if err := strict(f.op("note", "n2", "appends.x", `"more"`)); err != nil {
+		t.Fatalf("append to a note ahead: %v", err)
+	}
+	// A legacy note without a document, and a task's note, follow the same rule.
+	f.apply("alice", "A", f.op("task", "t1", "description", `"plain"`))
+	if err := strict(f.op("task", "t1", "description", `"plain 2"`)); err != nil {
+		t.Fatalf("legacy note: %v", err)
+	}
+	f.apply("alice", "B", f.op("task", "t1", "notes_doc", `"ydoc:v1:FFFF"`))
+	if err := strict(f.op("task", "t1", "description", `"stale"`)); !errors.As(err, &rej) || rej.Reason != ReasonNoteAhead {
+		t.Fatalf("task note ahead: %v", err)
+	}
+}

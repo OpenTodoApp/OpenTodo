@@ -7974,5 +7974,6 @@
   "The week before": "再上一周",
   "Tracked time per label: {values}.": "按标签的记录时间：{values}。",
   "{a} completed, {b} created": "完成 {a} 个，创建 {b} 个",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {# 个在截止日期后完成}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {# 个在截止日期后完成}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "此笔记的文本比此副本更新。请在应用中编辑，或向其追加内容。"
 }
