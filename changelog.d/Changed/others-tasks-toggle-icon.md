@@ -1,1 +1,0 @@
-- **Show tasks assigned to others no longer draws an open eye while off.** The eye suggested the tasks were shown while they were hidden; the item now draws people while off and keeps its check while on, like every other checkable menu item (#2136).

@@ -1,1 +1,0 @@
-- **The OpenAPI description says which response fields are always there.** A field the server always sends is marked `required`, a key that may be null says so, a map is typed by its values (`additionalProperties`), and the owner switches under `/api/v1/settings/` describe their bodies, so clients generated from `/api/v1/openapi.json` need fewer optional checks.

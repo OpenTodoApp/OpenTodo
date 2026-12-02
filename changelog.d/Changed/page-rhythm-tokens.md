@@ -1,1 +1,0 @@
-- **Every page has the same, tighter frame.** The page header and content sit closer to the edges (24 px at the sides, 8 px above a 40 px header row), and lists no longer start lower than other pages. Display mode moved from its own button in Today's and Upcoming's header into the **More actions** menu.

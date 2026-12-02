@@ -1,1 +1,0 @@
-- **Widget rows look like the app's.** The Today, Upcoming and Inbox widgets (Today and Inbox on iPhone) draw each task's circle in its priority's colour and show its deadline in the app's words and how many of its subtasks are done. Android rows are shorter, so a widget fits more tasks (#2149).

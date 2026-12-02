@@ -1,1 +1,0 @@
-- **A sub-project's page shows the projects above it, each a link.** "Clients › Halloween" sits before Client A's name, so you can go back up at any depth without the sidebar; beside the sidebar on a tablet, a back arrow leads to the nearest one.

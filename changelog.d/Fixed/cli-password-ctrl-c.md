@@ -1,1 +1,0 @@
-- **Ctrl-C at a password prompt of `ot` gives the terminal its echo back.** Interrupting `ot login` or `ot encryption unlock` while it asked for a password or passphrase left the terminal not showing what you type until `reset`.

@@ -1,1 +1,0 @@
-- **The sidebar's toggle sits on its edge.** A small round button on the boundary with the page, shown while you point at the sidebar (always on touch and on the icon rail), replaces the button at the start of every page header and the rail's Expand button; `[` works as before.
