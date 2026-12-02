@@ -731,7 +731,7 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
   const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
   return (
     // Upcoming's day groups take a dragged task anywhere on them (upcoming-drag), resolved by the drag as `drop:day:<date>`.
-    <section className={`${closedDay ? 'mb-1' : 'mb-4'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
+    <section className={`${closedDay ? 'mb-1' : 'mb-3'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
       data-drop-target={todayDropTarget?.(g) ? `today-group:${g.key}` : undefined}
       data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}>
       {g.folded !== undefined ? inTable(fieldColumns, barDrop(editable && g.dropProject ? taskDrop.project(g.dropProject) : undefined, (
@@ -833,7 +833,7 @@ function LogWinAction() {
  */
 function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullable<GroupedListProps['completed']>; rowList: RowList; renderRow: RenderRow; fieldColumns: boolean }) {
   return (
-    <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-4" data-completed-group>
+    <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
       <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={(n) => t('{n, plural, one {# completed task} other {# completed tasks}}', { n })} collapsed={!c.open} onToggle={c.onToggle} />
       {c.open && rowList(renderListRows(c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>

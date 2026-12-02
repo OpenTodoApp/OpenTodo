@@ -114,6 +114,13 @@ var Schema = map[string]map[string]Field{
 		// not user text, so not content; additive.
 		"reusable": {Kind: kBool, Default: `false`},
 		"aisles":   {Kind: kBool, Default: `false`},
+		// The project needs no next action (OpenSpec change loop-next-structure,
+		// design D1): true mutes "without a next action" and the stalled marker,
+		// like maintenance, but leaves the health words alone; its tasks are
+		// unchanged. Shown as "Needs a next action", on while false. Shared and
+		// written by those who may change the project's other fields. A flag,
+		// not user text, so not content; additive.
+		"no_next_action": {Kind: kBool, Default: `false`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
@@ -995,6 +1002,12 @@ var Schema = map[string]map[string]Field{
 		// no period and is kept (ParseAway). Not content: the server holds
 		// reminders with it. Setting it is paired with the period's skips.
 		"away": {Kind: kString, Default: `""`},
+		// The quick filters of a list's Filter menu (OpenSpec change
+		// quick-filters, design D5): their ids in order, comma-separated, a
+		// hidden one prefixed with "-" ("under30,quick,-over60"). "" reads as
+		// every quick filter in the default order; ids missing from it follow
+		// in that order, shown; unknown ids are ignored and kept. Not content.
+		"quick_filters": {Kind: kString, Default: `""`},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
 	// plan-objectives, design D1). Personal like place: it resolves to the

@@ -222,6 +222,13 @@ async function settled() {
  */
 export const visualStoryIds = (entries) => Object.values(entries).filter((e) => e.type === 'story' && !e.tags?.includes('no-visual')).map((e) => e.id)
 
+/**
+ * The widths a visual story is captured at: 375 and 1280 px, or 1280 alone for a story
+ * tagged `desktop-only`, whose subject exists only from 1024 px (the sidebar's edge toggle,
+ * sidebar-edge-toggle), so a 375 px capture would show nothing.
+ */
+export const visualWidths = (entry) => (entry?.tags?.includes('desktop-only') ? [1280] : [375, 1280])
+
 /** Story entries from the workbench index (docs pages are skipped). */
 export async function storyIds(root) {
   const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'))

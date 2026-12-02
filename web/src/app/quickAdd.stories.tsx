@@ -94,6 +94,25 @@ function Suggesting({ line }: { line: string }) {
 
 export const ProjectSuggestions: StoryObj = { render: () => <Suggesting line="Plan the launch #web" /> }
 
+/** A field button pressed (floating-surfaces D4): its list, or the calendar, floats under the button on the overlay surface. */
+function FromButton({ button }: { button: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const timer = setTimeout(() => ref.current?.querySelector<HTMLButtonElement>(button)?.click(), 50)
+    return () => clearTimeout(timer)
+  }, [button])
+  return (
+    <div ref={ref} className="pb-[26rem]">
+      <Frame>
+        <QuickAdd placeholder="Add a task to Inbox" projects={projects} labels={labels} onAdd={noop} hideHint initialValue="Plan the trip" />
+      </Frame>
+    </div>
+  )
+}
+
+export const PriorityFromButton: StoryObj = { render: () => <FromButton button='[data-quick-add-tool="priority"]' /> }
+export const CalendarFromButton: StoryObj = { render: () => <FromButton button="[data-quick-add-calendar]" /> }
+
 /** A #token that names no project stays in the title, and a grey chip says so; a new label is named. */
 export const UnmatchedToken: StoryObj = {
   render: () => (

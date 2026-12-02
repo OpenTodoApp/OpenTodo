@@ -574,6 +574,10 @@
           "name": {
             "type": "string"
           },
+          "no_next_action": {
+            "description": "The project needs no next action (OpenSpec change loop-next-structure, design D1): true mutes \"without a next action\" and the stalled marker, like maintenance, but leaves the health words alone; its tasks are unchanged. Shown as \"Needs a next action\", on while false. Shared and written by those who may change the project's other fields. A flag, not user text, so not content; additive.",
+            "type": "boolean"
+          },
           "notes_doc": {
             "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
             "type": "string"
@@ -27466,6 +27470,7 @@
                       "flow_mode": "",
                       "id": "00000000-0000-4000-8000-000000000002",
                       "name": "Home and garden",
+                      "no_next_action": false,
                       "position": 1794906000006,
                       "reusable": false,
                       "status": "active"
@@ -27563,6 +27568,9 @@
                   "name": {
                     "type": "string"
                   },
+                  "no_next_action": {
+                    "type": "boolean"
+                  },
                   "notes_doc": {
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
@@ -27607,6 +27615,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home",
+                  "no_next_action": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"
@@ -27706,6 +27715,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home",
+                  "no_next_action": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"
@@ -27799,6 +27809,9 @@
                   "name": {
                     "type": "string"
                   },
+                  "no_next_action": {
+                    "type": "boolean"
+                  },
                   "notes_doc": {
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
@@ -27843,6 +27856,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home and garden",
+                  "no_next_action": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"

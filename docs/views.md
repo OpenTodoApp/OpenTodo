@@ -44,7 +44,7 @@ Someday holds the tasks you parked with <kbd>n</kbd>. They stay out of Today, Up
 
 ## Narrow a list by duration
 
-The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Narrow a list by duration](built-in-views.md#narrow-a-list-by-duration).
+The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Quick filters](built-in-views.md#quick-filters).
 
 ## Save your own views
 

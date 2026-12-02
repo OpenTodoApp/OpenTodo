@@ -25,3 +25,25 @@ export function useUndoHistory(): History {
     return { undo: topUndo(entries), redo: topRedo(entries) }
   }, [], EMPTY) ?? EMPTY
 }
+
+const NONE: ReadonlySet<string> = new Set()
+
+/**
+ * Which of these batches cannot be undone now: undone already (from their toast or
+ * Ctrl+Z) or gone from the device's log. Close the day's own Undo skips them
+ * (close-the-day-wizard D3), and a redo brings one back.
+ */
+export function useUndoneBatches(ids: readonly string[]): ReadonlySet<string> {
+  const key = ids.join(',')
+  return useLiveQuery(async () => {
+    const list = key ? key.split(',') : []
+    const entries = await db.assistantUndo.bulkGet(list)
+    return new Set(list.filter((_, i) => !entries[i] || entries[i]!.undone_at))
+  }, [key], NONE) ?? NONE
+}
+
+/** Whether this batch can be undone right now (recorded on this device and not undone yet). */
+export async function canUndoBatch(id: string): Promise<boolean> {
+  const entry = await db.assistantUndo.get(id)
+  return !!entry && !entry.undone_at
+}

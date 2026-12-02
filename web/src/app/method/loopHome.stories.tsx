@@ -50,6 +50,23 @@ async function seedClosed() {
   await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: at(2), daily_at: at(0, 8), monthly_at: at(20), focus_date: '2026-10-14', focus: `${plan},${plumber}`, _clock: {} })
 }
 
+async function seedPlace() {
+  await setMethodMode('first')
+  seeded.home = await createProject({ name: 'Home renovation', color: HEX.orange })
+  const family = await createProject({ name: 'Family', color: HEX.violet })
+  const italian = await createProject({ name: 'Learn Italian', color: HEX.teal })
+  await createProject({ name: 'Garden', color: HEX.green })
+  for (const title of ['Plan the summer trip', 'Sort the photo albums', 'Book the photographer', 'Call Grandma about Sunday']) await seedTask(title, 40, family)
+  const late = await seedTask('Renew the kids’ passports', 30, family)
+  await db.tasks.update(late, { due: { date: '2026-10-09' } })
+  await seedTask('Choose the tiles', 25, seeded.home, 24)
+  const someday1 = await seedTask('Find a conversation partner', 50, italian)
+  const someday2 = await seedTask('Read a novel in Italian', 50, italian)
+  for (const id of [someday1, someday2]) await db.tasks.update(id, { start: 'someday' })
+  await seedTask('Order seeds', 2, null)
+  await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: at(3), daily_at: at(0, 8), monthly_at: at(10), _clock: {} })
+}
+
 /** The open move is a lazy chunk: the visual check waits until its part is on screen. */
 function Settled({ part, children }: { part: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
@@ -85,6 +102,12 @@ export const ClarifyOpen: StoryObj = {
 export const LoopClosed: StoryObj = {
   ...withSeed(seedClosed),
   render: () => <Settled part="do"><LoopHome move="do" /></Settled>,
+}
+
+/** Place open: projects without a next action and a stalled one, each saying why, with its actions and the walk as the card's footer. */
+export const PlaceOpen: StoryObj = {
+  ...withSeed(seedPlace),
+  render: () => <Settled part="place"><LoopHome move="place" /></Settled>,
 }
 
 /** The loading state has the final layout's shape, so nothing shifts when the rows arrive. */

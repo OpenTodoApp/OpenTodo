@@ -39,6 +39,11 @@ const want = (name) => !only || only.has(name)
 const DESKTOP = { width: 1200, height: 760 }
 const PHONE = { width: 390, height: 780 }
 const QUALITY = 0.72
+// Shots of today's plan read the browser's clock at 08:00 UTC today, so a late run still shows
+// the day ahead ("10:00 Get three quotes…") instead of an empty evening.
+const MORNING = new Set(['today', 'today-agenda', 'sidebar-schedule', 'display-today', 'upcoming', 'week', 'day', 'plan',
+  'mobile-today', 'mobile-menu', 'store-today', 'store-upcoming-dark', 'store-menu'])
+const morning = () => new Date(`${new Date().toISOString().slice(0, 10)}T08:00:00Z`)
 const PASSWORD = 'correct horse battery staple'
 const STORE = 'fastlane/metadata/android/en-US/images/phoneScreenshots'
 mkdirSync(OUT, { recursive: true }); mkdirSync(STORE, { recursive: true })
@@ -121,7 +126,8 @@ async function unfold(p, button) { if ((await button.getAttribute('aria-expanded
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
-  await link.click(); await p.getByRole('heading', { level: 1, name }).waitFor(); await settle(p)
+  // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
+  await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
 }
 /** One subscribed calendar's events for today (UTC, the contexts' zone), as the events route answers. */
 function agendaDay() {
@@ -558,6 +564,15 @@ const shots = [
       await p.locator('[data-focus-timer]').waitFor()
     }
     await p.locator('[data-focus-toggle]').click(); await p.mouse.move(0, 0); await settle(p, 1200)
+  }, async after(p) {
+    // The session leaves no time entry behind (Statistics would show a 0m entry): stop it and delete it.
+    await p.locator('[data-focus-toggle]').click().catch(() => {}); await settle(p, 1500)
+    await p.evaluate(async () => {
+      const json = (r) => (r.ok ? r.json() : {})
+      await fetch('/api/v1/time-entries/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {})
+      const { entries = [] } = await fetch('/api/v1/time-entries').then(json)
+      for (const e of entries) if (e.startedAt > Date.now() - 10 * 60_000) await fetch(`/api/v1/time-entries/${e.id}`, { method: 'DELETE' })
+    })
   } },
   // stats-and-review: the weekly review on its first unfinished step, and Statistics.
   { name: 'review', server: D, async run(p) { await go(p, demoBase, '/review', () => p.locator('#review-step-title').waitFor()); await settle(p, 300) } },
@@ -580,13 +595,25 @@ const shots = [
     await p.keyboard.press(']'); await p.locator('[data-close-step="moves"]').waitFor(); await settle(p, 300)
   } },
   { name: 'review-walk', server: D, async run(p) { await go(p, demoBase, '/review/projects', () => p.locator('[data-walk-card]').waitFor()); await settle(p, 300) } },
-  { name: 'stats', server: D, async run(p) { await go(p, demoBase, '/stats', () => p.locator('[data-period-chooser]').waitFor()); await settle(p, 300) } },
+  // Statistics with 45 minutes tracked on the kitchen quotes earlier today, deleted after the shot.
+  { name: 'stats', server: D, async run(p) {
+    await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
+    p.statsEntry = await p.evaluate(async () => {
+      const { tasks = [] } = await fetch('/api/v1/tasks').then((r) => r.json())
+      const task = tasks.find((t) => t.title === 'Get three quotes for the kitchen')
+      const end = Math.floor((Date.now() - 2 * 3_600_000) / 900_000) * 900_000
+      const r = await fetch('/api/v1/time-entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taskId: task.id, startedAt: end - 45 * 60_000, endedAt: end }) })
+      return (await r.json()).id
+    })
+    await go(p, demoBase, '/stats', () => p.locator('[data-period-chooser]').waitFor()); await settle(p, 600)
+  }, async after(p) { if (p.statsEntry) await p.evaluate((id) => fetch(`/api/v1/time-entries/${id}`, { method: 'DELETE' }), p.statsEntry) } },
   { name: 'upcoming', server: D, card: true, async run(p) { await go(p, demoBase, '/upcoming', () => p.getByRole('heading', { name: 'Tomorrow' }).first().waitFor()) } },
   { name: 'project-list', server: D, card: true, async run(p) { await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation') } },
   { name: 'task-detail', server: D, async run(p) { await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen') } },
   { name: 'board', server: D, card: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click(); await settle(p, 800)
+    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click()
+    await p.mouse.move(0, 0); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 800)
   }, async after(p) { await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {}) } },
   // Board polish (board-polish): the Q4 launch board with Review folded and the notes preview on; both are put back.
   { name: 'board-fold-notes', server: D, async run(p) {
@@ -1257,6 +1284,7 @@ for (const shot of shots) {
     const storageState = shot.server === D ? demo : shot.server === P ? plain.state : shot.server === 'assistant' ? assistant : undefined
     const ctx = await context(theme, { ...opts, storageState, ...(shot.permissions ? { permissions: shot.permissions } : {}) })
     const p = await ctx.newPage()
+    if (MORNING.has(shot.name)) await p.clock.setFixedTime(morning())
     try {
       const clip = await shot.run(p, { ctx, home: plain?.home, ...extra })
       const png = await p.screenshot(clip ? { clip } : {})

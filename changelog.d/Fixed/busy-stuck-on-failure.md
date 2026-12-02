@@ -1,1 +1,0 @@
-- **A failed action no longer leaves its button waiting.** Applying a bulk move or assignment, sending a comment, creating a workspace and the phone app's notification and location-reminder switches now stop waiting when the action fails and say why, so you can try again. Pressing Enter twice on New note "…" in Notes creates one note, not two.

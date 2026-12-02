@@ -26,6 +26,8 @@ export interface TooltipProps {
   delay?: number
   /** Never opens and leaves no text on the control (cut text that fits: TruncatedText). */
   disabled?: boolean
+  /** Controlled: the caller opens and closes the tip (a grid's focused cell); hover, focus and taps then leave it alone. */
+  open?: boolean
 }
 
 /** True on a touch-first device (a coarse pointer): a phone, where `geo:` also opens the maps app. */
@@ -40,9 +42,10 @@ function isControl(el: HTMLElement | null): boolean {
   return !el || !!el.closest(CONTROL)
 }
 
-export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 400, disabled = false }: TooltipProps) {
+export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 400, disabled = false, open: controlled }: TooltipProps) {
   const id = useId()
-  const [open, setOpen] = useState(false)
+  const [hovered, setOpen] = useState(false)
+  const open = controlled ?? hovered
   const anchor = useRef<HTMLElement | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)

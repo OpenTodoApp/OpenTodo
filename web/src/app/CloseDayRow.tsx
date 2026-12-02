@@ -11,12 +11,13 @@ import { reopenDayAction } from './reopenDay'
 import { navigate } from './router'
 import { useToday } from './useViews'
 
+// Inset 8 px like the rows' separators (list-alignment), so the divider ends where they do.
 export function CloseDayRow() {
   const review = useReviewRow()
   const today = useToday()
   const closed = dayClosed(review, today)
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3" data-close-day={closed ? 'closed' : 'open'}>
+    <div className="mx-2 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3" data-close-day={closed ? 'closed' : 'open'}>
       {closed
         ? <p className="text-meta text-muted">{t('Day closed, {time}', { time: formatInstant(review!.closed_at, 'time') })}</p>
         : <span />}

@@ -32,11 +32,15 @@ afterEach(() => {
 const menuItem = (label: string) => [...document.querySelectorAll<HTMLElement>('[data-menu-label]')].find((e) => e.getAttribute('data-menu-label') === label)
 
 describe('entering display mode', () => {
-  it('Today and Upcoming offer Display mode in the header', async () => {
+  it('Today and Upcoming offer Display mode in the header menu, not as a button (page-rhythm-tokens D4)', async () => {
     for (const view of ['today', 'upcoming'] as const) {
       const r = await render(<TaskListView route={{ view }} />)
-      await waitFor(() => !!r.container.querySelector('[data-page-header] [data-display-mode]'))
-      await click(r.container.querySelector('[data-display-mode]')!)
+      const more = '[data-page-header] button[aria-label="More actions"]'
+      await waitFor(() => !!r.container.querySelector(more), 'the header menu')
+      expect(r.container.querySelector('[data-page-header] [data-display-mode]')).toBeNull()
+      await click(r.container.querySelector(more)!)
+      await waitFor(() => !!menuItem('Display mode'))
+      await click(menuItem('Display mode')!)
       expect(location.pathname).toBe(`/display/${view}`)
       expect(location.search).toBe('')
       await r.unmount()
@@ -44,6 +48,7 @@ describe('entering display mode', () => {
     const inbox = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => !!inbox.container.querySelector('[data-page-header]'), 'the Inbox header')
     expect(inbox.container.querySelector('[data-display-mode]')).toBeNull()
+    expect(menuItem('Display mode')).toBeUndefined()
     await inbox.unmount()
   })
 

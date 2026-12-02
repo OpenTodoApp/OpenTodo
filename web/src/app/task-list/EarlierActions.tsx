@@ -40,7 +40,7 @@ export function EarlierActions({ ids, compact = false }: { ids: readonly string[
   // On a phone one pill, Reschedule, whose first choice is Today (phone-calm D5).
   if (compact) return (
     <>
-      <Menu kind="menu" label={t('Reschedule')} namedByContent width="sm:w-56" triggerProps={{ 'data-earlier-reschedule': true }}
+      <Menu kind="menu" label={t('Reschedule')} namedByContent width="sm:w-44" triggerProps={{ 'data-earlier-reschedule': true }}
         trigger={<><span>{t('Reschedule')}</span><Icon name="chevron-down" size="xs" /></>}
         triggerClassName="press-selected inline-flex min-h-8 items-center gap-1 rounded-full bg-danger-soft px-3 text-meta font-medium text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         <RescheduleChoices ids={ids} onPickDate={() => setDating(true)} />
@@ -52,7 +52,7 @@ export function EarlierActions({ ids, compact = false }: { ids: readonly string[
     <>
       <Button variant="ghost" size="sm" className="text-meta" onClick={() => act(runGroupDue(ids, 'today'))} data-earlier-move>{t('Move all to today')}</Button>
       <Menu kind="menu" label={t('Reschedule…')} trigger={t('Reschedule…')} namedByContent
-        triggerClassName="ui-btn ui-btn--ghost ui-btn--sm text-meta" width="sm:w-56" triggerProps={{ 'data-earlier-reschedule': true }}>
+        triggerClassName="ui-btn ui-btn--ghost ui-btn--sm text-meta" width="sm:w-44" triggerProps={{ 'data-earlier-reschedule': true }}>
         <RescheduleChoices ids={ids} onPickDate={() => setDating(true)} />
       </Menu>
       {dating && <GroupDateDialog ids={ids} onClose={() => setDating(false)} />}

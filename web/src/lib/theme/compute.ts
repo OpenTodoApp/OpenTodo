@@ -7,7 +7,7 @@ import { checkTheme, type ContrastFailure } from './check'
 import { deriveTheme, type ResolvedTheme } from './derive'
 import { fixAll, fixPair, pairRatio, withToken, type Fix } from './fix'
 import type { ThemeDocument } from './format'
-import { GLYPH_PAIRS, PAIRS, type Pair } from '../../ui/tokens/pairs'
+import { GLYPH_PAIRS, PAIRS, pairsFor, type Pair } from '../../ui/tokens/pairs'
 import { colourToHex } from './oklch'
 import { cssName } from './tokens'
 
@@ -36,11 +36,13 @@ const ALL_PAIRS: readonly Pair[] = [...PAIRS, ...GLYPH_PAIRS]
 
 export function resolveDraft(doc: ThemeDocument): Resolution {
   const resolved = deriveTheme(doc)
-  // Every pair measured once (a minimum of Infinity makes checkTheme report each ratio).
-  const measured = checkTheme(resolved, ALL_PAIRS.map((p) => ({ ...p, min: Infinity })))
+  // Every pair of the theme's kind measured once (a minimum of Infinity makes checkTheme
+  // report each ratio, in the order of the list it is given, so the minimums come from the same list).
+  const pairs = pairsFor(ALL_PAIRS, resolved.kind)
+  const measured = checkTheme(resolved, pairs.map((p) => ({ ...p, min: Infinity })))
   const worst: Resolution['worst'] = {}
   measured.forEach((m, i) => {
-    const min = ALL_PAIRS[i].min
+    const min = pairs[i].min
     for (const [tok, other] of [[m.fg, m.bg], [m.bg, m.fg]]) {
       const w = worst[tok]
       if (!w || m.ratio / min < w.ratio / w.min) worst[tok] = { ratio: m.ratio, min, other }
