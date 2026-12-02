@@ -29,8 +29,9 @@ const (
 // may write in scope: "" is always accepted (a device folded the text); a
 // non-empty value only for a key without any value yet, while the entity
 // holds fewer than MaxPendingAppends pending appends and its projection plus
-// pending appends stay within MaxValueBytes (by length, which is the envelope
-// length on ciphertext).
+// pending appends stay within MaxValueBytes, counted in bytes as Validate
+// counts a value (SQLite's length() of TEXT counts characters, so a non-Latin
+// note would pass at twice the cap: note-text-byte-cap).
 func (r *resolver) checkAppend(op Op, scope string) (string, error) {
 	var text string
 	if json.Unmarshal(op.Value, &text) != nil || text == "" {
@@ -47,7 +48,7 @@ func (r *resolver) checkAppend(op Op, scope string) (string, error) {
 		return "", err
 	}
 	var pending, bytes int
-	if err := r.tx.QueryRowContext(r.ctx, `SELECT COUNT(CASE WHEN field != 'description' THEN 1 END), COALESCE(SUM(length(value)), 0)
+	if err := r.tx.QueryRowContext(r.ctx, `SELECT COUNT(CASE WHEN field != 'description' THEN 1 END), COALESCE(SUM(length(CAST(value AS BLOB))), 0)
 		FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ?
 		AND (field = 'description' OR (field LIKE 'appends.%' AND value != '""'))`,
 		scope, op.Entity, op.EntityID).Scan(&pending, &bytes); err != nil {
