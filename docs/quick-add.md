@@ -68,7 +68,7 @@ Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when
 
 | Phrase | Resolves to |
 | --- | --- |
-| `today` (`tod`), `tonight`, `tomorrow` (`tom`, `tmr`, `tmrw`), `day after tomorrow` | that day |
+| `today` (`tod`, `tdy`), `tonight`, `tomorrow` (`tmr`, `tmrw`), `day after tomorrow` | that day |
 | `Monday` … `Sunday`, `mon`, `wed.` | the next one **after** today (on a Friday, `fri` means next Friday) |
 | `this sat` | same as the bare weekday |
 | `next Monday` | same as the bare weekday, unless that day is still in the current week; then the one a week later. Weeks start on your first day of the week (Monday unless you change it). On Friday 9 Oct, `next Wed` is 14 Oct and `next Sat` is 17 Oct (not tomorrow). |

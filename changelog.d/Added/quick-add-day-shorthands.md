@@ -1,1 +1,1 @@
-- **Quick add reads `tod`, `tom` and `tmr`.** `Do laundry tom` is due tomorrow and `Call back tod` today, like `tmrw` already was. To keep a name such as *Tom* in the title, dismiss its chip or put it in quotes.
+- **Quick add reads `tod`, `tdy` and `tmr`.** `Call back tod` is due today and `Do laundry tmr` tomorrow, like `tmrw` already was.
