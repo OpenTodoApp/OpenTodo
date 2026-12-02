@@ -9,7 +9,7 @@
 ## What Changes
 
 - **The cap that applies.** The projection-fits check of every automatic write (the republish of a received note, opening a note, folding appends) uses the account's cap: the 64 KB value cap, and on an encrypted account the 48,000-byte plaintext cap too. Folding appends uses the encrypted document cap as well. When the projection does not fit, the document travels alone, as before.
-- **A republish never fails for size.** Applying received ops never throws because the merged note cannot be published: a note whose merge cannot travel keeps what last-writer-wins stored, and the other notes in the batch still go.
+- **A republish never fails for size.** Applying received ops never throws because the merged note cannot be published: a note whose merge cannot travel keeps the newer document, the other device's edit not merged into it, and the other notes in the batch still go.
 - **A replacement refuses when the document has newer text.** A REST or MCP write of `description` without `notes_doc` is refused with 409 `note_ahead` (MCP: `note_ahead`) while the stored `notes_doc` is newer than the stored `description`. The message says to edit the note in the app or to append. Appends, devices' own sync and writes that carry the document are unchanged.
 - **Shortening a long note is saved.** A local edit whose projection does not fit is saved and sent as its document alone when it does not make the note longer; only an edit that grows the note past the cap is refused.
 

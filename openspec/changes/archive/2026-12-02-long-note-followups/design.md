@@ -6,7 +6,7 @@ A note is a pair: `notes_doc` (a Yjs document) and `description`, its Markdown p
 
 ### D1: Automatic writes check the account's caps, and a republish never throws
 
-`projectionFits(entity)` is the 64 KB value cap and, when the account encrypts and `description` is a content field, the plaintext cap; `docCap()` is the document cap of the account. `reconcileNote` and `foldAppends` take the predicate (default: the value cap, so their other callers are unchanged), and `withNotePairs` uses it for the doc-alone rule. `applyOps` hands its republish to `republishNotes`, which catches `DocTooLargeError` and `PlaintextTooLongError`: it retries note by note, so one note whose merge cannot travel (for example a union over the document cap) keeps what last-writer-wins stored and does not hold back the others. Any other error still throws.
+`projectionFits(entity)` is the 64 KB value cap and, when the account encrypts and `description` is a content field, the plaintext cap; `docCap()` is the document cap of the account. `reconcileNote` and `foldAppends` take the predicate (default: the value cap, so their other callers are unchanged), and `withNotePairs` uses it for the doc-alone rule. `applyOps` hands its republish to `republishNotes`, which catches `DocTooLargeError` and `PlaintextTooLongError`: it retries note by note, so one note whose merge cannot travel (for example a union over the document cap) keeps the newer document, without the other device's edit merged into it, and does not hold back the others. Any other error still throws.
 
 ### D2: A replacement is refused while the document is ahead
 
@@ -22,5 +22,5 @@ None. No op field, kind or limit changes. One refusal reason (`note_ahead`) and 
 
 ## Risks
 
-- A note whose merged document is over the document cap keeps the last-writer-wins document on the devices that receive it; the edit stays on the device that made it. Before, such a batch was refused on every exchange.
+- A note whose merged document is over the document cap is not published: the published document is the newer one; the other device's edit is not merged into it. Before, such a batch was refused on every exchange.
 - Interface budget: no screen changes; the editor's existing messages are reused.

@@ -256,8 +256,8 @@ export async function applyOps(
 /**
  * Publish the merged notes of a received batch. It never throws for size
  * (note-followups D1): applyOps has stored the rows and the exchange goes on. A
- * note whose merge cannot travel keeps what last-writer-wins stored; the others
- * still go.
+ * note whose merge cannot travel keeps the newer document, the other device's
+ * edit not merged into it; the others still go.
  */
 async function republishNotes(changes: Change[]): Promise<void> {
   const tooLarge = (err: unknown) => err instanceof DocTooLargeError || err instanceof PlaintextTooLongError
