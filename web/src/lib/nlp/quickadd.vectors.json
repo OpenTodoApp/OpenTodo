@@ -10985,6 +10985,1333 @@
     "recurrence": null,
     "reminders": []
    }
+  },
+  {
+   "name": "Latvian: Laistīt puķes šodien",
+   "line": "Laistīt puķes šodien",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Laistīt puķes",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Maksāt īri rīt",
+   "line": "Maksāt īri rīt",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Maksāt īri",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Iepirkties parīt",
+   "line": "Iepirkties parīt",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iepirkties",
+    "due": {
+     "date": "2026-10-11"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt pirmdien",
+   "line": "Zvanīt pirmdien",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt nākamajā pirmdienā",
+   "line": "Zvanīt nākamajā pirmdienā",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Tikšanās 12. novembrī",
+   "line": "Tikšanās 12. novembrī",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tikšanās",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Tikšanās 3. februārī",
+   "line": "Tikšanās 3. februārī",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tikšanās",
+    "due": {
+     "date": "2027-02-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Pārskats 12/11",
+   "line": "Pārskats 12/11",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārskats",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Pārskats pēc 3 dienām",
+   "line": "Pārskats pēc 3 dienām",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārskats",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt pēc vienas nedēļas",
+   "line": "Zvanīt pēc vienas nedēļas",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt rīt plkst. 15:30",
+   "line": "Zvanīt rīt plkst. 15:30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Pusdienas pusdienlaikā",
+   "line": "Pusdienas pusdienlaikā",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pusdienas",
+    "due": {
+     "date": "2026-10-09",
+     "time": "12:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Vingrot katru dienu",
+   "line": "Vingrot katru dienu",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Vingrot",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Vingrot katru pirmdienu",
+   "line": "Vingrot katru pirmdienu",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Vingrot",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Vingrot katru otro nedēļu",
+   "line": "Vingrot katru otro nedēļu",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Vingrot",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Laistīt ik pēc 3 dienām pēc pabeigšanas",
+   "line": "Laistīt ik pēc 3 dienām pēc pabeigšanas",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Laistīt",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days after completion",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt rīt atgādini man 30 minūtes pirms",
+   "line": "Zvanīt rīt atgādini man 30 minūtes pirms",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Latvian: Ziņojums termiņš pirmdien",
+   "line": "Ziņojums termiņš pirmdien",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ziņojums",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-12"
+   }
+  },
+  {
+   "name": "Latvian: Ziņojums līdz pirmdienai",
+   "line": "Ziņojums līdz pirmdienai",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ziņojums",
+    "deadline": "2026-10-12",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Ziņojums līdz rīt",
+   "line": "Ziņojums līdz rīt",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ziņojums",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-10"
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt šovakar",
+   "line": "Zvanīt šovakar",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "dayPart": null,
+    "evening": true
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt rīt no rīta",
+   "line": "Zvanīt rīt no rīta",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": [],
+    "dayParts": true
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "dayPart": "morning",
+    "evening": false
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt tomorrow",
+   "line": "Zvanīt tomorrow",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanit rit",
+   "line": "Zvanit rit",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanit",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Zvanīt rīt",
+   "line": "Zvanīt rīt",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Zvanīt rīt",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Izlasīt \"Rīt\"",
+   "line": "Izlasīt \"Rīt\"",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Izlasīt Rīt",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Pārrunāt rīta plānus",
+   "line": "Pārrunāt rīta plānus",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārrunāt rīta plānus",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Plānot šonedēļ",
+   "line": "Plānot šonedēļ",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": [],
+    "sectors": true
+   },
+   "expect": {
+    "title": "Plānot",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "sector": "2026-W41"
+   }
+  },
+  {
+   "name": "Latvian: Iepirkties aizparīt",
+   "line": "Iepirkties aizparīt",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iepirkties",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian: Iepirkties aizparit",
+   "line": "Iepirkties aizparit",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iepirkties",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Uzinstalēt atjauninākjumu klāsterī katru 2. nedeļu pirmdienā",
+   "line": "Uzinstalēt atjauninākjumu klāsterī katru 2. nedeļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Uzinstalēt atjauninākjumu klāsterī",
+    "due": {
+     "date": "2026-12-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Uzinstalēt atjauninājumu klāsterī katru 2. nedēļu pirmdienā",
+   "line": "Uzinstalēt atjauninājumu klāsterī katru 2. nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Uzinstalēt atjauninājumu klāsterī",
+    "due": {
+     "date": "2026-12-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Pārbaudīt klāsteri katru 3. nedēļu pirmdienā",
+   "line": "Pārbaudīt klāsteri katru 3. nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārbaudīt klāsteri",
+    "due": {
+     "date": "2026-12-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Pārbaudīt klāsteri rīt katru 2. nedēļu pirmdienā",
+   "line": "Pārbaudīt klāsteri rīt katru 2. nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārbaudīt klāsteri",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Pārbaudīt klāsteri katru 2 nedēļu pirmdienā",
+   "line": "Pārbaudīt klāsteri katru 2 nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārbaudīt klāsteri",
+    "due": {
+     "date": "2026-12-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Pārbaudīt klāsteri katru 2. nedēļu pirmdienā un piektdienā",
+   "line": "Pārbaudīt klāsteri katru 2. nedēļu pirmdienā un piektdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pārbaudīt klāsteri",
+    "due": {
+     "date": "2026-12-04"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday, friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Laistīt puķes katru 3. dienu",
+   "line": "Laistīt puķes katru 3. dienu",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Laistīt puķes",
+    "due": {
+     "date": "2026-12-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Maksāt īri katru 2.",
+   "line": "Maksāt īri katru 2.",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Maksāt īri",
+    "due": {
+     "date": "2026-12-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian intervals: Sanāksme katru 2. pirmdienu mēnesī",
+   "line": "Sanāksme katru 2. pirmdienu mēnesī",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Sanāksme",
+    "due": {
+     "date": "2026-12-14"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt rīt katru otro nedēļu pirmdienā",
+   "line": "Darīt rīt katru otro nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt katru otro nedēļu pirmdienā",
+   "line": "Darīt katru otro nedēļu pirmdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt rīt katru otro nedēļu pirmdienā un piektdienā",
+   "line": "Darīt rīt katru otro nedēļu pirmdienā un piektdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday, friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt katru otro nedēļu pirmdienā un piektdienā",
+   "line": "Darīt katru otro nedēļu pirmdienā un piektdienā",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-04"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday, friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt rīt katru otro nedēļu",
+   "line": "Darīt rīt katru otro nedēļu",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Work tomorrow every other week on Monday",
+   "line": "Work tomorrow every other week on Monday",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Work",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks on monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt līdz pirmdienai",
+   "line": "Darīt līdz pirmdienai",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-12-07"
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt līdz pirmdienai plkst. 15:30",
+   "line": "Darīt līdz pirmdienai plkst. 15:30",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-07",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": ""
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt līdz plkst. 15:30",
+   "line": "Darīt līdz plkst. 15:30",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt",
+    "due": {
+     "date": "2026-12-02",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": ""
+   }
+  },
+  {
+   "name": "Latvian review regression: Darīt līdz",
+   "line": "Darīt līdz",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Darīt līdz",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Latvian review regression: Iemācīties burāt kaut kad",
+   "line": "Iemācīties burāt kaut kad",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iemācīties burāt",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "someday": true
+   }
+  },
+  {
+   "name": "Latvian review regression: Iemācīties burāt kaut kad rīt",
+   "line": "Iemācīties burāt kaut kad rīt",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iemācīties burāt kaut kad",
+    "due": {
+     "date": "2026-12-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "someday": false
+   }
+  },
+  {
+   "name": "Latvian review regression: Izlasīt \"kaut kad\"",
+   "line": "Izlasīt \"kaut kad\"",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Izlasīt kaut kad",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "someday": false
+   }
+  },
+  {
+   "name": "Latvian review regression: Iemācīties burāt kaut kad",
+   "line": "Iemācīties burāt kaut kad",
+   "ctx": {
+    "today": "2026-12-02",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Iemācīties burāt kaut kad",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "someday": false
+   }
   }
  ]
 }
