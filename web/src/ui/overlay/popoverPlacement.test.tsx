@@ -141,7 +141,8 @@ describe('an anchored popover', () => {
     const at = { top: 100, bottom: 130, left: 300, right: 340 }
     const p = await placed(at)
     expect(p.el.style.maxHeight).toBe(`${viewport.height - 134 - MARGIN}px`)
-    // The trigger moves down (content above it grew): the room below it shrinks.
+    // The trigger's box changes (it is now lower, so the room below it shrinks) and the
+    // observer fires: nothing is placed inside the callback, only in the next frame.
     Object.assign(at, { top: 400, bottom: 430 })
     const caps: string[] = []
     const watch = new MutationObserver(() => caps.push(p.el.style.maxHeight))

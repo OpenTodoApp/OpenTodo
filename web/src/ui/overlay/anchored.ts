@@ -72,7 +72,9 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
     // the observer watches and, in the same frame, is a ResizeObserver loop (WebKit at 768 px).
     let frame = 0
     const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update) }) : null
-    if (a instanceof Element) resized?.observe(a)
+    // A virtual anchor (the editor's caret) is tracked through its contextElement, as autoUpdate does.
+    const watched = a instanceof Element ? a : a.contextElement
+    if (watched) resized?.observe(watched)
     resized?.observe(el)
     const stop = autoUpdate(a, el, update, { elementResize: false, ...(opts.current.follow ? {} : { ancestorScroll: false, ancestorResize: false, layoutShift: false }) })
     return () => { live = false; stop(); resized?.disconnect(); cancelAnimationFrame(frame) }
