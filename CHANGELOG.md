@@ -6,9 +6,9 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.13.2] - 2026-12-01
+## [1.13.3] - 2026-12-02
 
-A new look across the app and a fuller Loop. Every page has the same, tighter frame, the sidebar's toggle sits on its edge, task rows line up with their group headers, a list's **Filter** button opens a compact panel of quick filters with **Custom…** for a query, and pickers and menus open next to their buttons. Today shows habits as cards and can show what you completed today, Close the day takes the weekly review's steps and gains **Undo**, the calendar's Quarter shows its tasks and the Plan's bar explains itself, and the Loop home and Next say why each project is listed and what to do, with projects that never need a next action. Statistics lists the tasks behind every tile, day, bar and hour and shows your time entries, Locations has a map beside the list, and Android and iPhone get an Inbox widget. Among the fixes, emptying a large Trash takes seconds instead of hours, two calendar apps no longer keep a task bouncing between them, and on a weak connection the app opens your tasks after two seconds. 1.13.0 and 1.13.1 were tagged by mistake and never published; 1.13.2 is the first 1.13 release.
+A new look across the app and a fuller Loop. Every page has the same, tighter frame, the sidebar's toggle sits on its edge, task rows line up with their group headers, a list's **Filter** button opens a compact panel of quick filters with **Custom…** for a query, and pickers and menus open next to their buttons. Today shows habits as cards and can show what you completed today, Close the day takes the weekly review's steps and gains **Undo**, the calendar's Quarter shows its tasks and the Plan's bar explains itself, and the Loop home and Next say why each project is listed and what to do, with projects that never need a next action. Statistics lists the tasks behind every tile, day, bar and hour and shows your time entries, Locations has a map beside the list, and Android and iPhone get an Inbox widget. Among the fixes, emptying a large Trash takes seconds instead of hours, two calendar apps no longer keep a task bouncing between them, and on a weak connection the app opens your tasks after two seconds. 1.13.0, 1.13.1 and 1.13.2 were tagged but never published; 1.13.3 is the first 1.13 release.
 
 ### Upgrade notes
 
@@ -77,6 +77,7 @@ A new look across the app and a fuller Loop. Every page has the same, tighter fr
 - **Swiping back from the left edge works on a task's page on iPhone.** On a page with a back arrow the page slid a little, then sprang back; a diagonal swipe sometimes went back with the page scrolling under it. The edge swipe now does what the back arrow does, and a diagonal moves the page sideways only.
 - **Changing the device's clock no longer upsets timers in the app.** Setting the clock back or forward could keep an undo toast up too long or close it at once, or pause calendar and shared-page refreshes until the clock caught up. Waits and timeouts now count real elapsed time.
 - **The `/`, `@` and `[[` lists in notes and the year and quarter views' day tip stay on the screen.** Near the bottom of the window the editor's list now opens above the line you are typing on, and a day's tip at the edge of the year and quarter views no longer runs past it.
+- **Anchored panels no longer start a ResizeObserver loop.** A popover whose content grew while it was open (the task panel's Location editor, at 768 px in Safari) placed itself again inside the size observer's callback and reported "ResizeObserver loop completed with undelivered notifications"; it now places itself again in the next frame.
 - **A sign-in refresh that raced a grant removal now cleans up after itself.** The access token it had just created is removed along with the grant.
 - **Microsoft To Do imports keep text after a stray `<`.** A note such as `a < b <i>c</i>` lost everything from the `<` to the next tag; it now reads `a < b c`, as a browser shows it. Content a browser never shows as text (iframes, text areas, `noscript`) is left out, as email to task already did.
 - **Screen readers announce more load and save failures.** The "could not be loaded" lines of history, project and workspace activity and the feed, and the error of the reminder edit form, are now read out when they appear.
@@ -2299,8 +2300,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.2...HEAD
-[1.13.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.2
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...HEAD
+[1.13.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.3
 [1.12.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.10.3...v1.11.0
 [1.10.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.10.2...v1.10.3
