@@ -43,7 +43,7 @@
 - [ ] 6.1 Extend `EditPlan`/`editPlan` in `web/src/lib/nlp/edit.ts` with the section target and name; verify `web/src/lib/nlp/edit.test.ts`
 - [ ] 6.2 Apply the section move in `web/src/app/titleEdit.ts` and `web/src/lib/undoActions.ts`: project + section + end-of-section position in one batch where possible, the existing cross-scope copy path otherwise; verify undo, placement and cross-scope cases in `web/src/app/titleEdit.test.ts` and `web/src/app/task-list/addPosition.test.tsx`
 - [ ] 6.3 Add the recurring-task series carry and the subtask no-parse guard; verify a recurring task's open records move with the section and a subtask keeps `/Section` as text in `web/src/app/titleEdit.test.ts` and `web/src/app/titleField.test.tsx`
-- [ ] 6.4 Pass the task's project and `allowSection` through `TitleField`, the task panel, inline editor, triage and phone task page; verify `cd web && npm test` and `npm run build`
+- [ ] 6.4 Pass the task's project and `allowSection` through `TitleField`, the task panel, inline editor, triage and phone task page; verify `web/src/app/titleField.test.tsx`, `web/src/app/task-list/inlineEditor.test.tsx` and `npm run build`
 - [ ] 6.5 Update `docs/quick-add.md` and `docs/sections-and-boards.md`, including their `specs` front matter, for title editing and subtasks; verify `make docs-check`
 
 ## 7. Reusable lists and `o`
