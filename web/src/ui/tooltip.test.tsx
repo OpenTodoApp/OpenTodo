@@ -225,7 +225,10 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
       expect(tip()!.style.left).toBe('297px')
       // The font arrives and the tip grows; without a new placement it would run past the edge.
       width = 82
+      // Placed again in the next frame, not inside the observer's callback (a ResizeObserver loop otherwise).
       await act(async () => { resized?.([]) })
+      expect(tip()!.style.left).toBe('297px')
+      await act(async () => { vi.advanceTimersToNextFrame() })
       expect(tip()!.style.left).toBe('285px')
       await r.unmount()
     } finally {

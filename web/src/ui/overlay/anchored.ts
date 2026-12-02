@@ -67,8 +67,17 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
         if (live) setPos((cur) => (cur && cur.top === y && cur.left === x ? cur : { top: y, left: x }))
       })
     }
-    const stop = autoUpdate(a, el, update, opts.current.follow ? {} : { ancestorScroll: false, ancestorResize: false, layoutShift: false })
-    return () => { live = false; stop() }
+    // Size changes of the trigger and the panel place it again in the next frame, not inside
+    // the ResizeObserver callback: placing drops and sets the panel's caps, which resizes what
+    // the observer watches and, in the same frame, is a ResizeObserver loop (WebKit at 768 px).
+    let frame = 0
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update) }) : null
+    // A virtual anchor (the editor's caret) is tracked through its contextElement, as autoUpdate does.
+    const watched = a instanceof Element ? a : a.contextElement
+    if (watched) resized?.observe(watched)
+    resized?.observe(el)
+    const stop = autoUpdate(a, el, update, { elementResize: false, ...(opts.current.follow ? {} : { ancestorScroll: false, ancestorResize: false, layoutShift: false }) })
+    return () => { live = false; stop(); resized?.disconnect(); cancelAnimationFrame(frame) }
   }, [open, anchor, panel, placement])
 
   return pos
