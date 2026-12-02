@@ -7,7 +7,7 @@ The loop: a device folds the append and publishes the document with its projecti
 ## What Changes
 
 - **One unit.** The web app measures a projection the way the server does: its JSON string in UTF-8 bytes. A local edit whose projection would be over 64 KB is refused before any op exists, with the existing "This note is too large to save" message.
-- **No automatic pair the server would refuse.** Folding a pending append, re-projecting a note and publishing a merge never produce a projection over the cap. An append that would push it over stays pending, so its text is kept and readable through REST, MCP and the CLI. A note that already holds such a document keeps it as it is.
+- **No automatic pair the server would refuse.** The document always travels, the projection only when it fits: a merge of concurrent edits whose projection would be over the cap is published as its document alone, a re-projection over the cap publishes nothing, and an append that would push the projection over stays pending, readable through REST, MCP and the CLI.
 - **The server counts bytes for appends.** The append check (projection plus pending appends at most 64 KB) counts the stored values in UTF-8 bytes, so `append_to_note` is refused with `too_large` ("the note would become too long") before a note gets there.
 - Existing notes stop looping once a device runs this build: the refused change ends as before and is no longer generated again. No manual step.
 

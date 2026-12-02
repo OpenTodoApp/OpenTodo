@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Document size limits
-A `notes_doc` value SHALL be accepted up to 256 KB encoded; larger values SHALL be rejected as invalid. Its `description` projection, an ordinary value, SHALL be accepted up to 64 KB measured as the UTF-8 bytes of its JSON string, on the server and on every device alike, so text in any script reaches the limit at the same point everywhere. The editor SHALL warn the user before either limit is reached and SHALL refuse further input at the limit rather than producing an operation the server will reject. Offline edits SHALL be subject to the same limits so a pending outbox can never be refused for size. A device SHALL NOT publish on its own (merging a received document, re-projecting a note, folding an append) a pair whose projection is over the limit: it SHALL leave the note's stored document as it is and publish nothing, so a note that already holds such a document stops producing refused operations on every device, offline and online alike, and no text in the document is lost.
+A `notes_doc` value SHALL be accepted up to 256 KB encoded; larger values SHALL be rejected as invalid. Its `description` projection, an ordinary value, SHALL be accepted up to 64 KB measured as the UTF-8 bytes of its JSON string, on the server and on every device alike, so text in any script reaches the limit at the same point everywhere. The editor SHALL warn the user before either limit is reached and SHALL refuse further input at the limit rather than producing an operation the server will reject. Offline edits SHALL be subject to the same limits so a pending outbox can never be refused for size. The document SHALL always travel and the projection only when it fits: when a device publishes on its own (merging a received document, re-projecting a note, folding an append) and the projection would be over the limit, it SHALL publish the merged document without a projection when the merge added to it, and nothing otherwise, so every device's insertions still reach every device, a note that already holds such a document stops producing refused operations on every device, offline and online alike, and the server's projection stays the last one accepted.
 
 #### Scenario: Oversized document rejected
 - **WHEN** a sync batch carries a `notes_doc` larger than 256 KB
@@ -14,6 +14,10 @@ A `notes_doc` value SHALL be accepted up to 256 KB encoded; larger values SHALL 
 #### Scenario: Non-Latin note at the projection limit
 - **WHEN** a note holds 30,000 Cyrillic letters (60 KB in UTF-8) and the user pastes 5,000 more
 - **THEN** the edit is refused with the "too large to save" message and no operation is queued
+
+#### Scenario: Two offline edits whose merge is over the projection limit
+- **WHEN** a shared note holds 25,000 Cyrillic letters, two devices each add 4,000 more offline (each edit fits alone), and both sync
+- **THEN** nothing is refused, both devices show both additions, and the devices stop sending
 
 #### Scenario: A note already over the projection limit
 - **WHEN** the server holds a note whose document projects to more than 64 KB beside an older, shorter projection, and two devices sync

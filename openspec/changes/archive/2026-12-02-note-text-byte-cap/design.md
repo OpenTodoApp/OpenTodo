@@ -6,15 +6,15 @@ A note is a pair: `notes_doc` (a Yjs document, at most 256 KB encoded) and `desc
 
 ### D1: Refuse, never truncate
 
-Two ways keep the pair consistent: refuse a pair whose projection does not fit, or cut the projection to fit. A cut projection is what REST, MCP, the export and older clients read, and a replacement written from it (`update_note`, `PATCH` with `If-Match`) folds back into the document and drops the cut text. Refusing loses nothing: the document keeps every word, an append that does not fit stays pending and is shown by every plain-text reader, and the person sees the existing "This note is too large to save" message, which the editor already shows by byte size. The editor's own limit (`usage` in `NotesEditor.tsx`) already counts the projection in bytes and needs no change.
+Two ways keep the pair consistent: refuse a pair whose projection does not fit, or cut the projection to fit. A cut projection is what REST, MCP, the export and older clients read, and a replacement written from it (`update_note`, `PATCH` with `If-Match`) folds back into the document and drops the cut text. Refusing keeps every word: a local edit over the cap is refused with the existing "This note is too large to save" message (which the editor already shows by byte size), an append that does not fit stays pending and is shown by every plain-text reader, and a merge of concurrent edits still syncs its document (D3). The editor's own limit (`usage` in `NotesEditor.tsx`) already counts the projection in bytes and needs no change.
 
 ### D2: Measure as the server does
 
 `textValueBytes(s)` is `TextEncoder` over `JSON.stringify(s)`, the bytes `Validate` compares with `MaxValueBytes`. `withNotePairs`, `reconcileNote` and `foldAppends` use it. The server's append check counts `length(CAST(value AS BLOB))`: SQLite's `length()` of a TEXT value counts characters.
 
-### D3: Automatic writes never publish a refused pair
+### D3: The document always travels, the projection only when it fits
 
-`reconcileNote` returns nothing to publish when the projection would not fit, and `foldAppends` skips an append whose fold would not fit and returns nothing when the result would not fit. So a received document, opening the note and folding appends never produce an op the server would refuse, and a note already over the cap stops looping on every device that runs this build. A concurrent merge whose union would not fit is not republished either; before, it threw inside the apply of received ops.
+A device's automatic writes are the republish of a received note (`applyOps`), opening a note (`foldNote`) and folding pending appends. `applyOps` stores the last-writer-wins document in the row; the union with the losing edits lives only in what it republishes. So when the projection of a merge that added to the document would not fit, `reconcileNote` returns the document alone, and the republish batch (`mutateMany` with `docAlone`) lets `withNotePairs` drop a projection that does not fit instead of refusing the batch. The result is the state D1 accepts for a note over the cap: a document ahead of an older projection. The next device to receive it merges nothing new, and a re-projection alone (`reconcileNote` without new content) publishes nothing, so devices settle. `foldAppends` checks the projection once, after folding: when it would not fit, it folds nothing and every append stays pending. A local edit never takes the `docAlone` path.
 
 ## Data model
 

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { DocTooLargeError, fitsTextValue, MAX_TEXT_VALUE, textValueBytes } from './docfields'
 import { applyOps, createTask, getDeviceId, mutate, resetDeviceId } from './ops'
-import { activeBody, encodeDoc, newDoc, projectDoc, updateBody, type RNode } from './richtext'
+import { activeBody, decodeDoc, encodeDoc, newDoc, projectDoc, toModel, updateBody, type RNode } from './richtext'
 import { forgetRejected } from './sharing'
 import type { Op, Rejection, Task } from './types'
 
@@ -79,6 +79,16 @@ const docOf = (...texts: string[]) => {
 }
 const read = (dev: Device, id: string) => on(dev, async () => (await db.tasks.get(id)) as Task)
 
+/** Adds a paragraph at the end of the note, as the editor would. */
+async function addParagraph(dev: Device, id: string, text: string): Promise<void> {
+  await on(dev, async () => {
+    const doc = decodeDoc(((await db.tasks.get(id)) as Task).notes_doc ?? '') ?? newDoc()
+    const body = activeBody(doc)
+    doc.transact(() => updateBody(body, [...toModel(body), para(text)]))
+    await mutate('task', id, { notes_doc: encodeDoc(doc) })
+  })
+}
+
 // 30,000 Cyrillic letters: 60 KB in UTF-8, fewer than 64 K UTF-16 code units.
 const CYRILLIC = 'я'.repeat(30_000)
 const MORE = 'ж'.repeat(5_000)
@@ -120,6 +130,28 @@ describe('note text cap in UTF-8 bytes', () => {
       const t = await read(dev, id)
       expect(t.description).toBe(CYRILLIC)
       expect(t.appends?.x1).toBe(MORE)
+    }
+  })
+
+  it('syncs the document of two offline edits whose merge is over the cap', async () => {
+    const a = device('a')
+    const b = device('b')
+    const base = 'я'.repeat(25_000)
+    const fromA = 'ж'.repeat(4_000)
+    const fromB = 'ю'.repeat(4_000)
+    const id = await on(a, () => createTask({ title: 'Diary' }))
+    await on(a, () => mutate('task', id, { notes_doc: docOf(base) }))
+    await settle([a, b])
+    // Each edit fits alone (58 KB); together they come to about 66 KB.
+    await addParagraph(a, id, fromA)
+    await addParagraph(b, id, fromB)
+    await settle([a, b])
+    expect(server.refused).toBe(0)
+    for (const dev of [a, b]) {
+      const text = projectDoc((await read(dev, id)).notes_doc ?? '')
+      expect(text).toContain(fromA)
+      expect(text).toContain(fromB)
+      expect(text).toContain(base)
     }
   })
 

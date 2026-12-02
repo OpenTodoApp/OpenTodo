@@ -36,7 +36,8 @@ export function pendingAppends(row: AppendRow): { id: string; text: string }[] {
  * one copy of each folded append), starting from `doc` (the merged or newly
  * written document; the stored one when undefined). An append whose block is
  * already in the document is only cleared; one that would make the document
- * or its projection exceed its size limit stays pending. Null when nothing changes or the
+ * exceed its size limit stays pending, and when the result's projection would
+ * exceed the value cap nothing is folded. Null when nothing changes or the
  * document is unreadable on this device.
  */
 export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = MAX_DOC_CHARS): Record<string, string> | null {
@@ -55,8 +56,6 @@ export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = 
   for (const a of pending) {
     const next = rt.foldAppend(value, a.id, a.text, limit)
     if (next === null) continue
-    // Its projection must fit the value cap too (note-text-byte-cap).
-    if (next !== value && !fitsTextValue(rt.projectDoc(next))) continue
     if (next !== value) changed = true
     value = next
     patch[`appends.${a.id}`] = ''
@@ -68,7 +67,8 @@ export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = 
   }
   if (!changed && Object.keys(patch).length === 0) return null
   const description = rt.projectDoc(value)
-  // A note already over the cap is left as it is: nothing the server would refuse.
+  // Its projection must fit the value cap too (note-text-byte-cap): otherwise
+  // nothing is folded and every append stays pending.
   if (!fitsTextValue(description)) return null
   return { ...patch, notes_doc: value, description }
 }
