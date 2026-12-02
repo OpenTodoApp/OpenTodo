@@ -3,8 +3,11 @@
 // the draft differs, a bar at the bottom of the column offers Discard and Save.
 // Single controls never use it: they save when they change. Asking before leaving
 // with unsaved changes is the screen's job (the router's leave guard lives in app/).
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+// The bar never covers the focused field (#2253): it is sticky, so in a short window it
+// sits over the form's own fields, the one being typed in included.
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../Button'
+import { scrollerOf } from '../overlay/stack'
 import { t } from '../../lib/i18n'
 
 function same(a: unknown, b: unknown): boolean {
@@ -66,11 +69,44 @@ export interface SaveBarProps {
   onDiscard: () => void
 }
 
+/**
+ * Scrolls the focused field clear of the bar when the bar covers it: when the bar
+ * appears or grows over the field being typed in, and when focus moves to a field under it.
+ */
+function useUncoverFocus(bar: React.RefObject<HTMLDivElement | null>, on: boolean) {
+  useLayoutEffect(() => {
+    if (!on) return
+    const uncover = () => {
+      const el = bar.current
+      const field = document.activeElement
+      if (!el || !(field instanceof HTMLElement) || field === document.body || el.contains(field)) return
+      const b = el.getBoundingClientRect()
+      const f = field.getBoundingClientRect()
+      if (f.bottom <= b.top || f.top >= b.bottom) return
+      const by = f.bottom - b.top + 8
+      const scroller = scrollerOf(field) ?? document.scrollingElement
+      scroller?.scrollBy?.({ top: by, behavior: 'instant' })
+    }
+    uncover()
+    // An error or a long offline note makes the bar taller.
+    const ro = typeof ResizeObserver === 'undefined' || !bar.current ? null : new ResizeObserver(uncover)
+    if (ro && bar.current) ro.observe(bar.current)
+    // Capture: an overlay stops focus events at its root, a bubbling listener would miss them.
+    document.addEventListener('focusin', uncover, true)
+    return () => {
+      ro?.disconnect()
+      document.removeEventListener('focusin', uncover, true)
+    }
+  }, [bar, on])
+}
+
 /** Shown only while there are unsaved changes, sticky at the bottom of the settings column. */
 export function SaveBar({ dirty, invalid, disabledReason, busy, error, onSave, onDiscard }: SaveBarProps) {
+  const bar = useRef<HTMLDivElement>(null)
+  useUncoverFocus(bar, dirty)
   if (!dirty) return null
   return (
-    <div role="region" aria-label={t('Unsaved changes')} data-save-bar
+    <div ref={bar} role="region" aria-label={t('Unsaved changes')} data-save-bar
       className="sticky bottom-3 z-raised mt-4 flex flex-wrap items-center gap-3 rounded-card border border-default bg-raised px-4 py-2.5 shadow-2">
       <p className="min-w-0 flex-1 text-meta" aria-live="polite">
         {error

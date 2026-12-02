@@ -1,0 +1,1 @@
+- **The Unsaved changes bar no longer covers the field you are typing in.** In a short window, renaming a workspace put the bar over the Name field after the first character. The page now scrolls the field just above the bar, on every settings page with a save bar.

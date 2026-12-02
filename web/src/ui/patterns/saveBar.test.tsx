@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 // Save bar and draft (settings-foundation D8): the bar shows only while the draft
 // differs from the saved value; Discard restores it; Save is disabled while a
-// field is invalid or the form cannot save.
-import { describe, expect, it, vi } from 'vitest'
+// field is invalid or the form cannot save. The bar never covers the focused field (#2253).
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
-import { click, render } from '../test-utils'
+import { click, render, type } from '../test-utils'
 import { SaveBar, useDraft } from './SaveBar'
 
 function Form({ saved, onSave, disabledReason }: { saved: { size: number; name: string }; onSave: (v: { size: number; name: string }) => void; disabledReason?: string }) {
@@ -17,6 +17,29 @@ function Form({ saved, onSave, disabledReason }: { saved: { size: number; name: 
       <SaveBar dirty={d.dirty} invalid={d.invalid} disabledReason={disabledReason} onDiscard={d.reset} onSave={() => onSave(d.draft)} />
     </div>
   )
+}
+
+function Named({ saved }: { saved: string }) {
+  const d = useDraft({ name: saved })
+  return (
+    <div>
+      <input data-name value={d.draft.name} onChange={(e) => d.set({ name: e.target.value })} />
+      <button data-below>below</button>
+      <SaveBar dirty={d.dirty} onDiscard={d.reset} onSave={() => {}} />
+    </div>
+  )
+}
+
+/** Boxes in the window, by element: the bar sticks to the bottom of a short window, over the form. */
+function layOut(boxes: (el: Element) => { top: number; bottom: number } | null) {
+  const real = HTMLElement.prototype.getBoundingClientRect
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const b = boxes(this)
+    return b ? { ...real.call(this).toJSON(), top: b.top, bottom: b.bottom, height: b.bottom - b.top } as DOMRect : real.call(this)
+  })
+  const scrollBy = vi.fn()
+  Object.defineProperty(document.scrollingElement!, 'scrollBy', { value: scrollBy, configurable: true })
+  return scrollBy
 }
 
 function Saving() {
@@ -61,5 +84,32 @@ describe('SaveBar and useDraft', () => {
     await click(document.querySelector('[data-edit]')!)
     expect(btn('Save').disabled).toBe(true)
     expect(bar()!.textContent).toContain('Needs a connection.')
+  })
+
+  describe('never covers the focused field (#2253)', () => {
+    afterEach(() => { vi.restoreAllMocks() })
+
+    it('appearing over the field being typed in, it scrolls the field to just above it', async () => {
+      const scrollBy = layOut((el) => (el.matches('[data-save-bar]') ? { top: 360, bottom: 414 } : el.matches('[data-name]') ? { top: 332, bottom: 370 } : null))
+      await render(<Named saved="My Workspace" />)
+      const input = document.querySelector<HTMLInputElement>('[data-name]')!
+      input.focus()
+      await type(input, 'My Workspace1')
+      expect(bar()).not.toBeNull()
+      expect(document.activeElement).toBe(input)
+      expect(scrollBy).toHaveBeenCalledWith({ top: 370 - 360 + 8, behavior: 'instant' })
+    })
+
+    it('leaves the page alone when the field is clear of it, and uncovers a field that takes focus under it', async () => {
+      const scrollBy = layOut((el) => (el.matches('[data-save-bar]') ? { top: 360, bottom: 414 } : el.matches('[data-name]') ? { top: 200, bottom: 238 } : el.matches('[data-below]') ? { top: 370, bottom: 400 } : null))
+      await render(<Named saved="My Workspace" />)
+      const input = document.querySelector<HTMLInputElement>('[data-name]')!
+      input.focus()
+      await type(input, 'My Workspace1')
+      expect(bar()).not.toBeNull()
+      expect(scrollBy).not.toHaveBeenCalled()
+      document.querySelector<HTMLButtonElement>('[data-below]')!.focus()
+      expect(scrollBy).toHaveBeenCalledWith({ top: 400 - 360 + 8, behavior: 'instant' })
+    })
   })
 })

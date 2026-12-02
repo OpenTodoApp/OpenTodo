@@ -289,7 +289,7 @@ export function useFinePointer(): boolean {
 export const KEYBOARD_GAP = 12
 
 /** The nearest ancestor that scrolls vertically, else null (the document). */
-function scrollerOf(el: HTMLElement): HTMLElement | null {
+export function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const y = getComputedStyle(p).overflowY
     if ((y === 'auto' || y === 'scroll') && p.scrollHeight > p.clientHeight) return p

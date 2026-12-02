@@ -620,7 +620,7 @@ No Settings page (a one-page section, an overview or a sub-page) SHALL be taller
 - **THEN** it prints the height of every section, overview and sub-page it reaches by following the list and the overview rows, in pixels and in screens, at 1280×800 and 390×844, and marks those taller than 1.5 screens
 
 ### Requirement: Settings save behaviour
-Every Settings control SHALL follow one save rule. A single control (a switch, a select, a segmented control, a radio group) SHALL save when its value changes, with no Save button, and SHALL show the saved value in place. A form of several fields that belong together (for example the outgoing email server, single sign-on, attachment limits, the focus timer's lengths, a workspace's name and colour) SHALL show a save bar while it has unsaved changes, holding Save and Discard; the bar SHALL NOT be shown when nothing has changed. Leaving a page or closing a form with unsaved changes SHALL ask whether to discard them. A save that fails SHALL put back the last saved value, keep a form's draft, and say what went wrong next to the control or in the save bar. Settings are server or device state, not ops: a save that needs the server SHALL be disabled offline with the panel's offline note, and a device setting SHALL save offline.
+Every Settings control SHALL follow one save rule. A single control (a switch, a select, a segmented control, a radio group) SHALL save when its value changes, with no Save button, and SHALL show the saved value in place. A form of several fields that belong together (for example the outgoing email server, single sign-on, attachment limits, the focus timer's lengths, a workspace's name and colour) SHALL show a save bar while it has unsaved changes, holding Save and Discard; the bar SHALL NOT be shown when nothing has changed. The bar stays in view at the bottom of the page while the form runs on below the window, and SHALL never cover the field that has focus: when it appears or grows over that field, or a field under it takes focus, the page SHALL scroll the field to just above it, without moving focus. Leaving a page or closing a form with unsaved changes SHALL ask whether to discard them. A save that fails SHALL put back the last saved value, keep a form's draft, and say what went wrong next to the control or in the save bar. Settings are server or device state, not ops: a save that needs the server SHALL be disabled offline with the panel's offline note, and a device setting SHALL save offline.
 
 #### Scenario: A switch saves at once
 - **WHEN** the owner turns on Allow attachments on `/settings/server/attachments`
@@ -629,6 +629,10 @@ Every Settings control SHALL follow one save rule. A single control (a switch, a
 #### Scenario: Save bar on a form
 - **WHEN** the owner changes the maximum file size on the same page
 - **THEN** a save bar with Save and Discard appears, Discard restores the saved size and hides the bar, and Save stores the size and hides the bar
+
+#### Scenario: The bar does not cover the field being typed in
+- **WHEN** an owner in a short window clicks the workspace's Name field near the bottom of the page and types one character
+- **THEN** the save bar appears, the page scrolls so the Name field sits just above it, and the typing goes on in the field
 
 #### Scenario: Leaving with unsaved changes
 - **WHEN** the owner has edited the outgoing email host without saving and opens another settings page
