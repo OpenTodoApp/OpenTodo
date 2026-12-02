@@ -23,7 +23,7 @@ function Named({ saved }: { saved: string }) {
   const d = useDraft({ name: saved })
   return (
     <div>
-      <nav><button data-side>Sidebar</button></nav>
+      <nav data-side-scroller style={{ overflowY: 'auto' }}><button data-side>Sidebar</button></nav>
       <div data-scroller style={{ overflowY: 'auto' }}>
         <input data-name value={d.draft.name} onChange={(e) => d.set({ name: e.target.value })} />
         <SaveBar dirty={d.dirty} onDiscard={d.reset} onSave={() => {}} />
@@ -41,7 +41,7 @@ function Named({ saved }: { saved: string }) {
 function shortWindow() {
   const bar = { top: 360 }
   const at: Record<string, [number, number, number, number]> = {
-    '[data-scroller]': [0, 500, 240, 1000], '[data-name]': [332, 370, 240, 900],
+    '[data-scroller]': [0, 500, 240, 1000], '[data-side-scroller]': [0, 500, 0, 220], '[data-name]': [332, 370, 240, 900],
     '[data-side]': [340, 372, 0, 220], '[data-in-sheet]': [340, 372, 300, 700],
   }
   const box = (top: number, bottom: number, left: number, right: number) => ({ top, bottom, left, right, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) }) as DOMRect
@@ -59,12 +59,17 @@ function shortWindow() {
     if (y >= bar.top && y <= 414 && document.querySelector('[data-save-bar]')) return document.querySelector('[data-save-bar]')
     return document.querySelector('[data-name]')
   })
-  const scroller = document.querySelector<HTMLElement>('[data-scroller]')!
-  Object.defineProperty(scroller, 'scrollHeight', { value: 2000, configurable: true })
-  Object.defineProperty(scroller, 'clientHeight', { value: 500, configurable: true })
-  const scrollBy = vi.fn()
-  scroller.scrollBy = scrollBy as unknown as typeof scroller.scrollBy
-  return { bar, scrollBy }
+  // Every scroller a field could move: the page's column, the sidebar's own, and the document.
+  const scrollerSpy = (sel: string) => {
+    const el = document.querySelector<HTMLElement>(sel)!
+    Object.defineProperty(el, 'scrollHeight', { value: 2000, configurable: true })
+    Object.defineProperty(el, 'clientHeight', { value: 500, configurable: true })
+    return vi.spyOn(el, 'scrollBy').mockImplementation(() => {})
+  }
+  const scrollBy = scrollerSpy('[data-scroller]')
+  const sideScrollBy = scrollerSpy('[data-side-scroller]')
+  const pageScrollBy = vi.spyOn(document.scrollingElement!, 'scrollBy').mockImplementation(() => {})
+  return { bar, scrollBy, sideScrollBy, pageScrollBy }
 }
 
 /** Stands in for ResizeObserver, so a test can say the bar grew. */
@@ -151,7 +156,7 @@ describe('SaveBar and useDraft', () => {
 
     it('leaves the page alone for focus outside its column or in a sheet over it', async () => {
       await render(<Named saved="My Workspace" />)
-      const { scrollBy } = shortWindow()
+      const { scrollBy, sideScrollBy, pageScrollBy } = shortWindow()
       for (const sel of ['[data-side]', '[data-in-sheet]']) {
         await type(name(), 'My Workspace')
         expect(bar()).toBeNull()
@@ -163,6 +168,8 @@ describe('SaveBar and useDraft', () => {
         expect(bar()).not.toBeNull()
         expect(document.activeElement).toBe(el)
         expect(scrollBy).not.toHaveBeenCalled()
+        expect(sideScrollBy).not.toHaveBeenCalled()
+        expect(pageScrollBy).not.toHaveBeenCalled()
       }
     })
   })
