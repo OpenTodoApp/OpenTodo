@@ -52,7 +52,7 @@ The parser SHALL recognise relative day words, weekday names with an optional "n
 - **THEN** the task is due `2027-02-03`
 
 ### Requirement: Multi-language vocabulary
-Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese and Dutch, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
+Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish and Russian, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
 
 #### Scenario: German phrase
 - **WHEN** the browser language is `de` and the user enters `Zahnarzt nächsten Mittwoch um 15 Uhr`
@@ -75,7 +75,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the active languages are German then English
 
 #### Scenario: Recurrence in each language
-- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes` or `toda segunda-feira` after a title, with that language active
+- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes`, `toda segunda-feira` or `каждый понедельник` after a title, with that language active
 - **THEN** the rule is `every monday` in every case
 
 #### Scenario: French interval with completion
@@ -83,7 +83,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the rule is `every 3 days after completion` and the title is `Changer le filtre`
 
 #### Scenario: Reminder in each language
-- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes` or `lembre-me 30 minutos antes` after a timed task, with that language active
+- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes`, `lembre-me 30 minutos antes` or `напомнить 30 минут заранее` after a timed task, with that language active
 - **THEN** a relative reminder with offset −30 minutes is created in every case
 
 #### Scenario: Dutch phrase
@@ -112,6 +112,26 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 
 #### Scenario: Same result in Go
 - **WHEN** the shared vectors' Dutch rows run through the server's quick-add parser
+- **THEN** every row produces the same title, due, recurrence and reminder as the web parser
+
+#### Scenario: Russian date and time
+- **WHEN** Russian is active, today is Friday 2026-10-09 and the user enters `Позвонить врачу в следующую среду в 15:00`
+- **THEN** the task is due `{date: "2026-10-14", time: "15:00"}` with title `Позвонить врачу`
+
+#### Scenario: Russian recurrence and reminder
+- **WHEN** Russian is active and the user enters `Заменить фильтр каждые 3 дня после выполнения`, then `Встреча завтра в 10:00 напомнить 30 минут заранее`
+- **THEN** the first rule is `every 3 days after completion` with title `Заменить фильтр`, and the second task has a relative reminder with offset −30 minutes
+
+#### Scenario: Russian deadline
+- **WHEN** Russian is active and the user enters `Отправить заявление до пятницы`
+- **THEN** the task has no due date, has a deadline on the next Friday, and has title `Отправить заявление`
+
+#### Scenario: Russian words inactive
+- **WHEN** only English is active and the user enters `Купить молоко завтра`
+- **THEN** no attribute is parsed and the title is `Купить молоко завтра`
+
+#### Scenario: Same Russian result in Go
+- **WHEN** the shared vectors' Russian rows run through the server's quick-add parser
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
 ### Requirement: Live preview chips
