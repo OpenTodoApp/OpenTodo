@@ -1,1 +1,0 @@
-- **The sync status no longer flashes "1 pending" after every edit.** While you are online, the dot stays quiet as a change uploads, and the words appear only if it is still waiting after five seconds; offline and errors still show at once.

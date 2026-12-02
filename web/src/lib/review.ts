@@ -322,6 +322,11 @@ export function carryOverOf(review: Pick<Review, 'carry_over'> | null | undefine
   }
 }
 
+/** The stamp of the latest close as stored now (Close the day checks whether its Undo put the day back). */
+export async function closedAtNow(): Promise<number> {
+  return (await db.review.get(REVIEW_ID))?.closed_at ?? 0
+}
+
 /** Whether "Reopen the day" is offered: the user's logical `today` is closed. */
 export function canReopenDay(review: CloseStamp | null | undefined, today: string): boolean {
   return dayClosed(review, today)

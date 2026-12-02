@@ -8,6 +8,12 @@
 // column's sunken surface it stays a plain heading. No header is red: how late a task
 // is shows on its row. A coloured section's header is tinted with its hue (section-tint):
 // the bar's fill, or on a board a strip of the same fill, never its rows.
+//
+// The header follows the rows' columns (OpenSpec change list-alignment, D1 and D2): the
+// bar has the rows' 8 px inset and lead, so a collapsible header's chevron stands in the
+// checkboxes' 20 px column and its label where the titles start; a bar without a
+// chevron keeps the chevron's place, so every bar's label starts at the titles. The count is a small pill on the selected
+// surface, apart from the label, so "Wednesday 9 Dec" and "3" never read as one.
 import { createContext, use, type ReactNode } from 'react'
 import type { HueName } from '../tokens/palette'
 import { Icon } from '../Icon'
@@ -24,8 +30,6 @@ export interface ListGroupHeaderProps {
   count?: number
   /** What the count is read as; "n open tasks" unless the group lists something else (such as completed tasks). */
   countLabel?: (n: number) => string
-  /** The count's tone: faint in lists, muted on a board column's sunken surface (surfaces-v2 D6). */
-  countTone?: 'faint' | 'muted'
   /** `generated` by the view (a date, Earlier, Today, Blocked, Later, Completed, No section): uppercase; `named` by the user (a section, a project, a label): sentence case. */
   kind?: 'generated' | 'named'
   /** Collapsible groups show a chevron; the header's button toggles them. */
@@ -57,6 +61,7 @@ export interface ListGroupHeaderProps {
 /** The label's classes (precision-rows D4): one style whether the view or the user named the group; `kind` stays a hook for tests and drop targets. */
 const GROUP_LABEL = 'min-w-0 truncate text-meta font-medium text-default'
 
+
 /**
  * Whether a list's group headers are filled bars where they do not say (OpenSpec change
  * phone-lists, design D2): the phone list turns the fill off, so a group is a quiet name
@@ -64,21 +69,24 @@ const GROUP_LABEL = 'min-w-0 truncate text-meta font-medium text-default'
  */
 export const GroupBarContext = createContext(true)
 
-export function ListGroupHeader({ title, icon, count, countLabel, countTone = 'faint', kind = 'generated', collapsed, onToggle, actions, actionsAlwaysVisible = false, note, detail, level = 2, testId, className = '', bar: ownBar, hue }: ListGroupHeaderProps) {
+export function ListGroupHeader({ title, icon, count, countLabel, kind = 'generated', collapsed, onToggle, actions, actionsAlwaysVisible = false, note, detail, level = 2, testId, className = '', bar: ownBar, hue }: ListGroupHeaderProps) {
   const filled = use(GroupBarContext)
   const bar = ownBar ?? filled
   const H = level === 2 ? 'h2' : 'h3'
+  // A bar (or a tinted header) stands over a list's rows and follows their columns.
+  const columns = bar || !!hue
   const collapsible = onToggle !== undefined
   const text = (
     <>
       {icon && <CatalogueIcon name={icon} size="xs" className="text-default" />}
       <span className={`${GROUP_LABEL} ${detail ? 'shrink-0' : ''}`} data-group-label={kind}>{title}</span>
-      {count !== undefined && <span className={`text-meta tabular-nums ${countTone === 'muted' ? 'text-muted' : 'text-faint'}`} data-group-count><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
+      {/* The count (list-alignment D2): a pill of the selected surface, a step from every surface a header sits on, its figure muted. */}
+      {count !== undefined && <span className="ms-0.5 inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-selected px-1.5 text-hint tabular-nums text-muted" data-group-count><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
       {detail && <span className="min-w-0 truncate text-meta text-muted" data-group-detail><span aria-hidden="true" className="text-faint">— </span>{detail}</span>}
     </>
   )
   return (
-    <div className={`group flex items-center gap-1.5 ${bar ? 'mt-2 mb-0.5 min-h-8 rounded-chip px-2' : `min-h-9 ${hue ? 'rounded-chip px-2' : 'px-1'}`} ${hue ? 'ui-group-tint' : bar ? 'bg-raised' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
+    <div className={`group flex items-center gap-1.5 ${bar ? 'mt-2 mb-0.5 min-h-8 rounded-chip row-inset' : `min-h-9 ${hue ? 'rounded-chip row-inset' : 'px-1'}`} ${hue ? 'ui-group-tint' : bar ? 'bg-raised' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
       <H className="flex min-w-0 flex-1 items-center">
         {collapsible ? (
           // Named by its visible title and count (WCAG 2.5.3 Label in Name); aria-expanded says whether it is open.
@@ -88,10 +96,16 @@ export function ListGroupHeader({ title, icon, count, countLabel, countTone = 'f
             onKeyDown={(e) => {
               if ((inlineKey(e) === 'ArrowRight' && collapsed) || (inlineKey(e) === 'ArrowLeft' && !collapsed)) { e.preventDefault(); e.stopPropagation(); onToggle() }
             }}>
-            <Icon name="chevron-right" size="xs" className={`shrink-0 text-faint transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} />
+            {/* In the checkboxes' column, the label then where the titles start (list-alignment D1). */}
+            {/* On a board column and a phone's quiet heading, the chevron stays beside the label. */}
+            {/* In a bar the 12 px glyph is centred over the 20 px checkboxes (4 px each side) and the label starts 8 px after them. */}
+            <Icon name="chevron-right" size="xs" className={`shrink-0 text-faint transition-transform duration-(--duration-ui) ${columns ? 'ms-1 me-1.5' : ''} ${collapsed ? '' : 'rotate-90'}`} />
             {text}
           </button>
-        ) : <span className="flex min-w-0 items-center gap-1.5 py-1">{text}</span>}
+        ) : (
+          // A bar without a chevron keeps its place (list-alignment D2): every bar's label starts where the titles start.
+          <span className="flex min-w-0 items-center gap-1.5 py-1">{columns && <span aria-hidden="true" className="ms-1 me-1.5 w-3 shrink-0" data-group-chevron-slot />}{text}</span>
+        )}
       </H>
       {note && <span className="text-meta text-faint" data-group-note>{note}</span>}
       {actions && <span className={`flex items-center gap-0.5 ${actionsAlwaysVisible ? 'flex-wrap' : 'hover-reveal'}`} data-group-actions={actionsAlwaysVisible ? 'always' : ''}>{actions}</span>}

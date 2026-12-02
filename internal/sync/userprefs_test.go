@@ -340,3 +340,23 @@ func TestCalendarsHiddenIsAPersonalPref(t *testing.T) {
 		t.Fatalf("alice reads %s, want %s", got, bad)
 	}
 }
+
+// TestQuickFiltersConverge (quick-filters D5): the quick filters' order and
+// choice is one string of user_prefs, kept in its author's scope; two devices
+// that edit it offline converge on the later value whatever order the ops arrive in.
+func TestQuickFiltersConverge(t *testing.T) {
+	f := newSharing(t)
+	f.add("alice", "bob", RoleEditor)
+	early := f.op("user_prefs", "me", "quick_filters", `"-unestimated,quick"`)
+	late := f.op("user_prefs", "me", "quick_filters", `"under30,quick,over60,-unestimated"`)
+	if res := f.apply("alice", "phone", late); res.Applied != 1 || len(res.Rejected) != 0 {
+		t.Fatalf("phone write = %+v", res)
+	}
+	f.apply("alice", "laptop", early)
+	if got := f.field("alice", "user_prefs", "me", "quick_filters"); got != `"under30,quick,over60,-unestimated"` {
+		t.Fatalf("quick_filters = %s, want the later value", got)
+	}
+	if got := f.field("bob", "user_prefs", "me", "quick_filters"); got == `"under30,quick,over60,-unestimated"` {
+		t.Fatalf("bob sees alice's quick filters: %s", got)
+	}
+}

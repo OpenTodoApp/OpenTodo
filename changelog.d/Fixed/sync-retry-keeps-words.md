@@ -1,1 +1,0 @@
-- **The sync status no longer blinks while a sync is retried.** When it reads "Offline", "Sync error" or a limit, the words and the error detail now stay while the next attempt runs, with the dot pulsing, instead of switching to the bare dot on every try; a sync error is announced once.

@@ -1,1 +1,0 @@
-- **A sign-in refresh that raced a grant removal now cleans up after itself.** The access token it had just created is removed along with the grant.

@@ -77,7 +77,7 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
       {editable && <>
       <IconButton ref={schedule} icon="calendar-days" size="sm" label={t('Schedule')} aria-haspopup="dialog" aria-expanded={scheduling}
         data-row-action="schedule" onClick={() => setScheduling(true)} />
-      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end"
+      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end" width="sm:w-40"
         triggerProps={{ 'data-row-action': 'priority' }}
         trigger={<Icon name="flag" size="sm" />}
         triggerClassName="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm">

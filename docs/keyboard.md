@@ -368,6 +368,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>h</kbd> | Close the day, What moves: keep the current row in Today |
 | <kbd>d</kbd> | Close the day, What moves: the current row was done already (completed with the close) |
 | <kbd>Shift+T</kbd> | Close the day, What moves: every row to tomorrow |
+| <kbd>Ctrl+Z</kbd> / <kbd>⌘+Z</kbd> | Close the day: undo the last thing done in it |
 
 ### Display mode
 

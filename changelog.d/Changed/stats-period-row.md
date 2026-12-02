@@ -1,1 +1,0 @@
-- **Statistics keeps every period label whole.** The five periods sit in one segmented row only in a column wide enough for each label in every language; a narrower column shows the period as one menu button.

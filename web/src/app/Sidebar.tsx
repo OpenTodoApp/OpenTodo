@@ -43,7 +43,7 @@ const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ de
  */
 export const MORE_MENU_QUERY = '(min-width: 48rem) and (pointer: fine)'
 
-export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false, onToggleCollapse }: {
+export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false }: {
   route: Route
   user: User
   /** Add task (add-task-button D1): what `q` does here. */
@@ -57,9 +57,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   onAssistant?: () => void
   /** Signs out of this device (the account menu, after its confirmation). */
   onSignOut?: () => void
-  /** The icon rail (app-shell "Resizable sidebar"). */
+  /** The icon rail (app-shell "Resizable sidebar"); the shell's edge toggle switches it. */
   collapsed?: boolean
-  onToggleCollapse?: () => void
 }) {
   const workspace = useCurrentWorkspace()
   // What the current workspace switched off leaves the sidebar (workspace-feature-switches D4).
@@ -198,7 +197,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       </div>
       {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer. */}
       {!collapsed && !drawer && on('calendar') && <SidebarSchedule />}
-      <SidebarFooter route={route} user={user} collapsed={collapsed} onSearch={onSearch} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onToggleCollapse={onToggleCollapse} onSignOut={onSignOut} />
+      <SidebarFooter route={route} user={user} collapsed={collapsed} onSearch={onSearch} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
     </div>
   )
 }

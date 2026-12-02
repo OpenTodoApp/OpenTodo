@@ -1,25 +1,34 @@
-// Close the day (OpenSpec changes close-the-day, close-the-day-v2 and
-// close-the-day-redesign): a guided ritual of three steps, one at a time, in the
-// page column. Done lists what was finished today; What moves takes every
+// Close the day (OpenSpec changes close-the-day, close-the-day-v2,
+// close-the-day-redesign and close-the-day-wizard): a guided ritual of three steps,
+// one at a time, in the weekly review's look: its stepper above one step card with
+// Back, Close the day and Next in the card's footer (wizard D1, D2). Done lists what
+// was finished today, each tick able to reopen its task (D4); What moves takes every
 // unfinished task on one list, each with Tomorrow, Later or Someday (CarryOver.tsx);
 // Tomorrow's first thing picks the task tomorrow starts with, plus a line for the
 // morning. Decisions are device state: nothing is written until "Close the day",
-// which writes ONE batch with one Undo (lib/review.ts `closeTheDay`). The day being
-// closed is the logical today when the screen opened and stays that day (v2 D1).
-// The screen then shows Done for today (DoneForToday.tsx).
+// which writes ONE batch with one Undo (lib/closeDay.ts `closeTheDay`). Undo in the
+// card's header (and Ctrl/⌘+Z) steps back through what was done here, newest first (D3).
+// The day being closed is the logical today when the screen opened and stays that
+// day (v2 D1). The screen then shows Done for today (DoneForToday.tsx), whose Undo
+// returns to the steps with the decisions kept.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { formatInstant } from '../../lib/dates'
+import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useReviewRow } from '../../lib/localData'
 import {
-  CLOSE_STEP_IDS, CLOSE_STEP_TITLES, closeTheDay, daySummary, tomorrowsTasks,
+  CLOSE_STEP_IDS, CLOSE_STEP_TITLES, closeTheDay, daySummary, decisionOf, tomorrowsTasks,
   type CarryDecision, type CarryTask, type CloseStepId, type DaySummary,
 } from '../../lib/closeDay'
-import { dayClosed, TOMORROW_NOTE_MAX } from '../../lib/review'
-import type { Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, Dialog, Icon, Input, PageBody, PageHeader, Skeleton, TruncatedText, useMediaQuery } from '../../ui'
+import { closedAtNow, dayClosed, TOMORROW_NOTE_MAX } from '../../lib/review'
+import { canUndoBatch, useUndoneBatches } from '../../lib/undoHistory'
+import { canEditTask } from '../../lib/sharing'
+import type { Membership, Project, Task } from '../../lib/types'
+import { completeUndoable } from '../../lib/undoActions'
+import { Button, DESKTOP_HEADER_QUERY, Dialog, Icon, Input, PageBody, PageHeader, Skeleton, Tooltip, TruncatedText, useMediaQuery, type IconName } from '../../ui'
 import { act } from '../actionError'
-import { showBulkToast } from '../bulk/toastStore'
+import { showBulkToast, showUndoToast } from '../bulk/toastStore'
+import { undoToast } from '../bulk/UndoToast'
 import { DateField } from '../datetime/DateField'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useMethodInput } from '../method/useMethodInput'
@@ -27,12 +36,25 @@ import { navigate } from '../router'
 import { isActivationTarget, isTypingTarget, useShortcutScope } from '../shortcuts'
 import { reopenDayAction } from '../reopenDay'
 import { MovesList, type Kind } from './CarryOver'
-import { CloseProgress } from './CloseProgress'
 import { DoneForToday, type DayDoneFigures } from './DoneForToday'
+import { ReviewProgress } from './ReviewProgress'
+import { StepCard } from './StepCard'
 import { inlineKey } from '../../lib/direction'
 
 /** Completed tasks shown before "and n more". */
 const DONE_FOLD = 8
+
+const STEP_ICONS: Record<CloseStepId, IconName> = { done: 'circle-check-big', moves: 'arrow-right', first: 'sunrise' }
+/** The stepper's one phase, which has no name: the page title already says Close the day. */
+const PHASE_OF = { done: 'close', moves: 'close', first: 'close' } as const
+const NO_LEFT: Record<CloseStepId, number> = { done: 0, moves: 0, first: 0 }
+
+/**
+ * One step back of the wizard's Undo (close-the-day-wizard D3): the decisions and the
+ * first thing as they were before a choice (device state), or a batch this screen
+ * wrote (a task ticked open or done again on the Done step), undone like any other.
+ */
+type UndoStep = { kind: 'choice'; decisions: Map<string, CarryDecision>; first: string | null } | { kind: 'write'; id: string }
 
 /**
  * The day being closed (close-the-day-v2 D1): the first logical today the screen
@@ -46,6 +68,9 @@ function useClosingDay(initialDay?: string) {
   const input = useMemo(() => (live && day.current ? { ...live, today: day.current } : null), [live])
   return { live, input, day: day.current }
 }
+
+/** The close shown in Done for today: its figures, its time and the batch its Undo reverses. */
+interface Closed { figures: DayDoneFigures; at: number; undoId: string | null }
 
 /** `initialStep` opens another step first, `initialDay` fixes the day (the stories). */
 export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: CloseStepId; initialDay?: string } = {}) {
@@ -61,22 +86,52 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   const [note, setNote] = useState('')
   const [picking, setPicking] = useState<CarryTask | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [closed, setClosed] = useState<DayDoneFigures | null>(null)
+  const [closed, setClosed] = useState<Closed | null>(null)
+  const [history, setHistory] = useState<UndoStep[]>([])
+  // The Done step's rows for as long as the wizard lasts (D4): every task shown done here,
+  // so a task unticked keeps its row, also after the step is left and opened again.
+  const [doneShown, setDoneShown] = useState<string[]>([])
   const closing = useRef(false)
-  // Opening the screen and every step change put focus on the step's title.
+  // Opening the screen, every step change and coming back from Done for today put focus on the step's title.
   const title = useRef<HTMLHeadingElement>(null)
   const loaded = !!summary
-  useEffect(() => { if (loaded) title.current?.focus({ preventScroll: false }) }, [step, loaded])
+  useEffect(() => { if (loaded && !closed) title.current?.focus({ preventScroll: false }) }, [step, loaded, closed])
 
-  const unfinished = useMemo(() => summary?.unfinished ?? [], [summary])
+  useEffect(() => {
+    const add = (summary?.completed ?? []).map((x) => x.id).filter((id) => !doneShown.includes(id))
+    if (add.length) setDoneShown((ids) => [...ids, ...add])
+  }, [summary, doneShown])
+  // A task unticked on the Done step is on What moves too, also when Today does not list it
+  // (undated, or due later): it was done today, so tonight decides where it goes (D4).
+  // A task assigned to someone else stays off it, as Today leaves it out (task-assignment).
+  const unfinished = useMemo(() => {
+    const today = summary?.unfinished ?? []
+    if (!input) return today
+    const listed = new Set(today.map((x) => x.task.id))
+    const byId = new Map(input.tasks.map((x) => [x.id, x]))
+    const memberships = input.memberships as Map<string, Membership>
+    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id) && !assignedToSomeoneElse(x, input.me))
+    return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships), reopened: true }))]
+  }, [summary, input, doneShown])
+  // Batches this screen wrote that are undone already (from their toast, Ctrl+Z elsewhere): the
+  // wizard's Undo skips them, and one redone comes back in its place (D3).
+  const writeIds = history.flatMap((h) => (h.kind === 'write' ? [h.id] : []))
+  const undone = useUndoneBatches(writeIds)
+  const steps = history.filter((h) => h.kind === 'choice' || !undone.has(h.id))
   const rowAt = unfinished.find((x) => x.task.id === cursor) ?? unfinished[0] ?? null
   const tomorrow = useMemo(() => (input && day ? tomorrowsTasks(decisions, unfinished, day, input.tasks, input.me) : []), [input, day, decisions, unfinished])
   const chosen = first && tomorrow.some((x) => x.id === first) ? first : null
   const projects = useMemo(() => new Map((input?.projects ?? []).map((p) => [p.id, p])), [input])
 
+  // Every choice keeps what it replaces, so Undo can put it back (D3).
+  const remember = () => setHistory((h) => [...h, { kind: 'choice', decisions, first }])
   const decide = (x: CarryTask, d: CarryDecision, advance: boolean) => {
     if (!x.editable) return
-    setDecisions((m) => new Map(m).set(x.task.id, d))
+    const was = decisionOf(decisions, x)
+    if (JSON.stringify(was) !== JSON.stringify(d)) {
+      remember()
+      setDecisions((m) => new Map(m).set(x.task.id, d))
+    }
     if (advance) {
       const next = unfinished[unfinished.indexOf(x) + 1]
       if (next) setCursor(next.task.id)
@@ -87,6 +142,42 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     if (kind === 'day') setPicking(x)
     else decide(x, { kind } as CarryDecision, advance)
   }
+  const chooseFirst = (id: string | null) => {
+    if (id === chosen) return
+    remember()
+    setFirst(id)
+  }
+  // All to tomorrow resets Today's rows to Tomorrow; a reopened row that Today does not list keeps
+  // its own choice (by default it stays as it is), since "not done after all" is no reason to date it (D4).
+  const allToTomorrow = () => {
+    const keepIds = new Set(unfinished.filter((x) => x.reopened).map((x) => x.task.id))
+    const next = new Map([...decisions].filter(([id]) => keepIds.has(id)))
+    if (next.size === decisions.size) return
+    remember()
+    setDecisions(next)
+  }
+  // A tick on the Done step (D4): the task reopens, or completes again, as one ordinary write with its toast.
+  const toggleDone = async (task: Task) => {
+    const r = await completeUndoable(task.id, !task.completed_at)
+    if (!r.entry) return
+    showUndoToast(r.label, r.entry.id)
+    setHistory((h) => [...h, { kind: 'write', id: r.entry!.id }])
+  }
+  const undo = async () => {
+    const last = steps[steps.length - 1]
+    if (!last) return
+    setHistory((h) => h.filter((x) => x !== last))
+    if (last.kind === 'choice') {
+      setDecisions(last.decisions)
+      setFirst(last.first)
+    } else {
+      // Undone elsewhere since the live query last looked: nothing to do but drop it.
+      if (await canUndoBatch(last.id)) await undoToast(last.id)
+    }
+    // The button goes with the last step: focus stays on the step, not on the page.
+    if (steps.length === 1) title.current?.focus({ preventScroll: true })
+  }
+
   const index = CLOSE_STEP_IDS.indexOf(step)
   const prev = index > 0 ? CLOSE_STEP_IDS[index - 1] : null
   const next = index < CLOSE_STEP_IDS.length - 1 ? CLOSE_STEP_IDS[index + 1] : null
@@ -104,10 +195,29 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
       const r = await closeTheDay({ decisions, tasks: unfinished, day, note, first: chosen, all: [...input.tasks], now: at })
       if (r.entry) showBulkToast(r.label, r.entry.id)
       const firstTask = chosen ? tomorrow.find((x) => x.id === chosen) : undefined
-      setClosed({ time: formatInstant(at, 'time'), planned: summary.planned, done: summary.done, carried: r.carried, kept: r.carried.keep, note: note.trim(), first: firstTask ? firstTask.title || t('Untitled') : undefined })
+      setClosed({
+        at, undoId: r.entry?.id ?? null,
+        figures: { time: formatInstant(at, 'time'), planned: summary.planned, done: summary.done, carried: r.carried, kept: r.carried.keep, note: note.trim(), first: firstTask ? firstTask.title || t('Untitled') : undefined },
+      })
     } finally {
       closing.current = false
     }
+  }
+  // The close undone, from Done for today, its toast or Ctrl/⌘+Z (D6): back to the steps,
+  // the decisions as they were. Waits until the close has been read back first.
+  const readBack = useRef(false)
+  useEffect(() => {
+    if (!closed) { readBack.current = false; return }
+    if (review?.closed_at === closed.at) readBack.current = true
+    else if (readBack.current) setClosed(null)
+  }, [closed, review])
+  // Undo of the close (D6): only while Reopen would be offered, and only when it put the day back;
+  // when it restored nothing (the batch is gone or was changed since), the screen stays and offers Reopen.
+  const undoClose = async () => {
+    if (!closed?.undoId) return
+    if (await canUndoBatch(closed.undoId)) await undoToast(closed.undoId)
+    if (await closedAtNow() === closed.at) setClosed({ ...closed, undoId: null })
+    else setClosed(null)
   }
 
   const onRow = (fn: (x: CarryTask) => void) => () => {
@@ -120,7 +230,6 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     setCursor(to.task.id)
     document.querySelector(`[data-carry-row="${CSS.escape(to.task.id)}"]`)?.scrollIntoView?.({ block: 'nearest' })
   }
-  const allToTomorrow = () => setDecisions(new Map())
   useShortcutScope('view', {
     'review.prev-step': () => { if (!prev) return false; go(prev) },
     'review.next-step': () => { if (!next) return false; go(next) },
@@ -138,53 +247,63 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
     'close.someday': onRow((x) => choose(x, 'someday', true)),
     'close.keep': onRow((x) => choose(x, 'keep', true)),
     'close.done': onRow((x) => choose(x, 'done', true)),
+    // Nothing done here yet: the ordinary undo of the device's last change runs instead.
+    'close.undo': () => { if (!steps.length) return false; void act(undo()) },
   }, { view: 'review', paused: !!picking || menuOpen, enabled: !closed })
 
   // The header and Reopen follow the day being closed and the live day: Reopen only while that day lasts.
   const closedHere = !!day && dayClosed(review, day)
   const reopenable = !!live && dayClosed(review, live.today)
   const meta = closedHere ? t('Day closed, {time}', { time: formatInstant(review!.closed_at, 'time') }) : undefined
-  const ready = !!summary && !!day && !closed
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const showReopen = reopenable && !!live && !closed
   const reopen = showReopen && <Button variant="secondary" size="sm" icon="rotate-ccw" onClick={() => reopenDayAction(live.today)} data-reopen-day>{t('Reopen the day')}</Button>
+  const bulk = step === 'moves' && unfinished.some((x) => x.editable)
+  const allButton = <Button variant="ghost" size="sm" onClick={allToTomorrow} aria-keyshortcuts="Shift+T" data-close-all-tomorrow>{t('All to tomorrow')}</Button>
+  const undoButton = steps.length > 0 && (
+    <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
+      <Button variant="ghost" size="sm" icon="undo-2" className="shrink-0" onClick={() => void act(undo())} aria-keyshortcuts="Control+Z Meta+Z" data-close-undo>{t('Undo')}</Button>
+    </Tooltip>
+  )
+  // Spoken and drawn alike (D1): a step passed is done (a check), except What moves, which is
+  // decided but not yet moved (its own arrow) until the close writes.
+  const progressStatus = (s: CloseStepId) => (s === step ? t('current step') : !seen.has(s) ? t('not yet') : s === 'moves' ? t('decided, not moved yet') : t('done'))
+  const doneOf = useMemo(() => Object.fromEntries(CLOSE_STEP_IDS.map((s) => [s, seen.has(s)])) as Record<CloseStepId, boolean>, [seen])
 
   return (
     <PageBody width="list">
       {/* On a phone Reopen stands in the page, under the shell's bar and its one divider; in the header it drew a second (no-layout-jump). */}
       <PageHeader title={t('Close the day')} icon="moon" meta={meta} help="review/close"
-        actions={desktop && (showReopen || ready) ? <>{reopen}{ready && <CloseProgress step={step} seen={seen} onStep={go} />}</> : undefined}
+        actions={desktop && reopen ? reopen : undefined}
         back={{ label: t('Today'), onClick: () => navigate({ view: 'today' }), hideFrom: 'lg' }} />
       {!desktop && reopen && <div className="pt-2">{reopen}</div>}
       {closed && live ? (
-        <DoneForToday figures={closed} onBack={() => navigate({ view: 'today' })}
-          onReopen={reopenable ? () => { reopenDayAction(live.today); setClosed(null) } : undefined} />
-      ) : !summary || !day ? <Skeleton shape="row" count={4} /> : (
-        <section aria-labelledby="close-step-title" data-close-step={step} data-review-step={step} className="mx-auto max-w-[42rem] pt-4 sm:pt-12">
-          {!desktop && <div className="-ms-1 mb-3"><CloseProgress step={step} seen={seen} onStep={go} /></div>}
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            {/* Focused from code on each step so a screen reader reads it; not a stop for Tab, so no ring. */}
-            <h2 id="close-step-title" ref={title} tabIndex={-1} className="text-h1 text-strong outline-none">{CLOSE_STEP_TITLES[step]}</h2>
-            {step === 'done' && <DoneLead summary={summary} />}
-            {step === 'moves' && unfinished.some((x) => x.editable) && (
-              <Button variant="ghost" size="sm" onClick={allToTomorrow} aria-keyshortcuts="Shift+T" data-close-all-tomorrow>{t('All to tomorrow')}</Button>
-            )}
-          </div>
-          {step === 'done' && <DoneStep summary={summary} projects={projects} />}
-          {step === 'moves' && (unfinished.length === 0
-            ? <Quiet data-close-nothing>{t('Today is done: nothing to carry over.')}</Quiet>
-            : <MovesList rows={unfinished} day={day} decisions={decisions} projects={projects} cursor={rowAt?.task.id ?? null}
-                onCursor={setCursor} onChoose={(x, k) => choose(x, k)} onMenu={setMenuOpen} />)}
-          {step === 'first' && <FirstStep tasks={tomorrow} projects={projects} chosen={chosen} onChoose={setFirst} note={note} onNote={setNote} onClose={finish} />}
-          <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-soft pt-4" data-close-nav>
-            {prev && <Button variant="ghost" icon="chevron-left" onClick={() => go(prev)} data-close-back>{t('Back')}</Button>}
-            <span className="flex-1" />
-            {next ? <>
-              <Button variant="ghost" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>
-              <Button variant="primary" iconEnd="chevron-right" onClick={() => go(next)} data-close-next>{t('Next')}</Button>
-            </> : <Button variant="primary" icon="check" onClick={() => void act(finish())} data-close-finish>{t('Close the day')}</Button>}
-          </div>
-        </section>
+        <DoneForToday figures={closed.figures} onBack={() => navigate({ view: 'today' })}
+          onUndo={closed.undoId && reopenable ? () => void act(undoClose()) : undefined}
+          onReopen={!closed.undoId && reopenable ? () => { reopenDayAction(live.today); setClosed(null) } : undefined} />
+      ) : !summary || !day || !input ? <Skeleton shape="row" count={4} /> : (
+        <div className="pt-4">
+          <ReviewProgress<CloseStepId, 'close'> steps={{ done: doneOf, left: NO_LEFT }} step={step} onStep={go} ids={CLOSE_STEP_IDS}
+            phases={['close']} phaseOf={PHASE_OF} phaseTitles={{ close: '' }} stepTitles={CLOSE_STEP_TITLES}
+            label={t('Close the day progress')} status={progressStatus} doneIcon={(s) => (s === 'moves' ? 'arrow-right' : 'check')} />
+          <StepCard step={step} data-close-step={step} titleRef={title} titleId="close-step-title" icon={STEP_ICONS[step]} title={CLOSE_STEP_TITLES[step]}
+            position={t('Step {n} of {total}', { n: index + 1, total: CLOSE_STEP_IDS.length })}
+            badge={(undoButton || bulk) && <div className="flex shrink-0 items-center gap-1">{undoButton}{bulk && <span className="max-sm:hidden">{allButton}</span>}</div>} navInside
+            onBack={prev ? () => go(prev) : null}
+            secondary={next && <Button variant="ghost" className="max-sm:hidden" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
+            next={next ? { label: t('Next'), onClick: () => go(next) } : { label: t('Close the day'), onClick: () => void act(finish()), finish: true }}>
+            {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} ids={doneShown} onToggle={(x) => void act(toggleDone(x))} />}
+            {step === 'moves' && (unfinished.length === 0
+              ? <Quiet data-close-nothing>{t('Today is done: nothing to carry over.')}</Quiet>
+              : <>
+                  {/* Below 640 px the card's header has no room beside the title: All to tomorrow leads the list. */}
+                  {bulk && <div className="-mt-1 mb-2 flex justify-end sm:hidden">{allButton}</div>}
+                  <MovesList rows={unfinished} day={day} decisions={decisions} projects={projects} cursor={rowAt?.task.id ?? null}
+                    onCursor={setCursor} onChoose={(x, k) => choose(x, k)} onMenu={setMenuOpen} />
+                </>)}
+            {step === 'first' && <FirstStep tasks={tomorrow} projects={projects} chosen={chosen} onChoose={chooseFirst} note={note} onNote={setNote} onClose={finish} />}
+          </StepCard>
+        </div>
       )}
       {picking && (
         <Dialog title={t('Move {title} to', { title: picking.task.title || t('Untitled') })} onClose={() => setPicking(null)}>
@@ -200,7 +319,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
 }
 
 function Quiet({ children, ...hooks }: { children: ReactNode; [hook: `data-${string}`]: boolean | string | undefined }) {
-  return <p {...hooks} className="py-6 text-body text-muted">{children}</p>
+  return <p {...hooks} className="py-2 text-body text-muted">{children}</p>
 }
 
 /** The Done step's lead: "5 of 8 done · focus 2 of 3". Each number is its own tag, so a translation can move it and the tests can read it. */
@@ -208,7 +327,7 @@ function DoneLead({ summary }: { summary: DaySummary }) {
   if (summary.planned === 0) return null
   const figure = (key: string) => (s: ReactNode) => <strong className="font-semibold tabular-nums text-default" data-close-figure={key}>{s}</strong>
   return (
-    <p className="text-meta text-muted" data-close-summary>
+    <p className="mb-3 text-body text-muted" data-close-summary>
       {t.rich('<n-done>{done}</n-done> of <n-planned>{planned}</n-planned> done', { planned: summary.planned, done: summary.done, 'n-planned': figure('planned'), 'n-done': figure('done') })}
       {summary.focusTotal > 0 && <>
         <span aria-hidden="true"> · </span>
@@ -223,24 +342,53 @@ function ProjectName({ task, projects }: { task: Task; projects: ReadonlyMap<str
   return p ? <span className="shrink-0 truncate text-meta text-muted max-md:max-w-1/3 max-md:leading-5">{p.name}</span> : null
 }
 
-/** Done (weekly-review "How the day went"): the tasks completed today, read-only, in completion order. */
-function DoneStep({ summary, projects }: { summary: DaySummary; projects: ReadonlyMap<string, Project> }) {
+/**
+ * Done (weekly-review "How the day went"): the tasks completed today in completion
+ * order, under the day's figures. Each tick is a checkbox (close-the-day-wizard D4):
+ * unticked, the task is open again and moves on to What moves; the row stays, so a
+ * second tick completes it again. A task the user may not edit keeps a plain tick.
+ */
+function DoneStep({ summary, projects, memberships, tasks, ids, onToggle }: {
+  summary: DaySummary
+  /** Every task shown done since the wizard opened, in that order (CloseDay keeps them). */
+  ids: readonly string[]
+  projects: ReadonlyMap<string, Project>
+  memberships: Map<string, Membership>
+  tasks: readonly Task[]
+  onToggle: (task: Task) => void
+}) {
   const [all, setAll] = useState(false)
-  if (summary.planned === 0 && summary.completed.length === 0) return <Quiet data-close-empty>{t('Nothing was planned for today and nothing was completed.')}</Quiet>
-  if (summary.completed.length === 0) return <Quiet data-close-none-done>{t('Nothing finished yet today.')}</Quiet>
-  const shown = all ? summary.completed : summary.completed.slice(0, DONE_FOLD)
-  const more = summary.completed.length - shown.length
+  const byId = useMemo(() => new Map(tasks.map((x) => [x.id, x])), [tasks])
+  // The first render, before CloseDay has taken the day's completed tasks in, shows them as they are.
+  const order = ids.length ? ids : summary.completed.map((x) => x.id)
+  const rows = order.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at)
+  if (summary.planned === 0 && rows.length === 0) return <Quiet data-close-empty>{t('Nothing was planned for today and nothing was completed.')}</Quiet>
+  const shown = all ? rows : rows.slice(0, DONE_FOLD)
+  const more = rows.length - shown.length
   return (
     <>
-      <ul className="-mx-2 sm:-mx-3" aria-label={t('Done today')} data-close-done-list>
-        {shown.map((x) => (
-          <li key={x.id} className="flex min-w-0 items-center gap-3 rounded-control px-2 py-2 max-md:items-start sm:px-3" data-close-done-row={x.id}>
-            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success"><Icon name="check" size="sm" /></span>
-            <TruncatedText as="span" wrap="phone" text={x.title || t('Untitled')} className="user-text min-w-0 flex-1 text-body text-default" />
-            <ProjectName task={x} projects={projects} />
-          </li>
-        ))}
-      </ul>
+      <DoneLead summary={summary} />
+      {rows.length === 0 ? <Quiet data-close-none-done>{t('Nothing finished yet today.')}</Quiet> : (
+        <ul className="-mx-2 sm:-mx-3" aria-label={t('Done today')} data-close-done-list>
+          {shown.map((x) => {
+            const done = !!x.completed_at
+            const title = x.title || t('Untitled')
+            const editable = canEditTask(x, memberships)
+            return (
+              <li key={x.id} className="flex min-w-0 items-center gap-3 rounded-control px-2 py-2 max-md:items-start sm:px-3" data-close-done-row={x.id} data-done={done || undefined}>
+                <button type="button" role="checkbox" aria-checked={done} aria-label={title} disabled={!editable} onClick={() => onToggle(x)} data-close-done-toggle
+                  className="touch-target -m-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-(--duration-ui) ${done ? 'bg-success-soft text-success' : 'border border-strong text-transparent'}`}>
+                    <Icon name="check" size="sm" />
+                  </span>
+                </button>
+                <TruncatedText as="span" wrap="phone" text={title} className={`user-text min-w-0 flex-1 text-body ${done ? 'text-default' : 'text-muted'}`} />
+                <ProjectName task={x} projects={projects} />
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {more > 0 && (
         <button type="button" onClick={() => setAll(true)} data-close-done-more
           className="mt-1 cursor-pointer rounded-control px-2 py-1 text-meta text-muted hover:text-default focus-visible:outline-2 focus-visible:outline-focus sm:-mx-1">

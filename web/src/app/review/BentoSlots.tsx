@@ -12,8 +12,8 @@ import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Button, Dialog, ErrorText, Icon, Input } from '../../ui'
 
-// The slot's name lines up with the task titles (row padding, leading slot, check box and gaps).
-const LABEL = 'ps-15 pe-2 text-hint font-semibold uppercase tracking-wide text-faint'
+// The slot's name lines up with the task titles (`.row-title-inset`, list-alignment D1).
+const LABEL = 'row-title-inset text-hint font-semibold uppercase tracking-wide text-faint'
 
 /**
  * The slot rows: each slot is its name over the held task (`row` renders a TaskRow),
@@ -35,12 +35,12 @@ export function BentoSlotRows({ read, order, row, onFill }: {
           return (
             <li key={slot} className="flex min-h-11 items-center text-body text-faint" data-bento-slot={slot} data-bento-empty={slot}>
               {onFill ? (
-                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-control ps-8 pe-2 text-start hover:bg-sunken hover:text-muted dark:hover:bg-raised"
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-control row-inset text-start hover:bg-sunken hover:text-muted dark:hover:bg-raised"
                   data-bento-fill={slot} onClick={() => onFill(slot)}>
                   <span className="flex w-5 shrink-0 justify-center"><Icon name="plus" size="sm" /></span>
                   {SLOT_HINTS[slot]}<span className="sr-only">{`, ${t('Choose a task')}`}</span>
                 </button>
-              ) : <span className="ps-15 pe-2">{SLOT_HINTS[slot]}</span>}
+              ) : <span className="row-title-inset">{SLOT_HINTS[slot]}</span>}
             </li>
           )
         }

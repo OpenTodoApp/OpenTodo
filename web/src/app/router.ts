@@ -6,6 +6,10 @@ import { readString } from '../lib/deviceStorage'
 import { resettable } from '../lib/moduleState'
 import { displayTargetPath, parseDisplayOptions, parseDisplayTarget, serializeDisplayOptions, type DisplayOptions, type DisplayTarget } from './display/displayOptions'
 import { afterOverlayPops } from '../ui'
+import type { DashboardPeriod } from '../lib/stats'
+
+/** The periods `/stats?period=` accepts: lib/stats.ts PERIOD_KINDS, kept here so the router does not load Statistics (router.test.ts pins them equal). */
+export const STATS_PERIODS: readonly DashboardPeriod[] = ['today', 'this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
 
 export type Route =
   | { view: 'inbox' }
@@ -71,7 +75,8 @@ export type Route =
   | { view: 'display'; target: DisplayTarget; options: DisplayOptions }
   // Weekly review and Statistics (stats-and-review).
   | { view: 'review'; step?: string }
-  | { view: 'stats' }
+  /** `period`: Statistics opened on a period by address, not remembered (statistics-time-entries D7). */
+  | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
   // Open Loops (open-loops-method): the derived Next and Waiting views.
@@ -293,8 +298,10 @@ export function parseRoute(pathname: string): Route {
       return { view: 'waiting' }
     case 'loop':
       return LOOP_MOVES.includes(parts[1]) ? { view: 'loop', move: parts[1] as LoopMove } : { view: 'loop' }
-    case 'stats':
-      return { view: 'stats' }
+    case 'stats': {
+      const period = new URLSearchParams(query).get('period')
+      return STATS_PERIODS.includes(period as DashboardPeriod) ? { view: 'stats', period: period as DashboardPeriod } : { view: 'stats' }
+    }
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
@@ -336,6 +343,8 @@ function safeDecode(s: string): string {
 
 export function routePath(r: Route): string {
   switch (r.view) {
+    case 'stats':
+      return r.period ? `/stats?period=${r.period}` : '/stats'
     case 'task':
       return `/task/${r.id}${r.asTask ? '?as=task' : ''}`
     case 'project':

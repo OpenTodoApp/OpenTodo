@@ -1,1 +1,0 @@
-- **Cancel in the encryption set-up stays cancelled.** A recovery key that was still being prepared, or a copy of it that finished late, no longer brings the recovery key back after Cancel, and Cancel now forgets the prepared key. A copy the browser refuses after an earlier one worked now clears "Copied" on the recovery key and "Link copied" on a published page.

@@ -1,1 +1,0 @@
-- **Confirm with single sign-on carries on with what you started.** Confirming it's you with your provider while creating an API token used to land on the Security page, and the token had to be started again; you now come back to the same Settings page and the token is created.

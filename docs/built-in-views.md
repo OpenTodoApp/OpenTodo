@@ -49,6 +49,6 @@ Anytime lists every open task that has no due date, no deadline and no start dat
 
 Someday holds the tasks you parked: ideas and maybes you don't want to see every day; [quick add](quick-add.md) here parks what you add. They stay out of Today, Upcoming, Anytime and the counts, and are listed here by project and under **Later** in their project. Press <kbd>n</kbd> on a task to park it or bring it back.
 
-## Narrow a list by duration
+## Quick filters
 
-**Filter** in the header of the Inbox, Today, Upcoming and project lists (on a phone, the page's **…** menu) offers **Quick wins** (15 minutes or less), **Under 30 min**, **Over 1 h** and **Unestimated**. The active one is a chip in the header; its × clears it. The choice stays on that device. Set estimates with <kbd>e</kbd>.
+**Filter** in a list's header (on a phone, the **…** menu) offers **Quick wins** (15 minutes or less), **Under 30 min**, **Over 1 h**, **Unestimated** and **Custom…**, a [query](calendar-filter.md). The active filter is a chip; its × clears it. It stays on that device. **Edit quick filters…** picks which show and their order, on all your devices.
