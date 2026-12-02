@@ -47,7 +47,7 @@ Tokens are defined once in `web/src/index.css`:
 | Palette | `bg-hue-solid`, `bg-hue-soft`, `text-hue` under `data-hue="<name>"` | 12 hues for projects and labels |
 | Type | `text-hint`, `text-meta`, `text-body`, `text-prose`, `text-h3`, `text-title`, `text-h2`, `text-h1`, `text-display` | 11.5 (weight 500), 12.5, 13, 15, 14, 16 (the docked task panel's title), 20, 22, 28 px; rem-based. `text-body` is the list and control step, one token (`--ot-text-list`): set it to `0.875rem` for 14 px. `text-prose` is for running text (notes, help, the briefing). Headings are weight 600, the display step 650, with tracking −0.01em (h2), −0.015em (h1) and −0.025em (display) |
 | Radius | `rounded-chip`, `rounded-control`, `rounded-card`, `rounded-surface`, `rounded-popover` | 6 (rows, chips), 7, 8, 10 (the inset surface), 12 px |
-| Elevation | `shadow-1`, `shadow-2`, `shadow-3` | `shadow-1` is no shadow (lists and cards are flat); popovers and dialogs keep `shadow-2` and `shadow-3` |
+| Elevation | `shadow-1`, `shadow-2`, `shadow-3` | `shadow-1` is no shadow (lists and cards are flat); popovers and dialogs keep `shadow-2` and `shadow-3`, each a close and a far layer in the theme's shadow ink (`--ot-shadow-near`, `--ot-shadow-far`: slate in light, black in dark), so they read on a dark canvas too |
 | Layers | `z-raised`, `z-sticky`, `z-panel`, `z-bar`, `z-drawer`, `z-toast`, `z-overlay`, `z-cover`, `z-tooltip` | 10, 20, 30, 40, 45, 46, 50, 60, 70: above its siblings (a hover cluster, a calendar block), a sticky header or now line, the side panel and dropdowns, the tab bar and phone toasts, the phone sidebar drawer and its scrim, desktop toasts, dialogs, popovers and drag ghosts, the skip link and the restart screen, tooltips. Stacking inside one component uses bare `z-0` to `z-9`; a raw `z-10` or `z-[n]` fails the token lint (the phone UI keeps its own until it moves over) |
 | Motion | `duration-(--duration-ui)`, `duration-(--duration-emphasis)`, `duration-(--duration-moment)`, `ease-calm`, `ease-spring` | Three durations: 120 ms for interface feedback, 250 ms for emphasis and the 400 ms moment, reserved for the completion sequence, list reflow and overlay entrances; nothing lasts longer and an exit takes about three quarters of its entrance. `ease-spring` is an ease-out that settles without overshoot (nothing bounces). Opening a task's page or Settings slides the page by 30% over the emphasis duration: in from the end edge going deeper, out to it going back; a switch between list views changes at once; the sidebar and the bars stay still (`app/pageTransition.ts`, `:root[data-nav]` in `index.css`). Reduced motion keeps only colour and opacity fades of at most 120 ms and skips view transitions; `data-motion="none"` zeroes all three, so everything is instant |
 
@@ -221,6 +221,10 @@ Action menus use the overlay `Menu` with `kind="menu"` and contain `MenuItem`, `
 
 **Focus on open on touch devices.** On the same devices (`touchOnly()` in `web/src/lib/keyboardLikely.ts`) an overlay does not focus a text field as it opens unless the field asks for it, so the on-screen keyboard does not cover a picker's choices. A sheet for typing (quick add, a rename, a comment) asks with `autoFocus` or `data-autofocus`, as before. A picker's search or date field spreads `pickerField()` (from `web/src/ui`) instead, or uses `<ComboboxPanel>`, which does: it is focused where a key can be pressed and waits for a tap elsewhere. Focus then rests on the overlay panel, and Tab from there reaches the field first. Do not call `.focus()` on a field from a picker's mount effect; if content must, check `touchOnly()` and `raisesKeyboard()` first.
 
+### Floating surfaces
+
+Every menu, popover, picker, suggestion list and sheet is drawn with `.surface-overlay` (`bg-pop`, `border-strong`, `rounded-popover`, `shadow-3`); a screen never spells its own fill, edge, radius or shadow for something that floats. Content sits in a 4 px inset (`p-1`). A row of a floating list is `.pop-option`: 32 px with a mouse, 44 px on touch, 8 px side padding, the active option on `bg-selected`; `MenuItem` and the Combobox use the same metrics. A panel next to its trigger that must leave the focus where it is (the quick add line's calendar) is `FloatingPanel` from the overlay module: placed by Floating UI like a `Popover`, drawn in place so Tab reaches it after its trigger, and closed by a press or the focus leaving it, its trigger and an optional `scope` around the trigger (so it never covers the focused control); Escape inside it closes it and returns the focus. Floating surfaces, sheets, menus and listboxes get a thin scrollbar in `--ot-border-input` from one rule in `index.css`, with standard properties only (overlay scrollbars stay overlay scrollbars; forced colours keep the system's), and each theme block sets `color-scheme`, so native scrollbars follow the chosen theme.
+
 ### Smart picker (Combobox)
 
 `<Combobox>` is a field whose list opens anchored to it from 640 px up and as a bottom sheet below; `<ComboboxPanel>` keeps field and list together inside a dialog. Both follow the ARIA combobox pattern: focus stays in the field, ↑/↓ move the active option, Enter picks, Escape closes, and the number of results is announced.
@@ -238,9 +242,9 @@ Five surface styles, each a class in `@layer components` built from tokens (`Fou
 
 | Style | Class | Used for |
 |---|---|---|
-| Card | `surface-card` | statistics tiles |
-| Flat section | `ui-section-flat`, `ui-settings-section` | statistics panels; settings sections (rows between hairlines, no card) |
-| Column | `ui-column`, `ui-cards--lift`, `ui-drop-placeholder` | board columns, lifting cards, where a dragged card lands |
+| Card | `surface-card` | statistics tiles and panels |
+| Flat section | `ui-section-flat`, `ui-settings-section` | settings sections (rows between hairlines, no card) |
+| Column | `ui-column`, `ui-cards--lift`, `ui-drop-placeholder` | board columns, the Statistics dashboard's well of cards, lifting cards, where a dragged card lands |
 | Block | `ui-block` (`--row`, `--dashed`, `--past`, `--late`) | calendar blocks, Month and Plan rows, timeline bars |
 | Event | `ui-block--event`, `ui-block-dot` | events from other calendars |
 
@@ -295,6 +299,8 @@ Every entry of the screen inventory, rare ones included, names the story that sh
 | Visual regression | `make ui-check`, CI job "UI check" | a story × theme × width screenshot that differs from its baseline by more than 0.2% |
 | Motion | `make ui-check` (`scripts/ui-check/motion.mjs`) | a Foundations → Motion story that, with reduced motion emulated, runs an animation changing `transform`, `translate`, `scale`, `height`, `block-size`, `width` or `inline-size`, or that runs any animation under `data-motion="none"`; it names the story and the property |
 
+The accessibility gate and the visual regression measure a story once it has settled (`waitForStory` in `scripts/ui-check/serve.mjs`); one that does not settle in 10 s fails, naming what was still loading. A story that scripts its state after mounting marks itself `data-story-pending` until it is in place.
+
 `make ui-check` needs Playwright and `@playwright/test` 1.56.1 installed globally, as CI does (`npm i -g playwright@1.56.1 @playwright/test@1.56.1 && playwright install chromium`). Set `PLAYWRIGHT_NODE_PATH` to use another install. Failures leave actual, expected and diff images in `web/test-results/ui-visual`, and CI uploads them as the `ui-check-report-<shard>` artifact of the visual regression shard that failed.
 
 ### Updating baselines
@@ -306,7 +312,7 @@ A pull request carries only the baselines it adds or changes, in `web/src/ui/__s
 - With Docker: `make ui-baselines` regenerates inside the image and copies the new or changed baselines there; review and commit them.
 - Without Docker: run the **UI baselines** workflow on your branch (Actions → UI baselines → Run workflow) and commit the PNGs of its `ui-baselines` artifact there. Fill in **stories** with the stories your branch changes, as a regular expression over their ids (for example `screens-signed-out`): every story takes close to the job's time limit. Or take a failing "UI check (visual regression)" job's `ui-check-report-<shard>` artifact: its `*-actual.png` files, renamed without `-actual`, are the new baselines.
 
-After the pull request merges, the **UI baselines** workflow folds those PNGs into the branch and opens a pull request, "Move UI baselines to the ui-baselines branch", that removes them from main through the merge queue; a later fold updates the same pull request. Running it on `main` regenerates every baseline and replaces the branch, without the baselines of stories that are gone, renamed or tagged `no-visual`: `baselines.mjs commit` prunes them when a workbench build is present. To list them yourself, build the workbench on your branch (`cd web && npm run build-storybook`), run `fetch`, then `node scripts/ui-check/baselines.mjs prune --dry-run`; without `--dry-run` it removes them. Update baselines only for intended visual changes, in the same pull request as the change.
+After the pull request merges, the **UI baselines** workflow folds those PNGs into the branch and opens a pull request, "Move UI baselines to the ui-baselines branch", that removes them from main through the merge queue; a later fold updates the same pull request. Running it on `main` regenerates every baseline and replaces the branch, without the baselines of stories that are gone, renamed or tagged `no-visual`: `baselines.mjs commit` prunes them when a workbench build is present. To list them yourself, build the workbench on your branch (`cd web && npm run build-storybook`), run `fetch`, then `node scripts/ui-check/baselines.mjs prune --dry-run`; without `--dry-run` it removes them. Update baselines only for intended visual changes, in the same pull request as the change. A story tagged `desktop-only` (its subject exists only from 1024 px, such as the sidebar's edge toggle) is captured at 1280 px alone, and its 375 px baselines count as orphans.
 
 ## The interface audit
 

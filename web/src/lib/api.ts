@@ -109,7 +109,7 @@ function reauthenticate(): Promise<boolean> {
 }
 
 /** Per-call options: the caller's abort signal (sign-out stops a sync exchange). */
-interface RequestOptions { signal?: AbortSignal }
+interface RequestOptions { signal?: AbortSignal; timeoutMs?: number }
 
 /** Sync protocol additions this client supports (POST /api/v1/sync `features`). */
 // `invalid_ops` (sync-invalid-op-alone D1): an op the server cannot accept is refused alone.
@@ -142,6 +142,7 @@ async function send<T>(method: string, path: string, body?: unknown, opts: Reque
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'same-origin',
     signal: opts.signal,
+    ...(opts.timeoutMs ? { timeoutMs: opts.timeoutMs } : {}),
   })
   return parse<T>(res)
 }
@@ -373,7 +374,8 @@ export const api = {
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),
-  emptyTrash: () => request<{ purged: PurgeCounts }>('POST', '/api/v1/trash/purge'),
+  // A Trash of thousands of items takes longer than an ordinary request: a timeout would queue it again.
+  emptyTrash: () => request<{ purged: PurgeCounts }>('POST', '/api/v1/trash/purge', undefined, false, { timeoutMs: timeouts.transfer }),
   // Activity (comments-and-activity): older events than the device keeps, newest first.
   activity: (entity: 'task' | 'project', id: string, before?: string) =>
     request<ActivityPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/activity${before ? `?before=${encodeURIComponent(before)}` : ''}`),

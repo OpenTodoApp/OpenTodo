@@ -2,7 +2,7 @@
 // Today's closed list on screen (OpenSpec change today-closed-list, tasks 3.1-3.5):
 // the slots and the folded Waiting for a slot group, the lead line, Take a slot with
 // its refusal and its offline write, the Done today group and its reopen, and the
-// overflow items a Simple-lists user does not see.
+// overflow item a Simple-lists user does not see.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -239,7 +239,7 @@ describe('Done today (3.1, 3.4)', () => {
     expect(document.querySelector('[data-today-done-toggle]')).toBeNull()
   })
 
-  it('the method modes get Limit Today… and Show done today in the menu', async () => {
+  it('the method modes get Limit Today… in the menu; Done today is a display option (today-show-completed)', async () => {
     await setMethodMode('first')
     await mutate('user_prefs', USER_PREFS_ID, { today_done: 'hidden' })
     await createTask({ title: 'Open thing', due: { date: TODAY } })
@@ -247,9 +247,8 @@ describe('Done today (3.1, 3.4)', () => {
     await waitFor(() => !!row('Open thing'))
     expect(group('done')).toBeNull()
     await click(document.querySelector<HTMLButtonElement>('[data-page-header] button[aria-label="More actions"]')!)
-    await waitFor(() => !!document.querySelector('[data-today-done-toggle]'))
+    await waitFor(() => !!document.querySelector('[data-today-limit-item]'))
     expect(document.querySelector('[data-today-limit-item]')!.textContent).toContain('Limit Today…')
-    await click(document.querySelector<HTMLElement>('[data-today-done-toggle]')!)
-    await waitFor(() => !!group('done'))
+    expect(document.querySelector('[data-today-done-toggle]')).toBeNull()
   })
 })

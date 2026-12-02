@@ -12,4 +12,8 @@
     <color name="widget_accent">#FF6A9BFF</color>
     <color name="overdue">#FFFF7A73</color>
     <color name="site_bar">#FF22272D</color>
+    <!-- The rows' priority circles: the web app's priority tokens ot-p1 to ot-p3 in web/src/index.css (widget-rows-like-app D3). -->
+    <color name="priority_1">#FFF87171</color>
+    <color name="priority_2">#FFFB923C</color>
+    <color name="priority_3">#FF60A5FA</color>
 </resources>

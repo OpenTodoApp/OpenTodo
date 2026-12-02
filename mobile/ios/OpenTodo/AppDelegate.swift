@@ -12,7 +12,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // The Today widget's ticks wait for the app (ios-widget-complete D3). A scene-based
         // app is told it became active through this notification, not this delegate.
         _ = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { WidgetCompletions.apply() }
+            MainActor.assumeIsolated {
+                WidgetCompletions.apply()
+                // The day may have turned, or notifications been allowed in iOS Settings (ios-app-icon-badge D2).
+                Reminders.showBadge()
+            }
         }
         return true
     }

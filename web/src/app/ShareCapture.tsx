@@ -41,7 +41,7 @@ if (typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') ===
   if (location.search) history.replaceState(history.state, '', '/share')
 }
 
-/** The shared payload waiting on the capture screen, if any. */
+/** The shared payload waiting on the capture screen, if any. @internal */
 export function pendingShare(): SharePayload | null {
   return pending
 }

@@ -15,7 +15,7 @@
 // first paint: public/appearance.js applies the cached result).
 import referenceJson from './reference.json'
 import { composite, deltaE, hexToRgb, labToRgb, lchToLab, luminance, rgbToLab, toLin, type Lab, type Rgba } from '../colourMath'
-import { GLYPH_PAIRS, PAIRS, type Pair } from '../../ui/tokens/pairs'
+import { GLYPH_PAIRS, PAIRS, pairsFor, type Pair } from '../../ui/tokens/pairs'
 import { RED_GUARD } from '../accentDerive'
 import { GAMUT_TOLERANCE, type ThemeDocument, type ThemeKind } from './format'
 import { CSS_TOKENS, cssName, DEFAULT_RADIUS, FONT_STACKS, HUES, RADIUS_STEPS, type RadiusStep } from './tokens'
@@ -214,7 +214,8 @@ class State {
     let got = this.pairsOf.get(key)
     if (got) return got
     const all = new Set(names.flatMap((n) => (n.startsWith('hue-') && n.endsWith('-soft') ? [n, n.replace(/-soft$/, '-past')] : [n])))
-    got = ALL_PAIRS.filter((p) => all.has(p.fg) || (all.has(p.bg) && !FOLLOWERS.has(p.fg)))
+    // Only the pairs of the theme's kind: a light theme never draws a dark-only pair.
+    got = pairsFor(ALL_PAIRS, this.kind).filter((p) => all.has(p.fg) || (all.has(p.bg) && !FOLLOWERS.has(p.fg)))
     this.pairsOf.set(key, got)
     return got
   }

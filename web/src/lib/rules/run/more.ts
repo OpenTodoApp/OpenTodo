@@ -7,7 +7,7 @@ import { parse as quickAdd } from '../../nlp/parse'
 import { planSetFocus } from '../../focusSet'
 import { minutesOf, type EntryLike } from '../../time'
 import type { RoutineStep, Task, UserPrefs } from '../../types'
-import { logicalDate } from '../match'
+import { dayStartMinutes, logicalDate } from '../match'
 import { dateLiteral } from '../steps'
 import { periodRange, resolveDate } from '../stepData'
 import { isNull } from './actions'
@@ -35,7 +35,8 @@ export function quickAddLine(st: RunState, line: string, item: Record<string, un
   const now = new Date(st.w.now + st.w.offset * 60_000).toISOString().slice(11, 16)
   const projects = [...st.projects.values()].map((p) => ({ id: str(p, 'id'), name: str(p, 'name'), parent_id: str(p, 'parent_id') || null, deleted_at: isNull(p.deleted_at) ? null : 1 }))
   const res = quickAdd(line, {
-    today: st.w.today, now, languages: [langOf(st)], weekStart: st.w.weekStart, energy: st.w.env?.energy ?? true,
+    // Read on the run's day: a late run keeps a passed time today (quick-add-past-time-tomorrow D4).
+    today: st.w.today, now, dayStart: dayStartMinutes(st.w.dayStart), rollPastTime: false, languages: [langOf(st)], weekStart: st.w.weekStart, energy: st.w.env?.energy ?? true,
     dayParts: str(st.prefs, 'day_parts') === 'on', projects,
   })
   if (!res.title.trim()) return

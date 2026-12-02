@@ -227,6 +227,12 @@ export function habitGoal(task: Pick<Task, 'habit_amount'>): number {
   return a > 0 ? a : 0
 }
 
+/** The check button's step: the habit's, else 1 (in the first load, for Today's habits). */
+export function habitStep(task: Pick<Task, 'habit_step'>): number {
+  const s = task.habit_step ?? 1
+  return s > 0 ? s : 1
+}
+
 /** The summed amount of each day over the series ids (a habit's lineage), from the live tallies. */
 export function amountsOf(seriesIds: ReadonlySet<string>, tallies: Iterable<HabitTally> | undefined): Map<string, number> {
   const out = new Map<string, number>()

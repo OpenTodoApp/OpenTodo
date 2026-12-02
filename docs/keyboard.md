@@ -256,6 +256,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>j</kbd> | Group by project (on a label page, in a saved view or on Today) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>n</kbd> | No grouping |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>d</kbd> | Group by due date |
+| <kbd>r</kbd> then <kbd>g</kbd> then <kbd>e</kbd> | Group by deadline |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>p</kbd> | Group by priority |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>l</kbd> | Group by label (in a project, a saved view, Today or the Inbox) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>t</kbd> | Group by time of day (on Today) |
@@ -367,6 +368,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>h</kbd> | Close the day, What moves: keep the current row in Today |
 | <kbd>d</kbd> | Close the day, What moves: the current row was done already (completed with the close) |
 | <kbd>Shift+T</kbd> | Close the day, What moves: every row to tomorrow |
+| <kbd>Ctrl+Z</kbd> / <kbd>⌘+Z</kbd> | Close the day: undo the last thing done in it |
 
 ### Display mode
 

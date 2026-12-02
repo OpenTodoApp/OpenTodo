@@ -6,7 +6,8 @@
 // and zone. Projections and events are read-only and written nowhere. Works offline.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, hueFor, Kbd, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, useWide } from '../ui'
+import { Button, Dialog, Kbd, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, Tooltip, useWide } from '../ui'
+import { focusFromKeyboard } from '../lib/focusSource'
 import { allDayEvents, calendarTasks, deadlineMarkers, eventBlocks, nudgeDue } from '../lib/calendar'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
 import { rememberCalendarMode } from '../lib/calendarMode'
@@ -31,7 +32,7 @@ import { CalendarStatus } from './calendar/CalendarStatus'
 import { PlanAgenda } from './calendar/PlanAgenda'
 import { useObjectivesOn } from '../lib/objectivePrefs'
 import { usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
-import { CapacityBar, PlanDayRows, type PlanDayData } from './calendar/PlanRow'
+import { CapacityBar, CapacityFigure, CapacityLegend, PlanDayRows, type PlanDayData } from './calendar/PlanRow'
 import { useCalendarFeeds } from './calendar/useCalendarFeeds'
 import { setPanelTaskId, usePanelTaskId } from './panel'
 import { useShortcutScope } from './shortcuts'
@@ -40,6 +41,9 @@ import { completeWithUndo, setDueWithUndo, spanWithUndo } from './undoable'
 import { moveSpanPatch, spanOf } from '../lib/span'
 import { useToday, useViewerZone } from './useViews'
 import { inlineKey } from '../lib/direction'
+
+/** How long the keyboard rests on a day before its legend opens (calendar-quarter-and-plan-polish D5). */
+const TIP_DELAY = 400
 
 const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
@@ -221,7 +225,6 @@ export function PlanView({ date }: { date?: string }) {
 
   const from = dates[0], to = dates[dates.length - 1]
   const title = `${anchor === today ? t('Next {n} days', { n: span }) : t('{n} days', { n: span })} · ${formatShort(from)} – ${formatShort(to)}`
-  const eventHue = hueFor(feeds.subs[0]?.color ?? null)
   const rowProps = { today, selectedId, canEdit, projectMap, hueOf: chrome.color.hueOf, subMap: feeds.subMap, zone, onPointerDown: startDrag, onOpen: (id: string) => { setSelectedId(id); setPanelTaskId(id) } }
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   // The active filter is one chip in the lead line (design D4).
@@ -258,11 +261,11 @@ export function PlanView({ date }: { date?: string }) {
       {objectivesOn && <Suspense fallback={null}><ObjectivesStrip today={today} spanStart={dates[0]} /></Suspense>}
       {/* Until the local database answers: the skeleton, so the days do not jump as their tasks arrive (motion-polish D2). */}
       {loading ? <Skeleton shape="row" count={6} label={t('Loading your tasks')} /> : wide ? (
-        <PlanGrid gridRef={gridRef} title={title} days={days} today={today} focused={focused} dayLength={prefs.dayLength} eventHue={eventHue}
+        <PlanGrid gridRef={gridRef} title={title} days={days} today={today} focused={focused} dayLength={prefs.dayLength}
           onFocusDay={(d, keepSelection) => { setFocused(d); if (!keepSelection) setSelectedId(null) }} onAdd={setAdding}
           rowProps={{ ...rowProps, onSelect: (id, d) => { setSelectedId(id); setFocused(d) } }} />
       ) : (
-        <PlanAgenda days={days} today={today} dayLength={prefs.dayLength} eventHue={eventHue} onAdd={setAdding}
+        <PlanAgenda days={days} today={today} dayLength={prefs.dayLength} onAdd={setAdding}
           rowProps={{ ...rowProps, onSelect: (id, d) => { setSelectedId(id); setFocused(d) } }} />
       )}
       <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-hint>
@@ -297,14 +300,13 @@ export function CustomSpanDialog({ span, onSave, onCancel }: { span: number; onS
 export type PlanRowProps = Omit<React.ComponentProps<typeof PlanDayRows>, 'day' | 'large'>
 
 /** Seven columns per row (design D2): weekday headers once, each cell with its date, capacity and rows. */
-function PlanGrid({ gridRef, title, days, today, focused, dayLength, eventHue, onFocusDay, onAdd, rowProps }: {
+function PlanGrid({ gridRef, title, days, today, focused, dayLength, onFocusDay, onAdd, rowProps }: {
   gridRef: React.RefObject<HTMLDivElement | null>
   title: string
   days: PlanDayData[]
   today: string
   focused: string
   dayLength: number
-  eventHue?: string
   /** A day was chosen; a click on the day clears the selection, focus arriving there (also from selecting one of its tasks) keeps it. */
   onFocusDay: (d: string, keepSelection?: boolean) => void
   onAdd: (d: string) => void
@@ -312,10 +314,20 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, eventHue, o
 }) {
   const weeks = useMemo(() => Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => days.slice(i * 7, i * 7 + 7)), [days])
   const weekday = (d: string) => formatDateParts(d, { weekday: 'short' })
+  // The focused day's legend while the keyboard moves through the days (calendar-quarter-and-plan-polish D5): the
+  // tooltip a pointer gets on the bar, opened above the day after a short pause so it never flashes on every arrow.
+  const [tipDay, setTipDay] = useState<string | null>(null)
+  const tipTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(tipTimer.current), [])
+  const tipLater = (d: string | null) => {
+    clearTimeout(tipTimer.current)
+    setTipDay(null)
+    if (d) tipTimer.current = setTimeout(() => setTipDay(d), TIP_DELAY)
+  }
   return (
     <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="w-full min-w-0 select-none" data-plan-grid>
       <div role="row" className="grid grid-cols-7 border-b border-default">
-        {weeks[0].map((d) => <div key={d.date} role="columnheader" className="px-1 py-1 text-center text-hint font-medium text-muted">{weekday(d.date)}</div>)}
+        {weeks[0].map((d) => <div key={d.date} role="columnheader" className="px-2 py-1.5 text-center text-hint font-medium text-muted">{weekday(d.date)}</div>)}
       </div>
       {weeks.map((week) => (
         <div key={week[0].date} role="row" className="grid grid-cols-7">
@@ -324,22 +336,29 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, eventHue, o
             const tasks = day.entries.filter((e) => e.kind === 'task').length
             const isFocused = d === focused
             return (
-              <div key={d} role="gridcell" tabIndex={isFocused ? 0 : -1} data-plan-day={d} data-drop-target={`day:${d}`}
+              <Tooltip key={d} side="top" open={tipDay === d} label={<CapacityLegend load={day.load} dayLength={dayLength} hidden={day.hidden} date={d} />}>
+              <div role="gridcell" tabIndex={isFocused ? 0 : -1} data-plan-day={d} data-drop-target={`day:${d}`}
                 aria-selected={isFocused} aria-current={d === today ? 'date' : undefined}
                 onClick={() => onFocusDay(d)}
-                onFocus={(e) => { if (e.target === e.currentTarget) onFocusDay(d, true) }}
-                className={`group relative flex min-h-36 min-w-0 flex-col gap-1 border-b border-s border-default p-1 outline-none first:border-s-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus data-[drop-active]:bg-accent-soft ${d < today ? 'bg-sunken' : ''} ${isFocused ? 'bg-accent-soft/40' : ''}`}>
+                onFocus={(e) => { if (e.target !== e.currentTarget) return; onFocusDay(d, true); tipLater(focusFromKeyboard() ? d : null) }}
+                onBlur={(e) => { if (e.target === e.currentTarget) tipLater(null) }}
+                // Escape on a day with its legend open closes only the legend; the next one reaches plan.escape.
+                onKeyDown={(e) => { if (e.key === 'Escape' && tipDay === d) { e.preventDefault(); setTipDay(null) } }}
+                className={`group relative flex min-h-40 min-w-0 flex-col gap-2 border-b border-s border-default p-2 outline-none first:border-s-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus data-[drop-active]:bg-accent-soft ${d < today ? 'bg-sunken' : ''} ${isFocused ? 'bg-accent-soft/40' : ''}`}>
                 {/* Named by its content (WCAG 2.5.3 Label in Name): the date, the counts and the load first, then the rows' own names. */}
                 <span className="sr-only">{[formatShort(d), tasks ? t('{n, plural, one {# task} other {# tasks}}', { n: tasks }) : '', day.load.over ? t('over capacity') : ''].filter(Boolean).join(', ')}</span>
-                <div aria-hidden className="flex items-center justify-between gap-1">
-                  <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${d === today ? 'bg-accent font-semibold text-on-accent' : 'text-muted'}`}>{formatShort(d)}</span>
+                {/* The date and the day's total on one line, the bar under them (calendar-quarter-and-plan-polish D3). */}
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2">
+                  <span aria-hidden className={`inline-flex h-6 shrink-0 items-center justify-center rounded-full text-meta tabular-nums ${d === today ? 'bg-accent px-2 font-semibold text-on-accent' : d < today ? 'px-0.5 text-faint' : 'px-0.5 text-default'}`}>{formatShort(d)}</span>
+                  <CapacityFigure load={day.load} dayLength={dayLength} hidden={day.hidden} />
                 </div>
-                <CapacityBar load={day.load} dayLength={dayLength} eventHue={eventHue} hidden={day.hidden} />
+                <CapacityBar load={day.load} dayLength={dayLength} hidden={day.hidden} />
                 <PlanDayRows day={day} {...rowProps} />
                 <Button variant="ghost" size="sm" icon="plus" tabIndex={-1} data-plan-add={d}
                   className="mt-auto self-start opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100"
                   onClick={(e) => { e.stopPropagation(); onAdd(d) }}>{t('Add')}</Button>
               </div>
+              </Tooltip>
             )
           })}
         </div>

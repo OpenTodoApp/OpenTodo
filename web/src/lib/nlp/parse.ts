@@ -1,7 +1,8 @@
 // parse(line, ctx): the quick-add grammar. Pure and deterministic: the result depends
-// only on the line, the reference date and time, the languages, the project list and
+// only on the line, the reference date, time and day start, the languages, the project list and
 // the dismissed spans. No network, no clock reads, no randomness.
 import type { Due, Priority } from '../types'
+import { addDaysISO } from '../dateParts'
 import { matchDuration, matchEnergy, matchLabel, matchPriority, matchProject, matchSpent, projectMiss, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
 import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
@@ -27,8 +28,15 @@ export interface Chip {
 export interface ParseContext {
   /** Reference local date, YYYY-MM-DD (the viewer's logical today, `logicalToday()`). */
   today: string
-  /** Reference local wall-clock time, HH:MM; used by "in N hours". */
+  /** Reference local wall-clock time, HH:MM; used by "in N hours" and by a time already past today. */
   now?: string
+  /** The day start in minutes after midnight (`currentDayStart()`, day-boundary); `now` before it is the calendar day after `today`. */
+  dayStart?: number
+  /**
+   * A time without a date already past today means a later day (default true). Routine runs turn
+   * it off: a run can be late (the tick, catch-up, a device run hours later) and reads times on the run's day.
+   */
+  rollPastTime?: boolean
   /** Preferred languages (BCP 47 tags); filtered to bundled ones, English appended. */
   languages: readonly string[]
   projects: readonly ProjectRef[]
@@ -51,6 +59,8 @@ export interface ParseContext {
 export interface ParseResult {
   title: string
   due: Due | null
+  /** The due came from a time alone: no date phrase, no time with its own date (`in 2 hours`), no recurrence, no deadline of today. A title edit then keeps a later date the task has (#2378). */
+  dueTimeOnly: boolean
   /** "YYYY-MM-DD" from a deadline phrase ("deadline friday"), or null. */
   deadline: string | null
   /** "someday" from a someday phrase on a line without a date (someday-and-evening), or null. */
@@ -110,17 +120,39 @@ function sectorAt(line: string, tokens: readonly Token[], i: number, ctx: ParseC
   return { value: resolvePhrase(sp.word, ctx.today, ctx.weekStart ?? 1)!, span, n: sp.n }
 }
 
+const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+
+/**
+ * How many days after the logical today a time without a date falls: the first day on
+ * which it is still ahead of now (quick-add-past-time-tomorrow D1). `now` before the day
+ * start belongs to the calendar day after `today`, so a time between midnight and now
+ * then needs two days. Exactly now is not past.
+ */
+function daysAhead(time: string, ctx: ParseContext): number {
+  if (!ctx.now || ctx.rollPastTime === false) return 0
+  const now = minutesOf(ctx.now) + (minutesOf(ctx.now) < (ctx.dayStart ?? 0) ? 1440 : 0)
+  const t = minutesOf(time)
+  return t >= now ? 0 : t + 1440 >= now ? 1 : 2
+}
+
 /**
  * The due date a line sets. A rule without a date phrase starts on its first date on or
  * after today or its start phrase; a date phrase is the first occurrence even off the
- * rule's weekday (quick-add-weekday-recurrence D2, D3). The rule is then stored in the
- * form a 1.0 client reads when one means the same thing (recurrence-1-0-compatible).
+ * rule's weekday (quick-add-weekday-recurrence D2, D3). A time without a date or start
+ * phrase that is already past today counts from the first day it is still ahead, unless
+ * a deadline of today names the day (quick-add-past-time-tomorrow).
+ * The rule is then stored in the form a 1.0 client reads when one means the same thing
+ * (recurrence-1-0-compatible).
  */
 function lineDue(
-  date: { value: string } | null, time: { value: string; date?: string } | null, recurrence: { value: string; start?: string } | null, today: string,
+  date: { value: string } | null, time: { value: string; date?: string } | null, recurrence: { value: string; start?: string } | null,
+  deadline: string | undefined, ctx: ParseContext,
 ): Due | null {
   if (!date && !time && !recurrence) return null
-  const due: Due = { date: date?.value ?? (recurrence ? firstOccurrence(recurrence.value, recurrence.start ?? today) : time?.date ?? today) }
+  // A deadline of today names the day as well (`9am by today`): the due date stays on it.
+  const days = !date && time && !time.date && !recurrence?.start && deadline !== ctx.today ? daysAhead(time.value, ctx) : 0
+  const from = days ? addDaysISO(ctx.today, days) : ctx.today
+  const due: Due = { date: date?.value ?? (recurrence ? firstOccurrence(recurrence.value, recurrence.start ?? from) : time?.date ?? from) }
   if (time) due.time = time.value
   if (recurrence) recurrence.value = compatibleRule(recurrence.value, due.date)
   return due
@@ -329,7 +361,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).
   const sectored = !!sector && !date && !time && !recurrence, parked = !!someday && !sectored && !date && !time && !deadline && !recurrence
 
-  const due = lineDue(date, time, recurrence, ctx.today)
+  const due = lineDue(date, time, recurrence, deadline?.value, ctx)
 
   const chips: Chip[] = []
   const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) =>
@@ -357,6 +389,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   return {
     title: stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
     due,
+    dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
     sector: sectored && sector ? sector.value : null,

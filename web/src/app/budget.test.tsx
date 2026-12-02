@@ -129,7 +129,8 @@ describe('Statistics (stats-dashboard)', () => {
     await waitFor(() => !!r.container.querySelector('[data-stats-content] [data-testid="stats-tiles"]'))
     const page = r.container.querySelector('[data-stats-page]')!
     expect([...page.children].map((e) => e.tagName)).toEqual(['HEADER', 'DIV'])
-    expect(page.children[1].firstElementChild!.getAttribute('data-testid')).toBe('stats-tiles')
+    // The tiles open the well; their details, when shown, sit right under them (statistics-inspect).
+    expect(page.children[1].firstElementChild!.firstElementChild!.getAttribute('data-testid')).toBe('stats-tiles')
     expect(scrollers(page)).toEqual([])
     expect(scrollers(r.container).length).toBeLessThanOrEqual(MAX_SCROLLERS)
     await r.unmount()

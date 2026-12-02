@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import ruleRaw from '../../../internal/timetrack/testdata/rule_fixture.json?raw'
 import csvRaw from '../../../internal/timetrack/testdata/csv_fixture.json?raw'
 import occurrenceRaw from '../../../internal/timetrack/testdata/occurrence_fixture.json?raw'
-import { csvCell, currentTotals, dayTotalsText, durationMinutes, entryDay, minutesOf, occurrenceStarts, ownMinutesOnDay, repairs, running, startBatch, toCSV, totalsByTask, type EntryLike, type OccurrenceTaskLike } from './time'
+import { csvCell, currentTotals, dayTotalsParts, durationMinutes, entryDay, minutesOf, occurrenceStarts, ownMinutesOnDay, repairs, running, startBatch, toCSV, totalsByTask, type EntryLike, type OccurrenceTaskLike } from './time'
 
 // The shared fixtures of internal/timetrack (OpenSpec time-tracking, task 2.2):
 // both implementations agree on the running rule and byte for byte on the CSV.
@@ -99,11 +99,11 @@ describe('time: totals and durations', () => {
   })
 })
 
-describe('dayTotalsText', () => {
-  it('leaves a zero total out (phone-calm D9)', () => {
-    expect(dayTotalsText(180, 80)).toBe('3h planned · 1h 20m tracked')
-    expect(dayTotalsText(180, 0)).toBe('3h planned')
-    expect(dayTotalsText(0, 20)).toBe('20m tracked')
-    expect(dayTotalsText(0, 0)).toBeNull()
+describe('dayTotalsParts (statistics-time-entries D7)', () => {
+  it('the two halves apart, a zero one left out', () => {
+    expect(dayTotalsParts(180, 80)).toEqual({ planned: '3h planned', tracked: '1h 20m tracked' })
+    expect(dayTotalsParts(180, 0)).toEqual({ planned: '3h planned', tracked: null })
+    expect(dayTotalsParts(0, 0)).toEqual({ planned: null, tracked: null })
   })
 })
+

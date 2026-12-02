@@ -154,7 +154,7 @@ export function previewNoise(kind: NoiseKind, volume: number, ms = 3000): Promis
   return setNoise(kind, volume)
 }
 
-/** Whether noise plays now (tests, the Preview button). */
+/** Whether noise plays now (tests, the Preview button). @internal */
 export function noisePlaying(): NoiseKind | null {
   return playing?.kind ?? null
 }

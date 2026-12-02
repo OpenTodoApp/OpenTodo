@@ -263,6 +263,42 @@ describe('Loop home', () => {
     await r.unmount()
   })
 
+  it('Place says why (loop-next-structure D5): facts per row, the count in the card header, Stalled with Do today, and the walk as the footer row', async () => {
+    const family = await createProject({ name: 'Family' })
+    const italian = await createProject({ name: 'Learn Italian' })
+    const trip = await createTask({ title: 'Plan the trip', project_id: family })
+    const passports = await createTask({ title: 'Renew the passports', project_id: family })
+    for (const id of [trip, passports]) await db.tasks.update(id, { created_at: NOW.getTime() - 40 * DAY })
+    await db.tasks.update(passports, { due: { date: '2026-10-09' } as never })
+    for (const title of ['Find a partner', 'Read a novel']) await db.tasks.update(await createTask({ title, project_id: italian }), { start: 'someday' })
+    const r = await open('place')
+    await waitFor(() => !!q(`[data-loop-stalled-project="${family}"]`), 'the stalled row')
+    expect(q('[data-loop-meta]')?.textContent).toBe('1 project without a next action')
+    expect(q(`[data-loop-project="${italian}"] [data-loop-facts]`)?.textContent).toBe('2 in Someday·Nothing done yet·2 open')
+    expect(q(`[data-loop-stalled-project="${family}"] [data-loop-facts]`)?.textContent).toBe('No progress in 5 weeks·2 open·1 from earlier')
+    expect(q('#loop-stalled')?.parentElement?.textContent).toContain('Stalled1')
+    expect(q(`[data-loop-stalled-next="${trip}"]`)?.textContent).toContain('Plan the trip')
+    const footer = q<HTMLAnchorElement>('[data-loop-move="place"] [data-loop-footer]')!
+    expect([footer.textContent, footer.getAttribute('href')]).toEqual(['Walk your projects', '/review/projects'])
+    await click(q(`[data-loop-stalled-next="${trip}"] [data-loop-do-today]`)!)
+    await waitFor(async () => (await db.tasks.get(trip))?.due?.date === '2026-10-14', 'planned for today')
+    await r.unmount()
+  })
+
+  it('Doesn’t need a next action from Place: the project leaves the list, the field is written, and Place shows its done mark', async () => {
+    const family = await createProject({ name: 'Family' })
+    const r = await open('place')
+    await waitFor(() => !!q(`[data-loop-row-menu="${family}"]`), 'the row menu')
+    await click(q(`[data-loop-row-menu="${family}"]`)!)
+    const item = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((x) => x.textContent?.includes('Doesn’t need a next action'))
+    await waitFor(() => !!item(), 'the item')
+    await click(item()!)
+    await waitFor(() => !q(`[data-loop-project="${family}"]`), 'the project leaves the list')
+    expect((await db.projects.get(family))?.no_next_action).toBe(true)
+    expect(says('place')).toContain('Every project has a next action')
+    await r.unmount()
+  })
+
   it('Do holds today’s focus with its indicator, or the Daily check offer, then next actions by context', async () => {
     const garage = await createProject({ name: 'Garage' })
     const measure = await createTask({ title: 'Measure wall', project_id: garage })

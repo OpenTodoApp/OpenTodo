@@ -641,3 +641,80 @@ Wherever the app heads or names the place of tasks without a project, it SHALL s
 #### Scenario: Inbox tasks keep the Inbox heading
 - **WHEN** the Anytime view lists two tasks without a project, neither scheduled
 - **THEN** their group is headed "Inbox"
+
+### Requirement: The path above a sub-project
+From 768 px, a sub-project's page header SHALL show the projects above it before its name, in the same pattern as a task's path: the top-level project first, then the parents down to the nearest one, each followed by a chevron, then the sub-project's mark and name as the page's title, which can still be renamed there. Every project above SHALL be reachable from the path by pointer and by keyboard: the top-level project and the nearest parent are steps that open their project with a click, Enter or Space, and two or more projects between them fold into one "…" menu button whose items open them, as a task's parents in between do. The path SHALL be a navigation landmark named "Project path" and SHALL read from the start of the line in a right-to-left language, its chevrons pointing along it. A top-level project's header SHALL be as before, with no path. The path SHALL name the projects the sidebar nests the sub-project under: a missing, deleted or archived parent ends it, and a cycle from concurrent moves breaks where the sidebar breaks it, so no project is shown as its own ancestor. It is derived from local data, so it is correct offline and follows a project moved on another device once that syncs, without a reload; it writes nothing.
+
+#### Scenario: Three levels
+- **WHEN** the user opens "Client A", under "Halloween" under "Clients", in a 1280 px window
+- **THEN** the header reads "Clients › Halloween › Client A" with "Client A" as the title, and activating "Halloween" opens Halloween, whose header reads "Clients › Halloween"
+
+#### Scenario: Four levels
+- **WHEN** "Clients" is itself under "Work" and the user opens "Client A"
+- **THEN** the header reads "Work › … › Halloween › Client A", and the "…" menu lists "Clients"
+
+#### Scenario: By keyboard
+- **WHEN** focus is before the header of that four-level "Client A" and the user presses Tab
+- **THEN** focus reaches "Work", the "…" button, "Halloween" and the name "Client A" in that order; Enter on "…" opens the menu with "Clients" focused, and Enter there opens Clients
+
+#### Scenario: A top-level project
+- **WHEN** the user opens "Clients", which has no parent
+- **THEN** the header shows its mark and name as before, with no path
+
+#### Scenario: Right to left
+- **WHEN** the app is in Arabic and the user opens "Client A"
+- **THEN** the path starts at the right edge with "Clients", its chevrons point to the left, and Tab moves through it from right to left
+
+#### Scenario: Moved on another device
+- **WHEN** "Client A" is open and another device moves "Halloween" under "Seasonal", which syncs
+- **THEN** the header reads "Seasonal › Halloween › Client A" without a reload
+
+#### Scenario: A parent that is gone
+- **WHEN** "Halloween" is deleted while "Client A" still names it as parent
+- **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: An archived parent
+- **WHEN** "Halloween" is archived while "Client A" is not
+- **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: A cycle from concurrent moves
+- **WHEN** one device puts "Halloween" under "Client A" while another puts "Client A" under "Halloween", and the sidebar shows "Client A" on top with "Halloween" under it
+- **THEN** "Client A" shows no path and "Halloween" reads "Client A › Halloween"
+
+### Requirement: Needs a next action setting
+A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action are not flagged"; its tasks are listed, counted, dated and reminded exactly as before.
+
+Sync and storage:
+- It SHALL be written as an ordinary project operation, applied locally at once (offline too), synced to every member of a shared project, and converge by last-writer-wins.
+- A missing value SHALL read as false. It is not user-written content and is never encrypted.
+- It SHALL be included in the JSON export.
+
+Where it is set:
+- The project menu (page header, sidebar and the All projects row menu) SHALL offer "Needs a next action" as a check item. In `lists` mode it SHALL be shown only while the setting is off.
+- The command palette SHALL offer "Doesn't need a next action" or, while it is off, "Needs a next action" for each project.
+- The Loop home's Place move SHALL offer "Doesn't need a next action" on each project it lists.
+- Each choice SHALL write one operation and offer Undo. In a shared project only those who may change the project's other fields (owner and admins) SHALL be offered it.
+
+Through the API:
+- The `projects` collection SHALL accept `no_next_action` on create and patch under the same authentication and role rules, refusing a value that is not a boolean with `400 invalid_input`, and every representation SHALL carry it (`false` when unset).
+- The agent tools' `update_project` SHALL accept it, and project output SHALL carry it.
+
+#### Scenario: Turn it off from the project menu
+- **WHEN** the owner of "Family" unchecks "Needs a next action" in its menu while offline
+- **THEN** one operation is written, a toast offers Undo, "Family" leaves Place at once, and the change reaches the other members after the next sync
+
+#### Scenario: An editor
+- **WHEN** an editor of the shared project "Family" opens its menu
+- **THEN** "Needs a next action" is not offered
+
+#### Scenario: Refused over REST
+- **WHEN** a client patches a project with `{"no_next_action": "yes"}`
+- **THEN** the server answers `400 invalid_input` and nothing is written
+
+#### Scenario: Without authentication
+- **WHEN** a request patches `no_next_action` without a session or token
+- **THEN** the server answers `401` and nothing is written
+
+#### Scenario: Through the agent tools
+- **WHEN** an assistant calls `update_project` with `no_next_action: true` for "Family"
+- **THEN** the field is written as one operation and `list_projects` returns `no_next_action: true` for it

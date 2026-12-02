@@ -12,9 +12,9 @@ export function DayMark({ state, later, share, size = 'md' }: { state: DayState;
     return <span aria-hidden data-ring="partial" className={`${base} border-hue-solid`} style={style} />
   }
   switch (state) {
-    case 'done': return <span aria-hidden data-ring="done" className={`${base} border-hue-solid bg-hue-solid text-surface`}><Icon name="check" size="xs" /></span>
+    case 'done': return <span aria-hidden data-ring="done" className={`${base} border-hue-solid bg-hue-solid text-surface`}><Icon name="check" size={size === 'lg' ? 'sm' : 'xs'} /></span>
     case 'tiny': return <span aria-hidden data-ring="tiny" className={`${base} border-hue-solid bg-[linear-gradient(90deg,var(--hue-solid)_50%,transparent_50%)]`} />
-    case 'skipped': return <span aria-hidden data-ring="skipped" className={`${base} border-input text-muted`}><Icon name="minus" size="xs" /></span>
+    case 'skipped': return <span aria-hidden data-ring="skipped" className={`${base} border-input text-muted`}><Icon name="minus" size={size === 'lg' ? 'sm' : 'xs'} /></span>
     case 'missed': return <span aria-hidden data-ring="missed" className={`${base} border-dashed border-strong`} />
     case 'rest': return <span aria-hidden data-ring="rest" className={`${base} border-default`} />
     default: return <span aria-hidden data-ring={later ? 'later' : 'due'} className={`${base} border-hue-solid ${later ? 'border-dashed' : ''}`} />

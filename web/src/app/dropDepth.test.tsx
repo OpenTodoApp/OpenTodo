@@ -12,6 +12,7 @@ import { render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
+import { indentStep } from './task-list/dropDepth'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 
@@ -86,7 +87,8 @@ describe('drop depth (issue 1037)', () => {
     navigate({ view: 'project', id: t.project })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!row(t.c) && !!row(t.d))
-    expect(await dragBelow(row(t.d), row(t.c), 50)).toEqual({ zone: 'after', depth: '2' })
+    // The sideways offsets follow the row indent (indentStep, the rows' rowIndent step: 1.75 rem, list-alignment D1).
+    expect(await dragBelow(row(t.d), row(t.c), 2 * indentStep() + 2)).toEqual({ zone: 'after', depth: '2' })
     await waitFor(async () => (await task(t.d)).parent_id === t.b)
     expect((await task(t.d)).position).toBeGreaterThan((await task(t.c)).position)
     await r.unmount()
@@ -97,7 +99,7 @@ describe('drop depth (issue 1037)', () => {
     navigate({ view: 'project', id: t.project })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!row(t.c) && !!row(t.d))
-    expect(await dragBelow(row(t.d), row(t.c), 80)).toEqual({ zone: 'after', depth: '3' })
+    expect(await dragBelow(row(t.d), row(t.c), 3 * indentStep() + 8)).toEqual({ zone: 'after', depth: '3' })
     await waitFor(async () => (await task(t.d)).parent_id === t.c)
     await r.unmount()
   })

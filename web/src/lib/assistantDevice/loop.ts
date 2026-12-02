@@ -49,7 +49,7 @@ const READERS: Record<string, (snap: Awaited<ReturnType<typeof loadSnapshot>>, a
   find_free_time: (s, a, n) => findFreeTime(s, a, n),
 }
 
-/** Every manifest tool with a device implementation (a test checks both ways). */
+/** Every manifest tool with a device implementation (a test checks both ways). @internal */
 export const IMPLEMENTED = [...Object.keys(READERS), ...Object.keys(PLANNERS), ...DISPLAY_TOOLS, 'propose_changes']
 
 const clip = (s: string) => [...s.slice(0, 64)].filter((ch) => ch >= ' ' && ch !== '\u007f').join('')

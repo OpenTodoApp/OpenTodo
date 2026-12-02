@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createSubtask, createTask, resetDeviceId, setTaskCompleted } from './ops'
 import {
-  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects,
+  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects, projectAncestors,
   rollUpCounts, setCollapsedProjects, toggleCollapsedProject, type ProjectTree,
 } from './projects'
 import { breadcrumbOf, buildTaskTree, progressOf } from './subtasks'
@@ -74,6 +74,17 @@ describe('buildTree', () => {
     expect(new Set(results).size).toBe(1)
     // Y's parent change is newer, so Y is shown at the top level with X beneath it.
     expect(JSON.parse(results[0])).toEqual([['Y', 0, null], ['X', 1, 'Y']])
+  })
+
+  it('lists the ancestors the sidebar nests a project under: archived parents and cycles end the path', () => {
+    const ids = (id: string, items: Project[]) => projectAncestors(id, items).map((p) => p.id)
+    const items = [project('work', null), project('hiring', 'work'), project('interviews', 'hiring')]
+    expect(ids('interviews', items)).toEqual(['hiring', 'work'])
+    expect(ids('interviews', [items[0], project('hiring', 'work', { archived: true }), items[2]])).toEqual([])
+    // X's parent pointer is the newest, so the sidebar puts X on top and Y under it.
+    const loop = [project('X', 'Y', { _clock: { parent_id: { ts: 200, device: 'B' } } }), project('Y', 'X', { _clock: { parent_id: { ts: 100, device: 'A' } } })]
+    expect(ids('X', loop)).toEqual([])
+    expect(ids('Y', loop)).toEqual(['X'])
   })
 
   it('breaks a three-member cycle and keeps its tail reachable', () => {

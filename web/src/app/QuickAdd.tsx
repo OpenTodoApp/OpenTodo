@@ -3,7 +3,7 @@ import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
 import { Icon, Kbd } from '../ui'
-import { hhmmOf, logicalToday } from '../lib/dates'
+import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
@@ -23,7 +23,7 @@ import { t, preferredLanguages } from '../lib/i18n'
 import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject, startToken } from './quickadd/fields'
 import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
-import { LineDatePicker, useLineDate } from './quickadd/LineDatePicker'
+import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
 import { LineTools } from './quickadd/LineTools'
 import { usePasteOffer } from './quickadd/PasteOffer'
 import { NotesLine, useNotesField } from './quickadd/NotesLine'
@@ -129,8 +129,7 @@ function useParseContext(settings: QuickAddSettings, projects: readonly ProjectR
     if (!settings.enabled) return null
     const langs = preferredLanguages()
     return {
-      today: logicalToday(),
-      now: hhmmOf(new Date()),
+      ...parseClock(),
       languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
@@ -255,8 +254,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
 
   const caretTo = (at: number, end = at) => caretIn(inputRef, at, end)
 
-  /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started. */
-  function edit(target: FieldRow | FieldKind) {
+  /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started; `from`, a field button, gets the suggestions next to it (floating-surfaces D4). */
+  function edit(target: FieldRow | FieldKind, from?: HTMLElement) {
     const r = typeof target === 'string' ? { kind: target } : target
     setRow(null)
     if (r.kind === 'when' && webCalendar) lineDate.show() // the calendar opens; a set date's words are still selected below
@@ -269,7 +268,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     }
     const next = startToken(valueRef.current, r.kind)
     change(next.value)
-    if (r.kind === 'project' || r.kind === 'label' || r.kind === 'energy' || r.kind === 'priority') suggest.openAt(next.caret)
+    if (r.kind === 'project' || r.kind === 'label' || r.kind === 'energy' || r.kind === 'priority') suggest.openAt(next.caret, from)
     else caretTo(next.caret)
   }
 
@@ -412,7 +411,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
-      {layout === 'line' && webCalendar && lineDate.open && <LineDatePicker id={lineDate.id} due={lineDate.due} onPick={lineDate.pick} onKeyDown={lineDate.escape} />}
+      {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
       {notes !== null && (
         <NotesLine ref={notesField.ref} value={notes} onChange={notesField.setNotes} onClose={notesField.close}

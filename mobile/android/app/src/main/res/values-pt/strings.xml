@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">As suas próximas tarefas, por dia</string>
     <string name="widget_upcoming_empty">Nada em breve.</string>
     <string name="widget_upcoming_locked">Bloqueado. Próximas tarefas: %1$d</string>
+    <string name="widget_inbox">Caixa de entrada</string>
+    <string name="widget_inbox_description">As suas tarefas sem projeto nem data</string>
+    <string name="widget_inbox_empty">Nada na caixa de entrada.</string>
+    <string name="widget_inbox_locked">Bloqueado. Tarefas na caixa de entrada: %1$d</string>
     <string name="widget_tomorrow">Amanhã</string>
     <string name="widget_calendar">Calendário</string>
     <string name="widget_calendar_description">O mês, com os dias que têm tarefas</string>
@@ -62,6 +66,12 @@
     <string name="widget_calendar_day">%1$s, tarefas: %2$d</string>
     <string name="widget_previous_month">Mês anterior</string>
     <string name="widget_next_month">Próximo mês</string>
+    <string name="widget_deadline_days">%1$d d</string>
+    <string name="widget_deadline_over">%1$d d de atraso</string>
+    <string name="widget_deadline_label">Prazo %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%1$d de %2$d subtarefas concluídas</string>
+    <string name="widget_priority">Prioridade %1$d</string>
+    <string name="widget_overdue">Atrasada</string>
     <string name="setup_old_webview">O Android System WebView deste telemóvel é antigo (versão %1$s). Atualize-o na loja de apps para que o OpenTodo funcione por completo.</string>
     <string name="site_bar_host">Iniciando sessão em %1$s</string>
     <string name="site_bar_close">Voltar ao OpenTodo</string>

@@ -1,1 +1,0 @@
-- **Email to task reads Japanese, Chinese and Korean mail.** Messages in ISO-2022-JP, Shift_JIS, EUC-JP, GB2312, GBK, Big5 or EUC-KR used to become tasks full of `�`; their subject and text now read as sent.
