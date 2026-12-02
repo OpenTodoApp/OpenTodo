@@ -292,7 +292,7 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
 
       {replan?.ghosts.map((g) => (
         <div key={g.id} data-replan-ghost={g.id} data-hue={g.hue} aria-hidden
-          className="ui-block ui-block--ghost pointer-events-none absolute inset-x-0.5 z-30 overflow-hidden px-1.5 py-0.5 text-meta"
+          className="ui-block ui-block--ghost pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden px-1.5 py-0.5 text-meta"
           style={{ top: g.start * PX_PER_MIN, height: Math.max(MIN_BLOCK_MINUTES, Math.min(g.length, DAY_MINUTES - g.start)) * PX_PER_MIN }}>
           <span className="text-hint tabular-nums">{formatTime(g.start)}</span> <span dir="auto" className="truncate font-medium">{g.title || t('Untitled')}</span>
         </div>
@@ -307,7 +307,7 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
         <div
           data-cal-id={preview.id}
           data-ghost
-          className="pointer-events-none absolute inset-x-0.5 z-30 rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 py-0.5 text-meta text-strong"
+          className="pointer-events-none absolute inset-x-0.5 z-panel rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 py-0.5 text-meta text-strong"
           style={{ top: preview.start * PX_PER_MIN, height: Math.max(SLOT_MINUTES, Math.min(preview.length, DAY_MINUTES - preview.start)) * PX_PER_MIN }}
         >
           <span className="text-hint tabular-nums">{formatTime(preview.start)}</span> <span className="truncate">{preview.title || t('Untitled')}</span>
@@ -315,7 +315,7 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
       )}
 
       {isToday && nowMinutes < DAY_MINUTES && (
-        <div data-now-line className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-danger" style={{ top: nowMinutes * PX_PER_MIN }}>
+        <div data-now-line className="pointer-events-none absolute inset-x-0 z-sticky border-t-2 border-danger" style={{ top: nowMinutes * PX_PER_MIN }}>
           <span className="absolute -inset-s-1 -top-1.5 h-3 w-3 rounded-full bg-danger" />
         </div>
       )}
@@ -366,7 +366,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       onClick={() => onSelect(b.id)}
       onDoubleClick={() => onOpen(b.id)}
       // Filled, not outlined (surfaces-v2 D1): the project's soft fill, a hue edge, strong text; dashed edge without an estimate.
-      className={`ui-block absolute z-10 ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
+      className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
       style={{
         top, height,
         insetInlineStart: `calc(${(b.lane / b.lanes) * 100}% + 2px)`,
@@ -415,7 +415,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
   const key = `${day.date}:${o.start}`
   const open = expanded === key
   return (
-    <div className="absolute z-20" style={{ top: o.start * PX_PER_MIN, insetInlineStart: `calc(${(o.lane / o.lanes) * 100}% + 2px)`, width: `calc(${100 / o.lanes}% - 4px)` }}>
+    <div className="absolute z-sticky" style={{ top: o.start * PX_PER_MIN, insetInlineStart: `calc(${(o.lane / o.lanes) * 100}% + 2px)`, width: `calc(${100 / o.lanes}% - 4px)` }}>
       <Tooltip label={t('{count} more overlapping items', { count: o.ids.length })}>
         <button
           type="button"
@@ -428,7 +428,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
         </button>
       </Tooltip>
       {open && (
-        <ul className="mt-1 w-48 space-y-0.5 rounded-control border border-default bg-surface p-1 shadow-2">
+        <ul className="surface-overlay mt-1 w-48 space-y-0.5 p-1">
           {o.ids.map((id) => {
             const ev = day.events.get(id)
             if (ev) {

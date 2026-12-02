@@ -16,6 +16,7 @@ import { isOccurrenceRecord } from './recurring'
 import { readWorkspaceState, tasksIn } from './workspaces'
 import { platform } from './platform'
 import { keptIds } from './subtasks'
+import { resettable } from './moduleState'
 
 /** Ids of every deleted project in a list. */
 export function deletedProjectIds(projects: Iterable<Pick<Project, 'id' | 'deleted_at'>>): Set<string> {
@@ -33,12 +34,6 @@ export function isTaskVisible(task: Pick<Task, 'deleted_at' | 'project_id'>, del
 function visibleOf(rows: Task[], gone: Set<string>): Task[] {
   const kept = keptIds(rows)
   return rows.filter((task) => isTaskVisible(task, gone) && !kept.has(task.id))
-}
-
-/** Every visible task (live queries use this so a project restore shows its tasks again). */
-export async function visibleTasks(): Promise<Task[]> {
-  const gone = new Set((await db.projects.filter((p) => !!p.deleted_at).primaryKeys()) as string[])
-  return visibleOf(await db.tasks.toArray(), gone)
 }
 
 /** The visible tasks of every workspace and of the device's current one, from one read of each table (OpenSpec change workspaces). */
@@ -98,11 +93,6 @@ export function remainingDays(deletedAt: number, retentionDays: number, now = Da
 
 export const RETENTION_KEY = 'trashRetentionDays'
 
-/** The server's Trash retention as last reported by sync (30 until known). */
-export function trashRetentionDays(): Promise<number> {
-  return getMeta<number>(RETENTION_KEY, 30)
-}
-
 // ---- purge ----
 
 export interface PurgeRequest {
@@ -135,28 +125,36 @@ export async function purgeItems(items: PurgeRequest[]): Promise<'done' | 'pendi
     await queue(items)
     return 'pending'
   }
+  const done: PurgeRequest[] = []
   try {
-    for (const it of items) await purgeOne(it)
+    for (const it of items) if (await purgeOne(it)) done.push(it)
   } catch (err) {
     if (isNetworkError(err)) {
       await queue(items)
       return 'pending'
     }
     throw err
+  } finally {
+    await removePurged(done)
   }
   return 'done'
 }
 
-/** Empty the whole Trash (server side: every item the user may delete). */
-export async function emptyTrash(): Promise<'done' | 'pending'> {
-  const tasks = await db.tasks.filter((task) => !!task.deleted_at).toArray()
-  const projects = await db.projects.filter((p) => !!p.deleted_at).toArray()
+/** Every item in the local Trash, as purge requests: projects first. */
+async function trashedRequests(): Promise<PurgeRequest[]> {
+  const tasks = await db.tasks.filter((task) => !!task.deleted_at).primaryKeys()
+  const projects = await db.projects.filter((p) => !!p.deleted_at).primaryKeys()
   const notes = await db.notes.filter((n) => !!n.deleted_at).primaryKeys()
-  const items: PurgeRequest[] = [
-    ...projects.map((p) => ({ entity: 'project' as const, id: p.id })),
-    ...tasks.map((tk) => ({ entity: 'task' as const, id: tk.id })),
+  return [
+    ...projects.map((id) => ({ entity: 'project' as const, id: id as string })),
+    ...tasks.map((id) => ({ entity: 'task' as const, id: id as string })),
     ...notes.map((id) => ({ entity: 'note' as const, id: id as string })),
   ]
+}
+
+/** Empty the whole Trash (server side: every item the user may delete). */
+export async function emptyTrash(): Promise<'done' | 'pending'> {
+  const items = await trashedRequests()
   if (isOffline()) {
     await queue(items)
     return 'pending'
@@ -170,8 +168,22 @@ export async function emptyTrash(): Promise<'done' | 'pending'> {
     }
     throw err
   }
-  await removeLocally(items.map((i) => ({ entity: i.entity, entityId: i.id })), true)
+  pullPurged()
   return 'done'
+}
+
+let pullHook: (() => void) | null = null
+resettable('trashPurgePull', () => { pullHook = null })
+/**
+ * The sync loop registers how to pull soon. After Empty Trash the next pull's
+ * `purged` list removes what the server purged: items of shared projects the
+ * role cannot delete stay on the server, so they stay here too.
+ */
+export function onPurgePull(fn: (() => void) | null): void {
+  pullHook = fn
+}
+function pullPurged(): void {
+  pullHook?.()
 }
 
 async function queue(items: PurgeRequest[]): Promise<void> {
@@ -182,33 +194,58 @@ async function queue(items: PurgeRequest[]): Promise<void> {
   await setPendingPurges(list)
 }
 
-async function purgeOne(it: PurgeRequest): Promise<void> {
+/** Purge one item on the server: true when it is gone, false when it was restored meanwhile. */
+async function purgeOne(it: PurgeRequest): Promise<boolean> {
   try {
     await api.purge(it.entity, it.id)
   } catch (err) {
     // Already purged elsewhere: the goal is reached. Restored meanwhile: keep it.
-    if (err instanceof ApiError && (err.status === 404 || err.code === 'not_deleted')) return
+    if (err instanceof ApiError && err.status === 404) return true
+    if (err instanceof ApiError && err.code === 'not_deleted') return false
     throw err
   }
-  await removeLocally([{ entity: it.entity, entityId: it.id }], true)
+  return true
 }
 
-/** Send queued purges; called by the sync loop after a successful exchange. */
+/** Remove purged items locally in one pass: each pass reads every task, so never one per item. */
+function removePurged(items: PurgeRequest[]): Promise<void> {
+  return removeLocally(items.map((i) => ({ entity: i.entity, entityId: i.id })), true)
+}
+
+/**
+ * Send queued purges; called by the sync loop after a successful exchange. When
+ * every item in the local Trash is queued (Empty Trash while offline, or after
+ * its request failed), one Empty Trash request goes instead of one per item.
+ */
 export async function flushPendingPurges(): Promise<void> {
   const list = await pendingPurges()
   if (list.length === 0 || isOffline()) return
-  const left: PurgeRequest[] = []
-  for (const it of list) {
+  // Restored while queued: the user changed their mind, drop the request.
+  const trashed = await trashedRequests()
+  const inTrash = new Set(trashed.map((p) => `${p.entity}:${p.id}`))
+  const wanted = list.filter((p) => inTrash.has(`${p.entity}:${p.id}`))
+  if (wanted.length > 1 && wanted.length === trashed.length) {
     try {
-      // Restored while queued: the user changed their mind, drop the request.
-      const row = it.entity === 'task' ? await db.tasks.get(it.id) : it.entity === 'note' ? await db.notes.get(it.id) : await db.projects.get(it.id)
-      if (row && !row.deleted_at) continue
-      await purgeOne(it)
+      await api.emptyTrash()
+      await setPendingPurges([])
+      pullPurged()
+    } catch (err) {
+      // Other refusals are dropped: retrying cannot succeed.
+      if (!isNetworkError(err)) await setPendingPurges([])
+    }
+    return
+  }
+  const left: PurgeRequest[] = []
+  const done: PurgeRequest[] = []
+  for (const it of wanted) {
+    try {
+      if (await purgeOne(it)) done.push(it)
     } catch (err) {
       if (isNetworkError(err)) left.push(it)
       // Other refusals (forbidden) are dropped: retrying cannot succeed.
     }
   }
+  await removePurged(done)
   await setPendingPurges(left)
 }
 

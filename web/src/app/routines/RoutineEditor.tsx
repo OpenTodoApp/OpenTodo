@@ -31,7 +31,7 @@ import { useAssistantStatus } from '../../lib/assistantStatus'
 import { useEncryption } from '../../lib/e2ee'
 import { useMe } from '../../lib/timeEntries'
 import type { RoutineStepType, Rule, RoutineTestResult } from '../../lib/types'
-import { Badge, Button, ConfirmDialog, DESKTOP_HEADER_QUERY, Field, Icon, Input, Notice, PAGE_FRAME, PageHeader, Tabs, TruncatedText, useMediaQuery } from '../../ui'
+import { Badge, Button, ConfirmDialog, DESKTOP_HEADER_QUERY, ErrorText, Field, Icon, Input, Notice, PAGE_FRAME, PageHeader, Tabs, TruncatedText, useMediaQuery } from '../../ui'
 import { runRoutineNow } from '../palette/routineCommand'
 import { setLeaveGuard } from '../router'
 import { useShortcutScope } from '../shortcuts'
@@ -508,14 +508,14 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   }
 
   return (
-    <div ref={root} className={`${PAGE_FRAME} px-4 md:px-8`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
+    <div ref={root} className={`${PAGE_FRAME} px-page-gutter`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
       <PageHeader title={desktop ? crumbs : name} titleRef={heading} titleTabIndex={-1} help="routines"
         back={desktop ? undefined : { label: t('Routines'), href: '/routines', onClick: onBack }}
         actions={desktop ? <>{status}{actions}</> : undefined} />
       <p className="sr-only" aria-live="polite" data-announce>{announce}</p>
       {body}
       {!desktop && (
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t border-soft bg-canvas px-4 py-2 pb-[calc(0.5rem+var(--safe-bottom))]" data-routine-actions>
+        <div className="sticky bottom-0 z-raised -mx-page-gutter flex flex-wrap items-center gap-2 border-t border-soft bg-canvas px-page-gutter py-2 pb-[calc(0.5rem+var(--safe-bottom))]" data-routine-actions>
           <div className="me-auto">{status}</div>
           {actions}
         </div>
@@ -545,7 +545,7 @@ function EditorNotices({ online, dropped, saveError, draft, described, shared }:
           {dropped.map((d) => <li key={d}>{t('{term} cannot be used in a rule', { term: d })}</li>)}
         </ul>
       )}
-      {saveError && <p role="alert" className="text-meta text-danger" data-save-error>{saveError}</p>}
+      {saveError && <ErrorText data-save-error>{saveError}</ErrorText>}
       {/* A shared routine is plaintext and runs on the server (routines-shared D10). */}
       {draft.trigger.kind !== 'manual' && !shared && <EncryptedScheduleNote draft={draft} />}
     </>

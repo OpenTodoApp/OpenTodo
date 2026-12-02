@@ -165,7 +165,7 @@ func (r *Registry) listTimeEntries(ctx context.Context, userID string, a args) (
 		return nil, ErrTaskNotFound
 	}
 	if prefs, err := r.get(ctx, userID, "user_prefs", "me"); err == nil && prefs != nil {
-		q.DayStart = digest.DayStart(rawStr(prefs, "day_start"))
+		q.DayStart = digest.DayStart(prefs.String("day_start"))
 	}
 	rows, err := r.list(ctx, userID, "time_entry", false)
 	if err != nil {

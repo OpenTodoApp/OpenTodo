@@ -1,9 +1,8 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery } from '../ui'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { hueName } from '../lib/colourNames'
-import { ActionMenu, type ActionGroup, type ActionItem } from './menus/ActionMenu'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
 import { useProjects } from '../lib/localData'
@@ -168,7 +167,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   // A coloured section tints its header, in the list and on the board (section-tint).
   return (
     <div data-section-heading={section?.id ?? ''} onKeyDown={editable && section && !renaming ? onRowKey : undefined}>
-      <ListGroupHeader title={titleNode} count={count} countTone={layout === 'board' ? 'muted' : 'faint'} bar={layout === 'board' ? false : undefined} kind={section ? 'named' : 'generated'}
+      <ListGroupHeader title={titleNode} count={count} bar={layout === 'board' ? false : undefined} kind={section ? 'named' : 'generated'}
         hue={hue}
         collapsed={collapsed} onToggle={onToggleCollapse}
         note={count === 0 && completed > 0 ? (
@@ -262,9 +261,9 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
       </button>
     )
     return (
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm text-meta text-muted" data-add-section onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" className="text-meta text-muted" data-add-section onClick={() => setOpen(true)}>
         {t('+ Add section')}
-      </button>
+      </Button>
     )
   }
   return (

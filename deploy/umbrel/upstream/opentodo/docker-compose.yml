@@ -14,7 +14,7 @@ services:
       PROXY_AUTH_BLACKLIST: "/api/v1/auth/register"
 
   web:
-    image: ghcr.io/opentodoapp/opentodo:1.11.0@sha256:d491e2b321242c776b69d32d635938dfeb87eb20bf779d9cf1f2246ebf41a404
+    image: ghcr.io/opentodoapp/opentodo:1.13.3@sha256:4c890d26128aa2863a37c8c56aa17fd6fd6a82e3682e9be88f650c236308a191
     # Umbrel creates the app data owned by 1000:1000; OpenTodo's static binary runs as any user.
     user: "1000:1000"
     restart: on-failure

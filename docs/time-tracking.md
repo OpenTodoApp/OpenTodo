@@ -22,7 +22,7 @@ Completed and deleted tasks offer no start, and viewers of a shared project cann
 
 ## The running indicator
 
-While an entry runs, a pill in the sidebar's bottom row takes the place of your name: the elapsed time and the task's name, `1:05 · Write the report`, with a **Stop** button inside it; activate the pill to open the task. With the sidebar collapsed to icons it shows the time alone and opens a menu with **Open the tracked task** and **Stop**. On a phone the bar shows the time as a pill that opens a sheet with **Open** and **Stop**. While a [Focus](focus.md) session runs, the pill is its timer: activating it, or **Go to Focus** in the collapsed sidebar's menu, takes you back to the Focus screen, and on a phone the bar's pill opens Focus directly. The time counts in minutes, then as hours and minutes from one hour, and turns to a caution colour after 12 hours in case you forgot to stop. Screen readers hear it once when tracking starts and once when it stops.
+While an entry runs, a pill in the sidebar's bottom row takes the place of your name: the elapsed time and the task's name, `1:05 · Write the report`, with a **Stop** button inside it; activate the pill to open the task. With the sidebar collapsed to icons it shows the time alone and opens a menu with **Open the tracked task** and **Stop**. On a phone the bar shows the time as a pill that opens a sheet with **Open** and **Stop**. While a [Focus](focus.md) session runs, the pill is its timer: activating it, or **Go to Focus** in the collapsed sidebar's menu, takes you back to the Focus screen, and on a phone the bar's pill opens Focus directly. During its break the pill reads `Break 4:32`, with **End the break**. The time counts in minutes, then as hours and minutes from one hour, and turns to a caution colour after 12 hours in case you forgot to stop. Screen readers hear it once when tracking starts and once when it stops.
 
 If you stop the entry on another device, the indicator disappears here after that device syncs.
 
@@ -42,17 +42,23 @@ Once a task has entries, its row shows the tracked time with the estimate, `35m 
 
 A [repeating task](recurrence.md) is one task that moves on to its next date, so its entries stay on it from one occurrence to the next. Its total against the estimate counts only the current occurrence: the entries that started since it was last completed (or, for a [habit](recurrence.md#habits), skipped). An entry counts whole for the occurrence it started in. The Time tab still lists every entry and adds **All occurrences** with their sum under the total. Skipping a repeating task that is not a habit leaves no record of the skipped day, so its time stays with the next occurrence. Statistics, the CSV export, Today's tracked total and the routine step **Tracked time** count every entry by the day it started, as before. The filter term `tracked`, the routine condition on tracked time and `tracked_minutes` for [AI assistants](mcp.md) also keep counting every entry, as in 1.0; `tracked occurrence` and `tracked_minutes_occurrence` give the current occurrence.
 
-Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open tasks listed, and your own entries that started today, each counted whole on the day it started even across midnight, with your [day start](dates-and-times.md#when-a-day-ends) applied.
+Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open tasks listed, and your own entries that started today, each counted whole on the day it started even across midnight, with your [day start](dates-and-times.md#when-a-day-ends) applied. Select the tracked total to see [today's entries](#entries-in-statistics).
+
+## Entries in Statistics
+
+[Statistics](statistics.md) lists the period's entries under its tiles, newest first, and offers **Today**, compared with yesterday: the task, start and end, duration and note, and the day when the period is longer than today. They are your own entries, the ones the Tracked tile counts. A running entry counts up. Select one to open its task on the Time tab and correct it; Back returns to the same period. The ten newest show first, and **Show more** adds more. Select the tracked total in Today's header to open Statistics on today.
+
+**Export time entries** there downloads the same period as a CSV, which also holds other members' entries in a shared project.
 
 ## Statistics, filters and quick add
 
-- [Statistics](statistics.md) shows the time you tracked in the period, per day and per project.
+- [Statistics](statistics.md) shows the time you tracked in the period, per day and per project, and [lists its entries](#entries-in-statistics).
 - The filter terms `tracked` and `tracked > 1h` list tasks by their tracked time, every entry counted; `tracked occurrence > 1h` counts a repeating task's current occurrence only; see [Filter queries](filters.md).
 - In [quick add](quick-add.md#time-spent), `30m/2h` means 30 minutes already spent and a two-hour estimate.
 
 ## Export
 
-**Export time entries** in Statistics downloads a CSV of the chosen period, made on your device. Its columns are `date`, `start`, `end`, `minutes`, `task`, `project`, `labels` (joined by `;`) and `note`, then one column per custom field of the projects present. Times are in your time zone, a running entry has no end and counts up to the export, and the file starts with a byte-order mark so spreadsheets read it as UTF-8. The server writes the same file for `ot time export` and the API; see [Command-line client](cli.md#time) and the [HTTP API](api.md#time-entries).
+**Export time entries** in Statistics downloads a CSV of the chosen period, today included, made on your device. Its columns are `date`, `start`, `end`, `minutes`, `task`, `project`, `labels` (joined by `;`) and `note`, then one column per custom field of the projects present. Times are in your time zone, a running entry has no end and counts up to the export, and the file starts with a byte-order mark so spreadsheets read it as UTF-8. The server writes the same file for `ot time export` and the API; see [Command-line client](cli.md#time) and the [HTTP API](api.md#time-entries).
 
 ## Shared projects and encryption
 

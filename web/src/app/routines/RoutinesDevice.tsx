@@ -8,9 +8,10 @@ import { formatInstant } from '../../lib/dates'
 import { useEncryption } from '../../lib/e2ee'
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
+import { useAction } from '../../lib/useAction'
 import { onRelayChange, relaySnapshot, routinesOptIn, routinesOptOut, type RecentRoutineRun, type RelayDevice } from '../../lib/relay'
 import { rowCopy } from '../../lib/settingsCopy'
-import { Badge, Button, Notice, SettingRow, StatusIndicator, Switch } from '../../ui'
+import { Badge, Button, ErrorText, Notice, SettingRow, StatusIndicator, Switch } from '../../ui'
 
 /** A recent run's outcome in words. */
 export function routineOutcomeText(r: Pick<RecentRoutineRun, 'outcome' | 'writes'>): string {
@@ -100,17 +101,13 @@ export function RoutinesDeviceSettings() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, refresh] = useRoutineDevices(relay.routines)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const act = (p: Promise<void>) => {
-    setBusy(true)
-    setError(null)
-    void p.then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const { busy, error, run } = useAction({ describe: messageOf })
+  // The thunk starts the change, so a toggle while one runs changes nothing.
+  const change = (fn: () => Promise<void>) => void run(() => fn().then(refresh))
   return (
     <RoutinesDeviceView unlocked={enc.unlocked} on={relay.routines} connected={relay.connected} running={relay.running?.name ?? null}
       devices={devices} recent={relay.routineRecent} busy={busy} error={error}
-      onToggle={(on) => act(on ? routinesOptIn() : routinesOptOut())} onTurnOff={(d) => act(routinesOptOut(d))} />
+      onToggle={(on) => change(() => (on ? routinesOptIn() : routinesOptOut()))} onTurnOff={(d) => change(() => routinesOptOut(d))} />
   )
 }
 
@@ -137,7 +134,7 @@ export function EncryptedRoutineNoteView(p: EncryptedRoutineNoteViewProps) {
             {t('Run my routines on this device')}
           </Button>
         )}
-        {p.error && <p className="mt-1 text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="inherit" className="mt-1" role={undefined}>{p.error}</ErrorText>}
       </Notice>
     </div>
   )
@@ -147,12 +144,7 @@ export function EncryptedRoutineNote() {
   const enc = useEncryption()
   const relay = useSyncExternalStore(onRelayChange, relaySnapshot, relaySnapshot)
   const [devices, refresh] = useRoutineDevices(relay.routines)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const onTurnOn = () => {
-    setBusy(true)
-    setError(null)
-    void routinesOptIn().then(refresh, (err: unknown) => setError(messageOf(err))).finally(() => setBusy(false))
-  }
+  const { busy, error, run } = useAction({ describe: messageOf })
+  const onTurnOn = () => void run(() => routinesOptIn().then(refresh))
   return <EncryptedRoutineNoteView on={relay.routines} devices={devices} unlocked={enc.unlocked} busy={busy} error={error} onTurnOn={onTurnOn} />
 }

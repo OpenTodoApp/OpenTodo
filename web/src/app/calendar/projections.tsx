@@ -25,9 +25,6 @@ import { startHold } from './hold'
 
 const OccurrenceMenu = lazy(() => import('./occurrenceMenu'))
 
-// The switches live apart so the first load carries only them (projectionSwitches.tsx).
-export { CALENDAR_PROJECTIONS_KEY, ProjectionsMenuItem, setCalendarProjections, setUpcomingProjections, UPCOMING_PROJECTION_DAYS, UPCOMING_PROJECTIONS_KEY, useCalendarProjectionsOn, useUpcomingProjectionsOn } from './projectionSwitches'
-
 /**
  * The projections a view draws over [from, to]: every open series outside archived
  * projects that `keeps` (the calendar's scope and filter, on the viewed row) keeps;
@@ -167,7 +164,7 @@ export function ProjectedItem({ p, hue, variant, style, className = '', onDrag }
     <button type="button" data-projected={p.id} data-hue={hue} style={style} aria-haspopup="menu" aria-keyshortcuts="Shift+F10"
       data-projection-movable={onDrag && p.actionable ? '' : undefined}
       onClick={() => openProjection(p)} {...handlers}
-      className={`ui-block ui-block--projected ${block ? 'absolute z-10 flex flex-col overflow-hidden' : 'ui-block--row flex w-full items-center'} touch-manipulation gap-1 text-start ${size} ${className}`}>
+      className={`ui-block ui-block--projected ${block ? 'absolute z-raised flex flex-col overflow-hidden' : 'ui-block--row flex w-full items-center'} touch-manipulation gap-1 text-start ${size} ${className}`}>
       <span className="sr-only">{[projectionLabel(p), note].filter(Boolean).join(', ')}</span>
       <span aria-hidden className={`flex min-w-0 ${variant === 'large' ? 'flex-1 items-baseline gap-2' : block ? 'items-center gap-1' : 'flex-1 items-center gap-1'}`}>
         {/* The phone agenda's time column, as its task rows have. */}

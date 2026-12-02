@@ -33,6 +33,8 @@ beforeEach(() => {
     if (path.endsWith('/public-links') || path.endsWith('/pages')) return { links: [], pages: [] }
     return {}
   })
+  // The narrow page (locations-map D1): the map strip above the list; the wide page is in locationsMap.test.tsx.
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
   // happy-dom has no WebGL: pretend it does, so a map would be drawn whenever there is a point.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => ({})) as never)
 })

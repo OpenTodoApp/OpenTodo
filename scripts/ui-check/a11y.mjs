@@ -1,21 +1,21 @@
 // Accessibility gate (OpenSpec design-system "Accessibility gate on stories"): opens
-// every workbench story from the static build in Chromium, in light and dark, runs
+// every workbench story from the static build in Chromium, in light and then dark, runs
 // axe-core with the WCAG 2.2 AA rules and fails on any serious or critical violation,
 // naming the story, theme and rule. On the core-screen stories (`Screens/*`) it then
-// moves keyboard focus through every focusable element and fails on one that shows no
+// moves keyboard focus through every focusable element, in light, and fails on one that shows no
 // focus ring (design-system "Focus visibility in the accessibility gate"; the audit's
 // M8, scripts/ux-audit/audit-measures.mjs).
 //
 //   cd web && npm run build-storybook && node ../scripts/ui-check/a11y.mjs
 //
 // Env: STORYBOOK_DIR (default web/storybook-static), ONLY (comma-separated story ids),
-// CONCURRENCY (pages checked at once, default 4; every story still gets its own page),
+// CONCURRENCY (stories checked at once, default 4; a story gets one page, a RELOAD story one per theme),
 // SHARD ("i/n": only every n-th story starting at the i-th, so n jobs share the work;
 // the Screens stories, which also get the focus walk, are spread over all of them).
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { loadPlaywright, serveStatic, storyIds } from './serve.mjs'
+import { loadPlaywright, RELOAD, restyle, serveStatic, storyIds, storyPath, waitForStory, watchStory } from './serve.mjs'
 import { focusWalk, installHelpers } from '../ux-audit/audit-measures.mjs'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
@@ -34,58 +34,75 @@ const failures = []
 // Elements of the first focus run, each fixed by a follow-up that removes it from the list.
 const FOCUS_EXEMPT = JSON.parse(readFileSync(`${repo}scripts/ux-audit/focus-exempt.json`, 'utf8')).elements
 let exempted = 0
-const queue = ids.flatMap((id) => [[id, 'light'], [id, 'dark']])
+const queue = [...ids]
 const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY ?? 4))
 
-async function check(id, theme) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-  // A story whose root stays empty is loaded once more, on a busy runner the first load can
-  // miss its chunk (seen three times in the merge queue on shard 2, never locally); a second
-  // empty root is reported with the story's id instead of ending the whole check unnamed.
-  let shown = false
-  for (let attempt = 1; attempt <= 2 && !shown; attempt++) {
-    await page.goto(`${server.url}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`)
-    // The second load waits longer: a heavy story (a habit's year, 53 weeks of check-ins seeded first) can take over 15 s on a busy runner.
-    shown = await page.waitForFunction(() => document.querySelector('#storybook-root')?.childElementCount > 0, null, { timeout: attempt === 1 ? 15000 : 45000 }).then(() => true, () => false)
+// One page per story, as visual.spec.ts does: light is loaded, dark is set in place (restyle),
+// and the stories in RELOAD get a fresh load for every theme instead.
+async function check(id) {
+  let page = null
+  for (const theme of ['light', 'dark']) {
+    if (!(page = await show(page, id, theme))) return
+    const violations = await page.evaluate(async (tags) => {
+      // The only axe pass on the page: storyPath keeps the a11y addon's own pass off.
+      // eslint-disable-next-line no-undef
+      const r = await axe.run('#storybook-root', { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
+      return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`)
+    }, TAGS)
+    for (const v of violations) failures.push(`${id} [${theme}]: ${v}`)
   }
-  if (!shown) { failures.push(`${id} [${theme}]: the story rendered nothing in 15 s, then in 45 s`); await page.close(); return }
-  // A story that changes a control's colour once its data arrives (the review's
-  // "Finish review" turns primary when every step is done) is mid-transition for
-  // 120 ms; axe would then measure a blended background and report a contrast
-  // violation that no person can see. Finish every transition before measuring.
-  await page.addStyleTag({ content: '*, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }' })
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  await page.addScriptTag({ content: AXE })
-  const violations = await page.evaluate(async (tags) => {
-    // The a11y addon may still be running its own pass in the iframe; axe refuses to overlap, so wait for it.
-    let r
-    for (let attempt = 0; ; attempt++) {
-      try {
-        // eslint-disable-next-line no-undef
-        r = await axe.run('#storybook-root', { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
-        break
-      } catch (err) {
-        if (attempt >= 20 || !String(err).includes('already running')) throw err
-        await new Promise((resolve) => setTimeout(resolve, 250))
-      }
-    }
-    return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`)
-  }, TAGS)
-  for (const v of violations) failures.push(`${id} [${theme}]: ${v}`)
+  // The focus walk runs once, in light: no focus style has a dark-only outline, ring or shadow
+  // today, so dark adds nothing to it. The ring's colour against each surface, in every theme,
+  // is the token contrast test's (web/src/ui/tokens/pairs.ts, focus); axe does not focus.
   if (id.startsWith('screens-')) {
+    if (!(page = await show(page, id, 'light'))) return
     await installHelpers(page)
     for (const f of await focusWalk(page)) {
       if (FOCUS_EXEMPT.some((e) => f.element.startsWith(e))) { exempted++; continue }
-      failures.push(`${id} [${theme}]: focus without the ring: ${f.element}`)
+      failures.push(`${id} [light]: focus without the ring: ${f.element}`)
     }
   }
   await page.close()
 }
 
+// The story in `theme`, settled: in place on `page`, or on a new page. Null (with the failure
+// noted) when it does not render.
+async function show(page, id, theme) {
+  if (page && !RELOAD.has(id)) {
+    const done = await restyle(page, theme).then(() => true, () => false)
+    if (!done) { failures.push(`${id} [${theme}]: the story did not render the ${theme} theme in place`); await page.close(); return null }
+  } else {
+    await page?.close()
+    page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    await watchStory(page)
+    // A story whose root stays empty is loaded once more, on a busy runner the first load can
+    // miss its chunk (seen three times in the merge queue on shard 2, never locally); a second
+    // empty root is reported with the story's id instead of ending the whole check unnamed.
+    let shown = false
+    for (let attempt = 1; attempt <= 2 && !shown; attempt++) {
+      await page.goto(`${server.url}${storyPath(id, `theme:${theme}`)}`)
+      // The second load waits longer: a heavy story (a habit's year, 53 weeks of check-ins seeded first) can take over 15 s on a busy runner.
+      shown = await page.waitForFunction(() => document.querySelector('#storybook-root')?.childElementCount > 0, null, { timeout: attempt === 1 ? 15000 : 45000 }).then(() => true, () => false)
+    }
+    if (!shown) { failures.push(`${id} [${theme}]: the story rendered nothing in 15 s, then in 45 s`); await page.close(); return null }
+    // A story that changes a control's colour once its data arrives (the review's "Finish
+    // review" turns primary when every step is done), or a theme set in place, is mid-transition
+    // for 120 ms; axe would then measure a blended background and report a contrast violation
+    // that no person can see. Finish every transition before measuring.
+    await page.addStyleTag({ content: '*, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }' })
+    await page.addScriptTag({ content: AXE })
+  }
+  // Measure the story once it has finished loading (its live queries answered, its scripted
+  // state in place), as visual.spec.ts captures it.
+  const unsettled = await waitForStory(page).then(() => null, (e) => e.message)
+  if (unsettled) { failures.push(`${id} [${theme}]: ${unsettled}`); await page.close(); return null }
+  return page
+}
+
 // A few pages at once: each check is mostly waiting on the browser, and the stories are independent.
 await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
-  for (let next = queue.shift(); next; next = queue.shift()) await check(...next)
+  for (let next = queue.shift(); next; next = queue.shift()) await check(next)
 }))
 failures.sort()
 

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -44,12 +45,11 @@ type Worker struct {
 	Version string
 	// Enabled reports the owner switch; nothing is polled while it is off.
 	Enabled func(ctx context.Context) bool
-	Log     *slog.Logger
+	poll.Base
 	// NewProvider builds a connection's client (tests use a fake).
 	NewProvider func(c *Connection, token string) (Provider, error)
 
 	keys *e2ee.Store
-	now  func() time.Time
 	gate poll.Gate
 }
 
@@ -57,7 +57,7 @@ type Worker struct {
 // the webhooks' private-network switch.
 func NewWorker(db *sql.DB, dataDir string, syncSvc *opsync.Service, allowPrivate func(context.Context) bool, version string, log *slog.Logger) *Worker {
 	w := &Worker{Store: NewStore(db), Tokens: NewTokens(dataDir), Sync: syncSvc, Client: NewHTTPClient(allowPrivate),
-		Dialer: &ob.Dialer{Resolver: net.DefaultResolver, AllowPrivate: allowPrivate}, Version: version, Log: log, keys: e2ee.NewStore(db)}
+		Dialer: &ob.Dialer{Resolver: net.DefaultResolver, AllowPrivate: allowPrivate}, Version: version, Base: poll.Base{Log: log}, keys: e2ee.NewStore(db)}
 	w.NewProvider = func(c *Connection, token string) (Provider, error) {
 		return NewProvider(w.Client, c.Provider, c.Host, token, w.Version)
 	}
@@ -65,21 +65,7 @@ func NewWorker(db *sql.DB, dataDir string, syncSvc *opsync.Service, allowPrivate
 }
 
 // SetClock replaces the worker's and its store's clock (tests).
-func (w *Worker) SetClock(now func() time.Time) { w.now = now; w.Store.SetClock(now) }
-
-func (w *Worker) clock() time.Time {
-	if w.now != nil {
-		return w.now()
-	}
-	return time.Now()
-}
-
-func (w *Worker) log() *slog.Logger {
-	if w.Log == nil {
-		return slog.Default()
-	}
-	return w.Log
-}
+func (w *Worker) SetClock(now func() time.Time) { w.Base.SetClock(now); w.Store.SetClock(now) }
 
 // RunOnce polls the connections due now, at most InFlight at a time (Poll also
 // shares its slots with hand-triggered syncs), and waits for them.
@@ -89,7 +75,7 @@ func (w *Worker) RunOnce(ctx context.Context) {
 	}
 	due, err := w.Store.Due(ctx, 50)
 	if err != nil {
-		w.log().Error("issue connections: due", "err", err)
+		w.Logger().Error("issue connections: due", "err", err)
 		return
 	}
 	poll.Each(due, InFlight, func(c *Connection) { _, _ = w.Poll(ctx, c) })
@@ -172,12 +158,10 @@ func (w *Worker) pollError(err error) *PollError {
 	case errors.As(err, &rej):
 		return &PollError{Reason: rej.Reason}
 	}
-	var pe *PollError
-	if errors.As(err, &pe) {
+	if pe, ok := errors.AsType[*PollError](err); ok {
 		return pe
 	}
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		return &PollError{Reason: e.Reason}
 	}
 	return &PollError{Reason: "internal_error"}
@@ -203,9 +187,7 @@ func (w *Worker) Poll(ctx context.Context, c *Connection) (RunCounts, error) {
 		return RunCounts{}, &PollError{Reason: firstOf(c.StoppedReason, "connection_disabled")}
 	}
 	r := &run{w: w, c: c, prog: Progress{ETags: map[string]string{}, SinceMs: c.sinceMs, RepoIndex: c.repoIndex, Page: c.page, ReconciledAt: c.reconciledAt}}
-	for k, v := range c.etags {
-		r.prog.ETags[k] = v
-	}
+	maps.Copy(r.prog.ETags, c.etags)
 	if err := w.prepare(ctx, r); err != nil {
 		return r.prog.Counts, w.fail(ctx, r, err)
 	}
@@ -215,7 +197,7 @@ func (w *Worker) Poll(ctx context.Context, c *Connection) (RunCounts, error) {
 	if err := w.Store.Success(ctx, c, r.prog); err != nil {
 		return r.prog.Counts, err
 	}
-	w.log().Debug("issue connections: polled", "connection", c.ID, "created", r.prog.Counts.Created, "partial", r.prog.Counts.Partial)
+	w.Logger().Debug("issue connections: polled", "connection", c.ID, "created", r.prog.Counts.Created, "partial", r.prog.Counts.Partial)
 	return r.prog.Counts, nil
 }
 
@@ -260,9 +242,9 @@ func (w *Worker) prepare(ctx context.Context, r *run) error {
 func (w *Worker) fail(ctx context.Context, r *run, err error) error {
 	pe := w.pollError(err)
 	if pe.Reason == "internal_error" {
-		w.log().Error("issue connections: poll", "connection", r.c.ID, "err", err)
+		w.Logger().Error("issue connections: poll", "connection", r.c.ID, "err", err)
 	} else {
-		w.log().Debug("issue connections: poll failed", "connection", r.c.ID, "reason", pe.Reason)
+		w.Logger().Debug("issue connections: poll failed", "connection", r.c.ID, "reason", pe.Reason)
 	}
 	var rerr error
 	if pe.Reason == ReasonRateLimited {
@@ -271,7 +253,7 @@ func (w *Worker) fail(ctx context.Context, r *run, err error) error {
 		rerr = w.Store.Failure(ctx, r.c, r.prog, pe.Reason)
 	}
 	if rerr != nil {
-		w.log().Error("issue connections: record failure", "err", rerr)
+		w.Logger().Error("issue connections: record failure", "err", rerr)
 	}
 	return pe
 }

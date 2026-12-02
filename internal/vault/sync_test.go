@@ -236,7 +236,7 @@ func (v *vaultT) edit(t *testing.T, name, old, new string) {
 
 func lineOf(t *testing.T, text, needle string) string {
 	t.Helper()
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		if strings.Contains(l, needle) {
 			return l
 		}
@@ -354,7 +354,7 @@ func TestLineRemoval(t *testing.T) {
 	v := s.vault(t)
 	text := v.read(t, "Home.md")
 	var keep []string
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		if !strings.Contains(l, "Old idea") && !strings.Contains(l, "Sub idea") && !strings.Contains(l, "Water plants") {
 			keep = append(keep, l)
 		}
@@ -513,7 +513,7 @@ func TestSingleOccurrencesInFiles(t *testing.T) {
 		t.Fatalf("lines:\n%s", text)
 	}
 	var series, record string
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		switch {
 		case strings.Contains(l, "Study") && strings.Contains(l, "🔁"):
 			series = l
@@ -553,7 +553,7 @@ func TestSplitSeriesInFiles(t *testing.T) {
 	v := s.vault(t)
 	text := v.read(t, "Inbox.md")
 	var old, next string
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		switch {
 		case strings.Contains(l, "🔁 every weekday until 2030-01-08"):
 			old = l

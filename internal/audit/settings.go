@@ -2,10 +2,11 @@ package audit
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"strconv"
+
+	"github.com/OpenTodoApp/opentodo/internal/settings"
 )
 
 // Settings keys in the shared `settings` table and their bounds (design D4, D5).
@@ -35,34 +36,19 @@ type SettingsPatch struct {
 
 func loadSettings(ctx context.Context, q execer) (Settings, error) {
 	s := Settings{RetentionDays: DefaultRetentionDays}
-	v, err := readSetting(ctx, q, KeyRetentionDays)
+	v, err := settings.ReadString(ctx, q, KeyRetentionDays)
 	if err != nil {
 		return s, err
 	}
 	if n, err := strconv.Atoi(v); err == nil && n >= MinRetentionDays && n <= MaxRetentionDays {
 		s.RetentionDays = n
 	}
-	v, err = readSetting(ctx, q, KeyLogIP)
+	v, err = settings.ReadString(ctx, q, KeyLogIP)
 	if err != nil {
 		return s, err
 	}
 	s.LogIP = v == "true"
 	return s, nil
-}
-
-func readSetting(ctx context.Context, q execer, key string) (string, error) {
-	var v sql.NullString // the shared table allows NULL values
-	err := q.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&v)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
-	}
-	return v.String, err
-}
-
-func (r *Recorder) writeSetting(ctx context.Context, q execer, key, value string) error {
-	_, err := q.ExecContext(ctx, `INSERT INTO settings(key,value,updated_at) VALUES(?,?,?)
-		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, key, value, r.now().UnixMilli())
-	return err
 }
 
 // Settings returns the current audit settings with defaults applied.
@@ -90,7 +76,7 @@ func (r *Recorder) UpdateSettings(ctx context.Context, actorID string, p Setting
 	next := cur
 	if p.RetentionDays != nil && *p.RetentionDays != cur.RetentionDays {
 		next.RetentionDays = *p.RetentionDays
-		if err := r.writeSetting(ctx, tx, KeyRetentionDays, strconv.Itoa(next.RetentionDays)); err != nil {
+		if err := settings.WriteString(ctx, tx, KeyRetentionDays, strconv.Itoa(next.RetentionDays), r.now()); err != nil {
 			return Settings{}, err
 		}
 		if err := r.RecordTx(ctx, tx, SettingsChanged(actorID, KeyRetentionDays, strconv.Itoa(cur.RetentionDays), strconv.Itoa(next.RetentionDays))); err != nil {
@@ -99,7 +85,7 @@ func (r *Recorder) UpdateSettings(ctx context.Context, actorID string, p Setting
 	}
 	if p.LogIP != nil && *p.LogIP != cur.LogIP {
 		next.LogIP = *p.LogIP
-		if err := r.writeSetting(ctx, tx, KeyLogIP, strconv.FormatBool(next.LogIP)); err != nil {
+		if err := settings.WriteString(ctx, tx, KeyLogIP, strconv.FormatBool(next.LogIP), r.now()); err != nil {
 			return Settings{}, err
 		}
 		if !next.LogIP {

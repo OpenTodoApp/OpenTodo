@@ -226,7 +226,7 @@ export async function saveShowCompleted(projectId: string, on: boolean): Promise
   await setMeta(completedKey(projectId), on)
 }
 
-/** Meta keys the UI subscribes to with useLiveQuery. */
+/** Meta keys the UI subscribes to with useLiveQuery. @internal */
 export const prefKeys = { mode: modeKey, collapsed: collapsedKey, columns: columnsKey, completed: completedKey }
 
 /** A project's view mode, live; undefined without a project or until read. */

@@ -4,7 +4,7 @@
 // (rolling forward like quick add), then as quick-add phrases (today, fri, next
 // week) in the user's languages. Times are read in 12-hour or 24-hour form
 // whatever the time format.
-import type { ResolvedDateTime } from '../../lib/dates'
+import { hhmmOfMinutes, type ResolvedDateTime } from '../../lib/dates'
 import { isValidDate, matchDateAt, matchTimeAt, nextOccurrence, toISO, type DateContext } from '../../lib/nlp/dates'
 import { tokenize } from '../../lib/nlp/tokenize'
 import { vocabulariesFor } from '../../lib/nlp/vocab'
@@ -85,7 +85,7 @@ export function parseTimeInput(text: string): string | null {
   } else if (h > 23) {
     return null
   }
-  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`
+  return hhmmOfMinutes(h * 60 + min)
 }
 
 /** A typed date with an optional time ("tomorrow 3pm", "fri at 9", "15:30"); `date` is null for a time alone. */

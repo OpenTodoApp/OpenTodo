@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -60,9 +61,7 @@ var tnDefaultMapping = map[string]string{
 // settings file.
 func DefaultTNSettings() *TNSettings {
 	m := map[string]string{}
-	for k, v := range tnDefaultMapping {
-		m[k] = v
-	}
+	maps.Copy(m, tnDefaultMapping)
 	return &TNSettings{
 		FieldMapping:  m,
 		Statuses:      []TNStatus{{Value: "none"}, {Value: "open"}, {Value: "in-progress"}, {Value: "done", IsCompleted: true}},

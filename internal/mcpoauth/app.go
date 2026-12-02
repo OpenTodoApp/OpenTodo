@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -224,23 +225,10 @@ func (s *Store) RevokeAppGrant(ctx context.Context, userID, grantID string) (str
 // last use is the later of the grant's last exchange and its access token's
 // last request.
 func (s *Store) AppGrants(ctx context.Context, userID string) ([]AppGrant, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT g.id,g.user_id,g.device,g.token_id,g.refresh_expires_at,g.created_at,
+	return store.AppendRows(ctx, s.db, []AppGrant{}, scanAppGrant, `SELECT g.id,g.user_id,g.device,g.token_id,g.refresh_expires_at,g.created_at,
 		MAX(g.last_used_at, COALESCE(t.last_used_at, 0)) AS used
 		FROM app_sign_in_grant g LEFT JOIN api_tokens t ON t.id = g.token_id
 		WHERE g.user_id = ? AND g.refresh_expires_at >= ? ORDER BY used DESC, g.id`, userID, s.now().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []AppGrant{}
-	for rows.Next() {
-		g, err := scanAppGrant(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, g)
-	}
-	return out, rows.Err()
 }
 
 func scanAppGrant(row interface{ Scan(...any) error }) (AppGrant, error) {

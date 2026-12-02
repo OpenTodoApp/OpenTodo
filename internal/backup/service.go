@@ -134,11 +134,9 @@ func (s *Service) spawn(f func()) bool {
 	if s.stopped {
 		return false
 	}
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
+	s.wg.Go(func() {
 		f()
-	}()
+	})
 	return true
 }
 

@@ -53,6 +53,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
+| `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped in 1.13 |
+| `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped in 1.13 |
 
 ## Next
 
@@ -245,6 +247,10 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `project-icons-in-ui` | Project icons appear at existing project marks across the app and beside tinted project group names | Shipped in 1.5 |
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
+| `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
+| `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
+| `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
+| `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
 
 ## Habits area
 
@@ -256,6 +262,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habit-targets` | Times per week or month, and daily amounts that add up exactly across devices | Shipped in 1.5 |
 | `habits-complete` | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | Shipped in 1.10 |
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
+| `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped in 1.13 |
 
 ## Shells that feel native
 

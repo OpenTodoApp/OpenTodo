@@ -2,10 +2,10 @@
 // Tooltip (OpenSpec change ux-overhaul, design-system "Tooltip primitive").
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IconButton } from './Button'
+import { Button, IconButton } from './Button'
 import { Icon } from './Icon'
 import { Menu } from './overlay/Menu'
-import { render } from './test-utils'
+import { render, waitFor } from './test-utils'
 import { keyPress } from '../lib/focusSource'
 import { Tooltip } from './Tooltip'
 import { TruncatedText } from './TruncatedText'
@@ -155,6 +155,17 @@ describe('Tooltip', () => {
     expect(tip()).toBeNull()
     await r.unmount()
   })
+
+  it('hands back what the child\'s click handler returns: a kit Button stays busy while its promise runs', async () => {
+    let finish: () => void = () => {}
+    const r = await render(<Tooltip label="Sync now"><Button onClick={() => new Promise<void>((done) => { finish = done })}>Sync</Button></Tooltip>)
+    const button = r.container.querySelector('button')!
+    await act(async () => { button.click() })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    await act(async () => { finish() })
+    expect(button.getAttribute('aria-busy')).toBeNull()
+    await r.unmount()
+  })
 })
 
 describe('TruncatedText (ux-fixes-phone D2)', () => {
@@ -199,8 +210,8 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
   })
 
   it('moves back inside the viewport when its own size changes after it opened (a web font arriving)', async () => {
-    let resized: (() => void) | null = null
-    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb } observe() {} disconnect() {} })
+    let resized: ((entries: unknown[]) => void) | null = null
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: (entries: unknown[]) => void) { resized = cb } observe() {} unobserve() {} disconnect() {} })
     Object.defineProperty(document.documentElement, 'clientWidth', { value: 375, configurable: true })
     let width = 70
     const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
@@ -214,10 +225,34 @@ describe('TruncatedText (ux-fixes-phone D2)', () => {
       expect(tip()!.style.left).toBe('297px')
       // The font arrives and the tip grows; without a new placement it would run past the edge.
       width = 82
-      await act(async () => { resized?.() })
+      // Placed again in the next frame, not inside the observer's callback (a ResizeObserver loop otherwise).
+      await act(async () => { resized?.([]) })
+      expect(tip()!.style.left).toBe('297px')
+      await act(async () => { vi.advanceTimersToNextFrame() })
       expect(tip()!.style.left).toBe('285px')
       await r.unmount()
     } finally {
+      if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
+      delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
+    }
+  })
+
+  it('beside its control goes to the control\'s left right to left (arabic-rtl D3)', async () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1280, configurable: true })
+    const offset = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { get() { return (this as HTMLElement).getAttribute('role') === 'tooltip' ? 100 : 0 }, configurable: true })
+    document.documentElement.setAttribute('dir', 'rtl')
+    try {
+      const r = await render(<Tooltip label="Inbox" side="right"><button>I</button></Tooltip>)
+      const button = r.container.querySelector('button')!
+      button.getBoundingClientRect = () => ({ top: 100, bottom: 132, left: 1000, right: 1032, width: 32, height: 32, x: 1000, y: 100, toJSON() {} })
+      await focus(button, 'focus')
+      await waitFor(() => tip()!.style.left !== '-9999px', 'the tip placed')
+      // 6 px to the left of the control: 1000 - 6 - 100.
+      expect(tip()!.style.left).toBe('894px')
+      await r.unmount()
+    } finally {
+      document.documentElement.removeAttribute('dir')
       if (offset) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offset)
       delete (document.documentElement as unknown as { clientWidth?: number }).clientWidth
     }
@@ -294,6 +329,22 @@ describe('a tooltip on something that is not a control, by touch', () => {
     const r = await render(<Tooltip label="More"><span tabIndex={0} onClick={seen}>word</span></Tooltip>)
     await tap(r.container.querySelector('span')!)
     expect(seen).toHaveBeenCalledTimes(1)
+    await r.unmount()
+  })
+})
+
+describe('controlled tooltip (calendar-quarter-and-plan-polish D5)', () => {
+  it('opens and closes with its open prop only: hover leaves it alone, and it describes its control while open', async () => {
+    const r = await render(<Tooltip label="Legend" open={false}><span data-cell>Day</span></Tooltip>)
+    const cell = r.container.querySelector('[data-cell]')!
+    await pointer(cell, 'pointerenter')
+    await advance(500)
+    expect(tip()).toBeNull()
+    await r.rerender(<Tooltip label="Legend" open><span data-cell>Day</span></Tooltip>)
+    expect(tip()!.textContent).toBe('Legend')
+    expect(r.container.querySelector('[data-cell]')!.getAttribute('aria-describedby')).toBe(tip()!.id)
+    await pointer(r.container.querySelector('[data-cell]')!, 'pointerleave')
+    expect(tip()).not.toBeNull()
     await r.unmount()
   })
 })

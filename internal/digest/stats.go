@@ -55,6 +55,9 @@ type Project struct {
 	// Status is the stored project status (OpenSpec change
 	// project-review-cadence): "maintenance" mutes "without a next action".
 	Status string
+	// NoNextAction is the stored "needs no next action" flag (OpenSpec change
+	// loop-next-structure): true mutes "without a next action".
+	NoNextAction bool
 }
 
 // Period is an inclusive range of local days.
@@ -326,10 +329,11 @@ func (in Input) WithoutNextAction() []Project {
 	for _, p := range in.Projects {
 		// An area is never without a next action (project-flow "Areas"), nor
 		// is a project in maintenance (method-views "Maintenance projects are
-		// not flagged"). A
+		// not flagged") or one marked as needing none (method-views "Projects
+		// that need no next action are not flagged"). A
 		// sequence cannot change the answer: its current step is an open task
 		// that is not Someday, so it is actionable, waiting or deferred.
-		if p.Deleted || p.Archived || planned[p.ID] || in.Shared[p.ID] == "viewer" || flow.ProjectFlow(p.FlowMode) == flow.Area || p.InMaintenance() {
+		if p.Deleted || p.Archived || planned[p.ID] || in.Shared[p.ID] == "viewer" || flow.ProjectFlow(p.FlowMode) == flow.Area || p.InMaintenance() || p.NoNextAction {
 			continue
 		}
 		out = append(out, p)
@@ -346,13 +350,13 @@ func (in Input) WithoutNextAction() []Project {
 // TaskOf reads a materialized task row.
 func TaskOf(e opsync.Entity) Task {
 	var t Task
-	t.ID = str(e, "id")
-	t.Title = str(e, "title")
-	t.ProjectID = str(e, "project_id")
-	t.ParentID = str(e, "parent_id")
-	t.CreatedAt = int64(num(e, "created_at"))
+	t.ID = e.String("id")
+	t.Title = e.String("title")
+	t.ProjectID = e.String("project_id")
+	t.ParentID = e.String("parent_id")
+	t.CreatedAt = int64(e.Number("created_at"))
 	if v, ok := e["completed_at"]; ok && string(v) != "null" {
-		ms := int64(num(e, "completed_at"))
+		ms := int64(e.Number("completed_at"))
 		t.CompletedAt = &ms
 	}
 	t.Deleted = e.Deleted()
@@ -363,21 +367,21 @@ func TaskOf(e opsync.Entity) Task {
 		_ = json.Unmarshal(v, &due)
 	}
 	t.Due = due.Date
-	t.SeriesID = str(e, "series_id")
-	t.AssigneeID = str(e, "assignee_id")
-	t.CompletedBy = str(e, "completed_by")
+	t.SeriesID = e.String("series_id")
+	t.AssigneeID = e.String("assignee_id")
+	t.CompletedBy = e.String("completed_by")
 	if v, ok := e["skipped"]; ok {
 		_ = json.Unmarshal(v, &t.Skipped)
 	}
 	if v, ok := e["sample"]; ok {
 		_ = json.Unmarshal(v, &t.Sample)
 	}
-	t.Position = num(e, "position")
-	t.Start = str(e, "start")
+	t.Position = e.Number("position")
+	t.Start = e.String("start")
 	if v, ok := e["blocked_by"]; ok && string(v) != "null" {
 		_ = json.Unmarshal(v, &t.BlockedBy)
 	}
-	t.Priority = int(num(e, "priority"))
+	t.Priority = int(e.Number("priority"))
 	if t.Priority == 0 {
 		t.Priority = 4
 	}
@@ -390,25 +394,5 @@ func (p Project) InMaintenance() bool { return p.Status == "maintenance" }
 
 // ProjectOf reads a materialized project row.
 func ProjectOf(e opsync.Entity) Project {
-	p := Project{ID: str(e, "id"), Name: str(e, "name"), Deleted: e.Deleted(), Position: num(e, "position"), FlowMode: str(e, "flow_mode"), Status: str(e, "status")}
-	if v, ok := e["archived"]; ok {
-		_ = json.Unmarshal(v, &p.Archived)
-	}
-	return p
-}
-
-func str(e opsync.Entity, f string) string {
-	var s string
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &s)
-	}
-	return s
-}
-
-func num(e opsync.Entity, f string) float64 {
-	var n float64
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &n)
-	}
-	return n
+	return Project{ID: e.String("id"), Name: e.String("name"), Deleted: e.Deleted(), Position: e.Number("position"), FlowMode: e.String("flow_mode"), Status: e.String("status"), NoNextAction: e.Bool("no_next_action"), Archived: e.Bool("archived")}
 }

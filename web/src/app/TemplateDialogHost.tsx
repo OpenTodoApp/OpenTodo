@@ -12,7 +12,7 @@ const templateRequested = createStore('templateRequests', 0)
 export function requestTemplateDialog(): void {
   templateRequested.update((n) => n + 1)
 }
-/** How many times the dialog was asked for (tests). */
+/** How many times the dialog was asked for (tests). @internal */
 export const templateRequests = templateRequested.get
 const useTemplateRequests = templateRequested.use
 

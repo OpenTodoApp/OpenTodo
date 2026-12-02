@@ -63,8 +63,7 @@ func (s *Routes) handleGetSTT(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Routes) sttFieldError(w http.ResponseWriter, err error) bool {
-	var fe *stt.FieldError
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*stt.FieldError](err); ok {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_input", fe.Error())
 		return true
 	}
@@ -143,8 +142,7 @@ func (s *Routes) handleTranscribe(w http.ResponseWriter, r *http.Request) {
 		lang = ""
 	}
 	audio, err := io.ReadAll(http.MaxBytesReader(w, r.Body, stt.MaxAudioBytes))
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
+	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_input", "audio: a phrase is at most 5 MB")
 		return
 	}

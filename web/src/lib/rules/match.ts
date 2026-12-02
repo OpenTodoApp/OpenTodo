@@ -39,7 +39,7 @@ export interface MatchContext {
   changed?: (taskId: string) => string
 }
 
-function dayStartMinutes(s: string): number {
+export function dayStartMinutes(s: string): number {
   const m = /^(\d\d):(\d\d)$/.exec(s)
   if (!m) return 0
   const v = Number(m[1]) * 60 + Number(m[2])

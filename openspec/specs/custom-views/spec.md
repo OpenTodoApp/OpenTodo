@@ -108,7 +108,9 @@ The user interface SHALL call saved views "views" and dashboards "boards": the s
 - **THEN** the view or the New view page opens and the address bar shows `/views/<id>` or `/views/new`, and Back leaves the app as before
 
 ### Requirement: Grouping and sort options
-A list view SHALL group its results by project, due date, priority, label or none, and sort within groups by due date, priority, position, created time, deadline, title or a sortable Number or Date custom field, ascending or descending, as stored on the view; under a deadline sort or a custom-field sort, tasks without a value SHALL come last in either direction. A custom-field sort SHALL be stored as `field:<definition-id>` and resolve the selected definition's decrypted name on the device, then match live definitions case-insensitively among each task's applicable fields, including inherited parent-project fields. Definition IDs are non-content metadata, so the operation log SHALL NOT contain the field name. Renaming the selected definition SHALL keep the sort attached to its ID; a deleted or unavailable definition SHALL use the default order while retaining the ID. Equal custom-field values SHALL fall back to due date, priority, position and task id in that order. Defaults SHALL be grouping by project and sort by due date ascending with undated tasks last. Options SHALL be changeable from the view's display panel with the keyboard; sort direction is under More options. The New view page SHALL group and sort the same way, so a saved view shows what was seen before saving.
+A list view SHALL group its results by project, due date, deadline, priority, label or none, and sort within groups by due date, priority, position, created time, deadline, title or a sortable Number or Date custom field, ascending or descending, as stored on the view; under a deadline sort or a custom-field sort, tasks without a value SHALL come last in either direction. A custom-field sort SHALL be stored as `field:<definition-id>` and resolve the selected definition's decrypted name on the device, then match live definitions case-insensitively among each task's applicable fields, including inherited parent-project fields. Definition IDs are non-content metadata, so the operation log SHALL NOT contain the field name. Renaming the selected definition SHALL keep the sort attached to its ID; a deleted or unavailable definition SHALL use the default order while retaining the ID. Equal custom-field values SHALL fall back to due date, priority, position and task id in that order. Defaults SHALL be grouping by project and sort by due date ascending with undated tasks last. Options SHALL be changeable from the view's display panel with the keyboard; sort direction is under More options. The New view page SHALL group and sort the same way, so a saved view shows what was seen before saving.
+
+Grouping by due date SHALL show Earlier (before today), Today, Tomorrow, each later date and No date. Grouping by deadline SHALL show the same groups by each task's deadline, Earlier holding the deadlines before today (OpenSpec `task-list-presentation` "Words for tasks that are late"), and **No deadline** last; today SHALL be the user's logical today, which begins at their day start (OpenSpec `date-time-preferences`), and a task's due date SHALL play no part in it. The grouping SHALL be stored as the view's `group_by` `deadline`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"deadline"` on create and patch with the same authentication and error rules as every other option, and the export SHALL carry it unchanged. On the Board layout each deadline group SHALL be a column. A drag between deadline groups SHALL change the task's place in the view's own order and never its deadline, as between due-date groups.
 
 #### Scenario: Sort by a custom Number field
 - **WHEN** the user orders "Work tomorrow" by the Number field "WSJF", descending
@@ -141,6 +143,22 @@ A list view SHALL group its results by project, due date, priority, label or non
 #### Scenario: Manual order after saving
 - **WHEN** the user saves a view from the New view page and then chooses Order by Manual order on it
 - **THEN** the view lists its tasks by their positions until the user moves one, after which the moved order is kept on the view
+
+#### Scenario: Group by deadline
+- **WHEN** today is 10 October and "Work" holds tasks with deadlines on 8, 10 and 11 October and one without a deadline, and the user sets grouping to deadline
+- **THEN** results are shown under "Earlier", "Today", "Tomorrow" and "No deadline", in that order, whatever their due dates
+
+#### Scenario: Deadline grouping after midnight
+- **WHEN** the day starts at 04:00, it is 01:30 on 11 October and a task's deadline is 10 October
+- **THEN** the task is under "Today", not "Earlier"
+
+#### Scenario: Older client
+- **WHEN** a view grouped by deadline syncs to a device whose client does not offer the grouping, and that device renames the view
+- **THEN** that device shows the view grouped by project, and every device keeps the view's grouping by deadline after sync
+
+#### Scenario: Grouping by deadline over the API
+- **WHEN** a script PATCHes `{"group_by":"deadline"}` on a view with a bearer token, and then `{"group_by":"deadlines"}`
+- **THEN** the first response is 200 with the view grouped by deadline, the second is 400 naming `view.group_by`, and a request without a token is 401
 
 ### Requirement: Start view per device
 The user SHALL be able to choose any built-in or saved view, or a display route (OpenSpec `display-mode`: Today, Upcoming, a project or a saved view in display mode), as the start view that opens on launch. The choice SHALL be a per-device preference that persists across reloads and is not synced. If the chosen saved view or project is deleted, the device SHALL fall back to the Inbox.
@@ -470,3 +488,49 @@ A view's name in its header ("Views › <name>", in the shell's bar below 768 px
 #### Scenario: A short name
 - **WHEN** the view "Waiting for" is open
 - **THEN** the name is not a Tab stop and has no tooltip
+
+### Requirement: Last used start view
+The start view choices SHALL include "Last used", first and outside the groups of choices, which opens the device on the last list it showed. A list SHALL be a page of tasks or an overview of lists: a built-in list such as the Inbox, Today or Upcoming, a project, a label, a saved view, a calendar page (opened on today) or the Projects, Labels and Views overviews. A task page, Settings, a new view's query, Help, Notes, Focus, the rituals, search and dialogs SHALL not count, so the list under them stays the last one. The device SHALL keep one last list in local device state, never synced and never written as an operation, so it works offline and has nothing to converge, and SHALL record it only while Last used is its start view. When the app opens, the last list SHALL be checked against the current workspace: when it no longer exists (a deleted or archived project, a deleted label or saved view, a project no longer shared), belongs to another workspace, is a page of a feature the workspace switched off (the Calendar), or there is none yet, the Inbox SHALL open without a notice and the choice SHALL stay Last used. Like every start view it SHALL apply only when the app opens at its root; a deep link, a notification tap and a reload of another page SHALL keep their page.
+
+#### Scenario: The last list reopens
+- **WHEN** the start view is Last used, the user adds items to the "Groceries" project, closes the app and opens it again
+- **THEN** "Groceries" opens
+
+#### Scenario: A task page reopens its list
+- **WHEN** the user opens a task from the "Packing" project, then Settings, and the app is closed there and opened again
+- **THEN** "Packing" opens, not the task page or Settings
+
+#### Scenario: A deleted project falls back
+- **WHEN** the last list is a project that was deleted on another device, and this device syncs and opens again
+- **THEN** the Inbox opens with no notice, and the start view is still Last used
+
+#### Scenario: A deep link wins
+- **WHEN** the start view is Last used and the app opens from a notification or a link to a task or another page
+- **THEN** that task or page opens, not the last list
+
+#### Scenario: A list of another workspace falls back
+- **WHEN** the last list is the "Sprint" project in Work, and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice
+
+#### Scenario: Nothing recorded without Last used
+- **WHEN** the start view is Today and the user opens projects and lists
+- **THEN** nothing is written for the last list
+
+### Requirement: All projects start view
+The built-in start view choices SHALL include "All projects", which opens the device on the Projects page (its Active tab) that lists every project. Like every start view it SHALL be a per-device preference in local device state, never synced and never written as an operation, so it works offline and has nothing to converge, and it SHALL apply only when the app opens at its root or from the sidebar's Tasks space; a deep link, a notification tap and a reload of another page SHALL keep their page. The Projects page always exists, so this choice SHALL never fall back. Opened as the start view at launch, the page SHALL leave focus where the browser put it, so a shortcut typed at once works; opened any other way it SHALL focus its find field where a keyboard is likely. A stored start view value the app does not know SHALL open the Inbox without a notice, so an older version reading "All projects" opens the Inbox; from this version on, Settings SHALL show such a value as the Inbox.
+
+#### Scenario: Open on all projects
+- **WHEN** the user chooses "All projects" as the start view on their phone and opens the app again
+- **THEN** the Projects page opens with the active projects, while the laptop still opens on its own start view
+
+#### Scenario: A deep link wins
+- **WHEN** the start view is All projects and the app opens from a notification for a task
+- **THEN** that task opens, not the Projects page
+
+#### Scenario: Shortcuts work right after launch
+- **WHEN** the start view is All projects and the app opens on a desktop
+- **THEN** the find field is not focused, so a single-key shortcut typed at once runs; opening Projects later from the sidebar focuses the find field
+
+#### Scenario: An unknown start view falls back
+- **WHEN** the device's stored start view is a value this version does not know
+- **THEN** the app opens on the Inbox with no notice, and Settings shows the Inbox as the start view

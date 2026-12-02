@@ -16,6 +16,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/config"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
 	"github.com/OpenTodoApp/opentodo/internal/settings"
 )
 
@@ -213,12 +214,12 @@ func postToken(ctx context.Context, client *http.Client, endpoint string, form u
 	req.Header.Set("Accept", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, &Error{Reason: transportReason(err)}
+		return nil, &Error{Reason: ob.Reason(err)}
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
 	if err != nil {
-		return nil, &Error{Reason: transportReason(err)}
+		return nil, &Error{Reason: ob.Reason(err)}
 	}
 	var out tokenAnswer
 	_ = json.Unmarshal(body, &out)

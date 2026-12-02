@@ -1039,6 +1039,7 @@
       "issues_disabled": "5",
       "not_found": "1",
       "not_permitted": "5",
+      "note_ahead": "1",
       "poll_failed": "1",
       "provider_rate_limited": "1",
       "rate_limited": "1",
@@ -1780,6 +1781,10 @@
     "channels_disabled": [
       "listed"
     ],
+    "clock_skew": [
+      "400",
+      "listed"
+    ],
     "confirmation_mismatch": [
       "400",
       "listed"
@@ -2114,6 +2119,10 @@
       "400",
       "listed"
     ],
+    "note_ahead": [
+      "409",
+      "listed"
+    ],
     "note_required": [
       "400",
       "listed"
@@ -2273,6 +2282,10 @@
     ],
     "sso_required": [
       "403",
+      "listed"
+    ],
+    "stale_ciphertext": [
+      "409",
       "listed"
     ],
     "stt_not_configured": [
@@ -2481,6 +2494,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -2677,6 +2691,7 @@
         "priority_name_2": "string",
         "priority_name_3": "string",
         "priority_name_4": "string",
+        "quick_filters": "string",
         "reminder_default_dated": "string",
         "reminder_default_timed": "string",
         "routines_hide_successes": "string",
@@ -3095,6 +3110,7 @@
         "projects[].fields": "array",
         "projects[].flow_mode": "string",
         "projects[].id": "string",
+        "projects[].no_next_action": "boolean",
         "projects[].open_count": "number",
         "projects[].reusable": "boolean",
         "projects[].shared": "boolean",
@@ -3450,6 +3466,7 @@
         "icon": "string|null?",
         "id": "string",
         "name": "string?",
+        "no_next_action": "boolean?",
         "parent_id": "string|null?",
         "position": "number?",
         "reusable": "boolean?",
@@ -3666,6 +3683,7 @@
       "flow_mode": "string",
       "icon": "nullable_string",
       "name": "string",
+      "no_next_action": "bool",
       "notes_doc": "doc",
       "parent_id": "nullable_string",
       "position": "number",
@@ -3863,6 +3881,7 @@
       "priority_name_2": "string",
       "priority_name_3": "string",
       "priority_name_4": "string",
+      "quick_filters": "string",
       "reminder_default_dated": "string",
       "reminder_default_timed": "string",
       "routines_hide_successes": "string",
@@ -5020,7 +5039,9 @@
         "jobs[].id": "string",
         "jobs[].message": "string",
         "jobs[].options": "object",
+        "jobs[].options.clientToken": "string",
         "jobs[].options.columns": "object",
+        "jobs[].options.content": "string",
         "jobs[].options.duplicates": "string",
         "jobs[].options.errors": "string",
         "jobs[].options.existing": "string",
@@ -5032,6 +5053,7 @@
         "jobs[].status": "string",
         "jobs[].totals": "object",
         "jobs[].totals.attachments": "number",
+        "jobs[].totals.comments": "number",
         "jobs[].totals.create": "number",
         "jobs[].totals.deadlines": "number",
         "jobs[].totals.entities": "number",
@@ -5076,7 +5098,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -5088,6 +5112,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -5113,6 +5138,19 @@
         "job.viewHints": "array",
         "job.viewHints[].projectId": "string",
         "job.viewHints[].view": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/import/jobs/{id}/items": {
+      "policy": "signed-in",
+      "response": {
+        "items": "array",
+        "items[].action": "string",
+        "items[].entity": "string",
+        "items[].entityId": "string",
+        "items[].sourceId": "string"
       },
       "statuses": [
         "200"
@@ -5362,16 +5400,34 @@
     "GET /api/v1/me/assistant/usage": {
       "policy": "signed-in",
       "response": {
+        "cache_write_tokens": "number",
+        "cached_tokens": "number",
+        "cap": "number",
+        "cap_member_keys": "boolean",
+        "counted_tokens": "number",
         "drafts": "object",
         "drafts.calls": "number",
         "drafts.input_tokens": "number",
         "drafts.output_tokens": "number",
         "drafts.total_tokens": "number",
+        "input_tokens": "number",
+        "month": "string",
+        "output_tokens": "number",
+        "own_key": "object",
+        "own_key.cache_write_tokens": "number",
+        "own_key.cached_tokens": "number",
+        "own_key.input_tokens": "number",
+        "own_key.output_tokens": "number",
+        "own_key.total_tokens": "number",
+        "own_key.turns": "number",
+        "resets_at": "string",
         "routines": "object",
         "routines.calls": "number",
         "routines.input_tokens": "number",
         "routines.output_tokens": "number",
-        "routines.total_tokens": "number"
+        "routines.total_tokens": "number",
+        "total_tokens": "number",
+        "turns": "number"
       },
       "statuses": [
         "200"
@@ -5477,6 +5533,8 @@
     "GET /api/v1/me/rules": {
       "policy": "signed-in",
       "response": {
+        "enabled": "boolean",
+        "paused": "boolean",
         "rules": "object"
       },
       "statuses": [
@@ -6049,6 +6107,7 @@
         "projects[].icon": "nullable_string",
         "projects[].id": "string",
         "projects[].name": "string",
+        "projects[].no_next_action": "bool",
         "projects[].notes_doc": "doc",
         "projects[].parent_id": "nullable_string",
         "projects[].position": "number",
@@ -6071,6 +6130,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -6637,7 +6697,15 @@
       ]
     },
     "GET /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -6650,16 +6718,47 @@
       ]
     },
     "GET /api/v1/settings/caldav": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "encryption": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/caldav/push": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "available": "boolean",
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-feeds": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "google": "boolean",
+        "max_connections": "number",
+        "microsoft": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only",
@@ -6688,7 +6787,13 @@
       ]
     },
     "GET /api/v1/settings/issues": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/maps": {
       "policy": "owner-only",
@@ -6751,7 +6856,13 @@
       ]
     },
     "GET /api/v1/settings/notification-channels": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/oidc": {
       "policy": "owner-only",
@@ -6777,10 +6888,24 @@
       ]
     },
     "GET /api/v1/settings/project-invites": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/push/apple-relay": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/smtp": {
       "policy": "owner-only.credential",
@@ -8013,6 +8138,7 @@
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
+        "no_next_action": "bool?",
         "notes_doc": "doc?",
         "parent_id": "nullable_string?",
         "position": "number?",
@@ -8032,6 +8158,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -9209,7 +9336,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9221,6 +9350,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -9265,7 +9395,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9277,6 +9409,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -9319,7 +9452,9 @@
         "format": "string",
         "notes": "array",
         "options": "object",
+        "options.clientToken": "string",
         "options.columns": "object",
+        "options.content": "string",
         "options.duplicates": "string",
         "options.errors": "string",
         "options.existing": "string",
@@ -9342,6 +9477,7 @@
         "template.day": "string",
         "totals": "object",
         "totals.attachments": "number",
+        "totals.comments": "number",
         "totals.create": "number",
         "totals.deadlines": "number",
         "totals.entities": "number",
@@ -10359,6 +10495,7 @@
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
+        "no_next_action": "bool?",
         "notes_doc": "doc?",
         "parent_id": "nullable_string?",
         "position": "number?",
@@ -10378,6 +10515,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -12195,7 +12333,18 @@
       ]
     },
     "PUT /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -12221,16 +12370,54 @@
       ]
     },
     "PUT /api/v1/settings/caldav": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/caldav/push": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-feeds": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only.credential",
@@ -12268,7 +12455,16 @@
       ]
     },
     "PUT /api/v1/settings/issues": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/maps": {
       "policy": "owner-only.credential",
@@ -12314,7 +12510,16 @@
       ]
     },
     "PUT /api/v1/settings/notification-channels": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/oidc": {
       "policy": "owner-only.credential.recent",
@@ -12352,10 +12557,30 @@
       ]
     },
     "PUT /api/v1/settings/project-invites": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/push/apple-relay": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/push/apple-relay/url": {
       "policy": "owner-only",

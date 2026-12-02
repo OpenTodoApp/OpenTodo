@@ -95,11 +95,11 @@ describe('Statistics dashboard', () => {
     expect(checked().textContent).toBe(PERIOD_LABELS['this-month'])
     expect(document.activeElement).toBe(checked())
     await waitFor(() => tile(r.container, 'done') === '4')
-    expect([...r.container.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['This week', 'This month', 'This quarter', 'This year', 'Last week'])
+    expect([...r.container.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['Today', 'This week', 'This month', 'This quarter', 'This year', 'Last week'])
     await r.unmount()
   })
 
-  it('On a phone the period is one menu button beside the page menu; the five are radio items, chosen by tap and by keyboard (phone-stats-period)', async () => {
+  it('On a phone the period is one menu button beside the page menu; the six are radio items, Today first, chosen by tap and by keyboard (phone-stats-period, statistics-time-entries)', async () => {
     phone()
     await seedWeek()
     const r = await render(<StatsView />)
@@ -113,23 +113,26 @@ describe('Statistics dashboard', () => {
     expect(focusable[0]).toBe(button)
     const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitemradio"]')]
     await click(button)
-    await waitFor(() => items().length === 5, 'the five periods')
-    expect(items().map((i) => `${i.textContent}:${i.getAttribute('aria-checked')}`)).toEqual(['This week:true', 'This month:false', 'This quarter:false', 'This year:false', 'Last week:false'])
+    await waitFor(() => items().length === 6, 'the six periods')
+    expect(items().map((i) => `${i.textContent}:${i.getAttribute('aria-checked')}`)).toEqual(['Today:false', 'This week:true', 'This month:false', 'This quarter:false', 'This year:false', 'Last week:false'])
+    // The menu opens on its first item, Today: two steps down is This month.
+    expect(document.activeElement).toBe(items()[0])
     await key(items()[0], 'ArrowDown')
-    expect(document.activeElement).toBe(items()[1])
-    await click(items()[1])
+    await key(items()[1], 'ArrowDown')
+    expect(document.activeElement).toBe(items()[2])
+    await click(items()[2])
     await waitFor(() => tile(r.container, 'done') === '4')
     expect(row.querySelector('[data-period-chooser]')!.textContent).toBe('Period This month')
     expect(localStorage.getItem('ot.stats.period')).toBe('this-month')
     await click(row.querySelector<HTMLElement>('[data-period-chooser]')!)
-    await waitFor(() => items().length === 5, 'the menu again')
-    expect(items()[1].getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => items().length === 6, 'the menu again')
+    expect(items()[2].getAttribute('aria-checked')).toBe('true')
     await r.unmount()
   })
 
-  it('In a column narrower than 40 rem the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
+  it('In a column narrower than 58 rem, where a period label would be cut, the header is one row: the title, the period button and the menu with the export (tablet-header-room)', async () => {
     const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
-    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 400 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
     try {
       await seedWeek()
       const r = await render(<StatsView />)
@@ -141,6 +144,22 @@ describe('Statistics dashboard', () => {
       expect([...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Period This week', 'More actions'])
       await click(row.querySelector<HTMLElement>('button[aria-label="More actions"]')!)
       await waitFor(() => !!document.querySelector('[role="menu"] [data-export-time]'), 'the export in the menu')
+      await r.unmount()
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
+    }
+  })
+
+  it('In a column of 58 rem or more the six periods stay a radio group in the header\'s own row (tablet-header-room)', async () => {
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 928 })
+    try {
+      await seedWeek()
+      const r = await render(<StatsView />)
+      await waitFor(() => tile(r.container, 'done') === '3')
+      const group = r.container.querySelector('[data-page-secondary] [role="radiogroup"]')!
+      expect(group.getAttribute('aria-label')).toBe('Period')
+      expect(group.querySelectorAll('[role="radio"]')).toHaveLength(6)
       await r.unmount()
     } finally {
       Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
@@ -169,8 +188,10 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
-  it('Surfaces: tiles are cards with the display figure; panels are flat, with no border or shadow class of their own (surfaces-v2)', async () => {
+  it('Surfaces: tiles and panels are cards on one column well, with no shadow (statistics-inspect D2)', async () => {
     const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
+    const well = r.container.querySelector('[data-stats-content]')!
+    expect(well.className.split(' ')).toEqual(expect.arrayContaining(['ui-column', '@container/stats']))
     for (const tl of r.container.querySelectorAll('[data-tile]')) {
       expect(tl.className).toContain('surface-card')
       expect(tl.querySelector('[data-tile-value]')!.className).toMatch(/\btext-display\b.*\btabular-nums\b/)
@@ -178,22 +199,48 @@ describe('Statistics dashboard', () => {
     const panels = [...r.container.querySelectorAll('[data-panel]')]
     expect(panels.length).toBe(6)
     for (const p of panels) {
-      expect(p.className).toContain('ui-section-flat')
-      expect(p.className).not.toMatch(/\b(rounded-card|shadow-\d|border-dashed|border-input|surface-card)\b/)
+      expect(p.className).toContain('surface-card')
+      expect(p.className).not.toMatch(/\b(ui-section-flat|shadow-\d|border-dashed)\b/)
     }
     await r.unmount()
   })
 
-  it('Phone: tiles wrap to two per row, panels stack in one column, the heatmap scrolls inside its figure', async () => {
+  it("Columns follow the content's width: tiles 1, 2, 4; panels 1, 2, 3; the wide panels span; the year last and full (statistics-inspect D1)", async () => {
     const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
     const tiles = r.container.querySelector('[data-testid="stats-tiles"]')!.className
     expect(tiles).toMatch(/\bgrid-cols-1\b/)
-    expect(tiles).toMatch(/min-\[21.25rem\]:grid-cols-2/)
-    expect(tiles).toMatch(/\blg:grid-cols-4\b/)
-    expect(r.container.querySelector('[data-testid="stats-panels"]')!.className).toMatch(/\bgrid-cols-1 .*lg:grid-cols-2/)
+    expect(tiles).toContain('@min-[21.25rem]/stats:grid-cols-2')
+    expect(tiles).toContain('@min-[40rem]/stats:grid-cols-4')
+    const grid = r.container.querySelector('[data-testid="stats-panels"]')!
+    expect(grid.className).toMatch(/\bgrid-cols-1 .*@min-\[40rem\]\/stats:grid-cols-2 .*@min-\[80rem\]\/stats:grid-cols-3/)
+    for (const id of ['keeping-up', 'hours']) expect(grid.querySelector(`[data-panel="${id}"]`)!.className).toContain('@min-[80rem]/stats:col-span-2')
+    expect(grid.querySelector('[data-panel="slipping"]')!.className).toContain('@min-[40rem]/stats:col-span-2')
+    expect(grid.querySelector('[data-stats-stack]')!.className.split(' ')).toContain('contents')
+    const panels = [...grid.querySelectorAll('[data-panel]')].map((p) => p.getAttribute('data-panel'))
+    expect(panels.at(-1)).toBe('heatmap')
+    expect(grid.querySelector('[data-panel="heatmap"]')!.className).toContain('col-span-full')
+    await r.unmount()
+  })
+
+  it('Phone: the heatmap scrolls inside its figure', async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
     const heatmap = r.container.querySelector('[data-heatmap]')!
     expect(heatmap.hasAttribute('data-scroll-x')).toBe(true)
     expect(heatmap.className).toMatch(/overflow-x-auto/)
+    await r.unmount()
+  })
+
+  it("A year of done tasks: a month starting in the last weeks ends on the grid's end, so its name is never cut", async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-12-01" weekStart={1} period="this-week" />)
+    const months = [...r.container.querySelectorAll<HTMLElement>('[data-heatmap] [aria-hidden="true"] > span[style]')]
+    const last = months.at(-1)!
+    const weeks = Number(/\/ (\d+)$/.exec(last.style.gridColumn)![1]) - 1
+    expect(last.textContent).toBe('Dec')
+    expect(last.hasAttribute('data-month-end')).toBe(true)
+    expect(last.className).toContain('justify-self-end')
+    // Every other month spans its weeks up to the next one and starts on its first week.
+    expect(months.slice(0, -1).every((m) => !m.hasAttribute('data-month-end'))).toBe(true)
+    expect(weeks).toBeGreaterThan(50)
     await r.unmount()
   })
 

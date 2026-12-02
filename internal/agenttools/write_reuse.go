@@ -31,17 +31,17 @@ func (snap *snapshot) reuseItems(c Caller, list []args, cs ChangeSet, out []map[
 	kept := make(ChangeSet, 0, len(cs))
 	for i, ch := range cs {
 		it := list[i]
-		pid := rawStr(opsync.Entity(ch.Patch), "project_id")
+		pid := opsync.Entity(ch.Patch).String("project_id")
 		var fresh bool
 		_ = json.Unmarshal(it["new"], &fresh)
-		if pid == "" || rawStr(opsync.Entity(ch.Patch), "parent_id") != "" || it.present("id") || fresh || !boolean(snap.projects[pid], "reusable") {
+		if pid == "" || opsync.Entity(ch.Patch).String("parent_id") != "" || it.present("id") || fresh || !snap.projects[pid].Bool("reusable") {
 			kept = append(kept, ch)
 			continue
 		}
 		if tasks == nil {
 			tasks = reuse.FromRows(snap.tasks)
 		}
-		m, ok := reuse.FindMatch(pid, rawStr(opsync.Entity(ch.Patch), "title"), tasks)
+		m, ok := reuse.FindMatch(pid, opsync.Entity(ch.Patch).String("title"), tasks)
 		if !ok {
 			kept = append(kept, ch)
 			continue

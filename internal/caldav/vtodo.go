@@ -421,12 +421,63 @@ func extraLines(extra string) []string {
 		return nil
 	}
 	var out []string
-	for _, l := range strings.Split(strings.ReplaceAll(extra, "\r\n", "\n"), "\n") {
+	for l := range strings.SplitSeq(strings.ReplaceAll(extra, "\r\n", "\n"), "\n") {
 		if l != "" {
 			out = append(out, l)
 		}
 	}
 	return out
+}
+
+// SameExtra reports whether two stored remainders hold the same client data in
+// another order. iCalendar gives the order of properties, and of the components
+// beside them, no meaning, so a client that serialises them in its own order, or
+// renews the UID of an alarm kept there, has changed nothing (issue #1941).
+func SameExtra(a, b string) bool {
+	return slices.Equal(extraUnits(extraLines(a)), extraUnits(extraLines(b)))
+}
+
+// extraUnits is the remainder's top-level properties and nested components,
+// each component with its own content in the same canonical order, sorted. A
+// VALARM's own UID and X-WR-ALARMUID are left out.
+func extraUnits(lines []string) []string {
+	var units []string
+	for i := 0; i < len(lines); i++ {
+		if lineName(lines[i]) != "BEGIN" {
+			units = append(units, lines[i])
+			continue
+		}
+		depth, j := 0, i
+		for ; j < len(lines); j++ {
+			switch lineName(lines[j]) {
+			case "BEGIN":
+				depth++
+			case "END":
+				depth--
+			}
+			if depth == 0 {
+				break
+			}
+		}
+		if j >= len(lines) {
+			// An unbalanced component: compared as written.
+			units = append(units, strings.Join(lines[i:], "\n"))
+			break
+		}
+		inner := extraUnits(lines[i+1 : j])
+		if strings.EqualFold(lines[i], "BEGIN:VALARM") {
+			// A kept alarm's UID is the client's name for it, renewed by some
+			// clients on every save; it carries no content.
+			inner = slices.DeleteFunc(inner, func(u string) bool {
+				n := lineName(u)
+				return n == "UID" || n == "X-WR-ALARMUID"
+			})
+		}
+		units = append(units, lines[i]+"\n"+strings.Join(inner, "\n")+"\n"+lines[j])
+		i = j
+	}
+	slices.Sort(units)
+	return units
 }
 
 // hasTopLevel reports whether a property of the given name appears outside any

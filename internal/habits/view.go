@@ -3,6 +3,8 @@ package habits
 import (
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 	"sort"
 	"time"
 
@@ -95,8 +97,8 @@ func View(id string, row opsync.Entity, tasks []opsync.Entity, today string, tex
 		text = display
 	}
 	h := Habit{ID: id, Untrusted: Text{Title: text(row, "title"), Tiny: text(row, "habit_tiny"), Anchor: text(row, "habit_anchor")},
-		Rule: str(row, "recurrence")}
-	if pid := str(row, "project_id"); pid != "" {
+		Rule: row.String("recurrence")}
+	if pid := row.String("project_id"); pid != "" {
 		h.ProjectID = &pid
 	}
 	if p := daypart.OfRow(row); p != "" {
@@ -137,7 +139,7 @@ func List(tasks []opsync.Entity, today string, graduated bool, visible func(opsy
 		if !IsOpen(t) || (IsGraduated(t) && !graduated) || (visible != nil && !visible(t)) || continued(t, tasks) {
 			continue
 		}
-		id := str(t, "id")
+		id := t.String("id")
 		out = append(out, View(id, t, by(t), today, text, opts))
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Untrusted.Title < out[j].Untrusted.Title })
@@ -147,7 +149,7 @@ func List(tasks []opsync.Entity, today string, graduated bool, visible func(opsy
 // continued reports a habit piece a later piece continues (it was resumed):
 // only the newest piece of a lineage is listed (web continuedIds).
 func continued(t opsync.Entity, tasks []opsync.Entity) bool {
-	id := str(t, "id")
+	id := t.String("id")
 	for _, o := range tasks {
 		if o.Deleted() {
 			continue
@@ -166,14 +168,14 @@ func rowsBySeries(tasks []opsync.Entity) func(opsync.Entity) []opsync.Entity {
 	split := map[string]bool{}
 	for _, t := range tasks {
 		if s, ok := opsync.DecodeSplitFrom(t["split_from"]); ok && !t.Deleted() {
-			split[str(t, "id")], split[s.Series] = true, true
+			split[t.String("id")], split[s.Series] = true, true
 		}
-		if sid := str(t, "series_id"); sid != "" {
+		if sid := t.String("series_id"); sid != "" {
 			by[sid] = append(by[sid], t)
 		}
 	}
 	return func(t opsync.Entity) []opsync.Entity {
-		if id := str(t, "id"); split[id] {
+		if id := t.String("id"); split[id] {
 			return tasks
 		} else {
 			return by[id]
@@ -211,8 +213,7 @@ func DaysView(id string, row opsync.Entity, tasks []opsync.Entity, from, to, tod
 		amounts = AmountsOf(ids, opts.Tallies)
 	}
 	out := []DayOut{}
-	for i := len(days) - 1; i >= 0; i-- {
-		d := days[i]
+	for _, d := range slices.Backward(days) {
 		if d.State == Blank {
 			continue
 		}
@@ -282,7 +283,7 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 	rid := opsync.OccurrenceID(piece, date)
 	var existing opsync.Entity
 	for _, t := range tasks {
-		if str(t, "id") == rid && !t.Deleted() {
+		if t.String("id") == rid && !t.Deleted() {
 			existing = t
 		}
 	}
@@ -302,15 +303,13 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 	src := row
 	if piece != id {
 		for _, t := range tasks {
-			if str(t, "id") == piece {
+			if t.String("id") == piece {
 				src = t
 			}
 		}
 	}
 	rec := opsync.HabitRecordFields(src, piece, date, now)
-	for k, v := range patch {
-		rec[k] = v
-	}
+	maps.Copy(rec, patch)
 	return []Write{{ID: rid, Create: true, Patch: rec}}, nil
 }
 

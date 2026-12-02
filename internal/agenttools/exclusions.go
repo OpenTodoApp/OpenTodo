@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -33,20 +34,11 @@ func NewExclusions(db *sql.DB) *Exclusions { return &Exclusions{db: db, now: tim
 
 // own reads every project id whose own switch is on.
 func (x *Exclusions) own(ctx context.Context) (map[string]bool, error) {
-	rows, err := x.db.QueryContext(ctx, `SELECT project_id FROM project_agent_exclusions`)
+	own, err := store.StringSet(ctx, x.db, `SELECT project_id FROM project_agent_exclusions`)
 	if err != nil {
 		return nil, fmt.Errorf("read agent exclusions: %w", err)
 	}
-	defer rows.Close()
-	out := map[string]bool{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out[id] = true
-	}
-	return out, rows.Err()
+	return own, nil
 }
 
 // KeptAway is a project's state: kept away, and the nearest ancestor it
@@ -93,7 +85,7 @@ func (x *Exclusions) For(ctx context.Context, syncSvc *opsync.Service, userID st
 	}
 	parents := make(map[string]string, len(projects))
 	for _, p := range projects {
-		parents[rawStr(p, "id")] = rawStr(p, "parent_id")
+		parents[p.String("id")] = p.String("parent_id")
 	}
 	return Resolve(own, parents), nil
 }

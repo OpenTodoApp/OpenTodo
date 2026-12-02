@@ -169,7 +169,7 @@ func LinksIn(markdown string) []Link {
 	text := strings.ReplaceAll(strings.ReplaceAll(markdown, "\r\n", "\n"), "\r", "\n")
 	var out []Link
 	open := ""
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		if open != "" {
 			if strings.HasPrefix(strings.TrimLeftFunc(line, unicode.IsSpace), open) {
 				open = ""

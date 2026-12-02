@@ -136,7 +136,7 @@ describe('the list', () => {
   it('starts with the profile card: initials, name, email and role', () => {
     const html = list(member)
     expect(html).toContain('data-profile-card')
-    expect(html).toMatch(/aria-hidden="true">S<\/span>/)
+    expect(html).toMatch(/aria-hidden="true" data-initials="S"/)
     expect(html).toContain('>Sam</p>')
     expect(html).toContain('>sam@example.com</p>')
     expect(html).toContain('Member')
@@ -286,7 +286,7 @@ describe('opening a section', () => {
     expect(html).toContain('aria-labelledby="group-you"')
     expect(html).not.toContain('group-server')
     expect(html).not.toMatch(/<a href="\/settings\/general" data-settings-link="general" aria-current/)
-    expect(html).toMatch(/<a href="\/settings" class="[^"]*lg:hidden[^"]*" data-page-back/)
+    expect(html).toMatch(/<a class="[^"]*lg:hidden[^"]*" href="\/settings" data-page-back/)
     expect(html).toContain('data-help-screen="settings/data"')
   })
 

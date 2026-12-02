@@ -10,7 +10,7 @@ import { insertMention } from '../lib/editorNotes'
 import { dismissSuggest, type Suggest, type SuggestBridge } from '../lib/editorSuggest'
 import { formattingAt, onViewUpdate } from '../lib/richtextEditor'
 import { t } from '../lib/i18n'
-import { Icon, IconButton, type IconName, Menu, MenuItem, Popover, useMediaQuery } from '../ui'
+import { Icon, IconButton, type IconName, Menu, MenuItem, Popover, useAnchored, useMediaQuery } from '../ui'
 import { editorCommands, filterCommands, tableCommands, type CommandEnv, type EditorCommand } from './editorCommands'
 import { MentionOption } from './task-detail/MentionOption'
 import { offersNewNote, type LinkCandidate } from '../lib/linkPicker'
@@ -156,28 +156,21 @@ const itemKey = (item: Item): string => item.kind === 'command' ? item.cmd.id : 
 
 /** The `/`, `@` or `[[` list at the caret: a listbox; focus stays in the editor. */
 function SuggestList({ id, open, items, active, onPick }: { id: string; open: { s: Suggest; view: EditorView }; items: Item[]; active: number; onPick: (item: Item) => void }) {
-  let left = 16
-  let top = 0
-  try {
-    const c = open.view.coordsAtPos(open.s.from)
-    left = c.left
-    top = c.bottom + 4
-  } catch {
-    // No layout (a test, a hidden editor): the list sits at the start.
-  }
-  const width = open.s.kind === 'link' ? 320 : 256
-  if (typeof window !== 'undefined') left = Math.max(8, Math.min(left, window.innerWidth - width - 8))
+  // Below the caret, flipped above it near the bottom of the screen and kept 8 px inside it.
+  const list = useRef<HTMLUListElement>(null)
+  const caret = useMemo(() => ({ current: { contextElement: open.view.dom, getBoundingClientRect: () => caretRect(open.view, open.s.from) } }), [open.view, open.s.from])
+  const pos = useAnchored(caret, caret, list, { placement: 'bottom-start', gap: 4, padding: 8 })
   const label = open.s.kind === 'slash' ? t('Commands') : open.s.kind === 'link' ? t('Link to') : t('Mention a member')
   const link = open.s.kind === 'link'
   return (
-    <ul id={id} role="listbox" aria-label={label} className={`slash-menu fixed${link ? ' link-menu' : ''}`} style={{ left, top }} data-suggest={open.s.kind}>
+    <ul ref={list} id={id} role="listbox" aria-label={label} className={`slash-menu fixed${link ? ' link-menu' : ''}`} style={{ /* physical: viewport coordinates */ left: pos?.left ?? 0, top: pos?.top ?? 0, opacity: pos ? 1 : 0 }} data-suggest={open.s.kind}>
       {items.map((item, i) => {
         const prev = items[i - 1]
         const group = item.kind === 'link' && (prev?.kind !== 'link' || prev.c.kind !== item.c.kind) ? linkGroupLabel(item.c.kind) : null
         return [
           group && <li key={`g:${item.kind === 'link' ? item.c.kind : ''}`} role="presentation" className="link-menu__group">{group}</li>,
           <li key={itemKey(item)} id={`${id}-${i}`} role="option" aria-selected={i === active}
-            className={`flex items-center gap-2 rounded-control px-2 text-body min-h-11 py-1${link ? ' sm:min-h-9' : ''}`}
+            className="pop-option"
             onMouseDown={(e) => { e.preventDefault(); onPick(item) }}>
             {item.kind === 'command'
               ? <><Icon name={item.cmd.icon} size="sm" className="text-muted" />{item.cmd.label}</>
@@ -189,6 +182,16 @@ function SuggestList({ id, open, items, active, onPick }: { id: string; open: { 
       })}
     </ul>
   )
+}
+
+/** The caret's box; without a layout (a test, a hidden editor) the editor's own. */
+function caretRect(view: EditorView, pos: number) {
+  try {
+    const c = view.coordsAtPos(pos)
+    return { x: c.left, y: c.top, left: c.left, right: c.left, top: c.top, bottom: c.bottom, width: 0, height: c.bottom - c.top }
+  } catch {
+    return view.dom.getBoundingClientRect()
+  }
 }
 
 const ROW_COMMANDS: readonly { id: string; icon: IconName; label: () => string }[] = [

@@ -4,7 +4,7 @@
 // viewer's note.
 import type { Project } from '../../lib/types'
 import { t } from '../../lib/i18n'
-import { Icon, Tooltip } from '../../ui'
+import { Button, Icon, Tooltip } from '../../ui'
 import { TitleField } from '../TitleField'
 import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
@@ -42,16 +42,16 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
         </button>
       </span>
       {/* The title grows with its text, up to eight lines (issue 859); Enter commits. */}
-      <TitleField multiline title={task.title} value={m.title} onChange={m.setTitle} onCommit={m.commitTitle}
+      <TitleField multiline title={task.title} due={task.due} value={m.title} onChange={m.setTitle} onCommit={m.commitTitle}
         projects={projects} labels={m.labelList} readOnly={readOnly} fieldRef={m.titleField}
         className={`block w-full resize-none overflow-hidden rounded-control bg-transparent font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 ${page ? 'text-h1' : 'text-title'} ${done ? 'text-faint line-through' : ''}`}
         ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
       {m.copied && <span role="status" className="text-meta text-muted">{t('Link copied')}</span>}
       {m.pageStatus && (
         <Tooltip label={t('This task has a page anyone with its link can open')}>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm shrink-0 gap-1 text-meta" onClick={() => m.setPageDialog(true)} data-page-marker>
+          <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-meta" onClick={() => m.setPageDialog(true)} data-page-marker>
             <Icon name="globe" size="xs" />{t('Published')}
-          </button>
+          </Button>
         </Tooltip>
       )}
     </>

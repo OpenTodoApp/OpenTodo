@@ -39,8 +39,7 @@ describe('Today action (ux-overhaul, in-app-assistant "Ask composer")', () => {
     await waitFor(() => !!document.querySelector('[data-today-ask]'), 'the Ask action')
     const button = document.querySelector<HTMLButtonElement>('[data-today-ask]')!
     expect(button.textContent).toBe('Ask')
-    expect(document.querySelector('[data-ask-composer]')).toBeNull()
-    expect(document.querySelectorAll('[data-ask-example]')).toHaveLength(0)
+    expect(document.querySelector('[data-assistant-composer]')).toBeNull()
     await click(button)
     expect(takeAssistantPrefill()).toBeNull()
     await r.unmount()
@@ -64,7 +63,7 @@ describe('Today action (ux-overhaul, in-app-assistant "Ask composer")', () => {
     const r = await render(<TodayAskAction role="owner" />)
     await flush()
     expect(document.querySelector('[data-today-ask]')).toBeNull()
-    expect(document.querySelector('[data-ask-composer]')).toBeNull()
+    expect(document.querySelector('[data-assistant-composer]')).toBeNull()
     await r.unmount()
   })
 })
@@ -96,7 +95,7 @@ describe('Ask screen (3.4)', () => {
     const r = await render(<AskScreen role="member" />)
     await waitFor(() => !!document.querySelector('[data-ask-unavailable]'), 'the explanation')
     expect(document.querySelector('[data-ask-unavailable]')!.textContent).toContain('can’t read end-to-end encrypted tasks')
-    expect(document.querySelector('[data-ask-composer]')).toBeNull()
+    expect(document.querySelector('[data-assistant-composer]')).toBeNull()
     await r.unmount()
   })
 

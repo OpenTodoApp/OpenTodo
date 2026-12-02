@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -42,7 +43,7 @@ func (e *engine) build() []Op {
 			}
 			oid := opID(e.st.Device, entity, id, f, string(base.V)+"@"+strconv.FormatInt(base.TS, 10)+"@"+base.D, idValue)
 			if s, ok := b[f].(string); ok && e.sealing(entity, id, f, b) {
-				sealed, err := e.o.Crypter.Seal(entity, id, f, s)
+				sealed, err := e.o.Crypter.Seal(entity, id, f, s, ts)
 				if err != nil {
 					e.rep.warn("could not encrypt the %s of %s %s; it is not sent", f, entity, short(id))
 					continue
@@ -171,16 +172,12 @@ func (e *engine) plan(dry bool) error {
 		}
 	}
 	printedBefore := map[string]string{}
-	for id, p := range e.st.Printed {
-		printedBefore[id] = p
-	}
+	maps.Copy(printedBefore, e.st.Printed)
 	printed := func(id string) bool { return printedBefore[id] != "" }
 	labels := v.labelSlugs()
 	writes := map[string][]byte{}
 	files := map[string]FileState{}
-	for p, fs := range e.st.Files {
-		files[p] = fs
-	}
+	maps.Copy(files, e.st.Files)
 	var removes []string
 	renames := map[string]string{}
 	from := map[string][]string{} // written file → the files its lines moved from

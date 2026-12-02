@@ -37,14 +37,14 @@ The quick-add line SHALL recognise `#<name>` as a project reference, `@<name>` a
 - **THEN** the result is 30 (or 60) minutes spent and a 120-minute estimate, while `Réunion 15h` with French active still means a meeting at 15:00, and every case is in the shared vectors run by the web and server parsers
 
 ### Requirement: Date and time phrases
-The parser SHALL recognise relative day words, weekday names with an optional "next", "in N days/weeks/months", "next week/month", month-and-day and numeric dates, and 12-hour or 24-hour times optionally preceded by "at". Dates SHALL resolve against the viewer's local date, always to today or later, and a time without a date SHALL mean today. The result SHALL be stored as the floating `{date: "YYYY-MM-DD", time?: "HH:MM"}` due value.
+The parser SHALL recognise relative day words, weekday names with an optional "next", "in N days/weeks/months", "next week/month", month-and-day and numeric dates, and 12-hour or 24-hour times optionally preceded by "at". Dates SHALL resolve against the viewer's local date, always to today or later, and a time without a date SHALL mean today, or tomorrow when it is already past today (see "A time already past today means tomorrow"). The result SHALL be stored as the floating `{date: "YYYY-MM-DD", time?: "HH:MM"}` due value.
 
 #### Scenario: Next weekday with time
 - **WHEN** today is Friday 2026-10-09 and the user enters `Dentist next Wed at 3pm`
 - **THEN** the task is due `{date: "2026-10-14", time: "15:00"}` and its title is `Dentist`
 
 #### Scenario: Time only
-- **WHEN** the user enters `Call back 16:30` with no date phrase
+- **WHEN** the user enters `Call back 16:30` with no date phrase before 16:30
 - **THEN** the task is due today at `16:30`
 
 #### Scenario: Date in the past rolls forward
@@ -154,7 +154,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 - **THEN** the three tasks have the same title, due date, priority and estimate
 
 ### Requirement: Dismiss and escape parsed tokens
-The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. Text inside double quotes SHALL never be parsed, and the quotes SHALL be removed from the saved title.
+The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. While the caret directly follows an attribute token (`#project`, `@label`, `p1`–`p4`, `+duration`, `spent/estimate`, `~energy`) or a link (`https://…`) with no whitespace after it, the token is being typed: Backspace SHALL delete a character and SHALL neither highlight nor dismiss its chip. Text inside double quotes SHALL never be parsed, and the quotes SHALL be removed from the saved title.
 
 #### Scenario: Dismiss a false positive
 - **WHEN** the user types `Review "may" report`, or types `Review may report` and dismisses the due chip for May
@@ -165,8 +165,16 @@ The user SHALL be able to reject an interpretation: activating a chip's dismiss 
 - **THEN** no due chip reappears for `may`
 
 #### Scenario: Keyboard dismissal
-- **WHEN** the caret is at the end of the line and the user presses Backspace twice
+- **WHEN** the caret is at the end of the line, after a phrase or a space, and the user presses Backspace twice
 - **THEN** the first press highlights the last chip and the second press dismisses it, leaving the text unchanged
+
+#### Scenario: Backspace while typing a token
+- **WHEN** a label "errand" exists, the user types `Buy milk @err` with the caret at the end and presses Backspace
+- **THEN** the line reads `Buy milk @er` and no chip is highlighted; the same holds after `#Home`, `+30m`, `p1` and `Read https://example.com/pa`
+
+#### Scenario: A finished token is dismissed as before
+- **WHEN** the user types `Buy milk @errand ` (with the space) and presses Backspace twice
+- **THEN** the first press highlights the label chip and the second dismisses it, leaving the text unchanged
 
 ### Requirement: Deterministic and offline parsing
 Parsing SHALL be a pure function of the line, the reference date and time, the active languages and the project list, with no network access or randomness, so every device gets the same result. The task, its rule and its reminders SHALL be written as one local operation set, visible at once, synced when online and converging per field like any edit; a relative reminder in it SHALL carry the firing time computed from the due date in the same set.
@@ -435,7 +443,7 @@ When the caret leaves a `#token` that resolves to no project, the preview SHALL 
 - **THEN** the label chip reads "New label “urgent”"
 
 ### Requirement: Parsing while editing a title
-The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. Fields of tasks the user cannot edit SHALL not parse.
+The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today and not after a deadline typed in the same edit, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, after a deadline typed in the same edit, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. Fields of tasks the user cannot edit SHALL not parse.
 
 #### Scenario: Add a date and a priority while editing
 - **WHEN** a task is titled "Call the bank" and the user appends ` tomorrow p1` in the panel title and presses Enter
@@ -460,6 +468,42 @@ The task panel's title field and the inline title editor SHALL parse the text th
 #### Scenario: Viewer
 - **WHEN** a viewer of a shared project focuses a task title
 - **THEN** the title is not editable and nothing is parsed
+
+#### Scenario: A time alone keeps the date
+- **WHEN** a task titled "Call Anna" is due Friday 2026-10-16, it is 10:00 on 2026-10-09, and the user appends ` at 9` and commits
+- **THEN** the title is "Call Anna" and the task is due `{date: "2026-10-16", time: "09:00"}`, not today or tomorrow, and the due chip read Friday before the commit
+
+#### Scenario: A task due today or overdue
+- **WHEN** it is 10:00 on 2026-10-09 and a task due 2026-10-09, or overdue since 2026-10-01, is edited by appending ` at 9`
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`, the next 09:00 still ahead, never a time already past
+
+#### Scenario: The logical day
+- **WHEN** the day start is 04:00, it is 00:30 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and a task due 2026-10-09 is edited by appending ` at 2am`
+- **THEN** the task is due `{date: "2026-10-10", time: "02:00"}`, still ahead
+
+#### Scenario: A date after a deadline typed in the same edit
+- **WHEN** it is 10:00 on Friday 2026-10-09 and a task due Monday 2026-10-19 is edited by appending ` 9am deadline friday`
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-10", time: "09:00"}`, the quick-add day, because its Monday is after the deadline
+
+#### Scenario: A date before a deadline typed in the same edit
+- **WHEN** a task due Wednesday 2026-10-14 is edited by appending ` 9am deadline friday` on 2026-10-09
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-14", time: "09:00"}`
+
+#### Scenario: A zoned due
+- **WHEN** a task is due 23:30 on 2026-10-16 in America/New_York, the viewer is in UTC (03:30 on the 17th), and the user appends ` at 9`
+- **THEN** the task is due `{date: "2026-10-17", time: "05:00", tz: "America/New_York"}`, 09:00 on the 17th for the viewer
+
+#### Scenario: A day word still moves the date
+- **WHEN** the same task is edited by appending ` tomorrow at 9`
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`
+
+#### Scenario: A task without a date
+- **WHEN** a task with no due date, or with a deadline and no due date, is edited by appending ` at 9` at 10:00 on 2026-10-09
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`, as quick add reads the same line
+
+#### Scenario: A repeating task
+- **WHEN** a task repeating `every week` with its occurrence on 2030-01-07 is edited by appending ` at 7`
+- **THEN** the task is due `{date: "2030-01-07", time: "07:00"}` and still repeats `every week`
 
 ### Requirement: Ordinal weekday phrases
 The parser SHALL recognise an ordinal weekday as a one-off date: an optional article, an ordinal (`first`…`fourth`, `last`, or a number from 1 to 4 with an ordinal suffix such as `2nd`, `2.`, `2º`, `2e`), a weekday name, and optionally `of` with a month name (and optional year) or the bundled "of the month" phrase, each in every active language. The phrase SHALL be removed from the title and SHALL combine with a time like any date.
@@ -848,7 +892,7 @@ In every quick add (the list's line, the phone's sheet, the capture screen, the 
 - **THEN** a task "Review the mockup" due tomorrow is created with one link attachment to `https://example.com/mockup` named "example.com", and a chip read `example.com` before saving
 
 #### Scenario: Dismissed link stays in the title
-- **WHEN** the user dismisses the link chip, or presses Backspace twice with the caret at the end of `Read https://example.com/post`
+- **WHEN** the user dismisses the link chip, or types `Read https://example.com/post ` (with the space) and presses Backspace twice at the end of the line
 - **THEN** the task is titled `Read https://example.com/post` and has no attachment
 
 #### Scenario: Quoted link is text
@@ -936,3 +980,89 @@ While recognition is on and the window is at least 640 px wide, quick add in a l
 #### Scenario: Recognition off
 - **WHEN** recognition is off in the quick-add settings
 - **THEN** no field button is shown beside the field
+
+### Requirement: A time already past today means tomorrow
+When a quick-add line has a time and no date phrase, no time that fixes its own date (`in 2 hours`), no recurrence start phrase and no deadline of today, and that time is earlier than now on the viewer's logical today, the due date SHALL be the first day after the logical today on which that time is still ahead of now; a time still ahead, or exactly now, SHALL stay today. A day the line names (`today`, `tonight`, a part of the day, a weekday, a date, or a deadline of today such as `by today`) SHALL keep its date even when the time has passed. A recurrence without a date or start phrase SHALL start on its first occurrence on or after that day in that case, so the first occurrence is the first one whose time is still ahead. The comparison SHALL use the viewer's day start: while the wall clock is before the day start, now belongs to the calendar day after the logical today, so a time between midnight and now falls two days after the logical today. A routine run SHALL NOT apply this rule: it reads a line's times against the run's day, so a run that starts late keeps a passed time on that day. The due chip SHALL show the resolved day before the task is saved. Parsing stays pure and offline: the reference date, time and day start come from the device, the result is written as the usual local operation set and converges like any created task.
+
+#### Scenario: A past time is tomorrow
+- **WHEN** it is 16:05 on Friday 2026-10-09 and the user enters `Get milk at 4pm` or `Get milk 4pm`
+- **THEN** the title is `Get milk` and the task is due `{date: "2026-10-10", time: "16:00"}`
+
+#### Scenario: A time still ahead is today
+- **WHEN** it is 15:59 on 2026-10-09 and the user enters `Get milk at 4pm`
+- **THEN** the task is due `{date: "2026-10-09", time: "16:00"}`
+
+#### Scenario: Exactly now and one minute past
+- **WHEN** the user enters `Get milk at 4pm` at 16:00, and again at 16:01, on 2026-10-09
+- **THEN** the first task is due 2026-10-09 and the second 2026-10-10, both at 16:00
+
+#### Scenario: An explicit today stays today
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Get milk today 4pm`, or `Call tonight at 7pm` at 20:00
+- **THEN** the task is due on 2026-10-09 at the typed time, which is overdue
+
+#### Scenario: A relative time is unchanged
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call in 2 hours`
+- **THEN** the task is due `{date: "2026-10-09", time: "18:05"}`
+
+#### Scenario: A recurrence starts on its next occurrence still ahead
+- **WHEN** it is 16:05 on Friday 2026-10-09 and the user enters `Stretch every day at 4pm`, or at 10:00 `Gym every friday at 7am`
+- **THEN** the first is due `{date: "2026-10-10", time: "16:00"}` with the rule `every day`, and the second `{date: "2026-10-16", time: "07:00"}` with the rule `every friday`
+
+#### Scenario: A start phrase keeps its date
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Stretch every day starting today at 4pm`
+- **THEN** the task is due `{date: "2026-10-09", time: "16:00"}` with the rule `every day`
+
+#### Scenario: The day start
+- **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 4pm` or `Call at 2am`
+- **THEN** the task is due on 2026-10-10 at 16:00 or 02:00, and the chip reads Tomorrow
+
+#### Scenario: A time between midnight and now before the day start
+- **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 12:30am`
+- **THEN** the task is due `{date: "2026-10-11", time: "00:30"}`, the first 00:30 still ahead
+
+#### Scenario: A deadline of today names the day
+- **WHEN** it is 10:00 on 2026-10-09 and the user enters `Call 9am by today` or `Call at 9am by tonight`
+- **THEN** the task is due `{date: "2026-10-09", time: "09:00"}` with the deadline 2026-10-09, not a due date after its deadline
+
+#### Scenario: A routine run reads times against the run's day
+- **WHEN** a routine scheduled at 09:00 runs late, at 12:00 on 2026-10-21, and its Create tasks step reads the line `Standup at 9:30`
+- **THEN** the task is due `{date: "2026-10-21", time: "09:30"}`, the run's day, on the server and in a device run alike
+
+#### Scenario: The device's time zone
+- **WHEN** the device is in Tokyo and it is 07:05 UTC on 2026-10-09 (16:05 there), and the user enters `Get milk at 4pm`
+- **THEN** the task is due `{date: "2026-10-10", time: "16:00"}`, where a device in UTC would make it today
+
+#### Scenario: The chip shows the resolved day
+- **WHEN** it is 16:05 and the user types `Get milk at 4pm` in quick add
+- **THEN** before saving, the due chip reads Tomorrow with the time
+
+#### Scenario: Offline
+- **WHEN** the device is offline at 16:05 and the user enters `Get milk at 4pm`
+- **THEN** the task is created locally due tomorrow at 16:00 and uploads when the device reconnects, converging like any created task
+
+### Requirement: Floating pickers in quick add in a list
+In quick add in a list on the web, the calendar of the calendar button SHALL open as a floating panel on the overlay surface, anchored under the button and kept inside the viewport, over the list rather than pushing it down. The quick add line SHALL count as inside the panel, so a press in its field or a move between its buttons keeps it open. A press outside the line and the panel, or the focus leaving both, SHALL close it, so it never covers the focused control; Escape anywhere in the line or the panel and the button SHALL close it too, and Escape inside the panel SHALL return the focus to the field. A pick SHALL keep it open, showing the picked day. The field SHALL keep the focus while the panel is used with a pointer, and the panel's controls SHALL come after the field's buttons in keyboard order. The suggestions opened by the Priority, Project and Label buttons SHALL open anchored to the button that opened them, for as long as they are the suggestions of the token that button started; suggestions for a token typed by hand SHALL open under the field. The phone's quick add sheet and the quick-add palette keep their pickers in place. The pickers write only the line, so they have no offline or convergence behaviour of their own.
+
+#### Scenario: Calendar floats under its button
+- **WHEN** the user types `Plan the trip` in Today's quick add and clicks the calendar button
+- **THEN** the calendar opens on a floating surface under the button, the list below stays where it was, and the field keeps focus
+
+#### Scenario: Tabbing out closes the calendar
+- **WHEN** the calendar of a list's quick add is open and the user tabs past its last control
+- **THEN** the calendar closes, so the control that receives the focus is not covered
+
+#### Scenario: A press in the field keeps the calendar
+- **WHEN** the calendar of a list's quick add is open and the user clicks in the field to fix a typo
+- **THEN** the calendar stays open
+
+#### Scenario: A press outside closes the calendar
+- **WHEN** the calendar of a list's quick add is open and the user clicks on the page outside it
+- **THEN** the calendar closes and the line keeps its text
+
+#### Scenario: Priority next to the flag
+- **WHEN** the user types `Call the bank` and clicks the Priority button
+- **THEN** the levels open under the Priority button, and picking `p1` makes the line read `Call the bank p1`
+
+#### Scenario: A typed token
+- **WHEN** the user types `Buy primer #` in the line
+- **THEN** the projects open under the field

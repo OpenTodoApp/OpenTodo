@@ -4,23 +4,24 @@
 // server for the weekly digest (internal/digest/stats.go), pinned by the shared
 // fixture internal/digest/testdata/stats_fixture.json.
 import { resolveRange, shiftISO, weekdayOf } from './filter/parse'
-import { addDaysISO, currentDayStart, logicalDay } from './dates'
+import { currentDayStart, logicalDay } from './dates'
 import type { Membership, Task } from './types'
 import { t, msg, translatedMap } from './i18n'
 import { minutesOf, type EntryLike } from './time'
 import { countedTasks, overdueOf, type StatProject, type StatTask } from './statsCounted'
 
-export { countedTasks, isMine, overdueOf } from './statsCounted'
+export { countedTasks, overdueOf } from './statsCounted'
 
 /**
  * The periods Statistics offers (stats-dashboard D3), plus `4-weeks`, which the
  * Monthly look reads and the chooser does not offer.
  */
-export type PeriodKind = 'this-week' | 'this-month' | 'this-quarter' | 'this-year' | 'last-week' | '4-weeks'
+export type PeriodKind = 'today' | 'this-week' | 'this-month' | 'this-quarter' | 'this-year' | 'last-week' | '4-weeks'
 export type DashboardPeriod = Exclude<PeriodKind, '4-weeks'>
-export const PERIOD_KINDS: readonly DashboardPeriod[] = ['this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
+/** Today first (statistics-time-entries D6); this week stays the default. */
+export const PERIOD_KINDS: readonly DashboardPeriod[] = ['today', 'this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
 export const PERIOD_LABELS = translatedMap<PeriodKind>({
-  'this-week': msg('This week'), 'this-month': msg('This month'), 'this-quarter': msg('This quarter'), 'this-year': msg('This year'),
+  today: msg('Today'), 'this-week': msg('This week'), 'this-month': msg('This month'), 'this-quarter': msg('This quarter'), 'this-year': msg('This year'),
   'last-week': msg('Last week'), '4-weeks': msg('Last 4 weeks'),
 })
 
@@ -60,6 +61,8 @@ const period = (kind: PeriodKind, start: string, end: string, unit: PeriodUnit):
 export function periodFor(kind: PeriodKind, today: string, weekStart: number): Period {
   const week = (offset: number) => resolveRange({ type: 'period', unit: 'week', offset }, today, weekStart)
   switch (kind) {
+    case 'today':
+      return period(kind, today, today, 'day')
     case 'last-week': {
       const r = week(-1)
       return period(kind, r.start, r.end, 'day')
@@ -91,6 +94,7 @@ export function comparisonOf(p: Period, weekStart: number): Pick<Period, 'start'
     return { start, end: end < unitEnd ? end : unitEnd }
   }
   switch (p.kind) {
+    case 'today': return { start: shiftISO(p.start, -1), end: shiftISO(p.start, -1) }
     case 'this-month': return from(monthStartOf(p.start, -1), shiftISO(p.start, -1))
     case 'this-quarter': return from(monthStartOf(p.start, -3), shiftISO(p.start, -1))
     case 'this-year': return from(`${Number(p.start.slice(0, 4)) - 1}-01-01`, shiftISO(p.start, -1))
@@ -266,19 +270,4 @@ function trackedOf<T extends StatTask>(input: StatsInput<T>, period: Pick<Period
   const rest = ranked.slice(5).reduce((n, p) => n + p.minutes, 0)
   if (rest > 0) trackedPerProject.push({ id: 'other', name: 'Other', minutes: rest })
   return { trackedMinutes: minutes, trackedEntries: count, trackedPerDay: days.map((date) => ({ date, minutes: perDay.get(date) ?? 0 })), trackedPerProject }
-}
-
-/**
- * The local day of an instant in an IANA zone (tests and the shared fixture). With
- * `dayStart` (minutes after midnight, day-boundary D2) it is the logical day in that
- * zone: the previous date while the zone's wall time is before the day start, the
- * rule `logicalDay` applies in the device's zone.
- */
-export function dayInZone(zone: string, dayStart = 0): (ms: number) => string {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-  return (ms) => {
-    const parts = Object.fromEntries(f.formatToParts(new Date(ms)).map((p) => [p.type, p.value]))
-    const iso = `${parts.year}-${parts.month}-${parts.day}`
-    return dayStart > 0 && Number(parts.hour) * 60 + Number(parts.minute) < dayStart ? addDaysISO(iso, -1) : iso
-  }
 }

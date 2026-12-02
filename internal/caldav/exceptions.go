@@ -53,7 +53,7 @@ func exdateProp(due *Due, dates []string) Prop {
 // exdates reads the dates of an EXDATE property (one or more values).
 func exdates(p Prop) []string {
 	var out []string
-	for _, v := range strings.Split(p.Value, ",") {
+	for v := range strings.SplitSeq(p.Value, ",") {
 		one := p
 		one.Value = strings.TrimSpace(v)
 		if due, err := parseDue(one); err == nil {

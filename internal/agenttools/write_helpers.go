@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"regexp"
 	"strconv"
 	"strings"
@@ -67,10 +68,10 @@ func (snap *snapshot) apply(cs ChangeSet) {
 			// takes tasks like a stored one.
 			if _, ok := snap.sectionProject[ch.EntityID]; ok || ch.Create {
 				if pid, has := ch.Patch["project_id"]; has {
-					snap.sectionProject[ch.EntityID] = rawStr(opsync.Entity{"project_id": pid}, "project_id")
+					snap.sectionProject[ch.EntityID] = opsync.StringOf(pid)
 				}
 				if name, has := ch.Patch["name"]; has {
-					snap.sections[ch.EntityID] = rawStr(opsync.Entity{"name": name}, "name")
+					snap.sections[ch.EntityID] = opsync.StringOf(name)
 				}
 			}
 		case "label":
@@ -93,12 +94,8 @@ func (snap *snapshot) apply(cs ChangeSet) {
 
 func merge(e opsync.Entity, patch map[string]json.RawMessage) opsync.Entity {
 	out := opsync.Entity{}
-	for k, v := range e {
-		out[k] = v
-	}
-	for k, v := range patch {
-		out[k] = v
-	}
+	maps.Copy(out, e)
+	maps.Copy(out, patch)
 	return out
 }
 
@@ -406,7 +403,7 @@ func (snap *snapshot) lookupTasks(list []string) ([]opsync.Entity, error) {
 func (snap *snapshot) checkTaskRoles(tasks []opsync.Entity, fields ...string) error {
 	var refused []map[string]any
 	for _, t := range tasks {
-		role := snap.role(rawStr(t, "project_id"))
+		role := snap.role(t.String("project_id"))
 		for _, f := range fields {
 			if !opsync.CanWrite(role, "task", f) {
 				refused = append(refused, map[string]any{"id": str(t, "id"), "reason": "forbidden", "role": role})

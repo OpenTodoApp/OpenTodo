@@ -14,11 +14,11 @@ func publishPage(t *testing.T, by *env, taskID string, body map[string]any) (str
 	resp, out := by.do("POST", "/api/v1/tasks/"+taskID+"/page", body)
 	by.mustStatus(resp, 201, out)
 	link := out["link"].(string)
-	i := strings.Index(link, "/t/")
-	if i < 0 {
+	_, after, ok := strings.Cut(link, "/t/")
+	if !ok {
 		t.Fatalf("link = %q", link)
 	}
-	secret, _, _ := strings.Cut(link[i+3:], "/")
+	secret, _, _ := strings.Cut(after, "/")
 	return secret, out
 }
 
@@ -278,7 +278,7 @@ func TestTaskPageLimits(t *testing.T) {
 	task := personalTask(t, se.alice, map[string]any{"title": "Flood"})
 	secret, _ := publishPage(t, se.alice, task, map[string]any{"rights": "reply"})
 	last := 0
-	for i := 0; i < 21; i++ {
+	for i := range 21 {
 		c := newClientAt(se.alice, "10.6."+string(rune('0'+i/10))+"."+string(rune('0'+i%10)))
 		resp, _ := c.do("POST", "/api/v1/pages/"+secret+"/replies", map[string]any{"name": "Spam", "body": "hello"})
 		last = resp.StatusCode
@@ -288,7 +288,7 @@ func TestTaskPageLimits(t *testing.T) {
 	}
 	// Guessing pages costs sign-in attempts.
 	guesser := newClientAt(se.alice, "10.5.0.1")
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		guesser.do("GET", "/api/v1/pages/"+strings.Repeat("a", 21)+string(rune('a'+i)), nil)
 	}
 	if resp, out := guesser.do("GET", "/api/v1/pages/"+strings.Repeat("b", 22), nil); resp.StatusCode != 429 || errCode(out) != "rate_limited" {
@@ -298,7 +298,7 @@ func TestTaskPageLimits(t *testing.T) {
 		t.Fatalf("login after guessing = %d", resp.StatusCode)
 	}
 	// 100 active pages per account.
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		if _, err := se.alice.db.Exec(`INSERT INTO task_pages(id,task_id,user_id,secret_hash,rights,published_at) VALUES(?,?,?,?,?,?)`,
 			ids.New(), ids.New(), se.ids["alice"], ids.New(), "view", time.Now().UnixMilli()); err != nil {
 			t.Fatal(err)

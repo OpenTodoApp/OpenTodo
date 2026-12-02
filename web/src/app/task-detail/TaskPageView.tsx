@@ -31,7 +31,7 @@ import { useFooterKeepsScroll } from './pinnedFooterScroll'
 import { useTaskDetail } from './useTaskDetail'
 import type { TaskPageViewProps } from './taskPageProps'
 
-export type { TaskPageNav, TaskPageViewProps } from './taskPageProps'
+export type { TaskPageViewProps } from './taskPageProps'
 
 export function TaskPageView({ taskId, userId, readOnly: viewer, projects, labelMap, nav, onOpen }: TaskPageViewProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -106,7 +106,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
   )
 
   return (
-    <div ref={rootRef} className={`${PAGE_FRAME} px-4 md:px-8`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
+    <div ref={rootRef} className={`${PAGE_FRAME} px-page-gutter`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
       <PageHeader title={crumbs} help="task-panel" barActions
         back={desktop ? undefined : { label: t('Back to the list'), onClick: nav.onBack }}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen} />}
@@ -147,7 +147,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
           <ConversationTabs task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
           {/* Above the sticky tab bar (z 5), under the page header (z 10): pinned over the thread, the
               composer covers the tab bar scrolling under it instead of being cut by it (GitHub issue 1939). */}
-          <div ref={setFooter} data-panel-footer className="sticky bottom-0 z-[6] bg-surface pb-3 pt-2 empty:hidden" />
+          <div ref={setFooter} data-panel-footer className="sticky bottom-0 z-6 bg-surface pb-3 pt-2 empty:hidden" />
         </div>
       </div>
       {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}

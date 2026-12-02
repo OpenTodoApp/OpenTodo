@@ -41,7 +41,7 @@ A task with a deadline but no due date is listed under its deadline day, after t
 
 Drag a task under another day to move it there; its time stays. On a touch screen, hold it first.
 
-After the first three days with tasks, each day is one bar with its count and first titles: click it or press <kbd>Enter</kbd> to open it; drop a task on it to move it there. **Display options → Later days → In full** lists every day.
+After the first three days with tasks, each day is one bar with its count and first titles, like any day you close: click it or press <kbd>Enter</kbd> to open it; drop a task on it to move it there. **Display options → Later days → In full** lists every day.
 
 One list for both: [Start with Today](upcoming-with-today.md).
 

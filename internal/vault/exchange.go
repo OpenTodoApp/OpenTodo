@@ -201,10 +201,7 @@ func (e *engine) absorb(rep Reply) {
 // are reported; the server's value travels back in the reply.
 func (e *engine) push(ctx context.Context, ops []Op) error {
 	for len(ops) > 0 {
-		n := len(ops)
-		if n > 500 {
-			n = 500
-		}
+		n := min(len(ops), 500)
 		batch := ops[:n]
 		ops = ops[n:]
 		for attempt := 0; ; attempt++ {

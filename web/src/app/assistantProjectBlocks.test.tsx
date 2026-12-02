@@ -15,7 +15,7 @@ import { createSection } from '../lib/sections'
 import { setCurrentUserId } from '../lib/sharing'
 import type { Task } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
-import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanel'
+import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { panelTaskId } from './panel'
 import { parseRoute } from './router'
 
@@ -176,6 +176,14 @@ describe('task block', () => {
 })
 
 describe('habit block', () => {
+  // The grid shows today's month, so the five days before today must fall in it: a fixed
+  // mid-month noon, or on the 1st to the 5th yesterday is in the month before.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 18, 12, 0))
+  })
+  afterEach(() => { vi.useRealTimers() })
+
   it('the habit Run with a 5-day streak: the grid and "5 days"', async () => {
     const today = logicalToday()
     const series = await createTask({ title: 'Run', recurrence: 'every day', due: { date: today } })

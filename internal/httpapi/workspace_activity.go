@@ -21,7 +21,7 @@ func (s *Server) handleWorkspaceActivity(w http.ResponseWriter, r *http.Request)
 	ctx := r.Context()
 	uid := userFrom(ctx).ID
 	q := r.URL.Query()
-	limit, ok := activityLimit(w, r)
+	limit, ok := queryLimit(w, r, ActivityPageSize, ActivityMaxPageSize)
 	if !ok {
 		return
 	}
@@ -48,7 +48,7 @@ func (s *Server) handleWorkspaceActivity(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	projects := map[string]bool{}
-	for _, p := range strings.Split(q.Get("project"), ",") {
+	for p := range strings.SplitSeq(q.Get("project"), ",") {
 		if p = strings.TrimSpace(p); p != "" {
 			projects[p] = true
 		}

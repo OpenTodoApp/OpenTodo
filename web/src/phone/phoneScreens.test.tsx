@@ -7,7 +7,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { setTodayLimit } from '../lib/closedListPrefs'
-import { addDaysISO, logicalToday } from '../lib/dates'
+import { addDaysISO, distinctChoices, logicalToday, quickChoices } from '../lib/dates'
 import { readString, writeString } from '../lib/deviceStorage'
 import { createProject, createSubtask, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
@@ -17,6 +17,12 @@ import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
 import { resetTaskTrail } from '../app/taskTrail'
 
+
+/** The element once it is there. */
+async function found<T extends Element>(get: () => T | null, what: string): Promise<T> {
+  await waitFor(() => get() !== null, what)
+  return get()!
+}
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 let width = 390
 const original = window.matchMedia
@@ -144,9 +150,12 @@ describe('the phone Today', () => {
   it('the overdue group keeps its actions', async () => {
     const s = await seed()
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    const move = () => [...(screen('list')?.querySelectorAll<HTMLElement>('[data-group-actions] button') ?? [])].find((el) => el.textContent?.includes('Move all to today'))
-    await waitFor(() => !!move(), 'the group actions')
-    await click(move()!)
+    // One Reschedule pill on a phone, Today its first choice (phone-calm D5).
+    const pill = await found(() => screen('list')?.querySelector<HTMLElement>('[data-group-actions] [data-earlier-reschedule]') ?? null, 'the group actions')
+    expect(screen('list')!.querySelectorAll('[data-group-actions] button')).toHaveLength(1)
+    await click(pill)
+    const item = await found(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Today') ?? null, 'Today in the menu')
+    await click(item)
     await waitFor(async () => (await stored(s.late))?.due?.date === today, 'the overdue task moved to today')
     await r.unmount()
   })
@@ -201,9 +210,17 @@ describe('the phone task page', () => {
     expect(document.querySelector('[data-tab-bar]')).toBeNull()
     expect(document.querySelector('[data-phone-bar]')).toBeNull()
     expect(screen('task')!.querySelector('[data-page-back]')!.textContent).toBe('Today')
-    // The second of four: it can step both ways.
-    expect(screen('task')!.querySelector<HTMLButtonElement>('[data-task-next]')!.disabled).toBe(false)
-    await click(screen('task')!.querySelector('[data-task-next]')!)
+    // The bar holds Back and the menu (phone-calm D2); the second of four steps both ways from the menu.
+    expect(screen('task')!.querySelector('[data-phone-header] [data-task-next]')).toBeNull()
+    await click(screen('task')!.querySelector('[data-phone-header] button[aria-label="Task actions"]')!)
+    const next = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-task-next]'), 'Next task in the menu')
+    expect(next.disabled).toBe(false)
+    expect(next.textContent).toContain('2 of 4')
+    // The place shows once, and Attach and Add a link are left to the Attach chip (phone-ease D6).
+    expect(document.querySelector('[role="menuitem"][data-task-prev]')!.textContent).not.toContain('2 of 4')
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+    expect(items.some((l) => l.startsWith('Attach') || l.startsWith('Add a link'))).toBe(false)
+    await click(next)
     await waitFor(() => location.pathname === `/task/${s.plain}`, 'the next task')
     await r.unmount()
   })
@@ -226,7 +243,9 @@ describe('the phone task page', () => {
     await waitFor(() => !!part('due'), 'the Do row')
     await click(part('due')!)
     await waitFor(() => !!document.querySelector('[data-phone-date]'), 'the date sheet')
-    expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice'))).toEqual(['today', 'tomorrow', 'weekend', 'next-week'])
+    expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice')))
+      // A choice on the same day as one before it is left out (phone-ease D4): on a Sunday only Today and Tomorrow.
+      .toEqual(distinctChoices(quickChoices('due', today)).map((c) => c.id))
     await click(document.querySelector('[data-date-choice="tomorrow"]')!)
     await waitFor(async () => (await stored(id))?.due?.date === addDaysISO(today, 1), 'the date set')
     await waitFor(() => !document.querySelector('[data-phone-date]'), 'the sheet closed')

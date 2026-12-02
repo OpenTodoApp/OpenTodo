@@ -24,6 +24,8 @@ import { ReplanTodayItem } from '../calendar/ReplanMenuItem'
 import { closedListOffered } from '../../lib/closedListPrefs'
 import { dayPartsOn, setDayParts } from '../../lib/dayParts'
 import { readMethodMode } from '../../lib/method/mode'
+import { navigate } from '../router'
+import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 
 export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEvents }: {
   /** The header's actions that do not fit a phone's bar (usePhoneListActions); empty on a desktop. */
@@ -52,7 +54,7 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => act(setDayParts(!partsOn))} />
   )
   // The closed list (today-closed-list D5): in the method modes, or once a limit is set.
-  const closedItems = route.view === 'today' && closedListOffered(prefs) && <ClosedListMenuItems prefs={prefs} />
+  const closedItems = route.view === 'today' && closedListOffered(prefs) && <ClosedListMenuItems />
   // Start with Today (upcoming-start-with-today D1): Today's own groups lead Upcoming; synced per account.
   const withToday = upcomingStartsWithToday(prefs)
   const startItem = route.view === 'upcoming' && (
@@ -68,11 +70,12 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => act(setUpcomingEventsShown(!upcomingEvents))} />
   )
   // Show tasks assigned to others (others-tasks-toggle D3): the personal lists, in a shared workspace; checked while on.
+  // Off, its subject (people); on, the kit's check. No eye: beside it the briefing's eye names an action (others-tasks-toggle-icon D1).
   const me = useMe()
   const shared = useMemberships().some((ms) => (ms.members ?? []).some((u) => !!me && !!u.userId && u.userId !== me))
   const othersShown = othersTasksShown(prefs)
   const othersItem = shared && (day || route.view === 'anytime' || route.view === 'someday') && (
-    <MenuItem icon="eye" label={t('Show tasks assigned to others')} checked={othersShown} data-others-tasks-toggle
+    <MenuItem icon="users" label={t('Show tasks assigned to others')} checked={othersShown} data-others-tasks-toggle
       onSelect={() => act(setOthersTasksShown(!othersShown))} />
   )
   // Brief me (assistant-in-context): the brief-today skill, from Today while the assistant is available.
@@ -82,8 +85,14 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       <MenuItem icon="sparkles" label={t('Brief me')} data-assistant-brief onSelect={() => openAssistantWith({ skill: 'brief-today', text: t.plain('Brief me'), send: true })} />
     </MenuGroup>
   )
+  // Display mode (display-mode D6, page-rhythm-tokens D4): this view in large type, an item of the page's menu,
+  // never its own header button; on a phone it is already among the bar's items.
+  const displayItem = day && !items.some((i) => i.id === 'display') && (
+    <MenuItem icon="monitor" label={t('Display mode')} data-display-mode
+      onSelect={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
+  )
   const phoneItems = route.view !== 'inbox' && route.view !== 'label' && items.length > 0 ? <PhoneMenuItems items={items} /> : null
-  const own = phoneItems || toggle || othersItem ? <>{phoneItems}{phoneItems && (toggle || othersItem) && <MenuSeparator />}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
+  const own = phoneItems || toggle || othersItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (toggle || othersItem) && <MenuSeparator />}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return { menu, overflow: menu || (!own && !canPrint()) ? undefined : <>{own}{own && canPrint() && <MenuSeparator />}<PrintMenuItem /></> }
 }

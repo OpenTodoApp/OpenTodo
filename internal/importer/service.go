@@ -14,6 +14,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/blobs"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -109,22 +110,9 @@ func New(db *sql.DB, syncSvc *opsync.Service, log *slog.Logger) *Service {
 func (s *Service) Wait() { s.wg.Wait() }
 
 func (s *Service) failInterrupted(ctx context.Context) error {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, errors_json FROM import_jobs WHERE status = ?`, StatusRunning)
-	if err != nil {
-		return err
-	}
 	type stale struct{ id, errs string }
-	var list []stale
-	for rows.Next() {
-		var st stale
-		if err := rows.Scan(&st.id, &st.errs); err != nil {
-			rows.Close()
-			return err
-		}
-		list = append(list, st)
-	}
-	err = rows.Err()
-	rows.Close()
+	list, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (st stale, err error) { err = row.Scan(&st.id, &st.errs); return st, err },
+		`SELECT id, errors_json FROM import_jobs WHERE status = ?`, StatusRunning)
 	if err != nil {
 		return err
 	}
@@ -206,6 +194,12 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 	if err != nil {
 		return nil, err
 	}
+	if opts.Content == ContentDevice {
+		if parsed.Format != "opentodo" {
+			return nil, &OptionError{`content: "device" needs an OpenTodo export`}
+		}
+		deviceContent(parsed)
+	}
 	if opts.Workspace != "" && parsed.Format == "opentodo" {
 		intoWorkspace(parsed, opts.Workspace, wsDefault, wsName)
 	} else if err := s.mapWorkspaces(ctx, uid, parsed, write); err != nil {
@@ -238,6 +232,15 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		}
 		*dst = list
 	}
+	if profile == "opentodo" { // only an own export carries comments with ids
+		var err error
+		if st.Comments, err = s.sync.List(ctx, uid, KindComment, true); err != nil {
+			return nil, err
+		}
+		if st.TaskPages, err = s.taskPages(ctx, uid); err != nil {
+			return nil, err
+		}
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT i.source_id, i.entity_id FROM import_items i JOIN import_jobs j ON j.id = i.job_id
 		WHERE j.user_id = ? AND j.profile = ? AND j.undone_at IS NULL AND i.source_id != '' AND i.action = 'created'
 		ORDER BY j.created_at DESC, j.id`, uid, profile)
@@ -253,6 +256,26 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		st.Remembered[src] = append(st.Remembered[src], id)
 	}
 	return st, rows.Err()
+}
+
+// taskPages maps the ids of uid's task pages to their task: the pages an own
+// export's guest replies may name (import-own-comments D5), the same rows the
+// sync engine checks a comment's page_id against.
+func (s *Service) taskPages(ctx context.Context, uid string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, task_id FROM task_pages WHERE user_id = ?`, uid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, task string
+		if err := rows.Scan(&id, &task); err != nil {
+			return nil, err
+		}
+		out[id] = task
+	}
+	return out, rows.Err()
 }
 
 // Preview is the dry run: nothing is written.
@@ -457,7 +480,7 @@ func (s *Service) ownStoredFile(ctx context.Context, uid, id string, want blobs.
 	if err != nil {
 		return false, err
 	}
-	if row == nil || opsync.IsNull(row["uploaded_at"]) || str(row, "sha256") != want.SHA256 {
+	if row == nil || opsync.IsNull(row["uploaded_at"]) || row.String("sha256") != want.SHA256 {
 		return false, nil
 	}
 	var size int64
@@ -485,7 +508,8 @@ func (s *Service) writeBatch(ctx context.Context, uid string, job *Job, batch []
 	}
 	// The plan's comments are bounded by MaxComments, not by the per-account
 	// comment limit (todoist-notes-comments D3).
-	res, err := s.sync.Apply(opsync.WithoutCommentLimit(ctx), uid, ops)
+	// A v2 ciphertext keeps its stamp as timestamp (e2ee-rollback D3).
+	res, err := s.sync.Apply(opsync.WithStampTimestamps(opsync.WithoutCommentLimit(ctx)), uid, ops)
 	if err != nil {
 		return err
 	}
@@ -538,25 +562,15 @@ func (s *Service) writeBatch(ctx context.Context, uid string, job *Job, batch []
 
 // Jobs lists the user's most recent jobs, newest first.
 func (s *Service) Jobs(ctx context.Context, uid string) ([]Job, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id,profile,status,options_json,totals_json,errors_json,created_at,finished_at,undone_at
-		FROM import_jobs WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50`, uid)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Job{}
-	for rows.Next() {
-		j, err := scanJob(rows)
-		if err != nil {
-			return nil, err
-		}
+	return store.AppendRows(ctx, s.db, []Job{}, func(row store.Scanner) (Job, error) {
+		j, err := scanJob(row)
 		// The list stays light; the full error list is on the job itself.
 		if len(j.Errors) > 20 {
 			j.Errors = j.Errors[:20]
 		}
-		out = append(out, *j)
-	}
-	return out, rows.Err()
+		return j, err
+	}, `SELECT id,profile,status,options_json,totals_json,errors_json,created_at,finished_at,undone_at
+		FROM import_jobs WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50`, uid)
 }
 
 // Job returns one of the user's jobs or ErrNotFound.
@@ -567,17 +581,18 @@ func (s *Service) Job(ctx context.Context, uid, id string) (*Job, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return j, err
+	if err != nil {
+		return nil, err
+	}
+	return &j, nil
 }
 
-type scanner interface{ Scan(...any) error }
-
-func scanJob(sc scanner) (*Job, error) {
+func scanJob(sc store.Scanner) (Job, error) {
 	var j Job
 	var opts, totals, errs string
 	var finished, undone sql.NullInt64
 	if err := sc.Scan(&j.ID, &j.Format, &j.Status, &opts, &totals, &errs, &j.CreatedAt, &finished, &undone); err != nil {
-		return nil, err
+		return Job{}, err
 	}
 	_ = json.Unmarshal([]byte(opts), &j.Options)
 	_ = json.Unmarshal([]byte(totals), &j.Totals)
@@ -590,7 +605,7 @@ func scanJob(sc scanner) (*Job, error) {
 	if undone.Valid {
 		j.UndoneAt = &undone.Int64
 	}
-	return &j, nil
+	return j, nil
 }
 
 // Undo tombstones every entity the job created (projects, tasks, labels,
@@ -647,7 +662,7 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 			return nil, err
 		}
 		for _, e := range list {
-			eid := str(e, "id")
+			eid := e.String("id")
 			if created[kind][eid] {
 				writes = append(writes, write{kind, eid, "deleted_at", raw(now)})
 				tl.count(kind, "deleted")
@@ -655,17 +670,17 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 				case KindProject:
 					tl.project(eid)
 				case KindTask, KindNote:
-					tl.project(str(e, "project_id"))
+					tl.project(e.String("project_id"))
 				}
 				continue
 			}
 			if kind != KindTask && kind != KindNote {
 				continue
 			}
-			if pid := str(e, "project_id"); pid != "" && created[KindProject][pid] && opsync.IsNull(e["completed_at"]) {
+			if pid := e.String("project_id"); pid != "" && created[KindProject][pid] && opsync.IsNull(e["completed_at"]) {
 				writes = append(writes, write{kind, eid, "project_id", json.RawMessage("null")})
 			}
-			if sid := str(e, "section_id"); sid != "" && created[KindSection][sid] && opsync.IsNull(e["completed_at"]) {
+			if sid := e.String("section_id"); sid != "" && created[KindSection][sid] && opsync.IsNull(e["completed_at"]) {
 				writes = append(writes, write{kind, eid, "section_id", json.RawMessage("null")})
 			}
 			var labels []string
@@ -683,7 +698,7 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 		for _, w := range writes[start:end] {
 			ops = append(ops, opsync.Op{ID: s.newID(), Entity: w.entity, EntityID: w.id, Field: w.field, Value: w.value, TS: ts, Device: Device})
 		}
-		res, err := s.sync.Apply(ctx, uid, ops)
+		res, err := s.sync.Apply(opsync.WithStampTimestamps(ctx), uid, ops)
 		if err != nil {
 			return nil, err
 		}
@@ -701,4 +716,25 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 	s.emit(ctx, Summary{UserID: uid, JobID: id, Event: EventUndone, Format: done.Format, Status: done.Status,
 		Totals: done.Totals, Counts: tl.counts, ProjectIDs: tl.projectIDs()})
 	return done, nil
+}
+
+// Item is one entity a job wrote: the file's id for it, its kind, its id in
+// the account and whether the job created or updated it (encrypted-reimport D3).
+type Item struct {
+	SourceID string `json:"sourceId"`
+	Entity   string `json:"entity"`
+	EntityID string `json:"entityId"`
+	Action   string `json:"action"`
+}
+
+// Items lists what one of the user's jobs wrote, in the order it was written,
+// or ErrNotFound. Ids and kinds only: never content.
+func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
+	if _, err := s.Job(ctx, uid, id); err != nil {
+		return nil, err
+	}
+	return store.AppendRows(ctx, s.db, []Item{}, func(row store.Scanner) (it Item, err error) {
+		err = row.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action)
+		return it, err
+	}, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
 }

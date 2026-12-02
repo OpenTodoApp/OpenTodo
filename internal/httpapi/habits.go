@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
@@ -118,9 +119,7 @@ func (s *Server) handleLogHabit(w http.ResponseWriter, r *http.Request) {
 // agentLogHabitCalls is an agent token's log: log_habit with the body.
 func agentLogHabitCalls(id string, body map[string]json.RawMessage) []agenttools.ToolCall {
 	args := map[string]json.RawMessage{}
-	for k, v := range body {
-		args[k] = v
-	}
+	maps.Copy(args, body)
 	args["id"] = mustJSON(id)
 	return []agenttools.ToolCall{{Name: "log_habit", Args: mustJSON(args)}}
 }

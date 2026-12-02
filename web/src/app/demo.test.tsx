@@ -4,7 +4,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../lib/api'
-import { demoBannerText, demoDetailsText, DEMO_LIMIT_NOTICE, expireSandboxIfGone, getDemo, sandboxErrorMessage, setDemo, startSandbox } from '../lib/demo'
+import { demoBannerLead, demoDetailsText, DEMO_LIMIT_NOTICE, expireSandboxIfGone, sandboxErrorMessage, setDemo, startSandbox } from '../lib/demo'
+import { getDemo } from '../lib/demoState'
 import type { AuthStatus, DemoInfo, Project, User } from '../lib/types'
 import { DemoBanner, DemoExpiredScreen } from './App'
 import { AuthScreen } from './AuthScreen'
@@ -46,8 +47,8 @@ describe('sign-in screen', () => {
 
 describe('banner and state', () => {
   it('reads the idle lifetime from the demo record (lean-chrome D2)', () => {
-    expect(demoBannerText(info)).toBe("Demo: private sandbox, deleted after 2 h of inactivity. Don't store anything personal.")
-    expect(demoBannerText({ sandboxHours: { idle: 3, max: 24 } })).toBe("Demo: private sandbox, deleted after 3 h of inactivity. Don't store anything personal.")
+    expect(demoBannerLead(info)).toBe('Demo: private sandbox, deleted after 2 h of inactivity.')
+    expect(demoBannerLead({ sandboxHours: { idle: 3, max: 24 } })).toBe('Demo: private sandbox, deleted after 3 h of inactivity.')
     expect(demoDetailsText({ sandboxHours: { idle: 3, max: 12 }, resetsAt: 0 })).toBe("This demo sandbox is private to you. It is deleted after 3 hours of inactivity, 12 hours after it was created at the latest, and at the nightly reset. Don't store anything personal.")
     setDemo({ ...info, sandboxHours: { idle: 3, max: 24 } })
     const html = renderToStaticMarkup(<DemoBanner />)

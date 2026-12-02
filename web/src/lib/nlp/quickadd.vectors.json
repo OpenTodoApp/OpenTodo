@@ -1,5 +1,5 @@
 {
- "comment": "Quick-add vectors shared by web/src/lib/nlp (nlp.test.ts) and internal/quickadd (vectors_test.go), OpenSpec changes quick-add-recurrence, quick-add-nth-weekday and time-tracking (spentMinutes) and day-parts (ctx.dayParts; dayPart and evening are compared when a case states them) and task-energy (ctx.energy; energy, \"\" for none, is compared when a case states it) and time-sectors (ctx.sectors and ctx.weekStart; sector, \"\" for none, is compared when a case states it) and quick-add-month-and-every-other (bare months, \"every other\") and quick-add-by-deadline (\"by\" words; deadline, \"\" for none, is compared when a case states it) and quick-add-weekday-recurrence (every other weekday, week intervals on a weekday, start phrases, connectors) and recurrence-1-0-compatible (a rule on one weekday whose due date falls on it is every N weeks). and more-languages (Dutch: half hours, 's middags, guarded weekday abbreviations, a weekday before a date; Polish: inflected weekdays and months). Every scenario of its spec deltas is a case. And quick-add-links (ctx.links; links, [] for none, is compared when a case states it).",
+ "comment": "Quick-add vectors shared by web/src/lib/nlp (nlp.test.ts) and internal/quickadd (vectors_test.go), OpenSpec changes quick-add-recurrence, quick-add-nth-weekday and time-tracking (spentMinutes) and day-parts (ctx.dayParts; dayPart and evening are compared when a case states them) and task-energy (ctx.energy; energy, \"\" for none, is compared when a case states it) and time-sectors (ctx.sectors and ctx.weekStart; sector, \"\" for none, is compared when a case states it) and quick-add-month-and-every-other (bare months, \"every other\") and quick-add-by-deadline (\"by\" words; deadline, \"\" for none, is compared when a case states it) and quick-add-weekday-recurrence (every other weekday, week intervals on a weekday, start phrases, connectors) and recurrence-1-0-compatible (a rule on one weekday whose due date falls on it is every N weeks). and more-languages (Dutch: half hours, 's middags, guarded weekday abbreviations, a weekday before a date; Polish: inflected weekdays and months). Every scenario of its spec deltas is a case. And quick-add-links (ctx.links; links, [] for none, is compared when a case states it). And quick-add-past-time-tomorrow (ctx.dayStart: a time without a date already past on the logical today is tomorrow); ctx.rollPastTime false keeps it today (routine runs).",
  "cases": [
   {
    "name": "Water plants every Monday",
@@ -110,7 +110,7 @@
    "expect": {
     "title": "Standup",
     "due": {
-     "date": "2026-10-09",
+     "date": "2026-10-10",
      "time": "09:30"
     },
     "projectId": null,
@@ -8632,7 +8632,7 @@
    "expect": {
     "title": "Wandelen",
     "due": {
-     "date": "2026-10-09",
+     "date": "2026-10-10",
      "time": "07:00"
     },
     "projectId": null,
@@ -8783,7 +8783,7 @@
    "expect": {
     "title": "Stand-up",
     "due": {
-     "date": "2026-10-09",
+     "date": "2026-10-12",
      "time": "09:00"
     },
     "projectId": null,
@@ -10425,6 +10425,565 @@
     "recurrence": null,
     "reminders": [],
     "links": []
+   }
+  },
+  {
+   "name": "Past time: at 4pm at 16:05 is tomorrow",
+   "line": "Get milk at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Get milk",
+    "due": {
+     "date": "2026-10-10",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 4pm at 15:59 is today",
+   "line": "Get milk 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "15:59",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Get milk",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: exactly now is today",
+   "line": "Get milk at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Get milk",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: one minute past is tomorrow",
+   "line": "Get milk at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:01",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Get milk",
+    "due": {
+     "date": "2026-10-10",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: today 4pm stays today",
+   "line": "Get milk today 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Get milk",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: in 2 hours is unchanged",
+   "line": "Call in 2 hours",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "18:05"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: every day at 4pm starts tomorrow",
+   "line": "Stretch every day at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Stretch",
+    "due": {
+     "date": "2026-10-10",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: every friday at 7am on a Friday starts next week",
+   "line": "Gym every friday at 7am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Gym",
+    "due": {
+     "date": "2026-10-16",
+     "time": "07:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: a start phrase keeps its date",
+   "line": "Stretch every day starting today at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Stretch",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 2am at 01:00 with a 04:00 day start is the next logical day",
+   "line": "Call at 2am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "02:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 4pm at 01:00 with a 04:00 day start is the next logical day",
+   "line": "Call at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 6am at 05:00 with a 04:00 day start is today",
+   "line": "Call at 6am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "05:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "06:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 12:30am at 01:00 with a 04:00 day start is the first one still ahead",
+   "line": "Call at 12:30am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-11",
+     "time": "00:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 00:59 at 01:00 with a 04:00 day start is two days on",
+   "line": "Call 00:59",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-11",
+     "time": "00:59"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: 01:00 at 01:00 with a 04:00 day start is now, the next calendar day",
+   "line": "Call 01:00",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "01:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: a deadline of today keeps the due date",
+   "line": "Call 9am by today",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-09"
+   }
+  },
+  {
+   "name": "Past time: a deadline of tonight keeps the due date",
+   "line": "Call at 9am by tonight",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-09"
+   }
+  },
+  {
+   "name": "Past time: a later deadline does not name the day",
+   "line": "Call at 9am deadline tomorrow",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-10"
+   }
+  },
+  {
+   "name": "Past time: rollPastTime off (routine runs) keeps a passed time today",
+   "line": "Standup at 9:30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "12:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "rollPastTime": false
+   },
+   "expect": {
+    "title": "Standup",
+    "due": {
+     "date": "2026-10-09",
+     "time": "09:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: rollPastTime off keeps a recurrence on today",
+   "line": "Stretch every day at 4pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "rollPastTime": false
+   },
+   "expect": {
+    "title": "Stretch",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Past time: rollPastTime off with a 04:00 day start keeps the logical today",
+   "line": "Call at 2am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "01:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [],
+    "dayStart": 240,
+    "rollPastTime": false
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "02:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
    }
   }
  ]

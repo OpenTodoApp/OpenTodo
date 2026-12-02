@@ -10,6 +10,7 @@ import { api, ApiError } from '../api'
 import { encryptValue } from '../crypto'
 import { db } from '../db'
 import { currentKey } from '../e2ee'
+import { hlcNow } from '../hlc'
 import { sealValue } from '../e2eeEnvelope'
 import type { RoutineRunRequest } from '../relayTypes'
 import type { Entity, Rule } from '../types'
@@ -35,7 +36,9 @@ export function wireSteps(records: readonly StepRecord[]): DeviceStepRecord[] {
 /** One change with its content fields sealed for its entity, id and field. */
 export async function sealChange(key: CryptoKey, c: MergedChange): Promise<DeviceChange> {
   const fields: Record<string, unknown> = {}
-  for (const [f, v] of Object.entries(c.patch)) fields[f] = await sealValue(key, c.entity as Entity, c.id, f, v)
+  // The server stores a v2 value at its stamp (e2ee-rollback D3): this device's clock, past every op it pulled.
+  const ts = hlcNow()
+  for (const [f, v] of Object.entries(c.patch)) fields[f] = await sealValue(key, c.entity as Entity, c.id, f, v, ts)
   return { entity: c.entity, id: c.id, ...(c.create ? { create: true } : {}), fields }
 }
 
@@ -77,7 +80,7 @@ export async function runOnDevice(req: RoutineRunRequest, onStart: (name: string
   // Locked: leave the run waiting for this or another device.
   if (!key) return { name: '', outcome: 'locked', writes: 0 }
   const rule = (await db.rules.get(req.rule)) as Rule | undefined
-  const started = Date.now()
+  const started = performance.now()
   if (!rule) {
     await api.failDeviceRun(req.run, { step: -1, code: 'not_found' }).catch(() => undefined)
     return { name: '', outcome: 'failed', writes: 0 }
@@ -111,7 +114,7 @@ export async function runOnDevice(req: RoutineRunRequest, onStart: (name: string
           throw err instanceof DeviceAIError ? new AIError(err.code, err.message) : err
         }
       } })
-  const base = { steps: wireSteps(plan.records), duration_ms: Date.now() - started, tokens: plan.tokens }
+  const base = { steps: wireSteps(plan.records), duration_ms: Math.round(performance.now() - started), tokens: plan.tokens }
   // The blocks go with every commit, never with a failure (assistant-routine-blocks D1).
   const shown = plan.blocks.length ? { blocks: plan.blocks } : {}
   if (plan.outcome === 'failed' || plan.outcome === 'stopped') {

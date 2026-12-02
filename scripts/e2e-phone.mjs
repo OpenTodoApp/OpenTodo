@@ -64,6 +64,8 @@ try {
   let b = await box('Alpha')
   await touch('touchStart', b.x + 150, b.y + 25); await wait(HOLD_MS); await touch('touchEnd')
   await page.getByRole('menuitem', { name: /^Edit(?![a-z ])/ }).waitFor({ timeout: 5000 })
+  // Reorder joins the menu once the row's place in the list is read (useReorderEdges), after Edit.
+  await page.getByRole('menuitem', { name: /Reorder/ }).waitFor({ timeout: 5000 }).catch(() => {})
   assert(await page.getByRole('menuitem', { name: /Reorder/ }).count() === 1, 'the menu offers Reorder')
   await page.keyboard.press('Escape')
   await page.getByRole('menuitem', { name: /^Edit(?![a-z ])/ }).waitFor({ state: 'detached', timeout: 5000 })

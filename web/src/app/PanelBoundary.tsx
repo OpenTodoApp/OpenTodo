@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { isChunkLoadError, retryFailedImports } from '../lib/lazy'
+import { Button } from '../ui'
 
 interface Props {
   children: ReactNode
@@ -66,7 +67,7 @@ export class PanelBoundary extends Component<Props, State> {
       <div role="alert" data-panel-error className="flex flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="font-medium">{t('This part of the app could not be shown.')}</p>
         <p className="text-body text-muted">{t('Your data is safe on this device and on the server.')}</p>
-        <button type="button" className="ui-btn ui-btn--primary ui-btn--md" onClick={() => location.reload()}>{t('Reload')}</button>
+        <Button variant="primary" onClick={() => location.reload()}>{t('Reload')}</Button>
       </div>
     )
   }

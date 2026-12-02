@@ -11,13 +11,14 @@ export const PHONE_BAR_FRAME = 'flex min-h-12 items-center gap-1 ps-2 pe-2 pt-[m
 /** Its hairline; a day page's bar has none (precision-phone D1). */
 export const PHONE_BAR_LINE = 'border-b border-soft'
 /** The tab bar: a capsule floating 8 px above the safe area and 12 px in from the sides, phones only (phone-modern-look D1). */
-export const TAB_BAR_FRAME = 'fixed inset-s-[calc(0.75rem+var(--safe-start))] bottom-[calc(0.5rem+var(--safe-bottom))] z-40 flex gap-0.5 rounded-full border border-soft bg-surface/90 p-1 shadow-3 backdrop-blur-xl backdrop-saturate-150 dark:bg-raised/90 md:hidden'
+export const TAB_BAR_FRAME = 'fixed inset-s-[calc(0.75rem+var(--safe-start))] bottom-[calc(0.5rem+var(--safe-bottom))] z-bar flex gap-0.5 rounded-full border border-soft bg-surface/90 p-1 shadow-3 backdrop-blur-xl backdrop-saturate-150 dark:bg-raised/90 md:hidden'
 /** The tab bar's whole frame: it ends before the add button, which sits beside it at its height, or at the gutter when there is none. */
 export function tabBarFrame(withAdd: boolean): string {
   return `${TAB_BAR_FRAME} ${withAdd ? 'inset-e-[calc(5.25rem+var(--safe-end))]' : 'inset-e-[calc(0.75rem+var(--safe-end))]'} transition-[inset-inline-end] duration-(--duration-ui)`
 }
-/** One tab's box; its height is `TAB_HEIGHT`, or `min-h-10` minimised. The current one sits on a pill. */
-export const TAB_FRAME = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
+/** One tab's box; its height is `TAB_HEIGHT`, or `min-h-10` minimised. The current one sits on a pill. No
+ * side padding: a tab's name may take its whole width before it ends in an ellipsis (tab-names-fit). */
+export const TAB_FRAME = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full'
 /**
  * A tab's height, 56 px (the bar is `TAB_BAR_HEIGHT_REM` with its padding). Important, because the touch rule that
  * makes every button at least 44 px is outside the layers and would otherwise replace

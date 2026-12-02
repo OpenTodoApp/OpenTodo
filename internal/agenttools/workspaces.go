@@ -104,10 +104,10 @@ func (snap *snapshot) partition() *opsync.Partition {
 		p.Known[w.ID] = true
 	}
 	for _, pr := range snap.projList {
-		p.Projects[str(pr, "id")] = opsync.PartitionProject{WorkspaceID: rawStr(pr, "workspace_id"), ParentID: rawStr(pr, "parent_id")}
+		p.Projects[str(pr, "id")] = opsync.PartitionProject{WorkspaceID: pr.String("workspace_id"), ParentID: pr.String("parent_id")}
 	}
 	for _, t := range snap.tasks {
-		p.Tasks[str(t, "id")] = opsync.PartitionTask{WorkspaceID: rawStr(t, "workspace_id"), ProjectID: rawStr(t, "project_id"), ParentID: rawStr(t, "parent_id")}
+		p.Tasks[str(t, "id")] = opsync.PartitionTask{WorkspaceID: t.String("workspace_id"), ProjectID: t.String("project_id"), ParentID: t.String("parent_id")}
 	}
 	snap.part = p
 	return p
@@ -116,7 +116,7 @@ func (snap *snapshot) partition() *opsync.Partition {
 // labelWorkspace is the workspace a label is in: its workspace_id, or the
 // default workspace when that is null or names no workspace of the user.
 func (snap *snapshot) labelWorkspace(l opsync.Entity) string {
-	ws := rawStr(l, "workspace_id")
+	ws := l.String("workspace_id")
 	for _, w := range snap.workspaces {
 		if ws != "" && w.ID == ws {
 			return ws

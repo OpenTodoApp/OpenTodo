@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -710,12 +711,7 @@ func (s *noteSession) filterNotes(ctx context.Context, rows []noteRow, projects 
 }
 
 func containsString(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 // printNotes ranks the rows for a search, applies --limit and prints them.

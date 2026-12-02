@@ -52,16 +52,16 @@ func TestVikunjaExport(t *testing.T) {
 	}
 	sections := map[string]string{}
 	for _, s := range h.list("section", false) {
-		sections[str(s, "id")] = str(s, "name")
+		sections[s.String("id")] = s.String("name")
 	}
 	if len(sections) != 2 {
 		t.Fatalf("sections = %v (want Backlog and Doing, no Done)", sections)
 	}
 	tasks := map[string]map[string]string{}
 	for _, task := range h.list("task", false) {
-		tasks[str(task, "title")] = map[string]string{"section": sections[str(task, "section_id")], "recurrence": str(task, "recurrence"),
-			"project": str(task, "project_id"), "priority": string(task["priority"]), "description": str(task, "description"),
-			"completed": string(task["completed_at"]), "id": str(task, "id")}
+		tasks[task.String("title")] = map[string]string{"section": sections[task.String("section_id")], "recurrence": task.String("recurrence"),
+			"project": task.String("project_id"), "priority": string(task["priority"]), "description": task.String("description"),
+			"completed": string(task["completed_at"]), "id": task.String("id")}
 	}
 	if got := tasks["Outline the report"]; got["section"] != "Doing" || got["priority"] != "1" || got["description"] != "Draft it.\n\n- Revenue" {
 		t.Fatalf("board task = %v", got)
@@ -76,11 +76,11 @@ func TestVikunjaExport(t *testing.T) {
 		t.Fatalf("inbox task = %v", got)
 	}
 	atts := h.list("attachment", false)
-	if len(atts) != 1 || str(atts[0], "name") != "notes.txt" || str(atts[0], "mime") != "text/plain" ||
-		str(atts[0], "author_id") != h.uid || str(atts[0], "task_id") != tasks["Outline the report"]["id"] {
+	if len(atts) != 1 || atts[0].String("name") != "notes.txt" || atts[0].String("mime") != "text/plain" ||
+		atts[0].String("author_id") != h.uid || atts[0].String("task_id") != tasks["Outline the report"]["id"] {
 		t.Fatalf("attachments = %v", atts)
 	}
-	f, _, err := store.Open(str(atts[0], "id"))
+	f, _, err := store.Open(atts[0].String("id"))
 	if err != nil {
 		t.Fatal(err)
 	}

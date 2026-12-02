@@ -163,7 +163,7 @@ var testImage = func() Image {
 	rect(30, 5, 32, 26)
 	// k
 	rect(37, 5, 39, 26)
-	for d := 0; d < 7; d++ {
+	for d := range 7 {
 		rect(39+d, 18-d, 41+d, 20-d)
 		rect(39+d, 19+d, 41+d, 21+d)
 	}

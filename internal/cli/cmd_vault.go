@@ -98,8 +98,8 @@ func (k keyCrypter) Open(entity, id, field, value string) (string, error) {
 	return crypt.Open(k.key, entity, id, field, value)
 }
 
-func (k keyCrypter) Seal(entity, id, field, plaintext string) (string, error) {
-	return crypt.Seal(k.key, entity, id, field, plaintext)
+func (k keyCrypter) Seal(entity, id, field, plaintext string, ts int64) (string, error) {
+	return crypt.SealFor(k.key, ts, entity, id, field, plaintext)
 }
 
 // vaultConnect checks the token's scope and the encryption state before any
@@ -201,8 +201,7 @@ func vaultErr(dir string, err error) error {
 		}
 		return &exitError{code: code, jsonCode: he.Code, msg: he.Error()}
 	}
-	var ee *exitError
-	if errors.As(err, &ee) {
+	if ee, ok := errors.AsType[*exitError](err); ok {
 		return ee
 	}
 	return serverErr("%v", err)
@@ -476,10 +475,7 @@ func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOve
 				fmt.Fprintln(a.Stderr, "ot: sync failed: "+err.Error())
 			}
 			fail++
-			wait := watchPoll << min(fail, 5)
-			if wait > watchMaxWait {
-				wait = watchMaxWait
-			}
+			wait := min(watchPoll<<min(fail, 5), watchMaxWait)
 			retryAt = time.Now().Add(wait)
 			fmt.Fprintf(a.Stderr, "ot: retrying in %s\n", wait.Round(time.Second))
 			return

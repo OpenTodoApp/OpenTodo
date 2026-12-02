@@ -1,9 +1,11 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect } from 'react'
+import { createSubtask } from '../lib/ops'
 import { Shell } from './Shell'
 import { openTask } from './signals'
 import { forceMinimisedForStory } from './useScrollDirection'
 import { seedInbox, seedTracking, seeded, storyUser, withSeed } from './stories/fixtures'
+import { PendingUntil } from './stories/pendingUntil'
 
 // Core screen: the shell (OpenSpec change ux-overhaul, task 8.7; app-shell "Three
 // columns, three scrollers", "The panel slot has an address"). The real shell over
@@ -15,9 +17,13 @@ export default meta
 
 const noop = () => {}
 
-/** The viewport the shell fills: the theme frame's padding is undone so the columns reach the edges. */
+/**
+ * The viewport the shell fills: the theme frame's padding is undone so the columns reach the edges.
+ * Pending until the tab bar's counts show (a second after the seed, once its writes settle) or
+ * the page has no tab bar, so a capture never lands before the Today count appears.
+ */
 function Viewport({ children }: { children: React.ReactNode }) {
-  return <div className="-m-4 h-[49rem] overflow-hidden bg-canvas">{children}</div>
+  return <div className="-m-4 h-[49rem] overflow-hidden bg-canvas">{children}<PendingUntil selector="[data-tab-count], :root:not(:has([data-tab-bar]))" /></div>
 }
 
 /** The Inbox with eight tasks, one with subtasks and one deferred to Later; no task open. */
@@ -33,6 +39,16 @@ export const TaskPage: StoryObj = {
     // A pending "open this task" request: the list takes it when it mounts, selects the
     // row and opens the task as its page, remembering the list for 1 / n and Esc.
     openTask.set(seeded.inboxTask)
+  }),
+  render: () => <Viewport><Shell user={storyUser} onLogout={noop} /></Viewport>,
+}
+
+/** A subtask with a 250-character title as its page (GitHub issue 2134): the header stays one row, the title cut in the path. */
+export const LongSubtaskPage: StoryObj = {
+  ...withSeed(async () => {
+    await seedInbox()
+    const words = 'Collect the old passport, two photos, the signed form, the fee receipt, proof of address and the appointment letter, then check every page'
+    openTask.set(await createSubtask(seeded.inboxTask, `${words}, ${words}`.slice(0, 250)))
   }),
   render: () => <Viewport><Shell user={storyUser} onLogout={noop} /></Viewport>,
 }

@@ -2,7 +2,7 @@
 // static markup, which is enough to assert what the user sees.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_OPTIONS, ImportView, type ImportViewProps } from './ImportScreen'
+import { contentRetryDelay, DEFAULT_OPTIONS, ImportView, type ImportViewProps } from './ImportScreen'
 import { parseRoute, routePath } from './router'
 import type { ImportJob, ImportPreview, ImportTotals, Project, Workspace } from '../lib/types'
 
@@ -31,6 +31,17 @@ function render(p: Partial<ImportViewProps> = {}) {
 }
 
 describe('ImportView', () => {
+  it('says while the text of an encrypted account\'s import is written on the device, and the result (encrypted-reimport D7)', () => {
+    const base = { written: 0, notImported: 0, failed: 0, waiting: 3 }
+    expect(render({ content: null })).not.toContain('data-import-content')
+    expect(render({ content: { ...base, state: 'waiting' } })).toContain('Writing the text of your import on this device…')
+    expect(render({ job: job({}), content: { ...base, state: 'done', written: 9, waiting: 0 } })).toContain('Text written on this device.')
+    expect(render({ content: { ...base, state: 'done', notImported: 1, failed: 1, waiting: 0 } })).toContain('2 values were not written.')
+    expect(render({ content: { ...base, state: 'undone' } })).not.toContain('data-import-content')
+    // Waiting for rows backs off to half a minute.
+    expect([0, 1, 2, 3, 4, 5, 10].map(contentRetryDelay)).toEqual([1500, 3000, 6000, 12000, 24000, 30000, 30000])
+  })
+
   it('offers a Todoist API token when switching from Todoist (todoist-api-import)', () => {
     const noop = () => {}
     expect(render({ switchFrom: 'todoist' })).not.toContain('data-todoist-token')
@@ -50,7 +61,7 @@ describe('ImportView', () => {
     expect(html).toContain('3 created')
     expect(html).toContain('undone')
     // Undo needs the server too.
-    expect(html).toMatch(/<button class="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled="">Undo<\/button>/)
+    expect(html).toMatch(/<button type="button" class="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled="">Undo<\/button>/)
   })
 
   it('enables the picker online and offers undo for finished jobs only', () => {
@@ -85,11 +96,11 @@ describe('ImportView', () => {
       format: 'opentodo', options: {}, truncated: false, version: 1,
       totals: totals({ rows: 6, create: 6, newSections: 2, recurring: 1, reminders: 3, deadlines: 2, fields: 1 }),
       rows: [{ kind: 'section', title: 'Doing', outcome: 'create' }],
-      notes: ['4 comments are not imported: a comment keeps its author'],
+      notes: ['2 comments imported, 4 by other people not imported'],
     }
     const html = render({ preview, fileName: 'opentodo-export.json' })
     expect(html).toContain('2 new sections · 1 recurring · 3 reminders · 2 with deadlines · 1 new field')
-    expect(html).toContain('4 comments are not imported')
+    expect(html).toContain('2 comments imported, 4 by other people not imported')
     expect(html).toContain('Keep as sections')
     expect(html).toMatch(/<option value="section" selected="">Keep as sections/)
   })

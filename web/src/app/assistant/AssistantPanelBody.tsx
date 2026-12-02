@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { BrandMark, Skeleton } from '../../ui'
+import { BrandMark, Button, ErrorText, Skeleton } from '../../ui'
 import type { AssistantSkill } from '../../lib/assistantSkills'
 import { AssistantWelcome } from './AssistantWelcome'
 import type { Review } from '../../lib/assistant'
@@ -107,10 +107,10 @@ export function AssistantPanelBody(p: PanelViewProps) {
             <ul className="space-y-1">
               {p.threads.map((item) => (
                 <li key={item.id}>
-                  <button type="button" className="ui-btn ui-btn--ghost ui-btn--md w-full justify-start text-start" onClick={() => p.onPickThread(item.id)}>
+                  <Button variant="ghost" className="w-full justify-start text-start" onClick={() => p.onPickThread(item.id)}>
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
                     <span className="text-meta text-faint">{dt.formatInstant(item.updated_at, 'date')}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -143,7 +143,7 @@ export function AssistantPanelBody(p: PanelViewProps) {
           )}
         </>
       )}
-      {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       <div className="sr-only" aria-live="polite" data-assistant-live>{p.announce}</div>
       <div className="sr-only" aria-live="polite" data-assistant-status>{p.statusAnnounce}</div>
     </div>
@@ -210,7 +210,7 @@ function MessageItem({ m, actions }: { m: AssistantMessage; actions: ItemActions
       {m.status && m.status.length > 0 && <AnswerSteps lines={m.status} />}
       <AnswerContent text={m.text} blocks={m.blocks} sources={m.sources} choice={actions.choice} />
       {m.stop === 'max_tokens' && <p className="text-meta font-medium text-on-warning-soft">{t('Cut off: the answer reached its length limit.')}</p>}
-      {m.error && <p className="text-danger">{m.error}</p>}
+      {m.error && <ErrorText size="inherit" role={undefined}>{m.error}</ErrorText>}
       {m.note && <p className="text-meta text-muted">{m.note}</p>}
       {m.usage && <p className="text-meta text-faint">{usageLine(m.usage)}</p>}
       {(m.text || m.blocks?.length) && <AnswerActions text={() => answerMarkdown(m)} onRegenerate={actions.regenerate} enabled={actions.enabled} />}

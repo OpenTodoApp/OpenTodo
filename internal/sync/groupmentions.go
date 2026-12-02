@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Group mentions (OpenSpec change group-mentions). A comment's mentions and a
@@ -88,7 +90,7 @@ func (s *Service) reach(ctx context.Context, scope string, list []string) mentio
 	}
 	project := strings.TrimPrefix(scope, "project:")
 	for _, g := range groups {
-		members, err := stringsOf(ctx, s.db, `SELECT gm.user_id FROM group_members gm
+		members, err := store.AppendRows(ctx, s.db, nil, store.ScanString, `SELECT gm.user_id FROM group_members gm
 			JOIN groups g ON g.id = gm.group_id AND g.deleted_at IS NULL
 			JOIN project_members pm ON pm.user_id = gm.user_id AND pm.project_id = ?
 			WHERE gm.group_id = ? ORDER BY gm.user_id`, project, g)

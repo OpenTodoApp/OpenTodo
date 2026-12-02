@@ -3,7 +3,8 @@
 // to the shared recurrence vectors.
 import { describe, expect, it } from 'vitest'
 import { occurrenceId } from './ids'
-import { columnEntries, eventMinutes, followAnchor, formatPlanLoad, MAX_PLAN_DAYS, MIN_PLAN_DAYS, PLAN_SPANS, planLoad, planLoadTooltip, planSeries, projectedOccurrences, spanDates, validPlanDays } from './plan'
+import { columnEntries, eventMinutes, followAnchor, formatPlanLoad, MAX_PLAN_DAYS, MIN_PLAN_DAYS, PLAN_SPANS, planLoad, planLoadLegend, planSeries, projectedOccurrences, spanDates } from './plan'
+import { validPlanDays } from './calendar'
 import vectors from './recurrence.vectors.json'
 import type { CalendarEvent, Task } from './types'
 
@@ -88,27 +89,27 @@ describe('day load', () => {
     const load = planLoad(tasks, weekly, meeting, day, 480)
     expect(load).toEqual({ tasks: 170, events: 90, projected: 45, unestimated: 5, total: 305, over: false })
     expect(formatPlanLoad(load, 480)).toBe('5h 5m / 8h')
-    expect(planLoadTooltip(load, 480)).toBe('2h 50m of tasks, 1h 30m in calendar events, 45m repeating · 5 tasks without estimate')
+    expect(planLoadLegend(load, 480)).toEqual(['2h 50m of tasks', '1h 30m in calendar events', '45m repeating', '5 tasks without estimate'])
   })
 
   it('counts no event minutes when calendars are hidden', () => {
     const load = planLoad(tasks, weekly, [], day, 480)
     expect(load.events).toBe(0)
     expect(formatPlanLoad(load, 480)).toBe('3h 35m / 8h')
-    expect(planLoadTooltip(load, 480)).toBe('2h 50m of tasks, 45m repeating · 5 tasks without estimate')
+    expect(planLoadLegend(load, 480)).toEqual(['2h 50m of tasks', '45m repeating', '5 tasks without estimate'])
   })
 
   it('marks a day over capacity', () => {
     const load = planLoad([task({ due: { date: day }, estimate_minutes: 7 * 60 + 30 })], [], meeting, day, 480)
     expect(load.over).toBe(true)
     expect(formatPlanLoad(load, 480)).toBe('9h / 8h')
-    expect(planLoadTooltip(load, 480)).toBe('Over capacity. 7h 30m of tasks, 1h 30m in calendar events')
+    expect(planLoadLegend(load, 480)).toEqual(['Over capacity.', '7h 30m of tasks', '1h 30m in calendar events'])
   })
 
   it('leaves completed and deleted tasks out and names an empty day', () => {
     const load = planLoad([task({ due: { date: day }, estimate_minutes: 60, completed_at: 1 }), task({ due: { date: day }, estimate_minutes: 60, deleted_at: 1 })], [], [], day, 480)
     expect(load.total).toBe(0)
-    expect(planLoadTooltip(load, 480)).toBe('Nothing estimated against a 8h day')
+    expect(planLoadLegend(load, 480)).toEqual(['Nothing estimated against a 8h day'])
   })
 })
 

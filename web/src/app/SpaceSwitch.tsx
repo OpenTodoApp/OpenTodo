@@ -1,5 +1,5 @@
 // The sidebar's space switch (OpenSpec change notes-space, design D1, D2): Tasks or
-// Notes under the workspace control. Choosing a space opens its home; the rail shows
+// Notes under the workspace control, two halves of one width. Choosing a space opens its home; the rail shows
 // the two as icons named in their tooltips.
 import { Icon, SegmentedControl, Tooltip } from '../ui'
 import { setSpace, type Space } from '../lib/sidebarSpace'
@@ -31,5 +31,6 @@ export function SpaceSwitch({ space, collapsed }: { space: Space; collapsed: boo
       </div>
     )
   }
-  return <SegmentedControl options={options} value={space} onChange={(s) => chooseSpace(s, space)} label={t('Space')} fill className="mb-2" data-space-switch />
+  // Two equal halves of the row (sidebar-edge-toggle D1): neither label's length moves the other.
+  return <SegmentedControl options={options} value={space} onChange={(s) => chooseSpace(s, space)} label={t('Space')} className="mb-2 w-full" data-space-switch />
 }

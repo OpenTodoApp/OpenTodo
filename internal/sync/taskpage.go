@@ -38,7 +38,7 @@ func (s *Service) TaskPageData(ctx context.Context, publisherID, taskID string) 
 		return tp, false, err
 	}
 	tp.Task = task
-	ps, ok, err := s.pageScope(ctx, publisherID, idValue(task["project_id"]))
+	ps, ok, err := s.pageScope(ctx, publisherID, StringOf(task["project_id"]))
 	if err != nil || !ok {
 		return tp, false, err
 	}
@@ -52,19 +52,19 @@ func (s *Service) TaskPageData(ctx context.Context, publisherID, taskID string) 
 		if t.deleted() {
 			continue
 		}
-		if parent := idValue(t["parent_id"]); parent != "" {
+		if parent := StringOf(t["parent_id"]); parent != "" {
 			children[parent] = append(children[parent], t)
 		}
 	}
 	var walk func(parent string, depth int)
 	walk = func(parent string, depth int) {
 		kids := children[parent]
-		sort.SliceStable(kids, func(i, j int) bool { return kids[i].number("position") < kids[j].number("position") })
+		sort.SliceStable(kids, func(i, j int) bool { return kids[i].Number("position") < kids[j].Number("position") })
 		for _, k := range kids {
 			k["depth"] = json.RawMessage{byte('0' + depth)}
 			tp.Subtasks = append(tp.Subtasks, k)
 			if depth < TaskPageMaxDepth {
-				walk(idValue(k["id"]), depth+1)
+				walk(StringOf(k["id"]), depth+1)
 			}
 		}
 	}
@@ -75,18 +75,18 @@ func (s *Service) TaskPageData(ctx context.Context, publisherID, taskID string) 
 			return tp, false, err
 		}
 		for _, e := range list {
-			if e.deleted() || idValue(e["task_id"]) != taskID {
+			if e.deleted() || StringOf(e["task_id"]) != taskID {
 				continue
 			}
 			if kind == "comment" {
 				tp.Comments = append(tp.Comments, e)
-			} else if idValue(e["comment_id"]) == "" {
+			} else if StringOf(e["comment_id"]) == "" {
 				tp.Attachments = append(tp.Attachments, e)
 			}
 		}
 	}
 	byCreated := func(l []Entity) {
-		sort.SliceStable(l, func(i, j int) bool { return l[i].number("created_at") < l[j].number("created_at") })
+		sort.SliceStable(l, func(i, j int) bool { return l[i].Number("created_at") < l[j].Number("created_at") })
 	}
 	byCreated(tp.Comments)
 	byCreated(tp.Attachments)

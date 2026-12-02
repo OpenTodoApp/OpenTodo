@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // ---- SQLite (Tududi) ----
@@ -32,21 +35,8 @@ func isTududi(db *sql.DB) bool {
 // the account's email becomes owner@example.test, its other text settings
 // are blanked, and tables the importer does not read are emptied.
 func (s *scrubber) tududi(db *sql.DB) error {
-	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
-	if err != nil {
-		return err
-	}
-	var tables []string
-	for rows.Next() {
-		var n string
-		if err := rows.Scan(&n); err != nil {
-			rows.Close()
-			return err
-		}
-		tables = append(tables, n)
-	}
-	err = rows.Err()
-	rows.Close()
+	tables, err := store.AppendRows(context.Background(), db, nil, store.ScanString,
+		`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
 	if err != nil {
 		return err
 	}

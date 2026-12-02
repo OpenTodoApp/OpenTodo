@@ -5,7 +5,7 @@
 // line as words the parser reads (lineDue, D1, D3), replacing the line's date rather
 // than adding a second; Clear removes it. Due only (D2). Taps keep the focus in the
 // line, so the keyboard stays up (D4); the controls still take focus from the keyboard.
-import { type KeyboardEvent, type MouseEvent, type RefObject, useEffect, useId, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { Chip, ParseContext } from '../../lib/nlp'
@@ -13,7 +13,7 @@ import { withDue } from '../../lib/nlp/lineDue'
 import type { Due } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarGrid } from '../datetime/DateField'
-import { Icon } from '../../ui'
+import { FloatingPanel, Icon } from '../../ui'
 import { FIELD_ICON, fieldOf } from './fields'
 import { composing } from '../../lib/composeKey'
 
@@ -32,6 +32,8 @@ export function useLineDate({ input, value, chips, context, change }: {
 }) {
   const [open, setOpen] = useState(false)
   const id = useId()
+  // The calendar button: the floating calendar of a list's quick add sits next to it (floating-surfaces D4).
+  const button = useRef<HTMLButtonElement>(null)
   // An emptied line (a task was added, or the text cleared) closes the picker.
   useEffect(() => { if (!value) setOpen(false) }, [value])
   const chip = chips.find((c) => c.kind === 'due')
@@ -63,13 +65,24 @@ export function useLineDate({ input, value, chips, context, change }: {
     hide()
     return true
   }
-  return { id, open, due, pick, escape, hide, show: () => setOpen(true), toggle: () => setOpen((o) => !o) }
+  return { id, open, due, pick, escape, hide, button, show: () => setOpen(true), toggle: () => setOpen((o) => !o) }
 }
+
+const ROW_SCROLL = '-mx-1 flex gap-0.5 overflow-x-auto [scrollbar-width:none]'
+// On the floating surface the chips sit in a grid, so a longer translation wraps inside its
+// cell instead of leaving a ragged second line (floating-surfaces D4).
+const DATES_GRID = 'grid grid-cols-2 gap-0.5'
+const TIMES_GRID = 'grid grid-cols-4 items-center gap-0.5'
+const CELL = 'justify-center text-center'
 
 const option = (on: boolean) =>
   `touch-target inline-flex min-h-8 shrink-0 items-center rounded-control px-2.5 text-meta ${on ? 'bg-selected font-semibold text-strong' : 'text-muted hover:bg-sunken hover:text-default dark:hover:bg-raised'}`
 
-export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToday() }: { id: string; due: Due | null; onPick: (due: Due | null) => void; onKeyDown?: (e: KeyboardEvent) => void; today?: string }) {
+export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToday(), floating = false }: {
+  id: string; due: Due | null; onPick: (due: Due | null) => void; onKeyDown?: (e: KeyboardEvent) => void; today?: string
+  /** Drawn on a floating surface (LineDatePopover): no top hairline, and the chips in a grid instead of rows that scroll sideways. */
+  floating?: boolean
+}) {
   const { resolved } = useDateTimeFormat()
   const date = due?.date ?? null
   const time = due?.time
@@ -77,35 +90,56 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
   const setTime = (next?: string) => onPick(next ? { date: date ?? today, time: next } : { date: date ?? today })
   // A tap on a button leaves the focus in the line; the time field takes it, to type a time.
   const keep = (e: MouseEvent) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault() }
+  const cell = floating ? CELL : ''
+  const noTime = (
+    <button type="button" role="radio" aria-checked={!!date && !time} disabled={!date} className={`${option(!!date && !time)} ${floating ? `${CELL} col-span-2` : ''} disabled:opacity-40`}
+      onClick={() => setTime()}>{t('No time of day')}</button>
+  )
   return (
-    <div id={id} role="group" aria-label={t('When')} onMouseDown={keep} onKeyDown={onKeyDown} className="space-y-2 border-t border-default px-3 py-2" data-line-date-picker>
-      <div role="radiogroup" aria-label={t('Quick dates')} className="-mx-1 flex gap-0.5 overflow-x-auto [scrollbar-width:none]" data-scroll-x>
+    <div id={id} role="group" aria-label={t('When')} onMouseDown={keep} onKeyDown={onKeyDown} className={`space-y-2 ${floating ? 'p-2' : 'border-t border-default px-3 py-2'}`} data-line-date-picker>
+      <div role="radiogroup" aria-label={t('Quick dates')} className={floating ? DATES_GRID : ROW_SCROLL} data-scroll-x={floating ? undefined : ''}>
         {quickChoices('due', today, resolved).map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={c.date === date} data-choice={c.id}
-            aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={option(c.date === date)}
+            aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={`${option(c.date === date)} ${cell}`}
             onClick={() => setDate(c.date as string)}>{c.label}</button>
         ))}
-        {date && <button type="button" className={option(false)} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
+        {date && <button type="button" className={`${option(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
       </div>
       <CalendarGrid value={date} prefs={resolved} onPick={setDate} today={today} compact />
-      <div role="radiogroup" aria-label={t('Time')} className="-mx-1 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none]" data-scroll-x>
-        <button type="button" role="radio" aria-checked={!!date && !time} disabled={!date} className={`${option(!!date && !time)} disabled:opacity-40`}
-          onClick={() => setTime()}>{t('No time of day')}</button>
+      <div role="radiogroup" aria-label={t('Time')} className={floating ? TIMES_GRID : `items-center ${ROW_SCROLL}`} data-scroll-x={floating ? undefined : ''}>
+        {/* Floating: the four times on the first line, then No time of day and the time field, two cells each. */}
+        {!floating && noTime}
         {TIMES.map((tm) => (
-          <button key={tm} type="button" role="radio" aria-checked={time === tm} data-time={tm} className={option(time === tm)}
+          <button key={tm} type="button" role="radio" aria-checked={time === tm} data-time={tm} className={`${option(time === tm)} ${cell}`}
             onClick={() => setTime(tm)}>{formatTime(tm, resolved)}</button>
         ))}
-        <input type="time" aria-label={t('Time')} className="ui-input h-8 w-28 shrink-0 text-meta" value={time ?? ''}
+        {floating && noTime}
+        <input type="time" aria-label={t('Time')} className={`ui-input h-8 text-meta ${floating ? 'col-span-2 w-full' : 'w-28 shrink-0'}`} value={time ?? ''}
           onChange={(e) => { if (e.target.value) setTime(e.target.value) }} data-line-date-time />
       </div>
     </div>
   )
 }
 
+/**
+ * Quick add in a list: the calendar on a floating surface under its button (floating-surfaces
+ * D4). The quick add line counts as inside, so pressing in its field keeps it open; a press or
+ * the focus leaving the line and the panel closes it, as do Escape and the button. A pick keeps
+ * it open, showing the picked day. Focus stays in the line; Escape inside it returns there.
+ */
+export function LineDatePopover({ date, field }: { date: LineDate; field: RefObject<HTMLTextAreaElement | null> }) {
+  if (!date.open) return null
+  return (
+    <FloatingPanel anchor={date.button} scope="form[data-quick-add-layout]" returnFocus={field} onClose={date.hide} className="w-[23rem]">
+      <LineDatePicker id={date.id} due={date.due} onPick={date.pick} floating />
+    </FloatingPanel>
+  )
+}
+
 /** Quick add in a list: the calendar button beside the field (quick-add-calendar). It keeps the focus in the line; a set date shows in the default tone, like the other field buttons (add-task-button D2). */
 export function LineDateButton({ date }: { date: LineDate }) {
   return (
-    <button type="button" data-quick-add-calendar onMouseDown={(e) => e.preventDefault()} onClick={date.toggle}
+    <button ref={date.button} type="button" data-quick-add-calendar onMouseDown={(e) => e.preventDefault()} onClick={date.toggle}
       aria-label={t('Pick a date')} aria-expanded={date.open} aria-controls={date.id}
       className={`inline-flex h-7 w-7 items-center justify-center rounded-control hover:bg-hover hover:text-default ${date.open ? 'bg-selected text-default' : date.due ? 'text-default' : 'text-faint'}`} data-set={date.due ? '' : undefined}>
       <Icon name={FIELD_ICON.when} size={16} />

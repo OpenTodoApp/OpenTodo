@@ -33,7 +33,7 @@ var (
 func init() {
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_project", "Update a project",
-			"Rename, recolour or give an icon to a project, set its flow or status (maintenance), make it a reusable list (reusable, aisles), move it under another project (parent_id, null for the top level) or change its position. Replace the project's note with description, or add a block at its end with append_description (prefer appending: nothing written before is replaced). Archive with archive_projects; deleting is not available."+linkHowTo,
+			"Rename, recolour or give an icon to a project, set its flow or status (maintenance), mark it as needing no next action (no_next_action), make it a reusable list (reusable, aisles), move it under another project (parent_id, null for the top level) or change its position. Replace the project's note with description, or add a block at its end with append_description (prefer appending: nothing written before is replaced). Archive with archive_projects; deleting is not available."+linkHowTo,
 			object([]string{"id"}, map[string]any{
 				"id":                 map[string]any{"type": "string", "description": "Project id."},
 				"name":               map[string]any{"type": "string", "minLength": 1, "maxLength": 200, "description": "New name."},
@@ -46,6 +46,7 @@ func init() {
 				"status":             projectStatusProp,
 				"reusable":           map[string]any{"type": "boolean", "description": "A reusable list (shopping, packing): adding an item already there reopens it instead of duplicating it."},
 				"aisles":             map[string]any{"type": "boolean", "description": "In a reusable list, sort new items into aisle sections (produce, dairy, …) in the app."},
+				"no_next_action":     map[string]any{"type": "boolean", "description": "true when the project needs no next action (a family list, a reference project): it is never marked stalled or without a next action. Its tasks and health are unchanged."},
 				"description":        projectNoteProp,
 				"append_description": projectAppendProp,
 			}), false, true, []string{"name", "description", "append_description"}, false)
@@ -178,7 +179,7 @@ func (r *Registry) claimIDs(ctx context.Context, c Caller, cs ChangeSet, chosen 
 // ---- update_project ----
 
 func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
-	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "status", "reusable", "aisles", "description", "append_description"); err != nil {
+	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "status", "reusable", "aisles", "no_next_action", "description", "append_description"); err != nil {
 		return Plan{}, err
 	}
 	if a.present("description") && a.present("append_description") {
@@ -224,7 +225,7 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 	} else if has {
 		patch["status"] = v
 	}
-	for _, f := range []string{"reusable", "aisles"} {
+	for _, f := range []string{"reusable", "aisles", "no_next_action"} {
 		if v, ok := a[f]; ok {
 			if string(v) != "true" && string(v) != "false" {
 				return Plan{}, argErr(f + ": must be true or false")
@@ -265,7 +266,7 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 		}
 	}
 	if len(patch) == 0 {
-		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, status, reusable, aisles, description or append_description")
+		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, status, reusable, aisles, no_next_action, description or append_description")
 	}
 	role := snap.role(id)
 	for f := range patch {
@@ -312,7 +313,7 @@ func (snap *snapshot) projectParent(id string, v json.RawMessage) (json.RawMessa
 		if !ok {
 			break
 		}
-		cur = rawStr(next, "parent_id")
+		cur = next.String("parent_id")
 	}
 	return raw(parent), nil
 }
@@ -364,7 +365,7 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 	}
 	var current string
 	if prefs != nil {
-		current = rawStr(prefs, "favourites")
+		current = prefs.String("favourites")
 	}
 	// A change planned earlier in the same turn or run comes first, so pinning
 	// several items in one go keeps every one of them.
@@ -406,7 +407,7 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 func FavouriteEntries(s string) []string {
 	var out []string
 	seen := map[string]bool{}
-	for _, part := range strings.Split(s, ",") {
+	for part := range strings.SplitSeq(s, ",") {
 		e := strings.TrimSpace(part)
 		if e != "" && strings.Contains(e, ":") && !seen[e] {
 			seen[e] = true
@@ -426,11 +427,11 @@ func (r *Registry) liveSections(ctx context.Context, uid, projectID string) ([]o
 	}
 	var out []opsync.Entity
 	for _, s := range all {
-		if rawStr(s, "project_id") == projectID && !deleted(s) {
+		if s.String("project_id") == projectID && !deleted(s) {
 			out = append(out, s)
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return num(out[i], "position") < num(out[j], "position") })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Number("position") < out[j].Number("position") })
 	return out, nil
 }
 
@@ -477,7 +478,7 @@ func (r *Registry) planCreateSections(ctx context.Context, c Caller, a args, ove
 	}
 	next := float64(stamp())
 	if n := len(existing); n > 0 {
-		next = num(existing[n-1], "position") + gap
+		next = existing[n-1].Number("position") + gap
 	}
 	now := stamp()
 	var cs ChangeSet
@@ -696,7 +697,7 @@ func (r *Registry) planReorderSections(ctx context.Context, c Caller, a args, ov
 		if listed[str(s, "id")] {
 			continue
 		}
-		if pos := num(s, "position"); first || pos < start {
+		if pos := s.Number("position"); first || pos < start {
 			start, first = pos, false
 		}
 	}

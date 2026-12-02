@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"path"
 	"sort"
 	"strconv"
@@ -26,7 +27,9 @@ const InboxFile = "Inbox.md"
 // user's machine (design D10). nil for an account without encryption.
 type Crypter interface {
 	Open(entity, id, field, value string) (string, error)
-	Seal(entity, id, field, plaintext string) (string, error)
+	// Seal seals for the op with timestamp ts (a v2 envelope is bound to it,
+	// e2ee-rollback D3).
+	Seal(entity, id, field, plaintext string, ts int64) (string, error)
 }
 
 // view reads a store for printing: decrypted text, the project tree and
@@ -217,8 +220,8 @@ func ruleToFile(rule string) string {
 // ruleFromFile reads either phrase back and canonicalises the rule.
 func ruleFromFile(text string) (string, error) {
 	t := strings.TrimSpace(text)
-	if strings.HasSuffix(t, " when done") {
-		t = strings.TrimSuffix(t, " when done") + " after completion"
+	if before, ok := strings.CutSuffix(t, " when done"); ok {
+		t = before + " after completion"
 	}
 	return recurrence.Canonicalize(t)
 }
@@ -274,9 +277,7 @@ func (v *view) line(id string, labels map[string]string, extra string) Line {
 		}
 	}
 	l.Blocked = append(l.Blocked, r.Strs("blocked_by")...)
-	for k, val := range v.readOnly(id) {
-		l.ReadOnly[k] = val
-	}
+	maps.Copy(l.ReadOnly, v.readOnly(id))
 	return l
 }
 

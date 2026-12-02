@@ -8,7 +8,7 @@ import { liveBlocked } from '../../lib/dependencies'
 import { useFlowView } from '../../lib/useFlow'
 import { durationPredicate, loadDurationFilter, saveDurationFilter, type DurationFilter } from '../../lib/filters'
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
-import { projectFilterKey } from '../../lib/deviceFilters'
+import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
 import { boardColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
@@ -21,6 +21,7 @@ import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
 import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { useClosedList, useWaitingNow } from './useClosedList'
+import { doneTodayChanged } from '../../lib/closedListPrefs'
 import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
@@ -106,10 +107,10 @@ function useProjectLayout(projectId: string | null) {
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted } = d ?? {}
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
-    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull])
+    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}) }
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -179,9 +180,10 @@ export function useListModel(route: ListRoute, userId?: string) {
     }
     return last
   }, [route.view, viewTasks, today])
-  // Upcoming's query filter (calendar-clarity D4), and each project's (project-query-filter D1),
-  // under the duration filter; per device, on local rows, before sections and board columns.
-  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id) : null
+  // Upcoming's query filter (calendar-clarity D4), each project's (project-query-filter D1), the Inbox's and Today's
+  // (quick-filters D4), under the duration filter; per device, on local rows, before sections and board columns.
+  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id)
+    : route.view === 'inbox' ? INBOX_FILTER_KEY : route.view === 'today' ? TODAY_FILTER_KEY : null
   const queryFilter = useQueryFilter(queryKey ?? UPCOMING_FILTER_KEY, allTasks)
   const queryTest = queryKey ? queryFilter.test : null
   // While Habits is on, Today's habits are in its strip, not among its rows (habits-home D3).
@@ -247,15 +249,17 @@ export function useListModel(route: ListRoute, userId?: string) {
   const todayDisplay = useStableDisplay(upcomingToday ? displayOf({ kind: 'today' }) : undefined)
   const todayContextFilter = useMemo(() => {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
-    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) }
-  }, [userId, othersShown, todayHabits, duration, filterKey])
+    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) }
+  }, [userId, othersShown, todayHabits, duration, filterKey, queryTest])
   // Nest subtasks (D5): the rows are a tree, with the collapse toggle and Left and Right.
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs
-  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it.
+  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and is offered while
+  // Completed tasks differs from the mode's default (today-show-completed D2).
   const todayOrder = route.view === 'today' || route.view === 'upcoming' ? accountPrefs?.today_manual_order : undefined
-  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, route.view === 'today' && !!todayOrder?.length)
+  const todayChanged = route.view === 'today' && (!!todayOrder?.length || doneTodayChanged(accountPrefs))
+  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayChanged)
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   // The urgency order (urgency-sort D4): scores follow every write and sync, worked out only while it is chosen.

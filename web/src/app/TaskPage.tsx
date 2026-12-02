@@ -17,7 +17,7 @@ import { TaskPageView } from './task-detail/TaskPageView'
 import type { TaskPageViewProps } from './task-detail/taskPageProps'
 import { t } from '../lib/i18n'
 
-const HabitPage = lazy(() => import('./habits/HabitPage'))
+const HabitPage = lazy(() => import('./habits/HabitPage').then((m) => ({ default: m.HabitPage })))
 
 export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
   id: string; user?: Pick<User, 'id'>; asTask?: boolean

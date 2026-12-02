@@ -1,9 +1,9 @@
 import { type FormEvent, forwardRef, useCallback, type KeyboardEvent, type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
-import { useShortcutHints } from './shortcuts/hints'
-import { Icon } from '../ui'
-import { logicalToday } from '../lib/dates'
+import { useShortcutHints } from '../lib/shortcutHints'
+import { Icon, Kbd } from '../ui'
+import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
@@ -23,7 +23,7 @@ import { t, preferredLanguages } from '../lib/i18n'
 import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject, startToken } from './quickadd/fields'
 import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
-import { LineDatePicker, useLineDate } from './quickadd/LineDatePicker'
+import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
 import { LineTools } from './quickadd/LineTools'
 import { usePasteOffer } from './quickadd/PasteOffer'
 import { NotesLine, useNotesField } from './quickadd/NotesLine'
@@ -48,11 +48,6 @@ function caretIn(field: RefObject<HTMLTextAreaElement | null>, at: number, end =
     el.setSelectionRange(at, end)
   })
 }
-
-export function nowHHMM(d = new Date()): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-
 
 /** The picker's helper; a label created meanwhile (another tab, a sync) is reused. */
 export async function createLabelByName(name: string): Promise<string> {
@@ -134,8 +129,7 @@ function useParseContext(settings: QuickAddSettings, projects: readonly ProjectR
     if (!settings.enabled) return null
     const langs = preferredLanguages()
     return {
-      today: logicalToday(),
-      now: nowHHMM(),
+      ...parseClock(),
       languages: resolveLanguages(settings, langs),
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
@@ -260,8 +254,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
 
   const caretTo = (at: number, end = at) => caretIn(inputRef, at, end)
 
-  /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started. */
-  function edit(target: FieldRow | FieldKind) {
+  /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started; `from`, a field button, gets the suggestions next to it (floating-surfaces D4). */
+  function edit(target: FieldRow | FieldKind, from?: HTMLElement) {
     const r = typeof target === 'string' ? { kind: target } : target
     setRow(null)
     if (r.kind === 'when' && webCalendar) lineDate.show() // the calendar opens; a set date's words are still selected below
@@ -274,7 +268,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     }
     const next = startToken(valueRef.current, r.kind)
     change(next.value)
-    if (r.kind === 'project' || r.kind === 'label' || r.kind === 'energy' || r.kind === 'priority') suggest.openAt(next.caret)
+    if (r.kind === 'project' || r.kind === 'label' || r.kind === 'energy' || r.kind === 'priority') suggest.openAt(next.caret, from)
     else caretTo(next.caret)
   }
 
@@ -414,10 +408,10 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} onEdit={edit} /></span>}
         {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
-        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><span className="ui-kbd" data-quick-add-hint>{keysOf('list.quick-add')}</span></span>}
+        {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
-      {layout === 'line' && webCalendar && lineDate.open && <LineDatePicker id={lineDate.id} due={lineDate.due} onPick={lineDate.pick} onKeyDown={lineDate.escape} />}
+      {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
       {notes !== null && (
         <NotesLine ref={notesField.ref} value={notes} onChange={notesField.setNotes} onClose={notesField.close}

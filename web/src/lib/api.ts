@@ -18,7 +18,7 @@ import type {
   SpeechSettingsInput,
   ConfigWarning,
   AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
-  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
+  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
@@ -28,7 +28,7 @@ import type {
 } from './types'
 import { createSignal } from './store'
 
-export { fetchWithTimeout, FileReadError, isTransientNetworkError, NetworkError, RequestTimeoutError, setRequestTimeouts, transferTimeoutMs } from './http'
+export { FileReadError } from './http'
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */
@@ -109,7 +109,7 @@ function reauthenticate(): Promise<boolean> {
 }
 
 /** Per-call options: the caller's abort signal (sign-out stops a sync exchange). */
-interface RequestOptions { signal?: AbortSignal }
+interface RequestOptions { signal?: AbortSignal; timeoutMs?: number }
 
 /** Sync protocol additions this client supports (POST /api/v1/sync `features`). */
 // `invalid_ops` (sync-invalid-op-alone D1): an op the server cannot accept is refused alone.
@@ -142,6 +142,7 @@ async function send<T>(method: string, path: string, body?: unknown, opts: Reque
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'same-origin',
     signal: opts.signal,
+    ...(opts.timeoutMs ? { timeoutMs: opts.timeoutMs } : {}),
   })
   return parse<T>(res)
 }
@@ -244,6 +245,20 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
   return { blob: await res.blob(), filename: name }
 }
 
+/**
+ * The export document the Download export button saves, read by the readable
+ * copy (OpenSpec change readable-export): a GET without a body, the same route.
+ */
+async function exportDocument(retried = false): Promise<Record<string, unknown>> {
+  const res = await fetchWithTimeout('/api/v1/export', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
+  try {
+    return await parse<Record<string, unknown>>(res)
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'reauth_required' && !retried && (await reauthenticate())) return exportDocument(true)
+    throw err
+  }
+}
+
 async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T
   const data = await res.json().catch((err: unknown) => {
@@ -280,6 +295,7 @@ export const api = {
   authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),
+  exportDocument: () => exportDocument(),
   /** Demo instance (OpenSpec `demo-sandboxes`): create a private sandbox and sign into it. */
   demoSandbox: (token: string) => request<{ user: User }>('POST', '/api/v1/demo/sandbox', { token }),
   /**
@@ -358,7 +374,8 @@ export const api = {
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),
-  emptyTrash: () => request<{ purged: PurgeCounts }>('POST', '/api/v1/trash/purge'),
+  // A Trash of thousands of items takes longer than an ordinary request: a timeout would queue it again.
+  emptyTrash: () => request<{ purged: PurgeCounts }>('POST', '/api/v1/trash/purge', undefined, false, { timeoutMs: timeouts.transfer }),
   // Activity (comments-and-activity): older events than the device keeps, newest first.
   activity: (entity: 'task' | 'project', id: string, before?: string) =>
     request<ActivityPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/activity${before ? `?before=${encodeURIComponent(before)}` : ''}`),
@@ -550,7 +567,7 @@ export const api = {
   // owner's settings travel over these routes.
   uploadAttachment: (id: string, blob: Blob, onProgress?: (fraction: number) => void) => uploadAttachmentContent(id, blob, onProgress),
   attachmentSettings: () => request<AttachmentSettings>('GET', '/api/v1/settings/attachments'),
-  storageStatus: () => request<StorageStatus>('GET', '/api/v1/settings/storage'),
+  storageStatus: (signal?: AbortSignal) => request<StorageStatus>('GET', '/api/v1/settings/storage', undefined, false, { signal }),
   // Instance branding (instance-branding): the owner's name and logo.
   brandingSettings: () => request<Branding>('GET', '/api/v1/settings/branding'),
   putBrandingName: (name: string) => request<Branding>('PUT', '/api/v1/settings/branding', { name }),
@@ -699,6 +716,8 @@ export const api = {
   listImportJobs: () => request<{ jobs: ImportJob[] }>('GET', '/api/v1/import/jobs'),
   getImportJob: (id: string) => request<{ job: ImportJob }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}`),
   undoImport: (id: string) => request<{ job: ImportJob }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/undo`),
+  /** What a job wrote, ids and kinds only (encrypted-reimport D3): the device writes the file's content to them. */
+  importJobItems: (id: string) => request<{ items: ImportItem[] }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}/items`),
 
   // Webhooks (per user). The secret is returned once, in the create response.
   listWebhooks: () => request<{ webhooks: Webhook[]; events: WebhookEvent[] }>('GET', '/api/v1/webhooks'),
@@ -770,6 +789,9 @@ export const OIDC_LINK_URL = `${OIDC_START_URL}?mode=link`
 export function isNetworkError(err: unknown): boolean {
   return !(err instanceof ApiError)
 }
+
+/** A load's error (null when there is none) that means the server could not be reached. */
+export const isUnreachable = (err: unknown): boolean => err !== null && isNetworkError(err)
 
 /**
  * The guest side of a public link (OpenSpec `public-links`, design D8): no

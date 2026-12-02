@@ -14,17 +14,16 @@ import type { Label, Project, ProjectRole, Section, Task, User, View, Workspace 
 import { createView, deleteView, reorderView, setStartView, updateView } from '../../lib/views'
 import { setFavourite } from '../../lib/favourites'
 import { setProjectAgentAccess } from '../../lib/agentAccess'
-import { HUES } from '../../ui'
+import { HUES, flatItems, withEllipsis, type ActionGroup } from '../../ui'
 import type { IconName } from '../../ui'
 import { labelMenuGroups } from '../LabelsView'
 import type { ListState } from '../listActions'
-import { flatItems, withEllipsis, type ActionGroup } from '../menus/ActionMenu'
 import { startFocusOn } from '../focus/startFocus'
 import { projectMenuGroups, type MoveTarget } from '../ProjectHeader'
 import { navigate, type Route } from '../router'
 import { sectionMenuGroups } from '../Sections'
 import { projectFlowPicker } from '../menus/flowMenu'
-import { reviewEveryPicker, setMaintenance } from '../menus/reviewMenu'
+import { reviewEveryPicker, setMaintenance, setNoNextAction } from '../menus/reviewMenu'
 import { inMaintenance } from '../../lib/reviewCadence'
 import { requestTemplateDialog } from '../TemplateDialogHost'
 import { visibleSections } from '../settingsSections'
@@ -173,6 +172,18 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
 }
 
 const prompt = (title: string, label: string, initial: string, onSubmit: (v: string) => unknown): Step => ({ kind: 'prompt', title, label, initial, onSubmit })
+
+/** "Needs a next action" or "Doesn’t need a next action" for a project (loop-next-structure D3): owner and admins, in every mode. */
+function nextActionCommand(row: Project): Command {
+  const name = row.name
+  const noNext = !!row.no_next_action
+  return {
+    id: noNext ? 'project:needs-next-action' : 'project:no-next-action', icon: 'arrow-right',
+    label: noNext ? t('Project “{name}”: Needs a next action', { name }) : t('Project “{name}”: Doesn’t need a next action', { name }),
+    // The menu's check item keeps one label whatever its state; the palette's label says what choosing it does.
+    menuLabel: t('Needs a next action'), keywords: 'next action stalled place optional mute', run: () => setNoNextAction(row, !noNext),
+  }
+}
 
 /** Reschedule… for Earlier as a palette picker: the bulk Date choices except "Pick a date". */
 function rescheduleEarlierStep(ids: readonly string[]): Step {
@@ -337,6 +348,7 @@ export function commands(ctx: PaletteContext): Command[] {
         label: on ? t('Project “{name}”: End maintenance', { name }) : t('Project “{name}”: Put in maintenance', { name }),
         menuLabel: on ? t('End maintenance') : t('Put in maintenance'), keywords: 'maintenance low burn status health mute', run: () => setMaintenance(p.row, !on) })
     }
+    if (p.role === 'owner' || p.role === 'admin') out.push(nextActionCommand(p.row))
     // Keep away from AI assistants (agent-planning-fields D9): owner and admins.
     if (p.role === 'owner' || p.role === 'admin') {
       const keep = !p.keptAway

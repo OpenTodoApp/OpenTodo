@@ -87,7 +87,7 @@ func newFixture(t *testing.T, oldMode bool) *fixture {
 func (f *fixture) notes(id string, n, size int) {
 	f.t.Helper()
 	var ops []opsync.Op
-	for i := 0; i < n; i++ {
+	for range n {
 		f.n++
 		ts := f.now.UnixMilli() + int64(f.n)
 		body := base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{byte(f.n)}, size))

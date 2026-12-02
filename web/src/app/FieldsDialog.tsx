@@ -15,7 +15,7 @@ import { deleteFieldUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
 import { useApplicableFields, useFieldDefs, useFieldPlacement } from './useFields'
 import type { FieldDef, FieldType, Project, Task, Workspace } from '../lib/types'
-import { Button, ConfirmDialog, Field, Icon, IconButton, Input, Select, Textarea, Dialog } from '../ui'
+import { Button, ConfirmDialog, Field, IconButton, Input, Select, Textarea, Dialog, ErrorText } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -215,10 +215,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
     <li data-drag-id="field-definition" data-field-def={def.id} className={`space-y-2 px-3 py-2 ${ghost}`}
       draggable={!renaming && !editingOptions} onDragStart={onDragStart} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
       <div className="flex items-center gap-2">
-        <button type="button" data-field-handle aria-label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} onKeyDown={onHandleKey}
-          className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon shrink-0 cursor-grab">
-          <Icon name="grip-vertical" />
-        </button>
+        <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} size="sm" className="shrink-0 cursor-grab" data-field-handle onKeyDown={onHandleKey} />
         {renaming ? (
           <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void saveName() }}>
             <Input ref={nameRef} autoFocus value={name} aria-label={t('Rename {name}', { name: def.name })} aria-invalid={!!error || undefined} className="py-1.5"
@@ -236,7 +233,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
         <IconButton icon="arrow-down" size="sm" label={t('Move {name} down', { name: def.name })} disabled={last} onClick={() => onMove(1)} />
         <IconButton icon="trash-2" size="sm" label={t('Delete {name}', { name: def.name })} onClick={onDelete} />
       </div>
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {clash !== null && !renaming && <p className="text-meta text-warning" data-field-clash>{t('Same name as a field from “{project}”. Rename one of them.', { project: clash })}</p>}
       {editingOptions && <OptionsEditor def={def} tasks={tasks} onDone={() => setEditingOptions(false)} />}
     </li>
@@ -324,7 +321,7 @@ function AddField({ create, disabled }: { create: (input: FieldInput) => Promise
           <Textarea ref={optionsRef} value={options} rows={3} onChange={(e) => setOptions(e.target.value)} placeholder={t('Quote\nOrdered\nDone')} />
         </Field>
       )}
-      {error && error.field === 'type' && <p role="alert" className="text-meta text-danger">{error.message}</p>}
+      {error && error.field === 'type' && <ErrorText>{error.message}</ErrorText>}
       <div className="flex justify-end">
         <Button type="submit" variant="primary" size="sm" icon="plus" disabled={disabled}>{disabled ? t('At most {MAX_FIELDS} fields', { MAX_FIELDS }) : t('Add field')}</Button>
       </div>

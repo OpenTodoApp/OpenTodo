@@ -41,11 +41,11 @@ func TestResetOwnerPasswordCommand(t *testing.T) {
 	}
 
 	secretFrom := func(s string) string {
-		i := strings.Index(s, "/reset/")
-		if i < 0 {
+		_, after, ok := strings.Cut(s, "/reset/")
+		if !ok {
 			t.Fatalf("no link in %q", s)
 		}
-		return strings.Fields(s[i+len("/reset/"):])[0]
+		return strings.Fields(after)[0]
 	}
 	out.Reset()
 	if rc := resetOwnerPassword([]string{"--data-dir", dir, "--base-url", "https://todo.example.com/"}, &out, &errOut); rc != 0 {

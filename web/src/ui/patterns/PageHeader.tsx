@@ -1,9 +1,9 @@
 // The page template (OpenSpec change ux-overhaul, design-system "Page template
 // primitives", app-shell "Page template"): every view renders a PageHeader inside a
 // PageBody that fills the content surface (precision-shell D3). Two heads
-// (precision-shell D1): a day page (Today, Upcoming) has a top row with the sidebar
-// toggle and the actions, then the title at the display step, then an optional
-// briefing; every other page has one compact 46 px row: the toggle, the title at the
+// (precision-shell D1): a day page (Today, Upcoming) has one row with the title at the
+// display step, the date line beside it and the actions at its end, then an optional
+// briefing; every other page has one compact 40 px row (`page-row`): the title at the
 // header step, the lead line beside it, the actions, the overflow menu and Help. The
 // header stays visible while the content scrolls. Below 768 px the shell's bar takes
 // the title and the actions, except on a day page, whose title, date and briefing stay
@@ -11,16 +11,17 @@
 // than 40 rem (a tablet beside the sidebar, a list beside the docked task panel) keeps
 // its row as the phone bar does: Help joins the menu, the title gives way before the
 // actions wrap, and the lead line shows whole or not at all (tablet-header-room).
+// Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
+// `page-top` above the header row and `page-gap` between the header and the content,
+// spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
 import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
-import { IconButton } from '../Button'
+import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
-import { useSidebarToggle } from './sidebarToggle'
-import { Tooltip } from '../Tooltip'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
 import { useCut, useNarrow } from '../useHeaderRoom'
 import { t } from '../../lib/i18n'
@@ -53,7 +54,7 @@ export interface PageBodyProps extends HTMLAttributes<HTMLDivElement> {
 export function PageBody({ width = 'list', flush = false, frame, className, children, ...rest }: PageBodyProps) {
   const kind = frameKind(width, frame)
   return (
-    <div {...rest} data-page-body={width} data-page-frame={kind} className={`${PAGE_FRAME} px-4 md:px-8 ${flush ? '' : 'pb-6'}${className ? ` ${className}` : ''}`}>
+    <div {...rest} data-page-body={width} data-page-frame={kind} className={`${PAGE_FRAME} px-page-gutter ${flush ? '' : 'pb-6'}${className ? ` ${className}` : ''}`}>
       {children}
     </div>
   )
@@ -106,8 +107,12 @@ export interface PageHeaderProps {
 /** The title of a day page at the display step, of every other page at the header step (precision-shell D1). */
 const TITLE = { day: 'text-display text-strong', tool: 'text-h3 text-strong' } as const
 
-/** In a narrow header the title asks for 6 rem at most before the actions wrap under it, then takes the room up to its whole text (tablet-header-room D2). */
-const NARROW_TITLE = 'basis-24 grow-[999] max-w-max'
+/**
+ * A tool page's title asks for 6 rem at most before the actions wrap under it, then takes the
+ * room up to its whole text (tablet-header-room D2), so a long title (a subtask's path, GitHub
+ * issue 2134) is cut in its row instead of taking a row of its own at any width.
+ */
+const TOOL_TITLE = 'basis-24 grow-[999] max-w-max'
 
 /**
  * A tool page's lead line (tablet-header-room D3): it takes the room the title and the
@@ -117,22 +122,6 @@ const NARROW_TITLE = 'basis-24 grow-[999] max-w-max'
 function LeadLine({ children }: { children: ReactNode }) {
   const [ref, cut] = useCut<HTMLDivElement>()
   return <div ref={ref} className={`min-w-0 flex-1 basis-0 truncate text-meta text-muted has-[button]:min-w-fit ${cut ? 'invisible' : ''}`} data-page-lead data-page-meta>{children}</div>
-}
-
-/** The sidebar toggle, first in every header from 1024 px, where the sidebar collapses (precision-shell D2). */
-function SidebarToggleButton() {
-  const toggle = useSidebarToggle()
-  const wide = useMediaQuery('(min-width: 64rem)')
-  if (!toggle || !wide) return null
-  const label = toggle.collapsed ? t('Show sidebar') : t('Hide sidebar')
-  return (
-    <Tooltip label={label} shortcut={toggle.shortcut}>
-      <button type="button" aria-label={label} aria-pressed={!toggle.collapsed} data-sidebar-toggle onClick={toggle.toggle}
-        className={`ui-btn ui-btn--ghost ui-btn--sm touch-target -ms-1 h-7 w-7 px-0 ${toggle.collapsed ? '' : 'bg-selected text-default'}`}>
-        <Icon name={toggle.collapsed ? 'panel-left-open' : 'panel-left-close'} />
-      </button>
-    </Tooltip>
-  )
 }
 
 /**
@@ -162,7 +151,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // The header's own width decides how much its row holds (tablet-header-room D1).
   const [room, measuredNarrow] = useNarrow<HTMLElement>()
   const narrow = ownRow && measuredNarrow
-  const narrowTitle = narrow && !day ? ` ${NARROW_TITLE}` : ''
+  const toolTitle = day ? '' : ` ${TOOL_TITLE}`
   // The bar takes the title, Back, the overflow menu, the page menu and Help; the
   // page's own actions stay in the page as a wrapping row, so nothing is clipped at 360 px,
   // unless the page fitted them into the bar's two slots (phone-v2 D1).
@@ -174,14 +163,14 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // Everything went to the phone bar: no empty header row in the page.
   if (!ownRow && !phoneDay && (!actions || barActions) && !children) return null
   const backLink = back && (
-    <a href={back.href ?? '#'} className={`ui-btn ui-btn--ghost ui-btn--sm -ms-2 ${back.hideFrom === 'lg' ? 'lg:hidden' : ''}`} data-page-back
+    <LinkButton href={back.href ?? '#'} variant="ghost" size="sm" icon="arrow-left" className={`-ms-2 ${back.hideFrom === 'lg' ? 'lg:hidden' : ''}`} data-page-back
       onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); back.onClick() }}>
-      <Icon name="arrow-left" />{back.label}
-    </a>
+      {back.label}
+    </LinkButton>
   )
   const heading = typeof title === 'string'
-    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${narrowTitle}`} data-page-title="" />
-    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[day ? 'day' : 'tool']} outline-none${narrowTitle}`} data-page-title>{title}</H>
+    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />
+    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title>{title}</H>
   // The lead line: beside a day page's title at the prose step, beside a tool page's title at the metadata step;
   // there it takes the room that is left (basis 0), so a narrow head wraps its actions under the title, never sideways.
   // A lead holding a button (the calendar's "2 blocks behind · Re-plan") is never cut: it keeps its width and the tools wrap instead.
@@ -191,7 +180,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-[var(--page-head-top,0px)] z-10 -mx-4 bg-canvas px-4 md:-mx-8 md:bg-surface md:px-8 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--page-head-top,0px)] before:bg-inherit' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-3 pb-3' : 'mb-2 border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? (day ? 'pt-2' : '') : '') : 'pt-5'}`}>
+      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -202,23 +191,21 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
-      {/* The title comes first in reading order, the top row's buttons after it; the top row is still drawn first (order-first). */}
-      {ownRow && day && <div className="flex flex-col">
-        <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
-          {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
-          {leading}
-          {heading}
-          {lead}
-        </div>
-        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
-        <div className="order-first flex min-h-9 items-center gap-2" data-page-top-row>
-          <SidebarToggleButton />
+      {/* One row: the title, the date line beside it, then the actions at the end (sidebar-edge-toggle: no top row of its own). */}
+      {ownRow && day && <>
+        <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-page-header-row>
           {backLink}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
+            {leading}
+            {heading}
+            {lead}
+          </div>
           {toolsEnd}
         </div>
-      </div>}
-      {ownRow && !day && <div className="flex min-h-[2.875rem] min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
-        <SidebarToggleButton />
+        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
+      </>}
+      {ownRow && !day && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
         {leading}

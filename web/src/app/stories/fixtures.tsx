@@ -18,35 +18,15 @@ import { logTime, startTracking } from '../../lib/timeEntries'
 import type { CalendarEvent, Label, Project, Task, User } from '../../lib/types'
 import { HUES, type HueName } from '../../ui'
 import { resetPanel } from '../panel'
+import { freezeDate } from './clock'
 
-/** The frozen instant: a Wednesday at noon, local time. */
-export const FROZEN_ISO = '2026-10-14T12:00:00'
+export { FROZEN_ISO } from './clock'
+
 export const TODAY = '2026-10-14'
 export const TOMORROW = '2026-10-15'
 
 /** The signed-in account of every story. */
 export const storyUser: User = { id: 'u-ada', email: 'ada@example.com', name: 'Ada', role: 'owner', createdAt: 0 }
-
-let RealDate: DateConstructor | null = null
-
-/**
- * Replace the global `Date` with a subclass whose no-argument constructor and
- * `Date.now()` return the frozen instant; `new Date(value)` keeps working.
- * Idempotent: a second call re-freezes from the real constructor.
- */
-export function freezeDate(iso = FROZEN_ISO): void {
-  const Real = RealDate ?? Date
-  RealDate = Real
-  const at = new Real(iso).getTime()
-  class Frozen extends Real {
-    constructor(...args: unknown[]) {
-      if (args.length) super(...(args as [number]))
-      else super(at)
-    }
-    static now() { return at }
-  }
-  globalThis.Date = Frozen as DateConstructor
-}
 
 /** No network in the workbench: every request answers 404 (feeds, assistant status, attachments). */
 export function stubNetwork(): void {

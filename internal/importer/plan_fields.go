@@ -3,6 +3,7 @@ package importer
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -47,9 +48,9 @@ func (fp *foreignPlan) customFields() {
 		if e.Deleted() {
 			continue
 		}
-		p := str(e, "project_id")
+		p := e.String("project_id")
 		live[p]++
-		existing[fieldKey(p, str(e, "name"))] = e
+		existing[fieldKey(p, e.String("name"))] = e
 	}
 	planned := map[string]*plannedField{}
 	var order []*plannedField
@@ -103,7 +104,7 @@ func (fp *foreignPlan) customFields() {
 					res.Warnings = append(res.Warnings, fmt.Sprintf("field %q: value dropped (%s)", name, reason))
 					continue
 				}
-				fp.taskChanges[i].fields = append(fp.taskChanges[i].fields, field{opsync.FieldValuePrefix + str(t.def, "id"), value})
+				fp.taskChanges[i].fields = append(fp.taskChanges[i].fields, field{opsync.FieldValuePrefix + t.def.String("id"), value})
 				continue
 			}
 			pf := t.planned
@@ -194,12 +195,7 @@ func choiceFits(options []string) bool {
 }
 
 func containsFold(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 func fieldNames(list []FieldValue) string {

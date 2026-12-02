@@ -148,6 +148,7 @@ export function matchPrepared(query: Query, p: Prepared, labelLength: number): M
   return f ? { tier: 1, gaps: f.gaps, label: f.ranges, secondary: [] } : NONE
 }
 
+/** @internal */
 export function match(query: string, label: string, secondary = ''): Match {
   return matchPrepared(prepareQuery(query), prepare(label, secondary), label.length)
 }

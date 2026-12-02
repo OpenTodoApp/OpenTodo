@@ -55,6 +55,10 @@
     <string name="widget_upcoming_description">Vos prochaines tâches, par jour</string>
     <string name="widget_upcoming_empty">Rien à venir.</string>
     <string name="widget_upcoming_locked">Verrouillé. Tâches à venir : %1$d</string>
+    <string name="widget_inbox">Boîte de réception</string>
+    <string name="widget_inbox_description">Vos tâches sans projet ni date</string>
+    <string name="widget_inbox_empty">Rien dans la boîte de réception.</string>
+    <string name="widget_inbox_locked">Verrouillé. Tâches dans la boîte de réception : %1$d</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_calendar">Calendrier</string>
     <string name="widget_calendar_description">Le mois, avec les jours qui ont des tâches</string>
@@ -62,6 +66,12 @@
     <string name="widget_calendar_day">%1$s, tâches : %2$d</string>
     <string name="widget_previous_month">Mois précédent</string>
     <string name="widget_next_month">Mois suivant</string>
+    <string name="widget_deadline_days">%1$d j</string>
+    <string name="widget_deadline_over">%1$d j de retard</string>
+    <string name="widget_deadline_label">Date limite %1$s, %2$s</string>
+    <string name="widget_subtasks_label">%1$d sous-tâches terminées sur %2$d</string>
+    <string name="widget_priority">Priorité %1$d</string>
+    <string name="widget_overdue">En retard</string>
     <string name="setup_old_webview">L’Android System WebView de ce téléphone est ancien (version %1$s). Mettez-le à jour depuis votre magasin d’applications pour qu’OpenTodo fonctionne pleinement.</string>
     <string name="site_bar_host">Connexion sur %1$s</string>
     <string name="site_bar_close">Retour à OpenTodo</string>

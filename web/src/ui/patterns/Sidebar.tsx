@@ -116,7 +116,7 @@ export function SidebarGroup({ title, collapsible = false, open = true, onToggle
     <nav aria-label={label ?? title} data-sidebar-group={title} data-testid={testId}>
       {/* The heading sticks to the top of the sidebar's scroller while its rows scroll (app-shell "Sticky sidebar group headers"); the top padding, not a margin, keeps the column's colour behind it (--sidebar-bg, set by the shell: sidebar-v2 D8). The actions show on hover and focus (D5). */}
       {!collapsed && (
-        <div data-sidebar-group-header className={`${tight ? 'pt-2' : 'pt-5 pointer-fine:pt-4'} sticky top-0 z-10 flex items-center justify-between bg-(--sidebar-bg,var(--color-canvas)) px-2 pb-1 ${SIDEBAR_HEADING}`}>
+        <div data-sidebar-group-header className={`${tight ? 'pt-2' : 'pt-5 pointer-fine:pt-4'} sticky top-0 z-raised flex items-center justify-between bg-(--sidebar-bg,var(--color-canvas)) px-2 pb-1 ${SIDEBAR_HEADING}`}>
           {heading}
           {/* The title gives way to the actions (it truncates), so at 200% text they never sit on it (accessibility pass). */}
           {actions && <span className="ui-reveal flex shrink-0 items-center gap-1 normal-case" data-group-actions>{actions}</span>}
@@ -143,7 +143,7 @@ export interface SidebarHeaderProps {
 /** The sidebar's first row (sidebar-v2 D1): a slot on the left, search and commands on the right. */
 export function SidebarHeader({ left, rail, railLabel, collapsed = false, onSearch, searchLabel, searchShortcut }: SidebarHeaderProps) {
   return (
-    <div data-sidebar-header className={`mb-3 flex min-h-9 items-center gap-2 pointer-fine:mb-2 pointer-fine:min-h-8 ${collapsed ? 'justify-center' : 'px-1'}`}>
+    <div data-sidebar-header className={`mb-2 flex min-h-9 items-center gap-2 pointer-fine:mb-1 pointer-fine:min-h-8 ${collapsed ? 'justify-center' : 'px-1'}`}>
       {collapsed
         ? <Tooltip label={railLabel} side="right"><span role="img" aria-label={railLabel} className="flex">{rail}</span></Tooltip>
         : <div className="flex min-w-0 flex-1 items-center gap-2">{left}</div>}

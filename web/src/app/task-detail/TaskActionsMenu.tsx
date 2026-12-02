@@ -19,7 +19,10 @@ import { TrackMenuItem } from './TimeTab'
 import { openConnections, useConnected } from '../signals'
 import type { TaskDetailModel } from './useTaskDetail'
 
-export function TaskActionsMenu({ m, page, readOnly, onOpen }: { m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void }) {
+/** The phone page's stepping, which its bar no longer holds (phone-calm D2): the place in the list and the two steps. */
+export interface TaskMenuStep { position: string; hasPrev: boolean; hasNext: boolean; onStep: (step: 1 | -1) => void }
+
+export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void; step?: TaskMenuStep }) {
   const { task, parent, series } = m
   const connected = useConnected('task', task?.id)
   const habits = useHabitsEnabled()
@@ -27,6 +30,10 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen }: { m: TaskDetailMo
   const done = !!task.completed_at
   return (
     <Menu kind="menu" label={t('Task actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
+      {step && <>
+        <MenuItem label={t('Next task')} icon="arrow-down" description={step.position} disabled={!step.hasNext} onSelect={() => step.onStep(1)} data-task-next />
+        <MenuItem label={t('Previous task')} icon="arrow-up" disabled={!step.hasPrev} onSelect={() => step.onStep(-1)} data-task-prev />
+      </>}
       <MenuItem label={t('Copy link')} icon="link" onSelect={m.copyLink} />
       <MenuItem label={t('Help')} icon="circle-help" description={t('The guide to the task page')} onSelect={() => openHelp('task-panel')} />
       {!page && <MenuItem label={t('Expand')} icon="external-link" description={t('Open the task as a page')} onSelect={() => navigate({ view: 'task', id: task.id })} />}
@@ -46,8 +53,9 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen }: { m: TaskDetailMo
         <MenuItem label={t('Make it a habit')} icon="leaf" onSelect={() => openHabitForm({ taskId: task.id })} data-make-habit />
       )}
       {!readOnly && <MenuItem label={t('Duplicate')} icon="copy" shortcut={keysOf('list.duplicate')} onSelect={() => void duplicateTask(task.id).then((id) => onOpen?.(id))} />}
-      {!readOnly && <MenuItem label={t('Attach')} icon="paperclip" description={t('Or paste or drop files on the task')} onSelect={() => requestAttach(task.id)} />}
-      {!readOnly && <MenuItem label={t('Add a link…')} icon="link" onSelect={() => requestAttach(task.id, 'link')} />}
+      {/* The phone page's Attach chip holds both (phone-ease D6). */}
+      {!readOnly && !step && <MenuItem label={t('Attach')} icon="paperclip" description={t('Or paste or drop files on the task')} onSelect={() => requestAttach(task.id)} />}
+      {!readOnly && !step && <MenuItem label={t('Add a link…')} icon="link" onSelect={() => requestAttach(task.id, 'link')} />}
       {/* The origin's Remove lives here; its row opens the source (task-panel-facets). */}
       {!readOnly && task.origin && <MenuItem label={t('Remove origin')} icon="x" onSelect={() => act(originRemovedUndoable(task.id))} />}
       {/* The assistant's skills on this task (assistant-skills, assistant-in-context), while it is available. */}

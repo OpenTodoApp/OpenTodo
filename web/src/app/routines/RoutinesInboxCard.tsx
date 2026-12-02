@@ -17,9 +17,8 @@ import { cachedInbox, fetchInbox, inboxLines, markRoutinesSeen, MAX_LINES, SEEN_
 import { useRules } from '../../lib/rules/store'
 import { useSyncStatus } from '../../lib/sync'
 import type { RoutineInboxRun } from '../../lib/types'
-import { Button, Card, Icon, IconButton } from '../../ui'
+import { Button, Card, Icon, IconButton, ActionMenu, type ActionGroup } from '../../ui'
 import { act } from '../actionError'
-import { ActionMenu, type ActionGroup } from '../menus/ActionMenu'
 import { navigate } from '../router'
 import { ProposalReview } from './ProposalReview'
 

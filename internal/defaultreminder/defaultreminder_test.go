@@ -2,6 +2,7 @@ package defaultreminder
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -94,9 +95,7 @@ func TestVectors(t *testing.T) {
 			rems := make([]map[string]json.RawMessage, 0, len(c.Reminders))
 			for _, r := range c.Reminders {
 				cp := map[string]json.RawMessage{}
-				for k, val := range r {
-					cp[k] = val
-				}
+				maps.Copy(cp, r)
 				cp["id"], _ = json.Marshal(id(str(r["id"])))
 				rems = append(rems, cp)
 			}

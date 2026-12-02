@@ -2,7 +2,13 @@
 // UI is allowed to use, with its WCAG minimum. contrast.test.ts checks them against
 // the real values in index.css for light and dark. Add a pair here before using a
 // new foreground/background combination in src/ui.
-export type Pair = { fg: string; bg: string; min: number; kind: 'text' | 'ui' | 'chip' }
+/** `mode` limits a pair to the dark or the light side, for a combination only that side draws (a `dark:` surface). */
+export type Pair = { fg: string; bg: string; min: number; kind: 'text' | 'ui' | 'chip'; mode?: 'light' | 'dark' }
+
+/** The pairs a mode is measured against: every pair without a `mode`, and those of that mode. */
+export function pairsFor<T extends Pair>(pairs: readonly T[], mode: 'light' | 'dark'): T[] {
+  return pairs.filter((p) => !p.mode || p.mode === mode)
+}
 
 const SURFACES = ['canvas', 'surface', 'raised', 'sunken']
 const TEXT = ['text-strong', 'text', 'muted', 'faint']
@@ -21,6 +27,8 @@ export const PAIRS: Pair[] = [
     ...text(`${s}-soft-text`, [`${s}-soft`]),
   ]),
   ...text('highlight-text', ['highlight']),
+  // A danger button on a danger-soft strip (Trash's confirm).
+  ...text('danger', ['danger-soft']),
   // The Loop home's lit move (loop-home-refresh D5): numerals, secondary text and the
   // rhythm markers on the accent-soft card; the pulse's deltas on a plain card.
   ...text('text-strong', ['accent-soft']),
@@ -63,6 +71,9 @@ export const PAIRS: Pair[] = [
     // A coloured section's header (section-tint): the label, the count, the chevron,
     // the actions and Show on the tinted bar or board strip. No accent tone sits there.
     ...['text', 'muted', 'faint'].flatMap((fg) => text(fg, [`hue-${h}-tint`])),
+    // Today's habit cards (today-habits-cards D1) are `bg-surface dark:bg-raised`: the
+    // ring of a habit's mark on the raised card, which only dark draws.
+    { fg: `hue-${h}-solid`, bg: 'raised', min: 3, kind: 'ui', mode: 'dark' },
   ]),
 ]
 
@@ -71,6 +82,7 @@ export const PAIRS: Pair[] = [
  * measured like tokens: the past calendar block's fill is `.ui-block--past` in
  * index.css (surfaces-v2 D3), the soft fill mixed 55 % towards the surface; a coloured
  * section's header is `.ui-group-tint` (section-tint), the soft fill mixed 50 % towards the surface.
+ * @internal
  */
 export const DERIVED_TOKENS: Record<string, string> = Object.fromEntries(
   HUE_NAMES.flatMap((h) => [
@@ -99,6 +111,7 @@ const HIGH_UI = 3
  * design-system "High-contrast and no-motion presentation"). In high contrast the
  * same pairs are checked with raised minimums, and the priority hues are also
  * text (the display's priority marks), so they need 7:1 on the surfaces too.
+ * @internal
  */
 export const OVERRIDE_PAIRS: Record<'contrast-high', Pair[]> = {
   'contrast-high': [

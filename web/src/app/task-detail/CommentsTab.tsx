@@ -16,7 +16,7 @@ import { memberName, roleOf, useMe } from '../../lib/sharing'
 import type { Attachment, Comment, ProjectRole, Task } from '../../lib/types'
 import { mentionChipsOf, useMentionTargets } from '../useMentionTargets'
 import { PersonAvatar } from '../PersonAvatar'
-import { Button, Icon, IconButton, Menu, MenuItem } from '../../ui'
+import { Button, ErrorText, Icon, IconButton, Menu, MenuItem } from '../../ui'
 import { ConfirmDialog } from '../../ui'
 import { useTaskPublished } from './taskPageStatus'
 import { Markdown } from '../Markdown'
@@ -159,7 +159,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
       <span className="hover-reveal absolute -top-1 inset-e-0 flex gap-0.5 rounded-control bg-surface" data-comment-actions>
         {reply && <Button variant="ghost" size="sm" onClick={() => startReply(c.id)}>{t('Reply')}</Button>}
         {edit && <Button variant="ghost" size="sm" onClick={() => setEditing(c.id)}>{t('Edit')}</Button>}
-        {del && <Button variant="ghost" size="sm" className="text-danger" onClick={() => setDeleting(c.id)}>{t('Delete')}</Button>}
+        {del && <Button variant="danger" size="sm" onClick={() => setDeleting(c.id)}>{t('Delete')}</Button>}
       </span>
     )
   }
@@ -265,7 +265,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
           ))}
         </ol>
       )}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {composerHost ? createPortal(composer, composerHost) : composer}
       {deleting && (
         <ConfirmDialog title={t('Delete this comment?')} confirmLabel={t('Delete comment')}
@@ -294,7 +294,7 @@ export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(func
   const attachments = useCommentAttachments(task.id)
   const demo = useDemo()
   const limits = useAttachmentLimits()
-  const { error, setError, run: attempt } = useAction({ describe: messageOf })
+  const { error, setError, run: attempt } = useAction({ describe: messageOf, concurrent: true })
   useResetOnChange([task.id], () => setError(null))
 
   const name = useCallback((id: string) => (id && id === me ? t('You') : memberName(id, memberships) ?? t('Someone')), [me, memberships])

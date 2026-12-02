@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -67,9 +68,7 @@ func (f *fixture) put(uid, entity, id string, fields map[string]any) {
 
 func (f *fixture) task(uid, id, title string, extra map[string]any) {
 	fields := map[string]any{"title": title, "project_id": nil, "priority": 4, "labels": []string{}, "created_at": f.ts}
-	for k, v := range extra {
-		fields[k] = v
-	}
+	maps.Copy(fields, extra)
 	f.put(uid, "task", id, fields)
 }
 
@@ -101,8 +100,7 @@ func (f *fixture) get(uid, id string) opsync.Entity {
 }
 
 func toolCode(err error) string {
-	var te *ToolError
-	if errors.As(err, &te) {
+	if te, ok := errors.AsType[*ToolError](err); ok {
 		return te.Code
 	}
 	return ""
@@ -278,7 +276,7 @@ func TestToolsListByPermission(t *testing.T) {
 func TestLimiterPerMinuteAndPerDay(t *testing.T) {
 	now := time.Date(2026, 10, 12, 23, 58, 0, 0, time.UTC)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		if ok, _ := l.AllowCall("t"); !ok {
 			t.Fatalf("call %d refused", i+1)
 		}
@@ -319,7 +317,7 @@ func TestWriteDailyEntities(t *testing.T) {
 	created := 0
 	for created < PerDay {
 		items := []any{}
-		for i := 0; i < PerCall; i++ {
+		for range PerCall {
 			items = append(items, map[string]any{"title": "bulk"})
 		}
 		f.mustCall(c, "create_tasks", map[string]any{"items": items})
@@ -343,7 +341,7 @@ func TestWriteRatePerMinute(t *testing.T) {
 	f := newFixture(t)
 	f.task("u1", "t1", "Water", nil)
 	c := agent("u1")
-	for i := 0; i < PerMinute; i++ {
+	for i := range PerMinute {
 		p := 1 + i%4
 		f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "priority": p}}})
 	}
@@ -357,7 +355,7 @@ func TestWriteRatePerMinute(t *testing.T) {
 		t.Fatal("a rate-limited call changed the task")
 	}
 	// Reads are never limited.
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		f.mustCall(c, "get_task", map[string]any{"id": "t1"})
 	}
 	f.clock = f.clock.Add(61 * time.Second)

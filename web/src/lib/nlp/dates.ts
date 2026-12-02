@@ -1,5 +1,6 @@
 // Date and time phrase grammar and resolver for quick add. Pure: the result depends
 // only on the tokens, the reference date/time and the vocabularies passed in.
+import { addDaysISO, daysInMonth, todayISO } from '../dateParts'
 import { nthWeekdayDate } from '../recurrence'
 import type { Token } from './tokenize'
 import type { SectorWord } from '../sectors'
@@ -45,22 +46,12 @@ export interface TimeMatch {
 export function toISO(y: number, m: number, d: number): string {
   // The Date constructor normalises overflow (Feb 30 → Mar 2), which is what the
   // relative arithmetic wants; callers that need validation use isValidDate.
-  const dt = new Date(y, m - 1, d)
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  return todayISO(new Date(y, m - 1, d))
 }
 
 export function fromISO(iso: string): [number, number, number] {
   const [y, m, d] = iso.split('-').map(Number)
   return [y, m, d]
-}
-
-export function addDays(iso: string, n: number): string {
-  const [y, m, d] = fromISO(iso)
-  return toISO(y, m, d + n)
-}
-
-export function daysInMonth(y: number, m: number): number {
-  return new Date(y, m, 0).getDate()
 }
 
 export function isValidDate(y: number, m: number, d: number): boolean {
@@ -85,7 +76,7 @@ export function weekdayIndex(iso: string): number {
 /** The next occurrence of a weekday strictly after today. */
 export function nextWeekday(today: string, wd: number): string {
   const delta = (wd - weekdayIndex(today) + 7) % 7 || 7
-  return addDays(today, delta)
+  return addDaysISO(today, delta)
 }
 
 /**
@@ -105,13 +96,13 @@ export function daysIntoWeek(iso: string, weekStart = 1): number {
  */
 export function nextNextWeekday(today: string, wd: number, weekStart = 1): string {
   const bare = nextWeekday(today, wd)
-  const lastDay = addDays(today, 6 - daysIntoWeek(today, weekStart))
-  return bare <= lastDay ? addDays(bare, 7) : bare
+  const lastDay = addDaysISO(today, 6 - daysIntoWeek(today, weekStart))
+  return bare <= lastDay ? addDaysISO(bare, 7) : bare
 }
 
 /** First day of the following week (Monday unless `weekStart` says otherwise). */
 export function startOfNextWeek(today: string, weekStart = 1): string {
-  return addDays(today, 7 - daysIntoWeek(today, weekStart))
+  return addDaysISO(today, 7 - daysIntoWeek(today, weekStart))
 }
 
 /** First day of the following month. */
@@ -374,7 +365,7 @@ function monthTextBefore(tokens: readonly Token[], i: number, ctx: DateContext):
 
 function dayWordAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateContext): DateMatch | null {
   const hit = lookupAt(tokens, i, v.dayWords, `${v.code}:day`)
-  return hit ? { date: addDays(ctx.today, hit.value), from: i, to: i + hit.n } : null
+  return hit ? { date: addDaysISO(ctx.today, hit.value), from: i, to: i + hit.n } : null
 }
 
 function weekdayPhraseAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: DateContext): { date: string; n: number } | null {
@@ -504,9 +495,9 @@ function inPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: Dat
   const n = inN + count.n + unit.n
   switch (unit.unit) {
     case 'day':
-      return { date: addDays(ctx.today, count.count), n }
+      return { date: addDaysISO(ctx.today, count.count), n }
     case 'week':
-      return { date: addDays(ctx.today, 7 * count.count), n }
+      return { date: addDaysISO(ctx.today, 7 * count.count), n }
     case 'month':
       return { date: addMonths(ctx.today, count.count), n }
   }
@@ -638,7 +629,7 @@ function inHoursAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: Date
   if (!unit || unit.unit !== 'hour') return null
   const [h, m] = ctx.now.split(':').map(Number)
   const total = h + count.count
-  return { time: clock(total % 24, m), date: addDays(ctx.today, Math.floor(total / 24)), from: i, to: i + inN + count.n + unit.n }
+  return { time: clock(total % 24, m), date: addDaysISO(ctx.today, Math.floor(total / 24)), from: i, to: i + inN + count.n + unit.n }
 }
 
 const HM_RE = /^(\d{1,2}):(\d{2})(am|pm|a\.m\.|p\.m\.)?$/

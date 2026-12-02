@@ -38,11 +38,7 @@ func embeddedMigrations(t *testing.T) (map[int]string, int) {
 }
 
 func TestOpenMigratesEmptyDataDir(t *testing.T) {
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 
 	_, latest := embeddedMigrations(t)
 	var version int
@@ -66,11 +62,7 @@ func TestOpenMigratesEmptyDataDir(t *testing.T) {
 }
 
 func TestMigrateReachesLatestVersion(t *testing.T) {
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 
 	byVersion, latest := embeddedMigrations(t)
 	passkeys := false
@@ -110,7 +102,7 @@ func TestMigrationsIdempotent(t *testing.T) {
 	}
 	ctx := context.Background()
 	// Migration numbers are assigned at merge time, so find ours by name.
-	name, version := dataImportMigration(t)
+	name, version := migrationFile(t, "_data_import.sql")
 	// Simulate a database from before the import tables existed.
 	for _, q := range []string{
 		"INSERT INTO users(id,email,password_hash,created_at) VALUES('u1','a@example.com','x',1)",
@@ -134,39 +126,13 @@ func TestMigrationsIdempotent(t *testing.T) {
 		t.Fatalf("existing data lost: %d %v", n, err)
 	}
 	// Re-running the import migration over existing tables is a no-op.
-	body, err := migrations.ReadFile("migrations/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.ExecContext(ctx, string(body)); err != nil {
-		t.Fatalf("re-running %s: %v", name, err)
-	}
+	rerunMigration(t, db, name)
 	if err := Migrate(ctx, db); err != nil {
 		t.Fatalf("second migrate: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM import_jobs").Scan(&n); err != nil || n != 1 {
 		t.Fatalf("import job lost: %d %v", n, err)
 	}
-}
-
-// dataImportMigration returns the embedded data-import migration's file name and version.
-func dataImportMigration(t *testing.T) (string, int) {
-	t.Helper()
-	entries, err := fs.ReadDir(migrations, "migrations")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_data_import.sql") {
-			v, err := strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-			if err != nil {
-				t.Fatal(err)
-			}
-			return e.Name(), v
-		}
-	}
-	t.Fatal("no *_data_import.sql migration embedded")
-	return "", 0
 }
 
 // Every connection keeps SQLite's temporary storage in memory, so a large

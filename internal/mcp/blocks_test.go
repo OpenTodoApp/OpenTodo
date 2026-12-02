@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -304,12 +305,7 @@ type blockFixture struct {
 }
 
 func (fx blockFixture) sealed(id string) bool {
-	for _, e := range fx.Encrypted {
-		if e == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(fx.Encrypted, id)
 }
 
 func loadBlockFixture(t *testing.T) blockFixture {

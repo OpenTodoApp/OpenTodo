@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canonicalRule, firstOccurrence, followingOccurrence, MAX_RULE_LENGTH, nextAfterCompletion, nextCalendar, nthWeekdayDate, parseRule, previewOccurrences,
+  firstOccurrence, followingOccurrence, MAX_RULE_LENGTH, nextAfterCompletion, nextCalendar, nthWeekdayDate, parseRule, previewOccurrences,
   RULE_SUGGESTIONS,
 } from './recurrence'
 // Shared with internal/recurrence (Go): both implementations must satisfy every vector.
@@ -26,7 +26,7 @@ describe('shared recurrence vectors', () => {
     }
     expect(r).toMatchObject({ ok: true, canonical: (v as { canonical: string }).canonical })
     // The canonical form is a fixed point.
-    expect(canonicalRule((v as { canonical: string }).canonical)).toBe((v as { canonical: string }).canonical)
+    expect(parseRule((v as { canonical: string }).canonical)).toMatchObject({ ok: true, canonical: (v as { canonical: string }).canonical })
   })
 
   it.each((vectors.next as NextVector[]).map((v) => [v.name, v] as const))('next: %s', (_name, v) => {
@@ -51,7 +51,7 @@ describe('shared deadline vectors (OpenSpec deadlines D8)', () => {
 
 describe('recurrence', () => {
   it('canonicalises "Every  2nd  Tuesday"', () => {
-    expect(canonicalRule('Every  2nd  Tuesday')).toBe('every 2nd tuesday')
+    expect(parseRule('Every  2nd  Tuesday')).toMatchObject({ ok: true, canonical: 'every 2nd tuesday' })
   })
 
   it('rejects rules over the length limit and unknown words with a message', () => {
@@ -62,7 +62,7 @@ describe('recurrence', () => {
   })
 
   it('every suggestion is valid and already canonical or canonicalisable', () => {
-    for (const s of RULE_SUGGESTIONS) expect(canonicalRule(s), s).not.toBeNull()
+    for (const s of RULE_SUGGESTIONS) expect(parseRule(s).ok, s).toBe(true)
   })
 
   it('exposes the calendar and completion-relative calculators separately', () => {

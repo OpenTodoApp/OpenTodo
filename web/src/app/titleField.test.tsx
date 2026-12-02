@@ -5,6 +5,7 @@ import { act, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveQuickAddSettings } from '../lib/nlp'
 import type { EditPlan } from '../lib/nlp/edit'
+import type { Due } from '../lib/types'
 import { flush, render, type, waitFor } from '../ui/test-utils'
 import { TitleField } from './TitleField'
 
@@ -17,9 +18,9 @@ afterEach(() => { vi.useRealTimers() })
 
 const projects = [{ id: 'p-work', name: 'Work' }]
 
-function Harness({ title, onCommit, readOnly = false, multiline = false }: { title: string; onCommit: (p: EditPlan) => void; readOnly?: boolean; multiline?: boolean }) {
+function Harness({ title, due, onCommit, readOnly = false, multiline = false }: { title: string; due?: Due | null; onCommit: (p: EditPlan) => void; readOnly?: boolean; multiline?: boolean }) {
   const [value, setValue] = useState(title)
-  return <TitleField title={title} value={value} onChange={setValue} onCommit={onCommit} projects={projects} labels={[]} ariaLabel="Title" readOnly={readOnly} multiline={multiline} />
+  return <TitleField title={title} due={due} value={value} onChange={setValue} onCommit={onCommit} projects={projects} labels={[]} ariaLabel="Title" readOnly={readOnly} multiline={multiline} />
 }
 
 async function edit(field: HTMLInputElement, text: string) {
@@ -46,6 +47,21 @@ describe('TitleField', () => {
     await flush()
     expect(plans.at(-1)!.patch).toMatchObject({ due: { date: '2026-10-10' }, priority: 1 })
     expect(plans.at(-1)!.patch.title).toBeUndefined()
+    await r.unmount()
+  })
+
+  it('a time typed alone on a task due later keeps its date in the chip and the plan (title-time-keeps-date)', async () => {
+    const plans: EditPlan[] = []
+    const r = await render(<Harness title="Call Anna" due={{ date: '2026-10-16' }} onCommit={(p) => plans.push(p)} />)
+    const field = r.container.querySelector('input')!
+    await edit(field, 'Call Anna at 9')
+    // 09:00 has passed at 10:00: without the task's date the chip would read tomorrow.
+    const chip = r.container.querySelector('[data-chip="due"]')!
+    expect(chip.textContent).toContain('16')
+    expect(chip.textContent).not.toMatch(/tomorrow/i)
+    await commit(field)
+    await flush()
+    expect(plans.at(-1)).toMatchObject({ patch: { due: { date: '2026-10-16', time: '09:00' } }, timeOnly: true })
     await r.unmount()
   })
 

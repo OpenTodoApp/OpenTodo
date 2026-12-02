@@ -8,8 +8,8 @@ import (
 
 func solid(w, h int, c color.RGBA) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			img.SetRGBA(x, y, c)
 		}
 	}
@@ -20,8 +20,8 @@ func TestSquareCropsAndScales(t *testing.T) {
 	// A 400×300 image, red on the left third and blue elsewhere: the centre
 	// square (x 50..350) is red up to x≈133 and blue after.
 	img := solid(400, 300, color.RGBA{0, 0, 255, 255})
-	for y := 0; y < 300; y++ {
-		for x := 0; x < 133; x++ {
+	for y := range 300 {
+		for x := range 133 {
 			img.SetRGBA(x, y, color.RGBA{255, 0, 0, 255})
 		}
 	}
@@ -37,8 +37,8 @@ func TestSquareCropsAndScales(t *testing.T) {
 	}
 	// Downscale averages: a checkerboard of black and white becomes grey.
 	cb := image.NewRGBA(image.Rect(0, 0, 64, 64))
-	for y := 0; y < 64; y++ {
-		for x := 0; x < 64; x++ {
+	for y := range 64 {
+		for x := range 64 {
 			v := uint8(0)
 			if (x+y)%2 == 0 {
 				v = 255

@@ -17,21 +17,10 @@ import { spokenMinutes } from '../../lib/time'
 import { useTaskEntries } from '../../lib/timeEntries'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
-import { readEnum, writeString } from '../../lib/deviceStorage'
+import { initialTaskTab, onTaskTabRequest, takeTaskTab, writeTaskTab, type TaskTab } from './taskTab'
 
-const HistoryTab = lazy(() => import('./HistoryTab'))
+const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
 
-export const TASK_TAB_KEY = 'ot.taskTab'
-export type TaskTab = 'comments' | 'activity' | 'history' | 'time'
-const TABS: readonly TaskTab[] = ['comments', 'activity', 'history', 'time']
-
-export function readTaskTab(): TaskTab {
-  return readEnum(TASK_TAB_KEY, TABS, 'comments')
-}
-
-function writeTaskTab(tab: TaskTab) {
-  writeString(TASK_TAB_KEY, tab) // device-local convenience only
-}
 
 export interface ConversationTabsProps {
   task: Task
@@ -56,7 +45,7 @@ function scrollerOf(el: HTMLElement): HTMLElement {
 }
 
 export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost, page = false }: ConversationTabsProps) {
-  const [tab, setTabState] = useState<TaskTab>(readTaskTab)
+  const [tab, setTabState] = useState<TaskTab>(() => initialTaskTab(task.id))
   // The tab bar stays where it is on screen when the tab changes (task-panel-polish D5):
   // its position before the switch, and the height that keeps a shorter tab from pulling it down.
   const section = useRef<HTMLElement | null>(null)
@@ -109,6 +98,20 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
   }, [tab])
 
   useEffect(() => { setFocusComment(null); setMinHeight(undefined) }, [task.id])
+  // A task opened for one tab while this area shows (statistics-time-entries D4).
+  // A one-off tab for this task (statistics-time-entries D4): taken when the area opens on it or
+  // moves to it, and when it is asked for while the area already shows it. Other tasks' requests pass by.
+  const shownId = useRef(task.id)
+  useEffect(() => {
+    shownId.current = task.id
+    const asked = takeTaskTab(task.id)
+    if (asked) setTabState(asked)
+  }, [task.id])
+  useEffect(() => onTaskTabRequest((id) => {
+    if (id !== shownId.current) return
+    const asked = takeTaskTab(id)
+    if (asked) setTabState(asked)
+  }), [])
   // No Time tab while the current workspace has Time tracking off (workspace-feature-switches D4).
   const tracking = useFeature('time-tracking')
   useEffect(() => { if (!tracking && tab === 'time') setTabState('comments') }, [tracking, tab, setTabState])
@@ -130,7 +133,7 @@ export function ConversationTabs({ task, userId, readOnly, onOpen, composerHost,
           It spans the panel's padding, which the row inside keeps, so a long translation scrolls to the panel's edge. */}
       <Tabs label={t('Task conversation')} value={tab} onChange={(id) => setTab(id as TaskTab)}
         rowRef={(el) => { bar.current = el }} panelStyle={minHeight ? { minHeight, overflowAnchor: 'none' } : { overflowAnchor: 'none' }}
-        rowClassName={`sticky z-[5] -mx-4 [&>[role=tablist]]:px-4 ${page ? 'top-[var(--panel-header-h,0px)] bg-canvas' : 'top-0 bg-surface'}`}
+        rowClassName={`sticky z-5 -mx-4 [&>[role=tablist]]:px-4 ${page ? 'top-[var(--panel-header-h,0px)] bg-canvas' : 'top-0 bg-surface'}`}
         // The row fits the panel (sidebar-brand-and-row-grid D6): icons with their counts when the words do not fit.
         fit
         tabs={[

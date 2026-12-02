@@ -118,6 +118,56 @@ func (f *SecretsFile) Update(changes map[string]*string) error {
 	return f.write(cur)
 }
 
+// Get returns one stored value, "" when none is.
+func (f *SecretsFile) Get(key string) (string, error) {
+	s, err := f.Load()
+	return s.Value(key), err
+}
+
+// Has reports whether a value is stored for each key.
+func (f *SecretsFile) Has(keys ...string) (map[string]bool, error) {
+	s, err := f.Load()
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]bool, len(keys))
+	for _, k := range keys {
+		out[k] = s.Has(k)
+	}
+	return out, nil
+}
+
+// Set stores or replaces one value.
+func (f *SecretsFile) Set(key, value string) error {
+	return f.Update(map[string]*string{key: &value})
+}
+
+// Delete removes one value.
+func (f *SecretsFile) Delete(key string) error {
+	empty := ""
+	return f.Update(map[string]*string{key: &empty})
+}
+
+// Sweep removes every value whose key keep rejects and reports how many it
+// removed: the secrets of connections that no longer exist.
+func (f *SecretsFile) Sweep(keep func(key string) bool) (int, error) {
+	s, err := f.Load()
+	if err != nil {
+		return 0, err
+	}
+	empty := ""
+	drop := map[string]*string{}
+	for k := range s {
+		if !keep(k) {
+			drop[k] = &empty
+		}
+	}
+	if len(drop) == 0 {
+		return 0, nil
+	}
+	return len(drop), f.Update(drop)
+}
+
 func (f *SecretsFile) write(s Secrets) error {
 	dir := filepath.Dir(f.path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {

@@ -54,16 +54,36 @@ describe('quarter route', () => {
 })
 
 describe('quarter grid', () => {
-  it('shows the three months of the quarter with the Year density marks', async () => {
+  it('shows the three months of the quarter with a mark per planned thing', async () => {
     await createTask({ title: 'One', due: { date: '2026-11-03' } })
     await createTask({ title: 'Two', due: { date: '2026-11-03' } })
     const r = await render(<Routed />)
-    await waitFor(() => day(r.container, '2026-11-03')?.getAttribute('data-density') === '1', 'the marks')
+    await waitFor(() => day(r.container, '2026-11-03')?.getAttribute('data-count') === '2', 'the marks')
+    expect([...day(r.container, '2026-11-03')!.querySelectorAll('[data-quarter-mark]')].map((m) => `${m.getAttribute('data-quarter-mark')} ${m.textContent}`).sort()).toEqual(['task One', 'task Two'])
     expect(r.container.querySelectorAll('[data-year-cells]')).toHaveLength(3)
     expect([...r.container.querySelectorAll('[data-year-month]')].map((m) => m.getAttribute('data-year-month'))).toEqual(['2026-10', '2026-11', '2026-12'])
     expect(r.container.querySelector('[data-calendar-page="quarter"]')).toBeTruthy()
     expect(r.container.querySelector('h1')!.textContent).toContain('Q4 2026')
-    expect(day(r.container, '2026-10-01')?.getAttribute('data-density')).toBe('0')
+    expect(day(r.container, '2026-10-01')?.getAttribute('data-count')).toBe('0')
+    expect(day(r.container, '2026-10-01')!.querySelector('[data-quarter-mark]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('A day\'s marks: three marks, the projection dashed, then +N; the three months share a week count', async () => {
+    for (const title of ['A', 'B', 'C', 'D']) await createTask({ title, due: { date: '2026-11-26' } })
+    await createTask({ title: 'Water', due: { date: '2026-11-19' }, recurrence: 'every thursday' })
+    const r = await render(<Routed />)
+    await waitFor(() => day(r.container, '2026-11-26')?.getAttribute('data-count') === '5', 'the counts')
+    const cell = day(r.container, '2026-11-26')!
+    expect(cell.querySelectorAll('[data-quarter-mark="task"]')).toHaveLength(3)
+    expect(cell.querySelector('[data-quarter-more]')!.textContent).toBe('+2')
+    expect(cell.querySelector('.sr-only')!.textContent).toBe('November 26, 5 tasks')
+    // The weekly task's own day is a task; its projected occurrences are dashed marks of their own.
+    expect(day(r.container, '2026-11-19')!.querySelector('[data-quarter-mark]')!.getAttribute('data-quarter-mark')).toBe('task')
+    expect(day(r.container, '2026-12-03')!.querySelector('[data-quarter-mark]')!.getAttribute('data-quarter-mark')).toBe('projected')
+    // November 2026 takes six weeks from a Monday and five from a Sunday: the three blocks take the same row count either way.
+    const rows = [...r.container.querySelectorAll('[data-quarter-cells]')].map((g) => g.querySelectorAll('[role="row"]').length)
+    expect(new Set(rows).size).toBe(1)
     await r.unmount()
   })
 

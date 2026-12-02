@@ -68,6 +68,13 @@ func (d *davRequest) alarmWrites(v *davView, in *caldav.Inbound, current opsync.
 		res.touched[id] = true
 	}
 	matched := map[string]bool{}
+	// Served reminders some alarm names by UID: no other alarm takes them.
+	named := map[string]bool{}
+	for _, a := range in.Alarms {
+		if _, served := byID[a.UID]; served {
+			named[a.UID] = true
+		}
+	}
 	mapped := 0
 	now := d.s.now().UnixMilli()
 	for _, a := range in.Alarms {
@@ -77,6 +84,13 @@ func (d *davRequest) alarmWrites(v *davView, in *caldav.Inbound, current opsync.
 			continue
 		}
 		mapped++
+		if _, served := byID[a.UID]; !served || matched[a.UID] {
+			// An alarm without a served UID (a client that drops or renews alarm
+			// UIDs), or with one an earlier alarm of this write took, that equals
+			// a served reminder is that reminder: replacing it would write ops and
+			// a new UID for nothing (issue #1941).
+			a.UID = sameReminder(existing, matched, named, kind, offset, fire, a.UID)
+		}
 		if r, served := byID[a.UID]; served && !matched[a.UID] {
 			matched[a.UID] = true
 			sameKind := idOf(r["kind"]) == kind
@@ -205,6 +219,43 @@ func (d *davRequest) newReminderID(v *davView, uid string) (string, error) {
 	return uid, nil
 }
 
+// sameReminder is the id of the served reminder not yet matched or named by
+// another alarm with this kind and offset, the oldest first; for an absolute
+// one, the oldest reminder in fire's minute, else the one closest to fire
+// within a minute, the oldest on a tie. uid when there is none.
+func sameReminder(existing []opsync.Entity, matched, named map[string]bool, kind string, offset int, fire json.RawMessage, uid string) string {
+	best, bestDiff := uid, int64(alarmMinuteMs)
+	for _, r := range sortedReminders(existing) {
+		id := idOf(r["id"])
+		if matched[id] || named[id] || idOf(r["kind"]) != kind {
+			continue
+		}
+		if kind != "absolute" {
+			if int(numberOf(r["offset_minutes"])) == offset {
+				return id
+			}
+			continue
+		}
+		if isNullish(r["fire_at"]) || isNullish(fire) {
+			continue
+		}
+		at, want := int64(numberOf(r["fire_at"])), int64(numberOf(fire))
+		if at/alarmMinuteMs == want/alarmMinuteMs {
+			// The same minute: an alarm's trigger carries no seconds, so this is
+			// the reminder it was served from, whatever is closer in seconds.
+			return id
+		}
+		diff := at - want
+		if diff < 0 {
+			diff = -diff
+		}
+		if diff < bestDiff {
+			best, bestDiff = id, diff
+		}
+	}
+	return best
+}
+
 func closeInstant(a, b json.RawMessage) bool {
 	if isNullish(a) || isNullish(b) {
 		return isNullish(a) && isNullish(b)
@@ -223,14 +274,7 @@ func (v *davView) remindersFor(taskID string) []caldav.Reminder {
 	if len(list) == 0 {
 		return nil
 	}
-	sorted := append([]opsync.Entity(nil), list...)
-	sort.SliceStable(sorted, func(i, j int) bool {
-		ci, cj := numberOf(sorted[i]["created_at"]), numberOf(sorted[j]["created_at"])
-		if ci != cj {
-			return ci < cj
-		}
-		return idOf(sorted[i]["id"]) < idOf(sorted[j]["id"])
-	})
+	sorted := sortedReminders(list)
 	out := make([]caldav.Reminder, 0, len(sorted))
 	for _, r := range sorted {
 		if idOf(r["kind"]) == "absolute" && isNullish(r["fire_at"]) {
@@ -242,4 +286,17 @@ func (v *davView) remindersFor(taskID string) []caldav.Reminder {
 		})
 	}
 	return out
+}
+
+// sortedReminders is a copy of list, oldest first (the order they are served in).
+func sortedReminders(list []opsync.Entity) []opsync.Entity {
+	sorted := append([]opsync.Entity(nil), list...)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		ci, cj := numberOf(sorted[i]["created_at"]), numberOf(sorted[j]["created_at"])
+		if ci != cj {
+			return ci < cj
+		}
+		return idOf(sorted[i]["id"]) < idOf(sorted[j]["id"])
+	})
+	return sorted
 }

@@ -3,7 +3,9 @@ package ruleval
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
+	"strings"
 )
 
 // typeNames are the types as the interface names them.
@@ -18,14 +20,14 @@ func TypeName(t Type) string {
 }
 
 func acceptsNames(list []Type) string {
-	out := ""
+	var out strings.Builder
 	for i, t := range list {
 		if i > 0 {
-			out += " or "
+			out.WriteString(" or ")
 		}
-		out += TypeName(t)
+		out.WriteString(TypeName(t))
 	}
-	return out
+	return out.String()
 }
 
 // elementOf is the item type of a list type ("" for a single value).
@@ -92,9 +94,7 @@ func Check(steps []Step, trigger Type) (map[string]Type, error) {
 
 func copyEnv(env map[string]Type) map[string]Type {
 	out := make(map[string]Type, len(env))
-	for k, v := range env {
-		out[k] = v
-	}
+	maps.Copy(out, env)
 	return out
 }
 
@@ -275,11 +275,11 @@ func isContent(s *Step, trigger Type, types map[string]Type) bool {
 // step over the trigger's output whose changes are `actions` (legacy true);
 // with `steps` a list, those steps, and `actions` is ignored.
 func ReadRoutine(actions, steps json.RawMessage) ([]Step, bool, error) {
-	if len(steps) > 0 && !isNull(steps) {
+	if len(steps) > 0 && !isNullIgnoringSpace(steps) {
 		list, err := ParseSteps(steps)
 		return list, false, err
 	}
-	if len(actions) == 0 || isNull(actions) {
+	if len(actions) == 0 || isNullIgnoringSpace(actions) {
 		return nil, true, fmt.Errorf("a rule needs actions or steps")
 	}
 	if _, err := ParseActions(actions); err != nil {
