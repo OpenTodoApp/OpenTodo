@@ -17,7 +17,7 @@ import { keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
-import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, type RichText } from './docfields'
+import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
 import { byteLength, MAX_PLAINTEXT_BYTES } from './crypto'
 import { encryptionSnapshot, isContentField } from './e2ee'
 import type { RowEncryption } from './types'
@@ -279,7 +279,11 @@ export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'descr
     publish = true
   } else if (!publish && !sameClock(cd, cn) && rt.projectDoc(doc) !== (row.description ?? '')) publish = true
   if (!publish) return null
-  return { notes_doc: doc, description: rt.projectDoc(doc) }
+  const description = rt.projectDoc(doc)
+  // A pair the server would refuse is never published automatically: its
+  // projection would be refused on every round (note-text-byte-cap).
+  if (!fitsTextValue(description)) return null
+  return { notes_doc: doc, description }
 }
 
 /**
@@ -551,9 +555,10 @@ async function withNotePairs(rt: RichText, changes: Change[], ts: number, device
       if (folded) Object.assign(patch, folded)
     }
     if (typeof patch.notes_doc === 'string' && patch.notes_doc.length > MAX_DOC_CHARS) throw new DocTooLargeError(patch.notes_doc.length)
-    // The projection is an ordinary string field: it must fit the 64 KB value cap.
-    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && JSON.stringify(patch.description).length > MAX_TEXT_VALUE) {
-      throw new DocTooLargeError(JSON.stringify(patch.description).length, MAX_TEXT_VALUE)
+    // The projection is an ordinary string field: it must fit the 64 KB value
+    // cap, measured in UTF-8 bytes as the server does (note-text-byte-cap).
+    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && !fitsTextValue(patch.description)) {
+      throw new DocTooLargeError(textValueBytes(patch.description), MAX_TEXT_VALUE)
     }
     out.push({ ...c, patch })
   }

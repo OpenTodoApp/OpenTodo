@@ -172,6 +172,19 @@ func TestPendingAppendReceiptRules(t *testing.T) {
 	if len(res.Rejected) != 1 || res.Rejected[0].Reason != ReasonTooLarge {
 		t.Fatalf("too large: %+v", res)
 	}
+	// Bytes, not characters (note-text-byte-cap): non-Latin text counts its
+	// UTF-8 bytes, as Validate does for the projection a device folds it into.
+	cyr := strings.Repeat("я", (MaxValueBytes-100)/2)
+	if res := f.apply("alice", "A", f.op("note", "n3", "description", `"`+cyr+`"`)); len(res.Rejected) != 0 {
+		t.Fatalf("description under the cap: %+v", res)
+	}
+	res = f.apply("alice", "S", f.op("note", "n3", "appends.cyr", `"`+strings.Repeat("я", 100)+`"`))
+	if len(res.Rejected) != 1 || res.Rejected[0].Reason != ReasonTooLarge {
+		t.Fatalf("non-Latin append past the cap in bytes: %+v", res)
+	}
+	if err := Validate(f.op("note", "n3", "description", `"`+cyr+strings.Repeat("я", 100)+`"`)); !errors.Is(err, ErrInvalidOp) {
+		t.Fatalf("the projection it would make is refused too: %v", err)
+	}
 	// Appends on other entities are unknown fields.
 	if err := Validate(Op{ID: "y", Entity: "project", EntityID: "p", Field: "appends.a", Value: []byte(`"x"`), TS: 1, Device: "A"}); err == nil {
 		t.Fatal("project appends accepted")

@@ -5,7 +5,7 @@
 // of the document, every inserted block carrying the append's id, and writes
 // the key back as "" in the same batch as the document and its projection.
 import type { RichText } from './docfields'
-import { MAX_DOC_CHARS } from './docfields'
+import { fitsTextValue, MAX_DOC_CHARS } from './docfields'
 import type { Clock, RowEncryption } from './types'
 
 /** The row fields the fold reads. */
@@ -36,7 +36,7 @@ export function pendingAppends(row: AppendRow): { id: string; text: string }[] {
  * one copy of each folded append), starting from `doc` (the merged or newly
  * written document; the stored one when undefined). An append whose block is
  * already in the document is only cleared; one that would make the document
- * exceed the size limit stays pending. Null when nothing changes or the
+ * or its projection exceed its size limit stays pending. Null when nothing changes or the
  * document is unreadable on this device.
  */
 export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = MAX_DOC_CHARS): Record<string, string> | null {
@@ -55,6 +55,8 @@ export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = 
   for (const a of pending) {
     const next = rt.foldAppend(value, a.id, a.text, limit)
     if (next === null) continue
+    // Its projection must fit the value cap too (note-text-byte-cap).
+    if (next !== value && !fitsTextValue(rt.projectDoc(next))) continue
     if (next !== value) changed = true
     value = next
     patch[`appends.${a.id}`] = ''
@@ -65,6 +67,9 @@ export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = 
     changed = true
   }
   if (!changed && Object.keys(patch).length === 0) return null
-  return { ...patch, notes_doc: value, description: rt.projectDoc(value) }
+  const description = rt.projectDoc(value)
+  // A note already over the cap is left as it is: nothing the server would refuse.
+  if (!fitsTextValue(description)) return null
+  return { ...patch, notes_doc: value, description }
 }
 

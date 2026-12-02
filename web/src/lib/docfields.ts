@@ -24,6 +24,18 @@ export const MAX_DOC_CHARS_ENCRYPTED = Math.floor(((MAX_DOC_CHARS - 'enc:v2:'.le
 /** The value cap of an ordinary string field such as the `description` projection (MaxValueBytes, JSON-encoded). */
 export const MAX_TEXT_VALUE = 64 * 1024
 
+const utf8 = new TextEncoder()
+
+/** The size the server measures a string value by: its JSON encoding in UTF-8 bytes (MaxValueBytes). */
+export function textValueBytes(s: string): number {
+  return utf8.encode(JSON.stringify(s)).length
+}
+
+/** Whether a string value, such as a note's projection, fits MAX_TEXT_VALUE. */
+export function fitsTextValue(s: string): boolean {
+  return textValueBytes(s) <= MAX_TEXT_VALUE
+}
+
 export function isDocField(entity: string, field: string): boolean {
   return `${entity}.${field}` in DOC_FIELDS
 }
