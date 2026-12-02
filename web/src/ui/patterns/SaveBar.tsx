@@ -4,10 +4,12 @@
 // Single controls never use it: they save when they change. Asking before leaving
 // with unsaved changes is the screen's job (the router's leave guard lives in app/).
 // The bar never covers the focused field (#2253): it is sticky, so in a short window it
-// sits over the form's own fields, the one being typed in included.
+// can appear over the field being typed in. The app's focus-not-obscured handling
+// (lib/focusClearance) clears focus moved by the keyboard; the bar appearing or growing
+// moves nothing, so the bar asks for the same check then.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../Button'
-import { scrollerOf } from '../overlay/stack'
+import { clearFocusOfBars } from '../../lib/focusClearance'
 import { t } from '../../lib/i18n'
 
 function same(a: unknown, b: unknown): boolean {
@@ -69,41 +71,28 @@ export interface SaveBarProps {
   onDiscard: () => void
 }
 
-/**
- * Scrolls the focused field clear of the bar when the bar covers it: when the bar
- * appears or grows over the field being typed in, and when focus moves to a field under it.
- */
-function useUncoverFocus(bar: React.RefObject<HTMLDivElement | null>, on: boolean) {
+/** When the bar appears or grows over the focused field, scrolls the field clear of it (focus-not-obscured). */
+function useClearFocus(bar: React.RefObject<HTMLDivElement | null>, on: boolean) {
   useLayoutEffect(() => {
-    if (!on) return
-    const uncover = () => {
-      const el = bar.current
-      const field = document.activeElement
-      if (!el || !(field instanceof HTMLElement) || field === document.body || el.contains(field)) return
-      const b = el.getBoundingClientRect()
-      const f = field.getBoundingClientRect()
-      if (f.bottom <= b.top || f.top >= b.bottom) return
-      const by = f.bottom - b.top + 8
-      const scroller = scrollerOf(field) ?? document.scrollingElement
-      scroller?.scrollBy?.({ top: by, behavior: 'instant' })
+    const el = bar.current
+    if (!on || !el) return
+    const clear = () => {
+      const focused = document.activeElement
+      if (focused && focused !== document.body && !el.contains(focused)) clearFocusOfBars(focused)
     }
-    uncover()
+    clear()
     // An error or a long offline note makes the bar taller.
-    const ro = typeof ResizeObserver === 'undefined' || !bar.current ? null : new ResizeObserver(uncover)
-    if (ro && bar.current) ro.observe(bar.current)
-    // Capture: an overlay stops focus events at its root, a bubbling listener would miss them.
-    document.addEventListener('focusin', uncover, true)
-    return () => {
-      ro?.disconnect()
-      document.removeEventListener('focusin', uncover, true)
-    }
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(clear)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [bar, on])
 }
 
 /** Shown only while there are unsaved changes, sticky at the bottom of the settings column. */
 export function SaveBar({ dirty, invalid, disabledReason, busy, error, onSave, onDiscard }: SaveBarProps) {
   const bar = useRef<HTMLDivElement>(null)
-  useUncoverFocus(bar, dirty)
+  useClearFocus(bar, dirty)
   if (!dirty) return null
   return (
     <div ref={bar} role="region" aria-label={t('Unsaved changes')} data-save-bar

@@ -2,8 +2,8 @@
 // Save bar and draft (settings-foundation D8): the bar shows only while the draft
 // differs from the saved value; Discard restores it; Save is disabled while a
 // field is invalid or the form cannot save. The bar never covers the focused field (#2253).
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, useState } from 'react'
 import { click, render, type } from '../test-utils'
 import { SaveBar, useDraft } from './SaveBar'
 
@@ -23,23 +23,55 @@ function Named({ saved }: { saved: string }) {
   const d = useDraft({ name: saved })
   return (
     <div>
-      <input data-name value={d.draft.name} onChange={(e) => d.set({ name: e.target.value })} />
-      <button data-below>below</button>
-      <SaveBar dirty={d.dirty} onDiscard={d.reset} onSave={() => {}} />
+      <nav><button data-side>Sidebar</button></nav>
+      <div data-scroller style={{ overflowY: 'auto' }}>
+        <input data-name value={d.draft.name} onChange={(e) => d.set({ name: e.target.value })} />
+        <SaveBar dirty={d.dirty} onDiscard={d.reset} onSave={() => {}} />
+      </div>
+      <div role="dialog" data-sheet><input data-in-sheet /></div>
     </div>
   )
 }
 
-/** Boxes in the window, by element: the bar sticks to the bottom of a short window, over the form. */
-function layOut(boxes: (el: Element) => { top: number; bottom: number } | null) {
-  const real = HTMLElement.prototype.getBoundingClientRect
+/**
+ * A short window, laid out by hand: the scroller fills 0–500 px, the Name field sits at
+ * 332–370 px, the bar sticks at the bottom from `bar.top`, and `paint` says what is drawn
+ * on top at a point (the bar, where it is, over the scroller's column only).
+ */
+function shortWindow() {
+  const bar = { top: 360 }
+  const at: Record<string, [number, number, number, number]> = {
+    '[data-scroller]': [0, 500, 240, 1000], '[data-name]': [332, 370, 240, 900],
+    '[data-side]': [340, 372, 0, 220], '[data-in-sheet]': [340, 372, 300, 700],
+  }
+  const box = (top: number, bottom: number, left: number, right: number) => ({ top, bottom, left, right, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) }) as DOMRect
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    const b = boxes(this)
-    return b ? { ...real.call(this).toJSON(), top: b.top, bottom: b.bottom, height: b.bottom - b.top } as DOMRect : real.call(this)
+    if (this.matches('[data-save-bar]')) return box(bar.top, 414, 240, 1000)
+    const k = Object.keys(at).find((q) => this.matches(q))
+    return k ? box(...at[k]) : box(0, 0, 0, 0)
   })
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [] as unknown as DOMRectList)
+  // The sheet is drawn over everything; the bar over the scroller's column from its top.
+  vi.spyOn(document, 'elementFromPoint').mockImplementation((x: number, y: number) => {
+    const sheet = document.querySelector('[data-in-sheet]')!
+    if (x >= 300 && x <= 700 && y >= 340 && y <= 372 && document.activeElement === sheet) return sheet
+    if (x < 220) return document.querySelector('[data-side]')
+    if (y >= bar.top && y <= 414 && document.querySelector('[data-save-bar]')) return document.querySelector('[data-save-bar]')
+    return document.querySelector('[data-name]')
+  })
+  const scroller = document.querySelector<HTMLElement>('[data-scroller]')!
+  Object.defineProperty(scroller, 'scrollHeight', { value: 2000, configurable: true })
+  Object.defineProperty(scroller, 'clientHeight', { value: 500, configurable: true })
   const scrollBy = vi.fn()
-  Object.defineProperty(document.scrollingElement!, 'scrollBy', { value: scrollBy, configurable: true })
-  return scrollBy
+  scroller.scrollBy = scrollBy as unknown as typeof scroller.scrollBy
+  return { bar, scrollBy }
+}
+
+/** Stands in for ResizeObserver, so a test can say the bar grew. */
+function resizes() {
+  const seen: (() => void)[] = []
+  vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { seen.push(cb) } observe() {} disconnect() {} })
+  return () => { for (const cb of seen) act(cb) }
 }
 
 function Saving() {
@@ -87,29 +119,51 @@ describe('SaveBar and useDraft', () => {
   })
 
   describe('never covers the focused field (#2253)', () => {
-    afterEach(() => { vi.restoreAllMocks() })
+    // The bar's `sticky` class, which the focus-not-obscured check reads.
+    let sheet: HTMLStyleElement
+    beforeEach(() => { sheet = document.head.appendChild(document.createElement('style')); sheet.textContent = '.sticky { position: sticky; }' })
+    afterEach(() => { sheet.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+    const name = () => document.querySelector<HTMLInputElement>('[data-name]')!
+    const typeInName = async () => { name().focus(); await type(name(), 'My Workspace1'); return name() }
 
     it('appearing over the field being typed in, it scrolls the field to just above it', async () => {
-      const scrollBy = layOut((el) => (el.matches('[data-save-bar]') ? { top: 360, bottom: 414 } : el.matches('[data-name]') ? { top: 332, bottom: 370 } : null))
       await render(<Named saved="My Workspace" />)
-      const input = document.querySelector<HTMLInputElement>('[data-name]')!
-      input.focus()
-      await type(input, 'My Workspace1')
+      const { scrollBy } = shortWindow()
+      const input = await typeInName()
       expect(bar()).not.toBeNull()
       expect(document.activeElement).toBe(input)
       expect(scrollBy).toHaveBeenCalledWith({ top: 370 - 360 + 8, behavior: 'instant' })
     })
 
-    it('leaves the page alone when the field is clear of it, and uncovers a field that takes focus under it', async () => {
-      const scrollBy = layOut((el) => (el.matches('[data-save-bar]') ? { top: 360, bottom: 414 } : el.matches('[data-name]') ? { top: 200, bottom: 238 } : el.matches('[data-below]') ? { top: 370, bottom: 400 } : null))
+    it('growing over the field, it scrolls the field clear', async () => {
+      const grow = resizes()
       await render(<Named saved="My Workspace" />)
-      const input = document.querySelector<HTMLInputElement>('[data-name]')!
-      input.focus()
-      await type(input, 'My Workspace1')
+      const { bar: at, scrollBy } = shortWindow()
+      at.top = 380
+      await typeInName()
       expect(bar()).not.toBeNull()
       expect(scrollBy).not.toHaveBeenCalled()
-      document.querySelector<HTMLButtonElement>('[data-below]')!.focus()
-      expect(scrollBy).toHaveBeenCalledWith({ top: 400 - 360 + 8, behavior: 'instant' })
+      at.top = 360
+      grow()
+      expect(scrollBy).toHaveBeenCalledWith({ top: 370 - 360 + 8, behavior: 'instant' })
+    })
+
+    it('leaves the page alone for focus outside its column or in a sheet over it', async () => {
+      await render(<Named saved="My Workspace" />)
+      const { scrollBy } = shortWindow()
+      for (const sel of ['[data-side]', '[data-in-sheet]']) {
+        await type(name(), 'My Workspace')
+        expect(bar()).toBeNull()
+        // A change while the focus is elsewhere (a field in a sheet, the sidebar): the bar
+        // appears beside it or under the sheet, and nothing moves.
+        const el = document.querySelector<HTMLElement>(sel)!
+        el.focus()
+        await type(name(), 'My Workspace2')
+        expect(bar()).not.toBeNull()
+        expect(document.activeElement).toBe(el)
+        expect(scrollBy).not.toHaveBeenCalled()
+      }
     })
   })
 })
