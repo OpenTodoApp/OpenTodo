@@ -6,7 +6,7 @@
 // so neither holds list logic of its own.
 import { useFeature } from '../../lib/features'
 import { useWithMethod } from '../help/MethodLink'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useListExtras } from './listExtras'
 import { t } from '../../lib/i18n'
@@ -25,7 +25,8 @@ import { canEditTasks, roleOf } from '../../lib/sharing'
 import { isNarrowed } from '../../lib/completedDisplay'
 import { createTaskThenSuggest } from '../../lib/assistantSuggest'
 import { getPlace, locationFromPlace } from '../../lib/locations'
-import { dayTotalsText } from '../../lib/time'
+import { dayTotalsParts } from '../../lib/time'
+import { TrackedLink } from './TrackedLink'
 import { useDayTotals } from '../../lib/timeEntries'
 import { nextViewMode, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
@@ -351,7 +352,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Vim's `o` inserts by project position: only where positions are the order (manual: projectManual).
   const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, projectReadOnly: m.projectReadOnly, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
 
-  const { edgeOf, boardGroups, queryControl: queryFilter, queryHost, cardNotes } = useListExtras(board, m.queryFilter, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId, m.currentProject?.name) // Colour by on boards, Upcoming's and each project's query filter (calendar-clarity, project-query-filter)
+  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId) // Colour by on boards (calendar-clarity)
+  const queryFilter = m.queryFilter // the Filter menu's Custom… (quick-filters D4)
 
   // The list's own rows: Today's Done today group is not part of them (today-closed-list D6).
   const own = m.ownRows
@@ -371,7 +373,10 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Today's planned and tracked totals sit in the header's meta, not a new row (time-tracking D4).
   const listedTasks = useMemo(() => (route.view === 'today' ? m.ownRows.map((r) => r.task) : []), [route.view, m.ownRows])
   const totals = useDayTotals(listedTasks, today, route.view === 'today'), tracking = useFeature('time-tracking') // the totals belong to Time tracking (workspace-feature-switches D4)
-  const todayMeta /* with the closed list's "3 of 5 · 4 done" (today-closed-list D1, D6) and "Away until Friday" (away-periods D4) */ = [m.dt.formatDate(today, 'heading'), useAwayMeta(today, route.view === 'today'), closedListMeta(m.closed), tracking ? dayTotalsText(totals.planned, totals.tracked) : null].filter(Boolean).join(' · ')
+  const totalParts = tracking ? dayTotalsParts(totals.planned, totals.tracked) : null
+  const todayText /* with the closed list's "3 of 5 · 4 done" (today-closed-list D1, D6) and "Away until Friday" (away-periods D4) */ = [m.dt.formatDate(today, 'heading'), useAwayMeta(today, route.view === 'today'), closedListMeta(m.closed), totalParts?.planned].filter(Boolean).join(' · ')
+  // The tracked total opens Statistics on Today, where the day's entries are listed (statistics-time-entries D7).
+  const todayMeta = totalParts?.tracked ? <>{todayText} · <TrackedLink text={totalParts.tracked} /></> : todayText
   const meta = useWithMethod(methodMove, route.view === 'today' ? todayMeta : route.view === 'label' ? rows.length : route.view === 'inbox' ? inbox.meta : undefined)
   const methodSubtitle = useWithMethod(methodMove, undefined)
   const title = listTitle(route.view, currentProject?.name, currentLabel?.name, currentPlace?.name)
@@ -383,7 +388,9 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
     upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, editTitle, menuItems, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
     quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddMany,
-    toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, queryHost, cardNotes, own, hiddenDone, showCompleted,
+    toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, cardNotes,
+    // The query filter is the Filter menu's Custom… step now (quick-filters D1); kept for the phone screen, which still renders it.
+    queryHost: null as ReactNode, own, hiddenDone, showCompleted,
     displayControl, completedNarrowed, currentProject, currentLabel, currentPlace, phone, room, phoneActions, meta, methodSubtitle, title, agenda, ready, briefing,
   }
 }

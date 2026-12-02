@@ -65,3 +65,10 @@ export const LocationPage: StoryObj = {
   }),
   render: () => <div className="-m-4 h-[40rem] overflow-y-auto bg-canvas"><TaskListView route={{ view: 'place', id: seeded.place }} userId={storyUser.id} userRole={storyUser.role} /></div>,
 }
+
+/** The Locations page without a saved location (locations-map 2.7): one sentence and New location. */
+export const LocationsPageEmpty: StoryObj = {
+  name: 'Locations page, empty',
+  ...withSeed(async () => undefined),
+  render: () => <div className="-m-4 bg-canvas"><PlacesView /></div>,
+}

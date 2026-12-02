@@ -12,6 +12,7 @@ import { closeTheDay } from '../../lib/closeDay'
 import { canReopenDay, carryOverOf, closeDay, reopenDay } from '../../lib/review'
 import { SHORTCUTS } from '../../lib/shortcuts'
 import { undoBatch } from '../../lib/undo'
+import { setOthersTasksShown } from '../../lib/userPrefs'
 import type { Task, User } from '../../lib/types'
 import { click, flush, key, render, type, waitFor } from '../../ui/test-utils'
 import { hideBulkToast } from '../bulk/toastStore'
@@ -110,8 +111,9 @@ describe('Close the day steps', () => {
     expect(figure('focus')).toBe('2 of 3')
     expect(document.querySelector('[data-close-summary]')!.textContent).toBe('5 of 8 done · focus 2 of 3')
     expect(doneRows()).toEqual(['T1', 'T2', 'T3', 'T4', 'T5'])
-    // No card: the step is a titled section with Back / Next at its end.
-    expect(document.querySelector('[data-close-step] [data-close-nav]')).not.toBeNull()
+    // The weekly review's look (close-the-day-wizard D2): one step card, Back / Next in its footer.
+    expect(document.querySelector('[data-close-step] [data-review-nav]')).not.toBeNull()
+    expect(document.querySelector('[data-close-step] [data-review-position]')!.textContent).toBe('Step 1 of 3')
     await r.unmount()
   })
 
@@ -143,7 +145,7 @@ describe('Close the day steps', () => {
   it('Nothing was planned: one line, and Next still leads to What moves', async () => {
     const r = await shell({ view: 'review', step: 'close' })
     await waitFor(() => !!document.querySelector('[data-close-empty]'))
-    await click(document.querySelector('[data-close-next]')!)
+    await click(document.querySelector('[data-review-next]')!)
     await waitFor(() => stepOf() === 'moves')
     expect(document.querySelector('[data-close-nothing]')).not.toBeNull()
     await r.unmount()
@@ -162,7 +164,7 @@ describe('Close the day steps', () => {
     expect(titleEl()!.textContent).toBe('Tomorrow’s first thing')
     expect(document.querySelector('[data-progress-step="first"]')!.getAttribute('aria-current')).toBe('step')
     expect(document.querySelectorAll('[data-progress-step]')).toHaveLength(3)
-    expect(document.querySelector('[data-close-finish]')!.textContent).toBe('Close the day')
+    expect(document.querySelector('[data-review-finish]')!.textContent).toBe('Close the day')
     expect(document.querySelector('[data-close-now]')).toBeNull()
     await key(document.body, '[')
     await waitFor(() => stepOf() === 'moves')
@@ -177,8 +179,7 @@ describe('Close the day steps', () => {
     await key(document.body, ']')
     await waitFor(() => stepOf() === 'first')
     const dot = document.querySelector('[data-progress-step="moves"]')!
-    expect(dot.getAttribute('data-progress-state')).toBe('decided')
-    expect(dot.getAttribute('aria-label')).toBe('What moves, decided, not moved yet')
+    expect(dot.textContent).toBe('What moves, decided, not moved yet')
     expect(document.querySelector('[data-review-progress]')!.textContent).not.toMatch(/\d+ left/)
     expect((await task(id)).due).toEqual({ date: TODAY })
     expect(await db.assistantUndo.count()).toBe(0)
@@ -236,6 +237,49 @@ describe('Close the day is the viewer’s (issue 2127)', () => {
     expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
     await r.unmount()
   })
+
+  it('With Show tasks assigned to others on, Today lists Sam’s task and Close the day still leaves it out', async () => {
+    const family = await createProject({ name: 'Family' })
+    await db.memberships.put({ projectId: family, role: 'owner', ownerId: 'u1', members: [
+      { userId: 'u1', name: 'Ada', email: 'a@example.com', role: 'owner' },
+      { userId: 'u2', name: 'Sam', email: 's@example.com', role: 'editor' },
+    ] })
+    await setOthersTasksShown(true)
+    await createTask({ title: 'Mine', project_id: family, due: { date: TODAY }, assignee_id: 'u1' })
+    const theirs = await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
+    await createTask({ title: 'Free', project_id: family, due: { date: TODAY } })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => !!document.querySelector(`[data-task-id="${theirs}"]`) && !!document.querySelector('[data-close-day]'))
+    await click(document.querySelector('[data-close-day] button')!)
+    await waitFor(() => figure('planned') === '2')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 2)
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
+    await r.unmount()
+  })
+
+  it('A task of Sam’s the viewer ticked today and unticks on the Done step stays off What moves, as Today leaves it out', async () => {
+    const family = await createProject({ name: 'Family' })
+    await db.memberships.put({ projectId: family, role: 'owner', ownerId: 'u1', members: [
+      { userId: 'u1', name: 'Ada', email: 'a@example.com', role: 'owner' },
+      { userId: 'u2', name: 'Sam', email: 's@example.com', role: 'editor' },
+    ] })
+    await createTask({ title: 'Mine', project_id: family, due: { date: TODAY }, assignee_id: 'u1' })
+    const theirs = await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
+    await setTaskCompleted(theirs, true)
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => doneRows().length === 1)
+    const toggle = document.querySelector<HTMLElement>(`[data-close-done-row="${theirs}"] [data-close-done-toggle]`)!
+    await click(toggle)
+    await waitFor(async () => !(await task(theirs)).completed_at && toggle.getAttribute('aria-checked') === 'false')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine'])
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState())
+    expect((await task(theirs)).due).toEqual({ date: TODAY })
+    await r.unmount()
+  })
 })
 
 describe('What moves', () => {
@@ -288,7 +332,7 @@ describe('What moves', () => {
     expect(await db.outbox.count()).toBe(outboxAtStart)
     await key(document.body, ']')
     await waitFor(() => stepOf() === 'first')
-    await click(document.querySelector('[data-close-finish]')!)
+    await click(document.querySelector('[data-review-finish]')!)
     await waitFor(() => toast().includes('Day closed · 2 tasks carried over'))
     expect([(await task(a)).start, (await task(a)).due]).toEqual(['someday', null])
     expect((await task(b)).due).toEqual({ date: TODAY })
@@ -414,7 +458,7 @@ describe('Tomorrow’s first thing', () => {
     expect([...document.querySelectorAll('[data-close-first]')].every((x) => x.getAttribute('aria-checked') === 'false')).toBe(true)
     await click(document.querySelector(`[data-close-first="${invoice}"]`)!)
     await waitFor(() => document.querySelector(`[data-close-first="${invoice}"]`)!.getAttribute('aria-checked') === 'true')
-    await click(document.querySelector('[data-close-finish]')!)
+    await click(document.querySelector('[data-review-finish]')!)
     await waitFor(() => !!doneState())
     expect(document.querySelector('[data-day-done-first]')!.textContent).toBe('Tomorrow starts with Send the invoice to Ana')
     expect(await db.review.get('me')).toMatchObject({ focus_date: '2026-10-15', focus: invoice })
@@ -437,7 +481,7 @@ describe('Tomorrow’s first thing', () => {
     await type(document.querySelector<HTMLInputElement>('[data-close-note-input]')!, 'Call Ana first')
     await waitFor(() => document.querySelector('[data-close-note-preview]')?.textContent === 'Tomorrow your Daily check starts with: “Call Ana first”')
     const queued = await db.outbox.count()
-    await click(document.querySelector('[data-close-finish]')!)
+    await click(document.querySelector('[data-review-finish]')!)
     await waitFor(() => !!doneState())
     expect((await db.outbox.toArray()).slice(queued).some((o) => o.field.startsWith('focus'))).toBe(false)
     expect(await db.review.get('me')).toMatchObject({ focus_date: TODAY, focus: 'x', tomorrow_note: 'Call Ana first' })
@@ -520,7 +564,9 @@ describe('Closing the day', () => {
     expect(document.querySelector('[data-day-done-note]')).toBeNull()
     expect(document.querySelector('[data-close-step]')).toBeNull()
     expect(doneState()!.textContent).not.toMatch(/streak|score/i)
-    expect(doneState()!.querySelector('[data-reopen-day]')).not.toBeNull()
+    // Undo for the close just made (close-the-day-wizard D6), in place of Reopen.
+    expect(doneState()!.querySelector('[data-day-done-undo]')).not.toBeNull()
+    expect(doneState()!.querySelector('[data-reopen-day]')).toBeNull()
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- asserts the absence of a write
     await flush(60)
     expect(await db.outbox.count()).toBe(outbox)
@@ -575,6 +621,8 @@ describe('Closing the day', () => {
     expect(await db.review.get('me')).toMatchObject({ closed_day: TODAY, tomorrow_note: 'Start with the invoice' })
     // The day closed has ended, so no Reopen; Thursday's Daily check starts with the note.
     expect(document.querySelector('[data-day-done] [data-reopen-day]')).toBeNull()
+    // Nor Undo: it lasts as long as Reopen would (close-the-day-wizard D6).
+    expect(document.querySelector('[data-day-done-undo]')).toBeNull()
     await r.unmount()
     const r2 = await shell({ view: 'review', step: 'daily' })
     await waitFor(() => (document.querySelector('[data-daily-note]')?.textContent ?? '').includes('Start with the invoice'))
@@ -685,6 +733,184 @@ describe('Reopen the day (ux-feedback-2)', () => {
     await click(document.querySelector('[data-reopen-day]')!)
     await waitFor(() => toast().includes('Day reopened'))
     expect((await db.review.get('me'))?.closed_at).toBe(0)
+    await r.unmount()
+  })
+})
+
+// Undo in the wizard (close-the-day-wizard D3, D4, D6).
+describe('Undo in Close the day', () => {
+  const undoButton = () => document.querySelector<HTMLElement>('[data-close-undo]')
+
+  it('Undo a decision: the button appears with the first choice, puts the row back, and Ctrl+Z does the same', async () => {
+    for (const title of ['First', 'Second']) await createTask({ title, due: { date: TODAY } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await toMoves()
+    await waitFor(() => rows().length === 2)
+    expect(undoButton()).toBeNull()
+    await key(document.body, 'y')
+    await waitFor(() => rowDecision('First') === 'someday' && !!undoButton())
+    await key(document.body, 'h')
+    await waitFor(() => rowDecision('Second') === 'keep')
+    await click(undoButton()!)
+    await waitFor(() => rowDecision('Second') === 'tomorrow')
+    expect(rowDecision('First')).toBe('someday')
+    await key(document.body, 'z', { ctrlKey: true })
+    await waitFor(() => rowDecision('First') === 'tomorrow' && !undoButton())
+    // Nothing was written by deciding or undoing.
+    expect(await db.assistantUndo.count()).toBe(0)
+    await r.unmount()
+  })
+
+  it('Undo All to tomorrow and the first thing: each comes back as it was', async () => {
+    await createTask({ title: 'Park me', due: { date: TODAY } })
+    await createTask({ title: 'Due tomorrow', due: { date: '2026-10-15' } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await toMoves()
+    await key(document.body, 'y')
+    await waitFor(() => rowDecision('Park me') === 'someday')
+    await key(document.body, 'T', { shiftKey: true })
+    await waitFor(() => rowDecision('Park me') === 'tomorrow')
+    await click(undoButton()!)
+    await waitFor(() => rowDecision('Park me') === 'someday')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'first' && document.querySelectorAll('[data-close-first]').length === 1)
+    await click(document.querySelector('[data-close-first]')!)
+    await waitFor(() => document.querySelector('[data-close-first]')!.getAttribute('aria-checked') === 'true')
+    await click(undoButton()!)
+    await waitFor(() => document.querySelector('[data-close-first]')!.getAttribute('aria-checked') === 'false')
+    await r.unmount()
+  })
+
+  it('The first step: unticking a done task reopens it, it joins What moves, and Undo completes it again', async () => {
+    const id = await createTask({ title: 'Not really done', due: { date: TODAY } })
+    await setTaskCompleted(id, true)
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => figure('done') === '1')
+    const toggle = () => document.querySelector<HTMLElement>(`[data-close-done-row="${id}"] [data-close-done-toggle]`)!
+    expect(toggle().getAttribute('aria-checked')).toBe('true')
+    await click(toggle())
+    await waitFor(async () => !(await task(id)).completed_at && toggle().getAttribute('aria-checked') === 'false')
+    // The row stays, so it can be ticked again; the figures follow; the toast offers Undo too.
+    expect(doneRows()).toEqual(['Not really done'])
+    await waitFor(() => figure('done') === undefined || figure('done') === '0')
+    await waitFor(() => toast().includes('Task reopened'), 'the reopen toast')
+    await click(undoButton()!)
+    await waitFor(async () => !!(await task(id)).completed_at && !undoButton())
+    await click(toggle())
+    await waitFor(async () => !(await task(id)).completed_at)
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
+    expect(rowDecision('Not really done')).toBe('tomorrow')
+    await r.unmount()
+  })
+
+  it('Undo after closing: the evening is put back and the steps return with their decisions', async () => {
+    const keep = await createTask({ title: 'Keep', due: { date: TODAY } })
+    const move = await createTask({ title: 'Move', due: { date: TODAY } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await toMoves()
+    await key(document.body, 'h')
+    await waitFor(() => rowDecision('Keep') === 'keep')
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState())
+    await waitFor(async () => (await task(move)).due?.date === '2026-10-15')
+    await click(doneState()!.querySelector('[data-day-done-undo]')!)
+    await waitFor(() => stepOf() === 'moves' && rows().length === 2)
+    expect(rowDecision('Keep')).toBe('keep')
+    expect((await task(move)).due).toEqual({ date: TODAY })
+    expect((await task(keep)).due).toEqual({ date: TODAY })
+    expect((await db.review.get('me'))?.closed_at).toBe(0)
+    await waitFor(() => document.activeElement === titleEl())
+    await r.unmount()
+  })
+
+  it('Undo the close from Ctrl+Z on Done for today: back to the steps as well', async () => {
+    await createTask({ title: 'Move', due: { date: TODAY } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => stepOf() === 'done' && figure('planned') === '1')
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState())
+    await waitFor(async () => !!(await db.review.get('me'))?.closed_at)
+    await key(document.body, 'z', { ctrlKey: true })
+    await waitFor(() => stepOf() === 'done' && !doneState())
+    expect((await db.review.get('me'))?.closed_at).toBe(0)
+    await r.unmount()
+  })
+
+  it('Tasks unticked that Today does not list join What moves as they are, and only an explicit choice dates them', async () => {
+    const undated = await createTask({ title: 'Undated' })
+    const later = await createTask({ title: 'Later on', due: { date: '2026-10-20' } })
+    const parked = await createTask({ title: 'Parked' })
+    await db.tasks.update(parked, { start: 'someday' })
+    for (const id of [undated, later, parked]) await setTaskCompleted(id, true)
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => doneRows().length === 3)
+    const toggle = (id: string) => document.querySelector<HTMLElement>(`[data-close-done-row="${id}"] [data-close-done-toggle]`)!
+    for (const id of [undated, later, parked]) {
+      await click(toggle(id))
+      await waitFor(async () => !(await task(id)).completed_at)
+    }
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 3)
+    // No choice made for them: they stay as they are, and say so.
+    for (const title of ['Undated', 'Later on', 'Parked']) {
+      expect(rowDecision(title)).toBe('keep')
+      expect(row(title).querySelector('[data-carry-reason]')!.textContent).toBe('Reopened')
+      expect(row(title).querySelector('[data-carry-choices] [aria-checked="true"]')).toBeNull()
+    }
+    await click(row('Undated').querySelector('[data-carry-menu]')!)
+    await waitFor(() => !!document.querySelector('[data-carry-choice="keep"]'))
+    expect(document.querySelector('[data-carry-choice="keep"]')!.textContent).toContain('Leave as it is')
+    await key(document.activeElement!, 'Escape')
+    // All to tomorrow leaves them alone; an explicit Tomorrow moves one.
+    await key(document.body, 'T', { shiftKey: true })
+    expect(rowDecision('Later on')).toBe('keep')
+    await click(row('Undated').querySelector('[data-segment="tomorrow"]')!)
+    await waitFor(() => rowDecision('Undated') === 'tomorrow')
+    // Back and forth keeps the rows on both steps.
+    await key(document.body, '[')
+    await waitFor(() => stepOf() === 'done' && doneRows().length === 3)
+    expect(toggle(undated).getAttribute('aria-checked')).toBe('false')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 3)
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState())
+    await waitFor(async () => (await task(undated)).due?.date === '2026-10-15')
+    expect((await task(later)).due).toEqual({ date: '2026-10-20' })
+    expect((await task(parked)).start).toBe('someday')
+    expect((await task(parked)).due ?? null).toBeNull()
+    await r.unmount()
+  })
+
+  it('An untick undone from its toast leaves no dead Undo; a redo brings it back', async () => {
+    const id = await createTask({ title: 'A', due: { date: TODAY } })
+    await setTaskCompleted(id, true)
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => figure('done') === '1')
+    await click(document.querySelector(`[data-close-done-row="${id}"] [data-close-done-toggle]`)!)
+    await waitFor(async () => !(await task(id)).completed_at && !!undoButton())
+    await waitFor(() => !!document.querySelector('[data-toast-undo]'))
+    await click(document.querySelector('[data-toast-undo]')!)
+    await waitFor(async () => !!(await task(id)).completed_at && !undoButton())
+    await key(document.body, 'Z', { ctrlKey: true, shiftKey: true })
+    await waitFor(async () => !(await task(id)).completed_at && !!undoButton())
+    await click(undoButton()!)
+    await waitFor(async () => !!(await task(id)).completed_at && !undoButton())
+    await r.unmount()
+  })
+
+  it('Undo on Done for today that restores nothing stays there and offers Reopen', async () => {
+    await createTask({ title: 'Move', due: { date: TODAY } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => stepOf() === 'done' && figure('planned') === '1')
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState()?.querySelector('[data-day-done-undo]'))
+    // The batch is gone from this device's history (pruned, or signed out and back).
+    await db.assistantUndo.clear()
+    await click(doneState()!.querySelector('[data-day-done-undo]')!)
+    await waitFor(() => !!doneState()?.querySelector('[data-reopen-day]'))
+    expect(doneState()!.querySelector('[data-day-done-undo]')).toBeNull()
+    expect((await db.review.get('me'))?.closed_at).toBeGreaterThan(0)
     await r.unmount()
   })
 })

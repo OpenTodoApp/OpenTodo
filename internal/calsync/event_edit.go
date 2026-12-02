@@ -87,7 +87,7 @@ func (w *Worker) editLocked(ctx context.Context, req EditRequest) (*EventResult,
 		return nil, unreachable(err)
 	}
 	ref := EventRef{Calendar: row.Ref.CalendarURL, Href: row.Ref.Href, ETag: row.Ref.ETag}
-	state, err := writer.Update(ctx, ref, req.Edit, w.clock())
+	state, err := writer.Update(ctx, ref, req.Edit, w.Now())
 	if err != nil {
 		return nil, w.writeFailed(ctx, c, row, err)
 	}

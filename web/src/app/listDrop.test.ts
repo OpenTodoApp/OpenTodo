@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dragFeedback, dropIndent, dropTarget, dropZone, sameDrop } from './listDrop'
+import { MAX_INDENT, rowIndent } from './TaskRow'
 import { gapDepths, gapTarget, pointedDepth } from './task-list/dropDepth'
 
 describe('drop placement (manual-ordering)', () => {
@@ -67,9 +68,11 @@ describe('drop depth in a tree list (drop-depth)', () => {
   })
 
   it('the line starts at the checkbox of a row at the depth, capped like the row indent', () => {
-    expect(dropIndent(0, 3)).toBe('2rem')
-    expect(dropIndent(2, 3)).toBe('5rem')
-    expect(dropIndent(5, 3)).toBe('6.5rem')
+    // The row's padding at that depth plus the lead before its checkbox (list-alignment D1): the checkbox's own edge.
+    expect(dropIndent(0, 3)).toBe('calc(0.5rem + var(--row-lead))')
+    expect(dropIndent(2, 3)).toBe('calc(4rem + var(--row-lead))')
+    expect(dropIndent(5, 3)).toBe('calc(5.75rem + var(--row-lead))')
+    for (const d of [0, 1, 2, 3, 5]) expect(dropIndent(d, MAX_INDENT)).toBe(`calc(${rowIndent(d)} + var(--row-lead))`)
   })
 })
 

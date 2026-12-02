@@ -33,7 +33,7 @@ Settings SHALL be split into sections at `/settings/<id>`: `account`, `workspace
 - **THEN** the page opens, and each row that needs the server shows that it needs a connection instead of stale or empty data
 
 ### Requirement: Settings overview
-There SHALL be no separate overview page. Below 1024 px wide the section list (profile card, search field, grouped sections with icon, name and one-line description, the free-software footer) SHALL be the whole screen, where each entry is a link at least 44 px tall that opens its section as a page, and that list SHALL NOT show a section's sub-pages. From 1024 px wide the list SHALL be a navigation pane of 228 px beside the page, separated from it by a hairline: the search field showing its `/` key, the group labels, and one 30 px row per section with its icon and name, the current one on the selected surface; the pane SHALL NOT repeat the profile card, the descriptions or the footer. From 1024 px, when the open section has more than one sub-page this viewer may see, those sub-pages SHALL be listed directly under that section as further 30 px rows, indented, each with its icon and its name, linking to `/settings/<section>/<page>`. The section row SHALL still open the section's overview. A section with no sub-pages, and a section this viewer sees as a single page, SHALL list no rows under it. A name that does not fit its row SHALL be truncated visually and the row's accessible name SHALL be the full name. The pane SHALL keep scrolling inside itself. Pressing `/` on a Settings page outside a text field SHALL focus the search field.
+There SHALL be no separate overview page. Below 1024 px wide the section list (profile card, search field, grouped sections with icon, name and one-line description, the free-software footer) SHALL be the whole screen, where each entry is a link at least 44 px tall that opens its section as a page, and that list SHALL NOT show a section's sub-pages. From 1024 px wide the list SHALL be a navigation pane of 240 px beside the page, its controls starting at the page gutter (see app-shell "One page rhythm"),, separated from it by a hairline: the search field showing its `/` key, the group labels, and one 30 px row per section with its icon and name, the current one on the selected surface; the pane SHALL NOT repeat the profile card, the descriptions or the footer. From 1024 px, when the open section has more than one sub-page this viewer may see, those sub-pages SHALL be listed directly under that section as further 30 px rows, indented, each with its icon and its name, linking to `/settings/<section>/<page>`. The section row SHALL still open the section's overview. A section with no sub-pages, and a section this viewer sees as a single page, SHALL list no rows under it. A name that does not fit its row SHALL be truncated visually and the row's accessible name SHALL be the full name. The pane SHALL keep scrolling inside itself. Pressing `/` on a Settings page outside a text field SHALL focus the search field.
 
 #### Scenario: Phone overview
 - **WHEN** a member opens `/settings` on a 390 px wide screen
@@ -49,7 +49,7 @@ There SHALL be no separate overview page. Below 1024 px wide the section list (p
 
 #### Scenario: Navigation pane
 - **WHEN** a user opens `/settings/notifications` on a 1440 px wide screen
-- **THEN** the pane beside the page is 228 px wide with a hairline on its right, shows the search field with a `/` key, the group labels and one row per section with icon and name, lists Reminders, Push notifications, Delivery channels and Weekly digest under Notifications, marks Notifications on the selected surface, and shows no profile card, section descriptions or footer
+- **THEN** the pane beside the page is 240 px wide with a hairline on its right, shows the search field with a `/` key, the group labels and one row per section with icon and name, lists Reminders, Push notifications, Delivery channels and Weekly digest under Notifications, marks Notifications on the selected surface, and shows no profile card, section descriptions or footer
 
 #### Scenario: A section without sub-pages
 - **WHEN** the owner opens `/settings/workspaces` on a 1280 px wide screen
@@ -63,8 +63,12 @@ There SHALL be no separate overview page. Below 1024 px wide the section list (p
 - **WHEN** a keyboard user on `/settings/general` presses `/` while no text field has focus
 - **THEN** focus moves to the settings search field and no character is typed
 
+#### Scenario: No section name is cut in the pane
+- **WHEN** Settings → Account is open on a 1280 px screen in English
+- **THEN** every section and sub-page name in the pane shows whole, "End-to-end encryption" included, and in German a name longer than its row ("Ende-zu-Ende-Verschlüsselung") is cut as before, with its full name as the row's accessible name
+
 ### Requirement: Section page layout
-A section page SHALL use the compact page header. From 1024 px wide the header SHALL show a breadcrumb, a "Settings" link then the section's name as the page heading (on a sub-page, the section as a link then the page's name as the heading), with the sidebar toggle first and Help at the right; under it the navigation pane SHALL sit beside the page with the current section marked `aria-current="page"` when that section's overview is open and `aria-current="true"` when one of its sub-pages is open, and on a sub-page that sub-page's row SHALL be marked `aria-current="page"`. The page SHALL start with a page head: the section's or sub-page's name as a 22 px title (from 1024 px), then its lead line, which says in one sentence what the page is for, then its scope line when the page's settings do not apply to the viewer's account alone, then its status and primary action when it has them. The lead line and the scope line SHALL also be shown below 1024 px, where the title stays in the page header. The layout SHALL be the same for every section and sub-page. Below 1024 px the page header SHALL carry a back action to the level above. On navigation, focus SHALL move to the section heading. Every control SHALL stay reachable by keyboard.
+A section page SHALL use the compact page header. From 1024 px wide the header SHALL show a breadcrumb, a "Settings" link then the section's name as the page heading (on a sub-page, the section as a link then the page's name as the heading), with Help at the right; under it the navigation pane SHALL sit beside the page with the current section marked `aria-current="page"` when that section's overview is open and `aria-current="true"` when one of its sub-pages is open, and on a sub-page that sub-page's row SHALL be marked `aria-current="page"`. The page SHALL start with a page head: the section's or sub-page's name as a 22 px title (from 1024 px), then its lead line, which says in one sentence what the page is for, then its scope line when the page's settings do not apply to the viewer's account alone, then its status and primary action when it has them. The lead line and the scope line SHALL also be shown below 1024 px, where the title stays in the page header. The layout SHALL be the same for every section and sub-page. Below 1024 px the page header SHALL carry a back action to the level above. On navigation, focus SHALL move to the section heading. Every control SHALL stay reachable by keyboard.
 
 #### Scenario: Desktop section
 - **WHEN** a user opens `/settings/data` on a 1200 px wide screen
@@ -80,7 +84,7 @@ A section page SHALL use the compact page header. From 1024 px wide the header S
 
 #### Scenario: Breadcrumb and title
 - **WHEN** a user opens `/settings/notifications` on a 1440 px wide screen
-- **THEN** the header reads "Settings › Notifications" after the sidebar toggle with Help at its right, "Settings" opens the list's first section, and the page starts with the 22 px title "Notifications" and the line saying what the section holds
+- **THEN** the header reads "Settings › Notifications" with Help at its right, "Settings" opens the list's first section, and the page starts with the 22 px title "Notifications" and the line saying what the section holds
 
 #### Scenario: Current sub-page in the pane
 - **WHEN** a user opens `/settings/integrations/webhooks` on a 1280 px wide screen
@@ -616,7 +620,7 @@ No Settings page (a one-page section, an overview or a sub-page) SHALL be taller
 - **THEN** it prints the height of every section, overview and sub-page it reaches by following the list and the overview rows, in pixels and in screens, at 1280×800 and 390×844, and marks those taller than 1.5 screens
 
 ### Requirement: Settings save behaviour
-Every Settings control SHALL follow one save rule. A single control (a switch, a select, a segmented control, a radio group) SHALL save when its value changes, with no Save button, and SHALL show the saved value in place. A form of several fields that belong together (for example the outgoing email server, single sign-on, attachment limits, the focus timer's lengths, a workspace's name and colour) SHALL show a save bar while it has unsaved changes, holding Save and Discard; the bar SHALL NOT be shown when nothing has changed. Leaving a page or closing a form with unsaved changes SHALL ask whether to discard them. A save that fails SHALL put back the last saved value, keep a form's draft, and say what went wrong next to the control or in the save bar. Settings are server or device state, not ops: a save that needs the server SHALL be disabled offline with the panel's offline note, and a device setting SHALL save offline.
+Every Settings control SHALL follow one save rule. A single control (a switch, a select, a segmented control, a radio group) SHALL save when its value changes, with no Save button, and SHALL show the saved value in place. A form of several fields that belong together (for example the outgoing email server, single sign-on, attachment limits, the focus timer's lengths, a workspace's name and colour) SHALL show a save bar while it has unsaved changes, holding Save and Discard; the bar SHALL NOT be shown when nothing has changed. The bar stays in view at the bottom of the page while the form runs on below the window. When the bar appears or grows over the field that has focus, the page SHALL scroll that field clear of it through the app's focus-not-obscured handling, without moving focus; focus that lies outside the bar's column or in a menu, sheet or dialog drawn over it SHALL not move the page. Leaving a page or closing a form with unsaved changes SHALL ask whether to discard them. A save that fails SHALL put back the last saved value, keep a form's draft, and say what went wrong next to the control or in the save bar. Settings are server or device state, not ops: a save that needs the server SHALL be disabled offline with the panel's offline note, and a device setting SHALL save offline.
 
 #### Scenario: A switch saves at once
 - **WHEN** the owner turns on Allow attachments on `/settings/server/attachments`
@@ -625,6 +629,10 @@ Every Settings control SHALL follow one save rule. A single control (a switch, a
 #### Scenario: Save bar on a form
 - **WHEN** the owner changes the maximum file size on the same page
 - **THEN** a save bar with Save and Discard appears, Discard restores the saved size and hides the bar, and Save stores the size and hides the bar
+
+#### Scenario: The bar does not cover the field being typed in
+- **WHEN** an owner in a short window clicks the workspace's Name field near the bottom of the page and types one character
+- **THEN** the save bar appears, the page scrolls so the Name field sits just above it, and the typing goes on in the field
 
 #### Scenario: Leaving with unsaved changes
 - **WHEN** the owner has edited the outgoing email host without saving and opens another settings page

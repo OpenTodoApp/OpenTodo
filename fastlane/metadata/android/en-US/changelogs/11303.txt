@@ -1,0 +1,4 @@
+A new Inbox widget lists your Inbox with a circle to complete each task.
+Widget rows show each task's priority colour, deadline and subtasks done, and fit more tasks.
+Done on a notification is tried again a few times when it could not be stored.
+From the server: quick filters with Custom…, habits as cards in Today, Close the day with Undo, a map in Locations, a tighter look on every page, and on a weak connection the app opens your tasks after two seconds.

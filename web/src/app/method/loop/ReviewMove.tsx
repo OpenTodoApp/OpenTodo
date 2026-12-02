@@ -8,6 +8,7 @@ import type { RhythmId } from '../../../lib/method'
 import { Icon } from '../../../ui'
 import { navigate, routePath, type Route } from '../../router'
 import type { MoveProps } from '../LoopHome'
+import { MoveFooter } from './rows'
 
 const ROUTES: Record<RhythmId, Route> = { daily: { view: 'review', step: 'daily' }, weekly: { view: 'review' }, monthly: { view: 'review', step: 'monthly' } }
 const CLOSE_ROUTE: Route = { view: 'review', step: 'close' }
@@ -23,7 +24,7 @@ function linkTo(route: Route) {
 export default function ReviewMove({ data }: MoveProps) {
   return (
     <div data-loop-part="review">
-      <ul className="flex flex-col">
+      <ul className="flex flex-col px-2 py-2 sm:px-3">
         {data.rhythms.map((r) => (
           <li key={r.id} data-loop-rhythm={r.id} data-due={r.due || undefined}>
             <a href={routePath(ROUTES[r.id])} onClick={linkTo(ROUTES[r.id])}
@@ -36,11 +37,10 @@ export default function ReviewMove({ data }: MoveProps) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 border-t border-soft px-2 pt-3 text-meta text-muted">
-        {data.closedAt
-          ? <span data-loop-day="closed">{t('Day: closed {time}', { time: formatInstant(data.closedAt, 'time') })}</span>
-          : <a href={routePath(CLOSE_ROUTE)} onClick={linkTo(CLOSE_ROUTE)} className="inline-flex min-h-6 items-center text-accent underline" data-loop-day="open">{t('Close the day')}</a>}
-      </p>
+      {/* The day's line is the card's footer row (loop-next-structure D4): closed, or the link that closes it. */}
+      {data.closedAt
+        ? <p className="flex min-h-11 items-center border-t border-soft px-4 text-meta text-muted sm:px-5" data-loop-day="closed">{t('Day: closed {time}', { time: formatInstant(data.closedAt, 'time') })}</p>
+        : <MoveFooter route={CLOSE_ROUTE} data-loop-day="open">{t('Close the day')}</MoveFooter>}
     </div>
   )
 }

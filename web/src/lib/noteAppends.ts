@@ -5,7 +5,7 @@
 // of the document, every inserted block carrying the append's id, and writes
 // the key back as "" in the same batch as the document and its projection.
 import type { RichText } from './docfields'
-import { MAX_DOC_CHARS } from './docfields'
+import { fitsTextValue, MAX_DOC_CHARS } from './docfields'
 import type { Clock, RowEncryption } from './types'
 
 /** The row fields the fold reads. */
@@ -36,10 +36,11 @@ export function pendingAppends(row: AppendRow): { id: string; text: string }[] {
  * one copy of each folded append), starting from `doc` (the merged or newly
  * written document; the stored one when undefined). An append whose block is
  * already in the document is only cleared; one that would make the document
- * exceed the size limit stays pending. Null when nothing changes or the
+ * exceed its size limit stays pending, and when the result's projection would
+ * not fit (`fits`, the value cap by default) nothing is folded. Null when nothing changes or the
  * document is unreadable on this device.
  */
-export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = MAX_DOC_CHARS): Record<string, string> | null {
+export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = MAX_DOC_CHARS, fits: (projection: string) => boolean = fitsTextValue): Record<string, string> | null {
   let value = doc ?? row.notes_doc ?? ''
   if (!rt.isReadable(value)) return null
   const pending = pendingAppends(row)
@@ -65,6 +66,11 @@ export function foldAppends(rt: RichText, row: AppendRow, doc?: string, limit = 
     changed = true
   }
   if (!changed && Object.keys(patch).length === 0) return null
-  return { ...patch, notes_doc: value, description: rt.projectDoc(value) }
+  const description = rt.projectDoc(value)
+  // Its projection must fit the value cap too (note-text-byte-cap), the
+  // plaintext cap on an encrypted account (note-followups): otherwise nothing is
+  // folded and every append stays pending.
+  if (!fits(description)) return null
+  return { ...patch, notes_doc: value, description }
 }
 

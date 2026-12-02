@@ -10,7 +10,7 @@
 // Env: STORYBOOK_DIR (default web/storybook-static), ONLY (comma-separated story ids),
 // DEBUG (print what each run sampled).
 import { fileURLToPath } from 'node:url'
-import { loadPlaywright, serveStatic, storyIds, storyPath } from './serve.mjs'
+import { loadPlaywright, serveStatic, storyIds, storyPath, waitForStory, watchStory } from './serve.mjs'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
 const root = process.env.STORYBOOK_DIR ?? `${repo}web/storybook-static`
@@ -49,9 +49,13 @@ async function sample(page) {
 
 async function check(id, mode) {
   const page = await browser.newPage({ viewport: { width: mode.width, height: 900 } })
+  await watchStory(page)
   if (mode.reduced) await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`${server.url}${storyPath(id, 'theme:light')}`)
   await page.waitForFunction(() => document.querySelector('#storybook-root')?.childElementCount > 0, null, { timeout: 15000 })
+  // Played once the story has settled, so a late render does not start an animation of its own.
+  const unsettled = await waitForStory(page).then(() => null, (e) => e.message)
+  if (unsettled) { failures.push(`${id} [${mode.width} px]: ${unsettled}`); await page.close(); return }
   if (mode.none) await page.evaluate(() => { document.documentElement.dataset.motion = 'none' })
   const seen = await sample(page)
   if (process.env.DEBUG) console.log(id, JSON.stringify(mode), JSON.stringify(seen))

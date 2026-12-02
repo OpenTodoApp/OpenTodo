@@ -304,7 +304,19 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       for (const m of await p.evaluate(addButtonCovers)) await fail(p, s.name, null, m)
       for (const m of await p.evaluate(addButtonRoom)) await fail(p, s.name, null, m)
       // Crowded controls on the settings pages that ask for it (themes-layout-template).
-      if (s.gridRoom) for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+      if (s.gridRoom) {
+        for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+        // Also on a computer with the sidebar beside it, reached by widening this window: in 1.11.0 the room
+        // measured at load stayed as the calendar's bottom padding, so Day and Week stayed blank (issue #2245).
+        const size = p.viewportSize()
+        for (const [w, h] of [[1280, 900], [1920, 1200]]) {
+          await p.setViewportSize({ width: w, height: h })
+          await p.locator('[data-calendar-scroller]').waitFor({ timeout: 10000 }).catch(() => {})
+          await p.waitForTimeout(300)
+          for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, `widened to ${w}x${h} px: ${m}`)
+        }
+        await p.setViewportSize(size)
+      }
       if (s.crowded) for (const m of await p.evaluate(crowdedControls, ['main', 4])) await fail(p, s.name, null, `crowded: ${m}`)
       // Accessibility of the whole screen (axe-core, serious and critical issues).
       for (const m of await axeProblems(p)) await fail(p, s.name, null, m)
@@ -530,19 +542,21 @@ async function pinnedComposer(p, base) {
 // 10 px every 40 ms (0.25 px/ms), so neither drag is a flick. Returns the problems.
 async function swipeBack(p, base, width) {
   const problems = []
-  const drag = (to, release) => p.evaluate(async ({ to, release }) => {
-    const pause = () => new Promise((r) => setTimeout(r, 40))
-    const ev = (type, x) => window.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 400, bubbles: true }))
-    ev('pointerdown', 5)
+  // Real touch input through the browser (GitHub issue 2280), so the browser's own pan
+  // handling runs as on a phone: a drag it took for a scroll would cancel the swipe.
+  const cdp = await p.context().newCDPSession(p)
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 400, id: 7 }] })
+  const drag = async (to, release) => {
+    await touch('touchStart', 5)
     let mid = ''
-    for (let x = 5; x <= to; x += 10) {
-      ev('pointermove', x)
-      await pause()
-      if (!mid && x >= to / 2) mid = document.getElementById('content')?.style.transform ?? ''
+    for (let x = 15; x <= to; x += 10) {
+      await touch('touchMove', x)
+      await p.waitForTimeout(40)
+      if (!mid && x >= to / 2) mid = await p.evaluate(() => document.getElementById('content')?.style.transform ?? '')
     }
-    if (release) ev('pointerup', to)
+    if (release) await touch('touchEnd', to)
     return mid
-  }, { to, release })
+  }
   const open = async () => {
     await openScreen(p, base + '/inbox')
     await p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first().waitFor()
@@ -569,6 +583,8 @@ async function swipeBack(p, base, width) {
     if (!(width >= 600 ? /^\/(inbox)?$/ : /\/inbox$/).test(new URL(p.url()).pathname)) problems.push(`a drag past a third did not go back to the Inbox (${p.url()})`)
   } catch (e) {
     problems.push(`could not be checked: ${e.message.split('\n')[0]}`)
+  } finally {
+    await cdp.detach().catch(() => {})
   }
   return problems
 }

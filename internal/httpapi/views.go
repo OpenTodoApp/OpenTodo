@@ -25,7 +25,7 @@ const maxPanels = 6
 
 var (
 	viewKinds   = []string{"list", "dashboard"}
-	viewGroupBy = []string{"project", "due", "priority", "label", "none"}
+	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "none"}
 	viewSortBy  = []string{"due", "priority", "position", "created", "title", "deadline", "urgency"}
 	viewSortDir = []string{"asc", "desc"}
 	viewLayouts = []string{"list", "board"}

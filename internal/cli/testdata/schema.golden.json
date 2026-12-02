@@ -3254,6 +3254,11 @@
       "meaning": "the note changed since the command read it (on a device or by another write); nothing was replaced: read it again"
     },
     {
+      "code": "note_ahead",
+      "exit": 1,
+      "meaning": "the note's document has newer text than its plain-text copy; nothing was replaced: edit it in the app, or append"
+    },
+    {
       "code": "too_many_objectives",
       "exit": 1,
       "meaning": "the period already has 5 open objectives; finish or delete one first"

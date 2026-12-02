@@ -44,7 +44,7 @@ Someday holds the tasks you parked with <kbd>n</kbd>. They stay out of Today, Up
 
 ## Narrow a list by duration
 
-The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Narrow a list by duration](built-in-views.md#narrow-a-list-by-duration).
+The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Quick filters](built-in-views.md#quick-filters).
 
 ## Save your own views
 
@@ -60,7 +60,9 @@ A dashboard puts up to six saved views side by side, for a morning review on one
 
 ## Choose where the app opens
 
-Each device can open on a different view, a display included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
+Each device can open on a different view, a display or [All projects](all-projects.md) included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
+
+Choose **Last used** to open on the list you were in last, such as a shopping list you add to over the week. A task page or Settings doesn't count: the list you opened it from does. If that list is gone or belongs to another workspace, the Inbox opens. A link or a notification still opens its own page.
 
 ## Tips
 

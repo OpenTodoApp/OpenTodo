@@ -8,7 +8,7 @@ import type { EventBlock } from '../../lib/calendar'
 import { formatDate, formatTime } from '../../lib/dates'
 import { formatMinutes } from '../../lib/duration'
 import { t } from '../../lib/i18n'
-import { formatPlanLoad, planLoadTooltip, type PlanEntry, type PlanLoad, type Projection } from '../../lib/plan'
+import { formatPlanLoad, planLoadLegend, planLoadParts, type PlanEntry, type PlanLoad, type Projection } from '../../lib/plan'
 import type { CalendarEvent, CalendarSubscription, Project, Task } from '../../lib/types'
 import { Icon, Tooltip, type HueName } from '../../ui'
 import { hiddenByFilter } from './CapacityLine'
@@ -78,24 +78,68 @@ export function ProjectedRow({ projection, large, position }: { projection: Proj
   return <>{note ? <Tooltip label={note}>{row}</Tooltip> : row}{menu}</>
 }
 
-/** The day's capacity: three stacked segments against the day length, the figure and its tooltip carry the meaning. */
-export function CapacityBar({ load, dayLength, eventHue, hidden = 0 }: { load: PlanLoad; dayLength: number; eventHue?: string; hidden?: number }) {
-  const pct = (m: number) => `${Math.min(100, (m / Math.max(1, dayLength)) * 100)}%`
+/**
+ * The capacity bar's legend (calendar-quarter-and-plan-polish D5): one line per segment
+ * with its swatch, then what the bar cannot show. The tooltip of the bar and the figure,
+ * and the focused day's tip in the columns.
+ */
+export function CapacityLegend({ load, dayLength, hidden = 0, date }: { load: PlanLoad; dayLength: number; hidden?: number; date?: string }) {
+  const parts = planLoadParts(load)
+  const lines = planLoadLegend(load, dayLength)
+  const notes = [...lines.slice((load.over ? 1 : 0) + Math.max(1, parts.length)), hiddenByFilter(hidden)].filter(Boolean)
   return (
-    <div className="min-w-0" data-plan-capacity>
-      <div aria-hidden className={`flex h-1.5 w-full overflow-hidden rounded-full ${load.over ? 'bg-danger-soft' : 'bg-sunken dark:bg-raised'}`}>
-        {load.tasks > 0 && <span className="h-full bg-accent" style={{ width: pct(load.tasks) }} data-segment="tasks" />}
-        {load.events > 0 && <span className="h-full bg-hue-solid" data-hue={eventHue} style={{ width: pct(load.events) }} data-segment="events" />}
-        {load.projected > 0 && <span className="h-full bg-accent-soft" style={{ width: pct(load.projected) }} data-segment="projected" />}
-      </div>
-      <Tooltip label={[planLoadTooltip(load, dayLength), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
-        <span data-capacity data-over={load.over || undefined}
-          className={`mt-0.5 block whitespace-nowrap text-hint tabular-nums ${load.over ? 'font-semibold text-danger' : 'text-muted'}`}>
-          {formatPlanLoad(load, dayLength)}
-          {load.over && <span className="sr-only">{' '}{t('over capacity')}</span>}
+    <span className="flex flex-col gap-0.5" data-capacity-legend data-plan-tip={date}>
+      {load.over && <span className="font-semibold text-danger">{lines[0]}</span>}
+      {parts.length ? parts.map((p) => (
+        <span key={p.kind} className="flex items-center gap-1.5" data-legend={p.kind}>
+          <span aria-hidden className={`ui-load-swatch ui-load--${p.kind}`} />
+          {p.label}
         </span>
-      </Tooltip>
-    </div>
+      )) : <span>{lines[load.over ? 1 : 0]}</span>}
+      {notes.map((n) => <span key={n} className="text-muted">{n}</span>)}
+    </span>
+  )
+}
+
+/** The day's planned total against its length, `4h 15m / 8h` (the `/ 8h` wherever the line has room for it); danger when over. Nothing on a day with nothing estimated: the empty bar says it. */
+export function CapacityFigure({ load, dayLength, hidden = 0 }: { load: PlanLoad; dayLength: number; hidden?: number }) {
+  if (load.total === 0) return null
+  const [planned, of] = formatPlanLoad(load, dayLength).split(' / ')
+  return (
+    <Tooltip label={<CapacityLegend load={load} dayLength={dayLength} hidden={hidden} />}>
+      {/* The hours never shrink (min-w-min: the box is at least as wide as they are; basis-0: the row wraps the date and the total apart only when the hours alone do not fit); only the `/ 8h` wraps onto the clipped second line where it has no room. */}
+      <span data-capacity data-over={load.over || undefined}
+        className={`inline-flex h-4 min-w-min flex-1 basis-0 flex-wrap justify-end overflow-hidden whitespace-nowrap text-hint tabular-nums ${load.over ? 'font-semibold text-danger' : 'text-muted'}`}>
+        <span data-capacity-planned className="shrink-0">{planned}</span><span data-capacity-of className={`whitespace-pre ${load.over ? '' : 'text-faint'}`}> / {of}</span>
+        {load.over && <span className="sr-only">{' '}{t('over capacity')}</span>}
+      </span>
+    </Tooltip>
+  )
+}
+
+/**
+ * The day's capacity (calendar-quarter-and-plan-polish D4): the track is the day length,
+ * ended by a faint tick; each segment is drawn like the rows it counts. Past the day
+ * length the bar rescales to the total and the tick, now in the danger tone, stays where
+ * the day ends. Hovering it opens the legend.
+ */
+export function CapacityBar({ load, dayLength, hidden = 0 }: { load: PlanLoad; dayLength: number; hidden?: number }) {
+  const scale = Math.max(1, dayLength, load.total)
+  const pct = (m: number) => `${(m / scale) * 100}%`
+  return (
+    <Tooltip label={<CapacityLegend load={load} dayLength={dayLength} hidden={hidden} />}>
+      <div className="relative min-w-0 py-0.5" data-plan-capacity data-over={load.over || undefined}>
+        <div aria-hidden className="ui-load-track flex h-2 w-full gap-px overflow-hidden rounded-full">
+          {planLoadParts(load).map((p) => (
+            <span key={p.kind} className={`h-full shrink-0 ui-load--${p.kind}`} data-segment={p.kind} style={{ width: pct(p.minutes) }} />
+          ))}
+        </div>
+        {/* Where the day ends: the track's end, or inside the bar once the day is over. */}
+        <span aria-hidden data-capacity-limit={load.over ? 'over' : 'end'}
+          className={`absolute inset-y-0 w-0.5 rounded-full ${load.over ? 'bg-danger' : 'bg-faint'}`}
+          style={load.over ? { insetInlineStart: pct(dayLength) } : { insetInlineEnd: 0 }} />
+      </div>
+    </Tooltip>
   )
 }
 
@@ -134,7 +178,7 @@ export function PlanDayRows({ day, today, selectedId, large, canEdit, projectMap
     </div>
   )
   return (
-    <div className="space-y-0.5">
+    <div className={large ? 'space-y-0.5' : 'space-y-1'}>
       {day.allDay.map((ev) => <EventChip key={ev.id} ev={ev} sub={subMap.get(ev.subscriptionId)} zone={zone} />)}
       {day.events.map((b) => <EventRow key={b.id} ev={b.event} start={b.start} end={b.end} sub={subMap.get(b.event.subscriptionId)} zone={zone} />)}
       {day.entries.map((entry) => entry.kind === 'projected'

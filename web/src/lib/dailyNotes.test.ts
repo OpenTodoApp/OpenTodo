@@ -120,7 +120,7 @@ describe('one note per day', () => {
     // The routine's creation wins the text: `day` and `description` at one later server clock.
     const server = { ts: Date.now() + 60_000, device: 'rule:r1' }
     const row = { notes_doc: mine, description: tpl, day: '2026-11-12', _clock: { day: server, description: server, notes_doc: { ts: Date.now(), device: 'phone' } } }
-    const text = reconcileNote(rt as never, row as never)!.description
+    const text = reconcileNote(rt as never, row as never)?.description ?? ''
     expect(text.match(/## Plan/g)).toHaveLength(1)
     expect(text).toContain('Ferry at 9')
     // The same day with another text is another body, never the same one twice.

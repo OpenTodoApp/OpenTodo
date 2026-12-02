@@ -42,7 +42,7 @@ export function showActionToast(label: string): void {
   actions.set({ key: ++actionSeq, label })
 }
 
-/** The background action's message now shown, if any. */
+/** The background action's message now shown, if any. @internal */
 export const actionToast = actions.get
 export const useActionToast = actions.use
 export function hideActionToast(key?: number): void {

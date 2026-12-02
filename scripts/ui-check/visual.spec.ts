@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
-import { RELOAD, restyle, storyPath, visualStoryIds } from './serve.mjs'
+import { RELOAD, restyle, storyPath, visualStoryIds, visualWidths, waitForStory, watchStory } from './serve.mjs'
 
 const root = process.env.STORYBOOK_DIR ?? join(__dirname, '../../web/storybook-static')
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8')) as { entries: Record<string, { id: string; type: string; tags?: string[] }> }
@@ -26,6 +26,7 @@ const test = base.extend<object, { shared: { page: Page; story: string | null; f
         await context?.close()
         context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL, locale: 'en-US' })
         shared.page = await context.newPage()
+        await watchStory(shared.page)
         return shared.page
       },
     }
@@ -50,7 +51,7 @@ for (const id of ids) {
   // The four captures of a story run in order in one worker, so they share its page.
   test.describe(id, () => {
     test.describe.configure({ mode: 'default' })
-    for (const width of [375, 1280]) {
+    for (const width of visualWidths(index.entries[id])) {
       for (const theme of ['light', 'dark']) {
         test(`${id} ${theme} ${width}`, async ({ shared }) => {
           const restyled = shared.story === `${id} ${width}` && !RELOAD.has(id)
@@ -61,10 +62,8 @@ for (const id of ids) {
           else await load(page, storyPath(id, `theme:${theme};width:${width}`))
           shared.story = `${id} ${width}`
           const story = page.locator('#storybook-root')
-          await page.evaluate(() => document.fonts.ready)
-          // A story that scripts its state after mounting (opens a menu, focuses a row) marks
-          // itself data-story-pending until that state is in place; wait for it before capturing.
-          await page.locator('[data-story-pending]').waitFor({ state: 'detached', timeout: 5000 })
+          // Its live queries answered, its scripted state in place, fonts loaded (serve.mjs).
+          await waitForStory(page)
           // An open menu or dialog renders in a portal outside the story root: capture the viewport.
           const overlay = await page.locator('[data-overlay]').count()
           await expect(overlay ? page : story).toHaveScreenshot(`${id}--${theme}-${width}.png`)

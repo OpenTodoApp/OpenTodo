@@ -13,11 +13,12 @@ import { BENTO_SLOTS, orderedFocusIds, readBento, readFocusStyle } from '../../l
 import { move as term, RHYTHMS, termName, type MoveId, type RhythmId } from '../../lib/method'
 import { nextGroups } from '../../lib/method/groups'
 import { decided, INBOX_AGE_CAUTION_DAYS, inboxAge, lastDays, nextMove, type NextStep } from '../../lib/method/pulse'
-import { MethodRules, type NextChoice } from '../../lib/method/rules'
+import { MethodRules, placeFacts, type NextChoice, type PlaceFacts } from '../../lib/method/rules'
+import { canEditProject, roleOf } from '../../lib/sharing'
 import { dailyDue, dayClosed, FOCUS_MAX, focusTasks, monthlyDue, reviewAgo, reviewDue } from '../../lib/review'
 import { compute, periodFor, sharedIds } from '../../lib/stats'
 import { qualifies } from '../../lib/triage'
-import type { Project, Task } from '../../lib/types'
+import type { Membership, Project, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, Icon, IconButton, PageBody, PageHeader, Skeleton, useMediaQuery, type IconName } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { MethodLink } from '../help/MethodLink'
@@ -50,6 +51,15 @@ export interface LoopData {
   /** Per project without a next action, the open tasks that may be chosen as one (choose-next-action). */
   choices: ReadonlyMap<string, NextChoice[]>
   stalled: Project[]
+  /** Place's facts per listed project (loop-next-structure D5). */
+  facts: ReadonlyMap<string, PlaceFacts>
+  /** A stalled project's next action, for "Do today". */
+  nextOf: ReadonlyMap<string, Task>
+  /** The listed projects whose fields the user may change (the row menu's settings). */
+  canChange: ReadonlySet<string>
+  /** The user's local date, and the instant the data was computed at. */
+  today: string
+  now: number
   contexts: { key: string; heading: string; tasks: Task[] }[]
   nextCount: number
   rhythms: RhythmLine[]
@@ -87,6 +97,10 @@ function useLoopData(): LoopData | null {
     const withoutNext = rules.working.filter((p) => rules.needsNextAction(p.id))
     const choices = new Map(withoutNext.map((p) => [p.id, rules.nextActionChoices(p.id)]))
     const stalled = rules.working.filter((p) => rules.stalled(p.id, now))
+    const listed = [...new Set([...withoutNext, ...stalled])]
+    const facts = new Map(listed.map((p) => [p.id, placeFacts(rules, p.id)]))
+    const nextOf = new Map(stalled.flatMap((p) => { const n = rules.nextActionOf(p.id); return n ? [[p.id, n] as const] : [] }))
+    const canChange = new Set(listed.filter((p) => canEditProject(roleOf(p.id, input.memberships as Map<string, Membership>))).map((p) => p.id))
     const contexts = nextGroups(input, labels)
     const nextCount = new Set(contexts.flatMap((g) => g.tasks.map((x) => x.id))).size
     const due = { daily: dailyDue(review?.daily_at, input.today), weekly: reviewDue(review?.completed_at, now), monthly: monthlyDue(review?.monthly_at, now) }
@@ -111,7 +125,7 @@ function useLoopData(): LoopData | null {
     const closedAt = review && dayClosed(review, input.today) ? review.closed_at : null
     const latest = [...inboxTasks].sort((a, b) => b.created_at - a.created_at)
     const up = nextMove({ inbox: inboxTasks.length, withoutNext: withoutNext.length, rhythm, nextCount })
-    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
+    return { inbox: inboxTasks.length, latest, withoutNext, choices, stalled, facts, nextOf, canChange, today: input.today, now, contexts, nextCount, rhythms, closedAt, focus, room, pulse, up }
   }, [input, labels, review, prefs, reviewedAt, weekStart]) // eslint-disable-line react-hooks/exhaustive-deps -- reviewedAt: the walk's stamps change what Place counts
 }
 
@@ -156,9 +170,12 @@ export function LoopHome({ move }: { move?: MoveId }) {
         <div onKeyDown={move && move !== 'clarify' ? escCloses(close) : undefined}>
           {!page && (
             <>
-              <NextStepCard step={data.up} onOpen={open} open={move} />
-              <Stepper data={data} open={move} up={data.up.move} onOpen={open} items={items.current} />
-              <PulseLine pulse={data.pulse} />
+              {/* One card holds the next step, the five moves and the pulse (loop-next-structure D4), so the page has one anchor with or without an open move. */}
+              <section aria-labelledby="loop-next" className="surface-card mt-2" data-loop-overview>
+                <NextStepCard step={data.up} onOpen={open} open={move} />
+                <Stepper data={data} open={move} up={data.up.move} onOpen={open} items={items.current} />
+                <PulseLine pulse={data.pulse} />
+              </section>
             </>
           )}
           {move && <MovePart move={move} data={data} page={page} left={left} onLeft={setLeft} onClose={close} />}
@@ -209,8 +226,7 @@ function NextStepCard({ step, onOpen, open }: { step: NextStep; onOpen: (id: Mov
   // A due rhythm opens its own screen; every other step opens its move in place.
   const run = () => (step.move === 'review' && step.rhythm ? navigate(RHYTHM_ROUTES[step.rhythm]) : onOpen(step.move))
   return (
-    <section aria-labelledby="loop-next" data-loop-next={step.move}
-      className="mt-2 flex flex-col gap-4 rounded-surface border border-default bg-surface p-5 shadow-1 sm:flex-row sm:items-center sm:gap-5">
+    <div data-loop-next={step.move} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5">
       <span aria-hidden="true" className={`hidden h-10 w-10 shrink-0 place-items-center rounded-full sm:grid ${closed ? 'bg-success-soft text-on-success-soft' : 'bg-accent-soft text-on-accent-soft'}`}>
         <Icon name={closed ? 'circle-check-big' : ICONS[step.move]} size="md" />
       </span>
@@ -219,7 +235,7 @@ function NextStepCard({ step, onOpen, open }: { step: NextStep; onOpen: (id: Mov
         <p className="mt-0.5 text-h2 text-strong" data-loop-reason>{reason}</p>
       </div>
       {open !== step.move && <Button variant="primary" iconEnd="arrow-right" className="self-start sm:self-auto" onClick={run} data-loop-action>{action}</Button>}
-    </section>
+    </div>
   )
 }
 
@@ -257,7 +273,7 @@ function Stepper({ data, open, up, onOpen, items }: { data: LoopData; open?: Mov
     items[to]?.focus()
   }
   return (
-    <nav aria-label={t('The five moves')} className="mt-6">
+    <nav aria-label={t('The five moves')} className="px-3 pb-3 sm:px-4 sm:pb-4">
       <ol onKeyDown={onKey} className="grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1" data-loop-stepper>
         {ORDER.map((id) => {
           const f = stepFacts(id, data)
@@ -268,7 +284,7 @@ function Stepper({ data, open, up, onOpen, items }: { data: LoopData; open?: Mov
             <li key={id} className="min-w-0" data-loop-step={id} data-loop-up={lit || undefined}>
               <button ref={(el) => { items[id] = el }} type="button" tabIndex={id === focus ? 0 : -1} aria-expanded={expanded} aria-controls={expanded ? 'loop-move' : undefined}
                 onClick={() => onOpen(id)} onFocus={() => setFocus(id)}
-                className={`flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-1 py-1.5 outline-none transition duration-(--duration-ui) ease-calm focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus md:flex-row md:justify-between md:gap-2 md:px-3 md:py-2.5 ${expanded ? 'bg-surface shadow-1' : 'hover:bg-hover'}`}>
+                className={`flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-1 py-1.5 outline-none transition duration-(--duration-ui) ease-calm focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus md:flex-row md:justify-between md:gap-2 md:px-3 md:py-2.5 border ${expanded ? 'border-default bg-surface shadow-1' : 'border-transparent hover:bg-hover'}`}>
                 <span className={`flex min-w-0 items-center gap-1.5 text-meta font-medium md:text-body ${lit ? 'text-accent' : expanded ? 'text-strong' : 'text-default'}`}>
                   {lit && <span aria-hidden="true" className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-accent md:block" />}
                   <span className="truncate">{termName(term(id))}</span>
@@ -296,7 +312,7 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
   return (
     <>
       <button ref={anchor} type="button" aria-haspopup="dialog" aria-expanded={shown} onClick={() => setShown(true)} data-loop-pulse-line
-        className="mt-2 flex w-full min-w-0 items-center gap-1.5 rounded-control px-3 py-1.5 text-start text-meta text-muted outline-none hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+        className="flex min-h-10 w-full min-w-0 items-center gap-1.5 rounded-b-card border-t border-soft px-4 py-2 text-start text-meta text-muted outline-none hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus sm:px-5">
         <span className="min-w-0 flex-1 tabular-nums">
           {t('{n} done this week', { n: pulse.week })}
           <span aria-hidden="true"> · </span><span className="sr-only">, </span>
@@ -316,22 +332,26 @@ function PulseLine({ pulse }: { pulse: PulseData }) {
   )
 }
 
-/** The open move below the stepper (D4), or the page of its own on a phone (D7). */
+/** The open move below the stepper (D4) as one card (loop-next-structure D4), or the page of its own on a phone (D7). */
 function MovePart({ move, data, page, left, onLeft, onClose }: { move: MoveId; data: LoopData; page: boolean; left: number | null; onLeft: (n: number) => void; onClose: () => void }) {
   const props: MoveProps = { data, onClose, onLeft }
   const part: ReactNode = move === 'catch' ? <Catch {...props} /> : move === 'clarify' ? <Clarify {...props} /> : move === 'place' ? <Place {...props} />
     : move === 'do' ? <Do {...props} /> : <Review {...props} />
-  const meta = move === 'clarify' && left ? t('{n} left', { n: left }) : null
+  // What the count means, said once in the card's header ("2 projects without a next action").
+  const meta = move === 'clarify' ? (left ? t('{n} left', { n: left }) : null) : move === 'review' ? null : stepFacts(move, data).sentence
   return (
-    <section id="loop-move" aria-labelledby="loop-move-title" data-loop-move={move} className={page ? '' : 'mt-8'}>
+    <section id="loop-move" aria-labelledby="loop-move-title" data-loop-move={move} className={page ? '' : 'surface-card mt-3'}>
       {page ? <h2 id="loop-move-title" className="sr-only">{termName(term(move))}</h2> : (
-        <div className="mb-3 flex items-center gap-3 border-b border-soft pb-2">
-          <h2 id="loop-move-title" className="text-title text-strong">{termName(term(move))}</h2>
-          {meta && <span className="text-meta tabular-nums text-muted" data-loop-left>{meta}</span>}
-          <IconButton icon="x" size="sm" label={t('Close')} className="ms-auto" onClick={onClose} data-loop-close />
-        </div>
+        <header className="flex items-center gap-3 border-b border-soft py-2.5 ps-4 pe-2 sm:ps-5">
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-raised text-muted"><Icon name={ICONS[move]} /></span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+            <h2 id="loop-move-title" className="text-title text-strong">{termName(term(move))}</h2>
+            {meta && <span className="text-meta tabular-nums text-muted" data-loop-left={move === 'clarify' || undefined} data-loop-meta>{meta}</span>}
+          </div>
+          <IconButton icon="x" size="sm" label={t('Close')} onClick={onClose} data-loop-close />
+        </header>
       )}
-      <Suspense fallback={<Skeleton shape="row" count={3} />}>{part}</Suspense>
+      <Suspense fallback={<div className="p-3"><Skeleton shape="row" count={3} /></div>}>{part}</Suspense>
     </section>
   )
 }
@@ -339,12 +359,14 @@ function MovePart({ move, data, page, left, onLeft, onClose }: { move: MoveId; d
 /** The loading state has the final layout's shape, so nothing shifts when the rows arrive. */
 export function LoopSkeleton() {
   return (
-    <div data-loop-skeleton aria-hidden="true">
-      <Skeleton shape="card" count={1} label="" />
-      <div className="mt-6 grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1">
-        {ORDER.map((id) => <span key={id} className="h-12 rounded-control" />)}
+    <div data-loop-skeleton aria-hidden="true" className="surface-card mt-2">
+      <div className="p-5"><Skeleton shape="line" count={2} label="" /></div>
+      <div className="grid grid-cols-5 gap-1 px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="col-span-5 grid grid-cols-5 gap-1 rounded-surface bg-sunken p-1">
+          {ORDER.map((id) => <span key={id} className="h-12 rounded-control" />)}
+        </div>
       </div>
-      <Skeleton shape="line" count={1} className="mt-3" label="" />
+      <div className="min-h-10 border-t border-soft" />
     </div>
   )
 }

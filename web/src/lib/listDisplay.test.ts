@@ -54,6 +54,12 @@ describe('listDisplayOf', () => {
     expect(listDisplayOf('label', { sort_by: 'urgency' }).sortBy).toBe('urgency')
     expect(listDisplayOf('inbox', { inbox_sort_by: 'urgency' }).sortBy).toBe('urgency')
     expect(listDisplayOf('today', { today_sort_by: 'urgency' }).sortBy).toBe('due')
+    // group-by-deadline: offered wherever a page groups, Upcoming excepted (its days are its groups).
+    expect(listDisplayOf('project', { group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('label', { group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('today', { today_group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('inbox', { inbox_group_by: 'deadline' }).groupBy).toBe('deadline')
+    expect(listDisplayOf('upcoming', { upcoming_group_by: 'deadline' }).groupBy).toBe('none')
     expect(isDefaultDisplay('project', defaultListDisplay('project'))).toBe(true)
     expect(isDefaultDisplay('label', { groupBy: 'project', sortBy: 'title', sortDir: 'asc', rowLayout: 'line' })).toBe(false)
   })
@@ -182,6 +188,24 @@ describe('project list with display options', () => {
     const g = listGroups({ ...projectInput([undated, later, today]), display: { groupBy: 'due', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
     expect(g.map((x) => x.key)).toEqual(['today', '2026-10-30', 'none'])
   })
+
+  it('groups by deadline with subtasks under their parent and Later at the end (group-by-deadline)', () => {
+    const parent = task({ title: 'Parent', deadline: '2026-10-30' })
+    const child = task({ title: 'Child', parent_id: parent.id })
+    const late = task({ title: 'Late', deadline: '2026-10-01', priority: 1 })
+    const late2 = task({ title: 'Late p4', deadline: '2026-10-13' })
+    const bare = task({ title: 'Bare', due: { date: TODAY } })
+    const parked = task({ title: 'Parked', start: 'someday', deadline: TODAY })
+    const base = projectInput([parent, child, late2, late, bare], { laterTasks: [parked] })
+    const g = listGroups({ ...base, display: { groupBy: 'deadline', sortBy: 'priority', sortDir: 'desc', rowLayout: 'line' } })
+    expect(g.map((x) => [x.key, x.heading, titles(x)])).toEqual([
+      ['deadline:overdue', 'Earlier', ['Late', 'Late p4']],
+      ['deadline:2026-10-30', expect.any(String), ['Parent', 'Child']],
+      ['deadline:none', 'No deadline', ['Bare']],
+      ['later', 'Later', ['Parked']],
+    ])
+    expect(g[1].rows[1]).toMatchObject({ depth: 1, parent: parent.id })
+  })
 })
 
 describe('label page with display options', () => {
@@ -219,6 +243,14 @@ describe('label page with display options', () => {
     expect(byPriority.map((g) => [g.heading, titles(g)])).toEqual([['Priority 1', ['Beta']], ['Priority 3', ['Alpha']]])
   })
 
+  it('groups by deadline instead, each task once (group-by-deadline)', () => {
+    const a = task({ title: 'Soon', project_id: null, deadline: '2026-10-15' })
+    const b = task({ title: 'Free', project_id: null })
+    const base: GroupInput = { ...projectInput([]), view: 'label', tree: null, buckets: null, tasks: [b, a] }
+    const g = listGroups({ ...base, display: { groupBy: 'deadline', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
+    expect(g.map((x) => [x.key, x.heading, titles(x)])).toEqual([['deadline:tomorrow', 'Tomorrow', ['Soon']], ['deadline:none', 'No deadline', ['Free']]])
+  })
+
   it('lists its own manual order first, then the rest by position (view-manual-order)', () => {
     const a = task({ title: 'One', project_id: null })
     const b = task({ title: 'Two', project_id: null })
@@ -239,12 +271,12 @@ describe('built-in view options (builtin-view-options)', () => {
   })
 
   it('reads every default, and a missing, unknown or not-offered value as the default, writing nothing', async () => {
-    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false })
+    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false })
     expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false })
     expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'none', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' })
     // A project's grouping on Today, a newer client's value, a custom field in the Inbox.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'urgency', today_sort_dir: 'sideways', today_subtasks: 'tree' }))
-      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false })
+      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false })
     // The day order (day-manual-order D1): Manual order under every grouping of Today, and in Upcoming.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'position' }).sortBy).toBe('position')
     expect(listDisplayOf('upcoming', { upcoming_sort_by: 'position' }).sortBy).toBe('position')
@@ -254,7 +286,7 @@ describe('built-in view options (builtin-view-options)', () => {
       .toMatchObject({ groupBy: 'none', sortBy: 'position' })
     // Each view reads its own fields.
     const row = { today_group_by: 'project', today_sort_by: 'title', today_sort_dir: 'desc', today_row_layout: 'detailed', today_subtasks: 'nested', inbox_group_by: 'label', upcoming_sort_by: 'priority' }
-    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true })
+    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: false })
     expect(listDisplayOf('inbox', row)).toMatchObject({ groupBy: 'label', sortBy: 'position' })
     expect(listDisplayOf('upcoming', row)).toMatchObject({ sortBy: 'priority', subtasks: false })
     expect(listDisplayOf('today', { today_sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
@@ -308,6 +340,26 @@ describe('built-in view options (builtin-view-options)', () => {
     expect((await db.userPrefs.get('me'))?.today_manual_order).toEqual(['task'])
     await resetListDisplay({ kind: 'today' })
     expect((await db.userPrefs.get('me'))?.today_manual_order).toEqual([])
+  })
+
+  it('Today\'s Completed tasks is the Done today preference: the mode\'s default until stored, written as one op, cleared by Reset (today-show-completed)', async () => {
+    expect(listDisplayOf('today', { method_mode: 'lists' }).showCompleted).toBe(false)
+    expect(listDisplayOf('today', { method_mode: 'companion' }).showCompleted).toBe(true)
+    expect(listDisplayOf('today', { method_mode: 'companion', today_done: 'hidden' }).showCompleted).toBe(false)
+    expect(listDisplayOf('today', { today_done: 'shown' }).showCompleted).toBe(true)
+    expect(listDisplayOf('today', { today_done: 'later' }).showCompleted).toBe(false)
+    expect(listDisplayOf('upcoming', { today_done: 'shown' })).not.toHaveProperty('showCompleted')
+    expect(listDisplayOf('inbox', { today_done: 'shown' })).not.toHaveProperty('showCompleted')
+    // Its default follows the mode, so it never makes the display read as changed.
+    expect(isDefaultDisplay('today', listDisplayOf('today', { method_mode: 'companion' }), 'line')).toBe(true)
+    await setListDisplay({ kind: 'today' }, { showCompleted: true })
+    await setListDisplay({ kind: 'upcoming' }, { showCompleted: true })
+    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['today_done', 'shown']])
+    await setListDisplay({ kind: 'today' }, { showCompleted: false })
+    expect((await db.userPrefs.get('me'))?.today_done).toBe('hidden')
+    await db.outbox.clear()
+    await resetListDisplay({ kind: 'today' })
+    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['today_done', '']])
   })
 
   it('two devices, two fields: a grouping on one and an order on the other both survive', async () => {

@@ -97,7 +97,7 @@ export function useTickedSuggest<I extends TickedItem>({ items, query, enabled, 
         return (
           <li key={item.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
             // Hover only highlights: nothing is chosen for Enter until an arrow key says so.
-            className={`flex items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11 hover:bg-sunken dark:hover:bg-raised ${i === active ? 'bg-sunken dark:bg-raised' : ''}`}
+            className={`pop-option hover:bg-hover ${i === active ? 'bg-selected' : ''}`}
             // Keep focus in the field: the pick happens on mouse down.
             onMouseDown={(e) => { e.preventDefault(); pick(item) }} data-ticked-suggestion={item.id}>
             <Icon name={next ? 'circle' : 'rotate-ccw'} size="xs" className="text-faint" />

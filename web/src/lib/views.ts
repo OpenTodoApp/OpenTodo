@@ -24,6 +24,7 @@ import { inboxParents, isInboxTask, type InboxParentOf } from './inbox'
 import { priorityName } from './priority'
 import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
+import { lastList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
 
@@ -579,6 +580,30 @@ export function noProjectHeading(tasks: readonly Task[], parentOf?: InboxParentO
 }
 
 /**
+ * Date groups of the due and deadline groupings: the passed days in one group (Earlier), Today,
+ * Tomorrow, each later date, then the tasks without one. `today` is the logical today.
+ * Deadline keys carry a prefix so a folded group never folds its due-date namesake.
+ */
+function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string): ViewGroup[] {
+  const tomorrow = addDaysISO(today, 1)
+  const buckets = new Map<string, Task[]>()
+  for (const task of tasks) {
+    const date = dateOf(task)
+    const key = !date ? 'none' : date < today ? 'overdue' : date === today ? 'today' : date === tomorrow ? 'tomorrow' : date
+    const list = buckets.get(key)
+    if (list) list.push(task)
+    else buckets.set(key, [task])
+  }
+  const dates = [...buckets.keys()].filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort()
+  const order: [string, string][] = [
+    ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
+    ...dates.map((d): [string, string] => [d, formatDateHeading(d, today)]),
+    ['none', none],
+  ]
+  return order.filter(([k]) => buckets.has(k)).map(([key, heading]) => ({ key: prefix + key, heading, tasks: buckets.get(key)! }))
+}
+
+/**
  * Split sorted tasks into headed groups; headings come in a fixed, meaningful order.
  * `once` (a project or label page, list-display-options D3): a task with several
  * labels is listed once, under the first of them in label order, since a list page
@@ -599,28 +624,12 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
     case 'priority':
       for (const tk of tasks) put(`p${tk.priority}`, tk)
       return emit([1, 2, 3, 4].map((p) => [`p${p}`, priorityName(p)]))
-    case 'due': {
-      const today = ctx.today
-      const tomorrow = addDaysISO(today, 1)
-      const dates = new Set<string>()
-      for (const item of tasks) {
-        // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
-        const date = localDate(item.due)
-        if (!date) put('none', item)
-        else if (date < today) put('overdue', item)
-        else if (date === today) put('today', item)
-        else if (date === tomorrow) put('tomorrow', item)
-        else {
-          put(date, item)
-          dates.add(date)
-        }
-      }
-      return emit([
-        ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
-        ...[...dates].sort().map((d): [string, string] => [d, formatDateHeading(d, today)]),
-        ['none', t('No date')],
-      ])
-    }
+    case 'due':
+      // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
+      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'))
+    case 'deadline':
+      // A deadline is a floating date; its passed days are Earlier, as a due date's (group-by-deadline D2).
+      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'))
     case 'label': {
       // A task with several labels appears under each of them.
       const labels = activeLabels([...ctx.labels])
@@ -725,18 +734,30 @@ export function dashboardPanels(dashboard: View, views: View[], summaries: Map<s
 export const START_VIEW_KEY = 'startView'
 
 /**
- * Built-in views that can be a start view, plus `view:<id>` for a saved view and
- * `display:<path>` for a display route with its options (OpenSpec `display-mode`).
+ * Built-in views that can be a start view (`projects` is the All projects page,
+ * OpenSpec change start-view-all-projects), plus `last` for the last list used on
+ * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
+ * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
-export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
+export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'projects', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
-export type StartView = BuiltinStartView | `view:${string}` | `display:${string}`
+export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
 
 /** The display start views offered in Settings; projects and saved views are pinned from the display itself. */
 export const DISPLAY_START_VIEWS = [
   { value: 'display:/display/today', label: msg('Display: Today') },
   { value: 'display:/display/upcoming', label: msg('Display: Upcoming') },
 ] as const satisfies readonly { value: StartView; label: string }[]
+
+/**
+ * Whether this version knows `v`. A value written by a later version (or a saved view
+ * no longer listed) reads as the Inbox, which is what `resolveStartView` opens for it.
+ */
+export function isKnownStartView(v: string, viewIds: readonly string[]): boolean {
+  if (v === 'last' || v.startsWith('display:')) return true
+  if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
+  return (BUILTIN_START_VIEWS as readonly string[]).includes(v)
+}
 
 export async function getStartView(): Promise<StartView> {
   return getMeta<StartView>(START_VIEW_KEY, 'inbox')
@@ -751,6 +772,8 @@ export type ResolvedStart =
   | { kind: 'saved'; id: string }
   /** A display route (`/display/...?...`), to be parsed by the router. */
   | { kind: 'display'; path: string }
+  /** The last list used in this workspace on this device. */
+  | { kind: 'last'; list: LastList }
 
 /** The project or saved view a display start path names, or null for Today and Upcoming. */
 function displayEntity(path: string): { kind: 'project' | 'view'; id: string } | null | 'invalid' {
@@ -772,10 +795,15 @@ function displayEntity(path: string): { kind: 'project' | 'view'; id: string } |
  * The start view to open on launch. A saved view, or the project or view of a
  * display, that is missing or deleted (for example deleted on another device)
  * falls back to the Inbox with `removed: true`, and the preference is reset so
- * the notice is shown once.
+ * the notice is shown once. Last used falls back to the Inbox without a notice.
  */
 export async function resolveStartView(): Promise<ResolvedStart> {
   const v = await getStartView()
+  // Last used: no list yet, or one that is gone, opens the Inbox quietly; the choice stays.
+  if (v === 'last') {
+    const list = await lastList()
+    return list ? { kind: 'last', list } : { kind: 'builtin', view: 'inbox', removed: false }
+  }
   const removed = async (): Promise<ResolvedStart> => {
     await setStartView('inbox')
     return { kind: 'builtin', view: 'inbox', removed: true }
