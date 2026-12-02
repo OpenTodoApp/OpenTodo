@@ -257,6 +257,29 @@ describe('Close the day is the viewer’s (issue 2127)', () => {
     expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
     await r.unmount()
   })
+
+  it('A task of Sam’s the viewer ticked today and unticks on the Done step stays off What moves, as Today leaves it out', async () => {
+    const family = await createProject({ name: 'Family' })
+    await db.memberships.put({ projectId: family, role: 'owner', ownerId: 'u1', members: [
+      { userId: 'u1', name: 'Ada', email: 'a@example.com', role: 'owner' },
+      { userId: 'u2', name: 'Sam', email: 's@example.com', role: 'editor' },
+    ] })
+    await createTask({ title: 'Mine', project_id: family, due: { date: TODAY }, assignee_id: 'u1' })
+    const theirs = await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
+    await setTaskCompleted(theirs, true)
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => doneRows().length === 1)
+    const toggle = document.querySelector<HTMLElement>(`[data-close-done-row="${theirs}"] [data-close-done-toggle]`)!
+    await click(toggle)
+    await waitFor(async () => !(await task(theirs)).completed_at && toggle.getAttribute('aria-checked') === 'false')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine'])
+    await click(document.querySelector('[data-close-now]')!)
+    await waitFor(() => !!doneState())
+    expect((await task(theirs)).due).toEqual({ date: TODAY })
+    await r.unmount()
+  })
 })
 
 describe('What moves', () => {

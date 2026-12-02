@@ -13,6 +13,7 @@
 // returns to the steps with the decisions kept.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { formatInstant } from '../../lib/dates'
+import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useReviewRow } from '../../lib/localData'
 import {
@@ -102,13 +103,14 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   }, [summary, doneShown])
   // A task unticked on the Done step is on What moves too, also when Today does not list it
   // (undated, or due later): it was done today, so tonight decides where it goes (D4).
+  // A task assigned to someone else stays off it, as Today leaves it out (task-assignment).
   const unfinished = useMemo(() => {
     const today = summary?.unfinished ?? []
     if (!input) return today
     const listed = new Set(today.map((x) => x.task.id))
     const byId = new Map(input.tasks.map((x) => [x.id, x]))
     const memberships = input.memberships as Map<string, Membership>
-    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id))
+    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id) && !assignedToSomeoneElse(x, input.me))
     return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships), reopened: true }))]
   }, [summary, input, doneShown])
   // Batches this screen wrote that are undone already (from their toast, Ctrl+Z elsewhere): the
