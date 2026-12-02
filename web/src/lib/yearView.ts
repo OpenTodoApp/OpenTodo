@@ -16,6 +16,14 @@ export interface YearDay {
   minutes: number
   /** Up to three titles, tasks before projected occurrences. */
   titles: string[]
+  /** What each title is (the Quarter's marks, calendar-quarter-and-plan-polish D2): its task, or the series of a projected occurrence. */
+  marks: YearMark[]
+}
+
+/** One of a day's first three things: the task, or the series a projected occurrence belongs to. */
+export interface YearMark {
+  task: Pick<Task, 'id' | 'project_id' | 'labels' | 'priority'>
+  projected: boolean
 }
 
 export const YEAR_TITLES = 3
@@ -45,14 +53,14 @@ export function yearCounts({ tasks, keeps, series, records, today, from, to, zon
   const out = new Map<string, YearDay>()
   const day = (d: string) => {
     let x = out.get(d)
-    if (!x) { x = { count: 0, minutes: 0, titles: [] }; out.set(d, x) }
+    if (!x) { x = { count: 0, minutes: 0, titles: [], marks: [] }; out.set(d, x) }
     return x
   }
-  const count = (d: string, title: string) => {
+  const count = (d: string, task: Task, projected = false) => {
     if (d < from || d > to) return
     const x = day(d)
     x.count++
-    if (x.titles.length < YEAR_TITLES) x.titles.push(title)
+    if (x.titles.length < YEAR_TITLES) { x.titles.push(task.title); x.marks.push({ task, projected }) }
   }
   const minutes = (d: string, n: number | null) => { if (n && d >= from && d <= to) day(d).minutes += n }
   for (const task of tasks) {
@@ -60,8 +68,8 @@ export function yearCounts({ tasks, keeps, series, records, today, from, to, zon
     minutes(task.due.date, task.estimate_minutes)
     if (keeps && !keeps(task)) continue
     const span = spanOf(task)
-    if (!span) { count(task.due.date, task.title); continue }
-    for (let d = span.first < from ? from : span.first; d <= span.last && d <= to; d = addDaysISO(d, 1)) count(d, task.title)
+    if (!span) { count(task.due.date, task); continue }
+    for (let d = span.first < from ? from : span.first; d <= span.last && d <= to; d = addDaysISO(d, 1)) count(d, task)
   }
   // A series reads only its records, its split pieces and the series they name (recurring.ts
   // recordsOf, lineage.ts lineageOf): filter those out of every task once, not once per series.
@@ -76,7 +84,7 @@ export function yearCounts({ tasks, keeps, series, records, today, from, to, zon
  * series' occurrence counts on each of its days (multi-day-tasks D6).
  */
 function countSeries(series: Task, records: readonly Task[], today: string, from: string, to: string, zone: string | undefined,
-  count: (d: string, title: string) => void, minutes: (d: string, n: number | null) => void): void {
+  count: (d: string, task: Task, projected: boolean) => void, minutes: (d: string, n: number | null) => void): void {
   const rule = seriesRule(series)
   if (!rule || !series.due) return
   const base = series.due
@@ -90,7 +98,7 @@ function countSeries(series: Task, records: readonly Task[], today: string, from
   for (const date of dates) {
     const last = local(date)
     minutes(last, series.estimate_minutes)
-    for (let i = length - 1; i >= 0; i--) count(addDaysISO(last, -i), series.title)
+    for (let i = length - 1; i >= 0; i--) count(addDaysISO(last, -i), series, true)
   }
 }
 

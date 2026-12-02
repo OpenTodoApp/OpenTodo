@@ -119,14 +119,28 @@ export function formatPlanLoad(load: PlanLoad, dayLength: number): string {
   return `${formatMinutes(load.total)} / ${formatMinutes(dayLength)}`
 }
 
-/** "2h 50m of tasks, 1h 30m in calendar events, 45m repeating · 5 tasks without estimate". */
-export function planLoadTooltip(load: PlanLoad, dayLength: number): string {
-  const parts = [
-    load.tasks ? t('{minutes} of tasks', { minutes: formatMinutes(load.tasks) }) : '',
-    load.events ? t('{minutes} in calendar events', { minutes: formatMinutes(load.events) }) : '',
-    load.projected ? t('{minutes} repeating', { minutes: formatMinutes(load.projected) }) : '',
-  ].filter(Boolean)
-  const head = parts.length ? parts.join(', ') : t('Nothing estimated against a {minutes} day', { minutes: formatMinutes(dayLength) })
-  const tail = load.unestimated ? ` · ${t('{n, plural, one {# task} other {# tasks}} without estimate', { n: load.unestimated })}` : ''
-  return `${load.over ? `${t('Over capacity.')} ` : ''}${head}${tail}`
+/** One segment of a day's capacity bar and its line of the legend (calendar-quarter-and-plan-polish D4, D5). */
+interface PlanLoadPart {
+  kind: 'tasks' | 'events' | 'projected'
+  minutes: number
+  label: string
+}
+
+/** The day's segments in the bar's order, the empty ones left out: "2h 50m of tasks", "1h 30m in calendar events", "45m repeating". */
+export function planLoadParts(load: PlanLoad): PlanLoadPart[] {
+  return ([
+    { kind: 'tasks', minutes: load.tasks, label: t('{minutes} of tasks', { minutes: formatMinutes(load.tasks) }) },
+    { kind: 'events', minutes: load.events, label: t('{minutes} in calendar events', { minutes: formatMinutes(load.events) }) },
+    { kind: 'projected', minutes: load.projected, label: t('{minutes} repeating', { minutes: formatMinutes(load.projected) }) },
+  ] as const).filter((p) => p.minutes > 0)
+}
+
+/** The legend line by line: "Over capacity." when over, a line per segment (or "Nothing estimated against a 8h day"), then "5 tasks without estimate". */
+export function planLoadLegend(load: PlanLoad, dayLength: number): string[] {
+  const parts = planLoadParts(load).map((p) => p.label)
+  return [
+    ...(load.over ? [t('Over capacity.')] : []),
+    ...(parts.length ? parts : [t('Nothing estimated against a {minutes} day', { minutes: formatMinutes(dayLength) })]),
+    ...(load.unestimated ? [t('{n, plural, one {# task} other {# tasks}} without estimate', { n: load.unestimated })] : []),
+  ]
 }

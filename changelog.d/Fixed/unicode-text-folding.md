@@ -1,1 +1,0 @@
-- **Todoist imports read Polish and Turkish dates.** Dates such as `12 października`, `dziś` or `3 Şubat` lost their due date on import; they now come in with it. Note search from the CLI and assistants also matches text in every script as the Notes page does.

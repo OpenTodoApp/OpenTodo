@@ -1,1 +1,0 @@
-- **Show done today moved to Display options.** **Show done today** and **Hide done today** are no longer in Today's menu; use **Completed tasks** in Today's Display options, or the switch under Today limit in Settings.

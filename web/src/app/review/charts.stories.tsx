@@ -24,7 +24,7 @@ const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const Line: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="Am I keeping up?" summary="22 completed and 19 created" table={table}>
+      <ChartFigure title="Am I keeping up?" summary="22 completed and 19 created" table={table} fill>
         <LineChart aName="Completed" bName="Created" summary="22 completed and 19 created"
           points={week.map((d, i) => ({ label: d, name: d, a: [3, 5, 4, 6, 2, 1, 1][i], b: [4, 3, 5, 2, 3, 1, 1][i] }))} />
       </ChartFigure>
@@ -35,7 +35,7 @@ export const Line: StoryObj = {
 export const LineDense: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="Am I keeping up?" summary="A month, per day" table={table}>
+      <ChartFigure title="Am I keeping up?" summary="A month, per day" table={table} fill>
         <LineChart aName="Completed" bName="Created" summary="A month, per day"
           points={Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), name: `Day ${i + 1}`, a: (i * 7) % 9, b: (i * 5) % 7 }))} />
       </ChartFigure>
@@ -68,7 +68,7 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export const YearHeatmap: StoryObj = {
   render: () => (
-    <ChartFigure title="A year of done tasks" summary="812 completed in the last 53 weeks" table={table} wide>
+    <ChartFigure title="A year of done tasks" summary="812 completed in the last 53 weeks" table={table}>
       <Heatmap weeks={heat((i) => ((i * 13) % 11) % 9)} rowLabels={days} columnLabels={months} tip={(d) => `${d.date}: ${d.count} completed`} summary="812 completed" />
     </ChartFigure>
   ),
@@ -76,7 +76,7 @@ export const YearHeatmap: StoryObj = {
 
 export const YearHeatmapEmpty: StoryObj = {
   render: () => (
-    <ChartFigure title="A year of done tasks" summary="Nothing completed" table={table} wide>
+    <ChartFigure title="A year of done tasks" summary="Nothing completed" table={table}>
       <Heatmap weeks={heat(() => 0)} rowLabels={days} columnLabels={months} tip={(d) => `${d.date}: 0 completed`} summary="Nothing completed" />
     </ChartFigure>
   ),
@@ -85,7 +85,7 @@ export const YearHeatmapEmpty: StoryObj = {
 export const Hours: StoryObj = {
   render: () => (
     <div className="max-w-xl">
-      <ChartFigure title="When do I get things done?" summary="Most often on Tuesday at 10:00" table={table}>
+      <ChartFigure title="When do I get things done?" summary="Most often on Tuesday at 10:00" table={table} fill>
         <DotGrid summary="Most often on Tuesday at 10:00" max={9}
           counts={days.map((_, r) => Array.from({ length: 24 }, (_, c) => (c >= 8 && c <= 18 && r < 5 ? (r * 3 + c * 5) % 10 : 0)))}
           rowLabels={days} columnLabels={Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))} tip={(r, c) => `${days[r]} ${c}:00`} />

@@ -1,1 +1,0 @@
-- **Group by deadline.** Today, projects, labels, the Inbox and saved views can now be grouped by deadline: Earlier, Today, Tomorrow, each later date, then No deadline. Choose **Deadline** under **Group by** in Display options, or press `r g e` (#2264).

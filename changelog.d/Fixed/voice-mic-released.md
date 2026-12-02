@@ -1,1 +1,0 @@
-- Stopping voice input while the browser asks for the microphone now releases the microphone.

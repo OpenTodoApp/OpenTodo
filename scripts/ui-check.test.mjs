@@ -155,6 +155,16 @@ test('a baseline whose story is gone or has no visual checks is an orphan (wave 
   assert.deepEqual(orphans(files, entries), files.slice(1))
 })
 
+test('a desktop-only story is captured at 1280 px alone; its 375 px baselines are orphans (sidebar-edge-toggle)', async () => {
+  const { orphans } = await import('./ui-check/baselines.mjs')
+  const { visualWidths } = await import('./ui-check/serve.mjs')
+  const entries = { a: { id: 'screens-sidebar--edge-toggle', type: 'story', tags: ['desktop-only'] }, b: { id: 'screens-today--default', type: 'story' } }
+  assert.deepEqual(visualWidths(entries.a), [1280])
+  assert.deepEqual(visualWidths(entries.b), [375, 1280])
+  const files = ['screens-sidebar--edge-toggle--light-1280.png', 'screens-today--default--dark-375.png', 'screens-sidebar--edge-toggle--dark-375.png']
+  assert.deepEqual(orphans(files, entries), files.slice(2))
+})
+
 test('every UI check opens stories with the a11y addon in manual mode, so axe runs once per page (wave 2 storybook item 1)', async () => {
   const { readdirSync, readFileSync } = await import('node:fs')
   const { storyPath } = await import('./ui-check/serve.mjs')
@@ -170,7 +180,7 @@ test('every UI check measures a story once it has settled (waitForStory)', async
   // Every check that opens stories: all but the server, the baselines tool and the config.
   const dir = new URL('./ui-check/', import.meta.url)
   const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts'].includes(f))
-  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
+  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'edge-toggle.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
   for (const f of checks) {
     const src = readFileSync(new URL(f, dir), 'utf8')
     assert.match(src, /(await|=>) watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)

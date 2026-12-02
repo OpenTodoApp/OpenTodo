@@ -1,1 +1,0 @@
-- **Today can show what you completed today.** Display options on Today now have **Completed tasks**: **Show** ends Today with the folded Done today group, everything you completed today, a repeating task by the occurrence you finished, in every mode. It replaces **Show done today** in Today's menu and never counts toward Today's count (#2163).

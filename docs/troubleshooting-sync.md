@@ -17,7 +17,7 @@ These are the problems that involve your server: a task that isn't where you exp
 
 Check these places, in this order:
 
-1. **A duration filter.** If **Quick wins**, **Under 30 min**, **Over 1 h** or **Unestimated** is on, a chip with that name sits in the list's header and the list shows only matching tasks. Clear it with the chip's × or from the **Filter** action.
+1. **A duration filter.** If **Quick wins**, **Under 30 min**, **Over 1 h** or **Unestimated** is on, a chip with that name sits in the list's header and the list shows only matching tasks. A query filter shows its words in a chip the same way. Clear either with the chip's × or with **Clear filter** in the **Filter** menu.
 2. **Completed.** It may have been ticked off by accident. Open **Completed** and reopen it.
 3. **Trash.** It may have been deleted, or its project was. See [Trash and history](trash-and-history.md).
 4. **An archived project.** Tasks of archived projects don't appear in Today or Upcoming.

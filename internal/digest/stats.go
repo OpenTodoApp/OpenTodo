@@ -55,6 +55,9 @@ type Project struct {
 	// Status is the stored project status (OpenSpec change
 	// project-review-cadence): "maintenance" mutes "without a next action".
 	Status string
+	// NoNextAction is the stored "needs no next action" flag (OpenSpec change
+	// loop-next-structure): true mutes "without a next action".
+	NoNextAction bool
 }
 
 // Period is an inclusive range of local days.
@@ -326,10 +329,11 @@ func (in Input) WithoutNextAction() []Project {
 	for _, p := range in.Projects {
 		// An area is never without a next action (project-flow "Areas"), nor
 		// is a project in maintenance (method-views "Maintenance projects are
-		// not flagged"). A
+		// not flagged") or one marked as needing none (method-views "Projects
+		// that need no next action are not flagged"). A
 		// sequence cannot change the answer: its current step is an open task
 		// that is not Someday, so it is actionable, waiting or deferred.
-		if p.Deleted || p.Archived || planned[p.ID] || in.Shared[p.ID] == "viewer" || flow.ProjectFlow(p.FlowMode) == flow.Area || p.InMaintenance() {
+		if p.Deleted || p.Archived || planned[p.ID] || in.Shared[p.ID] == "viewer" || flow.ProjectFlow(p.FlowMode) == flow.Area || p.InMaintenance() || p.NoNextAction {
 			continue
 		}
 		out = append(out, p)
@@ -390,5 +394,5 @@ func (p Project) InMaintenance() bool { return p.Status == "maintenance" }
 
 // ProjectOf reads a materialized project row.
 func ProjectOf(e opsync.Entity) Project {
-	return Project{ID: e.String("id"), Name: e.String("name"), Deleted: e.Deleted(), Position: e.Number("position"), FlowMode: e.String("flow_mode"), Status: e.String("status"), Archived: e.Bool("archived")}
+	return Project{ID: e.String("id"), Name: e.String("name"), Deleted: e.Deleted(), Position: e.Number("position"), FlowMode: e.String("flow_mode"), Status: e.String("status"), NoNextAction: e.Bool("no_next_action"), Archived: e.Bool("archived")}
 }

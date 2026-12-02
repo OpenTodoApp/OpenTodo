@@ -114,13 +114,13 @@ The app SHALL offer a Loop home at `/loop`, reachable in every mode from the Mor
    | --- | --- | --- |
    | Catch | open Inbox tasks | the capture field labelled "Catch into the Inbox", the latest captures and a link to the Inbox |
    | Clarify | open Inbox tasks | the triage card on the first Inbox task with its decisions, and how many are left |
-   | Place | projects without a next action | those projects, each with a field to add a next action, then the stalled projects and a link to the review's project walk |
+   | Place | projects without a next action | those projects, then the stalled projects, as two groups with their counts, each row with its facts and actions ("Place facts and actions"), and a link to the review's project walk |
    | Do | next actions | Today's focus with how many of the chosen tasks are done (or an offer to start the Daily check), then next actions by context, and a link to Next |
    | Review | rhythms due | the Daily check, the weekly review and the Monthly look, each with when it was last done and whether it is due and opening its screen, then "Day: closed <time>" or "Close the day" |
 
    Counts SHALL be numerals with tabular figures, with the unit in the accessible name. ← and → SHALL move between items while the stepper has focus, and Enter or a click SHALL open the item's move below the stepper or close it when it is open.
 3. **The Loop pulse line** (see the Loop pulse requirement).
-4. **The open move**, when one is open.
+4. **The open move**, when one is open, as one card: a header with the move's icon, name, its count or how many are left, and Close; its groups separated by hairlines; and the move's link ("Open the Inbox", "Walk your projects", "Open Next") as the card's footer row. Every move SHALL use the same card.
 
 Opening a move SHALL set the address to `/loop/<move id>` without leaving the page. Back SHALL close it, and opening that address SHALL show the Loop home with that move open. At `/loop` no move is open. Below 768 px the stepper SHALL be one row without horizontal scrolling, and an open move SHALL take the screen as a page with Back. The page SHALL have no capture field outside Catch; quick add keeps creating in the Inbox from the Loop home.
 
@@ -169,6 +169,10 @@ The page SHALL work offline and reflect remote changes live. The stepper SHALL r
 #### Scenario: Add a next action in place
 - **WHEN** Place lists "Kitchen renovation" without a next action and the user types "Call the tiler" into its field and presses Enter
 - **THEN** the task is created in that project as its next action, the project leaves the list, and Place's count drops by one
+
+#### Scenario: The open move is one card
+- **WHEN** the user opens Place on a 1280 px screen
+- **THEN** Place shows as one card below the stepper with "Place", its count and Close in its header, the two groups inside it, and "Walk your projects" as its footer row
 
 ### Requirement: Context labels
 A label whose name starts with `@` SHALL be a context. The Next view and the Loop home SHALL group by context. A task with no context SHALL be grouped under "Anywhere", and a task with several contexts SHALL be listed under each. Contexts SHALL remain ordinary labels in every other respect. With end-to-end encryption, the grouping SHALL be computed from the names decrypted on the device.
@@ -225,3 +229,37 @@ The full pulse SHALL link to the Statistics screen. With end-to-end encryption t
 #### Scenario: Details on demand
 - **WHEN** the user activates the pulse line
 - **THEN** a popover shows the four figures, the 14-day strip with its text alternative and a link to Statistics, and Esc closes it with focus back on the line
+
+### Requirement: Place facts and actions
+The Place move SHALL list, in two groups each headed with its count, the working projects without a next action ("Without a next action") and the stalled projects that are not in the first group ("Stalled"). Each row SHALL show the project as a link, one line of facts computed on the device from the local rows, and its actions.
+
+Facts of a project without a next action, in this order, each only when it applies:
+- what it holds: "n in Someday", "n waiting", or "Empty";
+- the last completion in the project: "Nothing done since <day and month>", or "Nothing done yet" when none was ever completed and it has open tasks;
+- "n open", the open top-level tasks;
+- "n from earlier", the open tasks whose do-on date is before the user's local date.
+
+Facts of a stalled project SHALL lead with why it is stalled: "No progress in n weeks", counted from its last completion or, when none, from the creation of its oldest open task; then "n open" and "n from earlier".
+
+Actions:
+- a project without a next action: its field to add or choose a next action (choose-next-action);
+- a stalled project with a next action: that task's title and "Do today", which plans it for the user's local date as one edit with Undo;
+- every row: a menu with "Doesn't need a next action" and "Put in maintenance" (both for those who may change the project's fields; each one edit with Undo, after which the project leaves the list) and "Open project".
+
+Everything SHALL work offline and follow remote changes live.
+
+#### Scenario: Why Family is stalled
+- **WHEN** "Family" has a next action "Plan the trip", 4 open tasks, one planned for last Monday, and nothing completed since 3 October, and today is 1 December
+- **THEN** Place lists "Family" under "Stalled" with "No progress in 8 weeks · 4 open · 1 from earlier", "Plan the trip" and "Do today"
+
+#### Scenario: Do today
+- **WHEN** the user activates "Do today" on "Family"
+- **THEN** "Plan the trip" is planned for today, a toast offers Undo, and it shows in Today
+
+#### Scenario: A project that needs no next step
+- **WHEN** the owner chooses "Doesn't need a next action" on "Family" in Place
+- **THEN** "Family" leaves Place, Place's count follows, and a toast offers Undo
+
+#### Scenario: Without a next action
+- **WHEN** "Learn Italian" has two Someday tasks and nothing completed yet
+- **THEN** Place lists it under "Without a next action" with "2 in Someday · Nothing done yet · 2 open" and its field

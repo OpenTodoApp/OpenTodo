@@ -16,7 +16,7 @@ import { type BelowHeader, useBelowStickyHeader } from '../bulk/useBelowStickyHe
  * page's left edge and spacing do not move); a pseudo-element paints the surface into the
  * page gutters so rows never show beside it.
  */
-export const STICKY_QUICK_ADD = 'pins:sticky pins:z-9 pins:bg-surface pins:before:pointer-events-none pins:before:absolute pins:before:bottom-0 pins:before:-top-(--below-head-gap) pins:before:-inset-x-8 pins:before:-z-10 pins:before:bg-surface'
+export const STICKY_QUICK_ADD = 'pins:sticky pins:z-9 pins:bg-surface pins:before:pointer-events-none pins:before:absolute pins:before:bottom-0 pins:before:-top-(--below-head-gap) pins:before:-inset-x-page-gutter pins:before:-z-10 pins:before:bg-surface'
 
 /** Where the sticky quick add sticks: just below the sticky page header, where it rests. */
 export function useStickyQuickAdd(el: RefObject<HTMLElement | null>, active: boolean): BelowHeader {

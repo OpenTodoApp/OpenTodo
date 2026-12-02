@@ -17,7 +17,7 @@ import { keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
-import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, type RichText } from './docfields'
+import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
 import { byteLength, MAX_PLAINTEXT_BYTES } from './crypto'
 import { encryptionSnapshot, isContentField } from './e2ee'
 import type { RowEncryption } from './types'
@@ -249,7 +249,7 @@ export async function applyOps(
   // Stored, so a reload (and the service worker) keeps stamping after them.
   if (!opts.local && hlcLast() > (await getMeta<number>(HLC_META, 0))) await setMeta(HLC_META, hlcLast())
   // Merge-and-republish (design D1): only when the merge grew the winning value.
-  if (republish.length) await mutateMany(republish)
+  if (republish.length) await mutateMany(republish, { docAlone: true })
 }
 
 const sameClock = (a?: { ts: number; device: string }, b?: { ts: number; device: string }) => !!a && !!b && a.ts === b.ts && a.device === b.device
@@ -265,7 +265,7 @@ const sameClock = (a?: { ts: number; device: string }, b?: { ts: number; device:
  * A note without a document, or with one this build cannot read, is left alone
  * (legacy notes are upgraded when opened, see foldNote).
  */
-export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'description' | '_clock'> & { day?: string }, merged?: string): { notes_doc: string; description: string } | null {
+export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'description' | '_clock'> & { day?: string }, merged?: string): { notes_doc: string; description?: string } | null {
   const winner = row.notes_doc ?? ''
   let doc = merged ?? winner
   // A stored value this device cannot read (another format, undecryptable) is
@@ -273,13 +273,19 @@ export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'descr
   if (!doc || !rt.isReadable(doc) || !rt.isReadable(winner)) return null
   const cd = row._clock?.description
   const cn = row._clock?.notes_doc
-  let publish = merged !== undefined && rt.adds(winner, merged)
+  const adds = merged !== undefined && rt.adds(winner, merged)
+  let publish = adds
   if (cd && !sameClock(cd, cn) && wins(cd.ts, cd.device, cn)) {
     doc = rt.foldBack(doc, row)
     publish = true
   } else if (!publish && !sameClock(cd, cn) && rt.projectDoc(doc) !== (row.description ?? '')) publish = true
   if (!publish) return null
-  return { notes_doc: doc, description: rt.projectDoc(doc) }
+  const description = rt.projectDoc(doc)
+  if (fitsTextValue(description)) return { notes_doc: doc, description }
+  // The document always travels, the projection only when it fits the value
+  // cap (note-text-byte-cap D3): a merge that grew the note is published as its
+  // document alone; a re-projection alone has nothing to publish.
+  return adds ? { notes_doc: doc } : null
 }
 
 /**
@@ -317,6 +323,11 @@ export interface MutateOptions {
   push?: PushTiming
   /** The batch is an encrypted import's content: its ops leave the device only sealed (encrypted-reimport D4). */
   seal?: boolean
+  /**
+   * The batch republishes received notes: a note whose projection does not fit
+   * the value cap goes as its document alone instead of being refused (note-text-byte-cap D3).
+   */
+  docAlone?: boolean
 }
 
 /** The op device of a batch with this origin. */
@@ -441,7 +452,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const ts = hlcNow()
   await db.transaction('rw', mutationTables(), async () => {
     if (rt) {
-      changes = await withNotePairs(rt, changes, ts, device)
+      changes = await withNotePairs(rt, changes, ts, device, opts.docAlone === true)
       // The pair adds a projection and a merged document: check them too (e2ee).
       checkEncryptedSize(changes)
     }
@@ -497,7 +508,7 @@ async function richTextFor(changes: Change[]): Promise<RichText | null> {
  * projection; a plain-text write to a task that has a document is folded into it
  * with this batch's clock. Refuses a document over the size cap.
  */
-async function withNotePairs(rt: RichText, changes: Change[], ts: number, device: string): Promise<Change[]> {
+async function withNotePairs(rt: RichText, changes: Change[], ts: number, device: string, docAlone = false): Promise<Change[]> {
   const out: Change[] = []
   for (const c of changes) {
     if (!NOTE_ENTITIES.has(c.entity) || !('notes_doc' in c.patch || 'description' in c.patch || hasAppendPatch(c))) {
@@ -551,9 +562,11 @@ async function withNotePairs(rt: RichText, changes: Change[], ts: number, device
       if (folded) Object.assign(patch, folded)
     }
     if (typeof patch.notes_doc === 'string' && patch.notes_doc.length > MAX_DOC_CHARS) throw new DocTooLargeError(patch.notes_doc.length)
-    // The projection is an ordinary string field: it must fit the 64 KB value cap.
-    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && JSON.stringify(patch.description).length > MAX_TEXT_VALUE) {
-      throw new DocTooLargeError(JSON.stringify(patch.description).length, MAX_TEXT_VALUE)
+    // The projection is an ordinary string field: it must fit the 64 KB value
+    // cap, measured in UTF-8 bytes as the server does (note-text-byte-cap).
+    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && !fitsTextValue(patch.description)) {
+      if (!docAlone) throw new DocTooLargeError(textValueBytes(patch.description), MAX_TEXT_VALUE)
+      delete patch.description
     }
     out.push({ ...c, patch })
   }
