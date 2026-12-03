@@ -6,6 +6,21 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.14.0] - 2026-12-03
+
+Themes now come in one click. A link from the new theme library on open-todo.app opens the theme on your server, and **Paste theme** (or ⌘/Ctrl+V on Appearance) takes a copied theme link, theme file or VS Code theme; you see it first, then add it, use it or edit it. Long notes are fixed: they keep syncing and saving near the size limit, and a long note in a non-Latin script no longer makes every device repeat a refused change. For API, MCP and `ot` users, replacing a note whose document has newer text than its plain-text copy is now refused with `note_ahead`. No migration and no new setting.
+
+### Added
+
+- **Themes from a link or a paste.** A theme link opens **Settings → Appearance** with the theme, and **Paste theme** (or ⌘/Ctrl+V on Appearance) takes a copied theme link, theme file or VS Code theme. Each shows the theme first, then **Add and use**, **Add** or **Edit first**; a light and dark pair sets both sides in one go, and Undo takes it back. The theme travels in the link itself: the app never fetches it. **Browse themes** opens the theme library on open-todo.app, which can then offer "Open in" for your server. Each release's site bundle now carries the theme kit, the app's own code for reading, checking, colouring and linking themes, for the library and other tools.
+
+### Fixed
+
+- **Close the day no longer offers to move someone else's task you unticked.** A task assigned to another member that you completed today and then unticked on the first step showed up in What moves, although Today leaves it out. It now stays as it is.
+- **Long notes keep syncing and saving.** An encrypted note near the size limit syncs its document. Shortening a long note is saved even while it is still over the limit; only making it longer is refused. A note replacement through the API, MCP or `ot` is refused with `note_ahead` when the note's document has newer text than its plain-text copy: edit it in the app, or append.
+- **A long note in a non-Latin script no longer makes every device repeat a refused change.** A note whose text grew past 64 KB in UTF-8 (often through appended text) made each device show "changes were not accepted" about once a second. Devices now count a note's text in bytes as the server does, leave an append that would not fit pending, and stop on their own after the update; the note keeps all its text. Appending to a note that is full is refused as too long.
+- **The Unsaved changes bar no longer covers the field you are typing in.** In a short window, renaming a workspace put the bar over the Name field after the first character. When the bar appears or grows over the field you are in, the page now scrolls that field clear of it, on every settings page with a save bar.
+
 ## [1.13.3] - 2026-12-02
 
 A new look across the app and a fuller Loop. Every page has the same, tighter frame, the sidebar's toggle sits on its edge, task rows line up with their group headers, a list's **Filter** button opens a compact panel of quick filters with **Custom…** for a query, and pickers and menus open next to their buttons. Today shows habits as cards and can show what you completed today, Close the day takes the weekly review's steps and gains **Undo**, the calendar's Quarter shows its tasks and the Plan's bar explains itself, and the Loop home and Next say why each project is listed and what to do, with projects that never need a next action. Statistics lists the tasks behind every tile, day, bar and hour and shows your time entries, Locations has a map beside the list, and Android and iPhone get an Inbox widget. Among the fixes, emptying a large Trash takes seconds instead of hours, two calendar apps no longer keep a task bouncing between them, and on a weak connection the app opens your tasks after two seconds. 1.13.0, 1.13.1 and 1.13.2 were tagged but never published; 1.13.3 is the first 1.13 release.
@@ -2300,7 +2315,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...v1.14.0
 [1.13.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.3
 [1.12.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.10.3...v1.11.0
