@@ -393,18 +393,14 @@ jobs:
           WIDTHS: ${{ matrix.widths }}
           OPENTODO_LANG: ${{ matrix.lang }}
           SHARD: ${{ matrix.shard }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-layout.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-layout.mjs layout-report
       # The safe-area check (GitHub issue 973): every screen and overlay as the installed app
       # on a phone with a Dynamic Island, portrait and landscape, insets emulated.
       - name: Safe-area check against a fresh server
         if: ${{ matrix.safearea }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-safe-area.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-safe-area.mjs layout-report
       # What `make e2e` runs (the image has no make).
       - name: End-to-end (two devices, offline sync, offline start, inbox triage, saved views)
         if: ${{ matrix.e2e }}
