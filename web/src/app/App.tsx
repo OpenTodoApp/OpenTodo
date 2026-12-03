@@ -292,7 +292,7 @@ export function App() {
             navigate({ view: 'inbox' }, { replace: true })
             void refresh()
           }}
-          onLogout={() => void logout()}
+          onLogout={logout}
         />
       )
     }
@@ -310,7 +310,7 @@ export function App() {
             navigate({ view: 'inbox' }, { replace: true })
             void refresh()
           }}
-          onLogout={() => void logout()}
+          onLogout={logout}
         /></Suspense>
       )
     }
@@ -319,7 +319,7 @@ export function App() {
       return <Suspense fallback={null}><ConfirmEmailScreen token={route.token} onDone={() => void refresh()} /></Suspense>
     }
     if (phase.kind === 'restricted' && route.view !== 'invite') {
-      return <Suspense fallback={null}><EnrolmentGate user={phase.user} onEnrolled={() => void refresh()} onLogout={() => void logout()} /></Suspense>
+      return <Suspense fallback={null}><EnrolmentGate user={phase.user} onEnrolled={() => void refresh()} onLogout={logout} /></Suspense>
     }
     if (route.view === 'invite') {
       // The invite link works for anonymous visitors, offline visitors (it waits for
@@ -333,7 +333,7 @@ export function App() {
             navigate({ view: 'inbox' })
             void refresh()
           }}
-          onLogout={() => void logout()}
+          onLogout={logout}
         />)
       )
     }
@@ -350,7 +350,7 @@ export function App() {
           user={phase.kind === 'ready' ? phase.user : null}
           status={phase.kind === 'anonymous' ? phase.status : null}
           onAuthenticated={() => void refresh()}
-          onLogout={() => void logout()}
+          onLogout={logout}
         />)
       )
     }
@@ -373,11 +373,11 @@ export function App() {
     }
     // The server lost the key record of an encrypted account (encryption-state-integrity).
     if (enc.enabled && enc.recordMissing) {
-      return <RecordMissingScreen unlocked={enc.unlocked} onLogout={() => void logout()} />
+      return <RecordMissingScreen unlocked={enc.unlocked} onLogout={logout} />
     }
     // Encrypted account without the key on this device (OpenSpec e2ee, design D5).
     if (enc.enabled && !enc.unlocked) {
-      return <UnlockScreen onLogout={() => void logout()} />
+      return <UnlockScreen onLogout={logout} />
     }
     if (route.view === 'share') {
       return <Suspense fallback={null}><ShareCapture /></Suspense>
@@ -398,10 +398,10 @@ export function App() {
           // The banner takes its own row so the shell still fills the rest of the screen.
           <div className="flex h-full flex-col">
             <DemoBanner notice={sync.state === 'limited' ? t(DEMO_LIMIT_NOTICE) : undefined} />
-            <div className="min-h-0 flex-1"><Shell user={phase.user} onLogout={() => void logout()} /></div>
+            <div className="min-h-0 flex-1"><Shell user={phase.user} onLogout={logout} /></div>
           </div>
         ) : (
-          <Shell user={phase.user} onLogout={() => void logout()} />
+          <Shell user={phase.user} onLogout={logout} />
         )}
         <RelayConfirm /><OAuthConsentHost /><AppBadgeSync />
       </>
