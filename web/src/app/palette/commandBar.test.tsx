@@ -78,7 +78,7 @@ describe('prefixes (5.1)', () => {
     await bar({ onClose })
     expect(mode()).toBe('search')
     expect(segments()).toEqual(['search', 'add', 'commands'])
-    expect(q('[data-bar-hint]')!.textContent).toContain('+')
+    expect(q('[data-bar-hint]')!.textContent).not.toContain('+') // the prefixes are in the cheat sheet (quiet-interface)
     await type(searchField(), '>')
     await waitFor(() => mode() === 'commands')
     expect(searchField().value).toBe('')

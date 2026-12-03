@@ -19,7 +19,7 @@ import { useAssigneeDirectory, useToday, useViewerZone } from './useViews'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { useTrackedTotals } from '../lib/timeEntries'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { t, msg } from '../lib/i18n'
+import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { FilterBuilder } from './filter/FilterBuilder'
 import { useBuilderOpen } from './filter/builderToggle'
@@ -263,14 +263,13 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
       )}
       {!filterOpen && error && <ErrorText className="mb-2 px-1">{error}</ErrorText>}
 
-      {!good.ast && <UsageHint />}
       {result && rows.length === 0 && (
         <div data-empty-state="filter">
           <EmptyState title={t('No task matches this filter.')} action={{ label: t('Clear the filter'), onClick: () => { setQuery(''); focusQuery() } }} />
         </div>
       )}
 
-      <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope="filter" label={t('Filter results')} listRef={listRef} urgency={urgency} pickerHint />
+      <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope="filter" label={t('Filter results')} listRef={listRef} urgency={urgency} />
     </PageBody></UrgencyContext.Provider>
   )
 }
@@ -368,36 +367,5 @@ function QueryHints({ error, warnings, suggestions, origins, onPick }: {
         </div>
       )}
     </>
-  )
-}
-
-const HINT: [string[], string][] = [
-  [['@errand', '#Work', '##Work'], msg('label, project, project with its sub-projects')],
-  [['p1', 'p4'], msg('priority')],
-  [['due <= tomorrow', 'created > 7 days ago'], '< <= = >= > before after · today, tomorrow, yesterday, monday…, 2026-12-01, 3 days, 3 days ago'],
-  [['due = this week', 'completed >= last month'], msg('periods: this, last or next week or month, 2 weeks ago, 3 months ago · = means within')],
-  [['overdue', 'today', 'tomorrow', 'no date', 'no time'], msg('due date keywords')],
-  [['no project', 'no labels', 'subtask'], msg('Inbox, unlabelled, has a parent task')],
-  [['completed', 'open', 'completed = last week'], msg('open tasks only unless one of these, or a completion date, appears')],
-  [['search: "oat milk"'], msg('title or notes contain the text')],
-  [['tracked', 'tracked > 1h'], msg('time tracked on the task: any, or compared with 30m, 1h30, 90')],
-  [['&', '|', '!', '( )'], msg('and, or, not, grouping · quote names with spaces: @"follow up"')],
-]
-
-function UsageHint() {
-  return (
-    <div className="rounded-control border border-dashed border-input p-4 text-body text-muted" data-kbd-keep>
-      <p className="mb-2">{t('Type a query to list matching tasks. Enter jumps to the results, Esc comes back, ↑ / ↓ recall recent queries.')}</p>
-      <dl className="text-meta">
-        {HINT.map(([terms, d]) => (
-          <div key={terms[0]} className="flex flex-col gap-1 border-t border-default py-1.5 sm:flex-row sm:gap-3">
-            <dt className="flex flex-wrap gap-1 sm:w-64 sm:shrink-0">
-              {terms.map((item) => <code key={item} className="ui-kbd text-muted">{item}</code>)}
-            </dt>
-            <dd>{t(d)}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   )
 }

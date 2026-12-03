@@ -333,12 +333,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
           <Button variant="ghost" size="sm" onClick={() => setAnchor(today)}>{t('Today')}</Button>
           <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Later')} onClick={() => setAnchor((a) => addDaysISO(a, rangeStep))} />
         </span>
-        <span className="text-meta text-faint">
-          {editable
-            // The keys' sentence is not drawn where no key can be pressed (touch-keyboard-hints).
-            ? <>{t('Drag a bar to move its dates, or its ends to set the start and deadline.')}<span data-kbd-hint> {t('← → move the selected task, Shift+← → its deadline.')}</span></>
-            : t('You can view this project but not change dates.')}
-        </span>
+        {!editable && <span className="text-meta text-faint">{t('You can view this project but not change dates.')}</span>}
       </div>
       <div ref={scroller} role="grid" aria-label={t('Project timeline')} aria-rowcount={rowCount + headerRows} tabIndex={0} data-scroll-x
         className="@container relative max-w-full overflow-x-auto rounded-card border border-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">

@@ -170,9 +170,6 @@ export function DailyCheck() {
             <p className="text-body text-muted">{groups.inbox ? t('{count} to process in the Inbox.', { count: groups.inbox }) : t('The Inbox is empty.')}</p>
             {groups.inbox > 0 && <Button size="sm" onClick={() => navigate({ view: 'triage' })}>{t('Process the Inbox')}</Button>}
           </div>
-          <p className="mb-3 text-meta text-faint">{bentoOn
-            ? t('Select a task and press f to put it in a slot by its estimate. c completes, Enter opens.')
-            : t('Select a task and press f to put it in today’s focus, up to three. c completes, Enter opens.')}</p>
           {bentoOn && (
             <section data-group="focus" data-bento className="mb-4" aria-labelledby="daily-focus">
               <h2 id="daily-focus" className="mb-1 px-2 text-meta font-semibold text-faint">{t('Today’s focus')}</h2>

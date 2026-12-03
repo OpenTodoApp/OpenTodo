@@ -66,7 +66,7 @@ export default function AssistantPage({ name }: { name: string }) {
           <JumpToLatest follow={follow} />
           {composerFor(false)}
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">
-            <span data-testid="assistant-hint">{!connected ? t(OFFLINE_MESSAGE) : status ? `${status.provider === 'compatible' ? t('Model server') : status.provider_label}${status.model ? ` · ${status.model}` : ''}` : ''}</span>
+            <span data-testid="assistant-hint">{!connected ? t(OFFLINE_MESSAGE) : ''}</span>
             {c.threads && <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</Button>}
           </div>
         </div>

@@ -128,7 +128,7 @@ export function FeedView() {
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Updates')} meta={t('What changed in your shared projects')} help="updates">
+      <PageHeader title={t('Updates')} help="updates">
         <label className="flex items-center gap-1 text-meta text-muted">
           {t('Project')}
           <select className="ui-input w-40 py-0.5 text-meta" value={project} onChange={(e) => setProject(e.target.value)} aria-label={t('Filter feed by project')}>

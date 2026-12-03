@@ -336,7 +336,7 @@ function Tiles({ dash, model, range, words, vs }: PanelProps & { vs: string }) {
   return (
     <div ref={box} data-stats-tiles-block>
       <dl className="grid grid-cols-1 gap-3 @min-[21.25rem]/stats:grid-cols-2 @min-[40rem]/stats:grid-cols-4" data-testid="stats-tiles">
-        <StatTile roomy testId="done" label={t('Done')} value={String(done.value)} change={change(done.value, done.previous, vs)} note={t('including each day of a recurring task')}
+        <StatTile roomy testId="done" label={t('Done')} value={String(done.value)} change={change(done.value, done.previous, vs)}
           shape={buckets && <SparkBars values={buckets.map((b) => b.done)} />} {...toggleProps('done')} />
         {onTime.value === null
           ? <StatTile roomy testId="on-time" label={t('On time')} value="–" note={t('No due dates in this period')} />
@@ -349,7 +349,7 @@ function Tiles({ dash, model, range, words, vs }: PanelProps & { vs: string }) {
           shape={<DayRow days={days} />} />
         <StatTile roomy testId="tracked" label={t('Tracked')} value={formatMinutes(tracked.minutes)}
           change={tracked.minutes === 0 && tracked.previous === 0 ? undefined : change(tracked.minutes, tracked.previous, vs, 'percent', formatMinutes)}
-          note={trackedNote || (tracked.minutes === 0 ? t('your own time entries') : undefined)}
+          note={trackedNote || undefined}
           shape={buckets && tracked.minutes > 0 && <SparkBars values={buckets.map((b) => b.minutes)} />} {...toggleProps('tracked')} />
       </dl>
       {/* One surface: the details are a card of their own on the well, not a well inside a card. */}
@@ -455,9 +455,8 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
     groups: [tasksOf.tracked ? group(tasksOf.tracked, trackedWord(words, wording)) : group(tasksOf.done ?? [], doneWord(words, wording))],
     onClose: pick.clear,
   } : null
-  const note = kind === 'tracked' ? undefined : by === 'label' ? t('No time tracked: completed tasks per label') : t('No time tracked: completed tasks per project')
   return (
-    <ChartFigure title={title} summary={summary} testId="time" note={note} head={head} detail={detail}
+    <ChartFigure title={title} summary={summary} testId="time" head={head} detail={detail}
       table={{ head: [by === 'label' ? t('Label') : t('Project'), kind === 'tracked' ? t('Tracked') : t('Completed'), prevName], rows: bars.map((b) => [b.label, b.text, b.previousText ?? '–']) }}>
       <HBars bars={bars} summary={summary} previousName={prevName} selected={pick.selected} onSelect={pick.onSelect} />
     </ChartFigure>

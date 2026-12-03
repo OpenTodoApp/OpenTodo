@@ -209,6 +209,18 @@ async function openSidebar(p) {
 let assistantTurnLock = Promise.resolve()
 
 async function tickTwo(p) {
+  // A touch phone ticks by touch, as a person does: a key press would mark a hardware
+  // keyboard and show the keycaps a phone never draws (touch-keyboard-hints).
+  if (await p.evaluate(() => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)) {
+    await p.locator('[data-phone-header] button[aria-haspopup]').last().tap()
+    await p.getByRole('menuitem', { name: 'Select tasks' }).tap()
+    const ticks = p.locator('[data-phone-tick]')
+    await ticks.first().waitFor()
+    await ticks.nth(0).tap()
+    await ticks.nth(1).tap()
+    await p.locator('[data-selection-bar]').waitFor()
+    return
+  }
   await p.locator('main').click({ position: { x: 5, y: 5 } }).catch(() => {})
   await p.keyboard.press('j')
   await p.keyboard.press('x')

@@ -76,7 +76,7 @@ describe('Ask screen (3.4)', () => {
     // The page is a lazy chunk, and the skill list arrives after it.
     await waitFor(() => document.querySelectorAll('[data-assistant-starter]').length > 0, 'the starters')
     expect(document.querySelector('[data-assistant-page]')).not.toBeNull()
-    expect(document.querySelector('[data-assistant-empty] h2')!.textContent).toMatch(/^Good (morning|afternoon|evening), Ada\.What should we sort out\?$/)
+    expect(document.querySelector('[data-assistant-empty] h2')!.textContent).toMatch(/^Good (morning|afternoon|evening), Ada\.$/)
     // The starters follow the fixed order and skip skills the server does not offer.
     expect([...document.querySelectorAll('[data-assistant-starter]')].map((b) => b.getAttribute('data-assistant-starter'))).toEqual(['plan-week', 'idea-to-project'])
     await click(document.querySelector<HTMLButtonElement>('[data-assistant-starter="plan-week"]')!)

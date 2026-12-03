@@ -6,7 +6,7 @@
 // and zone. Projections and events are read-only and written nowhere. Works offline.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, Kbd, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, Tooltip, useWide } from '../ui'
+import { Button, Dialog, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, Tooltip, useWide } from '../ui'
 import { focusFromKeyboard } from '../lib/focusSource'
 import { allDayEvents, calendarTasks, deadlineMarkers, eventBlocks, nudgeDue } from '../lib/calendar'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
@@ -268,9 +268,6 @@ export function PlanView({ date }: { date?: string }) {
         <PlanAgenda days={days} today={today} dayLength={prefs.dayLength} onAdd={setAdding}
           rowProps={{ ...rowProps, onSelect: (id, d) => { setSelectedId(id); setFocused(d) } }} />
       )}
-      <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-hint>
-        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" only />, k: <Kbd k="k" only />, q: <Kbd k="q" only /> })}
-      </p>
       {chrome.element}
       {customOpen && <CustomSpanDialog span={span}
         onSave={(n) => { act(saveGridPrefs({ ...prefs, planDays: n })); setCustomOpen(false) }}

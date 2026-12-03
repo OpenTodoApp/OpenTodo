@@ -80,7 +80,6 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           {p.open ? t('Hide') : t('Create a link…')}
         </Button>
       </div>
-      <p className="mt-1 text-meta text-muted">{t('One link for one person: whoever opens it joins this project with the role you pick. It works once.')}</p>
       {p.offline && (
         <p role="status" className="mt-2 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
           {t('You are offline. Invite links live on the server, so creating and revoking them needs a connection.')}

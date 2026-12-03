@@ -162,8 +162,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
           <PendingInvitations pending={membership.pending} disabled={busy}
             onCancel={(p) => void run(async () => { await api.cancelProjectInvitation(project.id, p.id); return api.listMembers(project.id) })} />
         )}
-        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-meta text-faint">
-          <span>{t('Adding by email works for accounts on this server; invite anyone else with a link. Labels stay personal.')}</span>
+        <p className="mt-3 flex justify-end text-meta">
           <HelpLink screen="share-dialog" topic={t('Sharing projects')} />
         </p>
         <Button variant="ghost" className="mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd hint k="Esc" only className="ms-1" /></Button>
