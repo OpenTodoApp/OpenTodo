@@ -7,7 +7,7 @@
 ## 2. Phone task page
 
 - [x] 2.1 `PhoneTaskPage` and `PhoneTaskView`: set facts only, one Add row with Attach; chips removed; verified by `npx vitest run src/phone/phoneScreens.test.tsx src/phone/phoneCalm.test.tsx`
-- [ ] 2.2 Stories (`Phone/Design/Task page`, `Phone/Components/Facts`, `Task/Facts`) follow; verified by `make ui-lint` and the visual baselines
+- [x] 2.2 Stories (`Phone/Design/Task page`, `Phone/Components/Facts`, `Task/Facts`) follow; verified by `make ui-lint` and the visual baselines
 
 ## 3. History
 
@@ -22,4 +22,4 @@
 
 ## 5. Check
 
-- [ ] 5.1 Before and after shots of task-repeating, project:task-history and inbox:task-detail at 1280 and 390, light and dark; `npm test` and `npm run build` in web/
+- [x] 5.1 Before and after shots of task-repeating, project:task-history and inbox:task-detail at 1280 and 390, light and dark; `npm test` and `npm run build` in web/
