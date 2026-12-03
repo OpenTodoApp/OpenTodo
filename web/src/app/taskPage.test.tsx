@@ -7,6 +7,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
+import { createView } from '../lib/views'
 import { todayISO } from '../lib/dates'
 import type { User } from '../lib/types'
 import { click, key, render, waitFor } from '../ui/test-utils'
@@ -140,6 +141,18 @@ describe('the task page', () => {
     await click(origin)
     await waitFor(() => location.pathname === from && !page())
     await waitFor(() => document.querySelector('[data-task-id][aria-current]')?.getAttribute('data-task-id') === id)
+    await r.unmount()
+  })
+
+  it('a task opened from a saved view names it with a space after "Views"', async () => {
+    await createTask({ title: 'Call the bank', priority: 1 })
+    const view = await createView({ name: 'Calls', query: 'p1' })
+    navigate({ view: 'view', id: view })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => r.container.textContent!.includes('Call the bank'))
+    await click(rowOpen('Call the bank'))
+    await waitFor(() => !!page())
+    expect(page()!.querySelector('[data-crumb="origin"]')!.textContent).toBe('Views Calls')
     await r.unmount()
   })
 
