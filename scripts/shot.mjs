@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadPlaywright } from './ux-audit/playwright.mjs'
-import { OVERLAYS, openScreen, screens } from './ux-audit/layout-screens.mjs'
+import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
 let state
 try { state = JSON.parse(readFileSync('preview/state.json', 'utf8')) } catch {
@@ -51,21 +51,29 @@ for (const width of widths) for (const theme of themes) {
   const signedIn = await browser.newContext({ ...opts, storageState: state.storageState })
   const anon = await browser.newContext(opts)
   for (const t of targets) {
+    // A screen declared for some widths only (Columns: 768 and up) is skipped at the others.
+    if (t.screen.widths && !t.screen.widths.some((w) => (w < 768) === (width < 768))) { console.log(`skip ${t.file} at ${width}: not a screen at this width`); continue }
     const p = await (t.screen.anon ? anon : signedIn).newPage()
     const file = join(OUT, `${t.file}-${width}-${theme}.png`)
     try {
       await openScreen(p, state.base + t.screen.path)
       await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))
+      // A project layout (Board, Timeline, Calendar, Columns) is chosen on the page, as the layout check does.
+      if (t.screen.layout) { await chooseLayout(p, t.screen.layout); await p.waitForTimeout(300) }
       if (t.overlay) {
         const res = await OVERLAYS[t.overlay](p, { width })
         await res?.overlay.waitFor({ state: 'visible', timeout: 5000 })
       }
+      // Let data that loads after the ready condition (calendar blocks, counts) arrive.
+      await p.waitForLoadState('networkidle').catch(() => {})
       await p.waitForTimeout(300)
       await p.screenshot({ path: file, fullPage: !!process.env.FULL })
       console.log(file)
     } catch (e) {
       failed.push(`${file}: ${String(e.message).split('\n')[0]}`)
     } finally {
+      // The layout is remembered for the project: put it back so the next screen opens as a list.
+      if (t.screen.layout) await chooseLayout(p, 'List').catch(() => {})
       await p.close()
     }
   }
