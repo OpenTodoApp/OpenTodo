@@ -11,7 +11,7 @@ order: 23
 
 <picture><source srcset="images/filter-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/filter-light.webp" alt="The New view page with the query (@call | @errand) & due <= 7 days and the matching tasks below."></picture>
 
-When the built-in views aren't enough, describe the tasks you want with a filter query and save the result as a view of your own. A view's menu can [make an automation rule](automations.md#turn-a-filter-into-a-rule) from it.
+When the built-in views aren't enough, describe the tasks you want with a filter query and save the result as a view of your own. A view's menu can [make a routine](automations.md#turn-a-filter-into-a-rule) from it.
 
 ## Save your own views
 
@@ -23,17 +23,16 @@ To save it, press <kbd>s</kbd> in the results or choose **Save as view**, type a
 
 Under a view's header (**Views › name**), the toolbar shows its conditions in words, such as **Label is waiting**. The funnel opens the filter panel to change them (<kbd>/</kbd> jumps to the query). **Display options** sets **List** or **Board**, the grouping and order, completed tasks, the properties rows show and, in a list, [Nest subtasks](arrange-built-in-views.md#nest-subtasks); each choice syncs with the view. [Filter queries](filters.md#saving-views) has every option.
 
-The **All** link next to **Views** (or <kbd>g</kbd> <kbd>v</kbd>) opens the list of all your saved views and boards to rename, reorder, pin or delete them.
+The **All** link next to **Views** (or <kbd>g</kbd> <kbd>v</kbd>) opens the list of all your saved views and boards, each with its count and **⋯** menu.
 
 Every saved view has the same menu, wherever you open it: the **⋯** button on its row in the sidebar or the views list, its header, or a dashboard. With a row focused, <kbd>.</kbd> (or <kbd>Shift</kbd>+<kbd>F10</kbd>) opens it too.
 
-- **Rename**.
-- **Icon…**, picked as for projects.
-- **Pin to sidebar** and **Start view on this device**: a check mark shows which apply. **Pin to sidebar** adds the view to **Favourites** or takes it out; it stays in the **Views** group either way.
-- **Move up** and **Move down**: unavailable at the top or bottom of the list, with the reason shown. Opened from **Favourites**, they move the view among your favourites.
-- **Delete view…** asks for confirmation first. Deleting a view never touches your tasks.
+- **Rename**, **Appearance…** (its icon) and **Pin to sidebar**, which adds it to **Favourites**; it stays in **Views** either way.
+- **Move up** and **Move down**, where the view can go; from **Favourites**, among your favourites.
+- **Start view on this device**, **Display mode** and **Make a routine**.
+- **Delete view…** asks first and never touches your tasks.
 
-<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, the Pin to sidebar and Start view on this device check items, Move up and Move down, and Delete view at the bottom."></picture>
+<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, Appearance and Pin to sidebar, Move down, Start view on this device, Display mode and Make a routine, and Delete view at the bottom."></picture>
 
 ## Build a dashboard
 

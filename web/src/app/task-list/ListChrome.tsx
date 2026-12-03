@@ -38,7 +38,9 @@ export const COMPACT_LAYOUT_QUERY = '(min-width: 48rem) and (max-width: 63.99rem
 
 /** The layouts as a group of the project menu (COMPACT_LAYOUT_QUERY). */
 export function layoutGroup(mode: ProjectViewMode, onChoose: (m: ProjectViewMode) => void): ActionGroup {
-  return { label: t('Layout'), items: LAYOUTS.map((m) => ({ kind: 'check' as const, id: `layout-${m}`, label: LAYOUT_LABEL[m], checked: mode === m, onSelect: () => onChoose(m) })) }
+  // One item opening the four as a submenu, as in the phone's menu (menus-one-order).
+  return { items: [{ kind: 'submenu', id: 'group-layout', label: t('Layout'), icon: LAYOUT_ICON[mode], description: LAYOUT_LABEL[mode],
+    items: LAYOUTS.map((m) => ({ kind: 'check' as const, id: `layout-${m}`, label: LAYOUT_LABEL[m], checked: mode === m, onSelect: () => onChoose(m) })) }] }
 }
 
 /** The project header's List / Board / Timeline / Calendar switch. */
@@ -146,8 +148,9 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   const quick = useShownQuickFilters()
   if (filterKey) {
     // Upcoming and projects only, as before: the phone screen's Inbox and Today menus stay as they were (its owner decides).
+    // Where Filter… is offered, the quick filters are its first choices, not a second copy in the menu (menus-one-order).
     if (route.view === 'upcoming' || route.view === 'project') items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: () => requestListFilter() })
-    for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
+    else for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, icon: 'timer', checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
   }
   const slots = (
     <>
@@ -163,21 +166,33 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
     </>
   )
   const projectItems: PhoneItem[] = project ? [
-    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], checked: project.viewMode === mode, group: t('Layout'), onSelect: () => project.onViewMode(mode) })),
+    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], icon: LAYOUT_ICON[mode], checked: project.viewMode === mode, group: t('Layout'), onSelect: () => project.onViewMode(mode) })),
     ...(project.editable && !project.row.description?.trim() ? [{ id: 'note', label: t('Add a note'), icon: 'pencil' as const, onSelect: () => requestProjectNote(project.row.id) }] : []),
     ...items,
   ] : items
   return { phone, room, slots, items, projectItems }
 }
 
-/** The phone overflow items as ActionMenu groups (the project and label menus). */
+/**
+ * The phone overflow items as one ActionMenu group (the project and label menus): a named
+ * group of choices is one item that opens them as a submenu, with the current choice as
+ * its line (menus-one-order), so the page's own items never push the menu's actions down.
+ */
 export function phoneGroups(items: PhoneItem[]): ActionGroup[] {
   const toItem = (i: PhoneItem): ActionItem => (i.checked === undefined
     ? { kind: 'action', id: i.id, label: i.label, icon: i.icon, onSelect: i.onSelect }
     : { kind: 'check', id: i.id, label: i.label, checked: i.checked, onSelect: i.onSelect })
-  const plain = items.filter((i) => !i.group)
-  const named = [...new Set(items.filter((i) => i.group).map((i) => i.group!))]
-  return [...(plain.length ? [{ items: plain.map(toItem) }] : []), ...named.map((g) => ({ label: g, items: items.filter((i) => i.group === g).map(toItem) }))]
+  const out: ActionItem[] = []
+  const seen = new Set<string>()
+  for (const i of items) {
+    if (!i.group) { out.push(toItem(i)); continue }
+    if (seen.has(i.group)) continue
+    seen.add(i.group)
+    const choices = items.filter((x) => x.group === i.group)
+    const current = choices.find((x) => x.checked)
+    out.push({ kind: 'submenu', id: `group-${i.group}`, label: i.group, icon: current?.icon ?? i.icon, description: current?.label, items: choices.map(toItem) })
+  }
+  return out.length ? [{ items: out }] : []
 }
 
 /** The phone overflow items as menu items, grouped where they carry a group name. */

@@ -19,11 +19,10 @@ To create a project, use **+** next to **Projects**. Enter a name, optionally a 
 
 The **Project** menu at the top right of a project lets you:
 
-- pick a **colour**,
+- **Rename** it,
+- choose its colour and icon with **Appearance…** (**No icon** keeps the dot),
 - **Pin to sidebar**, which adds it to **Favourites** (see below),
 - **Move to…** another project, or back to the top level; <kbd>m</kbd> opens the menu straight at this step.
-- **Rename** it,
-- set **Icon…** for project names in lists and pickers, or **No icon** for the dot,
 - choose a **Flow…** ([flows](project-flows.md)), **Review every…** or **Put in maintenance** ([intervals](review-intervals.md)),
 - make it a [reusable list](reusable-lists.md) with **List…**,
 - **Archive…** it: it and its sub-projects leave the sidebar, every task kept,

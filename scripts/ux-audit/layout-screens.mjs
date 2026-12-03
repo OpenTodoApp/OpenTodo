@@ -100,7 +100,7 @@ export function screens(ids, base) {
     { name: 'updates', path: '/updates', ready: heading('Updates') },
     // The old address still opens Updates (ux-overhaul vocabulary).
     { name: 'activity-redirect', path: '/activity', ready: heading('Updates') },
-    { name: 'project', path: `/project/${ids.home}`, ready: row('Pick paint colours'), overlays: ['project-menu', 'project-move-picker', 'section-menu', 'share', 'share-invite-link', 'mention-picker', 'assignee-picker', 'help-panel', 'project-picker', 'parent-picker', 'section-picker', 'when-popover', 'inline-editor', 'zone-control', 'location-editor', 'task-history', 'blocked-by-picker', 'duplicate-project', 'save-template'] },
+    { name: 'project', path: `/project/${ids.home}`, ready: row('Pick paint colours'), overlays: ['project-menu', 'project-appearance', 'project-move-picker', 'section-menu', 'share', 'share-invite-link', 'mention-picker', 'assignee-picker', 'help-panel', 'project-picker', 'parent-picker', 'section-picker', 'when-popover', 'inline-editor', 'zone-control', 'location-editor', 'task-history', 'blocked-by-picker', 'duplicate-project', 'save-template'] },
     { name: 'board', path: `/project/${ids.home}`, ready: row('Pick paint colours'), layout: 'Board' },
     { name: 'timeline', path: `/project/${ids.home}`, ready: row('Pick paint colours'), layout: 'Timeline' },
     // A project's Calendar layout (calendar-clarity 4.4): the calendar's phone rules inside the project page.
@@ -116,7 +116,7 @@ export function screens(ids, base) {
     { name: 'saved-view', path: `/views/${ids.view}`, ready: heading(/Deep work/), overlays: ['view-header-menu'] },
     { name: 'dashboard', path: `/views/${ids.dashboard}`, ready: heading(/Weekly review/) },
     { name: 'label', path: `/label/${ids.label}`, ready: row('Renew passport') },
-    { name: 'labels', path: '/labels', ready: heading('Labels'), overlays: ['label-menu', 'label-edit', 'label-merge-picker', 'confirm-dialog', 'new-label'] },
+    { name: 'labels', path: '/labels', ready: heading('Labels'), overlays: ['label-menu', 'label-appearance', 'label-merge-picker', 'confirm-dialog', 'new-label'] },
     { name: 'views', path: '/views', ready: heading('Views'), overlays: ['view-menu', 'rename-view', 'new-dashboard'] },
     // All projects (sidebar-favourites D6): the tree, the find field, and the archived projects opened from Settings → Data.
     { name: 'projects', path: '/projects', ready: heading('Projects') },
@@ -623,12 +623,20 @@ export const OVERLAYS = {
     await trigger.click()
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }
   },
-  // labels-and-menus: the edit panel, the merge picker step and a destructive confirmation.
-  async 'label-edit'(p) {
+  // labels-and-menus, menus-one-order: the Appearance step, the merge picker step and a destructive confirmation.
+  async 'label-appearance'(p) {
     const trigger = p.locator('main').getByRole('button', { name: 'Menu for label errand' })
     await trigger.click()
-    await overlayLoc(p).getByRole('menuitem', { name: 'Edit…' }).click()
-    return { overlay: p.getByRole('dialog', { name: 'Edit label errand' }), kind: 'popover', after: async () => p.keyboard.press('Escape') }
+    await overlayLoc(p).getByRole('menuitem', { name: 'Appearance…' }).click()
+    await p.locator('[data-appearance-step]').waitFor()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover', escapes: 2 }
+  },
+  async 'project-appearance'(p) {
+    const trigger = p.getByRole('button', { name: 'Project menu' }).first()
+    await trigger.click()
+    await overlayLoc(p).getByRole('menuitem', { name: 'Appearance…' }).click()
+    await p.locator('[data-appearance-step]').waitFor()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover', escapes: 2 }
   },
   async 'label-merge-picker'(p) {
     const trigger = p.locator('main').getByRole('button', { name: 'Menu for label errand' })

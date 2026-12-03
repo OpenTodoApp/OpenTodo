@@ -257,9 +257,10 @@ describe('the page menu of the phone list', () => {
   const MENUS: Record<string, string[]> = {
     'the Inbox': ['Display options', 'Help', 'Print…', 'Select tasks', ...DURATIONS],
     Today: ['Away…', 'Display mode', 'Display options', 'Help', 'Hide briefing', 'Print…', 'Select tasks', ...DURATIONS],
-    Upcoming: ['Display mode', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow', ...DURATIONS],
-    'a label': ['Delete label…', 'Display options', 'Edit…', 'Help', 'Merge into…There is no other label', 'Move downAlready lastAlt+↓', 'Move upAlready firstAlt+↑', 'Pin to sidebar', 'Print…', 'RenameF2', 'Select tasks'],
-    'a project': ['ActivityShift+H', 'Add a note', 'Archive…', 'Board', 'Calendar', 'Delete project…', 'Display mode', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Icon…', 'List', 'List…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks', 'Timeline', ...DURATIONS],
+    // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
+    Upcoming: ['Display mode', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
+    'a label': ['Appearance…', 'Delete label…', 'Display options', 'Help', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
+    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Display mode', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'List…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
   }
   for (const [name, route] of ROUTES.filter(([n]) => n in MENUS)) {
     it(`${name} offers every item of its menu`, async () => {
