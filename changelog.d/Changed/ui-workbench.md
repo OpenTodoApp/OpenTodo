@@ -1,0 +1,1 @@
+- **For contributors: `make preview` and `make shots`.** `make preview` runs the app with a realistic seeded account on http://127.0.0.1:8090; `make shots SCREENS=today,inbox:task-detail` photographs any screen at 1280 and 390 px in light and dark.

@@ -56,6 +56,8 @@ Changing the public surface (a route, a field, an error code, an MCP tool, an `o
 
 ## Screens
 
+To see the app with realistic data, run `make preview`: it builds, starts a server on `http://127.0.0.1:8090` filled with the account every screen check uses (two people, nested projects, tasks in every state, comments, views, a dashboard), and prints the sign-in. `make shots SCREENS=today,inbox:task-detail` photographs screens of it at 1280 and 390 px, light and dark, into `shots/` (`make shots LIST=1` names the screens and overlays). AI agents follow the same loop through the `ui` skill and the `ui-reviewer` agent in `.claude/`.
+
 - `make layout-check`: every screen and overlay in a browser, including axe-core accessibility. A new screen or overlay is added to `scripts/e2e-layout.mjs`. Below 768 px it shows the phone screens, and fails when a screen of the app has neither the phone header nor a phone screen.
 - `make safe-area-check`: the same screens and overlays as the installed app on an iPhone with a Dynamic Island (insets emulated, portrait and landscape); fails when a control sits under the island, the home indicator or a rounded side, or when a screen draws text under the status bar or lacks the opaque backdrop that keeps Safari from blurring it (at load, after an overlay closes and after a cold start).
 - `make screens`: PNGs of the core screens at 1280×800 and 390×844, light and dark. Run it on `main` with `OUT_DIR=dist/screens-before make screens`, then on your branch, and attach the pairs your change affects.
