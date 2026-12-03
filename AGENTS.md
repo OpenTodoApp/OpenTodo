@@ -2,6 +2,10 @@
 
 Self-hosted, local-first task manager: Go server + SQLite, React PWA embedded in the binary, field-level op-log sync. AGPL-3.0. Each rule in full, every package and the conventions: `docs/contributing/packages.md`. The human guide: `CONTRIBUTING.md` and `docs/contributing/`.
 
+## The bar
+
+Make it as good as Linear's website or Apple Notes: simple purpose, simple architecture, simple design, simple implementation. Cut taglines, helper text and secondary labels; if a screen needs them to make sense, fix the layout instead. Every decision should improve the user experience (UX), the developer experience (DX) and the agent experience (AX) at once, without breaking anything.
+
 ## Non-negotiables
 1. **Specs before behavior.** A behavior change starts as an OpenSpec change (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`; `docs/contributing/openspec.md`). After ticking tasks, archiving a change or editing `ROADMAP.md`, run `make docs`.
 2. **All data writes go through ops.** Server: `internal/sync` (REST writes `ApplyStrict`, then `NotifyApplied`). Client: `web/src/lib/ops.ts` → `mutate()`. Membership is never an op.
@@ -16,3 +20,4 @@ Self-hosted, local-first task manager: Go server + SQLite, React PWA embedded in
 - `web/src/generated/help.json` is generated and ignored: never commit it. After editing docs, run `make docs` and `make docs-check`.
 - Time in Go request logic is `s.now()` (`internal/httpapi`) or `s.clock()` (`internal/auth`), never `time.Now()`.
 - Go, TypeScript, design, dates and data conventions: `docs/contributing/packages.md#conventions`.
+- A change a person sees: follow `docs/interface-guide.md` and the budget in `web/src/app/budget.json`, look at it with `make preview` and `make shots` at 1280 and 390 px in light and dark, and attach the before/after shots to the pull request.

@@ -1,9 +1,9 @@
 ---
 title: Themes
-summary: How a theme sets the colours, corners and type of the app, making your own in the editor, theme files and VS Code import, the file format, derivation, and why there is no custom CSS.
+summary: How a theme sets the colours, corners and type of the app, making your own in the editor, theme files, theme links and VS Code import, the file format, derivation, and why there is no custom CSS.
 audience: user
 section: Reference
-specs: [themes, theme-editor, appearance-preferences, design-system, instance-branding]
+specs: [themes, theme-editor, theme-links, appearance-preferences, design-system, instance-branding, site-bundle]
 screens: [themes-files#theme-files]
 order: 24
 ---
@@ -122,6 +122,20 @@ Every change is kept as a draft on this device until you **Save**, so a reload o
 | Browser bar | `titleBar.activeBackground` |
 
 Before the editor opens, a report shows what was taken from the file (with its VS Code key), what was derived, which pairs fail contrast (**Fix contrast now** is ticked; untick it to keep the colours as published), and which keys were ignored. The licence is set to *unknown*: check the theme's licence before you share the file. The result opens as an unsaved draft.
+
+### Theme links and the library
+
+The [theme library](https://open-todo.app/themes/) on open-todo.app collects themes made by the community. A theme there comes into your app in one of three ways:
+
+- **Open in *your server***. **Browse themes** (under **Your themes**) opens the library and tells it your server's address, so each theme offers to open there. The link opens **Settings → Appearance** on your server with the theme.
+- **Copy theme**, then **Paste theme** under **Your themes**, or press <kbd>⌘</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>V</kbd>) anywhere on **Appearance** outside a text field. This is the way in for the iPhone and Android apps.
+- **Download**, then **Import → Theme file**.
+
+A theme link or a pasted theme shows what it brings first: each theme with its name, author, kind, colours and any contrast warnings. Then choose **Add and use** (keeps it and uses it for its side; a light and dark pair sets both), **Add**, or **Edit first** (opens it as an unsaved draft in the editor). Nothing is saved before you choose, and **Undo** in the toast takes it back. A theme you already have, colour for colour, is used again rather than copied. Paste also takes a theme file's text and a VS Code colour theme.
+
+A theme link carries the whole theme in the part after `#`, which a browser never sends to any server. Your app reads it on your device: it never fetches a theme, and the library never learns which themes you add. Browse themes passes only your server's address (scheme, host and port), also after the `#`. A link opened while you are signed out waits on that device for an hour, until you sign in. Browsers from before Safari 16.4 and Firefox 113 cannot read theme links: download and import the theme there instead.
+
+For tools: a theme link is any `https` address with `#t=1.<payload>`, where the payload is the base64url text (without padding) of the raw DEFLATE of the UTF-8 JSON of an array of one theme, or of one light and one dark theme. The payload is at most 64 KB and its JSON at most 40 KB, and every document follows the [format](#what-a-theme-is). Every release's site bundle has a `theme-kit/` folder with the code the app uses: one ES module that reads, validates, derives, checks and links themes, with the JSON Schema and the shared examples (see the bundle's README).
 
 ## Themes from your server
 

@@ -411,6 +411,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>+</kbd> / <kbd>-</kbd> | In the picture dialog: Settings → Account → Profile, picture dialog: zoom in or out |
 | <kbd>d</kbd> / <kbd>r</kbd> / <kbd>Delete</kbd> | Focused user: Settings → People → Users and invitations: deactivate or reactivate, create a reset link, delete the focused user (each confirms) |
 | <kbd>e</kbd> | Focused table: Settings → Server → Audit log: export with the current filters while the table has focus |
+| <kbd>Ctrl+V</kbd> / <kbd>⌘+V</kbd> | Settings → Appearance → Theme: add the theme link or theme file you copied (outside text fields) |
 | <kbd>Tab</kbd> | Settings → Account → Security → Passkeys: add, rename (Enter saves, Esc cancels) or remove passkeys |
 | <kbd>Ctrl+Z</kbd> / <kbd>⌘+Z</kbd> | Theme editor: undo the last change |
 | <kbd>Ctrl+Shift+Z</kbd> / <kbd>⌘+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> | Theme editor: redo the change undone last |
