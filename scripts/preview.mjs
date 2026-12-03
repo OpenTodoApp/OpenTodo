@@ -38,4 +38,5 @@ OpenTodo preview: ${base}
   data: ${dataDir}${keep ? '' : ' (deleted on exit)'}
   screenshots: make shots SCREENS=today,inbox   (screen names: make shots LIST=1)
 Ctrl+C stops it.`)
-await new Promise(() => {})
+// The server does not hold the process open (scripts/lib/harness.mjs): this does, until Ctrl+C.
+setInterval(() => {}, 1 << 30)

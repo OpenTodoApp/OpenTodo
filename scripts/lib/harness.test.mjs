@@ -18,6 +18,7 @@ import { writeFileSync } from 'node:fs'
 const e = process.env
 writeFileSync(e.OPENTODO_DATA_DIR + '/env.json', JSON.stringify({ demo: e.OPENTODO_DEMO, baseUrl: e.OPENTODO_BASE_URL, extra: e.EXTRA }))
 if (e.EXIT_AT_ONCE) { console.error('bad config'); process.exit(3) }
+console.error('listening')
 const [host, port] = e.OPENTODO_ADDR.split(':')
 createServer((q, r) => { r.end(q.url === '/healthz' ? 'ok' : 'page') }).listen(Number(port), host)
 `)
@@ -57,6 +58,29 @@ test('startServer keeps a given data directory, copies a fixture database and na
 test('startServer fails with the server output when the binary exits', async () => {
   await assert.rejects(startServer({ ...opts, env: { EXIT_AT_ONCE: '1' }, output: 'capture' }), /exited with 3[\s\S]*bad config/)
   await assert.rejects(startServer({ bin: join(fake, 'missing') }), /did not start/)
+})
+
+test('a script that ends stops its server; one that fails prints the server output', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const harness = new URL('./harness.mjs', import.meta.url).href
+  const run = (tail) => spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { startServer } from ${JSON.stringify(harness)}
+    const s = await startServer({ bin: process.execPath, args: [${JSON.stringify(FAKE)}], output: 'on-failure' })
+    console.log(s.proc.pid)
+    ${tail}`], { encoding: 'utf8', timeout: 20_000 })
+  // Gone or a zombie (a container's init may never reap it).
+  const alive = (pid) => {
+    try { return !/^\d+ \(.*\) Z/.test(readFileSync(`/proc/${pid}/stat`, 'utf8')) } catch { /* no /proc, or gone */ }
+    try { process.kill(pid, 0); return true } catch { return false }
+  }
+  const ok = run('')
+  assert.equal(ok.status, 0, ok.stderr)
+  assert.equal(ok.stderr, '', 'a passing script prints nothing of the server')
+  const failed = run('throw new Error("check failed")')
+  assert.equal(failed.status, 1)
+  assert.match(failed.stderr, /server output[\s\S]*listening/)
+  await new Promise((r) => setTimeout(r, 200))
+  for (const r of [ok, failed]) assert.equal(alive(Number(r.stdout.trim())), false, 'the server is gone')
 })
 
 test('serverFromEnv uses OPENTODO_URL and never stops it', async () => {

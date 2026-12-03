@@ -43,10 +43,15 @@ export function freePort() {
   })
 }
 
+const PIPES = ['ignore', 'pipe', 'pipe']
 const running = new Set()
 let exitHook = false
-function stopAllNow() {
-  for (const s of running) s.stopNow()
+function stopAllNow(code) {
+  for (const s of running) {
+    // A check that failed shows what its server said (output: 'on-failure').
+    if (code && s.showOnFailure && s.output()) process.stderr.write(`--- server output (${s.base})\n${s.output()}`)
+    s.stopNow()
+  }
 }
 
 /**
@@ -59,12 +64,14 @@ function stopAllNow() {
  *   port      a fixed port instead of a free one
  *   host      the host name of `base` (default 127.0.0.1; the server listens on 127.0.0.1)
  *   baseUrl   true: tell the server its address (OPENTODO_BASE_URL = base)
- *   output    'ignore' (default), 'inherit', 'stderr' (only the server's errors shown), or
- *             'capture' (kept for server.output(), to print when a check fails)
+ *   output    'ignore' (default), 'inherit', 'stderr' (only the server's errors shown),
+ *             'capture' (kept for server.output()), or 'on-failure' (kept, and printed
+ *             when the script exits with an error)
  *   args      arguments for the binary
  *   timeout   ms to wait for /healthz (default 30000)
  * Returns { base, port, dataDir, proc, stop(), output() }; stop() ends the server and
  * removes a temporary data directory, and runs on exit for every server not stopped.
+ * The server does not keep the script alive: it stops when the script ends.
  */
 export async function startServer({ bin, env = {}, demo = false, dataDir, db, port, host = '127.0.0.1', baseUrl = false, output = 'ignore', args = [], timeout = 30_000 } = {}) {
   bin ??= process.env.OPENTODO_BIN ?? 'bin/opentodo'
@@ -83,15 +90,17 @@ export async function startServer({ bin, env = {}, demo = false, dataDir, db, po
       OPENTODO_ADDR: `127.0.0.1:${port}`,
       OPENTODO_DATA_DIR: dir,
     },
-    stdio: { capture: ['ignore', 'pipe', 'pipe'], stderr: ['ignore', 'ignore', 'inherit'] }[output] ?? ['ignore', output, output],
+    stdio: { capture: PIPES, 'on-failure': PIPES, stderr: ['ignore', 'ignore', 'inherit'] }[output] ?? ['ignore', output, output],
   })
+  proc.unref()
   let log = ''
-  if (output === 'capture') for (const s of [proc.stdout, proc.stderr]) s.on('data', (d) => { log += d })
+  if (proc.stdout) for (const s of [proc.stdout, proc.stderr]) { s.on('data', (d) => { log += d }); s.unref?.() }
   let spawnError = null
   proc.on('error', (e) => { spawnError = e })
 
   const server = {
     base, port, dataDir: dir, proc,
+    showOnFailure: output === 'on-failure',
     output: () => log,
     stopNow() {
       running.delete(server)
@@ -102,6 +111,7 @@ export async function startServer({ bin, env = {}, demo = false, dataDir, db, po
       running.delete(server)
       if (proc.exitCode === null && proc.signalCode === null) {
         const exited = new Promise((r) => proc.once('exit', r))
+        proc.ref() // wait for it, though it never holds the script open
         proc.kill()
         await exited
       }
