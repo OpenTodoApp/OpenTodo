@@ -216,7 +216,7 @@ describe('the phone task page', () => {
     const next = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-task-next]'), 'Next task in the menu')
     expect(next.disabled).toBe(false)
     expect(next.textContent).toContain('2 of 4')
-    // The place shows once, and Attach and Add a link are left to the Attach chip (phone-ease D6).
+    // The place shows once, and Attach and Add a link are left to the Add row (phone-ease D6, task-facts-set-only).
     expect(document.querySelector('[role="menuitem"][data-task-prev]')!.textContent).not.toContain('2 of 4')
     const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
     expect(items.some((l) => l.startsWith('Attach') || l.startsWith('Add a link'))).toBe(false)
@@ -225,30 +225,43 @@ describe('the phone task page', () => {
     await r.unmount()
   })
 
-  it('draws what the task has as rows and what it lacks as buttons, none behind a "more"', async () => {
+  /** The page's one Add menu, opened; returns its items' names. */
+  async function addItems() {
+    await click(screen('task')!.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!)
+    await waitFor(() => document.querySelectorAll('[role="menuitem"]').length > 0, 'the Add menu')
+    return [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+  }
+  const item = (name: string) => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.startsWith(name))!
+
+  it('draws what the task has as rows and offers the rest in one Add row, none behind a "more"', async () => {
     const { r } = await open({ title: 'Renew passport', due: { date: addDaysISO(today, 1) }, priority: 2, estimate_minutes: 45 })
     await waitFor(() => !!part('estimate'), 'the facts')
     const rows = [...screen('task')!.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))
-    expect(rows).toEqual(expect.arrayContaining(['due', 'project', 'priority', 'estimate']))
-    const adds = [...screen('task')!.querySelectorAll('[data-fact-add]')].map((el) => el.getAttribute('data-fact-add'))
-    expect(adds).toEqual(expect.arrayContaining(['deadline', 'reminders', 'repeat', 'location', 'labels']))
-    expect(adds).not.toContain('estimate')
-    expect(screen('task')!.querySelector('[data-facts-more]')).toBeNull()
+    expect(rows).toEqual(['due', 'project', 'priority', 'estimate'])
     for (const el of screen('task')!.querySelectorAll('[data-fact] > button')) expect(el.className).toContain('min-h-12')
+    // One Add row ends the last card (task-facts-set-only): no chips, no "More properties".
+    expect(screen('task')!.querySelectorAll('[data-fact-add]')).toHaveLength(1)
+    expect(screen('task')!.querySelector('[data-fact-chips], [data-facts-more]')).toBeNull()
+    expect(screen('task')!.querySelector('[data-fact-add] button')!.className).toContain('min-h-12')
+    const items = await addItems()
+    for (const name of ['Deadline', 'Reminder', 'Repeat', 'Location', 'Labels', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    expect(items.some((l) => l.startsWith('Estimate'))).toBe(false)
     await r.unmount()
   })
 
-  it('a task without a date still has its Do row, which opens the date sheet; Tomorrow sets the date and closes it', async () => {
+  it('a task without a date offers Do in Add, which opens the date sheet; Tomorrow sets the date, which becomes a row', async () => {
     const { id, r } = await open({ title: 'Renew passport' })
-    await waitFor(() => !!part('due'), 'the Do row')
-    await click(part('due')!)
+    await waitFor(() => !!screen('task')!.querySelector('[data-add-property]'), 'Add')
+    expect(part('due')).toBeNull()
+    await addItems()
+    await click(item('Do'))
     await waitFor(() => !!document.querySelector('[data-phone-date]'), 'the date sheet')
     expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice')))
       // A choice on the same day as one before it is left out (phone-ease D4): on a Sunday only Today and Tomorrow.
       .toEqual(distinctChoices(quickChoices('due', today)).map((c) => c.id))
     await click(document.querySelector('[data-date-choice="tomorrow"]')!)
     await waitFor(async () => (await stored(id))?.due?.date === addDaysISO(today, 1), 'the date set')
-    await waitFor(() => !document.querySelector('[data-phone-date]'), 'the sheet closed')
+    await waitFor(() => !document.querySelector('[data-phone-date]') && !!part('due'), 'the sheet closed, the Do row shown')
     await r.unmount()
   })
 

@@ -1580,7 +1580,6 @@
   "Edit in place": "Modifica sul posto",
   "Edit issue connection": "Modifica la connessione alle issue",
   "Edit label {name}": "Modifica l’etichetta {name}",
-  "Edit labels": "Modifica etichette",
   "Edit link": "Modifica link",
   "Edit scope": "Ambito della modifica",
   "Edit the current project’s note (Esc saves and closes it)": "Modifica la nota del progetto attuale (Esc salva e chiude)",
@@ -2767,7 +2766,6 @@
   "More actions for this comment": "Altre azioni per questo commento",
   "More formatting": "Altra formattazione",
   "More options": "Altre opzioni",
-  "More properties": "Altre proprietà",
   "More theme actions": "Altre azioni del tema",
   "More ways to check in {title}": "Altri modi per spuntare {title}",
   "Morning": "Mattina",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "Tempo registrato per etichetta: {values}.",
   "{a} completed, {b} created": "{a} completate, {b} create",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# completata dopo la scadenza} other {# completate dopo la scadenza}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Questa nota ha un testo più recente di questa copia. Modificala nell’app o aggiungi del testo."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Questa nota ha un testo più recente di questa copia. Modificala nell’app o aggiungi del testo.",
+  "Created by you": "Creato da te"
 }

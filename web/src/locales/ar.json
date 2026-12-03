@@ -1647,7 +1647,6 @@
   "Edit in place": "التعديل في مكانه",
   "Edit issue connection": "تعديل اتصال المشكلات",
   "Edit label {name}": "تعديل الوسم {name}",
-  "Edit labels": "تعديل الوسوم",
   "Edit link": "تعديل الرابط",
   "Edit memory": "تعديل الذاكرة",
   "Edit question": "تعديل السؤال",
@@ -3005,7 +3004,6 @@
   "More for {title}": "المزيد لـ {title}",
   "More formatting": "مزيد من التنسيق",
   "More options": "مزيد من الخيارات",
-  "More properties": "مزيد من الخصائص",
   "More than 30 days ago": "قبل أكثر من 30 يومًا",
   "More theme actions": "مزيد من إجراءات السمة",
   "More ways to check in {title}": "طرق أخرى لتسجيل حضور {title}",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "الوقت المسجَّل حسب الوسم: {values}.",
   "{a} completed, {b} created": "{a} مكتملة، {b} أُنشئت",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "لهذه الملاحظة نص أحدث من هذه النسخة. عدّلها في التطبيق، أو أضف إليها."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "لهذه الملاحظة نص أحدث من هذه النسخة. عدّلها في التطبيق، أو أضف إليها.",
+  "Created by you": "أنشأته أنت"
 }

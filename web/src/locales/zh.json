@@ -1520,7 +1520,6 @@
   "Edit in place": "就地编辑",
   "Edit issue connection": "编辑议题连接",
   "Edit label {name}": "编辑标签 {name}",
-  "Edit labels": "编辑标签",
   "Edit link": "编辑链接",
   "Edit scope": "编辑权限范围",
   "Edit the current project’s note (Esc saves and closes it)": "编辑当前项目的笔记（按 Esc 保存并关闭）",
@@ -2769,7 +2768,6 @@
   "More actions for this comment": "此评论的更多操作",
   "More formatting": "更多格式",
   "More options": "更多选项",
-  "More properties": "更多属性",
   "More theme actions": "更多主题操作",
   "More ways to check in {title}": "为“{title}”打卡的更多方式",
   "Morning": "上午",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "按标签的记录时间：{values}。",
   "{a} completed, {b} created": "完成 {a} 个，创建 {b} 个",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {# 个在截止日期后完成}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "此笔记的文本比此副本更新。请在应用中编辑，或向其追加内容。"
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "此笔记的文本比此副本更新。请在应用中编辑，或向其追加内容。",
+  "Created by you": "由你创建"
 }

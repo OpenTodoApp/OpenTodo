@@ -1536,7 +1536,6 @@
   "Edit in place": "Direct bewerken",
   "Edit issue connection": "Issueverbinding bewerken",
   "Edit label {name}": "Label {name} bewerken",
-  "Edit labels": "Labels bewerken",
   "Edit link": "Link bewerken",
   "Edit scope": "Bewerkingsbereik",
   "Edit the current project’s note (Esc saves and closes it)": "Bewerk de notitie van het huidige project (Esc slaat op en sluit af)",
@@ -2791,7 +2790,6 @@
   "More actions for this comment": "Meer acties voor deze reactie",
   "More formatting": "Meer opmaak",
   "More options": "Meer opties",
-  "More properties": "Meer eigenschappen",
   "More theme actions": "Meer thema-acties",
   "More ways to check in {title}": "Meer manieren om {title} af te vinken",
   "Morning": "Ochtend",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "Bijgehouden tijd per label: {values}.",
   "{a} completed, {b} created": "{a} voltooid, {b} aangemaakt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# voltooid na de deadline} other {# voltooid na de deadline}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Deze notitie heeft nieuwere tekst dan deze kopie. Bewerk hem in de app of vul hem aan."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Deze notitie heeft nieuwere tekst dan deze kopie. Bewerk hem in de app of vul hem aan.",
+  "Created by you": "Door jou aangemaakt"
 }

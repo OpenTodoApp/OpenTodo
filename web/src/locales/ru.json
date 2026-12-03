@@ -1629,7 +1629,6 @@
   "Edit in place": "Изменить на месте",
   "Edit issue connection": "Изменить подключение задач",
   "Edit label {name}": "Изменить метку {name}",
-  "Edit labels": "Изменить метки",
   "Edit link": "Изменить ссылку",
   "Edit memory": "Изменить память",
   "Edit question": "Изменить вопрос",
@@ -2955,7 +2954,6 @@
   "More for {title}": "Ещё для {title}",
   "More formatting": "Другое форматирование",
   "More options": "Другие параметры",
-  "More properties": "Другие свойства",
   "More than 30 days ago": "Больше 30 дней назад",
   "More theme actions": "Другие действия с темой",
   "More ways to check in {title}": "Другие способы отметить {title}",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "Учтённое время по меткам: {values}.",
   "{a} completed, {b} created": "Выполнено: {a}, создано: {b}",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# выполнена после срока} few {# выполнены после срока} many {# выполнено после срока} other {# выполнено после срока}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "В этой заметке есть более новый текст, чем в этой копии. Измените её в приложении или допишите к ней."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "В этой заметке есть более новый текст, чем в этой копии. Измените её в приложении или допишите к ней.",
+  "Created by you": "Создано вами"
 }

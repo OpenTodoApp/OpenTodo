@@ -1,0 +1,1 @@
+- **A task's page lists what the task has.** Facts without a value are no longer rows ("Set a deadline", "Add a place") or, on a phone, a block of buttons: one **Add** offers them, and on a phone it also holds Attach. In History, a task's creation is one line, "Created by Ana · 2 h ago", without its list position or creation time.

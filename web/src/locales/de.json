@@ -1580,7 +1580,6 @@
   "Edit in place": "Direkt bearbeiten",
   "Edit issue connection": "Issue-Verbindung bearbeiten",
   "Edit label {name}": "Label {name} bearbeiten",
-  "Edit labels": "Labels bearbeiten",
   "Edit link": "Link bearbeiten",
   "Edit scope": "Bearbeitungsumfang",
   "Edit the current project’s note (Esc saves and closes it)": "Notiz des aktuellen Projekts bearbeiten (Esc speichert und schließt)",
@@ -2767,7 +2766,6 @@
   "More actions for this comment": "Weitere Aktionen für diesen Kommentar",
   "More formatting": "Weitere Formatierung",
   "More options": "Weitere Optionen",
-  "More properties": "Weitere Eigenschaften",
   "More theme actions": "Weitere Designaktionen",
   "More ways to check in {title}": "Weitere Wege, {title} abzuhaken",
   "Morning": "Vormittag",
@@ -7975,5 +7973,6 @@
   "Tracked time per label: {values}.": "Erfasste Zeit pro Label: {values}.",
   "{a} completed, {b} created": "{a} erledigt, {b} erstellt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu.",
+  "Created by you": "Von dir erstellt"
 }
