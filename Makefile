@@ -153,6 +153,16 @@ preview: build
 shots:
 	node scripts/shot.mjs
 
+## See the app (ui-workbench): a seeded server on http://127.0.0.1:8090 (PREVIEW_PORT)
+## that keeps running; sign in as ada@example.com. `make shots` photographs its screens:
+## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
+## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
+preview: build
+	node scripts/preview.mjs
+
+shots:
+	node scripts/shot.mjs
+
 ## Interface audit (ux-audit-three-widths): every screen of scripts/ux-audit/screens.json
 ## at 360/768/1280 px, light and dark, English and German, against a throwaway server
 ## on a free port; writes ux-audit-report/index.html and report.json. Needs Playwright

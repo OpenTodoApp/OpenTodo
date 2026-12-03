@@ -8,6 +8,7 @@
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
+import { DOCS_URL, WEBSITE_URL } from '../lib/website'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
@@ -20,8 +21,7 @@ import { AppCodeRow } from './AppCodeRow'
 
 const WhatsNew = lazy(() => import('./WhatsNew'))
 
-export const WEBSITE_URL = 'https://open-todo.app'
-export const DOCS_URL = 'https://open-todo.app/docs/'
+export { DOCS_URL, WEBSITE_URL }
 
 function ExternalLink({ href, label, testId }: { href: string; label: string; testId: string }) {
   return (
