@@ -13,8 +13,6 @@ export { PENDING_THEME_LINK }
 /** How long a kept link waits for its visitor to sign in. */
 export const PENDING_THEME_LINK_MS = 60 * 60 * 1000
 export const THEME_LINK_PATH = '/theme'
-/** Where a theme link opens: Settings › Appearance › Theme. */
-export const APPEARANCE_THEME_PATH = '/settings/appearance/theme'
 
 type Pending = { payload: string; at: number }
 
