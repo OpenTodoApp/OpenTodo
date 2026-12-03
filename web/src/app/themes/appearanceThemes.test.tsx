@@ -68,6 +68,26 @@ describe('Your themes', () => {
     await r.unmount()
   })
 
+  it('with no themes yet, New theme, Import, Paste theme, Download a template and Browse themes are one group of actions', async () => {
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => !!q('[data-your-themes-empty]'), 'the empty state')
+    const group = q('[data-your-themes-actions]')!
+    for (const sel of ['[data-theme-new]', '[data-theme-import]', '[data-theme-paste]', '[data-theme-template]', '[data-theme-browse]']) expect(group.querySelector(sel)).not.toBeNull()
+    expect(group.className).toContain('flex-wrap')
+    await r.unmount()
+  })
+
+  it('Browse themes opens the library with this instance\'s origin in the fragment, and nothing else', async () => {
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => !!q('[data-theme-browse]'), 'the link')
+    const a = q<HTMLAnchorElement>('[data-theme-browse]')!
+    expect(a.getAttribute('href')).toBe(`https://open-todo.app/themes/#from=${encodeURIComponent(location.origin)}`)
+    expect(new URL(a.href).search).toBe('')
+    expect(a.target).toBe('_blank')
+    expect(a.rel).toContain('noopener')
+    await r.unmount()
+  })
+
   it('Download a template saves a starter file of the theme in use that reads back as that theme', async () => {
     await saveCustomTheme('th-1', DOC())
     const files: { name: string; blob: Blob }[] = []
