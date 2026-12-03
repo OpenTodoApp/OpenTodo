@@ -113,7 +113,7 @@ Below 768 px a task's row SHALL be its name on one line across the width of the 
 
 On a touch screen a tap on a task's name SHALL open the task; with a mouse a click selects the row and a double click opens it, at every width. Bars SHALL remain draggable by touch — a press and hold arms the drag with held feedback and the movement after it drags, where a movement before the hold is a scroll — and a tap on a bar selects its row. Group bars, the today line and its mark, dependency arrows and the notes after bars SHALL be drawn as at wider widths, the arrows between the bars. The page SHALL not scroll horizontally as a whole.
 
-The hint above the grid SHALL keep its sentence about dragging on every device, and its sentence about keys SHALL only be drawn where a key can be pressed (keyboard hints on touch devices).
+No sentence about dragging or keys SHALL be printed between the toolbar and the grid on any device; dragging and the keys are in Help and the cheat sheet. A viewer who cannot change dates SHALL still read "You can view this project but not change dates." in the toolbar.
 
 The layout is drawn from local data and writes nothing, so it is the same offline; opening a task and dragging a bar behave as "Reschedule from the timeline" states.
 
@@ -138,12 +138,12 @@ The layout is drawn from local data and writes nothing, so it is the same offlin
 - **THEN** the names stay in their column beside the grid and each row is 44 px tall
 
 #### Scenario: Hint without keys on a phone
-- **WHEN** an editor opens the timeline on a phone with no keyboard
-- **THEN** the hint reads "Drag a bar to move its dates, or its ends to set the start and deadline." and says nothing about arrow keys
+- **WHEN** an editor opens the timeline on a phone or a computer
+- **THEN** the toolbar holds the zoom and the range controls and no sentence about dragging bars or arrow keys
 
 #### Scenario: Unchanged with a mouse
 - **WHEN** the timeline is opened at 1280 px with a mouse
-- **THEN** rows are 36 px with the names in a column beside the grid, a click on a name selects its row, and the hint also names the arrow keys
+- **THEN** rows are 36 px with the names in a column beside the grid, and a click on a name selects its row
 
 ### Requirement: The range has visible controls
 The timeline SHALL offer three buttons beside its zoom, named Earlier, Today and Later: Earlier and Later move the range by the step the keys `[` and `]` move it (one week in Days, four in Weeks), and Today returns it to today. They SHALL be there on every device, so a device without a keyboard can move the range. The keys stay. Moving the range changes what is shown and writes nothing.
