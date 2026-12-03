@@ -248,20 +248,13 @@ export function App() {
   // Another tab signed out and cleared the local data: this one reloads to the sign-in screen.
   useEffect(() => onSignOutElsewhere(() => window.location.reload()), [])
 
-  // A visitor who went to sign in from a project invite link (possibly through
-  // the identity provider, which returns to /) comes back to the link.
+  // A visitor who went to sign in from a project invite link or a theme link (possibly
+  // through the identity provider, which returns to /) comes back to it (theme-library D3).
   useEffect(() => {
     if (phase.kind !== 'ready' || route.view === 'project-invite' || route.view === 'workspace-invite') return
     const token = takePendingInvite()
-    if (token) navigate(token.startsWith('otw_') ? { view: 'workspace-invite', token } : { view: 'project-invite', token }, { replace: true })
+    if (token) navigate(token.startsWith('otw_') ? { view: 'workspace-invite', token } : { view: 'project-invite', token }, { replace: true }); else void followPendingThemeLink()
   }, [phase.kind, route.view])
-
-  // A theme link opened while signed out (or through an identity provider that returns
-  // to /) opens on Settings › Appearance once signed in (theme-library D3).
-  useEffect(() => {
-    if (phase.kind !== 'ready' || (route.view === 'settings' && route.section === 'appearance' && route.page === 'theme')) return
-    void followPendingThemeLink()
-  }, [phase.kind, route])
 
   const logout = useSignOut(refresh)
 

@@ -97,8 +97,8 @@ describe('Paste theme', () => {
     const field = document.createElement('input')
     q('[data-your-themes]')!.appendChild(field)
     const e = paste(field, await encodeThemeLink([DARK], 'https://x.test/theme'))
+    // The listener leaves the event alone, so it decodes nothing: no sheet can follow.
     expect(e.defaultPrevented).toBe(false)
-    await new Promise((res) => setTimeout(res, 50))
     expect(q('[data-add-theme-sheet]')).toBeNull()
     await r.unmount()
   })

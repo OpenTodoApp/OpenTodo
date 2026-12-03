@@ -16,9 +16,9 @@ export async function openThemeLinkAtStart(loc: Pick<Location, 'pathname' | 'has
   if (m.captureThemeLink(loc)) navigate(APPEARANCE, { replace: true })
 }
 
-/** Once signed in: a link that waits (less than an hour old) opens Appearance. */
-export async function followPendingThemeLink(): Promise<void> {
-  if (!readString(PENDING_THEME_LINK)) return
+/** Once signed in: a link that waits (less than an hour old) opens Appearance, unless it is open. */
+export async function followPendingThemeLink(loc: Pick<Location, 'pathname'> = location): Promise<void> {
+  if (!readString(PENDING_THEME_LINK) || /^\/settings\/appearance\/theme\/?$/.test(loc.pathname)) return
   const m = await import('../lib/theme/pendingLink')
   if (m.hasPendingThemeLink()) navigate(APPEARANCE, { replace: true })
 }
