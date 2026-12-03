@@ -685,6 +685,12 @@
   "A text with values of earlier steps": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "A theme link holds one theme, or one light and one dark theme.": [
+    "web/src/lib/theme/files.ts"
+  ],
+  "A theme link or a theme file's text": [
+    "web/src/app/themes/PasteThemeDialog.tsx"
+  ],
   "A token is shown once, when you create it.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -1171,6 +1177,9 @@
   "Add and open": [
     "web/src/app/quickadd/FieldRows.tsx"
   ],
+  "Add and use": [
+    "web/src/app/themes/AddThemeSheet.tsx"
+  ],
   "Add anyway": [
     "web/src/app/reuseList.ts"
   ],
@@ -1321,6 +1330,12 @@
   ],
   "Add the first step: what should happen?": [
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "Add these themes?": [
+    "web/src/app/themes/AddThemeSheet.tsx"
+  ],
+  "Add this theme?": [
+    "web/src/app/themes/AddThemeSheet.tsx"
   ],
   "Add time": [
     "web/src/app/task-detail/TimeTab.tsx"
@@ -1698,6 +1713,9 @@
   ],
   "Already have an account here? <a>Sign in</a> instead; invitations are for new accounts only.": [
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Already in Your themes": [
+    "web/src/app/themes/AddThemeSheet.tsx"
   ],
   "Already last": [
     "web/src/app/AppearanceSection.tsx",
@@ -2761,6 +2779,9 @@
   ],
   "Brown": [
     "web/src/app/focus/FocusSettings.tsx"
+  ],
+  "Browse themes": [
+    "web/src/app/themes/YourThemes.tsx"
   ],
   "Browser": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -4538,9 +4559,6 @@
     "web/src/lib/historyVersions.ts",
     "web/src/lib/shortcuts.ts"
   ],
-  "Created by you": [
-    "web/src/app/task-detail/HistoryTab.tsx"
-  ],
   "Created by {name}": [
     "web/src/app/WorkspaceInvites.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
@@ -5827,6 +5845,9 @@
   ],
   "Edit events in OpenTodo": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Edit first": [
+    "web/src/app/themes/AddThemeSheet.tsx"
   ],
   "Edit frame": [
     "web/src/app/calendar/FramesDialog.tsx"
@@ -13619,6 +13640,10 @@
   "Paste the key": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Paste theme": [
+    "web/src/app/themes/PasteThemeDialog.tsx",
+    "web/src/app/themes/YourThemes.tsx"
+  ],
   "Paste your API key for this provider.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
@@ -13630,6 +13655,9 @@
   ],
   "Pasted image": [
     "web/src/lib/pastedFiles.ts"
+  ],
+  "Pasted theme": [
+    "web/src/app/themes/YourThemes.tsx"
   ],
   "Path-style addressing (MinIO, Garage and most self-hosted stores)": [
     "web/src/app/BackupsPanel.tsx"
@@ -16551,6 +16579,9 @@
   "Settings → Account → Security → Passkeys: add, rename (Enter saves, Esc cancels) or remove passkeys": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Settings → Appearance → Theme: add the theme link or theme file you copied (outside text fields)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Settings → Developer → Edit Config, then add this entry to claude_desktop_config.json and restart Claude Desktop.": [
     "web/src/app/AssistantsPanel.tsx"
   ],
@@ -18608,6 +18639,9 @@
   "The chosen model does not read photos. Your message and photos are still in the field: remove the photos to send the text.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "The clipboard holds no theme.": [
+    "web/src/app/themes/YourThemes.tsx"
+  ],
   "The code is not valid. Check that your device’s clock is set automatically and try again.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -19368,6 +19402,12 @@
   "The theme is removed from all your devices. A side that uses it goes back to OpenTodo's theme. You can undo this.": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],
+  "The theme link is incomplete. Copy it again.": [
+    "web/src/lib/theme/files.ts"
+  ],
+  "The theme link is too large.": [
+    "web/src/lib/theme/files.ts"
+  ],
   "The theme needs a name of at most 60 characters.": [
     "web/src/lib/theme/files.ts"
   ],
@@ -19447,6 +19487,9 @@
     "web/src/app/settingsIndex.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Theme added": [
+    "web/src/lib/theme/addFromLink.ts"
+  ],
   "Theme and density": [
     "web/src/app/settingsSections.ts"
   ],
@@ -19467,6 +19510,9 @@
   ],
   "Theme files": [
     "web/src/app/themes/YourThemes.tsx"
+  ],
+  "Theme in use": [
+    "web/src/lib/theme/addFromLink.ts"
   ],
   "Theme is invalid": [
     "web/src/app/ThemeRow.tsx"
@@ -19628,6 +19674,9 @@
   ],
   "This browser cannot open this photo. Try a JPEG or PNG.": [
     "web/src/lib/assistantImages.ts"
+  ],
+  "This browser cannot read theme links. Download the theme and import it instead.": [
+    "web/src/lib/theme/files.ts"
   ],
   "This browser cannot receive push notifications (private windows and some browsers cannot). Reminders still appear inside the app.": [
     "web/src/lib/push.ts"
@@ -20265,6 +20314,9 @@
   ],
   "This theme is not valid ({path}).": [
     "web/src/lib/theme/custom.ts"
+  ],
+  "This theme link needs a newer version of OpenTodo.": [
+    "web/src/lib/theme/files.ts"
   ],
   "This theme was deleted, or it has not reached this device yet.": [
     "web/src/app/themes/ThemeEditor.tsx"
@@ -22510,6 +22562,9 @@
   ],
   "You already have the most calendar accounts allowed.": [
     "web/src/app/CalendarSyncPanel.tsx"
+  ],
+  "You already have this theme": [
+    "web/src/lib/theme/addFromLink.ts"
   ],
   "You are a member of this workspace already.": [
     "web/src/app/WorkspaceInviteScreen.tsx"
@@ -27186,5 +27241,8 @@
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"
+  ],
+  "Created by you": [
+    "web/src/app/task-detail/HistoryTab.tsx"
   ]
 }
