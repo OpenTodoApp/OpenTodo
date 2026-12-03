@@ -132,8 +132,6 @@ make run
 
 **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo), [InstaPods](https://instapods.com/apps/opentodo/). The PikaPods link supports the project: OpenTodo receives a share when you host through it. InstaPods is listed without one.
 
-[![Deploy on InstaPods](https://instapods.com/deploy-button.svg)](https://instapods.com/apps/opentodo/)
-
 ### Configuration
 
 Nothing is required. Every setting is an optional environment variable with a safe default: see the [configuration reference](docs/self-hosting/configuration.md). To add people, keep sign-up closed and send invitation links ([managing users](docs/self-hosting/docker.md#managing-users)).
