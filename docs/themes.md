@@ -3,7 +3,7 @@ title: Themes
 summary: How a theme sets the colours, corners and type of the app, making your own in the editor, theme files, theme links and VS Code import, the file format, derivation, and why there is no custom CSS.
 audience: user
 section: Reference
-specs: [themes, theme-editor, appearance-preferences, design-system, instance-branding, site-bundle]
+specs: [themes, theme-editor, theme-links, appearance-preferences, design-system, instance-branding, site-bundle]
 screens: [themes-files#theme-files]
 order: 24
 ---
