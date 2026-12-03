@@ -1,0 +1,76 @@
+// Photograph screens of a running preview (OpenSpec change ui-workbench): `make shots`.
+// Needs `make preview` running in another shell (it writes preview/state.json).
+//
+//   SCREENS=today,inbox:task-detail,/settings/you
+//       a layout-check screen name (scripts/ux-audit/layout-screens.mjs), a screen and one
+//       of its overlays as screen:overlay, or any path of the app
+//   WIDTHS=1280,390      (default) viewport widths; below 768 px is a touch phone
+//   THEMES=light,dark    (default)
+//   OUT=shots            (default) where the PNGs go, as <screen>[-<overlay>]-<width>-<theme>.png
+//   FULL=1               the whole page instead of the viewport
+//   LIST=1               print the screen and overlay names and exit
+import { mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadPlaywright } from './ux-audit/playwright.mjs'
+import { OVERLAYS, openScreen, screens } from './ux-audit/layout-screens.mjs'
+
+let state
+try { state = JSON.parse(readFileSync('preview/state.json', 'utf8')) } catch {
+  console.error('No preview/state.json: start `make preview` in another shell first.')
+  process.exit(1)
+}
+const all = screens(state, state.base)
+if (process.env.LIST) {
+  for (const s of all) console.log(s.name + (s.overlays?.length ? `  (overlays: ${s.overlays.join(', ')})` : ''))
+  process.exit(0)
+}
+
+const list = (v, d) => (v ?? d).split(',').map((x) => x.trim()).filter(Boolean)
+const wanted = list(process.env.SCREENS, 'today')
+const widths = list(process.env.WIDTHS, '1280,390').map(Number)
+const themes = list(process.env.THEMES, 'light,dark')
+const OUT = process.env.OUT ?? 'shots'
+const HEIGHT = (w) => (w < 768 ? 844 : w < 1280 ? 1024 : 800)
+mkdirSync(OUT, { recursive: true })
+
+const targets = wanted.map((w) => {
+  if (w.startsWith('/')) return { file: w.slice(1).replace(/[^\w-]+/g, '_') || 'root', screen: { path: w } }
+  const [name, overlay] = w.split(':')
+  const screen = all.find((s) => s.name === name)
+  if (!screen) throw new Error(`Unknown screen "${name}" (make shots LIST=1 lists them)`)
+  if (overlay && !OVERLAYS[overlay]) throw new Error(`Unknown overlay "${overlay}"`)
+  return { file: overlay ? `${name}-${overlay}` : name, screen, overlay }
+})
+
+const pw = await loadPlaywright()
+const browser = await pw.chromium.launch()
+const failed = []
+for (const width of widths) for (const theme of themes) {
+  const phone = width < 768
+  const opts = { viewport: { width, height: HEIGHT(width) }, colorScheme: theme, reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'UTC' }
+  const signedIn = await browser.newContext({ ...opts, storageState: state.storageState })
+  const anon = await browser.newContext(opts)
+  for (const t of targets) {
+    const p = await (t.screen.anon ? anon : signedIn).newPage()
+    const file = join(OUT, `${t.file}-${width}-${theme}.png`)
+    try {
+      await openScreen(p, state.base + t.screen.path)
+      await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))
+      if (t.overlay) {
+        const res = await OVERLAYS[t.overlay](p, { width })
+        await res?.overlay.waitFor({ state: 'visible', timeout: 5000 })
+      }
+      await p.waitForTimeout(300)
+      await p.screenshot({ path: file, fullPage: !!process.env.FULL })
+      console.log(file)
+    } catch (e) {
+      failed.push(`${file}: ${String(e.message).split('\n')[0]}`)
+    } finally {
+      await p.close()
+    }
+  }
+  await signedIn.close()
+  await anon.close()
+}
+await browser.close()
+if (failed.length) { console.error(failed.join('\n')); process.exit(1) }
