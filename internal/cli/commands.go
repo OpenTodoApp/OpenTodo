@@ -464,6 +464,7 @@ var errorCodes = []map[string]any{
 	{"code": "audit_chain_broken", "exit": ExitServer, "meaning": "`ot audit verify`: the audit log was changed outside OpenTodo; the message names the first broken event"},
 	{"code": "invalid_input", "exit": ExitServer, "meaning": "the server refused a value"},
 	{"code": "body_changed", "exit": ExitServer, "meaning": "the note changed since the command read it (on a device or by another write); nothing was replaced: read it again"},
+	{"code": "note_ahead", "exit": ExitServer, "meaning": "the note's document has newer text than its plain-text copy; nothing was replaced: edit it in the app, or append"},
 	{"code": "too_many_objectives", "exit": ExitServer, "meaning": "the period already has 5 open objectives; finish or delete one first"},
 	{"code": "too_many_appends", "exit": ExitServer, "meaning": "the note already holds 100 appends no device has merged yet; open it in the app, then append again"},
 	{"code": "import_failed", "exit": ExitServer, "meaning": "an import job ended failed; its counts say how far it got and undo in the app removes what it wrote"},

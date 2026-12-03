@@ -19970,6 +19970,9 @@
   "This note has a page anyone with its link can read": [
     "web/src/app/notes/NoteEditor.tsx"
   ],
+  "This note has newer text than this copy. Edit it in the app, or append to it.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This note has too many additions waiting. Open it in the app, then try again.": [
     "web/src/lib/i18n/errors.ts"
   ],

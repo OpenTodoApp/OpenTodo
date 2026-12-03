@@ -6,7 +6,7 @@
   "dynamic_config": true,
   "port": 8400,
   "tipi_version": 45,
-  "version": "1.13.2",
+  "version": "1.13.3",
   "categories": [
     "utilities"
   ],

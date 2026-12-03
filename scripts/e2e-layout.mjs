@@ -304,7 +304,19 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       for (const m of await p.evaluate(addButtonCovers)) await fail(p, s.name, null, m)
       for (const m of await p.evaluate(addButtonRoom)) await fail(p, s.name, null, m)
       // Crowded controls on the settings pages that ask for it (themes-layout-template).
-      if (s.gridRoom) for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+      if (s.gridRoom) {
+        for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+        // Also on a computer with the sidebar beside it, reached by widening this window: in 1.11.0 the room
+        // measured at load stayed as the calendar's bottom padding, so Day and Week stayed blank (issue #2245).
+        const size = p.viewportSize()
+        for (const [w, h] of [[1280, 900], [1920, 1200]]) {
+          await p.setViewportSize({ width: w, height: h })
+          await p.locator('[data-calendar-scroller]').waitFor({ timeout: 10000 }).catch(() => {})
+          await p.waitForTimeout(300)
+          for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, `widened to ${w}x${h} px: ${m}`)
+        }
+        await p.setViewportSize(size)
+      }
       if (s.crowded) for (const m of await p.evaluate(crowdedControls, ['main', 4])) await fail(p, s.name, null, `crowded: ${m}`)
       // Accessibility of the whole screen (axe-core, serious and critical issues).
       for (const m of await axeProblems(p)) await fail(p, s.name, null, m)

@@ -1,0 +1,1 @@
+- **Long notes keep syncing and saving.** An encrypted note near the size limit syncs its document. Shortening a long note is saved even while it is still over the limit; only making it longer is refused. A note replacement through the API, MCP or `ot` is refused with `note_ahead` when the note's document has newer text than its plain-text copy: edit it in the app, or append.

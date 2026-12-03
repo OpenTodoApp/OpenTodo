@@ -7974,5 +7974,6 @@
   "The week before": "その前の週",
   "Tracked time per label: {values}.": "ラベル別の記録時間: {values}。",
   "{a} completed, {b} created": "{a}件完了、{b}件作成",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {#件が期日後に完了}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {#件が期日後に完了}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "このノートにはこのコピーより新しいテキストがあります。アプリで編集するか、追記してください。"
 }

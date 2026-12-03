@@ -7974,5 +7974,6 @@
   "The week before": "الأسبوع الذي قبله",
   "Tracked time per label: {values}.": "الوقت المسجَّل حسب الوسم: {values}.",
   "{a} completed, {b} created": "{a} مكتملة، {b} أُنشئت",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "لهذه الملاحظة نص أحدث من هذه النسخة. عدّلها في التطبيق، أو أضف إليها."
 }

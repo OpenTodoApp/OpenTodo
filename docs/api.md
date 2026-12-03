@@ -910,7 +910,7 @@ A note is a page of writing that is not a task (OpenSpec change `notes-overview`
 
 Every read of a task, a project or a note carries `body_version`, an opaque string that changes whenever its text changes, and a task or note also carries `appends`, the [appended text](#appending-to-a-note) no device has added to the document yet, oldest first: `[{id, text}]`. The text a person sees is `description` followed by each pending append, a blank line between.
 
-**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before.
+**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before. A note too long for its plain text to sync holds newer text than `description` shows: a replacement is then refused 409 `note_ahead` with or without `If-Match`; edit it in the app, or append.
 
 ```sh
 curl -sS -X POST "$OT/api/v1/notes" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
@@ -2887,6 +2887,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `invalid_aisle` | 400 | a section's `aisle` that is not one of the listed aisles, see [Sections](#sections) |
 | `too_many_objectives` | 409 | a sixth open objective for the same week or quarter, see [Objectives](#objectives) |
 | `body_changed` | 409 | a note edit whose base no longer matches the stored note: read it again and retry |
+| `note_ahead` | 409 | replacing the text of a note whose document holds newer text than its `description`: edit it in the app, or append |
 | `too_many_appends` | 409 | appending to a note that already holds 100 appends no device has merged yet |
 | `not_recurring` | 400 | an occurrence route on a task that is not an open recurring task |
 | `not_an_occurrence` | 400 | an occurrence route with a date that is not an occurrence of the task from its current one on |

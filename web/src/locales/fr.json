@@ -7974,5 +7974,6 @@
   "The week before": "La semaine d’avant",
   "Tracked time per label: {values}.": "Temps suivi par étiquette : {values}.",
   "{a} completed, {b} created": "{a} terminées, {b} créées",
-  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# terminée après son échéance} other {# terminées après leur échéance}}"
+  "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# terminée après son échéance} other {# terminées après leur échéance}}",
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Cette note contient un texte plus récent que cette copie. Modifie-la dans l’application, ou ajoute-lui du texte."
 }

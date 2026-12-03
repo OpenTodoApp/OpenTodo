@@ -197,6 +197,7 @@
                   "not_in_workspace",
                   "not_opted_in",
                   "not_recurring",
+                  "note_ahead",
                   "note_required",
                   "oidc_disabled",
                   "oidc_email_unverified",

@@ -1039,6 +1039,7 @@
       "issues_disabled": "5",
       "not_found": "1",
       "not_permitted": "5",
+      "note_ahead": "1",
       "poll_failed": "1",
       "provider_rate_limited": "1",
       "rate_limited": "1",
@@ -2116,6 +2117,10 @@
     ],
     "not_recurring": [
       "400",
+      "listed"
+    ],
+    "note_ahead": [
+      "409",
       "listed"
     ],
     "note_required": [
