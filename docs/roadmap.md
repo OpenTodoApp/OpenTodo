@@ -148,6 +148,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `theme-catalogue` | Built-in editor palettes (Solarized, Gruvbox, Catppuccin, Rosé Pine, Tokyo Night, One, Nord, Dracula), credited and AA-checked | Shipped in 0.21 |
 | `theme-editor` | Your own themes: seeds, every token, live preview and contrast fixes, files, VS Code theme import | Shipped in 0.20 |
 | `theme-instance-default` | The owner's default theme and server themes for every member | Shipped in 0.20 |
+| `theme-library` | Themes from a link or a paste, one click from the public theme library, with the theme kit in the site bundle | In progress (16 of 16) |
 
 ## 0.21 "Horizons and home"
 

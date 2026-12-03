@@ -19,6 +19,7 @@ import { RelayConfirm } from './RelayConfirm'
 import { AppBadgeSync } from './AppBadgeSync'
 import type { AuthStatus, User } from '../lib/types'
 import { takePendingInvite } from './pendingInvite'
+import { followPendingThemeLink } from './themeLink'
 import { ResetScreen } from './ResetScreen'
 import { setOutgoingEmail } from '../lib/outgoingEmail'
 import { setServerRowClick } from '../lib/rowClickPref'
@@ -254,6 +255,13 @@ export function App() {
     const token = takePendingInvite()
     if (token) navigate(token.startsWith('otw_') ? { view: 'workspace-invite', token } : { view: 'project-invite', token }, { replace: true })
   }, [phase.kind, route.view])
+
+  // A theme link opened while signed out (or through an identity provider that returns
+  // to /) opens on Settings › Appearance once signed in (theme-library D3).
+  useEffect(() => {
+    if (phase.kind !== 'ready' || (route.view === 'settings' && route.section === 'appearance' && route.page === 'theme')) return
+    void followPendingThemeLink()
+  }, [phase.kind, route])
 
   const logout = useSignOut(refresh)
 

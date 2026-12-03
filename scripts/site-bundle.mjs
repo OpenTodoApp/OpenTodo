@@ -13,6 +13,7 @@
 //     method.json        the Open Loops vocabulary in every shipped language (open-loops-method D1)
 //     api/openapi.json   the OpenAPI description of the REST API (openapi-description)
 //     templates/         the template library: index.json and <slug>.json (template-library)
+//     theme-kit/         the theme kit: theme-kit.mjs, the schema and the shared examples (theme-library D8)
 //     README.md          this layout and the stability rule
 //
 //   node scripts/site-bundle.mjs [--version V] [--out DIR] [--bin PATH] [--no-archive]
@@ -29,6 +30,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { compileLibrary } from './templates-build.mjs'
 import { compileRoutines } from './routine-templates.mjs'
+import { buildThemeKit, THEME_KIT_EXPORTS } from './theme-kit.mjs'
 import { NOTICE, OUTPUTS as BRAND_OUTPUTS, SOURCE as BRAND_SOURCE, symbolSvg } from './brand-icons.mjs'
 
 const here = fileURLToPath(import.meta.url)
@@ -289,6 +291,7 @@ tagged commit. Layout version ${LAYOUT}.
 | \`changelog.json\` | \`[{version, date, intro, sections: {Added: [markdown, ...]}}]\`, newest first |
 | \`templates/\` | schema ${TEMPLATES_SCHEMA}: \`index.json\` (\`{schema, templates: [{slug, category, icon, languages, title, summary}]}\`) and one \`<slug>.json\` per template (metadata, \`text\`, \`labels\`, \`projects\` with relative \`due\` offsets such as \`+2d\`, \`counts\`), and \`routines.json\` (\`{schema, starters: [...]}\`: the routine starters with \`slug\`, \`category\`, \`icon\`, \`text\`, \`ask\` (the choices), \`trigger\`, \`condition\`, \`steps\` and \`texts\` (the steps' translated texts by path)); every text is \`{en, <lang>: ...}\`, English where a language is missing; compiled from the repository's \`templates/\` folder |
 | \`api/openapi.json\` | the OpenAPI 3.1 description of the REST API of this version, generated from the server's code (\`info.version\` is the version) |
+| \`theme-kit/\` | the app's theme code for tools that work with themes: \`theme-kit.mjs\` (one ES module, no dependency, browsers and Node 22; exports ${THEME_KIT_EXPORTS.map((e) => `\`${e}\``).join(', ')}), \`opentodo-theme.schema.json\`, \`examples/themes/\` (the shared theme examples with \`expected.json\`, the codes the app and the server give) and \`examples/links.json\` (the shared theme link vectors); built from the app's own source, so it reads, colours and links themes as this version does |
 | \`method.json\` | schema ${METHOD_SCHEMA}: the Open Loops vocabulary, \`{name, languages, tagline, moves, principles, places, rhythms, horizons}\`, each term \`{id, name: {<lang>: text}, description: {<lang>: text}}\` (moves add \`route\` and \`keys\`), in the words the app of this version shows |
 
 ## Stability
@@ -360,6 +363,8 @@ export async function buildBundle({ version, out = 'dist', bin, archive = true }
   for (const [name, data] of library.files) writeFileSync(join(dir, 'templates', name), JSON.stringify(data, null, 2) + '\n')
   const routines = routineTemplateFile()
   writeFileSync(join(dir, 'templates/routines.json'), JSON.stringify(routines.file, null, 2) + '\n')
+  // theme-kit/ (theme-library D8): the app's theme code, built from the same source.
+  await buildThemeKit(join(dir, 'theme-kit'))
   const released = changelog.find((c) => c.version === version.replace(/^v/, ''))
   const date = released?.date ?? (git('log', '-1', '--format=%cs') || new Date().toISOString().slice(0, 10))
   const binPath = bin ? resolve(repoRoot, bin) : undefined
