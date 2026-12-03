@@ -111,7 +111,7 @@ export interface PhoneItem { id: string; label: string; icon?: IconName; checked
  * the room of a Filter button (phone-bar-overflow); an active filter shows as a chip
  * in the bar.
  */
-export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, displayInMenu = false, queryFilter, root }: {
+export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, displayInMenu = false, queryFilter, root }: {
   route: ListRoute
   /** The list's root. Its width is measured through `room`: in a narrow column the header takes the phone's slots and menu items (tablet-header-room). */
   root?: RefObject<HTMLDivElement | null>
@@ -121,7 +121,6 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   displayInMenu?: boolean
   userRole?: AccountRole
   rowCount: number
-  topLevelCount: number
   onSelectMode: () => void
   filterKey: string | null
   duration: DurationFilter | null
@@ -155,7 +154,7 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
       {process && (
         <Button variant="secondary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start>
           {/* A phone with a large text size keeps the icon, so the title fits: measured in the bar, whose rem follows the text size. */}
-          <span className="@max-[21rem]:sr-only">{t.rich('Process {count}', { count: <span className="tabular-nums text-muted">{topLevelCount}</span> })}</span>
+          <span className="@max-[21rem]:sr-only">{t('Process')}</span>
         </Button>
       )}
       {filterKey && <ListFilter phone duration={duration} onDuration={onDuration} query={queryFilter ?? null} />}

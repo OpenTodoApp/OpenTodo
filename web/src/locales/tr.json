@@ -3998,7 +3998,6 @@
   "Process Inbox": "Gelen Kutusu’nu İşle",
   "Process the Inbox": "Gelen Kutusu’nu işle",
   "Process the Inbox one task at a time": "Gelen Kutusu’nu tek tek görevlerle işle",
-  "Process {count}": "{count} öğeyi işle",
   "Produce": "Manav",
   "Profile": "Profil",
   "Profile picture": "Profil resmi",
@@ -7975,5 +7974,7 @@
   "Tracked time per label: {values}.": "Etikete göre kaydedilen süre: {values}.",
   "{a} completed, {b} created": "{a} tamamlandı, {b} oluşturuldu",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# görev son tarihinden sonra tamamlandı} other {# görev son tarihinden sonra tamamlandı}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Bu notta bu kopyadan daha yeni metin var. Uygulamada düzenleyin veya ekleme yapın."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Bu notta bu kopyadan daha yeni metin var. Uygulamada düzenleyin veya ekleme yapın.",
+  "Editor": "Düzenleyici",
+  "Viewer": "İzleyici"
 }

@@ -3993,7 +3993,6 @@
   "Process Inbox": "Разобрать «Входящие»",
   "Process the Inbox": "Разобрать «Входящие»",
   "Process the Inbox one task at a time": "Разбирать «Входящие» по одной задаче",
-  "Process {count}": "Разобрать {count}",
   "Produce": "Овощи и фрукты",
   "Profile": "Профиль",
   "Profile picture": "Фото профиля",
@@ -7975,5 +7974,7 @@
   "Tracked time per label: {values}.": "Учтённое время по меткам: {values}.",
   "{a} completed, {b} created": "Выполнено: {a}, создано: {b}",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# выполнена после срока} few {# выполнены после срока} many {# выполнено после срока} other {# выполнено после срока}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "В этой заметке есть более новый текст, чем в этой копии. Измените её в приложении или допишите к ней."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "В этой заметке есть более новый текст, чем в этой копии. Измените её в приложении или допишите к ней.",
+  "Editor": "Редактор",
+  "Viewer": "Читатель"
 }

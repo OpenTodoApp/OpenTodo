@@ -3689,7 +3689,6 @@
   "Process Inbox": "Elabora In arrivo",
   "Process the Inbox": "Elabora In arrivo",
   "Process the Inbox one task at a time": "Elabora In arrivo un’attività alla volta",
-  "Process {count}": "Elabora {count}",
   "Profile": "Profilo",
   "Profile picture": "Foto del profilo",
   "Profile picture changed": "Foto del profilo cambiata",
@@ -7975,5 +7974,7 @@
   "Tracked time per label: {values}.": "Tempo registrato per etichetta: {values}.",
   "{a} completed, {b} created": "{a} completate, {b} create",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# completata dopo la scadenza} other {# completate dopo la scadenza}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Questa nota ha un testo più recente di questa copia. Modificala nell’app o aggiungi del testo."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Questa nota ha un testo più recente di questa copia. Modificala nell’app o aggiungi del testo.",
+  "Editor": "Editor",
+  "Viewer": "Visualizzatore"
 }

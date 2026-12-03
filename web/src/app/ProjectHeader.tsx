@@ -11,7 +11,7 @@ import { ProjectMark } from './Sidebar'
 import { useShortcutScope } from './shortcuts'
 import { keysOf } from '../lib/shortcuts'
 import { t } from '../lib/i18n'
-import { roleName } from '../lib/roleNames'
+import { roleLabel, roleName } from '../lib/roleNames'
 import { inMaintenance } from '../lib/reviewCadence'
 import { useLiveTasks, useOpenTaskCount } from '../lib/liveTasks'
 import { percentOf, projectProgressOf, shareOf, showsProgress } from '../lib/progress'
@@ -150,7 +150,7 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
               </span>
             ))}
           </span>
-          <span aria-hidden>{membership.members.length} · {roleName(role)}</span>
+          <span aria-hidden>{membership.members.length} · {roleLabel(role)}</span>
         </button>
       )}
       {role === 'viewer' && <span role="note" className="rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted">{t('Read-only')}</span>}

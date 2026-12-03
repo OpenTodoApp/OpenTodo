@@ -8,7 +8,7 @@ import { api } from '../lib/api'
 import { t } from '../lib/i18n'
 import { useWorkspaceGroups, useWorkspaceMembers } from '../lib/localData'
 import { useOnline } from '../lib/online'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import type { Membership, ProjectRole, Workspace } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { Button } from '../ui'
@@ -44,7 +44,7 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
           {candidates.map((p) => <option key={p.userId} value={p.userId}>{p.name || t('Unnamed')}</option>)}
         </select>
         <select className="ui-input w-auto" aria-label={t('Role')} value={role} disabled={disabled} onChange={(e) => setRole(e.target.value as GrantRole)}>
-          {grantable.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+          {grantable.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
         </select>
         <Button variant="primary" type="submit" disabled={disabled || !who}>{t('Share')}</Button>
       </form>
@@ -66,7 +66,7 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
                       })
                     }}>
                     <option value="">{t('Not shared')}</option>
-                    {[...new Set([...grantable, ...(current ? [current] : [])])].map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                    {[...new Set([...grantable, ...(current ? [current] : [])])].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
                   </select>
                 </li>
               )

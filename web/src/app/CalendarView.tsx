@@ -4,7 +4,7 @@
 // by pointer or keyboard, is one `updateTask` call (an ordinary field op). Since
 // web-component-structure the days come from lib/calendarDays, the live reads from
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
-import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, Skeleton, useMediaQuery } from '../ui'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
@@ -124,7 +124,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   const projects = useLiveProjects()
   const liveTasks = useLiveTasks()
-  const rawTasks = liveTasks ?? NO_TASKS
+  const loaded = liveTasks !== undefined, rawTasks = liveTasks ?? NO_TASKS // Until loaded the grid is the skeleton, never empty days (state-fixes).
   // The grid shows every due in the viewer's zone (absolute-datetimes): zoned dues
   // are converted here and edits are converted back with dueFromView.
   const zone = useViewerZone()
@@ -166,13 +166,13 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // The Calendar destination remembers Day or Week on this device (ux-overhaul).
   useEffect(() => rememberCalendarMode(mode), [mode])
 
-  // Start at the grid start hour; the hours before and after stay reachable by scrolling.
+  // Start at the grid start hour, once the grid is drawn (it waits for the tasks); the hours before and after stay reachable by scrolling.
   // Only the time grid: the phone agenda is a list of days and starts at its first day.
   useLayoutEffect(() => {
     if (!scroller.current) return
     const agenda = mode === 'week' && !wide
     scroller.current.scrollTop = agenda ? 0 : Math.max(0, prefs.startHour * 60 * PX_PER_MIN - 8)
-  }, [prefs.startHour, mode, wide])
+  }, [prefs.startHour, mode, wide, loaded])
 
   /** The planning-list task being placed with the keys, to give focus back to the list after. */
   const placeFrom = useRef<PlaceFrom | null>(null)
@@ -233,7 +233,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   // Re-plan the rest of the day (replan-the-day): the entry, the live proposal, the preview.
   const rp = useReplanPreview({ today, dates, nowMinutes, tasks: allTasks, rawMap, projects, hueOf: chrome.color.hueOf, prefs, events: feeds.visibleEvents, obstacles,
-    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded: liveTasks !== undefined, goTo })
+    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded, goTo })
   // Where the header has its own row the bar sits in its lead line and the grid shows ghosts; below, a bottom sheet (design D8).
   const desktopHead = useMediaQuery(DESKTOP_HEADER_QUERY)
   const previewing = !!rp.proposal
@@ -333,7 +333,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
         {/* Focusable, so the grid scrolls with the keyboard even when no block is in view (axe scrollable-region-focusable). */}
         <div ref={scroller} className="add-room-end relative min-h-0 flex-1 overflow-auto outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
           data-calendar-scroller data-main-scroller data-scroll-x tabIndex={0} role="region" aria-label={mode === 'week' ? t('Week calendar') : t('Day calendar')}>
-          {mode === 'week' && !wide ? (
+          {!loaded ? <Skeleton shape="row" count={6} label={t('Loading your tasks')} /> : mode === 'week' && !wide ? (
             <WeekAgenda days={days} today={today} prefs={prefs} tasks={shown} meetings={meetings} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
               onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
           ) : (

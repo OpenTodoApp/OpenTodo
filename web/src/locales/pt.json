@@ -3689,7 +3689,6 @@
   "Process Inbox": "Processar a Caixa",
   "Process the Inbox": "Processar a Caixa de entrada",
   "Process the Inbox one task at a time": "Processar a Caixa de entrada uma tarefa por vez",
-  "Process {count}": "Processar {count}",
   "Profile": "Perfil",
   "Profile picture": "Foto do perfil",
   "Profile picture changed": "Foto do perfil alterada",
@@ -7975,5 +7974,7 @@
   "Tracked time per label: {values}.": "Tempo registado por etiqueta: {values}.",
   "{a} completed, {b} created": "{a} concluídas, {b} criadas",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# concluída depois do prazo} other {# concluídas depois do prazo}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Esta nota tem texto mais recente do que esta cópia. Edite-a na app ou acrescente-lhe texto."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Esta nota tem texto mais recente do que esta cópia. Edite-a na app ou acrescente-lhe texto.",
+  "Editor": "Editor",
+  "Viewer": "Leitor"
 }

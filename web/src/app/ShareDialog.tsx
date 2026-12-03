@@ -13,7 +13,7 @@ import { InviteLinksSection } from './InviteLinksSection'
 import { PublicLinksSection } from './PublicLinksSection'
 import { AgentAccessRow } from './AgentAccessRow'
 import { t, msg, translatedMap } from '../lib/i18n'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import { useWorkspaceGroups, useWorkspaceState } from '../lib/localData'
 import { ShareDirectory } from './ShareDirectory'
 import { PendingInvitations } from './PendingInvitations'
@@ -104,7 +104,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
             <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_14rem]" placeholder={t('Email of an account on this server')}
               aria-label={t('Email')} value={email} onChange={(e) => setEmail(e.target.value)} />
             <select className="ui-input w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-              {roles.map((r) => <option key={r} value={r}>{r}</option>)}
+              {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
             <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
           </form>
@@ -133,10 +133,10 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                 {manage ? (
                   <select className="ui-input w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: m.name || m.email })} value={m.role} disabled={busy}
                     onChange={(e) => void run(() => api.setMemberRole(project.id, m.userId, e.target.value as ProjectRole))}>
-                    {[...new Set([...grantableRoles(myRole), m.role])].map((r) => <option key={r} value={r}>{r}</option>)}
+                    {[...new Set([...grantableRoles(myRole), m.role])].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
                   </select>
                 ) : (
-                  <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleName(m.role)}</span></Tooltip>
+                  <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleLabel(m.role)}</span></Tooltip>
                 )}
                 {manage && (
                   <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}

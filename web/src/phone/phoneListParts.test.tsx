@@ -161,10 +161,11 @@ describe('Today in the phone list', () => {
 })
 
 describe('the Inbox, Upcoming and Completed in the phone list', () => {
-  it('the Inbox offers Process with its count in the bar, and it opens the triage', async () => {
+  it('the Inbox offers Process in the bar, its count once in the head, and it opens the triage', async () => {
     for (const title of ['An idea', 'Another thought', 'A third']) await createTask({ title })
     const r = await open({ view: 'inbox' })
-    await waitFor(() => inList('[data-phone-header] [data-triage-start]')?.textContent === 'Process 3', 'Process 3')
+    await waitFor(() => inList('[data-phone-header] [data-triage-start]')?.textContent === 'Process', 'Process')
+    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the count in the head')
     await click(inList('[data-triage-start]')!)
     await waitFor(() => location.pathname === '/triage', 'the triage')
     await r.unmount()
@@ -537,7 +538,8 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     // The unplaced samples and the third's subtask; the one due today is Today's.
     await waitFor(() => rowIds().length === 3 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
-    expect(inList('[data-phone-header] [data-triage-start]')!.textContent).toBe('Process 2')
+    // The Inbox's one number counts the third's subtask too (state-fixes).
+    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the samples counted in the head')
     // Offered once.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()

@@ -4,7 +4,7 @@
 // its time and zone; `q` adds a task due on the focused day. Works offline. A device
 // may stack 2, 3 or 6 months (year-view D1); a phone always shows one. Loads on first use.
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Button, EmptyState, Kbd, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
+import { Button, EmptyState, Kbd, MenuItem, MenuSeparator, PageBody, Skeleton, useMediaQuery } from '../ui'
 import { calendarTasks, eventsByDay, nudgeDue, type DayEvents, type EventBlock } from '../lib/calendar'
 import { MONTHS_SHOWN, monthsShown, rememberCalendarMode } from '../lib/calendarMode'
 import { addDaysISO, dueFromView, viewedTask, formatDateParts, formatDateRange, monthName } from '../lib/dates'
@@ -128,7 +128,8 @@ export function MonthView({ date }: { date?: string }) {
   const isShown = useCallback((d: string) => shownMonths.some((m) => m.month === d.slice(0, 7)), [shownMonths])
   const projects = useProjects()
   const memberMap = useMembershipMap()
-  const rawTasks = useLiveTasks() ?? NO_TASKS
+  const liveTasks = useLiveTasks()
+  const rawTasks = liveTasks ?? NO_TASKS
   const viewed = useMemo(() => rawTasks.map((task) => viewedTask(task, zone)), [rawTasks, zone])
   const chrome = useCalendarChrome(viewed, projects, { projections: true }) // Colour by, the filter, the project scope, adding with the pointer (calendar-clarity)
   const shownIds = useMemo(() => new Set(calendarTasks(viewed, projects, days[0], days[days.length - 1], showCompleted).map((tk) => tk.id)), [viewed, projects, days, showCompleted])
@@ -311,6 +312,8 @@ export function MonthView({ date }: { date?: string }) {
           <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a day, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
           {chrome.overflow}
         </>} />
+      {/* Until the local database answers: the skeleton, never empty days that fill a moment later (state-fixes). */}
+      {liveTasks === undefined ? <Skeleton shape="row" count={6} label={t('Loading your tasks')} /> : <>
       <div ref={gridRef} className={stacked ? 'space-y-6' : undefined}>
         {shownMonths.map((m) => {
           const name = monthName(m.month, 'long', true)
@@ -331,6 +334,7 @@ export function MonthView({ date }: { date?: string }) {
         {phoneRows ? <ul data-phone-rows>{focusedTasks.map((task) => row(task))}</ul> : focusedTasks.map((task) => row(task))}{focusedDeadlines.map((task) => deadlineRow(task, focused))}{(projected.get(focused) ?? []).map((p) => <ProjectedItem key={p.id} p={p} hue={projectionHue(p)} variant="large" />)}
         {focusedEvents.map((e) => eventRow(e, 'agenda'))}
       </MonthDayList>}
+      </>}
       <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-keep>
         {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" />, k: <Kbd k="k" />, q: <Kbd k="q" /> })}
         {shownRaw.some((task) => task.estimate_minutes) ? ` ${t('Planned estimates against a {minutes} day.', { minutes: formatMinutes(prefs.dayLength) })}` : ''}

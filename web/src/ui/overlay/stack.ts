@@ -184,10 +184,13 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
 /** `data-autofocus` value of a picker's search field: focused on open only where a key can be pressed. */
 const KEYBOARD_ONLY = 'keyboard'
 
-/** The element an overlay hands focus to: an [autofocus] element, else the first focusable that is not Close. */
+/** A destructive control (a danger button): never where focus lands on open (state-fixes). */
+const DESTRUCTIVE = '.ui-btn--danger'
+
+/** The element an overlay hands focus to: an [autofocus] element, else the first focusable that is neither Close nor destructive. */
 function entryOf(panel: HTMLElement): HTMLElement | undefined {
   return panel.querySelector<HTMLElement>('[autofocus], [data-autofocus]')
-    ?? [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find((el) => !el.hasAttribute('data-overlay-close'))
+    ?? [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find((el) => !el.hasAttribute('data-overlay-close') && !el.matches(DESTRUCTIVE))
 }
 
 /**

@@ -21,12 +21,12 @@ import { useAllLabels, useReviewRow, useUserPrefsRow } from '../../lib/localData
 import { completeWithUndo } from '../undoable'
 import { dailyDue, finishDailyCheck, FOCUS_MAX, focusTasks, yesterdaysNote } from '../../lib/review'
 import { canEditTask } from '../../lib/sharing'
-import { qualifies } from '../../lib/triage'
 import type { Membership, Task } from '../../lib/types'
 import { overdueInToday } from '../../lib/views'
 import { Button, Icon, MenuGroup, MenuItem, Notice, PageBody, PageHeader, Skeleton } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
+import { useInboxCount } from '../tabCounts'
 import { BriefingText, useBriefing } from '../Briefing'
 import { requestFocusPick } from '../focus/focusRequest'
 import { useWithMethod } from '../help/MethodLink'
@@ -52,6 +52,8 @@ export function DailyCheck() {
   const list = useListState()
   const { selected, setSelected, pickerFor, setPickerFor, openId } = list
   const [chooseFor, setChooseFor] = useState<Task | null>(null)
+  // The Inbox's one number, as the sidebar counts it (state-fixes).
+  const inboxCount = useInboxCount()
   const groups = useMemo(() => {
     if (!input) return null
     const archived = new Set(input.projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id))
@@ -61,7 +63,6 @@ export function DailyCheck() {
     const bento = readBento(review, input.today, live.filter((x) => !x.completed_at))
     return {
       live,
-      inbox: live.filter(qualifies).length,
       focus: bentoOn ? bentoList(bento, order) : focusTasks(review, input.today, live),
       bento,
       overdue: today.filter((x) => overdueInToday(x, input.today)),
@@ -167,8 +168,8 @@ export function DailyCheck() {
             </div>
           )}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2" data-daily-inbox>
-            <p className="text-body text-muted">{groups.inbox ? t('{count} to process in the Inbox.', { count: groups.inbox }) : t('The Inbox is empty.')}</p>
-            {groups.inbox > 0 && <Button size="sm" onClick={() => navigate({ view: 'triage' })}>{t('Process the Inbox')}</Button>}
+            <p className="text-body text-muted">{inboxCount ? t('{count} to process in the Inbox.', { count: inboxCount }) : t('The Inbox is empty.')}</p>
+            {inboxCount > 0 && <Button size="sm" onClick={() => navigate({ view: 'triage' })}>{t('Process the Inbox')}</Button>}
           </div>
           <p className="mb-3 text-meta text-faint">{bentoOn
             ? t('Select a task and press f to put it in a slot by its estimate. c completes, Enter opens.')

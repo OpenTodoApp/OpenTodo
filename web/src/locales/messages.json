@@ -5907,6 +5907,9 @@
   "Editing. Enter saves, Escape cancels, Shift+Enter opens the details.": [
     "web/src/app/task-list/InlineEditor.tsx"
   ],
+  "Editor": [
+    "web/src/lib/roleNames.ts"
+  ],
   "Editor: adds, edits, completes and deletes tasks": [
     "web/src/app/ShareDialog.tsx"
   ],
@@ -9834,6 +9837,8 @@
   ],
   "Loading your tasks": [
     "web/src/app/App.tsx",
+    "web/src/app/CalendarView.tsx",
+    "web/src/app/MonthView.tsx",
     "web/src/app/PlanView.tsx"
   ],
   "Loading…": [
@@ -12249,7 +12254,8 @@
   ],
   "Nothing to change": [
     "web/src/app/routines/RoutinesDevice.tsx",
-    "web/src/app/routines/RunHistory.tsx"
+    "web/src/app/routines/RunHistory.tsx",
+    "web/src/lib/bulk.ts"
   ],
   "Nothing to do next.": [
     "web/src/app/method/MethodListView.tsx"
@@ -14147,9 +14153,6 @@
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/vim/commands.ts",
     "web/src/lib/shortcuts.ts"
-  ],
-  "Process {count}": [
-    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Produce": [
     "web/src/lib/aisles/index.ts"
@@ -21841,6 +21844,9 @@
   ],
   "View “{name}”": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Viewer": [
+    "web/src/lib/roleNames.ts"
   ],
   "Viewer: reads only": [
     "web/src/app/ShareDialog.tsx"

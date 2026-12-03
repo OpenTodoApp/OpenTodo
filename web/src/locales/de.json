@@ -3689,7 +3689,6 @@
   "Process Inbox": "Eingang abarbeiten",
   "Process the Inbox": "Eingang abarbeiten",
   "Process the Inbox one task at a time": "Eingang Aufgabe für Aufgabe abarbeiten",
-  "Process {count}": "{count} abarbeiten",
   "Profile": "Profil",
   "Profile picture": "Profilbild",
   "Profile picture changed": "Profilbild geändert",
@@ -7975,5 +7974,7 @@
   "Tracked time per label: {values}.": "Erfasste Zeit pro Label: {values}.",
   "{a} completed, {b} created": "{a} erledigt, {b} erstellt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu.",
+  "Editor": "Bearbeiter",
+  "Viewer": "Betrachter"
 }
