@@ -29,8 +29,7 @@ Run it against a **fresh** data directory (the script creates the owner account)
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-npm i -g playwright@1.56.1 && npx playwright install chromium   # once
+npm i -g playwright@$(cat .playwright-version) && npx playwright install chromium   # once
 node scripts/e2e-smoke.mjs [screenshot-dir]
 # or, with a Chromium already on disk:
 CHROMIUM_PATH=/path/to/chrome node scripts/e2e-smoke.mjs
@@ -44,8 +43,7 @@ Browser check of saved views and dashboards (OpenSpec change `custom-views`) wit
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-npm i -g playwright@1.56.1 && npx playwright install chromium   # once
+npm i -g playwright@$(cat .playwright-version) && npx playwright install chromium   # once
 node scripts/e2e-views.mjs [screenshot-dir]
 # or, with a Chromium already on disk:
 CHROMIUM_PATH=/path/to/chrome node scripts/e2e-views.mjs
@@ -123,9 +121,9 @@ node scripts/e2e-network.mjs
 Layout check (OpenSpec change `mobile-layout`), run by the `layout` CI job: seeds a fresh server through the API, then opens every screen (Inbox, Today, Upcoming, Assigned, Day, Week, Completed, Filter, Trash, Activity, a project in list and board layout, a saved view, a dashboard, a label, Labels, Views, Settings, Import, sign-in) and every overlay reachable from it (notifications, keyboard help, the sidebar drawer and its view menu, the task panel, the label, assignee and mention pickers, the reminder toast, the project, section, label and view menus, share, rename and new-dashboard prompts, voice consent, the delete-account confirmation) at 360, 390 and 768 px, light and dark, in Chromium and WebKit, with a touch screen. It fails when a page scrolls sideways outside a `data-scroll-x` region, an overlay or its close control is outside the viewport or covered, an overlay does not close with Escape, its close button or a tap outside, focus does not return to the trigger, scrolling inside an overlay moves the page behind (Chromium; mobile WebKit has no wheel events), or a control is smaller than 44 × 44 px or only visible on hover. Each failure names screen, overlay, viewport, theme and engine, with a screenshot in the report directory.
 
 ```bash
-make layout-check              # builds, starts a throwaway server on :18080, runs the check
-# or against a running server with a FRESH data directory:
-npm i -g playwright@1.56.1 && playwright install chromium webkit   # once
+make layout-check              # builds, runs the check on a throwaway server of its own
+# or, after make build:
+npm i -g playwright@$(cat .playwright-version) && playwright install chromium webkit   # once
 node scripts/e2e-layout.mjs [report-dir]
 ```
 

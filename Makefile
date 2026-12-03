@@ -130,8 +130,8 @@ ios-archive:
 build: web server
 
 ## Layout check (mobile-layout): every screen and overlay at 360/390/768 px in
-## Chromium and WebKit against a throwaway server on :18080. Needs Playwright
-## (npm i -g playwright@1.56.1 && playwright install chromium webkit);
+## Chromium and WebKit against a throwaway server on a free port. Needs Playwright
+## (npm i -g playwright@$$(cat .playwright-version) && playwright install chromium webkit);
 ## ENGINES=chromium limits it to one engine.
 layout-check: build
 	@d=$$(mktemp -d); OPENTODO_DATA_DIR=$$d OPENTODO_ADDR=127.0.0.1:18080 ./bin/opentodo >$$d/server.log 2>&1 & pid=$$!; \
@@ -184,7 +184,7 @@ storybook:
 ## new or changed baselines in web/src/ui/__screenshots__. Needs Playwright
 ## and @playwright/test $(PLAYWRIGHT_VERSION) installed globally (as CI does); override
 ## PLAYWRIGHT_NODE_PATH to use another install.
-PLAYWRIGHT_VERSION := 1.56.1
+PLAYWRIGHT_VERSION := $(shell cat .playwright-version)
 # The image CI's UI check runs in, pinned by digest (OpenSpec ci-release-gates).
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v$(PLAYWRIGHT_VERSION)-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
 PLAYWRIGHT_NODE_PATH ?= $(shell npm root -g)

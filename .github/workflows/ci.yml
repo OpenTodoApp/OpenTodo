@@ -383,7 +383,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: web
       # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # Below 768 px the run has the phone screens (OpenSpec phone-ui-only), and fails when a
       # screen has neither the phone header nor a phone screen.
       - name: Run the layout check against a fresh server
@@ -458,7 +458,7 @@ jobs:
       # axe-core (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measurement tests (fixtures in Chromium)
         if: matrix.shard == 1
         run: node --test scripts/ux-audit/measure.test.mjs
@@ -498,7 +498,7 @@ jobs:
       # axe-core for the accessibility checks (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - run: node scripts/e2e-docs.mjs docs-report
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -598,7 +598,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # axe-core (a web devDependency) for the check; the workbench comes built.
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -632,7 +632,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1 @playwright/test@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)" @playwright/test@"$(cat .playwright-version)"
       # The workbench comes built; nothing here reads web's node_modules.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
