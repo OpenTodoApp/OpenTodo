@@ -13,7 +13,7 @@ The interface programme of October (`ux-overhaul`, archived with its audit as `o
 ## What Changes
 
 Done in this change's first pull request:
-- `make preview`: the built server on `127.0.0.1:8090`, seeded with the audit account, running until stopped; `make shots` photographs any screen and overlay of it at any width and theme (`scripts/preview.mjs`, `scripts/shot.mjs`, one shared `scripts/ux-audit/playwright.mjs` loader).
+- `make preview`: the built server on `127.0.0.1:8090`, seeded with the audit account, running until stopped; `make shots` photographs any screen and overlay of it at any width and theme (`scripts/preview.mjs`, `scripts/shot.mjs`, one shared Playwright loader, now part of `scripts/lib/harness.mjs`).
 - The `ui` skill and the `ui-reviewer` agent in `.claude/`; the quality bar moved into `AGENTS.md` so every agent reads it; `AGENTS.md` and `docs/contributing/tests-and-checks.md` point at the loop.
 - Root cleanup: `UX-AUDIT.md` and `UX-EXPLORATION.md` moved into the `ux-overhaul` archive; the committed `layout-report-a/b/c` removed and ignored.
 
@@ -35,5 +35,5 @@ None.
 
 ## Impact
 
-- New: `scripts/preview.mjs`, `scripts/shot.mjs`, `scripts/ux-audit/playwright.mjs`, `.claude/skills/ui/SKILL.md`, `.claude/agents/ui-reviewer.md`; Make targets `preview` and `shots`.
+- New: `scripts/preview.mjs`, `scripts/shot.mjs`, `scripts/lib/harness.mjs`, `.playwright-version`, `.claude/skills/ui/SKILL.md`, `.claude/agents/ui-reviewer.md`; Make targets `preview` and `shots`.
 - No change to the server, the web app, the op log or the container image. No new dependency, no environment variable.

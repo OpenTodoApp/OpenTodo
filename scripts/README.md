@@ -21,11 +21,23 @@ scripts/fuzz.sh 5m ./internal/email        # one package, longer
 
 When a target fails, Go writes the input to `<package>/testdata/fuzz/<FuzzXxx>/`; commit it with the fix so it stays a regression test.
 
+## `lib/harness.mjs`
+
+What every browser script shares (OpenSpec change `ui-workbench`, D3), so none keeps its own copy:
+
+- `loadPlaywright()`: Playwright from this checkout, else from the global npm root (installed at the version in `.playwright-version`, the one Playwright pin the Makefile and the workflows read). `launch(pw, engine, opts)` honours `CHROMIUM_PATH` and `WEBKIT_PATH`.
+- `startServer({ env, demo, dataDir, db, port, host, baseUrl, output })`: `bin/opentodo` (`OPENTODO_BIN`) on a free port (`freePort()`) and a fresh temporary data directory, resolved once `/healthz` answers; `stop()` ends it and removes the directory, and every server still running stops when the script exits. `output: 'on-failure'` prints the server's output when the script fails. `serverFromEnv(opts)` uses `OPENTODO_URL` instead when it is set.
+- `newContext(browser, { width, theme, lang, touch, hide })` and `contextOptions()`: one context per width (below 768 px a touch phone), theme and language, in UTC; `hide` adds `HIDE_CSS` (demo banner, caret, transitions). `VIEWPORTS` (small phone 360×740, phone 390×844, tablet 768×1024, desktop 1280×800, wide 1440×900), `heightFor(width)`, `settle(page, ms)`.
+
+```bash
+node --test scripts/lib/*.test.mjs     # in make repo-check; a stand-in server, no Playwright needed
+```
+
 ## `e2e-smoke.mjs`
 
 Drives the production binary in headless Chromium through the whole walking skeleton: owner setup, capture, natural-language quick add (preview chips, then the parsed date and priority checked on the server), projects, detail edits, keyboard shortcuts, views, sync verified through the REST API, a second device, an offline edit that uploads on reconnect, settings and tokens, mobile layout. Selectors are scoped by role and label (a task row is the button whose name starts with its title; detail fields are looked up inside the detail panel), so the Parent task picker and subtask lists never make them ambiguous. Pass a directory as the first argument to also save screenshots of the run.
 
-Run it against a **fresh** data directory (the script creates the owner account):
+It starts `bin/opentodo` on a fresh data directory itself (`lib/harness.mjs`) and creates the owner account:
 
 ```bash
 make build
@@ -35,11 +47,11 @@ node scripts/e2e-smoke.mjs [screenshot-dir]
 CHROMIUM_PATH=/path/to/chrome node scripts/e2e-smoke.mjs
 ```
 
-Environment: `OPENTODO_URL` (default `http://127.0.0.1:8080`), `CHROMIUM_PATH` (optional). Exit code is non-zero on any failed step or browser console error.
+Environment: `OPENTODO_BIN` (default `bin/opentodo`), `OPENTODO_URL` (a server you started on a fresh data directory, instead of its own), `CHROMIUM_PATH` (optional). Exit code is non-zero on any failed step or browser console error, and the server's output is printed then.
 
 ## `e2e-views.mjs`
 
-Browser check of saved views and dashboards (OpenSpec change `custom-views`) with two devices (two browser contexts on one account): saving from the Filter view with `s`, editing the query, grouping by due date and sorting, sidebar order and counts on both devices, unpin and the `g v` overview, a dashboard with three panels (Tab / Shift+Tab, live counts, the "View removed" placeholder, stacking at phone width), the per-device start view and its fallback after a deletion elsewhere, and a view saved offline on one device, then edited offline on both, converging after reconnect. Seeds its data through the REST API. Run it against a **fresh** data directory like the smoke test; pass a directory to also save screenshots:
+Browser check of saved views and dashboards (OpenSpec change `custom-views`) with two devices (two browser contexts on one account): saving from the Filter view with `s`, editing the query, grouping by due date and sorting, sidebar order and counts on both devices, unpin and the `g v` overview, a dashboard with three panels (Tab / Shift+Tab, live counts, the "View removed" placeholder, stacking at phone width), the per-device start view and its fallback after a deletion elsewhere, and a view saved offline on one device, then edited offline on both, converging after reconnect. Seeds its data through the REST API on a fresh server of its own, like the smoke test; pass a directory to also save screenshots:
 
 ```bash
 make build
@@ -51,25 +63,23 @@ CHROMIUM_PATH=/path/to/chrome node scripts/e2e-views.mjs
 
 ## `e2e-sidebar.mjs`
 
-Browser check of the sidebar on short screens (OpenSpec change `sidebar-small-screens`, GitHub issue 2193): with every destination promoted, favourites, labels, saved views and fourteen projects, the last project and the last favourite can be scrolled to and clicked, the footer stays on screen and the page never scrolls, as a column at 1024×600, 800×500 and 1280×720 and as the phone drawer at 512×1036 and 390×640. Run it against a **fresh** data directory, like `e2e-views.mjs`; pass a directory to also save screenshots:
+Browser check of the sidebar on short screens (OpenSpec change `sidebar-small-screens`, GitHub issue 2193): with every destination promoted, favourites, labels, saved views and fourteen projects, the last project and the last favourite can be scrolled to and clicked, the footer stays on screen and the page never scrolls, as a column at 1024×600, 800×500 and 1280×720 and as the phone drawer at 512×1036 and 390×640. It starts its own fresh server, like `e2e-views.mjs`; pass a directory to also save screenshots:
 
 ```bash
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-sidebar.mjs [screenshot-dir]
 ```
 
 ## `e2e-habits.mjs`
 
-Browser check of Habits (OpenSpec change `habits-home`): a new account sees no habit control and the Habits address says Habits is off; turning on **Track as a habit** turns Habits on with its one message; Today then lists the habit in its strip and not as a row; the Habits screen checks it in with Space. Run it against a **fresh** data directory, like `e2e-views.mjs`:
+Browser check of Habits (OpenSpec change `habits-home`): a new account sees no habit control and the Habits address says Habits is off; turning on **Track as a habit** turns Habits on with its one message; Today then lists the habit in its strip and not as a row; the Habits screen checks it in with Space. It starts its own fresh server, like `e2e-views.mjs`:
 
 ```bash
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-habits.mjs
 ```
 
 ## `e2e-phone.mjs`
 
-The phone UI (`phone-ui-trial`, `phone-lists`) on a phone with touch: a hold opens the row's menu, a hold and a move reorders and the order survives a reload, a swipe completes and Undo brings the task back, Select tasks ticks rows and a bulk action writes them, a tap opens the task page and Back returns, and the other lists open as phone lists. Needs a fresh data directory.
+The phone UI (`phone-ui-trial`, `phone-lists`) on a phone with touch: a hold opens the row's menu, a hold and a move reorders and the order survives a reload, a swipe completes and Undo brings the task back, Select tasks ticks rows and a bulk action writes them, a tap opens the task page and Back returns, and the other lists open as phone lists. It starts its own fresh server.
 
 ```sh
 node scripts/e2e-phone.mjs
@@ -81,7 +91,6 @@ Offline start of the built app, run by `make e2e`: it sets up the owner on a **f
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-offline.mjs
 ```
 
@@ -93,7 +102,6 @@ The device's language only (OpenSpec change `precache-device-language`), run by 
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-language.mjs
 ```
 
@@ -103,7 +111,6 @@ A revoked device (OpenSpec change `revoked-device-wipe`), run by `make e2e`: two
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-revoked.mjs
 ```
 
@@ -127,18 +134,18 @@ npm i -g playwright@$(cat .playwright-version) && playwright install chromium we
 node scripts/e2e-layout.mjs [report-dir]
 ```
 
-Environment: `OPENTODO_URL`, `ENGINES` (default `chromium,webkit`), `WIDTHS` (`360,390,768`), `THEMES` (`light,dark`), `ONLY` (screen names), `CONCURRENCY` (3), `SHOTS=all` (also save a screenshot of every screen and overlay), `CHROMIUM_PATH`, `WEBKIT_PATH`, `OPENTODO_LANG` (an interface language such as `de`: the run writes the synced language preference before capturing, to find labels that a longer translation makes overflow). When you add a screen or an overlay, add it to the `screens()` and `OVERLAYS` tables in `scripts/ux-audit/layout-screens.mjs` and an entry to the screen inventory. The seed (`ux-audit/seed.mjs`), the screens and overlay openers (`ux-audit/layout-screens.mjs`) and the page measurements (`ux-audit/measure.mjs`) are shared with the interface audit. With `OPENTODO_LANG` set to another language, each screen is checked once a heading, a task row or an alert shows, without its overlays or layout switches (their openers find controls by English names); CI runs a German leg at 360 px.
+Environment: `OPENTODO_BIN`, `OPENTODO_URL` (a server you started on a FRESH data directory, instead of its own), `ENGINES` (default `chromium,webkit`), `WIDTHS` (`360,390,768`), `THEMES` (`light,dark`), `ONLY` (screen names), `CONCURRENCY` (3), `SHOTS=all` (also save a screenshot of every screen and overlay), `CHROMIUM_PATH`, `WEBKIT_PATH`, `OPENTODO_LANG` (an interface language such as `de`: the run writes the synced language preference before capturing, to find labels that a longer translation makes overflow). When you add a screen or an overlay, add it to the `screens()` and `OVERLAYS` tables in `scripts/ux-audit/layout-screens.mjs` and an entry to the screen inventory. The seed (`ux-audit/seed.mjs`), the screens and overlay openers (`ux-audit/layout-screens.mjs`) and the page measurements (`ux-audit/measure.mjs`) are shared with the interface audit. With `OPENTODO_LANG` set to another language, each screen is checked once a heading, a task row or an alert shows, without its overlays or layout switches (their openers find controls by English names); CI runs a German leg at 360 px.
 
 ## `e2e-safe-area.mjs`
 
 Safe-area check (GitHub issue 973), a leg of the `layout` CI job: the layout check's screens and overlays (plus Focus and the theme editor) as the installed app (standalone display mode) on an iPhone with a Dynamic Island, in portrait (390 × 844, insets 59 px top and 34 px bottom) and landscape (844 × 390, 59 px left and right, 21 px bottom). It fails when a control that can be tapped sits in an inset (`insetOverlaps` in `ux-audit/measure.mjs`), or when a phone sheet's Close button rises under the top inset with the keyboard open. Chromium emulates the insets through the DevTools protocol, so `env()` itself answers; WebKit sets the app's `--safe-*` tokens instead.
 
 ```bash
-make safe-area-check            # builds, starts a throwaway server on :18080, runs the check
-node scripts/e2e-safe-area.mjs [report-dir]   # against a running server with a FRESH data directory
+make safe-area-check            # builds, runs the check on a throwaway server of its own
+node scripts/e2e-safe-area.mjs [report-dir]   # after make build
 ```
 
-Environment: `OPENTODO_URL`, `ENGINES` (default `chromium`), `ORIENTATIONS` (`portrait,landscape`), `ONLY` (screen names), `SHOTS=all`, `LAYOUT_DATE`, `CHROMIUM_PATH`, `WEBKIT_PATH`.
+Environment: `OPENTODO_BIN`, `OPENTODO_URL` (as the layout check), `ENGINES` (default `chromium`), `ORIENTATIONS` (`portrait,landscape`), `ONLY` (screen names), `SHOTS=all`, `LAYOUT_DATE`, `CHROMIUM_PATH`, `WEBKIT_PATH`.
 
 Every screen, and every overlay on its own, is also run through axe-core in light and dark; serious and critical issues (colour contrast below WCAG AA, missing names and labels, invalid roles or ARIA) fail the check. The check also covers the in-app Help (OpenSpec change `user-documentation`): Help is opened offline from the service worker's precache (Chromium), and the contextual help panel is opened over the share dialog with an email typed into it, which must still be there after the panel closes. axe-core comes from `web/node_modules` (run `npm ci` in `web/`); the context uses `bypassCSP` so it can be injected.
 
@@ -245,7 +252,6 @@ Records the demo GIF at the top of `README.md` (`docs/screenshots/demo.gif`): na
 
 ```bash
 make build
-OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/demo-gif.mjs [out.gif]
 ```
 
