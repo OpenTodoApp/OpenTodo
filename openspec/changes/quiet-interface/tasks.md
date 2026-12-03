@@ -19,5 +19,5 @@
 
 - [x] 3.1 The 36 removed messages leave every catalog and `messages.json`; verified by `make i18n-check`
 - [x] 3.2 `docs/search.md` and `docs/filters.md` describe the new palette footer and empty filter; verified by `make docs && make docs-check`
-- [ ] 3.3 `openspec validate quiet-interface --strict`, `make ui-lint`, `make repo-check`, `cd web && npm run typecheck && npm run lint && npm test`
+- [x] 3.3 `openspec validate quiet-interface --strict`, `make ui-lint`, `make repo-check`, `cd web && npm run typecheck && npm run lint && npm test`
 - [ ] 3.4 Visual baselines of the changed stories regenerated in CI (`ui-baselines.yml`)
