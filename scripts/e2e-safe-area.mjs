@@ -23,22 +23,19 @@
 //
 //   node scripts/e2e-safe-area.mjs [report-dir]        (default: safe-area-report)
 //
-// Run it against a FRESH data directory (it seeds the owner account through the API).
-// Env: OPENTODO_URL (default http://127.0.0.1:8080), ENGINES (default chromium),
+// It starts bin/opentodo (OPENTODO_BIN) on a fresh data directory and seeds the owner's
+// account through the API; OPENTODO_URL runs it against a server you started on a FRESH
+// data directory instead. Env: ENGINES (default chromium),
 // ORIENTATIONS (default portrait,landscape), ONLY (comma-separated screen names),
 // SHOTS=all (a screenshot of every screen and overlay, not only of failures),
 // LAYOUT_DATE (as the layout check), CHROMIUM_PATH / WEBKIT_PATH.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 import { insetOverlaps, topEdge } from './ux-audit/measure.mjs'
 import { calendarEvents, seed as seedAccount } from './ux-audit/seed.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+const pw = await loadPlaywright()
 const outDir = process.argv[2] ?? 'safe-area-report'
 const ENGINES = (process.env.ENGINES ?? 'chromium').split(',').filter(Boolean)
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
@@ -81,8 +78,7 @@ function standalone(tokens) {
 async function run(engine, orientation, ids) {
   const { viewport, insets } = ORIENTATIONS[orientation]
   const tag = `${engine} ${orientation} ${viewport.width}×${viewport.height}`
-  const exe = engine === 'chromium' ? process.env.CHROMIUM_PATH : process.env.WEBKIT_PATH
-  const browser = await pw[engine].launch(exe ? { executablePath: exe } : {})
+  const browser = await launch(pw, engine)
   const opts = { viewport, hasTouch: true, isMobile: engine === 'chromium', deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'UTC', colorScheme: 'light' }
   let checked = 0
   const fail = async (p, screen, overlay, msg) => {
@@ -223,6 +219,7 @@ async function run(engine, orientation, ids) {
   log(`  ${tag}: ${checked} screens and overlays checked`)
 }
 
+const { base } = await serverFromEnv()
 log('· seeding', base)
 const ids = { ...await seedAccount({ base, pw, now: NOW }), date: LAYOUT_DATE }
 const runs = []

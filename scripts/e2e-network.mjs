@@ -14,18 +14,10 @@
 //   node scripts/e2e-network.mjs        (after `make web` and building bin/opentodo)
 //
 // Env: OPENTODO_BIN (default bin/opentodo), CHROMIUM_PATH.
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { launch, loadPlaywright, startServer } from './lib/harness.mjs'
 
-const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
+const pw = await loadPlaywright()
 const step = (s) => console.log('·', s)
 const assert = (c, msg) => { if (!c) throw new Error('ASSERT: ' + msg) }
 
@@ -56,38 +48,15 @@ const fake = createServer((req, res) => {
 await new Promise((ok) => fake.listen(0, '127.0.0.1', ok))
 const fakeBase = `http://127.0.0.1:${fake.address().port}`
 
-// ---- servers ----
-async function freePort() {
-  const s = createServer()
-  await new Promise((ok) => s.listen(0, '127.0.0.1', ok))
-  const { port } = s.address()
-  await new Promise((ok) => s.close(ok))
-  return port
-}
-const servers = []
-async function startServer(env) {
-  const port = await freePort()
-  const dir = mkdtempSync(join(tmpdir(), 'opentodo-net-'))
-  const base = `http://127.0.0.1:${port}`
-  const proc = spawn(BIN, [], { env: { ...process.env, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: dir, OPENTODO_BASE_URL: base, ...env }, stdio: 'ignore' })
-  servers.push({ proc, dir })
-  for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(`${base}/healthz`)).ok) return base } catch { /* not up yet */ }
-    await new Promise((ok) => setTimeout(ok, 250))
-  }
-  throw new Error('server did not start')
-}
-
 // WebGL through SwiftShader, so the map really draws (and requests its tiles).
-const browser = await chromium.launch({
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+const browser = await launch(pw, 'chromium', {
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 const errors = []
 
 async function audit(name, env, mapsOn) {
   step(`${name}: fresh server`)
-  const base = await startServer({ OPENTODO_MAPS_TILES_URL: `${fakeBase}/styles/liberty`, OPENTODO_MAPS_GEOCODER_URL: fakeBase, ...env })
+  const { base } = await startServer({ baseUrl: true, output: 'on-failure', env: { OPENTODO_MAPS_TILES_URL: `${fakeBase}/styles/liberty`, OPENTODO_MAPS_GEOCODER_URL: fakeBase, ...env } })
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } })
   const outside = []
   ctx.on('request', (r) => {
@@ -161,6 +130,5 @@ try {
   console.log('NETWORK OK')
 } finally {
   await browser.close()
-  for (const s of servers) { s.proc.kill(); rmSync(s.dir, { recursive: true, force: true }) }
   fake.close()
 }

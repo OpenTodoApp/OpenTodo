@@ -4,6 +4,7 @@
 // assistant. Written through the REST API against a FRESH data directory, by the
 // layout check (scripts/e2e-layout.mjs) and the audit tour (scripts/ux-audit/tour.mjs).
 import { startFakeLLM } from '../fake-llm.mjs'
+import { launch } from '../lib/harness.mjs'
 
 export const PASSWORD = 'correct horse battery staple'
 
@@ -33,7 +34,7 @@ export function calendarEvents(now) {
 // `now` is the moment the account is seeded around (Unix ms; the layout check passes
 // its fixed clock): today's tasks, the due reminder, the overdue and completed tasks.
 export async function seed({ base, pw, lang = '', now = Date.now() }) {
-  const browser = await pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+  const browser = await launch(pw)
   const ctx = await browser.newContext()
   const call = (c) => async (method, path, body) => {
     const r = await c.request.fetch(base + path, { method, headers: { Origin: base, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })

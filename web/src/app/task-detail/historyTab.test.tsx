@@ -43,6 +43,27 @@ describe('HistoryView', () => {
     await v.unmount()
   })
 
+  it('reads the creating version as one line, without its fields or Restore (task-facts-set-only)', async () => {
+    const created = set(NOW - 2 * 60 * MIN, [{ field: 'title', to: 'Call' }, { field: 'position', to: 1796337093597 }, { field: 'created_at', to: NOW - 2 * 60 * MIN }, { field: 'priority', to: 4 }], 'laptop', 'ana')
+    const v = await render(<HistoryView {...view([created, set(NOW - MIN, [{ field: 'title', from: 'Call', to: 'Call Anna' }])])} />)
+    const first = v.container.querySelector('[data-version-created]')!
+    expect(first.textContent).toMatch(/^Created by Ana · laptop · 2 h ago/)
+    expect(first.querySelector('button')).toBeNull()
+    expect(v.container.textContent).not.toContain('Position')
+    expect(v.container.textContent).not.toContain('Created at')
+    // The later rename is a real change: it keeps its Restore.
+    await click(v.container.querySelector('[data-version] button[aria-expanded]')!)
+    expect(v.container.querySelectorAll('[data-change]')).toHaveLength(1)
+    expect(button(v.container, 'Restore this value')).toBeTruthy()
+    await v.unmount()
+  })
+
+  it('leaves out a version of bookkeeping alone (a reorder)', async () => {
+    const v = await render(<HistoryView {...view([set(NOW - MIN, [{ field: 'position', from: 1, to: 2 }])])} />)
+    expect(v.container.querySelector('[data-version]')).toBeNull()
+    await v.unmount()
+  })
+
   it('shows readable values when expanded', async () => {
     const v = await render(<HistoryView {...view([set(NOW - MIN, [{ field: 'priority', from: 4, to: 1 }, { field: 'project_id', from: null, to: 'p-work' }])])} />)
     await click(v.container.querySelector('[data-version] button[aria-expanded]')!)

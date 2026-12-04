@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The phone made calmer (OpenSpec change phone-calm), through the whole shell: what a
-// task could have as chips with Attach among them, the display options in the menu,
+// task could have in one Add row with Attach in it (task-facts-set-only), the display options in the menu,
 // and the Done today card opening its group.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -41,18 +41,17 @@ async function found<T extends Element>(get: () => T | null, what: string): Prom
 const shell = () => render(<Shell user={user} onLogout={() => {}} />)
 
 describe('the task page (D1)', () => {
-  it('offers what the task could have as one row of chips ending with Attach, and no paperclip under the note', async () => {
+  it('offers what the task could have in one Add row, Attach among it, and no paperclip under the note', async () => {
     const id = await createTask({ title: 'Renew passport', due: { date: today } })
     navigate({ view: 'task', id })
     const r = await shell()
-    const chips = await found(() => document.querySelector<HTMLElement>('[data-phone-screen="task"] [data-fact-chips]'), 'the chips')
-    expect(chips.className).toContain('flex-wrap')
-    expect(chips.querySelector('[data-fact-add="deadline"]')).not.toBeNull()
-    const last = chips.lastElementChild!
-    expect(last.hasAttribute('data-fact-chip-end')).toBe(true)
-    expect(last.querySelector('[data-attach-menu]')!.textContent).toBe('Attach')
-    expect(document.querySelectorAll('[data-phone-screen="task"] [data-attach-menu]')).toHaveLength(1)
-    expect(document.querySelector('[data-task-notes-block] [data-attach-menu]')).toBeNull()
+    const add = await found(() => document.querySelector<HTMLElement>('[data-phone-screen="task"] [data-fact-add] button[aria-haspopup="menu"]'), 'the Add row')
+    expect(document.querySelector('[data-phone-screen="task"] [data-fact-chips]')).toBeNull()
+    expect(document.querySelector('[data-phone-screen="task"] [data-attach-menu]')).toBeNull()
+    await click(add)
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+    expect(items.some((l) => l.startsWith('Deadline'))).toBe(true)
+    expect(items.some((l) => l.startsWith('Choose files…'))).toBe(true)
     await r.unmount()
   })
 })
