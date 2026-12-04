@@ -214,7 +214,7 @@ A query that does not follow the grammar shows a message under the input, and th
 | `sector: 2026-W60` | `Unknown time sector "2026-W60" at position 1; use this week, next week, this month, next month, this quarter, next quarter or a period such as 2026-W44` |
 | `notes: & p1` | `Expected text after "notes:" at position 1` |
 
-An empty query shows no results. The syntax is on this page and in Help.
+An empty query lists every open task.
 
 A query can be at most 4,096 characters long and nest at most 64 levels of `(` and `!` (siblings such as `(p1) & (p2)` count once). A longer one is refused with `Query is too long: 5000 characters, at most 4096`, a deeper one with `Too deeply nested at position 65; use at most 64 levels of "(" and "!"`. The server refuses the same queries when a view is saved through the API.
 

@@ -77,6 +77,9 @@ export function displayOfDraft(d: FilterDraft): ViewDisplay {
 
 type Parsed = { ok: true; ast: Node | null } | { ok: false; error: string }
 
+/** An empty query lists every open task (quiet-interface: the page is never blank under the filter). */
+const EVERY_OPEN = parse('open') as Node
+
 function tryParse(src: string): Parsed {
   try {
     return { ok: true, ast: parse(src) }
@@ -127,9 +130,9 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
   const ctx = useMemo(() => ({ today, labels, projects, tasks: allTasks, sections: flow.sections, weekStart, fields: fieldDefs, ...tracked, ...directory, workspaces: ws.workspaces, workspaceOf: ws.workspaceOf, fieldPlacement: ws.fieldPlacement, score: scoreOf(scorer) }),
     [today, labels, projects, allTasks, flow.sections, weekStart, fieldDefs, tracked, directory, ws, scorer])
   const compiled = useMemo(() => {
-    if (!good.ast) return null
+    const query = good.ast ?? EVERY_OPEN
     // "Completed tasks: Show" (views-and-display D4) reads the query as `(query) & (open | completed)`.
-    const ast = display.showCompleted && !mentionsState(good.ast) ? withCompletedTasks(good.ast) : good.ast
+    const ast = display.showCompleted && !mentionsState(query) ? withCompletedTasks(query) : query
     try {
       return { ok: true as const, ...compile(ast, ctx) }
     } catch (e) {

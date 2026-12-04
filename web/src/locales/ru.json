@@ -3159,7 +3159,6 @@
   "No changes: this column is not a drop target.": "Без изменений: в этот столбец нельзя перетаскивать.",
   "No colour": "Без цвета",
   "No colour matches “{q}”.": "Нет цвета, подходящего под «{q}».",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "Комментариев пока нет. Задайте вопрос или оставьте заметку; комментарии работают офлайн.",
   "No conversion": "Без преобразования",
   "No date": "Без даты",
   "No days": "Нет дней",
@@ -7958,5 +7957,8 @@
   "Theme in use": "Тема используется",
   "This browser cannot read theme links. Download the theme and import it instead.": "Этот браузер не может читать ссылки на темы. Скачайте тему и импортируйте её.",
   "This theme link needs a newer version of OpenTodo.": "Для этой ссылки на тему нужна более новая версия OpenTodo.",
-  "You already have this theme": "У вас уже есть эта тема"
+  "You already have this theme": "У вас уже есть эта тема",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Любой со ссылкой видит открытые задачи этого проекта без аккаунта: без заметок, меток и имён.",
+  "Model server": "Сервер модели",
+  "No comments yet.": "Комментариев пока нет."
 }

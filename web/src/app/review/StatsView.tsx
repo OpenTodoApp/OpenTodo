@@ -441,7 +441,8 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
       options={[{ id: 'project', label: t('Projects') }, { id: 'label', label: t('Labels') }]} />
   )
   if (rows.length === 0) return <EmptyPanel title={title} testId="time">{t('No time tracked and nothing completed in this period.')}</EmptyPanel>
-  const text = (v: number) => (kind === 'tracked' ? formatMinutes(v) : String(v))
+  // Without tracked time the bars count completed tasks, and say so in each value (quiet-interface).
+  const text = (v: number) => (kind === 'tracked' ? formatMinutes(v) : t('{n, plural, one {# task} other {# tasks}}', { n: v }))
   const bars = rows.map((r) => ({ label: r.name, value: r.value, text: text(r.value), previous: r.previous, previousText: r.previous === undefined ? undefined : text(r.previous) }))
   const values = bars.map((b) => `${b.label} ${b.text}`).join(', ')
   const summary = kind === 'tracked'

@@ -1,11 +1,11 @@
 // The assistant's empty state (assistant-surface D2, quiet-interface): the brand
 // mark, a greeting with the person's first name, the composer (on the page; the
-// sheet keeps it at its foot) and up to three skills as starter cards, which can
-// be hidden on this device.
-import { useState, type ReactNode } from 'react'
+// sheet keeps it at its foot) and up to three skills as starter cards, which the
+// Skills menu can hide on this device.
+import { useSyncExternalStore, type ReactNode } from 'react'
 import type { AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { BrandMark, Button, Icon, type IconName } from '../../ui'
+import { BrandMark, Icon, type IconName } from '../../ui'
 import { readString, writeString } from '../../lib/deviceStorage'
 
 /** The skills offered as starters, in this order (assistant-skills "Skills as starters"). */
@@ -26,8 +26,22 @@ export function greeting(name: string, hour = new Date().getHours()): string {
   return first ? t('Good evening, {name}.', { name: first }) : t('Good evening.')
 }
 
-function readHidden(): boolean {
-  return readString(HIDE_KEY) === '1'
+// Whether the starters are hidden on this device, shared by the welcome and the Skills menu.
+const listeners = new Set<() => void>()
+// A private window refuses the write: the starters then stay hidden for this visit.
+let hiddenThisVisit = false
+const readHidden = () => hiddenThisVisit || readString(HIDE_KEY) === '1'
+const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+
+/** Hides the starter cards on this device (assistant-surface D2). */
+export function hideStarters() {
+  if (!writeString(HIDE_KEY, '1')) hiddenThisVisit = true
+  listeners.forEach((fn) => fn())
+}
+
+/** True once the starters were hidden on this device. */
+export function useStartersHidden(): boolean {
+  return useSyncExternalStore(subscribe, readHidden, () => false)
 }
 
 export interface AssistantWelcomeProps {
@@ -41,12 +55,8 @@ export interface AssistantWelcomeProps {
 }
 
 export function AssistantWelcome({ name, skills, onStarter, composer, layout }: AssistantWelcomeProps) {
-  const [hidden, setHidden] = useState(readHidden)
+  const hidden = useStartersHidden()
   const starters = starterSkills(skills)
-  const hide = () => {
-    setHidden(true)
-    writeString(HIDE_KEY, '1') // private window: hidden for this visit
-  }
   const page = layout === 'page'
   return (
     <div className={page ? 'flex flex-col gap-6 pt-[8vh]' : 'flex flex-col gap-4 pt-2'} data-assistant-empty>
@@ -57,10 +67,7 @@ export function AssistantWelcome({ name, skills, onStarter, composer, layout }: 
       {composer}
       {starters.length > 0 && !hidden && (
         <section aria-labelledby="assistant-starters" data-assistant-starters>
-          <div className="mb-2 flex items-center justify-end">
-            <h3 id="assistant-starters" className="sr-only">{t('Start from a skill')}</h3>
-            <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Hide the skill suggestions')} onClick={hide}><Icon name="x" size="sm" /></Button>
-          </div>
+          <h3 id="assistant-starters" className="sr-only">{t('Start from a skill')}</h3>
           <ul className={`grid gap-3 ${page ? 'sm:grid-cols-3' : ''}`}>
             {starters.map((s) => (
               <li key={s.id}>

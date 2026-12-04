@@ -3163,7 +3163,6 @@
   "No changes: this column is not a drop target.": "Değişiklik yok: bu sütun bırakma hedefi değil.",
   "No colour": "Renk yok",
   "No colour matches “{q}”.": "“{q}” ile eşleşen renk yok.",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "Henüz yorum yok. Bir soru sorun veya not bırakın; yorumlar çevrimdışı çalışır.",
   "No conversion": "Dönüştürme yok",
   "No date": "Tarih yok",
   "No days": "Gün yok",
@@ -7958,5 +7957,8 @@
   "Theme in use": "Tema kullanımda",
   "This browser cannot read theme links. Download the theme and import it instead.": "Bu tarayıcı tema bağlantılarını okuyamaz. Temayı indirip içe aktarın.",
   "This theme link needs a newer version of OpenTodo.": "Bu tema bağlantısı OpenTodo'nun daha yeni bir sürümünü gerektiriyor.",
-  "You already have this theme": "Bu tema zaten sizde"
+  "You already have this theme": "Bu tema zaten sizde",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Bağlantıya sahip herkes bu projenin açık görevlerini hesap olmadan görür: notlar, etiketler veya isimler görünmez.",
+  "Model server": "Model sunucusu",
+  "No comments yet.": "Henüz yorum yok."
 }

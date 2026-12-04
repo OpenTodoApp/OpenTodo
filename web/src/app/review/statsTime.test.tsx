@@ -59,9 +59,9 @@ describe('Statistics: time tracked', () => {
     await waitFor(() => !!r.container.querySelector('[data-panel="time"]:not([data-empty])'))
     expect(tracked(r.container)).toBe('0m')
     const time = r.container.querySelector('[data-panel="time"]')!
-    expect(time.querySelector('[role="grid"]')!.getAttribute('aria-label')).toBe('Completed tasks per project: Inbox 1.')
+    expect(time.querySelector('[role="grid"]')!.getAttribute('aria-label')).toBe('Completed tasks per project: Inbox 1 task.')
     expect(time.textContent).not.toContain('No time tracked') // no helper line (quiet-interface)
-    expect(rowsOf(time)).toEqual([['Inbox', '1']])
+    expect(rowsOf(time)).toEqual([['Inbox', '1 task']])
   })
 
   it('Export this month: a time-entries-<start>-<end>.csv with one row per entry, and no request', async () => {

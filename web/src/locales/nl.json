@@ -2979,7 +2979,6 @@
   "No changes: this column is not a drop target.": "Geen wijzigingen: deze kolom is geen afzetdoel.",
   "No colour": "Geen kleur",
   "No colour matches “{q}”.": "Geen kleur past bij “{q}”.",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "Nog geen reacties. Stel een vraag of laat een notitie achter; reacties werken offline.",
   "No conversion": "Geen omzetting",
   "No date": "Geen datum",
   "No days": "Geen dagen",
@@ -7958,5 +7957,8 @@
   "Theme in use": "Thema in gebruik",
   "This browser cannot read theme links. Download the theme and import it instead.": "Deze browser kan geen themalinks lezen. Download het thema en importeer het.",
   "This theme link needs a newer version of OpenTodo.": "Deze themalink heeft een nieuwere versie van OpenTodo nodig.",
-  "You already have this theme": "Je hebt dit thema al"
+  "You already have this theme": "Je hebt dit thema al",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Iedereen met de link ziet de openstaande taken van dit project zonder account: geen notities, labels of namen.",
+  "Model server": "Modelserver",
+  "No comments yet.": "Nog geen reacties."
 }

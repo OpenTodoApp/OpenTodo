@@ -255,7 +255,7 @@ export function PlanView({ date }: { date?: string }) {
   </>
 
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page="plan">
+    <PageBody width="full" className="flex min-h-full flex-col" data-calendar-page="plan">
       <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
       {/* Inside the content, above the columns; Tab reaches it before the first column (plan-objectives D3). */}
       {objectivesOn && <Suspense fallback={null}><ObjectivesStrip today={today} spanStart={dates[0]} /></Suspense>}
@@ -322,12 +322,12 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, onFocusDay,
     if (d) tipTimer.current = setTimeout(() => setTipDay(d), TIP_DELAY)
   }
   return (
-    <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="w-full min-w-0 select-none" data-plan-grid>
+    <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="flex w-full min-w-0 flex-1 select-none flex-col" data-plan-grid>
       <div role="row" className="grid grid-cols-7 border-b border-default">
         {weeks[0].map((d) => <div key={d.date} role="columnheader" className="px-2 py-1.5 text-center text-hint font-medium text-muted">{weekday(d.date)}</div>)}
       </div>
       {weeks.map((week) => (
-        <div key={week[0].date} role="row" className="grid grid-cols-7">
+        <div key={week[0].date} role="row" className="grid flex-1 grid-cols-7">
           {week.map((day) => {
             const d = day.date
             const tasks = day.entries.filter((e) => e.kind === 'task').length

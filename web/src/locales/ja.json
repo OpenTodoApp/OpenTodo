@@ -2954,7 +2954,6 @@
   "No changes: this column is not a drop target.": "変更なし：この列はドロップ先ではありません。",
   "No colour": "色なし",
   "No colour matches “{q}”.": "「{q}」に一致する色はありません。",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "コメントはまだありません。質問したりメモを残したりできます。コメントはオフラインでも使えます。",
   "No conversion": "変換なし",
   "No date": "日付なし",
   "No days": "日がありません",
@@ -7958,5 +7957,8 @@
   "Theme in use": "テーマを使用中",
   "This browser cannot read theme links. Download the theme and import it instead.": "このブラウザはテーマリンクを読めません。テーマをダウンロードしてインポートしてください。",
   "This theme link needs a newer version of OpenTodo.": "このテーマリンクには新しいバージョンの OpenTodo が必要です。",
-  "You already have this theme": "このテーマはすでにあります"
+  "You already have this theme": "このテーマはすでにあります",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "リンクを知っている人は、アカウントなしでこのプロジェクトの未完了タスクを見られます。メモ、ラベル、名前は表示されません。",
+  "Model server": "モデルサーバー",
+  "No comments yet.": "コメントはまだありません。"
 }

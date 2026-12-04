@@ -247,7 +247,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
   return (
     <div className="space-y-4">
       {threads.length === 0 ? (
-        <p className="text-meta text-faint" data-comments-empty>{t('No comments yet. Ask a question or leave a note; comments work offline.')}</p>
+        <p className="text-meta text-faint" data-comments-empty>{t('No comments yet.')}</p>
       ) : (
         <ol className="space-y-4" aria-label={t('Comments')}>
           {threads.map((entry) => (

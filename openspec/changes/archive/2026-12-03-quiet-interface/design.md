@@ -25,7 +25,7 @@ The finding names only the prefix sentence. The keys that choose and run are the
 
 ### D4. The assistant's empty state
 
-The page's 160 px faded watermark is replaced by the small 24 px mark the sheet already draws, so both layouts are the same. The live spec still requires the mark. The greeting is one line. The explanation paragraph goes. "Start from a skill" becomes the section's screen-reader heading, so the starters keep their name and the hide button (×, "Hide the skill suggestions") stays above them at the end of the row. Under the composer only a state that blocks or limits sending is printed: offline, or a project kept away from assistants. The provider and model are in Settings › Integrations.
+The page's 160 px faded watermark is replaced by the small 24 px mark the sheet already draws, so both layouts are the same. The live spec still requires the mark. The greeting is one line. The explanation paragraph goes. "Start from a skill" becomes the section's screen-reader heading, so the starters keep their name. A lone × above the cards read as stray, so "Hide the skill suggestions" moves into the Skills menu (shown while the starters are). The line under the composer stays: it names where a turn is sent (the provider or "Model server", and the model), which is a privacy fact, not helper text.
 
 ### D5. Badges on a coarse pointer: no product change
 
@@ -33,7 +33,7 @@ The stylesheet already hides `.ui-kbd` and `[data-kbd-hint]` without a fine or h
 
 ### D6. Share dialog
 
-Only the three paragraphs go. The Help link stays at the foot, aligned to the end. The status line after an email invitation ("If … has an account on this server …") is a response to an action, not an explanation, and stays.
+The paragraph after the people list goes. Each link section keeps one consequence line, so the two kinds of link read apart and the public link says what a stranger sees: the invite card reuses "A link adds whoever opens it. It works once and expires after the time you choose.", and the public link keeps the first sentence of its old paragraph (its translations are the first sentence of the old ones). The Help link stays at the foot, aligned to the end. The status line after an email invitation ("If … has an account on this server …") is a response to an action, not an explanation, and stays.
 
 ## Data model, size
 
@@ -46,4 +46,5 @@ Only removals. Rows of chrome above a list's first item: unchanged (2), and Time
 ## Risks / Trade-offs
 
 - A first-time user no longer reads the calendar or timeline keys on screen. The keys are in each control's tooltip, the cheat sheet (`?`) and Help, and the spotlight appears after a hesitated `g`.
-- "Where does my time go?" shows counts without saying why when nothing is tracked. The bars carry bare numbers next to the "0m" Tracked tile, and the summary and table name completions.
+- "Where does my time go?" falls back to completions when nothing is tracked; each bar's value names its unit ("1 task"), so it never reads as time.
+- An empty filter query lists every open task (the query `open`), so the page under the filter is never blank.

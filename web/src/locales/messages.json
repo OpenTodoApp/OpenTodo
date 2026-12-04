@@ -424,6 +424,7 @@
     "web/src/app/review/CloseDay.tsx"
   ],
   "A link adds whoever opens it. It works once and expires after the time you choose.": [
+    "web/src/app/InviteLinksSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "A list as one text": [
@@ -1935,6 +1936,9 @@
   ],
   "Anyone with the link can read this note. It is read-only.": [
     "web/src/page/NotePageScreen.tsx"
+  ],
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": [
+    "web/src/app/PublicLinksSection.tsx"
   ],
   "Anyone with this link can tick items": [
     "web/src/app/PublicLinksSection.tsx"
@@ -8084,7 +8088,7 @@
     "web/src/app/PlanView.tsx"
   ],
   "Hide the skill suggestions": [
-    "web/src/app/assistant/AssistantWelcome.tsx"
+    "web/src/app/assistant/AssistantComposer.tsx"
   ],
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
@@ -10364,6 +10368,10 @@
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Model server": [
+    "web/src/app/assistant/AssistantPage.tsx",
+    "web/src/app/assistant/AssistantPanel.tsx"
+  ],
   "Model server address": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
@@ -11262,7 +11270,7 @@
   "No colour matches “{q}”.": [
     "web/src/app/themes/TokenList.tsx"
   ],
-  "No comments yet. Ask a question or leave a note; comments work offline.": [
+  "No comments yet.": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "No conversion": [
@@ -13708,7 +13716,6 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Person": [
-    "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx"
@@ -14154,7 +14161,6 @@
     "web/src/app/ProjectsTable.tsx"
   ],
   "Project": [
-    "web/src/app/FeedView.tsx",
     "web/src/app/ImportScreen.tsx",
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
@@ -26149,6 +26155,7 @@
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
+    "web/src/app/review/StatsView.tsx",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",

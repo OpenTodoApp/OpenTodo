@@ -2946,7 +2946,6 @@
   "No changes: this column is not a drop target.": "Sem alterações: esta coluna não aceita cartões.",
   "No colour": "Sem cor",
   "No colour matches “{q}”.": "Nenhuma cor corresponde a «{q}».",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "Nenhum comentário ainda. Faça uma pergunta ou deixe uma nota; comentários funcionam offline.",
   "No conversion": "Sem conversão",
   "No date": "Sem data",
   "No days": "Nenhum dia",
@@ -7958,5 +7957,8 @@
   "Theme in use": "Tema em uso",
   "This browser cannot read theme links. Download the theme and import it instead.": "Este navegador não consegue ler ligações de tema. Descarrega o tema e importa-o.",
   "This theme link needs a newer version of OpenTodo.": "Esta ligação de tema precisa de uma versão mais recente do OpenTodo.",
-  "You already have this theme": "Já tens este tema"
+  "You already have this theme": "Já tens este tema",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Qualquer pessoa com o link vê as tarefas abertas deste projeto sem conta: sem notas, etiquetas ou nomes.",
+  "Model server": "Servidor de modelos",
+  "No comments yet.": "Nenhum comentário ainda."
 }

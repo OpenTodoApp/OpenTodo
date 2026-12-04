@@ -148,7 +148,7 @@ A syntax error SHALL be reported under the input with the character position and
 - **THEN** a warning reads `No label named "errands"` and the priority-1 tasks are still listed
 
 ### Requirement: Filter view
-The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the error or warning line, and live results grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
+The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the error or warning line, and live results (every open task while the query is empty) grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
 
 The filter panel SHALL open in place under the toolbar, so the results stay in view. Its header reads "Filter" with the number of matching tasks; above the query input it SHALL offer a visual builder of the same query:
 - **Conditions:** each term is a chip that reads in words (for example "Label is errand", "Due on or before tomorrow", "Priority is P1", "No project").
@@ -168,7 +168,7 @@ The builder only reads and writes the query text. It works offline like the rest
 
 #### Scenario: Nothing printed under an empty query
 - **WHEN** the user opens New view with no query
-- **THEN** the builder shows its Condition and Group actions with no sentence about matching every task, and no syntax reference is drawn under the filter panel; the syntax is in Help
+- **THEN** the builder shows its Condition and Group actions with no sentence about matching every task, no syntax reference is drawn under the filter panel (the syntax is in Help), and every open task is listed under the panel, or the one-sentence empty view when there is none
 
 #### Scenario: Hint folds away
 - **WHEN** the user has typed a query that returns results
@@ -428,7 +428,7 @@ Rules for the draft:
 
 #### Scenario: Saving clears it
 - **WHEN** the user saves the draft as "Work tomorrow" and opens New view again
-- **THEN** the page is empty, and Up in the query input recalls the saved query from the history
+- **THEN** the query is empty and every open task is listed, and Up in the query input recalls the saved query from the history
 
 #### Scenario: Clear and undo
 - **WHEN** the user chooses "Clear" in the filter panel's header

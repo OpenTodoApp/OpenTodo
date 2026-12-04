@@ -3213,7 +3213,6 @@
   "No changes: this column is not a drop target.": "لا تغييرات: هذا العمود ليس هدفًا للإسقاط.",
   "No colour": "بلا لون",
   "No colour matches “{q}”.": "لا لون يطابق «{q}».",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "لا تعليقات بعد. اطرح سؤالًا أو اترك ملاحظة؛ تعمل التعليقات دون اتصال.",
   "No conversion": "بلا تحويل",
   "No date": "بلا تاريخ",
   "No days": "لا أيام",
@@ -7958,5 +7957,8 @@
   "Theme in use": "السمة قيد الاستخدام",
   "This browser cannot read theme links. Download the theme and import it instead.": "لا يستطيع هذا المتصفح قراءة روابط السمات. نزّل السمة واستوردها بدلًا من ذلك.",
   "This theme link needs a newer version of OpenTodo.": "يحتاج رابط السمة هذا إلى إصدار أحدث من OpenTodo.",
-  "You already have this theme": "لديك هذه السمة بالفعل"
+  "You already have this theme": "لديك هذه السمة بالفعل",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "يرى أي شخص لديه الرابط المهام المفتوحة لهذا المشروع دون حساب: لا ملاحظات ولا وسوم ولا أسماء.",
+  "Model server": "خادم النماذج",
+  "No comments yet.": "لا تعليقات بعد."
 }

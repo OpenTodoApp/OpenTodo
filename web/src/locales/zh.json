@@ -2954,7 +2954,6 @@
   "No changes: this column is not a drop target.": "无更改：此列不是可放置目标。",
   "No colour": "无颜色",
   "No colour matches “{q}”.": "没有匹配“{q}”的颜色。",
-  "No comments yet. Ask a question or leave a note; comments work offline.": "暂无评论。可以提问或留下备注；评论功能支持离线使用。",
   "No conversion": "不转换",
   "No date": "无日期",
   "No days": "无天数",
@@ -7958,5 +7957,8 @@
   "Theme in use": "正在使用主题",
   "This browser cannot read theme links. Download the theme and import it instead.": "此浏览器无法读取主题链接。请下载主题后导入。",
   "This theme link needs a newer version of OpenTodo.": "此主题链接需要更新版本的 OpenTodo。",
-  "You already have this theme": "你已经有这个主题"
+  "You already have this theme": "你已经有这个主题",
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "任何拥有链接的人无需账户即可查看此项目的未完成任务：不包含笔记、标签或姓名。",
+  "Model server": "模型服务器",
+  "No comments yet.": "暂无评论。"
 }

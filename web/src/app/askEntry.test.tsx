@@ -82,9 +82,12 @@ describe('Ask screen (3.4)', () => {
     await click(document.querySelector<HTMLButtonElement>('[data-assistant-starter="plan-week"]')!)
     await waitFor(() => !!document.querySelector('[data-assistant-chosen]'), 'the chosen skill')
     expect(document.querySelector('[data-assistant-chosen]')!.textContent).toContain('Skill: Plan my week.')
-    // Hidden on this device once dismissed.
-    await click(document.querySelector<HTMLButtonElement>('[aria-label="Hide the skill suggestions"]')!)
-    expect(document.querySelector('[data-assistant-starters]')).toBeNull()
+    // Hidden on this device from the Skills menu (no lone × above the cards, quiet-interface).
+    expect(document.querySelector('[data-assistant-starters] button[aria-label="Hide the skill suggestions"]')).toBeNull()
+    await click(document.querySelector('button[aria-label="Skills"]')!)
+    await waitFor(() => [...document.querySelectorAll('[role^="menuitem"]')].some((b) => b.textContent?.includes('Hide the skill suggestions')), 'the hide item')
+    await click([...document.querySelectorAll('[role^="menuitem"]')].find((b) => b.textContent?.includes('Hide the skill suggestions'))!)
+    await waitFor(() => document.querySelector('[data-assistant-starters]') === null, 'the starters to go')
     expect(localStorage.getItem('opentodo.assistant.startersHidden')).toBe('1')
     localStorage.clear()
     await r.unmount()
