@@ -3,14 +3,18 @@
 // as labelled facts under Schedule, Details and Project, each with its value in the
 // list row's words or null when unset, and the one open part editor. The desktop
 // facts column (TaskFacts) and the phone task page (PhoneTaskPage) both draw from
-// this hook, so a fact is worded and ordered in one place.
-import { useMemo, type ReactNode } from 'react'
+// this hook, so a fact is worded and ordered in one place. A fact is a row only with
+// a value or while its editor is open; the others are the Add menu's offers
+// (task-facts-set-only).
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFeature } from '../../lib/features'
 import type { FacetPart } from '../../lib/facets'
 import { t } from '../../lib/i18n'
 import { ReadAs, type IconName } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
 import { OPTIONAL, type PropertiesProps, useFacetParts, usePartEditor } from './Facets'
+import type { FactOffer } from './AddFactMenu'
+import type { Optional } from './usePropertyEditing'
 import { usePropertiesModel } from './usePropertiesModel'
 import { dayPartOf, dayPartWord } from '../../lib/dayParts'
 import { energyLevelsOn } from '../../lib/energy'
@@ -79,12 +83,42 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'location', label: t('Location'), icon: 'map-pin', value: text('location'), empty: t('Add a place'), onlySet: !locationsOn },
   ]
   const where: Fact[] = [
-    { id: 'project', label: t('Project'), icon: 'folder', empty: '',
-      value: <span className="inline-flex min-w-0 items-center gap-1.5">{m.project && <ProjectMark project={m.project} />}<span className="truncate">{text('project')}</span></span> },
+    // A task outside the Inbox without a project has none (inbox-means-unplaced): Add offers it, it is not a row.
+    { id: 'project', label: t('Project'), icon: 'folder', empty: t('Choose a project'),
+      value: !task.project_id && text('project') === t('No project') ? null
+        : <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 align-bottom">{m.project && <ProjectMark project={m.project} />}<span className="min-w-0 truncate">{text('project')}</span></span> },
     ...(m.offerSection || m.shownSection ? [{ id: 'section', label: t('Section'), icon: 'kanban' as const, value: text('section'), empty: t('No section') }] : []),
     { id: 'parent', label: t('Parent task'), icon: 'corner-down-right', value: task.parent_id ? (props.parent?.title || t('Untitled')) : null, empty: t('Set a parent task') },
     { id: 'origin', label: t('Origin'), icon: 'link', value: text('origin'), empty: '', onlySet: true },
   ]
 
-  return { m, pe, parts, schedule, details, where, shownLocation }
+  const { readOnly } = props
+  const ed = m.editing
+  /** A row: a fact with a value, or one whose editor is open (from Add or a list key). */
+  const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional))))
+  const offer = (fs: Fact[]): FactOffer[] => readOnly ? [] : fs.filter((f) => !f.onlySet && !shows(f)).map(({ id, label, icon }) => ({ id, label, icon }))
+  const labelsShown = m.labels.length > 0 || (!readOnly && (pe.open === 'labels' || ed.revealed('labels')))
+  const offers = [
+    { title: t('Schedule'), offers: offer(schedule) },
+    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
+    { title: t('Project'), offers: offer(where) },
+  ]
+  /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
+  const add = (id: string) => (OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
+  // When an editor closes without a value its row goes; if focus went with it (a fact
+  // that is not optional, such as Do or Priority, has no reveal to settle it), it goes back to Add.
+  const last = useRef(pe.open)
+  useEffect(() => {
+    const prev = last.current
+    last.current = pe.open
+    if (!prev || prev === pe.open) return
+    const timer = window.setTimeout(() => {
+      const section = m.section.current
+      const lost = !document.activeElement || document.activeElement === document.body
+      if (section && lost && !section.querySelector(`[data-part="${prev}"]`)) section.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup]')?.focus()
+    }, 50)
+    return () => window.clearTimeout(timer)
+  }, [pe.open, m.section])
+
+  return { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add }
 }

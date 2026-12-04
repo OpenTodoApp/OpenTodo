@@ -11,7 +11,7 @@ order: 35
 
 <picture><source srcset="images/task-detail-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-detail-light.webp" alt="A project list with the task panel open on the right, showing the task's title, notes and properties; attachments are added further down the panel."></picture>
 
-A task, a comment on it, or a [note](notes.md) can carry files and links: a receipt, a photo of a whiteboard, a PDF, the link to a design. Open a task and use **Attachments** below its subtasks, the paperclip in the comment box, or **Attach files…** in a note's menu.
+A task, a comment on it, or a [note](notes.md) can carry files and links: a receipt, a photo of a whiteboard, a PDF, the link to a design. Open a task and use its **Add** menu, the paperclip in the comment box, or **Attach files…** in a note's menu.
 
 ## Add a file or a link
 

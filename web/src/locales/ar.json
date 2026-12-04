@@ -1647,7 +1647,6 @@
   "Edit in place": "التعديل في مكانه",
   "Edit issue connection": "تعديل اتصال المشكلات",
   "Edit label {name}": "تعديل الوسم {name}",
-  "Edit labels": "تعديل الوسوم",
   "Edit link": "تعديل الرابط",
   "Edit memory": "تعديل الذاكرة",
   "Edit question": "تعديل السؤال",
@@ -3004,7 +3003,6 @@
   "More for {title}": "المزيد لـ {title}",
   "More formatting": "مزيد من التنسيق",
   "More options": "مزيد من الخيارات",
-  "More properties": "مزيد من الخصائص",
   "More than 30 days ago": "قبل أكثر من 30 يومًا",
   "More theme actions": "مزيد من إجراءات السمة",
   "More ways to check in {title}": "طرق أخرى لتسجيل حضور {title}",
@@ -7993,6 +7991,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "لا يستطيع هذا المتصفح قراءة روابط السمات. نزّل السمة واستوردها بدلًا من ذلك.",
   "This theme link needs a newer version of OpenTodo.": "يحتاج رابط السمة هذا إلى إصدار أحدث من OpenTodo.",
   "You already have this theme": "لديك هذه السمة بالفعل",
+  "Created by you": "أنشأته أنت",
   "Editor": "محرر",
   "Viewer": "مشاهد"
 }

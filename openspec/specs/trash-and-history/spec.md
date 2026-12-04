@@ -62,7 +62,7 @@ The API SHALL expose `GET /api/v1/tasks/{id}/history` and `GET /api/v1/projects/
 
 #### Scenario: Timeline of changes
 - **WHEN** a task was created on a laptop, retitled on a phone and rescheduled through the API, and the user opens its history online
-- **THEN** three groups of changes are listed in time order with device labels "laptop", "phone" and "API" and the old and new values
+- **THEN** three versions are listed in time order: the creation as one line naming who created the task, then the rename with the device label "phone" and the reschedule with "API", each with the old and new values
 
 #### Scenario: Unauthenticated request
 - **WHEN** a request without credentials asks for a task's history
@@ -183,7 +183,7 @@ History entries whose device starts with `assistant:` SHALL carry the `device_la
 - **THEN** the response is 401 `unauthorized`
 
 ### Requirement: Readable versions
-Each version SHALL group the change sets of one author and device made within five minutes of each other, and SHALL show the author's avatar initials or the device label, a relative time with the absolute time in the user's format on hover and focus, and a one-line human summary of what changed.
+Each version SHALL group the change sets of one author and device made within five minutes of each other, and SHALL show the author's avatar initials or the device label, a relative time with the absolute time in the user's format on hover and focus, and a one-line human summary of what changed. The version that created the task SHALL be one line, "Created by" and the author ("Created by you" for the viewer) with the relative time, which does not expand and lists none of the values the task was created with. Bookkeeping fields (the list position, the creation time, who completed the task) SHALL never be shown, and a version that changed only those SHALL NOT be listed.
 
 #### Scenario: Summary line
 - **WHEN** a version renamed a task and moved its due date
@@ -193,8 +193,16 @@ Each version SHALL group the change sets of one author and device made within fi
 - **WHEN** the same user on the same phone changed the title and, two minutes later, the priority
 - **THEN** the History tab shows one version containing both changes
 
+#### Scenario: Creation is one line
+- **WHEN** Ana created a task with a title, an estimate and a project, and the user opens its history
+- **THEN** the oldest version reads "Created by Ana · 2 h ago", cannot be expanded, and no Position, Created at or Restore this value is shown for it
+
+#### Scenario: A reorder
+- **WHEN** the only change to a task since it was created moved it in its list
+- **THEN** the history lists the creation line alone
+
 ### Requirement: Readable field changes
-Expanding a version SHALL show each field change with the old value struck through and the new value emphasised, formatted the way the panel shows them for due dates, priorities, labels, projects, sections, parents and assignees. Changes that lost under last-writer-wins SHALL be marked "not applied" and remain restorable.
+Expanding a version SHALL show each field change with the old value struck through and the new value emphasised, formatted the way the panel shows them for due dates, priorities, labels, projects, sections, parents and assignees, each restorable change with "Restore this value". Changes that lost under last-writer-wins SHALL be marked "not applied" and remain restorable. The version that created the task SHALL offer no restore (see "Readable versions").
 
 #### Scenario: Readable values
 - **WHEN** the user expands a version that changed priority from 4 to 1 and the project from Inbox to "Work"
