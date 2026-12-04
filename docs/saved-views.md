@@ -32,7 +32,7 @@ Every saved view has the same menu, wherever you open it: the **⋯** button on 
 - **Start view on this device**, **Show on a display** and **Make a routine**.
 - **Delete view…** asks first and never touches your tasks.
 
-<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, Appearance and Pin to sidebar, Move down, Start view on this device, Show on a display and Make a routine, and Delete view at the bottom."></picture>
+<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, Appearance and Unpin from sidebar, Move down, Start view on this device, Show on a display and Make a routine, and Delete view at the bottom."></picture>
 
 ## Build a dashboard
 

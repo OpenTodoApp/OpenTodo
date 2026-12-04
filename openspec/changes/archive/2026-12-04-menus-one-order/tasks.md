@@ -17,4 +17,4 @@
 - [x] 3.1 Locale catalogs: 14 strings removed, "Make a routine" in every catalog; verified by `make i18n-check`
 - [x] 3.2 Docs: `manage-labels.md`, `saved-views.md`, `automations.md`, `projects.md`, `interface-guide.md`; verified by `make docs && make docs-check`
 - [x] 3.3 The layout check's overlays: `label-appearance` and `project-appearance` in place of `label-edit`; verified by `make shots SCREENS=project:project-appearance,labels:label-appearance`
-- [ ] 3.4 `make check` and the visual baselines of the changed stories (CI)
+- [x] 3.4 `make check` parts run locally (typecheck, lint, full `npm test`, ui-lint, i18n-check, docs-check, openspec-validate, repo-check) and the visual baselines of the changed stories in CI (`ui-baselines`)
