@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const FILES = [
-  'lib/views.ts', 'lib/listGroups.ts', 'lib/triage.ts', 'lib/review.ts', 'lib/method/pulse.ts',
+  'lib/views.ts', 'lib/listGroups.ts', 'lib/triage.ts', 'lib/review.ts',
   'app/task-list/useListModel.ts', 'app/Sidebar.tsx', 'app/TabBar.tsx', 'app/TriageView.tsx',
-  'app/review/DailyCheck.tsx', 'app/method/LoopHome.tsx', 'app/calendar/PlanPanel.tsx',
+  'app/calendar/PlanPanel.tsx',
 ]
 const NO_PROJECT = /project_id\s*===?\s*null|!\s*\w+\.project_id\b/
 

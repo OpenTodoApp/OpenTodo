@@ -255,3 +255,33 @@ test('theme-kit/: one module that reads, links and colours themes as the app doe
   assert.ok(Array.isArray(kit.checkTheme(kit.deriveTheme(doc))))
   assert.ok(readFileSync(join(dir, 'opentodo-theme.schema.json'), 'utf8').includes('"$schema"'))
 })
+
+// docs-content-bundle D1: the docs as content, from the same build as docs/, every page listed once.
+test('docs-content/: nav.json lists every page once, each page a body without chrome', async () => {
+  const { buildAll } = await import('../web/scripts/docs/build.mjs')
+  const lib = await import('../web/scripts/docs/lib.mjs')
+  const { docsContent, DOCS_CONTENT_SCHEMA } = await import('./site-bundle.mjs')
+  const docs = await buildAll(repoRoot, { site: 'dist/test-docs-content' })
+  assert.deepEqual(docs.problems, [])
+  const files = docsContent({ ...docs, dates: new Map([['docs/backups.md', '2026-12-01']]) }, lib)
+  const nav = files.get('nav.json')
+  assert.equal(nav.schema, DOCS_CONTENT_SCHEMA)
+  assert.deepEqual(nav.entries.map((e) => e.key), lib.ENTRIES.map((e) => e.key))
+  const listed = nav.entries.flatMap((e) => e.groups.flatMap((g) => g.items.flatMap((it) => [it.slug, ...it.children.map((c) => c.slug)])))
+  assert.equal(new Set(listed).size, listed.length, 'each page listed once')
+  const pages = [...files.keys()].filter((k) => k.startsWith('pages/')).map((k) => k.slice('pages/'.length, -'.json'.length))
+  assert.deepEqual([...pages].sort(), [...listed].sort(), 'a file for every listed page and no other')
+  assert.equal(pages.length, docs.sorted.length, "the manifest's docsPages")
+
+  const groups = nav.entries.flatMap((e) => e.groups)
+  for (const g of groups) assert.equal(g.audience, ['Internals', 'Contributing'].includes(g.title) ? 'contributors' : 'users', g.title)
+  assert.ok(groups.some((g) => g.audience === 'contributors'))
+
+  const page = files.get('pages/backups.json')
+  assert.equal(page.href, '/docs/backups/')
+  assert.equal(page.updated, '2026-12-01')
+  assert.match(page.html, /^<h1 id="/)
+  assert.ok(!/<header|<footer|<script|<link /.test(page.html), 'no chrome in the body')
+  assert.ok(page.headings.length > 1 && page.headings.every((h) => h.id && h.text && h.depth))
+  assert.equal(files.get(`pages/${listed[1]}.json`).updated, null, 'no date without history')
+})

@@ -12,7 +12,7 @@ You can look at your work from three heights. Each answers a different question,
 
 | Horizon | Question | In OpenTodo | Looked at in |
 | --- | --- | --- | --- |
-| **Next step** | What do I do now? | a task, the project's next action | Next, the Daily check |
+| **Next step** | What do I do now? | a task, the project's next action | Anytime's next actions, Today's focus |
 | **Project** | What am I trying to finish? | a project, its note holds the outcome | the weekly review's project walk |
 | **Area** | What do I keep up? | a top-level project that holds sub-projects, or one whose flow is Area | the Monthly look |
 

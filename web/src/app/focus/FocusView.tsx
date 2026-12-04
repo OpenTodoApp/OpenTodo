@@ -12,7 +12,6 @@ import { Button, EmptyState, IconButton, MenuItem, MenuSeparator, Notice, PageBo
 import { useReviewRow, useSubtasks, useUserPrefsRow } from '../../lib/localData'
 import { orderedFocusIds } from '../../lib/bento'
 import { useLiveTasks } from '../../lib/liveTasks'
-import { methodShown, useMethodMode } from '../../lib/method/mode'
 import { FOCUS_MODES, setFocusPref, useFocusPrefs } from '../../lib/focus/prefs'
 import { focusTarget, nextFocusTask } from '../../lib/focus/select'
 import { breakSession, canExtend, completeSession, EXTEND_MINUTES, extendSession, leaveSession, pauseSession, resumeSession, stopSession } from '../../lib/focus/session'
@@ -148,7 +147,6 @@ export function FocusView({ id }: { id?: string }) {
   const tasks = useLiveTasks()
   const review = useReviewRow()
   const today = useToday()
-  const method = useMethodMode()
   const openId = usePanelTaskId()
   const userPrefs = useUserPrefsRow()
   // Opens on the first task of today's focus in the Bento order (bento-daily-check D6).
@@ -274,8 +272,7 @@ export function FocusView({ id }: { id?: string }) {
       {(notice || unavailable) && <div className="mt-3"><Notice>{notice ?? t('That task is not available any more, so today’s focus is shown.')}</Notice></div>}
       {tasks === undefined || state === undefined ? null : !task ? (
         <div data-empty-state="focus">
-          <EmptyState title={focusIds.length ? t('Today’s focus is done.') : t('Choose a task to focus on.')} action={{ label: t('Choose a task'), onClick: choose }}
-            secondary={methodShown(method) ? { label: t('Choose today’s focus in the Daily check'), onClick: () => navigate({ view: 'review', step: 'daily' }) } : undefined} />
+          <EmptyState title={focusIds.length ? t('Today’s focus is done.') : t('Choose a task to focus on.')} action={{ label: t('Choose a task'), onClick: choose }} />
         </div>
       ) : (
         <FocusStage task={task} session={session} mode={mode} prefs={prefs} now={now} nextSubtask={task.completed_at ? null : nextSubtask}

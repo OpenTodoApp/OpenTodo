@@ -14,5 +14,13 @@ export function roleName(role: string): string {
   return (PROJECT_ROLE_NAME as Record<string, string>)[role] ?? (WORKSPACE_ROLE_NAME as Record<string, string>)[role] ?? role
 }
 
+/** A project or workspace role as a label (a select's option, a chip): capitalised (state-fixes). */
+const ROLE_LABEL = translatedMap<ProjectRole | WorkspaceRole>({ owner: msg('Owner'), admin: msg('Admin'), editor: msg('Editor'), viewer: msg('Viewer'), member: msg('Member') })
+
+/** A project or workspace role as a label ("Editor"); an unknown code (newer server) is shown as it is. */
+export function roleLabel(role: string): string {
+  return (ROLE_LABEL as Record<string, string>)[role] ?? role
+}
+
 /** An account role as a label ("Admin"). */
 export const ACCOUNT_ROLE_LABEL = translatedMap<AccountRole>({ owner: msg('Owner'), admin: msg('Admin'), member: msg('Member') })

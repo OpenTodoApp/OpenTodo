@@ -134,9 +134,13 @@ describe('Spans in the calendar', () => {
 
   it('the estimate counts on the due day only', async () => {
     await trip({ estimate_minutes: 480 })
-    const r = await render(<CalendarView mode="week" date="2026-11-04" />)
+    // The Day view carries the capacity (rows-one-system D7).
+    let r = await render(<CalendarView mode="day" date="2026-11-05" />)
     await waitFor(() => /^8h/.test(r.container.querySelector('[data-day-header="2026-11-05"] [data-capacity]')?.textContent ?? ''), 'the capacity')
     expect(r.container.querySelector('[data-day-header="2026-11-05"] [data-capacity]')!.textContent).toMatch(/^8h \/ 8h/)
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-11-03" />)
+    await waitFor(() => !!r.container.querySelector('[data-day-header="2026-11-03"] [data-capacity]'), 'the other day')
     expect(r.container.querySelector('[data-day-header="2026-11-03"] [data-capacity]')!.textContent).toMatch(/^0m \/ 8h/)
     await r.unmount()
   })
@@ -272,13 +276,16 @@ describe('Spans on narrow screens', () => {
     await r.unmount()
   })
 
-  it('the Month at 390 px counts a span on each covered day and lists it with its range for the focused day', async () => {
+  it('the Month at 390 px marks a span on each covered day and lists it with its range for the focused day', async () => {
     viewport(390)
     const id = await trip()
     const r = await render(<MonthView date="2026-11-04" />)
-    await waitFor(() => !!r.container.querySelector('[data-month-day="2026-11-03"] [data-month-count]'), 'the counts')
-    for (const d of ['2026-11-03', '2026-11-04', '2026-11-05']) expect(r.container.querySelector(`[data-month-day="${d}"] [data-month-count]`)!.textContent).toBe('1')
-    expect(r.container.querySelector('[data-month-day="2026-11-06"] [data-month-count]')).toBeNull()
+    await waitFor(() => !!r.container.querySelector('[data-month-day="2026-11-03"] [data-month-mark]'), 'the marks')
+    for (const d of ['2026-11-03', '2026-11-04', '2026-11-05']) {
+      expect(r.container.querySelectorAll(`[data-month-day="${d}"] [data-month-mark="task"]`)).toHaveLength(1)
+      expect(r.container.querySelector(`[data-month-day="${d}"] .sr-only`)!.textContent).toContain('1 task')
+    }
+    expect(r.container.querySelector('[data-month-day="2026-11-06"] [data-month-mark]')).toBeNull()
     await waitFor(() => !!r.container.querySelector(`[data-month-day-list] [data-month-task="${id}"]`), 'the focused list')
     expect(r.container.querySelector(`[data-month-day-list] [data-month-task="${id}"] [data-span-range]`)!.textContent).toMatch(/3\s?–\s?5/)
     expect(r.container.querySelector('[data-span-bar]')).toBeNull()

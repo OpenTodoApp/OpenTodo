@@ -391,11 +391,12 @@ describe('listGroups', () => {
     expect(sectionOfRows(true, columns, g)).toEqual(new Map([[one.id, 's1']]))
   })
 
-  it('the logbook has one group per day with a "done" note', () => {
+  it('the logbook has one group per day, counted in the pill rather than a note', () => {
     const done = task({ title: 'Done', completed_at: 1 })
     const g = listGroups(input({ view: 'completed', tasks: [done], logbook: { groups: [{ date: TODAY, tasks: [done] }] } }))
     expect(g).toHaveLength(1)
-    expect(g[0]).toMatchObject({ key: TODAY, note: '1 done' })
+    expect(g[0]).toMatchObject({ key: TODAY })
+    expect(g[0].note).toBeUndefined()
     expect(titles(g[0])).toEqual(['Done'])
   })
 
@@ -435,13 +436,13 @@ describe('implied metadata', () => {
     expect(g.map((x) => [x.key, implied(x)])).toEqual([[tomorrow, [{ date: tomorrow }]], ['2026-10-20', [{ date: '2026-10-20' }]]])
   })
 
-  it('Someday implies Someday in every project group; label, Anytime and Assigned groups imply nothing', () => {
+  it('every project group implies its project; Someday also implies Someday (rows-one-system D4)', () => {
     const p1 = project('p1', 1)
     const rows = [task({ start: 'someday' }), task({ start: 'someday', project_id: 'p1' })]
     const someday = listGroups(input({ view: 'someday', tasks: rows, projects: [p1], projectMap: new Map([[p1.id, p1]]) }))
-    expect(someday.map(implied)).toEqual([[{ someday: true }], [{ someday: true }]])
+    expect(someday.map(implied)).toEqual([[{ someday: true, project: true }], [{ someday: true, project: true }]])
     for (const view of ['label', 'anytime', 'assigned'] as const) {
-      expect(listGroups(input({ view, tasks: rows, projects: [p1], projectMap: new Map([[p1.id, p1]]) })).map(implied)).toEqual([[null], [null]])
+      expect(listGroups(input({ view, tasks: rows, projects: [p1], projectMap: new Map([[p1.id, p1]]) })).map(implied)).toEqual([[{ project: true }], [{ project: true }]])
     }
   })
 

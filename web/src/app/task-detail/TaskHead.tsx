@@ -59,8 +59,10 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
 }
 
 /** The scope of a repeating task's panel, and the links to the parent task and to the recurring task of an occurrence. */
-export function TaskRelations({ m, onOpen, readOnly = false }: { m: TaskDetailModel; onOpen?: (id: string) => void; readOnly?: boolean }) {
-  const { task, parent, series } = m
+/** `parentLine={false}` on a task page, where the breadcrumb (or the phone's menu) opens the parent and its fact row changes it. */
+export function TaskRelations({ m, onOpen, readOnly = false, parentLine = true }: { m: TaskDetailModel; onOpen?: (id: string) => void; readOnly?: boolean; parentLine?: boolean }) {
+  const { task, series } = m
+  const parent = parentLine ? m.parent : null
   if (!task) return null
   const repeats = !!task.recurrence || !!task.series_id
   if (!parent && !series && !repeats) return null

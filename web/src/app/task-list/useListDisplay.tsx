@@ -9,10 +9,10 @@ import { DISPLAY_KINDS, isBuiltinScope, isDefaultDisplay, listSortOptions, reset
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef } from '../../lib/types'
 import { act } from '../actionError'
-import { DisplayPanel } from '../views/DisplayPanel'
+import { DisplayPanel, DisplayPopover } from '../views/DisplayPanel'
 import { useDisplayKeys } from '../views/useDisplayKeys'
 
-export function useListDisplay(display: ListDisplay | undefined, scope: DisplayScope | null, shown: boolean, sortFields: readonly FieldDef[], account: RowLayout, todayChanged = false): { control: ReactNode; onReorder: () => void } {
+export function useListDisplay(display: ListDisplay | undefined, scope: DisplayScope | null, shown: boolean, sortFields: readonly FieldDef[], account: RowLayout, todayChanged = false): { control: ReactNode; panel: (lead: ReactNode, trigger?: ReactNode) => ReactNode; onReorder: () => void } {
   const kind = scope ? DISPLAY_KINDS[scope.kind] : null
   const sorts = scope && display ? listSortOptions(scope.kind) : []
   const otherOrder = !!display && sorts.includes('position') && !(display.sortBy === 'position' && display.sortDir === 'asc')
@@ -22,10 +22,12 @@ export function useListDisplay(display: ListDisplay | undefined, scope: DisplayS
   const on = display && scope && kind && shown
   const fields = kind?.fields ? sortFields : []
   useDisplayKeys(on ? { value: display, groupOptions: kind.groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
-  const control = on ? (
-    <DisplayPanel<ListDisplay> value={display} onChange={(patch) => act(setListDisplay(scope, patch))}
+  // A project's layout (and the timeline's scale, the columns) opens the panel: every layout has the button (header-diet).
+  const panel = (lead?: ReactNode, trigger?: ReactNode) => on ? (
+    <DisplayPanel<ListDisplay> lead={lead} trigger={trigger} value={display} onChange={(patch) => act(setListDisplay(scope, patch))}
       groupOptions={kind.groups} sortOptions={sorts} sortFields={fields}
       onReset={isBuiltinScope(scope) && (todayChanged || !isDefaultDisplay(scope.kind, display, account)) ? () => act(resetListDisplay(scope)) : undefined} />
-  ) : null
-  return { control, onReorder }
+  ) : lead ? <DisplayPopover lead={lead} trigger={trigger} /> : null
+  const control = panel()
+  return { control, panel, onReorder }
 }

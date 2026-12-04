@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
 import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { useMe } from '../lib/sharing'
+import { isInboxTask } from '../lib/inbox'
 import { sidebarCounts } from '../lib/sidebarCounts'
 import { liveProgress } from '../lib/subtasks'
 import type { Task } from '../lib/types'
@@ -22,6 +23,22 @@ export function useTabCounts(): { inbox: number; today: number } {
     const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
     return { inbox: c.inbox.size, today: c.today }
   }, [live, today, me])
+}
+
+/**
+ * The Inbox's one number (state-fixes): its open Inbox tasks, subtasks included, counted as the
+ * sidebar and the tab bar count them (`sidebarCounts`), for the Inbox's header and the daily check.
+ * Live, not settled: the header shows it with the list. Not counted while `on` is false.
+ */
+export function useInboxCount(on = true): number {
+  const live = useLiveTasks()
+  return useMemo(() => {
+    if (!on || !live) return 0
+    const parentOf = (id: string) => taskIndexOf(live).get(id)
+    let n = 0
+    for (const task of live) if (!task.completed_at && isInboxTask(task, parentOf)) n++
+    return n
+  }, [on, live])
 }
 
 /** The first open task due today at a time still ahead, or null. */

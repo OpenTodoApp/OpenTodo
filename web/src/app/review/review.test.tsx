@@ -97,9 +97,10 @@ describe('Weekly review', () => {
     navigate({ view: 'review' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!stepTitle())
-    // Nothing to do: every step is done, the all-clear card says so, and Finish review is the primary action.
+    // Nothing to do: every step is done, the all-clear card says so and holds Finish review; the header has none (header-diet).
     expect(r.container.querySelector('[data-review-all-clear]')!.textContent).toContain('Every step is done')
-    const finish = [...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Finish review')!
+    expect(r.container.querySelector('[data-page-header]')!.textContent).not.toContain('Finish review')
+    const finish = r.container.querySelector<HTMLButtonElement>('[data-review-all-clear] [data-review-finish-all]')!
     expect(finish.className).toContain('primary')
     await act(async () => finish.click())
     await waitFor(() => !!r.container.querySelector('[data-testid="review-finished"]'))
@@ -224,29 +225,26 @@ describe('rhythm markers (open-loops-method 5.6)', () => {
     await r.unmount()
   })
 
-  it('Open Loops first: the Review entry names the due Daily check and Monthly look', async () => {
+  it('Open Loops first: the Review entry names the due Monthly look and no Daily check (fewer-destinations D5)', async () => {
     await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: NOW.getTime() - 86_400_000, _clock: {} })
     await setMethodMode('first')
     inline()
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !!r.container.querySelector('[data-review-due]')?.textContent?.includes('the Monthly look is due; the Daily check is due'))
+    await waitFor(() => !!r.container.querySelector('[data-review-due]')?.textContent?.includes('the Monthly look is due'))
     expect(r.container.querySelector('[data-review-due]')!.textContent).not.toContain('weekly')
+    expect(r.container.querySelector('[data-review-due]')!.textContent).not.toContain('Daily check')
     await r.unmount()
   })
 
-  it('Open Loops first in the morning: the Daily check is offered once a day on this device', async () => {
+  it('Open Loops first in the morning: no Daily check is offered (fewer-destinations D5)', async () => {
     await setMethodMode('first')
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-daily-toast]'))
-    await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[data-daily-toast] button')].find((b) => b.textContent === 'Not today')!.click())
-    expect(document.querySelector('[data-daily-toast]')).toBeNull()
-    await r.unmount()
-    const again = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-task-id], [data-empty-state]'))
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- asserts the toast stays away once the day is read
     await flush(100)
     expect(document.querySelector('[data-daily-toast]')).toBeNull()
-    await again.unmount()
+    await r.unmount()
   })
 
   // Close the day (close-the-day 5.3): "Day closed" for the rest of the local day; a due marker wins.

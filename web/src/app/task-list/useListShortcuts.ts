@@ -22,6 +22,7 @@ import { openTaskPage } from '../taskTrail'
 import type { useSelection } from '../selection'
 import { blockedByFocus, deadlineFocus, deferFocus, estimateFocus, placeInDay } from '../signals'
 import { isActivationTarget, isTypingTarget, useShortcutScope } from '../shortcuts'
+import { runFocusPress } from '../focus/focusRequest'
 import { deleteWithUndo, parkWithUndo, stepRowWithUndo } from '../undoable'
 import type { ListRoute } from './useListModel'
 import { t } from '../../lib/i18n'
@@ -160,6 +161,8 @@ export function useListShortcuts(c: ShortcutContext) {
     'project.view-mode': () => { if (!c.projectId) return false; c.toggleViewMode() },
     // P processes the Inbox one task at a time (inbox-split D3), as its primary action does.
     'inbox.process': () => { if (c.route.view !== 'inbox' || rows.length === 0) return false; navigate({ view: 'triage' }) },
+    // f puts the selected task in today's focus or takes it out (fewer-destinations D5), by the rules of the task menus.
+    'today.focus': () => { if (c.route.view !== 'today' || !row || row.task.completed_at) return false; runFocusPress(row.task.id) },
   }, { view: c.route.view })
   useShortcutScope('list', {
     'list.escape': (e) => {

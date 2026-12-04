@@ -1,34 +1,31 @@
 import { use, useState } from 'react'
-import { dayLoad, type GridPrefs } from '../../lib/calendar'
 import type { DayData } from '../../lib/calendarDays'
 import { formatDateParts } from '../../lib/dates'
 import { formatMinutes } from '../../lib/duration'
 import { t } from '../../lib/i18n'
 import type { PlacedFrame } from '../../lib/frames'
-import { slotCapacity, slotCount, slotName, type SlotView } from '../../lib/slots'
+import { slotCount, slotName, type SlotView } from '../../lib/slots'
 import type { CalendarSubscription, Task } from '../../lib/types'
 import { Button, hueFor, Icon, type HueName } from '../../ui'
 import { act } from '../actionError'
 import { completeWithUndo } from '../undoable'
-import { CapacityLine } from './CapacityLine'
 import { DeadlineDiamond, deadlineMark, DeadlineMarker } from './DeadlineMarker'
 import { FrameHeading } from './FrameBand'
-import type { DayMeetings } from './meetingCapacity'
 import { formatTime } from './grid'
-import { dayLoadProjections, dayProjections, type ProjectionHue } from './DayColumn'
+import { dayProjections, type ProjectionHue } from './DayColumn'
 import { spanDay } from '../../lib/span'
 import { ProjectedItem } from './projections'
 import { EventRow } from '../CalendarEvents'
 import { CalendarRowDrawContext } from '../task-list/rowDraw'
+import { useCalendarLoading } from './calendarLoading'
 
 /**
- * The Week below 640 px: the days listed vertically, each with its capacity, its
- * unscheduled tasks and its timed blocks in time order; no seven-column grid. The
+ * The Week below 640 px: the days listed vertically, each with its unscheduled tasks and its timed blocks in time order; no seven-column grid. The
  * same selection, keyboard order and panel as the grid. The subscribed calendars'
  * events (calendar-events-all-views) are read-only rows: all-day ones after the
  * spans, timed ones among the timed tasks at their start; never in the keyboard order.
  */
-export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMap, hueOf, projectionHue, deadlines, selectedId, subMap, zone, onSelect, onOpen, onAdd }: {
+export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue, deadlines, selectedId, subMap, zone, onSelect, onOpen, onAdd }: {
   days: DayData[]
   /** The subscriptions by id, for an event's colour and calendar name. */
   subMap?: ReadonlyMap<string, CalendarSubscription>
@@ -36,10 +33,6 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
   /** Frame occurrences per date (calendar-frames D6): headings among the day's timed tasks. */
   frames?: Map<string, PlacedFrame[]>
   today: string
-  prefs: GridPrefs
-  tasks: Task[]
-  /** Counted meetings per day, or null when this device does not count them. */
-  meetings: Map<string, DayMeetings> | null
   taskMap: Map<string, Task>
   /** The hue of a task under Colour by (calendar-clarity D3). */
   hueOf: (task: Task) => HueName
@@ -55,6 +48,7 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
 }) {
   // On a phone with the phone screens the task is the phone row (phone-calendar): the list keeps its own otherwise.
   const draw = use(CalendarRowDrawContext)
+  const loading = useCalendarLoading()
   const row = (task: Task, time: string | null, past: boolean, date: string, position?: string) => draw ? draw({ task, date, today, time, note: position }) : (
     <li key={task.id}>
       <button type="button" data-cal-id={task.id} data-agenda-task={task.id} onClick={() => onSelect(task.id)} onDoubleClick={() => onOpen(task.id)}
@@ -84,7 +78,6 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
             : <li key={x.id}><ProjectedItem p={x.projection} hue={projectionHue?.(x.projection)} variant="large" /></li>
         })
         const projected = dayProjections(d).sort((a, b) => (a.time ?? '99') < (b.time ?? '99') ? -1 : (a.time ?? '99') > (b.time ?? '99') ? 1 : 0)
-        const load = dayLoad(tasks, d.date, prefs.dayLength, meetings?.get(d.date)?.minutes ?? 0, slotCapacity([...d.slots.values()]), dayLoadProjections(d))
         const blocks = d.layout.blocks.map((b) => ({ b, t: taskMap.get(b.id) })).filter((x): x is { b: typeof x.b; t: Task } => !!x.t)
         const dayFrames = [...(frames?.get(d.date) ?? [])].sort((a, b) => a.start - b.start)
         const dayDeadlines = deadlines?.get(d.date) ?? []
@@ -98,7 +91,6 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
           <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
             <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
               <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
-              <CapacityLine load={load} dayLength={prefs.dayLength} />
             </div>
             {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
               // One quiet line per empty day, as on Plan (precision-polish D5): seven filled buttons outweighed the days that have tasks.
@@ -106,7 +98,7 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
                 <>
                   {dayFrames.length > 0 && <ul className="mt-1 space-y-0.5">{dayFrames.map((f) => <FrameHeading key={f.frame.id} occ={f} />)}</ul>}
                   <div className="mt-1 flex items-center justify-between gap-2 px-1" data-agenda-empty>
-                    <span className="text-meta text-faint">{t('Nothing planned.')}</span>
+                    <span className={`text-meta text-faint${loading ? ' invisible' : ''}`}>{t('Nothing planned.')}</span>
                     <Button variant="ghost" size="sm" icon="plus" onClick={() => onAdd(d.date)}>{t('Add a task')}</Button>
                   </div>
                 </>

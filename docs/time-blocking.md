@@ -42,7 +42,7 @@ Drag a task from the Unscheduled lane onto a time slot, or select it in any list
 
 ## See whether the day fits
 
-Each day's header adds up the estimates of its open tasks against your day length, for example `4h 15m / 8h`, and is marked when you've planned more than the day holds. See [See whether the day fits](place-tasks-on-the-calendar.md#see-whether-the-day-fits).
+The Day view's header adds up the estimates of its open tasks against your day length, for example `4h 15m / 8h`, and is marked when you've planned more than the day holds. See [See whether the day fits](place-tasks-on-the-calendar.md#see-whether-the-day-fits).
 
 ## See your other calendars
 

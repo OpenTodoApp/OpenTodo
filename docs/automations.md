@@ -45,7 +45,7 @@ A rule is the simplest [routine](routines.md): one card that changes tasks. Rout
 
 ## Turn a filter into a rule
 
-A saved view's menu and a board column's **Rule** dialog offer **Make an automation rule**. The editor opens with the column's changes as actions and the filter's project, label, priority, date and similar terms as conditions; terms a rule cannot use, such as a text search, are named.
+A saved view's menu and a board column's **Rule** dialog offer **Make a routine**. The editor opens with the column's changes as actions and the filter's project, label, priority, date and similar terms as conditions; terms a rule cannot use, such as a text search, are named.
 
 ## Encrypted accounts
 

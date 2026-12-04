@@ -49,7 +49,7 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measurement tests (fixtures in Chromium)
         run: node --test scripts/ux-audit/measure.test.mjs
       # Reports only, unless the maintainer sets the repository variable UX_AUDIT_STRICT to 1.

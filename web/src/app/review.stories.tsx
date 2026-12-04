@@ -7,7 +7,6 @@ import { addDaysISO } from '../lib/dates'
 import type { EmailDigest, Label, Task, TimeEntry } from '../lib/types'
 import { DigestView, type DigestState } from './DigestCard'
 import { CloseDay } from './review/CloseDay'
-import { DailyCheck } from './review/DailyCheck'
 import FocusPicker from './focus/FocusPicker'
 import { DoneForToday } from './review/DoneForToday'
 import { PageBody, PageHeader } from '../ui'
@@ -206,38 +205,6 @@ function seedBento(filled: 0 | 2 | 3) {
     const slots = filled === 3 ? `L:${large},M:${medium},S:${small}` : filled === 2 ? `L:${large},S:${small}` : ''
     await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', focus_date: TODAY, focus: ids.join(','), focus_slots: slots, _clock: {} })
   }
-}
-
-export const DailyCheckBentoEmpty: StoryObj = {
-  name: 'Daily check · Bento empty',
-  ...withSeed(seedBento(0)),
-  render: () => <DailyCheck />,
-}
-
-export const DailyCheckBentoPartly: StoryObj = {
-  name: 'Daily check · Bento partly filled',
-  ...withSeed(seedBento(2)),
-  render: () => <DailyCheck />,
-}
-
-export const DailyCheckBentoFull: StoryObj = {
-  name: 'Daily check · Bento full',
-  ...withSeed(seedBento(3)),
-  render: () => <DailyCheck />,
-}
-
-/** Three tasks by touch (phone-touch-focus): one task in today's focus and the Add to focus row under it. */
-async function seedThreeWithRoom() {
-  await seedBento(0)()
-  await mutate('user_prefs', 'me', { focus_style: 'three' })
-  const first = (await db.tasks.toArray()).find((x) => x.title === 'Call the bank')!
-  await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', focus_date: TODAY, focus: first.id, _clock: {} })
-}
-
-export const DailyCheckThreeWithRoom: StoryObj = {
-  name: 'Daily check · Three tasks with room',
-  ...withSeed(seedThreeWithRoom),
-  render: () => <DailyCheck />,
 }
 
 /** The picker of an empty Large slot (phone-touch-focus D4): today's tasks, the long ones first. */

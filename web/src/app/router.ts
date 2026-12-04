@@ -16,7 +16,9 @@ export type Route =
   | { view: 'today' }
   | { view: 'upcoming' }
   | { view: 'someday' }
-  | { view: 'anytime' }
+  // Anytime (fewer-destinations D1): `first` lists each project's next action, the list once called Next, at /anytime/first;
+  // left out, the choice last made on this device.
+  | { view: 'anytime'; first?: boolean }
   | { view: 'day'; date?: string }
   | { view: 'week'; date?: string }
   | { view: 'month'; date?: string }
@@ -24,8 +26,6 @@ export type Route =
   | { view: 'quarter'; date?: string }
   // The Calendar's Plan mode (planner-view D1): the span starts on `date`, today when absent.
   | { view: 'plan'; date?: string }
-  // The Calendar's Year mode (year-view D2): the year of `date`, this year when absent.
-  | { view: 'year'; date?: string }
   | { view: 'completed' }
   | { view: 'assigned' }
   | { view: 'project'; id: string }
@@ -79,20 +79,13 @@ export type Route =
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
-  // Open Loops (open-loops-method): the derived Next and Waiting views.
-  | { view: 'next' }
+  // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
-  // The Loop home (loop-guided-dashboard D4): /loop/<move> opens that move in place.
-  | { view: 'loop'; move?: LoopMove }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
   | { view: 'focus'; id?: string }
   // Notes (notes-overview D7): every note, /notes/<id> one standalone note; `create` (/notes?new=1) starts a new note.
   // `graph` (notes-graph-page D1): the Graph mode, ?view=graph; left out, the mode last shown on this device.
   | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; day?: string }
-
-/** The Open Loops moves a Loop home address can open (lib/method's MoveId, kept here so the router stays small). */
-export type LoopMove = 'catch' | 'clarify' | 'place' | 'do' | 'review'
-const LOOP_MOVES: readonly string[] = ['catch', 'clarify', 'place', 'do', 'review']
 
 /**
  * Whether a view offers quick add, which decides the floating add button on a
@@ -105,10 +98,10 @@ const LOOP_MOVES: readonly string[] = ['catch', 'clarify', 'place', 'do', 'revie
  */
 export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   inbox: true, today: true, upcoming: true, someday: true, anytime: true,
-  day: true, week: true, month: true, quarter: true, plan: true, year: true,
+  day: true, week: true, month: true, quarter: true, plan: true,
   completed: true, assigned: true, project: true, task: true, label: true, labels: true,
   places: true, place: true, projects: true, filter: true, views: true, view: true,
-  triage: false, review: true, next: true, waiting: true, loop: true, focus: false, notes: true,
+  triage: false, review: true, waiting: true, focus: false, notes: true,
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
@@ -119,11 +112,11 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
  * Whether the route's screen offers quick add (VIEW_QUICK_ADD). One rule for the
  * screens that end in their own action (phone-fab-clearance): no add button, since
  * it would stand on that action. Those are the guided reviews, the weekly review's
- * steps and Close the day, with Back and Next under the step; the Daily check and
- * the Monthly look are lists with their action in the header and keep the button.
+ * steps and Close the day, with Back and Next under the step; the Monthly look is a
+ * list with its action in the header and keeps the button.
  */
 export function offersQuickAdd(r: Route): boolean {
-  if (r.view === 'review') return r.step === 'daily' || r.step === 'monthly'
+  if (r.view === 'review') return r.step === 'monthly'
   return VIEW_QUICK_ADD[r.view]
 }
 
@@ -172,7 +165,13 @@ export function parseRoute(pathname: string): Route {
     case 'someday':
       return { view: 'someday' }
     case 'anytime':
-      return { view: 'anytime' }
+      return parts[1] === 'first' ? { view: 'anytime', first: true } : { view: 'anytime' }
+    // The list once called Next (fewer-destinations D1): Anytime with First task per project.
+    case 'next':
+      return { view: 'anytime', first: true }
+    // The Loop home's addresses (fewer-destinations D4) and the Daily check's (D5) open Today.
+    case 'loop':
+      return { view: 'today' }
     case 'completed':
       return { view: 'completed' }
     case 'assigned':
@@ -182,11 +181,13 @@ export function parseRoute(pathname: string): Route {
     case 'month':
     case 'quarter':
     case 'plan':
-    case 'year':
       // An optional anchor date; anything that is not YYYY-MM-DD means "today".
       return parts[1] && /^\d{4}-\d{2}-\d{2}$/.test(parts[1]) ? { view: parts[0], date: parts[1] } : { view: parts[0] }
+    // The Calendar's Year range is gone (fewer-destinations D6): its address opens Month on the same day.
+    case 'year':
+      return parts[1] && /^\d{4}-\d{2}-\d{2}$/.test(parts[1]) ? { view: 'month', date: parts[1] } : { view: 'month' }
     case 'calendar':
-      // One Calendar destination (ux-overhaul): Day, Week, Month, Quarter, Plan or Year as last used on this device.
+      // One Calendar destination (ux-overhaul): Day, Week, Month, Quarter or Plan as last used on this device.
       return { view: readCalendarMode() }
     case 'settings':
       // /settings/import is the import screen; an unknown section shows the overview.
@@ -291,13 +292,10 @@ export function parseRoute(pathname: string): Route {
       return { view: 'display', target: parseDisplayTarget(parts.slice(1)) ?? { kind: 'today' }, options: parseDisplayOptions(query) }
     // The weekly review and the statistics (stats-and-review).
     case 'review':
+      if (parts[1] === 'daily') return { view: 'today' }
       return parts[1] ? { view: 'review', step: parts[1] } : { view: 'review' }
-    case 'next':
-      return { view: 'next' }
     case 'waiting':
       return { view: 'waiting' }
-    case 'loop':
-      return LOOP_MOVES.includes(parts[1]) ? { view: 'loop', move: parts[1] as LoopMove } : { view: 'loop' }
     case 'stats': {
       const period = new URLSearchParams(query).get('period')
       return STATS_PERIODS.includes(period as DashboardPeriod) ? { view: 'stats', period: period as DashboardPeriod } : { view: 'stats' }
@@ -326,6 +324,8 @@ export function canonicalPath(pathname: string): string | null {
   const [path] = pathname.split('?')
   const parts = path.split('/').filter(Boolean)
   if (parts[0] === 'activity' || parts[0] === 'calendar' || parts[0] === 'rules') return routePath(parseRoute(path))
+  // The places folded into others (fewer-destinations): Next into Anytime, the Loop home and the Daily check into Today, Year into Month.
+  if (parts[0] === 'next' || parts[0] === 'loop' || parts[0] === 'year' || (parts[0] === 'review' && parts[1] === 'daily')) return routePath(parseRoute(path))
   // /filter and /view/<id> before views-and-display (D1); the caller keeps the query (?q=).
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
@@ -380,8 +380,9 @@ export function routePath(r: Route): string {
     case 'month':
     case 'quarter':
     case 'plan':
-    case 'year':
       return r.date ? `/${r.view}/${r.date}` : `/${r.view}`
+    case 'anytime':
+      return (r.first ?? readString(ANYTIME_FIRST_KEY) === 'first') ? '/anytime/first' : '/anytime'
     case 'inbox':
       return '/'
     case 'settings':
@@ -406,8 +407,6 @@ export function routePath(r: Route): string {
     }
     case 'review':
       return r.step ? `/review/${r.step}` : '/review'
-    case 'loop':
-      return r.move ? `/loop/${r.move}` : '/loop'
     case 'focus':
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
@@ -423,6 +422,9 @@ export function routePath(r: Route): string {
       return `/${r.view}`
   }
 }
+
+/** Anytime's First task per project, last chosen on this device (fewer-destinations D1): "first" or nothing. */
+export const ANYTIME_FIRST_KEY = 'opentodo.anytime.show'
 
 /** The Notes page's mode last shown on this device (notes-graph-page D1), written by the page. */
 export const NOTES_VIEW_KEY = 'opentodo.notes.view'
