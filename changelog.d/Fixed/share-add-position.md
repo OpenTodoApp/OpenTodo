@@ -1,0 +1,1 @@
+- **Shared-in tasks follow "Add new tasks".** A task shared to OpenTodo from another app, for example the Android share menu, now goes to the top of the list when **Add new tasks: At the top of the list** is set (#2083).

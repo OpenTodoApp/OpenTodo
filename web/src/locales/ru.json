@@ -6298,7 +6298,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Содержимое не шифруется заново; другие устройства продолжают работать.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Содержимое не шифруется заново; другие устройства продолжают работать. Новые устройства используют новую парольную фразу.",
   "Your content is synced in plaintext again.": "Ваше содержимое снова синхронизируется в открытом виде.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Ваше содержимое снова будет загружаться на сервер в открытом виде. Делайте это, только если вы намеренно выключили шифрование.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Каждый проект на этом устройстве со всем содержимым снова будет загружаться на сервер в открытом виде. Делайте это, только если отключили шифрование намеренно.",
   "Your current password is not correct.": "Текущий пароль неверен.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Текущие коды восстановления перестанут работать. Сохраните новый набор в надёжном месте.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Ваша дневная нагрузка; вид «День» предупреждает, когда запланированная работа её превышает.",
@@ -7858,5 +7858,6 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
+  "Mark all as read": "Отметить все как прочитанные",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Быстро добавить задачу в командной строке с любого экрана, с настройками этого экрана"
 }

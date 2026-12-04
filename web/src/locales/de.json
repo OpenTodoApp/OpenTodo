@@ -5776,7 +5776,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Deine Inhalte werden nicht neu verschlüsselt; andere Geräte funktionieren weiter.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Deine Inhalte werden nicht neu verschlüsselt; andere Geräte funktionieren weiter. Neue Geräte verwenden die neue Passphrase.",
   "Your content is synced in plaintext again.": "Deine Inhalte werden wieder im Klartext synchronisiert.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Deine Inhalte werden wieder im Klartext auf den Server hochgeladen. Tu das nur, wenn du die Verschlüsselung absichtlich ausgeschaltet hast.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Jedes Projekt auf diesem Gerät wird mit allem, was darin ist, wieder im Klartext auf den Server hochgeladen. Tu das nur, wenn du die Verschlüsselung absichtlich ausgeschaltet hast.",
   "Your current password is not correct.": "Dein aktuelles Passwort ist nicht korrekt.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Deine aktuellen Wiederherstellungscodes funktionieren nicht mehr. Bewahre den neuen Satz sicher auf.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Deine tägliche Kapazität; die Tagesansicht warnt, wenn geplante Arbeit sie überschreitet.",
@@ -7858,5 +7858,6 @@
   "Lines to reuse in billing texts, one per line.": "Zeilen zum Wiederverwenden in Verrechnungstexten, eine pro Zeile.",
   "Mark tasks billable and write the text for the invoice.": "Aufgaben als verrechenbar markieren und den Text für die Rechnung erfassen.",
   "No snippet matches.": "Kein Textbaustein passt.",
+  "Mark all as read": "Alle als gelesen markieren",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Aufgabe in der Befehlsleiste schnell hinzufügen, von jeder Ansicht aus, mit deren Vorgaben"
 }
