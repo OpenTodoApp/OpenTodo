@@ -1639,7 +1639,6 @@
   "Edit in place": "التعديل في مكانه",
   "Edit issue connection": "تعديل اتصال المشكلات",
   "Edit label {name}": "تعديل الوسم {name}",
-  "Edit labels": "تعديل الوسوم",
   "Edit link": "تعديل الرابط",
   "Edit memory": "تعديل الذاكرة",
   "Edit question": "تعديل السؤال",
@@ -2973,6 +2972,7 @@
   "Missing on the server": "مفقود على الخادم",
   "Mode": "الوضع",
   "Model": "النموذج",
+  "Model server": "خادم النماذج",
   "Model server address": "عنوان خادم النماذج",
   "Model server addresses": "عناوين خوادم النماذج",
   "Mon": "اثنين",
@@ -2992,7 +2992,6 @@
   "More for {title}": "المزيد لـ {title}",
   "More formatting": "مزيد من التنسيق",
   "More options": "مزيد من الخيارات",
-  "More properties": "مزيد من الخصائص",
   "More than 30 days ago": "قبل أكثر من 30 يومًا",
   "More theme actions": "مزيد من إجراءات السمة",
   "More ways to check in {title}": "طرق أخرى لتسجيل حضور {title}",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "لا يستطيع هذا المتصفح قراءة روابط السمات. نزّل السمة واستوردها بدلًا من ذلك.",
   "This theme link needs a newer version of OpenTodo.": "يحتاج رابط السمة هذا إلى إصدار أحدث من OpenTodo.",
   "You already have this theme": "لديك هذه السمة بالفعل",
+  "Created by you": "أنشأته أنت",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "يرى أي شخص لديه الرابط المهام المفتوحة لهذا المشروع دون حساب: لا ملاحظات ولا وسوم ولا أسماء.",
-  "Model server": "خادم النماذج",
   "No comments yet.": "لا تعليقات بعد."
 }

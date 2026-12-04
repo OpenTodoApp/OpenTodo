@@ -1621,7 +1621,6 @@
   "Edit in place": "Edytuj w miejscu",
   "Edit issue connection": "Edytuj połączenie ze zgłoszeniami",
   "Edit label {name}": "Edytuj etykietę {name}",
-  "Edit labels": "Edytuj etykiety",
   "Edit link": "Edytuj link",
   "Edit memory": "Edytuj wspomnienie",
   "Edit question": "Edytuj pytanie",
@@ -2925,6 +2924,7 @@
   "Missing on the server": "Brak na serwerze",
   "Mode": "Tryb",
   "Model": "Model",
+  "Model server": "Serwer modelu",
   "Model server address": "Adres serwera modelu",
   "Model server addresses": "Adresy serwerów modelu",
   "Mon": "Pn",
@@ -2944,7 +2944,6 @@
   "More for {title}": "Więcej dla: {title}",
   "More formatting": "Więcej formatowania",
   "More options": "Więcej opcji",
-  "More properties": "Więcej właściwości",
   "More than 30 days ago": "Ponad 30 dni temu",
   "More theme actions": "Więcej akcji motywu",
   "More ways to check in {title}": "Więcej sposobów odhaczenia: {title}",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "Ta przeglądarka nie odczyta linków motywów. Pobierz motyw i zaimportuj go.",
   "This theme link needs a newer version of OpenTodo.": "Ten link motywu wymaga nowszej wersji OpenTodo.",
   "You already have this theme": "Masz już ten motyw",
+  "Created by you": "Utworzone przez Ciebie",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Każdy z linkiem widzi otwarte zadania tego projektu bez konta: bez notatek, etykiet i nazwisk.",
-  "Model server": "Serwer modelu",
   "No comments yet.": "Brak komentarzy."
 }

@@ -983,10 +983,10 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/quickadd/FieldRows.tsx",
+    "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx",
-    "web/src/app/themes/AddThemeSheet.tsx",
-    "web/src/phone/screens/PhoneTaskView.tsx"
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Add a blocker": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -1005,6 +1005,7 @@
   ],
   "Add a link…": [
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -1039,6 +1040,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Add a property": [
+    "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/Facets.tsx"
   ],
   "Add a reminder": [
@@ -1233,7 +1235,8 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
-    "web/src/lib/rules/sentence.ts"
+    "web/src/lib/rules/sentence.ts",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Add labels to {title}": [
     "web/src/app/palette/registry.ts"
@@ -3032,9 +3035,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/ZoneControl.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
-    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/ImportReport.tsx",
-    "web/src/app/themes/PasteThemeDialog.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/SaveViewCard.tsx",
@@ -3465,6 +3466,7 @@
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Choose files…": [
+    "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx"
   ],
@@ -4146,8 +4148,7 @@
     "web/src/app/ReauthDialog.tsx",
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/assistant/ComposerCapture.tsx",
-    "web/src/app/themes/PasteThemeDialog.tsx"
+    "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Continues as {title} from {date}": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
@@ -4536,6 +4537,7 @@
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/activity.ts",
     "web/src/lib/feed.ts",
@@ -4543,7 +4545,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Created by {name}": [
-    "web/src/app/WorkspaceInvites.tsx"
+    "web/src/app/WorkspaceInvites.tsx",
+    "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "Created {ago} · last used {used}": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -4700,7 +4703,6 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
-    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/ui/AccentPicker.tsx"
@@ -5294,6 +5296,7 @@
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/ImportScreen.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
   ],
   "Details of {title}": [
@@ -5839,9 +5842,6 @@
   ],
   "Edit label {name}": [
     "web/src/app/LabelsView.tsx"
-  ],
-  "Edit labels": [
-    "web/src/app/task-detail/TaskFacts.tsx"
   ],
   "Edit link": [
     "web/src/app/LinkDialog.tsx"
@@ -9230,6 +9230,7 @@
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/app/views/DisplayPanel.tsx",
@@ -9548,7 +9549,6 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
-    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/ui/AccentPicker.tsx"
@@ -9976,7 +9976,6 @@
     "web/src/lib/energy.ts"
   ],
   "Low contrast · {n}": [
-    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Low energy": [
@@ -10448,9 +10447,6 @@
     "web/src/app/IssueEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
-  ],
-  "More properties": [
-    "web/src/app/task-detail/TaskFacts.tsx"
   ],
   "More than 30 days ago": [
     "web/src/app/notes/NoteSearchField.tsx"
@@ -11383,8 +11379,7 @@
   ],
   "No labels": [
     "web/src/app/filter/conditionText.ts",
-    "web/src/app/task-detail/HistoryTab.tsx",
-    "web/src/app/task-detail/TaskFacts.tsx"
+    "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "No labels yet": [
     "web/src/app/LabelsView.tsx"
@@ -13263,6 +13258,7 @@
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Or paste or drop files on the task": [
+    "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -15924,6 +15920,7 @@
     "web/src/app/ScheduleSheet.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/settingsCopy.ts",
@@ -22605,7 +22602,6 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "You have {n} themes; delete one to add another.": [
-    "web/src/lib/theme/addFromLink.ts",
     "web/src/lib/theme/custom.ts"
   ],
   "You lose access to the projects shared with you here.": [
@@ -27141,5 +27137,8 @@
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"
+  ],
+  "Created by you": [
+    "web/src/app/task-detail/HistoryTab.tsx"
   ]
 }

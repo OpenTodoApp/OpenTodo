@@ -1527,7 +1527,6 @@
   "Edit in place": "Direct bewerken",
   "Edit issue connection": "Issueverbinding bewerken",
   "Edit label {name}": "Label {name} bewerken",
-  "Edit labels": "Labels bewerken",
   "Edit link": "Link bewerken",
   "Edit scope": "Bewerkingsbereik",
   "Edit the current project’s note (Esc saves and closes it)": "Bewerk de notitie van het huidige project (Esc slaat op en sluit af)",
@@ -2759,6 +2758,7 @@
   "Missing on the server": "Ontbreekt op de server",
   "Mode": "Modus",
   "Model": "Model",
+  "Model server": "Modelserver",
   "Model server address": "Adres van modelserver",
   "Model server addresses": "Adressen van modelservers",
   "Mon": "ma",
@@ -2777,7 +2777,6 @@
   "More actions for this comment": "Meer acties voor deze reactie",
   "More formatting": "Meer opmaak",
   "More options": "Meer opties",
-  "More properties": "Meer eigenschappen",
   "More theme actions": "Meer thema-acties",
   "More ways to check in {title}": "Meer manieren om {title} af te vinken",
   "Morning": "Ochtend",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "Deze browser kan geen themalinks lezen. Download het thema en importeer het.",
   "This theme link needs a newer version of OpenTodo.": "Deze themalink heeft een nieuwere versie van OpenTodo nodig.",
   "You already have this theme": "Je hebt dit thema al",
+  "Created by you": "Door jou aangemaakt",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Iedereen met de link ziet de openstaande taken van dit project zonder account: geen notities, labels of namen.",
-  "Model server": "Modelserver",
   "No comments yet.": "Nog geen reacties."
 }

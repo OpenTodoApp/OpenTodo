@@ -1511,7 +1511,6 @@
   "Edit in place": "就地编辑",
   "Edit issue connection": "编辑议题连接",
   "Edit label {name}": "编辑标签 {name}",
-  "Edit labels": "编辑标签",
   "Edit link": "编辑链接",
   "Edit scope": "编辑权限范围",
   "Edit the current project’s note (Esc saves and closes it)": "编辑当前项目的笔记（按 Esc 保存并关闭）",
@@ -2737,6 +2736,7 @@
   "Missing on the server": "服务器上缺失",
   "Mode": "模式",
   "Model": "模型",
+  "Model server": "模型服务器",
   "Model server address": "模型服务器地址",
   "Model server addresses": "模型服务器地址",
   "Mon": "周一",
@@ -2755,7 +2755,6 @@
   "More actions for this comment": "此评论的更多操作",
   "More formatting": "更多格式",
   "More options": "更多选项",
-  "More properties": "更多属性",
   "More theme actions": "更多主题操作",
   "More ways to check in {title}": "为“{title}”打卡的更多方式",
   "Morning": "上午",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "此浏览器无法读取主题链接。请下载主题后导入。",
   "This theme link needs a newer version of OpenTodo.": "此主题链接需要更新版本的 OpenTodo。",
   "You already have this theme": "你已经有这个主题",
+  "Created by you": "由你创建",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "任何拥有链接的人无需账户即可查看此项目的未完成任务：不包含笔记、标签或姓名。",
-  "Model server": "模型服务器",
   "No comments yet.": "暂无评论。"
 }

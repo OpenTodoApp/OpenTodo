@@ -1571,7 +1571,6 @@
   "Edit in place": "Editar en el sitio",
   "Edit issue connection": "Editar conexión de incidencias",
   "Edit label {name}": "Editar la etiqueta {name}",
-  "Edit labels": "Editar etiquetas",
   "Edit link": "Editar enlace",
   "Edit scope": "Alcance de la edición",
   "Edit the current project’s note (Esc saves and closes it)": "Editar la nota del proyecto actual (Esc guarda y cierra)",
@@ -2735,6 +2734,7 @@
   "Missing on the server": "No está en el servidor",
   "Mode": "Modo",
   "Model": "Modelo",
+  "Model server": "Servidor de modelos",
   "Model server address": "Dirección del servidor de modelos",
   "Model server addresses": "Direcciones de servidores de modelos",
   "Mon": "lun",
@@ -2753,7 +2753,6 @@
   "More actions for this comment": "Más acciones para este comentario",
   "More formatting": "Más formato",
   "More options": "Más opciones",
-  "More properties": "Más propiedades",
   "More theme actions": "Más acciones del tema",
   "More ways to check in {title}": "Más formas de marcar {title}",
   "Morning": "Mañana",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "Este navegador no puede leer enlaces de tema. Descarga el tema e impórtalo.",
   "This theme link needs a newer version of OpenTodo.": "Este enlace de tema necesita una versión más reciente de OpenTodo.",
   "You already have this theme": "Ya tienes este tema",
+  "Created by you": "Creado por ti",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Cualquiera con el enlace ve las tareas abiertas de este proyecto sin cuenta: sin notas, etiquetas ni nombres.",
-  "Model server": "Servidor de modelos",
   "No comments yet.": "Aún no hay comentarios."
 }

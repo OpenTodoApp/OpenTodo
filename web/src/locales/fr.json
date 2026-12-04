@@ -1571,7 +1571,6 @@
   "Edit in place": "Modifier sur place",
   "Edit issue connection": "Modifier la connexion de tickets",
   "Edit label {name}": "Modifier l’étiquette {name}",
-  "Edit labels": "Modifier les étiquettes",
   "Edit link": "Modifier le lien",
   "Edit scope": "Portée de la modification",
   "Edit the current project’s note (Esc saves and closes it)": "Modifier la note du projet actuel (Échap enregistre et ferme)",
@@ -2737,6 +2736,7 @@
   "Missing on the server": "Absent du serveur",
   "Mode": "Mode",
   "Model": "Modèle",
+  "Model server": "Serveur de modèles",
   "Model server address": "Adresse du serveur de modèles",
   "Model server addresses": "Adresses des serveurs de modèles",
   "Mon": "lun",
@@ -2755,7 +2755,6 @@
   "More actions for this comment": "Autres actions pour ce commentaire",
   "More formatting": "Plus de mise en forme",
   "More options": "Plus d’options",
-  "More properties": "Plus de propriétés",
   "More theme actions": "Autres actions du thème",
   "More ways to check in {title}": "Autres façons de cocher {title}",
   "Morning": "Matin",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "Ce navigateur ne sait pas lire les liens de thème. Télécharge le thème et importe-le.",
   "This theme link needs a newer version of OpenTodo.": "Ce lien de thème demande une version plus récente d’OpenTodo.",
   "You already have this theme": "Tu as déjà ce thème",
+  "Created by you": "Créé par vous",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Toute personne disposant du lien voit les tâches ouvertes de ce projet sans compte : ni notes, ni étiquettes, ni noms.",
-  "Model server": "Serveur de modèles",
   "No comments yet.": "Aucun commentaire pour l’instant."
 }

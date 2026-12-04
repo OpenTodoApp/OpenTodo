@@ -1511,7 +1511,6 @@
   "Edit in place": "その場で編集",
   "Edit issue connection": "Issue 連携を編集",
   "Edit label {name}": "ラベル {name} を編集",
-  "Edit labels": "ラベルを編集",
   "Edit link": "リンクを編集",
   "Edit scope": "編集の範囲",
   "Edit the current project’s note (Esc saves and closes it)": "現在のプロジェクトのノートを編集（Esc で保存して閉じる）",
@@ -2737,6 +2736,7 @@
   "Missing on the server": "サーバー上にありません",
   "Mode": "モード",
   "Model": "モデル",
+  "Model server": "モデルサーバー",
   "Model server address": "モデルサーバーのアドレス",
   "Model server addresses": "モデルサーバーのアドレス",
   "Mon": "月",
@@ -2755,7 +2755,6 @@
   "More actions for this comment": "このコメントのその他の操作",
   "More formatting": "その他の書式",
   "More options": "その他のオプション",
-  "More properties": "その他のプロパティ",
   "More theme actions": "テーマのその他の操作",
   "More ways to check in {title}": "{title} のその他のチェックイン方法",
   "Morning": "朝",
@@ -7958,7 +7957,7 @@
   "This browser cannot read theme links. Download the theme and import it instead.": "このブラウザはテーマリンクを読めません。テーマをダウンロードしてインポートしてください。",
   "This theme link needs a newer version of OpenTodo.": "このテーマリンクには新しいバージョンの OpenTodo が必要です。",
   "You already have this theme": "このテーマはすでにあります",
+  "Created by you": "あなたが作成",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "リンクを知っている人は、アカウントなしでこのプロジェクトの未完了タスクを見られます。メモ、ラベル、名前は表示されません。",
-  "Model server": "モデルサーバー",
   "No comments yet.": "コメントはまだありません。"
 }

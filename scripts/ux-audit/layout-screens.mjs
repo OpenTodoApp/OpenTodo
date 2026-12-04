@@ -230,7 +230,7 @@ async function tickTwo(p) {
 
 /**
  * Opens a task panel property's editor (task-panel-facets): its part on a facet line
- * when shown, else Add › `label`. Returns the editor's popover and, when the part was
+ * or a fact row when shown, else Add › `label` (task-facts-set-only on the task page). Returns the editor's popover and, when the part was
  * there, the part as its trigger.
  */
 async function openProperty(p, field, label) {
@@ -239,9 +239,6 @@ async function openProperty(p, field, label) {
   // The lines settle after the panel's live queries (sections, parent) resolve.
   await panel.locator('[data-facets], [data-facts]').first().waitFor()
   const part = panel.locator(`[data-part="${field}"]`).first()
-  // A phone's stacked facts keep the unset ones behind More properties (precision-phone D4).
-  const more = panel.locator('[data-facts-more]')
-  if (await part.count() === 0 && await more.count() > 0) { await more.scrollIntoViewIfNeeded(); await more.click() }
   const shown = await part.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)
   // With the keyboard: on a wide touch screen the reminder toast can sit over the panel's
   // last line (Project, at 1280 px), which a click would wait on for good.
@@ -606,6 +603,12 @@ export const OVERLAYS = {
     const versions = panel.getByRole('list', { name: 'Versions' })
     await versions.waitFor({ timeout: 10000 })
     const first = versions.getByRole('button', { expanded: false }).first()
+    // A task with only its creation has one line and nothing to expand (task-facts-set-only).
+    if (await first.count() === 0) {
+      const created = versions.locator('[data-version-created]').first()
+      await created.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      return { overlay: created, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+    }
     await first.focus()
     await p.keyboard.press('Enter')
     // The first change of the expanded version (values and its Restore action) is the
