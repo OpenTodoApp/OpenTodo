@@ -129,7 +129,7 @@ export function RuleEditor({ view, labels, projects, sections, onClose }: RuleEd
         <p className="text-meta text-muted" aria-live="polite" data-rule-summary>{summary || t('No changes: this column is not a drop target.')}</p>
         {error && <ErrorText>{error}</ErrorText>}
         <DialogFooter>
-          <Button type="button" variant="ghost" icon="zap" onClick={() => { onClose(); openRoutineDraft(ruleDraftFromView({ ...view, on_drop: draft }, { labels, projects })) }}>{t('Make an automation rule')}</Button>
+          <Button type="button" variant="ghost" icon="zap" onClick={() => { onClose(); openRoutineDraft(ruleDraftFromView({ ...view, on_drop: draft }, { labels, projects })) }}>{t('Make a routine')}</Button>
           <Button type="button" variant="ghost" onClick={() => save(null)}>{t('No rule')}</Button>
           <Button type="button" variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary">{t('Save')}</Button>

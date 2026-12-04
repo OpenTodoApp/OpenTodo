@@ -101,7 +101,7 @@ describe('Completed view', () => {
     resetCollapsedGroups()
   })
 
-  const headings = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-group-header] h2')].map((h) => h.textContent)
+  const headings = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-group-header] [data-group-label]')].map((h) => h.textContent)
   const rows = (root: ParentNode) => root.querySelectorAll('[data-task-id]').length
 
   async function seed(times: number[]): Promise<void> {
@@ -119,7 +119,9 @@ describe('Completed view', () => {
     const hs = headings(r.container)
     expect(hs.slice(0, 2)).toEqual(['Today', 'Yesterday'])
     expect(hs).toHaveLength(3)
-    expect([...r.container.querySelectorAll('[data-group-note]')].map((n) => n.textContent)).toEqual(['2 done', '1 done', '1 done'])
+    // The count pill of every list (rows-one-system D5), read as completed tasks.
+    expect([...r.container.querySelectorAll('[data-group-count]')].map((n) => n.textContent)).toEqual(['22 completed tasks', '11 completed task', '11 completed task'])
+    expect(r.container.querySelector('[data-group-note]')).toBeNull()
     expect(r.container.querySelector('[data-logbook-more]')).toBeNull()
     await r.unmount()
   })

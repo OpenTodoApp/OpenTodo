@@ -4,14 +4,12 @@
 // Run in its Habits strip, not as a row; the Habits screen checks it in, and the
 // "How did it go?" line (habit-notes) opens without taking focus and saves a note.
 // See scripts/README.md.
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+const pw = await loadPlaywright()
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+// A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
+const { base } = await serverFromEnv({ output: 'on-failure' })
+const browser = await launch(pw)
 const errors = []
 const step = (s) => console.log('·', s)
 const assert = (c, msg) => { if (!c) throw new Error('ASSERT: ' + msg) }

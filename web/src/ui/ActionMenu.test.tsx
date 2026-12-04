@@ -41,6 +41,15 @@ describe('orderGroups', () => {
     const out = orderGroups(groups([]))
     expect(out.map((g) => g.items.map((i) => i.id))).toEqual([['rename', 'up'], ['pin', 'move'], ['delete']])
   })
+
+  it('keeps a closing group whole and last, with its danger items at its end (menus-one-order)', () => {
+    const noop = () => {}
+    const out = orderGroups([
+      { items: [{ kind: 'action', id: 'archive', label: 'Archive', onSelect: noop }, { kind: 'action', id: 'delete', label: 'Delete', tone: 'danger', onSelect: noop }], end: true },
+      { items: [{ kind: 'action', id: 'rename', label: 'Rename', onSelect: noop }] },
+    ])
+    expect(out.map((g) => g.items.map((i) => i.id))).toEqual([['rename'], ['archive', 'delete']])
+  })
 })
 
 describe('withEllipsis', () => {

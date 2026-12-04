@@ -25,7 +25,6 @@ import { navigate, useRoute } from '../router'
 import { openConnections, useConnected } from '../signals'
 import { useIsFavourite } from '../useFavourites'
 import { useOtherWorkspaces } from '../workspaceNav'
-import { ColourSwatches, setProjectColour } from './projectAppearance'
 import { PanelBoundary } from '../PanelBoundary'
 
 // The menu's dialogs and the Activity panel are not on the first load.
@@ -53,7 +52,7 @@ export interface ProjectMenuPage {
   onPublicLinks?: (n: number) => void
 }
 
-export function useProjectMenu(project: Project, o: { userId?: string; rename: () => void; active?: boolean; page?: ProjectMenuPage }) {
+export function useProjectMenu(project: Project, o: { userId?: string; rename: () => void; active?: boolean; page?: ProjectMenuPage; /** A sidebar row's Move up and Move down. */ moves?: ActionItem[] }) {
   const active = o.active ?? true
   const membership = useMembership(project.id)
   const role = membership?.role ?? 'owner'
@@ -88,22 +87,16 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(connected ? [{ kind: 'action' as const, id: 'connections', label: t('Show connections'), icon: 'waypoints' as const, onSelect: () => openConnections('project', project.id) }] : []),
     // The project's routines on the Routines page (routines-shared D12).
     { kind: 'action', id: 'routines', label: t('Routines'), icon: 'zap', onSelect: () => navigate({ view: 'rules', project: project.id }) },
+    // What's next? (assistant-in-context): the project-next skill on this project, while the assistant is available.
+    ...(assistantAvailable ? [{ kind: 'action' as const, id: 'assistant-next', label: t('What’s next?'), icon: 'sparkles' as const,
+      onSelect: () => openAssistantWith({ skill: 'project-next', text: t.plain('What’s next in “{name}”?', { name: project.name }), send: true }) }] : []),
     // Display mode (display-mode D6): the project in large type, without the shell.
-    { kind: 'action', id: 'display', label: t('Display mode'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target: { kind: 'project', id: project.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }) },
+    { kind: 'action', id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target: { kind: 'project', id: project.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }) },
     ...(o.page?.after ?? []),
   ] }
-  // What's next? (assistant-in-context): the project-next skill on this project, while the assistant is available.
-  const assistantGroup: ActionGroup[] = assistantAvailable ? [{ label: t('Assistant'), items: [{ kind: 'action', id: 'assistant-next', label: t('What’s next?'), icon: 'sparkles',
-    onSelect: () => openAssistantWith({ skill: 'project-next', text: t.plain('What’s next in “{name}”?', { name: project.name }), send: true }) }] }] : []
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
-  const groups: ActionGroup[] = [
-    ...projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery },
-      { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), pin: () => setFavourite('project', project.id, !pinned), left }),
-    ...(o.page?.extra ?? []),
-    ...assistantGroup,
-    panels,
-  ]
-  const swatches = editable ? <ColourSwatches color={project.color} onPick={(color) => setProjectColour(project, color)} menu /> : undefined
+  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
+    { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}
       onPublicLinks={o.page?.onPublicLinks} onClose={() => setSharing(false)} />}
@@ -113,5 +106,5 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   </Suspense></PanelBoundary>
   // Share project, or Members for a role that only sees them: the header's button, as a menu item (#1905).
   const shareItem: ActionItem = { kind: 'action', id: 'share', label: canManageMembers(role) ? t('Share project…') : t('Members'), icon: 'users', onSelect: () => setSharing(true) }
-  return { groups, swatches, dialogs, membership, role, editable, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
+  return { groups, dialogs, membership, role, editable, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
 }

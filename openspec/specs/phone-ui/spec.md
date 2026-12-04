@@ -32,7 +32,7 @@ Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomo
 - **THEN** tomorrow's pill shows three dots, the third day's one, the other five days none and they cannot be chosen, and tapping tomorrow scrolls to Tomorrow
 
 ### Requirement: The look of the phone lists
-Below 768 px every phone list SHALL draw a soft light of the accent behind its title that fades before the first rows, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. A card of phone rows, a tile, the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). On the task page the fields without a value SHALL be a grid of tiles, three to a row, each with its icon over its name, opening the same sheets as before. The light SHALL NOT print. Presentation only.
+Below 768 px every phone list SHALL draw a soft light of the accent behind its title that fades before the first rows, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
 
 #### Scenario: The title in the light
 - **WHEN** Today is open at the top on a phone, in the light or the dark theme
@@ -44,29 +44,7 @@ Below 768 px every phone list SHALL draw a soft light of the accent behind its t
 
 #### Scenario: Fields to add
 - **WHEN** a task with only a date and a project is open on a 360 px phone
-- **THEN** Start, Deadline, Reminder and the other fields without a value are tiles three to a row, each opening its sheet when tapped
-
-### Requirement: What a task could have, as chips
-On a phone the facts a task does not have yet SHALL show under its cards as one wrapping row of small chips, each the fact's icon and name, rather than as a grid of tiles; a tap SHALL open the fact's sheet as a tile did. While the person may change the task, the row SHALL end with an Attach chip that opens the attach choices (files, a link), in place of the paperclip under the note. A fact that gets a value SHALL leave the chips and join the cards.
-
-#### Scenario: A task with only a date
-- **WHEN** the person opens a task that has only a date on a 390 px phone
-- **THEN** under the date's card one row of chips offers the other facts and Attach, two or three chips to a line, and no paperclip shows under the note
-
-#### Scenario: Add a deadline
-- **WHEN** the person taps the Deadline chip and picks Friday
-- **THEN** Deadline leaves the chips and shows as a row in the cards with Friday
-
-### Requirement: The task page's bar
-On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end; `j` and `k` SHALL step as before. The menu SHALL NOT offer Attach or Add a link, which the Attach chip holds.
-
-#### Scenario: Step from the menu
-- **WHEN** the person opens the fourth of ten tasks of Today on a phone, opens the menu and chooses Next task
-- **THEN** the fifth task's page shows in place, and its menu says "5 of 10" once, under Next task
-
-#### Scenario: Attach from the chip only
-- **WHEN** the person opens the menu of a task they may change on a phone
-- **THEN** the menu offers neither Attach nor Add a link, and the Attach chip under the cards offers both
+- **THEN** Start, Deadline, Reminder and the other fields without a value are neither tiles nor rows: they are items of the sheet the Add row opens
 
 ### Requirement: A calm Today on a phone
 On a phone Today's header SHALL show the menu button and one menu, with the list's display options as an item of that menu that opens them as a sheet; every list with display options SHALL do the same. Today's briefing SHALL leave out the late tasks while the Late card says them, and SHALL show nothing when that was all it had to say. The Earlier group's header SHALL offer one Reschedule control whose choices are Today, Tomorrow, Next week and Pick a date, the same writes with Undo as before. Where Today shows its Done today group, the Done today card SHALL, once a task was completed today, open that group and bring it into view. A task due yesterday SHALL say Yesterday in its row, with its time when it has one.
@@ -116,3 +94,33 @@ On a phone the date sheet and the quick add's date chips SHALL leave out a quick
 #### Scenario: Swipe to complete
 - **WHEN** the person swipes a row to the right past the distance where letting go completes it
 - **THEN** the device ticks once, and once more only if the finger goes back under that distance and past it again
+
+### Requirement: What a task could have, in one Add row
+On a phone the task page SHALL show as rows only the facts the task has, the date included only when it has one, in the desktop column's order and words (see `web-app` "Task facts: what is set, and Add"); the parent task is its row, and the menu's Open parent task opens it, with no line under the title. While the person may change the task, the last card SHALL end with one Add row, 48 px tall like the facts, that opens a sheet offering every fact the task has no value for, grouped as on the desktop task page (see `web-app` "Task facts: what is set, and Add"), then the attach choices (files, a link); there SHALL be no chips and no paperclip under the note. Picking Do SHALL open the date sheet; picking another fact SHALL show its row with its sheet open, and the row SHALL leave again when the sheet closes without a value. A fact that gets a value SHALL stay a row. A reader SHALL see no Add row.
+
+#### Scenario: A task with only a date
+- **WHEN** the person opens a repeating task that has only a date and a project on a 390 px phone
+- **THEN** the cards read Do, Repeat and Project, the last card ends with Add, and nothing else stands between the cards and the subtasks
+
+#### Scenario: Add a deadline
+- **WHEN** the person taps Add, picks Deadline and then Friday
+- **THEN** Deadline shows as a row in the cards with Friday, and Add no longer offers it
+
+#### Scenario: A task without a date
+- **WHEN** the person opens a task without a date, taps Add and picks Do
+- **THEN** the date sheet opens, and once a day is picked the Do row shows it
+
+#### Scenario: Attach
+- **WHEN** the person taps Add on a task they may change
+- **THEN** the sheet ends with Choose files… and Add a link…
+
+### Requirement: The task page's bar, Back and the menu
+On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end; `j` and `k` SHALL step as before. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
+
+#### Scenario: Step from the menu
+- **WHEN** the person opens the fourth of ten tasks of Today on a phone, opens the menu and chooses Next task
+- **THEN** the fifth task's page shows in place, and its menu says "5 of 10" once, under Next task
+
+#### Scenario: Attach from the Add row only
+- **WHEN** the person opens the menu of a task they may change on a phone
+- **THEN** the menu offers neither Attach nor Add a link, and the Add row at the end of the cards offers both

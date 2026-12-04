@@ -5,8 +5,8 @@
   "exposable": true,
   "dynamic_config": true,
   "port": 8400,
-  "tipi_version": 45,
-  "version": "1.13.3",
+  "tipi_version": 46,
+  "version": "1.14.0",
   "categories": [
     "utilities"
   ],

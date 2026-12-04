@@ -157,7 +157,10 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
         {/* The card's own target: the title's button stretches over it (the mark sits above). */}
         <button type="button" onClick={() => navigate({ view: 'habits', id: task.id })} data-strip-open
           className={`min-w-0 max-w-full rounded-card text-default after:absolute after:inset-0 after:rounded-card max-md:after:rounded-phone-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus
-            ${stacked ? 'line-clamp-2 text-hint break-words' : 'truncate text-start text-body'}`}>{title}</button>
+            ${stacked ? 'text-hint' : 'truncate text-start text-body'}`}>
+          {/* A button does not clamp its own lines: a span inside it does, two lines ending in an ellipsis (state-fixes). */}
+          {stacked ? <span className="line-clamp-2 break-words">{title}</span> : title}
+        </button>
         {measure ? <span className={stacked ? 'sr-only' : 'truncate text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
           : measured && <span aria-hidden className="text-hint">{'\u00a0'}</span>}
       </div>

@@ -3,21 +3,21 @@ title: The Quarter calendar and Plan spans
 summary: See a whole calendar quarter at a glance, and choose how many days Plan shows, including 3 days and a custom length.
 audience: user
 section: Reference
-specs: [quarter-view, year-view, planner-view]
+specs: [quarter-view, planner-view]
 screens: []
 order: 62
 ---
 # The Quarter calendar and Plan spans
 
-The Calendar's range switch is **Day | Week | Month | Quarter | Plan | Year**. Quarter sits between Month and Plan: the horizon between a month's task rows and the Year's twelve compact grids. Switching to or from it keeps the date you are looking at, and the sidebar remembers the last mode on this device.
+The Calendar's range switch is **Day | Week | Month | Quarter | Plan**. Quarter sits between Month and Plan: three months at a glance, the furthest the calendar looks ahead. Switching to or from it keeps the date you are looking at, and the sidebar remembers the last mode on this device.
 
 ## See the quarter
 
 **Quarter** (choose it in the range switch, or press <kbd>g</kbd> <kbd>q</kbd>) shows the three calendar months of the quarter holding that date: Q1 is January–March, Q2 April–June, Q3 July–September and Q4 October–December. The title is a translated `Q{n} {year}` (`T4` in French, Spanish, Italian and Portuguese). It reads local rows only and works offline.
 
-- The three months sit side by side (stacked on a phone, opening at the current month), each shaped like the [Month](calendar-views.md#see-the-month), and they fill the page's height. A day shows its first three planned things as small bars in their [Colour by](calendar-add-and-colour.md) colour: solid for a task, dashed for an occurrence of a [repeating task](recurrence.md), then **+N** for the rest. On a wide enough screen the bars show their titles. A red dot marks a day over your day length and a small ring a day with [calendar events](other-calendars.md), as in [the Year](months-and-year.md#see-the-year). Hover or focus a day to see its first titles.
+- The three months sit side by side (stacked on a phone, opening at the current month), each shaped like the [Month](calendar-views.md#see-the-month), and they fill the page's height. A day shows its first three planned things as small bars in their [Colour by](calendar-add-and-colour.md) colour: solid for a task, dashed for an occurrence of a [repeating task](recurrence.md), then **+N** for the rest. On a wide enough screen the bars show their titles. A red dot marks a day over your day length and a small ring a day with [calendar events](other-calendars.md), counted the same way as the Month's planned total. Hover or focus a day to see its first titles.
 - It is read-only. Choose a day to open it in Day, or a month's name to open it in Month. On a phone each month is one touch target opening Month.
-- <kbd>[</kbd> and <kbd>]</kbd> step one quarter keeping the day, and <kbd>t</kbd> comes back to today. The keyboard grid is the Year's: arrows for a day or a week, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> for a month, <kbd>Home</kbd> / <kbd>End</kbd> for the month's edges, <kbd>Enter</kbd> for the day and <kbd>Esc</kbd> for the page header.
+- <kbd>[</kbd> and <kbd>]</kbd> step one quarter keeping the day, and <kbd>t</kbd> comes back to today. The three months are one keyboard grid: arrows for a day or a week, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> for a month, <kbd>Home</kbd> / <kbd>End</kbd> for the month's edges, <kbd>Enter</kbd> for the day and <kbd>Esc</kbd> for the page header.
 - The calendar's filter, **Colour by**, the [other calendars](other-calendars.md) toggle and **Show repeating occurrences** apply as in Month. In a project's Calendar layout only that project's tasks count.
 
 ## Choose a Plan span

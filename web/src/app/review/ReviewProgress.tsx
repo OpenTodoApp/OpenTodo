@@ -52,7 +52,7 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
           <li key={phase} className="min-w-0" style={{ flexGrow: STEP_IDS.filter((s) => PHASE_OF[s] === phase).length }} data-phase={phase}>
             {/* Below 360 px (a 320 px screen, or 400% zoom) the names lose their letter spacing and the
                 joins narrow, so the stepper still fits without scrolling sideways (WCAG 1.4.10). */}
-            {PHASE_TITLES[phase] && <p className={`mb-2 whitespace-nowrap ${phase === PHASES[PHASES.length - 1] ? '' : 'pe-3 max-[359px]:pe-2'} text-hint font-semibold uppercase tracking-wide max-[359px]:tracking-normal ${PHASE_OF[step] === phase ? 'text-accent' : 'text-faint'}`}>{PHASE_TITLES[phase]}</p>}
+            {/* The phase is in each step's spoken name, not drawn as an eyebrow (header-diet). */}
             <ol className="flex">
               {STEP_IDS.filter((s) => PHASE_OF[s] === phase).map((s) => {
                 const i = STEP_IDS.indexOf(s)
@@ -69,12 +69,9 @@ export function ReviewProgress<S extends string = StepId, P extends string = Pha
                         <span aria-hidden="true" className={`flex h-full w-full items-center justify-center rounded-full text-meta font-semibold tabular-nums transition duration-(--duration-ui) group-hover:scale-105 motion-reduce:group-hover:scale-100 ${circle}`}>
                           {done && !current ? <Icon name={props.doneIcon?.(s) ?? 'check'} size="sm" /> : i + 1}
                         </span>
-                        {!done && !current && steps.left[s] > 0 && (
-                          <span aria-hidden="true" className="absolute -inset-e-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning-soft px-1 text-hint font-semibold text-on-warning-soft">{steps.left[s]}</span>
-                        )}
-                        {/* The button carries the spoken name only; the circle above is its picture. */}
+                        {/* The button carries the spoken name only; the circle above is its picture. On touch it reaches 44 px around it (header-diet). */}
                         <button type="button" onClick={() => onStep(s)} aria-current={current ? 'step' : undefined} data-progress-step={s}
-                          className="absolute inset-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
+                          className="absolute inset-0 rounded-full pointer-coarse:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
                           <span className="sr-only">{`${PHASE_TITLES[phase] ? `${PHASE_TITLES[phase]}: ` : ''}${STEP_TITLES[s]}, ${status(s)}`}</span>
                         </button>
                       </div>
