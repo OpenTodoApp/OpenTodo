@@ -18,7 +18,7 @@ import (
 func FuzzVerifyIDToken(f *testing.F) {
 	p := oidctest.New(f)
 	now := time.Now()
-	for _, alg := range []string{"RS256", "PS256", "ES256", "EdDSA"} {
+	for _, alg := range []string{"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "EdDSA"} {
 		f.Add(p.Sign(baseClaims(p, now), alg))
 	}
 	f.Add("eyJhbGciOiJub25lIn0.e30.")
