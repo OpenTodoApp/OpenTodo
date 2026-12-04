@@ -5138,6 +5138,7 @@
   "This aisle is not one of the standard aisles.": "Deze gang is geen standaardgang.",
   "This and following": "Deze en volgende",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Deze app is ouder dan deze server verwacht. Update OpenTodo via je app store zodat alles blijft werken",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Deze app heeft zichzelf bij je server geregistreerd als ‘{name}’. Hij ontvangt het antwoord op {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Deze app heeft zichzelf geregistreerd bij je server. Hij ontvangt het antwoord op {host}.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "Dit archief komt van een nieuwere versie van OpenTodo. Update eerst deze server. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "Dit archief komt van een nieuwere versie van OpenTodo. Upgrade eerst de server",

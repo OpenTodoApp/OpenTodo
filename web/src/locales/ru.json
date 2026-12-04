@@ -5451,6 +5451,7 @@
   "This aisle is not one of the standard aisles.": "Этот отдел не входит в стандартные отделы.",
   "This and following": "Эту и последующие",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Это приложение старее, чем ожидает сервер. Обновите OpenTodo в магазине приложений, чтобы всё работало.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Это приложение зарегистрировалось на вашем сервере как «{name}». Оно получит ответ на {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Это приложение зарегистрировалось на вашем сервере. Оно получит ответ на {host}.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "Этот архив создан в более новой версии OpenTodo. Сначала обновите этот сервер. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "Этот архив создан в более новой версии OpenTodo. Сначала обновите сервер.",

@@ -5456,6 +5456,7 @@
   "This aisle is not one of the standard aisles.": "Bu reyon standart reyonlardan biri değil.",
   "This and following": "Bu ve sonrakiler",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Bu uygulama sunucunun beklediğinden daha eski. Her şeyin çalışmaya devam etmesi için OpenTodo’yu uygulama mağazanızdan güncelleyin.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Bu uygulama sunucunuza kendi kendini “{name}” adıyla kaydetti. Yanıtı {host} adresinden alır.",
   "This app registered itself with your server. It receives the answer at {host}.": "Bu uygulama sunucunuza kendi kendini kaydetti. Yanıtı {host} adresinden alır.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "Bu arşiv OpenTodo’nun daha yeni bir sürümünden geliyor. Önce bu sunucuyu güncelleyin. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "Bu arşiv OpenTodo’nun daha yeni bir sürümünden geliyor. Önce sunucuyu yükseltin.",

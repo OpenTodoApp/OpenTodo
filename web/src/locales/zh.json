@@ -5100,6 +5100,7 @@
   "This aisle is not one of the standard aisles.": "这个过道不是标准过道之一。",
   "This and following": "此次及后续",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "此应用版本低于服务器要求。请从应用商店更新 OpenTodo 以确保各项功能正常。",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "此应用以“{name}”的名称向你的服务器自行注册。它在 {host} 接收答复。",
   "This app registered itself with your server. It receives the answer at {host}.": "此应用已向你的服务器自行注册。它在 {host} 接收答复。",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "此归档来自更新版本的 OpenTodo。请先更新此服务器。（{detail}）",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "此归档来自更新版本的 OpenTodo。请先升级服务器。",

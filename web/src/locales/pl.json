@@ -5451,6 +5451,7 @@
   "This aisle is not one of the standard aisles.": "Ta alejka nie należy do standardowych alejek.",
   "This and following": "To i następne",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Ta aplikacja jest starsza, niż oczekuje serwer. Zaktualizuj OpenTodo ze sklepu z aplikacjami, aby wszystko działało.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Ta aplikacja sama zarejestrowała się na twoim serwerze jako „{name}”. Odbiera odpowiedź pod {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Ta aplikacja sama zarejestrowała się na twoim serwerze. Odbiera odpowiedź pod {host}.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "To archiwum pochodzi z nowszej wersji OpenTodo. Najpierw zaktualizuj ten serwer. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "To archiwum pochodzi z nowszej wersji OpenTodo. Najpierw zaktualizuj serwer.",
