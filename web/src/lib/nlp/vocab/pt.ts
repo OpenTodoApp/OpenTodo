@@ -86,4 +86,5 @@ export const pt: Vocabulary = {
   remindWords: ['lembre-me', 'lembra-me', 'me lembre'],
   beforeWords: ['antes'],
   afterWords: ['depois', 'após'],
+  dueTimeWords: ['na hora'],
 }

@@ -107,4 +107,5 @@ export const tr: Vocabulary = {
   remindWords: ['hatırlat', 'hatirlat', 'bana hatırlat', 'bana hatirlat'],
   beforeWords: ['önce'],
   afterWords: ['sonra'],
+  dueTimeWords: ['bitiş zamanında', 'bitiş anında', 'bitis zamaninda', 'bitis aninda'],
 }
