@@ -1631,7 +1631,6 @@
   "Edit in place": "Yerinde düzenle",
   "Edit issue connection": "Sorun bağlantısını düzenle",
   "Edit label {name}": "{name} etiketini düzenle",
-  "Edit labels": "Etiketleri düzenle",
   "Edit link": "Bağlantıyı düzenle",
   "Edit memory": "Belleği düzenle",
   "Edit question": "Soruyu düzenle",
@@ -2959,7 +2958,6 @@
   "More for {title}": "{title} için daha fazla",
   "More formatting": "Diğer biçimlendirmeler",
   "More options": "Diğer seçenekler",
-  "More properties": "Diğer özellikler",
   "More than 30 days ago": "30 günden daha önce",
   "More theme actions": "Diğer tema işlemleri",
   "More ways to check in {title}": "{title} için diğer işaretleme yolları",
@@ -7994,5 +7992,6 @@
   "Theme in use": "Tema kullanımda",
   "This browser cannot read theme links. Download the theme and import it instead.": "Bu tarayıcı tema bağlantılarını okuyamaz. Temayı indirip içe aktarın.",
   "This theme link needs a newer version of OpenTodo.": "Bu tema bağlantısı OpenTodo'nun daha yeni bir sürümünü gerektiriyor.",
-  "You already have this theme": "Bu tema zaten sizde"
+  "You already have this theme": "Bu tema zaten sizde",
+  "Created by you": "Senin tarafından oluşturuldu"
 }

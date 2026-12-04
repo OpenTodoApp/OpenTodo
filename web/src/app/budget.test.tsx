@@ -29,7 +29,7 @@ export const MAX_SCROLLERS = budget.MAX_SCROLLERS
 export const MAX_CHROME_ROWS = budget.MAX_CHROME_ROWS
 /** The project page keeps its header, layout toggle and quick add until task 4.4 moves the toggle into the header. */
 const PROJECT_CHROME_ALLOWANCE = budget.PROJECT_CHROME_ALLOWANCE
-/** An empty task: at most seven facts with a value; the unset ones are quiet actions, never a form of empty fields. */
+/** A task shows at most seven things by default: its facts with a value; an unset one is an item of the Add menu, never a row (interface guide rule 3). */
 export const MAX_EMPTY_TASK_ITEMS = budget.MAX_EMPTY_TASK_ITEMS
 /** The task page's facts column (task-full-page D1): at most four named groups of at most six rows. */
 export const MAX_FACT_GROUPS = budget.MAX_FACT_GROUPS
@@ -215,7 +215,7 @@ describe('chrome above the first task', () => {
 })
 
 describe('visible properties', () => {
-  it('an empty task page shows at most seven facts with a value, in at most four groups of at most six rows', async () => {
+  it('an empty task page shows at most seven facts, each with a value, in at most four groups of at most six rows, and one Add menu', async () => {
     // A project's list: the Inbox keeps its task beside the list from 1024 px instead (inbox-split).
     const pid = await createProject({ name: 'Home' })
     await createTask({ title: 'Blank', project_id: pid })
@@ -227,9 +227,13 @@ describe('visible properties', () => {
     const groups = [...document.querySelectorAll('[data-task-page] [data-fact-group]')]
     expect(groups.length).toBeLessThanOrEqual(MAX_FACT_GROUPS)
     for (const g of groups) expect(g.querySelectorAll('[data-fact]').length, g.getAttribute('data-fact-group')!).toBeLessThanOrEqual(MAX_FACTS_PER_GROUP)
-    // Facts with a value; the unset ones read as quiet actions ("Set a deadline").
-    const valued = [...document.querySelectorAll('[data-task-page] [data-fact] [data-part]')].filter((el) => !el.classList.contains('text-faint'))
-    expect(valued.length, valued.map((e) => e.textContent).join(' | ')).toBeLessThanOrEqual(MAX_EMPTY_TASK_ITEMS)
+    // Every row counts. The check used to skip the rows in the quiet tone, so a column of
+    // eleven unset actions ("Set a deadline", "Add a place") passed it (task-facts-set-only).
+    const rows = [...document.querySelectorAll('[data-task-page] [data-fact]')]
+    expect(rows.length, rows.map((e) => e.textContent).join(' | ')).toBeLessThanOrEqual(MAX_EMPTY_TASK_ITEMS)
+    // An unset fact is an item of the one Add menu, not a row.
+    expect(document.querySelectorAll('[data-task-page] [data-fact] [data-part].text-faint')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-task-page] [data-add-property]')).toHaveLength(1)
     await r.unmount()
   })
 

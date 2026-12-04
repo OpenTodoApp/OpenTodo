@@ -1629,7 +1629,6 @@
   "Edit in place": "Edytuj w miejscu",
   "Edit issue connection": "Edytuj połączenie ze zgłoszeniami",
   "Edit label {name}": "Edytuj etykietę {name}",
-  "Edit labels": "Edytuj etykiety",
   "Edit link": "Edytuj link",
   "Edit memory": "Edytuj wspomnienie",
   "Edit question": "Edytuj pytanie",
@@ -2957,7 +2956,6 @@
   "More for {title}": "Więcej dla: {title}",
   "More formatting": "Więcej formatowania",
   "More options": "Więcej opcji",
-  "More properties": "Więcej właściwości",
   "More than 30 days ago": "Ponad 30 dni temu",
   "More theme actions": "Więcej akcji motywu",
   "More ways to check in {title}": "Więcej sposobów odhaczenia: {title}",
@@ -7994,5 +7992,6 @@
   "Theme in use": "Motyw w użyciu",
   "This browser cannot read theme links. Download the theme and import it instead.": "Ta przeglądarka nie odczyta linków motywów. Pobierz motyw i zaimportuj go.",
   "This theme link needs a newer version of OpenTodo.": "Ten link motywu wymaga nowszej wersji OpenTodo.",
-  "You already have this theme": "Masz już ten motyw"
+  "You already have this theme": "Masz już ten motyw",
+  "Created by you": "Utworzone przez Ciebie"
 }

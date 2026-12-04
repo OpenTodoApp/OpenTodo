@@ -1580,7 +1580,6 @@
   "Edit in place": "Modifica sul posto",
   "Edit issue connection": "Modifica la connessione alle issue",
   "Edit label {name}": "Modifica l’etichetta {name}",
-  "Edit labels": "Modifica etichette",
   "Edit link": "Modifica link",
   "Edit scope": "Ambito della modifica",
   "Edit the current project’s note (Esc saves and closes it)": "Modifica la nota del progetto attuale (Esc salva e chiude)",
@@ -2767,7 +2766,6 @@
   "More actions for this comment": "Altre azioni per questo commento",
   "More formatting": "Altra formattazione",
   "More options": "Altre opzioni",
-  "More properties": "Altre proprietà",
   "More theme actions": "Altre azioni del tema",
   "More ways to check in {title}": "Altri modi per spuntare {title}",
   "Morning": "Mattina",
@@ -7994,5 +7992,6 @@
   "Theme in use": "Tema in uso",
   "This browser cannot read theme links. Download the theme and import it instead.": "Questo browser non sa leggere i link di tema. Scarica il tema e importalo.",
   "This theme link needs a newer version of OpenTodo.": "Questo link di tema richiede una versione più recente di OpenTodo.",
-  "You already have this theme": "Hai già questo tema"
+  "You already have this theme": "Hai già questo tema",
+  "Created by you": "Creato da te"
 }
