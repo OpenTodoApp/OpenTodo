@@ -54,7 +54,7 @@ function head({ title, description: full, url, ld = [], brand = PLAIN_BRAND }) {
 }
 
 // The website's destinations; Docs is current on every docs page.
-const NAV = [['Features', '/features/'], ['Learn', '/learn/'], ['Docs', '/docs/'], ['Blog', '/blog/']]
+const NAV = [['Features', '/features/'], ['Academy', '/academy/'], ['Docs', '/docs/'], ['Blog', '/blog/']]
 const navLinks = () => NAV.map(([label, href]) => `<li><a class="nav-link" href="${href}"${href === '/docs/' ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')
 
 function header(brand = PLAIN_BRAND) {
@@ -79,7 +79,7 @@ function header(brand = PLAIN_BRAND) {
 
 const FOOTER_GROUPS = [
   ['Product', [['Features', '/features/'], ['Get started', '/start/'], ['Install the app', '/install/'], ['Self-host', '/self-host/'], ['Templates', '/templates/'], ['Changelog', '/changelog/']]],
-  ['Learn', [['Guides and how-tos', '/learn/'], ['Docs', '/docs/'], ['Under the hood', '/under-the-hood/'], ['Blog', '/blog/']]],
+  ['Academy', [['Academy', '/academy/'], ['Guides and how-tos', '/academy/library/'], ['Docs', '/docs/'], ['Under the hood', '/under-the-hood/'], ['Blog', '/blog/']]],
   ['Project', [['About', '/about/'], ['Support OpenTodo', '/support/'], ['Security', '/security/'], ['Accessibility', '/accessibility/'], ['Privacy', '/privacy/']]],
 ]
 const COMMUNITY = [

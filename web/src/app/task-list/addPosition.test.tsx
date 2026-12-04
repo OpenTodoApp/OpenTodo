@@ -241,4 +241,26 @@ describe('a new task out of sight is announced (3.2)', () => {
     expect(bulkToast()).toBeNull()
     document.body.innerHTML = ''
   })
+
+  it('a row that never shows is handed to `elsewhere` (#2432)', async () => {
+    const elsewhere = vi.fn()
+    expect(await announceIfOutOfSight('missing', { list: 'Work', select: vi.fn(), elsewhere, wait: 50 })).toBe(true)
+    expect(elsewhere).toHaveBeenCalledOnce()
+  })
+
+  it('a task the line sends to another project says where, and Open opens it (#2432)', async () => {
+    const house = await createProject({ name: 'House' })
+    await createProject({ name: 'Garden' })
+    await createTask({ title: 'One', project_id: house })
+    const r = await render(<TaskListView route={{ view: 'project', id: house }} />)
+    await waitFor(() => rowTitles(r.container).length === 1)
+    await submitQuickAdd(r.container, 'Mow the lawn #Garden')
+    await waitFor(() => bulkToast()?.label === 'Added to Garden', 'the toast', 10_000)
+    const added = (await db.tasks.toArray()).find((t) => t.title === 'Mow the lawn')!
+    expect(bulkToast()!.action!.label).toBe('Open')
+    await act(async () => bulkToast()!.action!.run())
+    expect(location.pathname).toBe(`/task/${added.id}`)
+    hideBulkToast()
+    await r.unmount()
+  })
 })
