@@ -24,11 +24,11 @@
 
 ### D2. What a phone cell marks
 
-The same things the count counted, in the day list's order: spans covering the day, then the tasks due, then the day's projected occurrences (dashed), as Quarter puts tasks before occurrences. Three marks, then `+N` for the rest. A mark is dimmed on a past day or for a completed task. The accessible name keeps the count of tasks and spans (unchanged), so the marks are decoration. Events stay a hatched mark, moved to the number row (as Quarter), which keeps the cell no taller than three bars and `+N`.
+The same things the count counted, in the day list's order: spans covering the day, then the tasks due, as solid bars. Projected occurrences are left out: a daily repeat drew the same grey dashed bar in every cell, so nothing stood out (review of the first version); they stay in the day's list. Quarter keeps its dashed occurrence marks, which its own spec requires. The marks are inset 4 px so they start at the day number's edge. Three marks, then `+N` for the rest. A mark is dimmed on a past day or for a completed task. The accessible name keeps the count of tasks and spans (unchanged), so the marks are decoration. Events stay a hatched mark, moved to the number row (as Quarter), which keeps the cell no taller than three bars and `+N`.
 
-### D3. The chosen day: an accent ring on its number
+### D3. The chosen day: a filled ink circle on its number
 
-The number's 24 px circle gets a 2 px accent outline, 1 px off it, when the day is the focused one; the cell tint goes. Today keeps its filled circle, so the two read as filled (today) and ringed (chosen), and today chosen is both. An outline, not a box-shadow ring, so the gap shows the cell's own background on an outside (sunken) day. The accent is a non-text mark against the surface at 3:1 or more in light and dark, as the accent's buttons and today's circle already are. `aria-selected` stays on the focused cell and `aria-current="date"` on today. Desktop Month had the same tint, so it changes the same way; the keyboard focus ring on the cell is unchanged.
+One pattern at every width, as in Apple Calendar: the focused day's number sits in a circle filled with the strong text tone, the number in the surface tone (`.ui-chosen-day`), the strongest mark of the grid. Today, when not focused, is its number in the accent text tone without a fill; today focused is the filled accent circle. A first version ringed the chosen number in the accent; the review found the ring read as the keyboard focus ring and as a second accent circle beside today, so no outline marks the chosen day. The strong text tone against the surface is a body-text pair, above 4.5:1 in light and dark. `aria-selected` stays on the focused cell and `aria-current="date"` on today. Desktop Month had the same faint tint, so it changes the same way.
 
 ## Data model
 

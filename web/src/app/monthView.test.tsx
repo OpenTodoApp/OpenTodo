@@ -247,12 +247,16 @@ describe('several months (year-view)', () => {
       expect([...day.querySelectorAll('[data-month-mark]')].map((m) => m.getAttribute('data-hue'))).toEqual(['blue', 'blue', 'green'])
       expect(day.querySelector('[data-month-marks-more]')!.textContent).toBe('+1')
       expect(day.querySelector('.sr-only')!.textContent).toContain('4 tasks')
-      // Today (the 18th) is filled and, chosen, ringed; tapping the 20th moves the ring there.
+      // Today (the 18th), chosen, is an accent circle; tapping the 20th gives it the ink circle.
       expect(cell(r.container, '2026-11-18').querySelector('[data-month-number="chosen"]')!.className).toContain('bg-accent')
       await click(day)
       await waitFor(() => day.getAttribute('aria-selected') === 'true')
       expect(day.querySelector('[data-month-number="chosen"]')!.className).toContain('ui-chosen-day')
       expect(cell(r.container, '2026-11-18').querySelector('[data-month-number="chosen"]')).toBeNull()
+      // Today, no longer chosen, is accent text without a fill.
+      const todayNumber = cell(r.container, '2026-11-18').querySelector('[aria-hidden] > span')!
+      expect(todayNumber.className).toContain('text-accent')
+      expect(todayNumber.className).not.toContain('bg-accent')
       expect(cell(r.container, '2026-11-18').getAttribute('aria-current')).toBe('date')
       await r.unmount()
     } finally {

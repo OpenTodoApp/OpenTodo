@@ -51,7 +51,7 @@ export interface MonthCells {
   /** The shown events per day (calendar-events-all-views): rows after the day's tasks, a mark on a phone. */
   events: ReadonlyMap<string, DayEvents>
   eventRow: (e: { event: CalendarEvent; block?: EventBlock }) => ReactNode
-  hueOf: (task: Pick<Task, 'project_id' | 'labels' | 'priority'>) => HueName
+  hueOf: (task: Task) => HueName
   projectionHue: (p: Projection) => HueName | undefined
   stored: (id: string) => Task | undefined
   focus: (d: string) => void
@@ -88,11 +88,9 @@ export function MonthWeek({ week, own, c }: {
         const n = list.length + daySpans
         const dayEvents = c.events.get(d)
         const eventCount = dayEvents ? dayEvents.allDay.length + dayEvents.timed.length : 0
-        // A phone's cell: the day's things as marks in their Colour by hue (phone-month-glance D2), spans, tasks, then occurrences.
-        const marks: DayMark[] = c.narrow ? [
-          ...[...spanTasks, ...list].map((task) => ({ hue: c.hueOf(task), projected: false, dim: d < c.today || !!task.completed_at, title: task.title })),
-          ...dayProjected.filter((p) => !p.spanFirst).map((p) => ({ hue: c.projectionHue(p) ?? c.hueOf({ project_id: p.project_id, labels: [], priority: p.priority as Task['priority'] }), projected: true, dim: false, title: p.title })),
-        ] : []
+        // A phone's cell: the day's spans and tasks as bars in their Colour by hue (phone-month-glance D2); repeating occurrences stay in the day's list.
+        const marks: DayMark[] = c.narrow ? [...spanTasks, ...list].map((task) => ({ hue: c.hueOf(task), projected: false, dim: d < c.today || !!task.completed_at, title: task.title })) : []
+        const isToday = d === c.today
         return (
           <div key={d} role="gridcell" tabIndex={isFocused ? 0 : -1} data-month-day={d} data-drop-target={`day:${d}`}
             aria-selected={isFocused} aria-current={d === c.today ? 'date' : undefined}
@@ -107,14 +105,14 @@ export function MonthWeek({ week, own, c }: {
                 short within the cell, never past it: in the last column it made the grid
                 scroll sideways (a Sunday "today" at 768 px). */}
             <div aria-hidden className="mb-0.5 flex min-w-0 flex-wrap items-center justify-between gap-x-1">
-              {/* Today is filled, the chosen day ringed (phone-month-glance D3). */}
-              <span data-month-number={isFocused ? 'chosen' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${d === c.today ? 'bg-accent font-semibold text-on-accent' : ''} ${isFocused ? 'ui-chosen-day' : ''}`}>{Number(d.slice(8))}</span>
+              {/* The chosen day is a filled circle, ink or, on today, accent; today otherwise is accent text (phone-month-glance D3). */}
+              <span data-month-number={isFocused ? 'chosen' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${isFocused ? (isToday ? 'bg-accent font-semibold text-on-accent' : 'ui-chosen-day') : isToday ? 'font-semibold text-accent' : ''}`}>{Number(d.slice(8))}</span>
               {/* A day with events on a phone: a small hatched mark beside its number, the events listed under the grid. */}
               {c.narrow && eventCount > 0 && <span data-month-event-mark className="ui-event-mark" />}
               {!c.narrow && load.planned > 0 && <CapacityLine load={load} dayLength={c.dayLength} sayOver={false} title={formatLoad(load, c.dayLength)} className="min-w-0 max-w-full truncate" />}
             </div>
             {c.narrow ? (
-              <DayMarks view="month" marks={marks.slice(0, CELL_ROWS)} rest={marks.length - CELL_ROWS} />
+              <DayMarks view="month" className="mx-1" marks={marks.slice(0, CELL_ROWS)} rest={marks.length - CELL_ROWS} />
             ) : (
               <div className="space-y-0.5">
                 {lanes > 0 && <div aria-hidden data-span-spacer style={{ height: lanes * 26 }} />}

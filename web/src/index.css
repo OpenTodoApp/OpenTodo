@@ -1239,9 +1239,9 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   .ui-day-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
   .ui-day-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
 }
-/* The chosen day of Month (phone-month-glance D3): a ring around its number in the
-   accent's text tone, which keeps 3:1 against the cell in dark, apart from today's fill. */
-.ui-chosen-day { outline: 2px solid var(--ot-accent-text); outline-offset: 1px; }
+/* The chosen day of Month (phone-month-glance D3): its number in an ink circle, the
+   strongest mark of the grid and apart from both today's accent and the focus ring. */
+.ui-chosen-day { background: var(--ot-text-strong); color: var(--ot-surface); font-weight: 600; }
 .ui-quarter-outside { background: repeating-linear-gradient(-45deg, var(--ot-border) 0 1px, transparent 1px 6px), var(--ot-sunken); }
 /* The Plan's capacity bar (calendar-quarter-and-plan-polish D4): each segment drawn like
    the rows it counts. Tasks are the solid accent; calendar events take an event row's

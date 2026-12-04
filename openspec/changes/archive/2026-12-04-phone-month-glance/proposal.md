@@ -10,9 +10,9 @@ The chosen day is a pale tint of the accent (`bg-accent-soft/40`), at every widt
 
 ## What Changes
 
-- **Below 640 px a Month day shows its tasks as bars**, the Quarter's marks: the first three things of the day (tasks, then repeating occurrences, dashed) in their Colour by hue, then `+N`. The bars replace the count. Colour by stays the calendar's existing choice (project or label); no new setting.
+- **Below 640 px a Month day shows its tasks as bars**, the Quarter's marks: the day's first three tasks (spans, then the ones due) as solid bars in their Colour by hue, then `+N`. Repeating occurrences are not drawn in the grid (a daily one would fill every cell); they stay in the day's list. The bars replace the count. Colour by stays the calendar's existing choice (project or label); no new setting.
 - **The day keeps its count in its accessible name**; the bars are decoration.
-- **The chosen day's number is ringed in the accent**, at every width, in place of the faint tint. Today keeps its filled accent circle; today chosen is filled and ringed.
+- **The chosen day's number sits in a filled ink circle**, at every width, in place of the faint tint, as in Apple Calendar. Today not chosen is accent text without a fill; today chosen is a filled accent circle. No ring, so the keyboard focus ring stays distinct.
 - **The phone's event mark moves to the day's number row**, as in Quarter.
 
 Out of scope:
