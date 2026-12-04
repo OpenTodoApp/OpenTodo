@@ -848,19 +848,6 @@ describe('a narrow row keeps its title (issue 844)', () => {
     await r.unmount()
   })
 
-  it('the Inbox\'s import line names the app, never the id, under the title', async () => {
-    const r = await row({ origin: todoist, created_at: Date.now() - 19 * 3600_000 }, { source: true })
-    const li = r.container.querySelector('[data-task-id]')!
-    const line = li.querySelector('[data-row-source="import"]')!
-    expect(line.textContent).toMatch(/^Imported from Todoist · /)
-    expect(li.querySelector('[data-row-title]')!.textContent).toBe(title)
-    expect(li.textContent).not.toContain('dfc92cb10aed05a4')
-    // In the open control, after the title's line: the phone rules give it the second grid row.
-    expect(line.closest('[data-row-open]')).toBeTruthy()
-    expect(phoneRules()).toMatch(/\[data-row-source\] \{ grid-area: 2 \/ 1 \/ 3 \/ 3; \}/)
-    await r.unmount()
-  })
-
   it('on a phone the row\'s trailing origin gives way; under 30 rem of row any origin is its icon', () => {
     expect(phoneRules()).toMatch(/\[data-row-trailing\] \{ display: none; \}/)
     const narrow = css.slice(css.indexOf('@container row (width < 30rem) {'))

@@ -126,12 +126,11 @@ describe('Inbox split', () => {
     await r.unmount()
   })
 
-  it('each row says where its task came from', async () => {
+  it('a row is the list row: no source line, the origin at its end (rows-one-system D1)', async () => {
     const { r } = await inbox()
-    expect(row('Re: offer for the attic').querySelector('[data-row-source="email"]')!.textContent).toMatch(/^From email · /)
-    expect(row('Look into a standing desk').querySelector('[data-row-source="app"]')!.textContent).toMatch(/^Added · /)
-    // The source line stands for the origin chip.
-    expect(row('Re: offer for the attic').querySelector('[data-row-trailing] a')).toBeNull()
+    expect(document.querySelector('[data-row-source]')).toBeNull()
+    expect(row('Re: offer for the attic').querySelector('[data-row-trailing] [data-origin="email"]')).toBeTruthy()
+    expect(row('Look into a standing desk').querySelector('[data-row-trailing] [data-origin]')).toBeNull()
     await r.unmount()
   })
 

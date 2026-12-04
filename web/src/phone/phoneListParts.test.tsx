@@ -212,12 +212,14 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     await setTaskCompleted(a, true)
     await setTaskCompleted(b, true)
     const r = await open({ view: 'completed' })
-    const search = () => inList<HTMLInputElement>('[data-completed-search] input')
-    await waitFor(() => rowIds().length === 2 && !!search(), 'Completed\'s rows and search')
+    // The search is the bar's Search button, its field in a popover (rows-one-system D5).
+    const search = () => document.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search completed tasks"]')
+    await waitFor(() => rowIds().length === 2 && !!inList('[data-phone-header] button[data-completed-search]'), 'Completed\'s rows and search')
     expect([...rowIds()].sort()).toEqual([a, b].sort())
     expect(rowIds()).not.toContain(stillOpen)
     expect(inList('[data-phone-header] [data-display-trigger]')!.getAttribute('aria-label')).toBe('Display options')
-    expect(before(search()!, inList('[data-phone-row]')!)).toBe(true)
+    await click(inList('[data-phone-header] button[data-completed-search]')!)
+    await waitFor(() => !!search(), 'the search field')
     await type(search()!, 'invoice')
     await waitFor(() => rowIds().join() === a, 'only the match')
     // A search that matches nothing shows the filtered-empty state, in the phone screen.
@@ -568,7 +570,8 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
 
   const ROUTES: [string, Route, string[], string[]][] = [
     // Completed selects nothing, and its display options are a control of the bar.
-    ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', ...BAR]],
+    // Its search is a control of the bar too (rows-one-system D5).
+    ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', 'Search completed tasks', ...BAR].sort()],
     ['Anytime', { view: 'anytime' }, MENU, BAR],
     ['Someday', { view: 'someday' }, MENU, BAR],
     ['Assigned to me', { view: 'assigned' }, MENU, BAR],

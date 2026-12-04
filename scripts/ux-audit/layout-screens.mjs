@@ -96,7 +96,7 @@ export function screens(ids, base) {
       { name: 'habit', path: `/habits/${ids.habit}`, ready: (p) => p.locator('[data-habit-page]').waitFor() },
     ] : []),
     { name: 'focus', path: '/focus', ready: (p) => p.locator('[data-focus]').first().waitFor() },
-    { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor() },
+    { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor(), overlays: ['trash-row-menu', 'trash-page-menu'] },
     { name: 'updates', path: '/updates', ready: heading('Updates') },
     // The old address still opens Updates (ux-overhaul vocabulary).
     { name: 'activity-redirect', path: '/activity', ready: heading('Updates') },
@@ -634,6 +634,18 @@ export const OVERLAYS = {
   },
   async 'view-header-menu'(p) {
     const trigger = p.locator('main').getByRole('button', { name: /^Menu for view/ }).first()
+    if (!(await trigger.isVisible())) return null
+    await trigger.click()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover' }
+  },
+  // rows-one-system D6: Restore and Delete permanently are the row menu's items; Empty Trash is the page menu's.
+  async 'trash-row-menu'(p) {
+    const trigger = p.locator('main [data-trash-id]').first().getByRole('button', { name: /^Actions for / })
+    await trigger.click()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover' }
+  },
+  async 'trash-page-menu'(p) {
+    const trigger = p.getByRole('button', { name: 'More actions' }).first()
     if (!(await trigger.isVisible())) return null
     await trigger.click()
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }

@@ -79,7 +79,7 @@ describe('Day and Week', () => {
   it('over only with meetings is the warning tone and is said, over by tasks stays danger', async () => {
     await seed([ev('a', DAY, '09:00', '12:00')])
     const id = await createTask({ title: 'Deep work', due: { date: DAY }, estimate_minutes: 360 })
-    const r = await render(<CalendarView mode="week" />)
+    const r = await render(<CalendarView mode="day" />)
     await waitFor(() => capacity(r.container)?.hasAttribute('data-over-meetings') ?? false, 'over with meetings')
     const line = capacity(r.container)!
     expect(line.textContent).toContain('9h / 8h')

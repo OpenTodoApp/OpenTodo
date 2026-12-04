@@ -1720,9 +1720,6 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A readable measure on a very wide list (task-list-width D1): a long title wraps
      at about 100 characters before its two lines end, whatever room the column leaves. */
   [data-row-title] { max-width: 48rem; }
-  /* The Inbox's source line is the line under the title on every row (inbox-triage "Inbox source lines",
-     list-alignment D3), after the facts' line when there is one, never in the column's place. */
-  [data-row-source] { grid-column: 1 / 3; }
 }
 @container row (40rem <= width < 48rem) {
   [data-row-props] { --slot-estimate: 0rem; --slot-assignee: 0rem; }
@@ -1742,7 +1739,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
    line. The open control is the row, 44 px with a one-line title and 64 px with two: 12 px
    above and below the title's 20 px lines, so on touch no row padding adds to its 44 px
    minimum; the slots before it and the cell at its end sit on the title's first line, also
-   when a second line (the title's, or the Inbox's source) follows. The time column shows
+   when the title's second line follows. The time column shows
    only where a row has a time, and the counts stay off the line. The row has no Show
    details arrow (phone-row-controls: a tap opens the task), and its grip sits on the first
    line with the other controls, inside the row. Screens only: a printed
@@ -1769,10 +1766,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     [data-row-props] > [data-row-cell="deadline"][data-row-phone] { display: inline-flex; }
     [data-row-meta="row"] > [data-row-props] > [data-row-item]::before { content: none; }
     /* The title comes first (row-title-first-on-phones): the origin is left to the row's
-       details and the task page, and the Inbox's source line is the second line, never a
-       second column beside the title. */
+       details and the task page. */
     [data-row-trailing] { display: none; }
-    [data-row-source] { grid-area: 2 / 1 / 3 / 3; }
     /* The project marker and assignee avatar stand alone; both names stay in the accessible text. */
     [data-row-cell="project"][data-project-mark] > [data-project],
     [data-row-cell="assignee"] [data-assignee] > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
