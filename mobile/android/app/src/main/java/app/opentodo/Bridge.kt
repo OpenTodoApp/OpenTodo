@@ -201,13 +201,25 @@ class Bridge(
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
-            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification")
+            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
             if (background && !hasScreen) caps += "background"
             return caps
         }
+
+        /**
+         * android-back-opens-sidebar: run on Back at the first screen (capability `root-back`). It
+         * dispatches a cancelable event and answers whether the page cancelled it, as `"true"`.
+         */
+        const val ROOT_BACK_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))"
+
+        /** How long Back at the first screen waits for the page before the app leaves anyway. */
+        const val ROOT_BACK_WAIT_MS = 500L
+
+        /** The page took Back only on a clear yes; an older page, an error page or no answer leaves the app as before. */
+        fun rootBackHandled(answer: String?): Boolean = answer == "true"
 
         /** `alarm-settings`: a screen to open the page from, and Android 12+ (before it exact alarms need no permission). */
         fun alarmSettings(hasScreen: Boolean, sdkInt: Int): Boolean = hasScreen && sdkInt >= Build.VERSION_CODES.S
