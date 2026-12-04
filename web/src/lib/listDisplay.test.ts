@@ -273,7 +273,7 @@ describe('built-in view options (builtin-view-options)', () => {
   it('reads every default, and a missing, unknown or not-offered value as the default, writing nothing', async () => {
     expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
     expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false, hidden: [] })
-    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'none', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
+    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
     // A project's grouping on Today, a newer client's value, a custom field in the Inbox.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'urgency', today_sort_dir: 'sideways', today_subtasks: 'tree' }))
       .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
@@ -283,7 +283,7 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(listDisplayOf('upcoming', { upcoming_sort_by: 'someday-order' }).sortBy).toBe('due')
     expect(listDisplayOf('upcoming', { upcoming_group_by: 'priority' }).groupBy).toBe('none')
     expect(listDisplayOf('inbox', { inbox_group_by: 'project', inbox_sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }))
-      .toMatchObject({ groupBy: 'none', sortBy: 'position' })
+      .toMatchObject({ groupBy: 'section', sortBy: 'position' })
     // Each view reads its own fields.
     const row = { today_group_by: 'project', today_sort_by: 'title', today_sort_dir: 'desc', today_row_layout: 'detailed', today_subtasks: 'nested', inbox_group_by: 'label', upcoming_sort_by: 'priority' }
     expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: false, hidden: [] })

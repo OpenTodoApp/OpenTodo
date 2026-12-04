@@ -1211,7 +1211,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caixa de entrada"
+            "value": "Entrada"
           }
         },
         "tr": {
@@ -1565,7 +1565,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada na caixa de entrada."
+            "value": "Nada na Entrada."
           }
         },
         "tr": {

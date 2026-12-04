@@ -51,6 +51,19 @@ export async function markTaskNotificationsRead(taskId: string, now = Date.now()
   return unread.length
 }
 
+/**
+ * Mark every unread notification read (the bell's Mark all as read, GitHub issue
+ * #2470), except membership invitations, which wait for an answer
+ * (member-add-consent). Works offline; the server confirms each one as reads do.
+ */
+export async function markAllNotificationsRead(now = Date.now()): Promise<number> {
+  const unread = await db.notifications.filter((n) => n.readAt === null && n.kind !== 'member_invitation').toArray()
+  if (unread.length === 0) return 0
+  await db.notifications.bulkPut(unread.map((n) => ({ ...n, readAt: now, readPending: true })))
+  void flushReads().catch(() => undefined)
+  return unread.length
+}
+
 /** Mark one notification read (an answered invitation, member-add-consent). Works offline. */
 export async function markNotificationRead(id: string, now = Date.now()): Promise<void> {
   const n = await db.notifications.get(id)
