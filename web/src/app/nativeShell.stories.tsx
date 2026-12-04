@@ -9,9 +9,10 @@ import type { ShellPushView } from '../lib/shellPush'
 import { UnlockView } from './UnlockScreen'
 
 const noop = () => {}
+const NOTIFY = { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }
 const on: ShellNotificationsState = { enabled: true, includeContent: false, permission: 'granted' }
 const notifications = (state: ShellNotificationsState, message: { kind: 'error' | 'info'; text: string } | null = null, push: ShellPushView | null = null) => (
-  <ShellNotificationsView state={state} busy={false} message={message} push={push} onPush={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} />
+  <ShellNotificationsView state={state} busy={false} message={message} push={push} onPush={noop} onNotify={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} />
 )
 const unlock = (biometric: { available: boolean; enabled: boolean }) => (
   <UnlockView kind="passphrase" busy={false} error={null} lost={false} onKind={noop} onSubmit={noop} onLost={noop} onConfirmLost={noop} onLogout={noop}
@@ -24,10 +25,10 @@ export const NotificationsOn: StoryObj = { render: () => notifications(on, { kin
 export const NotificationsRefused: StoryObj = { render: () => notifications({ enabled: false, includeContent: false, permission: 'denied' }) }
 export const NotificationsLateAlarms: StoryObj = { render: () => notifications({ ...on, permission: 'exact-denied' }) }
 // shell-push: delivery through the user's UnifiedPush app, in the Android app only.
-export const NotificationsPushOff: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: false }) }
-export const NotificationsPushOn: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: true }) }
-export const NotificationsPushNoApp: StoryObj = { render: () => notifications(on, null, { offered: true, available: false, enabled: false }) }
-export const NotificationsPushFailed: StoryObj = { render: () => notifications(on, { kind: 'error', text: 'The server could not be reached.' }, { offered: true, available: true, enabled: false }) }
+export const NotificationsPushOff: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: false, notify: NOTIFY }) }
+export const NotificationsPushOn: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: true, notify: NOTIFY }) }
+export const NotificationsPushNoApp: StoryObj = { render: () => notifications(on, null, { offered: true, available: false, enabled: false, notify: NOTIFY }) }
+export const NotificationsPushFailed: StoryObj = { render: () => notifications(on, { kind: 'error', text: 'The server could not be reached.' }, { offered: true, available: true, enabled: false, notify: NOTIFY }) }
 export const AboutAndroid: StoryObj = { render: () => <SettingsSection title="About"><ShellAppRow app={{ platform: 'android', version: '0.10.0', outdated: false }} /></SettingsSection> }
 export const AboutAndroidOutdated: StoryObj = { render: () => <SettingsSection title="About"><ShellAppRow app={{ platform: 'android', version: '0.9.2', outdated: true }} /></SettingsSection> }
 export const UnlockOfferBiometric: StoryObj = { render: () => unlock({ available: true, enabled: false }) }

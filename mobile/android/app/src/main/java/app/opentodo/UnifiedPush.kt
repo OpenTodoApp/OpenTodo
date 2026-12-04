@@ -211,13 +211,34 @@ object UnifiedPush {
         data class Reminder(val reminder: ShellReminder) : Message()
         /** The server's test push (`{type:"test"}`): the test notification. */
         object Test : Message()
+        /**
+         * A push of another category (push-categories): `{type, category, taskId?, actorName?,
+         * completed?, ruleId?, title?, text?}`, the type one of [PushCategories.EVENTS]. Shown
+         * in the category's own notification channel.
+         */
+        data class Event(
+            val category: String, val taskId: String?, val actorName: String?, val completed: Boolean?,
+            val ruleId: String?, val title: String?, val text: String?,
+        ) : Message()
     }
 
-    /** The message of a decrypted payload; null for anything that is neither a reminder nor the test. */
+    private fun JSONObject.text(key: String, max: Int): String? =
+        if (has(key) && !isNull(key)) optString(key).take(max).ifEmpty { null } else null
+
+    /** The message of a decrypted payload; null for anything that is not a reminder, a category's push or the test. */
     fun message(plain: ByteArray, now: Long): Message? {
         val o = try { JSONObject(String(plain, Charsets.UTF_8)) } catch (e: Exception) { return null }
-        return when (o.optString("type")) {
+        return when (val type = o.optString("type")) {
             "test" -> Message.Test
+            in PushCategories.EVENTS -> {
+                val taskId = o.text("taskId", 101)
+                val ruleId = o.text("ruleId", 101)
+                if ((taskId?.length ?: 0) > 100 || (ruleId?.length ?: 0) > 100) return null
+                // Every category but a routine's notice is about a task.
+                if (taskId == null && type != PushCategories.ROUTINE) return null
+                val completed = if (o.has("completed") && !o.isNull("completed")) o.optBoolean("completed") else null
+                Message.Event(type, taskId, o.text("actorName", 100), completed, ruleId, o.text("title", 200), o.text("text", 200))
+            }
             "reminder" -> {
                 val id = o.optString("reminderId")
                 val taskId = o.optString("taskId")

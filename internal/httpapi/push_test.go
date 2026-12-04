@@ -249,14 +249,14 @@ func TestPushSubscribeNotifyChoices(t *testing.T) {
 	e, _ := pushEnv(t, false)
 	resp, out := e.do("POST", "/api/v1/push/subscriptions", subscriptionBody("phone"))
 	e.mustStatus(resp, 201, out)
-	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:false status:false]" {
+	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:false mentioned:false page:false reminder:true routine:false status:false unblocked:false]" {
 		t.Fatalf("default notify = %v", n)
 	}
 	b := subscriptionBody("phone")
 	b["notify"] = map[string]any{"assigned": true}
 	resp, out = e.do("POST", "/api/v1/push/subscriptions", b)
 	e.mustStatus(resp, 200, out)
-	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:true status:false]" {
+	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:true mentioned:false page:false reminder:true routine:false status:false unblocked:false]" {
 		t.Fatalf("notify = %v", n)
 	}
 	b["notify"] = "yes"
@@ -268,5 +268,22 @@ func TestPushSubscribeNotifyChoices(t *testing.T) {
 	var assigned, status int
 	if err := e.db.QueryRow(`SELECT notify_assigned, notify_status FROM push_subscriptions`).Scan(&assigned, &status); err != nil || assigned != 1 || status != 0 {
 		t.Fatalf("stored = %d %d %v", assigned, status, err)
+	}
+
+	// push-categories: a new category is chosen on its own; one left out keeps its value.
+	b["notify"] = map[string]any{"assigned": false, "status": false, "mentioned": true, "reminder": false}
+	resp, out = e.do("POST", "/api/v1/push/subscriptions", b)
+	e.mustStatus(resp, 200, out)
+	b["notify"] = map[string]any{"assigned": true, "status": false}
+	resp, out = e.do("POST", "/api/v1/push/subscriptions", b)
+	e.mustStatus(resp, 200, out)
+	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:true mentioned:true page:false reminder:false routine:false status:false unblocked:false]" {
+		t.Fatalf("an older client's notify changed the new categories: %v", n)
+	}
+	b["notify"] = map[string]any{"mentioned": "yes"}
+	resp, out = e.do("POST", "/api/v1/push/subscriptions", b)
+	e.mustStatus(resp, 400, out)
+	if errCode(out) != "bad_request" {
+		t.Fatalf("invalid category: code %q", errCode(out))
 	}
 }

@@ -7857,5 +7857,9 @@
   "Find a snippet…": "ابحث عن مقتطف…",
   "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
-  "No snippet matches.": "لا يوجد مقتطف مطابق."
+  "No snippet matches.": "لا يوجد مقتطف مطابق.",
+  "{name} mentioned you": "أشار إليك {name}",
+  "A task is ready to start": "مهمة جاهزة للبدء",
+  "{name} replied on a task page": "ردّ {name} على صفحة مهمة",
+  "Routine notice": "تنبيه روتين"
 }

@@ -1160,8 +1160,8 @@ export interface PushSubscriptionStatus {
   id: string
   deviceId: string
   includeContent: boolean
-  /** Assignment and status pushes this device opted in to (assignee-notifications D2); absent from an older server. */
-  notify?: PushNotify
+  /** The push categories this device takes (push-categories); absent from an older server, partial from one before push-categories. */
+  notify?: Partial<PushNotify>
   createdAt: number
   lastOkAt: number | null
   lastError: string
@@ -1170,10 +1170,19 @@ export interface PushSubscriptionStatus {
   needsRenewal: boolean
 }
 
-/** A device's choice of assignment and status pushes, both off by default. */
+/**
+ * A device's push categories (push-categories): the delivery channels' event
+ * names. Reminders are on by default, the others off. An older server sends
+ * only `assigned` and `status`.
+ */
 export interface PushNotify {
+  reminder: boolean
   assigned: boolean
+  mentioned: boolean
+  unblocked: boolean
   status: boolean
+  page: boolean
+  routine: boolean
 }
 
 /** Answer of POST /api/v1/push/test (OpenSpec `push-test-delivery`). */

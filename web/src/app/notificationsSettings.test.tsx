@@ -6,7 +6,7 @@ import type { PushState, TestOutcome } from '../lib/push'
 import { NotificationsView, PushDelivery, testSummary, type TestPhase } from './NotificationsSettings'
 
 const subscribed: PushState = {
-  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { assigned: false, status: false }, needsRenewal: false,
+  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }, needsRenewal: false,
   serviceWorker: true, serverUnreachable: false,
   subscription: { id: 's', deviceId: 'dev', includeContent: false, createdAt: 1, lastOkAt: 1_760_000_000_000, lastError: '', failures: 0, needsRenewal: false },
 }
@@ -103,24 +103,27 @@ describe('NotificationsView', () => {
   })
 })
 
-// assignee-notifications D2: the assignment and status choices, only while push is on here.
+// assignee-notifications D2, push-categories: one switch per category, only while push is on here.
 describe('NotificationsView choices', () => {
+  const CATEGORIES = ['Reminders', 'Assigned to me', 'Mentions', 'Ready to start', 'Completed or reopened', 'Task page replies', 'Routine notices']
   const view = (state: PushState) => renderToStaticMarkup(
     <NotificationsView state={state} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onNotify={() => {}} onRenew={() => {}} />,
   )
-  it('offers Assigned to me and Completed or reopened, off by default, while push is on', () => {
-    const html = view(subscribed)
-    expect(html).toContain('Assigned to me')
-    expect(html).toContain('Completed or reopened')
-    expect(html.match(/aria-checked="true"/g)?.length).toBe(1) // only "This device"
+  /** Each switch's name and state, in page order. */
+  const switches = (html: string) => html.split('role="switch"').slice(1).map((chunk) => ({
+    on: /^\s*aria-checked="true"/.test(chunk), name: chunk.match(/>([^<]+)<\/span><\/span><\/label>/)?.[1],
+  }))
+  it('offers every category in the delivery channels’ order, Reminders on by default, while push is on', () => {
+    const rows = switches(view(subscribed)).filter((s) => CATEGORIES.includes(s.name ?? ''))
+    expect(rows.map((s) => s.name)).toEqual(CATEGORIES)
+    expect(rows.filter((s) => s.on).map((s) => s.name)).toEqual(['Reminders'])
   })
   it('shows them as chosen', () => {
-    const html = view({ ...subscribed, notify: { assigned: true, status: true } })
-    expect(html.match(/aria-checked="true"/g)?.length).toBe(3)
+    const rows = switches(view({ ...subscribed, notify: { ...subscribed.notify, reminder: false, assigned: true, mentioned: true, routine: true } }))
+    expect(rows.filter((s) => s.on && CATEGORIES.includes(s.name ?? '')).map((s) => s.name)).toEqual(['Assigned to me', 'Mentions', 'Routine notices'])
   })
-  it('offers neither while push is off on this device', () => {
-    const html = view({ ...subscribed, enabled: false })
-    expect(html).not.toContain('Assigned to me')
-    expect(html).not.toContain('Completed or reopened')
+  it('offers none while push is off on this device', () => {
+    const names = switches(view({ ...subscribed, enabled: false })).map((s) => s.name)
+    for (const c of CATEGORIES) expect(names).not.toContain(c)
   })
 })

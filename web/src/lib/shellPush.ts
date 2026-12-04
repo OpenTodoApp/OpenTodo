@@ -9,9 +9,14 @@ import { db, getMeta, setMeta } from './db'
 import { getDeviceId } from './ops'
 import { has, shell, type ShellPushError, type ShellPushState, type ShellPushSubscription } from './shell'
 import { shellNotificationsEnabled, shellTitlesEnabled } from './shellPublish'
+import { fullNotify } from './push'
+import type { PushNotify } from './types'
 
 /** The device's "Deliver instantly through UnifiedPush" switch. */
 export const META_SHELL_PUSH_ON = 'shell:pushOn'
+/** The device's push categories (push-categories), sent with every registration. */
+const META_SHELL_NOTIFY = 'shell:pushNotify'
+const shellNotify = async () => fullNotify(await getMeta<Partial<PushNotify> | null>(META_SHELL_NOTIFY, null))
 /** What the server holds for this device: the subscription's id, its endpoint and whether it carries titles. */
 export const META_SHELL_PUSH = 'shell:push'
 
@@ -93,11 +98,14 @@ export interface ShellPushView {
   /** A UnifiedPush app is installed. */
   available: boolean
   enabled: boolean
+  /** The categories pushed to this phone (push-categories). */
+  notify: PushNotify
 }
 
 /** The row's state. Never throws; an unreachable server keeps the row, a server without push hides it. */
 export async function shellPushState(): Promise<ShellPushView> {
-  const none: ShellPushView = { offered: false, available: false, enabled: false }
+  const notify = await shellNotify()
+  const none: ShellPushView = { offered: false, available: false, enabled: false, notify }
   if (!has('push') || shell()?.platform !== 'android') return none
   try {
     await api.pushKey()
@@ -105,7 +113,19 @@ export async function shellPushState(): Promise<ShellPushView> {
     if (err instanceof ApiError && err.status === 404) return none
   }
   const [state, on] = await Promise.all([pushState(), getMeta<boolean>(META_SHELL_PUSH_ON, false)])
-  return { offered: true, available: !!state?.available, enabled: on && !!state?.registered }
+  return { offered: true, available: !!state?.available, enabled: on && !!state?.registered, notify }
+}
+
+/**
+ * Changes the categories pushed to this phone (push-categories): stored on the
+ * device and, while push delivery is on, sent to the server at once.
+ */
+export async function setShellPushNotify(notify: PushNotify): Promise<void> {
+  await setMeta(META_SHELL_NOTIFY, notify)
+  if (!(await getMeta<boolean>(META_SHELL_PUSH_ON, false))) return
+  const state = await pushState()
+  if (!state?.registered || !state.endpoint || !state.p256dh || !state.auth) return
+  await register({ endpoint: state.endpoint, p256dh: state.p256dh, auth: state.auth }, await getMeta<Remembered | null>(META_SHELL_PUSH, null))
 }
 
 /** Why push delivery could not be turned on: the shell's reason, or the server could not be reached. */
@@ -115,8 +135,8 @@ const serverReason = (err: unknown): ShellPushReason => (err instanceof ApiError
 
 /** Subscribes the device on the server, remembers the row, and removes the row it replaces. */
 async function register(sub: ShellPushSubscription, old: Remembered | null): Promise<void> {
-  const includeContent = await shellTitlesEnabled()
-  const res = await api.pushSubscribe({ deviceId: await getDeviceId(), endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, includeContent })
+  const [includeContent, notify] = await Promise.all([shellTitlesEnabled(), shellNotify()])
+  const res = await api.pushSubscribe({ deviceId: await getDeviceId(), endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, includeContent, notify })
   const subscriptionId = res.subscription.id
   await setMeta(META_SHELL_PUSH, { subscriptionId, endpoint: sub.endpoint, includeContent } satisfies Remembered)
   // The server keeps one row per device and replaces it in place; a row with another id is the old one.

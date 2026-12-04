@@ -7857,5 +7857,9 @@
   "Find a snippet…": "Buscar un fragmento…",
   "Lines to reuse in billing texts, one per line.": "Líneas para reutilizar en los textos de facturación, una por línea.",
   "Mark tasks billable and write the text for the invoice.": "Marca tareas como facturables y escribe el texto de la factura.",
-  "No snippet matches.": "Ningún fragmento coincide."
+  "No snippet matches.": "Ningún fragmento coincide.",
+  "{name} mentioned you": "{name} te mencionó",
+  "A task is ready to start": "Una tarea está lista para empezar",
+  "{name} replied on a task page": "{name} respondió en una página de tarea",
+  "Routine notice": "Aviso de rutina"
 }

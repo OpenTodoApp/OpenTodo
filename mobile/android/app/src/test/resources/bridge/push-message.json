@@ -9,8 +9,8 @@
     "privateKey": "O9GDNz_6vXC23usGV7xQChRal3i9L2Mc71JeGRkWrdI",
     "salt": "6miAkt3MMZlG1srtkMOXJg"
   },
-  "plaintext": "{\"type\":\"reminder\",\"reminderId\":\"r-1\",\"taskId\":\"t-1\",\"fireAt\":1791000000000,\"title\":\"Call the plumber ☎\"}",
-  "body": "6miAkt3MMZlG1srtkMOXJgAAEABBBHe1XFT-Rh3YbjugIyGVUZidHhgughrMDwsSezHL9QrCqC6xRVhRB1xYQExOI7Oxo2OsNKFjiCOUOHcGejYdWp7dbrzn1jbz8kUH6tZkQrygtxqdoEVYjni3c_waksqzrFGbzkmtUQvlKP1nxV1p4xiAfox5XbjrZkC_UIuA3CZIpOVv4Ng3zdWqTNkGdKxTM9u0OdTQ5fKcm09AZSKNhIQIzLJldTY18uFmHq23f-Lye0jjiQmg_heZXL-4",
+  "plaintext": "{\"type\":\"reminder\",\"category\":\"reminder\",\"reminderId\":\"r-1\",\"taskId\":\"t-1\",\"fireAt\":1791000000000,\"title\":\"Call the plumber ☎\"}",
+  "body": "6miAkt3MMZlG1srtkMOXJgAAEABBBHe1XFT-Rh3YbjugIyGVUZidHhgughrMDwsSezHL9QrCqC6xRVhRB1xYQExOI7Oxo2OsNKFjiCOUOHcGejYdWp7dbrzn1jbz8kUH6tZkQrygtxqdoFRcl3S-eOsR-ZSz5BaEihbrGFuzZax-6VQit16RIfQ_U6CvfR_rM9OAknYM9p078tIlicirXsUIMLFIIvalOdTDkarBx18EPXedxNhNjfJ0bmK7D01-Qex3sPOpkZoCpBU2rlCD6umMthEMnWRQ6HPoEDwB0brKQp44ueraxA",
   "rfc8291": {
     "receiverPrivateKey": "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94",
     "p256dh": "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",

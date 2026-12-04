@@ -7857,5 +7857,9 @@
   "Find a snippet…": "Textbaustein suchen…",
   "Lines to reuse in billing texts, one per line.": "Zeilen zum Wiederverwenden in Verrechnungstexten, eine pro Zeile.",
   "Mark tasks billable and write the text for the invoice.": "Aufgaben als verrechenbar markieren und den Text für die Rechnung erfassen.",
-  "No snippet matches.": "Kein Textbaustein passt."
+  "No snippet matches.": "Kein Textbaustein passt.",
+  "{name} mentioned you": "{name} hat dich erwähnt",
+  "A task is ready to start": "Eine Aufgabe kann beginnen",
+  "{name} replied on a task page": "{name} hat auf einer Aufgabenseite geantwortet",
+  "Routine notice": "Routinen-Hinweis"
 }

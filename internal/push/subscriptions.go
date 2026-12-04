@@ -94,16 +94,131 @@ type SubscriptionInput struct {
 		Auth   string `json:"auth"`
 	} `json:"keys"`
 	IncludeContent bool `json:"includeContent"`
-	// Notify is optional: absent keeps the device's stored choices (both off
-	// for a new subscription), so a client that does not know it changes nothing.
-	Notify *Notify `json:"notify"`
+	// Notify is optional: absent keeps the device's stored choices, and so
+	// does a category it leaves out (a new subscription has Reminders on and
+	// the others off), so a client that does not know a category changes
+	// nothing about it.
+	Notify *NotifyInput `json:"notify"`
 }
 
-// Notify is a device's choice of assignment and status pushes, both off by
-// default (assignee-notifications D2).
+// Push categories (push-categories D1): the event names of the delivery
+// channels (channels.Events), in the same order. Every push but the test
+// carries one as "category".
+const (
+	CategoryReminder  = "reminder"
+	CategoryAssigned  = "assigned"
+	CategoryMentioned = "mentioned"
+	CategoryUnblocked = "unblocked"
+	CategoryStatus    = "status"
+	CategoryPage      = "page"
+	CategoryRoutine   = "routine"
+)
+
+// Categories lists the categories in display order.
+var Categories = []string{CategoryReminder, CategoryAssigned, CategoryMentioned, CategoryUnblocked, CategoryStatus, CategoryPage, CategoryRoutine}
+
+// Notify is a device's choice of push categories: Reminders on by default,
+// the others off until the user turns them on (assignee-notifications D2,
+// push-categories D2).
 type Notify struct {
-	Assigned bool `json:"assigned"`
-	Status   bool `json:"status"`
+	Reminder  bool `json:"reminder"`
+	Assigned  bool `json:"assigned"`
+	Mentioned bool `json:"mentioned"`
+	Unblocked bool `json:"unblocked"`
+	Status    bool `json:"status"`
+	Page      bool `json:"page"`
+	Routine   bool `json:"routine"`
+}
+
+// DefaultNotify is a new subscription's choice: Reminders only.
+var DefaultNotify = Notify{Reminder: true}
+
+// field is the choice of one category, or nil for an unknown one.
+func (n *Notify) field(category string) *bool {
+	switch category {
+	case CategoryReminder:
+		return &n.Reminder
+	case CategoryAssigned:
+		return &n.Assigned
+	case CategoryMentioned:
+		return &n.Mentioned
+	case CategoryUnblocked:
+		return &n.Unblocked
+	case CategoryStatus:
+		return &n.Status
+	case CategoryPage:
+		return &n.Page
+	case CategoryRoutine:
+		return &n.Routine
+	}
+	return nil
+}
+
+// Wants reports whether the device takes pushes of category.
+func (n Notify) Wants(category string) bool {
+	f := n.field(category)
+	return f != nil && *f
+}
+
+// columns are the choices in the order of the notify_* columns.
+func (n Notify) columns() []any {
+	return []any{boolInt(n.Reminder), boolInt(n.Assigned), boolInt(n.Mentioned), boolInt(n.Unblocked), boolInt(n.Status), boolInt(n.Page), boolInt(n.Routine)}
+}
+
+// NotifyInput is a posted choice. Assigned and Status are as posted, absent
+// meaning off, as since assignee-notifications; a category added later left
+// out (nil) keeps its stored value, so an older client that posts only those
+// two leaves the device's Reminders on (push-categories D2).
+type NotifyInput struct {
+	Reminder  *bool `json:"reminder,omitempty"`
+	Assigned  bool  `json:"assigned"`
+	Mentioned *bool `json:"mentioned,omitempty"`
+	Unblocked *bool `json:"unblocked,omitempty"`
+	Status    bool  `json:"status"`
+	Page      *bool `json:"page,omitempty"`
+	Routine   *bool `json:"routine,omitempty"`
+}
+
+// apply returns n with in's choices.
+func (in *NotifyInput) apply(n Notify) Notify {
+	if in == nil {
+		return n
+	}
+	n.Assigned, n.Status = in.Assigned, in.Status
+	for _, c := range []struct {
+		to   *bool
+		from *bool
+	}{{&n.Reminder, in.Reminder}, {&n.Mentioned, in.Mentioned}, {&n.Unblocked, in.Unblocked}, {&n.Page, in.Page}, {&n.Routine, in.Routine}} {
+		if c.from != nil {
+			*c.to = *c.from
+		}
+	}
+	return n
+}
+
+// NotifyOn is a NotifyInput turning the named categories on.
+func NotifyOn(categories ...string) *NotifyInput {
+	in := &NotifyInput{}
+	on := true
+	for _, c := range categories {
+		switch c {
+		case CategoryReminder:
+			in.Reminder = &on
+		case CategoryAssigned:
+			in.Assigned = true
+		case CategoryMentioned:
+			in.Mentioned = &on
+		case CategoryUnblocked:
+			in.Unblocked = &on
+		case CategoryStatus:
+			in.Status = true
+		case CategoryPage:
+			in.Page = &on
+		case CategoryRoutine:
+			in.Routine = &on
+		}
+	}
+	return in
 }
 
 // ErrInvalidSubscription wraps every validation failure of a SubscriptionInput.
@@ -148,17 +263,22 @@ func (in *SubscriptionInput) Validate(allowHTTP bool) error {
 	return nil
 }
 
-const subColumns = `id,user_id,device_id,endpoint,p256dh,auth,include_content,notify_assigned,notify_status,created_at,updated_at,last_ok_at,last_error,failures`
+const subColumns = `id,user_id,device_id,endpoint,p256dh,auth,include_content,notify_reminder,notify_assigned,notify_mentioned,
+	notify_unblocked,notify_status,notify_page,notify_routine,created_at,updated_at,last_ok_at,last_error,failures`
+
+const notifyColumns = `notify_reminder,notify_assigned,notify_mentioned,notify_unblocked,notify_status,notify_page,notify_routine`
 
 func scanSub(sc interface{ Scan(...any) error }) (*Subscription, error) {
 	var s Subscription
 	var last sql.NullInt64
-	var include, assigned, status int
-	if err := sc.Scan(&s.ID, &s.UserID, &s.DeviceID, &s.Endpoint, &s.P256DH, &s.Auth, &include, &assigned, &status, &s.CreatedAt, &s.UpdatedAt, &last, &s.LastError, &s.Failures); err != nil {
+	var include int
+	n := &s.Notify
+	if err := sc.Scan(&s.ID, &s.UserID, &s.DeviceID, &s.Endpoint, &s.P256DH, &s.Auth, &include,
+		&n.Reminder, &n.Assigned, &n.Mentioned, &n.Unblocked, &n.Status, &n.Page, &n.Routine,
+		&s.CreatedAt, &s.UpdatedAt, &last, &s.LastError, &s.Failures); err != nil {
 		return nil, err
 	}
 	s.IncludeContent = include != 0
-	s.Notify = Notify{Assigned: assigned != 0, Status: status != 0}
 	if last.Valid {
 		v := last.Int64
 		s.LastOKAt = &v
@@ -187,13 +307,11 @@ func (s *Service) Upsert(ctx context.Context, userID, sessionHash string, in Sub
 	if err != nil {
 		return nil, false, err
 	}
-	notify := Notify{}
+	notify := DefaultNotify
 	if existing != nil {
 		notify = existing.Notify
 	}
-	if in.Notify != nil {
-		notify = *in.Notify
-	}
+	notify = in.Notify.apply(notify)
 	if existing == nil {
 		id := ids.New()
 		if err := s.insertCapped(ctx, userID, id, session, include, notify, now, in); err != nil {
@@ -206,11 +324,13 @@ func (s *Service) Upsert(ctx context.Context, userID, sessionHash string, in Sub
 	// had disabled it. A new endpoint is a new subscription as far as the push
 	// service is concerned, so it starts clean.
 	same := existing.Endpoint == in.Endpoint && existing.P256DH == in.Keys.P256DH && existing.Auth == in.Keys.Auth
-	q := `UPDATE push_subscriptions SET session_hash=?, endpoint=?, p256dh=?, auth=?, include_content=?, notify_assigned=?, notify_status=?, updated_at=?`
+	q := `UPDATE push_subscriptions SET session_hash=?, endpoint=?, p256dh=?, auth=?, include_content=?, notify_reminder=?, notify_assigned=?,
+		notify_mentioned=?, notify_unblocked=?, notify_status=?, notify_page=?, notify_routine=?, updated_at=?`
 	if !same || existing.Disabled(s.now()) {
 		q += `, last_ok_at=NULL, last_error='', failures=0`
 	}
-	if _, err := s.db.ExecContext(ctx, q+` WHERE id=?`, session, in.Endpoint, in.Keys.P256DH, in.Keys.Auth, include, boolInt(notify.Assigned), boolInt(notify.Status), now, existing.ID); err != nil {
+	args := append([]any{session, in.Endpoint, in.Keys.P256DH, in.Keys.Auth, include}, notify.columns()...)
+	if _, err := s.db.ExecContext(ctx, q+` WHERE id=?`, append(args, now, existing.ID)...); err != nil {
 		return nil, false, fmt.Errorf("update push subscription: %w", err)
 	}
 	sub, err := s.subscription(ctx, userID, existing.ID)
@@ -225,8 +345,9 @@ func (s *Service) insertCapped(ctx context.Context, userID, id string, session a
 		return fmt.Errorf("store push subscription: %w", err)
 	}
 	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `INSERT INTO push_subscriptions(id,user_id,device_id,session_hash,endpoint,p256dh,auth,include_content,notify_assigned,notify_status,created_at,updated_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, id, userID, in.DeviceID, session, in.Endpoint, in.Keys.P256DH, in.Keys.Auth, include, boolInt(notify.Assigned), boolInt(notify.Status), now, now); err != nil {
+	args := append([]any{id, userID, in.DeviceID, session, in.Endpoint, in.Keys.P256DH, in.Keys.Auth, include}, notify.columns()...)
+	if _, err := tx.ExecContext(ctx, `INSERT INTO push_subscriptions(id,user_id,device_id,session_hash,endpoint,p256dh,auth,include_content,`+notifyColumns+`,created_at,updated_at)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now, now)...); err != nil {
 		return fmt.Errorf("store push subscription: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id = ? AND id NOT IN

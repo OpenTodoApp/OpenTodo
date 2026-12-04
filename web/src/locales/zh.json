@@ -7857,5 +7857,9 @@
   "Find a snippet…": "查找片段…",
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
-  "No snippet matches.": "没有匹配的片段。"
+  "No snippet matches.": "没有匹配的片段。",
+  "{name} mentioned you": "{name} 提到了你",
+  "A task is ready to start": "有一项任务可随时开始",
+  "{name} replied on a task page": "{name} 在任务页面上回复了",
+  "Routine notice": "例行流程通知"
 }

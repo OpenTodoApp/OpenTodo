@@ -7857,5 +7857,9 @@
   "Find a snippet…": "Найти фрагмент…",
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
-  "No snippet matches.": "Нет подходящих фрагментов."
+  "No snippet matches.": "Нет подходящих фрагментов.",
+  "{name} mentioned you": "{name} упомянул(а) вас",
+  "A task is ready to start": "Задачу можно начинать",
+  "{name} replied on a task page": "{name} ответил(а) на странице задачи",
+  "Routine notice": "Уведомление процедуры"
 }

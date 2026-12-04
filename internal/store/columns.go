@@ -145,6 +145,13 @@ var lateColumns = []column{
 	// The workspace's feature switches as a JSON object (workspace-feature-
 	// switches D2, migration 0075). NULL reads as every feature on.
 	{table: "workspaces", name: "features", def: "TEXT"},
+	// A device's push categories beyond assigned and status (push-categories
+	// D2): reminders on, as every device had them before; the others off.
+	{table: "push_subscriptions", name: "notify_reminder", def: "INTEGER NOT NULL DEFAULT 1"},
+	{table: "push_subscriptions", name: "notify_mentioned", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_unblocked", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_page", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_routine", def: "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

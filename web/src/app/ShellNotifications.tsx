@@ -7,7 +7,9 @@ import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../u
 import { t } from '../lib/i18n'
 import { has, openAlarmSettings, shell, testNotification, type ShellPermission } from '../lib/shell'
 import { publishReminders, setShellNotifications, setShellTitles, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
-import { disableShellPush, enableShellPush, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
+import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
+import type { PushNotify } from '../lib/types'
+import { PushCategories } from './PushCategories'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { useAction } from '../lib/useAction'
 
@@ -83,12 +85,17 @@ export function ShellNotifications() {
         ? t('The app could not show a notification. Allow notifications for OpenTodo in the iPhone\'s Settings.')
         : t('The app could not show a notification. Allow notifications for OpenTodo in Android\'s settings.') })
   })
-  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
+  const setNotify = (notify: PushNotify) => run(async () => {
+    await setShellPushNotify(notify)
+    await readPush()
+  })
+  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)}
+    onNotify={(notify) => void setNotify(notify)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onAllowAlarms, onEnable, onIncludeContent, onTest }: {
+export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, onEnable, onIncludeContent, onTest }: {
   state: ShellNotificationsState | null
   busy: boolean
   message: { kind: 'error' | 'info'; text: string } | null
@@ -97,6 +104,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   /** Delivery through UnifiedPush (shell-push); the row shows only when it is offered. */
   push?: ShellPushView | null
   onPush?: (on: boolean) => void
+  /** Changes the categories pushed to this phone (push-categories). */
+  onNotify?: (notify: PushNotify) => void
   /** Opens the system page for exact alarms; absent in a shell that cannot. */
   onAllowAlarms?: () => void
   onEnable: (on: boolean) => void
@@ -129,6 +138,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             ? <SettingRow {...rowCopy('notifications', 'shellPush')}
                 control={<Switch checked={push.enabled} disabled={busy || !s.enabled} onChange={(on) => onPush?.(on)} label={rowCopy('notifications', 'shellPush').label} hideLabel />} />
             : <SettingRow {...rowCopy('notifications', 'shellPush')} description={noticeCopy('notifications', 'noUnifiedPush')} />)}
+          {/* push-categories: the phone's alarms show reminders, so only the other categories are offered here. */}
+          {push?.enabled && s.enabled && onNotify && <PushCategories notify={push.notify} busy={busy} onNotify={onNotify} skip={['reminder']} />}
           <div className="py-3">
             <Button size="sm" disabled={busy || !s.enabled} onClick={onTest}>{t('Send a test notification')}</Button>
           </div>

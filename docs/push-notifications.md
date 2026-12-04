@@ -17,9 +17,9 @@ Push notifications deliver [reminders](notifications.md) even when OpenTodo isn'
 
 1. Open **Settings → Notifications → Push notifications** on the device.
 2. Turn on **Enable notifications on this device** and allow notifications when the browser asks.
-3. Select **Send test notification**. Your server sends a real push to this device, the same way it sends reminders, and a notification appears even while OpenTodo is open.
+3. Select **Send test notification**. Your server sends a real push to this device, and a notification appears even while OpenTodo is open.
 
-Repeat this on every device where you want them. Turning it off, or signing out, removes that device.
+Repeat this on every device where you want them. Turning it off, or signing out, removes that device. Choose which kinds it gets in [Push categories](assignment-notifications.md).
 
 From a push notification you can tick the task off with **Done**, **Snooze 10 min** or **Dismiss**, and that applies on all your devices. Chrome shows two buttons: **Done** and **Snooze 10 min**. With no tab of OpenTodo open, **Done** opens the app to complete the task ([Done from a notification](reminders.md#done-from-a-notification)).
 

@@ -179,6 +179,8 @@ object Push {
      */
     fun answered(app: Context, before: UnifiedPush.State, step: UnifiedPush.Step) {
         save(app, step.state)
+        // push-categories: each category's channel exists in Android's settings once push is on.
+        if (step.state.registered) CategoryNotifier.ensureChannels(app)
         val waited = finish(step.answer)
         val settled = UnifiedPush.settled(step.state, waited)
         if (settled != step.state) { release(app); save(app, settled) }
@@ -187,7 +189,8 @@ object Push {
 
     /**
      * A delivered message: decrypted here, shown when it is a reminder (through the alarm's own
-     * notification, whose alarm then goes) or the server's test, and acknowledged. Bytes that
+     * notification, whose alarm then goes), another category's push (in that category's
+     * channel, push-categories) or the server's test, and acknowledged. Bytes that
      * do not decrypt, and any other message, show nothing; nothing of a message is logged.
      */
     fun message(app: Context, state: UnifiedPush.State, body: ByteArray?, messageId: String?) {
@@ -203,6 +206,8 @@ object Push {
                 HiddenRun.enqueueRefresh(app)
             }
             is UnifiedPush.Message.Test -> Notifier.test(app)
+            // Another category (push-categories): in its own channel.
+            is UnifiedPush.Message.Event -> CategoryNotifier.show(app, message)
             null -> Unit
         }
         if (messageId != null) tell(app, state, UnifiedPush.ACTION_MESSAGE_ACK, messageId)

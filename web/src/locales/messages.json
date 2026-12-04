@@ -647,6 +647,9 @@
   "A task is moved": [
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "A task is ready to start": [
+    "web/src/push-sw.js"
+  ],
   "A task is reopened": [
     "web/src/app/rules/RuleFields.tsx"
   ],
@@ -2223,13 +2226,11 @@
   ],
   "Assigned to me": [
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/NotificationsSettings.tsx",
     "web/src/app/builtinViews.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/useListScreen.tsx",
-    "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Assigned to someone": [
@@ -2625,6 +2626,7 @@
     "web/src/ui/NumberInput.tsx"
   ],
   "Billable": [
+    "web/src/app/filter/conditionText.ts",
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Billable tasks": [
@@ -3961,9 +3963,7 @@
     "web/src/app/task-detail/TaskHead.tsx"
   ],
   "Completed or reopened": [
-    "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/NotificationsSettings.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Completed tasks": [
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -15367,6 +15367,9 @@
   "Routine editor": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Routine notice": [
+    "web/src/push-sw.js"
+  ],
   "Routine notices": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
@@ -26188,6 +26191,9 @@
   "{name} is {value}": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "{name} mentioned you": [
+    "web/src/push-sw.js"
+  ],
   "{name} moved instead, as no lightness of the other colour could pass.": [
     "web/src/app/themes/ContrastPanel.tsx"
   ],
@@ -26211,6 +26217,9 @@
   ],
   "{name} replied": [
     "web/src/app/Briefing.tsx"
+  ],
+  "{name} replied on a task page": [
+    "web/src/push-sw.js"
   ],
   "{name} reviewed.": [
     "web/src/app/review/ProjectWalk.tsx"

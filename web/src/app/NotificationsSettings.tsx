@@ -16,6 +16,7 @@ import { t, msg, translatedMap } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { has as shellHas } from '../lib/shell'
 import { ShellNotifications } from './ShellNotifications'
+import { PushCategories } from './PushCategories'
 import { useSettingsPending } from './settingsPending'
 import { messageOf } from '../lib/errorText'
 import { relativeTime } from '../lib/dates'
@@ -158,14 +159,7 @@ export function NotificationsView({ state: s, busy, message, onEnable, onInclude
           )}
           <SettingRow {...rowCopy('notifications', 'titles')}
             control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
-          {s.enabled && onNotify && (
-            <>
-              <SettingRow {...rowCopy('notifications', 'assigned')}
-                control={<Switch checked={s.notify.assigned} disabled={busy} onChange={(on) => onNotify({ ...s.notify, assigned: on })} label={t('Assigned to me')} hideLabel />} />
-              <SettingRow {...rowCopy('notifications', 'status')}
-                control={<Switch checked={s.notify.status} disabled={busy} onChange={(on) => onNotify({ ...s.notify, status: on })} label={t('Completed or reopened')} hideLabel />} />
-            </>
-          )}
+          {s.enabled && onNotify && <PushCategories notify={s.notify} busy={busy} onNotify={onNotify} />}
           {delivery && <div className="py-3">{delivery}</div>}
         </>
       )}

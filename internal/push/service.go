@@ -171,6 +171,7 @@ func (s *Service) Keys() (*Keys, error) {
 // opted in to content; the task description is never sent.
 type Payload struct {
 	Type       string          `json:"type"`
+	Category   string          `json:"category"` // always "reminder" (push-categories D1)
 	ReminderID string          `json:"reminderId"`
 	TaskID     string          `json:"taskId"`
 	FireAt     int64           `json:"fireAt"`
@@ -181,7 +182,7 @@ type Payload struct {
 // BuildPayload encodes the push message for one subscription. due is the
 // task's due field, or nil to send none.
 func BuildPayload(reminderID, taskID string, fireAt int64, title string, due json.RawMessage, includeContent bool) []byte {
-	p := Payload{Type: "reminder", ReminderID: reminderID, TaskID: taskID, FireAt: fireAt}
+	p := Payload{Type: "reminder", Category: CategoryReminder, ReminderID: reminderID, TaskID: taskID, FireAt: fireAt}
 	if includeContent {
 		p.Title = textutil.TruncateEllipsis(title, 200)
 		p.Due = due
@@ -652,7 +653,9 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 		}
 		attempted, transient, deferred := 0, 0, false
 		for _, sub := range subs {
-			if sub.Disabled(now) {
+			// A device that turned Reminders off is skipped (push-categories D3);
+			// the firing is still recorded as delivered.
+			if sub.Disabled(now) || !sub.Notify.Reminder {
 				continue
 			}
 			if time.Since(start) >= s.userBudget {

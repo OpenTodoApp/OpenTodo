@@ -327,6 +327,25 @@ class UnifiedPushTest {
         assertEquals(UnifiedPush.Message.Test, message("""{"type":"test","testId":"abc","sentAt":1800000000000}"""))
     }
 
+    // push-categories: every other category is read with what it may carry.
+    @Test fun aCategorysPush() {
+        assertEquals(
+            UnifiedPush.Message.Event("mentioned", "t1", "Ben", null, null, "Book the venue", null),
+            message("""{"type":"mentioned","category":"mentioned","taskId":"t1","actorName":"Ben","title":"Book the venue"}"""),
+        )
+        assertEquals(
+            UnifiedPush.Message.Event("status", "t1", null, true, null, null, null),
+            message("""{"type":"status","category":"status","taskId":"t1","completed":true}"""),
+        )
+        assertEquals(
+            UnifiedPush.Message.Event("routine", null, null, null, "r1", "Morning", "Three tasks today"),
+            message("""{"type":"routine","category":"routine","ruleId":"r1","title":"Morning","text":"Three tasks today"}"""),
+        )
+        // Only a routine's notice may come without a task; ids stay short.
+        assertNull(message("""{"type":"assigned","category":"assigned"}"""))
+        assertNull(message("""{"type":"page","taskId":"${"t".repeat(101)}"}"""))
+    }
+
     @Test fun anythingElseShowsNothing() {
         for (bad in listOf(
             "", "not json", "[]", "null", "{}", """{"type":"other"}""", """{"type":"Reminder","reminderId":"r","taskId":"t"}""",

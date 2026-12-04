@@ -7857,5 +7857,9 @@
   "Find a snippet…": "Parça bul…",
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
-  "No snippet matches.": "Eşleşen parça yok."
+  "No snippet matches.": "Eşleşen parça yok.",
+  "{name} mentioned you": "{name} senden bahsetti",
+  "A task is ready to start": "Bir görev başlamaya hazır",
+  "{name} replied on a task page": "{name} bir görev sayfasında yanıt verdi",
+  "Routine notice": "Rutin bildirimi"
 }

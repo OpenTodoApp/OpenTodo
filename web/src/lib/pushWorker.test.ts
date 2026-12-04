@@ -393,7 +393,7 @@ describe('service worker task pushes', () => {
     expect(sw.shown).toHaveLength(1)
     expect(sw.shown[0].title).toBe('Ben assigned you a task')
     expect(sw.shown[0].options.body).toBe('Call the dentist')
-    expect(sw.shown[0].options.tag).toBe(`task:${taskId}`)
+    expect(sw.shown[0].options.tag).toBe(`assigned:${taskId}`)
     await dispatch(sw, 'notificationclick', { notification: { data: sw.shown[0].options.data, close: () => undefined } })
     expect(sw.opened).toEqual([`/?task=${taskId}`])
   })
@@ -403,6 +403,26 @@ describe('service worker task pushes', () => {
     await dispatch(sw, 'push', pushEvent({ type: 'status', taskId: 'not-here', actorName: 'Ben', completed: true, title: 'Book the venue' }))
     await dispatch(sw, 'push', pushEvent({ type: 'status', taskId: 'not-here', actorName: 'Ben', completed: false }))
     expect(sw.shown.map((x) => [x.title, x.options.body])).toEqual([['Ben completed a task', 'Book the venue'], ['Ben reopened a task', '']])
+  })
+
+  // push-categories D5: every category's text, and the category in the tag.
+  it('shows each category in its words, tagged by category and subject', async () => {
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'mentioned', category: 'mentioned', taskId: 't1', actorName: 'Ben', title: 'Book the venue' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'unblocked', category: 'unblocked', taskId: 't1', title: 'Book the venue' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'page', category: 'page', taskId: 't1', actorName: 'Kim' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'page', category: 'page', taskId: 't1', completed: true }))
+    await dispatch(sw, 'push', pushEvent({ type: 'routine', category: 'routine', ruleId: 'r1', title: 'Morning', text: 'Three tasks today' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'routine', category: 'routine', ruleId: 'r2' }))
+    expect(sw.shown.map((x) => [x.title, x.options.body, x.options.tag])).toEqual([
+      ['Ben mentioned you', 'Book the venue', 'mentioned:t1'],
+      ['A task is ready to start', 'Book the venue', 'unblocked:t1'],
+      ['Kim replied on a task page', '', 'page:t1'],
+      ['Someone completed a task', '', 'page:t1'],
+      ['Morning', 'Three tasks today', 'routine:r1'],
+      ['Routine notice', '', 'routine:r2'],
+    ])
+    expect(sw.shown[4].options.data).toEqual({ url: '/' })
   })
 
   it('names "Someone" without an actor name and keeps a name with $& literal', async () => {
@@ -437,7 +457,7 @@ describe('service worker task pushes', () => {
 })
 
 describe('service worker texts in the stored language (app-localization D9)', () => {
-  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone' } as const
+  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone', mentioned: '{name} mentioned you', unblocked: 'A task is ready to start', pageReplied: '{name} replied on a task page', routine: 'Routine notice' } as const
   type Texts = Partial<Record<keyof typeof KEYS, string>>
   function worker(code = source): Record<string, unknown> {
     const self: Record<string, unknown> = { addEventListener: () => undefined }

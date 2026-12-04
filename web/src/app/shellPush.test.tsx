@@ -11,10 +11,13 @@ import { getDeviceId, resetDeviceId } from '../lib/ops'
 import { unsubscribeOnSignOut } from '../lib/push'
 import type { OpenTodoShell } from '../lib/shell'
 import { BACKGROUND_PUSH_MS, startBackgroundRun } from '../lib/shellBackground'
-import { META_SHELL_PUSH, META_SHELL_PUSH_ON, disableShellPush, enableShellPush, shellPushState, syncShellPush } from '../lib/shellPush'
+import { META_SHELL_PUSH, META_SHELL_PUSH_ON, disableShellPush, enableShellPush, setShellPushNotify, shellPushState, syncShellPush } from '../lib/shellPush'
 import { setShellNotifications, setShellTitles } from '../lib/shellPublish'
 import { click, render, waitFor } from '../ui/test-utils'
 import { ShellNotifications, ShellNotificationsView, shellPushErrorText } from './ShellNotifications'
+
+// push-categories: a phone's categories before the user changes any.
+const NOTIFY = { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }
 
 const SUB = { endpoint: 'https://ntfy.example/upAbC123', p256dh: 'BGkLNImBoTeeh4TeK41SZl8nl2k2MTk0Js-rf7fmKwzkXy0QrgmNf_0W7JVGV3qb-zC1rzcWkVTkJfT6ut--2t4', auth: '2J0U_Lsm0Ur3Q4PJqlrh9g' }
 
@@ -84,14 +87,27 @@ describe('push delivery through the Android app', () => {
     const s = server()
     expect(await enableShellPush()).toEqual({ ok: true })
     expect(p.asked).toEqual(['vapid-key'])
-    expect(s.posted).toEqual([{ deviceId: await getDeviceId(), endpoint: SUB.endpoint, keys: { p256dh: SUB.p256dh, auth: SUB.auth }, includeContent: true }])
+    expect(s.posted).toEqual([{ deviceId: await getDeviceId(), endpoint: SUB.endpoint, keys: { p256dh: SUB.p256dh, auth: SUB.auth }, includeContent: true, notify: NOTIFY }])
     expect(await remembered()).toEqual({ subscriptionId: 's-1', endpoint: SUB.endpoint, includeContent: true })
     expect(await on()).toBe(true)
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: true })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: true, notify: NOTIFY })
     // Unchanged: a later start asks the server nothing more.
     await syncShellPush()
     expect(s.posted).toHaveLength(1)
     expect(s.deleted).toEqual([])
+  })
+
+  it('a change of categories is posted at once while push is on, and kept for later while it is off (push-categories)', async () => {
+    phone()
+    const s = server()
+    await setShellPushNotify({ ...NOTIFY, mentioned: true })
+    expect(s.posted).toEqual([])
+    expect((await shellPushState()).notify).toEqual({ ...NOTIFY, mentioned: true })
+    expect(await enableShellPush()).toEqual({ ok: true })
+    expect(s.posted[0]).toMatchObject({ notify: { ...NOTIFY, mentioned: true } })
+    await setShellPushNotify({ ...NOTIFY, mentioned: true, routine: true })
+    expect(s.posted).toHaveLength(2)
+    expect(s.posted[1]).toMatchObject({ endpoint: SUB.endpoint, notify: { ...NOTIFY, mentioned: true, routine: true } })
   })
 
   it('with task titles off the device is subscribed without content, and changing the option subscribes again', async () => {
@@ -164,7 +180,7 @@ describe('push delivery through the Android app', () => {
     expect(s.deleted).toEqual(['s-1'])
     expect(await on()).toBe(false)
     expect(await remembered()).toBeNull()
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false, notify: NOTIFY })
   })
 
   it('an answer of the shell that cannot be read changes nothing', async () => {
@@ -206,7 +222,7 @@ describe('push delivery through the Android app', () => {
   it('a server without push hides the row', async () => {
     phone()
     server({ push: false })
-    expect(await shellPushState()).toEqual({ offered: false, available: false, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: false, available: false, enabled: false, notify: NOTIFY })
   })
 
   it('is not offered on an iPhone or without the capability', async () => {
@@ -225,7 +241,7 @@ describe('push delivery through the Android app', () => {
     expect(p.asked).toEqual([])
     expect(await on()).toBe(false)
     // The row stays: only a server that says it has no push hides it.
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false, notify: NOTIFY })
     // The connection drops between the key and the subscription: the shell's registration is undone.
     s.offline = false
     const fetched = globalThis.fetch
@@ -251,26 +267,34 @@ describe('push delivery through the Android app', () => {
 
 describe('the push row in Settings → Notifications', () => {
   const view = (push: Parameters<typeof ShellNotificationsView>[0]['push'], extra: Partial<Parameters<typeof ShellNotificationsView>[0]> = {}) => renderToStaticMarkup(
-    <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} push={push} onPush={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
+    <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} push={push} onPush={() => {}} onNotify={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
   )
   const LABEL = 'Deliver instantly through UnifiedPush'
   /** The row's switch: the one its (visually hidden) label names. */
   const pushSwitch = (el: Element) => Array.from(el.querySelectorAll('label')).find((l) => l.textContent?.includes(LABEL))?.querySelector<HTMLElement>('[role="switch"]') ?? null
 
+  it('offers the categories but Reminders while push delivery is on (push-categories)', () => {
+    const names = (html: string) => { const el = document.createElement('div'); el.innerHTML = html; return Array.from(el.querySelectorAll('[role="switch"]')).map((b) => b.closest('label')?.textContent) }
+    const offered = names(view({ offered: true, available: true, enabled: true, notify: NOTIFY }))
+    expect(offered).toEqual(expect.arrayContaining(['Assigned to me', 'Mentions', 'Ready to start', 'Completed or reopened', 'Task page replies', 'Routine notices']))
+    expect(offered).not.toContain('Reminders')
+    expect(names(view({ offered: true, available: true, enabled: false, notify: NOTIFY }))).not.toContain('Mentions')
+  })
+
   it('renders its three states, and nothing where push is not offered', () => {
     const dom = (html: string) => { const el = document.createElement('div'); el.innerHTML = html; return el }
     expect(view(null)).not.toContain(LABEL)
-    expect(view({ offered: false, available: false, enabled: false })).not.toContain(LABEL)
-    const off = dom(view({ offered: true, available: true, enabled: false }))
+    expect(view({ offered: false, available: false, enabled: false, notify: NOTIFY })).not.toContain(LABEL)
+    const off = dom(view({ offered: true, available: true, enabled: false, notify: NOTIFY }))
     expect(pushSwitch(off)?.getAttribute('aria-checked')).toBe('false')
     expect(off.textContent).not.toContain('Needs a UnifiedPush app')
-    expect(pushSwitch(dom(view({ offered: true, available: true, enabled: true })))?.getAttribute('aria-checked')).toBe('true')
-    const none = dom(view({ offered: true, available: false, enabled: false }))
+    expect(pushSwitch(dom(view({ offered: true, available: true, enabled: true, notify: NOTIFY })))?.getAttribute('aria-checked')).toBe('true')
+    const none = dom(view({ offered: true, available: false, enabled: false, notify: NOTIFY }))
     expect(none.textContent).toContain(LABEL)
     expect(none.textContent).toContain('Needs a UnifiedPush app such as ntfy')
     expect(pushSwitch(none)).toBeNull()
     // With the device's notifications off, push delivery cannot be turned on.
-    const quiet = dom(view({ offered: true, available: true, enabled: false }, { state: { enabled: false, includeContent: true, permission: null } }))
+    const quiet = dom(view({ offered: true, available: true, enabled: false, notify: NOTIFY }, { state: { enabled: false, includeContent: true, permission: null } }))
     expect(pushSwitch(quiet)?.hasAttribute('disabled')).toBe(true)
   })
 
@@ -291,6 +315,8 @@ describe('the push row in Settings → Notifications', () => {
     await click(toggle()!)
     await waitFor(() => r.container.textContent?.includes('The server could not be reached.') === true, 'the reason shows')
     expect(toggle()!.getAttribute('aria-checked')).toBe('false')
+    // The failed attempt finishes reading the row again before the switch takes a click.
+    await waitFor(() => !toggle()!.hasAttribute('disabled'), 'the switch is ready')
     s.offline = false
     await click(toggle()!)
     await waitFor(() => toggle()?.getAttribute('aria-checked') === 'true', 'the switch reads on')
