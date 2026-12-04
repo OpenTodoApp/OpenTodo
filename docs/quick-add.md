@@ -180,6 +180,8 @@ Some adds keep their own place: a subtask goes below its siblings, a task added 
 
 When a new task lands out of sight, at the end of a long list, a short note says where it went, such as *Added to the bottom of Inbox*, with **Show**, which scrolls to the task and selects it.
 
+When the line sends the task to another list, such as another day in Today or another project with `#garden`, the note says where, *Added to Friday* or *Added to Garden*, with **Open**, which opens the task so you can add subtasks or fix it straight away.
+
 From 768 px wide, the quick add stays under the page's title while the list scrolls under it, so you can add a task wherever you are in a long list without scrolling back up. On a phone the floating **+** button does the same, and the quick add scrolls with the list.
 
 ## Paste a list
