@@ -662,15 +662,20 @@ export const OVERLAYS = {
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    // On a phone New board is an item of the page's menu (header-diet): focus returns to the menu's button.
-    let trigger = p.getByRole('button', { name: 'New board' })
-    if (await trigger.isVisible().catch(() => false)) await trigger.click()
-    else {
-      trigger = p.getByRole('button', { name: 'More actions' }).first()
+    // On a phone New board is an item of the page's menu (header-diet): reopening goes through the menu too.
+    const button = p.getByRole('button', { name: 'New board' })
+    const overlay = p.getByRole('dialog', { name: 'New board' })
+    if (await button.isVisible().catch(() => false)) { await button.click(); return { overlay, trigger: button, kind: 'dialog' } }
+    const trigger = p.getByRole('button', { name: 'More actions' }).first()
+    const reopen = async () => {
       await trigger.click()
-      await p.getByRole('menuitem', { name: 'New board' }).click()
+      const item = p.getByRole('menuitem', { name: 'New board' })
+      await item.waitFor()
+      await p.waitForTimeout(400) // the sheet slides in
+      await item.click()
     }
-    return { overlay: p.getByRole('dialog', { name: 'New board' }), trigger, kind: 'dialog' }
+    await reopen()
+    return { overlay, trigger, kind: 'dialog', reopen }
   },
   async 'voice-consent'(p) {
     const box = p.getByRole('switch', { name: /Dictate tasks into quick add/ })
