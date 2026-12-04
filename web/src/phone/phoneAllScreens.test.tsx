@@ -167,8 +167,9 @@ describe('the page menu under the phone header', () => {
   // Help is a button where the page has no menu, and the menu's last item where it has one.
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
-    [{ view: 'projects' }, 'Projects', { menu: ['Collapse all', 'Expand all', 'Help', 'Select projects'], help: false }],
-    [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', NO_MENU], [{ view: 'next' }, 'Next', NO_MENU], [{ view: 'waiting' }, 'Waiting', NO_MENU],
+    // A phone's one add is in the bar; the rest of the create actions are menu items (header-diet).
+    [{ view: 'projects' }, 'Projects', { menu: ['Collapse all', 'Expand all', 'From a template…', 'Help', 'Select projects'], help: false }],
+    [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New board'], help: false }], [{ view: 'next' }, 'Next', NO_MENU], [{ view: 'waiting' }, 'Waiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {
     it(`${name} offers its menu and Help in the phone header`, async () => {

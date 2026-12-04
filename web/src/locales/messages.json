@@ -1922,9 +1922,6 @@
   "Anyone with the link can read this note. It is read-only.": [
     "web/src/page/NotePageScreen.tsx"
   ],
-  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": [
-    "web/src/app/PublicLinksSection.tsx"
-  ],
   "Anyone with this link can tick items": [
     "web/src/app/PublicLinksSection.tsx"
   ],
@@ -2900,9 +2897,6 @@
   ],
   "Calendar of {name}": [
     "web/src/app/CalendarSyncDialogs.tsx"
-  ],
-  "Calendar options": [
-    "web/src/app/calendar/ProjectCalendar.tsx"
   ],
   "Calendar range": [
     "web/src/app/CalendarRange.tsx"
@@ -5892,9 +5886,6 @@
   "Editing. Enter saves, Escape cancels, Shift+Enter opens the details.": [
     "web/src/app/task-list/InlineEditor.tsx"
   ],
-  "Editor": [
-    "web/src/lib/roleNames.ts"
-  ],
   "Editor: adds, edits, completes and deletes tasks": [
     "web/src/app/ShareDialog.tsx"
   ],
@@ -6849,12 +6840,6 @@
   ],
   "Filter colours": [
     "web/src/app/themes/TokenList.tsx"
-  ],
-  "Filter feed by person": [
-    "web/src/app/FeedView.tsx"
-  ],
-  "Filter feed by project": [
-    "web/src/app/FeedView.tsx"
   ],
   "Filter on": [
     "web/src/app/filter/ConditionEditor.tsx"
@@ -9306,9 +9291,6 @@
   "Last review {ago}": [
     "web/src/app/sidebarDestinations.tsx"
   ],
-  "Last review {instant}": [
-    "web/src/app/review/ReviewView.tsx"
-  ],
   "Last run:": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -9957,10 +9939,6 @@
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
-  "Make a routine": [
-    "web/src/app/RuleEditor.tsx",
-    "web/src/app/ViewsView.tsx"
-  ],
   "Make a slot here": [
     "web/src/app/calendar/FrameBand.tsx"
   ],
@@ -10152,9 +10130,6 @@
   ],
   "Members of {name}": [
     "web/src/app/WorkspaceGroups.tsx"
-  ],
-  "Members: {list}": [
-    "web/src/app/ProjectHeader.tsx"
   ],
   "Members’ own keys": [
     "web/src/lib/settingsCopy.ts"
@@ -11204,9 +11179,6 @@
   "No colour matches “{q}”.": [
     "web/src/app/themes/TokenList.tsx"
   ],
-  "No comments yet.": [
-    "web/src/app/task-detail/CommentsTab.tsx"
-  ],
   "No conversion": [
     "web/src/app/routines/wordPicker.tsx"
   ],
@@ -11517,9 +11489,6 @@
   "No replies yet.": [
     "web/src/page/TaskPageScreen.tsx"
   ],
-  "No review finished yet": [
-    "web/src/app/review/ReviewView.tsx"
-  ],
   "No routine runs on a note yet.": [
     "web/src/app/palette/routineCommand.ts"
   ],
@@ -11659,9 +11628,6 @@
   "No token is stored, for example after a restore. Enter it again.": [
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/NotificationChannels.tsx"
-  ],
-  "No view to add": [
-    "web/src/app/DashboardView.tsx"
   ],
   "No views yet.": [
     "web/src/app/routines/words.tsx"
@@ -16684,12 +16650,6 @@
   "Show notes on cards": [
     "web/src/app/task-list/listExtras.tsx"
   ],
-  "Show on a display": [
-    "web/src/app/ViewsView.tsx",
-    "web/src/app/menus/useProjectMenu.tsx",
-    "web/src/app/task-list/ListChrome.tsx",
-    "web/src/app/task-list/ListMenu.tsx"
-  ],
   "Show on rows": [
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -17029,9 +16989,6 @@
   ],
   "Site visit": [
     "web/src/app/themes/previewData.ts"
-  ],
-  "Six panels at most": [
-    "web/src/app/DashboardView.tsx"
   ],
   "Size": [
     "web/src/app/RestoreSection.tsx"
@@ -21260,9 +21217,6 @@
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx"
   ],
-  "Unpin from sidebar": [
-    "web/src/app/menus/pinItem.ts"
-  ],
   "Unpin note": [
     "web/src/app/palette/registry.ts"
   ],
@@ -21755,9 +21709,6 @@
   ],
   "View “{name}”": [
     "web/src/app/palette/registry.ts"
-  ],
-  "Viewer": [
-    "web/src/lib/roleNames.ts"
   ],
   "Viewer: reads only": [
     "web/src/app/ShareDialog.tsx"
@@ -22498,9 +22449,6 @@
   ],
   "You can view this project but not add tasks": [
     "web/src/app/task-list/ListChrome.tsx"
-  ],
-  "You can view this project but not change dates.": [
-    "web/src/app/TimelineView.tsx"
   ],
   "You can't change this task's date": [
     "web/src/lib/slots.ts"
@@ -27057,5 +27005,57 @@
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"
+  ],
+  "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": [
+    "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Calendar options": [
+    "web/src/app/calendar/ProjectCalendar.tsx"
+  ],
+  "Editor": [
+    "web/src/lib/roleNames.ts"
+  ],
+  "Filter feed by person": [
+    "web/src/app/FeedView.tsx"
+  ],
+  "Filter feed by project": [
+    "web/src/app/FeedView.tsx"
+  ],
+  "Last review {instant}": [
+    "web/src/app/review/ReviewView.tsx"
+  ],
+  "Make a routine": [
+    "web/src/app/RuleEditor.tsx",
+    "web/src/app/ViewsView.tsx"
+  ],
+  "Members: {list}": [
+    "web/src/app/ProjectHeader.tsx"
+  ],
+  "No comments yet.": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
+  "No review finished yet": [
+    "web/src/app/review/ReviewView.tsx"
+  ],
+  "No view to add": [
+    "web/src/app/DashboardView.tsx"
+  ],
+  "Show on a display": [
+    "web/src/app/ViewsView.tsx",
+    "web/src/app/menus/useProjectMenu.tsx",
+    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListMenu.tsx"
+  ],
+  "Six panels at most": [
+    "web/src/app/DashboardView.tsx"
+  ],
+  "Unpin from sidebar": [
+    "web/src/app/menus/pinItem.ts"
+  ],
+  "Viewer": [
+    "web/src/lib/roleNames.ts"
+  ],
+  "You can view this project but not change dates.": [
+    "web/src/app/TimelineView.tsx"
   ]
 }

@@ -11,7 +11,7 @@ import { NewBoardDialog } from './NewBoardDialog'
 import { navigate } from './router'
 import { DEFAULT_DISPLAY_OPTIONS } from './display/displayOptions'
 import { useStartView, useViewData, useViews } from './useViews'
-import { Button, CatalogueIcon, Icon, type IconName, type IconSize, ListGroupHeader, PageBody, PageHeader, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, MenuItem, IconButton, useMediaQuery, CatalogueIcon, Icon, type IconName, type IconSize, ListGroupHeader, PageBody, PageHeader, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { Tooltip } from '../ui'
 import { openRoutineDraft } from './routines/routineNav'
@@ -89,7 +89,7 @@ export function viewMenuGroups(view: View, peers: View[], isStart: boolean, a: V
  * The view menu shared by every call site; "Rename" opens a NamePrompt owned by the menu.
  * Opened from the Favourites group (`within`), Move up and Move down reorder the favourites.
  */
-export function ViewMenu({ view, align = 'end', className = '', within, print }: { view: View; align?: 'start' | 'end'; className?: string; within?: 'favourites'; /** The view's own page offers Print… (print-lists). */ print?: boolean }) {
+export function ViewMenu({ view, align = 'end', className = '', within, print, first }: { view: View; align?: 'start' | 'end'; className?: string; within?: 'favourites'; /** The view's own page offers Print… (print-lists). */ print?: boolean; /** The page's own items first (a dashboard's Arrange panels, header-diet). */ first?: ActionItem[] }) {
   const start = useStartView()
   const views = useViews()
   const favourites = useFavourites()
@@ -111,7 +111,7 @@ export function ViewMenu({ view, align = 'end', className = '', within, print }:
   }, inFavourites ? favouriteEdges(favourites, 'view', view.id) : undefined)
   return (
     <>
-      <ActionMenu label={t('Menu for view {name}', { name: view.name })} title={view.name} groups={groups} align={align}
+      <ActionMenu label={t('Menu for view {name}', { name: view.name })} title={view.name} groups={[...(first?.length ? [{ items: first }] : []), ...groups]} align={align}
         triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
       {renaming && (
         <NamePrompt title={t('Rename view')} label={t('View name')} initial={view.name} onCancel={() => setRenaming(false)}
@@ -125,6 +125,7 @@ export function ViewsView() {
   const { views, ctx } = useViewData()
   const summaries = useMemo(() => evaluateViews(views, ctx, 0), [views, ctx])
   const [creating, setCreating] = useState(false)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   // Every saved view in its order (custom-views "Pinned views in the sidebar"); a pin only adds it to Favourites.
   const filters = views.filter((v) => !isDashboard(v))
   const boards = views.filter(isDashboard)
@@ -147,11 +148,13 @@ export function ViewsView() {
 
   return (
     <PageBody width="form">
-      <PageHeader title={t('Views')} meta={views.length} help="filters"
-        actions={<>
+      {/* A phone has one add in its bar and New board in the menu, never a button row under the title (header-diet). */}
+      <PageHeader title={t('Views')} meta={views.length} help="filters" barActions={!desktop}
+        actions={desktop ? <>
           <Button variant="secondary" size="sm" icon="plus" onClick={() => navigate({ view: 'filter' })}>{t('New view')}</Button>
           <Button variant="primary" size="sm" icon="plus" onClick={() => setCreating(true)}>{t('New board')}</Button>
-        </>} />
+        </> : <IconButton icon="plus" size="sm" label={t('New view')} className="touch-target" onClick={() => navigate({ view: 'filter' })} />}
+        overflow={desktop ? undefined : <MenuItem label={t('New board')} icon="kanban" onSelect={() => setCreating(true)} />} />
       {/* Saved views and boards (custom-views "Pinned views in the sidebar"), in their order. */}
       <ListGroupHeader title={t('Saved views')} count={filters.length} />
       <ul className="mb-5 space-y-0.5">{filters.map(row)}</ul>

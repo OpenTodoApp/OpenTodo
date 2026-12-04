@@ -273,7 +273,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   return (
     <PageBody width="list">
       {/* On a phone Reopen stands in the page, under the shell's bar and its one divider; in the header it drew a second (no-layout-jump). */}
-      <PageHeader title={t('Close the day')} icon="moon" meta={meta} help="review/close"
+      <PageHeader title={t('Close the day')} meta={meta} help="review/close"
         actions={desktop && reopen ? reopen : undefined}
         back={{ label: t('Today'), onClick: () => navigate({ view: 'today' }), hideFrom: 'lg' }} />
       {!desktop && reopen && <div className="pt-2">{reopen}</div>}
@@ -290,7 +290,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
             position={t('Step {n} of {total}', { n: index + 1, total: CLOSE_STEP_IDS.length })}
             badge={(undoButton || bulk) && <div className="flex shrink-0 items-center gap-1">{undoButton}{bulk && <span className="max-sm:hidden">{allButton}</span>}</div>} navInside
             onBack={prev ? () => go(prev) : null}
-            secondary={next && <Button variant="ghost" className="max-sm:hidden" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
+            secondary={next && <Button variant="ghost" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
             next={next ? { label: t('Next'), onClick: () => go(next) } : { label: t('Close the day'), onClick: () => void act(finish()), finish: true }}>
             {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} ids={doneShown} onToggle={(x) => void act(toggleDone(x))} />}
             {step === 'moves' && (unfinished.length === 0

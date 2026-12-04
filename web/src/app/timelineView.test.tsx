@@ -39,6 +39,18 @@ async function timeline() {
   return project
 }
 
+
+/** Days or Weeks, from the project's display options (header-diet). */
+async function chooseZoom(root: HTMLElement, zoom: 'day' | 'week') {
+  const trigger = () => root.querySelector<HTMLElement>('[data-page-header] [data-display-trigger]')
+  await waitFor(() => !!trigger(), 'the display button')
+  await click(trigger()!)
+  const radio = () => document.querySelector<HTMLElement>(`[data-display-zoom] [data-zoom="${zoom}"]`)
+  await waitFor(() => !!radio(), 'the zoom choice')
+  await click(radio()!)
+  await waitFor(() => radio()?.getAttribute('aria-checked') === 'true', `the ${zoom} zoom`)
+  await key(document.body, 'Escape')
+}
 describe('layout cycle', () => {
   it('cycles list → board → timeline → calendar → list and reads unknown values as the list', async () => {
     expect(nextViewMode('list')).toBe('board')
@@ -55,13 +67,13 @@ describe('layout cycle', () => {
     const p = await createProject({ name: 'P' })
     await saveViewMode(p, 'board')
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => r.container.querySelector('[role="group"][aria-label="Project layout"] [aria-pressed="true"]')?.textContent === 'Board', 'the board')
+    await waitFor(() => r.container.querySelector('[data-board]') !== null, 'the board')
     await key(document.body, 'v')
     await waitFor(() => r.container.querySelector('[data-timeline]') !== null)
     await key(document.body, 'v')
     await waitFor(() => r.container.querySelector('[data-project-calendar]') !== null, 'the calendar layout')
     await key(document.body, 'v')
-    await waitFor(() => r.container.querySelector('[data-project-calendar]') === null && r.container.querySelector('[role="group"][aria-label="Project layout"] [aria-pressed="true"]')?.textContent === 'List')
+    await waitFor(() => r.container.querySelector('[data-project-calendar]') === null && r.container.querySelector('[data-list-page]') !== null && !r.container.querySelector('[data-board], [data-timeline]'))
     expect(await loadViewMode(p)).toBe('list')
     await r.unmount()
   })
@@ -150,9 +162,7 @@ describe('timeline', () => {
     expect(marks()[0].parentElement).toBe(columns()[28])
     expect(marks()[0].textContent).toBe('Nov')
     // Weeks: the column of the week today is in carries it.
-    const weeks = [...r.container.querySelectorAll<HTMLElement>('[role="group"][aria-label="Timeline zoom"] button')].find((b) => b.textContent === 'Weeks')!
-    await click(weeks)
-    await waitFor(() => weeks.getAttribute('aria-pressed') === 'true', 'the Weeks zoom')
+    await chooseZoom(r.container, 'week')
     expect(current()).toHaveLength(1)
     expect(marks()).toHaveLength(1)
     expect(marks()[0].parentElement).toBe(current()[0])
@@ -252,7 +262,8 @@ describe('timeline', () => {
     const id = await createTask({ title: 'Theirs', project_id: p, due: { date: '2026-11-10' } })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => r.container.querySelector(`[data-bar="${id}"]`) !== null)
-    expect(r.container.textContent).toContain('You can view this project but not change dates.')
+    // No sentence between the header and the grid (header-diet): the header's lead line says Read-only.
+    expect(r.container.querySelector('[data-page-lead]')!.textContent).toContain('Read-only')
     await key(document.body, 'j')
     await key(document.body, 'ArrowRight')
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- a viewer's key writes nothing, so there is no signal to wait for; give a wrong write time to land
@@ -324,13 +335,17 @@ describe('on a phone and on touch (phone-timeline-rows)', () => {
     await r.unmount()
   })
 
-  it('prints no instructions between the toolbar and the grid (quiet-interface)', async () => {
+  it('draws nothing between the header and the grid: no zoom, no range row and no hint line (header-diet)', async () => {
     const p = await timeline()
     await createTask({ title: 'Pack', project_id: p, due: { date: '2026-11-04' } })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => r.container.querySelector('[data-timeline-row]') !== null)
+    await waitFor(() => r.container.querySelector('[data-timeline] [role="grid"]') !== null)
+    const timelineEl = r.container.querySelector('[data-timeline]')!
+    // The grid and the range on its top edge, nothing else.
+    expect([...timelineEl.children].map((e) => e.getAttribute('role'))).toEqual(['grid', 'group'])
+    expect(timelineEl.querySelector('[data-kbd-hint]')).toBeNull()
     expect(r.container.textContent).not.toContain('Drag a bar')
-    expect(r.container.querySelector('[data-timeline] [data-kbd-hint]')).toBeNull()
+    expect(r.container.querySelector('[role="group"][aria-label="Timeline zoom"], [role="radiogroup"][aria-label="Timeline zoom"]')).toBeNull()
     await r.unmount()
   })
 })
@@ -588,18 +603,19 @@ describe('the range\'s controls (touch-open-and-controls)', () => {
     const first = () => r.container.querySelectorAll('[data-timeline] [role="columnheader"]')[1].textContent
     /** Where the bar starts, in px from the axis start: it moves left as the range moves later. */
     const left = () => parseFloat(r.container.querySelector<HTMLElement>(`[data-bar="${id}"]`)!.style.left)
-    const zoom = (name: string) => [...r.container.querySelectorAll<HTMLElement>('[role="group"][aria-label="Timeline zoom"] button')].find((b) => b.textContent === name)!
-    return { r, range, button, first, left, zoom }
+    return { r, range, button, first, left }
   }
 
-  it('has Earlier, Today and Later beside the zoom, on every device', async () => {
+  it('has Earlier, Today and Later on the grid\'s top edge, on every device; the zoom is a display option (header-diet)', async () => {
     const { r, range } = await ranged()
     expect(range().getAttribute('role')).toBe('group')
     expect(range().getAttribute('aria-label')).toBe('Range')
     expect([...range().querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Earlier', 'Today', 'Later'])
-    const zoom = r.container.querySelector('[role="group"][aria-label="Timeline zoom"]')!
-    expect(zoom.parentElement).toBe(range().parentElement)
-    expect(zoom.compareDocumentPosition(range()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Laid over the grid's corner, outside the grid itself (after it, so it draws above the sticky axis): the grid's keys never reach the buttons.
+    const grid = r.container.querySelector('[data-timeline] [role="grid"]')!
+    expect(range().previousElementSibling).toBe(grid)
+    expect(range().className).toContain('absolute')
+    await chooseZoom(r.container, 'week')
     await r.unmount()
   })
 
@@ -631,9 +647,8 @@ describe('the range\'s controls (touch-open-and-controls)', () => {
   })
 
   it('in Weeks, Later and Earlier move the range by four weeks, and Today returns', async () => {
-    const { r, button, first, left, zoom } = await ranged()
-    await click(zoom('Weeks'))
-    await waitFor(() => zoom('Weeks').getAttribute('aria-pressed') === 'true', 'the Weeks zoom')
+    const { r, button, first, left } = await ranged()
+    await chooseZoom(r.container, 'week')
     // A week's column is seven days wide: a day's width, whatever it is, from the header.
     const day = parseFloat(r.container.querySelectorAll<HTMLElement>('[data-timeline] [role="columnheader"]')[1].style.width) / 7
     const start = { first: first(), left: left() }

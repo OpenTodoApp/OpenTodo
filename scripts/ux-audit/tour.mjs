@@ -128,8 +128,7 @@ async function measure(p, e, combo, overlay) {
   await installHelpers(p)
   if (A11Y_ONLY) return [...v, ...await accessibility(p, e, combo)]
   if (e.kind !== 'overlay') {
-    const allowance = e.route === 'project' ? BUDGET.PROJECT_CHROME_ALLOWANCE : BUDGET.MAX_CHROME_ROWS
-    v.push(...await p.evaluate(chromeRows, allowance))
+    v.push(...await p.evaluate(chromeRows, [BUDGET.MAX_CHROME_ROWS, BUDGET.MAX_HEADER_ACTIONS]))
     v.push(...await p.evaluate(rowMetaItems, BUDGET.MAX_ROW_META_ITEMS))
     v.push(...await p.evaluate(primaryDestinations, BUDGET.MAX_PRIMARY_DESTINATIONS))
     const scrollers = await p.evaluate(verticalScrollers)

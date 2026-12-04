@@ -10,7 +10,7 @@ import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
 import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
@@ -20,6 +20,9 @@ import { Dialog } from '../../ui'
 import { navigate } from '../router'
 import { requestProjectNote } from '../ProjectNote'
 import type { QueryFilter } from '../calendar/queryFilter'
+import type { Zoom } from '../../lib/timeline'
+import { setTimelineZoom, useTimelineZoom } from '../timelineZoom'
+import { DisplayChoice } from '../views/DisplayChoice'
 import { ListFilter, requestListFilter, useShownQuickFilters } from './ListFilter'
 import { RowScheduleHost } from './RowSwipe'
 import type { ListRoute } from './useListModel'
@@ -31,34 +34,32 @@ const LAYOUT_ICON: Record<ProjectViewMode, IconName> = { list: 'list', board: 'k
 export const LAYOUTS = ['list', 'board', 'timeline', 'calendar'] as const
 
 /**
- * Touch screens from 768 to 1023 px: four 44 px layout buttons do not fit beside Share
- * and the page's actions (calendar-clarity), so the layouts move into the project menu.
+ * The top of a project's display options (header-diet): the layout, then the timeline's
+ * scale while it shows, and the list's columns where they are offered. `v` still cycles the layouts.
  */
-export const COMPACT_LAYOUT_QUERY = '(min-width: 48rem) and (max-width: 63.99rem) and (pointer: coarse)'
-
-/** The layouts as a group of the project menu (COMPACT_LAYOUT_QUERY). */
-export function layoutGroup(mode: ProjectViewMode, onChoose: (m: ProjectViewMode) => void): ActionGroup {
-  // One item opening the four as a submenu, as in the phone's menu (menus-one-order).
-  return { items: [{ kind: 'submenu', id: 'group-layout', label: t('Layout'), icon: 'table', description: LAYOUT_LABEL[mode],
-    items: LAYOUTS.map((m) => ({ kind: 'check' as const, id: `layout-${m}`, label: LAYOUT_LABEL[m], checked: mode === m, onSelect: () => onChoose(m) })) }] }
-}
-
-/** The project header's List / Board / Timeline / Calendar switch. */
-export function LayoutSwitch({ mode, onChoose }: { mode: ProjectViewMode; onChoose: (m: ProjectViewMode) => void }) {
+export function ProjectDisplayLead({ mode, onChoose, columns }: {
+  mode: ProjectViewMode
+  onChoose: (m: ProjectViewMode) => void
+  /** The list's columns layout (custom-fields), per project on this device. */
+  columns?: { on: boolean; onToggle: () => void }
+}) {
+  const zoom = useTimelineZoom()
   return (
-    <span className="flex rounded-control border border-default text-meta md:max-lg:pointer-coarse:hidden" role="group" aria-label={t('Project layout')}>
-      {LAYOUTS.map((m) => (
-        <Tooltip key={m} label={LAYOUT_LABEL[m]} shortcut={keysOf('project.view-mode')}>
-          <button type="button" aria-pressed={mode === m} onClick={() => onChoose(m)} data-layout={m}
-            className={`${m === 'list' ? 'rounded-s-control' : m === 'calendar' ? 'rounded-e-control' : ''} touch-target flex items-center px-2 py-1 max-lg:px-1.5 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
-            {/* Below 1024 px the four layouts are icons (named by the hidden word and the tooltip), so the header fits at 768 px. */}
-            <Icon name={LAYOUT_ICON[m]} className="hidden max-lg:inline-block" /><span className="max-lg:sr-only">{LAYOUT_LABEL[m]}</span>
-          </button>
-        </Tooltip>
-      ))}
-    </span>
+    <>
+      <DisplayChoice label={t('Project layout')} items={LAYOUTS} value={mode} labels={LAYOUT_LABEL} icons={LAYOUT_ICON} attr="layout" onChange={onChoose} />
+      {mode === 'timeline' && (
+        <DisplayChoice label={t('Timeline zoom')} items={ZOOMS} value={zoom} labels={{ day: t('Days'), week: t('Weeks') }} icons={ZOOM_ICON} attr="zoom" onChange={setTimelineZoom} />
+      )}
+      {columns && <div data-columns-toggle><Switch checked={columns.on} onChange={columns.onToggle} label={t('Columns')} /></div>}
+    </>
   )
 }
+/** The project's display button names its layout ("Board ▾"), so List, Board and Timeline headers differ at a glance (header-diet). */
+export function LayoutTrigger({ mode }: { mode: ProjectViewMode }) {
+  return <><span className="sr-only">{t('Display options')} </span>{LAYOUT_LABEL[mode]}<Icon name="chevron-down" size="sm" /></>
+}
+const ZOOMS = ['day', 'week'] as const
+const ZOOM_ICON: Record<Zoom, IconName> = { day: 'calendar-days', week: 'calendar-range' }
 
 /**
  * Page actions (ux-overhaul, task-list-presentation): the header row holds them, so
@@ -66,6 +67,7 @@ export function LayoutSwitch({ mode, onChoose }: { mode: ProjectViewMode; onChoo
  * hover: the Select button shows every checkbox (bulk-edit D3).
  */
 export function ListPageActions({ route, userRole, rowCount, selectMode, onSelectMode, filterKey, duration, onDuration, extra, queryFilter }: {
+  /** A project's header keeps Share and the display options visible: Select tasks and Filter… are items of its menu (header-diet). */
   route: ListRoute
   /** The page's own last action: a project's or label's display options (list-display-options). */
   extra?: ReactNode
@@ -92,12 +94,12 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
           </Button>
         </Tooltip>
       )}
-      {route.view !== 'completed' && rowCount > 0 && (
+      {route.view !== 'completed' && route.view !== 'project' && rowCount > 0 && (
         <Button variant="ghost" size="sm" className="hidden px-2 py-1 text-body pointer-coarse:inline-flex" aria-pressed={selectMode} onClick={onSelectMode} data-select-mode>
           {selectMode ? t('Close') : t('Select')}
         </Button>
       )}
-      {filterKey && <ListFilter duration={duration} onDuration={onDuration} query={queryFilter ?? null} />}
+      {filterKey && <ListFilter duration={duration} onDuration={onDuration} query={queryFilter ?? null} inMenu={route.view === 'project'} />}
       {extra}
     </>
   )

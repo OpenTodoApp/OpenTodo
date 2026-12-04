@@ -4,6 +4,7 @@
 // their `name` and OVERLAYS key, and its test reads both lists from this file.
 import { TINY_PNG } from './seed.mjs'
 import { settled } from './measure.mjs'
+import { chooseProjectLayout, setListColumns } from '../lib/harness.mjs'
 
 // Whether an overlay closes: waits for it to leave instead of a fixed pause, so a
 // loaded runner (four browsers at once in CI) does not report a slow re-render as
@@ -109,8 +110,7 @@ export function screens(ids, base) {
     // Custom fields (custom-fields): five columns at 768 px; below it the layout is not offered.
     { name: 'columns', path: `/project/${ids.work}`, widths: [768, 1280], overlays: ['fields-dialog'], ready: async (p) => {
       await row('Plan the team offsite')(p)
-      const toggle = p.locator('[data-columns-toggle]')
-      if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+      await setListColumns(p, true)
       await p.getByRole('table', { name: 'Tasks and fields' }).waitFor()
     } },
     { name: 'saved-view', path: `/views/${ids.view}`, ready: heading(/Deep work/), overlays: ['view-header-menu'] },
@@ -195,14 +195,7 @@ async function openShare(p) {
   await p.getByRole('menuitem', { name: /^(Share project|Members)/ }).click()
   return menu
 }
-export async function chooseLayout(p, name) {
-  const group = p.getByRole('group', { name: 'Project layout' })
-  if (await group.isVisible().catch(() => false)) return group.getByRole('button', { name }).click()
-  await p.getByRole('button', { name: 'Project menu' }).first().click()
-  // The layouts are one Layout item that opens them (menus-one-order).
-  await p.locator('[data-action="group-Layout"], [data-action="group-layout"]').first().click()
-  await p.getByRole('menuitemcheckbox', { name }).or(p.getByRole('menuitem', { name })).first().click()
-}
+export const chooseLayout = chooseProjectLayout
 async function openSidebar(p) {
   const burger = p.getByRole('button', { name: 'Open menu' })
   if (await burger.isVisible()) { await burger.click(); await p.waitForTimeout(350) }
@@ -704,9 +697,20 @@ export const OVERLAYS = {
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    const trigger = p.getByRole('button', { name: 'New board' })
-    await trigger.click()
-    return { overlay: p.getByRole('dialog', { name: 'New board' }), trigger, kind: 'dialog' }
+    // On a phone New board is an item of the page's menu (header-diet): reopening goes through the menu too.
+    const button = p.getByRole('button', { name: 'New board' })
+    const overlay = p.getByRole('dialog', { name: 'New board' })
+    if (await button.isVisible().catch(() => false)) { await button.click(); return { overlay, trigger: button, kind: 'dialog' } }
+    const trigger = p.getByRole('button', { name: 'More actions' }).first()
+    const reopen = async () => {
+      await trigger.click()
+      const item = p.getByRole('menuitem', { name: 'New board' })
+      await item.waitFor()
+      await p.waitForTimeout(400) // the sheet slides in
+      await item.click()
+    }
+    await reopen()
+    return { overlay, trigger, kind: 'dialog', reopen }
   },
   async 'voice-consent'(p) {
     const box = p.getByRole('switch', { name: /Dictate tasks into quick add/ })

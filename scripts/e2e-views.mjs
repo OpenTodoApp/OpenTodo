@@ -6,7 +6,7 @@
 // See scripts/README.md.
 // Resolve Playwright locally (npm i / npx -p) or from a global install (npm i -g playwright).
 import { diagnoser } from './e2e-diagnose.mjs'
-import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+import { chooseProjectLayout, launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 const pw = await loadPlaywright()
 
 // A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
@@ -387,7 +387,7 @@ const frameEdges = () => pageA.evaluate(() => {
     spaceLeft: b.left - c.left, spaceRight: c.left + column.clientWidth - b.right, frame: body.getAttribute('data-page-frame'),
   }
 })
-const layout = (name) => pageA.getByRole('group', { name: 'Project layout' }).getByRole('button', { name })
+const layout = (name) => ({ click: () => chooseProjectLayout(pageA, name) })
 // The first wait after a navigation records what the page shows when it fails (issue 1363).
 const settle = async () => { await diagnosed(pageA, 'views-settle', () => pageA.locator('[data-page-header-row]').first().waitFor()); await pageA.waitForTimeout(400) }
 await pageA.setViewportSize({ width: 1536, height: 900 })
