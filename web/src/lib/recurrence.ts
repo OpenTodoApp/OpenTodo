@@ -444,7 +444,7 @@ export function latestOccurrence(rule: Rule | string, due: string, target: strin
   }
   const phased = r.kind === 'weekdays' && r.interval > 1
   const look = phased ? 7 * r.interval + 7 : r.kind === 'weekday' || r.kind === 'weekdays' ? 8 : r.kind === 'nthWeekday' && r.month ? 370 : 32
-  const next = (x: number) => (phased ? inPhaseAfter(r as Rule & { kind: 'weekdays' }, d, x) : firstAfter(r, x))
+  const next = (x: number) => (phased ? inPhaseAfter(r, d, x) : firstAfter(r, x))
   let last = -1
   for (let c = next(Math.max(d, t - look)); c <= t; c = next(c)) last = c
   return last < 0 ? null : formatDate(last)
