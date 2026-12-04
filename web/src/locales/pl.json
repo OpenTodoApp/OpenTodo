@@ -7857,5 +7857,7 @@
   "Find a snippet…": "Znajdź fragment…",
   "Lines to reuse in billing texts, one per line.": "Wiersze do ponownego użycia w tekstach rozliczeń, jeden w wierszu.",
   "Mark tasks billable and write the text for the invoice.": "Oznaczaj zadania do rozliczenia i pisz tekst na fakturę.",
-  "No snippet matches.": "Żaden fragment nie pasuje."
+  "No snippet matches.": "Żaden fragment nie pasuje.",
+  "Flowtime break": "Przerwa Flowtime",
+  "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy."
 }

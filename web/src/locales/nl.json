@@ -7857,5 +7857,7 @@
   "Find a snippet…": "Tekstblok zoeken…",
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
-  "No snippet matches.": "Geen tekstblok komt overeen."
+  "No snippet matches.": "Geen tekstblok komt overeen.",
+  "Flowtime break": "Flowtime-pauze",
+  "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk."
 }

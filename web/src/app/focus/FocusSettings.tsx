@@ -9,7 +9,7 @@
 import { useCallback, useState } from 'react'
 import { Button, Input, NumberInput, Select, SettingRow, SettingsSection, Switch, useDraft, type Draft, ErrorText } from '../../ui'
 import { SettingsSaveBar } from '../SettingsSaveBar'
-import { autoStartValue, COUNTDOWN_BOUNDS, DEFAULT_BREAK_AFTER, FOCUS_BOUNDS, FOCUS_MODES, FOCUS_NOISES, FOCUS_SOUNDS, MAX_PRESETS, modeName, presetInBounds, presetsValue, setFocusPref, setFocusSound, soundChoice, useFocusPrefs, useNoiseVolume, writeNoiseVolume, type FocusMode, type FocusNoise, type FocusNumberField, type FocusSound, type FocusPrefs } from '../../lib/focus/prefs'
+import { autoStartValue, COUNTDOWN_BOUNDS, DEFAULT_BREAK_AFTER, FLOW_RATIOS, setFlowRatio, FOCUS_BOUNDS, FOCUS_MODES, FOCUS_NOISES, FOCUS_SOUNDS, MAX_PRESETS, modeName, presetInBounds, presetsValue, setFocusPref, setFocusSound, soundChoice, useFocusPrefs, useNoiseVolume, writeNoiseVolume, type FocusMode, type FocusNoise, type FocusNumberField, type FocusSound, type FocusPrefs } from '../../lib/focus/prefs'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { act, actionErrorMessage } from '../actionError'
 import { cardCopy, rowCopy } from '../../lib/settingsCopy'
@@ -127,6 +127,13 @@ export function FocusSettingsView({ prefs }: { prefs: FocusPrefs }) {
           {FOCUS_MODES.map((m) => <option key={m} value={m}>{modeName(m)}</option>)}
         </Select>
       } />
+      {prefs.mode === 'flowtime' && (
+        <SettingRow {...rowCopy('focus', 'flowRatio')} htmlFor="focus-flow-ratio" control={
+          <Select id="focus-flow-ratio" className="sm:w-40" value={String(prefs.flowRatio)} data-focus-flow-ratio onChange={(e) => act(setFlowRatio(Number(e.target.value)))}>
+            {FLOW_RATIOS.map((r) => <option key={r} value={r}>{`1:${r}`}</option>)}
+          </Select>
+        } />
+      )}
       <NumberRow field="focus_work_minutes" {...rowCopy('focus', 'work')} form={form} />
       <NumberRow field="focus_short_break_minutes" {...rowCopy('focus', 'shortBreak')} form={form} />
       <NumberRow field="focus_long_break_minutes" {...rowCopy('focus', 'longBreak')} form={form} />
