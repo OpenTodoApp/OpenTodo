@@ -1,0 +1,1 @@
+- **Month on a phone shows what is on each day.** Each day draws its tasks as short bars in their project's colour, or their label's under **Colour by**, three and then **+N**; repeating tasks stay in the day's list. The day you choose is a filled circle, on a phone and on a computer, and today's date is in the accent colour.
