@@ -5,8 +5,9 @@
 # public for 7 days (30 for a new major), so a hijacked release that is yanked
 # within days never reaches a pull request. Security updates are not delayed.
 # Not covered: deploy/*/upstream (copies of third-party store files), extension/ (no
-# dependencies), Playwright 1.56.1 (pinned in the workflows, the Makefile and the UI
-# baselines, bumped together with new baselines) and the OpenSpec CLI (Makefile).
+# dependencies), Playwright (.playwright-version, read by the Makefile and the workflows,
+# whose container lines repeat it; bumped together with new UI baselines) and the
+# OpenSpec CLI (Makefile).
 version: 2
 updates:
   - package-ecosystem: gomod
