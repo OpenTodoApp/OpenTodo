@@ -30,4 +30,4 @@ In wide task lists, a faint line separates each top-level task and its visible s
 
 ## For one view, project or label
 
-**Display options** (the sliders button in the header) of a saved view, a project's list or a label's page has **One line** and **Detailed** at the top. The choice is kept for that view, project or label on all your devices and wins over the setting. See [Group and order a list](group-and-order.md) and [Saved views](saved-views.md).
+**Display options** (the button at the right of the header) of a saved view, a project's list or a label's page has **One line** and **Detailed** at the top. The choice is kept for that view, project or label on all your devices and wins over the setting. See [Group and order a list](group-and-order.md) and [Saved views](saved-views.md).

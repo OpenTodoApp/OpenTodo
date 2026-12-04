@@ -46,7 +46,6 @@ import { logicalToday, watchViewerZone } from '../lib/dates'
 import { useUserPrefsRow } from '../lib/localData'
 import { ActionToasts } from './ActionToasts'
 import { showActionToast } from './bulk/toastStore'
-import { DailyCheckToast } from './method/DailyCheckToast'
 import { PanelBoundary } from './PanelBoundary'
 import { setCurrentUserId } from '../lib/sharing'
 import type { HelpSection } from './ShortcutHelp'
@@ -106,10 +105,9 @@ function PullHost({ scroller }: Scroller) {
 }
 // Plan, the calendar's least used mode, loads on first use (multi-day-tasks kept the first load in its budget).
 const PlanView = lazy(() => import('./PlanView').then((m) => ({ default: m.PlanView })))
-// Month, Quarter and Year load on first use too (year-view, quarter-view-and-plan-spans): several months and the year's grids stay off the first load.
+// Month and Quarter load on first use too (quarter-view-and-plan-spans): several months' grids stay off the first load.
 const MonthView = lazy(() => import('./MonthView').then((m) => ({ default: m.MonthView })))
 const QuarterView = lazy(() => import('./QuarterView'))
-const YearView = lazy(() => import('./YearView'))
 const TriageView = lazy(() => import('./TriageView').then((m) => ({ default: m.TriageView })))
 // In-app Help (user-documentation): the view, the panel and the guide text are
 // chunks of their own, fetched when Help first opens (and precached for offline).
@@ -130,16 +128,15 @@ const PaletteWarmer = lazy(() => import('./palette/PaletteWarmer'))
 // Weekly review and Statistics (stats-and-review D8): one chunk, fetched on first open.
 const ReviewView = lazy(() => import('./review/ReviewBundle').then((m) => ({ default: m.ReviewView })))
 const StatsView = lazy(() => import('./review/ReviewBundle').then((m) => ({ default: m.StatsView })))
-const DailyCheck = lazy(() => import('./review/ReviewBundle').then((m) => ({ default: m.DailyCheck })))
 const MonthlyLook = lazy(() => import('./review/ReviewBundle').then((m) => ({ default: m.MonthlyLook })))
 const CloseDay = lazy(() => import('./review/ReviewBundle').then((m) => ({ default: m.CloseDay })))
-const NextView = lazy(() => import('./method/MethodListView').then((m) => ({ default: m.NextView })))
+// Anytime's First task per project (fewer-destinations D1): the next action of each project, by context.
+const NextActions = lazy(() => import('./method/MethodListView').then((m) => ({ default: m.NextActions })))
 const WaitingView = lazy(() => import('./method/MethodListView').then((m) => ({ default: m.WaitingView })))
 // Focus (focus-mode D6): its own chunk; the engine that ends a session on time is the break reminder, always mounted.
 const FocusView = lazy(() => import('./focus/FocusView').then((m) => ({ default: m.FocusView })))
 // Notes (notes-overview D7): the page, its search and the note panel are one chunk, fetched on first visit.
 const NotesPage = lazy(() => import('./notes/NotesPage').then((m) => ({ default: m.NotesPage })))
-const LoopHome = lazy(() => import('./method/LoopHome').then((m) => ({ default: m.LoopHome })))
 // The start guide (lean-chrome D5): its own chunk; it opens over the Inbox once per account, or from Settings.
 const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.FirstRunGuide })))
 // Habits (habits-home D9): the screen and the New habit form load on first use.
@@ -336,10 +333,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),
     'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': go({ view: 'assigned' }), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
-    'go.views': go({ view: 'views' }), 'go.day': go({ view: 'day' }), 'go.week': go({ view: 'week' }), 'go.month': go({ view: 'month' }), 'go.quarter': go({ view: 'quarter' }), 'go.plan': go({ view: 'plan' }), 'go.year': go({ view: 'year' }), 'go.filter': go({ view: 'filter' }), 'go.settings': go({ view: 'settings' }),
+    'go.views': go({ view: 'views' }), 'go.day': go({ view: 'day' }), 'go.week': go({ view: 'week' }), 'go.month': go({ view: 'month' }), 'go.quarter': go({ view: 'quarter' }), 'go.plan': go({ view: 'plan' }), 'go.filter': go({ view: 'filter' }), 'go.settings': go({ view: 'settings' }),
     'go.trash': go({ view: 'trash' }), 'go.triage': go({ view: 'triage' }), 'go.feed': go({ view: 'feed' }), 'go.ask': go({ view: 'ask' }), 'go.import': go({ view: 'import' }), 'go.help': go({ view: 'help' }),
     // Weekly review and Statistics (stats-and-review).
-    'go.review': go({ view: 'review' }), 'go.stats': go({ view: 'stats' }), 'go.next': go({ view: 'next' }), 'go.waiting': go({ view: 'waiting' }), 'go.daily': go({ view: 'review', step: 'daily' }), 'go.loop': go({ view: 'loop' }),
+    'go.review': go({ view: 'review' }), 'go.stats': go({ view: 'stats' }), 'go.waiting': go({ view: 'waiting' }),
     'go.focus': go({ view: 'focus' }), 'go.notes': go({ view: 'notes' }), 'go.close': go({ view: 'review', step: 'close' }),
     'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
     // `g /` (sidebar-groups): the sidebar's find field; the rail expands and the drawer opens first.
@@ -422,14 +419,12 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}><TaskPage id={route.id} user={user} asTask={route.asTask} View={phoneUi ? PhoneTaskPage : undefined} /></Suspense>
           ) : route.view === 'review' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading the review…')}</p>}>
-              {route.step === 'daily' ? <DailyCheck /> : route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView key={route.step ?? ''} userId={user.id} step={route.step} />}
+              {route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView key={route.step ?? ''} userId={user.id} step={route.step} />}
             </Suspense>
-          ) : route.view === 'next' ? (
-            <Suspense fallback={null}><NextView /></Suspense>
+          ) : route.view === 'anytime' && route.first ? (
+            <Suspense fallback={null}><NextActions /></Suspense>
           ) : route.view === 'waiting' ? (
             <Suspense fallback={null}><WaitingView /></Suspense>
-          ) : route.view === 'loop' ? (
-            <Suspense fallback={null}><LoopHome move={route.move} /></Suspense>
           ) : route.view === 'habits' ? (
             <Suspense fallback={null}>{phoneUi ? <PhoneHabits id={route.id} /> : <HabitsScreen id={route.id} />}</Suspense>
           ) : route.view === 'stats' ? (
@@ -444,8 +439,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <AskScreen role={user.role} name={user.name} />
           ) : route.view === 'day' || route.view === 'week' ? (
             <Suspense fallback={SCREEN_LOADING}><CalendarView mode={route.view} date={route.date} /></Suspense>
-          ) : route.view === 'month' || route.view === 'quarter' || route.view === 'plan' || route.view === 'year' ? (
-            <Suspense fallback={null}>{route.view === 'month' ? <MonthView date={route.date} /> : route.view === 'quarter' ? <QuarterView date={route.date} /> : route.view === 'plan' ? <PlanView date={route.date} /> : <YearView date={route.date} />}</Suspense>
+          ) : route.view === 'month' || route.view === 'quarter' || route.view === 'plan' ? (
+            <Suspense fallback={null}>{route.view === 'month' ? <MonthView date={route.date} /> : route.view === 'quarter' ? <QuarterView date={route.date} /> : <PlanView date={route.date} />}</Suspense>
           ) : (
             // App renders the invite, reset, capture and display screens itself; a stray /invite, /reset, /share or /display route inside the shell falls back to the Inbox.
             <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
@@ -482,7 +477,6 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <ReminderToasts />
       <BreakReminder />
       <ActionToasts />
-      <DailyCheckToast />
       <TemplateDialogHost />
       <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm />
       <FramesHost /><FocusPickerHost />

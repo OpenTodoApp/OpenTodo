@@ -165,6 +165,7 @@ Phones, Apple, Obsidian and voice.
 | [`theme-catalogue`](openspec/changes/archive/2026-11-01-theme-catalogue/) | Built-in editor palettes (Solarized, Gruvbox, Catppuccin, Rosé Pine, Tokyo Night, One, Nord, Dracula), credited and AA-checked | [#709](https://github.com/OpenTodoApp/OpenTodo/issues/709) |
 | [`theme-editor`](openspec/changes/archive/2026-11-01-theme-editor/) | Your own themes: seeds, every token, live preview and contrast fixes, files, VS Code theme import | [#710](https://github.com/OpenTodoApp/OpenTodo/issues/710) |
 | [`theme-instance-default`](openspec/changes/archive/2026-11-01-theme-instance-default/) | The owner's default theme and server themes for every member | [#711](https://github.com/OpenTodoApp/OpenTodo/issues/711) |
+| [`theme-library`](openspec/changes/theme-library/) | Themes from a link or a paste, one click from the public theme library, with the theme kit in the site bundle | [#638](https://github.com/OpenTodoApp/OpenTodo/issues/638) |
 
 ### [0.21 "Horizons and home"](https://github.com/OpenTodoApp/OpenTodo/milestone/5)
 

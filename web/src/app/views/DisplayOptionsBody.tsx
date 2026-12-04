@@ -11,7 +11,7 @@ import { COLOR_BY_MODES, type ColorByMode } from '../../lib/colorBy'
 import { COLOR_BY_LABEL } from '../calendar/colorByControls'
 import { fieldSortOptions } from '../../lib/fieldSortOptions'
 import { GROUP_LABEL, LAYOUT_LABEL, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
-import { inlineKey } from '../../lib/direction'
+import { DisplayChoice } from './DisplayChoice'
 
 const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban' }
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
@@ -40,10 +40,10 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
     <div ref={body} data-display-panel className="text-meta">
       <div className="space-y-2 p-3">
         {layout !== undefined && (
-          <Choice label={t('Layout')} items={VIEW_LAYOUTS} value={layout} labels={LAYOUT_LABEL} icons={LAYOUT_ICON} attr="layout" onChange={(l) => onChange({ layout: l })} />
+          <DisplayChoice label={t('Layout')} items={VIEW_LAYOUTS} value={layout} labels={LAYOUT_LABEL} icons={LAYOUT_ICON} attr="layout" onChange={(l) => onChange({ layout: l })} />
         )}
         {value.rowLayout !== undefined && (
-          <Choice label={t('Rows')} items={ROW_LAYOUTS} value={value.rowLayout} labels={ROW_LAYOUT_LABEL} icons={ROW_LAYOUT_ICON} attr="row-layout" onChange={(r) => onChange({ rowLayout: r })} />
+          <DisplayChoice label={t('Rows')} items={ROW_LAYOUTS} value={value.rowLayout} labels={ROW_LAYOUT_LABEL} icons={ROW_LAYOUT_ICON} attr="row-layout" onChange={(r) => onChange({ rowLayout: r })} />
         )}
         {value.laterInFull !== undefined && <OptionRow label={t('Later days')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Later days')} value={value.laterInFull ? 'full' : 'summary'} data-display-later
@@ -135,31 +135,6 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
           </button>
         </div>
       )}
-    </div>
-  )
-}
-
-/** A two-way choice as a segmented radio group; the arrow keys move the choice and the focus. */
-function Choice<T extends string>({ label, items, value, labels, icons, attr, onChange }: {
-  label: string; items: readonly T[]; value: T; labels: Record<T, string>; icons: Record<T, IconName>; attr: string; onChange: (v: T) => void
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-0.5 rounded-control bg-sunken p-0.5" {...{ [`data-display-${attr}`]: '' }}>
-      {items.map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={value === l}
-          className={`touch-target flex min-w-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 ${value === l ? 'bg-raised text-strong shadow-1' : 'text-muted hover:text-default'}`}
-          onClick={() => onChange(l)}
-          onKeyDown={(e) => {
-            if (inlineKey(e) !== 'ArrowLeft' && inlineKey(e) !== 'ArrowRight') return
-            e.preventDefault()
-            const next = items[(items.indexOf(value) + (inlineKey(e) === 'ArrowRight' ? 1 : items.length - 1)) % items.length]
-            onChange(next)
-            ;(e.currentTarget.parentElement?.querySelector(`[data-${attr}="${next}"]`) as HTMLElement | null)?.focus()
-          }}
-          {...{ [`data-${attr}`]: l }} tabIndex={value === l ? 0 : -1}>
-          <Icon name={icons[l]} /><span className="truncate">{labels[l]}</span>
-        </button>
-      ))}
     </div>
   )
 }

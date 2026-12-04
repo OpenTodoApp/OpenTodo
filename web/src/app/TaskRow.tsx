@@ -50,14 +50,13 @@ import { useApplicableFields, useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
-import { taskSource, type SourceKind } from '../lib/taskSource'
-import { relativeLabel } from './task-detail/RelativeTime'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
 import { OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone } from './rowTone'
 import { PRIORITY_RING } from '../lib/priority'
 import { RowActionCluster } from './task-list/RowActionCluster'
+import { useIsPanelTask } from './panel'
 import { useDeadlineDates } from '../lib/deadlineDates'
 import { useFullTitles } from '../lib/fullTitles'
 import { rowClickMode } from '../lib/rowClickPref'
@@ -528,8 +527,6 @@ export interface TaskRowProps {
   motion?: RowMotion
   /** The properties the view's display options hide (views-and-display D3); the task page still shows them. */
   hidden?: readonly RowProperty[]
-  /** The Inbox's source line under the title, "From email · yesterday" (inbox-split D4); it stands for the origin chip. */
-  source?: boolean
   /** The Completed view (completed-view-review D3): every row is done, so the check says it and the title reads muted, without the strikethrough. */
   logbook?: boolean
   /** The task's details are shown under the row (row-expand, task-list-presentation "Expanded rows"). */
@@ -547,24 +544,6 @@ export interface TaskRowProps {
 }
 
 const NO_HIDDEN: readonly RowProperty[] = []
-
-/** Where the task came from and when, as one quiet line (inbox-split D4). */
-function SourceLine({ task }: { task: Task }) {
-  const dt = useDateTimeFormat()
-  const source = taskSource(task)
-  const when = task.created_at ? relativeLabel(task.created_at, Date.now(), (ms) => dt.formatInstant(ms, 'date')) : ''
-  return (
-    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-meta text-muted" data-row-source={source.kind}>
-      <Icon name={SOURCE_ICON[source.kind]} size="xs" className="shrink-0 text-faint" />
-      <span className="min-w-0 truncate">{when ? `${source.text} · ${when}` : source.text}</span>
-    </span>
-  )
-}
-
-const SOURCE_ICON: Record<SourceKind, IconName> = {
-  email: 'mail', web: 'globe', issue: 'git-pull-request', import: 'download', calendar: 'calendar-sync',
-  assistant: 'sparkles', vault: 'file', app: 'plus',
-}
 
 /**
  * Where the row is in the completion sequence (task-list-presentation "Completion
@@ -759,7 +738,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, source = false, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -810,8 +789,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
   // Where the task came from (task-origin D7): quiet text, in the trailing group of a row and the line of a card.
-  // The Inbox's source line names it instead (inbox-split D4). An import's id is never shown (row-title-first-on-phones).
-  const origin = hides('origin') || (source && !card) ? null : rowOrigin(originOf(task))
+  // An import's id is never shown (row-title-first-on-phones).
+  const origin = hides('origin') ? null : rowOrigin(originOf(task))
   const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} /> : null
   const projectName = showProject && project && !hides('project') ? project.name : null
   const hint = zoneHint(task.due)
@@ -856,6 +835,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const showDetails = canExpand && expanded
   const detailsId = `row-details-${task.id}`
   // A viewer's row reveals Show details only (row-expand D2); an editor's all four actions.
+  // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes, index.css).
+  const inPanel = useIsPanelTask(task.id)
   const revealed = !card && !inline && actions && (!readOnly || canExpand)
 
   const departing = motion === 'leave'
@@ -904,6 +885,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       data-ticked={ticked || undefined}
       data-dragging={dragging || undefined}
       aria-current={selected || undefined}
+      data-in-panel={inPanel || undefined}
       aria-level={card || !treeItem ? undefined : depth + 1}
       onPointerDown={handlePointerDown}
       onPointerCancel={cancelPress}
@@ -973,7 +955,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         </div>
         {card && notes && task.description && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}
-        {source && !card && <SourceLine task={task} />}
       </button>}
       {trailing}
       {canExpand && (

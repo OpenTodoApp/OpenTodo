@@ -21,8 +21,11 @@ export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
 /**
  * Destinations the user may promote from the sidebar's More group to its primary items (app-shell "Sidebar structure").
  * `notes` left with notes-space (D4): Notes is a sidebar space now; a stored `notes` is ignored on read and kept in the row.
+ * fewer-destinations (D2, D4, D7): Anytime is primary; Loop home and Next are gone; Waiting, Someday and Assigned to me
+ * are built-in views, pinned like any view. A stored `loop`, `next`, `anytime`, `waiting`, `someday` or `assigned` is
+ * ignored here and kept in the row (lib/favourites shows a promoted built-in view as a favourite).
  */
-export const PROMOTABLE = ['loop', 'next', 'waiting', 'anytime', 'someday', 'assigned', 'completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
+export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
 export type Promotable = (typeof PROMOTABLE)[number]
 
 /** The workspace feature of a destination that has one (workspace-feature-switches D4); the others are always on. */
@@ -120,8 +123,8 @@ export function setSidebarCounts(value: SidebarCounts): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { sidebar_counts: value === 'all' ? 'all' : '' })
 }
 
-/** The destinations that are always primary outside Open Loops first, in the default order (app-shell "Sidebar structure"). */
-export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'calendar'] as const
+/** The destinations that are always primary, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
+export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views'] as const
 export type DestinationId = (typeof FIXED_DESTINATIONS)[number] | Promotable
 
 const splitIds = (s: string | null | undefined) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean)
@@ -142,7 +145,7 @@ export function orderDestinations<T extends string>(primary: readonly T[], store
   return [...first, ...primary.filter((id) => !seen.has(id))]
 }
 
-/** Every destination that can be primary, in the user's order: the fixed four and the promotable ones. */
+/** Every destination that can be primary, in the user's order: the fixed six and the promotable ones. */
 export function destinationOrder(row: Partial<UserPrefs> | null | undefined): DestinationId[] {
   return orderDestinations<DestinationId>([...FIXED_DESTINATIONS, ...PROMOTABLE], row?.sidebar_order)
 }

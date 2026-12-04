@@ -3,7 +3,7 @@ import { createProject, updateProject } from '../../lib/ops'
 import { seeded, withSeed } from '../stories/fixtures'
 import { ListModeStep } from './ListModeStep'
 
-// The project menu's "List…" step (OpenSpec reusable-lists, design D7): the
+// The project menu's "Reusable list…" step (OpenSpec reusable-lists, design D7): the
 // Reusable list and Sort into aisles switches, as the menu's overlay shows them.
 // Use the toolbar's theme switch (or side by side) for light and dark.
 const meta: Meta = { title: 'Screens/Project menu/List', parameters: { layout: 'padded' } }

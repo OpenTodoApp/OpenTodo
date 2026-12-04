@@ -12,9 +12,10 @@ import type { DropTarget } from '../calendarDrag'
 import { newSlotOn, runSlot } from './slotActions'
 
 /** The shown days' slots by date, and today's slot intervals for re-planning. */
-export function useSlotViews(dates: readonly string[], taskMap: ReadonlyMap<string, Task>, today: string) {
+export function useSlotViews(dates: readonly string[], taskMap: ReadonlyMap<string, Task>, today: string, loaded = true) {
   const rows = useSlots()
-  const slotViews = useMemo(() => slotsByDate(rows, dates, taskMap), [rows, dates, taskMap])
+  // A slot waits for the tasks it shows: before they are read it would say "0 of 0 done" (state-fixes).
+  const slotViews = useMemo(() => (loaded ? slotsByDate(rows, dates, taskMap) : slotsByDate([], dates, taskMap)), [rows, dates, taskMap, loaded])
   const obstacles = useMemo(() => (slotViews.get(today) ?? []).map((v) => ({ start: v.start, end: v.end })), [slotViews, today])
   return { slotViews, obstacles }
 }

@@ -120,7 +120,7 @@ describe('Logbook note (UI-20)', () => {
     await mutateMany(changes)
     const r = await render(<TaskListView route={{ view: 'completed' }} />)
     await waitFor(() => r.container.textContent!.includes('Done 1'), 'the logbook')
-    expect([...r.container.querySelectorAll('[data-group-note]')].map((e) => e.textContent)).toEqual(['2 erledigt'])
+    expect([...r.container.querySelectorAll('[data-group-count] .sr-only')].map((e) => e.textContent)).toEqual(['2 erledigte Aufgaben'])
     await r.unmount()
   })
 })

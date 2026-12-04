@@ -174,8 +174,10 @@ export function IconPicker({ value, onPick, onClose, color, noneMark, label = t(
         data-icon-option={key || 'none'} data-active={isActive || undefined}
         onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(key)} onClick={() => onPick(key === NONE ? null : key)}
         data-hue={color ? hueFor(color) : undefined}
-        className={`touch-target flex h-9 w-9 items-center justify-center pointer-coarse:w-auto rounded-control ${color ? 'text-hue-solid' : ''} ${isActive ? 'bg-sunken ring-2 ring-focus dark:bg-raised' : ''} ${selected ? 'bg-accent-soft' : ''}`}>
+        className={`touch-target flex h-9 ${key === NONE ? 'gap-2 px-2' : 'w-9 justify-center pointer-coarse:w-auto'} items-center rounded-control ${color ? 'text-hue-solid' : ''} ${isActive ? 'bg-sunken ring-2 ring-focus dark:bg-raised' : ''} ${selected ? 'bg-accent-soft' : ''}`}>
         {mark}
+        {/* "No icon" is named on the tile, not only for assistive technology (menus-one-order). */}
+        {key === NONE && <span aria-hidden="true" className="text-meta text-muted">{title}</span>}
       </div>
     )
   }

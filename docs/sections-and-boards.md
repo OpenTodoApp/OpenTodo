@@ -40,7 +40,7 @@ Fold a section with the small arrow next to its name. Folding is remembered on t
 
 ## Switch to a board
 
-At the top of the project, choose **Board** (or press <kbd>v</kbd>). Each section becomes a column, with **No section** first. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar).
+In the project's display options, choose **Board** (or press <kbd>v</kbd>). Each section becomes a column, with **No section** first. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar).
 
 
 The choice is remembered per project on each device. On a phone the board shows one column at a time: swipe sideways or tap a dot above the columns; "No section" is a column only while it has open tasks.
@@ -57,7 +57,7 @@ Cards show up to three [custom field](custom-fields.md) values as badges, such a
 
 ## See a project on a timeline
 
-Choose **Timeline** at the top of the project (or press <kbd>v</kbd> until it shows): tasks become bars from start to deadline that you drag to reschedule. See [A project on a timeline](project-timeline.md).
+Choose **Timeline** in the project's display options (or press <kbd>v</kbd> until it shows): tasks become bars from start to deadline that you drag to reschedule. See [A project on a timeline](project-timeline.md).
 
 ## Get around the board with the keyboard
 
