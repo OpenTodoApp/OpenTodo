@@ -22,7 +22,7 @@ Earlier, Today and Later are laid over the grid's top-start corner (where "Task"
 
 ### D4. Index pages on a phone
 
-`PhonePageHeader` leaves out a lead that is only a number or a fraction. Projects, Labels and Views pass one icon add as the bar's action (`barActions`) below `DESKTOP_HEADER_QUERY`, and their second create action as a menu item. Projects draws its tabs only while something is archived (or the archived tab is asked for by `#archived`). Its table hides its header row below a 36 rem container (screen readers keep it) and shows health under the name there. A saved view's Pin button goes: its menu already has Pin / Unpin.
+`PhonePageHeader` leaves out a lead that is only a number or a fraction. Projects, Labels and Views pass one icon add as the bar's action (`barActions`) below `DESKTOP_HEADER_QUERY`, and their second create action as a menu item. Projects draws its tabs only while something is archived (or the archived tab is asked for by `#archived`). Its table collapses its header row below a 36 rem container (`visibility: collapse`, so the fixed layout keeps reading its column widths) and shows health under the name there. A saved view's Pin button goes: its menu already has Pin / Unpin.
 
 ### D5. Updates
 

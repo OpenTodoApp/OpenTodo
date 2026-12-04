@@ -44,7 +44,7 @@ export async function installHelpers(page) {
  * its title, menus and Help, at most two (`limit[1]`).
  */
 export function chromeRows([limit, actionsLimit]) {
-  const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board]'
+  const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board], [data-sub-projects]'
   const page = document.querySelector('[data-list-page]')
   if (!page || !page.querySelector(CONTENT)) return []
   const out = []

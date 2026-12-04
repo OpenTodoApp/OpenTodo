@@ -207,9 +207,9 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
   return (
     <div ref={frame} className="@container/projects" data-projects-table>
       <table className="w-full table-fixed border-collapse text-start" aria-label={t('Projects')}>
-        {/* A phone's one column needs no header row (header-diet); a screen reader keeps it. */}
-        <thead className="@max-[36rem]/projects:sr-only">
-          <tr className="border-b border-soft">
+        {/* A phone's one column needs no header row (header-diet): collapsed, it still sets the fixed layout's widths, so the name gets the row. */}
+        <thead>
+          <tr className="border-b border-soft @max-[36rem]/projects:collapse" data-projects-head>
             <SortHeader label={t('Name')} sortKey="name" sort={sort} onSort={onSort} className="ps-8 pe-2" />
             {COLUMNS.map((c) => c.key === 'people'
               ? <th key={c.key} scope="col" className={`${c.from} ${c.width} px-2 py-2 text-start text-meta font-medium text-muted`}>{c.label()}</th>
@@ -278,8 +278,7 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
                 <td className={`${cellOf('updated')} px-2 text-meta text-muted`}>
                   {s?.updated ? updatedLabel(s.updated, now, today, (iso) => dt.formatDate(iso, 'compact')) : ''}
                 </td>
-                {/* Its width on the cell too: without a visible header row the fixed layout reads the first body row (header-diet). */}
-                <td className="w-9 pe-1 text-end">
+                <td className="pe-1 text-end">
                   <ProjectRowMenu project={p} movable={canMove(n)} edges={edges(n)} className="hover-reveal" />
                 </td>
               </tr>

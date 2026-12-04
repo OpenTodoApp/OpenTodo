@@ -662,8 +662,14 @@ export const OVERLAYS = {
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    const trigger = p.getByRole('button', { name: 'New board' })
-    await trigger.click()
+    // On a phone New board is an item of the page's menu (header-diet): focus returns to the menu's button.
+    let trigger = p.getByRole('button', { name: 'New board' })
+    if (await trigger.isVisible().catch(() => false)) await trigger.click()
+    else {
+      trigger = p.getByRole('button', { name: 'More actions' }).first()
+      await trigger.click()
+      await p.getByRole('menuitem', { name: 'New board' }).click()
+    }
     return { overlay: p.getByRole('dialog', { name: 'New board' }), trigger, kind: 'dialog' }
   },
   async 'voice-consent'(p) {

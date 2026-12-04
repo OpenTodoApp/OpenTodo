@@ -61,8 +61,8 @@ export function scrollers(root: ParentNode): Element[] {
   return [...root.querySelectorAll('*')].filter((el) => /\boverflow-y-auto\b|\boverflow-auto\b|\boverflow-y-scroll\b/.test(el.className) && !el.closest('[data-scroll-y], [data-overlay-root], [data-overlay]'))
 }
 
-/** Where a list page's content starts: its first task row, a timeline's grid or a board. */
-const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board]'
+/** Where a list page's content starts: its first task row, a timeline's grid, a board or a group of sub-projects (rows too). */
+const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board], [data-sub-projects]'
 
 /**
  * The list page's children before the one holding its content, and inside a layout's own
@@ -346,7 +346,7 @@ describe('on a phone (390 px)', () => {
       if (route.view === 'projects') {
         await waitFor(() => !!document.querySelector('[data-projects-table]'), 'the projects')
         expect(document.querySelector('[role="tab"]'), 'an empty Archived tab').toBeNull()
-        expect(document.querySelector('[data-projects-table] thead')!.className).toContain('sr-only')
+        expect(document.querySelector('[data-projects-table] [data-projects-head]')!.className).toContain('collapse')
       }
       await r.unmount()
     }
