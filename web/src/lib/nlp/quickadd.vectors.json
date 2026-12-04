@@ -528,6 +528,142 @@
    }
   },
   {
+   "name": "Call mom today at 19:00 remind me at due time",
+   "line": "Call mom today at 19:00 remind me at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom",
+    "due": {
+     "date": "2026-10-09",
+     "time": "19:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "at due time without a due date",
+   "line": "Call mom remind me at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "due-time phrase without a reminder word stays literal",
+   "line": "Call mom at 19:00 at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom at due time",
+    "due": {
+     "date": "2026-10-09",
+     "time": "19:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Zahnarzt morgen um 15 Uhr erinnere mich zur fälligkeit",
+   "line": "Zahnarzt morgen um 15 Uhr erinnere mich zur fälligkeit",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Zahnarzt",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
    "name": "Dentist tomorrow at 15:00 remind me at 9",
    "line": "Dentist tomorrow at 15:00 remind me at 9",
    "ctx": {
