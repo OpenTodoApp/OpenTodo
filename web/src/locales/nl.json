@@ -7857,5 +7857,8 @@
   "Find a snippet…": "Tekstblok zoeken…",
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
-  "No snippet matches.": "Geen tekstblok komt overeen."
+  "No snippet matches.": "Geen tekstblok komt overeen.",
+  "Also at": "Ook om",
+  "Remove this time": "Deze tijd verwijderen",
+  "Another time": "Nog een tijd"
 }

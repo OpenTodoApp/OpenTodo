@@ -7857,5 +7857,8 @@
   "Find a snippet…": "Trova un frammento…",
   "Lines to reuse in billing texts, one per line.": "Righe da riutilizzare nei testi di fatturazione, una per riga.",
   "Mark tasks billable and write the text for the invoice.": "Segna le attività come fatturabili e scrivi il testo per la fattura.",
-  "No snippet matches.": "Nessun frammento corrisponde."
+  "No snippet matches.": "Nessun frammento corrisponde.",
+  "Also at": "Anche alle",
+  "Remove this time": "Rimuovi questo orario",
+  "Another time": "Un altro orario"
 }
