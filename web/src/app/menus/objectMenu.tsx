@@ -9,30 +9,34 @@ import { hueName } from '../../lib/colourNames'
 import { t } from '../../lib/i18n'
 import { colourPickerSpec, iconPickerSpec } from './stylePickers'
 
-/** Rename, the same item in every menu. */
-export function renameItem(onSelect: () => unknown): ActionItem {
-  return { kind: 'action', id: 'rename', label: t('Rename'), icon: 'pencil', onSelect }
+/**
+ * Rename, the same item in every menu. `key`: the menu belongs to a row where F2 renames
+ * (a label's row, a section's heading), so the item shows it; elsewhere it shows no key.
+ */
+export function renameItem(onSelect: () => unknown, o: { key?: boolean } = {}): ActionItem {
+  return { kind: 'action', id: 'rename', label: t('Rename'), icon: 'pencil', ...(o.key ? { shortcut: 'F2' } : {}), onSelect }
 }
 
 /**
  * Move up and Move down (Move left and Move right on a board), offered only where the row
  * can go: the first row has no Move up and the last no Move down, never a disabled item.
+ * `keys`: the menu belongs to a row where Alt+↑ and Alt+↓ move it, so the items show them.
  */
-export function moveItems(move: ((d: -1 | 1) => unknown) | undefined, place: { first: boolean; last: boolean }, o: { board?: boolean } = {}): ActionItem[] {
+export function moveItems(move: ((d: -1 | 1) => unknown) | undefined, place: { first: boolean; last: boolean }, o: { board?: boolean; keys?: boolean } = {}): ActionItem[] {
   if (!move) return []
   return [
-    ...(place.first ? [] : [{ kind: 'action' as const, id: 'up', label: o.board ? t('Move left') : t('Move up'), icon: 'arrow-up' as const, onSelect: () => move(-1) }]),
-    ...(place.last ? [] : [{ kind: 'action' as const, id: 'down', label: o.board ? t('Move right') : t('Move down'), icon: 'arrow-down' as const, onSelect: () => move(1) }]),
+    ...(place.first ? [] : [{ kind: 'action' as const, id: 'up', label: o.board ? t('Move left') : t('Move up'), icon: 'arrow-up' as const, ...(o.keys ? { shortcut: 'Alt+↑' } : {}), onSelect: () => move(-1) }]),
+    ...(place.last ? [] : [{ kind: 'action' as const, id: 'down', label: o.board ? t('Move right') : t('Move down'), icon: 'arrow-down' as const, ...(o.keys ? { shortcut: 'Alt+↓' } : {}), onSelect: () => move(1) }]),
   ]
 }
 
-/** The four menus' groups in their one order; empty groups are left out. */
+/** The four menus' groups in their one order; empty groups are left out. The end (Archive, Merge into, Delete) is one group, drawn last. */
 export function objectMenu(p: { head: ActionItem[]; moves?: ActionItem[]; groups?: ActionGroup[]; end?: ActionItem[] }): ActionGroup[] {
   return [
     { items: p.head },
     { items: p.moves ?? [] },
     ...(p.groups ?? []),
-    { items: p.end ?? [] },
+    { items: p.end ?? [], end: true },
   ].filter((g) => g.items.length > 0)
 }
 
@@ -41,20 +45,21 @@ export function ColourChoice({ value, onPick, none = false }: { value: string | 
   const current = value ? hueFor(value) : null
   const ring = 'ring-2 ring-accent ring-offset-1 ring-offset-surface'
   return (
-    // Two even rows, never 11 + 1: six columns for the twelve hues, seven with "No colour".
-    <div role="radiogroup" aria-label={t('Colour')} className={`grid ${none ? 'grid-cols-7' : 'grid-cols-6'} justify-items-center gap-1 px-1.5 py-1.5 in-data-[overlay=sheet]:px-3`} data-colour-choice>
+    // One even row across the panel's width with a mouse (the search field's and the icons' width and left edge),
+    // two even rows of 44 px targets on touch: never 11 + 1.
+    <div role="radiogroup" aria-label={t('Colour')} className={`grid ${none ? 'grid-cols-13 pointer-coarse:grid-cols-7' : 'grid-cols-12 pointer-coarse:grid-cols-6'} justify-items-center gap-y-1 p-1 in-data-[overlay=sheet]:px-2`} data-colour-choice>
       {none && (
         <button type="button" role="radio" aria-checked={current === null} aria-label={t('No colour')}
-          className="touch-target inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="touch-target inline-flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => onPick(null)}>
-          <span className={`block size-5 rounded-full border border-dashed border-default ${current === null ? ring : ''}`} />
+          <span className={`block size-4 rounded-full border border-dashed border-default pointer-coarse:size-5 ${current === null ? ring : ''}`} />
         </button>
       )}
       {HUES.map((h) => (
         <button key={h.name} type="button" role="radio" aria-checked={h.name === current} aria-label={t('Colour {name}', { name: hueName(h.name) })} data-hue-option={h.name}
-          className="touch-target inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="touch-target inline-flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => onPick(h.hex)}>
-          <span data-hue={h.name} className={`block size-5 rounded-full bg-hue-solid ${h.name === current ? ring : ''}`} />
+          <span data-hue={h.name} className={`block size-4 rounded-full bg-hue-solid pointer-coarse:size-5 ${h.name === current ? ring : ''}`} />
         </button>
       ))}
     </div>

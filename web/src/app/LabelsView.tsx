@@ -121,7 +121,7 @@ const duplicateNote = () => t('Another label has this name. Merge them from the 
  * (sidebar-favourites D3); `edges` replaces the label order for Move up and Move down when
  * the menu is opened from the Favourites group.
  */
-export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () => void; move: (to: -1 | 1) => unknown; pin?: { checked: boolean; toggle: () => unknown }; duplicate?: boolean; /** The page's own items (Print…), before Delete. */ more?: ActionItem[] }, edges?: { first: boolean; last: boolean }): ActionGroup[] {
+export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () => void; move: (to: -1 | 1) => unknown; pin?: { checked: boolean; toggle: () => unknown }; duplicate?: boolean; /** The page's own items (Print…), before Delete. */ more?: ActionItem[]; /** The keys the row the menu belongs to answers (F2 on a label's row, Alt+↑/↓ there and in Favourites). */ keys?: { rename?: boolean; move?: boolean } }, edges?: { first: boolean; last: boolean }): ActionGroup[] {
   const i = labels.findIndex((l) => l.id === label.id)
   const others = labels.filter((l) => l.id !== label.id)
   const first = edges ? edges.first : i <= 0
@@ -134,10 +134,10 @@ export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () =
   } }] : []
   return objectMenu({
     // A label always has a colour and has no icon (menus-one-order).
-    head: [renameItem(a.rename), appearanceItem({ colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } } }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
-    moves: moveItems(a.move, { first, last }),
-    groups: [{ items: [...merge, ...(a.more ?? [])] }],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', tone: 'danger', confirm: deleteConfirm(label) }],
+    head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({ colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } } }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
+    moves: moveItems(a.move, { first, last }, { keys: a.keys?.move }),
+    groups: [{ items: a.more ?? [] }],
+    end: [...merge, { kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', tone: 'danger', confirm: deleteConfirm(label) }],
   })
 }
 
@@ -230,7 +230,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
   const move = (to: -1 | 1 | 'top' | 'bottom') => { refocus.current = true; act(reorderLabel(label.id, to)) }
   const onKeyDown = useRowMenuShortcut({ openMenu: () => setMenuOpen(true), rename: startRename, move })
   const pinned = useIsFavourite('label', label.id)
-  const groups = labelMenuGroups(label, labels, { rename: startRename, move, pin: { checked: pinned, toggle: () => setFavourite('label', label.id, !pinned) }, duplicate })
+  const groups = labelMenuGroups(label, labels, { rename: startRename, move, pin: { checked: pinned, toggle: () => setFavourite('label', label.id, !pinned) }, duplicate, keys: { rename: true, move: true } })
 
   return (
     <div ref={row} data-label-row={label.id} data-menu-row data-drop-target={`label:${label.id}`} data-task-drop={taskDrop.label(label.id)} data-active={active || undefined} data-find-active={findActive || undefined}
@@ -284,6 +284,7 @@ export function LabelMenu({ label, within, className = '', extra = [] }: { label
     move: (d) => (inFavourites ? moveFavourite('label', label.id, d) : reorderLabel(label.id, d)),
     pin: { checked: pinned, toggle: () => setFavourite('label', label.id, !pinned) },
     more: inFavourites ? [] : printItems(),
+    keys: { move: inFavourites },
   }, inFavourites ? favouriteEdges(favourites, 'label', label.id) : undefined)
   return (
     <span className="inline-flex">

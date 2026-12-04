@@ -2,8 +2,15 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Stateful items show their state
+An action that toggles a state SHALL be a checkable item with a fixed label whose checked state reflects the current value, instead of a label that changes wording. Activating it SHALL toggle the state and SHALL keep the label unchanged. Pinning is the exception (menus-one-order): in the project, section, label and view menus it SHALL read "Pin to sidebar" while the object is not pinned and "Unpin from sidebar" while it is, always with the pin icon and never a check mark, the same in every menu of the object.
+
+#### Scenario: Pin a view
+- **WHEN** the user opens the menu of an unpinned view, sees "Pin to sidebar" with the pin icon and activates it
+- **THEN** the view is pinned and the next time the menu opens the same place reads "Unpin from sidebar", with the same icon and no check mark
+
 ### Requirement: Every action menu uses the shared menu behaviour
-The view, label, section and project menus SHALL each be a design-system menu, with its keyboard navigation, item anatomy and overlay behaviour, so a user who learns one menu can operate them all. Each menu item SHALL show an icon and a label of at most four words; no action menu SHALL contain a native select or a row of side-by-side buttons. The four menus SHALL share one order and one wording: Rename, Appearance…, Pin to sidebar; then Move up and Move down (Move left and Move right on a board); then the object's own items; then Archive (a project) and Delete, last, separated and in the danger colour. The same action SHALL have the same label and icon in each of them. Move up SHALL NOT be offered on the first row and Move down SHALL NOT be offered on the last; no item SHALL be shown disabled because the row is at an edge. Only deleting SHALL use the danger colour: Merge into… SHALL be in the normal colour. A group heading SHALL NOT stand over a single item. Rename and the moves SHALL NOT print a key; F2 and Alt+↑/↓ keep working on a focused row where they did.
+The view, label, section and project menus SHALL each be a design-system menu, with its keyboard navigation, item anatomy and overlay behaviour, so a user who learns one menu can operate them all. Each menu item SHALL show an icon and a label of at most four words; no action menu SHALL contain a native select or a row of side-by-side buttons. The four menus SHALL share one order and one wording: Rename, Appearance…, Pin to sidebar; then Move up and Move down (Move left and Move right on a board); then the object's own items; then one closing group: Archive (a project) or Merge into… (a label), then Delete last in the danger colour. The same action SHALL have the same label and icon in each of them. Move up SHALL NOT be offered on the first row and Move down SHALL NOT be offered on the last; no item SHALL be shown disabled because the row is at an edge. Only deleting SHALL use the danger colour: Merge into… SHALL be in the normal colour. A group heading SHALL NOT stand over a single item. Rename SHALL show F2 and the moves Alt+↑ and Alt+↓ in every menu that belongs to a row where that key acts (a label's row, a section's heading, a project, label or note in the sidebar or Favourites), and no key in a menu where it does not (a page header's menu, a view's).
 
 #### Scenario: View menu layout
 - **WHEN** the user opens the menu of a saved view that is neither first nor last
@@ -19,7 +26,7 @@ The view, label, section and project menus SHALL each be a design-system menu, w
 
 #### Scenario: Merge is not destructive
 - **WHEN** the user opens the menu of a label while another label exists
-- **THEN** "Merge into…" is shown in the normal colour above the separated, red "Delete label…"
+- **THEN** "Merge into…" is shown in the normal colour, in one closing group with the red "Delete label…" under it
 
 #### Scenario: Screen reader announcement
 - **WHEN** a screen reader user opens a label menu

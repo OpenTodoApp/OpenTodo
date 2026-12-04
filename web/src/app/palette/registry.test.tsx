@@ -69,7 +69,8 @@ describe('registry completeness', () => {
   it('Pin to sidebar is a command for projects and labels too (sidebar-favourites)', () => {
     expect(available.has('project|Pin to sidebar')).toBe(true)
     expect(available.has('label|Pin to sidebar')).toBe(true)
-    expect(available.has('view|Pin to sidebar')).toBe(true)
+    // The view in this context is pinned: its item reads Unpin from sidebar (menus-one-order).
+    expect(available.has('view|Unpin from sidebar')).toBe(true)
   })
 
   it('Go to Projects opens the All projects page with g Shift+P', () => {

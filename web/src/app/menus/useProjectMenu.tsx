@@ -91,7 +91,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(assistantAvailable ? [{ kind: 'action' as const, id: 'assistant-next', label: t('What’s next?'), icon: 'sparkles' as const,
       onSelect: () => openAssistantWith({ skill: 'project-next', text: t.plain('What’s next in “{name}”?', { name: project.name }), send: true }) }] : []),
     // Display mode (display-mode D6): the project in large type, without the shell.
-    { kind: 'action', id: 'display', label: t('Display mode'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target: { kind: 'project', id: project.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }) },
+    { kind: 'action', id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target: { kind: 'project', id: project.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }) },
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.

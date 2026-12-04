@@ -27,12 +27,12 @@ The **All** link next to **Views** (or <kbd>g</kbd> <kbd>v</kbd>) opens the list
 
 Every saved view has the same menu, wherever you open it: the **⋯** button on its row in the sidebar or the views list, its header, or a dashboard. With a row focused, <kbd>.</kbd> (or <kbd>Shift</kbd>+<kbd>F10</kbd>) opens it too.
 
-- **Rename**, **Appearance…** (its icon) and **Pin to sidebar**, which adds it to **Favourites**; it stays in **Views** either way.
+- **Rename**, **Appearance…** (its icon) and **Pin to sidebar** (**Unpin from sidebar** once pinned), which adds it to **Favourites**; it stays in **Views** either way.
 - **Move up** and **Move down**, where the view can go; from **Favourites**, among your favourites.
-- **Start view on this device**, **Display mode** and **Make a routine**.
+- **Start view on this device**, **Show on a display** and **Make a routine**.
 - **Delete view…** asks first and never touches your tasks.
 
-<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, Appearance and Pin to sidebar, Move down, Start view on this device, Display mode and Make a routine, and Delete view at the bottom."></picture>
+<picture><source srcset="images/view-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/view-menu-light.webp" alt="The menu of a saved view: Rename, Appearance and Pin to sidebar, Move down, Start view on this device, Show on a display and Make a routine, and Delete view at the bottom."></picture>
 
 ## Build a dashboard
 

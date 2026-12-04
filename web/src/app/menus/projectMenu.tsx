@@ -103,7 +103,7 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
   const settings: ActionItem[] = [
     // Custom fields (custom-fields): whoever edits the project's tasks manages its fields; viewers do not.
     ...(a.fields && canEditTasks(role) ? [{ kind: 'action' as const, id: 'fields', label: t('Fields…'), icon: 'list' as const, shortcut: keysOf('project.fields'), onSelect: a.fields }] : []),
-    // "List…" (reusable-lists D7): the reusable-list switches; editors and up change them, viewers see them.
+    // "Reusable list…" (reusable-lists D7): the reusable-list switches; editors and up change them, viewers see them.
     listModeItem(project, { canEdit: canEditTasks(role) }),
     ...(flow ? [flow] : []),
     ...(every ? [every] : []),

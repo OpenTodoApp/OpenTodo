@@ -31,7 +31,7 @@ export function NoteFavouriteMenu({ id, name, favourites, className }: { id: str
   return (
     <ActionMenu label={t('Menu for note {name}', { name })} title={name} groups={objectMenu({
       head: [pinItem(true, () => setFavourite('note', id, false))],
-      moves: moveItems((d) => moveFavourite('note', id, d), { first, last }),
+      moves: moveItems((d) => moveFavourite('note', id, d), { first, last }, { keys: true }),
     })} triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
   )
 }

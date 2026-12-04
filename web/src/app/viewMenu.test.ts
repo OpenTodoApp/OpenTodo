@@ -13,10 +13,11 @@ describe('view menu groups (labels-and-menus 2.1)', () => {
     expect(flat(viewMenuGroups(v, [v], false, noop)).at(-1)).toMatchObject({ kind: 'confirm', tone: 'danger' })
   })
 
-  it('shows pinned and start view as checked states', () => {
+  it('names the pin by its state with the pin icon (menus-one-order), and checks the start view', () => {
     const v = view('a', true)
     const items = flat(viewMenuGroups(v, [v], true, noop))
-    expect(items.find((i) => i.id === 'pin')).toMatchObject({ kind: 'check', checked: true, label: 'Pin to sidebar' })
+    expect(items.find((i) => i.id === 'pin')).toMatchObject({ kind: 'action', label: 'Unpin from sidebar', icon: 'pin' })
+    expect(flat(viewMenuGroups(view('b'), [view('b')], false, noop)).find((i) => i.id === 'pin')).toMatchObject({ kind: 'action', label: 'Pin to sidebar', icon: 'pin' })
     expect(items.find((i) => i.id === 'start')).toMatchObject({ kind: 'check', checked: true, disabled: true })
   })
 

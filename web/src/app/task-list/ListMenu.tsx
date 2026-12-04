@@ -88,7 +88,7 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
   // Display mode (display-mode D6, page-rhythm-tokens D4): this view in large type, an item of the page's menu,
   // never its own header button; on a phone it is already among the bar's items.
   const displayItem = day && !items.some((i) => i.id === 'display') && (
-    <MenuItem icon="monitor" label={t('Display mode')} data-display-mode
+    <MenuItem icon="monitor" label={t('Show on a display')} data-display-mode
       onSelect={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
   )
   const phoneItems = route.view !== 'inbox' && route.view !== 'label' && items.length > 0 ? <PhoneMenuItems items={items} /> : null

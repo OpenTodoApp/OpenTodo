@@ -26,12 +26,12 @@ import { useCurrentUserId } from '../lib/sharing'
 import { moveItems, objectMenu } from './menus/objectMenu'
 
 /** The row's place and its moves: among the favourites in that group, else among its siblings. */
-function useRowMoves(project: Project, within: 'favourites' | undefined, edges: { first: boolean; last: boolean } | undefined, movable: boolean) {
+function useRowMoves(project: Project, within: 'favourites' | undefined, edges: { first: boolean; last: boolean } | undefined, movable: boolean, keys = false) {
   const favourites = useFavourites()
   const inFavourites = within === 'favourites'
   const place = inFavourites ? favouriteEdges(favourites, 'project', project.id) : edges ?? { first: true, last: true }
   const move = inFavourites ? (d: -1 | 1) => moveFavourite('project', project.id, d) : movable ? (d: -1 | 1) => moveProjectBy(project.id, d) : undefined
-  return moveItems(move, place)
+  return moveItems(move, place, { keys })
 }
 
 /** The sidebar's menu: the project header's, built only while it is open, with the row's moves. */
@@ -41,7 +41,7 @@ function SidebarProjectMenu({ project, within, edges, movable, onRename, classNa
   const [open, setOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const userId = useCurrentUserId() ?? undefined
-  const moves = useRowMoves(project, within, edges, movable)
+  const moves = useRowMoves(project, within, edges, movable, true)
   const menu = useProjectMenu(project, { userId, rename: onRename ?? (() => setRenaming(true)), active: open, moves })
   return (
     <>

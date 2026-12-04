@@ -24,7 +24,7 @@ import { isReusable } from '../lib/reusable'
 import { composing } from '../lib/composeKey'
 
 /** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
-export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number },
+export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
   a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null }): ActionGroup[] {
   const section = a.section
   // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
@@ -33,8 +33,8 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     icon: { value: section.icon, pick: (icon) => act(setSectionStyle(section.id, { icon })) },
   })] : []
   return objectMenu({
-    head: [renameItem(a.rename), ...appearance],
-    moves: moveItems(a.move, o, { board: o.layout === 'board' }),
+    head: [renameItem(a.rename, { key: o.keys }), ...appearance],
+    moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
     groups: a.flow ? [{ items: [a.flow] }] : [],
     end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
       title: t('Delete section “{name}”?', { name: title }),
@@ -99,7 +99,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   const mode = useMethodMode()
   const project = useProjects().find((p) => p.id === section?.project_id)
   const fold: ActionGroup[] = onFold ? [{ items: [{ kind: 'action', id: 'fold', label: t('Fold column'), icon: 'panel-left-close', shortcut: 'z', onSelect: onFold }] }] : []
-  const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count }, {
+  const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count, keys: true }, {
     section,
     flow: sectionFlowItem(section, project, { mode, canEdit: editable }),
     rename: startRename,

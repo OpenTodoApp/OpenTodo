@@ -7961,5 +7961,7 @@
   "Tracked time per label: {values}.": "Bijgehouden tijd per label: {values}.",
   "{a} completed, {b} created": "{a} voltooid, {b} aangemaakt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# voltooid na de deadline} other {# voltooid na de deadline}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Deze notitie heeft nieuwere tekst dan deze kopie. Bewerk hem in de app of vul hem aan."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Deze notitie heeft nieuwere tekst dan deze kopie. Bewerk hem in de app of vul hem aan.",
+  "Show on a display": "Op een scherm tonen",
+  "Unpin from sidebar": "Losmaken van zijbalk"
 }

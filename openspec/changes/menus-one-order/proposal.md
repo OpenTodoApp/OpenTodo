@@ -15,7 +15,11 @@ The project, section, label and view menus each grew on their own, and it shows:
 - **One order for the four menus**: Rename, Appearance…, Pin to sidebar; then Move up / Move down; then the object's own items; then Archive (projects) and Delete last, in the danger colour. A shared builder (`web/src/app/menus/objectMenu.tsx`) makes the order, words and icons.
 - **Appearance…** is one step with the object's colours above its icons (a project, a section), its colours (a label) or its icons (a view), the name the new-project form already uses for the same choice. The project menu loses its row of dots; the label menu loses "Edit…" and the label edit panel.
 - **Moves are offered only where the row can go**: the first row has no Move up, the last no Move down, never a disabled item with "Already first".
-- **No printed keys on Rename and the moves.** F2 and Alt+↑/↓ keep working where they did; they are listed in the keyboard help and the drag handle's tooltip. One rule instead of four.
+- **One rule for printed keys:** Rename shows F2 and the moves Alt+↑/↓ wherever that key acts on the menu's object (its row), and nowhere else.
+- **Pin** reads "Pin to sidebar" or "Unpin from sidebar" with the pin icon in every menu, never a check mark.
+- **One closing group**: Archive and Delete, or Merge into… and Delete.
+- **Names say what they do**: "Reusable list…" for "List…", "Show on a display" for "Display mode"; Layout gets its own icon.
+- **One header in a phone sheet**: a menu step's Back and title are the sheet's title row.
 - **Merge into…** is in the normal colour.
 - **"Make a routine"** replaces "Make an automation rule" in the view menu and the board column's Rule dialog.
 - **The project menu**: no "Assistant" heading ("What's next?" sits with Activity, History and Routines); Move to and the copies together; the project's settings (Fields…, List…, Flow…, Review every…) together; Print… and Display mode before Archive and Delete.
@@ -43,6 +47,8 @@ None.
 - `custom-views`: the view menu's items and order; "Make a routine"; the Views page rows without query or Pin button.
 - `project-organization`: the sidebar project menu's items.
 - `task-list-presentation`: the phone overflow's Layout item and the quick filters under Filter….
+- `display-mode`: "Show on a display".
+- `reusable-lists`: "Reusable list…".
 
 ## Impact
 

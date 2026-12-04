@@ -71,7 +71,7 @@ export function viewMenuGroups(view: View, peers: View[], isStart: boolean, a: V
     groups: [{ items: [
       { kind: 'check', id: 'start', label: t('Start view on this device'), icon: 'house', checked: isStart, disabled: isStart,
         reason: t('This view opens when the app starts'), onSelect: a.startView },
-      ...(a.display && list ? [{ kind: 'action' as const, id: 'display', label: t('Display mode'), icon: 'monitor' as const, onSelect: a.display }] : []),
+      ...(a.display && list ? [{ kind: 'action' as const, id: 'display', label: t('Show on a display'), icon: 'monitor' as const, onSelect: a.display }] : []),
       // The view's conditions as a new routine (automation-rules), named as on the Routines page.
       ...(a.rule && list ? [{ kind: 'action' as const, id: 'rule', label: t('Make a routine'), icon: 'zap' as const, onSelect: a.rule }] : []),
       ...(a.more ?? []),

@@ -23,7 +23,19 @@ The project header's dot row (`ColourSwatches menu`) goes: it took a whole row a
 
 ## D4. Keys printed in these menus
 
-Before, Rename showed F2 in the section and label menus but not the project and view menus; Move up and Move down showed Alt+↑/↓ in the label and sidebar project menus only. The keys only act on a focused row (the sidebar, the labels page, a section heading), not from a page header's menu, and a view row has neither. The four menus now print neither key: one rule, and no hint that does nothing where it is shown. The keys still work where they did, and the keyboard help and the drag handle's tooltip name them. Page shortcuts that act wherever the menu is (Move to `m`, Fields Shift+F, Activity Shift+H) keep their hint.
+A menu shows a key on an item when that key does the same thing to the object the menu belongs to: Rename shows F2 in a label row's menu and a section heading's menu (both rename in place on F2); Move up and Move down show Alt+↑ and Alt+↓ in the menus of a label row, a section heading, and a project, label or note in the sidebar or Favourites (all move on Alt+↑/↓). A page header's menu and a view's menu show neither, since neither key acts there. `renameItem(…, { key })` and `moveItems(…, { keys })` take the caller's word for it. Page shortcuts that act wherever the menu is (Move to `m`, Fields Shift+F, Activity Shift+H) keep their hint.
+
+## D4b. Pin
+
+"Pin to sidebar" / "Unpin from sidebar" with the pin icon in every menu (`pinItem`), not a check item: a checked item drew a check mark in place of the pin, so the same action looked different by state and by menu.
+
+## D4c. The closing group
+
+`objectMenu` marks its last group `end`; `orderGroups` keeps such a group whole, last, with its danger items at its end, instead of splitting the red items into a one-item group of their own. Archive and Delete (a project) and Merge into… and Delete (a label) read as one closing group.
+
+## D4d. One header in a sheet
+
+On a phone a menu's picker or step showed the sheet's title row and then its own "← Title" row. The sheet's title row now takes the step's title with Back before it (`Popover onBack`, passed by `Menu` and `ActionMenu`), and the step's own row is hidden in a sheet. This applies to every picker and step of every action menu.
 
 ## D5. Words
 
@@ -33,7 +45,9 @@ Before, Rename showed F2 in the section and label menus but not the project and 
 
 ## D6. The project menu
 
-At 1280 px for an owner: Rename, Appearance…, Pin to sidebar | Move to…, Duplicate…, Save as template… | Fields…, List… (with Flow…, Review every…, the maintenance and next-action items in the modes that offer them, and Sort sub-projects by name) | the layout's own items (a board's Colour by) | Show completed tasks, Activity, History, Routines, What's next?, Display mode, Print… | Archive…, Delete project…. That is 17 items and no dot row, against 17 items, 12 dots and a heading before. Getting to about ten needs a product decision on what moves into submenus (for example Activity and History into one panel with two tabs, as a task has); that is left for a follow-up.
+At 1280 px for an owner: Rename, Appearance…, Pin to sidebar | Move to…, Duplicate…, Save as template… | Fields…, Reusable list… (with Flow…, Review every…, the maintenance and next-action items in the modes that offer them, and Sort sub-projects by name) | the layout's own items (a board's Colour by) | Show completed tasks, Activity, History, Routines, What's next?, Show on a display, Print… | Archive…, Delete project…. That is 17 items and no dot row, against 17 items, 12 dots and a heading before. What's next? stays: it is the only way to start the `project-next` skill on a project (`assistant-skills` "Skills started in context"). Show completed tasks stays: the board has no display options to hold it. History stays an item: making it a tab of the Activity panel is a change of the panel, not of the menu. Getting to about ten is left for a follow-up.
+
+Words: "List…" becomes "Reusable list…", what it sets; "Display mode" becomes "Show on a display", what it opens, so it is not read as "Display options" beside it. Layout opens with its own glyph (`table`), not the list icon Fields… uses.
 
 On a phone the page's items come first as one group: Layout (one item, its choice as its line, opening the four layouts), Add a note, Select tasks, Display options, Filter…; then Share project; then the project menu. Where Filter… is offered (a project, Upcoming), the quick filters are Filter…'s first choices only. On a label page, where there is no Filter…, they are one "Filter by duration" item opening them. The Inbox's and Today's menus are unchanged. The mid-size touch layout group (768–1023 px) is the same Layout item.
 

@@ -26,7 +26,7 @@ describe('ViewMenu call sites', () => {
   it('the sidebar (start-aligned) and a view header render the same items', async () => {
     const sidebar = await itemsFrom(<nav><ViewMenu view={view} align="start" className="hover-reveal" /></nav>)
     const header = await itemsFrom(<header><ViewMenu view={view} /></header>)
-    expect(sidebar).toEqual(['Rename', 'Appearance…', 'Pin to sidebar', 'Start view on this device', 'Display mode', 'Make a routine', 'Delete view…'])
+    expect(sidebar).toEqual(['Rename', 'Appearance…', 'Unpin from sidebar', 'Start view on this device', 'Show on a display', 'Make a routine', 'Delete view…'])
     expect(header).toEqual(sidebar)
   })
 

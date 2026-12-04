@@ -39,7 +39,7 @@ export const COMPACT_LAYOUT_QUERY = '(min-width: 48rem) and (max-width: 63.99rem
 /** The layouts as a group of the project menu (COMPACT_LAYOUT_QUERY). */
 export function layoutGroup(mode: ProjectViewMode, onChoose: (m: ProjectViewMode) => void): ActionGroup {
   // One item opening the four as a submenu, as in the phone's menu (menus-one-order).
-  return { items: [{ kind: 'submenu', id: 'group-layout', label: t('Layout'), icon: LAYOUT_ICON[mode], description: LAYOUT_LABEL[mode],
+  return { items: [{ kind: 'submenu', id: 'group-layout', label: t('Layout'), icon: 'table', description: LAYOUT_LABEL[mode],
     items: LAYOUTS.map((m) => ({ kind: 'check' as const, id: `layout-${m}`, label: LAYOUT_LABEL[m], checked: mode === m, onSelect: () => onChoose(m) })) }] }
 }
 
@@ -104,7 +104,7 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
 }
 
 /** One overflow item of the phone bar (phone-v2 D1): plain data, so a Menu and an ActionMenu can both show it. */
-export interface PhoneItem { id: string; label: string; icon?: IconName; checked?: boolean; group?: string; onSelect: () => void }
+export interface PhoneItem { id: string; label: string; icon?: IconName; checked?: boolean; group?: string; /** The icon of the item that opens its group. */ groupIcon?: IconName; onSelect: () => void }
 
 /**
  * A list's actions on a phone and in a narrow column (phone-v2 D1, tablet-header-room): the visible slots in the shell's bar or the header's row
@@ -141,7 +141,7 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   if (route.view !== 'completed' && rowCount > 0) items.push({ id: 'select', label: t('Select tasks'), icon: 'list-checks', onSelect: onSelectMode })
   if (route.view === 'today' || route.view === 'upcoming') {
     const target = { kind: route.view }
-    items.push({ id: 'display', label: t('Display mode'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
+    items.push({ id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
   }
   if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayOptions })
   // Filter… opens the Filter sheet (Custom…, Edit quick filters…); the quick filters the person shows stay one tap away (quick-filters D7).
@@ -150,7 +150,7 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
     // Upcoming and projects only, as before: the phone screen's Inbox and Today menus stay as they were (its owner decides).
     // Where Filter… is offered, the quick filters are its first choices, not a second copy in the menu (menus-one-order).
     if (route.view === 'upcoming' || route.view === 'project') items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: () => requestListFilter() })
-    else for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, icon: 'timer', checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
+    else for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), groupIcon: 'timer', onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
   }
   const slots = (
     <>
@@ -166,7 +166,7 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
     </>
   )
   const projectItems: PhoneItem[] = project ? [
-    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], icon: LAYOUT_ICON[mode], checked: project.viewMode === mode, group: t('Layout'), onSelect: () => project.onViewMode(mode) })),
+    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], checked: project.viewMode === mode, group: t('Layout'), groupIcon: 'table' as const, onSelect: () => project.onViewMode(mode) })),
     ...(project.editable && !project.row.description?.trim() ? [{ id: 'note', label: t('Add a note'), icon: 'pencil' as const, onSelect: () => requestProjectNote(project.row.id) }] : []),
     ...items,
   ] : items
@@ -190,7 +190,7 @@ export function phoneGroups(items: PhoneItem[]): ActionGroup[] {
     seen.add(i.group)
     const choices = items.filter((x) => x.group === i.group)
     const current = choices.find((x) => x.checked)
-    out.push({ kind: 'submenu', id: `group-${i.group}`, label: i.group, icon: current?.icon ?? i.icon, description: current?.label, items: choices.map(toItem) })
+    out.push({ kind: 'submenu', id: `group-${i.group}`, label: i.group, icon: i.groupIcon, description: current?.label, items: choices.map(toItem) })
   }
   return out.length ? [{ items: out }] : []
 }

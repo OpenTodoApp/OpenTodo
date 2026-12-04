@@ -2463,7 +2463,8 @@
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/StepCard.tsx",
-    "web/src/ui/ActionMenu.tsx"
+    "web/src/ui/ActionMenu.tsx",
+    "web/src/ui/overlay/Popover.tsx"
   ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
@@ -5383,10 +5384,6 @@
   ],
   "Display mode": [
     "web/src/app/PreferencesPanels.tsx",
-    "web/src/app/ViewsView.tsx",
-    "web/src/app/menus/useProjectMenu.tsx",
-    "web/src/app/task-list/ListChrome.tsx",
-    "web/src/app/task-list/ListMenu.tsx",
     "web/src/lib/shortcuts.ts"
   ],
   "Display options": [
@@ -9636,7 +9633,6 @@
     "web/src/app/PublicLinksSection.tsx",
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx",
-    "web/src/app/menus/listMenu.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -16724,6 +16720,12 @@
   "Show notes on cards": [
     "web/src/app/task-list/listExtras.tsx"
   ],
+  "Show on a display": [
+    "web/src/app/ViewsView.tsx",
+    "web/src/app/menus/useProjectMenu.tsx",
+    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListMenu.tsx"
+  ],
   "Show on rows": [
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -21284,6 +21286,9 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Unpin from sidebar": [
+    "web/src/app/menus/pinItem.ts"
   ],
   "Unpin note": [
     "web/src/app/palette/registry.ts"

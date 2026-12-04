@@ -7961,5 +7961,7 @@
   "Tracked time per label: {values}.": "Tiempo registrado por etiqueta: {values}.",
   "{a} completed, {b} created": "{a} completadas, {b} creadas",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# completada después de su fecha} other {# completadas después de su fecha}}",
-  "This note has newer text than this copy. Edit it in the app, or append to it.": "Esta nota tiene texto más reciente que esta copia. Edítala en la app o añádele texto."
+  "This note has newer text than this copy. Edit it in the app, or append to it.": "Esta nota tiene texto más reciente que esta copia. Edítala en la app o añádele texto.",
+  "Show on a display": "Mostrar en una pantalla",
+  "Unpin from sidebar": "Desanclar de la barra lateral"
 }
