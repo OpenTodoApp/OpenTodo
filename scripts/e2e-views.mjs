@@ -212,7 +212,7 @@ await pageA.locator('body').click({ position: { x: 900, y: 700 } })
 await pageA.keyboard.press('g'); await pageA.keyboard.press('v')
 await pageA.getByRole('heading', { name: 'Views', level: 1 }).waitFor()
 // The overview lists every saved view; an unpinned one offers Pin.
-const notPinned = pageA.locator('li', { has: pageA.getByRole('button', { name: 'Pin Waiting' }) })
+const notPinned = pageA.locator('li:not([data-builtin-view])', { has: pageA.getByRole('button', { name: 'Pin Waiting' }) })
 await notPinned.getByText('Waiting', { exact: true }).waitFor()
 await shot(pageA, 'views-overview.png')
 await pageB.waitForFunction(() => ![...document.querySelectorAll('nav[aria-label="Favourites"] [data-favourite^="view:"]')].some((b) => b.textContent?.includes('Waiting')), null, { timeout: 15000 })
@@ -222,12 +222,12 @@ step('Morning review dashboard with three panels')
 const mk = async (name, query) => { await post('views', { name, query, pinned: false }) }
 await mk('Today p1', 'today & p1')
 await mk('Errands', '@errand')
-await pageA.getByRole('button', { name: 'New board' }).click()
-// The chooser (rule-boards): Empty board is preselected.
+await pageA.getByRole('button', { name: 'New dashboard' }).click()
+// The chooser (rule-boards): Empty dashboard is preselected.
 await pageA.locator('[data-board-choice="empty"] input').check()
 await pageA.getByRole('button', { name: 'Next' }).click()
-await pageA.getByLabel('Board name').fill('Morning')
-await pageA.getByLabel('Board name').press('Enter')
+await pageA.getByLabel('Dashboard name').fill('Morning')
+await pageA.getByLabel('Dashboard name').press('Enter')
 await pageA.getByRole('heading', { name: 'Morning' }).waitFor()
 for (const n of ['Today p1', 'Waiting', 'Errands']) {
   await pageA.getByLabel('Add panel').selectOption({ label: n })

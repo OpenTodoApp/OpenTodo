@@ -661,9 +661,9 @@ export const OVERLAYS = {
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    const trigger = p.getByRole('button', { name: 'New board' })
+    const trigger = p.getByRole('button', { name: 'New dashboard' })
     await trigger.click()
-    return { overlay: p.getByRole('dialog', { name: 'New board' }), trigger, kind: 'dialog' }
+    return { overlay: p.getByRole('dialog', { name: 'New dashboard' }), trigger, kind: 'dialog' }
   },
   async 'voice-consent'(p) {
     const box = p.getByRole('switch', { name: /Dictate tasks into quick add/ })

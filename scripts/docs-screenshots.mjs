@@ -740,8 +740,8 @@ const shots = [
   // The Eisenhower board (rule-boards 4.2): created from its template once, opened again for the dark shot.
   { name: 'eisenhower', server: D, async run(p) {
     if (!eisenhowerPath) {
-      await go(p, demoBase, '/views', () => p.getByRole('button', { name: 'New board' }).waitFor())
-      await p.getByRole('button', { name: 'New board' }).click(); await p.locator('[data-board-choice="eisenhower"] input').check()
+      await go(p, demoBase, '/views', () => p.getByRole('button', { name: 'New dashboard' }).waitFor())
+      await p.getByRole('button', { name: 'New dashboard' }).click(); await p.locator('[data-board-choice="eisenhower"] input').check()
       await p.getByRole('button', { name: 'Next' }).click(); await p.getByRole('button', { name: 'Create' }).click()
       await p.locator('section[aria-label="Urgent and important"]').waitFor(); eisenhowerPath = new URL(p.url()).pathname
     } else await go(p, demoBase, eisenhowerPath, () => p.locator('section[aria-label="Urgent and important"]').waitFor())
