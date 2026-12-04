@@ -1,0 +1,148 @@
+# Design: service desks and request forms
+
+## Context
+
+Phase 1 of the client portal (#2501). It reuses:
+
+- **task pages** (`task-pages`): a guest page per task, secret link, guest replies as comments with `guest_name` and `page_id`, attribution, limits;
+- **public links** (`public-links`): revocable tokens, use-time checks, reserved `public:` devices, noindex and no-referrer, rate limits;
+- **custom fields**, **outgoing email** and **billing** (#2492).
+
+What is new: a desk flag, the request status, a requester, a form entity, a public submit route, comment visibility, and three email kinds.
+
+## Decisions
+
+### D1 Data model
+
+| Entity | Field or table | Kind | Content | Notes |
+| --- | --- | --- | --- | --- |
+| `project` | `desk` | bool | no | desk mode; owner and admins write it |
+| `task` | `request_status` | string | no | `""` (not a request), `new`, `open`, `waiting`, `resolved`, `closed`; unknown reads as open and is kept |
+| `task` | `requester` | `{name, email}` whole value | yes | set when the request is created; agents and REST may correct it |
+| `comment` | `visibility` | string | no | `""` (internal on a request, ordinary elsewhere) or `public` |
+| `form` (new) | `project_id`, `name`, `fields` (JSON), `presets` (JSON), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`, `position`, `created_at`, `deleted_at` | | name, fields, confirmation: yes | lives in its desk's sharing scope like a section; `project_id` never changes |
+| server table `form_links` | form id, token hash, created by, created at, revoked at | | | like `public_links`, never an op |
+| server table `form_pending` | token hash, form id, payload, expires at | | | submissions waiting for email confirmation, 24 hours |
+
+`requester` and the form's text are content, so they are encrypted on an encrypted account. Desks are refused there anyway (D7), so the content marking only keeps an encrypted account consistent if a form ever reaches it.
+
+Rejected: a separate `request` entity. A request *is* a task. Assignees, fields, routines, time tracking, billing, filters and the agent tools work on it unchanged.
+
+### D2 Status
+
+A fixed set, because shared meaning matters more than flexibility: the email copy, the requester's page and later service levels all read it.
+
+- A form submission writes `new`.
+- An agent's first public reply moves `new` to `open`.
+- The requester's reply moves `waiting` to `open`, and moves `resolved` to `open` within 14 days.
+- Completing a request writes `resolved`; reopening it writes `open`.
+- `closed` is set by hand.
+
+All transitions are ordinary ops: the server's for guest replies, the device's for team actions. The desk's board shows the status as a column choice next to sections; sections stay the team's own grouping.
+
+### D3 Forms
+
+**`fields`** is a JSON array of entries:
+
+```
+{key, target, label, help, required, kind}
+```
+
+- `target` is a task field: `title`, `description`, `priority`, `due`, `deadline`, or `field:<definition-id>`.
+- `kind` follows the target.
+- `title` is required, and at most 20 fields are allowed.
+
+The requester's name and email are fixed fields of every form.
+
+**`presets`** can set labels, a section, an assignee, a priority and billable.
+
+**The builder** is a dialog in the desk's settings: an ordered list with drag and keyboard reordering, and a live preview of the public page. Up to 20 forms per desk.
+
+### D4 Publishing
+
+- `POST /api/v1/forms/{id}/link` (desk owner and admins) creates a link and shows its token once; `DELETE` revokes it.
+- `/f/<token>` serves the form page.
+- `/f/<token>?embed=1` serves the same page without chrome, with `Content-Security-Policy: frame-ancestors <origins>` from the form. With no origins it can't be embedded.
+- Every other page keeps `frame-ancestors 'none'`.
+- The QR code is drawn on the device from the link (a small encoder, lazy loaded). The server keeps no image.
+- Prefill: query parameters named by field `key` fill the form and stay editable.
+
+### D5 Submission and abuse protection
+
+`POST /api/v1/forms/{token}/submit` is multipart: the fields, at most 3 attachments of at most 10 MB each, PDF, images except SVG and office documents. No authentication; the policy is `public("request forms")`.
+
+Checks:
+- a rate limit of 10 submissions per hour per IP and form, and the form's own daily cap (default 200);
+- a honeypot field must be empty;
+- the page's signed load time must be at least 3 seconds old.
+
+A failing check answers the same success page without creating anything: no signal to a bot. Validation errors (a missing field or a bad email address) answer 400 with the field.
+
+With `confirm_email` on, the submission is stored in `form_pending` and a confirmation link is mailed; only the click creates the request.
+
+Otherwise the task is created at once through `ApplyStrict`, with:
+- device `form:<form-id>`, which reserves the prefix like `public:`;
+- authorship by the form's creator;
+- origin `{kind: "form", title: <form name>}`.
+
+Its request page (D6) is published in the same step. Attachments are stored through `internal/blobs` as the task's attachments.
+
+### D6 Request pages and comment visibility
+
+A request's task page is a task page with reply rights, label "Request", no expiry, and these differences:
+
+- It shows the request status in words, the requester's original description, and **only comments whose `visibility` is `public`**.
+- A guest's reply is written with `visibility: "public"`, and the guest name is the requester's name, not typed.
+- Revoking it is possible as for any page; a new one can be sent.
+
+In the app, on a request:
+- the composer offers **Internal note** (the default) and **Reply to requester**;
+- a public reply is marked "Sent to the requester" in the thread;
+- an internal comment can't be made public after the fact, so nothing is sent by accident; the agent replies again instead.
+
+The server filters by visibility on every read path a requester reaches: the page snapshot, the emails, and the encrypted-page import (unreachable in practice, D7). Each gets a test.
+
+Rejected: filtering in the browser. The requester's page is served by the server, and the filter must hold for any client.
+
+### D7 Encryption, the switch and the demo
+
+- `desks.enabled` is an owner switch (`settings.Switch`), off by default, under Settings → Server.
+- Turning a project into a desk needs the switch, outgoing email or a fallback (D8), and an account without end-to-end encryption. Otherwise the project menu item says why, and REST answers `409 desk_unavailable` with a reason.
+- On the demo instance, form links and submissions are `.demoDenied()`.
+
+### D8 Emails
+
+Three kinds are added to outgoing email:
+- `request_received`: the request's title and the page link;
+- `request_reply`: the public reply's text and the page link;
+- `request_resolved`: the title and the page link.
+
+Each is sent only to the request's requester, rate limited per requester, and carries the server's public origin. These are the only messages with task content, and they carry only what the requester's page already shows.
+
+Without outgoing email, the confirmation screen shows the page link once, with "Keep this link", and no further messages are sent.
+
+## Data model impact
+
+- Additive op fields on `project`, `task` and `comment`, and one new entity `form`. No field is renamed.
+- Two server tables in one migration.
+- The export carries forms and the new fields; `form_links` and `form_pending` stay out of the export, as public links do.
+
+## Size impact
+
+- No server dependency.
+- On the web: a small QR encoder (about 5 KB gzip) loaded only by the share dialog, and the form page as its own entry chunk outside the app's first load.
+- Runtime memory is unchanged except for the rate limiter's windows.
+
+## Interface budget
+
+- The task row gains the request status as one property, only on desk tasks, counted within the existing limit of 7.
+- No new sidebar destination, and no chrome above lists.
+- The desk's settings are a dialog from the project menu ("Desk…").
+- Keyboard: the composer's two modes are a segmented control reachable with Tab. No new global shortcut.
+
+## Risks
+
+- **An internal note leaking to a requester.** Default internal, a server-side filter on every requester path, tests per path, and no "make public" after the fact.
+- **Spam through public forms.** Rate limits, the honeypot, the minimum fill time, optional email confirmation, the daily cap per form, and revocable links.
+- **Abuse of attachment uploads.** Size and type allow-list, served only as downloads with `nosniff`, quota counted to the desk owner.
+- **Mail flood to third parties** (a submitted email that isn't the submitter's). With `confirm_email` off, the received message is the only one before an agent replies, and it is rate limited per address and per form.

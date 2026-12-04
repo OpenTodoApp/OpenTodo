@@ -6417,7 +6417,7 @@
   "Your content is not re-encrypted; other devices keep working.": "لا يُعاد تشفير محتواك؛ تستمر الأجهزة الأخرى بالعمل.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "لا يُعاد تشفير محتواك؛ تستمر الأجهزة الأخرى بالعمل. تستخدم الأجهزة الجديدة عبارة المرور الجديدة.",
   "Your content is synced in plaintext again.": "يُزامن محتواك نصًا صريحًا مجددًا.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "سيُرفع محتواك إلى الخادم نصًا صريحًا مجددًا. لا تفعل هذا إلا إن أوقفت التشفير عمدًا.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "سيُرفع كل مشروع على هذا الجهاز، بكل ما فيه، إلى الخادم نصًا صريحًا مجددًا. لا تفعل هذا إلا إذا أوقفت التشفير عن قصد.",
   "Your current password is not correct.": "كلمة مرورك الحالية غير صحيحة.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "تتوقف رموز الاسترداد الحالية عن العمل. احفظ المجموعة الجديدة في مكان آمن.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "سعتك اليومية؛ يحذّرك عرض اليوم حين يتجاوزها العمل المخطط.",
@@ -7857,5 +7857,6 @@
   "Find a snippet…": "ابحث عن مقتطف…",
   "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
-  "No snippet matches.": "لا يوجد مقتطف مطابق."
+  "No snippet matches.": "لا يوجد مقتطف مطابق.",
+  "Mark all as read": "وضع علامة مقروء على الكل"
 }

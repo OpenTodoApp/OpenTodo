@@ -1,6 +1,7 @@
 // The Day and Week grid columns (OpenSpec `time-blocking`): the hour gutter, each
 // day's header with capacity and unscheduled lane, and the day column with its
 // task blocks, calendar events, "+N" overflow lists, ghosts and the now line.
+import { tapTask } from './doubleTap'
 import { useRef } from 'react'
 import { DAY_MINUTES, dayLoad, DEFAULT_BLOCK_MINUTES, MIN_BLOCK_MINUTES, SLOT_MINUTES, slotFromOffset, type GridPrefs } from '../../lib/calendar'
 import type { DayData } from '../../lib/calendarDays'
@@ -167,7 +168,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
             data-cal-id={task.id}
             data-lane-task={task.id}
             onPointerDown={task.completed_at ? undefined : (e) => onPointerDown(e, task.id)}
-            onClick={() => onSelect(task.id)}
+            onClick={(e) => tapTask(e, task.id, onSelect, onOpen)}
             onDoubleClick={() => onOpen(task.id)}
             className={`ui-block ui-block--row relative flex w-full touch-manipulation items-center gap-1 truncate px-1.5 py-0.5 text-start text-meta ${task.completed_at || day.date < today ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
             data-hue={hueOf(task)}
@@ -373,7 +374,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
         else if (e.clientY <= rect.top + zone) onDragStart(e, { taskId: b.id, kind: 'resize-start', blockEnd: block.start + (task.estimate_minutes || DEFAULT_BLOCK_MINUTES), blockDate: date })
         else onDragStart(e, { taskId: b.id, kind: 'move', grabOffset: e.clientY - rect.top })
       }}
-      onClick={() => onSelect(b.id)}
+      onClick={(e) => tapTask(e, b.id, onSelect, onOpen)}
       onDoubleClick={() => onOpen(b.id)}
       // Filled, not outlined (surfaces-v2 D1): the project's soft fill, a hue edge, strong text; dashed edge without an estimate.
       className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
@@ -470,7 +471,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
                   type="button"
                   data-cal-id={id}
                   onPointerDown={tk?.completed_at ? undefined : (e) => onDragStart(e, { taskId: id, kind: 'move' })}
-                  onClick={() => onSelect(id)}
+                  onClick={(e) => tapTask(e, id, onSelect, onOpen)}
                   onDoubleClick={() => onOpen(id)}
                   className={`flex w-full gap-1 truncate rounded-control px-1 py-0.5 text-start text-meta ${selectedId === id ? 'bg-selected-row' : 'hover:bg-hover'}`}
                 >

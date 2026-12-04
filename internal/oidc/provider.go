@@ -48,11 +48,14 @@ func NewHTTPClient(base http.RoundTripper) *http.Client {
 
 // Metadata is the subset of the discovery document OpenTodo uses.
 type Metadata struct {
-	Issuer                   string   `json:"issuer"`
-	AuthorizationEndpoint    string   `json:"authorization_endpoint"`
-	TokenEndpoint            string   `json:"token_endpoint"`
-	JWKSURI                  string   `json:"jwks_uri"`
-	EndSessionEndpoint       string   `json:"end_session_endpoint,omitempty"`
+	Issuer                string `json:"issuer"`
+	AuthorizationEndpoint string `json:"authorization_endpoint"`
+	TokenEndpoint         string `json:"token_endpoint"`
+	JWKSURI               string `json:"jwks_uri"`
+	EndSessionEndpoint    string `json:"end_session_endpoint,omitempty"`
+	// UserinfoEndpoint serves the claims a provider leaves out of a minimal
+	// identity token, such as Authelia from 4.39 (OIDC Core 5.3; issue #2494).
+	UserinfoEndpoint         string   `json:"userinfo_endpoint,omitempty"`
 	CodeChallengeMethods     []string `json:"code_challenge_methods_supported,omitempty"`
 	TokenEndpointAuthMethods []string `json:"token_endpoint_auth_methods_supported,omitempty"`
 }
@@ -93,6 +96,11 @@ func Discover(ctx context.Context, c *http.Client, issuer string) (*Metadata, er
 	if m.EndSessionEndpoint != "" {
 		if u, err := url.Parse(m.EndSessionEndpoint); err != nil || u.Scheme != "https" || u.Host == "" {
 			m.EndSessionEndpoint = ""
+		}
+	}
+	if m.UserinfoEndpoint != "" {
+		if u, err := url.Parse(m.UserinfoEndpoint); err != nil || u.Scheme != "https" || u.Host == "" {
+			m.UserinfoEndpoint = ""
 		}
 	}
 	if len(m.CodeChallengeMethods) > 0 && !contains(m.CodeChallengeMethods, "S256") {
@@ -186,9 +194,19 @@ func EndSessionURL(m *Metadata, clientID, idTokenHint, postLogoutRedirect string
 var ErrExchange = errors.New("oidc: code exchange failed")
 
 // Exchange redeems the authorization code and returns the raw identity token.
-// The client authenticates with HTTP basic auth unless the provider only
-// lists client_secret_post; a public client (no secret) sends only client_id.
 func Exchange(ctx context.Context, c *http.Client, m *Metadata, clientID, clientSecret, code, verifier, redirectURI string) (string, error) {
+	t, err := ExchangeTokens(ctx, c, m, clientID, clientSecret, code, verifier, redirectURI)
+	return t.IDToken, err
+}
+
+// Tokens are what a code exchange returns: the raw identity token, and the
+// access token that reads the UserInfo endpoint (empty when none was issued).
+type Tokens struct{ IDToken, AccessToken string }
+
+// ExchangeTokens redeems the authorization code. The client authenticates
+// with HTTP basic auth unless the provider only lists client_secret_post; a
+// public client (no secret) sends only client_id.
+func ExchangeTokens(ctx context.Context, c *http.Client, m *Metadata, clientID, clientSecret, code, verifier, redirectURI string) (Tokens, error) {
 	form := url.Values{
 		"grant_type":    {"authorization_code"},
 		"code":          {code},
@@ -204,7 +222,7 @@ func Exchange(ctx context.Context, c *http.Client, m *Metadata, clientID, client
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, m.TokenEndpoint, strings.NewReader(form.Encode()))
 	if err != nil {
-		return "", fmt.Errorf("%w: %v", ErrExchange, err)
+		return Tokens{}, fmt.Errorf("%w: %v", ErrExchange, err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
@@ -214,24 +232,99 @@ func Exchange(ctx context.Context, c *http.Client, m *Metadata, clientID, client
 	}
 	resp, err := c.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("%w: %v", ErrExchange, err)
+		return Tokens{}, fmt.Errorf("%w: %v", ErrExchange, err)
 	}
 	defer resp.Body.Close()
 	var out struct {
 		IDToken          string `json:"id_token"`
+		AccessToken      string `json:"access_token"`
+		TokenType        string `json:"token_type"`
 		Error            string `json:"error"`
 		ErrorDescription string `json:"error_description"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxBody)).Decode(&out); err != nil {
-		return "", fmt.Errorf("%w: HTTP %d with invalid JSON", ErrExchange, resp.StatusCode)
+		return Tokens{}, fmt.Errorf("%w: HTTP %d with invalid JSON", ErrExchange, resp.StatusCode)
 	}
 	if resp.StatusCode != http.StatusOK || out.Error != "" {
-		return "", fmt.Errorf("%w: HTTP %d %s %s", ErrExchange, resp.StatusCode, out.Error, out.ErrorDescription)
+		return Tokens{}, fmt.Errorf("%w: HTTP %d %s %s", ErrExchange, resp.StatusCode, out.Error, out.ErrorDescription)
 	}
 	if out.IDToken == "" {
-		return "", fmt.Errorf("%w: no id_token in the response", ErrExchange)
+		return Tokens{}, fmt.Errorf("%w: no id_token in the response", ErrExchange)
 	}
-	return out.IDToken, nil
+	t := Tokens{IDToken: out.IDToken}
+	// Only a bearer token can read UserInfo (RFC 6750); another type is left unused.
+	if out.TokenType == "" || strings.EqualFold(out.TokenType, "bearer") {
+		t.AccessToken = out.AccessToken
+	}
+	return t, nil
+}
+
+// ErrUserinfo wraps UserInfo failures (logged, never shown to users).
+var ErrUserinfo = errors.New("oidc: userinfo failed")
+
+// UserinfoClaims are the profile claims UserInfo may add to a verified identity.
+type UserinfoClaims struct {
+	Subject           string    `json:"sub"`
+	Email             string    `json:"email"`
+	EmailVerified     ClaimBool `json:"email_verified"`
+	Name              string    `json:"name"`
+	PreferredUsername string    `json:"preferred_username"`
+	Picture           string    `json:"picture"`
+}
+
+// Userinfo reads the UserInfo endpoint with the access token (OIDC Core 5.3).
+// Only a JSON answer is read; a signed or encrypted answer is an error.
+func Userinfo(ctx context.Context, c *http.Client, m *Metadata, accessToken string) (*UserinfoClaims, error) {
+	if m.UserinfoEndpoint == "" || accessToken == "" {
+		return nil, fmt.Errorf("%w: no endpoint or access token", ErrUserinfo)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.UserinfoEndpoint, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrUserinfo, err)
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	resp, err := c.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("%w: request to %s failed: %v", ErrUserinfo, hostOf(m.UserinfoEndpoint), err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%w: %s answered HTTP %d", ErrUserinfo, hostOf(m.UserinfoEndpoint), resp.StatusCode)
+	}
+	if ct := resp.Header.Get("Content-Type"); ct != "" && !strings.HasPrefix(strings.ToLower(ct), "application/json") {
+		return nil, fmt.Errorf("%w: %s answered %s, not JSON", ErrUserinfo, hostOf(m.UserinfoEndpoint), ct)
+	}
+	var out UserinfoClaims
+	if err := json.NewDecoder(io.LimitReader(resp.Body, maxBody)).Decode(&out); err != nil {
+		return nil, fmt.Errorf("%w: %s returned invalid JSON", ErrUserinfo, hostOf(m.UserinfoEndpoint))
+	}
+	return &out, nil
+}
+
+// MergeUserinfo fills the identity's empty profile claims from UserInfo. The
+// UserInfo subject must equal the identity token's (OIDC Core 5.3.2), or
+// nothing is taken; a claim the identity token carries always wins.
+func MergeUserinfo(c *Claims, u *UserinfoClaims) bool {
+	if c == nil || u == nil || u.Subject == "" || u.Subject != c.Subject {
+		return false
+	}
+	if c.Email == "" && u.Email != "" {
+		c.Email = u.Email
+		if !c.EmailVerified.Present {
+			c.EmailVerified = u.EmailVerified
+		}
+	}
+	if c.Name == "" {
+		c.Name = u.Name
+	}
+	if c.PreferredUsername == "" {
+		c.PreferredUsername = u.PreferredUsername
+	}
+	if c.Picture == "" {
+		c.Picture = u.Picture
+	}
+	return true
 }
 
 // ---- cached provider (discovery + key set) ----
