@@ -27,8 +27,17 @@ export interface Version {
   /** Newest and oldest change-set time. */
   ts: number
   firstTs: number
+  /** The version created the entity: it reads as one line, "Created by …", without its fields (task-facts-set-only). */
+  created?: boolean
   changes: VersionChange[]
 }
+
+/**
+ * Fields that are bookkeeping, never a change a person reads: the list order, the
+ * creation time (which marks the creating version) and who completed a task (it rides
+ * with completed_at, completed-date-filters D5).
+ */
+const HIDDEN = new Set(['position', 'created_at', 'completed_by'])
 
 /**
  * Change sets in any order → versions, newest first. Sets merge when they share
@@ -47,8 +56,9 @@ export function toVersions(sets: readonly ChangeSet[], opts: { windowMs?: number
     v.ts = set.ts
     v.device_label ??= set.device_label
     for (const c of set.changes) {
-      // Bookkeeping that rides with completed_at (completed-date-filters D5): not a change of its own.
-      if (c.field === 'completed_by') continue
+      if (c.field === 'created_at') v.created = true
+      v.id = c.opId
+      if (HIDDEN.has(c.field)) continue
       const lost = !!c.lost
       const same = lost ? undefined : v.changes.find((x) => x.field === c.field && !x.lost)
       if (same) {
@@ -57,10 +67,10 @@ export function toVersions(sets: readonly ChangeSet[], opts: { windowMs?: number
       } else {
         v.changes.push({ field: c.field, from: c.from, to: c.to, opIds: [c.opId], lost })
       }
-      v.id = c.opId
     }
   }
-  return out.reverse()
+  // A version of bookkeeping alone (a reorder) is not shown.
+  return out.filter((v) => v.created || v.changes.length > 0).reverse()
 }
 
 const VERB_ORDER = ['title', 'due', 'project_id', 'priority', 'assignee_id', 'completed_at', 'deleted_at']
@@ -80,9 +90,9 @@ function verbOf(c: VersionChange): string {
 }
 
 /** "Renamed and rescheduled", "Renamed, rescheduled, and moved", "Completed"; the creating version reads "Created". */
-export function summarizeVersion(v: Pick<Version, 'changes'>): string {
+export function summarizeVersion(v: Pick<Version, 'changes' | 'created'>): string {
   // The version that created the entity sets every field at once; it reads "Created".
-  if (v.changes.some((c) => c.field === 'created_at')) return t('Created')
+  if (v.created || v.changes.some((c) => c.field === 'created_at')) return t('Created')
   const rank = (f: string) => { const i = VERB_ORDER.indexOf(f); return i < 0 ? VERB_ORDER.length : i }
   const verbs: string[] = []
   for (const c of [...v.changes].sort((a, b) => rank(a.field) - rank(b.field))) {

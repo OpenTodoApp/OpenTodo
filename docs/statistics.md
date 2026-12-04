@@ -41,7 +41,7 @@ Select a day, bar or hour (click, tap, or <kbd>Enter</kbd>) to list its tasks un
 
 In a shared project a completed task counts for whoever completed it; older tasks for their assignee, or for you when unassigned. The Trash and the start guide's samples are left out.
 
-Statistics are computed on this device: nothing is sent or stored, they work offline, and synced devices agree. The [Loop home](method/overview.md)'s Loop pulse uses the same definitions.
+Statistics are computed on this device: nothing is sent or stored, they work offline, and synced devices agree.
 
 ## Weekly digest by email
 

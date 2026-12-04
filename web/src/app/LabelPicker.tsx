@@ -46,12 +46,11 @@ export function LabelPicker({ taskId, onClose, inline = false }: { taskId: strin
 }
 
 /** The label picker of a list's cursor task (`L`) in a dialog; nothing while `taskId` is null. */
-export function LabelPickerDialog({ taskId, onClose, hint }: { taskId: string | null; onClose: () => void; hint?: boolean }) {
+export function LabelPickerDialog({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
   if (!taskId) return null
   return (
     <Dialog title={t('Labels')} label={t('Labels for task')} onClose={onClose}>
       <LabelPicker taskId={taskId} onClose={onClose} />
-      {hint && <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Enter toggles or creates · Esc closes')}</p>}
     </Dialog>
   )
 }

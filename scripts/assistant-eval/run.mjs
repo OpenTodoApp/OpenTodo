@@ -23,12 +23,10 @@
 // D1): the owner is created, the assistant configured and consented, the seed
 // written through REST, and every turn posted to POST /api/v1/assistant/turn.
 // The key goes only to that local server, which sends it only to the provider.
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { freePort, startServer as startOwnServer } from '../lib/harness.mjs'
 import { buildReport, checkRun, parseEvents, validateScenario } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -86,29 +84,8 @@ export function replay(recorded, scenarios) {
 
 // ---- live ----
 
-async function freePort() {
-  const s = createServer()
-  await new Promise((ok) => s.listen(0, '127.0.0.1', ok))
-  const { port } = s.address()
-  await new Promise((ok) => s.close(ok))
-  return port
-}
-
-async function startServer() {
-  const port = await freePort()
-  const dir = mkdtempSync(join(tmpdir(), 'opentodo-eval-'))
-  const base = `http://127.0.0.1:${port}`
-  const proc = spawn(env.OPENTODO_BIN ?? join(repo, 'bin/opentodo'), [], {
-    env: { ...env, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: dir, OPENTODO_BASE_URL: base }, stdio: 'ignore',
-  })
-  const stop = () => { proc.kill(); rmSync(dir, { recursive: true, force: true }) }
-  for (let i = 0; i < 80; i++) {
-    try { if ((await fetch(`${base}/healthz`)).ok) return { base, stop } } catch { /* not up yet */ }
-    await new Promise((ok) => setTimeout(ok, 250))
-  }
-  stop()
-  throw new Error('the server did not start (build it first: make build)')
-}
+// A throwaway server per scenario (scripts/lib/harness.mjs).
+const startServer = () => startOwnServer({ bin: env.OPENTODO_BIN ?? join(repo, 'bin/opentodo'), baseUrl: true })
 
 function client(base) {
   let cookie = ''
@@ -203,7 +180,7 @@ async function runScenario(s, conf, runs) {
     process.stdout.write('\n')
     return out
   } finally {
-    stop()
+    await stop()
   }
 }
 

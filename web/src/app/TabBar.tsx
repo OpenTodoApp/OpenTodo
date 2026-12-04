@@ -59,8 +59,6 @@ const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
 /** How long a press on a tab is held before it does the tab's hold (phone-delight D7). */
 export const TAB_HOLD_MS = 450
-/** The badge's largest number; more reads as this and a plus. */
-const BADGE_MAX = 99
 /** Keep the start away from Android's system Back strip. */
 const SIDEBAR_SWIPE_INSET = 32
 
@@ -155,12 +153,8 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false, si
             {swipeStart && <span aria-hidden data-sidebar-swipe-handle className="pointer-events-none absolute inset-x-0 top-0.5 mx-auto h-0.5 w-4 rounded-full bg-muted" />}
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
-              {/* The open count on the icon (phone-delight D7); the name says it in words. */}
-              {count > 0 && (
-                <span aria-hidden data-tab-count={count} className="absolute -top-1.5 start-3.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-hint leading-none font-semibold text-on-accent tabular-nums">
-                  {count > BADGE_MAX ? `${BADGE_MAX}+` : count}
-                </span>
-              )}
+              {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
+              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
             {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab: a name
                 too long for it (a large text size, a long translation) wraps at a space to two lines, and a

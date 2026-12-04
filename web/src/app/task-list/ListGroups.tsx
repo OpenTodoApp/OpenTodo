@@ -12,7 +12,6 @@ import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef, Label, Membership, Project, Task } from '../../lib/types'
 import { Button, GroupBarContext, ListGroupHeader, type HueName } from '../../ui'
-import { projectHue } from '../projectHue'
 
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
@@ -188,7 +187,6 @@ export function rowRenderer(c: RowContext): RenderRow {
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
           showProject={c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project}
-          source={c.view === 'inbox' && r.depth === 0 && !c.board}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
@@ -704,6 +702,9 @@ function SectionLater({ g, rowList, renderRow, onToggle }: { g: ListGroup; rowLi
  * A group bar inside the columns table (custom-fields) is a row of its own, one cell wide,
  * since a table holds only row groups and rows (subprojects-above-tasks: the Tasks and Later bars).
  */
+/** What a Completed group's count is read as. */
+const completedCount = (n: number) => t('{n, plural, one {# completed task} other {# completed tasks}}', { n })
+
 function inTable(table: boolean, header: ReactNode): ReactNode {
   return table ? <div role="row" data-group-row><div role="cell">{header}</div></div> : header
 }
@@ -740,7 +741,7 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
         <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
-          hue={projectHue(project)} icon={project?.icon}
+          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
       ), g.dropPart))}
@@ -834,7 +835,7 @@ function LogWinAction() {
 function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullable<GroupedListProps['completed']>; rowList: RowList; renderRow: RenderRow; fieldColumns: boolean }) {
   return (
     <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
-      <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={(n) => t('{n, plural, one {# completed task} other {# completed tasks}}', { n })} collapsed={!c.open} onToggle={c.onToggle} />
+      <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
       {c.open && rowList(renderListRows(c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>
   )

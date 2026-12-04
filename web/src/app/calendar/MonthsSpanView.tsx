@@ -1,11 +1,11 @@
-// The Quarter and Year views (OpenSpec changes quarter-view-and-plan-spans and
+// The Quarter view (OpenSpec changes quarter-view-and-plan-spans and
 // year-view): a span of months as compact grids, each day with a density mark from
 // what is planned on it and an over-capacity dot, for seeing the span at a glance and
 // going from it to a month or a day. It reads local rows only, writes nothing and works
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
-// target (D6). QuarterView and YearView pick the span.
+// target (D6). QuarterView picks the span; the Year range left in fewer-destinations D6.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Kbd, PageBody, useAnchored, useMediaQuery } from '../../ui'
+import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -34,12 +34,7 @@ const SPANS = {
     step: 3, prev: () => t('Previous quarter'), next: () => t('Next quarter'),
     // The page's height, three Month-shaped blocks side by side (calendar-quarter-and-plan-polish D1).
     container: '@container/quarter flex flex-1 flex-col', grid: 'grid flex-1 grid-cols-1 gap-x-3 gap-y-6 @xl/quarter:grid-cols-3 @3xl/quarter:gap-x-6',
-    page: 'min-h-full', menuToggle: false, kbdKeep: false,
-  },
-  year: {
-    step: 12, prev: () => t('Previous year'), next: () => t('Next year'),
-    container: '@container/year', page: '', grid: 'grid grid-cols-2 gap-x-4 gap-y-5 @3xl/year:grid-cols-3 @5xl/year:grid-cols-4 @5xl/year:gap-x-6',
-    menuToggle: true, kbdKeep: true,
+    page: 'min-h-full', menuToggle: false,
   },
 } as const
 
@@ -201,12 +196,6 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
           {tipText(tipDay, tipEvents).map((line, i) => <span key={i} className={`block truncate ${i === 0 ? 'font-medium' : ''}`}>{line}</span>)}
         </div>
       )}
-      <p className="mt-4 hidden text-meta text-faint sm:block" data-kbd-keep={span.kbdKeep ? '' : undefined}>
-        {t.rich('Arrows move the focused day, {pgup} / {pgdn} a month, {open} opens it in Day. Marks count open tasks, repeating occurrences while shown and every day of a multi-day task.', {
-          pgup: <Kbd k="Page Up" only />, pgdn: <Kbd k="Page Down" only />, open: <Kbd k="Enter" only />,
-        })}
-        {feeds.visibleEvents.length > 0 ? ` ${t('A small ring marks a day with calendar events.')}` : ''}
-      </p>
       {chrome.element}
     </PageBody>
   )

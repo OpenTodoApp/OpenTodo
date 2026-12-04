@@ -120,7 +120,7 @@ export async function buildAll(repoRoot, { site = OUT_SITE } = {}) {
   const screenIds = await loadScreenIds(repoRoot)
   if (screenIds) files.set(OUT_SCREENS, JSON.stringify(screenIds, null, 2) + '\n')
 
-  return { files, pages, sorted, rendered, problems, screenIds }
+  return { files, pages, sorted, rendered, entries, index, version, problems, screenIds }
 }
 
 /**

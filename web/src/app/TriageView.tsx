@@ -161,15 +161,6 @@ export function TriageView() {
   return <Triage />
 }
 
-/**
- * The same card embedded in the Loop home's Clarify move (loop-guided-dashboard D4):
- * no page header, Esc and the Vim `:q` close the move, and `onLeft` hears how many
- * tasks are left. Its keys are registered only while it is mounted, so while Clarify is open.
- */
-export function TriageCard({ onLeave, onLeft }: { onLeave: () => void; onLeft?: (n: number) => void }) {
-  return <Triage embedded={{ onLeave, onLeft }} />
-}
-
 function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: number) => void } }) {
   const tasks = useLiveTasks()
   const projects = useProjects()
