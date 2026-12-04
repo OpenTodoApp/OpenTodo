@@ -92,7 +92,7 @@
     "web/src/app/calendar/MonthWeek.tsx"
   ],
   "+{n}": [
-    "web/src/app/calendar/QuarterCells.tsx",
+    "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/connections/ConnectionsGraph.tsx"
   ],
   "+{n} min": [
@@ -974,6 +974,7 @@
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
+    "web/src/app/task-detail/BillingGroup.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
@@ -1290,6 +1291,9 @@
   ],
   "Add sections": [
     "web/src/app/menus/ListModeStep.tsx"
+  ],
+  "Add snippets": [
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Add step": [
     "web/src/app/routines/AddStep.tsx",
@@ -2619,6 +2623,23 @@
   ],
   "Between {min} and {max} {unit}": [
     "web/src/ui/NumberInput.tsx"
+  ],
+  "Billable": [
+    "web/src/app/task-detail/BillingGroup.tsx"
+  ],
+  "Billable tasks": [
+    "web/src/app/menus/projectMenu.tsx"
+  ],
+  "Billing": [
+    "web/src/app/method/HowYouWorkSection.tsx",
+    "web/src/app/task-detail/BillingGroup.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Billing snippets": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Billing text": [
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Bind the link to one address.": [
     "web/src/app/WorkspaceInvites.tsx"
@@ -5945,6 +5966,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Empty": [
+    "web/src/app/task-detail/BillingGroup.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx"
   ],
   "Empty Trash": [
@@ -6395,6 +6417,9 @@
   ],
   "Every task of these days is placed.": [
     "web/src/app/calendar/PlanPanel.tsx"
+  ],
+  "Every task of {project} is billable.": [
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Every week": [
     "web/src/app/rules/RuleFields.tsx",
@@ -6886,6 +6911,9 @@
   ],
   "Find a slot for “{title}”": [
     "web/src/app/task-detail/useTaskDetail.ts"
+  ],
+  "Find a snippet…": [
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Find a task this one waits for…": [
     "web/src/app/task-detail/Facets.tsx"
@@ -9423,6 +9451,9 @@
   "Lines that start with // are notes: the app ignores them, and trailing commas too.": [
     "web/src/app/themes/templateText.ts"
   ],
+  "Lines to reuse in billing texts, one per line.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Link": [
     "web/src/app/EditorChrome.tsx",
     "web/src/app/ParseChips.tsx",
@@ -9956,6 +9987,9 @@
     "web/src/app/routines/RoutinesInboxCard.tsx"
   ],
   "Mark tasks Deep, Medium or Low and filter by the energy they need.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Mark tasks billable and write the text for the invoice.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Mark {title} for This Evening": [
@@ -11429,6 +11463,9 @@
   ],
   "No shortcut matches “{q}”.": [
     "web/src/app/ShortcutHelp.tsx"
+  ],
+  "No snippet matches.": [
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "No source": [
     "web/src/app/calendar/FramesDialog.tsx"
@@ -17580,7 +17617,8 @@
     "web/src/app/assistant/blocks/FollowupChips.tsx"
   ],
   "Suggestions": [
-    "web/src/app/notes/NoteSearchField.tsx"
+    "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Suggests projects or labels; Enter or Tab picks, #Home/Docs picks a sub-project": [
     "web/src/lib/shortcuts.ts"
@@ -21092,13 +21130,13 @@
     "web/src/app/assistant/blocks/SourcesLine.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/calendar/DeadlineMarker.tsx",
     "web/src/app/calendar/FrameBand.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthRow.tsx",
     "web/src/app/calendar/PlanRow.tsx",
-    "web/src/app/calendar/QuarterCells.tsx",
     "web/src/app/calendar/ReplanPreview.tsx",
     "web/src/app/calendar/SectorGroups.tsx",
     "web/src/app/calendar/SidebarSchedule.tsx",

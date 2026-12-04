@@ -7846,5 +7846,16 @@
   "Editor": "Edytor",
   "Viewer": "Czytelnik",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Każdy z linkiem widzi otwarte zadania tego projektu bez konta: bez notatek, etykiet i nazwisk.",
-  "No comments yet.": "Brak komentarzy."
+  "No comments yet.": "Brak komentarzy.",
+  "Add snippets": "Dodaj fragmenty",
+  "Billable": "Do rozliczenia",
+  "Billable tasks": "Zadania do rozliczenia",
+  "Billing": "Rozliczenia",
+  "Billing snippets": "Fragmenty rozliczeń",
+  "Billing text": "Tekst rozliczenia",
+  "Every task of {project} is billable.": "Każde zadanie z {project} jest do rozliczenia.",
+  "Find a snippet…": "Znajdź fragment…",
+  "Lines to reuse in billing texts, one per line.": "Wiersze do ponownego użycia w tekstach rozliczeń, jeden w wierszu.",
+  "Mark tasks billable and write the text for the invoice.": "Oznaczaj zadania do rozliczenia i pisz tekst na fakturę.",
+  "No snippet matches.": "Żaden fragment nie pasuje."
 }

@@ -24,6 +24,9 @@ import (
 // (blockers in scope and acyclic, a saved location that exists) so a planned
 // batch never fails late.
 
+// MaxBillingText is the longest billing text, as on the devices (billable-tasks D1).
+const MaxBillingText = 5000
+
 // planningProps are the schema properties of the five fields.
 func planningProps() map[string]any {
 	return map[string]any{
@@ -37,6 +40,9 @@ func planningProps() map[string]any {
 			"description": "The part of the day the task belongs to: morning, afternoon or evening (This Evening); null for any time. Sets evening too; wins over evening when both are sent."},
 		"energy": map[string]any{"type": []string{"string", "null"}, "enum": []any{"deep", "medium", "low", nil},
 			"description": "The energy the task asks for: deep (focused work), medium or low (routine); null for none."},
+		// Billing (OpenSpec change billable-tasks, design D9).
+		"billable":     map[string]any{"type": "boolean", "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable)."},
+		"billing_text": map[string]any{"type": "string", "maxLength": MaxBillingText, "description": "The text for the invoice, one line per item of work; \"\" clears it."},
 		"flow_mode": map[string]any{"type": "string", "enum": []string{"", flow.Parallel, flow.Sequential},
 			"description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together."},
 		"sector": map[string]any{"type": []string{"string", "null"}, "pattern": `^\d{4}-(W\d{2}|\d{2}|Q[1-4])$`,
@@ -92,7 +98,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 		}
 	}
 	// This Evening and the span flag (OpenSpec change multi-day-tasks): booleans.
-	for _, f := range []string{"evening", "span"} {
+	for _, f := range []string{"evening", "span", "billable"} {
 		if v, ok := it[f]; ok {
 			var b bool
 			if json.Unmarshal(v, &b) != nil {
@@ -100,6 +106,12 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 			}
 			patch[f] = raw(b)
 		}
+	}
+	// The billing text (billable-tasks D9): user-written content.
+	if v, has, err := it.contentText(c, "billing_text", false, MaxBillingText); err != nil {
+		return argErr(p + err.Error())
+	} else if has {
+		patch["billing_text"] = raw(v)
 	}
 	// The part of the day (OpenSpec change day-parts): both fields, paired.
 	if v, ok := it["day_part"]; ok {

@@ -7846,5 +7846,16 @@
   "Editor": "Bewerker",
   "Viewer": "Lezer",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Iedereen met de link ziet de openstaande taken van dit project zonder account: geen notities, labels of namen.",
-  "No comments yet.": "Nog geen reacties."
+  "No comments yet.": "Nog geen reacties.",
+  "Add snippets": "Tekstblokken toevoegen",
+  "Billable": "Factureerbaar",
+  "Billable tasks": "Factureerbare taken",
+  "Billing": "Facturatie",
+  "Billing snippets": "Tekstblokken voor facturatie",
+  "Billing text": "Factuurtekst",
+  "Every task of {project} is billable.": "Elke taak van {project} is factureerbaar.",
+  "Find a snippet…": "Tekstblok zoeken…",
+  "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
+  "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
+  "No snippet matches.": "Geen tekstblok komt overeen."
 }

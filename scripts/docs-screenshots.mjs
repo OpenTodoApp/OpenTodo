@@ -623,6 +623,29 @@ const shots = [
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
     await setListColumns(p, true); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
   }, async after(p) { await setListColumns(p, false).catch(() => {}) } },
+  // Billable tasks (billable-tasks): Billing on with three snippets, then a task made billable with its
+  // billing text and a suggestion open under it. Billing and the snippets sync, so the scene puts them back.
+  { name: 'billing', server: D, async run(p) {
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor())
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked')) !== 'true') await p.locator('#billing-switch').click()
+    await p.locator('[data-billing-snippets]').fill('Site visit and measurements\nQuote comparison\nCall with the contractor')
+    await p.locator('[data-billing-snippets]').blur(); await settle(p, 400)
+    await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
+    const billable = detail(p).locator('[data-billable-switch] [role="switch"]')
+    if ((await billable.getAttribute('aria-checked')) !== 'true') await billable.click()
+    await detail(p).locator('[data-billing-text]').waitFor(); await detail(p).locator('[data-billing-text]').fill('')
+    await p.keyboard.type('Site visit and measurements'); await p.keyboard.press('Enter'); await p.keyboard.type('quo')
+    await p.locator('[data-billing-suggestions] [role="option"]').first().waitFor(); await settle(p, 500)
+    await detail(p).locator('[data-billing-group]').scrollIntoViewIfNeeded(); await settle(p, 300)
+  }, async after(p) {
+    await p.keyboard.press('Escape').catch(() => {})
+    await detail(p).locator('[data-billing-text]').fill('').catch(() => {}); await detail(p).locator('[data-billing-text]').blur().catch(() => {})
+    await detail(p).locator('[data-billable-switch] [role="switch"]').click().catch(() => {}); await settle(p, 300)
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor()).catch(() => {})
+    await p.locator('[data-billing-snippets]').fill('').catch(() => {}); await p.locator('[data-billing-snippets]').blur().catch(() => {})
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked').catch(() => 'false')) === 'true') await p.locator('#billing-switch').click()
+    await settle(p, 400)
+  } },
   { name: 'sidebar', server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
     return clipOf(p, sidebar(p), 0)

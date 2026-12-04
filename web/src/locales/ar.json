@@ -7846,5 +7846,16 @@
   "Editor": "محرر",
   "Viewer": "مشاهد",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "يرى أي شخص لديه الرابط المهام المفتوحة لهذا المشروع دون حساب: لا ملاحظات ولا وسوم ولا أسماء.",
-  "No comments yet.": "لا تعليقات بعد."
+  "No comments yet.": "لا تعليقات بعد.",
+  "Add snippets": "إضافة مقتطفات",
+  "Billable": "قابلة للفوترة",
+  "Billable tasks": "مهام قابلة للفوترة",
+  "Billing": "الفوترة",
+  "Billing snippets": "مقتطفات الفوترة",
+  "Billing text": "نص الفاتورة",
+  "Every task of {project} is billable.": "كل مهام {project} قابلة للفوترة.",
+  "Find a snippet…": "ابحث عن مقتطف…",
+  "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
+  "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
+  "No snippet matches.": "لا يوجد مقتطف مطابق."
 }

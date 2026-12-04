@@ -7846,5 +7846,16 @@
   "Editor": "Редактор",
   "Viewer": "Читатель",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Любой со ссылкой видит открытые задачи этого проекта без аккаунта: без заметок, меток и имён.",
-  "No comments yet.": "Комментариев пока нет."
+  "No comments yet.": "Комментариев пока нет.",
+  "Add snippets": "Добавить фрагменты",
+  "Billable": "Оплачиваемая",
+  "Billable tasks": "Оплачиваемые задачи",
+  "Billing": "Выставление счетов",
+  "Billing snippets": "Фрагменты для счетов",
+  "Billing text": "Текст для счёта",
+  "Every task of {project} is billable.": "Все задачи проекта {project} оплачиваемые.",
+  "Find a snippet…": "Найти фрагмент…",
+  "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
+  "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
+  "No snippet matches.": "Нет подходящих фрагментов."
 }

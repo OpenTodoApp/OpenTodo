@@ -7846,5 +7846,16 @@
   "Editor": "編集者",
   "Viewer": "閲覧者",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "リンクを知っている人は、アカウントなしでこのプロジェクトの未完了タスクを見られます。メモ、ラベル、名前は表示されません。",
-  "No comments yet.": "コメントはまだありません。"
+  "No comments yet.": "コメントはまだありません。",
+  "Add snippets": "定型文を追加",
+  "Billable": "請求対象",
+  "Billable tasks": "請求対象のタスク",
+  "Billing": "請求",
+  "Billing snippets": "請求用の定型文",
+  "Billing text": "請求テキスト",
+  "Every task of {project} is billable.": "{project} のすべてのタスクは請求対象です。",
+  "Find a snippet…": "定型文を検索…",
+  "Lines to reuse in billing texts, one per line.": "請求テキストで再利用する行。1 行に 1 つ。",
+  "Mark tasks billable and write the text for the invoice.": "タスクを請求対象にし、請求書のテキストを書きます。",
+  "No snippet matches.": "一致する定型文はありません。"
 }
