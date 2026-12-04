@@ -21,4 +21,4 @@
 - [x] 4.2 Docs: the method guides, views, built-in views, saved views, calendar and Help pages; `make docs` and `make docs-check`
 - [x] 4.3 Scripts: e2e smoke, docs screenshots and the layout screens list follow the new places (`node --check`)
 - [x] 4.4 Changelog fragment `changelog.d/Changed/fewer-destinations.md`
-- [ ] 4.5 `npm test` and `npm run build` in web/, `make check`, and the visual baselines regenerated in CI
+- [x] 4.5 `npm test` and `npm run build` in web/, `make check`, and the visual baselines regenerated in CI

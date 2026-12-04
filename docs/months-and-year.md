@@ -3,7 +3,7 @@ title: Several months
 summary: Stack two, three or six months in the Month, or see a whole quarter at a glance.
 audience: user
 section: Reference
-specs: [month-view, year-view]
+specs: [month-view]
 screens: []
 order: 61
 ---

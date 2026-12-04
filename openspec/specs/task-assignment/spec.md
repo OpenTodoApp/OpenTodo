@@ -70,11 +70,15 @@ The client SHALL offer an "Assigned to me" view listing the user's open assigned
 - **THEN** the task leaves the view and the sidebar count decreases without a reload
 
 ### Requirement: Assigned to me sidebar entry
-The sidebar entry SHALL be shown only when the user is a member of at least one shared project or has at least one assigned task; the view SHALL stay reachable by address and shortcut.
+Assigned to me SHALL be a built-in view on the Views page (`custom-views` "Built-in views"), listed there only when the user is a member of at least one shared project, and pinnable to the sidebar's Favourites group; it SHALL NOT be a sidebar or More destination of its own. The view SHALL stay reachable by its address `/assigned`, the command palette and its shortcut, and SHALL list the same tasks as before.
 
 #### Scenario: Solo install
 - **WHEN** a user has no shared project and no assigned task
-- **THEN** the sidebar shows no Assigned to me entry, and `g a` still opens the view with its empty state
+- **THEN** neither the sidebar nor the Views page shows Assigned to me, and `g a` still opens the view with its empty state
+
+#### Scenario: Pinned from the Views page
+- **WHEN** a member of a shared project chooses Pin on Assigned to me on the Views page
+- **THEN** Assigned to me appears in the Favourites group on every device of that user after sync, and opens `/assigned`
 
 ### Requirement: Assignee on task rows and detail
 Task rows in shared projects SHALL show the assignee compactly. The detail panel SHALL show the assignee as the first part of the Who line, with a picker limited to the project's current members from the local membership cache, so it works offline; clearing it SHALL unassign. When the user is the only assignable account (the Inbox, an unshared project, or a shared project with no other member), the part SHALL be shown only while the task is assigned to the user, reading "You", with a "Show in Assigned to me" switch in its popover; the Add menu SHALL offer "Show in Assigned to me" otherwise. Neither writes an operation by itself.
