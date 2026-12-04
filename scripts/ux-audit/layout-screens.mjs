@@ -689,7 +689,8 @@ export const OVERLAYS = {
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }
   },
   async 'rename-view'(p) {
-    await p.locator('main').getByRole('button', { name: /^Menu for view/ }).first().click()
+    // A saved view's menu: a built-in view's has no Rename (fewer-destinations).
+    await p.locator('main li:not([data-builtin-view])').getByRole('button', { name: /^Menu for view/ }).first().click()
     await overlayLoc(p).getByRole('menuitem', { name: 'Rename' }).click()
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
