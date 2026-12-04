@@ -47,6 +47,20 @@ describe('quick-add reminders resolved by createTask (quick-add-recurrence D3)',
     expect(today.reminders[0]).toMatchObject({ kind: 'relative', offset_minutes: 0 })
   })
 
+  it('at due time on a timed task fires at the due time', async () => {
+    const { reminders } = await add('Call mom today at 19:00 remind me at due time', at('2026-10-09', '10:00'))
+    expect(reminders).toHaveLength(1)
+    expect(reminders[0]).toMatchObject({ kind: 'relative', offset_minutes: 0 })
+    expect(reminders[0].fire_at).toBe(at('2026-10-09', '19:00').getTime())
+  })
+
+  it('at due time without a due date waits for one', async () => {
+    const { task, reminders } = await add('Call mom remind me at due time', at('2026-10-09', '10:00'))
+    expect(task.due).toBeNull()
+    expect(reminders).toHaveLength(1)
+    expect(reminders[0]).toMatchObject({ kind: 'relative', offset_minutes: 0, fire_at: null })
+  })
+
   it('task, rule and reminder are one batch in the outbox', async () => {
     const { id, task } = await add('Water plants every Monday remind me at 8', at('2026-10-09', '10:00'))
     expect(task.recurrence).toBe('every monday')
