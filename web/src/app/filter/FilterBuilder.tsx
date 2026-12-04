@@ -162,9 +162,7 @@ function GroupBlock({ group, depth, root, tree, commit, onEdit }: GroupProps) {
           {!root && <IconButton icon="x" size="sm" label={t('Remove this group')} onClick={() => commit(removeItem(tree, group.id))} />}
         </div>
       )}
-      {group.items.length === 0 && (
-        <p className="px-1 text-meta text-faint">{root ? t('No conditions yet: every open task matches.') : t('Empty group: add a condition to it.')}</p>
-      )}
+      {group.items.length === 0 && !root && <p className="px-1 text-meta text-faint">{t('Empty group: add a condition to it.')}</p>}
       {group.items.length > 0 && (
         <ul data-filter-items className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-start">
           {group.items.map((item) => (

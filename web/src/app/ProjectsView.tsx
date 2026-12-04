@@ -131,9 +131,6 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
               body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')}
               control={<Button size="sm" variant="primary" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>} />
           )}
-          {loaded && projects.length > 0 && <p className="px-2 pt-4 text-meta text-faint" data-health-note>
-            {t('Health is worked out on your device from late tasks, deadlines and recent activity.')}
-          </p>}
         </> : <div data-archived-tab><ArchivedProjectsSection bare /></div>}
       </Tabs>
       {tab === 'active' && bulk.bar}

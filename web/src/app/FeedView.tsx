@@ -128,25 +128,17 @@ export function FeedView() {
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Updates')} meta={t('What changed in your shared projects')} help="updates">
-        <label className="flex items-center gap-1 text-meta text-muted">
-          {t('Project')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={project} onChange={(e) => setProject(e.target.value)} aria-label={t('Filter feed by project')}>
-            <option value="">{t('All shared projects')}</option>
-            {(shared ?? []).map((id) => <option key={id} value={id}>{projectName(id)}</option>)}
-          </select>
-        </label>
-        <label className="flex items-center gap-1 text-meta text-muted">
-          {t('Person')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Filter feed by person')}>
-            <option value="">{t('Everyone')}</option>
-            {actors.map((a) => <option key={a} value={a}>{name(a)}</option>)}
-          </select>
-        </label>
-        <span className="flex items-center gap-1 text-meta text-muted">
-          {t('Kind')}
-          <KindsMenu kinds={kinds} onChange={setKinds} label={t('Kind')} />
-        </span>
+      <PageHeader title={t('Updates')} help="updates">
+        {/* Each control names itself ("All shared projects", "Everyone", "All changes"); its accessible name says what it filters (quiet-interface). */}
+        <select className="ui-input w-40 py-0.5 text-meta" value={project} onChange={(e) => setProject(e.target.value)} aria-label={t('Filter feed by project')}>
+          <option value="">{t('All shared projects')}</option>
+          {(shared ?? []).map((id) => <option key={id} value={id}>{projectName(id)}</option>)}
+        </select>
+        <select className="ui-input w-40 py-0.5 text-meta" value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Filter feed by person')}>
+          <option value="">{t('Everyone')}</option>
+          {actors.map((a) => <option key={a} value={a}>{name(a)}</option>)}
+        </select>
+        <KindsMenu kinds={kinds} onChange={setKinds} label={t('Kind')} />
       </PageHeader>
       {loading ? <Skeleton shape="row" count={6} label={t('Loading activity')} /> : shared.length === 0 ? (
         <p className="py-12 text-center text-body text-faint">{t('Share a project to see what others change here.')}</p>

@@ -86,7 +86,7 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
         <Tooltip label={t('Process the Inbox one task at a time')} shortcut={keysOf('inbox.process')}>
           <Button variant="primary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start aria-keyshortcuts="p">
             {/* A phone with a large text size keeps the icon, so the page title still fits beside it. */}
-            <span className="max-[21rem]:sr-only">{t('Process')}</span> <Kbd className="ms-1 max-[21rem]:hidden" aria-hidden="true" k="P" only />
+            <span className="max-[21rem]:sr-only">{t('Process')}</span>
           </Button>
         </Tooltip>
       )}
@@ -359,10 +359,9 @@ export function RowPickerDialogs({ assignFor, pickerFor, userId, onCloseAssign, 
       {assignFor && userId && (
         <Dialog title={t('Assign')} label={t('Assign task')} onClose={onCloseAssign}>
           <AssigneePicker taskId={assignFor} userId={userId} onClose={onCloseAssign} />
-          <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Type to filter · Enter assigns · Esc closes')}</p>
         </Dialog>
       )}
-      <LabelPickerDialog taskId={pickerFor} onClose={onClosePicker} hint />
+      <LabelPickerDialog taskId={pickerFor} onClose={onClosePicker} />
     </>
   )
 }

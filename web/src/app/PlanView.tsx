@@ -6,7 +6,7 @@
 // and zone. Projections and events are read-only and written nowhere. Works offline.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, Dialog, Kbd, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, Tooltip, useWide } from '../ui'
+import { Button, Dialog, MenuItem, MenuSeparator, NumberInput, PageBody, Skeleton, Tooltip, useWide } from '../ui'
 import { focusFromKeyboard } from '../lib/focusSource'
 import { allDayEvents, calendarTasks, deadlineMarkers, eventBlocks, nudgeDue } from '../lib/calendar'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
@@ -255,7 +255,7 @@ export function PlanView({ date }: { date?: string }) {
   </>
 
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page="plan">
+    <PageBody width="full" className="flex min-h-full flex-col" data-calendar-page="plan">
       <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
       {/* Inside the content, above the columns; Tab reaches it before the first column (plan-objectives D3). */}
       {objectivesOn && <Suspense fallback={null}><ObjectivesStrip today={today} spanStart={dates[0]} /></Suspense>}
@@ -268,9 +268,6 @@ export function PlanView({ date }: { date?: string }) {
         <PlanAgenda days={days} today={today} dayLength={prefs.dayLength} onAdd={setAdding}
           rowProps={{ ...rowProps, onSelect: (id, d) => { setSelectedId(id); setFocused(d) } }} />
       )}
-      <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-hint>
-        {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" only />, k: <Kbd k="k" only />, q: <Kbd k="q" only /> })}
-      </p>
       {chrome.element}
       {customOpen && <CustomSpanDialog span={span}
         onSave={(n) => { act(saveGridPrefs({ ...prefs, planDays: n })); setCustomOpen(false) }}
@@ -325,12 +322,12 @@ function PlanGrid({ gridRef, title, days, today, focused, dayLength, onFocusDay,
     if (d) tipTimer.current = setTimeout(() => setTipDay(d), TIP_DELAY)
   }
   return (
-    <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="w-full min-w-0 select-none" data-plan-grid>
+    <div ref={gridRef} role="grid" aria-label={title} aria-readonly={false} className="flex w-full min-w-0 flex-1 select-none flex-col" data-plan-grid>
       <div role="row" className="grid grid-cols-7 border-b border-default">
         {weeks[0].map((d) => <div key={d.date} role="columnheader" className="px-2 py-1.5 text-center text-hint font-medium text-muted">{weekday(d.date)}</div>)}
       </div>
       {weeks.map((week) => (
-        <div key={week[0].date} role="row" className="grid grid-cols-7">
+        <div key={week[0].date} role="row" className="grid flex-1 grid-cols-7">
           {week.map((day) => {
             const d = day.date
             const tasks = day.entries.filter((e) => e.kind === 'task').length

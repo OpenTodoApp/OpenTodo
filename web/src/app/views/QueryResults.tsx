@@ -72,11 +72,9 @@ export function QueryInput({ inputRef, label, describedBy, invalid, placeholder,
 }
 
 /** The bulk bar, the results region (list or board) and the label picker. */
-export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, pickerHint, projectOf, isNested, rowProps }: {
+export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, projectOf, isNested, rowProps }: {
   list: QueryList; facts: RowFacts; groups: ResultGroup[]; display: ViewDisplay; foldScope: string; label: string
   listRef: RefObject<HTMLDivElement | null>; urgency: UrgencyOf | null
-  /** The picker's keyboard hint line. */
-  pickerHint?: boolean
   projectOf?: (key: string) => Project | undefined
   isNested?: (key: string) => boolean
   /** A screen's own props for a row (a saved view's nesting, drag and card colour), applied last. */
@@ -115,7 +113,7 @@ export function QueryResults({ list, facts, groups, display, foldScope, label, l
             />
           )} />
       </div>
-      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} hint={pickerHint} />
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </>
   )
 }

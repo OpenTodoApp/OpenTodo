@@ -84,7 +84,6 @@ export function TrashView() {
   return (
     <PageBody width="list">
       <PageHeader title={t('Trash')} help="trash"
-        meta={retention > 0 ? t('Deleted permanently after {retention} days', { retention }) : t('Kept until you delete them permanently')}
         actions={items.length > 0 ? <Button variant="danger" size="sm" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
       {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (

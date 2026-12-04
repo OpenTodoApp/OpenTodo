@@ -324,14 +324,13 @@ describe('on a phone and on touch (phone-timeline-rows)', () => {
     await r.unmount()
   })
 
-  it('the hint marks its sentence about keys, so a device without a keyboard does not draw it', async () => {
+  it('prints no instructions between the toolbar and the grid (quiet-interface)', async () => {
     const p = await timeline()
     await createTask({ title: 'Pack', project_id: p, due: { date: '2026-11-04' } })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => r.container.querySelector('[data-timeline] [data-kbd-hint]') !== null)
-    const keys = r.container.querySelector('[data-timeline] [data-kbd-hint]')!
-    expect(keys.textContent!.trim()).toBe('← → move the selected task, Shift+← → its deadline.')
-    expect(keys.parentElement!.textContent).toBe('Drag a bar to move its dates, or its ends to set the start and deadline. ← → move the selected task, Shift+← → its deadline.')
+    await waitFor(() => r.container.querySelector('[data-timeline-row]') !== null)
+    expect(r.container.textContent).not.toContain('Drag a bar')
+    expect(r.container.querySelector('[data-timeline] [data-kbd-hint]')).toBeNull()
     await r.unmount()
   })
 })

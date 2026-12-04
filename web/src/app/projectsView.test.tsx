@@ -165,7 +165,7 @@ describe('All projects table', () => {
     await waitFor(() => r.container.querySelector(`[data-projects-row="${work}"]`)!.textContent!.includes('50% done'))
     expect(cell(r.container, reno, '[data-next-due]')!.getAttribute('data-next-due')).toBe('late')
     expect(cell(r.container, work, '[data-next-due]')!.getAttribute('data-next-due')).toBe('')
-    expect(r.container.querySelector('[data-health-note]')!.textContent).toMatch(/worked out on your device/)
+    expect(r.container.querySelector('[data-health-note]')).toBeNull() // no footnote under the table (quiet-interface)
     await r.unmount()
   })
 

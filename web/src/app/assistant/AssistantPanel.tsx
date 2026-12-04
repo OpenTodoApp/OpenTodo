@@ -111,7 +111,7 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
           <JumpToLatest follow={follow} />
           <Composer draft={composer.draft} onDraft={composer.setDraft} onSend={() => void c.send()} onStop={c.stop} streaming={!!streaming} connected={connected} disabled={!ready}
             skills={composer.skills} skill={skill} onSkill={composer.chooseSkill} pasted={composer.pasted} onPasted={composer.setPasted}
-            context={contextName(ctx.view, composer.selection?.length ?? ctx.selected?.length ?? 0)} {...captureProps(c, ready)} />
+            context={contextName(ctx.view, composer.selection?.length ?? ctx.selected?.length ?? 0)} starters={(c.thread?.messages.length ?? 0) === 0 && !streaming && !c.threads} {...captureProps(c, ready)} />
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">
             <span data-testid="assistant-hint">{keptAway ? t('This project is kept away from assistants') : !connected ? t(OFFLINE_MESSAGE) : status ? `${status.provider === 'compatible' ? t('Model server') : status.provider_label}${status.model ? ` · ${status.model}` : ''}` : ''}</span>
             {c.threads && <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</Button>}

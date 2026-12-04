@@ -262,7 +262,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
             }}
             renderTrailing={(e) => (e.shortcut ? <ShortcutKeys keys={e.shortcut} /> : null)}
             renderSecondary={(e) => { const s = notes.snippets.get(e.key); return s?.length ? <Snippet segments={s} lead={e.kind === 'note' ? e.marker : undefined} /> : null }} />
-          <BarFooter ask={askAvailable} />
+          <BarFooter />
         </>}
       </div>
     </Dialog>
