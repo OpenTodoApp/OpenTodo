@@ -181,9 +181,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
                     siteBar.visibility != View.VISIBLE && web.canGoBack() -> web.goBack()
-                    // The first screen: to the background, as the system does for a launcher
-                    // activity. The callback stays on, so Back works again when the app is
-                    // shown again (shell-repairs D4).
+                    // The first screen of the app: the page may take Back (it opens the drawer,
+                    // android-back-opens-sidebar); else to the background, as the system does
+                    // for a launcher activity. The callback stays on, so Back works again when
+                    // the app is shown again (shell-repairs D4).
+                    siteBar.visibility != View.VISIBLE -> askPageAtFirstScreen()
                     else -> moveTaskToBack(true)
                 }
             }
@@ -698,6 +700,23 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     /** Leaves a sign-in page: the flow ends and the server opens again (its wall may ask again). */
+    /**
+     * android-back-opens-sidebar: Back on the first screen asks the page first. It stays only on
+     * the page's clear yes; a no, an older page or no answer within [Bridge.ROOT_BACK_WAIT_MS]
+     * sends the app to the background as before, so Back can never be stuck.
+     */
+    private fun askPageAtFirstScreen() {
+        var decided = false
+        val leave = Runnable { if (!decided) { decided = true; moveTaskToBack(true) } }
+        web.postDelayed(leave, Bridge.ROOT_BACK_WAIT_MS)
+        web.evaluateJavascript(Bridge.ROOT_BACK_SCRIPT) { answer ->
+            if (decided) return@evaluateJavascript
+            decided = true
+            web.removeCallbacks(leave)
+            if (!Bridge.rootBackHandled(answer)) moveTaskToBack(true)
+        }
+    }
+
     private fun backToServer() {
         val base = origin ?: return
         flow?.end()

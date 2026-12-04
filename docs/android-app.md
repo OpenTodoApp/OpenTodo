@@ -157,7 +157,7 @@ Long-press the app icon for **Add task** (quick add), **Today** or [**Change ser
 
 ## Back
 
-Back closes what is open (a dialog, a sheet, a task), then goes back through the app, and leaves the app only from the screen it started on.
+Back closes what is open (a dialog, a sheet, a task), then goes back through the app. On the screen the app started on, Back opens the sidebar; Back again, with that sidebar still open, leaves the app. A sidebar you opened with the menu button closes with Back, as before. On a tablet, where the sidebar is always shown, Back on the first screen leaves the app.
 
 ## Focus in the notifications
 

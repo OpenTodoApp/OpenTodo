@@ -13,7 +13,7 @@ export const BRIDGE_VERSION = 1
 /** The oldest shell app version this web app expects (bumped when a shell bug needs a forced update). */
 export const MIN_SHELL_APP = '0.10.0'
 
-export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification' | 'badge'
+export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification' | 'badge' | 'root-back'
 
 /**
  * One location reminder handed to the shell (location-reminders D3): the circle
@@ -495,6 +495,21 @@ export function takeOverPull(): boolean {
   if (!s || !has('pull-refresh') || !s.pullHandled) return false
   s.pullHandled()
   return true
+}
+
+/** android-back-opens-sidebar: what the Android shell dispatches, cancelable, when Back is pressed on its first screen. */
+export const ROOT_BACK_EVENT = 'opentodo:root-back'
+
+/**
+ * In a shell that lists `root-back`, `handler` decides Back on the first screen: true takes
+ * it (the event is cancelled and the app stays), false lets the app leave. Elsewhere nothing
+ * listens and the shell does what it did before. Returns the way to stop listening.
+ */
+export function onRootBack(handler: () => boolean): () => void {
+  if (!has('root-back')) return () => {}
+  const listen = (e: Event) => { if (handler()) e.preventDefault() }
+  window.addEventListener(ROOT_BACK_EVENT, listen)
+  return () => window.removeEventListener(ROOT_BACK_EVENT, listen)
 }
 
 let paintAnnounced = false
