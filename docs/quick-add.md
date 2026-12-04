@@ -172,7 +172,7 @@ Quick add, and **Add task** in the sidebar, which opens it, still takes the view
 
 ## Where new tasks go
 
-Settings → Capture → Quick add → **Add new tasks** decides where a task added from a list lands: **At the bottom of the list** (the default) or **At the top of the list**. The choice is kept for your account, so all your devices follow it, and it works offline like any change.
+Settings → Capture → Quick add → **Add new tasks** decides where a task added from a list, or shared in from another app, lands: **At the bottom of the list** (the default) or **At the top of the list**. The choice is kept for your account, so all your devices follow it, and it works offline like any change.
 
 It applies to the quick add of a project and the Inbox, to a section's **+** row, to a board column's add row, and to the command bar and the phone's add sheet. With *top*, the task is first in its project, section or column, right under the quick add, so you see it arrive. Lists ordered by date, priority or anything other than manual order keep their order: there the setting only decides which of two equal tasks comes first, so Today and Upcoming look the same either way.
 
