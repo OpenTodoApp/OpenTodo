@@ -7846,5 +7846,16 @@
   "Editor": "编辑者",
   "Viewer": "查看者",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "任何拥有链接的人无需账户即可查看此项目的未完成任务：不包含笔记、标签或姓名。",
-  "No comments yet.": "暂无评论。"
+  "No comments yet.": "暂无评论。",
+  "Add snippets": "添加片段",
+  "Billable": "可计费",
+  "Billable tasks": "可计费任务",
+  "Billing": "计费",
+  "Billing snippets": "计费片段",
+  "Billing text": "计费文本",
+  "Every task of {project} is billable.": "{project} 中的每个任务都可计费。",
+  "Find a snippet…": "查找片段…",
+  "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
+  "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
+  "No snippet matches.": "没有匹配的片段。"
 }

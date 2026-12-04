@@ -2928,6 +2928,7 @@
       "result": {
         "tasks": [
           {
+            "billable": false,
             "blocked": false,
             "blocked_by": [],
             "completed": true,

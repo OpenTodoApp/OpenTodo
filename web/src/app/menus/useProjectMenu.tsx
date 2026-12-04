@@ -7,7 +7,8 @@
 import { type ReactNode, Suspense, useMemo, useState } from 'react'
 import { preloadable } from '../../lib/lazy'
 import { Skeleton, type ActionGroup, type ActionItem } from '../../ui'
-import { useMembership, useProjects } from '../../lib/localData'
+import { useMembership, useProjects, useUserPrefsRow } from '../../lib/localData'
+import { billingOn } from '../../lib/billing'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { setFavourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
@@ -67,6 +68,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const pinned = useIsFavourite('project', project.id)
   const otherWorkspaces = useOtherWorkspaces()
   const mode = useMethodMode()
+  const prefs = useUserPrefsRow()
   const reviewEvery = useProjectPrefsRow(active ? project.id : null)?.review_every
   const connected = useConnected('project', active ? project.id : undefined)
   const assistantAvailable = !!useAssistantStatus()?.available
@@ -95,7 +97,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
-  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
+  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
     { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}

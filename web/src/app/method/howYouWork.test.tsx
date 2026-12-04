@@ -8,7 +8,8 @@ import { createLabel } from '../../lib/labels'
 import { readMethodMode, setMethodMode } from '../../lib/method/mode'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { getStartView } from '../../lib/views'
-import { click, flush, render, waitFor } from '../../ui/test-utils'
+import { click, flush, render, type, waitFor } from '../../ui/test-utils'
+import { act } from 'react'
 import { HowYouWorkSection } from './HowYouWorkSection'
 import { FirstRunGuide } from '../FirstRun'
 import { parseRoute } from '../router'
@@ -137,6 +138,25 @@ describe('A feature the current workspace has off', () => {
     expect(document.querySelector('[data-energy-levels-switch]')).not.toBeNull()
     const prefs = await db.userPrefs.get('me')
     expect([prefs?.objectives, prefs?.habits]).toEqual(['on', 'on'])
+    await r.unmount()
+  })
+})
+
+// Billing (OpenSpec change billable-tasks, design D3, D6).
+describe('Billing in How you work', () => {
+  it('off by default; on shows the snippets, written without blanks or duplicates', async () => {
+    const r = await render(<HowYouWorkSection />)
+    const sw = () => document.querySelector<HTMLElement>('[data-billing-switch] [role="switch"], [data-billing-switch] input')!
+    await waitFor(() => !!sw())
+    expect(document.querySelector('[data-billing-snippets]')).toBeNull()
+    await click(sw())
+    await waitFor(async () => (await db.userPrefs.get('me'))?.billing === 'on')
+    await waitFor(() => !!document.querySelector('[data-billing-snippets]'))
+    const field = document.querySelector<HTMLTextAreaElement>('[data-billing-snippets]')!
+    await act(async () => field.focus())
+    await type(field, 'Install updates\n\ninstall updates\nMisc. tests')
+    await act(async () => field.blur())
+    await waitFor(async () => (await db.userPrefs.get('me'))?.billing_snippets === 'Install updates\nMisc. tests')
     await r.unmount()
   })
 })
