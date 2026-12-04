@@ -79,7 +79,8 @@ describe('Today', () => {
     expect(panel()!.querySelector<HTMLSelectElement>('select[aria-label="Group by"]')!.value).toBe('day')
     expect(panel()!.querySelector('[data-display-subtasks] [role="switch"]')!.getAttribute('aria-checked')).toBe('false')
     expect(panel()!.querySelector('[data-display-layout]')).toBeNull()
-    expect(panel()!.querySelector('[data-display-props]')).toBeNull()
+    // Show on rows (GitHub issue #2263): every property shown at first.
+    expect(panel()!.querySelectorAll('[data-display-props] [data-prop]').length).toBeGreaterThan(0)
     // At the defaults: no Reset, and opening the panel wrote nothing.
     expect(panel()!.querySelector('[data-display-reset]')).toBeNull()
     expect((await db.outbox.toArray()).some((o) => o.entity === 'user_prefs')).toBe(false)
