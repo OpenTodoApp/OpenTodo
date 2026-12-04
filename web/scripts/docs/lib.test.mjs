@@ -61,6 +61,11 @@ describe('link rewriting', () => {
     expect(app).toContain('<a href="/docs/filters/#saved-views" data-doc="filters">Filters</a>')
     expect(app).toContain('<a href="https://open-todo.app/docs/self-hosting/docker/" target="_blank" rel="noopener">Docker</a>')
   })
+  it('labels the boxes of a task list by their state (#2491)', () => {
+    const { html } = renderPage('# Title\n\n- [x] Backups on\n- [ ] Mail set up\n', ctx)
+    expect(html).toContain('<input checked="" disabled="" type="checkbox" aria-label="Done"> Backups on')
+    expect(html).toContain('<input disabled="" type="checkbox" aria-label="Not done"> Mail set up')
+  })
   it('adds heading ids, lazy images and table wrappers', () => {
     const { html, headings, images } = renderPage('# Title\n\n## Add a task\n\n![The Today view](images/today-light.webp)\n\n| a | b |\n| - | - |\n| 1 | 2 |\n', ctx)
     expect(headings.map((h) => h.id)).toEqual(['title', 'add-a-task'])
