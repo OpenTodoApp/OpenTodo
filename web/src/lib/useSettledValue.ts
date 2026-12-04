@@ -6,7 +6,11 @@
 // moment. The first value shows at once.
 import { useEffect, useState } from 'react'
 
-/** How long the source stays unchanged before the value follows it, in ms. */
+/**
+ * How long the source stays unchanged before the value follows it, in ms. The UI checks wait
+ * for timers up to SHORT_TIMER_MS (scripts/ui-check/serve.mjs) before a story counts as
+ * settled; keep this at most that (scripts/ui-check.test.mjs).
+ */
 export const SETTLE_MS = 1000
 
 function whenIdle(fn: () => void): () => void {

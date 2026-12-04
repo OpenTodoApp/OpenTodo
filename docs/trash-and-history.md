@@ -10,7 +10,7 @@ card: trash
 ---
 # Trash and history
 
-<picture><source srcset="images/trash-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/trash-light.webp" alt="The Trash with a deleted project and two deleted tasks, each with Restore and Delete permanently buttons."></picture>
+<picture><source srcset="images/trash-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/trash-light.webp" alt="The Trash with a deleted project and two deleted tasks."></picture>
 
 Deleting something in OpenTodo doesn't make it vanish. It goes to the Trash first, and every change to a task is kept in its history, so a slip of the finger is easy to undo.
 
@@ -18,7 +18,7 @@ Deleting something in OpenTodo doesn't make it vanish. It goes to the Trash firs
 
 Open **Trash** in the sidebar (or press <kbd>g</kbd> <kbd>x</kbd>). It lists deleted tasks and projects, newest first, with when they were deleted and how many days they have left.
 
-Select **Restore** next to an item. It comes back exactly where it was:
+**Restore**, in an item's **⋯** menu, brings it back where it was:
 
 - A restored project returns to its place in the sidebar, with all its tasks.
 - A restored task returns to its project. If that project is still in the Trash, the task goes to your Inbox instead.
@@ -27,7 +27,7 @@ With the keyboard: <kbd>j</kbd> / <kbd>k</kbd> to select, <kbd>r</kbd> to restor
 
 ## Delete for good
 
-**Delete permanently** removes one item for good, and **Empty Trash** removes everything in it. Both ask you to confirm, and both need a connection. Once something is permanently deleted, it's gone from every device and from the server, and it can't come back.
+**Delete permanently** removes an item for good; **Empty Trash**, in the page's menu, removes everything. Both ask you to confirm, and both need a connection. Once something is permanently deleted, it's gone from every device and from the server, and it can't come back.
 
 Items are also deleted for good automatically after 30 days in the Trash. Your server's owner can change that period or turn it off.
 

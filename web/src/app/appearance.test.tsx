@@ -159,23 +159,24 @@ describe('AppearanceProvider', () => {
 describe('Appearance → Sidebar', () => {
   it('one switch per destination of the More group, each written as the synced list', async () => {
     const r = await render(<SidebarSection />)
-    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 11, 'the switches')
+    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 5, 'the switches')
     const ids = [...document.querySelectorAll('[data-destination-row]')].map((e) => e.getAttribute('data-destination-row'))
-    expect(ids).toEqual(['inbox', 'today', 'upcoming', 'calendar', 'loop', 'next', 'waiting', 'anytime', 'someday', 'assigned', 'completed', 'feed', 'trash', 'filter', 'focus'])
-    // The fixed four have no switch; the promotable ones keep their setting row ids for links.
+    expect(ids).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views', 'completed', 'feed', 'trash', 'filter', 'focus'])
+    // The fixed six have no switch (fewer-destinations D7); the promotable ones keep their setting row ids for links.
     expect(document.querySelector('[data-destination-row="inbox"] [role="switch"]')).toBeNull()
-    expect(document.querySelector('[data-setting-row="sidebar-someday"]')?.getAttribute('data-destination-row')).toBe('someday')
-    const someday = document.querySelector<HTMLButtonElement>('#sidebar-switch-someday')!
-    expect(someday.getAttribute('aria-checked')).toBe('false')
-    await click(someday)
-    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'someday', 'someday stored')
-    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('someday')
+    expect(document.querySelector('[data-destination-row="anytime"] [role="switch"]')).toBeNull()
+    expect(document.querySelector('[data-setting-row="sidebar-completed"]')?.getAttribute('data-destination-row')).toBe('completed')
+    const completed = document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!
+    expect(completed.getAttribute('aria-checked')).toBe('false')
+    await click(completed)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'completed', 'completed stored')
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('completed')
     await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-trash')!)
-    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'someday,trash' && document.querySelector('#sidebar-switch-someday')?.getAttribute('aria-checked') === 'true', 'trash stored')
-    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('someday,trash')
-    expect(document.querySelector('#sidebar-switch-someday')?.getAttribute('aria-checked')).toBe('true')
-    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-someday')!)
-    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'someday removed')
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'completed,trash' && document.querySelector('#sidebar-switch-completed')?.getAttribute('aria-checked') === 'true', 'trash stored')
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('completed,trash')
+    expect(document.querySelector('#sidebar-switch-completed')?.getAttribute('aria-checked')).toBe('true')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'completed removed')
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('trash')
     await r.unmount()
   })
@@ -198,18 +199,18 @@ describe('Appearance → Sidebar counts and destination order (sidebar-polish 2.
     await r.unmount()
   })
 
-  it('Keyboard: Alt+↑ twice on Calendar moves it above Today and Upcoming, announced, focus kept on its handle', async () => {
+  it('Keyboard: Alt+↑ twice on Calendar moves it above Anytime and Upcoming, announced, focus kept on its handle', async () => {
     const r = await render(<SidebarSection />)
     await waitFor(() => !!handle('calendar'), 'the list')
     handle('calendar').focus()
     await key(handle('calendar'), 'ArrowUp', { altKey: true })
-    await waitFor(() => rows()[2] === 'calendar', 'moved once')
+    await waitFor(() => rows()[3] === 'calendar', 'moved once')
     await waitFor(() => document.activeElement === handle('calendar'), 'focus kept')
     await key(handle('calendar'), 'ArrowUp', { altKey: true })
-    await waitFor(() => rows()[1] === 'calendar', 'moved twice')
-    expect(rows().slice(0, 4)).toEqual(['inbox', 'calendar', 'today', 'upcoming'])
-    expect((await db.userPrefs.get('me'))?.sidebar_order?.split(',').slice(0, 4)).toEqual(['inbox', 'calendar', 'today', 'upcoming'])
-    await waitFor(() => document.querySelector('[data-setting-row="sidebar-destinations"] [role="status"]')?.textContent === 'Calendar moved to position 2 of 15', 'announced')
+    await waitFor(() => rows()[2] === 'calendar', 'moved twice')
+    expect(rows().slice(0, 5)).toEqual(['inbox', 'today', 'calendar', 'upcoming', 'anytime'])
+    expect((await db.userPrefs.get('me'))?.sidebar_order?.split(',').slice(0, 5)).toEqual(['inbox', 'today', 'calendar', 'upcoming', 'anytime'])
+    await waitFor(() => document.querySelector('[data-setting-row="sidebar-destinations"] [role="status"]')?.textContent === 'Calendar moved to position 3 of 11', 'announced')
     await waitFor(() => document.activeElement === handle('calendar'), 'focus kept')
     await r.unmount()
   })
@@ -229,16 +230,14 @@ describe('Appearance → Sidebar counts and destination order (sidebar-polish 2.
   })
 })
 
-describe('Appearance → Sidebar in Open Loops first (open-loops-method 6.2)', () => {
-  it('the destination switches are disabled with the explanation, and the stored list is kept', async () => {
-    await setPromoted(null, 'someday', true)
+describe('Appearance → Sidebar in Open Loops first (fewer-destinations D7)', () => {
+  it('the same six destinations in every mode: the switches work and nothing says the method arranges the sidebar', async () => {
+    await setPromoted(null, 'completed', true)
     await setMethodMode('first')
     const r = await render(<SidebarSection />)
-    await waitFor(() => !!document.querySelector<HTMLButtonElement>('#sidebar-switch-someday')?.disabled, 'the switches disabled')
-    const someday = document.querySelector<HTMLButtonElement>('#sidebar-switch-someday')!
-    expect(someday.disabled).toBe(true)
-    expect(someday.getAttribute('aria-checked')).toBe('true')
-    expect(r.container.textContent).toContain('The full Open Loops method arranges the sidebar')
+    await waitFor(() => document.querySelector('#sidebar-switch-completed')?.getAttribute('aria-checked') === 'true', 'the switch')
+    expect(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!.disabled).toBe(false)
+    expect(r.container.textContent).not.toContain('The full Open Loops method arranges the sidebar')
     await r.unmount()
   })
 })

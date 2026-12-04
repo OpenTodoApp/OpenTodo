@@ -89,3 +89,45 @@ func TestProjectStatusRoles(t *testing.T) {
 		t.Fatalf("synced unknown status = %v", out["status"])
 	}
 }
+
+// TestProjectNoNextActionREST (OpenSpec change loop-next-structure,
+// project-organization "Needs a next action setting"): projects carry
+// no_next_action (false when unset), accept a boolean, refuse anything else,
+// keep the owner-and-admins rule and need authentication.
+func TestProjectNoNextActionREST(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Plain"})
+	e.mustStatus(resp, 201, out)
+	if out["no_next_action"] != false {
+		t.Fatalf("default no_next_action = %v", out["no_next_action"])
+	}
+	resp, out = e.do("POST", "/api/v1/projects", map[string]any{"name": "Family", "no_next_action": true})
+	e.mustStatus(resp, 201, out)
+	pid := out["id"].(string)
+	if out["no_next_action"] != true {
+		t.Fatalf("created project = %v", out)
+	}
+	resp, out = e.do("PATCH", "/api/v1/projects/"+pid, map[string]any{"no_next_action": "yes"})
+	e.mustStatus(resp, 400, out)
+	if errCode(out) != "invalid_input" {
+		t.Fatalf("non-boolean = %v", out)
+	}
+	resp, out = e.do("GET", "/api/v1/projects/"+pid, nil)
+	e.mustStatus(resp, 200, out)
+	if out["no_next_action"] != true {
+		t.Fatalf("a refused patch changed the project: %v", out)
+	}
+	anon := newClientFor(e)
+	resp, out = anon.do("PATCH", "/api/v1/projects/"+pid, map[string]any{"no_next_action": false})
+	anon.mustStatus(resp, 401, out)
+	resp, out = e.do("PATCH", "/api/v1/projects/"+pid, map[string]any{"no_next_action": false})
+	e.mustStatus(resp, 200, out)
+	if out["no_next_action"] != false {
+		t.Fatalf("patched project = %v", out)
+	}
+
+	se := newShareEnv(t)
+	se.share(se.alice, "bob@example.com", "editor")
+	resp, out = se.bob.do("PATCH", "/api/v1/projects/"+se.project, map[string]any{"no_next_action": true})
+	se.bob.mustStatus(resp, 403, out)
+}

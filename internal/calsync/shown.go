@@ -74,7 +74,7 @@ func (r *cycle) readCalendars(ctx context.Context) error {
 		if key != "" && key == m.Version {
 			continue
 		}
-		objs, err := r.tr.window(ctx, u, calfeed.StoreWindow(r.w.clock()))
+		objs, err := r.tr.window(ctx, u, calfeed.StoreWindow(r.w.Now()))
 		if err != nil {
 			if u != r.c.TargetURL {
 				r.skipShown(u, err) // one unreadable shown calendar never takes the rest down (#1627)
@@ -99,7 +99,7 @@ func (r *cycle) readCalendars(ctx context.Context) error {
 			warns = append(warns, o.Warnings...)
 		}
 		ectx, cancel := context.WithTimeout(ctx, calfeed.MaxExpandTime)
-		occ, more := calfeed.ExpandContext(ectx, events, calfeed.StoreWindow(r.w.clock()), calfeed.MaxOccurrences)
+		occ, more := calfeed.ExpandContext(ectx, events, calfeed.StoreWindow(r.w.Now()), calfeed.MaxOccurrences)
 		cancel()
 		if err := feeds.StoreManagedRefs(ctx, m.SubscriptionID, key, occ, dedupe(append(warns, more...)), refs); err != nil {
 			return err
@@ -115,7 +115,7 @@ func (r *cycle) readCalendars(ctx context.Context) error {
 // skipShown logs that a shown read calendar could not be read this cycle and
 // was skipped, so one bad calendar never stops the task sync (#1627).
 func (r *cycle) skipShown(u string, err error) {
-	r.w.log().Warn("calendar sync: shown calendar skipped", "connection", r.c.ID, "calendar", u, "reason", reasonOf(err), "err", err)
+	r.w.Logger().Warn("calendar sync: shown calendar skipped", "connection", r.c.ID, "calendar", u, "reason", reasonOf(err), "err", err)
 }
 
 func dedupe(l []string) []string {

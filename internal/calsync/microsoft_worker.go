@@ -39,7 +39,7 @@ func (w *Worker) graphFor(ctx context.Context, c *Connection) (*Graph, error) {
 
 // Graph is a Graph client for an access token.
 func (w *Worker) Graph(access string) *Graph {
-	return NewGraph(w.HTTP, w.GraphBase, access, w.Version, w.clock)
+	return NewGraph(w.HTTP, w.GraphBase, access, w.Version, w.Now)
 }
 
 // microsoftAccess returns an access token, refreshing it when it expires
@@ -48,7 +48,7 @@ func (w *Worker) Graph(access string) *Graph {
 // grant (design D4). A refused client secret stops every Microsoft
 // connection.
 func (w *Worker) microsoftAccess(ctx context.Context, connID, refresh string) (string, error) {
-	if tok, ok := w.tokens.get(connID, w.clock().Add(4*time.Minute)); ok {
+	if tok, ok := w.tokens.get(connID, w.Now().Add(4*time.Minute)); ok {
 		return tok, nil
 	}
 	client, err := w.Microsoft.Client(ctx)
@@ -77,11 +77,11 @@ func (w *Worker) microsoftAccess(ctx context.Context, connID, refresh string) (s
 // microsoftRefused records that Microsoft refused the owner's client secret
 // and stops every Microsoft connection until a new one is saved.
 func (w *Worker) microsoftRefused(ctx context.Context) {
-	if err := w.Microsoft.Store.Set(ctx, MicrosoftRefusedKey, w.clock().UnixMilli()); err != nil {
-		w.log().Error("calendar sync: record refused Microsoft client", "err", err)
+	if err := w.Microsoft.Store.Set(ctx, MicrosoftRefusedKey, w.Now().UnixMilli()); err != nil {
+		w.Logger().Error("calendar sync: record refused Microsoft client", "err", err)
 	}
 	if _, err := w.Store.StopProvider(ctx, ProviderMicrosoft, ReasonMicrosoftClient); err != nil {
-		w.log().Error("calendar sync: stop Microsoft connections", "err", err)
+		w.Logger().Error("calendar sync: stop Microsoft connections", "err", err)
 	}
 	w.Changed()
 }

@@ -83,6 +83,8 @@ func applyError(err error) error {
 			msg = "an append with this append_id exists already; choose another id; nothing was applied"
 		case opsync.ReasonTooLarge:
 			msg = "the note would become too long; nothing was applied"
+		case opsync.ReasonNoteAhead:
+			msg = opsync.NoteAheadMessage + "; nothing was applied"
 		case opsync.ReasonSeriesDateTaken:
 			// A series moved onto a date with one of its records (server-series-move).
 			date, state := opsync.SeriesDateTaken(rej)

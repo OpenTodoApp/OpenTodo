@@ -545,6 +545,13 @@ export async function projectStatusUndoable(projectId: string, status: 'active' 
   return { entry, label }
 }
 
+/** Set whether a project needs a next action (loop-next-structure D3): one op on the shared project, with Undo. */
+export async function noNextActionUndoable(projectId: string, noNext: boolean, label: string): Promise<UndoableResult> {
+  await getDeviceId()
+  const entry = await applyBatch([{ entity: 'project', entityId: projectId, patch: { no_next_action: noNext }, base: { no_next_action: false } }], { source: 'action', label })
+  return { entry, label }
+}
+
 /**
  * Apply a re-plan (replan-the-day D4): every move, and with "Move to tomorrow" every
  * unfit task, as one batch of `due` edits with one Undo. Each task is checked again

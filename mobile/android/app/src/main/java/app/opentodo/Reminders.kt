@@ -143,7 +143,7 @@ object Notifier {
         return PendingIntent.getActivity(context, notificationId(reminderId), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    /** [fireAt] names the firing the button answers (android-urgent-alarms D2: once); 0 for a location reminder. */
+    /** [fireAt] names the firing the button answers (android-urgent-alarms D2: once); for a location reminder, the crossing. */
     private fun action(context: Context, id: String, action: String, fireAt: Long): PendingIntent {
         val intent = Intent(context, NotificationActionReceiver::class.java)
             .setData(Uri.parse("opentodo-action:" + Uri.encode(id) + "?" + action))
@@ -242,16 +242,17 @@ object Notifier {
     fun location(context: Context, r: ShellGeofence): Boolean {
         if (!Scheduler.notificationsAllowed(context)) return false
         channel(context)
+        val crossed = System.currentTimeMillis()
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(r.title ?: context.getString(R.string.reminder_generic))
             .setContentText(context.getString(if (r.on == "arrive") R.string.location_arrived else R.string.location_left))
-            .setWhen(System.currentTimeMillis()).setShowWhen(true)
+            .setWhen(crossed).setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
-            .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS)
+            .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
             .build()
         return try { NotificationManagerCompat.from(context).notify(notificationId(r.id), n); true } catch (e: SecurityException) { false }
     }
@@ -291,8 +292,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
 /**
  * A reminder's Done, Snooze 10 min or Dismiss, from its notification or its full-screen alarm
- * (android-urgent-alarms D2): the notification goes, which silences an alarm, an alarm screen
- * showing it closes, and the hidden web view applies the action, once per firing ([fireAt]).
+ * (android-urgent-alarms D2): the notification goes at once, which silences an alarm, an alarm
+ * screen showing it closes, and the hidden web view applies the action, once per firing
+ * ([fireAt]). A run that does not store it is run again (HiddenRunWorker, #2183).
  */
 object ReminderActions {
     @Synchronized
@@ -303,7 +305,7 @@ object ReminderActions {
         val prefs = Prefs(context)
         val acted = UrgentAlarms.firstAnswer(prefs.remindersActed, id, fireAt, System.currentTimeMillis()) ?: return
         prefs.remindersActed = acted
-        HiddenRun.enqueueOnce(context, ReminderSchedule.actionPath(id, action))
+        HiddenRun.enqueueOnce(context, ReminderSchedule.actionPath(id, action, fireAt))
     }
 }
 

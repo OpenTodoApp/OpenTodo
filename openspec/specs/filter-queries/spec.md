@@ -148,7 +148,7 @@ A syntax error SHALL be reported under the input with the character position and
 - **THEN** a warning reads `No label named "errands"` and the priority-1 tasks are still listed
 
 ### Requirement: Filter view
-The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the usage hint shown while the query is empty, the error or warning line, and live results grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
+The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the error or warning line, and live results (every open task while the query is empty) grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
 
 The filter panel SHALL open in place under the toolbar, so the results stay in view. Its header reads "Filter" with the number of matching tasks; above the query input it SHALL offer a visual builder of the same query:
 - **Conditions:** each term is a chip that reads in words (for example "Label is errand", "Due on or before tomorrow", "Priority is P1", "No project").
@@ -166,9 +166,13 @@ The builder only reads and writes the query text. It works offline like the rest
 - **WHEN** the user presses `g f`, types `@work & due <= tomorrow & p1` and presses Enter
 - **THEN** the matching tasks are grouped by project and the first result is selected
 
+#### Scenario: Nothing printed under an empty query
+- **WHEN** the user opens New view with no query
+- **THEN** the builder shows its Condition and Group actions with no sentence about matching every task, no syntax reference is drawn under the filter panel (the syntax is in Help), and every open task is listed under the panel, or the one-sentence empty view when there is none
+
 #### Scenario: Hint folds away
 - **WHEN** the user has typed a query that returns results
-- **THEN** the usage hint is gone and the results start directly below the filter panel
+- **THEN** the results start directly below the filter panel, as they did with no hint before them
 
 #### Scenario: Build a query without typing
 - **WHEN** the user adds a condition "Label is work", then a condition "Due on or before tomorrow", then a group "Any of these" with "Priority is P1" and "Priority is P2"
@@ -424,7 +428,7 @@ Rules for the draft:
 
 #### Scenario: Saving clears it
 - **WHEN** the user saves the draft as "Work tomorrow" and opens New view again
-- **THEN** the page is empty with the usage hint, and Up in the query input recalls the saved query from the history
+- **THEN** the query is empty and every open task is listed, and Up in the query input recalls the saved query from the history
 
 #### Scenario: Clear and undo
 - **WHEN** the user chooses "Clear" in the filter panel's header
@@ -652,10 +656,10 @@ The grammar SHALL accept `section: name` (quotes allowed; the task is in a live 
 - **THEN** the query gains `section: Review`, and the condition shows as "Section is Review"
 
 ### Requirement: Query filter on a project
-A project's page SHALL offer the query filter of Upcoming, in the published grammar, in its List, Board and Timeline layouts (its Calendar layout keeps the Calendar's filter): Filter… in the page's Filter menu (and the phone's overflow), the label checkboxes, and an active filter as one chip with its words and a clear control in the header, adding no row of chrome. Each project SHALL have its own filter. It SHALL narrow the project's tasks before its sections and board columns are built, so columns and sections stay with fewer cards; a query without `completed` matches open tasks only, as everywhere. Every valid edit SHALL apply as it is typed; an invalid query SHALL keep the last valid filter active and show the parser's error. Each filter SHALL be remembered per device across reloads, never synced, and evaluated on the device from local data, offline and on unlocked encrypted accounts.
+A project's page SHALL offer the query filter of Upcoming, in the published grammar, in its List, Board and Timeline layouts (its Calendar layout keeps the Calendar's filter): Custom… in the page's Filter menu (and the phone's overflow), the label checkboxes, and an active filter as one chip with its words and a clear control in the header, adding no row of chrome. Each project SHALL have its own filter. It SHALL narrow the project's tasks before its sections and board columns are built, so columns and sections stay with fewer cards; a query without `completed` matches open tasks only, as everywhere. Every valid edit SHALL apply when typing pauses (about 150 ms), and Enter or leaving the editor SHALL apply it at once; an invalid query SHALL keep the last valid filter active and show the parser's error. Each filter SHALL be remembered per device across reloads, never synced, and evaluated on the device from local data, offline and on unlocked encrypted accounts.
 
 #### Scenario: Narrow a board as you type
-- **WHEN** the user opens Filter… on the board of "Kitchen" and types `search: tile`
+- **WHEN** the user opens Custom… on the board of "Kitchen" and types `search: tile`
 - **THEN** each column shows only the cards whose title or description contains "tile", and every column stays on the board
 
 #### Scenario: Labels and priority
@@ -708,3 +712,45 @@ In a label (`@`), project (`#`, `##`) or section (`section:`) term, bare or quot
 #### Scenario: Both evaluators
 - **WHEN** the shared wildcard queries are run by the Go and the TypeScript evaluators
 - **THEN** every query lists the same tasks on both sides
+
+### Requirement: Quick filters menu
+The Filter action in the header of the Inbox, Today, Upcoming and a project SHALL open one compact panel anchored to it (a bottom sheet below 640 px) with the menu's keyboard model: the quick filters the person shows, in their order, each one checkable line with the active one checked; then "Custom…", checked while the view's query filter is on, and "Edit quick filters…"; then "Clear filter" while a quick filter or a query filter is on. Choosing a quick filter SHALL apply it, close the panel and return focus to the Filter action. "Custom…" SHALL show the view's query filter in the same panel, with a Back control: the query field focused, the parser's error, and the label checkboxes; the field SHALL follow every key while a valid query SHALL apply about 150 ms after typing pauses, without holding up the field, and a label tick, Enter or leaving the step SHALL apply it at once; the parser's error SHALL show only after about 500 ms without typing, on Enter or when the field loses focus, on one line in place of the Labels heading so nothing below it moves; Enter SHALL close the panel, and Escape SHALL go back to the items. The chip of an active query SHALL open the panel at this step. "Edit quick filters…" SHALL list every quick filter in the person's order with a checkbox that shows or hides it in the menu and Move up and Move down buttons, Alt+↑ and Alt+↓ on the row doing the same; each change SHALL apply at once. Which quick filters show and their order SHALL be one preference of the account, synced to the person's devices through the op log as one last-writer-wins value: an empty value reads as every quick filter in the default order, a quick filter missing from it follows in the default order, shown, and an unknown entry is ignored and kept, so the list can grow. It SHALL be changed offline like any other preference and converge when the device syncs. The active filter of each view stays a per-device choice.
+
+#### Scenario: A compact menu
+- **WHEN** the user opens Filter in Today's header on a 1280 px screen
+- **THEN** a panel next to the button lists Quick wins, Under 30 min, Over 1 h and Unestimated on one line each, then Custom… and Edit quick filters…, and focus is on Quick wins
+
+#### Scenario: Custom query in place
+- **WHEN** the user chooses Custom… and types `p1`
+- **THEN** the panel shows the query field with `p1`, the list shows only priority 1 tasks, and a chip with the query's words shows in the header; Enter closes the panel
+
+#### Scenario: Back from Custom
+- **WHEN** the query step is open and the user presses Escape
+- **THEN** the panel shows the quick filters again, and a second Escape closes it with focus on the Filter action
+
+#### Scenario: Hide and reorder
+- **WHEN** the user opens Edit quick filters…, unticks Unestimated and moves Under 30 min to the top with Alt+↑
+- **THEN** the menu lists Under 30 min, Quick wins and Over 1 h, and another device of the account shows the same order after it syncs
+
+#### Scenario: Edited offline on two devices
+- **WHEN** two devices each change the quick filters while offline and then sync
+- **THEN** both show the order and choice of the later change
+
+#### Scenario: Keyboard only
+- **WHEN** the user focuses Filter, presses Enter, types "cu" and presses Enter
+- **THEN** the query step is open with focus in the query field
+
+### Requirement: Query filter on Inbox and Today
+The Inbox and Today SHALL each offer the query filter of Upcoming, from Custom… in their Filter menu: the published grammar, the label checkboxes, and an active filter as one chip with its words and a clear control in the header, adding no row of chrome. Each SHALL have its own filter, combined with the duration filter. On Today it SHALL narrow Today's listed tasks and its context rows, while the closed list's slots are still filled from the whole of Today. An invalid query SHALL keep the last valid filter active and show the parser's error. Each filter SHALL be remembered per device across reloads, never synced, and evaluated on the device from local data, offline and on unlocked encrypted accounts.
+
+#### Scenario: Errands today
+- **WHEN** the user chooses Custom… in Today and ticks the label "errand"
+- **THEN** Today lists only its tasks with that label, and a chip reading "Label is errand" shows in the header
+
+#### Scenario: Own filter per list
+- **WHEN** a query filter is on in Today and the user opens the Inbox
+- **THEN** the Inbox shows all its tasks
+
+#### Scenario: Remembered on this device only
+- **WHEN** the device is offline, the Inbox's filter is active and the page is reloaded
+- **THEN** the same filter is active, and the Inbox on another device of the account is unfiltered

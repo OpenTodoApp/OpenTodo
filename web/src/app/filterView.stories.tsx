@@ -30,7 +30,7 @@ export const InvalidQuery: StoryObj = {
 
 // ---- the visual builder (OpenSpec change filter-builder) ----
 
-/** No query yet: an empty builder above the formula and the usage hint. */
+/** No query yet: an empty builder above the formula. */
 export const BuilderEmpty: StoryObj = {
   render: () => <Column><FilterView /></Column>,
 }

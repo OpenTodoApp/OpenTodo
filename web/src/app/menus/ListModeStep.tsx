@@ -1,4 +1,4 @@
-// The content of the project menu's "List…" step (OpenSpec reusable-lists, design
+// The content of the project menu's "Reusable list…" step (OpenSpec reusable-lists, design
 // D7): the Reusable list and Sort into aisles switches inside the menu's own
 // overlay, anchored to the menu, never a modal. Turning aisles on asks once, in
 // place, whether to add the missing aisle sections. Editors and above change the

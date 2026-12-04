@@ -55,6 +55,9 @@ describe('field badges', () => {
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => badgesOf(r.container, id).length === 3)
     expect(badgesOf(r.container, id)).toEqual(['Cost 120', 'Status Ordered', 'Paid'])
+    // The name keeps the badge's muted tone, the value stands out in the default one; a checked box is its name alone.
+    const values = [...r.container.querySelectorAll(`[data-task-id="${id}"] [data-field-badge] .text-default`)].map((e) => e.textContent)
+    expect(values).toEqual(['120', 'Ordered'])
     expect(r.container.querySelector('[data-board]')).not.toBeNull()
     await r.unmount()
   })
@@ -87,14 +90,21 @@ describe('field badges', () => {
   })
 })
 
+
+/** Columns on, from the project's display options (header-diet). */
+async function columnsOn(root: HTMLElement) {
+  await waitFor(() => !!root.querySelector('[data-page-header] [data-display-trigger]'), 'the display button')
+  await click(root.querySelector('[data-page-header] [data-display-trigger]')!)
+  await waitFor(() => !!document.querySelector('[data-columns-toggle] [role="switch"]'), 'the columns switch')
+  await click(document.querySelector('[data-columns-toggle] [role="switch"]')!)
+}
 describe('columns layout', () => {
   it('A group bar in the table is a row of its own (subprojects-above-tasks: the Tasks bar, the Later bar)', async () => {
     const { pid, id } = await kitchen()
     await createProject({ name: 'Pantry', parent_id: pid })
     await createTask({ title: 'Paint later', project_id: pid, start: '2099-01-01' })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
-    await waitFor(() => !!r.container.querySelector('[data-columns-toggle]'))
-    await click(r.container.querySelector('[data-columns-toggle]')!)
+    await columnsOn(r.container)
     await waitFor(() => !!r.container.querySelector(`[data-columns-row="${id}"]`) && !!r.container.querySelector('[role="table"] [data-group-header]'))
     const axe = (await import('axe-core')).default
     const res = await axe.run(r.container.querySelector('[role="table"]')!, { runOnly: ['aria-required-children', 'aria-required-parent'] })
@@ -105,8 +115,7 @@ describe('columns layout', () => {
   it('Switch to columns: header cells and per-type cells, remembered per project on this device', async () => {
     const { pid, id } = await kitchen()
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
-    await waitFor(() => !!r.container.querySelector('[data-columns-toggle]'))
-    await click(r.container.querySelector('[data-columns-toggle]')!)
+    await columnsOn(r.container)
     await waitFor(() => !!r.container.querySelector('[role="table"]'))
     const headers = [...r.container.querySelectorAll('[role="columnheader"]')].map((e) => e.textContent)
     expect(headers).toEqual(['Task', 'Cost', 'Status', 'Paid', 'Client'])
@@ -128,7 +137,7 @@ describe('columns layout', () => {
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => badgesOf(r.container, id).length === 3)
     expect(r.container.querySelector('[role="table"]')).toBeNull()
-    expect(r.container.querySelector('[data-columns-toggle]')).toBeNull()
+    expect(document.querySelector('[data-columns-toggle]')).toBeNull()
     await r.unmount()
   })
 
@@ -137,7 +146,9 @@ describe('columns layout', () => {
     await createTask({ title: 'Seeds', project_id: pid })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => !!r.container.querySelector('[data-task-id]'))
-    expect(r.container.querySelector('[data-columns-toggle]')).toBeNull()
+    await click(r.container.querySelector('[data-page-header] [data-display-trigger]')!)
+    await waitFor(() => !!document.querySelector('[data-display-layout]'), 'the display options')
+    expect(document.querySelector('[data-columns-toggle]')).toBeNull()
     await r.unmount()
   })
 })

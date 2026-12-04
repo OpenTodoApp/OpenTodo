@@ -6,7 +6,7 @@ Defines the display options of a project's list and a label's page: grouping and
 ## Requirements
 
 ### Requirement: Display options on project and label pages
-A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, and without the layout, completed tasks and row properties parts. A project SHALL offer grouping by Section (default), None, Due date, Priority or Label; a label page by Project (default), None, Due date or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board and Timeline layouts SHALL not show the panel and SHALL be unchanged by it.
+A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, and without the layout, completed tasks and row properties parts. A project SHALL offer grouping by Section (default), None, Due date, Deadline, Priority or Label; a label page by Project (default), None, Due date, Deadline or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board and Timeline layouts SHALL not show the panel and SHALL be unchanged by it.
 
 #### Scenario: Choose a custom field order on a project
 - **WHEN** the user opens Display options on a project with a live Number field named "WSJF" and chooses WSJF
@@ -22,14 +22,14 @@ A project page in the List layout and a label page SHALL offer the display panel
 
 #### Scenario: Choices of a label page
 - **WHEN** the user opens Display options on the label "errand"
-- **THEN** Group by offers Project, None, Due date and Priority, and Order by offers Manual order, Priority, Due date, Created, Deadline, Title and applicable Number and Date custom fields
+- **THEN** Group by offers Project, None, Due date, Deadline and Priority, and Order by offers Manual order, Priority, Due date, Created, Deadline, Title and applicable Number and Date custom fields
 
 #### Scenario: Board unchanged
 - **WHEN** a project grouped by priority is switched to the Board layout
 - **THEN** the board shows one column per section as before and the header shows no display button
 
 ### Requirement: Grouping and order of a project or label list
-Grouping and order SHALL apply to a project's top-level tasks; each SHALL keep its subtasks under it in their manual order. Groups SHALL have the headings and order of a saved view's grouping (due date: Earlier, Today, Tomorrow, each later date, No date; priority: Priority 1 to 4; label: the labels in label order, then No label). A task SHALL be listed once: a task with several labels under the first of them in label order. Grouping by Section SHALL keep the project's sections with their headers, collapsing, adding and dropping, ordering the tasks inside each; None SHALL list the tasks without headings. Due date, deadline and custom-field orders SHALL list tasks without a value last in either direction; for priority, descending SHALL put priority 1 first. Equal custom-field values SHALL fall back to due date, priority, position and task id, in that order. Grouped by Section, a project's deferred and parked tasks SHALL stay in their section under its Later (OpenSpec `start-dates` "Deferred tasks"), in the section's order; under every other grouping, in a project without sections and on the timeline, a project's Later group SHALL stay at the end. The Completed group SHALL stay at the end. The defaults SHALL show what the pages showed before: a project by section in manual order, a label by project in manual order.
+Grouping and order SHALL apply to a project's top-level tasks; each SHALL keep its subtasks under it in their manual order. Groups SHALL have the headings and order of a saved view's grouping (due date: Earlier, Today, Tomorrow, each later date, No date; deadline: Earlier, Today, Tomorrow, each later date, No deadline; priority: Priority 1 to 4; label: the labels in label order, then No label). A task SHALL be listed once: a task with several labels under the first of them in label order. Grouping by Section SHALL keep the project's sections with their headers, collapsing, adding and dropping, ordering the tasks inside each; None SHALL list the tasks without headings. Due date, deadline and custom-field orders SHALL list tasks without a value last in either direction; for priority, descending SHALL put priority 1 first. Equal custom-field values SHALL fall back to due date, priority, position and task id, in that order. Grouped by Section, a project's deferred and parked tasks SHALL stay in their section under its Later (OpenSpec `start-dates` "Deferred tasks"), in the section's order; under every other grouping, in a project without sections and on the timeline, a project's Later group SHALL stay at the end. The Completed group SHALL stay at the end. The defaults SHALL show what the pages showed before: a project by section in manual order, a label by project in manual order.
 
 #### Scenario: Order inside sections by a custom field
 - **WHEN** a project with sections is ordered by its Number field "Effort", descending
@@ -54,6 +54,14 @@ Grouping and order SHALL apply to a project's top-level tasks; each SHALL keep i
 #### Scenario: Later at the end under another grouping
 - **WHEN** a project with sections and a deferred task is grouped by priority
 - **THEN** the deferred task is listed in one Later group after the priority groups
+
+#### Scenario: Group a project by deadline
+- **WHEN** a project is grouped by deadline and a task with a deadline next Friday has a subtask without one
+- **THEN** the task is listed under next Friday's heading with its subtask under it, indented, and tasks without a deadline are under "No deadline" before Later and Completed
+
+#### Scenario: Drag between deadline groups
+- **WHEN** a project grouped by deadline is ordered by priority and the user drags a task from "Tomorrow" to a line in "No deadline"
+- **THEN** the page switches to Manual order and the task takes that place in the project's order, its deadline unchanged
 
 ### Requirement: Display options are stored per project and per label
 A project's options SHALL be stored in the user's personal preferences row of that project and a label's on the label, as one operation per field written locally first, so they work offline, follow the user to their own devices after sync and survive a restart. On a shared project each member SHALL keep their own options; a viewer may set theirs. Concurrent changes SHALL converge per field (last writer wins): a grouping changed on one device and an order changed on another both survive. A missing, empty or unknown stored value SHALL read as the default without being rewritten.

@@ -40,6 +40,10 @@ Your server's reminders arrive as notifications with the task's name, without se
 
 Two limits come from iOS. A WKWebView cannot receive web push, so unlike the [installed web app](push-notifications.md) the app has no immediate push; it refreshes the schedule whenever you open it, and iOS lets it refresh in the background about hourly when it decides to. Reminders that change while the app is closed can therefore arrive late, and notifications further away than seven days are not scheduled at all. If you want push per reminder, use the installed web app on iOS 16.4 or later; both can be on the same phone, and they share the same account.
 
+### App icon badge
+
+The app's icon shows how many of today's tasks are open, the same number as **Today** and as the [installed web app's badge](app-icon-badge.md), and **Settings → Notifications → App icon badge** chooses what it counts on this phone (Today, Earlier or Off). It follows every change while the app runs and changes synced at its background refresh, takes the new day's number when you open the app or at the next background refresh after the day turns, and goes away when nothing is left. iOS shows it only once notifications are allowed; the app never asks for it on its own, so allow notifications with your first reminder or **Send a test notification**.
+
 ### Urgent reminders
 
 A reminder marked **Urgent** (in its menu in the task panel, on any device) rings as an alarm on iOS 26 and later: it sounds over silent mode and Focus, fills the lock screen with the task's name (or **OpenTodo reminder** for an encrypted account or with task names off) and keeps ringing until you tap **Stop** or **Snooze 10 min**. Snooze opens the app, which moves the reminder ten minutes for every device; Stop only silences it, and the reminder can still be dismissed in the app. iOS asks to allow alarms the first time the app is handed an urgent reminder while it is open; if you don't allow them, or change it later in iOS **Settings → OpenTodo**, urgent reminders arrive as ordinary notifications. They do too on iOS 18 and earlier, and for a reminder that reaches the phone only at its time. Turning reminders off in **Settings → Notifications**, signing out and **Change server** remove the alarms set for later; an alarm already ringing rings until you stop it, except after **Change server**.
@@ -60,7 +64,7 @@ A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) o
 
 ## Offline
 
-The app from TestFlight or the App Store opens any server, and iOS gives such an app no service worker. When the server is unreachable at launch, the app opens from its last copy in the web view's cache and reads the tasks it already holds, and syncs once the server answers again; the first launch, before the app has loaded once, still needs the network, and says so when there is none. For a full offline start with the precache, use the [installed web app](install-phone.md#iphone-and-ipad), or build the app for your one server: set `OPENTODO_APP_BOUND_HOST=todo.example.com` when you build, and it gets the whole installed-web-app treatment, the service worker, the precache and an offline start.
+The app from TestFlight or the App Store opens any server, and iOS gives such an app no service worker. When the server is unreachable at launch, or has not answered within three seconds, the app opens from its last copy in the web view's cache and reads the tasks it already holds, and syncs once the server answers again; the first launch, before the app has loaded once, still needs the network, and says so when there is none. For a full offline start with the precache, use the [installed web app](install-phone.md#iphone-and-ipad), or build the app for your one server: set `OPENTODO_APP_BOUND_HOST=todo.example.com` when you build, and it gets the whole installed-web-app treatment, the service worker, the precache and an offline start.
 
 ## Sharing into OpenTodo
 
@@ -75,6 +79,10 @@ All three are in the Shortcuts app, ready to use in your own shortcuts, and any 
 ## Widgets
 
 **Today**, in the medium size, shows the tasks due today and the overdue ones, with the time and priority, from the last thing the web app published. Tap a task to open it. On iOS 17 and later, tap the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
+
+**Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
+
+In both, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
 Version 1.2.0 of the app never filled the widget, never scheduled reminders and offered browser push in **Settings → Notifications**. Update the app from the App Store or TestFlight and open it once; the widget fills and reminders are scheduled.
 

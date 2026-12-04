@@ -1,6 +1,6 @@
 ---
 title: Views
-summary: Inbox, Today, Upcoming, Assigned to me, Completed and the calendar, plus views you save yourself, dashboards and the view each device opens on.
+summary: Inbox, Today, Upcoming, Anytime, the calendar and the Views page with Waiting, Someday and Assigned to me, plus views you save yourself, dashboards and the view each device opens on.
 audience: user
 section: Guides
 specs: [web-app, custom-views, app-shell, display-mode]
@@ -16,7 +16,7 @@ Views are built from the tasks on your device, so they work offline and update t
 
 ## The built-in views
 
-The built-in views are at the top of the sidebar, the less frequent ones under **More**. Press <kbd>g</kbd>, then a letter, to open one: <kbd>g</kbd> <kbd>i</kbd> for the Inbox. A project can be a list, a board or a timeline. [The built-in views](built-in-views.md) lists them all.
+The sidebar holds Inbox, Today, Upcoming, Anytime, Calendar and **Views**, the rest under **More**. **Views** (<kbd>g</kbd> <kbd>v</kbd>) lists Waiting, Someday, Assigned to me and your own views; **Pin** adds one to the sidebar. A project can be a list, a board or a timeline. [The built-in views](built-in-views.md) lists them all.
 
 ## Process the Inbox
 
@@ -24,7 +24,7 @@ The built-in views are at the top of the sidebar, the less frequent ones under *
 
 ## Plan your day with Today
 
-Tasks from earlier days first under **Earlier**, then today's by time, with **This Evening** and **Blocked** below. Anything you add here is due today. See [Today and Upcoming](today-and-upcoming.md#plan-your-day-with-today).
+Today's focus first (<kbd>f</kbd> on up to three tasks), then **Earlier**, then today's by time, with **This Evening** and **Blocked** below. Anything you add here is due today. See [Today and Upcoming](today-and-upcoming.md#plan-your-day-with-today).
 
 ## Plan your week with Upcoming
 
@@ -36,7 +36,7 @@ Upcoming groups everything due after today by day, from **Tomorrow** on, and lis
 
 ## Anytime, for when you have time
 
-Anytime lists the open tasks with no due date, no deadline and no start date, grouped by project. See [Anytime](built-in-views.md#anytime-for-when-you-have-time).
+Undated open tasks by project, or each project's next action. See [Anytime](built-in-views.md#anytime-for-when-you-have-time).
 
 ## Park ideas in Someday
 
@@ -44,7 +44,7 @@ Someday holds the tasks you parked with <kbd>n</kbd>. They stay out of Today, Up
 
 ## Narrow a list by duration
 
-The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Narrow a list by duration](built-in-views.md#narrow-a-list-by-duration).
+The **Filter** action in a list's header shows only quick wins, tasks under 30 minutes, tasks over an hour or tasks without an estimate. See [Quick filters](built-in-views.md#quick-filters).
 
 ## Save your own views
 
@@ -60,7 +60,9 @@ A dashboard puts up to six saved views side by side, for a morning review on one
 
 ## Choose where the app opens
 
-Each device can open on a different view, a display included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
+Each device can open on a different view, a display or [All projects](all-projects.md) included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
+
+Choose **Last used** to open on the list you were in last, such as a shopping list you add to over the week. A task page or Settings doesn't count: the list you opened it from does. If that list is gone or belongs to another workspace, the Inbox opens. A link or a notification still opens its own page.
 
 ## Tips
 

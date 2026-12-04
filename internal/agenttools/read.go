@@ -149,12 +149,15 @@ type projectOut struct {
 	Status string `json:"status"`
 	// Reusable and Aisles are the reusable-list mode (reusable-lists): adding an
 	// item already there reopens it, and new items go to aisle sections.
-	Reusable  bool    `json:"reusable"`
-	Aisles    bool    `json:"aisles"`
-	ParentID  *string `json:"parent_id,omitempty"`
-	Shared    bool    `json:"shared"`
-	Role      string  `json:"role,omitempty"`
-	OpenCount int     `json:"open_count"`
+	Reusable bool `json:"reusable"`
+	Aisles   bool `json:"aisles"`
+	// NoNextAction marks a project that needs no next action (loop-next-structure):
+	// never stalled or without a next action.
+	NoNextAction bool    `json:"no_next_action"`
+	ParentID     *string `json:"parent_id,omitempty"`
+	Shared       bool    `json:"shared"`
+	Role         string  `json:"role,omitempty"`
+	OpenCount    int     `json:"open_count"`
 	// Fields are the project's live custom field definitions (custom-fields).
 	Fields []fieldOut `json:"fields"`
 	// WorkspaceID is the project's workspace (OpenSpec change workspaces).
@@ -190,7 +193,7 @@ func (snap *snapshot) openCounts() map[string]int {
 func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) projectOut {
 	id := str(p, "id")
 	out := projectOut{ID: id, Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
-		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
+		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), NoNextAction: p.Bool("no_next_action"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
 		Encrypted: e2ee.IsCiphertext(rawStr(p, "name")) || e2ee.IsCiphertext(rawStr(p, "description"))}
 	if acc, ok := snap.shared[id]; ok {
 		out.Shared, out.Role = true, acc.Role

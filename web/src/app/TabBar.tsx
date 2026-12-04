@@ -57,8 +57,6 @@ const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
 /** How long a press on a tab is held before it does the tab's hold (phone-delight D7). */
 export const TAB_HOLD_MS = 450
-/** The badge's largest number; more reads as this and a plus. */
-const BADGE_MAX = 99
 
 /**
  * The hold of a tab (phone-delight D7): after TAB_HOLD_MS without the finger moving away it
@@ -83,6 +81,14 @@ function useTabHold() {
     } : {},
   }
 }
+
+/**
+ * A tab's name: at most two lines broken at spaces only (`break-keep` also for Chinese and Japanese),
+ * balanced, with an ellipsis when a word does not fit. As wide as its tab and 0.75 px into the 2 px gap
+ * on each side, so a name that just fits ("Demnächst", "Aujourd’hui", "Rechercher") is not cut by a
+ * fraction of a pixel, and stays clear of the next tab's.
+ */
+const TAB_LABEL = 'w-[calc(100%+1.5px)] shrink-0 text-center whitespace-normal break-keep text-balance line-clamp-2 text-ellipsis leading-[1.1]'
 
 export function TabBar({ route, onSearch, minimised = false, withAdd = false }: { route: Route; onSearch: () => void; minimised?: boolean; withAdd?: boolean }) {
   // Search is not a destination: it stays last, whatever order the three lists are in.
@@ -116,15 +122,13 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
             className={`${TAB_FRAME} text-hint transition-[min-height] duration-(--duration-ui) press-selected select-none [-webkit-touch-callout:none] ${minimised ? 'min-h-10' : TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
-              {/* The open count on the icon (phone-delight D7); the name says it in words. */}
-              {count > 0 && (
-                <span aria-hidden data-tab-count={count} className="absolute -top-1.5 start-3.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-hint leading-none font-semibold text-on-accent tabular-nums">
-                  {count > BADGE_MAX ? `${BADGE_MAX}+` : count}
-                </span>
-              )}
+              {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
+              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            {/* Minimised, the word stays the tab's name for assistive technology. */}
-            <span data-tab-label className={minimised ? 'sr-only' : 'truncate'}>{item.label}</span>
+            {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab: a name
+                too long for it (a large text size, a long translation) wraps at a space to two lines, and a
+                word too long for the tab ends in an ellipsis inside it. */}
+            <span data-tab-label className={minimised ? 'sr-only' : TAB_LABEL}>{item.label}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )

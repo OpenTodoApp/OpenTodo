@@ -508,14 +508,14 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   }
 
   return (
-    <div ref={root} className={`${PAGE_FRAME} px-4 md:px-8`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
+    <div ref={root} className={`${PAGE_FRAME} px-page-gutter`} onKeyDown={keys} data-routine-editor data-testid="routine-editor" data-routine-page={savedId ?? 'new'}>
       <PageHeader title={desktop ? crumbs : name} titleRef={heading} titleTabIndex={-1} help="routines"
         back={desktop ? undefined : { label: t('Routines'), href: '/routines', onClick: onBack }}
         actions={desktop ? <>{status}{actions}</> : undefined} />
       <p className="sr-only" aria-live="polite" data-announce>{announce}</p>
       {body}
       {!desktop && (
-        <div className="sticky bottom-0 z-raised -mx-4 flex flex-wrap items-center gap-2 border-t border-soft bg-canvas px-4 py-2 pb-[calc(0.5rem+var(--safe-bottom))]" data-routine-actions>
+        <div className="sticky bottom-0 z-raised -mx-page-gutter flex flex-wrap items-center gap-2 border-t border-soft bg-canvas px-page-gutter py-2 pb-[calc(0.5rem+var(--safe-bottom))]" data-routine-actions>
           <div className="me-auto">{status}</div>
           {actions}
         </div>

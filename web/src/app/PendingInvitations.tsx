@@ -5,7 +5,7 @@
 import { useId } from 'react'
 import { Badge, Button, TruncatedText } from '../ui'
 import { t } from '../lib/i18n'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import type { PendingMember } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 
@@ -23,7 +23,7 @@ export function PendingInvitations({ pending, disabled, onCancel }: { pending: P
               <TruncatedText className="block" text={p.email} />
               <span className="block text-meta text-faint">{t('Invited, open until {date}', { date: dt.formatInstant(p.expiresAt, 'date') })}</span>
             </span>
-            <Badge>{roleName(p.role)}</Badge>
+            <Badge>{roleLabel(p.role)}</Badge>
             <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onCancel(p)} aria-label={t('Cancel the invitation of {email}', { email: p.email })}>
               {t('Cancel')}
             </Button>

@@ -67,21 +67,24 @@ describe('the slots (D2)', () => {
   it('A long date fits its slot: a date in another year or in ISO form is not cut, a longer one ends in an ellipsis', () => {
     // 7.5 rem holds the cell's padding, icon and gap and "30. Sept. 2027" (89 px of Inter at the metadata size).
     expect(wide).toMatch(/--slot-date: 7\.5rem;/)
-    // The text's span may shrink below its content inside the cell, so `truncate` cuts it with an ellipsis.
-    expect(wide).toContain('[data-row-cell] [data-date] > .truncate { min-width: 0; }')
+    // Every value's span may shrink below its content inside the cell, so `truncate` cuts it with an ellipsis (state-fixes).
+    expect(wide).toContain('[data-row-cell] .truncate { overflow: clip; min-width: 0; }')
   })
 
   it('A slot no row uses takes no width: decided from the list\'s rows', () => {
     const rows = [task({ id: 'a', labels: ['x'], due: { date: '2026-10-20' } }), task({ id: 'b', project_id: 'p' })]
-    expect(unusedSlots(rows)).toBe('estimate assignee')
-    expect(unusedSlots(rows, { tracked: true })).toBe('assignee')
-    expect(unusedSlots(rows, { omitLabel: 'x' })).toBe('labels estimate assignee')
-    expect(unusedSlots(rows, { hidden: ['date'] })).toBe('estimate date assignee')
+    expect(unusedSlots(rows)).toBe('estimate assignee origin')
+    expect(unusedSlots(rows, { tracked: true })).toBe('assignee origin')
+    expect(unusedSlots(rows, { omitLabel: 'x' })).toBe('labels estimate assignee origin')
+    expect(unusedSlots(rows, { hidden: ['date'] })).toBe('estimate date assignee origin')
     // A heading that names the day leaves the date slot empty (Upcoming).
-    expect(unusedSlots(rows, { dateShown: () => false })).toBe('estimate date assignee')
-    expect(unusedSlots([task({ estimate_minutes: 30, assignee_id: 'u', project_id: 'p', labels: ['y'], evening: true })])).toBe('')
+    expect(unusedSlots(rows, { dateShown: () => false })).toBe('estimate date assignee origin')
+    expect(unusedSlots([task({ estimate_minutes: 30, assignee_id: 'u', project_id: 'p', labels: ['y'], evening: true, origin: { kind: 'url', url: 'https://example.org/a' } })])).toBe('')
+    // The row's end (list-alignment D4): an import without a URL shows no origin, so it leaves the end unused; hiding origins does too.
+    expect(unusedSlots([task({ origin: { kind: 'import', id: 'todoist:1', provider: 'todoist' } })])).toContain('origin')
+    expect(unusedSlots([task({ origin: { kind: 'url', url: 'https://example.org/a' } })], { hidden: ['origin'] })).toContain('origin')
     // A list that does not follow tracked time keeps its estimate slot.
-    expect(listSlotsOff(rows)).toBe('assignee')
+    expect(listSlotsOff(rows)).toBe('assignee origin')
     for (const slot of ['project', 'labels', 'estimate', 'date', 'assignee']) expect(wide).toContain(`[data-row-props][data-slots-off~="${slot}"] { --slot-${slot}: 0rem; }`)
     // Each slot carries its lead gap, so a 0-wide slot leaves no gap.
     expect(wide).toMatch(/\[data-row-props\] \{\n\s+--slot-project[^}]*column-gap: 0;/)
@@ -93,7 +96,9 @@ describe('the slots (D2)', () => {
     await createTask({ title: 'Sand', project_id: p, due: { date: '2026-10-21' } })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => r.container.querySelectorAll('[data-row-props]').length === 2, 'two rows')
-    for (const props of r.container.querySelectorAll('[data-row-props]')) expect(props.getAttribute('data-slots-off')).toBe('labels estimate assignee')
+    for (const props of r.container.querySelectorAll('[data-row-props]')) expect(props.getAttribute('data-slots-off')).toBe('labels estimate assignee origin')
+    // No task has an origin: the rows keep no empty end (list-alignment D4).
+    expect(r.container.querySelector('[data-row-trailing]')).toBeNull()
     await r.unmount()
   }))
 

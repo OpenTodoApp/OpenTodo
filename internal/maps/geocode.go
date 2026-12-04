@@ -116,10 +116,16 @@ func prop(p map[string]any, k string) string {
 	return strings.TrimSpace(s)
 }
 
-// address joins Photon's parts as "Street 1, 10121 City, Country".
+// address joins Photon's parts as "Street 1, 10121 City, Country". A road is its
+// own street: Photon names it but gives it no street part, so its name leads the
+// address (locations-map D3), and the address of a road found on the map reads
+// "Via San Tommaso, 10121 Turin, Italy", not just the city.
 func address(p map[string]any) string {
 	var parts []string
 	street := prop(p, "street")
+	if street == "" && prop(p, "osm_key") == "highway" {
+		street = prop(p, "name")
+	}
 	if n := prop(p, "housenumber"); street != "" && n != "" {
 		street += " " + n
 	}

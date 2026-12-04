@@ -11,6 +11,7 @@ import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createSection, saveViewMode } from '../lib/sections'
 import type { Op, Task, User } from '../lib/types'
 import { click, key, render, mockFetch, noPublicLinks, type, visibleText, waitFor } from '../ui/test-utils'
+import { rowIndent } from './TaskRow'
 import { listState } from './listActions'
 import { hideBulkToast } from './bulk/toastStore'
 import { resetPanel } from './panel'
@@ -108,7 +109,8 @@ describe('sub-projects above the tasks', () => {
     const row = r.container.querySelector('[data-sub-project-row]')!
     expect(row.children).toHaveLength(2)
     expect(row.children[0].getAttribute('aria-hidden')).toBe('true')
-    expect(row.children[0].className).toContain('w-4')
+    // The leading slot takes no width with a mouse, as on a task row (list-alignment D1).
+    expect(row.children[0].className).toContain('row-lead')
     expect(row.querySelector('[data-sub-project]')!.children[0].className).toContain('w-5')
     // The bar folds the tasks of this project only, on this device.
     await click(r.container.querySelector(`[data-group="all"] [data-group-toggle]`)!)
@@ -225,7 +227,7 @@ describe('a sub-project open in place', () => {
     expect(visibleText(block(p.garden)!.querySelector('[data-sub-project]')!)).toBe('Garden3')
     const order = [...document.querySelectorAll('[data-sub-project-row], [data-task-id]')].map((el) => el.getAttribute('data-sub-project-row') ?? el.getAttribute('data-task-id'))
     expect(order).toEqual([p.garden, p.mow, p.weed, p.beds, p.kitchen, p.paint])
-    expect(block(p.beds)!.querySelector('[data-sub-project-row]')!.getAttribute('style')).toContain('padding-inline-start: 2rem')
+    expect(block(p.beds)!.querySelector('[data-sub-project-row]')!.getAttribute('style')).toContain(`padding-inline-start: ${rowIndent(1)}`)
     await click(toggle(p.beds)!)
     await waitFor(() => !!row(p.mulch), 'Beds opened')
     // Beds is a list nested in Garden's item, so its level is announced.

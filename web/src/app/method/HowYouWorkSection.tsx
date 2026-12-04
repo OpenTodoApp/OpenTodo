@@ -32,7 +32,7 @@ export function openStartGuideInInbox(): void {
 
 /**
  * Daily focus and, only with Bento, its Order (bento-daily-check D4): the synced
- * user_prefs.focus_style and bento_order, as in the Daily check's header menu.
+ * user_prefs.focus_style and bento_order: how `f` fills today's focus on Today.
  */
 export function DailyFocusRows({ style, order, onStyle, onOrder }: { style: FocusStyle; order: BentoOrder; onStyle: (s: FocusStyle) => void; onOrder: (o: BentoOrder) => void }) {
   return (

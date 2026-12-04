@@ -17,6 +17,8 @@ import { t } from '../../lib/i18n'
 import { priorityUndoable } from '../../lib/undoActions'
 import { Icon, IconButton, Menu, MenuItem } from '../../ui'
 import { slotAction, slotLabel, useSlotState } from './slotActions'
+import { focusMenuLabel, runFocusPress, useFocusMenuState } from '../focus/focusRequest'
+import { useRoute } from '../router'
 
 const RowSchedule = lazy(() => import('./RowSchedule'))
 
@@ -44,6 +46,9 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
   // Take a slot / Give back the slot on Today with a limit (today-closed-list D3); personal, so viewers too.
   const slot = useSlotState(task.id)
   const slotRun = slotAction(task.id, slot)
+  // Add to today's focus / Remove from focus on Today (fewer-destinations D5), as `f` does; personal, so viewers too.
+  const onToday = useRoute().view === 'today'
+  const focus = useFocusMenuState(task)
   // Esc on an action goes back to the row's open control.
   const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     if (e.key !== 'Escape' || scheduling) return
@@ -74,10 +79,14 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
       {slot && slotRun && (
         <IconButton icon={slot === 'waiting' ? 'arrow-up' : 'undo-2'} size="sm" label={slotLabel(slot)} data-row-action="slot" onClick={slotRun} />
       )}
+      {onToday && focus && (
+        <IconButton icon={focus === 'remove' ? 'x' : 'sun'} size="sm" label={focusMenuLabel(focus)} shortcut={keysOf('today.focus')}
+          aria-pressed={focus === 'remove'} data-row-action="today-focus" onClick={() => runFocusPress(task.id)} />
+      )}
       {editable && <>
       <IconButton ref={schedule} icon="calendar-days" size="sm" label={t('Schedule')} aria-haspopup="dialog" aria-expanded={scheduling}
         data-row-action="schedule" onClick={() => setScheduling(true)} />
-      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end"
+      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end" width="sm:w-40"
         triggerProps={{ 'data-row-action': 'priority' }}
         trigger={<Icon name="flag" size="sm" />}
         triggerClassName="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm">

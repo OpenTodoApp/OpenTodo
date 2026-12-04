@@ -126,7 +126,7 @@ export function NoteSearchField({ text, onText, tokens, onTokens, projects, labe
           onChange={(e) => change(e.target.value)} onKeyDown={onKeyDown} />
       </div>
       {open && (
-        <div className="absolute inset-x-0 top-full z-panel mt-1 rounded-popover border border-default bg-pop shadow-3" data-note-suggestions>
+        <div className="surface-overlay absolute inset-x-0 top-full z-panel mt-1" data-note-suggestions>
           <ComboboxList state={state} label={t('Suggestions')}
             renderLeading={(s) => {
               if (s.project) return <ProjectMark project={s.project} />

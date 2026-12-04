@@ -24,6 +24,14 @@ final class Prefs {
         }
     }
 
+    /// The origin whose page last finished loading: the web view's cache holds a copy of its app (#2297).
+    var loadedOrigin: String? {
+        get { defaults.string(forKey: "shell.loadedOrigin") }
+        set {
+            if let newValue { defaults.set(newValue, forKey: "shell.loadedOrigin") } else { defaults.removeObject(forKey: "shell.loadedOrigin") }
+        }
+    }
+
     /// True when the server is plain http on this device or the local network (accepted with a warning).
     var insecureLocalServer: Bool {
         get { defaults.bool(forKey: "server.insecure") }

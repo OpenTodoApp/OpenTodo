@@ -4,7 +4,7 @@
 // a find field that keeps ancestors, New project and From a template, and the
 // archived projects in their own tab. Everything is read from local data, so it works
 // offline and follows sync.
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, useEffect, useMemo, useState } from 'react'
 import { useAllTaskRows, useMembershipMap, useProjects, useProjectsLoaded } from '../lib/localData'
 import { createProject } from '../lib/ops'
 import { compareProjects, firstDirection, summarizeProjects, type ProjectSortKey } from '../lib/projectHealth'
@@ -14,12 +14,13 @@ import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import { useMinuteNow } from '../lib/timeEntries'
 import { t } from '../lib/i18n'
-import { Button, EmptyState, MenuItem, PageBody, PageHeader, Skeleton, Tabs } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery } from '../ui'
 import { ArchivedProjectsSection } from './ArchivedProjects'
 import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
 import { ProjectsTable, type ProjectsSort } from './ProjectsTable'
 import { navigate } from './router'
+import { openedByLaunch } from './startView'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { useToday, useViewerZone } from './useViews'
 import { composing } from '../lib/composeKey'
@@ -45,6 +46,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const today = useToday()
   const zone = useViewerZone()
   const now = useMinuteNow(true)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   // Folding on this page is its own (Collapse all / Expand all); the page opens with the whole tree.
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
   const [query, setQuery] = useState('')
@@ -90,21 +92,25 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
     else if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector<HTMLElement>('[data-projects-table] [data-project-open]')?.focus() }
   }
   // The find field takes focus where a keyboard is likely (`g r`, then type); a touch screen keeps its keyboard closed.
-  const autoFocus = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches && tab === 'active'
+  // Opened as the start view at launch, focus stays where the browser put it, so shortcuts still work (start-view-all-projects D7).
+  const [launched] = useState(openedByLaunch)
+  const autoFocus = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches && tab === 'active' && !launched
 
   return (
     <PageBody width="list" data-testid="projects-page">
-      <PageHeader title={t('Projects')} meta={projects.length} help="projects"
-        actions={<>
+      {/* A phone has one add in its bar and the template in the menu, never a row of buttons under the title (header-diet). */}
+      <PageHeader title={t('Projects')} meta={projects.length} help="projects" barActions={!desktop}
+        actions={desktop ? <>
           <Button variant="secondary" size="sm" icon="copy" onClick={requestTemplateDialog}>{t('From a template…')}</Button>
           <Button variant="primary" size="sm" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>
-        </>}
+        </> : <IconButton icon="plus" size="sm" label={t('New project')} className="touch-target" onClick={() => setCreating(true)} />}
         overflow={<>
+          {!desktop && <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />}
           <MenuItem label={t('Collapse all')} icon="chevrons-down-up" onSelect={() => setFolded(new Set(tree.nodes.keys()))} />
           <MenuItem label={t('Expand all')} icon="chevrons-up-down" onSelect={() => setFolded(new Set())} />
           {tab === 'active' && projects.length > 0 && bulk.selectItem}
         </>} />
-      <Tabs label={t('Projects')} value={tab} rowClassName="ui-tab-row-soft"
+      <ProjectTabs archived={archivedCount} label={t('Projects')} value={tab} rowClassName="ui-tab-row-soft"
         onChange={(id) => {
           setTab(id as 'active' | 'archived')
           // The fragment follows the tab, so a reload or a shared link opens the same one.
@@ -112,7 +118,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
         }}
         tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
         {tab === 'active' ? <>
-          <div className="mb-2 max-w-sm">
+          <div className="mb-3 max-w-sm">
             <input className="ui-input" type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onFindKey} autoFocus={autoFocus} enterKeyHint="go" autoComplete="off" data-projects-find />
             {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}
@@ -128,11 +134,8 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
               body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')}
               control={<Button size="sm" variant="primary" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>} />
           )}
-          {loaded && projects.length > 0 && <p className="px-2 pt-4 text-meta text-faint" data-health-note>
-            {t('Health is worked out on your device from late tasks, deadlines and recent activity.')}
-          </p>}
         </> : <div data-archived-tab><ArchivedProjectsSection bare /></div>}
-      </Tabs>
+      </ProjectTabs>
       {tab === 'active' && bulk.bar}
       {creating && (
         <NamePrompt title={t('New project')} label={t('Project name')} confirm={t('Create')} onCancel={() => setCreating(false)}
@@ -144,4 +147,10 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
       )}
     </PageBody>
   )
+}
+
+/** Active and Archived as tabs while there are archived projects; without any, the active list alone (header-diet). */
+function ProjectTabs({ archived, children, ...props }: ComponentProps<typeof Tabs> & { archived: number }) {
+  if (archived === 0 && props.value === 'active') return <>{children}</>
+  return <Tabs {...props}>{children}</Tabs>
 }

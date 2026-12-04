@@ -45,7 +45,10 @@ export function dropTarget(row: DropRow, zone: DropZone): { parent_id: string | 
 }
 
 /** The left edge of a drop line at `depth`: the checkbox of a row at that depth (TaskRow caps the indent at three levels). */
-export const dropIndent = (depth: number, maxIndent: number) => `${Math.min(depth, maxIndent) * 1.5 + 2}rem`
+/** The task row's indent step in rem (list-alignment D1): one checkbox and its gap; `rowIndent`, the drop line and the drag step use it. */
+export const ROW_STEP_REM = 1.75
+
+export const dropIndent = (depth: number, maxIndent: number) => `calc(${Math.min(depth, maxIndent) * ROW_STEP_REM + 0.5}rem + var(--row-lead))`
 
 export const sameDrop = (a: DropAt | null, b: DropAt | null) => a === b || (!!a && !!b && a.id === b.id && a.zone === b.zone && a.depth === b.depth && a.note === b.note)
 

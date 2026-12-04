@@ -1,11 +1,11 @@
-// The Quarter and Year views (OpenSpec changes quarter-view-and-plan-spans and
+// The Quarter view (OpenSpec changes quarter-view-and-plan-spans and
 // year-view): a span of months as compact grids, each day with a density mark from
 // what is planned on it and an over-capacity dot, for seeing the span at a glance and
 // going from it to a month or a day. It reads local rows only, writes nothing and works
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
-// target (D6). QuarterView and YearView pick the span.
+// target (D6). QuarterView picks the span; the Year range left in fewer-destinations D6.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Kbd, PageBody, useAnchored, useMediaQuery } from '../../ui'
+import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -16,6 +16,7 @@ import { useGridPrefs } from '../../lib/liveData'
 import { addMonthsISO, monthEnd, monthGrid } from '../../lib/month'
 import type { YearDay } from '../../lib/yearView'
 import { MonthCells, tipText } from './MonthDensityCells'
+import { QuarterCells } from './QuarterCells'
 import { useRangeCounts, useRangeEvents } from './useRangeDensity'
 import { CalendarRangeSwitch } from '../CalendarRange'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -31,13 +32,9 @@ import { inlineKey } from '../../lib/direction'
 const SPANS = {
   quarter: {
     step: 3, prev: () => t('Previous quarter'), next: () => t('Next quarter'),
-    container: '@container/quarter', grid: 'grid grid-cols-1 gap-x-4 gap-y-5 @3xl/quarter:grid-cols-3',
-    menuToggle: false, kbdKeep: false,
-  },
-  year: {
-    step: 12, prev: () => t('Previous year'), next: () => t('Next year'),
-    container: '@container/year', grid: 'grid grid-cols-2 gap-x-4 gap-y-5 @3xl/year:grid-cols-3 @5xl/year:grid-cols-4 @5xl/year:gap-x-6',
-    menuToggle: true, kbdKeep: true,
+    // The page's height, three Month-shaped blocks side by side (calendar-quarter-and-plan-polish D1).
+    container: '@container/quarter flex flex-1 flex-col', grid: 'grid flex-1 grid-cols-1 gap-x-3 gap-y-6 @xl/quarter:grid-cols-3 @3xl/quarter:gap-x-6',
+    page: 'min-h-full', menuToggle: false,
   },
 } as const
 
@@ -50,7 +47,7 @@ export interface MonthsSpan {
   months: readonly string[]
 }
 
-const NO_DAY: YearDay = { count: 0, minutes: 0, titles: [] }
+const NO_DAY: YearDay = { count: 0, minutes: 0, titles: [], marks: [] }
 
 export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const span = SPANS[mode]
@@ -60,7 +57,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const prefs = useGridPrefs()
   const narrow = useMediaQuery('(max-width: 39.99rem)')
   useEffect(() => rememberCalendarMode(mode), [mode])
-  const { chrome, counts, extra } = useRangeCounts(from, to, today)
+  const { chrome, counts, extra } = useRangeCounts(from, to, today, { colorBy: mode === 'quarter' })
   const { feeds, counts: eventCounts } = useRangeEvents(from, to)
   const online = useOnline()
 
@@ -77,6 +74,13 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const openMonth = useCallback((m: string) => go('month', focused.slice(0, 7) === m ? focused : `${m}-01`), [go, focused])
 
   const gridRef = useRef<HTMLDivElement>(null)
+  // Months stacked (a phone): open on the anchor's month, as the page would otherwise start two months early (calendar-quarter-and-plan-polish D1).
+  useEffect(() => {
+    const g = gridRef.current
+    const first = g?.querySelector<HTMLElement>('[data-year-month]')
+    const own = g?.querySelector<HTMLElement>(`[data-year-month="${anchor.slice(0, 7)}"]`)
+    if (mode === 'quarter' && first && own && own.offsetTop > first.offsetTop + 8) own.scrollIntoView?.({ block: 'start' })
+  }, [mode, anchor])
   const [tip, setTip] = useState<{ date: string; day: HTMLElement } | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(hoverTimer.current), [])
@@ -112,6 +116,11 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   }, [focused, showTip])
 
   const weekdays = monthGrid(from, resolved.weekStart)[0].map((d) => formatDateParts(d, { weekday: 'narrow' }))
+  const quarterWeekdays = monthGrid(from, resolved.weekStart)[0].map((d) => ({ narrow: formatDateParts(d, { weekday: 'narrow' }), short: formatDateParts(d, { weekday: 'short' }) }))
+  // Quarter: each month's own weeks, padded to the longest month's so the blocks line up; on a phone each month keeps its own.
+  const weeksOf = (m: string) => monthGrid(`${m}-01`, resolved.weekStart)
+  const ownWeeks = (m: string) => weeksOf(m).filter((w) => w.some((d) => d.slice(0, 7) === m)).length
+  const rows = Math.max(...months.map(ownWeeks))
   const dayOf = (d: string) => counts.get(d) ?? NO_DAY
   const over = (d: string, day: YearDay) => day.minutes + extra(d) > prefs.dayLength
   const tipDay = tip ? dayOf(tip.date) : null
@@ -127,7 +136,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
 
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page={mode}>
+    <PageBody width="full" className={`flex flex-col ${span.page}`} data-calendar-page={mode}>
       <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={span.menuToggle ? <><CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />{chrome.overflow}</> : chrome.overflow}
         actions={<>
           <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
@@ -147,10 +156,13 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
         <div className={span.grid}>
           {months.map((m) => {
             const name = monthName(m, 'long')
-            const weeks = monthGrid(`${m}-01`, resolved.weekStart)
+            const weeks = mode === 'quarter' ? weeksOf(m).slice(0, narrow ? ownWeeks(m) : rows) : weeksOf(m)
             const total = weeks.flat().reduce((n, d) => n + (d.slice(0, 7) === m ? dayOf(d).count : 0), 0)
             const eventDays = weeks.flat().reduce((n, d) => n + (d.slice(0, 7) === m && eventsOf(d) > 0 ? 1 : 0), 0)
-            const cells = (
+            const cells = mode === 'quarter' ? (
+              <QuarterCells weeks={weeks} month={m} today={today} focused={focused} tipped={tip?.date} weekdays={quarterWeekdays} interactive={!narrow}
+                day={dayOf} events={eventsOf} over={over} hueOf={chrome.color.hueOf} label={name} tipId={`${mode}-day-tip`} />
+            ) : (
               <MonthCells weeks={weeks} month={m} today={today} focused={focused} tipped={tip?.date} weekdays={weekdays} interactive={!narrow}
                 day={dayOf} events={eventsOf} over={over} label={name} tipId={`${mode}-day-tip`} />
             )
@@ -166,7 +178,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
                 <div aria-hidden>{cells}</div>
               </div>
             ) : (
-              <section key={m} data-year-month={m} className="min-w-0" aria-label={monthName(m, 'long', true)}>
+              <section key={m} data-year-month={m} className={mode === 'quarter' ? 'flex min-w-0 flex-col' : 'min-w-0'} aria-label={monthName(m, 'long', true)}>
                 <button type="button" onClick={() => openMonth(m)} data-year-month-link={m}
                   className="mb-1 inline-flex min-h-6 max-w-full items-center truncate rounded-chip px-1 text-h3 text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
                   {name}
@@ -184,12 +196,6 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
           {tipText(tipDay, tipEvents).map((line, i) => <span key={i} className={`block truncate ${i === 0 ? 'font-medium' : ''}`}>{line}</span>)}
         </div>
       )}
-      <p className="mt-4 hidden text-meta text-faint sm:block" data-kbd-keep={span.kbdKeep ? '' : undefined}>
-        {t.rich('Arrows move the focused day, {pgup} / {pgdn} a month, {open} opens it in Day. Marks count open tasks, repeating occurrences while shown and every day of a multi-day task.', {
-          pgup: <Kbd k="Page Up" only />, pgdn: <Kbd k="Page Down" only />, open: <Kbd k="Enter" only />,
-        })}
-        {feeds.visibleEvents.length > 0 ? ` ${t('A small ring marks a day with calendar events.')}` : ''}
-      </p>
       {chrome.element}
     </PageBody>
   )

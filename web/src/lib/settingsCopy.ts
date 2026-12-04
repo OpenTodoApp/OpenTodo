@@ -67,7 +67,7 @@ export const SETTINGS_COPY = {
     options: {
       lists: { label: msg('Simple lists'), description: msg('Just your tasks and lists, nothing else.') },
       companion: { label: msg('Lists with method hints'), description: msg("Same sidebar, plus a hint on each screen's purpose.") },
-      first: { label: msg('Full Open Loops method'), description: msg('A home page for the method and a daily check-in.') },
+      first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
       guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },
@@ -276,7 +276,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/day-parts',
     rows: { group: { label: msg('Group by day part'), description: msg('Morning, Afternoon and This Evening; a task with a time goes to its part.') } },
   },
-  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done, as in Today's menu.
+  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (today-show-completed).
   'today-limit': {
     title: msg('Today limit'),
     icon: 'list-checks',

@@ -828,7 +828,7 @@ curl -sS -X POST "$OT/api/v1/tasks/<study>/split" -H "Authorization: Bearer $TOK
 
 ### Quick-add parse
 
-`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
+`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). `now` also sets the date: a time without a date that is already past at `now` is due the next day (`Get milk at 4pm` at 16:05 is tomorrow), so send the device's own time; `today 4pm` keeps today. The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
 
 The answer is `{title, fields, chips, unmatched, origin}`:
 
@@ -860,6 +860,8 @@ curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"maintenance"}' $BASE/
 curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"paused"}' $BASE/api/v1/projects/$PROJECT
 # 400 {"error":{"code":"invalid_input","message":"project.status must be active or maintenance, got \"paused\""}}
 ```
+
+`no_next_action` (boolean) is `true` for a project that needs no next action (OpenSpec change `loop-next-structure`, guide: [Place](method/place.md#projects-that-never-have-a-next-step)): it is never stalled or without a next action, in the app and in the weekly digest, while its tasks and health are unchanged. It is shared with the project's members and written by the owner and admins (`403` for editors and viewers). Every representation carries it, `false` when it was never set; a value that is not a boolean is refused with `400 invalid_input`. The agent tools' `update_project` accepts it and their project output carries it.
 
 `reusable` and `aisles` (booleans) are the reusable-list mode (OpenSpec change `reusable-lists`, guide: [Reusable lists](reusable-lists.md)). Every representation carries both, `false` when never set; `aisles` reads `false` while `reusable` is `false`. Editors, admins and the owner may write them (`403` for viewers); anything but `true` or `false` is `400 invalid_input`.
 
@@ -908,7 +910,7 @@ A note is a page of writing that is not a task (OpenSpec change `notes-overview`
 
 Every read of a task, a project or a note carries `body_version`, an opaque string that changes whenever its text changes, and a task or note also carries `appends`, the [appended text](#appending-to-a-note) no device has added to the document yet, oldest first: `[{id, text}]`. The text a person sees is `description` followed by each pending append, a blank line between.
 
-**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before.
+**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before. A note too long for its plain text to sync holds newer text than `description` shows: a replacement is then refused 409 `note_ahead` with or without `If-Match`; edit it in the app, or append.
 
 ```sh
 curl -sS -X POST "$OT/api/v1/notes" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
@@ -1020,7 +1022,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |
@@ -2741,7 +2743,7 @@ An option outside the allowed set, or a query that does not parse, is refused an
 ```bash
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"p1","group_by":"colour"}'
-# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, priority, label, none"}}
+# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, deadline, priority, label, none"}}
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"@work p1"}'
 # 400 {"error":{"code":"invalid_input","message":"view.query: Expected \"\u0026\" or \"|\" before \"p1\" at position 7"}}
@@ -2885,6 +2887,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `invalid_aisle` | 400 | a section's `aisle` that is not one of the listed aisles, see [Sections](#sections) |
 | `too_many_objectives` | 409 | a sixth open objective for the same week or quarter, see [Objectives](#objectives) |
 | `body_changed` | 409 | a note edit whose base no longer matches the stored note: read it again and retry |
+| `note_ahead` | 409 | replacing the text of a note whose document holds newer text than its `description`: edit it in the app, or append |
 | `too_many_appends` | 409 | appending to a note that already holds 100 appends no device has merged yet |
 | `not_recurring` | 400 | an occurrence route on a task that is not an open recurring task |
 | `not_an_occurrence` | 400 | an occurrence route with a date that is not an occurrence of the task from its current one on |

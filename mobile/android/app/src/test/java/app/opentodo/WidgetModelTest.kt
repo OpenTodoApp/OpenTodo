@@ -107,10 +107,49 @@ class WidgetModelTest {
         assertTrue(WidgetPending.parse("""{"a":"x","b":-1}""").isEmpty())
     }
 
-    @Test fun rowDetails() {
-        assertEquals("09:30 · Home", TodayWidget.details(WidgetModel.Row("a", "A", "09:30", null, "Home", 4, false)))
-        assertEquals("Home", TodayWidget.details(WidgetModel.Row("a", "A", null, "2026-10-20", "Home", 4, true)))
-        assertEquals("", TodayWidget.details(WidgetModel.Row("a", "A", null, null, null, 4, false)))
+    /** widget-rows-like-app D1: a row's deadline and subtasks, read leniently; an older web app publishes neither. */
+    @Test fun rowDetailsAreReadWhenPublished() {
+        val m = WidgetModel.parse(publication(
+            """{"id":"a","priority":1,"deadline":"2026-10-25","subtasks":{"done":1,"total":3}}""",
+            """{"id":"b","priority":4,"deadline":"soon","subtasks":{"done":4,"total":3}}""",
+            """{"id":"c","priority":4,"subtasks":{"done":0,"total":0}}""",
+            row("d"),
+        ))!!
+        assertEquals("2026-10-25", m.rows[0].deadline)
+        assertEquals(WidgetModel.Subtasks(1, 3), m.rows[0].subtasks)
+        assertNull(m.rows[1].deadline)
+        assertNull(m.rows[1].subtasks)
+        assertNull(m.rows[2].subtasks)
+        assertNull(m.rows[3].deadline)
+        assertFalse(m.deadlineDates)
+        assertTrue(WidgetModel.parse("""{"updatedAt":1,"locked":false,"count":0,"tasks":[],"deadlineDates":true}""")!!.deadlineDates)
+    }
+
+    /** widget-rows-like-app D2: the deadline as the app's row writes it, from the app's logical today. */
+    @Test fun theDeadlineCountdown() {
+        val today = LocalDate.parse("2026-10-22")
+        assertEquals(3, TodayWidget.deadlineDays("2026-10-25", today))
+        assertEquals(0, TodayWidget.deadlineDays("2026-10-22", today))
+        assertEquals(-2, TodayWidget.deadlineDays("2026-10-20", today))
+        assertNull(TodayWidget.deadlineDays("2026-02-30", today))
+        fun words(days: Int) = TodayWidget.countdown(days, "Today", "%1\$dd", "%1\$dd over", Locale.US)
+        assertEquals("3d", words(3))
+        assertEquals("Today", words(0))
+        assertEquals("2d over", words(-2))
+        // Late on and after the day, and when the task is planned after its deadline.
+        assertFalse(TodayWidget.deadlineLate(3, "2026-10-25", "2026-10-22"))
+        assertTrue(TodayWidget.deadlineLate(0, "2026-10-22", null))
+        assertTrue(TodayWidget.deadlineLate(3, "2026-10-25", "2026-10-26"))
+    }
+
+    /** widget-rows-like-app D3, D5: the circle of each priority, and a label that says every part in words. */
+    @Test fun priorityCircleAndLabel() {
+        assertEquals(R.drawable.widget_circle_p1, TodayWidget.circle(1))
+        assertEquals(R.drawable.widget_circle_p3, TodayWidget.circle(3))
+        assertEquals(R.drawable.widget_circle, TodayWidget.circle(4))
+        assertEquals(R.drawable.widget_circle, TodayWidget.circle(0))
+        assertEquals("Pay rent, Priority 1, Deadline Sun, Oct 25, 3d, 1 of 3 subtasks completed",
+            TodayWidget.rowLabel(listOf("Pay rent", "Priority 1", null, "", "Deadline Sun, Oct 25, 3d", "1 of 3 subtasks completed", null)))
     }
 
     @Test fun overdueDateInThePhonesLanguage() {
@@ -243,6 +282,65 @@ class WidgetModelTest {
         assertEquals("nonsense", TodayWidget.dayHeading("nonsense", today, "Tomorrow", "EEE, MMM d", Locale.US))
     }
 
+    private fun withInbox(vararg rows: String, count: Int = rows.size, locked: Boolean = false, today: String = "") =
+        """{"updatedAt":1,"locked":$locked,"count":0,"overdue":0,"tasks":[$today],"actions":["complete","complete-on"],"inbox":{"count":$count,"tasks":[${rows.joinToString(",")}]}}"""
+
+    private fun inRow(id: String, title: String = "Task $id", priority: Int = 4) = """{"id":"$id","title":"$title","priority":$priority}"""
+
+    /** inbox-widget D1: the Inbox in the published order, title and priority only, then the tasks not published. */
+    @Test fun inboxInItsOrder() {
+        val m = WidgetModel.parse(withInbox(inRow("b", priority = 2), """{"id":"a","title":"Task a","priority":4,"time":"09:00","project":"Home"}""", count = 4))!!
+        assertEquals(listOf(WidgetModel.Row("b", "Task b", null, null, null, 2, false), WidgetModel.Row("a", "Task a", null, null, null, 4, false)), m.inbox!!.rows)
+        assertEquals(
+            listOf("b", "a", "more:2"),
+            m.inboxItems(emptySet()).map {
+                when (it) {
+                    is WidgetModel.Item.Task -> it.row.id
+                    is WidgetModel.Item.More -> "more:${it.count}"
+                    else -> "?"
+                }
+            },
+        )
+        assertEquals(4, m.inboxCount(emptySet()))
+        // The Today list is untouched by the Inbox.
+        assertTrue(m.items(emptySet()).isEmpty())
+    }
+
+    @Test fun inboxNeedsItsListAndTamesBadRows() {
+        val none = WidgetModel.parse(publication(row("a")))!!
+        assertNull(none.inbox)
+        assertTrue(none.inboxItems(emptySet()).isEmpty())
+        assertEquals(0, none.inboxCount(emptySet()))
+        val m = WidgetModel.parse(withInbox("""{"title":"No id"}""", """{"id":"c","priority":9}""", "7"))!!
+        assertEquals(listOf(WidgetModel.Row("c", null, null, null, null, 4, false)), m.inbox!!.rows)
+        assertEquals(2, m.inbox?.more)
+    }
+
+    @Test fun inboxLockedShowsTheCountOnly() {
+        val m = WidgetModel.parse(withInbox(inRow("a"), count = 3, locked = true))!!
+        assertTrue(m.inbox!!.rows.isEmpty())
+        assertEquals(3, m.inbox?.count)
+        assertTrue(m.inboxItems(emptySet()).isEmpty())
+        assertFalse(m.canComplete)
+    }
+
+    /** An Inbox tick hides the row and lowers the count until a publication leaves the task out; it is sent as a plain id. */
+    @Test fun inboxTicksAreHiddenAndConfirmed() {
+        val now = 1_000_000_000L
+        val m = WidgetModel.parse(withInbox(inRow("a"), inRow("b")))!!
+        assertTrue(m.canComplete)
+        val row = m.row("b", null)!!
+        assertEquals("b", m.completion(row))
+        val pending = WidgetPending.add(emptyMap(), "b", now)
+        assertEquals(listOf("a"), m.inboxItems(pending.keys).filterIsInstance<WidgetModel.Item.Task>().map { it.row.id })
+        assertEquals(1, m.inboxCount(pending.keys))
+        assertEquals(pending.keys, WidgetPending.prune(pending, m, now + 1).keys)
+        assertTrue(WidgetPending.prune(pending, WidgetModel.parse(withInbox(inRow("a"))), now + 2).isEmpty())
+        // Today's row comes first when a task is listed in both.
+        val both = WidgetModel.parse(withInbox(inRow("a", "Inbox a"), today = """{"id":"a","title":"Today a","priority":1,"overdue":false}"""))!!
+        assertEquals("Today a", both.row("a", null)?.title)
+    }
+
     /** A row tap's fill-in, read by WidgetActionActivity: open a task (or Today), or complete one. */
     @Test fun rowTapsRoute() {
         assertEquals(WidgetAction.Open("/?task=t%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN, "t/1"))
@@ -252,6 +350,8 @@ class WidgetModelTest {
         assertEquals(WidgetAction.Complete("a", "2026-10-23"), WidgetAction.route(WidgetAction.KIND_COMPLETE, "a", "2026-10-23"))
         assertEquals(WidgetAction.Complete("a"), WidgetAction.route(WidgetAction.KIND_COMPLETE, "a", "soon"))
         assertEquals(WidgetAction.Open("/upcoming"), WidgetAction.route(WidgetAction.KIND_OPEN_UPCOMING, null))
+        // inbox-widget D1: the Inbox's "+ N more" opens the Inbox.
+        assertEquals(WidgetAction.Open("/inbox"), WidgetAction.route(WidgetAction.KIND_OPEN_INBOX, null))
         assertNull(WidgetAction.route(WidgetAction.KIND_COMPLETE, ""))
         assertNull(WidgetAction.route("delete", "a"))
         assertNull(WidgetAction.route(null, "a"))

@@ -22,7 +22,7 @@ From the keyboard, <kbd>q</kbd> adds a task on the focused day: in Day and Week 
 
 ## Colour by project, label or priority
 
-Blocks and rows take their project's colour. To see something else at a glance, open the calendar's **More actions** menu and choose **Colour by**: **Project**, **Label** or **Priority**. The choice applies to Day, Week, Month and Plan, and this device remembers it.
+Blocks and rows take their project's colour. To see something else at a glance, open the calendar's **More actions** menu and choose **Colour by**: **Project**, **Label** or **Priority**. The choice applies to Day, Week, Month, Quarter and Plan, including the bars of Month on a phone, and this device remembers it.
 
 - **Label**: a task takes the colour of its first label in your label order (the order of the Labels page) that isn't the default grey. Tasks without a coloured label are grey.
 - **Priority**: priority 1, 2 and 3 take the red, orange and blue of the priority rings; priority 4 is grey.

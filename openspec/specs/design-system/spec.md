@@ -474,7 +474,7 @@ The client SHALL offer one tooltip that opens on hover after 400 ms and on keybo
 - **THEN** the lint fails naming the file and line
 
 #### Scenario: Tap on a phone
-- **WHEN** the user taps the sync dot in the drawer on a 360 px touch screen, or holds a finger on it and lifts it
+- **WHEN** the user taps the sync status in the drawer on a 360 px touch screen, or holds a finger on it and lifts it
 - **THEN** the button has focus and no tooltip appears, at once or later
 
 #### Scenario: Tap a word that explains itself
@@ -505,7 +505,7 @@ The client SHALL offer a skeleton block in the row, line and card shapes, with a
 - **THEN** the skeleton rows are static
 
 ### Requirement: Three surfaces
-Screens SHALL use five surface styles only: row (row radius, no shadow, the hover token as its hover tint), card (card radius, no shadow, a border), overlay (popover radius, the popover surface, the strong edge, the third elevation), column (card radius, sunken fill, no shadow, no border in light, border in dark; for a board column and any other container of cards), and flat section (no fill, no radius, no shadow, separated from its neighbours by vertical space and one hairline; for the secondary sections of a settings page and the panels of a dashboard). Lists and cards SHALL be flat: only overlays carry a shadow. Each style SHALL be one component class in the stylesheet. Raw radius and shadow utilities SHALL not appear in screens; the token lint SHALL fail on them.
+Screens SHALL use five surface styles only: row (row radius, no shadow, the hover token as its hover tint), card (card radius, no shadow, a border), overlay (popover radius, the popover surface, the strong edge, the third elevation), column (card radius, sunken fill, no shadow, no border in light, border in dark; for a board column, the Statistics dashboard and any other container of cards), and flat section (no fill, no radius, no shadow, separated from its neighbours by vertical space and one hairline; for the secondary sections of a settings page). Lists and cards SHALL be flat: only overlays carry a shadow. Each style SHALL be one component class in the stylesheet. Raw radius and shadow utilities SHALL not appear in screens; the token lint SHALL fail on them.
 
 #### Scenario: Raw shadow in a screen
 - **WHEN** a change uses a raw shadow utility in a screen
@@ -1395,3 +1395,57 @@ With haptics on, a switch flipped by touch and a segment chosen by touch SHALL p
 #### Scenario: A switch by keyboard
 - **WHEN** a person flips the "Show full task titles" switch with Space on a hardware keyboard
 - **THEN** no haptic plays
+
+### Requirement: Floating surfaces
+Every menu, popover, picker, suggestion list and sheet SHALL be drawn on the overlay surface: the popover fill, the strong edge, the popover radius and the third elevation. No screen SHALL draw a floating list with its own fill, edge, radius or shadow. Each elevation above the first SHALL be a close and a far shadow whose colour is a theme token, so it reads on the light and on the dark canvas. A row of a floating list (a menu item, a suggestion, a picker option) SHALL be 32 px tall with a fine pointer and keep at least its touch height on a coarse one; a shortcut hint SHALL not make a row taller than its neighbours, and the active option SHALL use the selected surface in every list. A non-modal panel anchored to a control SHALL follow the same placement rules as a popover (next to its trigger, flipped and shifted to stay inside the viewport and clear of the safe areas), close on a press outside it and its trigger but not on a press inside an overlay opened above it, and leave the focus where it is. These are interface rules only: nothing is stored, so they have no offline or convergence behaviour.
+
+#### Scenario: A menu in dark mode
+- **WHEN** a user opens a row's More menu in dark mode
+- **THEN** the menu is drawn on the popover surface with the strong edge and a visible two-layer shadow, and its items are 32 px tall with a mouse
+
+#### Scenario: A shortcut hint keeps the row height
+- **WHEN** a menu shows "Complete" with the shortcut `c` and "Add to focus" without one
+- **THEN** both rows are the same height
+
+#### Scenario: A hand-made floating list
+- **WHEN** the note search shows its suggestions
+- **THEN** they are drawn on the overlay surface like any menu
+
+#### Scenario: A press outside an anchored panel
+- **WHEN** a non-modal anchored panel is open and the user presses on the page outside it and its trigger
+- **THEN** the panel closes and the focus stays where it was
+
+### Requirement: Scrollbars of floating lists
+Floating surfaces, sheets, menus and listboxes SHALL scroll with a thin scrollbar in the theme's control edge, in light and dark, set with standard CSS properties only, so a platform that draws overlay scrollbars keeps them; under forced colours the system's scrollbar colours SHALL apply. The document's colour scheme SHALL follow the chosen theme, so native scrollbars and controls are dark under a dark theme chosen on a light system. These are interface rules only: nothing is stored, so they have no offline or convergence behaviour.
+
+#### Scenario: Dark theme on a light system
+- **WHEN** a user picks the dark theme on a system set to light and opens a long label list
+- **THEN** the list's scrollbar is thin and dark-themed
+
+#### Scenario: Forced colours
+- **WHEN** forced colours are active and a long project list scrolls
+- **THEN** the scrollbar uses the system's colours
+
+### Requirement: No taglines or helper lines
+A screen SHALL NOT print a tagline under its title, a footnote that explains how a value is worked out, an explanation paragraph above a control or a helper line on a card when the screen reads without it; a fact that matters is in the control it is about, in a confirmation's consequence or in Help. In particular:
+- Trash's header has no lead line about the retention period; each deleted item keeps its "n days left".
+- Updates' header has no lead line.
+- All projects has no footnote under the table about how health is worked out.
+- Statistics' tiles carry no helper line on Done ("including each day of a recurring task") or on an empty Tracked ("your own time entries"), and "Where does my time go?" has no "No time tracked" line when it falls back to completions: each bar's value then names its unit ("1 task"), and the accessible summary names completed tasks.
+- The Share dialog keeps one consequence line under each link section ("A link adds whoever opens it. It works once and expires after the time you choose." and "Anyone with the link sees this project's open tasks without an account: no notes, labels or names."), and has no paragraph after the people list; Help stays at the dialog's foot.
+- Updates' filters carry no visible "Project", "Person" or "Kind" label: each control names itself ("All shared projects", "Everyone", "All changes") and keeps its accessible name.
+- A task with no comments reads "No comments yet." with no explanation.
+
+Removing these lines changes no data, sync or offline behaviour.
+
+#### Scenario: Trash
+- **WHEN** the user opens the Trash with one deleted task and the default retention
+- **THEN** the header reads "Trash" with Empty Trash and Help and no lead line, and the task's row still says how many days are left
+
+#### Scenario: Statistics with nothing tracked
+- **WHEN** the user opens Statistics for a week with one completed task and no tracked time
+- **THEN** Done reads 1 with its change and no note, Tracked reads 0m with no note, and "Where does my time go?" shows the project's bar reading "1 task" and no line above it
+
+#### Scenario: Share dialog
+- **WHEN** an owner opens Share on a project
+- **THEN** the dialog shows the email field, the people, "Invite with a link" and "Share with a public link", each with its one consequence line and its controls, and the Help link, and no other explanatory paragraph

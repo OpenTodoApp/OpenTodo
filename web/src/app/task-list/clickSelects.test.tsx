@@ -12,7 +12,7 @@ import { setRowClick, setServerRowClick } from '../../lib/rowClickPref'
 import { createView } from '../../lib/views'
 import { minWidthPx, mockFetch, noPublicLinks, render, visibleText, waitFor } from '../../ui/test-utils'
 import { FilterView } from '../FilterView'
-import { NextView } from '../method/MethodListView'
+import { NextActions } from '../method/MethodListView'
 import { PanelHost } from '../PanelHost'
 import { closeTaskPanel, resetPanel } from '../panel'
 import { KeyboardView } from '../PreferencesPanels'
@@ -149,7 +149,7 @@ describe('click selects before editing', () => {
     const project = await createProject({ name: 'House' })
     const task = await createTask({ title: 'Order the tiles', project_id: project, priority: 1 })
     const saved = await createView({ name: 'Priority', query: 'p1' })
-    const r = await render(view === 'filter' ? <FilterView initialQuery="p1" /> : view === 'saved view' ? <SavedViewRoute id={saved} /> : <NextView />)
+    const r = await render(view === 'filter' ? <FilterView initialQuery="p1" /> : view === 'saved view' ? <SavedViewRoute id={saved} /> : <NextActions />)
     await waitFor(() => !!row(task))
     await click(title(task))
     expect(row(task).getAttribute('aria-current')).toBe('true')

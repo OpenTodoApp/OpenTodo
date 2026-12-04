@@ -101,7 +101,8 @@ describe('Updates by touch', () => {
     coarse = true
     const r = await feed()
     const before = history.length
-    await click([...taskRow().querySelectorAll('button')].find((b) => b.textContent === 'Get three quotes')!)
+    // The name is an inline link (header-diet), so it wraps with its sentence on a phone.
+    await click([...taskRow().querySelectorAll('a')].find((b) => b.textContent === 'Get three quotes')!)
     expect(location.pathname).toBe('/task/quotes')
     expect(history.length).toBe(before + 1)
     await r.unmount()

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Labels page, menu and edit panel (OpenSpec change labels-and-menus, tasks 5.1–5.4).
+// Labels page and menu (OpenSpec change labels-and-menus, tasks 5.1–5.4).
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,7 +8,7 @@ import { addLabel, createLabel } from '../lib/labels'
 import { createTask, resetDeviceId } from '../lib/ops'
 import type { Label } from '../lib/types'
 import { click, flush, key, render, spokenText, visibleText, waitFor } from '../ui/test-utils'
-import { LabelEditPanel, LabelsView, duplicatePair, labelDropAt, labelMenuGroups } from './LabelsView'
+import { LabelsView, duplicatePair, labelDropAt, labelMenuGroups } from './LabelsView'
 import { ActionMenu } from '../ui'
 
 beforeEach(async () => { await db.delete(); await db.open(); resetDeviceId() })
@@ -42,7 +42,7 @@ describe('label menu groups (5.1)', () => {
   const l = (id: string, name: string): Label => ({ id, name, color: '#ef4444', position: 1, created_at: 0, deleted_at: null, _clock: {} } as Label)
   it('the merge picker never lists the source label', () => {
     const labels = [l('a', 'errand'), l('b', 'call'), l('c', 'home')]
-    const merge = labelMenuGroups(labels[0], labels, { edit: () => {}, rename: () => {}, move: () => {} }).flatMap((g) => g.items).find((i) => i.id === 'merge')
+    const merge = labelMenuGroups(labels[0], labels, { rename: () => {}, move: () => {} }).flatMap((g) => g.items).find((i) => i.id === 'merge')
     expect(merge?.kind).toBe('picker')
     if (merge?.kind === 'picker') expect((merge.picker.source as Label[]).map((x) => x.id)).toEqual(['b', 'c'])
   })
@@ -51,7 +51,7 @@ describe('label menu groups (5.1)', () => {
   it('a duplicate label says what the badge means under Merge into, where a tap reads it', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('coarse'), media: q, addEventListener() {}, removeEventListener() {} }))
     const labels = [l('a', 'Errand'), l('b', 'errand')]
-    const actions = { edit: () => {}, rename: () => {}, move: () => {} }
+    const actions = { rename: () => {}, move: () => {} }
     const mergeOf = (duplicate: boolean) => labelMenuGroups(labels[0], labels, { ...actions, duplicate }).flatMap((g) => g.items).find((i) => i.id === 'merge')
     expect(mergeOf(false)?.description).toBeUndefined()
     const r = await render(<ActionMenu label="Menu for label Errand" groups={labelMenuGroups(labels[0], labels, { ...actions, duplicate: true })} open onOpenChange={() => {}} />)
@@ -159,20 +159,21 @@ describe('labels page (5.1, 5.3)', () => {
   })
 })
 
-describe('label edit panel (5.2)', () => {
-  async function openPanel(labelId: string) {
+describe('label appearance (menus-one-order)', () => {
+  async function openAppearance(labelId: string) {
     const labels = (await db.labels.toArray()).filter((l) => !l.deleted_at)
-    const anchor = { current: document.body }
     const label = labels.find((l) => l.id === labelId)!
-    const r = await render(<LabelEditPanel label={label} labels={labels} anchor={anchor} onClose={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-testid="label-edit"]'), 'the edit panel')
+    const r = await render(<ActionMenu label="Menu" groups={labelMenuGroups(label, labels, { rename: () => {}, move: () => {} })} open onOpenChange={() => {}} />)
+    await waitFor(() => !!menuItem('Appearance…'), 'the menu')
+    await click(menuItem('Appearance…'))
+    await waitFor(() => !!document.querySelector('[data-colour-choice]'), 'the colours')
     return r
   }
 
-  it('picking a swatch queues one op', async () => {
+  it('picking a colour queues one op', async () => {
     const [errand] = await seed(['errand'])
-    const r = await openPanel(errand)
-    await click(document.querySelector('[role="radio"][aria-label="teal"]')!)
+    const r = await openAppearance(errand)
+    await click(document.querySelector('[role="radio"][data-hue-option="teal"]')!)
     await waitFor(async () => (await labelOps()).length > 0, 'the colour op')
     const ops = await labelOps()
     expect(ops).toHaveLength(1)
@@ -180,24 +181,9 @@ describe('label edit panel (5.2)', () => {
     await r.unmount()
   })
 
-  it('a duplicate name shows the inline error and queues nothing', async () => {
-    const [errand] = await seed(['errand', 'call'])
-    const r = await openPanel(errand)
-    const input = document.querySelector('[data-testid="label-edit"] input') as HTMLInputElement
-    await act(async () => {
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-      set.call(input, 'Call')
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-    await key(input, 'Enter')
-    await waitFor(() => !!document.querySelector('[data-testid="label-edit"] [role="alert"]')?.textContent?.includes('already exists'), 'the refusal')
-    expect(await labelOps()).toHaveLength(0)
-    await r.unmount()
-  })
-
-  it('swatches are touch targets (44 px under a coarse pointer) and the current one is checked', async () => {
+  it('the colours are touch targets, without "No colour", and the current one is checked', async () => {
     const [errand] = await seed(['errand'])
-    const r = await openPanel(errand)
+    const r = await openAppearance(errand)
     const radios = [...document.querySelectorAll('[role="radio"]')]
     expect(radios).toHaveLength(12)
     expect(radios.every((b) => b.className.includes('touch-target'))).toBe(true)

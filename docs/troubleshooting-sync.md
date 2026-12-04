@@ -17,7 +17,7 @@ These are the problems that involve your server: a task that isn't where you exp
 
 Check these places, in this order:
 
-1. **A duration filter.** If **Quick wins**, **Under 30 min**, **Over 1 h** or **Unestimated** is on, a chip with that name sits in the list's header and the list shows only matching tasks. Clear it with the chip's × or from the **Filter** action.
+1. **A duration filter.** If **Quick wins**, **Under 30 min**, **Over 1 h** or **Unestimated** is on, a chip with that name sits in the list's header and the list shows only matching tasks. A query filter shows its words in a chip the same way. Clear either with the chip's × or with **Clear filter** in the **Filter** menu.
 2. **Completed.** It may have been ticked off by accident. Open **Completed** and reopen it.
 3. **Trash.** It may have been deleted, or its project was. See [Trash and history](trash-and-history.md).
 4. **An archived project.** Tasks of archived projects don't appear in Today or Upcoming.
@@ -28,9 +28,9 @@ The **New view** page with `search: word` (add `& completed` to include finished
 
 ## Changes don't show up on my other device
 
-- Look at the status at the top right of both devices. **Offline · 3 pending** means the changes are still waiting on that device; they're sent as soon as it's online.
-- Click the status to sync right away.
-- **Sync error**: hover over it to see the reason. If the server is down or being updated, it clears up once the server is back.
+- Look at the bottom of the sidebar on both devices. **Offline · 3 pending** means the changes are still waiting on that device; they're sent as soon as it's online.
+- Click the status to sync right away. When the sidebar shows nothing, the device is in sync; **Settings → Data** says when it last synced.
+- **Sync error**: click it to read the reason. If the server is down or being updated, it clears up once the server is back.
 - **Signed out**: your session ended. Sign in again; waiting changes are sent afterwards.
 - **Locked**: your account uses [encryption](e2ee.md). Enter your passphrase on that device.
 

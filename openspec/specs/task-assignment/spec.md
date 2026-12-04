@@ -70,11 +70,15 @@ The client SHALL offer an "Assigned to me" view listing the user's open assigned
 - **THEN** the task leaves the view and the sidebar count decreases without a reload
 
 ### Requirement: Assigned to me sidebar entry
-The sidebar entry SHALL be shown only when the user is a member of at least one shared project or has at least one assigned task; the view SHALL stay reachable by address and shortcut.
+Assigned to me SHALL be a built-in view on the Views page (`custom-views` "Built-in views"), listed there only when the user is a member of at least one shared project, and pinnable to the sidebar's Favourites group; it SHALL NOT be a sidebar or More destination of its own. The view SHALL stay reachable by its address `/assigned`, the command palette and its shortcut, and SHALL list the same tasks as before.
 
 #### Scenario: Solo install
 - **WHEN** a user has no shared project and no assigned task
-- **THEN** the sidebar shows no Assigned to me entry, and `g a` still opens the view with its empty state
+- **THEN** neither the sidebar nor the Views page shows Assigned to me, and `g a` still opens the view with its empty state
+
+#### Scenario: Pinned from the Views page
+- **WHEN** a member of a shared project chooses Pin on Assigned to me on the Views page
+- **THEN** Assigned to me appears in the Favourites group on every device of that user after sync, and opens `/assigned`
 
 ### Requirement: Assignee on task rows and detail
 Task rows in shared projects SHALL show the assignee compactly. The detail panel SHALL show the assignee as the first part of the Who line, with a picker limited to the project's current members from the local membership cache, so it works offline; clearing it SHALL unassign. When the user is the only assignable account (the Inbox, an unshared project, or a shared project with no other member), the part SHALL be shown only while the task is assigned to the user, reading "You", with a "Show in Assigned to me" switch in its popover; the Add menu SHALL offer "Show in Assigned to me" otherwise. Neither writes an operation by itself.
@@ -237,7 +241,7 @@ The REST task representation SHALL include `rotation`, and `PATCH /api/v1/tasks/
 ### Requirement: Personal views hide tasks assigned to others
 The personal views SHALL show the work the viewer can act on: Inbox, Today, Upcoming (with Start with Today too), Anytime, Someday and Next SHALL leave out a task whose assignee is an account other than the viewer, and SHALL keep a task assigned to the viewer and a task with no assignee. The same rule SHALL apply to what is derived from those views: the sidebar's Today count, the app icon badge and its stored counts for the next days, the day-page briefing on Today and Upcoming, Today's Earlier tasks in the command palette, Today's limit and its slots, Close the day, the display of Today and Upcoming, the widgets of the native shells, and the MCP and in-app assistant's `today_summary`. A project's own list, Assigned to me, Waiting, labels, places, saved views and the Filter view (whose `assigned` terms decide), the calendar views and Completed SHALL be unchanged and list such a task. The rule SHALL be derived from local task rows and the viewer's account id, so it is right offline, follows a reassignment on any device as soon as it syncs, and matches another device once both hold the same tasks.
 
-The menu of Today, Upcoming, Anytime and Someday SHALL offer a checkable item "Show tasks assigned to others", announced as checked or not and showing a check while on, so the menu shows the current state. On a phone it SHALL be in the bar's overflow. It SHALL be offered only while the device knows a shared project with a member other than the viewer; otherwise it SHALL not be offered and a stored value SHALL be kept. While it is on, the lists of Today, Upcoming (with Start with Today too), Anytime and Someday SHALL also list tasks assigned to others. Next and everything derived from the views (the counts, the badge, the briefing, the palette, Today's limit, Close the day, the display, the widgets and `today_summary`) SHALL keep the rule, so they count the viewer's own work, and a task assigned to someone else SHALL never take one of Today's slots. The option SHALL be a synced preference of the account, `user_prefs.today_assignees`: `all` turns it on; empty, `mine` and any other value read as off and SHALL not be rewritten. Choosing the item SHALL write one operation locally first: it SHALL work offline, reach the account's other devices with sync and converge by last-writer-wins.
+The menu of Today, Upcoming, Anytime and Someday SHALL offer a checkable item "Show tasks assigned to others", announced as checked or not, showing a people icon while off and a check while on, so the menu shows the current state. On a phone it SHALL be in the bar's overflow. It SHALL be offered only while the device knows a shared project with a member other than the viewer; otherwise it SHALL not be offered and a stored value SHALL be kept. While it is on, the lists of Today, Upcoming (with Start with Today too), Anytime and Someday SHALL also list tasks assigned to others. Next and everything derived from the views (the counts, the badge, the briefing, the palette, Today's limit, Close the day, the display, the widgets and `today_summary`) SHALL keep the rule, so they count the viewer's own work, and a task assigned to someone else SHALL never take one of Today's slots. The option SHALL be a synced preference of the account, `user_prefs.today_assignees`: `all` turns it on; empty, `mine` and any other value read as off and SHALL not be rewritten. Choosing the item SHALL write one operation locally first: it SHALL work offline, reach the account's other devices with sync and converge by last-writer-wins.
 
 #### Scenario: Shared workspace
 - **WHEN** a shared project has, due today, a task assigned to the viewer, an unassigned task and a task assigned to Sam
@@ -257,7 +261,7 @@ The menu of Today, Upcoming, Anytime and Someday SHALL offer a checkable item "S
 
 #### Scenario: Off by default
 - **WHEN** the viewer opens Today's menu in a shared workspace and has never set the option
-- **THEN** "Show tasks assigned to others" is offered unchecked, and Today does not list a task assigned to Sam
+- **THEN** "Show tasks assigned to others" is offered unchecked with a people icon and no eye, and Today does not list a task assigned to Sam
 
 #### Scenario: Show them offline
 - **WHEN** the device is offline and the viewer checks "Show tasks assigned to others" while Today holds a task assigned to the viewer, an unassigned task and a task assigned to Sam

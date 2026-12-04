@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The sidebar footer is one row (OpenSpec change quiet-sidebar, design D5, app-shell
 // "Compact sidebar on a desktop"): the account menu (Settings, Help, Keyboard
-// shortcuts, Sign out), the assistant, notifications, the sync dot and collapse.
+// shortcuts, Sign out), the assistant, notifications and collapse. A healthy sync shows
+// nothing; one that needs attention takes the brand line's place (sync-indicator-attention).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
@@ -37,7 +38,7 @@ const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [r
 
 describe('one footer row', () => {
   it('Footer names: the account menu button is the name; each icon has its name; the menu items carry their shortcuts', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onShortcuts={() => {}} onAssistant={() => {}} onToggleCollapse={() => {}} onSignOut={() => {}} />)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onShortcuts={() => {}} onAssistant={() => {}} onSignOut={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(r.container.querySelectorAll('[data-footer-icons]')).toHaveLength(1)
@@ -47,9 +48,10 @@ describe('one footer row', () => {
     const names = [...row.querySelectorAll('button')].slice(1).map((b) => b.getAttribute('aria-label') ?? '')
     expect(names[0]).toBe('Assistant')
     expect(names[1]).toBe('Notifications')
-    expect(names[2]).toMatch(/^(Synced|Offline|Syncing)/)
-    // The toggle is in the page header now (precision-shell D2).
-    expect(names).toHaveLength(3)
+    // A healthy sync shows nothing (sync-indicator-attention); the toggle is in the page header now (precision-shell D2).
+    expect(names).toHaveLength(2)
+    expect(row.querySelector('[data-sync-status]')).toBeNull()
+    expect(r.container.querySelector('[data-brand-line]')).not.toBeNull()
     await click(account(row))
     await waitFor(() => items().length > 0)
     expect(items().map((b) => b.getAttribute('data-menu-label'))).toEqual(['Settings', 'Help', "Something isn't working", 'Keyboard shortcuts', 'Sign out'])
@@ -70,7 +72,7 @@ describe('one footer row', () => {
   })
 
   it('Narrow sidebar: a long name truncates, every icon button stays at least 32 px, nothing wraps', async () => {
-    const r = await render(<div style={{ width: '15rem' }}><SidebarFooter route={{ view: 'inbox' }} user={long} collapsed={false} onAssistant={() => {}} onToggleCollapse={() => {}} /></div>)
+    const r = await render(<div style={{ width: '15rem' }}><SidebarFooter route={{ view: 'inbox' }} user={long} collapsed={false} onAssistant={() => {}} /></div>)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(row.className).not.toContain('flex-wrap')
@@ -87,14 +89,16 @@ describe('one footer row', () => {
     await r.unmount()
   })
 
-  it('the icon rail stacks the avatar, the bell, the sync dot, Search and collapse; the name is the tooltip', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} onToggleCollapse={() => {}} />)
+  it('the icon rail stacks the avatar, the bell and Search; the name is the tooltip', async () => {
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons] [data-palette-button]'), 'the rail footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(row.className).toContain('flex-col')
     expect(account(row).getAttribute('aria-label')).toBe('Account menu for Ada')
     expect(row.querySelector('[data-palette-button]')).not.toBeNull()
     expect(row.querySelector('[data-notifications]')).not.toBeNull()
+    // Expanding is the sidebar's edge toggle (sidebar-edge-toggle D2), not a footer button.
+    expect(row.querySelector('[data-sidebar-collapse]')).toBeNull()
     await r.unmount()
   })
 })
@@ -162,7 +166,7 @@ describe('the running pill', () => {
   }
 
   it('Pill in the row: one row in both states, "Tracking 1:05 · Write the report" and "Stop", the menu named by the person', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} onToggleCollapse={() => {}} />)
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
     await waitFor(() => !!r.container.querySelector('[data-footer-icons]'), 'the footer')
     expect(rows(r.container)).toHaveLength(1)
     const height = account(r.container).className.match(/\bmin-h-\S+/g)

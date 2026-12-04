@@ -4,8 +4,7 @@
 // tasks, groups, order, selection, drag and every write are the same; this file
 // draws it for a phone: the phone header, each list's own parts, the groups with the
 // phone row, the selection bar and the prompts. No add line: the add button adds.
-import { Suspense, useMemo } from 'react'
-import { lazy } from '../../lib/lazy'
+import { useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
 import type { Briefing } from '../../lib/briefing'
 import { completedOpenKey, DONE_OPEN_KEY } from '../../lib/listGroups'
@@ -39,7 +38,6 @@ import { BarProgressContext } from '../chrome'
 import { useDayClosed } from '../dayClosed'
 import { WeekStrip } from '../components/WeekStrip'
 
-const CompletedSearch = lazy(() => import('../../app/completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
 
 const NO_DONE = new Map<string, never[]>()
 const earlierActions = (ids: readonly string[]) => <EarlierActions ids={ids} compact />
@@ -103,7 +101,6 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             <ListHeader route={route} title={s.title} label={currentLabel} meta={s.meta} subtitle={s.methodSubtitle} briefing={isToday ? withoutLate(s.briefing) : s.briefing} briefBriefing actions={null} phone={phoneActions} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view === 'completed' && <Suspense fallback={<div className="mb-3 h-9" />}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /></Suspense>}
           {route.view === 'today' && <TodayGlance listed={s.listedTasks} all={m.allTasks} late={late} today={today}
             onLate={() => s.listRoot.current?.querySelector('[data-group="earlier"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             onDone={!groups.some((g) => g.key === 'done') ? undefined : () => {
@@ -124,7 +121,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
           )}
           {rowMenu.element}{s.queryHost}
 
-          {route.view === 'project' && currentProject && <><ProjectNote project={currentProject} phone /><LinkedRefs kind="project" id={currentProject.id} folded /></>}
+          {route.view === 'project' && currentProject && <><ProjectNote project={currentProject} /><LinkedRefs kind="project" id={currentProject.id} folded /></>}
           {own.length === 0 && !upcomingCal.hasEvents && !taskGroups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0 && (m.duration || m.queryFilter?.query || completedNarrowed
             ? <FilteredEmpty onClear={() => { m.chooseDuration(null); m.queryFilter?.setQuery(''); m.setCompletedQuery(''); if (completedNarrowed) setCompletedDisplay({ projects: [] }) }} />
             // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).

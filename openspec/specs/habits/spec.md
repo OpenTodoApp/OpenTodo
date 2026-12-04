@@ -220,23 +220,35 @@ While Habits is on, the app SHALL offer a **Habits** screen as a destination of 
 - **THEN** the shortcut does nothing, More has no Habits entry, and the address shows that Habits is off with a link to How you work
 
 ### Requirement: Habits strip in Today
-While Habits is on, Today SHALL show its habits as one quiet line above its first task group, without a group heading, count or fold: a "Habits" link that opens the Habits screen, then each habit whose current occurrence is due on the logical today or earlier and is not done, as a small ring in its hue followed by its title, in part-of-the-day order; a habit done today SHALL stay with a filled ring until the day ends. The ring SHALL check in the habit with one Undo; the title SHALL open the habit page. The line SHALL never take more than one line at any width; the habits that do not fit SHALL fold into a "+N" link that opens the Habits screen. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the line SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before.
+While Habits is on, Today SHALL show its habits as one row of cards above its first task group, under a quiet "Habits" link that opens the Habits screen, without a group heading, count or fold. A card SHALL stand for each habit whose current occurrence is due on the logical today or earlier and is not done, in part-of-the-day order. A habit done today SHALL stay until the day ends, its card tinted with its hue. A card SHALL show the habit's day mark in its hue, as on the Habits screen: an empty ring while due, filled with a check when kept, half filled for the tiny version, and filled by its share of the day's amount for an amount habit. It SHALL also show the title and, on a wide list, the measure with its span ("5 of last 7", "Back on track", "2 of 3 this week", "3 of 8 glasses"); the titles of a row SHALL line up whether or not a card has a measure. On a narrow list the mark SHALL sit above the title and the measure SHALL be read to assistive technology only. The mark SHALL check in the habit with one Undo. On a kept habit it SHALL be a pressed toggle that takes the check-in back. On an amount habit it SHALL add a step and be named for it, the unit named only for a step of more than one ("Add one to Water", "Add 2 glasses to Water"). The rest of the card SHALL open the habit page, and both SHALL be reachable with the keyboard. The cards SHALL share one row at every width, each the width of one column of an even grid that larger text makes wider. The habits that do not fit SHALL fold into a narrow "+N" link at the end of the row that opens the Habits screen; at least one habit SHALL show beside it. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the row SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before. The cards SHALL render from the device's rows and tallies only, offline too.
 
 #### Scenario: No habit shown twice
 - **WHEN** Habits is on and Read is due today
-- **THEN** Read is in Today's habits line and not a row among Today's tasks
+- **THEN** Read is a card in Today's habits and not a row among Today's tasks
 
 #### Scenario: A weekly habit on another day
 - **WHEN** Run repeats `every mon, wed, fri` and today is Tuesday
-- **THEN** Run is not in the line
+- **THEN** Run has no card
 
 #### Scenario: Through to Habits
-- **WHEN** the user presses "Habits" at the start of the line
+- **WHEN** the user presses "Habits" above the cards
 - **THEN** the Habits screen opens
+
+#### Scenario: Kept today
+- **WHEN** the user presses the ring on Read's card
+- **THEN** Read is checked in with one Undo, its ring fills with a check, its card takes Read's tint and stays there until the day ends, and pressing the ring again takes the check-in back
+
+#### Scenario: An amount on its way
+- **WHEN** Water's goal is 8 glasses and 3 are logged today
+- **THEN** Water's ring is filled by three eighths, its card reads "3 of 8 glasses", and its ring is named "Add one to Water"
+
+#### Scenario: A laptop
+- **WHEN** seven habits are due today and the list is 950 px wide
+- **THEN** six habits show as cards, followed by a "+1" link
 
 #### Scenario: Narrow screen
 - **WHEN** nine habits are due today on a 360 px screen
-- **THEN** the line stays one line and ends with a "+N" link that opens Habits
+- **THEN** the cards stay on one row, the mark above the title, three habits and a "+6" link that opens Habits
 
 ### Requirement: New habit and Make it a habit
 While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form with the title, how often (Every day, Days of the week, or any calendar rule typed as in the repeat editor), the tiny version, the anchor, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The Tiny version and After labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.

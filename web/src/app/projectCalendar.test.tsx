@@ -56,11 +56,17 @@ describe('a project\'s Calendar layout', () => {
     await waitFor(() => blocks(r.container).length === 2, 'the project\'s blocks')
     expect(blocks(r.container).sort()).toEqual([ids.home, ids.kitchen].sort())
     expect(r.container.querySelector(`[data-project-calendar="${home}"]`)).toBeTruthy()
-    // The project header stays, with Calendar pressed after Timeline.
+    // The project header stays; one display button names the layout and its menu holds the layouts, then the calendar's options (header-diet).
     expect(r.container.querySelector('[data-project-name]')!.textContent).toBe('Home')
-    const layouts = [...r.container.querySelectorAll('[role="group"][aria-label="Project layout"] button')]
+    const display = r.container.querySelector<HTMLElement>('[data-page-header] [data-display-trigger]')!
+    expect(display.textContent).toBe('Display options Calendar')
+    expect(r.container.querySelectorAll('[data-page-header] [data-display-trigger], [data-page-header] [data-calendar-options]')).toHaveLength(1)
+    await click(display)
+    await waitFor(() => !!document.querySelector('[role="menu"] [data-layout]'), 'the display menu')
+    const layouts = [...document.querySelectorAll('[role="menu"] [data-layout]')]
     expect(layouts.map((b) => b.textContent)).toEqual(['List', 'Board', 'Timeline', 'Calendar'])
-    expect(layouts[3].getAttribute('aria-pressed')).toBe('true')
+    expect(layouts[3].getAttribute('aria-checked')).toBe('true')
+    await key(document.body, 'Escape')
     // No filter chip for the project's own narrowing.
     expect(r.container.querySelector('[data-query-filter-chip]')).toBeNull()
 

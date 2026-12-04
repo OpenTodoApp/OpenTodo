@@ -41,6 +41,15 @@ describe('orderGroups', () => {
     const out = orderGroups(groups([]))
     expect(out.map((g) => g.items.map((i) => i.id))).toEqual([['rename', 'up'], ['pin', 'move'], ['delete']])
   })
+
+  it('keeps a closing group whole and last, with its danger items at its end (menus-one-order)', () => {
+    const noop = () => {}
+    const out = orderGroups([
+      { items: [{ kind: 'action', id: 'archive', label: 'Archive', onSelect: noop }, { kind: 'action', id: 'delete', label: 'Delete', tone: 'danger', onSelect: noop }], end: true },
+      { items: [{ kind: 'action', id: 'rename', label: 'Rename', onSelect: noop }] },
+    ])
+    expect(out.map((g) => g.items.map((i) => i.id))).toEqual([['rename'], ['archive', 'delete']])
+  })
 })
 
 describe('withEllipsis', () => {
@@ -51,6 +60,21 @@ describe('withEllipsis', () => {
 })
 
 describe('ActionMenu', () => {
+  it('startPicker opens a step item too, and headless draws no trigger and opens only at an anchor (quick-filters D1, D7)', async () => {
+    const step: ActionGroup[] = [{ items: [{ kind: 'step', id: 'custom', label: 'Custom', step: { title: 'Custom', render: () => <input data-step-field /> } }] }]
+    const nowhere = { current: null }
+    const lost = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless anchor={nowhere} onOpenChange={() => {}} />)
+    expect(document.querySelector('[data-overlay]')).toBeNull()
+    await lost.unmount()
+    const at = document.createElement('button')
+    document.body.append(at)
+    const r = await render(<ActionMenu label="Filter" groups={step} open startPicker="custom" headless anchor={{ current: at }} onOpenChange={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-step-field]'), 'the step')
+    expect(r.container.querySelector('button[aria-label="Filter"]')).toBeNull()
+    await r.unmount()
+    at.remove()
+  })
+
   it('shows one "…" on a picker whose label already ends in one (#2028)', async () => {
     const menu: ActionGroup[] = [{ items: [{ kind: 'picker', id: 'move-workspace', label: 'In Arbeitsbereich verschieben…', picker: {
       title: 'Move to workspace', source: targets, getKey: (t) => t.id, getLabel: (t) => t.name, onPick: () => {} } }] }]

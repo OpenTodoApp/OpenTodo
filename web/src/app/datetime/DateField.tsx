@@ -3,12 +3,13 @@
 // or as a phrase (tomorrow, fri), plus a calendar whose weeks start on the user's
 // first day. The calendar is a role=grid month view operated by keyboard: arrows
 // move by day and week, Page Up/Down by month, Home/End to the week's edges, Enter
-// picks and Escape closes.
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+// picks and Escape closes. With `inlineCalendar` (the "Date for N tasks" dialog,
+// OpenSpec change date-dialog-calendar) the month shows under the field at once.
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { addDaysISO, formatDate, logicalToday, weekStartOf, type ResolvedDateTime, formatDateParts, monthName } from '../../lib/dates'
 import { addMonths } from '../../lib/nlp/dates'
 import { loadQuickAddSettings, resolveLanguages } from '../../lib/nlp/settings'
-import { IconButton, Popover } from '../../ui'
+import { IconButton, Popover, pickerField } from '../../ui'
 import { Field, Input } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { parseDateInput } from './parse'
@@ -30,6 +31,12 @@ export interface DateFieldProps {
   autoFocus?: boolean
   /** A message when a parsed date is not allowed here (it is then not saved), else null. */
   validate?: (iso: string) => string | null
+  /**
+   * The month calendar under the field, always shown, in place of the button that
+   * opens it (date-dialog-calendar D1). A day picked there is always reported, even
+   * the current value, so a dialog can close on it.
+   */
+  inlineCalendar?: boolean
 }
 
 /** The browser's languages for relative words, as quick add reads them. */
@@ -38,13 +45,14 @@ export function inputLanguages(): string[] {
   return resolveLanguages(loadQuickAddSettings(), browser)
 }
 
-export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate }: DateFieldProps) {
+export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate, inlineCalendar = false }: DateFieldProps) {
   const { resolved } = useDateTimeFormat()
   const shown = value ? formatDate(value, 'numeric', resolved) : ''
   const [draft, setDraft] = useState(shown)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
+  const calendar = useRef<HTMLDivElement>(null)
 
   // A new value from outside (another device, the calendar) replaces the text.
   useResetOnChange([shown], () => { setDraft(shown); setError(null) })
@@ -76,7 +84,9 @@ export function DateField({ value, onChange, label, hideLabel, disabled, classNa
       commit()
     } else if (e.key === 'ArrowDown' && e.altKey) {
       e.preventDefault()
-      setOpen(true)
+      // An inline calendar takes focus on its current day; else the popover opens.
+      if (inlineCalendar) calendar.current?.querySelector<HTMLButtonElement>('[data-date][tabindex="0"]')?.focus()
+      else setOpen(true)
     } else if (e.key === 'Escape' && draft !== shown) {
       // First Escape restores the shown value; the next one reaches the panel.
       e.stopPropagation()
@@ -85,20 +95,35 @@ export function DateField({ value, onChange, label, hideLabel, disabled, classNa
     }
   }
 
+  const pick = (iso: string) => {
+    const refused = validate?.(iso)
+    setError(refused ?? null)
+    if (!refused && (inlineCalendar || iso !== value)) onChange(iso)
+  }
+  // Inline, the field asks for focus only where there is a keyboard: on a touch-only
+  // device its keyboard would cover the calendar (touch-sheet-focus).
+  const focusProps = inlineCalendar && autoFocus ? pickerField() : { autoFocus }
+  // Inline, typed text is committed by Enter or when focus leaves the field and the
+  // calendar together: Tab into the month keeps it, and a pointer on the month never
+  // takes focus from the field, so a clicked day is the one picked (date-dialog-calendar D3).
+  const leaves = (e: FocusEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commit() }
+
   return (
-    <div className={className}>
+    <div className={className} onBlur={inlineCalendar ? leaves : undefined}>
       <Field label={label} hideLabel={hideLabel} error={error}>
         <div className="flex items-center gap-1">
-          <Input className={inputClassName} value={draft} disabled={disabled} autoComplete="off" spellCheck={false} autoFocus={autoFocus}
+          <Input className={inputClassName} value={draft} disabled={disabled} autoComplete="off" spellCheck={false} {...focusProps}
             placeholder={formatDate(logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
-            onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={onKey} />
-          <IconButton ref={button} icon="calendar-days" label={t('Open calendar')} disabled={disabled}
-            aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} />
+            onChange={(e) => setDraft(e.target.value)} onBlur={inlineCalendar ? undefined : commit} onKeyDown={onKey} />
+          {!inlineCalendar && <IconButton ref={button} icon="calendar-days" label={t('Open calendar')} disabled={disabled}
+            aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} />}
         </div>
       </Field>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={button} label={t('Choose a date')} width="sm:w-72" className="p-3">
-        <CalendarGrid value={value} prefs={resolved} onPick={(iso) => { setOpen(false); const refused = validate?.(iso); setError(refused ?? null); if (!refused && iso !== value) onChange(iso) }} />
-      </Popover>
+      {inlineCalendar
+        ? <div ref={calendar} className="mt-3" data-inline-calendar onMouseDown={(e) => e.preventDefault()}><CalendarGrid value={value} prefs={resolved} onPick={pick} compact /></div>
+        : <Popover open={open} onClose={() => setOpen(false)} anchor={button} label={t('Choose a date')} width="sm:w-72" className="p-3">
+          <CalendarGrid value={value} prefs={resolved} onPick={(iso) => { setOpen(false); pick(iso) }} />
+        </Popover>}
     </div>
   )
 }

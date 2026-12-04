@@ -39,6 +39,18 @@ describe('toVersions', () => {
   })
 })
 
+describe('bookkeeping fields (task-facts-set-only)', () => {
+  it('marks the creating version and never lists position or created_at', () => {
+    const [v] = toVersions([set(0, [{ field: 'title', to: 'a' }, { field: 'position', to: 9 }, { field: 'created_at', to: 0 }])])
+    expect(v.created).toBe(true)
+    expect(v.changes.map((c) => c.field)).toEqual(['title'])
+    expect(summarizeVersion(v)).toBe('Created')
+  })
+  it('drops a version that only reordered', () => {
+    expect(toVersions([set(0, [{ field: 'position', from: 1, to: 2 }])])).toEqual([])
+  })
+})
+
 describe('summarizeVersion', () => {
   const v = (...fields: [string, unknown?][]) => ({ changes: fields.map(([field, to = 'x']) => ({ field, from: null, to, opIds: [], lost: false })) })
   it('reads the spec examples', () => {

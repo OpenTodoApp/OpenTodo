@@ -44,8 +44,9 @@
 //
 //   node scripts/e2e-layout.mjs [report-dir]        (default: layout-report)
 //
-// Run it against a FRESH data directory (it creates the owner account and seeds
-// data through the API). Env: OPENTODO_URL (default http://127.0.0.1:8080),
+// It starts bin/opentodo (OPENTODO_BIN) on a fresh data directory and seeds the owner's
+// account through the API; OPENTODO_URL runs it against a server you started on a FRESH
+// data directory instead (scripts/lib/harness.mjs). Env:
 // ENGINES (default chromium,webkit), WIDTHS (default 360,390,768), THEMES
 // (default light,dark), ONLY (comma-separated screen names), CONCURRENCY
 // (default 3), SHOTS=all (also save a screenshot of every screen and overlay),
@@ -63,17 +64,13 @@
 // month and weekday "today" is changed the Month grid (a Sunday today put its load line
 // in the last column) and a run passed or failed by date. The default is a Sunday in a
 // long-named month with six week rows.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 import { MAX_SCROLLERS, addButtonCovers, addButtonRoom, axeProblems, calendarGridRoom, crowdedControls, crumbOverlap, cutLabels, missingMainScroller, overlayContentFit, pageOverflow, rowCheckReach, rowMisalignment, settled, smallFields, smallTargets, tabRowOverflow, tintDrift, touchFeel, verticalScrollers } from './ux-audit/measure.mjs'
 import { calendarEvents, seed as seedAccount } from './ux-audit/seed.mjs'
 import { ANY_LANG_OVERLAYS, OVERLAYS, chooseLayout, closes, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+const pw = await loadPlaywright()
 const outDir = process.argv[2] ?? 'layout-report'
 const ENGINES = (process.env.ENGINES ?? 'chromium,webkit').split(',').filter(Boolean)
 // Tablets (tablet-layouts D4): iPad mini portrait, iPad landscape at 1024 and 1180 px.
@@ -197,9 +194,7 @@ async function runCombo(engine, width, theme, ids, attempt = 1) {
 
 async function runComboOnce(engine, width, theme, ids, failures, run) {
   const tag = `${engine} ${width}px ${theme}`
-  const launcher = pw[engine]
-  const exe = engine === 'chromium' ? process.env.CHROMIUM_PATH : engine === 'webkit' ? process.env.WEBKIT_PATH : undefined
-  const browser = await launcher.launch(exe ? { executablePath: exe } : {})
+  const browser = await launch(pw, engine)
   run.browser = browser
   run.step = 'signing in'
   // bypassCSP lets the check inject axe-core into the app's strict Content-Security-Policy.
@@ -304,7 +299,19 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       for (const m of await p.evaluate(addButtonCovers)) await fail(p, s.name, null, m)
       for (const m of await p.evaluate(addButtonRoom)) await fail(p, s.name, null, m)
       // Crowded controls on the settings pages that ask for it (themes-layout-template).
-      if (s.gridRoom) for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+      if (s.gridRoom) {
+        for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, m)
+        // Also on a computer with the sidebar beside it, reached by widening this window: in 1.11.0 the room
+        // measured at load stayed as the calendar's bottom padding, so Day and Week stayed blank (issue #2245).
+        const size = p.viewportSize()
+        for (const [w, h] of [[1280, 900], [1920, 1200]]) {
+          await p.setViewportSize({ width: w, height: h })
+          await p.locator('[data-calendar-scroller]').waitFor({ timeout: 10000 }).catch(() => {})
+          await p.waitForTimeout(300)
+          for (const m of await p.evaluate(calendarGridRoom)) await fail(p, s.name, null, `widened to ${w}x${h} px: ${m}`)
+        }
+        await p.setViewportSize(size)
+      }
       if (s.crowded) for (const m of await p.evaluate(crowdedControls, ['main', 4])) await fail(p, s.name, null, `crowded: ${m}`)
       // Accessibility of the whole screen (axe-core, serious and critical issues).
       for (const m of await axeProblems(p)) await fail(p, s.name, null, m)
@@ -496,11 +503,16 @@ async function pinnedComposer(p, base) {
   const problems = []
   try {
     await openScreen(p, base + '/inbox')
-    const row = p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first()
+    // A task whose page is taller than the phone (notes, subtasks, a comment): the check scrolls
+    // it. "Undated inbox task" became too short once its page listed only what is set
+    // (task-facts-set-only), which left its composer in the flow under the toasts.
+    const row = p.locator('[data-task-id]').filter({ hasText: 'Paint the fence' }).first()
     await row.waitFor()
     await row.locator('[data-row-open]').press('Enter')
     await p.locator('[data-task-page]').first().waitFor({ timeout: 10000 })
-    await p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first().click()
+    const composer = p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first()
+    await composer.scrollIntoViewIfNeeded()
+    await composer.click()
     await p.waitForTimeout(300)
     const s = await p.evaluate(() => {
       const scroller = document.getElementById('content')
@@ -530,19 +542,21 @@ async function pinnedComposer(p, base) {
 // 10 px every 40 ms (0.25 px/ms), so neither drag is a flick. Returns the problems.
 async function swipeBack(p, base, width) {
   const problems = []
-  const drag = (to, release) => p.evaluate(async ({ to, release }) => {
-    const pause = () => new Promise((r) => setTimeout(r, 40))
-    const ev = (type, x) => window.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 400, bubbles: true }))
-    ev('pointerdown', 5)
+  // Real touch input through the browser (GitHub issue 2280), so the browser's own pan
+  // handling runs as on a phone: a drag it took for a scroll would cancel the swipe.
+  const cdp = await p.context().newCDPSession(p)
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 400, id: 7 }] })
+  const drag = async (to, release) => {
+    await touch('touchStart', 5)
     let mid = ''
-    for (let x = 5; x <= to; x += 10) {
-      ev('pointermove', x)
-      await pause()
-      if (!mid && x >= to / 2) mid = document.getElementById('content')?.style.transform ?? ''
+    for (let x = 15; x <= to; x += 10) {
+      await touch('touchMove', x)
+      await p.waitForTimeout(40)
+      if (!mid && x >= to / 2) mid = await p.evaluate(() => document.getElementById('content')?.style.transform ?? '')
     }
-    if (release) ev('pointerup', to)
+    if (release) await touch('touchEnd', to)
     return mid
-  }, { to, release })
+  }
   const open = async () => {
     await openScreen(p, base + '/inbox')
     await p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first().waitFor()
@@ -569,6 +583,8 @@ async function swipeBack(p, base, width) {
     if (!(width >= 600 ? /^\/(inbox)?$/ : /\/inbox$/).test(new URL(p.url()).pathname)) problems.push(`a drag past a third did not go back to the Inbox (${p.url()})`)
   } catch (e) {
     problems.push(`could not be checked: ${e.message.split('\n')[0]}`)
+  } finally {
+    await cdp.detach().catch(() => {})
   }
   return problems
 }
@@ -869,6 +885,7 @@ async function checkOverlay(p, screen, name, { overlay, trigger, kind, destructi
 }
 
 // ------------------------------------------------------------------ main
+const { base } = await serverFromEnv()
 log('· seeding', base)
 const ids = { ...await seedAccount({ base, pw, lang: LANG, now: NOW }), date: LAYOUT_DATE }
 const llmServer = ids.llm

@@ -108,27 +108,33 @@ class ReminderTest {
 
     @Test fun doneAppliesInTheBackgroundAtTheActionAddress() {
         Scheduler.replace(context, schedule("r9", 60 * 60_000))
-        assertTrue(Notifier.reminder(context, Scheduler.find(context, "r9")!!))
+        val r = Scheduler.find(context, "r9")!!
+        assertTrue(Notifier.reminder(context, r))
         waitForNotification("r9").notification.actions[0].actionIntent.send()
         waitUntil("the notification to go") { shown("r9") == null }
-        assertEquals("/?reminder=r9&action=done", server.waitForPath("/?reminder=", timeoutMs = 60_000))
+        // #2183: the address names the firing the notification answered.
+        assertEquals("/?reminder=r9&action=done&at=${r.fireAt}", server.waitForPath("/?reminder=", timeoutMs = 60_000))
     }
 
     @Test fun snoozeAppliesInTheBackgroundAtTheActionAddress() {
         Scheduler.replace(context, schedule("r3", 60 * 60_000))
-        assertTrue(Notifier.reminder(context, Scheduler.find(context, "r3")!!))
+        val r = Scheduler.find(context, "r3")!!
+        assertTrue(Notifier.reminder(context, r))
         val n = waitForNotification("r3")
         n.notification.actions[1].actionIntent.send()
         waitUntil("the notification to go") { shown("r3") == null }
-        assertEquals("/?reminder=r3&action=snooze", server.waitForPath("/?reminder=", timeoutMs = 60_000))
+        // #2183: the address names the firing the notification answered.
+        assertEquals("/?reminder=r3&action=snooze&at=${r.fireAt}", server.waitForPath("/?reminder=", timeoutMs = 60_000))
     }
 
     @Test fun dismissAppliesInTheBackgroundAtTheActionAddress() {
         Scheduler.replace(context, schedule("r4", 60 * 60_000))
-        assertTrue(Notifier.reminder(context, Scheduler.find(context, "r4")!!))
+        val r = Scheduler.find(context, "r4")!!
+        assertTrue(Notifier.reminder(context, r))
         waitForNotification("r4").notification.actions[2].actionIntent.send()
         waitUntil("the notification to go") { shown("r4") == null }
-        assertEquals("/?reminder=r4&action=dismiss", server.waitForPath("/?reminder=", timeoutMs = 60_000))
+        // #2183: the address names the firing the notification answered.
+        assertEquals("/?reminder=r4&action=dismiss&at=${r.fireAt}", server.waitForPath("/?reminder=", timeoutMs = 60_000))
     }
 
     @Test fun aTapOpensTheTask() {

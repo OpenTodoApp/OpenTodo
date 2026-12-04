@@ -42,6 +42,8 @@ export function originTip(origin: Origin): string | undefined {
 }
 
 const QUIET = 'inline-flex max-w-40 min-w-0 items-center gap-1 text-meta text-faint transition-colors duration-(--duration-ui) group-hover:text-muted group-focus-within:text-muted'
+// A row's origin (quiet; at narrow widths only its icon shows) is a 44 px target on touch (WCAG 2.5.8).
+const TOUCH = 'touch-target pointer-coarse:min-w-11 items-center justify-center'
 const LINK = 'inline-flex max-w-40 min-w-0 rounded-chip outline-none hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 // Activating the chip acts on the source only: the row neither opens nor starts a drag.
@@ -72,7 +74,7 @@ export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin
     // A link into another app this viewer allowed: through openAppLink, which asks
     // the first time on this device, never as a tab.
     return withTip(
-      <a data-origin={origin.kind} data-app-link="open" aria-label={label} className={`mt-0.5 shrink-0 cursor-pointer ${LINK}`}
+      <a data-origin={origin.kind} data-app-link="open" aria-label={label} className={`mt-0.5 shrink-0 cursor-pointer ${LINK} ${quiet ? TOUCH : ''}`}
         {...appLinkActivation(link.href, () => openOrigin(origin))} onPointerDown={stop}>
         {face}
       </a>,
@@ -82,7 +84,7 @@ export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin
     // A same-page link activation: the browser asks before it opens Obsidian and
     // leaves no tab. A shell never navigates its web view to it: it hands it over.
     return withTip(
-      <a href={link.href} rel="noreferrer" data-origin={origin.kind} aria-label={label} className={`mt-0.5 shrink-0 ${LINK}`}
+      <a href={link.href} rel="noreferrer" data-origin={origin.kind} aria-label={label} className={`mt-0.5 shrink-0 ${LINK} ${quiet ? TOUCH : ''}`}
         onClick={(e) => { stop(e); if (shell()) { e.preventDefault(); openOrigin(origin) } }} onPointerDown={stop}>
         {face}
       </a>,
@@ -94,7 +96,7 @@ export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin
   if (href) {
     return withTip(
       <a href={href} target="_blank" rel="noopener noreferrer" data-origin={origin.kind}
-        aria-label={label} className={`mt-0.5 shrink-0 ${LINK}`}
+        aria-label={label} className={`mt-0.5 shrink-0 ${LINK} ${quiet ? TOUCH : ''}`}
         onClick={stop} onPointerDown={stop}>
         {face}
       </a>,

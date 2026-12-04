@@ -167,23 +167,8 @@ The labels overview (`g l`) SHALL list every non-deleted label by position as a 
 - **WHEN** the user has no labels and opens the overview
 - **THEN** an empty state explains what labels are, shows a "New label" button, and mentions the `L` shortcut on a task
 
-### Requirement: Label edit panel
-Each label SHALL have an edit panel, opened from its row menu or by pressing Enter on a row's edit action, showing the name field, the colour palette of the design system with the current colour marked, reorder actions, and a separated danger zone with merge and delete. Name and colour changes SHALL apply as single label operations without a save button.
-
-#### Scenario: Recolour from the panel
-- **WHEN** the user opens the edit panel of "errand" and picks the teal swatch
-- **THEN** the swatch is marked as selected, every chip of "errand" turns teal at once and exactly one label operation is queued
-
-#### Scenario: Rename from the panel
-- **WHEN** the user changes the name field to "errands" and presses Enter or moves focus away
-- **THEN** the label is renamed with one operation; an empty name or a name already used by another label is refused with an inline message and the old name kept
-
-#### Scenario: Panel on a phone
-- **WHEN** a user on a 360 px wide screen opens the edit panel
-- **THEN** it opens as a bottom sheet with its title and close control visible and every swatch at least 44×44 px
-
 ### Requirement: Inline rename of a label row
-A label row SHALL switch to an inline name field on double-click, on F2 while the row is focused, or from the "Rename" menu item. Enter or leaving the field SHALL save, Escape SHALL cancel, and the same validation as the edit panel SHALL apply.
+A label row SHALL switch to an inline name field on double-click, on F2 while the row is focused, or from the "Rename" menu item. Enter or leaving the field SHALL save, Escape SHALL cancel, and an empty name or a name another label already has SHALL be refused with a message, keeping the old name.
 
 #### Scenario: Rename with F2
 - **WHEN** a label row has focus and the user presses F2, types "errands" and presses Enter
@@ -201,11 +186,11 @@ Labels SHALL be reorderable in the overview and in the sidebar by dragging a row
 - **THEN** the new order shows at once and is uploaded when the network returns, and other devices show the same order after sync
 
 ### Requirement: Pin a label
-Every label menu (the sidebar row, the labels overview, the label view header) SHALL offer a checkable "Pin to sidebar" that adds the label to, or removes it from, the user's favourites, as a change to the user's preference and not to the label. The label SHALL stay in the Labels group either way.
+Every label menu (the sidebar row, the labels overview, the label view header) SHALL offer "Pin to sidebar", or "Unpin from sidebar" while the label is pinned, with the pin icon (`action-menus` "Stateful items show their state"), that adds the label to, or removes it from, the user's favourites, as a change to the user's preference and not to the label. The label SHALL stay in the Labels group either way.
 
 #### Scenario: Pin from the overview
-- **WHEN** the user opens the menu of "errand" on the labels overview and checks "Pin to sidebar"
-- **THEN** "errand" appears in the Favourites group with its count, the item reads as checked in the sidebar row's menu too, and exactly one preference operation is queued
+- **WHEN** the user opens the menu of "errand" on the labels overview and chooses "Pin to sidebar"
+- **THEN** "errand" appears in the Favourites group with its count, the sidebar row's menu offers "Unpin from sidebar", and exactly one preference operation is queued
 
 #### Scenario: Merged away
 - **WHEN** a pinned label is merged into another label

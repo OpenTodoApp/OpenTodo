@@ -11,6 +11,7 @@ import { createComment } from '../lib/comments'
 import { setCurrentUserId } from '../lib/sharing'
 import { createLabel } from '../lib/labels'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
+import { saveViewMode } from '../lib/sections'
 import type { User } from '../lib/types'
 import { render, waitFor, minWidthPx } from '../ui/test-utils'
 import { resetPanel } from './panel'
@@ -27,9 +28,9 @@ const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', cre
 export const MAX_SCROLLERS = budget.MAX_SCROLLERS
 /** Above the first task of a list: the header and the quick add, nothing else. */
 export const MAX_CHROME_ROWS = budget.MAX_CHROME_ROWS
-/** The project page keeps its header, layout toggle and quick add until task 4.4 moves the toggle into the header. */
-const PROJECT_CHROME_ALLOWANCE = budget.PROJECT_CHROME_ALLOWANCE
-/** An empty task: at most seven facts with a value; the unset ones are quiet actions, never a form of empty fields. */
+/** A page header's visible actions, besides its title, overflow menu and Help (interface guide rule 2). */
+export const MAX_HEADER_ACTIONS = budget.MAX_HEADER_ACTIONS
+/** A task shows at most seven things by default: its facts with a value; an unset one is an item of the Add menu, never a row (interface guide rule 3). */
 export const MAX_EMPTY_TASK_ITEMS = budget.MAX_EMPTY_TASK_ITEMS
 /** The task page's facts column (task-full-page D1): at most four named groups of at most six rows. */
 export const MAX_FACT_GROUPS = budget.MAX_FACT_GROUPS
@@ -60,16 +61,41 @@ export function scrollers(root: ParentNode): Element[] {
   return [...root.querySelectorAll('*')].filter((el) => /\boverflow-y-auto\b|\boverflow-auto\b|\boverflow-y-scroll\b/.test(el.className) && !el.closest('[data-scroll-y], [data-overlay-root], [data-overlay]'))
 }
 
-/** The list page's children before the one holding its first task row. */
+/** Where a list page's content starts: its first task row, a timeline's grid, a board or a group of sub-projects (rows too). */
+const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board], [data-sub-projects]'
+
+/**
+ * The list page's children before the one holding its content, and inside a layout's own
+ * wrapper (the timeline) its children before the grid: a row of controls the layout draws
+ * above its grid is chrome too (header-diet). An element laid over the grid (\`absolute\`) is not a row.
+ */
 export function chromeRows(root: ParentNode): Element[] {
   const page = root.querySelector('[data-list-page]')
   if (!page) return []
   const out: Element[] = []
-  for (const child of page.children) {
-    if (child.querySelector('[data-task-id]')) break
-    out.push(child)
+  let level: Element | null = page
+  while (level) {
+    let next: Element | null = null
+    for (const child of level.children) {
+      if (child.matches(CONTENT)) return out
+      if (child.querySelector(CONTENT)) { next = child; break }
+      if (!child.classList.contains('absolute') && !child.classList.contains('sr-only')) out.push(child)
+    }
+    level = next?.matches('[data-timeline]') ? next : null
   }
   return out
+}
+
+/**
+ * The controls a page header shows besides its title, its overflow menu and Help: the
+ * actions and any control in the lead line (header-diet). Hidden ones (a touch-only
+ * button, an active filter's chip that is not there) are not drawn, so they do not count.
+ */
+export function headerActions(root: ParentNode): Element[] {
+  const header = root.querySelector('[data-page-header]')
+  if (!header) return []
+  return [...header.querySelectorAll('[data-page-actions] button, [data-page-actions] a, [data-page-lead] button')]
+    .filter((el) => !el.closest('.hidden, .sr-only, [hidden]') && !el.matches('[aria-haspopup="menu"], [data-help-screen]'))
 }
 
 async function seed() {
@@ -129,7 +155,8 @@ describe('Statistics (stats-dashboard)', () => {
     await waitFor(() => !!r.container.querySelector('[data-stats-content] [data-testid="stats-tiles"]'))
     const page = r.container.querySelector('[data-stats-page]')!
     expect([...page.children].map((e) => e.tagName)).toEqual(['HEADER', 'DIV'])
-    expect(page.children[1].firstElementChild!.getAttribute('data-testid')).toBe('stats-tiles')
+    // The tiles open the well; their details, when shown, sit right under them (statistics-inspect).
+    expect(page.children[1].firstElementChild!.firstElementChild!.getAttribute('data-testid')).toBe('stats-tiles')
     expect(scrollers(page)).toEqual([])
     expect(scrollers(r.container).length).toBeLessThanOrEqual(MAX_SCROLLERS)
     await r.unmount()
@@ -158,8 +185,8 @@ describe('the Plan (planner-view)', () => {
 })
 
 describe('chrome above the first task', () => {
-  it('flat lists have the header and the quick add only; the project page stays within its allowance', async () => {
-    const { project } = await seed()
+  it('flat lists have the header and the quick add only', async () => {
+    await seed()
     for (const route of [{ view: 'inbox' } as const, { view: 'today' } as const, { view: 'upcoming' } as const]) {
       const r = await render(<TaskListView route={route} />)
       await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
@@ -167,10 +194,23 @@ describe('chrome above the first task', () => {
       expect(rows.length, `${route.view}: ${rows.map((e) => e.outerHTML.slice(0, 60)).join(' | ')}`).toBeLessThanOrEqual(MAX_CHROME_ROWS)
       await r.unmount()
     }
-    const r = await render(<TaskListView route={{ view: 'project', id: project }} />)
-    await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
-    expect(chromeRows(r.container).length).toBeLessThanOrEqual(PROJECT_CHROME_ALLOWANCE)
-    await r.unmount()
+  })
+
+  // header-diet: the project page had an allowance of three rows, so an empty note's "Add a note" line fitted it, and the
+  // timeline's zoom, range and hint rows sat inside its own wrapper, which counted as content. Every layout of an editable
+  // project with an empty note (the seed's) now has the header and the quick add only, and its header two actions at most.
+  it('a project in every layout has the header and the quick add only, and at most two actions in its header (header-diet)', async () => {
+    const { project } = await seed()
+    for (const mode of ['list', 'board', 'timeline'] as const) {
+      await saveViewMode(project, mode)
+      const r = await render(<TaskListView route={{ view: 'project', id: project }} />)
+      await waitFor(() => !!r.container.querySelector(CONTENT), mode)
+      const rows = chromeRows(r.container)
+      expect(rows.length, `${mode}: ${rows.map((e) => e.outerHTML.slice(0, 80)).join(' | ')}`).toBeLessThanOrEqual(MAX_CHROME_ROWS)
+      const actions = headerActions(r.container)
+      expect(actions.length, `${mode}: ${actions.map((e) => e.outerHTML.slice(0, 80)).join(' | ')}`).toBeLessThanOrEqual(MAX_HEADER_ACTIONS)
+      await r.unmount()
+    }
   })
 
   it('no help control inside the list page outside the page header: the quick add has none (lean-chrome D1)', async () => {
@@ -214,7 +254,7 @@ describe('chrome above the first task', () => {
 })
 
 describe('visible properties', () => {
-  it('an empty task page shows at most seven facts with a value, in at most four groups of at most six rows', async () => {
+  it('an empty task page shows at most seven facts, each with a value, in at most four groups of at most six rows, and one Add menu', async () => {
     // A project's list: the Inbox keeps its task beside the list from 1024 px instead (inbox-split).
     const pid = await createProject({ name: 'Home' })
     await createTask({ title: 'Blank', project_id: pid })
@@ -226,9 +266,13 @@ describe('visible properties', () => {
     const groups = [...document.querySelectorAll('[data-task-page] [data-fact-group]')]
     expect(groups.length).toBeLessThanOrEqual(MAX_FACT_GROUPS)
     for (const g of groups) expect(g.querySelectorAll('[data-fact]').length, g.getAttribute('data-fact-group')!).toBeLessThanOrEqual(MAX_FACTS_PER_GROUP)
-    // Facts with a value; the unset ones read as quiet actions ("Set a deadline").
-    const valued = [...document.querySelectorAll('[data-task-page] [data-fact] [data-part]')].filter((el) => !el.classList.contains('text-faint'))
-    expect(valued.length, valued.map((e) => e.textContent).join(' | ')).toBeLessThanOrEqual(MAX_EMPTY_TASK_ITEMS)
+    // Every row counts. The check used to skip the rows in the quiet tone, so a column of
+    // eleven unset actions ("Set a deadline", "Add a place") passed it (task-facts-set-only).
+    const rows = [...document.querySelectorAll('[data-task-page] [data-fact]')]
+    expect(rows.length, rows.map((e) => e.textContent).join(' | ')).toBeLessThanOrEqual(MAX_EMPTY_TASK_ITEMS)
+    // An unset fact is an item of the one Add menu, not a row.
+    expect(document.querySelectorAll('[data-task-page] [data-fact] [data-part].text-faint')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-task-page] [data-add-property]')).toHaveLength(1)
     await r.unmount()
   })
 
@@ -286,6 +330,28 @@ describe('on a phone (390 px)', () => {
   })
   afterEach(() => { window.matchMedia = original })
 
+  // header-diet: the index pages are not lists (no [data-list-page]), so the chrome count never looked at them: a
+  // bare count, a row of create buttons, an empty Archived tab and a table header sat between the bar and the first name.
+  it('Projects, Labels and Views have the bar and their content: no bare count, no button row, no empty tab, no table header (header-diet)', async () => {
+    await seed()
+    for (const [route, name] of [[{ view: 'projects' }, 'Projects'], [{ view: 'labels' }, 'Labels'], [{ view: 'views' }, 'Views']] as const) {
+      navigate(route)
+      const r = await render(<Shell user={user} onLogout={() => {}} />)
+      await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === name, name)
+      const head = document.querySelector('[data-phone-head]')!
+      expect(head.querySelector('[data-phone-summary]'), `${name}: a bare count`).toBeNull()
+      expect(head.querySelector('[data-page-actions]'), `${name}: a row of buttons`).toBeNull()
+      // One add, in the bar.
+      expect(document.querySelectorAll('[data-phone-header] button[aria-label^="New "]'), name).toHaveLength(1)
+      if (route.view === 'projects') {
+        await waitFor(() => !!document.querySelector('[data-projects-table]'), 'the projects')
+        expect(document.querySelector('[role="tab"]'), 'an empty Archived tab').toBeNull()
+        expect(document.querySelector('[data-projects-table] [data-projects-head]')!.className).toContain('collapse')
+      }
+      await r.unmount()
+    }
+  })
+
   it('Today, the Inbox and a project show nothing between the bar and the quick add', async () => {
     const { project } = await seed()
     for (const route of [{ view: 'inbox' } as const, { view: 'today' } as const, { view: 'project', id: project } as const]) {
@@ -329,15 +395,21 @@ describe('on a phone (390 px)', () => {
     await waitFor(() => !!menu() && document.querySelectorAll('[data-task-id]').length === 9)
     expect(bar().querySelector('button[aria-label="Filter"]')).toBeNull()
     expect(bar().querySelector('[data-duration-active]')).toBeNull()
-    menu()!.click()
+    // The quick filters are Filter…'s first choices, never a second copy in the project menu (menus-one-order).
+    const filter = () => document.querySelector<HTMLButtonElement>('[data-menu-label="Filter…"]')
     const choice = () => document.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"][data-menu-label="Quick wins"]')
+    menu()!.click()
+    await waitFor(() => !!filter())
+    expect(choice()).toBeNull()
+    filter()!.click()
     await waitFor(() => !!choice())
-    expect(choice()!.closest('[role="group"]')!.textContent).toContain('Filter by duration')
     expect(choice()!.getAttribute('aria-checked')).toBe('false')
     choice()!.click()
     await waitFor(() => document.querySelectorAll('[data-task-id]').length === 1)
     expect(bar().querySelector('[data-duration-active]')!.textContent).toBe('Quick wins')
     menu()!.click()
+    await waitFor(() => !!filter())
+    filter()!.click()
     await waitFor(() => choice()?.getAttribute('aria-checked') === 'true')
     bar().querySelector<HTMLButtonElement>('[data-clear-duration]')!.click()
     await waitFor(() => document.querySelectorAll('[data-task-id]').length === 9)

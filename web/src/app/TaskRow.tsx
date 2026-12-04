@@ -44,19 +44,18 @@ import { prefersReducedMotion } from './motion'
 import { useRowSwipe } from './task-list/RowSwipe'
 import { holdForRow } from './task-list/rowHold'
 import { TaskRowDrawContext } from './task-list/rowDraw'
-import { dragFeedback, dropIndent } from './listDrop'
-import { fieldBadges } from '../lib/fields'
+import { dragFeedback, dropIndent, ROW_STEP_REM } from './listDrop'
+import { badgeText, fieldBadges, type FieldBadge } from '../lib/fields'
 import { useApplicableFields, useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
-import { taskSource, type SourceKind } from '../lib/taskSource'
-import { relativeLabel } from './task-detail/RelativeTime'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
 import { OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone, PRIORITY_RING } from './rowTone'
 import { RowActionCluster } from './task-list/RowActionCluster'
+import { useIsPanelTask } from './panel'
 import { useDeadlineDates } from '../lib/deadlineDates'
 import { useFullTitles } from '../lib/fullTitles'
 import { rowClickMode } from '../lib/rowClickPref'
@@ -176,7 +175,14 @@ function TimeCell({ time, timeTone, slot, part, deadline, deadlineLabel }: { tim
   )
 }
 
-type FieldBadge = ReturnType<typeof fieldBadges>[number]
+/** A field badge (custom-fields "Field badges on a card"): the name muted, the value in the default tone. */
+function FieldBadgeText({ b, rowItem = false }: { b: FieldBadge; rowItem?: boolean }) {
+  return (
+    <ToneText data-field-badge={b.def.id} data-row-item={rowItem ? '' : undefined}>
+      {b.name}{b.value !== null && <>{' '}<span className="text-default">{b.value}</span></>}
+    </ToneText>
+  )
+}
 
 /** The values of the metadata line, computed once by the row. */
 interface MetaValues {
@@ -274,9 +280,9 @@ function CardMeta({ m }: { m: MetaValues }) {
       {m.startText && <ToneText icon={m.someday ? 'archive' : 'calendar-days'} data-start="">{m.startText}</ToneText>}
       <BlockMark m={m} />
       {m.streak && <ToneText icon="flame" data-streak="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>}
-      {m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id}>{b.text}</ToneText>)}
+      {m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} />)}
       {more.length > 0 && (
-        <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>
+        <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>
       )}
       {m.origin}
       {m.project}
@@ -339,8 +345,8 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
     m.sample && <ToneText key="sample" data-sample="">{t('Sample')}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
-    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id}>{b.text}</ToneText>),
-    more.length > 0 && <ToneText key="more" data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>,
+    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} />),
+    more.length > 0 && <ToneText key="more" data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>,
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex min-w-0 flex-col gap-0.5" data-row-meta="detailed">
@@ -386,8 +392,8 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
     m.startText && <ToneText key="start" icon={m.someday ? 'archive' : 'calendar-days'} data-start="" data-row-item="">{m.startText}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} rowItem />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-row-item="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
-    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <ToneText key={b.def.id} data-field-badge={b.def.id} data-row-item="">{b.text}</ToneText>),
-    more.length > 0 && <ToneText key="more" data-field-more="" data-row-item="" label={t('{count} more fields: {join}', { count: more.length, join: more.map((b) => b.text).join(', ') })}>+{more.length}</ToneText>,
+    ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} rowItem />),
+    more.length > 0 && <ToneText key="more" data-field-more="" data-row-item="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>,
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
@@ -466,7 +472,7 @@ export interface TaskRowProps {
   shape?: 'row' | 'card'
   /** The list shows the time column (rows-v2 D2): one fact of the whole list, never per row. */
   timeColumn?: boolean
-  /** The column's slots no row of the list uses (sidebar-brand-and-row-grid D2, `unusedSlots`): they take no width. */
+  /** The column's slots no row of the list uses (sidebar-brand-and-row-grid D2, `unusedSlots`): they take no width; with `origin`, nor does the row's end. */
   slotsOff?: string
   /** The revealed actions (rows-v2 D7); off where the screen has its own controls (Close the day, D9). */
   actions?: boolean
@@ -520,8 +526,6 @@ export interface TaskRowProps {
   motion?: RowMotion
   /** The properties the view's display options hide (views-and-display D3); the task page still shows them. */
   hidden?: readonly RowProperty[]
-  /** The Inbox's source line under the title, "From email · yesterday" (inbox-split D4); it stands for the origin chip. */
-  source?: boolean
   /** The Completed view (completed-view-review D3): every row is done, so the check says it and the title reads muted, without the strikethrough. */
   logbook?: boolean
   /** The task's details are shown under the row (row-expand, task-list-presentation "Expanded rows"). */
@@ -539,24 +543,6 @@ export interface TaskRowProps {
 }
 
 const NO_HIDDEN: readonly RowProperty[] = []
-
-/** Where the task came from and when, as one quiet line (inbox-split D4). */
-function SourceLine({ task }: { task: Task }) {
-  const dt = useDateTimeFormat()
-  const source = taskSource(task)
-  const when = task.created_at ? relativeLabel(task.created_at, Date.now(), (ms) => dt.formatInstant(ms, 'date')) : ''
-  return (
-    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-meta text-muted" data-row-source={source.kind}>
-      <Icon name={SOURCE_ICON[source.kind]} size="xs" className="shrink-0 text-faint" />
-      <span className="min-w-0 truncate">{when ? `${source.text} · ${when}` : source.text}</span>
-    </span>
-  )
-}
-
-const SOURCE_ICON: Record<SourceKind, IconName> = {
-  email: 'mail', web: 'globe', issue: 'git-pull-request', import: 'download', calendar: 'calendar-sync',
-  assistant: 'sparkles', api: 'code', vault: 'file', app: 'plus',
-}
 
 /**
  * Where the row is in the completion sequence (task-list-presentation "Completion
@@ -751,7 +737,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, source = false, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -802,8 +788,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
   // Where the task came from (task-origin D7): quiet text, in the trailing group of a row and the line of a card.
-  // The Inbox's source line names it instead (inbox-split D4). An import's id is never shown (row-title-first-on-phones).
-  const origin = hides('origin') || (source && !card) ? null : rowOrigin(originOf(task))
+  // An import's id is never shown (row-title-first-on-phones).
+  const origin = hides('origin') ? null : rowOrigin(originOf(task))
   const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} /> : null
   const projectName = showProject && project && !hides('project') ? project.name : null
   const hint = zoneHint(task.due)
@@ -848,6 +834,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const showDetails = canExpand && expanded
   const detailsId = `row-details-${task.id}`
   // A viewer's row reveals Show details only (row-expand D2); an editor's all four actions.
+  // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes, index.css).
+  const inPanel = useIsPanelTask(task.id)
   const revealed = !card && !inline && actions && (!readOnly || canExpand)
 
   const departing = motion === 'leave'
@@ -862,8 +850,10 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const lift = dragging ? feedback.lift : ''
   // The origin is a link, so it never sits inside the open button: on a card it ends the
   // card at the top right, as before rows-v2 (a link nested in a button is invalid).
+  // A list where no row has an origin or a score keeps no empty end (list-alignment D4): the title takes that room.
+  const endOff = !score && !!slotsOff?.split(' ').includes('origin')
   const trailing = card ? originChip && <span data-row-trailing="" className="ms-auto flex shrink-0 items-start">{originChip}</span>
-    : (originChip || score || !inline) && <RowTrailing score={score} origin={originChip} revealed={revealed} forceActions={forceActions} />
+    : (originChip || score || (!inline && !endOff)) && <RowTrailing score={score} origin={originChip} revealed={revealed} forceActions={forceActions} />
 
   const grip = !!(onGripDown && (contextual ? onMore : onGripClick && onTick)) && !readOnly && !inline && !departing
   const { clickRow, doubleClick, recordPress, cancelPress } = useRowClicks(selectOnClick, selected, onOpenPage, selectMode)
@@ -894,6 +884,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       data-ticked={ticked || undefined}
       data-dragging={dragging || undefined}
       aria-current={selected || undefined}
+      data-in-panel={inPanel || undefined}
       aria-level={card || !treeItem ? undefined : depth + 1}
       onPointerDown={handlePointerDown}
       onPointerCancel={cancelPress}
@@ -905,7 +896,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         clickRow(e, selectOnClick ? onOpen : () => onOpen())
       }}
       onDoubleClick={onOpenPage && !departing ? doubleClick : undefined} onContextMenu={onContextMenu}
-      style={depth ? { paddingInlineStart: `${Math.min(depth, MAX_INDENT) * 1.5 + 0.5}rem` } : undefined}
+      style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
       className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
@@ -921,20 +912,11 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
       {!card && (
-        // Every list reserves the same leading slot ("One row anatomy"), so checkboxes line
-        // up across tree and flat views; the chevron appears only on rows with children.
-        <span className="mt-0.5 flex h-5 w-4 shrink-0 items-center justify-center" data-leading-slot>
-          {onToggleCollapse && hasChildren && (
-            <button
-              type="button"
-              aria-label={collapsed ? t('Expand subtasks') : t('Collapse subtasks')}
-              aria-expanded={!collapsed}
-              onClick={onToggleCollapse} // its 44 px touch target ends where the checkbox's begins (phone-row-controls D2)
-              className="group/fold flex h-5 w-4 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised pointer-fine:-mx-1 pointer-fine:-my-0.5 pointer-fine:h-6 pointer-fine:w-6 pointer-coarse:-my-3 pointer-coarse:-ms-8 pointer-coarse:me-1 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:active:animate-none"
-            >
-              <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
-            </button>
-          )}
+        // The leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
+        // on a fine pointer, so checkboxes line up with the group bar in tree and flat views;
+        // the chevron of a row with children hangs before the checkbox.
+        <span className="row-lead mt-0.5 flex h-5" data-leading-slot>
+          {onToggleCollapse && hasChildren && <FoldButton collapsed={collapsed} onToggle={onToggleCollapse} label={collapsed ? t('Expand subtasks') : t('Collapse subtasks')} />}
         </span>
       )}
       {/* One slot for both boxes ("Bulk selection does not shift rows"): the task's
@@ -972,7 +954,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         </div>
         {card && notes && task.description && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}
-        {source && !card && <SourceLine task={task} />}
       </button>}
       {trailing}
       {canExpand && (
@@ -991,7 +972,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {showDetails && (
         // Indented under the title column: past the leading slot, the checkbox and the time column (row-expand D3).
         // The id lives here, so `aria-controls` names an element while the lazy details still load.
-        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[3.25rem] ${column ? 'md:ps-[calc(3.75rem+var(--row-time-w))]' : ''}`}>
+        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${column ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
           <Suspense fallback={null}>
             <RowDetails task={task} readOnly={readOnly} childrenShown={!!onToggleCollapse && hasChildren && !collapsed} onOpen={() => onOpen()} />
           </Suspense>
@@ -1001,6 +982,27 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     </li>
   )
 }
+
+/**
+ * A row's fold arrow (list-alignment D1), in a leading slot that takes no width: it hangs
+ * before the checkbox, 4 px clear of it on a fine pointer, so its 2 px focus ring keeps a gap; on a coarse pointer its 44 px
+ * area ends where the checkbox's begins and reaches back over the indent and the page's
+ * gutter (phone-row-controls D2), its glyph at the end of the area.
+ */
+export function FoldButton({ collapsed, onToggle, label, attrs }: { collapsed: boolean; onToggle: () => void; label: string; attrs?: Record<`data-${string}`, string> }) {
+  return (
+    <span className="relative flex w-0 self-stretch">
+      <button type="button" aria-label={label} aria-expanded={!collapsed} onClick={onToggle} {...attrs}
+        className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus dark:hover:bg-raised end-[calc(0.25rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:focus-visible:outline-transparent pointer-coarse:active:animate-none">
+        {/* On touch the ring is the glyph's 28 px circle, not the 44 px area's square (its outline turns transparent), 2 px clear of the checkbox. */}
+        <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected pointer-coarse:group-focus-visible/fold:outline-2 pointer-coarse:group-focus-visible/fold:outline-focus"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
+      </button>
+    </span>
+  )
+}
+
+/** A row's inline-start padding at a depth (list-alignment D1): the 8 px inset, then one checkbox and its gap per level. */
+export const rowIndent = (depth: number): string => `${Math.min(depth, MAX_INDENT) * ROW_STEP_REM + 0.5}rem`
 
 /**
  * The row's selection box, drawn by the app rather than the platform (bulk-actions on

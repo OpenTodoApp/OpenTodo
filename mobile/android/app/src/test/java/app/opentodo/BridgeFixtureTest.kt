@@ -42,6 +42,10 @@ class BridgeFixtureTest {
         }, got)
     }
 
+    /** A row's subtasks, done of all (widget-rows-like-app D1); null when the fixture says none. */
+    private fun subtasks(r: JSONObject): WidgetModel.Subtasks? =
+        r.optJSONObject("subtasks")?.let { WidgetModel.Subtasks(it.getInt("done"), it.getInt("total")) }
+
     private fun checkWidget(name: String) {
         val f = fixture(name)
         assertEquals(name, "publishWidget", f.getString("method"))
@@ -55,7 +59,7 @@ class BridgeFixtureTest {
             canComplete = want.getBoolean("canComplete"),
             rows = (0 until rows.length()).map { i ->
                 val r = rows.getJSONObject(i)
-                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), nullableString(r, "date"), nullableString(r, "project"), r.getInt("priority"), r.getBoolean("overdue"), nullableString(r, "due"))
+                WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), nullableString(r, "date"), nullableString(r, "project"), r.getInt("priority"), r.getBoolean("overdue"), nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
             },
             more = want.getInt("more"),
             upcoming = want.optJSONObject("upcoming")?.let { u ->
@@ -64,14 +68,27 @@ class BridgeFixtureTest {
                     count = u.getInt("count"),
                     rows = (0 until up.length()).map { i ->
                         val r = up.getJSONObject(i)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"))
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
                     },
                     more = u.getInt("more"),
+                )
+            },
+            // inbox-widget D1: the Inbox in the app's order, title and priority only.
+            inbox = want.optJSONObject("inbox")?.let { i ->
+                val list = i.getJSONArray("rows")
+                WidgetModel.Inbox(
+                    count = i.getInt("count"),
+                    rows = (0 until list.length()).map { n ->
+                        val r = list.getJSONObject(n)
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), null, null, null, r.getInt("priority"), false, deadline = nullableString(r, "deadline"), subtasks = subtasks(r))
+                    },
+                    more = i.getInt("more"),
                 )
             },
             canCompleteOn = want.getBoolean("canCompleteOn"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),
+            deadlineDates = want.getBoolean("deadlineDates"),
         )
         val payload = f.getString("payload")
         assertEquals(name, expected, WidgetModel.parse(payload))
@@ -99,7 +116,13 @@ class BridgeFixtureTest {
 
     @Test fun lockedWidget() = checkWidget("widget-locked.json")
 
+    /** widget-rows-like-app D2: deadlines as dates. */
+    @Test fun deadlineDatesWidget() = checkWidget("widget-deadline-dates.json")
+
     @Test fun signOutEmptiesTheWidget() = checkWidget("widget-signed-out.json")
+
+    /** ios-app-icon-badge D5: the iPhone app's badge key changes nothing on Android. */
+    @Test fun badgeKeyIsIgnored() = assertEquals(WidgetModel.parse(fixture("widget.json").getString("payload")), WidgetModel.parse(fixture("widget-badge.json").getString("payload")))
 
     /** completed-widget D1: the days and today's count the web app publishes, and counts only once locked. */
     private fun checkCompleted(name: String) {
@@ -372,7 +395,7 @@ class BridgeFixtureTest {
         val actions = f.getJSONArray("reminderActions")
         for (i in 0 until actions.length()) {
             val a = actions.getJSONObject(i)
-            assertEquals(a.getString("path"), ReminderSchedule.actionPath(a.getString("id"), a.getString("action")))
+            assertEquals(a.getString("path"), ReminderSchedule.actionPath(a.getString("id"), a.getString("action"), a.optLong("at", 0)))
         }
         val tasks = f.getJSONArray("taskPaths")
         for (i in 0 until tasks.length()) {
