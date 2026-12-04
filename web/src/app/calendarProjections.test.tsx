@@ -195,7 +195,7 @@ describe('Projected occurrences in the Month', () => {
     await r.unmount()
   })
 
-  it('at 360 px the grid counts tasks only and the day list shows the projections under the tasks', async () => {
+  it('at 360 px the grid marks tasks and projections, counts tasks only, and the day list shows the projections under the tasks', async () => {
     const original = window.matchMedia
     window.matchMedia = ((q: string) => ({
       matches: q.includes('max-width: 39.99rem') ? true : minWidthPx(q) <= 360, media: q, onchange: null,
@@ -204,9 +204,13 @@ describe('Projected occurrences in the Month', () => {
     try {
       await createTask({ title: 'Stretch', due: { date: '2026-10-12' }, recurrence: 'every day' })
       const r = await render(<MonthView date="2026-10-12" />)
-      await waitFor(() => r.container.querySelector('[data-month-count]') !== null)
-      // One task on the 12th; the projections of the 13th on are not counted.
-      expect([...r.container.querySelectorAll('[data-month-count]')].map((e) => e.textContent)).toEqual(['1'])
+      await waitFor(() => r.container.querySelector('[data-month-mark]') !== null)
+      // One task on the 12th; the projections of the 13th on are dashed marks, not counted in a day's name (phone-month-glance D2).
+      const day = (d: string) => r.container.querySelector(`[data-month-day="${d}"]`)!
+      expect(day('2026-10-12').querySelectorAll('[data-month-mark="task"]')).toHaveLength(1)
+      expect(day('2026-10-12').querySelector('.sr-only')!.textContent).toContain('1 task')
+      expect(day('2026-10-13').querySelectorAll('[data-month-mark="projected"]')).toHaveLength(1)
+      expect(day('2026-10-13').querySelector('.sr-only')!.textContent).not.toContain('task')
       await click(r.container.querySelector('[data-month-day="2026-10-13"]')!)
       await waitFor(() => r.container.querySelector('[data-month-day-list] [data-projected]') !== null, 'the day list\'s projection')
       expect(r.container.querySelector('[data-month-day-list] [data-projected]')!.textContent).toContain('Stretch')

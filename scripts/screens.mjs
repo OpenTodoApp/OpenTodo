@@ -163,7 +163,7 @@ for (const screen of screens) {
       try {
         await screen.run(p, { ctx, ids: demo.ids, device })
         // A calendar shell can render before the fresh context's first sync delivers its tasks.
-        if (screen.name.startsWith('calendar-')) await p.locator('[data-cal-id], [data-month-task], [data-month-count], [data-plan-task]').first().waitFor()
+        if (screen.name.startsWith('calendar-')) await p.locator('[data-cal-id], [data-month-task], [data-month-mark], [data-plan-task]').first().waitFor()
         const png = await p.screenshot()
         writeFileSync(join(OUT, file), png); written.push(file)
         console.log(`  ${file} ${(png.length / 1024).toFixed(0)} KB`)

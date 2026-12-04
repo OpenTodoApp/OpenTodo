@@ -1,0 +1,1 @@
+- **Month on a phone shows what is on each day.** Each day draws its tasks as short bars in their project's colour, or their label's under **Colour by**, three and then **+N**, as Quarter does; repeating tasks are dashed. The day you choose is ringed, on a phone and on a computer, so it stands apart from today's filled circle.

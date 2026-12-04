@@ -18,6 +18,7 @@ import type { AddHere } from './addHere'
 import { CapacityLine, capacityState } from './CapacityLine'
 import { MonthWeekBand } from './monthSpans'
 import { dayDrag, ProjectedItem } from './projections'
+import { DayMarks, type DayMark } from './DayMarks'
 import { bandLayout } from './spanModel'
 
 /** Task rows a desktop cell shows before "+N more". */
@@ -50,7 +51,7 @@ export interface MonthCells {
   /** The shown events per day (calendar-events-all-views): rows after the day's tasks, a mark on a phone. */
   events: ReadonlyMap<string, DayEvents>
   eventRow: (e: { event: CalendarEvent; block?: EventBlock }) => ReactNode
-  hueOf: (task: Task) => HueName
+  hueOf: (task: Pick<Task, 'project_id' | 'labels' | 'priority'>) => HueName
   projectionHue: (p: Projection) => HueName | undefined
   stored: (id: string) => Task | undefined
   focus: (d: string) => void
@@ -77,7 +78,8 @@ export function MonthWeek({ week, own, c }: {
         const list = c.cells.get(d) ?? []
         const dayProjected = c.projected.get(d) ?? NO_PROJECTIONS
         const entries = c.entries(d, dayProjected.filter((p) => !p.spanFirst))
-        const daySpans = c.narrow ? c.spans.filter((x) => x.kind === 'task' && spanCovers(x.span, d)).length : 0
+        const spanTasks = c.narrow ? c.spans.flatMap((x) => (x.kind === 'task' && spanCovers(x.span, d) ? [x.task] : [])) : []
+        const daySpans = spanTasks.length
         const load = dayLoad(c.shownViewed, d, c.dayLength, c.meetings?.get(d)?.minutes ?? 0, slotCapacity(c.slotViews.get(d)), dayProjected)
         const open = c.expanded === d
         const rows = open ? { shown: entries, hidden: 0 } : visibleRows(entries, Math.max(0, CELL_ROWS - lanes))
@@ -86,6 +88,11 @@ export function MonthWeek({ week, own, c }: {
         const n = list.length + daySpans
         const dayEvents = c.events.get(d)
         const eventCount = dayEvents ? dayEvents.allDay.length + dayEvents.timed.length : 0
+        // A phone's cell: the day's things as marks in their Colour by hue (phone-month-glance D2), spans, tasks, then occurrences.
+        const marks: DayMark[] = c.narrow ? [
+          ...[...spanTasks, ...list].map((task) => ({ hue: c.hueOf(task), projected: false, dim: d < c.today || !!task.completed_at, title: task.title })),
+          ...dayProjected.filter((p) => !p.spanFirst).map((p) => ({ hue: c.projectionHue(p) ?? c.hueOf({ project_id: p.project_id, labels: [], priority: p.priority as Task['priority'] }), projected: true, dim: false, title: p.title })),
+        ] : []
         return (
           <div key={d} role="gridcell" tabIndex={isFocused ? 0 : -1} data-month-day={d} data-drop-target={`day:${d}`}
             aria-selected={isFocused} aria-current={d === c.today ? 'date' : undefined}
@@ -93,22 +100,21 @@ export function MonthWeek({ week, own, c }: {
             // Adding with the pointer (calendar-clarity D2): double-click, right-click or a long press on an empty part.
             {...addHandlers(c.add, () => ({ date: d }))}
             onFocus={(e) => { if (e.target === e.currentTarget) c.focus(d) }}
-            className={`relative min-w-0 border-b border-s border-default p-1 outline-none first:border-s-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus data-[drop-active]:bg-accent-soft ${c.narrow ? 'min-h-14' : 'min-h-28'} ${c.outside(d) ? 'bg-sunken text-faint' : ''} ${isFocused ? 'bg-accent-soft/40' : 'pointer-fine:hover:bg-hover'}`}>
+            className={`relative min-w-0 border-b border-s border-default p-1 outline-none first:border-s-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus data-[drop-active]:bg-accent-soft pointer-fine:hover:bg-hover ${c.narrow ? 'min-h-14' : 'min-h-28'} ${c.outside(d) ? 'bg-sunken text-faint' : ''}`}>
             {/* Named by its content (WCAG 2.5.3 Label in Name): the date and counts first, then the tasks' own names. */}
             <span className="sr-only">{[d, n ? t('{n, plural, one {# task} other {# tasks}}', { n }) : '', eventCount ? t('{n, plural, one {# event} other {# events}}', { n: eventCount }) : '', capacityState(load)].filter(Boolean).join(', ')}</span>
             {/* The load wraps under the date when the cell is too narrow for both and is cut
                 short within the cell, never past it: in the last column it made the grid
                 scroll sideways (a Sunday "today" at 768 px). */}
             <div aria-hidden className="mb-0.5 flex min-w-0 flex-wrap items-center justify-between gap-x-1">
-              <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${d === c.today ? 'bg-accent font-semibold text-on-accent' : ''}`}>{Number(d.slice(8))}</span>
+              {/* Today is filled, the chosen day ringed (phone-month-glance D3). */}
+              <span data-month-number={isFocused ? 'chosen' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${d === c.today ? 'bg-accent font-semibold text-on-accent' : ''} ${isFocused ? 'ui-chosen-day' : ''}`}>{Number(d.slice(8))}</span>
+              {/* A day with events on a phone: a small hatched mark beside its number, the events listed under the grid. */}
+              {c.narrow && eventCount > 0 && <span data-month-event-mark className="ui-event-mark" />}
               {!c.narrow && load.planned > 0 && <CapacityLine load={load} dayLength={c.dayLength} sayOver={false} title={formatLoad(load, c.dayLength)} className="min-w-0 max-w-full truncate" />}
             </div>
             {c.narrow ? (
-<>
-                {n > 0 && <span aria-hidden data-month-count className="block text-center text-meta font-medium text-default">{n}</span>}
-                {/* A day with events on a phone: a small hatched mark under the count, the events listed under the grid. */}
-                {eventCount > 0 && <span aria-hidden data-month-event-mark className="ui-event-mark mx-auto mt-0.5 block" />}
-              </>
+              <DayMarks view="month" marks={marks.slice(0, CELL_ROWS)} rest={marks.length - CELL_ROWS} />
             ) : (
               <div className="space-y-0.5">
                 {lanes > 0 && <div aria-hidden data-span-spacer style={{ height: lanes * 26 }} />}
