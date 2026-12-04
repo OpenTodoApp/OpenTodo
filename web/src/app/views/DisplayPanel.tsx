@@ -88,12 +88,20 @@ export function requestDisplayOptions(): void {
 export const DisplayInMenuContext = createContext(false)
 
 /** The toolbar's display button and its panel; in a menu (`DisplayInMenuContext`), the panel alone, opened by `requestDisplayOptions`. */
-export function DisplayPanel<V extends PanelValue = ViewDisplay>(props: DisplayPanelProps<V>) {
+export function DisplayPanel<V extends PanelValue = ViewDisplay>({ lead, ...props }: DisplayPanelProps<V> & { lead?: ReactNode }) {
+  // Loaded once the button is on screen, so the panel opens at once.
+  useEffect(() => { void loadBody() }, [])
+  return <DisplayPopover lead={lead}><Suspense fallback={null}><DisplayOptionsBody {...(props as DisplayPanelProps<V>)} /></Suspense></DisplayPopover>
+}
+
+/**
+ * The display button and its popover around any content (header-diet): `lead` opens the
+ * panel (a project's layout, the timeline's scale, the columns), then `children`, the list's options when it has them.
+ */
+export function DisplayPopover({ lead, children }: { lead?: ReactNode; children?: ReactNode }) {
   const inMenu = useContext(DisplayInMenuContext)
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
-  // Loaded once the button is on screen, so the panel opens at once.
-  useEffect(() => { void loadBody() }, [])
   useEffect(() => {
     if (!inMenu) return
     // Anchored to what has focus then, the menu's button the closed menu gave it back to: a wide screen places the panel under it, and focus returns there.
@@ -110,7 +118,8 @@ export function DisplayPanel<V extends PanelValue = ViewDisplay>(props: DisplayP
       {!inMenu && <IconButton ref={anchor} icon="sliders-horizontal" size="sm" label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}
         data-display-trigger className={open ? 'bg-selected text-default' : ''} onClick={() => setOpen(!open)} />}
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Display options')} width="sm:w-[22rem]" className="p-0">
-        <Suspense fallback={null}><DisplayOptionsBody {...props} /></Suspense>
+        {lead && <div className={`space-y-2 p-3 text-meta ${children ? 'border-b border-soft' : ''}`} data-display-lead>{lead}</div>}
+        {children}
       </Popover>
     </>
   )

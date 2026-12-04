@@ -136,7 +136,7 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
 
   return (
     <PageBody width="full">
-        <PageHeader title={dashboard.name} icon={dashboard.icon ? undefined : 'kanban'}
+        <PageHeader title={dashboard.name}
           leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} meta={`${panels.length}/${MAX_PANELS}`} help="dashboard"
           actions={<>
             <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value="" disabled={panels.length >= MAX_PANELS || candidates.length === 0}

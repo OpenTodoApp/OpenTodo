@@ -273,7 +273,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   return (
     <PageBody width="list">
       {/* On a phone Reopen stands in the page, under the shell's bar and its one divider; in the header it drew a second (no-layout-jump). */}
-      <PageHeader title={t('Close the day')} icon="moon" meta={meta} help="review/close"
+      <PageHeader title={t('Close the day')} meta={meta} help="review/close"
         actions={desktop && reopen ? reopen : undefined}
         back={{ label: t('Today'), onClick: () => navigate({ view: 'today' }), hideFrom: 'lg' }} />
       {!desktop && reopen && <div className="pt-2">{reopen}</div>}

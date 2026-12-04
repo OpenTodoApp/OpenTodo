@@ -28,7 +28,7 @@ import { getPlace, locationFromPlace } from '../../lib/locations'
 import { dayTotalsParts } from '../../lib/time'
 import { TrackedLink } from './TrackedLink'
 import { useDayTotals } from '../../lib/timeEntries'
-import { nextViewMode, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
+import { nextViewMode, saveListColumns, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
 import type { AccountRole, Task } from '../../lib/types'
 import { act } from '../actionError'
@@ -50,7 +50,7 @@ import { type QuickAddInput } from '../QuickAdd'
 import { useSelection } from '../selection'
 import { completeWithUndo, stepRowWithUndo } from '../undoable'
 import { useBoardMoves } from './useBoardMoves'
-import { usePhoneListActions } from './ListChrome'
+import { ProjectDisplayLead, usePhoneListActions } from './ListChrome'
 import { useCalmUpcoming, useListMotion } from './ListGroups'
 import { useListSplit } from './useInboxSplit'
 import { afterListAdd, afterListAddMany } from './afterListAdd'
@@ -352,7 +352,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Vim's `o` inserts by project position: only where positions are the order (manual: projectManual).
   const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, projectReadOnly: m.projectReadOnly, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
 
-  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId) // Colour by on boards (calendar-clarity)
+  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId) // Colour by on boards (calendar-clarity)
   const queryFilter = m.queryFilter // the Filter menu's Custom… (quick-filters D4)
 
   // The list's own rows: Today's Done today group is not part of them (today-closed-list D6).
@@ -361,7 +361,10 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const hiddenDone = !m.showCompleted && projectId && viewMode === 'list' ? [...m.doneBySection.values()].reduce((n, tasks) => n + tasks.length, 0) : 0
   const showCompleted = projectId ? () => act(saveShowCompleted(projectId, true)) : undefined
   // Completed has its own display options (completed-view-review D1).
-  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : m.listDisplay.control
+  // A project's layout, the timeline's scale and the columns open its display options, in every layout (header-diet).
+  const projectLead = projectId ? <ProjectDisplayLead mode={viewMode} onChoose={chooseViewMode}
+    columns={m.offerColumns ? { on: !!m.columnsPref, onToggle: () => act(saveListColumns(projectId, !m.columnsPref)) } : undefined} /> : null
+  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : projectLead ? m.listDisplay.panel(projectLead) : m.listDisplay.control
   const completedNarrowed = route.view === 'completed' && isNarrowed(m.completedDisplay, m.completedQuery)
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).

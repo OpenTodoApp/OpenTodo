@@ -1027,7 +1027,6 @@
     "web/src/app/review/ReviewView.tsx"
   ],
   "Add a note": [
-    "web/src/app/ProjectNote.tsx",
     "web/src/app/habits/CheckInNote.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1530,6 +1529,7 @@
     "web/src/ui/Combobox/useCombobox.ts"
   ],
   "All changes": [
+    "web/src/app/FeedView.tsx",
     "web/src/app/KindsMenu.tsx",
     "web/src/app/ProjectActivity.tsx"
   ],
@@ -3789,8 +3789,8 @@
     "web/src/app/BoardView.tsx"
   ],
   "Columns": [
-    "web/src/app/TaskListView.tsx",
-    "web/src/app/assistant/blocks/BoardBlock.tsx"
+    "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Columns used:": [
     "web/src/app/ImportScreen.tsx"
@@ -4856,8 +4856,8 @@
   ],
   "Days": [
     "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/rules/RuleFields.tsx"
+    "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Days of the month": [
     "web/src/app/rules/RuleFields.tsx"
@@ -5622,9 +5622,6 @@
   ],
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": [
     "web/src/lib/settingsCopy.ts"
-  ],
-  "Drag a bar to move its dates, or its ends to set the start and deadline.": [
-    "web/src/app/TimelineView.tsx"
   ],
   "Drag a task onto a time, or focus one and press {key}.": [
     "web/src/app/calendar/PlanPanel.tsx"
@@ -6877,6 +6874,7 @@
     "web/src/app/quickadd/PendingFiles.tsx"
   ],
   "Filter": [
+    "web/src/app/FeedView.tsx",
     "web/src/app/task-list/ListFilter.tsx",
     "web/src/app/views/FilterChips.tsx",
     "web/src/app/views/ViewToolbar.tsx",
@@ -6897,12 +6895,6 @@
   ],
   "Filter colours": [
     "web/src/app/themes/TokenList.tsx"
-  ],
-  "Filter feed by person": [
-    "web/src/app/FeedView.tsx"
-  ],
-  "Filter feed by project": [
-    "web/src/app/FeedView.tsx"
   ],
   "Filter on": [
     "web/src/app/filter/ConditionEditor.tsx"
@@ -10237,9 +10229,6 @@
   "Members of {name}": [
     "web/src/app/WorkspaceGroups.tsx"
   ],
-  "Members: {list}": [
-    "web/src/app/ProjectHeader.tsx"
-  ],
   "Members’ own keys": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10464,7 +10453,6 @@
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
-    "web/src/app/review/StatsView.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -13841,7 +13829,6 @@
     "web/src/app/profile/PictureCropper.tsx"
   ],
   "Pin": [
-    "web/src/app/SavedViewView.tsx",
     "web/src/app/ViewsView.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -20522,7 +20509,7 @@
     "web/src/lib/assistantBlocks.ts"
   ],
   "Timeline zoom": [
-    "web/src/app/TimelineView.tsx"
+    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Timeline: back to today": [
     "web/src/lib/shortcuts.ts"
@@ -21403,7 +21390,6 @@
     "web/src/app/PublicLinksSection.tsx"
   ],
   "Unpin": [
-    "web/src/app/SavedViewView.tsx",
     "web/src/app/ViewsView.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx"
@@ -22114,7 +22100,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Weeks": [
-    "web/src/app/TimelineView.tsx"
+    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Welcome note": [
     "web/src/app/settingsIndex.ts",
@@ -22649,9 +22635,6 @@
   ],
   "You can view this project but not add tasks": [
     "web/src/app/task-list/ListChrome.tsx"
-  ],
-  "You can view this project but not change dates.": [
-    "web/src/app/TimelineView.tsx"
   ],
   "You can't change this task's date": [
     "web/src/lib/slots.ts"
@@ -27239,9 +27222,6 @@
   ],
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": [
     "web/src/lib/dependencies.ts"
-  ],
-  "← → move the selected task, Shift+← → its deadline.": [
-    "web/src/app/TimelineView.tsx"
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"

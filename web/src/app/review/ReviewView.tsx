@@ -148,15 +148,15 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Weekly review')} icon="clipboard-check" meta={methodMeta} subtitle={subtitle} help="review"
-        actions={<Button size="sm" variant={allDone ? 'primary' : 'secondary'} onClick={finish}>{t('Finish review')}</Button>}
+      {/* Finish review is the last step's action, not the page's first control (header-diet). */}
+      <PageHeader title={t('Weekly review')} meta={methodMeta} subtitle={subtitle} help="review"
         overflow={<>
           <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
         </>} />
       {!steps || !step ? <Skeleton shape="row" count={4} /> : (
         <>
-          {(allDone || finished) && <AllClear finished={finished} />}
+          {(allDone || finished) && <AllClear finished={finished} onFinish={finish} />}
           {notice && <div className="mb-3"><Notice tone="info">{notice}</Notice></div>}
           <ReviewProgress steps={steps} step={step} onStep={go} />
           <StepCard step={step} titleRef={title} icon={STEP_ICONS[step]} title={STEP_TITLES[step]}
@@ -204,7 +204,8 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 const STEP_ICONS: Record<StepId, IconName> = { clear: 'inbox', sweep: 'lightbulb', back: 'history', waiting: 'hourglass', projects: 'folder', ahead: 'calendar-days', someday: 'star' }
 
 /** Every step done, or the review just finished: a calm moment of closure before the next week. */
-function AllClear({ finished }: { finished: number | null }) {
+/** Every step done: the card says so and, until it is recorded, holds Finish review (header-diet: not in the page header). */
+function AllClear({ finished, onFinish }: { finished: number | null; onFinish: () => void }) {
   return (
     <Card className="mb-5 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-start" data-review-all-clear>
       <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success-soft text-on-success-soft">
@@ -216,6 +217,7 @@ function AllClear({ finished }: { finished: number | null }) {
           ? <p role="status" className="text-body text-muted" data-testid="review-finished">{t('Review finished {instant}.', { instant: formatInstant(finished, 'long') })}</p>
           : <p className="text-body text-muted">{t('Every step is done. Finish the review to record it on all your devices.')}</p>}
       </div>
+      {!finished && <Button variant="primary" icon="check" onClick={onFinish} data-review-finish-all>{t('Finish review')}</Button>}
     </Card>
   )
 }

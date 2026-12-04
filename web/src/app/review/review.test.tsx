@@ -97,9 +97,10 @@ describe('Weekly review', () => {
     navigate({ view: 'review' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!stepTitle())
-    // Nothing to do: every step is done, the all-clear card says so, and Finish review is the primary action.
+    // Nothing to do: every step is done, the all-clear card says so and holds Finish review; the header has none (header-diet).
     expect(r.container.querySelector('[data-review-all-clear]')!.textContent).toContain('Every step is done')
-    const finish = [...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Finish review')!
+    expect(r.container.querySelector('[data-page-header]')!.textContent).not.toContain('Finish review')
+    const finish = r.container.querySelector<HTMLButtonElement>('[data-review-all-clear] [data-review-finish-all]')!
     expect(finish.className).toContain('primary')
     await act(async () => finish.click())
     await waitFor(() => !!r.container.querySelector('[data-testid="review-finished"]'))

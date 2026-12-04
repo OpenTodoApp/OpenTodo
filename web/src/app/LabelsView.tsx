@@ -15,7 +15,7 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd, ErrorText } from '../ui'
+import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, Popover, ActionMenu, useConfirm, type ActionGroup, type ConfirmSpec, Kbd, ErrorText } from '../ui'
 import { ComboboxPanel } from '../ui'
 import { Icon, Tooltip } from '../ui'
 import { EmptyState } from '../ui'
@@ -423,13 +423,16 @@ export function LabelsView({ route }: { route: Route }) {
   const [adding, setAdding] = useState(false)
   const [swapped, setSwapped] = useState(false)
   const confirm = useConfirm()
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const { drop, start } = useLabelDrag()
   const pair = useMemo(() => duplicatePair(labels), [labels])
   const [source, target] = pair ? (swapped ? [pair[1], pair[0]] : pair) : [null, null]
   return (
     <PageBody width="list">
-      <PageHeader title={t('Labels')} meta={labels.length} help="labels"
-        actions={<Button variant="primary" size="sm" icon="plus" onClick={() => setAdding(true)}>{t('New label')}</Button>} />
+      {/* A phone has one add in its bar, never a button row under the title (header-diet). */}
+      <PageHeader title={t('Labels')} meta={labels.length} help="labels" barActions={!desktop}
+        actions={desktop ? <Button variant="primary" size="sm" icon="plus" onClick={() => setAdding(true)}>{t('New label')}</Button>
+          : <IconButton icon="plus" size="sm" label={t('New label')} className="touch-target" onClick={() => setAdding(true)} />} />
       {adding && <NewLabelForm onDone={() => setAdding(false)} className="mb-3 max-w-xs" />}
       {source && target && (
         <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-on-warning-soft" data-testid="duplicate-banner">

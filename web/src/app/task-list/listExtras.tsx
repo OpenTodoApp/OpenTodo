@@ -8,9 +8,6 @@ import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import type { HueName, ActionGroup } from '../../ui'
 import { COLOR_BY_LABEL, useColorBy } from '../calendar/colorByControls'
-import { COMPACT_LAYOUT_QUERY, layoutGroup } from './ListChrome'
-import type { ProjectViewMode } from '../../lib/sections'
-import { useMediaQuery } from '../../ui'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { mutate } from '../../lib/ops'
 import { act } from '../actionError'
@@ -29,11 +26,9 @@ export interface ListExtras {
 }
 
 /**
- * `layout`: a project's layout and its choice, which join the project menu on mid-size touch screens.
  * `projectId`: the project whose board offers "Show notes on cards" (board-polish D4), personal and synced.
  */
-export function useListExtras(board: boolean, layout: { mode: ProjectViewMode; onChoose: (m: ProjectViewMode) => void } | null, projectId: string | null = null): ListExtras {
-  const compact = useMediaQuery(COMPACT_LAYOUT_QUERY)
+export function useListExtras(board: boolean, projectId: string | null = null): ListExtras {
   // One device choice for every board; Project leaves cards as they were.
   const color = useColorBy(BOARD_COLOR_BY_KEY)
   // The user's own choice for this project's board, also on a shared project and as a viewer.
@@ -42,15 +37,14 @@ export function useListExtras(board: boolean, layout: { mode: ProjectViewMode; o
     items: (['project', 'label', 'priority'] as const).map((mode) => ({ kind: 'check' as const, id: `color-by-${mode}`, label: COLOR_BY_LABEL[mode], checked: color.mode === mode, onSelect: () => color.setMode(mode) })) },
   ...(projectId ? [{ kind: 'check' as const, id: 'card-notes', label: t('Show notes on cards'), icon: 'text-quote' as const, checked: cardNotes,
     onSelect: () => act(mutate('project_prefs', projectId, { card_notes: !cardNotes })) }] : [])] }] : undefined
-  const groups = [...(boardGroups ?? []), ...(compact && layout ? [layoutGroup(layout.mode, layout.onChoose)] : [])]
   return {
     edgeOf: board && color.mode !== 'project' ? color.hueOf : undefined,
-    boardGroups: groups.length ? groups : undefined,
+    boardGroups,
     cardNotes: board && cardNotes,
   }
 }
 
 /** A project's Calendar layout in place of its list. */
-export function ProjectCalendarLayout(props: { project: Project; userId?: string; layout: ReactNode; onCycle: () => void; onChoose: (m: ProjectViewMode) => void }) {
+export function ProjectCalendarLayout(props: { project: Project; userId?: string; display: ReactNode; onCycle: () => void }) {
   return <Suspense fallback={null}><ProjectCalendar {...props} /></Suspense>
 }

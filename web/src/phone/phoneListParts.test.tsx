@@ -298,7 +298,7 @@ describe('a project in the phone list', () => {
 })
 
 describe('a label, Anytime and Someday in the phone list', () => {
-  it('each lists its tasks, the label with its count under the title', async () => {
+  it('each lists its tasks, the label without a bare count under the title (header-diet)', async () => {
     const errand = await createLabel({ name: 'errand' })
     const work = await createProject({ name: 'Work' })
     const labelled = await createTask({ title: 'Buy stamps', labels: [errand] })
@@ -306,7 +306,8 @@ describe('a label, Anytime and Someday in the phone list', () => {
     const parked = await createTask({ title: 'Learn the cello', start: 'someday' })
     const r = await open({ view: 'label', id: errand })
     // The label's row is read after its tasks: the title is "Label" until it is.
-    await waitFor(() => rowIds().join() === labelled && inList('[data-page-title]')?.textContent === 'errand' && !!inList('[data-phone-summary]')?.textContent?.includes('1'), 'the label\'s task, name and count')
+    await waitFor(() => rowIds().join() === labelled && inList('[data-page-title]')?.textContent === 'errand', 'the label\'s task and name')
+    expect(inList('[data-phone-summary]')).toBeNull()
     // The rows of the list left behind stay a moment while the next one draws: wait for the rows themselves.
     navigate({ view: 'anytime' })
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'anytime' && rowIds().join() === [labelled, any].join() && headings().join() === 'Inbox,Work', 'Anytime with its two tasks under Inbox and Work')

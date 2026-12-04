@@ -14,7 +14,7 @@ The [design system](design-system.md) says which tokens and building blocks exis
 ## Ten rules
 
 1. **Three columns, three scrollers.** Sidebar, content, panel: each fills the viewport height and scrolls alone. Nothing else scrolls vertically; the board's columns and the calendar grid are the only designated regions (`data-scroll-y`). Enforced by the layout check and `budget.test.tsx`.
-2. **One page template.** Every view renders `PageHeader` above `PageBody`. One title size, at most two visible actions, an overflow menu, one Help action. Enforced by `pageTemplate.test.ts`.
+2. **One page template.** Every view renders `PageHeader` above `PageBody`. One title size, at most two visible actions, an overflow menu, one Help action; no decorative icon before a title. Enforced by `pageTemplate.test.ts` and `budget.test.tsx` (`MAX_HEADER_ACTIONS`).
 3. **Show what is set, offer what is not.** An empty property is an entry in an "Add" menu, not a row. A task shows at most seven things by default.
 4. **Chrome above content, never between.** Filters, layout switches, disclosures and hints live in the page header or its menus. Enforced by `budget.test.tsx`.
 5. **Keyboard hints are discoverable, not printed.** Shortcuts appear in tooltips, menus, the palette, the cheat sheet and the sequence spotlight (the card that waits after a hesitated `g`), never as badges in the chrome, unless the "Show shortcut hints" preference is on. Keys are drawn with `Kbd`, `KeySequence` and `Keys` from `web/src/ui/Kbd.tsx`: one keycap per chord, "then" and "or" between them, and a keycap never wraps; a badge in the chrome is `<Kbd hint>`, which follows the preference.
@@ -70,7 +70,7 @@ Below 768 px (OpenSpec changes `phone-v2`, `precision-phone`):
 - **Drawer**: the bar's menu button opens the sidebar as a 20 rem drawer (85 vw at most) of 48 px rows, without the destinations the tab bar holds.
 - **Task page**: the facts are one card of 44 px rows (`TaskFacts stacked`): the facts with a value, Do and Deadline, priority above 4, then **More properties** (`stackedFirst()`). The completion circle's 44 px target starts at the top of the title's first line and reaches down beside the title, so none of it lies under the bar's Back (`TaskHead`, phone-task-page-targets); the circle itself stays centred on that line.
 - **Calendar**: one row under the bar (phone-calendar-chrome): Previous, Today and Next, then the view as one menu button with its name (`CalendarRangeSwitch` below `DESKTOP_HEADER_QUERY`); the Calendars toggle is an item of the page's menu. From 768 px the header keeps the five-part switch.
-- **Statistics**: one row under the bar (phone-stats-period): the period as one menu button with its name (`PeriodChooser` below `DESKTOP_HEADER_QUERY`), then the page's menu at the row's end. From 768 px the header keeps the radio group of five. The public list's heading is `TruncatedText wrap="phone"`: two lines, then cut; a view's name in "Views › name" is `TruncatedText` on one line.
+- **Statistics**: the period is one menu button with its name (`PeriodChooser`, phone-stats-period, header-diet) in the bar, then the page's menu; from 768 px the same button sits in the header's one row. The six periods (today to last week) are its items. The public list's heading is `TruncatedText wrap="phone"`: two lines, then cut; a view's name in "Views › name" is `TruncatedText` on one line.
 - **Budget**: two rows of chrome above the first task (the bar and the quick add; a day page's head is its header, as on a desktop); the bottom chrome never covers a row; every touch control is at least 48 px. The layout check also runs the phone screens at 360 px in German and French.
 
 ## The task page
@@ -114,7 +114,8 @@ Every change that touches a screen states in its design how it stays inside thes
 | Limit | Value | Test |
 | --- | --- | --- |
 | Vertical scroll regions per screen | 3 | `budget.test.tsx`, layout check, audit (M5) |
-| Rows of chrome above a list's first item | 2 elements (the header, with its lead line inside, and quick add); nothing under the quick add, first-run guidance only as an overlay | `budget.test.tsx`, audit (M2) |
+| Rows of chrome above a list's first item | 2 elements (the header, with its lead line inside, and quick add) in every layout of a project too, a layout's own rows above its grid included; nothing under the quick add, first-run guidance only as an overlay | `budget.test.tsx`, audit (M2) |
+| Visible actions in a page header (besides its menus and Help) | 2 | `budget.test.tsx`, audit (M2) |
 | Task properties with a value on an empty task; fact groups × rows on the task page | 7; 4 × 6 | `budget.test.tsx` (task-full-page), audit (M3: a row's metadata line) |
 | Primary sidebar destinations | 6 | `budget.test.tsx` (with the navigation change), audit (M4) |
 | New shortcuts | registered, no conflict | the shortcut registry test |

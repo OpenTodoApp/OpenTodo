@@ -28,7 +28,7 @@ export interface ProjectsSort { key: ProjectSortKey; dir: 1 | -1 }
 
 /** The columns after the name, in order; `from` is the table width a column needs (design D6). */
 const COLUMNS: { key: ProjectSortKey | 'people'; label: () => string; from: string; width: string }[] = [
-  { key: 'health', label: () => t('Health'), from: 'hidden @min-[18rem]/projects:table-cell', width: 'w-[7.5rem] @min-[36rem]/projects:w-[13rem]' },
+  { key: 'health', label: () => t('Health'), from: 'hidden @min-[36rem]/projects:table-cell', width: 'w-[7.5rem] @min-[36rem]/projects:w-[13rem]' },
   { key: 'progress', label: () => t('Progress'), from: 'hidden @min-[52rem]/projects:table-cell', width: 'w-[6.5rem]' },
   { key: 'open', label: () => t('Open', { context: 'count' }), from: 'hidden @min-[36rem]/projects:table-cell', width: 'w-[4.5rem]' },
   { key: 'next-due', label: () => t('Next due'), from: 'hidden @min-[44rem]/projects:table-cell', width: 'w-[7.5rem]' },
@@ -207,7 +207,8 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
   return (
     <div ref={frame} className="@container/projects" data-projects-table>
       <table className="w-full table-fixed border-collapse text-start" aria-label={t('Projects')}>
-        <thead>
+        {/* A phone's one column needs no header row (header-diet); a screen reader keeps it. */}
+        <thead className="@max-[36rem]/projects:sr-only">
           <tr className="border-b border-soft">
             <SortHeader label={t('Name')} sortKey="name" sort={sort} onSort={onSort} className="ps-8 pe-2" />
             {COLUMNS.map((c) => c.key === 'people'
@@ -249,8 +250,8 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
                       <span className="user-text min-w-0 flex-1 truncate">{p.name}</span>
                     </button>
                   </div>
-                  {/* Too narrow for a health column (a large text size on a phone): the health sits under the name. */}
-                  <div className="-mt-1.5 pb-2 pointer-coarse:ms-5 @min-[18rem]/projects:hidden" style={{ paddingInlineStart: `${Math.min(n.depth, MAX_INDENT) * 1.25 + 3.25}rem` }} data-health-under>
+                  {/* Too narrow for a health column (a phone, header-diet): the name takes the width and the health sits under it. */}
+                  <div className="-mt-1.5 pb-2 pointer-coarse:ms-5 @min-[36rem]/projects:hidden" style={{ paddingInlineStart: `${Math.min(n.depth, MAX_INDENT) * 1.25 + 3.25}rem` }} data-health-under>
                     <HealthCell summary={s} narrow />
                   </div>
                 </td>
@@ -277,7 +278,8 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
                 <td className={`${cellOf('updated')} px-2 text-meta text-muted`}>
                   {s?.updated ? updatedLabel(s.updated, now, today, (iso) => dt.formatDate(iso, 'compact')) : ''}
                 </td>
-                <td className="pe-1 text-end">
+                {/* Its width on the cell too: without a visible header row the fixed layout reads the first body row (header-diet). */}
+                <td className="w-9 pe-1 text-end">
                   <ProjectRowMenu project={p} movable={canMove(n)} edges={edges(n)} className="hover-reveal" />
                 </td>
               </tr>

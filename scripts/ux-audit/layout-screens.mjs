@@ -4,6 +4,7 @@
 // their `name` and OVERLAYS key, and its test reads both lists from this file.
 import { TINY_PNG } from './seed.mjs'
 import { settled } from './measure.mjs'
+import { chooseProjectLayout, setListColumns } from '../lib/harness.mjs'
 
 // Whether an overlay closes: waits for it to leave instead of a fixed pause, so a
 // loaded runner (four browsers at once in CI) does not report a slow re-render as
@@ -109,8 +110,7 @@ export function screens(ids, base) {
     // Custom fields (custom-fields): five columns at 768 px; below it the layout is not offered.
     { name: 'columns', path: `/project/${ids.work}`, widths: [768, 1280], overlays: ['fields-dialog'], ready: async (p) => {
       await row('Plan the team offsite')(p)
-      const toggle = p.locator('[data-columns-toggle]')
-      if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+      await setListColumns(p, true)
       await p.getByRole('table', { name: 'Tasks and fields' }).waitFor()
     } },
     { name: 'saved-view', path: `/views/${ids.view}`, ready: heading(/Deep work/), overlays: ['view-header-menu'] },
@@ -195,12 +195,7 @@ async function openShare(p) {
   await p.getByRole('menuitem', { name: /^(Share project|Members)/ }).click()
   return menu
 }
-export async function chooseLayout(p, name) {
-  const group = p.getByRole('group', { name: 'Project layout' })
-  if (await group.isVisible().catch(() => false)) return group.getByRole('button', { name }).click()
-  await p.getByRole('button', { name: 'Project menu' }).first().click()
-  await p.getByRole('menuitemcheckbox', { name }).or(p.getByRole('menuitem', { name })).first().click()
-}
+export const chooseLayout = chooseProjectLayout
 async function openSidebar(p) {
   const burger = p.getByRole('button', { name: 'Open menu' })
   if (await burger.isVisible()) { await burger.click(); await p.waitForTimeout(350) }

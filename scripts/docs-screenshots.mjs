@@ -26,6 +26,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startFakeLLM } from './fake-llm.mjs'
+import { chooseProjectLayout, setListColumns } from './lib/harness.mjs'
 
 const OUT = 'docs/images'
 let eisenhowerPath = null
@@ -612,13 +613,13 @@ const shots = [
   { name: 'task-detail', server: D, async run(p) { await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen') } },
   { name: 'board', server: D, card: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click()
+    await chooseProjectLayout(p, 'Board')
     await p.mouse.move(0, 0); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 800)
-  }, async after(p) { await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {}) } },
+  }, async after(p) { await chooseProjectLayout(p, 'List').catch(() => {}) } },
   // Board polish (board-polish): the Q4 launch board with Review folded and the notes preview on; both are put back.
   { name: 'board-fold-notes', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click(); await p.locator('[data-board]').waitFor()
+    await chooseProjectLayout(p, 'Board'); await p.locator('[data-board]').waitFor()
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show notes on cards"]').click()
     await p.getByRole('button', { name: 'Section menu for Review' }).click(); await p.locator('[data-menu-label="Fold column"]').click()
     await p.locator('[data-column-strip]').first().waitFor(); await p.mouse.move(700, 40)
@@ -626,13 +627,13 @@ const shots = [
   }, async after(p) {
     await p.locator('[data-column-strip]').first().click().catch(() => {})
     await p.getByRole('button', { name: 'Project menu' }).click().catch(() => {}); await p.locator('[data-menu-label="Show notes on cards"]').click().catch(() => {})
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {})
+    await chooseProjectLayout(p, 'List').catch(() => {})
   } },
   // Custom fields (custom-fields): the Side project's list in the columns layout.
   { name: 'custom-fields', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
-    await p.locator('[data-columns-toggle]').click(); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
-  }, async after(p) { await p.locator('[data-columns-toggle]').click().catch(() => {}) } },
+    await setListColumns(p, true); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
+  }, async after(p) { await setListColumns(p, false).catch(() => {}) } },
   { name: 'sidebar', server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
     return clipOf(p, sidebar(p), 0)
@@ -846,10 +847,9 @@ const shots = [
     await p.setViewportSize({ width: 1280, height: 800 })
     await p.clock.setFixedTime(new Date(`${fixture.date}T12:00:00Z`))
     await go(p, plainBase, `/day/${fixture.date}`, () => p.locator(`[data-block="${fixture.open}"]`).waitFor())
-    await p.getByRole('button', { name: 'Show completed tasks', exact: true }).click()
+    await p.getByRole('button', { name: 'More actions' }).first().click(); await p.getByRole('menuitemcheckbox', { name: 'Show completed tasks' }).click()
     await p.locator(`[data-block="${fixture.timed}"] .line-through`).waitFor()
     await p.locator(`[data-lane-task="${fixture.allDay}"] .line-through`).waitFor()
-    await p.locator('[data-calendar-completed-toggle][aria-pressed="true"]').waitFor()
     await p.mouse.move(0, 0)
   } },
   // Projected occurrences of repeating tasks in the Week (series-occurrences): a weekday

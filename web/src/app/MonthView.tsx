@@ -80,7 +80,7 @@ function MonthDayList({ focused, empty, onAdd, children }: { focused: string; em
 }
 
 /** Previous, Today, Next and the mode switch of the Month. */
-function MonthRange({ anchor, date, today, goTo, showCompleted, calendars }: { anchor: string; date?: string; today: string; goTo: (d: string) => void; showCompleted: boolean; calendars: ReactNode }) {
+function MonthRange({ anchor, date, today, goTo, calendars }: { anchor: string; date?: string; today: string; goTo: (d: string) => void; calendars: ReactNode }) {
   return (
     <>
       {calendars}
@@ -89,7 +89,6 @@ function MonthRange({ anchor, date, today, goTo, showCompleted, calendars }: { a
         <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
         <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Next month')} onClick={() => goTo(addMonthsISO(anchor, 1))} />
       </span>
-      <CalendarCompletedToggle shown={showCompleted} />
       <CalendarRangeSwitch mode="month" date={date} />
     </>
   )
@@ -303,10 +302,10 @@ export function MonthView({ date }: { date?: string }) {
   return (
     <PageBody width="full" className="flex flex-col" data-calendar-page="month">
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
-        actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} showCompleted={showCompleted} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
+        actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
         overflow={<>
           <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
-          <CalendarCompletedToggle shown={showCompleted} menu />
+          <CalendarCompletedToggle shown={showCompleted} />
           {!narrow && <MonthsShownItems count={preferred} />}
           <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a day, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
           {chrome.overflow}
