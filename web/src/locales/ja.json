@@ -7857,5 +7857,6 @@
   "Find a snippet…": "定型文を検索…",
   "Lines to reuse in billing texts, one per line.": "請求テキストで再利用する行。1 行に 1 つ。",
   "Mark tasks billable and write the text for the invoice.": "タスクを請求対象にし、請求書のテキストを書きます。",
-  "No snippet matches.": "一致する定型文はありません。"
+  "No snippet matches.": "一致する定型文はありません。",
+  "Mark all as read": "すべて既読にする"
 }
