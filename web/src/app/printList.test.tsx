@@ -4,7 +4,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../lib/db'
-import { resetDeviceId } from '../lib/ops'
+import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
 import type { Project } from '../lib/types'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { ProjectHeader } from './ProjectHeader'
@@ -75,5 +75,43 @@ describe('Print…', () => {
     await click(menuItem('Print…')!)
     await waitFor(() => print.mock.calls.length === 1, 'window.print')
     await list.unmount()
+  })
+
+  it('prints the project list with completed tasks only when their group is expanded', async () => {
+    const id = await createProject({ name: 'Newsletter Print Demo' })
+    const open = await createTask({ title: 'Draft the introduction', project_id: id })
+    const done = await createTask({ title: 'Approve the topic', project_id: id })
+    await setTaskCompleted(done, true)
+    const r = await render(<TaskListView route={{ view: 'project', id }} />)
+    const rows = () => [...r.container.querySelectorAll('[data-task-id]')].map((row) => row.getAttribute('data-task-id'))
+    const completed = () => r.container.querySelector('[data-completed-group]')
+    const openMenu = () => click(r.container.querySelector('button[aria-label="Project menu"]')!)
+    print.mockImplementation(() => ({
+      rows: rows(),
+      completed: completed()?.querySelector('button[aria-expanded]')?.getAttribute('aria-expanded') ?? null,
+      menuOpen: document.querySelector('[role="menu"]') !== null,
+    }))
+    const printProject = async () => {
+      const calls = print.mock.calls.length
+      await openMenu()
+      await waitFor(() => !!menuItem('Print…'), 'Print…')
+      await click(menuItem('Print…')!)
+      await waitFor(() => print.mock.calls.length === calls + 1, 'window.print')
+      return print.mock.results.at(-1)?.value
+    }
+
+    await waitFor(() => rows().includes(open), 'the project task')
+    expect(await printProject()).toEqual({ rows: [open], completed: null, menuOpen: false })
+
+    await openMenu()
+    await waitFor(() => !!menuItem('Show completed tasks'), 'Show completed tasks')
+    await click(menuItem('Show completed tasks')!)
+    await waitFor(() => !!completed(), 'the Completed group')
+    expect(await printProject()).toEqual({ rows: [open], completed: 'false', menuOpen: false })
+
+    await click(completed()!.querySelector('button[aria-expanded="false"]')!)
+    await waitFor(() => rows().includes(done), 'the completed task')
+    expect(await printProject()).toEqual({ rows: [open, done], completed: 'true', menuOpen: false })
+    await r.unmount()
   })
 })
