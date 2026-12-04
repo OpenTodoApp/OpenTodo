@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // View icon (OpenSpec change sidebar-polish 4.2, custom-views "View icon"): an
-// additive field picked from the icon catalogue through "Icon…" in the view menu,
+// additive field picked from the icon catalogue through "Appearance…" in the view menu,
 // written as one op offline, shown wherever the view is listed; the default icon of
 // the view's kind for none and for a name this device does not know.
 import 'fake-indexeddb/auto'
@@ -15,7 +15,7 @@ import { Sidebar } from './Sidebar'
 import { ViewMenu, ViewsView } from './ViewsView'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
-const iconItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Icon…'))
+const iconItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Appearance…'))
 
 beforeEach(async () => {
   await db.delete()
@@ -29,7 +29,7 @@ beforeEach(async () => {
 afterEach(() => { vi.unstubAllGlobals() })
 
 describe('view icon', () => {
-  it('Choose an icon: "Icon…" in the view menu writes one op and the Views group and overview show it at once', async () => {
+  it('Choose an icon: "Appearance…" in the view menu writes one op and the Views group and overview show it at once', async () => {
     const id = await createView({ name: 'Waiting', query: 'p1', pinned: false })
     const side = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     const sideIcon = () => side.container.querySelector(`[data-view-id="${id}"] svg[data-icon]`)?.getAttribute('data-icon')
@@ -39,7 +39,7 @@ describe('view icon', () => {
 
     const menu = await render(<ViewMenu view={(await db.views.get(id))!} />)
     await click(menu.container.querySelector('button[aria-label="Menu for view Waiting"]')!)
-    await waitFor(() => !!iconItem(), 'the Icon… item')
+    await waitFor(() => !!iconItem(), 'the Appearance… item')
     await click(iconItem()!)
     await waitFor(() => !!document.querySelector('[data-icon-option="hourglass"]'), 'the hourglass option')
     expect(document.querySelector('[data-icon-option="none"]')?.getAttribute('aria-selected')).toBe('true')

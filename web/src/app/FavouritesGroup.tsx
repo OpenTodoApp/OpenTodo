@@ -11,6 +11,7 @@ import { isDashboard, type ViewSummary } from '../lib/views'
 import { t } from '../lib/i18n'
 import { hueFor, ReadAs, SidebarGroup, SidebarItem, ActionMenu } from '../ui'
 import { pinItem } from './menus/pinItem'
+import { moveItems, objectMenu } from './menus/objectMenu'
 import { act } from './actionError'
 import { taskDrop } from './taskDrop'
 import { useMembershipMap } from '../lib/localData'
@@ -28,13 +29,10 @@ const keyOf = (f: Pick<Favourite, 'kind' | 'id'>) => `${f.kind}:${f.id}`
 export function NoteFavouriteMenu({ id, name, favourites, className }: { id: string; name: string; favourites: Favourite[]; className: string }) {
   const { first, last } = favouriteEdges(favourites, 'note', id)
   return (
-    <ActionMenu label={t('Menu for note {name}', { name })} title={name} groups={[
-      { items: [pinItem(true, () => setFavourite('note', id, false))] },
-      { items: [
-        { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', shortcut: 'Alt+↑', disabled: first, reason: t('Already first'), onSelect: () => moveFavourite('note', id, -1) },
-        { kind: 'action', id: 'down', label: t('Move down'), icon: 'arrow-down', shortcut: 'Alt+↓', disabled: last, reason: t('Already last'), onSelect: () => moveFavourite('note', id, 1) },
-      ] },
-    ]} triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
+    <ActionMenu label={t('Menu for note {name}', { name })} title={name} groups={objectMenu({
+      head: [pinItem(true, () => setFavourite('note', id, false))],
+      moves: moveItems((d) => moveFavourite('note', id, d), { first, last }, { keys: true }),
+    })} triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
   )
 }
 

@@ -810,7 +810,7 @@ The web app, the Daily check, the Today display, the weekly review and the diges
 - **THEN** All projects reads "Overdue · 1 late" for it, while Today, the Daily check and the weekly review still call that task's group "Earlier"
 
 ### Requirement: Phone header actions
-Below 768 px a list SHALL show its actions in the shell's bar and its overflow menu, never as a row of controls between the bar and the quick add, so the rule "Nothing between the header and the list" holds at every width. The bar SHALL show at most two visible actions: Process the Inbox in the Inbox, the Ask action in Today when the assistant is available, and the page's display options; Display mode, "Select tasks", "Filter…", the quick filters and the rest SHALL be in the overflow, so the bar has no Filter button and the title has that room. The quick filters the person shows SHALL be a group of the menu named "Filter by duration", in their order, each a checkable item reached with the menu's keyboard model, with the active one checked; choosing one SHALL close the menu and return focus to its button. In Upcoming and a project, "Filter…" SHALL open the list's Filter menu as a sheet (OpenSpec `filter-queries`, "Quick filters menu") and give focus back to the overflow's button when it closes. The Inbox SHALL have no subtitle: its planned tasks without a project are the last group of its list (OpenSpec `web-app`, "Standard views"). An active duration filter SHALL show as one chip in the bar, not above the list: the filter icon and a clear mark in the accent-soft tone, at most 48 px wide and at least 44 px high to the touch, named "Clear filter" and preceded by the filter's name for assistive technology; activating it SHALL clear the filter. From 768 px the header SHALL keep its Filter action and the chip with the filter's name. The filter is a per-device choice applied to local data, so this is presentation only: it writes nothing, behaves the same offline and needs no convergence.
+Below 768 px a list SHALL show its actions in the shell's bar and its overflow menu, never as a row of controls between the bar and the quick add, so the rule "Nothing between the header and the list" holds at every width. The bar SHALL show at most two visible actions: Process the Inbox in the Inbox, the Ask action in Today when the assistant is available, and the page's display options; Display mode, "Select tasks", "Filter…", the quick filters and the rest SHALL be in the overflow, so the bar has no Filter button and the title has that room. A group of choices in the overflow (a project's Layout) SHALL be one item showing the current choice as its line and opening the choices, so the page's own items take one short group before the project's actions. In Upcoming and a project, "Filter…" SHALL open the list's Filter menu as a sheet (OpenSpec `filter-queries`, "Quick filters menu"), whose first choices are the quick filters the person shows, and give focus back to the overflow's button when it closes; there the quick filters SHALL NOT be repeated in the overflow. Elsewhere the quick filters the person shows SHALL be reached from the overflow under "Filter by duration", in their order, each a checkable item reached with the menu's keyboard model, with the active one checked; choosing one SHALL close the menu and return focus to its button. The Inbox SHALL have no subtitle: its planned tasks without a project are the last group of its list (OpenSpec `web-app`, "Standard views"). An active duration filter SHALL show as one chip in the bar, not above the list: the filter icon and a clear mark in the accent-soft tone, at most 48 px wide and at least 44 px high to the touch, named "Clear filter" and preceded by the filter's name for assistive technology; activating it SHALL clear the filter. From 768 px the header SHALL keep its Filter action and the chip with the filter's name. The filter is a per-device choice applied to local data, so this is presentation only: it writes nothing, behaves the same offline and needs no convergence.
 
 #### Scenario: Today on a phone
 - **WHEN** Today with ten tasks opens on a 390×844 phone
@@ -824,17 +824,21 @@ Below 768 px a list SHALL show its actions in the shell's bar and its overflow m
 - **WHEN** a project opens on a 360 px screen with no filter on
 - **THEN** the bar shows the menu button, the project's name, Display options and the project menu, and no Filter button
 
+#### Scenario: A project's menu on a phone
+- **WHEN** the user opens the project menu in the bar of a project shown as a list on a 390 px phone
+- **THEN** it starts with Layout (its line reading "List"), Add a note, Select tasks, Display options and Filter…, then Share project and the project's actions, with no list of layouts or quick filters of its own; choosing Layout shows List, Board, Timeline and Calendar with List checked
+
 #### Scenario: Filter chip in the bar
-- **WHEN** the user opens the menu in the bar of a project on a phone and picks "Quick wins" under "Filter by duration"
-- **THEN** the list is filtered, focus is on the menu's button, one chip with the filter icon and a clear mark appears in the bar, and the first task keeps its place under the quick add
+- **WHEN** the user opens the menu in the bar of a project on a phone, chooses "Filter…" and picks "Quick wins"
+- **THEN** the list is filtered, one chip with the filter icon and a clear mark appears in the bar, and the first task keeps its place under the quick add
 
 #### Scenario: Filter by keyboard
-- **WHEN** the user focuses the project menu's button on a 360 px screen, presses Enter, types "quick" and presses Enter
-- **THEN** focus is on "Quick wins" after typing, and the list is filtered after Enter
+- **WHEN** the user focuses the project menu's button on a 360 px screen, presses Enter, types "fil", presses Enter, then types "quick" and presses Enter
+- **THEN** the Filter menu opens with "Quick wins" among its first choices, focus is on "Quick wins" after typing, and the list is filtered after Enter
 
 #### Scenario: Clear from the bar
 - **WHEN** "Quick wins" is on in a project on a phone and the user taps the chip in the bar
-- **THEN** the filter is cleared, the chip is gone and the menu shows no choice checked
+- **THEN** the filter is cleared, the chip is gone and the Filter menu shows no choice checked
 
 #### Scenario: Upcoming's query filter
 - **WHEN** the user opens the bar's menu on Upcoming on a phone, chooses "Filter…" and then "Custom…"

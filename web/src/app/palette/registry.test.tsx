@@ -51,7 +51,7 @@ const noop = () => {}
 const menus: [string, () => Promise<string[]>][] = [
   ['project', () => menuLabels(projectMenuGroups(project, { ...ctx.project!, mode: 'companion' }, { rename: noop, pin: noop }), <>{HUES.map((h) => <button key={h.name} data-menu-label={`Colour ${h.name}`} />)}</>)],
   ['view', () => menuLabels(viewMenuGroups(other, ctx.view!.peers, false, { rename: noop, move: noop, pin: noop, startView: noop, remove: noop }))],
-  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { edit: noop, rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
+  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
   ['section', () => menuLabels(sectionMenuGroups('Backlog', ctx.section!, { rename: noop, move: noop, remove: noop }))],
 ]
 
@@ -69,7 +69,8 @@ describe('registry completeness', () => {
   it('Pin to sidebar is a command for projects and labels too (sidebar-favourites)', () => {
     expect(available.has('project|Pin to sidebar')).toBe(true)
     expect(available.has('label|Pin to sidebar')).toBe(true)
-    expect(available.has('view|Pin to sidebar')).toBe(true)
+    // The view in this context is pinned: its item reads Unpin from sidebar (menus-one-order).
+    expect(available.has('view|Unpin from sidebar')).toBe(true)
   })
 
   it('Go to Projects opens the All projects page with g Shift+P', () => {

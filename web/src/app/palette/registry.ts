@@ -380,7 +380,6 @@ export function commands(ctx: PaletteContext): Command[] {
   if (ctx.label) {
     const l = ctx.label
     out.push(...fromMenu(t('Label “{name}”', { name: l.row.name }), labelMenuGroups(l.row, l.labels, {
-      edit: () => navigate({ view: 'labels' }),
       rename: () => prompt(t('Rename label'), t('Label name'), l.row.name, (n) => updateLabel(l.row.id, { name: n })),
       move: (to) => reorderLabel(l.row.id, to),
       pin: { checked: !!l.pinned, toggle: () => setFavourite('label', l.row.id, !l.pinned) },

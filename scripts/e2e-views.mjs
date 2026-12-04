@@ -203,18 +203,19 @@ await closeDisplay(pageB)
 
 step('Unpin "Waiting": leaves Favourites, still in Views and the g v overview')
 await sidebarViews.getByLabel('Menu for view Waiting').click()
-await pageA.locator('[data-overlay]').getByRole('menuitemcheckbox', { name: 'Pin to sidebar' }).click()
+await pageA.locator('[data-overlay]').getByRole('menuitem', { name: 'Unpin from sidebar' }).click()
 await pageA.getByRole('navigation', { name: 'Favourites' }).getByText('Waiting').waitFor({ state: 'detached' })
 await sidebarViews.getByText('Waiting').waitFor()
 await pageA.locator('body').click({ position: { x: 900, y: 700 } })
 await pageA.keyboard.press('g'); await pageA.keyboard.press('v')
 await pageA.getByRole('heading', { name: 'Views', level: 1 }).waitFor()
-// The overview lists every saved view; an unpinned one offers Pin.
-const notPinned = pageA.locator('li', { has: pageA.getByRole('button', { name: 'Pin Waiting' }) })
-await notPinned.getByText('Waiting', { exact: true }).waitFor()
+// The overview lists every saved view; an unpinned one's menu offers Pin to sidebar (menus-one-order: no Pin button on the row).
+const overviewRow = pageA.locator('main li', { has: pageA.getByRole('button', { name: 'Menu for view Waiting' }) })
+await overviewRow.getByText('Waiting', { exact: true }).waitFor()
 await shot(pageA, 'views-overview.png')
 await pageB.waitForFunction(() => ![...document.querySelectorAll('nav[aria-label="Favourites"] [data-favourite^="view:"]')].some((b) => b.textContent?.includes('Waiting')), null, { timeout: 15000 })
-await notPinned.getByRole('button', { name: 'Pin Waiting' }).click()
+await overviewRow.getByRole('button', { name: 'Menu for view Waiting' }).click()
+await pageA.locator('[data-overlay]').getByRole('menuitem', { name: 'Pin to sidebar' }).click()
 
 step('Morning review dashboard with three panels')
 const mk = async (name, query) => { await post('views', { name, query, pinned: false }) }

@@ -11,8 +11,8 @@ import { NewBoardDialog } from './NewBoardDialog'
 import { navigate } from './router'
 import { DEFAULT_DISPLAY_OPTIONS } from './display/displayOptions'
 import { useStartView, useViewData, useViews } from './useViews'
-import { Button, CatalogueIcon, Icon, type IconName, type IconSize, IconPicker, ListGroupHeader, PageBody, PageHeader, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
-import { iconPickerSpec } from './menus/stylePickers'
+import { Button, CatalogueIcon, Icon, type IconName, type IconSize, ListGroupHeader, PageBody, PageHeader, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { Tooltip } from '../ui'
 import { openRoutineDraft } from './routines/routineNav'
 import { useLabels, useProjects } from '../lib/localData'
@@ -49,6 +49,8 @@ export interface ViewMenuActions {
   rule?: () => unknown
   /** Sets the view's catalogue icon, null for the default (sidebar-polish D4). */
   icon?: (name: string | null) => unknown
+  /** The page's own items (Print…), before Delete. */
+  more?: ActionItem[]
 }
 
 /**
@@ -61,41 +63,26 @@ export function viewMenuGroups(view: View, peers: View[], isStart: boolean, a: V
   const i = peers.findIndex((v) => v.id === view.id)
   const first = edges ? edges.first : i <= 0
   const last = edges ? edges.last : i < 0 || i === peers.length - 1
-  return [
-    { items: [
-      { kind: 'action', id: 'rename', label: t('Rename'), icon: 'pencil', onSelect: a.rename },
-      // The project menu's icon picker (sidebar-polish D4), inside the same overlay; a Combobox in the palette.
-      ...(a.icon ? [iconStep(view, a.icon)] : []),
-    ] },
-    { items: [
-      pinItem(view.pinned, () => a.pin(!view.pinned)),
+  const list = !isDashboard(view)
+  return objectMenu({
+    // A view has an icon (sidebar-polish D4) and no colour: its Appearance is the icon picker.
+    head: [renameItem(a.rename), ...(a.icon ? [appearanceItem({ icon: { value: view.icon ?? null, noneMark: <Icon name={viewIcon(view)} />, pick: (name) => act(Promise.resolve(a.icon!(name))) } })] : []), pinItem(view.pinned, () => a.pin(!view.pinned))],
+    moves: moveItems(a.move, { first, last }),
+    groups: [{ items: [
       { kind: 'check', id: 'start', label: t('Start view on this device'), icon: 'house', checked: isStart, disabled: isStart,
         reason: t('This view opens when the app starts'), onSelect: a.startView },
-    ] },
-    ...(a.display && !isDashboard(view) ? [{ items: [{ kind: 'action' as const, id: 'display', label: t('Display mode'), icon: 'monitor' as const, onSelect: a.display }] }] : []),
-    ...(a.rule && !isDashboard(view) ? [{ items: [{ kind: 'action' as const, id: 'rule', label: t('Make an automation rule'), icon: 'zap' as const, onSelect: a.rule }] }] : []),
-    { items: [
-      { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', disabled: first, reason: t('Already first'), onSelect: () => a.move(-1) },
-      { kind: 'action', id: 'down', label: t('Move down'), icon: 'arrow-down', disabled: last, reason: t('Already last'), onSelect: () => a.move(1) },
-    ] },
-    { items: [{ kind: 'confirm', id: 'delete', label: t('Delete view'), icon: 'trash-2', tone: 'danger', confirm: {
+      ...(a.display && list ? [{ kind: 'action' as const, id: 'display', label: t('Show on a display'), icon: 'monitor' as const, onSelect: a.display }] : []),
+      // The view's conditions as a new routine (automation-rules), named as on the Routines page.
+      ...(a.rule && list ? [{ kind: 'action' as const, id: 'rule', label: t('Make a routine'), icon: 'zap' as const, onSelect: a.rule }] : []),
+      ...(a.more ?? []),
+    ] }],
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete view'), icon: 'trash-2', tone: 'danger', confirm: {
       title: t('Delete view “{name}”?', { name: view.name }),
       body: t('The view is removed on all your devices. Your tasks are not affected.'),
       confirmLabel: t('Delete view'),
       onConfirm: a.remove,
-    } }] },
-  ]
-}
-
-function iconStep(view: View, pick: (name: string | null) => unknown): ActionItem {
-  return { kind: 'step', id: 'icon', label: t('Icon'), icon: 'image', step: {
-    title: t('Icon'),
-    render: (done, back) => (
-      <IconPicker value={view.icon ?? null} onClose={back} noneMark={<Icon name={viewIcon(view)} />}
-        onPick={(name) => { act(Promise.resolve(pick(name))); done() }} />
-    ),
-    palette: iconPickerSpec(view.icon, (name) => act(Promise.resolve(pick(name)))),
-  } }
+    } }],
+  })
 }
 
 /**
@@ -120,10 +107,11 @@ export function ViewMenu({ view, align = 'end', className = '', within, print }:
     display: () => navigate({ view: 'display', target: { kind: 'view', id: view.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }),
     rule: () => openRoutineDraft(ruleDraftFromView(view, { labels, projects })),
     icon: (icon) => updateView(view.id, { icon }),
+    more: print ? printItems() : [],
   }, inFavourites ? favouriteEdges(favourites, 'view', view.id) : undefined)
   return (
     <>
-      <ActionMenu label={t('Menu for view {name}', { name: view.name })} title={view.name} groups={print ? [...groups, { items: printItems() }] : groups} align={align}
+      <ActionMenu label={t('Menu for view {name}', { name: view.name })} title={view.name} groups={groups} align={align}
         triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
       {renaming && (
         <NamePrompt title={t('Rename view')} label={t('View name')} initial={view.name} onCancel={() => setRenaming(false)}
@@ -148,13 +136,10 @@ export function ViewsView() {
         <button className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-start text-body" onClick={() => navigate({ view: 'view', id: v.id })}>
           <span className="flex w-5 justify-center text-faint"><ViewMark view={v} /></span>
           <span className="truncate font-medium">{v.name}</span>
-          <code className="hidden truncate text-meta text-faint sm:inline">{isDashboard(v) ? t('{n, plural, one {# panel} other {# panels}}', { n: v.panels.length }) : v.query}</code>
           <span className="flex-1" />
           {s && (s.ok ? <span className="text-meta text-faint">{s.count}</span> : <Tooltip label={s.error}><span className="text-meta text-danger">{t('error')}</span></Tooltip>)}
         </button>
-        <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={() => act(setFavourite('view', v.id, !v.pinned))} aria-label={v.pinned ? t('Unpin {name}', { name: v.name }) : t('Pin {name}', { name: v.name })}>
-          {v.pinned ? t('Unpin') : t('Pin')}
-        </Button>
+        {/* Pin to sidebar is in the menu, as for a project or a label (menus-one-order). */}
         <ViewMenu view={v} />
       </li>
     )

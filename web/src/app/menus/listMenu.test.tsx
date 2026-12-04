@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The project menu's "List…" step (OpenSpec reusable-lists, task 4.1): the
+// The project menu's "Reusable list…" step (OpenSpec reusable-lists, task 4.1): the
 // switches write the project's synced fields, Sort into aisles shows only while
 // Reusable list is on, turning it on offers the missing aisle sections once, and
 // a viewer sees the switches disabled.

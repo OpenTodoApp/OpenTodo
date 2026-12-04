@@ -411,12 +411,6 @@
   "A label named \"{name}\" already exists": [
     "web/src/lib/labels.ts"
   ],
-  "A label named “{name}” already exists": [
-    "web/src/app/LabelsView.tsx"
-  ],
-  "A label needs a name": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "A light theme.": [
     "web/src/app/themes/ImportReport.tsx"
   ],
@@ -1693,11 +1687,6 @@
   ],
   "Already first": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/FavouritesGroup.tsx",
-    "web/src/app/LabelsView.tsx",
-    "web/src/app/ProjectRowMenu.tsx",
-    "web/src/app/Sections.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -1715,11 +1704,6 @@
   ],
   "Already last": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/FavouritesGroup.tsx",
-    "web/src/app/LabelsView.tsx",
-    "web/src/app/ProjectRowMenu.tsx",
-    "web/src/app/Sections.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -1986,8 +1970,8 @@
     "web/src/app/CaldavPanel.tsx"
   ],
   "Appearance": [
-    "web/src/app/LabelsView.tsx",
     "web/src/app/SidebarAppearance.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -2288,7 +2272,6 @@
     "web/src/app/assistant/AssistantPage.tsx",
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/assistant/AssistantRoot.tsx",
-    "web/src/app/menus/useProjectMenu.tsx",
     "web/src/app/settingsIndex.ts",
     "web/src/app/settingsSections.ts",
     "web/src/app/sidebarDestinations.tsx",
@@ -2484,12 +2467,12 @@
   ],
   "Back": [
     "web/src/app/AuthScreen.tsx",
-    "web/src/app/LabelsView.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/StepCard.tsx",
-    "web/src/ui/ActionMenu.tsx"
+    "web/src/ui/ActionMenu.tsx",
+    "web/src/ui/overlay/Popover.tsx"
   ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
@@ -3747,13 +3730,12 @@
   ],
   "Colour": [
     "web/src/app/CalendarFeedsPanel.tsx",
-    "web/src/app/LabelsView.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
-    "web/src/app/Sections.tsx",
     "web/src/app/SidebarAppearance.tsx",
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/projectAppearance.tsx",
     "web/src/app/menus/stylePickers.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -3765,7 +3747,7 @@
   ],
   "Colour {name}": [
     "web/src/app/NewWorkspaceDialog.tsx",
-    "web/src/app/Sections.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/projectAppearance.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/lib/assistant.ts"
@@ -4703,7 +4685,6 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Danger zone": [
-    "web/src/app/LabelsView.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Dark": [
@@ -5042,9 +5023,6 @@
     "web/src/app/LabelsView.tsx"
   ],
   "Delete label “{name}”?": [
-    "web/src/app/LabelsView.tsx"
-  ],
-  "Delete label…": [
     "web/src/app/LabelsView.tsx"
   ],
   "Delete location": [
@@ -5426,10 +5404,6 @@
   ],
   "Display mode": [
     "web/src/app/PreferencesPanels.tsx",
-    "web/src/app/ViewsView.tsx",
-    "web/src/app/menus/useProjectMenu.tsx",
-    "web/src/app/task-list/ListChrome.tsx",
-    "web/src/app/task-list/ListMenu.tsx",
     "web/src/lib/shortcuts.ts"
   ],
   "Display options": [
@@ -5849,9 +5823,6 @@
   "Edit issue connection": [
     "web/src/app/IssueEditor.tsx"
   ],
-  "Edit label {name}": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "Edit link": [
     "web/src/app/LinkDialog.tsx"
   ],
@@ -5931,7 +5902,6 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/LabelsView.tsx",
     "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/locations/PlacesView.tsx",
@@ -8265,10 +8235,8 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Icon": [
-    "web/src/app/Sections.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/WorkspaceGeneral.tsx",
-    "web/src/app/menus/projectAppearance.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/stylePickers.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/ui/IconPicker.tsx"
@@ -9672,7 +9640,6 @@
     "web/src/app/PublicLinksSection.tsx",
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx",
-    "web/src/app/menus/listMenu.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -10018,15 +9985,15 @@
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "Make a routine": [
+    "web/src/app/RuleEditor.tsx",
+    "web/src/app/ViewsView.tsx"
+  ],
   "Make a slot here": [
     "web/src/app/calendar/FrameBand.tsx"
   ],
   "Make admin": [
     "web/src/app/UsersPanel.tsx"
-  ],
-  "Make an automation rule": [
-    "web/src/app/RuleEditor.tsx",
-    "web/src/app/ViewsView.tsx"
   ],
   "Make another member the owner; you become an admin.": [
     "web/src/lib/settingsCopy.ts"
@@ -10299,9 +10266,6 @@
   "Merge into": [
     "web/src/app/LabelsView.tsx"
   ],
-  "Merge into…": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "Merge “{source}” into “{target}”?": [
     "web/src/app/LabelsView.tsx"
   ],
@@ -10500,13 +10464,9 @@
   ],
   "Move down": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/FavouritesGroup.tsx",
-    "web/src/app/LabelsView.tsx",
-    "web/src/app/ProjectRowMenu.tsx",
-    "web/src/app/Sections.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/ui/MoveHandle.tsx"
@@ -10524,7 +10484,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Move left": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/menus/objectMenu.tsx"
   ],
   "Move note to a new note": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -10533,7 +10493,7 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "Move right": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/menus/objectMenu.tsx"
   ],
   "Move the current project under another project or to the top level": [
     "web/src/lib/shortcuts.ts"
@@ -10643,13 +10603,9 @@
   ],
   "Move up": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/FavouritesGroup.tsx",
-    "web/src/app/LabelsView.tsx",
-    "web/src/app/ProjectRowMenu.tsx",
-    "web/src/app/Sections.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/ui/MoveHandle.tsx"
@@ -10810,7 +10766,6 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/IssueEditor.tsx",
-    "web/src/app/LabelsView.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/ProjectsTable.tsx",
@@ -11271,7 +11226,7 @@
   ],
   "No colour": [
     "web/src/app/NewWorkspaceDialog.tsx",
-    "web/src/app/Sections.tsx",
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/stylePickers.tsx"
   ],
   "No colour matches “{q}”.": [
@@ -11363,6 +11318,7 @@
     "web/src/app/HistoryPanel.tsx"
   ],
   "No icon": [
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/stylePickers.tsx",
     "web/src/ui/IconPicker.tsx"
   ],
@@ -11416,6 +11372,7 @@
     "web/src/lib/assistant.ts"
   ],
   "No matches": [
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/stylePickers.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/routines/pickers.tsx",
@@ -13323,9 +13280,6 @@
   "Order the bathroom tiles": [
     "web/src/app/themes/previewData.ts"
   ],
-  "Organize": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "Origin": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -13805,7 +13759,6 @@
   ],
   "Pin": [
     "web/src/app/SavedViewView.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -13818,9 +13771,6 @@
   ],
   "Pin up to five quarterly and weekly objectives in Plan and the weekly review.": [
     "web/src/lib/settingsCopy.ts"
-  ],
-  "Pin {name}": [
-    "web/src/app/ViewsView.tsx"
   ],
   "Pinch to zoom the app on this device. Turn it off for a more app-like feel.": [
     "web/src/lib/settingsCopy.ts"
@@ -15050,13 +15000,10 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Rename": [
-    "web/src/app/LabelsView.tsx",
     "web/src/app/ProjectHeader.tsx",
-    "web/src/app/Sections.tsx",
     "web/src/app/SecurityPanel.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/WorkspaceGroups.tsx",
-    "web/src/app/menus/projectAppearance.tsx"
+    "web/src/app/menus/objectMenu.tsx"
   ],
   "Rename label": [
     "web/src/app/LabelsView.tsx",
@@ -16022,6 +15969,7 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Search icons": [
+    "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/stylePickers.tsx",
     "web/src/ui/IconPicker.tsx"
   ],
@@ -16764,6 +16712,12 @@
   "Show notes on cards": [
     "web/src/app/task-list/listExtras.tsx"
   ],
+  "Show on a display": [
+    "web/src/app/ViewsView.tsx",
+    "web/src/app/menus/useProjectMenu.tsx",
+    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListMenu.tsx"
+  ],
   "Show on rows": [
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -16857,9 +16811,6 @@
     "web/src/app/CalendarEvents.tsx",
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx"
-  ],
-  "Shown as {current}, the nearest palette colour. Pick one to store it.": [
-    "web/src/app/LabelsView.tsx"
   ],
   "Shown in place of OpenTodo. Up to 40 characters; empty keeps OpenTodo.": [
     "web/src/lib/settingsCopy.ts"
@@ -19495,9 +19446,6 @@
   "There is no account for this identity yet, and this server does not create accounts automatically. Ask the owner for access.": [
     "web/src/app/sso.ts"
   ],
-  "There is no other label": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "There is no skill with this id.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -20584,12 +20532,6 @@
   "To do on {date}": [
     "web/src/page/TaskPageScreen.tsx"
   ],
-  "To the bottom": [
-    "web/src/app/LabelsView.tsx"
-  ],
-  "To the top": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "To use the assistant, you can turn encryption off in <a>Settings → Account → Encryption</a>; your tasks are then stored on the server without end-to-end encryption.": [
     "web/src/app/assistant/assistantHints.tsx"
   ],
@@ -21343,15 +21285,14 @@
   ],
   "Unpin": [
     "web/src/app/SavedViewView.tsx",
-    "web/src/app/ViewsView.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx"
   ],
+  "Unpin from sidebar": [
+    "web/src/app/menus/pinItem.ts"
+  ],
   "Unpin note": [
     "web/src/app/palette/registry.ts"
-  ],
-  "Unpin {name}": [
-    "web/src/app/ViewsView.tsx"
   ],
   "Unread changes": [
     "web/src/app/SidebarProjects.tsx"
@@ -25485,9 +25426,6 @@
   "{entity, select, task {a task} project {a project} label {a label} section {a section} comment {a comment} view {a view} field {a field} reminder {a reminder} other {an item}}": [
     "web/src/lib/assistant.ts"
   ],
-  "{error}. The name stays “{name}”.": [
-    "web/src/app/LabelsView.tsx"
-  ],
   "{estimate} in {length}": [
     "web/src/lib/slots.ts"
   ],
@@ -25967,9 +25905,6 @@
   ],
   "{n, plural, one {# pair of colours is} other {# pairs of colours are}} below the contrast people need to read comfortably:": [
     "web/src/app/BrandingThemes.tsx"
-  ],
-  "{n, plural, one {# panel} other {# panels}}": [
-    "web/src/app/ViewsView.tsx"
   ],
   "{n, plural, one {# parent in between} other {# parents in between}}": [
     "web/src/app/task-detail/TaskPath.tsx"
