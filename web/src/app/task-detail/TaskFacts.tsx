@@ -15,7 +15,7 @@ import { PartEditor, type PropertiesProps } from './Facets'
 import { type Fact, useTaskFacts } from './useTaskFacts'
 import { RotationLine } from './RotationLine'
 
-export function TaskFacts(props: PropertiesProps) {
+export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?: string }) {
   const { task, readOnly, userId } = props
   const { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add } = useTaskFacts(props)
   const row = (f: Fact) => {
@@ -72,7 +72,7 @@ export function TaskFacts(props: PropertiesProps) {
       {(detailed.length > 0 || shownLocation) && group(t('Details'), 'details', <>{detailed.map(withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />))}<LocationPreview shown={shownLocation} /></>)}
       {labelsShown && group(t('Labels'), 'labels', labelRow)}
       {placed.length > 0 && group(t('Project'), 'where', placed.map(row))}
-      {!readOnly && <div className="-ms-1.5"><AddFactMenu groups={offers} onPick={add} /></div>}
+      {!readOnly && <div className="-ms-1.5"><AddFactMenu groups={offers} onPick={add} attachTo={attachTo} /></div>}
       {editor}
     </section>
   )

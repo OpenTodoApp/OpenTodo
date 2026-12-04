@@ -12,7 +12,8 @@ import { click, flush, key, render, spokenText, visibleText, waitFor } from '../
 import { hideBulkToast } from '../bulk/toastStore'
 import { TaskRow } from '../TaskRow'
 import { requestAttach } from './attachRequest'
-import { AttachMenu, AttachmentsRow, CommentAttachments, typeLabel } from './AttachmentsRow'
+import { AddFactMenu } from './AddFactMenu'
+import { AttachmentsRow, CommentAttachments, typeLabel } from './AttachmentsRow'
 import { pastedName } from '../../lib/pastedFiles'
 
 let n = 0
@@ -180,10 +181,10 @@ describe('AttachmentsRow', () => {
     expect(v.container.querySelector('form input')).toBeTruthy()
   })
 
-  it('the paperclip offers a link on a task without attachments (issue #342)', async () => {
-    const v = await render(<><AttachMenu taskId={task} /><AttachmentsRow taskId={task} userId="me" role="owner" /></>)
+  it('Add offers a link on a task without attachments (issue #342, task-facts-set-only)', async () => {
+    const v = await render(<><AddFactMenu groups={[]} attachTo={task} onPick={() => {}} /><AttachmentsRow taskId={task} userId="me" role="owner" /></>)
     await flush()
-    await click(v.container.querySelector('[data-attach-menu]')!)
+    await click(v.container.querySelector('[data-add-property] button[aria-haspopup="menu"]')!)
     const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
     expect(items.some((x) => x.includes('Choose files…'))).toBe(true)
     const link = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Add a link…'))!

@@ -105,14 +105,15 @@ function VersionItem({ v, props }: { v: Version; props: HistoryViewProps }) {
   const [open, setOpen] = useState(() => !!props.openIds?.includes(v.id))
   const [confirming, setConfirming] = useState(false)
   const who = author(v)
-  // The creating version is one line: who and when, never the fields it first set (task-facts-set-only).
+  // The creating version is one line: who, from where and when, never the fields it first set (task-facts-set-only).
   if (v.created) {
     return (
       <div data-version={v.id} data-version-created className="flex items-center gap-3">
         <PersonAvatar id={who.id || 'unknown'} name={who.name || who.device} size="md" />
         <p className="min-w-0 text-body text-default">
           {who.self ? t('Created by you') : who.name ? t('Created by {name}', { name: who.name }) : t('Created')}
-          <span className="text-meta text-muted"> · <RelativeTime ts={v.ts} now={now} /></span>
+          {/* Where it came from (this device, the API, an AI assistant, a public link), as on every version. */}
+          <span className="text-meta text-muted">{who.device ? ` · ${who.device}` : ''} · <RelativeTime ts={v.ts} now={now} /></span>
         </p>
       </div>
     )

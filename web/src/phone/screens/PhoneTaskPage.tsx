@@ -99,12 +99,14 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
   // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
   const schedule = f.schedule.filter((x) => f.shows(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
-  const details = [...f.where, ...f.details].filter(f.shows).map((x) => shown(x, fixed(x)))
+  // The desktop column's order: details, labels, then where the task is.
+  const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
   const labels = f.m.labels
   if (f.labelsShown) {
     details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
       value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
+  details.push(...f.where.filter(f.shows).map((x) => shown(x, fixed(x))))
 
   const openFact = (id: string) => {
     if (id === 'due' && !readOnly) { setDating(true); return }
@@ -130,7 +132,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
         )}
         notice={<>{viewer && <ReadOnlyNote />}{isSample(task) && !readOnly && <SampleNotice />}</>}
-        relations={<TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />}
+        relations={<TaskRelations m={m} onOpen={onOpen} readOnly={viewer} parentLine={false} />}
         notes={(
           <div className="space-y-2" data-task-notes-block>
             <TaskNotes task={task} readOnly={locked} outline="auto" />

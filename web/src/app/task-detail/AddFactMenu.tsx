@@ -1,8 +1,8 @@
 // The one Add menu of a task page (OpenSpec change task-facts-set-only): the facts
 // the task has no value for, grouped as the facts are, so the page lists only what is
 // set (interface guide rule 3). A pick hands the fact's id back; the page shows its
-// row and opens the row's editor there. Below 640 px the menu is a sheet. The phone
-// page adds Attach, which has no other control there.
+// row and opens the row's editor there. Below 640 px the menu is a sheet. Both task
+// pages add Attach (choose files, add a link), which has no other control there.
 import type { ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { keysOf } from '../../lib/shortcuts'

@@ -15,7 +15,7 @@ import { isSample } from '../../lib/sampleTasks'
 import { useShortcutScope } from '../shortcuts'
 import { ProjectMark } from '../ProjectMark'
 import { keysOf } from '../../lib/shortcuts'
-import { AttachMenu, AttachmentsRow } from './AttachmentsRow'
+import { AttachmentsRow } from './AttachmentsRow'
 import { ConversationTabs } from './ConversationTabs'
 import { FieldsGroup } from './FieldsGroup'
 import { Subtasks } from './Subtasks'
@@ -105,7 +105,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
   )
 
   return (
-    <div ref={rootRef} className={`${PAGE_FRAME} px-page-gutter`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
+    <div ref={rootRef} className={`${PAGE_FRAME} px-page-gutter lg:flex lg:min-h-full lg:flex-col`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
       <PageHeader title={crumbs} help="task-panel" barActions
         back={desktop ? undefined : { label: t('Back to the list'), onClick: nav.onBack }}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen} />}
@@ -114,7 +114,8 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
       {isSample(task) && !readOnly && <SampleNotice />}
       {/* From 1024 px the facts column spans the three blocks; the last row takes the height the
           facts need beyond the content, so no gap opens between the title and the notes. */}
-      <div className="grid min-w-0 gap-x-10 gap-y-6 pb-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr]">
+      {/* From 1024 px the grid fills the page's height, so the facts column's divider runs to its end. */}
+      <div className="grid min-w-0 gap-x-10 gap-y-6 pb-6 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr]">
         {/* The facts sit between the title and the notes in reading order, so below 1024 px the
             card shows above a long note; from 1024 px they are the sticky column beside all
             three blocks (task-panel-notes-below D3, GitHub issue 444). */}
@@ -122,20 +123,18 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
           <div className="flex min-w-0 items-start gap-2">
             <TaskHead m={m} readOnly={readOnly} completeLocked={locked} projects={projects} size="page" />
           </div>
-          <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
+          <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} parentLine={false} />
         </div>
-        <aside aria-label={t('Facts')} className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:sticky lg:top-(--panel-header-h) lg:self-start lg:border-s lg:border-soft lg:ps-8 lg:pt-4 max-lg:rounded-card max-lg:border max-lg:border-default md:max-lg:p-3 max-md:overflow-hidden" data-task-facts>
-          <TaskFacts task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
-            parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+        {/* The aside spans the column's full height, so its divider does; the facts inside it stay pinned. */}
+        <aside aria-label={t('Facts')} className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:border-s lg:border-soft lg:ps-8 max-lg:rounded-card max-lg:border max-lg:border-default md:max-lg:p-3 max-md:overflow-hidden" data-task-facts>
+          <div className="lg:sticky lg:top-(--panel-header-h) lg:pt-4">
+            <TaskFacts task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
+              parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} attachTo={locked ? undefined : task.id} />
+          </div>
         </aside>
         {/* From 1024 px the notes follow the title as one block, as before: the grid's row gap is taken back. */}
         <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-2 lg:-mt-3" data-task-notes-block data-outline-room>
           <TaskNotes task={task} readOnly={locked} outline="auto" />
-          {!locked && (
-            <div className="flex items-center gap-1" data-content-tools>
-              <AttachMenu taskId={task.id} />
-            </div>
-          )}
         </div>
         <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-3" data-task-rest>
           {/* Custom field values of the task's project (custom-fields). */}

@@ -47,7 +47,7 @@ describe('HistoryView', () => {
     const created = set(NOW - 2 * 60 * MIN, [{ field: 'title', to: 'Call' }, { field: 'position', to: 1796337093597 }, { field: 'created_at', to: NOW - 2 * 60 * MIN }, { field: 'priority', to: 4 }], 'laptop', 'ana')
     const v = await render(<HistoryView {...view([created, set(NOW - MIN, [{ field: 'title', from: 'Call', to: 'Call Anna' }])])} />)
     const first = v.container.querySelector('[data-version-created]')!
-    expect(first.textContent).toMatch(/^Created by Ana · 2 h ago/)
+    expect(first.textContent).toMatch(/^Created by Ana · laptop · 2 h ago/)
     expect(first.querySelector('button')).toBeNull()
     expect(v.container.textContent).not.toContain('Position')
     expect(v.container.textContent).not.toContain('Created at')

@@ -237,14 +237,15 @@ describe('the phone task page', () => {
     const { r } = await open({ title: 'Renew passport', due: { date: addDaysISO(today, 1) }, priority: 2, estimate_minutes: 45 })
     await waitFor(() => !!part('estimate'), 'the facts')
     const rows = [...screen('task')!.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))
-    expect(rows).toEqual(['due', 'project', 'priority', 'estimate'])
+    // The desktop column's order; a dated task without a project has no Project row (task-facts-set-only).
+    expect(rows).toEqual(['due', 'priority', 'estimate'])
     for (const el of screen('task')!.querySelectorAll('[data-fact] > button')) expect(el.className).toContain('min-h-12')
     // One Add row ends the last card (task-facts-set-only): no chips, no "More properties".
     expect(screen('task')!.querySelectorAll('[data-fact-add]')).toHaveLength(1)
     expect(screen('task')!.querySelector('[data-fact-chips], [data-facts-more]')).toBeNull()
     expect(screen('task')!.querySelector('[data-fact-add] button')!.className).toContain('min-h-12')
     const items = await addItems()
-    for (const name of ['Deadline', 'Reminder', 'Repeat', 'Location', 'Labels', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    for (const name of ['Deadline', 'Reminder', 'Repeat', 'Location', 'Labels', 'Project', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
     expect(items.some((l) => l.startsWith('Estimate'))).toBe(false)
     await r.unmount()
   })

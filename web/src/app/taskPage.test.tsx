@@ -334,14 +334,15 @@ describe('the facts column', () => {
     const facts = page()!.querySelector<HTMLElement>('[data-facts]')!
     const fact = (name: string) => facts.querySelector<HTMLElement>(`[data-fact="${name}"]`)
     // What is set, and no heading over rows that name themselves (task-facts-set-only).
-    expect([...facts.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))).toEqual(['due', 'priority', 'project'])
+    // A dated task without a project has none (inbox-means-unplaced): no "No project" row, Project is in Add.
+    expect([...facts.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))).toEqual(['due', 'priority'])
     expect(facts.querySelector('[data-fact-group] h3')).toBeNull()
     expect(fact('priority')!.textContent).toContain('Priority 2')
     expect(facts.querySelector('[data-part].text-faint')).toBeNull()
     // The rest is one Add menu.
     await click(facts.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!)
     const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
-    for (const name of ['Start', 'Deadline', 'Reminder', 'Repeat', 'Estimate', 'Labels', 'Parent task']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    for (const name of ['Start', 'Deadline', 'Reminder', 'Repeat', 'Estimate', 'Labels', 'Project', 'Parent task', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
     expect(items.some((l) => l.startsWith('Priority'))).toBe(false)
     await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.startsWith('Deadline'))!)
     // Its row shows while its editor is open, anchored there, on the Deadline segment.
