@@ -6,7 +6,7 @@
 import { TodayStrip } from './habits/TodayStrip'
 import { CloseDayRow } from './CloseDayRow'
 import { Suspense, useRef, type CSSProperties } from 'react'
-import { lazy, preloadable } from '../lib/lazy'
+import { preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
 import { completedOpenKey, flatRow } from '../lib/listGroups'
@@ -63,7 +63,6 @@ const NO_DONE: Map<string, Task[]> = new Map()
 // A project's timeline layout loads with it (fetched ahead by the shell once idle).
 const TimelineView = preloadable(() => import('./TimelineView').then((m) => ({ default: m.TimelineView })))
 export const preloadTimeline = TimelineView.preload
-const CompletedSearch = lazy(() => import('./completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
 
 export function TaskListView({ route, userId, userRole }: { route: ListRoute; userId?: string; userRole?: AccountRole }) {
   const s = useListScreen(route, userId, userRole)
@@ -111,7 +110,6 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
             <ListHeader route={route} title={title} label={currentLabel} meta={meta} subtitle={methodSubtitle} briefing={briefing} actions={pageActions} phone={phone ? phoneActions : null} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view === 'completed' && <Suspense fallback={<div className="mb-3 h-9" />}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /></Suspense>}
           {route.view !== 'completed' && (
             // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
             <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>

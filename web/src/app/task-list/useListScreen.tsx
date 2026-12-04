@@ -70,6 +70,7 @@ import { addManyToList, createUnlessReused } from '../reuseAdd'
 
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 const CompletedOptions = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedOptions })))
+const CompletedSearch = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
 
 /** Transient UI of the list: pickers, prompts, quick adds and the actions menu. */
 function useListUi(ticked: ReadonlySet<string>, order: readonly string[], items: RowMenuItems, expandedId: string | null) {
@@ -361,7 +362,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const hiddenDone = !m.showCompleted && projectId && viewMode === 'list' ? [...m.doneBySection.values()].reduce((n, tasks) => n + tasks.length, 0) : 0
   const showCompleted = projectId ? () => act(saveShowCompleted(projectId, true)) : undefined
   // Completed has its own display options (completed-view-review D1).
-  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : m.listDisplay.control
+  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /><CompletedOptions value={m.completedDisplay} /></Suspense> : m.listDisplay.control
   const completedNarrowed = route.view === 'completed' && isNarrowed(m.completedDisplay, m.completedQuery)
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).

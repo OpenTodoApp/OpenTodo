@@ -442,7 +442,7 @@ describe('time column (rows-v2 D2, D3)', () => {
     try { return await fn() } finally { vi.useRealTimers() }
   }
 
-  it('A day scans as a schedule: the column sits between the checkbox and the title at the shared width, empty for an untimed row', () => atNoon(async () => {
+  it('A day scans as a schedule: the column sits between the checkbox and the title at the shared width, absent from an untimed row', () => atNoon(async () => {
     const timed = await row({ due: { date: '2026-10-14', time: '09:00' } }, { implied: { date: '2026-10-14' } })
     const cell = timed.container.querySelector('[data-row-time]')!
     expect(cell.previousElementSibling!.hasAttribute('data-row-controls')).toBe(true)
@@ -455,7 +455,8 @@ describe('time column (rows-v2 D2, D3)', () => {
     expect(timed.container.querySelector('[data-date]')).toBeNull()
     await timed.unmount()
     const untimed = await row({ due: { date: '2026-10-14' } }, { implied: { date: '2026-10-14' } })
-    expect(untimed.container.querySelector('[data-row-time]')!.textContent).toBe('')
+    // No room on a row without a value (rows-one-system D2).
+    expect(untimed.container.querySelector('[data-row-time]')).toBeNull()
     await untimed.unmount()
   }))
 
@@ -845,19 +846,6 @@ describe('a narrow row keeps its title (issue 844)', () => {
     expect(visibleText(chip)).toBe('')
     expect(chip.getAttribute('aria-label')).toBe('Imported from Trello')
     expect(r.container.innerHTML).not.toContain('5f3a9c1e2b7d4a00')
-    await r.unmount()
-  })
-
-  it('the Inbox\'s import line names the app, never the id, under the title', async () => {
-    const r = await row({ origin: todoist, created_at: Date.now() - 19 * 3600_000 }, { source: true })
-    const li = r.container.querySelector('[data-task-id]')!
-    const line = li.querySelector('[data-row-source="import"]')!
-    expect(line.textContent).toMatch(/^Imported from Todoist · /)
-    expect(li.querySelector('[data-row-title]')!.textContent).toBe(title)
-    expect(li.textContent).not.toContain('dfc92cb10aed05a4')
-    // In the open control, after the title's line: the phone rules give it the second grid row.
-    expect(line.closest('[data-row-open]')).toBeTruthy()
-    expect(phoneRules()).toMatch(/\[data-row-source\] \{ grid-area: 2 \/ 1 \/ 3 \/ 3; \}/)
     await r.unmount()
   })
 

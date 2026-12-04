@@ -939,6 +939,7 @@
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/SsoPanel.tsx",
     "web/src/app/ThemeRow.tsx",
+    "web/src/app/TrashView.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Actions for {notes}": [
@@ -1394,14 +1395,10 @@
     "web/src/app/palette/CommandPalette.tsx"
   ],
   "Added": [
-    "web/src/app/QuickAddSheet.tsx",
-    "web/src/lib/taskSource.ts"
+    "web/src/app/QuickAddSheet.tsx"
   ],
   "Added a next action to {name}.": [
     "web/src/app/review/ReviewView.tsx"
-  ],
-  "Added by an AI assistant": [
-    "web/src/lib/taskSource.ts"
   ],
   "Added to Inbox": [
     "web/src/app/palette/addFromBar.ts"
@@ -7366,15 +7363,6 @@
     "web/src/app/away/AwayDialog.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
-  "From Obsidian": [
-    "web/src/lib/taskSource.ts"
-  ],
-  "From a Markdown vault": [
-    "web/src/lib/taskSource.ts"
-  ],
-  "From a calendar app": [
-    "web/src/lib/taskSource.ts"
-  ],
   "From a subscribed calendar. Edit it in its own app.": [
     "web/src/app/CalendarEvents.tsx",
     "web/src/lib/calendarEventEdits.ts"
@@ -7390,20 +7378,11 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
   ],
-  "From a web page": [
-    "web/src/lib/taskSource.ts"
-  ],
   "From address": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "From earlier steps": [
     "web/src/app/routines/wordPicker.tsx"
-  ],
-  "From email": [
-    "web/src/lib/taskSource.ts"
-  ],
-  "From email ({via})": [
-    "web/src/lib/taskSource.ts"
   ],
   "From template…": [
     "web/src/app/notes/NotesPage.tsx",
@@ -7425,9 +7404,6 @@
   "From {date} on: a change here starts a new repeating task from this date; earlier occurrences stay as they are.": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
-  "From {issue}": [
-    "web/src/lib/taskSource.ts"
-  ],
   "From {min} to {max} minutes": [
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/focus/FocusSettings.tsx"
@@ -7437,9 +7413,6 @@
   ],
   "From {period}": [
     "web/src/lib/sectorNames.ts"
-  ],
-  "From {site}": [
-    "web/src/lib/taskSource.ts"
   ],
   "From {text}": [
     "web/src/app/OriginChip.tsx"
@@ -8378,8 +8351,7 @@
     "web/src/lib/boardTemplates.ts"
   ],
   "Imported": [
-    "web/src/lib/originText.ts",
-    "web/src/lib/taskSource.ts"
+    "web/src/lib/originText.ts"
   ],
   "Imported from a VS Code colour theme. Check the theme's licence before you share this file.": [
     "web/src/lib/theme/vscode.ts"
@@ -25895,8 +25867,7 @@
     "web/src/app/calendar/ReplanPreview.tsx"
   ],
   "{n, plural, one {# done} other {# done}}": [
-    "web/src/app/task-list/useClosedList.ts",
-    "web/src/lib/listGroups.ts"
+    "web/src/app/task-list/useClosedList.ts"
   ],
   "{n, plural, one {# earlier version deleted.} other {# earlier versions deleted.}}": [
     "web/src/app/EncryptionPanel.tsx"

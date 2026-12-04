@@ -50,8 +50,6 @@ import { useApplicableFields, useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
-import { taskSource, type SourceKind } from '../lib/taskSource'
-import { relativeLabel } from './task-detail/RelativeTime'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
 import { OriginChip } from './OriginChip'
@@ -527,8 +525,6 @@ export interface TaskRowProps {
   motion?: RowMotion
   /** The properties the view's display options hide (views-and-display D3); the task page still shows them. */
   hidden?: readonly RowProperty[]
-  /** The Inbox's source line under the title, "From email · yesterday" (inbox-split D4); it stands for the origin chip. */
-  source?: boolean
   /** The Completed view (completed-view-review D3): every row is done, so the check says it and the title reads muted, without the strikethrough. */
   logbook?: boolean
   /** The task's details are shown under the row (row-expand, task-list-presentation "Expanded rows"). */
@@ -546,24 +542,6 @@ export interface TaskRowProps {
 }
 
 const NO_HIDDEN: readonly RowProperty[] = []
-
-/** Where the task came from and when, as one quiet line (inbox-split D4). */
-function SourceLine({ task }: { task: Task }) {
-  const dt = useDateTimeFormat()
-  const source = taskSource(task)
-  const when = task.created_at ? relativeLabel(task.created_at, Date.now(), (ms) => dt.formatInstant(ms, 'date')) : ''
-  return (
-    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-meta text-muted" data-row-source={source.kind}>
-      <Icon name={SOURCE_ICON[source.kind]} size="xs" className="shrink-0 text-faint" />
-      <span className="min-w-0 truncate">{when ? `${source.text} · ${when}` : source.text}</span>
-    </span>
-  )
-}
-
-const SOURCE_ICON: Record<SourceKind, IconName> = {
-  email: 'mail', web: 'globe', issue: 'git-pull-request', import: 'download', calendar: 'calendar-sync',
-  assistant: 'sparkles', vault: 'file', app: 'plus',
-}
 
 /**
  * Where the row is in the completion sequence (task-list-presentation "Completion
@@ -758,7 +736,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, source = false, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -789,6 +767,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const partInColumn = column && !due?.time && !slotInColumn ? shownPart(part, implied) : null
   // A date does not fit the time column (deadline-dates D1): it stays with the row's facts.
   const deadlineInColumn = column && !due?.time && !slotInColumn && !partInColumn && !!deadline && !deadlineDates
+  // The column takes room only on a row with a value (rows-one-system D2): an untimed title starts after its checkbox, as in every list.
+  const timeShown = timeInColumn || !!slotInColumn || !!partInColumn || deadlineInColumn
   const comments = useCommentCount(task.id)
   const attachments = useAttachmentCount(task.id)
   // End-to-end encryption (OpenSpec e2ee): content the server still holds in
@@ -809,8 +789,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
   // Where the task came from (task-origin D7): quiet text, in the trailing group of a row and the line of a card.
-  // The Inbox's source line names it instead (inbox-split D4). An import's id is never shown (row-title-first-on-phones).
-  const origin = hides('origin') || (source && !card) ? null : rowOrigin(originOf(task))
+  // An import's id is never shown (row-title-first-on-phones).
+  const origin = hides('origin') ? null : rowOrigin(originOf(task))
   const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} /> : null
   const projectName = showProject && project && !hides('project') ? project.name : null
   const hint = zoneHint(task.due)
@@ -956,7 +936,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         </button>
         {onTick && !readOnly && <RowTick name={name} ticked={ticked} showCheckbox={showCheckbox} onTick={onTick} />}
       </span>
-      {column && <TimeCell time={due?.time ?? null} slot={slotInColumn} part={partInColumn} timeTone={dueDay ? ladderTone(dueDay, logicalToday()) : 'muted'} deadline={deadlineInColumn ? deadline : null} deadlineLabel={deadlineLabel} />}
+      {timeShown && <TimeCell time={due?.time ?? null} slot={slotInColumn} part={partInColumn} timeTone={dueDay ? ladderTone(dueDay, logicalToday()) : 'muted'} deadline={deadlineInColumn ? deadline : null} deadlineLabel={deadlineLabel} />}
       {inline ?? <button type="button" className="flex min-w-0 flex-1 flex-col text-start pointer-fine:-my-px pointer-fine:py-px" data-row-open
         aria-description={contextual ? t('Subtask shown for context') : undefined}
         aria-expanded={canExpand ? showDetails : undefined} aria-controls={showDetails ? detailsId : undefined}
@@ -972,7 +952,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         </div>
         {card && notes && task.description && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}
-        {source && !card && <SourceLine task={task} />}
       </button>}
       {trailing}
       {canExpand && (
@@ -989,9 +968,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         details={canExpand ? { expanded: showDetails, controls: detailsId, onToggle: onExpand! } : undefined} />}
       {grip && <RowGrip name={name} ticked={ticked} showCheckbox={showCheckbox} onDown={onGripDown!} onClick={onGripClick!} onMore={contextual ? onMore : undefined} />}
       {showDetails && (
-        // Indented under the title column: past the leading slot, the checkbox and the time column (row-expand D3).
+        // Indented under the title: past the leading slot, the checkbox and the row's time (row-expand D3).
         // The id lives here, so `aria-controls` names an element while the lazy details still load.
-        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${column ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
+        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${timeShown ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
           <Suspense fallback={null}>
             <RowDetails task={task} readOnly={readOnly} childrenShown={!!onToggleCollapse && hasChildren && !collapsed} onOpen={() => onOpen()} />
           </Suspense>

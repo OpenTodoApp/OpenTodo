@@ -134,9 +134,13 @@ describe('Spans in the calendar', () => {
 
   it('the estimate counts on the due day only', async () => {
     await trip({ estimate_minutes: 480 })
-    const r = await render(<CalendarView mode="week" date="2026-11-04" />)
+    // The Day view carries the capacity (rows-one-system D7).
+    let r = await render(<CalendarView mode="day" date="2026-11-05" />)
     await waitFor(() => /^8h/.test(r.container.querySelector('[data-day-header="2026-11-05"] [data-capacity]')?.textContent ?? ''), 'the capacity')
     expect(r.container.querySelector('[data-day-header="2026-11-05"] [data-capacity]')!.textContent).toMatch(/^8h \/ 8h/)
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-11-03" />)
+    await waitFor(() => !!r.container.querySelector('[data-day-header="2026-11-03"] [data-capacity]'), 'the other day')
     expect(r.container.querySelector('[data-day-header="2026-11-03"] [data-capacity]')!.textContent).toMatch(/^0m \/ 8h/)
     await r.unmount()
   })

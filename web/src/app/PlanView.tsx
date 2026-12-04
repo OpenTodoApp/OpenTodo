@@ -224,7 +224,8 @@ export function PlanView({ date }: { date?: string }) {
   const { planOpen, togglePlan } = usePlanPanel()
 
   const from = dates[0], to = dates[dates.length - 1]
-  const title = `${anchor === today ? t('Next {n} days', { n: span }) : t('{n} days', { n: span })} · ${formatShort(from)} – ${formatShort(to)}`
+  // From today the span names itself; elsewhere the dates do (rows-one-system D8). The grid shows each day.
+  const title = anchor === today ? t('Next {n} days', { n: span }) : `${formatShort(from)} – ${formatShort(to)}`
   const rowProps = { today, selectedId, canEdit, projectMap, hueOf: chrome.color.hueOf, subMap: feeds.subMap, zone, onPointerDown: startDrag, onOpen: (id: string) => { setSelectedId(id); setPanelTaskId(id) } }
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   // The active filter is one chip in the lead line (design D4).

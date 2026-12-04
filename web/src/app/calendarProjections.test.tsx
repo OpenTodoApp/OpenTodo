@@ -80,11 +80,14 @@ describe('Projected occurrences in the calendar', () => {
 
   it('a date-only series is a chip in the lane and its estimate joins the capacity with "45m repeating"', async () => {
     await createTask({ title: 'Weekly report', due: { date: '2026-10-12' }, recurrence: 'every monday', estimate_minutes: 45 })
-    const r = await render(<CalendarView mode="week" date="2026-10-19" />)
+    let r = await render(<CalendarView mode="week" date="2026-10-19" />)
     await waitFor(() => projectedIn(r.container, '2026-10-19').length === 1, 'next Monday\'s projection')
     expect(r.container.querySelector('[data-drop-lane="2026-10-19"] [data-projected]')).toBeTruthy()
-    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')!.textContent).toContain('45m / 8h')
-    expect(r.container.querySelector('[data-day-header="2026-10-20"] [data-capacity]')!.textContent).toContain('0m / 8h')
+    // The Week names its days only; the Day view carries the capacity (rows-one-system D7).
+    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')).toBeNull()
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-10-19" />)
+    await waitFor(() => r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent?.includes('45m / 8h') ?? false, 'the Day view\'s capacity')
     await r.unmount()
   })
 
@@ -99,7 +102,9 @@ describe('Projected occurrences in the calendar', () => {
     await click(item)
     await waitFor(() => r.container.querySelector('[data-projected]') === null, 'projections hidden')
     expect(localStorage.getItem(CALENDAR_PROJECTIONS_KEY)).toBe('0')
-    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')!.textContent).toContain('0m / 8h')
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-10-19" />)
+    await waitFor(() => r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent?.includes('0m / 8h') ?? false, 'the capacity without the series')
     await r.unmount()
 
     // A reload keeps the device's choice.

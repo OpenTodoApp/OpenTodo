@@ -799,12 +799,12 @@ function flatGroups(p: GroupInput): ListGroup[] {
   if (p.logbook) {
     // Completed as a logbook: one group per local completion day, newest first.
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
+    // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
-      const note = t('{n, plural, one {# done} other {# done}}', { n: g.tasks.length })
-      if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), note, rows: g.tasks.map(row) }
+      if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
       return {
-        key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), note, named: true,
+        key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true,
         rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),
       }
     })
@@ -836,7 +836,8 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const sort = p.view === 'label' ? displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement) : null
     const byProject = groupBy(sort ? [...p.tasks].sort(sort) : p.tasks, (tk) => tk.project_id ?? '')
     const order = ['', ...p.projects.slice().sort(compareByPosition).map((pr) => pr.id)]
-    const implied: RowImplied | undefined = p.view === 'someday' ? { someday: true } : undefined
+    // The heading names the project, so its rows leave it out (rows-one-system D4).
+    const implied: RowImplied = p.view === 'someday' ? { someday: true, project: true } : { project: true }
     return order.filter((id) => byProject.has(id)).map((id) => ({
       key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(byProject.get(id)!.map(row), implied), named: true as const,
       ...(id && p.projectMap.has(id) ? { project: id } : {}),

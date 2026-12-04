@@ -1,4 +1,4 @@
-import { Button, EmptyState, ErrorText, Icon, PageBody, PageHeader, TruncatedText } from '../ui'
+import { ActionMenu, Button, EmptyState, ErrorText, Icon, MenuItem, PageBody, PageHeader, TruncatedText } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { navigate } from './router'
 import { useEffect, useMemo, useState } from 'react'
@@ -85,7 +85,7 @@ export function TrashView() {
     <PageBody width="list">
       <PageHeader title={t('Trash')} help="trash"
         meta={retention > 0 ? t('Deleted permanently after {retention} days', { retention }) : t('Kept until you delete them permanently')}
-        actions={items.length > 0 ? <Button variant="danger" size="sm" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
+        overflow={items.length > 0 ? <MenuItem label={t('Empty Trash')} icon="trash-2" danger onSelect={() => setConfirm('all')} /> : undefined} />
       {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (
         <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">
@@ -101,21 +101,22 @@ export function TrashView() {
           <EmptyState illustration="trash-empty" title={t('The Trash is empty.')} action={{ label: t('Open Inbox'), onClick: () => navigate({ view: 'inbox' }), shortcut: keysOf('go.inbox') }} />
         </div>
       ) : (
-        <ul className="divide-y divide-(--ot-border)" aria-label={t('Deleted items')}>
+        <ul aria-label={t('Deleted items')}>
           {items.map((it, i) => {
             const days = remainingDays(it.deletedAt, retention, now)
             const isPending = pendingKeys.has(`${it.entity}:${it.id}`)
             const ok = allowed(it)
             return (
+              // The list's row (rows-one-system D6): the mark in the checkbox's place, the title and one
+              // muted line, Restore and Delete permanently in the row's menu, shown on hover or focus.
               <li key={`${it.entity}:${it.id}`} data-trash-id={it.id} onClick={() => setSelected(i)}
-                className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control px-2 py-2 text-body ${i === selected ? 'bg-selected-row' : ''}`}>
-                <span className="flex w-5 items-center justify-center" aria-hidden>
-                  {it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'circle'} size="xs" />}
+                className={`group relative flex items-start gap-2 rounded-control px-2 row-pad text-body ${i === selected ? 'row-selected' : 'row-hover'}`}>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-faint" aria-hidden>
+                  {it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'circle'} size="sm" />}
                 </span>
-                {/* At least 12rem for the name: on a phone Restore and Delete permanently wrap under it instead of squeezing it. */}
-                <span className="min-w-0 flex-[1_1_12rem]">
+                <span className="min-w-0 flex-1">
                   <TruncatedText className="block" text={it.title} />
-                  <span className="block text-meta text-faint">
+                  <span className="block truncate text-meta text-muted">
                     {[
                       it.entity === 'project' ? t('Project') : it.entity === 'note' ? [t('Note'), it.projectName].filter(Boolean).join(' · ') : it.projectName,
                       t('deleted {instant}', { instant: dt.formatInstant(it.deletedAt, 'datetime') }),
@@ -124,10 +125,10 @@ export function TrashView() {
                   </span>
                 </span>
                 {ok && (
-                  <span className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" onClick={() => void restore(it)}>{t('Restore')}</Button>
-                    <Button variant="danger" size="sm" className="px-2 py-0.5 text-meta" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</Button>
-                  </span>
+                  <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56" groups={[
+                    { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
+                    { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
+                  ]} triggerClassName="hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default" />
                 )}
               </li>
             )
