@@ -1220,7 +1220,7 @@ const shots = [
   { name: 'reusable-list-menu', server: P, async run(p, { ctx }) {
     const id = await groceries(ctx)
     await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
-    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="List…"]').click()
+    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Reusable list…"]').click()
     await p.locator('[data-list-mode]').waitFor(); await p.locator('[data-list-mode]').hover(); await settle(p, 500)
   }, async after(p, { ctx }) {
     await p.keyboard.press('Escape')

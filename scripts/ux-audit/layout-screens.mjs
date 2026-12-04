@@ -199,6 +199,8 @@ export async function chooseLayout(p, name) {
   const group = p.getByRole('group', { name: 'Project layout' })
   if (await group.isVisible().catch(() => false)) return group.getByRole('button', { name }).click()
   await p.getByRole('button', { name: 'Project menu' }).first().click()
+  // The layouts are one Layout item that opens them (menus-one-order).
+  await p.locator('[data-action="group-Layout"], [data-action="group-layout"]').first().click()
   await p.getByRole('menuitemcheckbox', { name }).or(p.getByRole('menuitem', { name })).first().click()
 }
 async function openSidebar(p) {
