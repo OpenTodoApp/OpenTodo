@@ -13,7 +13,6 @@
 // the side shown has a theme other than OpenTodo's, the accent comes from that theme
 // and the tiles are not offered (D7).
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { readMethodMode } from '../lib/method/mode'
 import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
@@ -55,8 +54,7 @@ const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), pa
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({
-  loop: msg('Loop home'), next: msg('Next actions'), waiting: msg('Waiting'),
-  anytime: msg('Anytime'), someday: msg('Someday'), assigned: msg('Assigned to me'), completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
+  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
 })
 
 export interface AppearanceViewProps {
@@ -233,7 +231,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
 }
 
 /** The fixed primary destinations, as the destination list names them. */
-const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), calendar: msg('Calendar') })
+const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), anytime: msg('Anytime'), calendar: msg('Calendar'), views: msg('Views') })
 const destinationLabel = (id: DestinationId): string => ((FIXED_DESTINATIONS as readonly string[]).includes(id) ? FIXED_LABEL[id as (typeof FIXED_DESTINATIONS)[number]] : PROMOTABLE_LABEL[id as Promotable])
 const COUNTS_LABEL = translatedMap<SidebarCounts>({ today: msg('Inbox and Today'), all: msg('Every list') })
 
@@ -380,7 +378,7 @@ export function SidebarSection() {
   const habits = useHabitsEnabled()
   // Nor a destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
-  return <SidebarView promoted={value.sidebar ?? []} arranged={readMethodMode(row) === 'first'} onPromote={(id, on) => act(setPromoted(row, id, on))}
+  return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
     order={destinationsIn(destinationOrder(row), on).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }

@@ -171,7 +171,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | user_prefs | `focus_run` | string: the person's Focus session as one JSON record `{v: 1, rev, taskId, mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle, breakKind, entryId, ended}` (OpenSpec `sync-focus-sessions`). Written on user actions only (start, pause, resume, stop, break, extend, complete, leave), never while a session runs; the end of a timed run is derived on every device. One field so concurrent changes keep one whole session by LWW. Ids and times only, not content, never encrypted; clients ignore and keep a value they cannot read; times are server time (the device clock plus the offset sync observes); the importer drops it and a server backup restore resets it to `""` |
 | user_prefs | `favourites` | string: an ordered, comma-separated list of `kind:id` entries (`project:<id>`, `label:<id>`, `view:<id>`), the sidebar's Favourites group; entries of an unknown kind or for a missing, archived or deleted item are ignored and kept |
 | review | `completed_at` | number (Unix ms: when the last weekly review was finished; personal scope only) |
-| review | `daily_at`, `monthly_at` | number (Unix ms: the last Daily check and Monthly look) |
+| review | `daily_at`, `monthly_at` | number (Unix ms: the last Daily check, no longer written since 1.15, and Monthly look) |
 | review | `focus_date`, `focus` | string: the local date (`YYYY-MM-DD`) today's focus was chosen on, and up to three comma-separated task ids |
 | review | `closed_at` | number (Unix ms: the latest Close the day; 0 = never) |
 | review | `tomorrow_note` | string: the one-line note for tomorrow written at that close (content: ciphertext for an encrypted account) |

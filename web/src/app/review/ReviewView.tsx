@@ -149,7 +149,6 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
       {/* Finish review is the last step's action, not the page's first control (header-diet). */}
       <PageHeader title={t('Weekly review')} meta={methodMeta} help="review"
         overflow={<>
-          <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
         </>} />
       {!steps || !step ? <Skeleton shape="row" count={4} /> : (

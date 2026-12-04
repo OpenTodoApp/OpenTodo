@@ -117,23 +117,27 @@ Each user SHALL have a density preference, `comfortable` (default) or `compact`,
 - **THEN** rows are 32 px tall there at once and on the user's tablet after sync, where touch targets remain 44 px
 
 ### Requirement: Sidebar destinations preference
-Each user SHALL have a synced list of promoted destinations, shown among the primary sidebar items. Any of these can be promoted: Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Trash, Filter, Focus. The default is empty. Settings → Appearance SHALL offer one switch per destination. A client SHALL ignore unknown entries and keep the stored value unchanged. While the user's "How you work" preference is `first`, the switches SHALL be shown disabled with a sentence explaining that Open Loops first arranges the sidebar, and the stored list SHALL be kept.
+Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view, Focus, and Habits while it is on. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me) SHALL be ignored the same way and kept; Anytime is a primary destination, and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
 
 #### Scenario: Promote Someday
-- **WHEN** the user turns on Someday in Settings → Appearance
-- **THEN** Someday is listed under Calendar in the primary items on every device after sync and leaves the More group
-
-#### Scenario: Companion promotes Next
-- **WHEN** a user in `companion` mode turns on Next
-- **THEN** Next is listed under Calendar in the primary items on every device after sync
+- **WHEN** the user opens Settings → Appearance after this change
+- **THEN** Someday has no switch, since it is a built-in view pinned from the Views page, and turning on Completed lists Completed after Views in the primary items on every device after sync
 
 #### Scenario: Older client
-- **WHEN** a client that predates this change receives a promotion list containing `next`
-- **THEN** it ignores the entry and keeps the stored value unchanged
+- **WHEN** a client that predates this change receives a promotion list containing `trash`
+- **THEN** it shows Trash as before and keeps the stored value unchanged
 
 #### Scenario: Open Loops first
 - **WHEN** a user in `first` mode opens Settings → Appearance
-- **THEN** the destination switches are disabled with the explanation, and switching back to `companion` restores the promotions they show
+- **THEN** the destination switches work as in every other mode, and no sentence says that the method arranges the sidebar
+
+#### Scenario: Companion promotes Next
+- **WHEN** a user's stored list holds `next` from an earlier version
+- **THEN** no Next destination is shown, Anytime is among the six primary destinations, and the stored value is kept unchanged
+
+#### Scenario: A promoted Someday from before
+- **WHEN** a user's stored list is `next,someday` from an earlier version
+- **THEN** the sidebar shows the six primary destinations, Someday is in the Favourites group, nothing is written, and unpinning Someday writes the list `next`
 
 #### Scenario: Promote Focus
 - **WHEN** the user turns on Focus in Settings → Appearance
@@ -276,29 +280,33 @@ Each user SHALL have a synced sidebar counts preference: "Inbox and Today" (the 
 - **THEN** this client shows the default and keeps the stored value unchanged
 
 ### Requirement: Primary destination order
-Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list the destinations that can be primary in that order: Inbox, Today, Upcoming and Calendar, and the promotable ones with their "Show in sidebar" switch. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
+Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list the destinations that can be primary in that order: Inbox, Today, Upcoming, Anytime, Calendar and Views, and the promotable ones with their "Show in sidebar" switch. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
 
 The sidebar SHALL list the primary destinations that are shown in this order:
 - destinations missing from it follow in the default order;
-- ids a client does not know are ignored and kept.
+- ids a client does not know, and ids of places that are no longer destinations, are ignored and kept.
 
-The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. While "How you work" is Open Loops first, the list SHALL be disabled with the existing explanation and the stored order kept. On a phone the tab bar lists Inbox, Today and Upcoming in this order, then Search, which is not a destination and stays last; the bar does not gain further destinations, including while Open Loops first arranges the sidebar. The drawer lists the remaining primary destinations in the stored order and does not repeat the three the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
+The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. On a phone the tab bar lists Inbox, Today and Upcoming in this order, then Search, which is not a destination and stays last; the bar does not gain further destinations. The drawer lists the remaining primary destinations in the stored order and does not repeat the three the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
 
 #### Scenario: Move Today first
 - **WHEN** the user moves Today above Inbox with Move up in Settings → Appearance
-- **THEN** the sidebar lists Today, Inbox, Upcoming, Calendar on this device at once and on the user's other devices after sync
+- **THEN** the sidebar lists Today, Inbox, Upcoming, Anytime, Calendar, Views on this device at once and on the user's other devices after sync
 
 #### Scenario: Phone tab bar follows the order
 - **WHEN** the user moved Today above Inbox and opens the app on a 390 px phone
-- **THEN** the tab bar shows Today, Inbox, Upcoming and Search, and the drawer lists Calendar without repeating those three
+- **THEN** the tab bar shows Today, Inbox, Upcoming and Search, and the drawer lists Anytime, Calendar and Views without repeating those three
 
 #### Scenario: Keyboard
 - **WHEN** focus is on the Calendar row of the list and the user presses Alt+↑ twice
-- **THEN** Calendar moves above Today and Upcoming, the change is announced, and focus stays on the Calendar row
+- **THEN** Calendar moves above Anytime and Upcoming, the change is announced, and focus stays on the Calendar row
 
 #### Scenario: Newly promoted destination
-- **WHEN** the stored order holds `today,inbox,upcoming,calendar` and the user promotes Someday
-- **THEN** Someday is listed last among the primary destinations, and can then be moved
+- **WHEN** the stored order holds `today,inbox,upcoming,anytime,calendar,views` and the user promotes Completed
+- **THEN** Completed is listed last among the primary destinations, and can then be moved
+
+#### Scenario: Order from before
+- **WHEN** the stored order is `today,inbox,someday,upcoming,calendar` from an earlier version
+- **THEN** the sidebar lists Today, Inbox, Upcoming, Calendar, Anytime, Views, and the stored order is unchanged
 
 #### Scenario: Concurrent reorders
 - **WHEN** the laptop moves Calendar first and the phone moves Upcoming first, both offline, then both sync

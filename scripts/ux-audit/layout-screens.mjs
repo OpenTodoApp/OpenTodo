@@ -71,9 +71,7 @@ export function screens(ids, base) {
     ...(ids.date ? [{ name: 'month-september', path: `/month/${ids.date.slice(0, 4)}-09-30`, widths: [768], ready: (p) => p.locator('[data-month-grid]').waitFor() }] : []),
     // The Plan (planner-view 4.2): seven columns per row from 640 px, the agenda below it.
     { name: 'plan', path: '/plan', ready: (p) => p.locator('[data-plan-grid], [data-plan-agenda]').first().waitFor() },
-    // The Year (year-view 2.5): four, three or two columns of months; below 640 px a month is the touch target.
-    { name: 'year', path: '/year', ready: (p) => p.locator('[data-year-grid]').waitFor() },
-    // The Quarter (quarter-view-and-plan-spans): three compact month grids, the Year's density marks and keyboard grid.
+    // The Quarter (quarter-view-and-plan-spans): three compact month grids with density marks and one keyboard grid.
     { name: 'quarter', path: '/quarter', ready: (p) => p.locator('[data-quarter-grid]').waitFor() },
     // The Statistics dashboard (stats-dashboard 5.1): tiles and panels; the heatmap and
     // the dot grid scroll sideways inside their figures, never the page.
@@ -85,13 +83,12 @@ export function screens(ids, base) {
     { name: 'notes', path: '/notes', ready: heading('Notes') },
     // A standalone note's page (phone-rest): a long title, a long address and a code block that scrolls inside itself.
     ...(ids.note ? [{ name: 'note', path: `/notes/${ids.note}`, ready: (p) => p.locator('[data-note-page], [data-note-form]').first().waitFor() }] : []), // its own page on a phone, docked beside the list on a wide screen
-    // The method lists, the Loop home, the reviews, Habits and Focus (phone-rest): the screens the check did not open.
-    { name: 'next', path: '/next', ready: heading('Next') },
+    // The method lists, the reviews, Habits and Focus (phone-rest): the screens the check did not open.
+    // Anytime's next actions (fewer-destinations D1), once the Next view.
+    { name: 'next', path: '/anytime/first', ready: heading('Anytime') },
     { name: 'waiting', path: '/waiting', ready: heading('Waiting') },
-    { name: 'loop', path: '/loop', ready: heading('Loop home') },
     { name: 'review', path: '/review', ready: (p) => p.locator('[data-review-step]').waitFor() },
     { name: 'review-close', path: '/review/close', ready: (p) => p.locator('[data-close-step]').waitFor() },
-    { name: 'review-daily', path: '/review/daily', ready: heading('Daily check') },
     ...(ids.habit ? [
       { name: 'habits', path: '/habits', ready: (p) => p.locator('[data-habit-row]').first().waitFor() },
       { name: 'habit', path: `/habits/${ids.habit}`, ready: (p) => p.locator('[data-habit-page]').waitFor() },
@@ -697,14 +694,14 @@ export const OVERLAYS = {
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    // On a phone New board is an item of the page's menu (header-diet): reopening goes through the menu too.
-    const button = p.getByRole('button', { name: 'New board' })
-    const overlay = p.getByRole('dialog', { name: 'New board' })
+    // On a phone New dashboard is an item of the page's menu (header-diet): reopening goes through the menu too.
+    const button = p.getByRole('button', { name: 'New dashboard' })
+    const overlay = p.getByRole('dialog', { name: 'New dashboard' })
     if (await button.isVisible().catch(() => false)) { await button.click(); return { overlay, trigger: button, kind: 'dialog' } }
     const trigger = p.getByRole('button', { name: 'More actions' }).first()
     const reopen = async () => {
       await trigger.click()
-      const item = p.getByRole('menuitem', { name: 'New board' })
+      const item = p.getByRole('menuitem', { name: 'New dashboard' })
       await item.waitFor()
       await p.waitForTimeout(400) // the sheet slides in
       await item.click()

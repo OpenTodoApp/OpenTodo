@@ -573,7 +573,7 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
     // Completed selects nothing, and its display options are a control of the bar.
     // Its search is a control of the bar too (rows-one-system D5).
     ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', 'Search completed tasks', ...BAR].sort()],
-    ['Anytime', { view: 'anytime' }, MENU, BAR],
+    ['Anytime', { view: 'anytime' }, ['First task per project', ...MENU], BAR],
     ['Someday', { view: 'someday' }, MENU, BAR],
     ['Assigned to me', { view: 'assigned' }, MENU, BAR],
   ]

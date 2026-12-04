@@ -22,7 +22,6 @@ import { CalendarScopeProvider, type CalendarHeaderParts, type CalendarScope } f
 const PlanView = lazy(() => import('../PlanView').then((m) => ({ default: m.PlanView })))
 const MonthView = lazy(() => import('../MonthView').then((m) => ({ default: m.MonthView })))
 const QuarterView = lazy(() => import('../QuarterView'))
-const YearView = lazy(() => import('../YearView'))
 
 export default function ProjectCalendar({ project, userId, onCycle, onChoose }: {
   project: Project
@@ -66,7 +65,6 @@ export default function ProjectCalendar({ project, userId, onCycle, onChoose }: 
         {mode === 'month' ? <Suspense fallback={null}><MonthView date={date} /></Suspense>
           : mode === 'quarter' ? <Suspense fallback={null}><QuarterView date={date} /></Suspense>
           : mode === 'plan' ? <Suspense fallback={null}><PlanView date={date} /></Suspense>
-          : mode === 'year' ? <Suspense fallback={null}><YearView date={date} /></Suspense>
           : <CalendarView mode={mode} date={date} />}
       </div>
     </CalendarScopeProvider>

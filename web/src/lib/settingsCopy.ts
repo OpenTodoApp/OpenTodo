@@ -67,7 +67,7 @@ export const SETTINGS_COPY = {
     options: {
       lists: { label: msg('Simple lists'), description: msg('Just your tasks and lists, nothing else.') },
       companion: { label: msg('Lists with method hints'), description: msg("Same sidebar, plus a hint on each screen's purpose.") },
-      first: { label: msg('Full Open Loops method'), description: msg('A home page for the method and a daily check-in.') },
+      first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
       guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },

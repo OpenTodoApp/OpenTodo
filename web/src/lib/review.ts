@@ -164,11 +164,6 @@ export function monthlyDue(monthlyAt: number | null | undefined, now = Date.now(
   return !monthlyAt || now - monthlyAt > MONTHLY_INTERVAL_MS
 }
 
-/** Whether the Daily check is due: not done on the user's logical today (day-boundary D4). */
-export function dailyDue(dailyAt: number | null | undefined, today: string): boolean {
-  return !dailyAt || logicalDay(dailyAt, currentDayStart()) !== today
-}
-
 /** When the last review was, in words: "today", "yesterday", "9 days ago" or "never". */
 export function reviewAgo(completedAt: number | null | undefined, now = Date.now()): string {
   if (!completedAt) return t('never')
@@ -212,11 +207,6 @@ export function areasOf(input: ReviewInput): Area[] {
 /** Records a finished weekly review through the op log (offline-safe; the latest finish wins on every device). */
 export function finishReview(now = Date.now()): Promise<void> {
   return mutate('review', REVIEW_ID, { completed_at: now })
-}
-
-/** Records a finished Daily check. */
-export function finishDailyCheck(now = Date.now()): Promise<void> {
-  return mutate('review', REVIEW_ID, { daily_at: now })
 }
 
 /** Records a finished Monthly look. */

@@ -103,6 +103,14 @@ describe('Focus commands (focus-mode D8)', () => {
     expect(commands({ ...base, list, task: { ...task, deleted_at: 1 } as Task }).some((x) => x.id === 'task:focus')).toBe(false)
   })
 
+  it('today’s focus: Add or Remove by the task’s state, with `f` on Today (fewer-destinations D5)', () => {
+    const add = commands({ ...base, route: { view: 'today' }, list, task, todayFocus: 'add' }).find((x) => x.id === 'task:today-focus')!
+    expect([add.label, add.shortcut]).toEqual(['Add “Write the report” to today’s focus', 'f'])
+    expect(commands({ ...base, list, task, todayFocus: 'slot' }).find((x) => x.id === 'task:today-focus')?.shortcut).toBeUndefined()
+    expect(commands({ ...base, list, task, todayFocus: 'remove' }).find((x) => x.id === 'task:today-focus')?.label).toBe('Remove “Write the report” from today’s focus')
+    expect(commands({ ...base, list, task, todayFocus: null }).some((x) => x.id === 'task:today-focus')).toBe(false)
+  })
+
   it('without a selected task only "Go to Focus", with its shortcut', () => {
     expect(focusLabels(base)).toEqual(['Go to Focus'])
     expect(commands(base).find((x) => x.id === 'go:focus')?.shortcut).toBe('g Shift+F')
