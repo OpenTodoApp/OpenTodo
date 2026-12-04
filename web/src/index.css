@@ -832,6 +832,8 @@ body {
    base layer, so a component's own ring (an inset one in a scroller, a field's border) still wins. */
 @layer base {
   :where(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  /* A tab panel or a scroll region draws its ring inside its edge, never under the tabs above it or a neighbour. */
+  :where([role="tabpanel"], [data-scroll-x], [data-main-scroller], [role="region"][tabindex]):focus-visible { outline-offset: -2px; }
   :where([data-tap]:focus-visible) { outline: none; }
 }
 

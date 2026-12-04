@@ -1555,7 +1555,6 @@
   "Email me {subject}: {text}": "发邮件给我 {subject}：{text}",
   "Email me: {subject}": "发邮件给我：{subject}",
   "Email not sent": "电子邮件未发送",
-  "Email of an account on this server": "此服务器上账户的电子邮件",
   "Email project members": "给项目成员发邮件",
   "Email sent": "电子邮件已发送",
   "Email the project’s members {subject}: {text}": "给项目成员发邮件 {subject}：{text}",

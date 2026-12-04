@@ -57,6 +57,7 @@ import { useTaskTracked } from '../lib/timeEntries'
 import { OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone, PRIORITY_RING } from './rowTone'
 import { RowActionCluster } from './task-list/RowActionCluster'
+import { useIsPanelTask } from './panel'
 import { useDeadlineDates } from '../lib/deadlineDates'
 import { useFullTitles } from '../lib/fullTitles'
 import { rowClickMode } from '../lib/rowClickPref'
@@ -855,7 +856,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const showDetails = canExpand && expanded
   const detailsId = `row-details-${task.id}`
   // A viewer's row reveals Show details only (row-expand D2); an editor's all four actions.
-  const revealed = !card && !inline && actions && (!readOnly || canExpand)
+  // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes).
+  const inPanel = useIsPanelTask(task.id)
+  const revealed = !card && !inline && actions && (!readOnly || canExpand) && !inPanel
 
   const departing = motion === 'leave'
   // The tick the user just gave shows before the write comes back (list-rendering-at-scale D3).

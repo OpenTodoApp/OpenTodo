@@ -6002,9 +6002,6 @@
   "Email not sent": [
     "web/src/app/auditFormat.ts"
   ],
-  "Email of an account on this server": [
-    "web/src/app/ShareDialog.tsx"
-  ],
   "Email project members": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -9867,8 +9864,6 @@
   ],
   "Loading your tasks": [
     "web/src/app/App.tsx",
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/PlanView.tsx"
   ],
   "Loading…": [

@@ -1615,7 +1615,6 @@
   "Email me {subject}: {text}": "Enviarme un correo {subject}: {text}",
   "Email me: {subject}": "Enviarme un correo: {subject}",
   "Email not sent": "Correo no enviado",
-  "Email of an account on this server": "Correo de una cuenta de este servidor",
   "Email project members": "Enviar correo a los miembros del proyecto",
   "Email sent": "Correo enviado",
   "Email the project’s members {subject}: {text}": "Enviar un correo a los miembros del proyecto {subject}: {text}",

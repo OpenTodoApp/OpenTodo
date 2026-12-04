@@ -1687,7 +1687,6 @@
   "Email me {subject}: {text}": "راسلني {subject}: {text}",
   "Email me: {subject}": "راسلني: {subject}",
   "Email not sent": "لم يُرسل البريد",
-  "Email of an account on this server": "بريد حساب على هذا الخادم",
   "Email project members": "مراسلة أعضاء المشروع",
   "Email project members: {subject}": "مراسلة أعضاء المشروع: {subject}",
   "Email sent": "أُرسل البريد",

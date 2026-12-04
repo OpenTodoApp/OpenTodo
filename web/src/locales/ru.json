@@ -1668,7 +1668,6 @@
   "Email me {subject}: {text}": "Написать мне {subject}: {text}",
   "Email me: {subject}": "Написать мне: {subject}",
   "Email not sent": "Письмо не отправлено",
-  "Email of an account on this server": "Эл. почта аккаунта на этом сервере",
   "Email project members": "Написать участникам проекта",
   "Email project members: {subject}": "Написать участникам проекта: {subject}",
   "Email sent": "Письмо отправлено",

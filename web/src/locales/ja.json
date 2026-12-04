@@ -1555,7 +1555,6 @@
   "Email me {subject}: {text}": "自分にメール {subject}：{text}",
   "Email me: {subject}": "自分にメール：{subject}",
   "Email not sent": "メールを送信できませんでした",
-  "Email of an account on this server": "このサーバーのアカウントのメールアドレス",
   "Email project members": "プロジェクトのメンバーにメール",
   "Email sent": "メールを送信",
   "Email the project’s members {subject}: {text}": "プロジェクトのメンバーにメール {subject}：{text}",

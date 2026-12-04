@@ -1670,7 +1670,6 @@
   "Email me {subject}: {text}": "Bana e-posta gönder {subject}: {text}",
   "Email me: {subject}": "Bana e-posta gönder: {subject}",
   "Email not sent": "E-posta gönderilmedi",
-  "Email of an account on this server": "Bu sunucudaki bir hesabın e-posta adresi",
   "Email project members": "Proje üyelerine e-posta gönder",
   "Email project members: {subject}": "Proje üyelerine e-posta gönder: {subject}",
   "Email sent": "E-posta gönderildi",

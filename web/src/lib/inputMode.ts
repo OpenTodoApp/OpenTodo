@@ -18,6 +18,11 @@ export function isTap(pointerType: string): boolean {
   return pointerType === 'touch'
 }
 
+let lastTouch = false
+
+/** Whether the last input was a finger (a tap), not a key, a mouse or a pen (state-fixes: an overlay a tap opened rests on itself). */
+export const lastInputWasTap = (): boolean => lastTouch
+
 /** Marks what taps focus, and unmarks it on a hardware key or another pointer; returns the stop. */
 export function watchInputMode(doc: Document = document): () => void {
   let touch = false
@@ -37,12 +42,14 @@ export function watchInputMode(doc: Document = document): () => void {
   const onPointer = (e: PointerEvent) => {
     if (!e.isTrusted) return
     touch = isTap(e.pointerType)
+    lastTouch = touch
     if (touch) mark(doc.activeElement)
     else unmark()
   }
   const onKey = (e: KeyboardEvent) => {
     if (!fromHardwareKeyboard(e)) return
     touch = false
+    lastTouch = false
     unmark()
   }
   const onFocus = (e: FocusEvent) => {

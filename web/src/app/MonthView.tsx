@@ -4,7 +4,7 @@
 // its time and zone; `q` adds a task due on the focused day. Works offline. A device
 // may stack 2, 3 or 6 months (year-view D1); a phone always shows one. Loads on first use.
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Button, EmptyState, Kbd, MenuItem, MenuSeparator, PageBody, Skeleton, useMediaQuery } from '../ui'
+import { Button, EmptyState, Kbd, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
 import { calendarTasks, eventsByDay, nudgeDue, type DayEvents, type EventBlock } from '../lib/calendar'
 import { MONTHS_SHOWN, monthsShown, rememberCalendarMode } from '../lib/calendarMode'
 import { addDaysISO, dueFromView, viewedTask, formatDateParts, formatDateRange, monthName } from '../lib/dates'
@@ -71,10 +71,11 @@ function eventEntries(events?: DayEvents): Extract<CellEntry, { kind: 'event' }>
 }
 
 /** The focused day's rows below a phone's grid, or its empty state: tasks, deadlines, projected occurrences, then events (series-occurrences D3; the grid's count counts tasks only). */
-function MonthDayList({ focused, empty, onAdd, children }: { focused: string; empty: boolean; onAdd: () => void; children: ReactNode }) {
+function MonthDayList({ focused, empty, loading, onAdd, children }: { focused: string; empty: boolean; loading: boolean; onAdd: () => void; children: ReactNode }) {
   return (
     <section aria-label={t('Tasks on {focused}', { focused })} className="mt-3 space-y-1" data-month-day-list>
-      {empty ? <EmptyState compact title={t('Nothing planned.')} action={{ label: t('Add a task'), onClick: onAdd, shortcut: keysOf('month.quick-add') }} /> : children}
+      {/* While the tasks are read the empty state keeps its room unseen: never "Nothing planned." before it is true (state-fixes). */}
+      {empty ? <div className={loading ? 'invisible' : undefined}><EmptyState compact title={t('Nothing planned.')} action={{ label: t('Add a task'), onClick: onAdd, shortcut: keysOf('month.quick-add') }} /></div> : children}
     </section>
   )
 }
@@ -302,7 +303,7 @@ export function MonthView({ date }: { date?: string }) {
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page="month">
+    <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined}>
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
         actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} showCompleted={showCompleted} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
         overflow={<>
@@ -312,8 +313,6 @@ export function MonthView({ date }: { date?: string }) {
           <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a day, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
           {chrome.overflow}
         </>} />
-      {/* Until the local database answers: the skeleton, never empty days that fill a moment later (state-fixes). */}
-      {liveTasks === undefined ? <Skeleton shape="row" count={6} label={t('Loading your tasks')} /> : <>
       <div ref={gridRef} className={stacked ? 'space-y-6' : undefined}>
         {shownMonths.map((m) => {
           const name = monthName(m.month, 'long', true)
@@ -330,11 +329,10 @@ export function MonthView({ date }: { date?: string }) {
           )
         })}
       </div>
-      {narrow && <MonthDayList focused={focused} empty={focusedTasks.length === 0 && focusedDeadlines.length === 0 && !projected.get(focused)?.length && focusedEvents.length === 0} onAdd={() => chrome.add.add({ date: focused })}>
+      {narrow && <MonthDayList focused={focused} loading={liveTasks === undefined} empty={focusedTasks.length === 0 && focusedDeadlines.length === 0 && !projected.get(focused)?.length && focusedEvents.length === 0} onAdd={() => chrome.add.add({ date: focused })}>
         {phoneRows ? <ul data-phone-rows>{focusedTasks.map((task) => row(task))}</ul> : focusedTasks.map((task) => row(task))}{focusedDeadlines.map((task) => deadlineRow(task, focused))}{(projected.get(focused) ?? []).map((p) => <ProjectedItem key={p.id} p={p} hue={projectionHue(p)} variant="large" />)}
         {focusedEvents.map((e) => eventRow(e, 'agenda'))}
       </MonthDayList>}
-      </>}
       <p className="mt-3 hidden text-meta text-faint sm:block" data-kbd-keep>
         {t.rich('Arrows move the focused day, or the selected task. {j} / {k} select, {q} adds on the focused day.', { j: <Kbd k="j" />, k: <Kbd k="k" />, q: <Kbd k="q" /> })}
         {shownRaw.some((task) => task.estimate_minutes) ? ` ${t('Planned estimates against a {minutes} day.', { minutes: formatMinutes(prefs.dayLength) })}` : ''}
