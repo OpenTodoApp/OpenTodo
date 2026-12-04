@@ -301,7 +301,7 @@ Every entry of the screen inventory, rare ones included, names the story that sh
 
 The accessibility gate and the visual regression measure a story once it has settled (`waitForStory` in `scripts/ui-check/serve.mjs`); one that does not settle in 10 s fails, naming what was still loading. A story that scripts its state after mounting marks itself `data-story-pending` until it is in place.
 
-`make ui-check` needs Playwright and `@playwright/test` 1.56.1 installed globally, as CI does (`npm i -g playwright@1.56.1 @playwright/test@1.56.1 && playwright install chromium`). Set `PLAYWRIGHT_NODE_PATH` to use another install. Failures leave actual, expected and diff images in `web/test-results/ui-visual`, and CI uploads them as the `ui-check-report-<shard>` artifact of the visual regression shard that failed.
+`make ui-check` needs Playwright and `@playwright/test` at the version in `.playwright-version` installed globally, as CI does (`v=$(cat .playwright-version); npm i -g playwright@$v @playwright/test@$v && playwright install chromium`). Set `PLAYWRIGHT_NODE_PATH` to use another install. Failures leave actual, expected and diff images in `web/test-results/ui-visual`, and CI uploads them as the `ui-check-report-<shard>` artifact of the visual regression shard that failed.
 
 ### Updating baselines
 
