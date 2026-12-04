@@ -2252,7 +2252,9 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   /* Only the page: no sidebar, bars, panels, toasts, assistant, overlay or control. */
   body > :not(#root), :has(> [data-app-frame]) > :not([data-app-frame]), [data-app-frame] > :not(#content, [data-phone-bar]),
   [data-phone-bar] > :not(:has([data-phone-title])), [data-page-actions], [data-page-back], [data-quick-add-row], [data-row-actions],
-  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day] { display: none !important; }
+  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day],
+  /* The phone layout's bar of controls (menu, actions); its page title is printed below it (GitHub issue #2422). */
+  [data-phone-header] { display: none !important; }
   [data-page-header] { position: static !important; }
   * { box-shadow: none !important; outline: none !important; }
   .row-offscreen, .row-block { content-visibility: visible !important; }
