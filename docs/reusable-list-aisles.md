@@ -15,7 +15,7 @@ A [reusable list](reusable-lists.md) can sort new items into the sections of a s
 
 ## Turn it on
 
-With **Reusable list** on, the **List…** step also offers **Sort into aisles**. Turning it on asks once whether to add the aisle sections the list does not have yet: Produce, Bakery, Dairy and eggs, Meat and fish, Frozen, Pantry, Drinks, Household and Personal care, named in your app language. Choose **Add sections**, or **Not now** to keep your own sections.
+With **Reusable list** on, the **Reusable list…** step also offers **Sort into aisles**. Turning it on asks once whether to add the aisle sections the list does not have yet: Produce, Bakery, Dairy and eggs, Meat and fish, Frozen, Pantry, Drinks, Household and Personal care, named in your app language. Choose **Add sections**, or **Not now** to keep your own sections.
 
 A new item then goes to the aisle section its name suggests. "Greek yoghurt" goes to Dairy and eggs, "Bananas" to Produce. The words come from a list built into the app for each app language, with English as a fallback, and never leave your device.
 

@@ -9,7 +9,7 @@ import { LOGBOOK_PAGE, logbookGroups } from '../lib/logbook'
 import { resetModuleState } from '../lib/moduleState'
 import { mutateMany, resetDeviceId, type Change } from '../lib/ops'
 import type { Task } from '../lib/types'
-import { render, type as typeInto, waitFor } from '../ui/test-utils'
+import { click, render, type as typeInto, waitFor } from '../ui/test-utils'
 import { resetCollapsedGroups } from './collapsedGroups'
 import { TaskListView } from './TaskListView'
 
@@ -80,7 +80,7 @@ describe('Completed view', () => {
     resetCollapsedGroups()
   })
 
-  const headings = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-group-header] h2')].map((h) => h.textContent)
+  const headings = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-group-header] [data-group-label]')].map((h) => h.textContent)
   const titles = (root: ParentNode) => [...root.querySelectorAll('[data-task-id]')].map((r) => r.getAttribute('data-task-id'))
 
   async function seed(): Promise<void> {
@@ -108,9 +108,13 @@ describe('Completed view', () => {
     await seed()
     const r = await render(<TaskListView route={{ view: 'completed' }} />)
     await waitFor(() => titles(r.container).length === 3)
-    const search = r.container.querySelector<HTMLInputElement>('[data-completed-search] input')!
+    // The search is a header button with its field in a popover (rows-one-system D5).
+    await click(r.container.querySelector<HTMLElement>('button[data-completed-search]')!)
+    await waitFor(() => !!document.querySelector('input[type="search"][aria-label="Search completed tasks"]'), 'the search field')
+    const search = document.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search completed tasks"]')!
     await typeInto(search, 'slides')
     await waitFor(() => titles(r.container).join() === 'slides')
+    expect(r.container.querySelector('button[data-completed-search][data-narrowed]')).toBeTruthy()
     await typeInto(search, 'nothing like this')
     await waitFor(() => titles(r.container).length === 0 && !!r.container.textContent?.includes('Clear'))
     await r.unmount()

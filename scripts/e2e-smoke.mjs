@@ -275,24 +275,19 @@ console.log('  progress:', before, '→', after)
 await page.keyboard.press('Escape')
 await page.locator('[data-triage-start]').waitFor()
 
-step('Open Loops (open-loops-method): first, the Loop home, the walk, a focus, back to Lists only')
+step('Open Loops (open-loops-method, fewer-destinations): the same six destinations in every mode, the walk, a focus on Today')
 const primary = () => page.locator('nav[data-sidebar-primary] [data-sidebar-item]').evaluateAll((els) => els.map((e) => e.getAttribute('data-destination')))
+const SIX = ['inbox', 'today', 'upcoming', 'anytime', 'day', 'views']
 await page.goto(`${base}/settings/account/profile`)
 await page.locator('[data-method-mode="first"]').click()
-await page.locator('[data-offer="start"]').getByRole('button', { name: 'Keep my start view' }).click()
 await page.locator('[data-offer="contexts"]').getByRole('button', { name: 'Create them' }).click()
 await page.locator('[data-offer="contexts"]').waitFor({ state: 'detached' })
-for (let i = 0; i < 50 && (await primary())[0] !== 'loop'; i++) await page.waitForTimeout(100)
 const firstNav = await primary()
-if (JSON.stringify(firstNav) !== JSON.stringify(['loop', 'inbox', 'today', 'next', 'waiting', 'review'])) throw new Error(`Open Loops first sidebar: ${firstNav}`)
+if (JSON.stringify(firstNav.map((d) => (['week', 'month', 'quarter', 'plan'].includes(d) ? 'day' : d))) !== JSON.stringify(SIX)) throw new Error(`Open Loops first sidebar: ${firstNav}`)
+// The Loop home's address opens Today (fewer-destinations D4).
 await page.goto(`${base}/loop`)
-await page.locator('[data-loop-step="clarify"]').waitFor()
+await page.waitForURL(`${base}/today`)
 await snap(page, 'loop')
-// The Next step card names Clarify and opens the triage card in place (loop-guided-dashboard).
-await page.locator('[data-loop-next="clarify"]').getByRole('button', { name: 'Clarify' }).click()
-await page.locator('[data-loop-move="clarify"] [data-triage-card]').waitFor()
-if (new URL(page.url()).pathname !== '/loop/clarify') throw new Error(`Clarify in place: ${page.url()}`)
-await page.keyboard.press('t')
 await page.goto(`${base}/review/projects`)
 await page.locator('[data-walk-card]').waitFor()
 for (let i = 0; i < 2 && await page.locator('[data-walk-card]').count(); i++) {
@@ -300,17 +295,16 @@ for (let i = 0; i < 2 && await page.locator('[data-walk-card]').count(); i++) {
   await page.keyboard.press('r')
   await page.locator('[data-walk-card] h3').filter({ hasNotText: name }).or(page.locator('[data-walk-summary]')).first().waitFor()
 }
-await page.goto(`${base}/review/daily`)
-await page.locator('[data-daily-inbox]').waitFor()
+await page.goto(`${base}/today`)
+await page.locator('[data-list-page]').waitFor()
 if (await page.locator('[data-group="today"] [data-task-id]').count()) {
   await page.keyboard.press('j'); await page.keyboard.press('f')
   await page.locator('[data-group="focus"] [data-task-id]').first().waitFor()
 }
 await page.goto(`${base}/settings/account/profile`)
 await page.locator('[data-method-mode="lists"]').click()
-for (let i = 0; i < 50 && (await primary())[0] !== 'inbox'; i++) await page.waitForTimeout(100)
 const listsNav = await primary()
-if (JSON.stringify(listsNav.slice(0, 3)) !== JSON.stringify(['inbox', 'today', 'upcoming']) || listsNav.length !== 4) throw new Error(`Lists only sidebar: ${listsNav}`)
+if (listsNav.length !== 6 || JSON.stringify(listsNav.slice(0, 4)) !== JSON.stringify(['inbox', 'today', 'upcoming', 'anytime'])) throw new Error(`Lists only sidebar: ${listsNav}`)
 
 step('settings + export')
 await page.keyboard.press('Escape')

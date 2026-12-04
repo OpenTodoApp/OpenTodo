@@ -11,13 +11,13 @@ order: 61
 
 <picture><source srcset="images/week-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/week-light.webp" alt="The Week calendar with timed tasks as blocks, an Unscheduled lane under each day, and planned hours against an 8-hour day in each day's header."></picture>
 
-The calendar shows dated tasks by day, week, month, [quarter](quarter-calendar.md), plan or [year](months-and-year.md). Dragging and keyboard moves are in [Place tasks on the calendar](place-tasks-on-the-calendar.md); estimates and the grid settings are in [Time blocking](time-blocking.md).
+The calendar shows dated tasks by day, week, [month](months-and-year.md), [quarter](quarter-calendar.md) or plan. Dragging and keyboard moves are in [Place tasks on the calendar](place-tasks-on-the-calendar.md); estimates and the grid settings are in [Time blocking](time-blocking.md).
 
 [Completed](completed-on-the-calendar.md "Show completed tasks on the calendar").
 
 ## Open the calendar
 
-Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter**, **Plan** or **Year** in its header (on a phone, tap the view's name), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd>, <kbd>g</kbd> <kbd>Shift+C</kbd> or <kbd>g</kbd> <kbd>y</kbd>. The sidebar remembers the last one on each device.
+Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter** or **Plan** in its header (on a phone, tap the view's name), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. The sidebar remembers the last one on each device.
 
 - Tasks with a date **and** a time appear as blocks at that time, in their project's colour. The block is as tall as the estimate.
 - A timed task without an estimate gets a 30-minute block with a dashed edge.

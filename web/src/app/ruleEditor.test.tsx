@@ -42,7 +42,10 @@ async function setup() {
   await setPanels(dash, [errands])
   await render(<Board id={dash} />)
   await waitFor(() => !!document.querySelector('section[aria-label="Errands"]'))
-  await click(button('Arrange'))
+  // Arrange is an item of the dashboard's menu (header-diet).
+  await click(document.querySelector<HTMLElement>('button[aria-label="Menu for view Board"]')!)
+  await waitFor(() => !!document.querySelector('[data-menu-label="Arrange"]'), 'Arrange in the menu')
+  await click(document.querySelector<HTMLElement>('[data-menu-label="Arrange"]')!)
   return errands
 }
 

@@ -103,11 +103,8 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
     <>
       <Button variant="ghost" icon="bell" className={`touch-target relative text-body ${compact ? 'w-full justify-center px-0' : ''}`} ref={ref} aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')} aria-expanded={open}
         aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} data-notifications>
-        {/* Quiet markers (quiet-sidebar D4, app-shell "Notification bell marker"): a dot for one, a small accent count above one, never red. */}
-        {unread === 1 && <span aria-hidden="true" className="absolute inset-e-1 top-1 h-2 w-2 rounded-full bg-accent" data-unread={1} data-dot />}
-        {unread > 1 && (
-          <span aria-hidden="true" className="absolute -inset-e-0.5 -top-0.5 min-w-4 rounded-full bg-accent px-1 text-center text-hint font-semibold leading-4 text-on-accent" data-unread={unread}>{unread}</span>
-        )}
+        {/* One quiet marker (app-shell "Notification bell marker", state-fixes): an accent dot while anything is unread, never a filled count; the name says how many. */}
+        {unread > 0 && <span aria-hidden="true" className="absolute inset-e-1 top-1 h-2 w-2 rounded-full bg-accent" data-unread={unread} data-dot />}
       </Button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={ref} label={t('Notifications')} width="sm:w-80" className="py-1">
           {list.length === 0 && <p className="px-3 py-2 text-meta text-faint">{t('No notifications.')}</p>}

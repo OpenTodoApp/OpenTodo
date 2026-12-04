@@ -11,7 +11,7 @@ const meta: Meta = { title: 'Shortcuts/Spotlight and cheat sheet' }
 export default meta
 
 const GO = ['go.inbox', 'go.today', 'go.upcoming', 'go.anytime', 'go.someday', 'go.completed', 'go.labels', 'go.projects', 'go.filter', 'go.views', 'go.trash',
-  'go.day', 'go.week', 'go.month', 'go.plan', 'go.triage', 'go.review', 'go.next', 'go.waiting', 'go.focus', 'go.settings', 'go.help', 'go.find']
+  'go.day', 'go.week', 'go.month', 'go.plan', 'go.triage', 'go.review', 'go.waiting', 'go.focus', 'go.settings', 'go.help', 'go.find']
 
 function Pending() {
   // The handlers a shell registers, then `g` pressed and held: the card shows at once.

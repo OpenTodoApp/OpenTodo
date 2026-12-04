@@ -6,7 +6,7 @@
 // See scripts/README.md.
 // Resolve Playwright locally (npm i / npx -p) or from a global install (npm i -g playwright).
 import { diagnoser } from './e2e-diagnose.mjs'
-import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+import { chooseProjectLayout, launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 const pw = await loadPlaywright()
 
 // A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
@@ -203,29 +203,30 @@ await closeDisplay(pageB)
 
 step('Unpin "Waiting": leaves Favourites, still in Views and the g v overview')
 await sidebarViews.getByLabel('Menu for view Waiting').click()
-await pageA.locator('[data-overlay]').getByRole('menuitemcheckbox', { name: 'Pin to sidebar' }).click()
+await pageA.locator('[data-overlay]').getByRole('menuitem', { name: 'Unpin from sidebar' }).click()
 await pageA.getByRole('navigation', { name: 'Favourites' }).getByText('Waiting').waitFor({ state: 'detached' })
 await sidebarViews.getByText('Waiting').waitFor()
 await pageA.locator('body').click({ position: { x: 900, y: 700 } })
 await pageA.keyboard.press('g'); await pageA.keyboard.press('v')
 await pageA.getByRole('heading', { name: 'Views', level: 1 }).waitFor()
-// The overview lists every saved view; an unpinned one offers Pin.
-const notPinned = pageA.locator('li', { has: pageA.getByRole('button', { name: 'Pin Waiting' }) })
-await notPinned.getByText('Waiting', { exact: true }).waitFor()
+// The overview lists every saved view; an unpinned one's menu offers Pin to sidebar (menus-one-order: no Pin button on the row).
+const overviewRow = pageA.locator('main li:not([data-builtin-view])', { has: pageA.getByRole('button', { name: 'Menu for view Waiting' }) })
+await overviewRow.getByText('Waiting', { exact: true }).waitFor()
 await shot(pageA, 'views-overview.png')
 await pageB.waitForFunction(() => ![...document.querySelectorAll('nav[aria-label="Favourites"] [data-favourite^="view:"]')].some((b) => b.textContent?.includes('Waiting')), null, { timeout: 15000 })
-await notPinned.getByRole('button', { name: 'Pin Waiting' }).click()
+await overviewRow.getByRole('button', { name: 'Menu for view Waiting' }).click()
+await pageA.locator('[data-overlay]').getByRole('menuitem', { name: 'Pin to sidebar' }).click()
 
 step('Morning review dashboard with three panels')
 const mk = async (name, query) => { await post('views', { name, query, pinned: false }) }
 await mk('Today p1', 'today & p1')
 await mk('Errands', '@errand')
-await pageA.getByRole('button', { name: 'New board' }).click()
-// The chooser (rule-boards): Empty board is preselected.
+await pageA.getByRole('button', { name: 'New dashboard' }).click()
+// The chooser (rule-boards): Empty dashboard is preselected.
 await pageA.locator('[data-board-choice="empty"] input').check()
 await pageA.getByRole('button', { name: 'Next' }).click()
-await pageA.getByLabel('Board name').fill('Morning')
-await pageA.getByLabel('Board name').press('Enter')
+await pageA.getByLabel('Dashboard name').fill('Morning')
+await pageA.getByLabel('Dashboard name').press('Enter')
 await pageA.getByRole('heading', { name: 'Morning' }).waitFor()
 for (const n of ['Today p1', 'Waiting', 'Errands']) {
   await pageA.getByLabel('Add panel').selectOption({ label: n })
@@ -386,7 +387,7 @@ const frameEdges = () => pageA.evaluate(() => {
     spaceLeft: b.left - c.left, spaceRight: c.left + column.clientWidth - b.right, frame: body.getAttribute('data-page-frame'),
   }
 })
-const layout = (name) => pageA.getByRole('group', { name: 'Project layout' }).getByRole('button', { name })
+const layout = (name) => ({ click: () => chooseProjectLayout(pageA, name) })
 // The first wait after a navigation records what the page shows when it fails (issue 1363).
 const settle = async () => { await diagnosed(pageA, 'views-settle', () => pageA.locator('[data-page-header-row]').first().waitFor()); await pageA.waitForTimeout(400) }
 await pageA.setViewportSize({ width: 1536, height: 900 })
@@ -472,7 +473,7 @@ await pageA.setViewportSize({ width: 1280, height: 860 })
 step('Help lists the new shortcuts')
 await pageA.locator('body').click({ position: { x: 900, y: 700 } })
 await pageA.keyboard.press('?')
-await pageA.getByText('Go to Views: saved views and boards').first().waitFor()
+await pageA.getByText('Go to Views: built-in views, saved views and dashboards').first().waitFor()
 
 await browser.close()
 if (errors.length) {

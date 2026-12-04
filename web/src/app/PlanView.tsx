@@ -224,14 +224,15 @@ export function PlanView({ date }: { date?: string }) {
   const { planOpen, togglePlan } = usePlanPanel()
 
   const from = dates[0], to = dates[dates.length - 1]
-  const title = `${anchor === today ? t('Next {n} days', { n: span }) : t('{n} days', { n: span })} · ${formatShort(from)} – ${formatShort(to)}`
+  // From today the span names itself; elsewhere the dates do (rows-one-system D8). The grid shows each day.
+  const title = anchor === today ? t('Next {n} days', { n: span }) : `${formatShort(from)} – ${formatShort(to)}`
   const rowProps = { today, selectedId, canEdit, projectMap, hueOf: chrome.color.hueOf, subMap: feeds.subMap, zone, onPointerDown: startDrag, onOpen: (id: string) => { setSelectedId(id); setPanelTaskId(id) } }
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   // The active filter is one chip in the lead line (design D4).
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
-    <CalendarCompletedToggle shown={showCompleted} menu />
+    <CalendarCompletedToggle shown={showCompleted} />
     {PLAN_SPANS.map((n) => (
       <MenuItem key={n} label={t('{n} days', { n })} icon="calendar-days" checked={span === n} data-plan-span={n}
         onSelect={() => act(saveGridPrefs({ ...prefs, planDays: n }))} />
@@ -250,7 +251,6 @@ export function PlanView({ date }: { date?: string }) {
             <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
             <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Next week')} onClick={() => goTo(addDaysISO(anchor, 7))} />
           </span>
-          <CalendarCompletedToggle shown={showCompleted} />
           <CalendarRangeSwitch mode="plan" date={date} />
   </>
 

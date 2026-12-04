@@ -122,22 +122,21 @@ describe('three-step first run', () => {
     await r2.unmount()
   })
 
-  it('Open Loops first from the start: the starter labels and the Loop home as this device\'s start view', async () => {
+  it('Open Loops first from the start: the starter labels, and the start view left as it was (fewer-destinations D4)', async () => {
     const r = await inbox()
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Plan the move' })
     await waitFor(() => stepOf() === 'work')
     await click(q('[data-method-mode="first"]')!)
-    await waitFor(() => q('[data-offer="start"]') !== null)
+    await waitFor(() => q('[data-offer="contexts"]') !== null)
+    expect(q('[data-offer="start"]')).toBeNull()
     await click([...document.querySelectorAll<HTMLButtonElement>('[data-offer="contexts"] button')].find((b) => b.textContent === 'Create them')!)
     await waitFor(() => q('[data-offer="contexts"]') === null)
-    await click([...document.querySelectorAll<HTMLButtonElement>('[data-offer="start"] button')].find((b) => b.textContent === 'Open on the Loop home')!)
-    await waitFor(() => q('[data-offer="start"]') === null)
     await click(q('[data-first-run-continue]')!)
     await waitFor(() => stepOf() === 'install')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('first')
     expect((await db.labels.toArray()).map((l) => l.name).sort()).toEqual(['@calls', '@computer', '@errands', '@home'])
-    expect(await getStartView()).toBe('loop')
+    expect(await getStartView()).toBe('inbox')
     await r.unmount()
   })
 
@@ -150,7 +149,7 @@ describe('three-step first run', () => {
     await createTask({ title: 'Buy stamps' })
     await waitFor(() => stepOf() === 'work')
     await click(q('[data-method-mode="first"]')!)
-    await waitFor(() => q('[data-offer="start"]') !== null && q('[data-offer="contexts"]') !== null)
+    await waitFor(() => q('[data-offer="contexts"]') !== null)
     const intro = q('[data-first-run-method-intro]')!
     expect(intro.textContent).toMatch(/^Open Loops is an optional way to clear your head/)
     // The intro comes before the choice.

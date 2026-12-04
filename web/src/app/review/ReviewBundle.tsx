@@ -3,6 +3,5 @@
 // first opens, so a user who never opens them pays nothing in the main bundle.
 export { ReviewView } from './ReviewView'
 export { StatsView } from './StatsView'
-export { DailyCheck } from './DailyCheck'
 export { MonthlyLook } from './MonthlyLook'
 export { CloseDay } from './CloseDay'

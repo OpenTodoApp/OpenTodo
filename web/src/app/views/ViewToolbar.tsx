@@ -62,12 +62,10 @@ export function FilterPanel({ count, onClose, onClear, builder, formula, message
   return (
     <section aria-label={t('Filter')} data-filter-panel className="mb-3 rounded-card border border-strong bg-pop">
       <header className="flex items-center gap-2 px-3 pt-2.5 pb-1">
-        <h2 className="flex min-w-0 items-baseline gap-1.5 text-body font-medium text-strong">
-          {t('Filter')}
-          <span className="text-meta font-normal text-muted" aria-live="polite" data-filter-count>
-            {count === null ? '' : t('{n, plural, one {# task matches} other {# tasks match}}', { n: count })}
-          </span>
-        </h2>
+        {/* No heading over the panel (fewer-destinations D3): the page is named once, in its header; the count says what the query finds. */}
+        <p className="min-w-0 text-meta text-muted" aria-live="polite" data-filter-count>
+          {count === null ? '' : t('{n, plural, one {# task matches} other {# tasks match}}', { n: count })}
+        </p>
         {/* The New view page's draft starts over (filter-queries "New view keeps its draft"). */}
         {onClear && <Button variant="ghost" size="sm" className="ms-auto" onClick={onClear} data-filter-clear>{t('Clear')}</Button>}
         <IconButton icon="x" size="sm" label={t('Close the filter')} className={onClear ? undefined : 'ms-auto'} onClick={onClose} />

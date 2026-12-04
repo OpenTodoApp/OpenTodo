@@ -60,7 +60,8 @@ describe('month grid', () => {
   it('shows three rows and "+N more" for a crowded day, and the capacity marker', async () => {
     for (let i = 0; i < 7; i++) await createTask({ title: `Task ${i}`, due: { date: '2026-11-12' }, estimate_minutes: i < 3 ? 180 : undefined })
     const r = await render(<MonthView />)
-    await waitFor(() => cell(r.container, '2026-11-12').querySelectorAll('[data-month-task]').length === 2)
+    // The grid waits for the tasks behind the skeleton (state-fixes).
+    await waitFor(() => r.container.querySelectorAll('[data-month-day="2026-11-12"] [data-month-task]').length === 2)
     const c = cell(r.container, '2026-11-12')
     expect(c.querySelector('[data-month-more]')!.textContent).toBe('+5 more')
     expect(c.querySelector('[data-capacity]')!.textContent).toBe('9h / 8h')

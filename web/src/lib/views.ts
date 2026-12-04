@@ -739,7 +739,9 @@ export const START_VIEW_KEY = 'startView'
  * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
  * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
-export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'projects', 'completed', 'filter', 'next', 'waiting', 'loop'] as const
+export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'anytime', 'projects', 'completed', 'filter', 'waiting'] as const
+/** Start views of places folded into others (fewer-destinations): a device that chose one opens the replacement. */
+const FOLDED_START_VIEWS: Readonly<Record<string, BuiltinStartView>> = { next: 'anytime', loop: 'today' }
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
 export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
 
@@ -756,7 +758,7 @@ export const DISPLAY_START_VIEWS = [
 export function isKnownStartView(v: string, viewIds: readonly string[]): boolean {
   if (v === 'last' || v.startsWith('display:')) return true
   if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
-  return (BUILTIN_START_VIEWS as readonly string[]).includes(v)
+  return (BUILTIN_START_VIEWS as readonly string[]).includes(v) || Object.hasOwn(FOLDED_START_VIEWS, v)
 }
 
 export async function getStartView(): Promise<StartView> {
@@ -824,6 +826,7 @@ export async function resolveStartView(): Promise<ResolvedStart> {
     }
     return { kind: 'display', path }
   }
+  if (typeof v === 'string' && Object.hasOwn(FOLDED_START_VIEWS, v)) return { kind: 'builtin', view: FOLDED_START_VIEWS[v], removed: false }
   return { kind: 'builtin', view: (BUILTIN_START_VIEWS as readonly string[]).includes(v) ? (v as BuiltinStartView) : 'inbox', removed: false }
 }
 

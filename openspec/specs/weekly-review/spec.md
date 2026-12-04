@@ -65,7 +65,7 @@ Steps SHALL be computed from local rows and work offline. A task captured during
 - **THEN** the operation that leaves the device carries ciphertext for `tomorrow_note`, the close time is plaintext, and the user's other device shows the note decrypted
 
 ### Requirement: Review screen and sidebar marker
-The web app SHALL show Review at `/review`, reachable from the sidebar and by `g` then `r`. Review SHALL show one step at a time as a guided sequence. A progress indicator above the step SHALL show the three phases with their steps in order, each step marked done, current or with the count left; every step in the indicator SHALL open that step directly, and the indicator SHALL fit a 375 px wide screen without horizontal scrolling. The current step SHALL be shown in one card with its position and phase ("Step 3 of 7 · Get current"), its title, what is left, a short explanation, its content and its main action; the position SHALL also be available to assistive technology from the indicator. Back and Next buttons below the card SHALL move to the previous and next step, `[` and `]` SHALL do the same, and on the last step Next SHALL be "Finish review". Moving to a step SHALL move focus to its title. Lists inside a step SHALL use the list shortcuts, and the project walk SHALL use its card keys. The Daily check and the Monthly look SHALL be in the header's menu. The sidebar entry SHALL show when the last review was and the markers of the Rhythm markers requirement. The screen SHALL open on the first step that is not done. The screen only reads local rows and writes through the op log, so it works offline and follows changes from other devices as they sync.
+The web app SHALL show Review at `/review`, reachable from the sidebar and by `g` then `r`. Review SHALL show one step at a time as a guided sequence. A progress indicator above the step SHALL show the seven steps in order as circles, each step marked done or current; every step in the indicator SHALL open that step directly, its target SHALL be at least 44 × 44 px on a touch screen, and the indicator SHALL fit a 375 px wide screen without horizontal scrolling. The indicator SHALL draw no phase names and no counts on its circles; each step's accessible name SHALL carry its phase and what is left. The current step SHALL be shown in one card with a short explanation of what is left, its content and its main action, without an icon tile, a visible position line, a status badge or, from 640 px where the stepper names the step, a title row (below 640 px the title is one line at the body size); its title, position and phase ("Step 3 of 7 · Get current") SHALL be available to assistive technology. Back and Next buttons in the card's footer, as in Close the day, SHALL move to the previous and next step, `[` and `]` SHALL do the same, and on the last step Next SHALL be "Finish review". The page header SHALL hold no "Finish review" of its own and no line on when the last review was (the sidebar entry says it). Moving to a step SHALL move focus to its title. Lists inside a step SHALL use the list shortcuts, and the project walk SHALL use its card keys. The Monthly look SHALL be in the header's menu. The sidebar entry SHALL show when the last review was and the markers of the Rhythm markers requirement. The screen SHALL open on the first step that is not done. The screen only reads local rows and writes through the op log, so it works offline and follows changes from other devices as they sync.
 
 #### Scenario: Review due
 - **WHEN** the last review was finished nine days ago
@@ -76,16 +76,16 @@ The web app SHALL show Review at `/review`, reachable from the sidebar and by `g
 - **THEN** Review opens, each `]` shows the next step with focus on its title, the project walk shows its first card, and quick add opens scoped to that project
 
 #### Scenario: Jump from the progress indicator
-- **WHEN** the user is on the Inbox step and selects the Someday segment in the progress indicator
-- **THEN** the Someday step's card is shown with "Step 7 of 7 · Get creative", the indicator marks it current, and focus moves to the step's title
+- **WHEN** the user is on the Inbox step and selects the Someday step in the progress indicator
+- **THEN** the Someday step's card is shown, a screen reader hears "Step 7 of 7 · Get creative", the indicator marks it current, and focus moves to the step's title
 
 #### Scenario: Phone width
-- **WHEN** Review is shown on a 375 px wide screen
-- **THEN** all seven steps and the three phase names are visible in the progress indicator without horizontal scrolling, and Back and Next are reachable below the step
+- **WHEN** Review is shown on a 375 px wide touch screen
+- **THEN** all seven steps are visible in the progress indicator without horizontal scrolling, each with a 44 px target, no phase name or count badge is drawn, and Back and Next are reachable below the step
 
 #### Scenario: Everything done
 - **WHEN** every step is done
-- **THEN** the screen says so, "Finish review" is the primary action in the header and on the last step, and finishing shows the time and returns focus to the current step's title
+- **THEN** the screen says so in a card that holds "Finish review" as its primary action, the last step's Next is "Finish review", the page header has none, and finishing shows the time and returns focus to the current step's title
 
 ### Requirement: Mind sweep
 The Mind sweep step SHALL show a short list of trigger prompts in the interface language (for example "Calls to return", "Things at home to fix", "Promises to someone", "Money and paperwork") and a quick add that captures into the Inbox and keeps focus for the next entry. The prompts SHALL be fixed copy with no data of their own. Captures SHALL be ordinary task creations, offline-capable.
@@ -169,48 +169,6 @@ The Someday step SHALL list the user's Someday tasks, oldest first. For each, `n
 - **WHEN** the user presses `n` on "Learn to bake bread" in a project with no other open task
 - **THEN** the task leaves Someday, becomes that project's next action, and appears in Next
 
-### Requirement: Daily check
-The app SHALL offer a Daily check at `/review/daily`, reachable from the Review screen's menu, the Loop home, the command palette and `g` then `Shift+R`. It SHALL show on one page:
-- Today's briefing (web-app "Day page briefing"), shown first
-- yesterday's line for tomorrow, when the last Close the day closed an earlier logical day than today and left a note, shown next and read-only
-- the open Inbox count with "Process the Inbox"
-- the overdue tasks
-- today's tasks, where `f` toggles a task in or out of today's focus, up to three tasks
-
-"Done for today" SHALL write the time of the daily check on the user's `review` entity. Today's focus SHALL be written there as the local date and the chosen task ids. Both sync to the user's devices only, are written offline, converge by last-writer-wins, are not content, are included in the export, and derive no activity event. A focus whose date is not today SHALL be shown as empty. Completed or deleted tasks SHALL drop out of the focus as it is shown, without a write. "Today" and "the local date" here are the user's logical today (OpenSpec `date-time-preferences`, "Logical today"), so a check finished or a focus chosen after midnight but before the day start belongs to the day being lived. The day a close closed is the day stored with it (`closed_day`), or, for a close stored without one, the logical day of its time. The note needs no write to show or to stop showing: it is shown while the latest close closed an earlier day and disappears once the day is closed again.
-
-#### Scenario: Pick a focus
-- **WHEN** the user presses `f` on three of today's tasks and then on a fourth
-- **THEN** the first three are the focus, the fourth is refused with a message that the focus holds three tasks, and the Loop home lists the three on every device after sync
-
-#### Scenario: Next day
-- **WHEN** the focus was chosen yesterday
-- **THEN** today's Daily check and the Loop home show no focus until the user picks one
-
-#### Scenario: Done for today
-- **WHEN** the user finishes the Daily check on the phone
-- **THEN** the laptop's Review marker no longer shows the daily check as due after sync
-
-#### Scenario: Yesterday's note in the morning
-- **WHEN** the day was closed yesterday with "Start with the invoice" and the user opens the Daily check today
-- **THEN** the note is shown under Today's briefing and above the Inbox count as yesterday's line, and it is gone once today is closed
-
-#### Scenario: No note
-- **WHEN** the day was closed yesterday without a note, or never
-- **THEN** the Daily check shows no note line and nothing else changes
-
-#### Scenario: Focus kept past midnight
-- **WHEN** the day start is `04:00`, the focus was chosen on Wednesday evening and the user opens the Loop home at 01:00 on Thursday
-- **THEN** the focus is still shown, and it is empty once 04:00 has passed
-
-#### Scenario: Closed just after midnight
-- **WHEN** the day start is `00:00`, the user opened Close the day at 23:59 on Wednesday, wrote "Start with the invoice" and closed at 00:02 on Thursday
-- **THEN** Thursday's Daily check shows "Start with the invoice" as yesterday's line
-
-#### Scenario: The check opens with Today's briefing
-- **WHEN** one task is two days late and the user opens the Daily check
-- **THEN** the page starts with the same sentence as Today, "One thing matters today." followed by the late task, and it changes as Today's does
-
 ### Requirement: Monthly look
 The app SHALL offer a Monthly look at `/review/monthly`, reachable from the Review screen's menu, the Loop home and the command palette, with three steps:
 - **Areas:** each live top-level project that has child projects or whose flow is Area (project-flow "Areas"), with its number of child projects and how many of them are without a next action or stalled; an area without child projects reads "Area" instead of the count.
@@ -231,17 +189,16 @@ The app SHALL offer a Monthly look at `/review/monthly`, reachable from the Revi
 A rhythm SHALL be due as follows:
 - the weekly review, when its last finish is more than seven days ago or never
 - the Monthly look, when it is more than 30 days ago or never
-- the Daily check, when it was not done on the user's logical today (OpenSpec `date-time-preferences`, "Logical today")
 
-Close the day is never due and carries no marker of its own. When the day was closed on the user's local date, the sidebar Review entry SHALL show "Day closed" in place of its "last review" text for the rest of that local day, unless a rhythm is due, in which case the due marker wins; the text alternative SHALL name both. The sidebar Review entry SHALL carry the weekly marker in every mode. In `companion` and `first` modes it SHALL also carry the monthly marker. In `first` mode it SHALL also carry the daily marker. The marker SHALL be one small dot in the accent colour, never a filled or coloured badge with text; its text alternative SHALL name each due rhythm and, for the weekly review, when the last one was ("Review due · last weekly review 9 days ago; the Monthly look is due"), and SHALL be the entry's tooltip and part of its accessible name. When no rhythm is due the entry SHALL carry no marker, and when the last review was SHALL be in its tooltip and accessible description. While Review is in the More group, the More row or heading SHALL carry the same dot with the same text, and the Review item inside the More menu SHALL show the text as its description. The marker is derived from the synced review row and local time, so it is correct offline and follows a finish on another device after sync; nothing is written for it. In `first` mode, the first time the app is opened on a logical day on which the Daily check is not done, a toast SHALL offer to start it, at most once per logical day per device.
+Close the day is never due and carries no marker of its own. When the day was closed on the user's local date, the sidebar Review entry SHALL show "Day closed" in place of its "last review" text for the rest of that local day, unless a rhythm is due, in which case the due marker wins; the text alternative SHALL name both. The sidebar Review entry SHALL carry the weekly marker in every mode. In `companion` and `first` modes it SHALL also carry the monthly marker. The marker SHALL be one small dot in the accent colour, never a filled or coloured badge with text; its text alternative SHALL name each due rhythm and, for the weekly review, when the last one was ("Review due · last weekly review 9 days ago; the Monthly look is due"), and SHALL be the entry's tooltip and part of its accessible name. When no rhythm is due the entry SHALL carry no marker, and when the last review was SHALL be in its tooltip and accessible description. While Review is in the More group, the More row or heading SHALL carry the same dot with the same text, and the Review item inside the More menu SHALL show the text as its description. The marker is derived from the synced review row and local time, so it is correct offline and follows a finish on another device after sync; nothing is written for it.
 
 #### Scenario: Lists only
-- **WHEN** a user in `lists` mode has never done a Daily check or Monthly look and finished the weekly review yesterday
+- **WHEN** a user in `lists` mode has never done a Monthly look and finished the weekly review yesterday
 - **THEN** the Review entry and the More row carry no marker, and hovering the Review item in the More menu reads "Last review yesterday"
 
 #### Scenario: Open Loops first in the morning
-- **WHEN** a user in `first` mode opens the app on a new day
-- **THEN** a toast offers "Start your daily check", the primary Review entry shows one dot whose text names the Daily check, and dismissing the toast means it does not return on that device that day
+- **WHEN** a user in `first` mode opens the app on a new day with the weekly review and the Monthly look done
+- **THEN** no toast is shown, and the Review entry in More carries no marker
 
 #### Scenario: Day closed in the evening
 - **WHEN** no rhythm is due and the user closes the day at 18:42
@@ -252,8 +209,8 @@ Close the day is never due and carries no marker of its own. When the day was cl
 - **THEN** the Review entry keeps its "due" marker and its text alternative also says the day is closed
 
 #### Scenario: Daily check done in the evening, app open after midnight
-- **WHEN** a user in `first` mode with a day start of `04:00` finished the Daily check on Wednesday evening and uses the app at 00:30 on Thursday
-- **THEN** the Review entry carries no daily marker and no toast is shown until 04:00 has passed
+- **WHEN** a user in `first` mode with a day start of `04:00` opens the app at 00:30 on Thursday
+- **THEN** the Review entry carries no daily marker at any hour, since there is no Daily check, and no toast is shown
 
 #### Scenario: Due in Companion
 - **WHEN** a user in `companion` mode last finished the weekly review nine days ago and the Monthly look 40 days ago
@@ -277,9 +234,9 @@ The app SHALL offer Close the day at `/review/close`, reachable in every mode fr
 ### Requirement: Close the day steps
 Close the day SHALL be a guided sequence of three steps: Done, What moves, and Tomorrow's first thing.
 - A progress indicator SHALL fit 360 px. It SHALL be the weekly review's: a numbered circle and the name of each step, the current one filled, without a phase row. A step passed SHALL be drawn and spoken alike: done with a check, except What moves, drawn with an arrow and spoken as decided, not moved yet.
-- One step SHALL be shown at a time in the weekly review's step card: the step's icon, its position ("Step 1 of 3"), its title, its content, then Back at the start of the card's footer and Next at its end.
+- One step SHALL be shown at a time in the weekly review's step card: its content, then Back at the start of the card's footer and Next at its end. The card SHALL have no icon, no visible position and, from 640 px where the stepper names the step, no title row; the position ("Step 1 of 3") and the title SHALL be spoken, and below 640 px the title SHALL be one line at the body size.
 - `[` and `]` SHALL move between steps, and focus SHALL move to each step's title.
-- "Close the day" SHALL be offered on every step: as a secondary action before Next on the first two steps and as the primary action on the last. Below 640 px the first two steps SHALL offer Back and Next only, and Enter still closes from the last step; the footer never wraps a label. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
+- "Close the day" SHALL be offered on every step: as a secondary action before Next on the first two steps and as the primary action on the last. The same actions SHALL be offered at every width; the footer may wrap between actions but never inside a label. Closing from an earlier step SHALL apply every decision made so far, and the default for any task not decided.
 - Every step SHALL work offline from local rows.
 
 The day being closed SHALL be the user's logical today at the moment the screen opened. It SHALL stay that day until the screen is left, whatever the clock does meanwhile. The figures, the tasks offered, the meaning of "Tomorrow", the carry-over record and the close all refer to it.
@@ -290,7 +247,7 @@ The day being closed SHALL be the user's logical today at the moment the screen 
 
 #### Scenario: One family with the weekly review
 - **WHEN** the user opens Close the day on its first step
-- **THEN** the stepper shows three numbered circles named What got done, What moves and Tomorrow's first thing, and the step card reads "Step 1 of 3" above "What got done", with Next in its footer as in the weekly review
+- **THEN** the stepper shows three numbered circles named What got done, What moves and Tomorrow's first thing, a screen reader hears "Step 1 of 3" and "What got done", and Next is in the card's footer as in the weekly review
 
 #### Scenario: Phone width
 - **WHEN** Close the day is shown on a 360 px wide screen in English, German, French, Russian or Arabic
@@ -554,26 +511,26 @@ Due-ness SHALL be computed on the device from the synced stamp and interval, wit
 - **THEN** the op is rejected as unknown, the device keeps its local value, and the walk on this device uses it
 
 ### Requirement: Focus style
-The user SHALL choose today's focus style, **Three tasks** (default) or **Bento**, stored as the synced additive preference `user_prefs.focus_style` (`bento`; empty or unknown reads as Three tasks and is not rewritten), from Settings › Account › How you work ("Daily focus") and from the Daily check's header menu. Three tasks SHALL behave exactly as the Daily check does without this change. The preference SHALL be written offline, converge by last-writer-wins and sync to the user's own devices only. Switching style SHALL write nothing to the focus.
+The user SHALL choose today's focus style, **Three tasks** (default) or **Bento**, stored as the synced additive preference `user_prefs.focus_style` (`bento`; empty or unknown reads as Three tasks and is not rewritten), from Settings › Account › How you work ("Daily focus"). Three tasks SHALL let `f` and the task menus put up to three tasks in today's focus. The preference SHALL be written offline, converge by last-writer-wins and sync to the user's own devices only. Switching style SHALL write nothing to the focus.
 
 #### Scenario: Default unchanged
-- **WHEN** a user who never chose a style opens the Daily check
-- **THEN** today's tasks are listed and `f` toggles up to three of them into the focus, as before
+- **WHEN** a user who never chose a style opens Today
+- **THEN** `f` toggles up to three of the day's tasks into the focus, which Today lists first
 
 #### Scenario: Chosen on one device
 - **WHEN** the user chooses Bento in How you work on the laptop, offline, and later syncs
-- **THEN** the phone's Daily check shows the three slots after its next sync
+- **THEN** the phone's `f` and Put in a slot place tasks in slots after its next sync
 
 #### Scenario: Switching keeps the focus
 - **WHEN** three tasks are in today's focus in Three tasks style and the user switches to Bento
 - **THEN** the same three tasks are shown in slots by their estimates, and no operation is written
 
 ### Requirement: Bento slots
-In Bento style today's focus SHALL be three slots, Large, Medium and Small, each holding at most one task. A task's suggested slot SHALL follow its estimate: Small up to 30 minutes, Medium 31 to 89, Large 90 or more. `f` on a focused task SHALL remove it; on an estimated task it SHALL put the task in its suggested slot when free, and otherwise refuse with a message naming the slot's task and offering Choose a slot; on an unestimated task it SHALL open a menu of the free slots and Set estimate…, offered only when the user may edit the task. Choosing a slot SHALL write only the user's `review` row: the plain id list `focus` in display order, the additive field `focus_slots` (`L:<id>,M:<id>,S:<id>`) and `focus_date`, as one batch with Undo. Reading SHALL write nothing: a `focus_slots` entry counts only for an id in `focus`, and an id in `focus` without one takes its suggested slot when free, else the first free slot, else is listed after the slots as Not sized. The fields are not content, are written offline, converge per field by last-writer-wins and sync to the user's own devices only; completed or deleted tasks drop out as in the Daily check.
+In Bento style today's focus SHALL be three slots, Large, Medium and Small, each holding at most one task. A task's suggested slot SHALL follow its estimate: Small up to 30 minutes, Medium 31 to 89, Large 90 or more. `f` on a focused task SHALL remove it; on an estimated task it SHALL put the task in its suggested slot when free, and otherwise refuse with a message naming the slot's task and offering Choose a slot; on an unestimated task it SHALL open a menu of the free slots and Set estimate…, offered only when the user may edit the task. Choosing a slot SHALL write only the user's `review` row: the plain id list `focus` in display order, the additive field `focus_slots` (`L:<id>,M:<id>,S:<id>`) and `focus_date`, as one batch with Undo. Reading SHALL write nothing: a `focus_slots` entry counts only for an id in `focus`, and an id in `focus` without one takes its suggested slot when free, else the first free slot, else is listed after the slots as Not sized. The fields are not content, are written offline, converge per field by last-writer-wins and sync to the user's own devices only; completed or deleted tasks drop out of the focus without a write.
 
 #### Scenario: Placed by estimate
-- **WHEN** Bento is on and the user presses `f` on a 2-hour task, a 45-minute task and a 20-minute task
-- **THEN** they fill Large, Medium and Small in that order, and the Loop home on every device lists them after sync
+- **WHEN** Bento is on and the user presses `f` in Today on a 2-hour task, a 45-minute task and a 20-minute task
+- **THEN** they fill Large, Medium and Small in that order, and Today on every device lists them first after sync
 
 #### Scenario: Slot taken
 - **WHEN** Large holds "Write the report" and the user presses `f` on another 3-hour task
@@ -592,7 +549,7 @@ In Bento style today's focus SHALL be three slots, Large, Medium and Small, each
 - **THEN** the Bento device shows the three new tasks in slots by their estimates, with no write until the user changes a slot
 
 #### Scenario: Older device reads the focus
-- **WHEN** the user picks a Bento on the phone and opens the Loop home on a device that predates this change
+- **WHEN** the user picks a Bento on the phone and opens a device that predates this change
 - **THEN** the older device lists the same three tasks
 
 #### Scenario: Offline
@@ -600,11 +557,11 @@ In Bento style today's focus SHALL be three slots, Large, Medium and Small, each
 - **THEN** the slots show at once and the review row is uploaded on the next successful sync
 
 ### Requirement: Bento order
-In Bento style the user SHALL choose an order, Frog (Large, Medium, Small; default) or Summit (Medium, Large, Small), stored as the synced additive preference `user_prefs.bento_order` (`summit`; empty or unknown reads as Frog and is not rewritten), from How you work, where it is shown only while Bento is chosen, and from the Daily check's header menu. The Daily check's slots, the Loop home's Today's focus and the Focus screen's first task SHALL follow the order, with Not sized tasks after the slots. Changing the order SHALL write only the preference, offline included, converging by last-writer-wins.
+In Bento style the user SHALL choose an order, Frog (Large, Medium, Small; default) or Summit (Medium, Large, Small), stored as the synced additive preference `user_prefs.bento_order` (`summit`; empty or unknown reads as Frog and is not rewritten), from How you work, where it is shown only while Bento is chosen. Today's focus group and the Focus screen's first task SHALL follow the order, with Not sized tasks after the slots. Changing the order SHALL write only the preference, offline included, converging by last-writer-wins.
 
 #### Scenario: Summit
 - **WHEN** Bento holds a Large, a Medium and a Small task and the user chooses Summit
-- **THEN** the Loop home lists Medium, Large, Small, and the Focus screen opens on the Medium task
+- **THEN** Today lists Medium, Large, Small first, and the Focus screen opens on the Medium task
 
 #### Scenario: Frog by default
 - **WHEN** a user turns Bento on and never chooses an order
@@ -615,18 +572,18 @@ In Bento style the user SHALL choose an order, Frog (Large, Medium, Small; defau
 - **THEN** How you work shows no Order row and the focus keeps the order it was picked in
 
 ### Requirement: Filling the focus by touch
-Today's focus SHALL be fillable and emptiable without a keyboard. In Bento style an empty slot in the Daily check SHALL be a target of at least 44 × 44 px on a coarse pointer that opens a task picker for that slot, listing open tasks not already in the focus: today's and overdue tasks first, and within each group the tasks whose estimate suggests that slot first, then tasks without an estimate, then the rest; choosing one SHALL put it in that slot. In Three tasks style the Daily check SHALL show Today's focus with an Add to focus row while it holds fewer than three tasks, and the Loop home SHALL offer Add to focus while there is room; both open the picker. One task's Actions menu, the task panel's and task page's menu and the Focus screen's menu SHALL offer Add to focus (Three tasks) or Put in a slot (Bento) for an open task not in today's focus, and Remove from focus for a task in it, also for a task of a shared project the user only views. These paths SHALL follow the same rules as `f`, and every change SHALL be one batch on the user's `review` row with Undo, written offline and converging like the focus written with `f`.
+Today's focus SHALL be fillable and emptiable without a keyboard. One task's Actions menu, the task panel's and task page's menu, the Focus screen's menu and the command palette SHALL offer Add to today’s focus (Three tasks) or Put in a slot (Bento) for an open task not in today's focus, and Remove from focus for a task in it, also for a task of a shared project the user only views. On Today, a row's revealed actions SHALL offer the same command, named with its key `f`. Put in a slot on an unestimated task SHALL open a slot picker; the Focus screen's Choose a task SHALL open a task picker listing open tasks not already in the focus, today's and overdue tasks first. These paths SHALL follow the same rules as `f`, and every change SHALL be one batch on the user's `review` row with Undo, written offline and converging like the focus written with `f`.
 
 #### Scenario: Empty slot by touch
-- **WHEN** Bento is on, Large is empty and the user taps the empty Large row at 390 px
-- **THEN** a picker lists today's tasks with a 90-minute or longer estimate first, and choosing "Write the report" puts it in Large with Undo
+- **WHEN** Bento is on, Large is empty and the user chooses Put in a slot on an unestimated task at 390 px
+- **THEN** the slot picker offers Large and the other free slots, and choosing Large puts the task there with Undo
 
 #### Scenario: Three tasks by touch
 - **WHEN** Three tasks is on and today's focus holds one task
-- **THEN** the Daily check shows Add to focus, and choosing a task in its picker adds it as the second focus task
+- **THEN** Add to today’s focus in another task's menu adds it as the second focus task, listed under "Today’s focus" on Today
 
 #### Scenario: Menu adds and removes
-- **WHEN** the user opens a task's Actions menu and chooses Add to focus, then opens it again
+- **WHEN** the user opens a task's Actions menu and chooses Add to today’s focus, then opens it again
 - **THEN** the task is in today's focus, the toast offers Undo, and the menu now offers Remove from focus
 
 #### Scenario: Menu in Bento without an estimate
@@ -634,12 +591,16 @@ Today's focus SHALL be fillable and emptiable without a keyboard. In Bento style
 - **THEN** the slot menu opens with the free slots, as for `f`
 
 #### Scenario: Full
-- **WHEN** the focus already holds three tasks and the user chooses Add to focus on a fourth
+- **WHEN** the focus already holds three tasks and the user chooses Add to today’s focus on a fourth
 - **THEN** nothing is written and a message says to take one out first
+
+#### Scenario: From the row and the palette
+- **WHEN** the pointer is over a Today row, or the user opens the command palette with a task selected
+- **THEN** the row's actions offer Add to today’s focus with `f`, and the palette lists "Add “<title>” to today’s focus"; for a task in the focus both offer Remove
 
 #### Scenario: Viewer
 - **WHEN** the task belongs to a shared project the user only views
-- **THEN** the menu still offers Add to focus or Put in a slot, and the task joins the user's own focus
+- **THEN** the menu still offers Add to today’s focus or Put in a slot, and the task joins the user's own focus
 
 ### Requirement: Time sectors in Look ahead
 While time sectors are on (OpenSpec `time-sectors`), the Look ahead step SHALL also list two groups of open tasks below the next seven days: those whose sector is carried over, and those of Next week. Each row SHALL offer, as visible buttons and in the row's action menu, Keep this week, Next week, This month and Date…. The existing list keys SHALL keep their meaning, so `n` parks the task in Someday. No new shortcut SHALL be registered. Each action SHALL be one undoable batch written through the operation log, applied locally first and converging like any sector edit. The section SHALL not change whether the step is done. With the switch off, or with no such task, the section SHALL not be shown.
@@ -691,7 +652,7 @@ The planned week SHALL be next week when the review is opened on the last three 
 ### Requirement: Tomorrow's first thing
 The last step of Close the day SHALL list the tasks due on the day after the day being closed, including those the What moves step is moving there, in the order Today will list them, as a single-choice list with nothing chosen.
 - Choosing one SHALL make it tomorrow's first thing.
-- The one-line note for tomorrow SHALL stay under the list.
+- The one-line note for tomorrow SHALL stay under the list, and its preview SHALL say that Today starts with it tomorrow.
 
 Closing SHALL write the first thing as that next day's focus:
 - When the focus is not yet for that day, `focus_date` is the next logical date, `focus` is the task's id and `focus_slots` is empty.
@@ -699,11 +660,11 @@ Closing SHALL write the first thing as that next day's focus:
 
 The carry-over record SHALL hold, under an optional `focus` key, the three focus fields as they were before, so Reopen the day and the close's Undo restore them. A reader that does not know the key SHALL ignore it.
 
-Tomorrow's Daily check and the Focus screen SHALL start from that focus. The record holds task ids and dates only, never content. It works offline and converges per field by last-writer-wins.
+Tomorrow's Today and the Focus screen SHALL start from that focus. The record holds task ids and dates only, never content. It works offline and converges per field by last-writer-wins.
 
 #### Scenario: Pick the first thing
 - **WHEN** the user picks "Send the invoice to Ana" on the last step and closes the day
-- **THEN** the next morning's Daily check shows it as today's focus, and the Focus screen opened with `g` then `Shift+F` shows it
+- **THEN** the next morning Today lists it under "Today’s focus", and the Focus screen opened with `g` then `Shift+F` shows it
 
 #### Scenario: A task moved there tonight
 - **WHEN** the What moves step moves "Call the plumber" to tomorrow
@@ -759,3 +720,22 @@ Choices stay device interface state: nothing is written or synced by making or u
 #### Scenario: Nothing done here
 - **WHEN** the user completed a task on Today, opened Close the day and pressed `Ctrl`/`⌘`+`Z` before choosing anything
 - **THEN** no Undo is shown in the step card and the ordinary Undo reopens that task
+
+### Requirement: Today's focus on Today
+Today SHALL list today's focus first, as a group "Today’s focus", in the stored order (in Bento style the order of the chosen Bento order), and a task in it SHALL not be listed again in Today's other groups. The group SHALL hold only live open tasks and SHALL be absent while the focus is empty. In Today, `f` SHALL put the selected task in today's focus or take it out, by the rules of the focus style (three tasks, or a Bento slot by estimate, opening the slot picker for an unestimated task), with a toast and Undo; quick presses SHALL each act on the focus the press before wrote. While the day was closed the night before with a line for tomorrow, Today's header SHALL show "Yesterday’s line" with that line until the day is closed again. Today's count, its sidebar count and the icon badge SHALL not change with the focus. The focus is the user's `review` row: written offline, converging per field by last-writer-wins and synced to the user's own devices only.
+
+#### Scenario: Pin with f
+- **WHEN** Three tasks is the style and the user selects "Water the plants" in Today and presses `f`
+- **THEN** "Water the plants" moves into "Today’s focus" at the top of Today, the toast offers Undo, and pressing `f` on it again takes it out
+
+#### Scenario: Bento on Today
+- **WHEN** Bento is the style and the user presses `f` on a 2-hour, a 45-minute and a 20-minute task in turn
+- **THEN** they fill Large, Medium and Small, and Today lists them first as Large, Medium, Small
+
+#### Scenario: Yesterday's line
+- **WHEN** the user closed yesterday with the line "Start with the invoice"
+- **THEN** Today's header shows "Yesterday’s line" and “Start with the invoice” until today is closed
+
+#### Scenario: Pinned on another device
+- **WHEN** the phone, offline, puts a task in today's focus and later syncs
+- **THEN** the laptop's Today lists it under "Today’s focus" without a reload

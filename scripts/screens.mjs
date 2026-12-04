@@ -25,6 +25,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inventory } from './ux-audit/inventory.mjs'
+import { chooseProjectLayout } from './lib/harness.mjs'
 
 const OUT = process.env.OUT_DIR ?? 'dist/screens'
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
@@ -85,7 +86,7 @@ async function focusQuickAdd(p) {
 }
 /** Switch a project between List and Board; the pointer then leaves the button so its tooltip is not in the shot. */
 async function setLayout(p, layout) {
-  await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: layout }).click()
+  await chooseProjectLayout(p, layout)
   await p.mouse.move(0, 0); await settle(p, 800)
 }
 

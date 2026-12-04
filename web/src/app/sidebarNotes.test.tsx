@@ -66,8 +66,8 @@ describe('pinned notes in the Notes space (notes-space D1, D4)', () => {
     await click(menuItem('Move up'))
     await waitFor(() => pinnedRows(r.container).join('|') === 'Wi-Fi|Packing', 'moved up past the project')
     await click(r.container.querySelector('button[aria-label="Menu for note Wi-Fi"]')!)
-    await waitFor(() => !!menuItem('Pin to sidebar'), 'the menu')
-    await click(menuItem('Pin to sidebar'))
+    await waitFor(() => !!menuItem('Unpin from sidebar'), 'the menu')
+    await click(menuItem('Unpin from sidebar'))
     await waitFor(() => pinnedRows(r.container).join('|') === 'Packing', 'unpinned')
     expect(isFavourite(await db.userPrefs.get('me'), 'note', wifi)).toBe(false)
     // The trashed note's entry stays, so a restore brings it back.

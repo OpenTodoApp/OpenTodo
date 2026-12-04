@@ -199,3 +199,37 @@ export const settle = (page, ms = 500) => page.waitForTimeout(ms)
 
 /** Comma-separated environment variable as a list (the scripts' ONLY, WIDTHS, THEMES), or `fallback`. */
 export const listEnv = (name, fallback = '') => (process.env[name] ?? fallback).split(',').map((s) => s.trim()).filter(Boolean)
+
+/**
+ * A project's layout (List, Board, Timeline, Calendar) from its display options (header-diet);
+ * on a phone, from the project menu's Layout item, which opens the four (menus-one-order).
+ */
+export async function chooseProjectLayout(page, name) {
+  const display = page.locator('[data-page-header] [data-display-trigger]').first()
+  if (await display.isVisible().catch(() => false)) {
+    await display.click()
+    await page.getByRole('radiogroup', { name: 'Project layout' }).getByRole('radio', { name }).click()
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => document.activeElement?.blur())
+    return
+  }
+  await page.getByRole('button', { name: 'Project menu' }).first().click()
+  const layout = page.locator('[data-action="group-Layout"], [data-action="group-layout"]').first()
+  if (await layout.isVisible().catch(() => false)) await layout.click()
+  await page.getByRole('menuitemcheckbox', { name }).or(page.getByRole('menuitem', { name })).first().click()
+}
+
+/** A project list's columns layout (custom-fields), on or off, from its display options (header-diet). */
+export async function setListColumns(page, on) {
+  const display = page.locator('[data-page-header] [data-display-trigger]').first()
+  if (await display.isVisible().catch(() => false)) await display.click()
+  else {
+    // Below the desktop header the display options are an item of the project menu.
+    await page.getByRole('button', { name: 'Project menu' }).first().click()
+    await page.getByRole('menuitem', { name: 'Display options' }).first().click()
+  }
+  const toggle = page.locator('[data-columns-toggle] [role="switch"]')
+  if ((await toggle.getAttribute('aria-checked')) !== String(on)) await toggle.click()
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => document.activeElement?.blur())
+}

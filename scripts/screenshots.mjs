@@ -19,6 +19,7 @@ const { chromium } = await import('playwright').catch(async () => {
 import { mkdirSync } from 'node:fs'
 import { writeIfChanged } from './same-image.mjs'
 import { startFakeLLM } from './fake-llm.mjs'
+import { chooseProjectLayout } from './lib/harness.mjs'
 
 const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
 const webpDir = process.argv[2] ?? 'docs/screenshots/site'
@@ -301,9 +302,9 @@ await page.keyboard.press('Escape')
 
 // Board view (sections as columns) with a card mid-drag
 await go(page, `/project/${launch.id}`, () => row(page, 'Pricing page copy').waitFor())
-await page.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click()
+await chooseProjectLayout(page, 'Board')
 await settle(page, 600); await shot(page, 'board')  // drag-and-drop reorders cards and moves them between columns
-await page.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {})
+await chooseProjectLayout(page, 'List').catch(() => {})
 
 // Time blocking
 await go(page, '/week', () => page.getByRole('button', { name: 'Week' }).first().waitFor())

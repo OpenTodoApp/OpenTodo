@@ -4,7 +4,7 @@
 // offline and every synced device shows the same numbers, except "keeps slipping",
 // which reads this device's own activity record and says so (design D5).
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery, useNarrow } from '../../ui'
+import { Button, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl } from '../../ui'
 import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
 import { currentDayStart, formatDate, formatTime, hhmmOf, monthName, weekdayName } from '../../lib/dates'
 import { useMe } from '../../lib/sharing'
@@ -39,32 +39,16 @@ function writePeriod(p: DashboardPeriod): void {
 }
 
 /**
- * The column the six periods need side by side, each label whole: French, the longest
- * locale, fits from 58 rem with the page's padding, at any text size (the limit scales with rem).
- * Measured with Today added (statistics-time-entries D6), Chromium: the French group is 53.3 rem
- * wide (Italian 52.7, English 35.1), and the page's padding and the menu take 4 rem.
+ * The period chooser: one button with the period's name that opens the six periods as a menu,
+ * in the header's row at every width (phone-stats-period, header-diet).
  */
-const PERIOD_ROW_REM = 58
-
-/**
- * The period chooser: a radio group with roving focus; the arrow keys change the period.
- * Below 768 px it is one button with the period's name that opens the six as a menu
- * (phone-stats-period), as the calendar's views are, so it shares its row with the page's menu.
- * `narrow`: the same button in a column narrower than `PERIOD_ROW_REM` (tablet-header-room).
- */
-export function PeriodChooser({ value, onChange, narrow = false }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void; narrow?: boolean }) {
-  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  if (!desktop || narrow) {
-    return (
-      <Menu kind="menu" label={t('Period')} namedByContent align="start" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm" triggerProps={{ 'data-period-chooser': value }}
-        trigger={<><span className="sr-only">{t('Period')} </span>{PERIOD_LABELS[value]}<Icon name="chevron-down" size="sm" /></>}>
-        {PERIOD_KINDS.map((p) => <MenuItem key={p} label={PERIOD_LABELS[p]} checked={p === value} radio data-period={p} onSelect={() => onChange(p)} />)}
-      </Menu>
-    )
-  }
+export function PeriodChooser({ value, onChange }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void }) {
+  // One menu button with the period's name in the header's row, at every width (header-diet).
   return (
-    <SegmentedControl label={t('Period')} value={value} onChange={onChange} data-period-chooser=""
-      options={PERIOD_KINDS.map((p) => ({ id: p, label: PERIOD_LABELS[p] }))} />
+    <Menu kind="menu" label={t('Period')} namedByContent align="end" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target" triggerProps={{ 'data-period-chooser': value }}
+      trigger={<><span className="sr-only">{t('Period')} </span>{PERIOD_LABELS[value]}<Icon name="chevron-down" size="sm" /></>}>
+      {PERIOD_KINDS.map((p) => <MenuItem key={p} label={PERIOD_LABELS[p]} checked={p === value} radio data-period={p} onSelect={() => onChange(p)} />)}
+    </Menu>
   )
 }
 
@@ -183,7 +167,7 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   const panel: PanelProps = { dash, model, range, words }
   return (
     // One well of the column surface holds the cards (statistics-inspect D2); its width, not the window's, sets the columns (D1).
-    <div className="@container/stats ui-column space-y-3 p-2 sm:p-3" data-stats-content>
+    <div className="@container/stats space-y-3" data-stats-content>
       {/* Keyed by the period: a new period starts with no selection and the list's first rows. */}
       <Tiles key={`tiles-${period}`} {...panel} vs={vs} />
       <TimeEntries key={period} entries={dash.entries} tasks={model.tasks} oneDay={period === 'today'} now={now ?? Date.now()} returnTo={returnTo} />
@@ -626,28 +610,12 @@ export function StatsView() {
   // The heading takes focus, so Tab reaches the period chooser first (statistics "Keyboard"),
   // unless a return is pending: then the list focuses its row once it has rendered.
   useEffect(() => { if (!returning.current) title.current?.focus() }, [])
-  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const [room, narrow] = useNarrow<HTMLDivElement>(undefined, PERIOD_ROW_REM)
-  const inRow = desktop && narrow
-  const chooser = <PeriodChooser value={period} narrow={narrow} onChange={choose} />
+  const chooser = <PeriodChooser value={period} onChange={choose} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
-    <PageBody ref={room} width="full" className="max-w-[100rem]" data-stats-page>
-      {/* A header's own row narrower than PERIOD_ROW_REM holds the period button and the menu beside the title: one row (tablet-header-room). */}
-      <PageHeader title={t('Statistics')} icon="chart-column" titleRef={title} titleTabIndex={-1}
-        actions={inRow ? chooser : undefined} overflow={inRow ? exportItem : undefined}>
-        {!inRow && (
-          <div className="flex flex-wrap items-center gap-2 max-md:w-full" data-stats-header-row>
-            {chooser}
-            {/* After the period chooser, which stays the first stop (statistics "Statistics screen"). */}
-            <span className="ms-auto">
-              <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1" width="sm:w-64" align="end">
-                {exportItem}
-              </Menu>
-            </span>
-          </div>
-        )}
-      </PageHeader>
+    <PageBody width="full" className="max-w-[100rem]" data-stats-page>
+      {/* One row: the title, the period button and the page's menu (header-diet). */}
+      <PageHeader title={t('Statistics')} titleRef={title} titleTabIndex={-1} actions={chooser} barActions overflow={exportItem} />
       {ready && <StatsContent tasks={tasks} projects={projects} labels={labels} memberships={memberships} me={me} today={today} weekStart={weekStart}
         dayStart={currentDayStart()} entries={entries} now={now} period={period} slipping={slipping} returnTo={returnTo} />}
     </PageBody>
