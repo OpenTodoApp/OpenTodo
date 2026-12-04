@@ -1561,7 +1561,6 @@
   "Email me {subject}: {text}": "Mail mij {subject}: {text}",
   "Email me: {subject}": "Mail mij: {subject}",
   "Email not sent": "E-mail niet verzonden",
-  "Email of an account on this server": "E-mailadres van een account op deze server",
   "Email project members": "Mail de projectleden",
   "Email sent": "E-mail verzonden",
   "Email the project’s members {subject}: {text}": "Mail de projectleden {subject}: {text}",
@@ -3733,7 +3732,6 @@
   "Process Inbox": "Inbox verwerken",
   "Process the Inbox": "De Inbox verwerken",
   "Process the Inbox one task at a time": "De Inbox taak voor taak verwerken",
-  "Process {count}": "{count} verwerken",
   "Produce": "Groente en fruit",
   "Profile": "Profiel",
   "Profile picture": "Profielfoto",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "Deze themalink heeft een nieuwere versie van OpenTodo nodig.",
   "You already have this theme": "Je hebt dit thema al",
   "Created by you": "Door jou aangemaakt",
+  "Editor": "Bewerker",
+  "Viewer": "Lezer",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Iedereen met de link ziet de openstaande taken van dit project zonder account: geen notities, labels of namen.",
   "No comments yet.": "Nog geen reacties."
 }

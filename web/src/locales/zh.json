@@ -1545,7 +1545,6 @@
   "Email me {subject}: {text}": "发邮件给我 {subject}：{text}",
   "Email me: {subject}": "发邮件给我：{subject}",
   "Email not sent": "电子邮件未发送",
-  "Email of an account on this server": "此服务器上账户的电子邮件",
   "Email project members": "给项目成员发邮件",
   "Email sent": "电子邮件已发送",
   "Email the project’s members {subject}: {text}": "给项目成员发邮件 {subject}：{text}",
@@ -3709,7 +3708,6 @@
   "Process Inbox": "整理收件箱",
   "Process the Inbox": "整理收件箱",
   "Process the Inbox one task at a time": "逐个任务整理收件箱",
-  "Process {count}": "整理 {count} 项",
   "Produce": "农产品",
   "Profile": "个人资料",
   "Profile picture": "头像",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "此主题链接需要更新版本的 OpenTodo。",
   "You already have this theme": "你已经有这个主题",
   "Created by you": "由你创建",
+  "Editor": "编辑者",
+  "Viewer": "查看者",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "任何拥有链接的人无需账户即可查看此项目的未完成任务：不包含笔记、标签或姓名。",
   "No comments yet.": "暂无评论。"
 }

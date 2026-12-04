@@ -1678,7 +1678,6 @@
   "Email me {subject}: {text}": "راسلني {subject}: {text}",
   "Email me: {subject}": "راسلني: {subject}",
   "Email not sent": "لم يُرسل البريد",
-  "Email of an account on this server": "بريد حساب على هذا الخادم",
   "Email project members": "مراسلة أعضاء المشروع",
   "Email project members: {subject}": "مراسلة أعضاء المشروع: {subject}",
   "Email sent": "أُرسل البريد",
@@ -4044,7 +4043,6 @@
   "Process Inbox": "معالجة الوارد",
   "Process the Inbox": "معالجة الوارد",
   "Process the Inbox one task at a time": "معالجة الوارد مهمة تلو الأخرى",
-  "Process {count}": "معالجة {count}",
   "Produce": "الخضار والفاكهة",
   "Profile": "الملف الشخصي",
   "Profile picture": "صورة الملف الشخصي",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "يحتاج رابط السمة هذا إلى إصدار أحدث من OpenTodo.",
   "You already have this theme": "لديك هذه السمة بالفعل",
   "Created by you": "أنشأته أنت",
+  "Editor": "محرر",
+  "Viewer": "مشاهد",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "يرى أي شخص لديه الرابط المهام المفتوحة لهذا المشروع دون حساب: لا ملاحظات ولا وسوم ولا أسماء.",
   "No comments yet.": "لا تعليقات بعد."
 }

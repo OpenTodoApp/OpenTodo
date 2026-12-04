@@ -283,6 +283,11 @@ export function usePanelHasTask(): boolean {
   return useSyncExternalStore(subscribe, hasTask, () => false)
 }
 
+/** Whether the slot shows task `id`: only the row that gains or loses the panel draws again (state-fixes). */
+export function useIsPanelTask(id: string): boolean {
+  return useSyncExternalStore(subscribe, () => panelTaskId() === id, () => false)
+}
+
 /** Calls `fn` with the docked task's id and the one before it whenever it changes, without a render (row-click-modes D4). */
 export function watchPanelTaskId(fn: (id: string | null, was: string | null) => void): () => void {
   let last = panelTaskId()

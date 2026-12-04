@@ -20,6 +20,7 @@ import { spanDay } from '../../lib/span'
 import { ProjectedItem } from './projections'
 import { EventRow } from '../CalendarEvents'
 import { CalendarRowDrawContext } from '../task-list/rowDraw'
+import { useCalendarLoading } from './calendarLoading'
 
 /**
  * The Week below 640 px: the days listed vertically, each with its capacity, its
@@ -55,6 +56,7 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
 }) {
   // On a phone with the phone screens the task is the phone row (phone-calendar): the list keeps its own otherwise.
   const draw = use(CalendarRowDrawContext)
+  const loading = useCalendarLoading()
   const row = (task: Task, time: string | null, past: boolean, date: string, position?: string) => draw ? draw({ task, date, today, time, note: position }) : (
     <li key={task.id}>
       <button type="button" data-cal-id={task.id} data-agenda-task={task.id} onClick={() => onSelect(task.id)} onDoubleClick={() => onOpen(task.id)}
@@ -98,7 +100,7 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
           <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
             <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
               <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
-              <CapacityLine load={load} dayLength={prefs.dayLength} />
+              <CapacityLine load={load} dayLength={prefs.dayLength} className={loading ? 'invisible' : ''} />
             </div>
             {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
               // One quiet line per empty day, as on Plan (precision-polish D5): seven filled buttons outweighed the days that have tasks.
@@ -106,7 +108,7 @@ export function WeekAgenda({ days, today, prefs, tasks, meetings, frames, taskMa
                 <>
                   {dayFrames.length > 0 && <ul className="mt-1 space-y-0.5">{dayFrames.map((f) => <FrameHeading key={f.frame.id} occ={f} />)}</ul>}
                   <div className="mt-1 flex items-center justify-between gap-2 px-1" data-agenda-empty>
-                    <span className="text-meta text-faint">{t('Nothing planned.')}</span>
+                    <span className={`text-meta text-faint${loading ? ' invisible' : ''}`}>{t('Nothing planned.')}</span>
                     <Button variant="ghost" size="sm" icon="plus" onClick={() => onAdd(d.date)}>{t('Add a task')}</Button>
                   </div>
                 </>

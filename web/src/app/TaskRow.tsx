@@ -57,6 +57,7 @@ import { useTaskTracked } from '../lib/timeEntries'
 import { OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone, PRIORITY_RING } from './rowTone'
 import { RowActionCluster } from './task-list/RowActionCluster'
+import { useIsPanelTask } from './panel'
 import { useDeadlineDates } from '../lib/deadlineDates'
 import { useFullTitles } from '../lib/fullTitles'
 import { rowClickMode } from '../lib/rowClickPref'
@@ -855,6 +856,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const showDetails = canExpand && expanded
   const detailsId = `row-details-${task.id}`
   // A viewer's row reveals Show details only (row-expand D2); an editor's all four actions.
+  // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes, index.css).
+  const inPanel = useIsPanelTask(task.id)
   const revealed = !card && !inline && actions && (!readOnly || canExpand)
 
   const departing = motion === 'leave'
@@ -903,6 +906,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       data-ticked={ticked || undefined}
       data-dragging={dragging || undefined}
       aria-current={selected || undefined}
+      data-in-panel={inPanel || undefined}
       aria-level={card || !treeItem ? undefined : depth + 1}
       onPointerDown={handlePointerDown}
       onPointerCancel={cancelPress}

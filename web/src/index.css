@@ -827,6 +827,18 @@ body {
    at zero specificity in the base layer, so a utility still chooses another cursor that
    means something (cursor-grab, cursor-text, cursor-not-allowed, cursor-progress).
    A task row opens from its empty area, so it shows the hand too. */
+/* One focus ring (state-fixes): whatever has no ring of its own draws the token ring, never the
+   browser's black or white one; what a tap focused draws none (`data-tap`). Zero specificity in the
+   base layer, so a component's own ring (an inset one in a scroller, a field's border) still wins. */
+@layer base {
+  :where(:focus-visible) { outline: 2px solid var(--color-focus); }
+  /* A tab panel or a scroll region draws its ring inside its edge, never under the tabs above it or a neighbour. */
+  :where([role="tabpanel"], [data-scroll-x], [data-main-scroller], [role="region"][tabindex]):focus-visible { outline-offset: -2px; }
+  /* A sidebar row's ring stays inside the row, so the sidebar's scroller never cuts it. */
+  :where([data-sidebar-scroll] :focus-visible) { outline-offset: -2px; }
+  :where([data-tap]:focus-visible) { outline: none; }
+}
+
 @layer base {
   :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], [role="option"]:not([aria-disabled="true"]), summary, label[for], a[href], li[data-task-id]) {
     cursor: pointer;
@@ -903,6 +915,8 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 .ui-btn--icon.ui-btn--md { @apply h-10 w-10 p-0; }
 .ui-btn--icon.ui-btn--lg { @apply h-12 w-12 p-0; }
 .ui-btn--primary { @apply bg-accent text-on-accent shadow-1 hover:bg-accent-hover active:translate-y-px; }
+/* A disabled primary button loses the accent (state-fixes): at half opacity the dark theme's deep accent still read as enabled. */
+.ui-btn--primary:disabled { @apply translate-y-0 bg-selected text-muted shadow-none; }
 .ui-btn--secondary { @apply border border-default bg-surface text-default hover:bg-hover active:bg-selected; }
 .ui-btn--ghost { @apply text-muted hover:bg-hover hover:text-default active:bg-selected; }
 /* A pressed ghost toggle (aria-pressed is its only source of truth): the canvas tone it sits on would hide a sunken fill (#2155). */
@@ -911,8 +925,10 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 /* WebKit lets a long option label in a native select paint past the box, and the
    GTK port (Linux) ignores overflow on it; paint containment keeps it inside. */
 select.ui-input { @apply truncate; contain: layout paint; }
-/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6). */
+/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6).
+   Its ring is a field's (the focus border and its soft ring), shown while the field has focus, not its tools (state-fixes). */
 [data-composer-frame] .ui-input { @apply rounded-none border-0 bg-transparent px-0 py-1 focus:ring-0; }
+[data-composer-frame]:has(:is(textarea, input, [contenteditable]:not([contenteditable="false"])):focus) { @apply border-focus ring-2 ring-focus/30; }
 /* The design-system select (precision-settings D4): no platform arrow; a chevron drawn
    with two gradients in the muted text colour, so no image and no hex. */
 select.ui-input:not([multiple]) {
@@ -1669,14 +1685,16 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-cell] { grid-row: 1; overflow: clip; }
   /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
   [data-row-props] > [data-row-cell] { padding-inline-start: 0.75rem; }
-  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline. */
-  [data-row-cell] .truncate { overflow: clip; }
-  [data-row-cell="labels"] [data-label-chip] > .truncate { min-width: 0; }
-  /* A date wider than its slot (a part of the day after the date words) ends in an ellipsis. */
-  [data-row-cell] [data-date] > .truncate { min-width: 0; }
+  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline.
+     It does not let a flex item shrink as `hidden` does, so `min-width: 0` lets every value wider than its slot (a project's
+     name, a label, a date with its part of the day) end in an ellipsis instead of being cut mid-word (state-fixes). */
+  [data-row-cell] .truncate { overflow: clip; min-width: 0; }
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
+  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
+     the title's way unless a key reached it or its menu is open. */
+  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;

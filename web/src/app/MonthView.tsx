@@ -70,10 +70,11 @@ function eventEntries(events?: DayEvents): Extract<CellEntry, { kind: 'event' }>
 }
 
 /** The focused day's rows below a phone's grid, or its empty state: tasks, deadlines, projected occurrences, then events (series-occurrences D3; the grid's count counts tasks only). */
-function MonthDayList({ focused, empty, onAdd, children }: { focused: string; empty: boolean; onAdd: () => void; children: ReactNode }) {
+function MonthDayList({ focused, empty, loading, onAdd, children }: { focused: string; empty: boolean; loading: boolean; onAdd: () => void; children: ReactNode }) {
   return (
     <section aria-label={t('Tasks on {focused}', { focused })} className="mt-3 space-y-1" data-month-day-list>
-      {empty ? <EmptyState compact title={t('Nothing planned.')} action={{ label: t('Add a task'), onClick: onAdd, shortcut: keysOf('month.quick-add') }} /> : children}
+      {/* While the tasks are read the empty state keeps its room unseen: never "Nothing planned." before it is true (state-fixes). */}
+      {empty ? <div className={loading ? 'invisible' : undefined}><EmptyState compact title={t('Nothing planned.')} action={{ label: t('Add a task'), onClick: onAdd, shortcut: keysOf('month.quick-add') }} /></div> : children}
     </section>
   )
 }
@@ -127,7 +128,8 @@ export function MonthView({ date }: { date?: string }) {
   const isShown = useCallback((d: string) => shownMonths.some((m) => m.month === d.slice(0, 7)), [shownMonths])
   const projects = useProjects()
   const memberMap = useMembershipMap()
-  const rawTasks = useLiveTasks() ?? NO_TASKS
+  const liveTasks = useLiveTasks()
+  const rawTasks = liveTasks ?? NO_TASKS
   const viewed = useMemo(() => rawTasks.map((task) => viewedTask(task, zone)), [rawTasks, zone])
   const chrome = useCalendarChrome(viewed, projects, { projections: true }) // Colour by, the filter, the project scope, adding with the pointer (calendar-clarity)
   const shownIds = useMemo(() => new Set(calendarTasks(viewed, projects, days[0], days[days.length - 1], showCompleted).map((tk) => tk.id)), [viewed, projects, days, showCompleted])
@@ -300,7 +302,7 @@ export function MonthView({ date }: { date?: string }) {
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page="month">
+    <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined}>
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
         actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} showCompleted={showCompleted} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
         overflow={<>
@@ -326,7 +328,7 @@ export function MonthView({ date }: { date?: string }) {
           )
         })}
       </div>
-      {narrow && <MonthDayList focused={focused} empty={focusedTasks.length === 0 && focusedDeadlines.length === 0 && !projected.get(focused)?.length && focusedEvents.length === 0} onAdd={() => chrome.add.add({ date: focused })}>
+      {narrow && <MonthDayList focused={focused} loading={liveTasks === undefined} empty={focusedTasks.length === 0 && focusedDeadlines.length === 0 && !projected.get(focused)?.length && focusedEvents.length === 0} onAdd={() => chrome.add.add({ date: focused })}>
         {phoneRows ? <ul data-phone-rows>{focusedTasks.map((task) => row(task))}</ul> : focusedTasks.map((task) => row(task))}{focusedDeadlines.map((task) => deadlineRow(task, focused))}{(projected.get(focused) ?? []).map((p) => <ProjectedItem key={p.id} p={p} hue={projectionHue(p)} variant="large" />)}
         {focusedEvents.map((e) => eventRow(e, 'agenda'))}
       </MonthDayList>}

@@ -1659,7 +1659,6 @@
   "Email me {subject}: {text}": "Написать мне {subject}: {text}",
   "Email me: {subject}": "Написать мне: {subject}",
   "Email not sent": "Письмо не отправлено",
-  "Email of an account on this server": "Эл. почта аккаунта на этом сервере",
   "Email project members": "Написать участникам проекта",
   "Email project members: {subject}": "Написать участникам проекта: {subject}",
   "Email sent": "Письмо отправлено",
@@ -3974,7 +3973,6 @@
   "Process Inbox": "Разобрать «Входящие»",
   "Process the Inbox": "Разобрать «Входящие»",
   "Process the Inbox one task at a time": "Разбирать «Входящие» по одной задаче",
-  "Process {count}": "Разобрать {count}",
   "Produce": "Овощи и фрукты",
   "Profile": "Профиль",
   "Profile picture": "Фото профиля",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "Для этой ссылки на тему нужна более новая версия OpenTodo.",
   "You already have this theme": "У вас уже есть эта тема",
   "Created by you": "Создано вами",
+  "Editor": "Редактор",
+  "Viewer": "Читатель",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Любой со ссылкой видит открытые задачи этого проекта без аккаунта: без заметок, меток и имён.",
   "No comments yet.": "Комментариев пока нет."
 }

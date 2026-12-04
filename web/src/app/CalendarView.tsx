@@ -5,6 +5,7 @@
 // web-component-structure the days come from lib/calendarDays, the live reads from
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
+import { CalendarLoading } from './calendar/calendarLoading'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
@@ -124,7 +125,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   const projects = useLiveProjects()
   const liveTasks = useLiveTasks()
-  const rawTasks = liveTasks ?? NO_TASKS
+  const loaded = liveTasks !== undefined, rawTasks = liveTasks ?? NO_TASKS // Until loaded the grid draws its frame only, never empty days (state-fixes).
   // The grid shows every due in the viewer's zone (absolute-datetimes): zoned dues
   // are converted here and edits are converted back with dueFromView.
   const zone = useViewerZone()
@@ -139,7 +140,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const feeds = useCalendarFeeds(from, to)
   const online = useOnline()
   // Slots (calendar-slots): one block per slot with the tasks it shows, which are not drawn again.
-  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today)
+  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today, loaded)
   const { projections, hue: projectionHue } = useCalendarProjections({ raw: rawTasks, viewed: taskMap, projects, keeps: chrome.keeps, hueOf: chrome.color.hueOf, today, from, to, zone })
   const days = useMemo(() => calendarDays(dates, drawn, feeds.visibleEvents, zone, slotViews, projections), [dates, drawn, feeds.visibleEvents, zone, slotViews, projections])
   const { slotIndex, heldBy } = useSlotIndex(days)
@@ -233,7 +234,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   // Re-plan the rest of the day (replan-the-day): the entry, the live proposal, the preview.
   const rp = useReplanPreview({ today, dates, nowMinutes, tasks: allTasks, rawMap, projects, hueOf: chrome.color.hueOf, prefs, events: feeds.visibleEvents, obstacles,
-    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded: liveTasks !== undefined, goTo })
+    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded, goTo })
   // Where the header has its own row the bar sits in its lead line and the grid shows ghosts; below, a bottom sheet (design D8).
   const desktopHead = useMediaQuery(DESKTOP_HEADER_QUERY)
   const previewing = !!rp.proposal
@@ -326,7 +327,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   </>
 
   return (
-    <PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode}>
+    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined}>
         <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
 
@@ -359,7 +360,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
         </div>
       )}
-    </PageBody>
+    </PageBody></CalendarLoading.Provider>
   )
 }
 

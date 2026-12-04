@@ -132,7 +132,7 @@ function TilePreview() {
   )
 }
 
-const TILE = 'flex w-28 shrink-0 snap-start flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto'
+const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -151,8 +151,8 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       <div className="py-3" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
         <p id="appearance-theme-label" className="mb-2 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
         {themes?.accentFromTheme ? <p className="text-meta text-muted" data-accent-from-theme>{t('From the theme')}</p> : (
-        <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes data-scroll-x
-          className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0">
+        <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {ACCENTS.map((a, i) => {
             const on = value.accent === a.id
             return (

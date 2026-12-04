@@ -18,6 +18,7 @@ import type { useCalendarDrag } from '../calendarDrag'
 import { ALL_DAY_CAP, toggleAllDay, useAllDayExpanded } from './allDayExpanded'
 import { laneShape, setLaneFold, useLaneFold } from './laneFold'
 import { CapacityLine, capacityTooltip, hiddenByFilter } from './CapacityLine'
+import { useCalendarLoading } from './calendarLoading'
 import { tapTarget } from './tapPlace'
 import { isEmptyPlace, startAddHold, type AddHere } from './addHere'
 import { DeadlineDiamond, deadlineMark, DeadlineMarker } from './DeadlineMarker'
@@ -116,6 +117,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   const choice = useLaneFold()
   const count = day.lane.length + day.laneProjected.length
   const shape = compact ? laneShape(count, choice) : { toggle: false, open: true }
+  const loading = useCalendarLoading()
   // A folded lane opens while the keyboard selection is one of its tasks, so the selection stays visible.
   const open = shape.open || (selectedId !== null && day.lane.some((tk) => tk.id === selectedId))
   // A narrow column (Week beside the planning list, issue: "T… 0m / 8h +1?") puts the
@@ -127,7 +129,8 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
           <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
         ) : <span />}
         <Tooltip label={[capacityTooltip(load, prefs.dayLength, meetings), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
-          <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable />
+          {/* Its room is kept while the tasks are read, so nothing moves when the figure arrives. */}
+          <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable className={loading ? 'invisible' : ''} />
         </Tooltip>
       </div>
     </div>
@@ -142,7 +145,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
         data-lane-open={shape.toggle ? String(open) : undefined}
         className={`mt-1 min-h-8 space-y-0.5 rounded-control border border-dashed p-0.5 ${laneTarget ? 'border-accent bg-accent-soft' : 'border-default'}`}
       >
-        {count === 0 && <span className="block px-1 py-1 text-hint text-faint">{t('Unscheduled')}</span>}
+        {count === 0 && <span className={`block px-1 py-1 text-hint text-faint${loading ? ' invisible' : ''}`}>{t('Unscheduled')}</span>}
         {shape.toggle && (
           // Still the lane's drop target while folded: a task dragged onto the header lands in the lane.
           <button type="button" data-lane-toggle={day.date} aria-expanded={open} onClick={() => setLaneFold(open ? 'closed' : 'open')}

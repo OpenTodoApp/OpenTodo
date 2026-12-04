@@ -986,6 +986,7 @@
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Add a blocker": [
@@ -3035,7 +3036,9 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/ZoneControl.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/ImportReport.tsx",
+    "web/src/app/themes/PasteThemeDialog.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/SaveViewCard.tsx",
@@ -3389,7 +3392,8 @@
   ],
   "Choose a project": [
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/rules/RuleFields.tsx"
+    "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Choose a section": [
     "web/src/app/filter/ConditionEditor.tsx",
@@ -4148,7 +4152,8 @@
     "web/src/app/ReauthDialog.tsx",
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/assistant/ComposerCapture.tsx"
+    "web/src/app/assistant/ComposerCapture.tsx",
+    "web/src/app/themes/PasteThemeDialog.tsx"
   ],
   "Continues as {title} from {date}": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
@@ -4544,6 +4549,9 @@
     "web/src/lib/historyVersions.ts",
     "web/src/lib/shortcuts.ts"
   ],
+  "Created by you": [
+    "web/src/app/task-detail/HistoryTab.tsx"
+  ],
   "Created by {name}": [
     "web/src/app/WorkspaceInvites.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
@@ -4703,6 +4711,7 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
+    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/ui/AccentPicker.tsx"
@@ -5915,6 +5924,9 @@
   "Editing. Enter saves, Escape cancels, Shift+Enter opens the details.": [
     "web/src/app/task-list/InlineEditor.tsx"
   ],
+  "Editor": [
+    "web/src/lib/roleNames.ts"
+  ],
   "Editor: adds, edits, completes and deletes tasks": [
     "web/src/app/ShareDialog.tsx"
   ],
@@ -5977,9 +5989,6 @@
   ],
   "Email not sent": [
     "web/src/app/auditFormat.ts"
-  ],
-  "Email of an account on this server": [
-    "web/src/app/ShareDialog.tsx"
   ],
   "Email project members": [
     "web/src/lib/rules/sentence.ts"
@@ -9549,6 +9558,7 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
+    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/ui/AccentPicker.tsx"
@@ -9976,6 +9986,7 @@
     "web/src/lib/energy.ts"
   ],
   "Low contrast · {n}": [
+    "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Low energy": [
@@ -11531,6 +11542,7 @@
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/rules/sentence.ts",
@@ -12233,7 +12245,8 @@
   ],
   "Nothing to change": [
     "web/src/app/routines/RoutinesDevice.tsx",
-    "web/src/app/routines/RunHistory.tsx"
+    "web/src/app/routines/RunHistory.tsx",
+    "web/src/lib/bulk.ts"
   ],
   "Nothing to do next.": [
     "web/src/app/method/MethodListView.tsx"
@@ -14132,9 +14145,6 @@
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/vim/commands.ts",
     "web/src/lib/shortcuts.ts"
-  ],
-  "Process {count}": [
-    "web/src/app/task-list/ListChrome.tsx"
   ],
   "Produce": [
     "web/src/lib/aisles/index.ts"
@@ -21833,6 +21843,9 @@
   "View “{name}”": [
     "web/src/app/palette/registry.ts"
   ],
+  "Viewer": [
+    "web/src/lib/roleNames.ts"
+  ],
   "Viewer: reads only": [
     "web/src/app/ShareDialog.tsx"
   ],
@@ -22602,6 +22615,7 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "You have {n} themes; delete one to add another.": [
+    "web/src/lib/theme/addFromLink.ts",
     "web/src/lib/theme/custom.ts"
   ],
   "You lose access to the projects shared with you here.": [
@@ -27137,8 +27151,5 @@
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"
-  ],
-  "Created by you": [
-    "web/src/app/task-detail/HistoryTab.tsx"
   ]
 }

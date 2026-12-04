@@ -1545,7 +1545,6 @@
   "Email me {subject}: {text}": "自分にメール {subject}：{text}",
   "Email me: {subject}": "自分にメール：{subject}",
   "Email not sent": "メールを送信できませんでした",
-  "Email of an account on this server": "このサーバーのアカウントのメールアドレス",
   "Email project members": "プロジェクトのメンバーにメール",
   "Email sent": "メールを送信",
   "Email the project’s members {subject}: {text}": "プロジェクトのメンバーにメール {subject}：{text}",
@@ -3709,7 +3708,6 @@
   "Process Inbox": "インボックスを処理",
   "Process the Inbox": "インボックスを処理",
   "Process the Inbox one task at a time": "インボックスを1つずつ処理",
-  "Process {count}": "{count} を処理",
   "Produce": "青果",
   "Profile": "プロフィール",
   "Profile picture": "プロフィール写真",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "このテーマリンクには新しいバージョンの OpenTodo が必要です。",
   "You already have this theme": "このテーマはすでにあります",
   "Created by you": "あなたが作成",
+  "Editor": "編集者",
+  "Viewer": "閲覧者",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "リンクを知っている人は、アカウントなしでこのプロジェクトの未完了タスクを見られます。メモ、ラベル、名前は表示されません。",
   "No comments yet.": "コメントはまだありません。"
 }

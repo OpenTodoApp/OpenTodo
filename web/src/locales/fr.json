@@ -1605,7 +1605,6 @@
   "Email me {subject}: {text}": "M’envoyer un e-mail {subject} : {text}",
   "Email me: {subject}": "M’envoyer un e-mail : {subject}",
   "Email not sent": "E-mail non envoyé",
-  "Email of an account on this server": "E-mail d’un compte de ce serveur",
   "Email project members": "Envoyer un e-mail aux membres du projet",
   "Email sent": "E-mail envoyé",
   "Email the project’s members {subject}: {text}": "Envoyer aux membres du projet l’e-mail {subject} : {text}",
@@ -3670,7 +3669,6 @@
   "Process Inbox": "Traiter la Boîte",
   "Process the Inbox": "Traiter la Boîte de réception",
   "Process the Inbox one task at a time": "Traiter la Boîte de réception une tâche à la fois",
-  "Process {count}": "Traiter {count}",
   "Profile": "Profil",
   "Profile picture": "Photo de profil",
   "Profile picture changed": "Photo de profil modifiée",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "Ce lien de thème demande une version plus récente d’OpenTodo.",
   "You already have this theme": "Tu as déjà ce thème",
   "Created by you": "Créé par vous",
+  "Editor": "Éditeur",
+  "Viewer": "Lecteur",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Toute personne disposant du lien voit les tâches ouvertes de ce projet sans compte : ni notes, ni étiquettes, ni noms.",
   "No comments yet.": "Aucun commentaire pour l’instant."
 }

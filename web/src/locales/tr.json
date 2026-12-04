@@ -1661,7 +1661,6 @@
   "Email me {subject}: {text}": "Bana e-posta gönder {subject}: {text}",
   "Email me: {subject}": "Bana e-posta gönder: {subject}",
   "Email not sent": "E-posta gönderilmedi",
-  "Email of an account on this server": "Bu sunucudaki bir hesabın e-posta adresi",
   "Email project members": "Proje üyelerine e-posta gönder",
   "Email project members: {subject}": "Proje üyelerine e-posta gönder: {subject}",
   "Email sent": "E-posta gönderildi",
@@ -3979,7 +3978,6 @@
   "Process Inbox": "Gelen Kutusu’nu İşle",
   "Process the Inbox": "Gelen Kutusu’nu işle",
   "Process the Inbox one task at a time": "Gelen Kutusu’nu tek tek görevlerle işle",
-  "Process {count}": "{count} öğeyi işle",
   "Produce": "Manav",
   "Profile": "Profil",
   "Profile picture": "Profil resmi",
@@ -7958,6 +7956,8 @@
   "This theme link needs a newer version of OpenTodo.": "Bu tema bağlantısı OpenTodo'nun daha yeni bir sürümünü gerektiriyor.",
   "You already have this theme": "Bu tema zaten sizde",
   "Created by you": "Senin tarafından oluşturuldu",
+  "Editor": "Düzenleyici",
+  "Viewer": "İzleyici",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Bağlantıya sahip herkes bu projenin açık görevlerini hesap olmadan görür: notlar, etiketler veya isimler görünmez.",
   "No comments yet.": "Henüz yorum yok."
 }
