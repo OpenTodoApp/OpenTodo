@@ -301,3 +301,22 @@ describe('the project walk introduction and shortcut hints', () => {
     await r.unmount()
   })
 })
+
+
+// Issue 2257: moving to a step updates the route so opening a project and
+// pressing browser Back returns to that step instead of resetting to the first
+// unfinished step.
+describe('weekly review retains the active step in the route (#2257)', () => {
+  it('updates location to /review/projects when switching to the Projects step', async () => {
+    await createProject({ name: 'Garage' })
+    navigate({ view: 'review' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-step="projects"]'), 'projects step button')
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-step="projects"]')!.click()
+    })
+    await waitFor(() => !!document.querySelector('[data-walk-card]'), 'project walk card')
+    expect(window.location.pathname).toBe('/review/projects')
+    await r.unmount()
+  })
+})
