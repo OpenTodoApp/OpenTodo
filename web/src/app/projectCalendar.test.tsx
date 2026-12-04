@@ -56,11 +56,14 @@ describe('a project\'s Calendar layout', () => {
     await waitFor(() => blocks(r.container).length === 2, 'the project\'s blocks')
     expect(blocks(r.container).sort()).toEqual([ids.home, ids.kitchen].sort())
     expect(r.container.querySelector(`[data-project-calendar="${home}"]`)).toBeTruthy()
-    // The project header stays; its display options hold the layouts, Calendar chosen after Timeline (header-diet).
+    // The project header stays; one display button names the layout and its menu holds the layouts, then the calendar's options (header-diet).
     expect(r.container.querySelector('[data-project-name]')!.textContent).toBe('Home')
-    await click(r.container.querySelector('[data-page-header] [data-display-trigger]')!)
-    await waitFor(() => !!document.querySelector('[role="radiogroup"][aria-label="Project layout"]'), 'the display options')
-    const layouts = [...document.querySelectorAll('[role="radiogroup"][aria-label="Project layout"] [role="radio"]')]
+    const display = r.container.querySelector<HTMLElement>('[data-page-header] [data-display-trigger]')!
+    expect(display.textContent).toBe('Display options Calendar')
+    expect(r.container.querySelectorAll('[data-page-header] [data-display-trigger], [data-page-header] [data-calendar-options]')).toHaveLength(1)
+    await click(display)
+    await waitFor(() => !!document.querySelector('[role="menu"] [data-layout]'), 'the display menu')
+    const layouts = [...document.querySelectorAll('[role="menu"] [data-layout]')]
     expect(layouts.map((b) => b.textContent)).toEqual(['List', 'Board', 'Timeline', 'Calendar'])
     expect(layouts[3].getAttribute('aria-checked')).toBe('true')
     await key(document.body, 'Escape')

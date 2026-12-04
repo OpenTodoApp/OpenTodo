@@ -50,7 +50,7 @@ import { type QuickAddInput } from '../QuickAdd'
 import { useSelection } from '../selection'
 import { completeWithUndo, stepRowWithUndo } from '../undoable'
 import { useBoardMoves } from './useBoardMoves'
-import { ProjectDisplayLead, usePhoneListActions } from './ListChrome'
+import { LayoutTrigger, ProjectDisplayLead, usePhoneListActions } from './ListChrome'
 import { useCalmUpcoming, useListMotion } from './ListGroups'
 import { useListSplit } from './useInboxSplit'
 import { afterListAdd, afterListAddMany } from './afterListAdd'
@@ -364,7 +364,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // A project's layout, the timeline's scale and the columns open its display options, in every layout (header-diet).
   const projectLead = projectId ? <ProjectDisplayLead mode={viewMode} onChoose={chooseViewMode}
     columns={m.offerColumns ? { on: !!m.columnsPref, onToggle: () => act(saveListColumns(projectId, !m.columnsPref)) } : undefined} /> : null
-  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : projectLead ? m.listDisplay.panel(projectLead) : m.listDisplay.control
+  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : projectLead ? m.listDisplay.panel(projectLead, <LayoutTrigger mode={viewMode} />) : m.listDisplay.control
   const completedNarrowed = route.view === 'completed' && isNarrowed(m.completedDisplay, m.completedQuery)
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).

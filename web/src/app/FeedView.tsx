@@ -10,7 +10,7 @@ import { navigate } from './router'
 import { openTaskInList } from './signals'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, ListGroupHeader, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import { ProjectMark } from './ProjectMark'
 
@@ -159,7 +159,8 @@ export function FeedView() {
       <div className="space-y-4">
         {!loading && groups.map((g) => (
           <section key={g.day} aria-label={dayLabel(g.day)}>
-            <h2 className="mb-1 text-meta font-semibold uppercase tracking-wide text-faint">{dayLabel(g.day)}</h2>
+            {/* A day is a group bar in sentence case, as every list's groups are (header-diet). */}
+            <ListGroupHeader title={dayLabel(g.day)} bar />
             <ol className="divide-y divide-(--ot-border)" aria-label={t('Activity')}>
               {g.events.map((e, i) => {
                 // The project once per run of its rows (header-diet): a row repeats it only when it changes.
@@ -177,7 +178,7 @@ export function FeedView() {
                       <span className="text-muted">{describeEvent(e, name, (id) => projectName(id))}</span>
                       {title && e.entity !== 'project' && (
                         <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                          <button type="button" className="text-default underline decoration-dotted" onClick={() => open(e)}>{title}</button>
+                          <button type="button" className="text-default underline decoration-dotted pointer-coarse:min-h-0 pointer-coarse:min-w-0" onClick={() => open(e)}>{title}</button>
                         </>
                       )}
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}

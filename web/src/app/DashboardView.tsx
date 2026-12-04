@@ -136,17 +136,17 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
 
   return (
     <PageBody width="full">
+        {/* No bare count; the add select only while a panel can be added; Arrange is an item of the menu (header-diet). */}
         <PageHeader title={dashboard.name}
-          leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} meta={`${panels.length}/${MAX_PANELS}`} help="dashboard"
-          actions={<>
-            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value="" disabled={panels.length >= MAX_PANELS || candidates.length === 0}
+          leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} help="dashboard"
+          actions={panels.length < MAX_PANELS && candidates.length > 0 ? <>
+            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value=""
               onChange={(e) => { const id = e.target.value; if (id) run(() => addPanel(dashboard.id, id)) }}>
-              <option value="">{panels.length >= MAX_PANELS ? t('Six panels at most') : candidates.length === 0 ? t('No view to add') : t('+ Add panel…')}</option>
+              <option value="">{t('+ Add panel…')}</option>
               {candidates.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
-            <Button variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>{editing ? t('Done') : t('Arrange')}</Button>
-          </>}
-          menu={<ViewMenu view={dashboard} />} />
+          </> : undefined}
+          menu={<ViewMenu view={dashboard} first={[{ kind: 'check', id: 'arrange', label: t('Arrange'), icon: 'chevrons-up-down', checked: editing, onSelect: () => setEditing((x) => !x) }]} />} />
         {error && <ErrorText className="mb-3">{error}</ErrorText>}
         {editing && (
           <ol className="mb-4 space-y-1 rounded-control border border-default p-2 text-body" aria-label={t('Arrange panels')}>
@@ -273,7 +273,7 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
         )}
         {rule && <span id={ruleId} className="sr-only">{t('On drop: {rule}', { rule })}</span>}
         <span className="flex-1" />
-        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
+        <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
         {onFold && <IconButton icon="chevrons-down-up" size="sm" tabIndex={-1} label={t('Fold panel')} aria-expanded onClick={() => onFold(true)} data-panel-fold />}
       </div>
       {!summary.ok ? (

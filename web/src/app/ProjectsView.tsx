@@ -118,7 +118,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
         }}
         tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
         {tab === 'active' ? <>
-          <div className="mb-2 max-w-sm">
+          <div className="mb-3 max-w-sm">
             <input className="ui-input" type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onFindKey} autoFocus={autoFocus} enterKeyHint="go" autoComplete="off" data-projects-find />
             {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}

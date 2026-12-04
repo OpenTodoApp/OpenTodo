@@ -1,8 +1,9 @@
 // What calendar-clarity adds to the task list page: Colour by on a project's board
 // (the card edge and the project menu's choice) and a project's Calendar layout, loaded
 // when first shown. The query filter is the Filter menu's Custom… (quick-filters D1).
-import { Suspense, type ReactNode } from 'react'
+import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
+import type { ProjectViewMode } from '../../lib/sections'
 import { BOARD_COLOR_BY_KEY } from '../../lib/colorBy'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
@@ -45,6 +46,6 @@ export function useListExtras(board: boolean, projectId: string | null = null): 
 }
 
 /** A project's Calendar layout in place of its list. */
-export function ProjectCalendarLayout(props: { project: Project; userId?: string; display: ReactNode; onCycle: () => void }) {
+export function ProjectCalendarLayout(props: { project: Project; userId?: string; onCycle: () => void; onChoose: (m: ProjectViewMode) => void }) {
   return <Suspense fallback={null}><ProjectCalendar {...props} /></Suspense>
 }

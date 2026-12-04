@@ -7,7 +7,7 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
+import { Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -113,9 +113,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
       onOpen={() => { setSelected(item.id); setPanelTaskId(item.id) }} />
   )
   const allDone = !!steps && STEP_IDS.every((s) => steps.done[s])
-  const last = finished ?? (review?.completed_at || null)
   const methodMeta = useWithMethod('review')
-  const subtitle = useWithMethod('review', last ? t('Last review {instant}', { instant: formatInstant(last, 'long') }) : t('No review finished yet'))
 
   const finish = async () => {
     const at = Date.now()
@@ -149,7 +147,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   return (
     <PageBody width="list">
       {/* Finish review is the last step's action, not the page's first control (header-diet). */}
-      <PageHeader title={t('Weekly review')} meta={methodMeta} subtitle={subtitle} help="review"
+      <PageHeader title={t('Weekly review')} meta={methodMeta} help="review"
         overflow={<>
           <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
@@ -161,9 +159,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
           <ReviewProgress steps={steps} step={step} onStep={go} />
           <StepCard step={step} titleRef={title} icon={STEP_ICONS[step]} title={STEP_TITLES[step]}
             position={t('Step {n} of {total} · {phase}', { n: STEP_IDS.indexOf(step) + 1, total: STEP_IDS.length, phase: PHASE_TITLES[PHASE_OF[step]] })}
-            badge={steps.done[step]
-              ? <Badge hue="green">{t('Done')}</Badge>
-              : steps.left[step] > 0 && <Badge hue="orange">{t('{n} left', { n: steps.left[step] })}</Badge>}
+            navInside
             onBack={prev ? () => go(prev) : null}
             next={next ? { label: t('Next: {step}', { step: STEP_TITLES[next] }), onClick: () => go(next) } : { label: t('Finish review'), onClick: finish, finish: true }}>
             <StepIntro step={step} steps={steps} />

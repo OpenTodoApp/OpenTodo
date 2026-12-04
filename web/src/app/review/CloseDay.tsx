@@ -290,7 +290,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
             position={t('Step {n} of {total}', { n: index + 1, total: CLOSE_STEP_IDS.length })}
             badge={(undoButton || bulk) && <div className="flex shrink-0 items-center gap-1">{undoButton}{bulk && <span className="max-sm:hidden">{allButton}</span>}</div>} navInside
             onBack={prev ? () => go(prev) : null}
-            secondary={next && <Button variant="ghost" className="max-sm:hidden" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
+            secondary={next && <Button variant="ghost" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
             next={next ? { label: t('Next'), onClick: () => go(next) } : { label: t('Close the day'), onClick: () => void act(finish()), finish: true }}>
             {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} ids={doneShown} onToggle={(x) => void act(toggleDone(x))} />}
             {step === 'moves' && (unfinished.length === 0

@@ -5,11 +5,15 @@ A page header SHALL hold its title, at most two visible actions, its overflow me
 
 #### Scenario: A project's header
 - **WHEN** the owner opens a shared project with a public link on a 1280 px screen
-- **THEN** the header shows the project's name in full, "Public" (its Share button), the display options, the project menu and Help; progress, members and the layout choice are not in the row
+- **THEN** the header shows the project's name in full, its lead line ("40%" with a ring, "2 members"), "Public" (its Share button, a ghost button with a globe), one display button naming the layout ("List ▾"), the project menu and Help
 
 #### Scenario: Layouts from the display options
-- **WHEN** the user opens a project's display options in any layout
-- **THEN** the panel starts with List, Board, Timeline and Calendar as a radio group, the timeline's Days and Weeks follow while the timeline shows, and the list's Columns switch where custom fields are offered; `v` still cycles the layouts
+- **WHEN** the user activates a project's display button, which names its layout ("Board ▾"), in any layout
+- **THEN** it opens with List, Board, Timeline and Calendar to choose from, the timeline's Days and Weeks follow while the timeline shows, the list's Columns switch where custom fields are offered, and in the Calendar layout the calendar's own options; there is no second display button, and `v` still cycles the layouts
+
+#### Scenario: A project's Calendar layout on a phone
+- **WHEN** a project in the Calendar layout is opened at 390 px
+- **THEN** the bar holds the display button and the project menu as in the other layouts, the line under the title reads its progress, members and Public, and only the calendar's range row sits above the grid
 
 #### Scenario: Filter from the project menu
 - **WHEN** the user chooses Filter… in the project menu on a 1280 px screen and picks Quick wins
@@ -28,7 +32,7 @@ A page header SHALL hold its title, at most two visible actions, its overflow me
 - **THEN** its title has no icon before it
 
 ### Requirement: Index pages on a phone
-Below 768 px, Projects, Labels, Views, a dashboard and a saved view SHALL put nothing between their large title and their content but what the content needs: no bare count under the title, no row of buttons, no tab that has nothing in it. A page that creates things SHALL offer one add in the shell's bar (New project, New label, New view), its other create actions as items of its menu (From a template…, New board). Projects SHALL show Active and Archived tabs only while a project is archived, and its table SHALL give a project's name the row's width: no visible header row and the health under the name. A saved view's Pin and Unpin SHALL be items of its menu only. This is presentation only: it reads and writes no data and works offline.
+Below 768 px, Projects, Labels, Views, a dashboard and a saved view SHALL put nothing between their large title and their content but what the content needs: no bare count under the title, no row of buttons, no tab that has nothing in it. A page that creates things SHALL offer one add in the shell's bar (New project, New label, New view), its other create actions as items of its menu (From a template…, New board). Projects SHALL show Active and Archived tabs only while a project is archived, and its table SHALL give a project's name the row's width: no visible header row and the health under the name. A saved view's Pin and Unpin SHALL be items of its menu only. A dashboard SHALL show no panel count, its Add panel choice only while a panel can be added, and Arrange as an item of its menu. Labels SHALL draw no drag grip on a touch screen; Move up and Move down in a label's menu reorder it there. This is presentation only: it reads and writes no data and works offline.
 
 #### Scenario: Projects at 390 px
 - **WHEN** a person with seven projects and none archived opens Projects on a phone
@@ -43,7 +47,7 @@ Below 768 px, Projects, Labels, Views, a dashboard and a saved view SHALL put no
 - **THEN** no Unpin button has a row of its own; Unpin is in the view's menu
 
 ### Requirement: Updates filter in the header
-Updates SHALL offer its Project, Person and Kind filters as one Filter menu in the page header (a sheet on a phone), its button marked while a filter is on, never as selects on a row of their own. In the feed, a run of consecutive rows of one project SHALL show the project's name once, on the run's first row. This is presentation only: the filters keep their behaviour, read the same local and server pages, and work offline as before.
+Updates SHALL offer its Project, Person and Kind filters as one Filter menu in the page header (a sheet on a phone), its button marked while a filter is on, never as selects on a row of their own. In the feed, a run of consecutive rows of one project SHALL show the project's name once, on the run's first row. A day SHALL be a group bar in sentence case, and a row's task link SHALL stay inline with its sentence. This is presentation only: the filters keep their behaviour, read the same local and server pages, and work offline as before.
 
 #### Scenario: Filter by person
 - **WHEN** a person opens Filter on Updates and chooses Bob under Person

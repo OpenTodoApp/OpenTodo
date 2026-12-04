@@ -337,7 +337,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
       <div className="flex items-center gap-1 pe-1">
         {onDragStart && (
           <Tooltip label={t('Move {name}', { name: label.name })} shortcut="Alt+Up / Alt+Down">
-            <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:min-h-11 pointer-coarse:px-2" aria-hidden="true"
+            <span data-drag-id="label" className="hover-reveal flex cursor-grab touch-none items-center ps-1 text-faint pointer-coarse:hidden" aria-hidden="true"
               onPointerDown={(e) => onDragStart(e, label)} data-label-handle>
               <Icon name="grip-vertical" size="xs" />
             </span>

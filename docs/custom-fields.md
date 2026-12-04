@@ -36,7 +36,7 @@ A task's panel has a **Fields** group with an editor for each field. A number or
 
 ## See values on rows, cards and columns
 
-Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display options offer a **Columns** switch: one column per field, read-only, with the task panel for editing. The choice is remembered per project on that device.
+Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display button (it names the layout) offers a **Columns** switch: one column per field, read-only, with the task panel for editing. The choice is remembered per project on that device.
 
 ## Fields of sub-projects
 

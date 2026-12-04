@@ -1,4 +1,4 @@
-import { Button, DESKTOP_HEADER_QUERY, Icon, PageHeader, ProgressRing, Tooltip, ActionMenu, useMediaQuery, type ActionGroup } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, useMediaQuery, type ActionGroup } from '../ui'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
@@ -132,10 +132,17 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
       onOpen={(id) => navigate({ view: 'project', id })} />
   )
 
-  // The lead line keeps the states that limit what can be done here (header-diet): progress
-  // is in the menu, the members and the public links are behind Share, which says Public while a link is active.
+  // The lead line (header-diet): progress, the members' count, and the states that limit what can be done here.
+  // The members themselves and the public links are behind Share, which says Public while a link is active.
   const meta = (
     <span className="flex flex-wrap items-center gap-x-2">
+      {/* The lead line is part of the header's row, not chrome: progress and the members as words, as the phone's line reads (header-diet). */}
+      {share !== null && (
+        <span data-project-progress="" className="inline-flex min-h-6 items-center gap-1.5 text-meta tabular-nums text-muted">
+          <ProgressRing value={share} /><ReadAs label={t('{n}% done', { n: percent })}>{`${percent}%`}</ReadAs>
+        </span>
+      )}
+      {membership && <span className="text-meta text-muted" data-project-members>{t('{n, plural, one {# member} other {# members}}', { n: membership.members.length })}</span>}
       {role === 'viewer' && <span role="note" className="rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted">{t('Read-only')}</span>}
       {/* project-review-cadence: the shared status, inside the existing lead line. */}
       {inMaintenance(project) && <span role="note" data-project-maintenance className="inline-flex items-center gap-1 rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted"><Icon name="wrench" size="xs" />{t('In maintenance')}</span>}
@@ -143,12 +150,6 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
     </span>
   )
   const isPublic = online && managesLinks && publicLinks > 0
-  // The project's progress at the top of its menu (task-progress D4, header-diet).
-  const progress = share !== null && (
-    <div data-project-progress="" className="flex items-center gap-1.5 px-1.5 pb-1 text-meta tabular-nums text-muted">
-      <ProgressRing value={share} /><span>{t('{n}% done', { n: percent })}</span>
-    </div>
-  )
 
   // On a phone the bar's line under the title is plain text (ux-fixes-phone, audit M12): the
   // members and the public links open from Share in the project menu, and 44 px controls
@@ -170,7 +171,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
         actions={phone ? phone.slots : <>
           <Tooltip label={isPublic ? t('{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}', { n: publicLinks }) : canManageMembers(role) ? t('Share project') : t('Members')} shortcut={keysOf('project.share')}>
             <Button variant="ghost" size="sm" icon={isPublic ? 'globe' : 'users'} onClick={() => menu.share(isPublic ? 'public' : undefined)} aria-haspopup="dialog" data-project-share
-              data-public-badge={isPublic ? '' : undefined} className={isPublic ? 'bg-warning-soft text-on-warning-soft' : ''}>
+              data-public-badge={isPublic ? '' : undefined}>
               {/* A public project says so on its Share button (public-links, header-diet). */}
               {isPublic ? t('Public') : canManageMembers(role) ? t('Share') : t('Members')}
             </Button>
@@ -178,7 +179,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
           {actions}{display}
         </>}
         menu={<ActionMenu label={t('Project menu')} title={project.name} groups={phone ? [...phone.groups, { items: [shareItem] }, ...groups] : [...(menuGroups ?? []), ...groups]}
-          header={progress || menu.swatches ? <>{progress}{menu.swatches}</> : undefined}
+          header={menu.swatches}
           trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-72"
           open={menuOpen} onOpenChange={(v) => { setMenuOpen(v); if (!v) setStartPicker(null) }} startPicker={startPicker} />}>
         {secondary}

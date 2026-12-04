@@ -42,6 +42,7 @@ const chip = () => document.querySelector<HTMLElement>('[data-query-filter-chip]
 
 /** Filter… is an item of the project menu (header-diet); it opens the Filter menu without a button of its own. */
 async function openFilter(root: ParentNode) {
+  await waitFor(() => !!root.querySelector('[data-page-header] button[aria-label="Project menu"]'), 'the project menu')
   await click(root.querySelector('[data-page-header] button[aria-label="Project menu"]')!)
   await waitFor(() => !!document.querySelector('[data-action="query-filter"]'), 'Filter… in the project menu')
   await click(document.querySelector('[data-action="query-filter"]')!)

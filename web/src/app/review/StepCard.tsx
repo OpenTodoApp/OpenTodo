@@ -38,9 +38,11 @@ export function StepCard({ step, position, title, titleRef, titleId = 'review-st
   [hook: `data-${string}`]: string | boolean | undefined
 }) {
   const nav = (
-    <div className={`flex items-center justify-between gap-2 ${navInside ? 'border-t border-default px-4 py-3 sm:px-6' : 'mt-4'}`} data-review-nav>
+    <div className={`flex flex-wrap items-center justify-between gap-2 ${navInside ? 'border-t border-default px-4 py-3 sm:px-6' : 'mt-4'}`} data-review-nav>
       {onBack ? <Button variant="ghost" icon="chevron-left" onClick={onBack} data-review-back>{t('Back')}</Button> : <span />}
-      <div className="flex min-w-0 items-center justify-end gap-2 max-sm:flex-1">
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 max-sm:flex-1">
+        {/* The step's own control (Close the day's Undo), beside its actions: the card has no title row (header-diet). */}
+        {badge}
         {secondary}
         {next.finish
           ? <Button variant="primary" className="max-sm:flex-1" icon="check" onClick={next.onClick} data-review-finish>{next.label}</Button>
@@ -51,17 +53,9 @@ export function StepCard({ step, position, title, titleRef, titleId = 'review-st
   return (
     <>
       <Card as="section" padding="none" aria-labelledby={titleId} data-review-step={step} {...hooks}>
-        <header className="flex items-start gap-3 border-b border-default px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
-          {/* The position is spoken, not drawn as an eyebrow, and the step has no icon tile (header-diet). */}
-          <div className="min-w-0 flex-1">
-            <p className="sr-only" data-review-position>{position}</p>
-            {/* Focused from code on each step so a screen reader reads it; not a stop for Tab, so no ring (precision-polish D6). */}
-            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="mt-0.5 text-h2 font-semibold text-strong outline-none">
-              {title}
-            </h2>
-          </div>
-          {badge}
-        </header>
+        {/* From 640 px the stepper above names the step, so the title is spoken and takes focus but is not drawn; below it, where the stepper shows numbers only, it is a line at the body size, never a second heading size (header-diet). */}
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="px-4 pt-4 text-body font-semibold text-strong outline-none sm:sr-only">{title}</h2>
+        <p className="sr-only" data-review-position>{position}</p>
         <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6">{children}</div>
         {navInside && nav}
       </Card>

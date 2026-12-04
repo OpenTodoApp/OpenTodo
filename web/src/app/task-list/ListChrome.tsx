@@ -10,7 +10,7 @@ import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
 import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
@@ -53,6 +53,10 @@ export function ProjectDisplayLead({ mode, onChoose, columns }: {
       {columns && <div data-columns-toggle><Switch checked={columns.on} onChange={columns.onToggle} label={t('Columns')} /></div>}
     </>
   )
+}
+/** The project's display button names its layout ("Board ▾"), so List, Board and Timeline headers differ at a glance (header-diet). */
+export function LayoutTrigger({ mode }: { mode: ProjectViewMode }) {
+  return <><span className="sr-only">{t('Display options')} </span>{LAYOUT_LABEL[mode]}<Icon name="chevron-down" size="sm" /></>
 }
 const ZOOMS = ['day', 'week'] as const
 const ZOOM_ICON: Record<Zoom, IconName> = { day: 'calendar-days', week: 'calendar-range' }
