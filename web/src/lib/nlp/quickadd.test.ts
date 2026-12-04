@@ -7,6 +7,19 @@ import {
 
 const ctx: ParseContext = { today: '2026-10-09', now: '10:00', languages: ['en'], projects: [{ id: 'w', name: 'Work' }] }
 
+describe('Latvian someday phrases', () => {
+  it('parks kaut kad in Someday, unless the line also sets a date', async () => {
+    const lv = { ...ctx, languages: ['lv'] }
+    const deps = { labels: [], createLabel: async () => 'new-label' }
+    expect(await toTaskInput(parse('Iemācīties burāt kaut kad', lv), deps)).toEqual({
+      title: 'Iemācīties burāt', start: 'someday',
+    })
+    expect(parse('Iemācīties burāt kaut kad rīt', lv)).toMatchObject({
+      title: 'Iemācīties burāt kaut kad', start: null, due: { date: '2026-10-10' },
+    })
+  })
+})
+
 describe('toTaskInput', () => {
   const labels = [
     { id: 'l-call', name: 'Call', color: '#ef4444', position: 1 },
@@ -176,6 +189,22 @@ describe('quick-add settings', () => {
     expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['ko'])).toEqual(['en'])
     // An explicit empty list means English only, not "follow the browser".
     expect(resolveLanguages({ ...DEFAULT_QUICK_ADD_SETTINGS, languages: [] }, ['de'])).toEqual(['en'])
+  })
+
+  it('persists a Latvian override independently of the English interface and converts the task', async () => {
+    saveQuickAddSettings({ enabled: true, languages: ['lv'] })
+    const s = loadQuickAddSettings()
+    const languages = resolveLanguages(s, ['en-US'], 'en')
+    expect(languages).toEqual(['lv', 'en'])
+    expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['lv-LV'], 'en')).toEqual(['en', 'lv'])
+    expect(resolveDayMonthOrder(s, ['en-US'])).toBe('DM')
+    expect(resolveDayMonthOrder(s, ['en-US'], { date_format: 'month-day' })).toBe('MD')
+    const result = parse('Zvanīt rīt plkst. 15:30 #work p1 +30m', { ...ctx, languages })
+    expect(result.chips.map((c) => c.kind)).toContain('due')
+    expect(await toTaskInput(result, { labels: [], createLabel: async () => 'new-label' })).toEqual({
+      title: 'Zvanīt', due: { date: '2026-10-10', time: '15:30' },
+      project_id: 'w', priority: 1, estimate_minutes: 30,
+    })
   })
 
   it('resolves the numeric date order', () => {
