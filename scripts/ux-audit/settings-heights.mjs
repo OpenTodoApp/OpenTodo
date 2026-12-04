@@ -45,7 +45,6 @@ const { base } = await startServer({ env: FEATURES })
 debug('seeding')
 const seeded = await seed({ base, pw })
 debug('seeded')
-process.on('exit', () => seeded.llm?.close())
 const browser = await launch(pw)
 {
   // The switches without an environment override, and a second webhook and app password.
@@ -119,6 +118,7 @@ for (const size of SIZES) {
   await ctx.close()
 }
 await browser.close()
+seeded.llm?.close()
 
 if (process.env.JSON === '1') console.log(JSON.stringify(rows, null, 2))
 else {
