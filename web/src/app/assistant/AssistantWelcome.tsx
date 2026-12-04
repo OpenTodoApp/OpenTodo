@@ -7,6 +7,7 @@ import type { AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
 import { BrandMark, Icon, type IconName } from '../../ui'
 import { readString, writeString } from '../../lib/deviceStorage'
+import { resettable } from '../../lib/moduleState'
 
 /** The skills offered as starters, in this order (assistant-skills "Skills as starters"). */
 export const STARTER_SKILLS = ['plan-week', 'triage-inbox', 'idea-to-project'] as const
@@ -32,6 +33,7 @@ const listeners = new Set<() => void>()
 let hiddenThisVisit = false
 const readHidden = () => hiddenThisVisit || readString(HIDE_KEY) === '1'
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+resettable('assistantStarters', () => { hiddenThisVisit = false })
 
 /** Hides the starter cards on this device (assistant-surface D2). */
 export function hideStarters() {
