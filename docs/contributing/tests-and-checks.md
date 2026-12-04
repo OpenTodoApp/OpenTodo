@@ -64,6 +64,8 @@ To see the app with realistic data, run `make preview`: it builds, starts a serv
 - `make storybook` and `make ui-check`: the shared components in `web/src/ui`, each with stories.
 - `make bundle-budget`: the first load of the web app against `web/bundle-budget.json`.
 
+Every browser script starts its own throwaway server on a free port and a fresh data directory, and shares Playwright, contexts and screen sizes through `scripts/lib/harness.mjs` ([scripts/README.md](../../scripts/README.md)); a new script uses it rather than its own copy. Playwright's version is in `.playwright-version`, read by the Makefile and every workflow; install it with `npm i -g playwright@$(cat .playwright-version)`.
+
 ## CI tiers
 
 CI runs the jobs a change's paths need (`scripts/ci-changes.sh`): the checks always; for code, the web, server and image jobs and one binary; a Chromium layout and end-to-end job when the app or server changes; Storybook checks for `web/src`; Android, iOS, extension and Obsidian jobs for their own directories. A change to `web/` also runs the accessibility gate on every real screen.
