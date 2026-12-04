@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "プロジェクト「{name}」：次のアクションは不要",
   "Project “{name}”: Needs a next action": "プロジェクト「{name}」：次のアクションが必要",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, other {#件の次のアクション}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, other {#件のプロジェクトにはなし}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, other {#件のタスクが待機中}}",
   "{name} doesn’t need a next action": "{name} は次のアクションが不要になりました",
   "{name} needs a next action again": "{name} は再び次のアクションが必要です",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "ダッシュボードで：選択中のカードを、ルールのある前のパネルへ移動して適用（カードは選択されたまま）",
   "Open Anytime": "いつでもを開く",
   "Tomorrow Today starts with: “{note}”": "明日の今日はこれから始まります：「{note}」",
-  "Views and dashboards": "ビューとダッシュボード"
+  "Views and dashboards": "ビューとダッシュボード",
+  "Add next step": "次のステップを追加",
+  "Add next step for {name}": "次のステップを追加（{name}）",
+  "Doesn’t need a next action": "次のアクションは不要",
+  "Without a next action": "次のアクションなし",
+  "Add to today’s focus": "今日のフォーカスに追加",
+  "Add {title} to today’s focus": "{title} を今日のフォーカスに追加",
+  "Remove {title} from today’s focus": "{title} を今日のフォーカスから外す",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, other {次のアクションがないプロジェクト #件}}"
 }

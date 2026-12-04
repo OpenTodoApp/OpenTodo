@@ -120,7 +120,7 @@ In Bento style the user SHALL choose an order, Frog (Large, Medium, Small; defau
 - **THEN** How you work shows no Order row and the focus keeps the order it was picked in
 
 ### Requirement: Filling the focus by touch
-Today's focus SHALL be fillable and emptiable without a keyboard. One task's Actions menu, the task panel's and task page's menu and the Focus screen's menu SHALL offer Add to focus (Three tasks) or Put in a slot (Bento) for an open task not in today's focus, and Remove from focus for a task in it, also for a task of a shared project the user only views. Put in a slot on an unestimated task SHALL open a slot picker; the Focus screen's Choose a task SHALL open a task picker listing open tasks not already in the focus, today's and overdue tasks first. These paths SHALL follow the same rules as `f`, and every change SHALL be one batch on the user's `review` row with Undo, written offline and converging like the focus written with `f`.
+Today's focus SHALL be fillable and emptiable without a keyboard. One task's Actions menu, the task panel's and task page's menu, the Focus screen's menu and the command palette SHALL offer Add to today’s focus (Three tasks) or Put in a slot (Bento) for an open task not in today's focus, and Remove from focus for a task in it, also for a task of a shared project the user only views. On Today, a row's revealed actions SHALL offer the same command, named with its key `f`. Put in a slot on an unestimated task SHALL open a slot picker; the Focus screen's Choose a task SHALL open a task picker listing open tasks not already in the focus, today's and overdue tasks first. These paths SHALL follow the same rules as `f`, and every change SHALL be one batch on the user's `review` row with Undo, written offline and converging like the focus written with `f`.
 
 #### Scenario: Empty slot by touch
 - **WHEN** Bento is on, Large is empty and the user chooses Put in a slot on an unestimated task at 390 px
@@ -128,10 +128,10 @@ Today's focus SHALL be fillable and emptiable without a keyboard. One task's Act
 
 #### Scenario: Three tasks by touch
 - **WHEN** Three tasks is on and today's focus holds one task
-- **THEN** Add to focus in another task's menu adds it as the second focus task, listed under "Today’s focus" on Today
+- **THEN** Add to today’s focus in another task's menu adds it as the second focus task, listed under "Today’s focus" on Today
 
 #### Scenario: Menu adds and removes
-- **WHEN** the user opens a task's Actions menu and chooses Add to focus, then opens it again
+- **WHEN** the user opens a task's Actions menu and chooses Add to today’s focus, then opens it again
 - **THEN** the task is in today's focus, the toast offers Undo, and the menu now offers Remove from focus
 
 #### Scenario: Menu in Bento without an estimate
@@ -139,12 +139,16 @@ Today's focus SHALL be fillable and emptiable without a keyboard. One task's Act
 - **THEN** the slot menu opens with the free slots, as for `f`
 
 #### Scenario: Full
-- **WHEN** the focus already holds three tasks and the user chooses Add to focus on a fourth
+- **WHEN** the focus already holds three tasks and the user chooses Add to today’s focus on a fourth
 - **THEN** nothing is written and a message says to take one out first
+
+#### Scenario: From the row and the palette
+- **WHEN** the pointer is over a Today row, or the user opens the command palette with a task selected
+- **THEN** the row's actions offer Add to today’s focus with `f`, and the palette lists "Add “<title>” to today’s focus"; for a task in the focus both offer Remove
 
 #### Scenario: Viewer
 - **WHEN** the task belongs to a shared project the user only views
-- **THEN** the menu still offers Add to focus or Put in a slot, and the task joins the user's own focus
+- **THEN** the menu still offers Add to today’s focus or Put in a slot, and the task joins the user's own focus
 
 ### Requirement: Tomorrow's first thing
 The last step of Close the day SHALL list the tasks due on the day after the day being closed, including those the What moves step is moving there, in the order Today will list them, as a single-choice list with nothing chosen.

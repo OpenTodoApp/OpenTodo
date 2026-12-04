@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "项目“{name}”：不需要下一步行动",
   "Project “{name}”: Needs a next action": "项目“{name}”：需要下一步行动",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, other {# 个下一步行动}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, other {# 个项目没有}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, other {# 个任务在等待}}",
   "{name} doesn’t need a next action": "{name} 不需要下一步行动",
   "{name} needs a next action again": "{name} 又需要下一步行动了",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "在仪表盘中：将所选卡片移至上一个带有规则的面板并应用该规则（卡片保持选中）",
   "Open Anytime": "打开“随时”",
   "Tomorrow Today starts with: “{note}”": "明天的“今天”将以这段话开始：“{note}”",
-  "Views and dashboards": "视图与仪表盘"
+  "Views and dashboards": "视图与仪表盘",
+  "Add next step": "添加下一步",
+  "Add next step for {name}": "添加下一步（{name}）",
+  "Doesn’t need a next action": "不需要下一步行动",
+  "Without a next action": "没有下一步行动",
+  "Add to today’s focus": "添加到今日专注",
+  "Add {title} to today’s focus": "将 {title} 添加到今日专注",
+  "Remove {title} from today’s focus": "将 {title} 从今日专注中移除",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, other {# 个项目没有下一步行动}}"
 }

@@ -37,7 +37,7 @@ The **New dashboard** action on the Views page SHALL offer a choice between an e
 ## ADDED Requirements
 
 ### Requirement: Built-in views
-The Views page SHALL list, before the saved views, the built-in views Waiting, Someday and Assigned to me (the last only while the user is a member of a shared project), each opening its own list at `/waiting`, `/someday` or `/assigned` with the same tasks as before, and each with a Pin action. A pinned built-in view SHALL be a Favourites entry of the kind `list` (`list:waiting`, `list:someday`, `list:assigned`) in the user's synced favourites, ordered and unpinned like any favourite; nothing else is written. A built-in view SHALL not be renamed, edited or deleted. Pins are written offline through the outbox and converge by last-writer-wins on the favourites list; a client that predates this change keeps a `list:` entry as an unknown kind.
+The Views page SHALL list, before the saved views, the built-in views Waiting, Someday and Assigned to me (the last only while the user is a member of a shared project), each opening its own list at `/waiting`, `/someday` or `/assigned` with the same tasks as before. Each row SHALL have the saved views' trailing slots: its count, its Pin action, and the menu's width left empty, so the Pin actions line up; the page header carries no count, since each section bar has its own. A built-in view's page SHALL be titled "Views › <name>" like a saved view's, with Views marked current in the sidebar. A pinned built-in view SHALL be a Favourites entry of the kind `list` (`list:waiting`, `list:someday`, `list:assigned`) in the user's synced favourites, ordered and unpinned like any favourite; nothing else is written. A built-in view SHALL not be renamed, edited or deleted. Pins are written offline through the outbox and converge by last-writer-wins on the favourites list; a client that predates this change keeps a `list:` entry as an unknown kind.
 
 #### Scenario: Pin Waiting
 - **WHEN** the user chooses Pin on Waiting on the Views page
@@ -46,6 +46,14 @@ The Views page SHALL list, before the saved views, the built-in views Waiting, S
 #### Scenario: Pinned offline
 - **WHEN** the device is offline and the user pins Someday
 - **THEN** Someday is in the Favourites group at once and the pin reaches the user's other devices once the network returns
+
+#### Scenario: Rows line up
+- **WHEN** the user opens the Views page with one saved view and three Someday tasks
+- **THEN** Someday's row shows 3 and its Pin sits in the same column as the saved view's Pin
+
+#### Scenario: Title of a built-in view
+- **WHEN** the user opens Waiting from the Views page
+- **THEN** its title reads "Views › Waiting", "Views" goes back to the Views page, and Views is current in the sidebar
 
 #### Scenario: Assigned to me only when shared
 - **WHEN** a user who shares no project opens the Views page

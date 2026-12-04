@@ -5,7 +5,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { favouritesOf } from '../lib/favourites'
-import { resetDeviceId } from '../lib/ops'
+import { createTask, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
@@ -62,5 +62,19 @@ describe('New board chooser', () => {
     expect(views.filter((v) => v.kind === 'list').every((v) => !v.pinned)).toBe(true)
     expect(favouritesOf(await db.userPrefs.get(USER_PREFS_ID), { projects: [], labels: [], views }).map((f) => f.id)).toEqual([board.id])
     await waitFor(() => location.pathname === `/views/${board.id}`)
+  })
+})
+
+describe('Built-in views (fewer-destinations D2)', () => {
+  it('each row has the saved views’ slots: its count, Pin and the menu’s width; the header has no count', async () => {
+    await createTask({ title: 'Learn the cello', start: 'someday' })
+    const r = await render(<ViewsView />)
+    const row = (id: string) => r.container.querySelector(`[data-builtin-view="${id}"]`)
+    await waitFor(() => row('someday')?.querySelector('[data-builtin-count]')?.textContent === '1', 'the Someday count')
+    expect(row('waiting')?.querySelector('[data-builtin-count]')?.textContent).toBe('0')
+    expect(row('waiting')?.querySelector('[data-menu-slot]')?.getAttribute('aria-hidden')).toBe('true')
+    expect(row('someday')?.querySelector('button[aria-label="Pin Someday"]')).not.toBeNull()
+    expect(r.container.querySelector('[data-page-meta]')).toBeNull()
+    await r.unmount()
   })
 })

@@ -2,7 +2,7 @@
 
 ### Requirement: Next view
 **Reason**: Next was a second list of undated, actionable work beside Anytime. It is now Anytime's display option First task per project (`builtin-view-options` "First task per project on Anytime"), which lists the same next actions by context, so "next action" has one place and one name.
-**Migration**: `/next` opens `/anytime/first`; a start view or Last used list of Next opens Anytime; a stored promotion of `next` is ignored and kept. The projects without a next action are one link on that page to the weekly review's project walk, where each gets its next step; the "Without a next action" group and its fields are gone.
+**Migration**: `/next` opens `/anytime/first`; a start view or Last used list of Next opens Anytime; a stored promotion of `next` is ignored and kept. The projects without a next action are one link on that page that lists them, each with its next-step field, after the next actions.
 
 ## MODIFIED Requirements
 

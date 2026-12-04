@@ -25,7 +25,7 @@ The full list, with the screen for each, is in [Places](places.md).
 
 ## Projects without a next action
 
-The weekly review's project walk shows every project that is due, one card at a time, with whether it has a next action and whether it has stalled. Anytime with **First task per project** says how many projects have none, and that count opens the walk.
+The weekly review's project walk shows every project that is due, one card at a time, with whether it has a next action and whether it has stalled. Anytime with **First task per project** says how many projects have none: choose that line to list them below the next actions, each with **Add next step**.
 
 On a project's card, <kbd>q</kbd> adds the next step. To choose a task the project already holds, such as a Someday task, type a few letters of it (or press <kbd>↓</kbd> in the empty field), move to it with <kbd>↓</kbd> and press <kbd>Enter</kbd>: it leaves Someday or its later start, and a task listed after the project's current next action moves just above it. **Undo** puts it back.
 

@@ -44,7 +44,7 @@ const SCREENS: [Route, string][] = [
   [{ view: 'views' }, 'Views'],
   [{ view: 'projects' }, 'Projects'],
   [{ view: 'anytime', first: true }, 'Anytime'],
-  [{ view: 'waiting' }, 'Waiting'],
+  [{ view: 'waiting' }, 'ViewsWaiting'],
   [{ view: 'trash' }, 'Trash'],
   [{ view: 'stats' }, 'Statistics'],
   [{ view: 'settings' }, 'Settings'],
@@ -168,7 +168,7 @@ describe('the page menu under the phone header', () => {
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
     [{ view: 'projects' }, 'Projects', { menu: ['Collapse all', 'Expand all', 'Help', 'Select projects'], help: false }],
-    [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', NO_MENU], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project', 'Help'], help: false }], [{ view: 'waiting' }, 'Waiting', NO_MENU],
+    [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', NO_MENU], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project', 'Help'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {
     it(`${name} offers its menu and Help in the phone header`, async () => {

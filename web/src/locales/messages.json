@@ -1080,6 +1080,7 @@
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/calendar/PlanAgenda.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx"
   ],
   "Add a task assigned to you…": [
@@ -1148,6 +1149,7 @@
   "Add a task…": [
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/Sections.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1249,6 +1251,12 @@
     "web/src/app/settingsIndex.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Add next step": [
+    "web/src/app/method/placeRows.tsx"
+  ],
+  "Add next step for {name}": [
+    "web/src/app/method/placeRows.tsx"
+  ],
   "Add notes": [
     "web/src/app/focus/FocusParts.tsx"
   ],
@@ -1340,7 +1348,9 @@
     "web/src/app/notes/NoteBulkActions.tsx"
   ],
   "Add to focus": [
-    "web/src/app/focus/FocusPicker.tsx",
+    "web/src/app/focus/FocusPicker.tsx"
+  ],
+  "Add to today’s focus": [
     "web/src/app/focus/focusRequest.tsx"
   ],
   "Add to {app}": [
@@ -1379,6 +1389,9 @@
   ],
   "Add {text} to the note of {of}": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Add {title} to today’s focus": [
+    "web/src/app/palette/registry.ts"
   ],
   "Add “{text}” as a task": [
     "web/src/app/palette/CommandPalette.tsx"
@@ -5444,6 +5457,9 @@
   ],
   "Doesn’t fit today": [
     "web/src/app/calendar/ReplanPreview.tsx"
+  ],
+  "Doesn’t need a next action": [
+    "web/src/app/method/placeRows.tsx"
   ],
   "Doesn’t repeat": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -10178,7 +10194,8 @@
     "web/src/app/FavouritesGroup.tsx"
   ],
   "Menu for project {name}": [
-    "web/src/app/ProjectRowMenu.tsx"
+    "web/src/app/ProjectRowMenu.tsx",
+    "web/src/app/method/placeRows.tsx"
   ],
   "Menu for routine {name}": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -11007,6 +11024,7 @@
   ],
   "Next action for {name}": [
     "web/src/app/method/chooseNext.ts",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/ReviewView.tsx"
   ],
   "Next day": [
@@ -12916,7 +12934,8 @@
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
     "web/src/app/assistant/blocks/ProjectBlock.tsx",
-    "web/src/app/assistant/blocks/TimelineBlock.tsx"
+    "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/method/placeRows.tsx"
   ],
   "Open recurring task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -14384,6 +14403,7 @@
   ],
   "Put in maintenance": [
     "web/src/app/menus/reviewMenu.ts",
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -14877,6 +14897,9 @@
     "web/src/app/AppLinksSettings.tsx"
   ],
   "Remove {title} from This Evening": [
+    "web/src/app/palette/registry.ts"
+  ],
+  "Remove {title} from today’s focus": [
     "web/src/app/palette/registry.ts"
   ],
   "Removed": [
@@ -21939,6 +21962,7 @@
     "web/src/app/review/CarryOver.tsx"
   ],
   "What is the next step?": [
+    "web/src/app/method/placeRows.tsx",
     "web/src/app/review/ReviewView.tsx"
   ],
   "What is {method}?": [
@@ -22119,6 +22143,9 @@
   ],
   "Within days": [
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Without a next action": [
+    "web/src/app/method/MethodListView.tsx"
   ],
   "Without encryption, no sign-in can be used and messages travel in the clear.": [
     "web/src/lib/settingsCopy.ts"
@@ -25813,11 +25840,12 @@
   "{n, plural, one {# project still has no next action: {names}.} other {# projects still have no next action: {names}.}}": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
-  "{n, plural, one {# project without one} other {# projects without one}}": [
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": [
     "web/src/app/method/MethodListView.tsx"
   ],
   "{n, plural, one {# project} other {# projects}}": [
     "web/src/app/TemplateDialogs.tsx",
+    "web/src/app/method/MethodListView.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/undoActions.ts"

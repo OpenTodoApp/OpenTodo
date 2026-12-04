@@ -21,7 +21,7 @@ In the morning, open **Today** (<kbd>g</kbd> <kbd>t</kbd>). Its [briefing](../br
 
 ### Pick the focus by touch
 
-On a phone, or without a keyboard, choose **Add to focus** in a task's menu, or **Remove from focus** when it is in. The menu is the **⋯** of the task panel or page, the Focus screen's **⋯**, and the **Actions** menu: on a phone, hold the task, then tap **Actions**.
+On a phone, or without a keyboard, choose **Add to today’s focus** in a task's menu, or **Remove from focus** when it is in. The menu is the **⋯** of the task panel or page, the Focus screen's **⋯**, and the **Actions** menu: on a phone, hold the task, then tap **Actions**. On Today the same button is among a row's actions when you point at it, and the command palette offers it too.
 
 These follow the same rules as <kbd>f</kbd>: at most three tasks, and every change has **Undo**. The focus is yours, so a task of a shared project you only view can be in it too.
 

@@ -168,9 +168,9 @@ function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: numb
     { id: 'inbox', route: { view: 'inbox' }, label: t('Inbox'), icon: 'inbox', count: counts.inbox },
     { id: 'today', route: { view: 'today' }, label: t('Today'), icon: 'calendar-check', count: counts.today },
     { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' },
-    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'layers' },
+    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'coffee' },
     { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
-    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'filter' },
+    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
   ]
 }
 

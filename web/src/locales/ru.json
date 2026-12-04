@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "Проект «{name}»: не нужно следующее действие",
   "Project “{name}”: Needs a next action": "Проект «{name}»: нужно следующее действие",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, one {# следующее действие} few {# следующих действия} many {# следующих действий} other {# следующего действия}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, one {# проект без него} few {# проекта без него} many {# проектов без него} other {# проекта без него}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, one {# задача ждёт} few {# задачи ждут} many {# задач ждут} other {# задачи ждут}}",
   "{name} doesn’t need a next action": "{name}: следующее действие не нужно",
   "{name} needs a next action again": "{name}: снова нужно следующее действие",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "На панели управления: переместить выбранную карточку на предыдущую панель с правилом, применив его (карточка остаётся выбранной)",
   "Open Anytime": "Открыть «В любое время»",
   "Tomorrow Today starts with: “{note}”": "Завтра «Сегодня» начнётся с: «{note}»",
-  "Views and dashboards": "Виды и панели управления"
+  "Views and dashboards": "Виды и панели управления",
+  "Add next step": "Добавить следующий шаг",
+  "Add next step for {name}": "Добавить следующий шаг для {name}",
+  "Doesn’t need a next action": "Не нужно следующее действие",
+  "Without a next action": "Без следующего действия",
+  "Add to today’s focus": "Добавить в фокус на сегодня",
+  "Add {title} to today’s focus": "Добавить {title} в фокус на сегодня",
+  "Remove {title} from today’s focus": "Убрать {title} из фокуса на сегодня",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, one {# проект без следующего действия} few {# проекта без следующего действия} many {# проектов без следующего действия} other {# проекта без следующего действия}}"
 }

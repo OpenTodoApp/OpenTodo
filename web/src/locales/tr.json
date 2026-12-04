@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "“{name}” projesi: Sonraki eylem gerekmez",
   "Project “{name}”: Needs a next action": "“{name}” projesi: Sonraki eylem gerekir",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, one {# sonraki eylem} other {# sonraki eylem}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, one {# proje eylemsiz} other {# proje eylemsiz}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, one {# görev bekliyor} other {# görev bekliyor}}",
   "{name} doesn’t need a next action": "{name} için sonraki eylem gerekmiyor",
   "{name} needs a next action again": "{name} için yine sonraki eylem gerekiyor",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "Gösterge panelinde: seçili kartı kuralı olan bir önceki panele taşıyıp kuralı uygula (kart seçili kalır)",
   "Open Anytime": "Her Zaman’ı aç",
   "Tomorrow Today starts with: “{note}”": "Yarın Bugün şununla başlar: “{note}”",
-  "Views and dashboards": "Görünümler ve gösterge panelleri"
+  "Views and dashboards": "Görünümler ve gösterge panelleri",
+  "Add next step": "Sonraki adımı ekle",
+  "Add next step for {name}": "Sonraki adımı ekle ({name})",
+  "Doesn’t need a next action": "Sonraki eylem gerekmez",
+  "Without a next action": "Sonraki eylemi olmayanlar",
+  "Add to today’s focus": "Bugünün odağına ekle",
+  "Add {title} to today’s focus": "{title} görevini bugünün odağına ekle",
+  "Remove {title} from today’s focus": "{title} görevini bugünün odağından çıkar",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, one {Sonraki eylemi olmayan # proje} other {Sonraki eylemi olmayan # proje}}"
 }

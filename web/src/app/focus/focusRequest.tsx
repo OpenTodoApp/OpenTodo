@@ -39,7 +39,7 @@ export function focusMenuState(task: Pick<Task, 'id' | 'completed_at' | 'deleted
 }
 
 export function focusMenuLabel(state: Exclude<FocusMenuState, null>): string {
-  return state === 'remove' ? t('Remove from focus') : state === 'slot' ? t('Put in a slot') : t('Add to focus')
+  return state === 'remove' ? t('Remove from focus') : state === 'slot' ? t('Put in a slot') : t('Add to today’s focus')
 }
 
 // Presses run one after another: quick presses on Today (j f j f) each read the focus the one before wrote.
@@ -53,12 +53,17 @@ export function runFocusPress(id: string): void {
   act(run)
 }
 
-/** The command of a task's menu (panel, page, Focus screen); the focus is personal, so viewers too. */
-export function FocusMenuItem({ task }: { task: Task }) {
+/** The focus command `task` offers now, read live. */
+export function useFocusMenuState(task: Task): FocusMenuState {
   const review = useReviewRow()
   const prefs = useUserPrefsRow()
   const today = useToday()
-  const state = focusMenuState(task, review, prefs, today)
+  return focusMenuState(task, review, prefs, today)
+}
+
+/** The command of a task's menu (panel, page, Focus screen); the focus is personal, so viewers too. */
+export function FocusMenuItem({ task }: { task: Task }) {
+  const state = useFocusMenuState(task)
   if (!state) return null
   return <MenuItem label={focusMenuLabel(state)} icon={state === 'remove' ? 'x' : 'sun'} data-focus-menu={state} onSelect={() => runFocusPress(task.id)} />
 }

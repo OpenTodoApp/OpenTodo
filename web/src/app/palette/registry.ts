@@ -46,6 +46,7 @@ import { DAY_PARTS, dayPartName, dayPartOf } from '../../lib/dayParts'
 import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
 import { sectorChoices } from '../../lib/sectorNames'
 import { runGiveBackSlot, runTakeSlot, type SlotState } from '../task-list/slotActions'
+import { runFocusPress, type FocusMenuState } from '../focus/focusRequest'
 import { requestFrames } from '../calendar/framesRequest'
 import { newSlotNow } from '../calendar/slotActions'
 import { act, reportActionError } from '../actionError'
@@ -96,6 +97,8 @@ export interface PaletteContext {
   dailyNotes?: boolean
   /** The selected task's slot command on Today with a limit (today-closed-list D3). */
   slot?: SlotState
+  /** The selected task's today's-focus command (fewer-destinations D5). */
+  todayFocus?: FocusMenuState
   /** Today's missed blocks (replan-the-day D4): "Re-plan the rest of the day" is offered while there are any. */
   missedBlocks?: number
   /** The undo and redo this device can do (multi-step undo/redo, #1488): the Undo/Redo commands when each is possible. */
@@ -122,7 +125,7 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Go to Inbox'), route: { view: 'inbox' }, icon: 'inbox', shortcut: keysOf('go.inbox') },
   { label: msg('Go to Today'), route: { view: 'today' }, icon: 'calendar-check', shortcut: keysOf('go.today') },
   { label: msg('Go to Upcoming'), route: { view: 'upcoming' }, icon: 'calendar-days', shortcut: keysOf('go.upcoming') },
-  { label: msg('Go to Anytime'), route: { view: 'anytime' }, icon: 'layers', shortcut: keysOf('go.anytime') },
+  { label: msg('Go to Anytime'), route: { view: 'anytime' }, icon: 'coffee', shortcut: keysOf('go.anytime') },
   // The list once called Next (fewer-destinations D1): Anytime's First task per project.
   { label: msg('Go to next actions'), route: { view: 'anytime', first: true }, icon: 'arrow-right', keywords: 'next actions first task per project contexts open loops' },
   { label: msg('Go to Someday'), route: { view: 'someday' }, icon: 'archive', shortcut: keysOf('go.someday') },
@@ -135,7 +138,7 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Go to Projects'), route: { view: 'projects' }, icon: 'folder', shortcut: keysOf('go.projects'), keywords: 'all projects archived tree' },
   { label: msg('Go to Labels'), route: { view: 'labels' }, icon: 'tag', shortcut: keysOf('go.labels') },
   { label: msg('New view'), route: { view: 'filter' }, icon: 'filter', shortcut: keysOf('go.filter'), keywords: 'filter query' },
-  { label: msg('Go to Views'), route: { view: 'views' }, icon: 'layers', shortcut: keysOf('go.views'), keywords: 'filters saved views dashboards waiting someday assigned' },
+  { label: msg('Go to Views'), route: { view: 'views' }, icon: 'rows-3', shortcut: keysOf('go.views'), keywords: 'filters saved views dashboards waiting someday assigned' },
   { label: msg('Go to Trash'), route: { view: 'trash' }, icon: 'trash-2', shortcut: keysOf('go.trash') },
   // Saved locations (task-locations D7): a command without a default key.
   { label: msg('Go to Locations'), route: { view: 'places' }, icon: 'map-pin', keywords: 'places map addresses' },
@@ -171,6 +174,22 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
 }
 
 const prompt = (title: string, label: string, initial: string, onSubmit: (v: string) => unknown): Step => ({ kind: 'prompt', title, label, initial, onSubmit })
+
+/**
+ * Take a slot / Give back the slot (today-closed-list D3) and Add to / Remove from today’s
+ * focus (fewer-destinations D5), as `f` and the task menus do: personal, so also for a viewer's task.
+ */
+function todayCommands(ctx: PaletteContext, tk: Task, title: string): Command[] {
+  const out: Command[] = []
+  if (ctx.slot === 'waiting') out.push({ id: 'task:take-slot', label: t('Take a slot for {title}', { title }), icon: 'arrow-up', keywords: 'today limit slot waiting', run: () => runTakeSlot(tk.id) })
+  if (ctx.todayFocus) {
+    const remove = ctx.todayFocus === 'remove'
+    out.push({ id: 'task:today-focus', label: remove ? t('Remove {title} from today’s focus', { title }) : t('Add {title} to today’s focus', { title }), icon: remove ? 'x' : 'sun',
+      shortcut: ctx.route.view === 'today' ? keysOf('today.focus') : undefined, keywords: 'today focus three tasks bento pin', run: () => runFocusPress(tk.id) })
+  }
+  if (ctx.slot === 'taken') out.push({ id: 'task:give-back-slot', label: t('Give back the slot of {title}', { title }), icon: 'undo-2', keywords: 'today limit slot', run: () => runGiveBackSlot(tk.id) })
+  return out
+}
 
 /** "Needs a next action" or "Doesn’t need a next action" for a project (loop-next-structure D3): owner and admins, in every mode. */
 function nextActionCommand(row: Project): Command {
@@ -276,9 +295,7 @@ export function commands(ctx: PaletteContext): Command[] {
     out.push({ id: 'task:open', label: t('Open {title}', { title }), icon: 'chevron-right', shortcut: keysOf('list.open'), run: () => list.open(tk.id) })
     // Show connections (notes-graph D3): while the task links with something.
     if (connectedNow('task', tk.id)) out.push(connectionsCommand('task', tk.id, title))
-    // Take a slot / Give back the slot (today-closed-list D3): personal, so also for a viewer's task.
-    if (ctx.slot === 'waiting') out.push({ id: 'task:take-slot', label: t('Take a slot for {title}', { title }), icon: 'arrow-up', keywords: 'today limit slot waiting', run: () => runTakeSlot(tk.id) })
-    if (ctx.slot === 'taken') out.push({ id: 'task:give-back-slot', label: t('Give back the slot of {title}', { title }), icon: 'undo-2', keywords: 'today limit slot', run: () => runGiveBackSlot(tk.id) })
+    out.push(...todayCommands(ctx, tk, title))
     if (writable) {
       out.push(
         { id: 'task:complete', label: tk.completed_at ? t('Reopen {title}', { title }) : t('Complete {title}', { title }), icon: 'check', shortcut: keysOf('list.complete'), keywords: 'done finish', run: () => list.toggleComplete(tk.id, !tk.completed_at) },
@@ -432,7 +449,7 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'new:project', label: t('New project'), icon: 'plus', keywords: 'add create', run: () => prompt(t('New project'), t('Project name'), '', async (name) => navigate({ view: 'project', id: await createProject({ name }) })) },
     { id: 'new:from-template', label: t('New project from a template'), icon: 'copy', keywords: t('template library add create'), run: () => requestTemplateDialog() },
     { id: 'new:label', label: t('New label'), icon: 'tag', keywords: 'add create', run: () => prompt(t('New label'), t('Label name'), '', async (name) => navigate({ view: 'label', id: await createLabel({ name }) })) },
-    { id: 'new:dashboard', label: t('New dashboard'), icon: 'list', keywords: 'add create', run: () => prompt(t('New dashboard'), t('Dashboard name'), '', async (name) => navigate({ view: 'view', id: await createView({ name, kind: 'dashboard' }) })) },
+    { id: 'new:dashboard', label: t('New dashboard'), icon: 'table', keywords: 'add create', run: () => prompt(t('New dashboard'), t('Dashboard name'), '', async (name) => navigate({ view: 'view', id: await createView({ name, kind: 'dashboard' }) })) },
     // Frames (calendar-frames D5): the form of the Frames dialog; no default key.
     { id: 'new:frame', label: t('New frame'), icon: 'rows-2', keywords: 'frame calendar time block window deep work focus add create', run: () => requestFrames({ mode: 'new' }) },
     // Slots (calendar-slots "Create slots"): today at the next free quarter hour; no default key.

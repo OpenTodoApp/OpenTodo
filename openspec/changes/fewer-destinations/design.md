@@ -6,7 +6,7 @@ Anytime and Next both answered "what can I do now, with no date?": Anytime by pr
 
 The choice is the address, `/anytime/first`, and is remembered per device (`opentodo.anytime.show` in local storage), like the Notes page's Graph mode. A synced preference would need a new `user_prefs` field, which this change does not add (no op schema change). The sidebar's Anytime opens the choice last made on this device. `/next` opens `/anytime/first`.
 
-The "Without a next action" group of Next is dropped. The Projects page's "Nothing open" is not the same set (a project with only Someday tasks is open but without a next action), so the count stays, as one link in the summary line, to the weekly review's project walk where each project gets its next step. *Rejected*: keeping the group with its fields on Anytime (it was the Loop home's Place move again); dropping the count (the digest and the walk still need a door).
+Both modes share Anytime's header (no icon) and quick add, so the option reads as a way of showing Anytime, not another page. The "Without a next action" group of Next stays out of sight until asked for: the only lead line is "N projects without a next action", a link that lists those projects after the next actions, each with its "Add next step" field and menu (`placeRows.tsx`), and focuses the first field. The weekly review's project walk only shows the projects due for review, so it is not the same door. *Rejected*: the group always shown (it was the Loop home's Place move again, and pushes the list down); a link to the project walk (it skips projects not due); a "N next actions" count (the group bars carry it).
 
 ## D2. Waiting, Someday and Assigned to me are built-in views
 
@@ -24,7 +24,7 @@ Its strip repeated the Inbox count and the review's dot; its moves were Process 
 
 ## D5. Today's focus moves into Today
 
-Today lists the focus first under "Today’s focus" (the Bento order in Bento style), and a focused task is not repeated below. `f` in Today runs the same rules as the task menus' Add to focus / Put in a slot (`runFocusPress`), so Bento's slot picker opens for an unestimated task. Presses are chained so quick `j f j f` each read the focus the press before wrote (the Daily check had the same guard). Yesterday's line from Close the day is shown in Today's header after the briefing. The Daily check screen, its once-a-day toast, `g Shift+R` and the `daily_at` writes go; `review.daily_at` stays in the schema, unread.
+Today lists the focus first under "Today’s focus" (the Bento order in Bento style), and a focused task is not repeated below. `f` in Today runs the same rules as the task menus' Add to today’s focus / Put in a slot (`runFocusPress`), which the row's revealed actions on Today and the command palette also offer, so the focus is found without the key, so Bento's slot picker opens for an unestimated task. Presses are chained so quick `j f j f` each read the focus the press before wrote (the Daily check had the same guard). Yesterday's line from Close the day is shown in Today's header after the briefing. The Daily check screen, its once-a-day toast, `g Shift+R` and the `daily_at` writes go; `review.daily_at` stays in the schema, unread.
 
 ## D6. The Year range goes
 

@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "Projekt „{name}”: nie wymaga następnego kroku",
   "Project “{name}”: Needs a next action": "Projekt „{name}”: wymaga następnego kroku",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, one {# następny krok} few {# następne kroki} many {# następnych kroków} other {# następnego kroku}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, one {# projekt bez niego} few {# projekty bez niego} many {# projektów bez niego} other {# projektu bez niego}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, one {# zadanie czeka} few {# zadania czekają} many {# zadań czeka} other {# zadania czeka}}",
   "{name} doesn’t need a next action": "{name} nie wymaga następnego kroku",
   "{name} needs a next action again": "{name} znów wymaga następnego kroku",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "Na pulpicie: przenieś wybraną kartę do poprzedniego panelu z regułą i zastosuj ją (karta pozostaje wybrana)",
   "Open Anytime": "Otwórz W dowolnym momencie",
   "Tomorrow Today starts with: “{note}”": "Jutro Dziś zacznie się od: „{note}”",
-  "Views and dashboards": "Widoki i pulpity"
+  "Views and dashboards": "Widoki i pulpity",
+  "Add next step": "Dodaj następny krok",
+  "Add next step for {name}": "Dodaj następny krok dla: {name}",
+  "Doesn’t need a next action": "Nie wymaga następnego kroku",
+  "Without a next action": "Bez następnego kroku",
+  "Add to today’s focus": "Dodaj do dzisiejszego skupienia",
+  "Add {title} to today’s focus": "Dodaj {title} do dzisiejszego skupienia",
+  "Remove {title} from today’s focus": "Usuń {title} z dzisiejszego skupienia",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, one {# projekt bez następnego kroku} few {# projekty bez następnego kroku} many {# projektów bez następnego kroku} other {# projektu bez następnego kroku}}"
 }

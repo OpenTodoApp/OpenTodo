@@ -29,4 +29,4 @@ Due dates still matter: **Today** shows what must happen today. Press <kbd>f</kb
 
 ## One next step
 
-A project without a next action is stuck. The weekly review's project walk finds them and asks for the next step. See [Review](review.md).
+A project without a next action is stuck. With **First task per project** on, the line above the list counts them; choose it to give each its next step. The weekly review's project walk asks too. See [Review](review.md).

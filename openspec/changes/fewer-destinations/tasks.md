@@ -7,12 +7,12 @@
 ## 2. Sidebar and Views
 
 - [x] 2.1 Six primary destinations in every mode, within `MAX_PRIMARY_DESTINATIONS`; More without the removed places; the drawer lists Anytime, Calendar and Views (vitest `sidebar.test.tsx`, `phoneDrawer.test.tsx`, `appearance.test.tsx`)
-- [x] 2.2 Views page: Built-in views with Pin, `list:` favourites in the Favourites group; "Dashboards" and "New dashboard"; no "Filter" heading over the filter panel (vitest `ViewsView.test.tsx`, `viewIcon.test.tsx`, `fewerDestinations.test.ts`)
+- [x] 2.2 Views page: Built-in views with their count, Pin and the menu's slot, titled "Views › <name>", no header count, `list:` favourites in the Favourites group; "Dashboards" and "New dashboard"; no "Filter" heading over the filter panel (vitest `ViewsView.test.tsx`, `viewIcon.test.tsx`, `fewerDestinations.test.ts`)
 
 ## 3. Anytime, Today and the calendar
 
-- [x] 3.1 Anytime's First task per project: the next actions by context, the count of projects without one linking to the project walk, remembered on the device (vitest `methodViews.test.tsx`, `phoneAllScreens.test.tsx`, `phoneListParts.test.tsx`)
-- [x] 3.2 Today lists today's focus first, `f` pins and unpins by the focus style's rules, quick presses chain, yesterday's line in the header (vitest `bento.test.tsx`, `rhythms.test.tsx`, `closeDay.test.tsx`)
+- [x] 3.1 Anytime's First task per project: Anytime's header and quick add, the next actions by context, the projects without one as a link that lists them with their next-step fields, remembered on the device (vitest `methodViews.test.tsx`, `phoneAllScreens.test.tsx`, `phoneListParts.test.tsx`)
+- [x] 3.2 Today lists today's focus first, `f` pins and unpins by the focus style's rules, quick presses chain, Add to today’s focus in the menus, Today's row actions and the palette, yesterday's line in the header (vitest `bento.test.tsx`, `touchFocus.test.tsx`, `registry.test.tsx`, `rhythms.test.tsx`, `closeDay.test.tsx`)
 - [x] 3.3 The Loop home, the Daily check and its toast, and the Year view are removed with their stories, baselines and keys; the range switch is five long (vitest `calendarPhoneChrome.test.tsx`, `quarterView.test.tsx`, `shortcuts.test.ts`)
 
 ## 4. Words, docs and checks

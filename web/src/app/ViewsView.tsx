@@ -6,7 +6,7 @@ import type { View } from '../lib/types'
 import { deleteView, evaluateViews, isDashboard, reorderView, setStartView, updateView } from '../lib/views'
 import { BUILTIN_VIEWS, favouriteEdges, isFavourite, moveFavourite, setFavourite } from '../lib/favourites'
 import { useFavourites } from './useFavourites'
-import { BUILTIN_VIEW_ICON, builtinViewName } from './builtinViews'
+import { BUILTIN_VIEW_ICON, builtinViewName, useBuiltinCounts } from './builtinViews'
 import { NamePrompt } from './NamePrompt'
 import { NewBoardDialog } from './NewBoardDialog'
 import { navigate } from './router'
@@ -26,7 +26,7 @@ import { act } from './actionError'
 // The rule editor is its own chunk with the Rules page (automation-rules D11).
 
 /** The default icon of a view's kind, shown while it has no icon of its own. */
-export const viewIcon = (v: View): IconName => (isDashboard(v) ? 'kanban' : 'list')
+export const viewIcon = (v: View): IconName => (isDashboard(v) ? 'table' : 'list')
 
 /**
  * A view's mark (sidebar-polish D4, custom-views "View icon"): its catalogue icon, or
@@ -145,18 +145,24 @@ export function ViewsView() {
   const prefs = useUserPrefsRow()
   const shared = useMembershipMap().size > 0
   const builtins = BUILTIN_VIEWS.filter((id) => id !== 'assigned' || shared)
+  const builtinCounts = useBuiltinCounts()
   const builtinRow = (id: (typeof BUILTIN_VIEWS)[number]) => {
     const name = builtinViewName(id)
     const pinned = isFavourite(prefs, 'list', id)
+    const n = builtinCounts?.[id]
+    // The saved views' slots (count, Pin, menu) so the Pin buttons line up; a built-in view has no menu.
     return (
       <li key={id} data-builtin-view={id} className="group flex items-center gap-2 rounded-control hover:bg-sunken dark:hover:bg-raised">
         <button className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-start text-body" onClick={() => navigate({ view: id })}>
           <span className="flex w-5 justify-center text-faint"><Icon name={BUILTIN_VIEW_ICON[id]} size="sm" /></span>
           <span className="truncate font-medium">{name}</span>
+          <span className="flex-1" />
+          {n !== undefined && <span className="text-meta text-faint" data-builtin-count>{n}</span>}
         </button>
         <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={() => act(setFavourite('list', id, !pinned))} aria-label={pinned ? t('Unpin {name}', { name }) : t('Pin {name}', { name })}>
           {pinned ? t('Unpin') : t('Pin')}
         </Button>
+        <span aria-hidden="true" className="invisible touch-target inline-flex rounded-control px-1.5 py-0.5" data-menu-slot><Icon name="ellipsis" /></span>
       </li>
     )
   }
@@ -182,7 +188,7 @@ export function ViewsView() {
 
   return (
     <PageBody width="form">
-      <PageHeader title={t('Views')} meta={views.length} help="filters"
+      <PageHeader title={t('Views')} help="filters"
         actions={<>
           <Button variant="secondary" size="sm" icon="plus" onClick={() => navigate({ view: 'filter' })}>{t('New view')}</Button>
           <Button variant="primary" size="sm" icon="plus" onClick={() => setCreating(true)}>{t('New dashboard')}</Button>

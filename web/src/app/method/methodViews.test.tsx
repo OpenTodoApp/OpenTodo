@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useDatabase } from '../../lib/db'
+import { act } from 'react'
+import { db, useDatabase } from '../../lib/db'
 import { createLabel } from '../../lib/labels'
 import { createProject, createTask, resetDeviceId, setTaskCompleted, updateTask } from '../../lib/ops'
 import { noNextActionUndoable } from '../../lib/undoActions'
-import { click, render, waitFor } from '../../ui/test-utils'
+import { click, render, type, waitFor } from '../../ui/test-utils'
 import { navigate } from '../router'
 import { NextActions, WaitingView } from './MethodListView'
 
@@ -53,17 +54,26 @@ describe('Anytime: First task per project (method-views, fewer-destinations D1)'
     await r.unmount()
   })
 
-  it('What the list holds: the count, and the projects without one as one link to the project walk', async () => {
+  it('What the list holds: the projects without one as one link that lists them, each with its next-step field', async () => {
     await createProject({ name: 'Home' }).then((home) => createTask({ title: 'Call the plumber', project_id: home }))
-    await createProject({ name: 'Garden' })
+    const garden = await createProject({ name: 'Garden' })
     const r = await render(<NextActions />)
     await waitFor(() => !!r.container.querySelector('[data-method-summary]'))
-    expect(r.container.querySelector('[data-method-summary]')!.textContent).toBe('1 next action · 1 project without one')
+    expect(r.container.querySelector('[data-method-summary]')!.textContent).toBe('1 project without a next action')
     expect(r.container.querySelector('[data-group] [data-group-count]')!.textContent).toContain('1')
-    // No list of the projects without one: the walk is where each gets its next step.
+    // Anytime's header (no icon) and its quick add, in both modes.
+    expect(r.container.querySelector('[data-page-title] svg')).toBeNull()
+    expect(r.container.querySelector('input[aria-label="Add a task"], textarea[aria-label="Add a task"], [role="combobox"][aria-label="Add a task"]')).not.toBeNull()
     expect(r.container.querySelector('[data-next-without-group]')).toBeNull()
-    await click(r.container.querySelector<HTMLAnchorElement>('[data-next-without]')!)
-    expect(window.location.pathname).toBe('/review/projects')
+    await click(r.container.querySelector<HTMLButtonElement>('[data-next-without]')!)
+    await waitFor(() => !!r.container.querySelector(`[data-next-without-group] [data-next-project="${garden}"]`))
+    expect(r.container.querySelector('[data-next-without]')).toBeNull()
+    // The first project's field opens and takes the focus; Enter adds its next step.
+    await waitFor(() => document.activeElement?.matches(`[data-loop-add-next="${garden}"]`) ?? false)
+    await type(document.activeElement as HTMLInputElement, 'Buy seeds')
+    await act(async () => { (document.activeElement as HTMLInputElement).form!.requestSubmit() })
+    await waitFor(() => !r.container.querySelector(`[data-next-project="${garden}"]`))
+    expect((await db.tasks.toArray()).some((x) => x.title === 'Buy seeds' && x.project_id === garden)).toBe(true)
     await r.unmount()
   })
 

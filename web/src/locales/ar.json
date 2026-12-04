@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "المشروع «{name}»: لا يحتاج إلى إجراء تالٍ",
   "Project “{name}”: Needs a next action": "المشروع «{name}»: يحتاج إلى إجراء تالٍ",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, zero {لا إجراءات تالية} one {إجراء تالٍ واحد} two {إجراءان تاليان} few {# إجراءات تالية} many {# إجراءً تاليًا} other {# إجراء تالٍ}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, zero {لا مشاريع بدونه} one {مشروع واحد بدونه} two {مشروعان بدونه} few {# مشاريع بدونه} many {# مشروعًا بدونه} other {# مشروع بدونه}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, zero {لا مهام تنتظر} one {مهمة واحدة تنتظر} two {مهمتان تنتظران} few {# مهام تنتظر} many {# مهمة تنتظر} other {# مهمة تنتظر}}",
   "{name} doesn’t need a next action": "{name} لا يحتاج إلى إجراء تالٍ",
   "{name} needs a next action again": "{name} يحتاج إلى إجراء تالٍ من جديد",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "في لوحة معلومات: نقل البطاقة المختارة إلى اللوحة السابقة التي لها قاعدة، مع تطبيقها (تبقى البطاقة مختارة)",
   "Open Anytime": "فتح في أي وقت",
   "Tomorrow Today starts with: “{note}”": "غدًا يبدأ اليوم بـ: «{note}»",
-  "Views and dashboards": "طرق العرض ولوحات المعلومات"
+  "Views and dashboards": "طرق العرض ولوحات المعلومات",
+  "Add next step": "إضافة الخطوة التالية",
+  "Add next step for {name}": "إضافة الخطوة التالية لـ {name}",
+  "Doesn’t need a next action": "لا يحتاج إلى إجراء تالٍ",
+  "Without a next action": "بلا إجراء تالٍ",
+  "Add to today’s focus": "إضافة إلى تركيز اليوم",
+  "Add {title} to today’s focus": "إضافة {title} إلى تركيز اليوم",
+  "Remove {title} from today’s focus": "إزالة {title} من تركيز اليوم",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, zero {لا مشاريع بلا إجراء تالٍ} one {مشروع واحد بلا إجراء تالٍ} two {مشروعان بلا إجراء تالٍ} few {# مشاريع بلا إجراء تالٍ} many {# مشروعًا بلا إجراء تالٍ} other {# مشروع بلا إجراء تالٍ}}"
 }

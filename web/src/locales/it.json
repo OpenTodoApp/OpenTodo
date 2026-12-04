@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "Progetto «{name}»: non serve un’azione successiva",
   "Project “{name}”: Needs a next action": "Progetto «{name}»: serve un’azione successiva",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, one {# azione successiva} other {# azioni successive}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, one {# progetto senza} other {# progetti senza}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, one {# attività in attesa} other {# attività in attesa}}",
   "{name} doesn’t need a next action": "{name} non ha bisogno di un’azione successiva",
   "{name} needs a next action again": "{name} ha di nuovo bisogno di un’azione successiva",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "In una dashboard: sposta la scheda selezionata nel pannello precedente con una regola, applicandola (la scheda resta selezionata)",
   "Open Anytime": "Apri In qualsiasi momento",
   "Tomorrow Today starts with: “{note}”": "Domani Oggi comincia con: «{note}»",
-  "Views and dashboards": "Viste e dashboard"
+  "Views and dashboards": "Viste e dashboard",
+  "Add next step": "Aggiungi il passo successivo",
+  "Add next step for {name}": "Aggiungi il passo successivo per {name}",
+  "Doesn’t need a next action": "Non serve un’azione successiva",
+  "Without a next action": "Senza azione successiva",
+  "Add to today’s focus": "Aggiungi al focus di oggi",
+  "Add {title} to today’s focus": "Aggiungi {title} al focus di oggi",
+  "Remove {title} from today’s focus": "Togli {title} dal focus di oggi",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, one {# progetto senza azione successiva} other {# progetti senza azione successiva}}"
 }

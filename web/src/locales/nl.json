@@ -7855,7 +7855,6 @@
   "Project “{name}”: Doesn’t need a next action": "Project ‘{name}’: heeft geen volgende actie nodig",
   "Project “{name}”: Needs a next action": "Project ‘{name}’: heeft een volgende actie nodig",
   "{n, plural, one {# next action} other {# next actions}}": "{n, plural, one {# volgende actie} other {# volgende acties}}",
-  "{n, plural, one {# project without one} other {# projects without one}}": "{n, plural, one {# project zonder} other {# projecten zonder}}",
   "{n, plural, one {# task waiting} other {# tasks waiting}}": "{n, plural, one {# taak wacht} other {# taken wachten}}",
   "{name} doesn’t need a next action": "{name} heeft geen volgende actie nodig",
   "{name} needs a next action again": "{name} heeft weer een volgende actie nodig",
@@ -7901,5 +7900,13 @@
   "On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)": "Op een dashboard: verplaats de geselecteerde kaart naar het vorige paneel met een regel en pas de regel toe (de kaart blijft geselecteerd)",
   "Open Anytime": "Altijd openen",
   "Tomorrow Today starts with: “{note}”": "Morgen begint Vandaag met: “{note}”",
-  "Views and dashboards": "Weergaven en dashboards"
+  "Views and dashboards": "Weergaven en dashboards",
+  "Add next step": "Volgende stap toevoegen",
+  "Add next step for {name}": "Volgende stap toevoegen voor {name}",
+  "Doesn’t need a next action": "Heeft geen volgende actie nodig",
+  "Without a next action": "Zonder volgende actie",
+  "Add to today’s focus": "Toevoegen aan de focus van vandaag",
+  "Add {title} to today’s focus": "{title} toevoegen aan de focus van vandaag",
+  "Remove {title} from today’s focus": "{title} uit de focus van vandaag halen",
+  "{n, plural, one {# project without a next action} other {# projects without a next action}}": "{n, plural, one {# project zonder volgende actie} other {# projecten zonder volgende actie}}"
 }

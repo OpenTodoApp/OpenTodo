@@ -6,7 +6,7 @@ OpenTodo had grown more places than ideas. Next and Anytime both listed undated 
 
 ## What Changes
 
-- **Next folds into Anytime.** Anytime gains "First task per project" in its menu, which lists each project's next action by context, as Next did. `/next` opens `/anytime/first`. The "Without a next action" group becomes one quiet link ("2 projects without one") to the weekly review's project walk. "Next action" is the one name for the idea.
+- **Next folds into Anytime.** Anytime gains "First task per project" in its menu, which lists each project's next action by context, as Next did. `/next` opens `/anytime/first`. The "Without a next action" group becomes one quiet link ("2 projects without a next action") that lists those projects with their next-step fields. "Next action" is the one name for the idea.
 - **Waiting, Assigned to me and Someday become built-in views** on the Views page, pinnable to the sidebar's Favourites like any view. Their addresses, keys and lists are unchanged.
 - **"Board" is a project's layout only.** The page of saved views is a **dashboard** everywhere: "New dashboard", "Empty dashboard", "Dashboards". The New view page has one name, with no "Filter" heading over its panel.
 - **The Loop home is removed.** `/loop` opens Today. "Process the Inbox" is the one name for clarifying; the start guide and Settings no longer offer the Loop home as a start view.
