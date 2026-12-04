@@ -1,4 +1,0 @@
-- **Inbox rows are one line.** Where a task came from is its origin at the row's end, and when it was added is in its History.
-- **One group bar.** A project's group is the same neutral bar as the others, with its icon; rows under it leave the project out in Anytime, Assigned, Someday and a label's view. Completed counts each group in the usual pill, has its search in the header and no longer strikes through on a phone.
-- **Trash rows are list rows.** Restore and Delete permanently are in each row's menu (a tap or a hold on a phone), Empty Trash in the page's More actions.
-- **Calendar.** The Week's day headers name the day only and turn a quiet red on an overfull day (the Day view and the Plan show the load), a tall block shows more of its title, a slot keeps its name, and the Plan's title is "Next 14 days" from today, its dates elsewhere.
