@@ -14,7 +14,7 @@ import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
 import { setSystemBars } from './shell'
-import { parseRgba } from '../ui/tokens/resolve'
+import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
 import { resettable } from './moduleState'
 
 export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
@@ -188,11 +188,13 @@ export function lightBar(accent: AccentId): string {
 
 /** A theme's canvas as `#rrggbb`, or null when its token cannot be read. */
 function canvasHex(tokens: Record<string, string>): string | null {
-  const v = tokens.canvas
-  if (!v) return null
+  // Theme tokens are `oklch(L C H)` (theme/derive.ts formatLch) or `#rrggbb`; the
+  // CSS resolver (ui/tokens/resolve.ts) stays out of the first-load bundle.
+  const v = tokens.canvas?.trim() ?? ''
+  const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*[\d.]+\s*)?\)$/.exec(v)
+  if (m) return toHex(labToRgb(lchToLab(Number(m[1]), Number(m[2]), Number(m[3]))))
   try {
-    const { r, g, b } = parseRgba(v)
-    return '#' + [r, g, b].map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0')).join('')
+    return toHex(hexToRgb(v.slice(0, 7)))
   } catch {
     return null
   }
