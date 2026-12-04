@@ -1578,7 +1578,6 @@
   "Edit in place": "Direkt bearbeiten",
   "Edit issue connection": "Issue-Verbindung bearbeiten",
   "Edit label {name}": "Label {name} bearbeiten",
-  "Edit labels": "Labels bearbeiten",
   "Edit link": "Link bearbeiten",
   "Edit scope": "Bearbeitungsumfang",
   "Edit the current project’s note (Esc saves and closes it)": "Notiz des aktuellen Projekts bearbeiten (Esc speichert und schließt)",
@@ -2762,7 +2761,6 @@
   "More actions for this comment": "Weitere Aktionen für diesen Kommentar",
   "More formatting": "Weitere Formatierung",
   "More options": "Weitere Optionen",
-  "More properties": "Weitere Eigenschaften",
   "More theme actions": "Weitere Designaktionen",
   "More ways to check in {title}": "Weitere Wege, {title} abzuhaken",
   "Morning": "Vormittag",
@@ -7988,5 +7986,6 @@
   "Theme in use": "Design wird verwendet",
   "This browser cannot read theme links. Download the theme and import it instead.": "Dieser Browser kann Design-Links nicht lesen. Lade das Design herunter und importiere es.",
   "This theme link needs a newer version of OpenTodo.": "Dieser Design-Link braucht eine neuere Version von OpenTodo.",
-  "You already have this theme": "Du hast dieses Design schon"
+  "You already have this theme": "Du hast dieses Design schon",
+  "Created by you": "Von dir erstellt"
 }

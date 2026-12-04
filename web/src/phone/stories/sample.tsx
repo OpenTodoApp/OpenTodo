@@ -22,12 +22,6 @@ export const details: FactModel[] = [
   { id: 'priority', label: 'Priority', icon: 'flag', value: 'Priority 2' },
   { id: 'labels', label: 'Labels', icon: 'tag', value: 'errand, papers' },
 ]
-export const unset: Pick<FactModel, 'id' | 'label' | 'icon'>[] = [
-  { id: 'repeat', label: 'Repeat', icon: 'repeat' },
-  { id: 'estimate', label: 'Estimate', icon: 'clock' },
-  { id: 'location', label: 'Location', icon: 'map-pin' },
-  { id: 'assignee', label: 'Assignee', icon: 'user-check' },
-]
 
 export const choices: DateChoice[] = [
   { id: 'today', label: 'Today', icon: 'sun', hint: 'Wed 14 Oct', date: '2026-10-14' },

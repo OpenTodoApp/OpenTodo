@@ -503,11 +503,16 @@ async function pinnedComposer(p, base) {
   const problems = []
   try {
     await openScreen(p, base + '/inbox')
-    const row = p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first()
+    // A task whose page is taller than the phone (notes, subtasks, a comment): the check scrolls
+    // it. "Undated inbox task" became too short once its page listed only what is set
+    // (task-facts-set-only), which left its composer in the flow under the toasts.
+    const row = p.locator('[data-task-id]').filter({ hasText: 'Paint the fence' }).first()
     await row.waitFor()
     await row.locator('[data-row-open]').press('Enter')
     await p.locator('[data-task-page]').first().waitFor({ timeout: 10000 })
-    await p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first().click()
+    const composer = p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first()
+    await composer.scrollIntoViewIfNeeded()
+    await composer.click()
     await p.waitForTimeout(300)
     const s = await p.evaluate(() => {
       const scroller = document.getElementById('content')

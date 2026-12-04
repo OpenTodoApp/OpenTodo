@@ -4,8 +4,8 @@ import { seedInbox, seeded, withSeed } from '../stories/fixtures'
 import { TaskFacts } from './TaskFacts'
 import { setEnergyLevels, setTaskEnergy } from '../../lib/energy'
 
-// The task page's facts column (task-full-page D1, D7): Schedule, Details, Labels and
-// Project, unset facts as quiet actions. From the local data a seed writes.
+// The task page's facts column (task-full-page D1, D7; task-facts-set-only): the facts
+// the task has, then one Add menu for the rest. From the local data a seed writes.
 const meta: Meta = { title: 'Task/Facts' }
 export default meta
 
