@@ -10,6 +10,7 @@
 // the first tap after a key, 200 ms with a 2,000-row list on a mid-range phone (#1761).
 
 import { fromHardwareKeyboard } from './keyboardSeen'
+import { resettable } from './moduleState'
 
 export const TAP_ATTR = 'data-tap'
 
@@ -19,6 +20,7 @@ export function isTap(pointerType: string): boolean {
 }
 
 let lastTouch = false
+resettable('inputMode', () => { lastTouch = false })
 
 /** Whether the last input was a finger (a tap), not a key, a mouse or a pen (state-fixes: an overlay a tap opened rests on itself). */
 export const lastInputWasTap = (): boolean => lastTouch

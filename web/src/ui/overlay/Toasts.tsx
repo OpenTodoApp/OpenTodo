@@ -1,3 +1,4 @@
+import { resettable } from '../../lib/moduleState'
 import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 /**
@@ -15,6 +16,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode,
  */
 const shown = new Map<HTMLElement, number>()
 let shownCount = 0
+resettable('toastStack', () => { shown.clear(); shownCount = 0 })
 const TOAST_GAP = 8
 
 function restack() {
