@@ -1,2 +1,0 @@
-- **For contributors: `make preview` and `make shots`.** `make preview` runs the app with a realistic seeded account on http://127.0.0.1:8090; `make shots SCREENS=today,inbox:task-detail` photographs any screen at 1280 and 390 px in light and dark.
-- **For contributors: browser checks start their own server.** `make layout-check`, `make safe-area-check`, `make e2e`, the audit, perf and assistant-eval scripts each start `bin/opentodo` on a free port and a fresh data directory through `scripts/lib/harness.mjs`, and Playwright's version lives in `.playwright-version` alone.

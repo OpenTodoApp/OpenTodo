@@ -27,9 +27,9 @@ Binaries:
   https://github.com/OpenTodoApp/OpenTodo/releases/download/v%v/opentodo-android-%v.apk
 
 Builds:
-  - versionName: 1.14.0
-    versionCode: 11400
-    commit: v1.14.0
+  - versionName: 1.15.0
+    versionCode: 11500
+    commit: v1.15.0
     subdir: mobile/android/app
     gradle:
       - yes
@@ -45,5 +45,5 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: 
   mobile/android/store/fdroid/app.opentodo.yml|CurrentVersionCode:\s*(\d+)|.|CurrentVersion:\s*([0-9.]+)
-CurrentVersion: 1.14.0
-CurrentVersionCode: 11400
+CurrentVersion: 1.15.0
+CurrentVersionCode: 11500

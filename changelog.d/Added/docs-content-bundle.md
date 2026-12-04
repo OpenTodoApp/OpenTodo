@@ -1,1 +1,0 @@
-- **The site bundle carries the documentation as content.** `docs-content/` holds `nav.json` and one JSON file per page (the body without header or footer), so open-todo.app can show the docs inside its own navigation. `docs/` is still in the bundle.
