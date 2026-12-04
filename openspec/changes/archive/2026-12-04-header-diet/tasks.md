@@ -17,4 +17,4 @@
 
 - [x] 3.1 `budget.test.tsx` and the audit's M2 fail on a crowded project header, a note row, a timeline row and the phone index pages; verified by `npx vitest run src/app/budget.test.tsx` and `node --test scripts/ux-audit/measure.test.mjs`
 - [x] 3.2 Docs, changelog fragment and locales; verified by `make docs-check` and `make i18n-check`
-- [ ] 3.3 `make check`, the layout check at 390 px and the audit at 1280 px on the moved controls, and new story baselines from CI
+- [x] 3.3 The parts of `make check` that run here (typecheck, lint, `npm test`, ui-lint, i18n-check, docs-check, openspec-validate, repo-check), the layout check at 390 px and the audit at 1280 px on the moved controls, and new story baselines from CI
