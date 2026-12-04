@@ -473,7 +473,7 @@ await pageA.setViewportSize({ width: 1280, height: 860 })
 step('Help lists the new shortcuts')
 await pageA.locator('body').click({ position: { x: 900, y: 700 } })
 await pageA.keyboard.press('?')
-await pageA.getByText('Go to Views: saved views and boards').first().waitFor()
+await pageA.getByText('Go to Views: built-in views, saved views and dashboards').first().waitFor()
 
 await browser.close()
 if (errors.length) {

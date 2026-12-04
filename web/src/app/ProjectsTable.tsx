@@ -86,7 +86,7 @@ function HealthCell({ summary, narrow }: { summary: ProjectSummary | undefined; 
   if (narrow && detail) return (
     <span className="flex min-w-0 flex-col items-start" data-health={word}>
       <Tooltip label={detail}>
-        <button type="button" className="briefing-link flex items-center" aria-expanded={shown} onClick={() => setShown((v) => !v)} data-health-why>
+        <button type="button" className="briefing-link flex min-h-6 items-center" aria-expanded={shown} onClick={() => setShown((v) => !v)} data-health-why>
           {label}<span className="sr-only">{`, ${detail}`}</span>
         </button>
       </Tooltip>
