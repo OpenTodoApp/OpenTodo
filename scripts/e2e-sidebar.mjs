@@ -5,15 +5,13 @@
 // on screen and the page itself never scrolls, as a desktop column (1024×600, 800×500,
 // 1280×720) and as the phone drawer (512×1036, 390×640).
 // Resolve Playwright locally (npm i / npx -p) or from a global install (npm i -g playwright).
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+const pw = await loadPlaywright()
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+// A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
+const { base } = await serverFromEnv({ output: 'on-failure' })
 const shots = process.argv[2] ?? null
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch(pw)
 const failures = []
 const step = (s) => console.log('·', s)
 

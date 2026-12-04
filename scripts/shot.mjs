@@ -11,7 +11,7 @@
 //   LIST=1               print the screen and overlay names and exit
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadPlaywright } from './ux-audit/playwright.mjs'
+import { loadPlaywright } from './lib/harness.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
 let state

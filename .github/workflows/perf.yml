@@ -54,7 +54,7 @@ jobs:
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
       # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure every budget five times
         run: scripts/perf/run.sh
       # #1656: server-list-project reads 83 to 161 ms on unchanged code, by runner.
@@ -120,7 +120,7 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure the notes budgets
         env:
           NOTES: "1"
@@ -168,7 +168,7 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure once (reported, not gated)
         env:
           PERF_SEED_FLAGS: -scale 5
