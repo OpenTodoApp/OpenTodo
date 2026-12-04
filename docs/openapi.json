@@ -7564,6 +7564,9 @@
                   "connections": [
                     {
                       "assistant_edits": false,
+                      "calendar_colors": {
+                        "key": "example"
+                      },
                       "calendars": [
                         {
                           "caps": {
@@ -7636,6 +7639,12 @@
                         "properties": {
                           "assistant_edits": {
                             "type": "boolean"
+                          },
+                          "calendar_colors": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "type": "object"
                           },
                           "calendars": {
                             "items": {
@@ -7845,6 +7854,7 @@
                           }
                         },
                         "required": [
+                          "calendar_colors",
                           "event_count",
                           "password_set",
                           "project_calendars",
@@ -7926,6 +7936,9 @@
                 "example": {
                   "connection": {
                     "assistant_edits": false,
+                    "calendar_colors": {
+                      "key": "example"
+                    },
                     "calendars": [
                       {
                         "caps": {
@@ -7996,6 +8009,12 @@
                       "properties": {
                         "assistant_edits": {
                           "type": "boolean"
+                        },
+                        "calendar_colors": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
                         },
                         "calendars": {
                           "items": {
@@ -8205,6 +8224,7 @@
                         }
                       },
                       "required": [
+                        "calendar_colors",
                         "event_count",
                         "password_set",
                         "project_calendars",
@@ -8294,6 +8314,9 @@
             "application/json": {
               "example": {
                 "assistant_edits": false,
+                "calendar_colors": {
+                  "key": "example"
+                },
                 "edit_events": false,
                 "enabled": false,
                 "include_date_only": false,
@@ -8324,6 +8347,15 @@
                   "assistant_edits": {
                     "type": [
                       "boolean",
+                      "null"
+                    ]
+                  },
+                  "calendar_colors": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -8427,6 +8459,9 @@
                 "example": {
                   "connection": {
                     "assistant_edits": false,
+                    "calendar_colors": {
+                      "key": "example"
+                    },
                     "calendars": [
                       {
                         "caps": {
@@ -8497,6 +8532,12 @@
                       "properties": {
                         "assistant_edits": {
                           "type": "boolean"
+                        },
+                        "calendar_colors": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
                         },
                         "calendars": {
                           "items": {
@@ -8706,6 +8747,7 @@
                         }
                       },
                       "required": [
+                        "calendar_colors",
                         "event_count",
                         "password_set",
                         "project_calendars",
@@ -9334,6 +9376,9 @@
                 "example": {
                   "connection": {
                     "assistant_edits": false,
+                    "calendar_colors": {
+                      "key": "example"
+                    },
                     "calendars": [
                       {
                         "caps": {
@@ -9404,6 +9449,12 @@
                       "properties": {
                         "assistant_edits": {
                           "type": "boolean"
+                        },
+                        "calendar_colors": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
                         },
                         "calendars": {
                           "items": {
@@ -9613,6 +9664,7 @@
                         }
                       },
                       "required": [
+                        "calendar_colors",
                         "event_count",
                         "password_set",
                         "project_calendars",

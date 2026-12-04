@@ -7857,5 +7857,7 @@
   "Find a snippet…": "Найти фрагмент…",
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
-  "No snippet matches.": "Нет подходящих фрагментов."
+  "No snippet matches.": "Нет подходящих фрагментов.",
+  "Colour of {name}": "Цвет: {name}",
+  "From the calendar": "Из календаря"
 }

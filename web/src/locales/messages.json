@@ -2625,6 +2625,7 @@
     "web/src/ui/NumberInput.tsx"
   ],
   "Billable": [
+    "web/src/app/filter/conditionText.ts",
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Billable tasks": [
@@ -3741,6 +3742,9 @@
     "web/src/app/calendar/colorByControls.tsx",
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Colour of {name}": [
+    "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "Colour {name}": [
     "web/src/app/NewWorkspaceDialog.tsx",
@@ -7315,6 +7319,9 @@
   ],
   "From the backup destination": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "From the calendar": [
+    "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "From the theme": [
     "web/src/app/AppearanceSection.tsx"
