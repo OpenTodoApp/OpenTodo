@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Trouver un extrait…",
   "Lines to reuse in billing texts, one per line.": "Lignes à réutiliser dans les textes de facturation, une par ligne.",
   "Mark tasks billable and write the text for the invoice.": "Marquez des tâches comme facturables et rédigez le texte de la facture.",
-  "No snippet matches.": "Aucun extrait ne correspond."
+  "No snippet matches.": "Aucun extrait ne correspond.",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Sa tâche ouverte passe dans « Sans section » de la Boîte de réception.} other {Ses # tâches ouvertes passent dans « Sans section » de la Boîte de réception.}}"
 }
