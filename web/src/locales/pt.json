@@ -5776,7 +5776,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Seu conteúdo não é criptografado de novo; os outros dispositivos continuam funcionando.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Seu conteúdo não é criptografado de novo; os outros dispositivos continuam funcionando. Dispositivos novos usam a nova frase secreta.",
   "Your content is synced in plaintext again.": "Seu conteúdo volta a sincronizar em texto simples.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Seu conteúdo voltará a ser enviado ao servidor em texto simples. Faça isso só se você desativou a criptografia de propósito.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Cada projeto deste dispositivo, com tudo o que contém, voltará a ser enviado ao servidor em texto simples. Faça isso só se você desativou a criptografia de propósito.",
   "Your current password is not correct.": "Sua senha atual não está correta.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Seus códigos de recuperação atuais param de funcionar. Guarde o novo conjunto em local seguro.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Sua capacidade diária; a visualização Dia avisa quando o trabalho planejado passa dela.",
