@@ -3,7 +3,7 @@
 // "Notes and subtasks" disclosure, and the two dialogs (the task picker and the
 // Countdown length). The screen composes them in FocusView.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Button, ComboboxPanel, Dialog, Field, Icon, Input, Tooltip } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, Field, Icon, Input, Tooltip } from '../../ui'
 import { formatDueLong } from '../../lib/dates'
 import { createStoredValue } from '../../lib/deviceStorage'
 import { useProjects } from '../../lib/localData'
@@ -145,12 +145,11 @@ export function FocusDetails({ task, subtasks }: { task: Task; subtasks: readonl
   const done = subtasks.filter((c) => c.completed_at).length
   return (
     <div className="mt-12 flex w-full max-w-xl flex-col items-center" data-focus-details={open ? 'open' : 'closed'}>
-      <button type="button" aria-expanded={open} aria-controls={body} onClick={() => details.set(!open)} data-focus-details-toggle
-        className="ui-btn ui-btn--ghost ui-btn--sm text-muted">
+      <Button variant="ghost" size="sm" className="text-muted" aria-expanded={open} aria-controls={body} onClick={() => details.set(!open)} data-focus-details-toggle>
         <Icon name={open ? 'chevron-down' : 'chevron-right'} size="sm" />
         {t('Notes and subtasks')}
         {subtasks.length > 0 && <span className="tabular-nums text-faint">{done}/{subtasks.length}</span>}
-      </button>
+      </Button>
       {open && (
         <div id={body} className="mt-4 w-full space-y-4 text-start">
           {task.due && <p className="text-meta text-muted" data-focus-due>{t('Due {date}', { date: formatDueLong(task.due, zone) })}</p>}
@@ -212,10 +211,10 @@ export function LengthDialog({ initial, presets = [], onStart, onClose }: { init
         <Field label={t('Length in minutes')} error={valid ? undefined : t('From {min} to {max} minutes', { min, max })}>
           <Input ref={field} type="number" inputMode="numeric" min={min} max={max} value={value} autoFocus onChange={(e) => setValue(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button size="sm" variant="secondary" type="button" onClick={onClose}>{t('Cancel')}</Button>
           <Button size="sm" variant="primary" type="submit" disabled={!valid}>{t('Start', { context: 'timer' })}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

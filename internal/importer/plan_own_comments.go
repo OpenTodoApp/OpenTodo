@@ -37,7 +37,7 @@ func (pl *planner) planOwnComments(rows []Row, fileTasks map[string]bool) map[st
 			pl.ownCapped++
 			continue
 		}
-		pl.ownComments[row.SourceID] = str(row.Entity, "task_id")
+		pl.ownComments[row.SourceID] = opsync.StringOf(row.Entity["task_id"])
 	}
 	return capped
 }
@@ -45,8 +45,8 @@ func (pl *planner) planOwnComments(rows []Row, fileTasks map[string]bool) map[st
 // ownCommentSkip is why an exported comment is not imported ("" when it is).
 func (pl *planner) ownCommentSkip(row Row, fileTasks map[string]bool) string {
 	e := opsync.Entity(row.Entity)
-	task := str(e, "task_id")
-	if str(e, "author_id") != pl.st.UserID {
+	task := e.String("task_id")
+	if e.String("author_id") != pl.st.UserID {
 		return ReasonForeignComment
 	}
 	// A guest reply the account already has is reported as existing, even when
@@ -54,7 +54,7 @@ func (pl *planner) ownCommentSkip(row Row, fileTasks map[string]bool) string {
 	exists := pl.byKind[KindComment][row.SourceID] != nil
 	if !exists && (!opsync.IsNull(e["guest_name"]) || !opsync.IsNull(e["page_id"])) {
 		// A guest's words: only with the account's page, which says whose they are.
-		if page := str(e, "page_id"); page == "" || pl.st.TaskPages[page] != task {
+		if page := e.String("page_id"); page == "" || pl.st.TaskPages[page] != task {
 			return ReasonForeignComment
 		}
 	}
@@ -141,7 +141,7 @@ func (pl *planner) keepsComment(id, task string) bool {
 		return t == task
 	}
 	e := pl.byKind[KindComment][id]
-	return e != nil && str(e, "task_id") == task && str(e, "author_id") == pl.st.UserID
+	return e != nil && e.String("task_id") == task && e.String("author_id") == pl.st.UserID
 }
 
 // ownCommentsNote is the file-level note on an own export's comments: how many

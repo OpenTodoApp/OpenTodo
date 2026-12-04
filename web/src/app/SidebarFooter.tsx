@@ -1,10 +1,11 @@
 // The sidebar footer (quiet-sidebar D5, app-shell "Compact sidebar on a desktop"): one
 // row. The account control (avatar and name) opens the account menu with Settings,
-// Help, Keyboard shortcuts and Sign out; then the assistant launcher, notifications,
-// the sync dot and, from 1024 px, the collapse control. The icon rail stacks them.
+// Help, Keyboard shortcuts and Sign out; then the assistant launcher and notifications.
+// The icon rail stacks them; the sidebar's edge toggle expands it (sidebar-edge-toggle).
 // While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6),
 // and so does a Focus break's (focus-break-visible D2).
 // Under the row, the brand line: the app's mark, name and version (sidebar-brand-and-row-grid D1).
+// While sync needs attention, its status takes the brand line's place (sync-indicator-attention D2).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
 import { IconButton, Menu, MenuItem, MenuSeparator, SidebarItem } from '../ui'
@@ -25,7 +26,7 @@ const IDLE = 'text-faint hover:bg-sunken hover:text-default dark:hover:bg-raised
 /** Below 768 px every control of the row keeps a touch-height target. */
 const TOUCH = 'max-md:min-h-11 max-md:min-w-11 touch-target'
 
-export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, onFeedback = openFeedback, onAssistant, onToggleCollapse, onSignOut }: {
+export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, onFeedback = openFeedback, onAssistant, onSignOut }: {
   route: Route
   user: User
   /** The icon rail. */
@@ -35,7 +36,6 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
   /** Opens "Something isn't working" (feedback-door); the shell closes the drawer first. */
   onFeedback?: () => void
   onAssistant?: () => void
-  onToggleCollapse?: () => void
   /** Signs out of this device, after the same confirmation as Settings → Account. */
   onSignOut?: () => void
 }) {
@@ -77,16 +77,11 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
-        <SyncStatus compact={collapsed} />
         {collapsed && onSearch && <SidebarItem icon="search" label={t('Search and commands')} collapsed onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />}
-        {/* The header carries the toggle (precision-shell D2); the collapsed rail keeps an Expand button here. */}
-        {onToggleCollapse && collapsed && (
-          <IconButton icon={collapsed ? 'panel-left-open' : 'panel-left-close'} label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')} shortcut={keysOf('global.sidebar')} size="sm"
-            className="hidden lg:inline-flex" onClick={onToggleCollapse} data-sidebar-collapse aria-expanded={false} />
-        )}
       </div>
-      {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. */}
-      <SidebarBrandLine collapsed={collapsed} />
+      {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. A sync
+          that needs attention takes its slot, the same height, so nothing moves (sync-indicator-attention D2). */}
+      <SyncStatus compact={collapsed} fallback={<SidebarBrandLine collapsed={collapsed} />} />
       {signingOut && onSignOut && <SignOutDialog onConfirm={onSignOut} onCancel={() => setSigningOut(false)} />}
     </div>
   )

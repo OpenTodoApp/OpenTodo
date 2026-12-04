@@ -3,7 +3,7 @@ import { formatShort, formatTime } from '../../lib/dates'
 import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import { useLabels } from '../../lib/localData'
-import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Popover, useMediaQuery, type IconName } from '../../ui'
+import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Kbd, Popover, useMediaQuery, type IconName } from '../../ui'
 import { closePanel, openPanel, panelOccupant, SPLIT_QUERY, usePanelOccupantKey } from '../panel'
 import { PanelFrame } from '../PanelFrame'
 import { useViewData } from '../useViews'
@@ -141,7 +141,7 @@ export function PlanPanel() {
           </Popover>
         </>
       )}>
-      <p className="mb-2 text-meta text-faint" data-kbd-keep>{t.rich('Drag a task onto a time, or focus one and press {key}.', { key: <span className="ui-kbd">s</span> })}</p>
+      <p className="mb-2 text-meta text-faint" data-kbd-keep>{t.rich('Drag a task onto a time, or focus one and press {key}.', { key: <Kbd k="s" /> })}</p>
       {target && (
         <p className="mb-2 flex items-center gap-1 text-meta text-muted" data-frame-target={target.frameId}>
           <span className="min-w-0 flex-1">{t('Placing into the frame on {date}, {from}–{to}', { date: formatShort(target.date), from: formatTime(clockOf(target.start)), to: formatTime(clockOf(target.end)) })}</span>

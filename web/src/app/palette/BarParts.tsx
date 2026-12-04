@@ -7,11 +7,11 @@ import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useLabels, useMemberships, useProjects } from '../../lib/localData'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { t } from '../../lib/i18n'
-import { Icon, KeySequence, Switch } from '../../ui'
+import { Icon, Kbd, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
-import { ask } from '../assistant/AskEntry'
-import { MODE_LABEL, PREFIX_OF, type BarMode } from './modes'
+import { openAssistantWith } from '../../lib/assistantStatus'
+import { MODE_LABEL, type BarMode } from './modes'
 import { inlineKey } from '../../lib/direction'
 
 /** A command's keys at the right of its row (palette-quick-add D5): each alternative as keycaps, a sequence with "then". */
@@ -53,23 +53,17 @@ export function ModeSwitch({ modes, mode, onMode }: { modes: BarMode[]; mode: Ba
   )
 }
 
-/** Search and Commands' footer: the keys that choose and run, the prefixes and Help (palette-quick-add D6). */
-export function BarFooter({ ask: withAsk }: { ask: boolean }) {
-  const key = (k: string) => <kbd className="ui-kbd">{k}</kbd>
+/** Search and Commands' footer: the keys that choose and run, and Help (palette-quick-add D6; the prefixes are in the cheat sheet, quiet-interface). */
+export function BarFooter() {
   return (
     <div className="flex items-center gap-3.5 border-t border-default bg-raised px-3.5 py-2 text-meta text-muted" data-bar-hint>
       <span className="hidden items-center gap-3.5 sm:pointer-fine:flex">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <kbd className="ui-kbd"><Icon name="arrow-up" size="xs" /><span className="sr-only">{t('Up')}</span></kbd><kbd className="ui-kbd"><Icon name="arrow-down" size="xs" /><span className="sr-only">{t('Down')}</span></kbd>{t('Choose')}
+          <Kbd only><Icon name="arrow-up" size="xs" /><span className="sr-only">{t('Up')}</span></Kbd><Kbd only><Icon name="arrow-down" size="xs" /><span className="sr-only">{t('Down')}</span></Kbd>{t('Choose')}
         </span>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{key('Enter')}{t('Run')}</span>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Kbd k="Enter" only />{t('Run')}</span>
       </span>
-      <span className="hidden min-w-0 flex-1 truncate text-end sm:pointer-fine:block">
-        {withAsk
-          ? t.rich('Type {add} to add, {commands} for commands, {ask} to ask', { add: key(PREFIX_OF.add), commands: key(PREFIX_OF.commands), ask: key(PREFIX_OF.ask) })
-          : t.rich('Type {add} to add, {commands} for commands', { add: key(PREFIX_OF.add), commands: key(PREFIX_OF.commands) })}
-      </span>
-      <span className="flex-1 sm:pointer-fine:hidden" />
+      <span className="flex-1" />
       <HelpLink screen="palette" topic={t('Search and commands')} />
     </div>
   )
@@ -123,7 +117,7 @@ export function AskPanel({ onSent }: { onSent: () => void }) {
     e.preventDefault()
     const line = text.trim()
     if (!line) return
-    ask({ text: line, send: true })
+    openAssistantWith({ text: line, send: true })
     onSent()
   }
   return (

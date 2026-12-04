@@ -5,14 +5,14 @@
 // the text. Picking inserts a token the parser resolves to exactly that item. The
 // field keeps focus throughout (the combobox pattern); the hook hands the field its
 // ARIA attributes and a key handler that runs before the field's own.
-import { type KeyboardEvent, type RefObject, useEffect, useId, useMemo, useState } from 'react'
+import { type KeyboardEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createProject } from '../lib/ops'
 import { energySuggestions, hasExact, insertToken, labelSuggestions, labelToken, PRIORITY_SUGGESTIONS, projectSuggestions, tokenAtCaret, type TokenAtCaret } from '../lib/nlp/suggest'
 import { priorityName } from '../lib/priority'
 import type { LabelRef, ProjectRef } from '../lib/nlp'
 import { t } from '../lib/i18n'
 import { energyName } from '../lib/energy'
-import { hueFor, Icon } from '../ui'
+import { hueFor, Icon, useAnchored } from '../ui'
 import { useTickedItems, type TickedItem } from '../lib/tickedItems'
 import type { NextChoice } from '../lib/method/rules'
 import { useTickedSuggest } from './quickadd/TickedSuggest'
@@ -51,6 +51,12 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   const [active, setActive] = useState(0)
   // The token start the user closed with Esc: the list stays shut until the caret leaves it.
   const [closedAt, setClosedAt] = useState<number | null>(null)
+  // Opened from a field button: the list sits under that button, not at the field's start,
+  // until it closes; a token typed by hand keeps the list under the field.
+  const anchor = useRef<HTMLElement | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  // The caret the button left after its token: the list stays next to the button for that token only.
+  const [anchoredEnd, setAnchoredEnd] = useState<number | null>(null)
   const at: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy }) : null
   const open = !!at && closedAt !== at.start
   // Only while the field has focus (caret), and no query at all until two characters are typed.
@@ -127,9 +133,16 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
     return false
   }
 
-  /** Opens the list for the token at `end` (an unmatched chip asks for it). */
-  const openAt = (end: number) => {
+  /**
+   * Opens the list for the token at `end` (an unmatched chip asks for it). `from`, a field
+   * button, places the list next to it until the list closes (floating-surfaces D4).
+   */
+  const openAt = (end: number, from?: HTMLElement) => {
     setClosedAt(null)
+    // A button with no box (hidden below 640 px) has nowhere to anchor: the list stays under the field.
+    const shown = from && from.getClientRects().length > 0 ? from : null
+    anchor.current = shown
+    setAnchoredEnd(shown ? end : null)
     requestAnimationFrame(() => {
       const el = input.current
       if (!el) return
@@ -140,6 +153,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   }
 
   const shown = open && items.length > 0
+  const placed = shown && anchoredEnd !== null && tokenAtCaret(value, anchoredEnd, { energy })?.start === at!.start
+  const pos = useAnchored(placed ? at!.kind : null, anchor, listRef, { placement: 'bottom-end', gap: 4, padding: 8, logical: true, follow: true })
   const activeId = shown ? `${listId}-${Math.min(active, items.length - 1)}` : undefined
   const fieldProps = {
     role: 'combobox' as const,
@@ -154,16 +169,18 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
     onKeyUp: track,
     onClick: track,
     onFocus: track,
-    onBlur: () => setCaret(null),
+    onBlur: () => { setCaret(null); setAnchoredEnd(null) },
     ...ticked.aria,
   }
 
   const list = shown ? (
-    <ul id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : t('Labels')} data-token-suggestions={at!.kind}
-      className="surface-overlay absolute inset-s-0 inset-e-0 top-full z-30 mt-1 max-h-64 overflow-y-auto overscroll-contain p-1 sm:inset-e-auto sm:w-72">
+    <ul ref={listRef} id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : t('Labels')} data-token-suggestions={at!.kind}
+      data-anchored={placed ? '' : undefined}
+      className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72'}`}
+      style={placed ? { /* physical: useAnchored returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 } : undefined}>
       {items.map((item, i) => (
         <li key={item.key} id={`${listId}-${i}`} role="option" aria-selected={i === Math.min(active, items.length - 1)}
-          className={`flex items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11 ${i === Math.min(active, items.length - 1) ? 'bg-sunken dark:bg-raised' : ''}`}
+          className={`pop-option ${i === Math.min(active, items.length - 1) ? 'bg-selected' : ''}`}
           // Keep focus in the field: the pick happens on mouse down.
           onMouseDown={(e) => { e.preventDefault(); void pick(item) }} onMouseEnter={() => setActive(i)} data-suggestion={item.create ? 'create' : item.key}>
           {item.create
@@ -176,7 +193,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
               ? <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] ${PRIORITY_RING[item.level ?? 4]}`} />
               : <span aria-hidden="true" data-hue={item.color ? hueFor(item.color) : undefined} className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${item.color ? 'bg-hue-solid' : 'bg-faint'}`} />}
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
-          {item.secondary && <span className="shrink-0 truncate text-meta text-faint">{item.secondary}</span>}
+          {item.secondary && <span className="min-w-0 max-w-[50%] truncate text-meta text-faint">{item.secondary}</span>}
         </li>
       ))}
     </ul>

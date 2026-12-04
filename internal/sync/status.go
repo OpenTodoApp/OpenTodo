@@ -24,10 +24,10 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 			continue
 		}
 		fc, ok := c.Fields["completed_at"]
-		if !ok || isNullRaw(fc.From) == isNullRaw(fc.To) {
+		if !ok || IsNull(fc.From) == IsNull(fc.To) {
 			continue
 		}
-		if !isNullRaw(json.RawMessage(s.rawField(ctx, c.ScopeID, "task", c.EntityID, "deleted_at"))) {
+		if !IsNull(json.RawMessage(s.rawField(ctx, c.ScopeID, "task", c.EntityID, "deleted_at"))) {
 			continue
 		}
 		// A skipped occurrence is not a completion.
@@ -41,7 +41,7 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 		if created && !record {
 			continue
 		}
-		assignee := idValue(json.RawMessage(s.rawField(ctx, c.ScopeID, "task", c.EntityID, "assignee_id")))
+		assignee := StringOf(json.RawMessage(s.rawField(ctx, c.ScopeID, "task", c.EntityID, "assignee_id")))
 		if assignee == "" || assignee == author {
 			continue
 		}
@@ -49,7 +49,7 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 			actorName, loaded = s.userName(ctx, author), true
 		}
 		e := notify.StatusChanged{AssigneeID: assignee, ActorID: author, ActorName: actorName, TaskID: c.EntityID,
-			Completed: isNullRaw(fc.From), At: at}
+			Completed: IsNull(fc.From), At: at}
 		e.TaskTitle = s.stringField(ctx, c.ScopeID, "task", c.EntityID, "title")
 		e.ProjectID, e.ProjectName = s.taskProject(ctx, c.ScopeID, c.EntityID)
 		s.sinks.StatusChanged(ctx, e)

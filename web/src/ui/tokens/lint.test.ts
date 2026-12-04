@@ -210,6 +210,12 @@ describe('token lint', () => {
     expect(found).toEqual([])
   })
 
+  it('layers stack through the z-index tokens; only 0 to 9 stay bare (the phone UI not yet)', () => {
+    const raw = /(?<![\w-])z-(?:\[[^\]]*\]|\d{2,})(?![\w-])/g
+    const files = [['src/index.css', css], ...Object.entries(code).filter(([path]) => !path.includes('/phone/'))]
+    expect(files.flatMap(([path, src]) => src.split('\n').flatMap((l, i) => [...l.matchAll(raw)].map((m) => `${path}:${i + 1}: ${m[0]}`)))).toEqual([])
+  })
+
   it('shared UI uses no raw sizes, radii, shadows or legacy classes', () => {
     const found = uiCode.flatMap(([path, src]) => rawStyles(path.replace(/^\.\.\//, 'src/ui/'), src)).map(format)
     expect(found).toEqual([])

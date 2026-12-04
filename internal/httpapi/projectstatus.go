@@ -31,3 +31,16 @@ func defaultProjectStatus(e map[string]json.RawMessage) {
 		e["status"] = json.RawMessage(`"active"`)
 	}
 }
+
+// defaultNoNextAction gives every project representation no_next_action
+// (OpenSpec change loop-next-structure, project-organization "Needs a next
+// action setting"): false when unset. Sync's schema kind already refuses a
+// value that is not a boolean on a write.
+func defaultNoNextAction(e map[string]json.RawMessage) {
+	if e == nil {
+		return
+	}
+	if raw, has := e["no_next_action"]; !has || string(raw) != "true" {
+		e["no_next_action"] = json.RawMessage(`false`)
+	}
+}

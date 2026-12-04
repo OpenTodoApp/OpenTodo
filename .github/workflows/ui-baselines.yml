@@ -62,6 +62,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           commit=$(node scripts/ui-check/baselines.mjs commit)
+          # An empty id would make the push below delete the branch.
+          [ -n "$commit" ] || { echo "::error::baselines.mjs commit printed no commit id; the ui-baselines branch is left as it is"; exit 1; }
           git push --force origin "$commit:refs/heads/ui-baselines"
       - name: Open the pull request that removes them from main
         env:
@@ -93,7 +95,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund @playwright/test@1.56.1
+      - run: npm i -g --no-audit --no-fund @playwright/test@"$(cat .playwright-version)"
       - run: npm ci --no-audit --no-fund
         working-directory: web
       - run: npm run build-storybook
@@ -116,6 +118,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           commit=$(node scripts/ui-check/baselines.mjs commit)
+          # An empty id would make the push below delete the branch.
+          [ -n "$commit" ] || { echo "::error::baselines.mjs commit printed no commit id; the ui-baselines branch is left as it is"; exit 1; }
           git push --force origin "$commit:refs/heads/ui-baselines"
       - name: Collect the new or changed baselines
         if: github.ref != 'refs/heads/main'

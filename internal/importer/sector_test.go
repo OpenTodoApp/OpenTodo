@@ -17,7 +17,7 @@ func TestOwnExportCarriesSector(t *testing.T) {
 	}
 	for id, want := range map[string]string{"t-week": "2026-W45", "t-none": ""} {
 		e, err := h.sync.Get(context.Background(), h.uid, "task", id)
-		if err != nil || e == nil || str(e, "sector") != want {
+		if err != nil || e == nil || e.String("sector") != want {
 			t.Fatalf("%s = %v %v", id, e, err)
 		}
 	}

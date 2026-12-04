@@ -63,7 +63,7 @@ func Weekdays(s string) [8]bool {
 	if s == "" {
 		return out
 	}
-	for _, p := range strings.Split(s, ",") {
+	for p := range strings.SplitSeq(s, ",") {
 		if len(p) == 1 && p[0] >= '1' && p[0] <= '7' {
 			out[p[0]-'0'] = true
 		}

@@ -27,8 +27,8 @@ func TestLimiterIPv6Per64(t *testing.T) {
 		t.Fatal("other keys")
 	}
 	for in, want := range map[string]string{"2001:db8::1": "2001:db8::/64", "203.0.113.5": "203.0.113.5", "::ffff:203.0.113.5": "203.0.113.5", "user:abc": "user:abc"} {
-		if got := addrKey(in); got != want {
-			t.Errorf("addrKey(%q) = %q, want %q", in, got, want)
+		if got := prefixKey(in, 64); got != want {
+			t.Errorf("prefixKey(%q, 64) = %q, want %q", in, got, want)
 		}
 	}
 }

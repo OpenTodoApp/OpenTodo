@@ -7,7 +7,7 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
+import { Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -22,16 +22,15 @@ import { compute, periodFor, sharedIds } from '../../lib/stats'
 import type { Project, Task } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useWithMethod } from '../help/MethodLink'
-import { LabelPicker } from '../LabelPicker'
+import { LabelPickerDialog } from '../LabelPicker'
 import { useMethodInput } from '../method/useMethodInput'
-import { setPanelTaskId, usePanelTaskId } from '../panel'
+import { setPanelTaskId } from '../panel'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
 import { navigate } from '../router'
 import { TaskRow } from '../TaskRow'
-import { useListKeys } from '../useListKeys'
+import { useListKeys, useListState } from '../useListKeys'
 import { t } from '../../lib/i18n'
-import { Kbd } from '../shortcuts/Kbd'
-import { useShortcutHints } from '../shortcuts/hints'
+import { useShortcutHints } from '../../lib/shortcutHints'
 import { act } from '../actionError'
 import { ProjectWalk } from './ProjectWalk'
 import { ReviewProgress } from './ReviewProgress'
@@ -77,12 +76,11 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   const focusTitle = () => title.current?.focus({ preventScroll: false })
   useEffect(() => { if (step) focusTitle() }, [step])
 
-  const [selected, setSelected] = useState<string | null>(null)
-  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  const list = useListState()
+  const { selected, setSelected, pickerFor, setPickerFor, openId } = list
   const [addTo, setAddTo] = useState<Project | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [finished, setFinished] = useState<number | null>(null)
-  const openId = usePanelTaskId()
   useResetOnChange([step], () => setSelected(null))
   // Working in a step (a selection, an open task) counts as choosing it.
   useEffect(() => { if (selected) chosen.current = true }, [selected])
@@ -101,7 +99,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   const sectorRows = useMemo(() => (input ? sectorReviewTasks(input.tasks, input.today, weekStart, sectorsOn) : { carried: [], next: [] }), [input, weekStart, sectorsOn])
   const keyRows = useMemo(() => [...taskRows, ...(current === 'ahead' ? [...sectorRows.carried, ...sectorRows.next] : [])].map((tk) => ({ key: tk.id, task: tk })), [taskRows, current, sectorRows])
   useListKeys({
-    rows: keyRows, selected, setSelected, openId, setOpenId: setPanelTaskId, pickerFor, setPickerFor,
+    ...list, rows: keyRows,
     paused: !LIST_STEPS.includes(current) || !!addTo,
     onIdleEscape: () => { setSelected(null); focusTitle() },
   })
@@ -115,9 +113,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
       onOpen={() => { setSelected(item.id); setPanelTaskId(item.id) }} />
   )
   const allDone = !!steps && STEP_IDS.every((s) => steps.done[s])
-  const last = finished ?? (review?.completed_at || null)
   const methodMeta = useWithMethod('review')
-  const subtitle = useWithMethod('review', last ? t('Last review {instant}', { instant: formatInstant(last, 'long') }) : t('No review finished yet'))
 
   const finish = async () => {
     const at = Date.now()
@@ -150,22 +146,19 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Weekly review')} icon="clipboard-check" meta={methodMeta} subtitle={subtitle} help="review"
-        actions={<Button size="sm" variant={allDone ? 'primary' : 'secondary'} onClick={finish}>{t('Finish review')}</Button>}
+      {/* Finish review is the last step's action, not the page's first control (header-diet). */}
+      <PageHeader title={t('Weekly review')} meta={methodMeta} help="review"
         overflow={<>
-          <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
         </>} />
       {!steps || !step ? <Skeleton shape="row" count={4} /> : (
         <>
-          {(allDone || finished) && <AllClear finished={finished} />}
+          {(allDone || finished) && <AllClear finished={finished} onFinish={finish} />}
           {notice && <div className="mb-3"><Notice tone="info">{notice}</Notice></div>}
           <ReviewProgress steps={steps} step={step} onStep={go} />
           <StepCard step={step} titleRef={title} icon={STEP_ICONS[step]} title={STEP_TITLES[step]}
             position={t('Step {n} of {total} · {phase}', { n: STEP_IDS.indexOf(step) + 1, total: STEP_IDS.length, phase: PHASE_TITLES[PHASE_OF[step]] })}
-            badge={steps.done[step]
-              ? <Badge hue="green">{t('Done')}</Badge>
-              : steps.left[step] > 0 && <Badge hue="orange">{t('{n} left', { n: steps.left[step] })}</Badge>}
+            navInside
             onBack={prev ? () => go(prev) : null}
             next={next ? { label: t('Next: {step}', { step: STEP_TITLES[next] }), onClick: () => go(next) } : { label: t('Finish review'), onClick: finish, finish: true }}>
             <StepIntro step={step} steps={steps} />
@@ -198,11 +191,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
             choices={addToChoices.length ? { items: addToChoices, onPick: choose } : undefined} />
         </Dialog>
       )}
-      {pickerFor && (
-        <Dialog title={t('Labels')} label={t('Labels for task')} onClose={() => setPickerFor(null)}>
-          <LabelPicker taskId={pickerFor} onClose={() => setPickerFor(null)} />
-        </Dialog>
-      )}
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </PageBody>
   )
 }
@@ -210,7 +199,8 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 const STEP_ICONS: Record<StepId, IconName> = { clear: 'inbox', sweep: 'lightbulb', back: 'history', waiting: 'hourglass', projects: 'folder', ahead: 'calendar-days', someday: 'star' }
 
 /** Every step done, or the review just finished: a calm moment of closure before the next week. */
-function AllClear({ finished }: { finished: number | null }) {
+/** Every step done: the card says so and, until it is recorded, holds Finish review (header-diet: not in the page header). */
+function AllClear({ finished, onFinish }: { finished: number | null; onFinish: () => void }) {
   return (
     <Card className="mb-5 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-start" data-review-all-clear>
       <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success-soft text-on-success-soft">
@@ -222,6 +212,7 @@ function AllClear({ finished }: { finished: number | null }) {
           ? <p role="status" className="text-body text-muted" data-testid="review-finished">{t('Review finished {instant}.', { instant: formatInstant(finished, 'long') })}</p>
           : <p className="text-body text-muted">{t('Every step is done. Finish the review to record it on all your devices.')}</p>}
       </div>
+      {!finished && <Button variant="primary" icon="check" onClick={onFinish} data-review-finish-all>{t('Finish review')}</Button>}
     </Card>
   )
 }
@@ -284,7 +275,7 @@ function StepIntro({ step, steps }: { step: StepId; steps: ReviewSteps }) {
       return (
         <p className="mb-3 text-body text-muted" data-step-intro>
           {question}
-          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd k="r" />, q: <Kbd k="q" />, e: <Kbd k="e" /> })}</span>}
+          {hints && <span data-kbd-hint>{/[。？！]$/.test(question) ? '' : ' '}{t.rich('{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.', { r: <Kbd hint k="r" />, q: <Kbd hint k="q" />, e: <Kbd hint k="e" /> })}</span>}
         </p>
       )
     case 'someday':

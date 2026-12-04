@@ -3,8 +3,10 @@
 // once the writes settle as the app badge is. And the task a hold on Today opens: the
 // first open task due today at a time still ahead.
 import { useMemo } from 'react'
+import { hhmmOf } from '../lib/dates'
 import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { useMe } from '../lib/sharing'
+import { isInboxTask } from '../lib/inbox'
 import { sidebarCounts } from '../lib/sidebarCounts'
 import { liveProgress } from '../lib/subtasks'
 import type { Task } from '../lib/types'
@@ -23,11 +25,25 @@ export function useTabCounts(): { inbox: number; today: number } {
   }, [live, today, me])
 }
 
-const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+/**
+ * The Inbox's one number (state-fixes): its open Inbox tasks, subtasks included, counted as the
+ * sidebar and the tab bar count them (`sidebarCounts`), for the Inbox's header and the daily check.
+ * Live, not settled: the header shows it with the list. Not counted while `on` is false.
+ */
+export function useInboxCount(on = true): number {
+  const live = useLiveTasks()
+  return useMemo(() => {
+    if (!on || !live) return 0
+    const parentOf = (id: string) => taskIndexOf(live).get(id)
+    let n = 0
+    for (const task of live) if (!task.completed_at && isInboxTask(task, parentOf)) n++
+    return n
+  }, [on, live])
+}
 
 /** The first open task due today at a time still ahead, or null. */
 export function nextTimedToday(open: readonly Task[], today: string, now: Date): Task | null {
-  const at = hhmm(now)
+  const at = hhmmOf(now)
   let best: Task | null = null
   for (const x of open) {
     const time = x.due?.date === today && !x.completed_at && !x.deleted_at ? x.due.time : undefined

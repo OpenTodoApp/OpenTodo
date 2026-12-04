@@ -5,6 +5,7 @@
 // web-component-structure the days come from lib/calendarDays, the live reads from
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
+import { CalendarLoading } from './calendar/calendarLoading'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
@@ -124,7 +125,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   const projects = useLiveProjects()
   const liveTasks = useLiveTasks()
-  const rawTasks = liveTasks ?? NO_TASKS
+  const loaded = liveTasks !== undefined, rawTasks = liveTasks ?? NO_TASKS // Until loaded the grid draws its frame only, never empty days (state-fixes).
   // The grid shows every due in the viewer's zone (absolute-datetimes): zoned dues
   // are converted here and edits are converted back with dueFromView.
   const zone = useViewerZone()
@@ -139,7 +140,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const feeds = useCalendarFeeds(from, to)
   const online = useOnline()
   // Slots (calendar-slots): one block per slot with the tasks it shows, which are not drawn again.
-  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today)
+  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today, loaded)
   const { projections, hue: projectionHue } = useCalendarProjections({ raw: rawTasks, viewed: taskMap, projects, keeps: chrome.keeps, hueOf: chrome.color.hueOf, today, from, to, zone })
   const days = useMemo(() => calendarDays(dates, drawn, feeds.visibleEvents, zone, slotViews, projections), [dates, drawn, feeds.visibleEvents, zone, slotViews, projections])
   const { slotIndex, heldBy } = useSlotIndex(days)
@@ -233,7 +234,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   // Re-plan the rest of the day (replan-the-day): the entry, the live proposal, the preview.
   const rp = useReplanPreview({ today, dates, nowMinutes, tasks: allTasks, rawMap, projects, hueOf: chrome.color.hueOf, prefs, events: feeds.visibleEvents, obstacles,
-    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded: liveTasks !== undefined, goTo })
+    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded, goTo })
   // Where the header has its own row the bar sits in its lead line and the grid shows ghosts; below, a bottom sheet (design D8).
   const desktopHead = useMediaQuery(DESKTOP_HEADER_QUERY)
   const previewing = !!rp.proposal
@@ -307,7 +308,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
-    <CalendarCompletedToggle shown={showCompleted} menu />
+    <CalendarCompletedToggle shown={showCompleted} />
     <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a time, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
     {rp.missed > 0 && !previewing && <MenuItem label={t('Re-plan the rest of the day')} icon="calendar-clock" data-replan-item onSelect={rp.start} />}
     <MenuItem label={t('Frames…')} icon="rows-2" description={t('Shade the hours you keep for one kind of work')} data-frames-item onSelect={() => requestFrames()} />
@@ -321,12 +322,11 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
               <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
               <Button variant="ghost" size="sm" icon="chevron-right" aria-label={mode === 'day' ? t('Next day') : t('Next week')} onClick={() => step(1)} />
             </span>
-            <CalendarCompletedToggle shown={showCompleted} />
             <CalendarRangeSwitch mode={mode} date={date} />
   </>
 
   return (
-    <PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode}>
+    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined}>
         <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
 
@@ -334,7 +334,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
         <div ref={scroller} className="add-room-end relative min-h-0 flex-1 overflow-auto outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
           data-calendar-scroller data-main-scroller data-scroll-x tabIndex={0} role="region" aria-label={mode === 'week' ? t('Week calendar') : t('Day calendar')}>
           {mode === 'week' && !wide ? (
-            <WeekAgenda days={days} today={today} prefs={prefs} tasks={shown} meetings={meetings} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
+            <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
               onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
           ) : (
             <CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
@@ -350,7 +350,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
       {chrome.element}
       {drag && (dragTask || dragSlot) && (
-        <div className="pointer-events-none fixed z-50 max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
+        <div className="pointer-events-none fixed z-overlay max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
           {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
           {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
           {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
@@ -359,7 +359,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
         </div>
       )}
-    </PageBody>
+    </PageBody></CalendarLoading.Provider>
   )
 }
 
@@ -469,12 +469,12 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
     <div className="min-w-full" style={{ width: mode === 'week' ? 'max(100%, 56rem)' : undefined }}>
       {/* Sticky header: day name, capacity, the span band, the all-day strip and the unscheduled lane of each column. */}
       {spans.length === 0 && !compact ? (
-        <div className="sticky top-0 z-20 flex border-b border-default bg-surface">
+        <div className="sticky top-0 z-sticky flex border-b border-default bg-surface">
           {gutter(true)}
           {days.map((d) => header(d, 'all'))}
         </div>
       ) : (
-        <div className="sticky top-0 z-20 border-b border-default bg-surface" data-span-header={spans.length > 0 ? '' : undefined}>
+        <div className="sticky top-0 z-sticky border-b border-default bg-surface" data-span-header={spans.length > 0 ? '' : undefined}>
           <div className="flex">{gutter(true)}{days.map((d) => header(d, 'head'))}</div>
           {spans.length > 0 && (
             <div className="flex">

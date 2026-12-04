@@ -108,12 +108,10 @@ func (r *Runner) Run(ctx context.Context) {
 			}
 			if !s.due.IsZero() && !now.Before(s.due) && !now.Before(s.notBefore) {
 				s.running = true
-				wg.Add(1)
-				go func() {
-					defer wg.Done()
+				wg.Go(func() {
 					s.job.Run(ctx)
 					done <- s
-				}()
+				})
 			}
 		}
 		wait := r.wait(slots, changeAt, now)

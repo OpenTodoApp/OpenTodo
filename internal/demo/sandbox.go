@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -357,21 +358,9 @@ func (s *Service) deleteWhere(ctx context.Context, cond string, args ...any) (in
 	db := s.sync.DB()
 	deleted := 0
 	for {
-		rows, err := db.QueryContext(ctx, `SELECT user_id, collaborator_id FROM demo_sandboxes WHERE `+cond+` LIMIT 100`, args...)
+		batch, err := store.AppendRows(ctx, db, nil, func(row store.Scanner) (p [2]string, err error) { err = row.Scan(&p[0], &p[1]); return p, err },
+			`SELECT user_id, collaborator_id FROM demo_sandboxes WHERE `+cond+` LIMIT 100`, args...)
 		if err != nil {
-			return deleted, err
-		}
-		var batch [][2]string
-		for rows.Next() {
-			var p [2]string
-			if err := rows.Scan(&p[0], &p[1]); err != nil {
-				rows.Close()
-				return deleted, err
-			}
-			batch = append(batch, p)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return deleted, err
 		}
 		if len(batch) == 0 {
@@ -384,28 +373,6 @@ func (s *Service) deleteWhere(ctx context.Context, cond string, args ...any) (in
 			deleted++
 		}
 	}
-}
-
-// deleteLegacy deletes the shared accounts of the first demo-mode version.
-func (s *Service) deleteLegacy(ctx context.Context) (int, error) {
-	var ids []string
-	for _, email := range legacyEmails {
-		u, err := s.auth.UserByEmail(ctx, email)
-		if errors.Is(err, auth.ErrNotFound) {
-			continue
-		}
-		if err != nil {
-			return 0, err
-		}
-		if u.Role == "owner" {
-			continue
-		}
-		ids = append(ids, u.ID)
-	}
-	if len(ids) == 0 {
-		return 0, nil
-	}
-	return len(ids), s.deleteAccounts(ctx, ids, "")
 }
 
 // deleteAccounts removes accounts and everything they hold in one transaction:
@@ -424,20 +391,11 @@ func (s *Service) deleteAccounts(ctx context.Context, userIDs []string, sandbox 
 	scopes := []any{}
 	for _, uid := range userIDs {
 		scopes = append(scopes, opsync.PersonalScope(uid))
-		rows, err := tx.QueryContext(ctx, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, uid)
+		scopes, err = store.AppendRows(ctx, tx, scopes, func(row store.Scanner) (any, error) {
+			pid, err := store.ScanString(row)
+			return opsync.ProjectScope(pid), err
+		}, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, uid)
 		if err != nil {
-			return err
-		}
-		for rows.Next() {
-			var pid string
-			if err := rows.Scan(&pid); err != nil {
-				rows.Close()
-				return err
-			}
-			scopes = append(scopes, opsync.ProjectScope(pid))
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
 			return err
 		}
 	}

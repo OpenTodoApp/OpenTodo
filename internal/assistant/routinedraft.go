@@ -431,7 +431,7 @@ func (s *Service) DraftRoutine(ctx context.Context, prov Provider, c DraftCall) 
 			}
 		}
 	}()
-	for attempt := 0; attempt < 2; attempt++ {
+	for attempt := range 2 {
 		var text strings.Builder
 		r, err := conv.Next(cctx, func(t string) {
 			if text.Len() < 4096 {

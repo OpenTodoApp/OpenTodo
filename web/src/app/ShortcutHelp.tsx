@@ -4,10 +4,9 @@
 // columns from 768 px (three from 1280 px), with a search field, inside a dialog capped
 // at 80 % of the viewport with its own scroller. Rows are compact (shortcut-spotlight
 // D6): the label on one line, the keys as keycaps that never wrap.
-import { Dialog, pickerField, Tooltip } from '../ui'
+import { Dialog, pickerField, Tooltip, Kbd, Keys } from '../ui'
 import { useMemo, useState } from 'react'
 import { listedShortcuts, QUICK_ADD_SYNTAX, SHORTCUT_SECTIONS, type Shortcut, type ShortcutSection } from '../lib/shortcuts'
-import { Keys } from './shortcuts/Kbd'
 import { shortcutLabel } from './shortcuts/Spotlight'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
@@ -36,8 +35,8 @@ export function contextSections(ctx: HelpContext | undefined): ShortcutSection[]
   const v = ctx.view ?? ''
   if (ctx.panelOpen) out.push('comments')
   if (ctx.board) out.push('board')
-  if (['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'label', 'next', 'waiting'].includes(v)) out.push('tasks')
-  if (v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan' || v === 'year') out.push('calendar')
+  if (['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'label', 'waiting'].includes(v)) out.push('tasks')
+  if (v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan') out.push('calendar')
   if (v === 'triage') out.push('triage')
   if (v === 'focus') out.push('focus')
   if (v === 'notes') out.push('notes')
@@ -203,7 +202,7 @@ export function ShortcutHelp({ onClose, extraSections = [], context, vim = extra
         <a className="touch-target inline-flex items-center text-muted underline" href="/help/keyboard"
           onClick={(e) => { e.preventDefault(); onClose(); navigate({ view: 'help', page: 'keyboard' }) }}>{t('Keyboard guide')}</a>
         <a className="touch-target inline-flex items-center text-muted underline" href="/help"
-          onClick={(e) => { e.preventDefault(); onClose(); navigate({ view: 'help' }) }}>{t.rich('Open Help ({keys})', { keys: <><span className="ui-kbd mx-0.5">g</span> <span className="ui-kbd mx-0.5">?</span></> })}</a>
+          onClick={(e) => { e.preventDefault(); onClose(); navigate({ view: 'help' }) }}>{t.rich('Open Help ({keys})', { keys: <><Kbd k="g" className="mx-0.5" /> <Kbd k="?" className="mx-0.5" /></> })}</a>
       </p>
       </div>
     </Dialog>

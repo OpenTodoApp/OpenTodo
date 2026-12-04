@@ -1,9 +1,9 @@
+import { Button } from '../Button'
 import { Icon } from '../Icon'
-import { type ReactNode, type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useAnchored } from './anchored'
 import { playExit } from './exit'
-import { place } from './position'
-import { isRtl } from '../../lib/direction'
 import { safeInsets } from './safeArea'
 import { trapTab, useWide } from './stack'
 import { useSheetDrag } from './sheetDrag'
@@ -33,6 +33,8 @@ export interface PopoverProps {
    * sheet. For a menu that must not cover the page (a breadcrumb's folded parents).
    */
   anchored?: boolean
+  /** A step inside the panel (a menu's picker or step): the sheet's title row starts with Back, so the step needs no header of its own. */
+  onBack?: () => void
   /** Extra classes for the content (padding). */
   className?: string
   children: ReactNode
@@ -55,7 +57,7 @@ export function Popover(p: PopoverProps) {
   return <PopoverPanel {...p} />
 }
 
-function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, children }: PopoverProps) {
+function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, onBack, children }: PopoverProps) {
   const wide = useWide()
   const docked = wide || anchored
   const panel = useRef<HTMLDivElement>(null)
@@ -63,35 +65,15 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   useOverlay({ panel, onClose, modal, trigger: anchor, blocking: !docked })
   // The sheet follows a drag down and closes past 80 px or on a flick (sheet-drag-dismiss);
   // dragged away, it leaves from where the finger left it instead of vanishing there.
-  useSheetDrag(panel, () => { playExit(panel.current, { className: 'dialog-sheet z-50' }); onClose() }, !docked)
-  const [pos, setPos] = useState<{ top: number; left: number; maxHeight?: number; maxWidth?: number } | null>(null)
-
-  const measure = useCallback(() => {
-    const a = anchor.current, el = panel.current
-    if (!docked || !a || !el) return
-    const r = a.getBoundingClientRect()
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight
-    // Measure the natural size: drop a previous height cap first.
-    const prevMax = el.style.maxHeight
-    el.style.maxHeight = ''
-    const size = { width: el.offsetWidth, height: el.scrollHeight }
-    el.style.maxHeight = prevMax
-    // Start and end are the trigger's line edges: swapped right to left (arabic-rtl D3).
-    const edge = align ?? 'end'
-    const next = place(r, size, { width: vw, height: vh }, { side, align: isRtl(a) ? (edge === 'end' ? 'start' : 'end') : edge, insets: safeInsets() })
-    setPos((cur) => (cur && cur.top === next.top && cur.left === next.left && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth ? cur : next))
-  }, [anchor, docked, side, align])
+  useSheetDrag(panel, () => { playExit(panel.current, { className: 'dialog-sheet z-overlay' }); onClose() }, !docked)
+  // Start and end are the trigger's line edges.
+  const pos = useAnchored(docked, anchor, panel, {
+    placement: `${side}-${align}`, gap: 4, fit: true, follow: true, logical: true,
+    padding: () => { const s = safeInsets(); return { top: MARGIN + s.top, right: MARGIN + s.right, bottom: MARGIN + s.bottom, left: MARGIN + s.left } },
+  })
 
   useLayoutEffect(() => {
     if (!docked) return
-    measure()
-    // Scrolling inside the panel itself does not move its anchor: only outer scrolls re-place it
-    // (re-placing on its own scroll kept a tall panel from ever holding still).
-    const onMove = (e?: Event) => { if (e?.target instanceof Node && panel.current?.contains(e.target)) return; measure() }
-    window.addEventListener('resize', onMove)
-    window.addEventListener('scroll', onMove, true)
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
-    if (ro && panel.current) ro.observe(panel.current)
     // Tap outside closes; the trigger toggles on its own. A tap inside an overlay opened
     // after this one (a calendar or zone picker nested in it) is not outside either.
     const onDown = (e: PointerEvent) => {
@@ -101,13 +83,8 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
       onCloseRef.current()
     }
     document.addEventListener('pointerdown', onDown, true)
-    return () => {
-      window.removeEventListener('resize', onMove)
-      window.removeEventListener('scroll', onMove, true)
-      ro?.disconnect()
-      document.removeEventListener('pointerdown', onDown, true)
-    }
-  }, [docked, measure, anchor])
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [docked, anchor])
   const onCloseRef = useRef(onClose)
   useLayoutEffect(() => { onCloseRef.current = onClose })
 
@@ -120,7 +97,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   if (typeof document === 'undefined') return null
   if (!docked) {
     return createPortal(
-      <div className="fixed inset-0 z-50" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
+      <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
         {modal && <div className="absolute inset-0 bg-scrim" aria-hidden="true" onClick={onClose} data-overlay-backdrop />}
         {/* A menu sheet is a dialog whose list carries the menu role: the title and the
             close button may not sit inside a menu. */}
@@ -130,9 +107,10 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
           {/* The handle strip and the title row: the grip a drag always starts from (sheetDrag.ts). */}
           <div className="relative flex shrink-0 touch-none items-center gap-2 border-b border-default ps-4 pe-1 pt-2" data-sheet-grip>
             <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint" />
+            {onBack && <Button variant="ghost" size="sm" className="touch-target -ms-3 px-2" aria-label={t('Back')} data-sheet-back onClick={onBack}><Icon name="arrow-left" size="md" /></Button>}
             <h2 className="min-w-0 flex-1 truncate text-body font-semibold">{label}</h2>
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
-              onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></button>
+            <Button variant="ghost" size="sm" className="touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
+              onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></Button>
           </div>
           <div role={ariaRole === 'menu' ? 'menu' : undefined} aria-label={ariaRole === 'menu' ? label : undefined}
             className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(0.5rem,var(--safe-bottom))] ${className}`}>{children}</div>
@@ -143,13 +121,16 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   }
   return createPortal(
     <div ref={panel} role={ariaRole} aria-label={label} tabIndex={-1} data-overlay="popover" data-overlay-root {...isolate} onKeyDown={onKeyDown}
-      className={`surface-overlay fixed z-50 overflow-y-auto overscroll-contain text-body outline-none ${pos ? 'overlay-fade-in' : ''} ${width} ${className}`}
-      style={{ /* physical: place() returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, maxHeight: pos?.maxHeight, maxWidth: pos?.maxWidth, opacity: pos ? 1 : 0 }}>
+      className={`surface-overlay fixed z-overlay overflow-y-auto overscroll-contain text-body outline-none ${pos ? 'overlay-fade-in' : ''} ${width} ${className}`}
+      style={{ /* physical: useAnchored returns viewport coordinates and caps the size itself */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 }}>
       {children}
     </div>,
     document.body,
   )
 }
+
+/** The distance an anchored panel keeps from the viewport's edges, on top of the safe areas (GitHub issue 973). */
+const MARGIN = 8
 
 /**
  * The phone sheet's height cap: 90 % of the screen, and never above the safe area at

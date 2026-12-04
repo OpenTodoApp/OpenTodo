@@ -19,7 +19,7 @@ import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
 export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false,
-  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu }: TaskRowProps) {
+  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
   const dateTime = useDateTimeFormat().resolved
@@ -36,7 +36,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   const drag = departing ? undefined : onPointerDown
   return (
     <>
-      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging}
+      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging} strike={!logbook}
         swipe={swipes ? swiping : undefined}
         fold={onToggleCollapse && hasChildren ? { open: !collapsed, onToggle: onToggleCollapse } : undefined}
         selecting={selectMode} ticked={ticked} onTick={onTick ? () => onTick(false) : undefined}

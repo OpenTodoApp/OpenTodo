@@ -2,18 +2,17 @@
 // a running server with a FRESH data directory: the built service worker takes
 // control, the network goes away, a reload still opens the app from the precache
 // with the tasks from IndexedDB, /api/* is never answered from a cache, a task added
-// offline is queued, and it reaches the server once the network is back.
+// offline is queued, it reaches the server once the network is back, and with the
+// server never answering the local copy still opens within seconds (#2296).
 // See scripts/README.md.
 import { untilOfflineReady } from './e2e-sw.mjs'
 // Resolve Playwright locally (npm i / npx -p) or from a global install (npm i -g playwright).
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+const pw = await loadPlaywright()
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+// A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
+const { base } = await serverFromEnv({ output: 'on-failure' })
+const browser = await launch(pw)
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 const page = await ctx.newPage()
 const errors = []
@@ -91,6 +90,17 @@ for (let i = 0; i < 100; i++) {
   await page.waitForTimeout(200)
 }
 if (!titles.includes('Added while offline')) throw new Error(`the offline task did not sync: ${JSON.stringify(titles)}`)
+
+step('cold start while the server never answers (#2296)')
+// A weak connection: online, but /api/* hangs. The local copy opens well before the request's 30 s deadline.
+const held = []
+await ctx.route('**/api/**', (route) => { held.push(route) })
+const started = Date.now()
+await page.reload()
+await row('Added while offline').waitFor({ timeout: 10000 })
+console.log(`  the local copy opened after ${Date.now() - started} ms`)
+await ctx.unroute('**/api/**')
+for (const r of held) await r.abort().catch(() => undefined)
 
 await browser.close()
 if (errors.length) { console.log('BROWSER ERRORS:\n' + errors.join('\n')); process.exit(1) }

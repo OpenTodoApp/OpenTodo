@@ -94,7 +94,7 @@ func (r *Registry) liveReminders(ctx context.Context, uid string, snap *snapshot
 	}
 	out := make([]opsync.Entity, 0, len(all))
 	for _, rem := range all {
-		if !deleted(rem) && snap.task(rawStr(rem, "task_id")) != nil {
+		if !deleted(rem) && snap.task(rem.String("task_id")) != nil {
 			out = append(out, rem)
 		}
 	}
@@ -193,7 +193,7 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 	}
 	perTask := map[string]int{}
 	for _, rem := range live {
-		perTask[rawStr(rem, "task_id")]++
+		perTask[rem.String("task_id")]++
 	}
 	loc := r.zone(ctx, c.UserID)
 	now := stamp()
@@ -302,7 +302,7 @@ func (r *Registry) planUpdateReminders(ctx context.Context, c Caller, a args, ov
 	}
 	byID := map[string]opsync.Entity{}
 	for _, rem := range live {
-		byID[rawStr(rem, "id")] = rem
+		byID[rem.String("id")] = rem
 	}
 	loc := r.zone(ctx, c.UserID)
 	var cs ChangeSet
@@ -340,7 +340,7 @@ func (r *Registry) planUpdateReminders(ctx context.Context, c Caller, a args, ov
 			missing = append(missing, id)
 			continue
 		}
-		kind := rawStr(rem, "kind")
+		kind := rem.String("kind")
 		patch := map[string]json.RawMessage{}
 		switch {
 		case opsync.IsLocationKind(kind):
@@ -355,7 +355,7 @@ func (r *Registry) planUpdateReminders(ctx context.Context, c Caller, a args, ov
 			patch["fire_at"] = raw(at)
 		case hasOffset:
 			patch["offset_minutes"] = offset
-			patch["fire_at"] = reminderFire(kind, snap.task(rawStr(rem, "task_id")), offset, loc)
+			patch["fire_at"] = reminderFire(kind, snap.task(rem.String("task_id")), offset, loc)
 		}
 		if hasUrgent {
 			// ios-urgent-alarms D1: the flag alone moves nothing and keeps the delivery state.
@@ -416,7 +416,7 @@ func (r *Registry) planRemoveReminders(ctx context.Context, c Caller, a args, ov
 	}
 	byID := map[string]opsync.Entity{}
 	for _, rem := range live {
-		byID[rawStr(rem, "id")] = rem
+		byID[rem.String("id")] = rem
 	}
 	var missing []string
 	for _, id := range list {
@@ -457,10 +457,10 @@ func (r *Registry) taskReminders(ctx context.Context, uid, taskID string) ([]rem
 	}
 	out := []reminderOut{}
 	for _, rem := range all {
-		if deleted(rem) || rawStr(rem, "task_id") != taskID || len(out) == MaxItems {
+		if deleted(rem) || rem.String("task_id") != taskID || len(out) == MaxItems {
 			continue
 		}
-		o := reminderOut{ID: rawStr(rem, "id"), Kind: rawStr(rem, "kind"), FireAt: fireOut(rem["fire_at"]), Urgent: isTrue(rem["urgent"])}
+		o := reminderOut{ID: rem.String("id"), Kind: rem.String("kind"), FireAt: fireOut(rem["fire_at"]), Urgent: isTrue(rem["urgent"])}
 		if v, ok := rem["offset_minutes"]; ok && string(v) != "null" {
 			var n int
 			if json.Unmarshal(v, &n) == nil {
@@ -476,4 +476,5 @@ func (r *Registry) taskReminders(ctx context.Context, uid, taskID string) ([]rem
 }
 
 // isTrue reads a stored boolean field; absent, null or anything else is false.
+// It stays: only the exact literal true counts, unlike opsync.BoolOf.
 func isTrue(v json.RawMessage) bool { return string(v) == "true" }

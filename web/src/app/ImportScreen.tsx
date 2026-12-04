@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, PageBody, PageHeader } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -230,7 +230,7 @@ export function ImportView(p: ImportViewProps) {
         </p>
       )}
 
-      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={p.offline} encrypted={p.encrypted} />
+      <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={disabled} encrypted={p.encrypted} />
       {p.switchFrom === 'todoist' && p.onTodoistToken && <TodoistToken disabled={disabled} onFetch={p.onTodoistToken} />}
 
       <section className="space-y-3">
@@ -300,15 +300,15 @@ export function ImportView(p: ImportViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button className="ui-btn ui-btn--secondary ui-btn--md" disabled={disabled || !p.fileName} onClick={p.onPreview}>
+          <Button disabled={disabled || !p.fileName} onClick={p.onPreview}>
             {p.preview ? t('Refresh preview') : t('Preview')}
-          </button>
-          <button className="ui-btn ui-btn--primary ui-btn--md" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
+          </Button>
+          <Button variant="primary" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
             {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
-          </button>
+          </Button>
           {p.busy && <span className="text-meta text-faint">{t('Working…')}</span>}
         </div>
-        {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       </section>
 
       {p.job && (
@@ -413,7 +413,7 @@ export function ImportView(p: ImportViewProps) {
                 <p className="truncate text-meta text-muted">{jobSummary(j)}{j.message ? ` · ${j.message}` : ''}</p>
               </div>
               {(j.status === 'done' || j.status === 'failed') && (
-                <button className="ui-btn ui-btn--danger ui-btn--sm text-meta" disabled={disabled} onClick={() => p.onUndo(j)}>{t('Undo')}</button>
+                <Button variant="danger" size="sm" className="text-meta" disabled={disabled} onClick={() => p.onUndo(j)}>{t('Undo')}</Button>
               )}
             </li>
           ))}
@@ -567,27 +567,28 @@ export function ImportScreen() {
     return out
   }
 
-  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
-    if (!f) return
+  // The preview itself, for runPreview and for an action that already runs (the Todoist fetch).
+  async function previewOf(f: File, cols: NonNullable<ImportOptions['columns']>, fmt: ImportFormat | '') {
     // A new file's format is not known yet: the user's choice, else the
     // current workspace unless the format was set to an own export.
     const ws = workspaceChoice ?? (fmt === 'opentodo' ? '' : wsState.current)
-    await run(async () => {
-      try {
-        let prep = await upload(f, requestOptions(ws, cols, fmt))
-        let res = await api.previewImport(prep.file, f.name, prep.options)
-        if (res.format === 'opentodo' && workspaceChoice === null && ws) {
-          // An own export detected on the way: its default is "As in the export".
-          prep = await upload(f, requestOptions('', cols, fmt))
-          res = await api.previewImport(prep.file, f.name, prep.options)
-        }
-        setDetected(res.format)
-        setPreview(withTitles(res, prep))
-      } catch (err) {
-        setPreview(null)
-        throw err
+    try {
+      let prep = await upload(f, requestOptions(ws, cols, fmt))
+      let res = await api.previewImport(prep.file, f.name, prep.options)
+      if (res.format === 'opentodo' && workspaceChoice === null && ws) {
+        // An own export detected on the way: its default is "As in the export".
+        prep = await upload(f, requestOptions('', cols, fmt))
+        res = await api.previewImport(prep.file, f.name, prep.options)
       }
-    })
+      setDetected(res.format)
+      setPreview(withTitles(res, prep))
+    } catch (err) {
+      setPreview(null)
+      throw err
+    }
+  }
+  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
+    if (f) await run(() => previewOf(f, cols, fmt))
   }
 
   function poll(id: string) {
@@ -674,7 +675,7 @@ export function ImportScreen() {
         setDetected(null)
         setPreview(null)
         setJob(null)
-        await runPreview(f, {}, 'json-items')
+        await previewOf(f, {}, 'json-items')
       })}
       onPickFile={(f) => {
         setFile(f)

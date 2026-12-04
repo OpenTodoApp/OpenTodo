@@ -34,16 +34,14 @@ func newService(t *testing.T, env config.SMTPConfig, tr Sender) (*Service, *sql.
 	return New(settings.New(db), dir, Options{Env: env, Audit: audit.New(db, nil), Transport: tr}), db, dir
 }
 
-func ptr[T any](v T) *T { return &v }
-
 func TestSaveAndConfig(t *testing.T) {
 	s, db, dir := newService(t, config.SMTPConfig{}, nil)
 	ctx := context.Background()
 	if s.Enabled(ctx) {
 		t.Fatal("enabled without configuration")
 	}
-	changes, err := s.Save(ctx, Update{Host: ptr("smtp.example.com"), Port: ptr(587), Security: ptr("starttls"),
-		User: ptr("todo"), Password: ptr("hunter2"), From: ptr("OpenTodo <todo@example.com>")})
+	changes, err := s.Save(ctx, Update{Host: new("smtp.example.com"), Port: new(587), Security: new("starttls"),
+		User: new("todo"), Password: new("hunter2"), From: new("OpenTodo <todo@example.com>")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,10 +70,10 @@ func TestSaveAndConfig(t *testing.T) {
 		t.Fatal("password not in the secrets file")
 	}
 	// Removing the password is recorded as unset; then the username needs one.
-	if _, err := s.Save(ctx, Update{Password: ptr("")}); err == nil {
+	if _, err := s.Save(ctx, Update{Password: new("")}); err == nil {
 		t.Fatal("username without password accepted")
 	}
-	changes, err = s.Save(ctx, Update{User: ptr(""), Password: ptr("")})
+	changes, err = s.Save(ctx, Update{User: new(""), Password: new("")})
 	if err != nil || len(changes) != 2 {
 		t.Fatalf("unset = %+v %v", changes, err)
 	}
@@ -93,13 +91,13 @@ func TestSaveValidation(t *testing.T) {
 		u     Update
 		field string
 	}{
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), Port: ptr(70000)}, "port"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), Security: ptr("ssl")}, "security"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c, d@e.f")}, "from"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), User: ptr("u")}, "password"},
-		{Update{Host: ptr("h"), From: ptr("a@b.c"), User: ptr("u"), Password: ptr("p"), Security: ptr("none")}, "security"},
-		{Update{Host: ptr("h")}, "from"},
-		{Update{Host: ptr("h:25"), From: ptr("a@b.c")}, "host"},
+		{Update{Host: new("h"), From: new("a@b.c"), Port: new(70000)}, "port"},
+		{Update{Host: new("h"), From: new("a@b.c"), Security: new("ssl")}, "security"},
+		{Update{Host: new("h"), From: new("a@b.c, d@e.f")}, "from"},
+		{Update{Host: new("h"), From: new("a@b.c"), User: new("u")}, "password"},
+		{Update{Host: new("h"), From: new("a@b.c"), User: new("u"), Password: new("p"), Security: new("none")}, "security"},
+		{Update{Host: new("h")}, "from"},
+		{Update{Host: new("h:25"), From: new("a@b.c")}, "host"},
 	} {
 		_, err := s.Save(ctx, tc.u)
 		var ie *InvalidError
@@ -120,13 +118,13 @@ func TestEnvironmentWinsAndLocks(t *testing.T) {
 	if !c.Enabled() || c.ManagedBy["host"] != "env" || c.ManagedBy["from"] != "env" || c.ManagedBy["username"] != "settings" {
 		t.Fatalf("config = %+v", c)
 	}
-	_, err := s.Save(ctx, Update{Host: ptr("other.example.com")})
+	_, err := s.Save(ctx, Update{Host: new("other.example.com")})
 	var me *ManagedError
 	if !errors.As(err, &me) || me.Variable != "OPENTODO_SMTP_HOST" {
 		t.Fatalf("err = %v", err)
 	}
 	// Sending the env value back unchanged is not a change.
-	if ch, err := s.Save(ctx, Update{Host: ptr("relay.internal"), From: ptr("todo@example.com")}); err != nil || len(ch) != 0 {
+	if ch, err := s.Save(ctx, Update{Host: new("relay.internal"), From: new("todo@example.com")}); err != nil || len(ch) != 0 {
 		t.Fatalf("unchanged = %+v %v", ch, err)
 	}
 }
@@ -235,7 +233,33 @@ func TestLangFrom(t *testing.T) {
 		"fr;q=0.3, pt-BR;q=0.9": "pt", "es;q=0, en": "en", "EN-gb": "en",
 		"zh-CN": "zh", "zh-Hans": "zh", "zh": "zh", "zh-SG": "zh",
 		"zh-TW": "en", "zh-HK": "en", "zh-Hant": "en", "zh-TW, zh-CN;q=0.8": "zh",
-		"tr": "tr", "tr-TR": "tr"} {
+		"tr": "tr", "tr-TR": "tr",
+		// Regions, scripts and variants of a shipped language.
+		"fr-CA": "fr", "pt-PT": "pt", "es-419": "es", "de-CH-1996": "de", "ja, de-AT;q=0.2": "de",
+		"zh-MO": "en", "zh-Hant-CN": "en", "zh-Hans-TW": "zh", "zh-Latn": "en", "zh-yue": "en",
+		// Only the same language counts: Catalan, Galician and Afrikaans are not Spanish or Dutch.
+		"ca": "en", "ca, es;q=0.5": "es", "gl": "en", "af": "en",
+		// Wildcards and unknown tags match nothing; the next preference does.
+		"*": "en", "*, de": "de", "de;q=0, *": "en", "fr, *;q=0.5": "fr", "xx": "en", "x-klingon, de": "de",
+		// Equal q values keep header order; a q above 1 is still the first choice.
+		"de;q=0.1, en;q=0.1": "de", "it;q=1.5, de": "it",
+		// q in any case (RFC 9110); other parameters, before or after q, are ignored.
+		"de;Q=0.5, fr;q=0.6": "fr", "de; q = 0.5 , fr;q=0.6": "fr", "de;level=1": "de",
+		"de;q=0.5;level=1, fr;q=0.4": "de", "fr;q=0.9;level=1,de;q=0.5": "fr", "fr;q=0.5;level=1, de": "de",
+		// Malformed entries cost only themselves; a q that is not a number counts
+		// as 1, and a tag is read by its primary subtag, as the web app does.
+		"  ,  , it": "it", "!!, it": "it", ";q=0.5, it": "it", "de;q=abc, fr": "de", "de-,fr": "de", "de--DE, it": "de",
+		// A long header still honours its entries.
+		strings.Repeat("ja-JP-x-a, ", 400) + "de": "de", strings.Repeat("x-a-", 600) + "b, de": "de",
+		// Underscores read as hyphens.
+		"de_DE": "de", "zh_CN": "zh", "zh_TW": "en",
+		// Chinese by script and region, the web app's isSimplifiedChineseTag
+		// (localization spec): other Chinese languages and other zh tags are not zh.
+		"cmn": "en", "cmn-Hans": "en", "zh-guoyu": "en", "zha": "en", "zhx": "en", "zh-min-nan": "en",
+		"zh-Latn-CN": "en", "zh-cmn-Hans": "zh", "ZH-cmn-hans": "zh", "zh-cmn-Hant": "en", "zh-cmn": "en",
+		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
+		// Only two-letter codes name a language, as in the web app.
+		"deu": "en", "ger": "en", "fre": "en", "deutsch": "en", "und-DE": "en", "pl-Cyrl": "pl"} {
 		if got := LangFrom(h); got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
 		}
@@ -297,9 +321,9 @@ func TestTemplatesEveryKindAndLanguage(t *testing.T) {
 // the digest placeholders.
 func TestTemplateVariablesCarryNoContent(t *testing.T) {
 	var got []string
-	ty := reflect.TypeOf(templateData{})
-	for i := 0; i < ty.NumField(); i++ {
-		got = append(got, ty.Field(i).Name)
+	ty := reflect.TypeFor[templateData]()
+	for field := range ty.Fields() {
+		got = append(got, field.Name)
 	}
 	if strings.Join(got, ",") != "Origin,Email,Link,Expiry,Inviter,Role,digest" {
 		t.Fatalf("template variables changed: %v", got)
@@ -333,7 +357,7 @@ func TestAssemble(t *testing.T) {
 		}
 	}
 	dec := new(mime.WordDecoder)
-	for _, l := range strings.Split(head, "\r\n") {
+	for l := range strings.SplitSeq(head, "\r\n") {
 		if v, ok := strings.CutPrefix(l, "Subject: "); ok {
 			if s, _ := dec.DecodeHeader(v); s != "Setze dein Passwort zurück" {
 				t.Fatalf("subject %q", s)
@@ -394,10 +418,10 @@ func TestSendLimitsAuditAndEncryption(t *testing.T) {
 	if err := s.Send(ctx, m); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("unconfigured = %v", err)
 	}
-	if _, err := s.Save(ctx, Update{Host: ptr("smtp.example.com"), From: ptr("todo@example.com")}); err != nil {
+	if _, err := s.Save(ctx, Update{Host: new("smtp.example.com"), From: new("todo@example.com")}); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		if err := s.Send(ctx, m); err != nil {
 			t.Fatal(err)
 		}
@@ -437,7 +461,7 @@ func TestSendLimitsAuditAndEncryption(t *testing.T) {
 func TestServerWideLimit(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < ServerLimit; i++ {
+	for i := range ServerLimit {
 		if !l.Allow(KindInvitation, strings.Repeat("a", i+1)+"@example.com") {
 			t.Fatalf("refused at %d", i)
 		}
@@ -536,7 +560,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 func TestDigestIsPacedButLimitedPerRecipient(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	l := NewLimiter(func() time.Time { return now })
-	for i := 0; i < ServerLimit; i++ {
+	for i := range ServerLimit {
 		if !l.Allow(KindInvitation, strings.Repeat("a", i+1)+"@example.com") {
 			t.Fatalf("refused at %d", i)
 		}
@@ -607,7 +631,7 @@ func TestSendRefusesUnconfirmedAddress(t *testing.T) {
 	fs := &fakeSender{}
 	s, db, _ := newService(t, config.SMTPConfig{}, fs)
 	ctx := context.Background()
-	if _, err := s.Save(ctx, Update{Host: ptr("smtp.example.com"), From: ptr("todo@example.com")}); err != nil {
+	if _, err := s.Save(ctx, Update{Host: new("smtp.example.com"), From: new("todo@example.com")}); err != nil {
 		t.Fatal(err)
 	}
 	s.recipients = fakeUnconfirmed{"u-squat": true, "alice@corp.example": true}
@@ -639,5 +663,12 @@ func TestSendRefusesUnconfirmedAddress(t *testing.T) {
 	}
 	if len(fs.sent) != 3 {
 		t.Fatalf("sent %v", fs.sent)
+	}
+}
+
+func TestAcceptLanguage(t *testing.T) {
+	got := AcceptLanguage("fr;q=0.1, de-CH, es;q=0, it;Q=0.5;level=1, en_GB;q=0.5, , *;q=0.05")
+	if want := "de-ch it en_gb fr *"; strings.Join(got, " ") != want {
+		t.Fatalf("AcceptLanguage = %v, want %s", got, want)
 	}
 }

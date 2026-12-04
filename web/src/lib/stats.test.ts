@@ -5,7 +5,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import fixture from '../../../internal/digest/testdata/stats_fixture.json'
 import { runFilter } from './filter/evaluate'
-import { comparisonOf, compute, dayInZone, periodFor, type PeriodKind } from './stats'
+import { comparisonOf, compute, periodFor, type PeriodKind } from './stats'
+import { entryDay } from './time'
 import type { Project, Task } from './types'
 import { logicalToday, setDayStart } from './dates'
 import { readDayStart } from './userPrefs'
@@ -84,6 +85,12 @@ describe('periods and week start', () => {
     expect(comparisonOf(periodFor('this-week', TODAY, 1), 1)).toEqual({ start: '2026-10-05', end: '2026-10-07' })
     expect(comparisonOf(periodFor('last-week', TODAY, 1), 1)).toEqual({ start: '2026-09-28', end: '2026-10-04' })
     expect(comparisonOf(periodFor('this-week', TODAY, 0), 0)).toEqual({ start: '2026-10-04', end: '2026-10-07' })
+  })
+
+  it('today is the logical day, compared with yesterday (statistics-time-entries D6)', () => {
+    expect(periodFor('today', TODAY, 1)).toMatchObject({ kind: 'today', start: TODAY, end: TODAY, unit: 'day', weeks: 1 })
+    expect(comparisonOf(periodFor('today', TODAY, 1), 1)).toEqual({ start: '2026-10-13', end: '2026-10-13' })
+    expect(comparisonOf(periodFor('today', '2026-10-01', 0), 0)).toEqual({ start: '2026-09-30', end: '2026-09-30' })
   })
 
   it('per-day chart of this week has one bar per day from the week start to today', () => {
@@ -204,7 +211,8 @@ describe('shared fixture (same numbers as the server digest)', () => {
   for (const c of fixture.cases) {
     it(c.name, () => {
       // A case with a day start (day-boundary D6) counts instants by the logical day in the fixture's zone.
-      const dayOf = dayInZone(fixture.timeZone, readDayStart({ day_start: (c as { dayStart?: string }).dayStart ?? '' }))
+      const dayStart = readDayStart({ day_start: (c as { dayStart?: string }).dayStart ?? '' })
+      const dayOf = (ms: number) => entryDay(ms, fixture.timeZone, dayStart)
       const period = periodFor(c.period as PeriodKind, fixture.today, c.weekStart)
       expect([period.start, period.end]).toEqual([c.start, c.end])
       const s = compute({
@@ -228,6 +236,17 @@ describe('day start (day-boundary D4)', () => {
     setDayStart(0)
     // With midnight it is a late completion on Thursday (outside "this week" up to Wednesday).
     expect(run([task('late-night', { due, completed_at: new Date(2026, 9, 15, 1, 30).getTime() })], { kind: 'this-week' }).completed).toBe(0)
+  })
+
+  it('Today at the day start: at 02:00 on Thursday with 04:00, today is Wednesday and compares with Tuesday', () => {
+    setDayStart(240)
+    const today = logicalToday(240, new Date(2026, 9, 15, 2, 0).getTime())
+    expect(today).toBe('2026-10-14')
+    const p = periodFor('today', today, 1)
+    expect(p).toMatchObject({ start: '2026-10-14', end: '2026-10-14' })
+    expect(comparisonOf(p, 1)).toEqual({ start: '2026-10-13', end: '2026-10-13' })
+    const s = run([task('night', { completed_at: new Date(2026, 9, 15, 1, 30).getTime() })], { kind: 'today' })
+    expect(s.completed).toBe(1)
   })
 
   it('Week end at the day start: 02:00 on Monday still belongs to the previous week', () => {

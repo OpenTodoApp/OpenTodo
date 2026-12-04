@@ -3,14 +3,13 @@ import { Button, StatusIndicator, toneForHue } from '../ui'
 import { ConfirmDialog } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
-import { Switch } from '../ui'
+import { Switch, useCopy } from '../ui'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
 import type { EmailInbox } from '../lib/types'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 
 // Settings → Email to task (OpenSpec change `email-to-task`): the account's
 // secret inbox address with copy and rotate, the on/off switch and the sender
@@ -91,9 +90,8 @@ const message = (err: unknown) => errorText(err, { capitalise: false, offline: t
 export function EmailInboxPanel() {
   const [inbox, setInbox] = useState<EmailInbox | null>(null)
   const [draft, setDraft] = useState('')
-  const [copied, setCopied] = useState(false)
-  const action = useAction({ describe: message })
-  const { busy, error, setError } = action
+  const { copy, copied, reset: resetCopied } = useCopy()
+  const { busy, error, setError, run } = useAction({ describe: message })
 
   function show(next: EmailInbox) {
     setInbox(next)
@@ -104,17 +102,13 @@ export function EmailInboxPanel() {
     api.emailInbox().then(show, (err) => setError(message(err)))
   }, [setError])
 
-  // A second click while an action runs is ignored.
-  const run = (fn: () => Promise<void>) => (busy ? Promise.resolve(undefined) : action.run(fn))
-
   const [confirmRotate, setConfirmRotate] = useState(false)
   return (
     <>
       <EmailInboxView inbox={inbox} draft={draft} copied={copied} error={error} busy={busy} onDraftChange={setDraft}
         onCopy={() => {
           if (!inbox?.address) return
-          copyText(inbox.address).then(() => setCopied(true),
-            () => setError(t('Could not access the clipboard; select the address and copy it manually.')))
+          void copy(inbox.address).then((ok) => ok || setError(t('Could not access the clipboard; select the address and copy it manually.')))
         }}
         onRotate={() => { if (!busy) setConfirmRotate(true) }}
         onToggle={(enabled) => void run(async () => show(await api.updateEmailInbox({ enabled })))}
@@ -122,7 +116,7 @@ export function EmailInboxPanel() {
       {confirmRotate && (
         <ConfirmDialog title={t('Create a new address?')} confirmLabel={t('Create new address')}
           consequence={t('Mail sent to your current address will no longer create tasks. Update anything that forwards to it.')}
-          onConfirm={() => { setCopied(false); return run(async () => show(await api.rotateEmailInbox())) }}
+          onConfirm={() => { resetCopied(); return run(async () => show(await api.rotateEmailInbox())) }}
           onCancel={() => setConfirmRotate(false)} />
       )}
     </>

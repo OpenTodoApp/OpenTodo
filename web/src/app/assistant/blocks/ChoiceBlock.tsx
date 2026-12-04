@@ -4,7 +4,7 @@
 // a later message exists, the buttons are disabled and the chosen one is marked.
 import type { AssistantBlock } from '../../../lib/assistantBlocks'
 import { t } from '../../../lib/i18n'
-import { Icon } from '../../../ui'
+import { Button, Icon } from '../../../ui'
 import { focusComposer } from '../focusComposer'
 
 export interface ChoiceState {
@@ -23,14 +23,13 @@ export function ChoiceBlock({ block, state }: { block: Extract<AssistantBlock, {
         {block.options.map((o) => {
           const chosen = state?.chosen === o
           return (
-            <button key={o} type="button" disabled={!enabled} aria-pressed={chosen}
-              className={`ui-btn ui-btn--sm touch-target gap-1 user-text ${chosen ? 'ui-btn--primary' : 'ui-btn--secondary'}`}
+            <Button key={o} variant={chosen ? 'primary' : 'secondary'} size="sm" className="touch-target gap-1 user-text" disabled={!enabled} aria-pressed={chosen}
               onClick={() => state?.onChoose?.(o)} data-choice-option>
               {chosen && <Icon name="check" size="sm" />}{o}
-            </button>
+            </Button>
           )
         })}
-        <button type="button" disabled={!enabled} className="ui-btn ui-btn--ghost ui-btn--sm touch-target" onClick={focusComposer} data-choice-other>{t('Something else')}</button>
+        <Button variant="ghost" size="sm" className="touch-target" disabled={!enabled} onClick={focusComposer} data-choice-other>{t('Something else')}</Button>
       </div>
     </div>
   )

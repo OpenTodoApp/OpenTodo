@@ -10,6 +10,7 @@
 import { type ReactNode, useSyncExternalStore } from 'react'
 import type { Task } from '../lib/types'
 import { openTaskPage } from './taskTrail'
+import { taskOpening } from './taskOpenHooks'
 import { resettable } from '../lib/moduleState'
 import { captureFocus } from '../ui'
 import { readString, writeString } from '../lib/deviceStorage'
@@ -37,7 +38,7 @@ const QUERY = 'task'
  */
 export function panelPage(pathname: string): string {
   const first = pathname.split('/')[1]
-  return first === 'day' || first === 'week' || first === 'month' || first === 'quarter' || first === 'plan' || first === 'year' ? '/calendar' : pathname
+  return first === 'day' || first === 'week' || first === 'month' || first === 'quarter' || first === 'plan' ? '/calendar' : pathname
 }
 
 function currentPath(): string {
@@ -179,6 +180,7 @@ let projection: { id: string; date: string } | null = null
 
 /** Open a task: as a page, or docked in the slot on a page that keeps a split (an explicit open reopens a closed side panel). */
 export function openTaskPanel(id: string, projectedDate?: string): void {
+  taskOpening()
   const next = projectedDate ? { id, date: projectedDate } : null
   if (next?.date !== projection?.date || next?.id !== projection?.id) { projection = next; emit() }
   if (!docks()) {
@@ -279,6 +281,11 @@ const hasTask = () => panelTaskId() !== null
  */
 export function usePanelHasTask(): boolean {
   return useSyncExternalStore(subscribe, hasTask, () => false)
+}
+
+/** Whether the slot shows task `id`: only the row that gains or loses the panel draws again (state-fixes). */
+export function useIsPanelTask(id: string): boolean {
+  return useSyncExternalStore(subscribe, () => panelTaskId() === id, () => false)
 }
 
 /** Calls `fn` with the docked task's id and the one before it whenever it changes, without a render (row-click-modes D4). */

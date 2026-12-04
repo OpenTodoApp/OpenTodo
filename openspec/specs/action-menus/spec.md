@@ -6,26 +6,34 @@ Defines how contextual action menus (the "⋯" menus on views, labels, sections 
 ## Requirements
 
 ### Requirement: Every action menu uses the shared menu behaviour
-The view, label, section and project menus SHALL each be a design-system menu, with its keyboard navigation, item anatomy and overlay behaviour, so a user who learns one menu can operate them all. Each menu item SHALL show an icon and a label of at most four words; no action menu SHALL contain a native select or a row of side-by-side buttons.
+The view, label, section and project menus SHALL each be a design-system menu, with its keyboard navigation, item anatomy and overlay behaviour, so a user who learns one menu can operate them all. Each menu item SHALL show an icon and a label of at most four words; no action menu SHALL contain a native select or a row of side-by-side buttons. The four menus SHALL share one order and one wording: Rename, Appearance…, Pin to sidebar; then Move up and Move down (Move left and Move right on a board); then the object's own items; then one closing group: Archive (a project) or Merge into… (a label), then Delete last in the danger colour. The same action SHALL have the same label and icon in each of them. Move up SHALL NOT be offered on the first row and Move down SHALL NOT be offered on the last; no item SHALL be shown disabled because the row is at an edge. Only deleting SHALL use the danger colour: Merge into… SHALL be in the normal colour. A group heading SHALL NOT stand over a single item. Rename SHALL show F2 and the moves Alt+↑ and Alt+↓ in every menu that belongs to a row where that key acts (a label's row, a section's heading, a project, label or note in the sidebar or Favourites), and no key in a menu where it does not (a page header's menu, a view's).
 
 #### Scenario: View menu layout
-- **WHEN** the user opens the menu of a saved view
-- **THEN** the items appear in groups (rename; pinned and start view; move up and move down; delete), each with an icon, and "Delete view" is last, separated and in the danger colour
+- **WHEN** the user opens the menu of a saved view that is neither first nor last
+- **THEN** the items appear in groups (Rename, Appearance…, Pin to sidebar; Move up and Move down; Start view on this device, Display mode, Make a routine; Delete view), each with an icon, and "Delete view" is last, separated and in the danger colour
 
 #### Scenario: Disabled with reason
 - **WHEN** the user opens the menu of the first section of a project
-- **THEN** "Move up" is shown disabled and its description says it is already first
+- **THEN** it offers Move down and no Move up: no item is shown disabled with a reason such as "Already first"
+
+#### Scenario: The same words in every menu
+- **WHEN** the user opens the menus of a project, a section, a label and a view in turn
+- **THEN** each starts with Rename and Appearance…, with the same icons, and ends with its Delete in the danger colour
+
+#### Scenario: Merge is not destructive
+- **WHEN** the user opens the menu of a label while another label exists
+- **THEN** "Merge into…" is shown in the normal colour, in one closing group with the red "Delete label…" under it
 
 #### Scenario: Screen reader announcement
 - **WHEN** a screen reader user opens a label menu
 - **THEN** the panel is announced as a menu named after the label, and each item as a menu item with its checked or disabled state
 
 ### Requirement: Stateful items show their state
-An action that toggles a state SHALL be a checkable item with a fixed label whose checked state reflects the current value, instead of a label that changes wording. Activating it SHALL toggle the state and SHALL keep the label unchanged.
+An action that toggles a state SHALL be a checkable item with a fixed label whose checked state reflects the current value, instead of a label that changes wording. Activating it SHALL toggle the state and SHALL keep the label unchanged. Pinning is the exception (menus-one-order): in the project, section, label and view menus it SHALL read "Pin to sidebar" while the object is not pinned and "Unpin from sidebar" while it is, always with the pin icon and never a check mark, the same in every menu of the object.
 
 #### Scenario: Pin a view
-- **WHEN** the user opens the menu of an unpinned view, sees "Pinned to sidebar" unchecked and activates it
-- **THEN** the view is pinned and the next time the menu opens the same item is shown checked
+- **WHEN** the user opens the menu of an unpinned view, sees "Pin to sidebar" with the pin icon and activates it
+- **THEN** the view is pinned and the next time the menu opens the same place reads "Unpin from sidebar", with the same icon and no check mark
 
 ### Requirement: Discoverable menu triggers
 A menu trigger SHALL be an icon button with an accessible name naming its object (for example "Menu for label errand"). It SHALL be visible on the active or selected row, while any control in its row has keyboard focus, while its menu is open, and at all times on devices without hover. Elsewhere it MAY appear only on hover.
@@ -184,3 +192,53 @@ When an item of a task's Actions menu leads to a further step after the menu clo
 #### Scenario: Move a task to another project from the right-click menu
 - **WHEN** the user right-clicks a task in "Project 4", chooses "Move to project", picks "Project8" and applies the review
 - **THEN** the menu closes, the review of the move appears, and after Apply the task is in "Project8" and leaves the "Project 4" list
+
+### Requirement: Date for tasks shows its calendar at once
+The step that "Pick a date…" opens, from a task's Actions menu or from Today's Earlier Reschedule, SHALL be titled "Date for N tasks" and SHALL show the date field, with keyboard focus where there is a keyboard, and, under it, the month calendar of the row's "Do on" editor, without a further click. A typed date and a picked day SHALL each set the date of every task in the step. When every task has the same date, today or later, the field SHALL show it and the calendar SHALL open on its month with that day selected; otherwise, a shared past date included, the field SHALL be empty and the calendar SHALL open on the current month with nothing selected. Today SHALL be marked whenever its month is shown. Picking the date the tasks already have SHALL close the step without a change. Typed text SHALL be applied by Enter or when focus leaves both the field and the calendar; moving focus into the calendar SHALL keep the step open, and a day clicked after typing SHALL be the date applied. The calendar SHALL be operable by keyboard (arrows by day and week, Page Up and Page Down by month, Enter picks) and each day SHALL be named by its full date. On a device without a keyboard the field SHALL wait for a tap, so the on-screen keyboard does not cover the calendar. The step SHALL fit a 360 px screen. It works offline; the date is written as by any other way in, so it converges as before.
+
+#### Scenario: One task with a date
+- **WHEN** the user right-clicks a task due 21 October, chooses Date and "Pick a date…"
+- **THEN** "Date for 1 task" shows the focused field reading 21 October and, under it, October with the 21st selected
+
+#### Scenario: Tasks with different dates
+- **WHEN** three ticked tasks are due on three different days and the user chooses Date and "Pick a date…"
+- **THEN** "Date for 3 tasks" shows an empty field and the current month with today marked and no day selected
+
+#### Scenario: Pick a day straight away
+- **WHEN** the dialog is open on October and the user clicks the 24th
+- **THEN** the dialog closes and every task in it is due on 24 October, with Undo
+
+#### Scenario: Type first
+- **WHEN** the dialog opens and the user types "fri" and presses Enter
+- **THEN** every task in it is due on the coming Friday
+
+#### Scenario: Earlier's overdue tasks
+- **WHEN** the user reschedules Today's Earlier group, whose tasks were all due 30 September, with "Pick a date…"
+- **THEN** the field is empty and the calendar opens on the current month with today marked
+
+#### Scenario: Type, then click a day
+- **WHEN** the user types "fri" in the field and then clicks the 24th
+- **THEN** the tasks are due on the 24th
+
+#### Scenario: Keyboard into the calendar
+- **WHEN** focus is in the field and the user presses Alt+Down, Down and Enter
+- **THEN** focus moved to the selected day (or today), then a week later, and that day is the tasks' date
+
+#### Scenario: On a phone
+- **WHEN** the user reschedules Today's Earlier group with "Pick a date…" on a touch-only 360 px phone
+- **THEN** the dialog shows the field and the whole month without a horizontal scroll, and the on-screen keyboard stays down until the field is tapped
+
+### Requirement: Appearance in one step
+A project's, a section's, a label's and a view's menu SHALL offer "Appearance…" to editors (a viewer of a shared project gets none), opening in the same overlay what the object has: a project's and a section's colours above their icon picker, a label's colours, a view's icon picker. Choosing a colour SHALL apply it at once and keep the step open while icons follow it; choosing an icon SHALL apply it and close the menu. "No colour" SHALL be offered only for a section. The colours SHALL be laid out in even rows. The command palette SHALL offer the same choice as one picker of the colours and icons that match. Each choice is the same single operation as before, applied locally first, so it works offline and converges per field.
+
+#### Scenario: Recolour and icon a project
+- **WHEN** the owner chooses Appearance… in the project menu, picks blue and then the briefcase
+- **THEN** the project turns blue while the step stays open, the briefcase replaces its dot, the menu closes, and two project operations are queued, offline included
+
+#### Scenario: A label's colour
+- **WHEN** the user chooses Appearance… in the menu of "errand" and picks teal
+- **THEN** every chip of "errand" turns teal at once, the menu closes, and one label operation is queued
+
+#### Scenario: No dot row
+- **WHEN** the owner opens the project menu at 1280 px
+- **THEN** its first item is Rename, with no row of colours above it

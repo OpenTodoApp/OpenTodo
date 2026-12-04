@@ -6,7 +6,7 @@
 // member with the newest `parent_id` clock, see tree.ts).
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getMeta, setMeta } from './db'
-import { buildTree, descendants, isDescendant as isTreeDescendant, type Tree, type TreeNode } from './tree'
+import { buildTree, descendants, type Tree, type TreeNode } from './tree'
 import type { Project } from './types'
 
 export type ProjectTree = Tree<Project>
@@ -28,14 +28,23 @@ export function buildProjectTree(projects: Iterable<Project>): ProjectTree {
   return buildTree(visibleProjects(projects))
 }
 
+/**
+ * The projects above `id` as the sidebar nests it, nearest first (project-ancestors-path): a
+ * missing, deleted or archived parent ends the path, and a cycle breaks where the sidebar breaks it.
+ */
+export function projectAncestors(id: string, projects: Iterable<Project>): Project[] {
+  const { nodes } = buildProjectTree(projects)
+  const out: Project[] = []
+  for (let n = nodes.get(id); n?.parent;) {
+    n = nodes.get(n.parent)!
+    out.push(n.item)
+  }
+  return out
+}
+
 /** Ids of every project below `id`, following raw parent pointers (deleted and archived included). */
 export function descendantIds(id: string, projects: Project[]): Set<string> {
   return descendants(id, projects)
-}
-
-/** True when `candidate` is `ancestor` itself or sits somewhere below it. @internal */
-export function isDescendant(candidate: string, ancestor: string, projects: Project[]): boolean {
-  return isTreeDescendant(candidate, ancestor, projects)
 }
 
 /**

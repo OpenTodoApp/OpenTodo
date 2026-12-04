@@ -67,7 +67,7 @@ func resolvePath(p, prev string) (paths []string, prefix bool) {
 	cands := []string{p}
 	if rest, ok := strings.CutPrefix(p, "…/"); ok && prev != "" {
 		segs := strings.Split(strings.TrimSuffix(prev, "/"), "/")
-		first := strings.SplitN(rest, "/", 2)[0]
+		first, _, _ := strings.Cut(rest, "/")
 		cands = []string{strings.Join(segs, "/") + "/" + rest, strings.Join(segs[:len(segs)-1], "/") + "/" + rest}
 		for i, sg := range segs {
 			if sg == first {
@@ -114,7 +114,7 @@ func docRoutes(t *testing.T) []docRoute {
 		return paths[0]
 	}
 	fence := false
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		prev := ""
 		text = ""
 		if strings.HasPrefix(line, "```") {
@@ -134,7 +134,7 @@ func docRoutes(t *testing.T) []docRoute {
 					for _, cell := range cells[1:3] {
 						found := false
 						for _, m := range docSpan.FindAllStringSubmatch(cell, -1) {
-							for _, raw := range strings.Fields(m[1]) {
+							for raw := range strings.FieldsSeq(m[1]) {
 								if strings.HasPrefix(raw, "/") || strings.HasPrefix(raw, "…/") {
 									prev, found = add(methods, raw, prev), true
 								}

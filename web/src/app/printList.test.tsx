@@ -64,7 +64,7 @@ describe('Print…', () => {
     await db.projects.put(project)
     const other = await render(<ProjectHeader project={project} />)
     await click(other.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!menuItem('Display mode'), 'the project menu')
+    await waitFor(() => !!menuItem('Show on a display'), 'the project menu')
     expect(menuItem('Print…')).toBeUndefined()
     await other.unmount()
     document.body.innerHTML = ''

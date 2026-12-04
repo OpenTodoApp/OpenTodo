@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -125,22 +124,7 @@ func issuesList(a *App, ctx context.Context, g *globalFlags, args []string) erro
 
 // resolveIssueConn finds a connection by id or unique id prefix.
 func resolveIssueConn(list []issueConn, ref string) (*issueConn, error) {
-	var hit *issueConn
-	for i := range list {
-		if list[i].ID == ref {
-			return &list[i], nil
-		}
-		if strings.HasPrefix(list[i].ID, ref) {
-			if hit != nil {
-				return nil, usageErr("%q matches more than one issue connection; use more of its id", ref)
-			}
-			hit = &list[i]
-		}
-	}
-	if hit == nil {
-		return nil, usageErr("no issue connection %q (see `ot issues list`)", ref)
-	}
-	return hit, nil
+	return resolveRef(list, ref, "issue connection", "ot issues list", func(c *issueConn) string { return c.ID }, nil, false)
 }
 
 func issuesSync(a *App, ctx context.Context, g *globalFlags, args []string) error {

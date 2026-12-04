@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -330,41 +331,20 @@ func (a *App) newTimes(ev *eventRow, startArg, endArg string, allDay bool) (even
 }
 
 func calendarEventDelete(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("calendar event delete", g)
-	yes := fs.Bool("yes", false, "do not ask for confirmation")
-	fs.BoolVar(yes, "y", false, "do not ask for confirmation")
-	on := fs.String("on", "today", "a day near the event")
-	pos, err := a.parse(g, fs, "calendar event delete", args)
-	if err != nil {
-		return a.helpOr("calendar", err)
-	}
-	if len(pos) != 1 {
-		return usageErr("usage: %s", strings.Split(calendarUsage, "\n")[2])
-	}
-	c, _, err := a.connect(g)
-	if err != nil {
-		return err
-	}
-	ev, conn, err := a.findEvent(ctx, c, *on, pos[0])
-	if err != nil {
-		return err
-	}
-	a.target(pos[0], ev.ID, ev.Summary, "deleted")
-	if !*yes && !a.dryRun() {
-		ok, err := a.confirm(fmt.Sprintf("Delete %q from your calendar?", ev.Summary))
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return usageErr("aborted")
-		}
-	}
-	if err := c.delete(ctx, "/calendar-sync/connections/"+conn+"/events/"+ev.ID+"?rev="+url.QueryEscape(ev.Rev)); err != nil {
-		return err
-	}
-	if g.json {
-		return a.printJSON(ev.Raw)
-	}
-	fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(ev.ID), ev.Summary)
-	return nil
+	var on *string
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "calendar event delete", help: "calendar", usage: strings.Split(calendarUsage, "\n")[2],
+		flags: func(fs *flag.FlagSet) { on = fs.String("on", "today", "a day near the event") },
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			c, _, err := a.connect(g)
+			if err != nil {
+				return nil, err
+			}
+			ev, conn, err := a.findEvent(ctx, c, *on, ref)
+			if err != nil {
+				return nil, err
+			}
+			return &removal{c: c, id: ev.ID, name: ev.Summary, raw: ev.Raw,
+				path:   "/calendar-sync/connections/" + conn + "/events/" + ev.ID + "?rev=" + url.QueryEscape(ev.Rev),
+				prompt: fmt.Sprintf("Delete %q from your calendar?", ev.Summary)}, nil
+		}})
 }

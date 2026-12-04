@@ -74,6 +74,7 @@ describe('All projects page', () => {
 })
 
 
+// Without archived projects there are no tabs, only the active list (header-diet).
 const archivedTab = (root: ParentNode) => [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((b) => b.textContent!.startsWith('Archived'))!
 
 describe('Archived projects list', () => {
@@ -129,6 +130,7 @@ describe('Archived projects list', () => {
 
   it('a link to #archived while the page is open selects the Archived tab', async () => {
     history.replaceState(null, '', '/projects')
+    await archiveProject(await createProject({ name: 'Old' }))
     const r = await render(<ProjectsView />)
     await waitFor(() => !!archivedTab(r.container), 'the tabs')
     expect(archivedTab(r.container).getAttribute('aria-selected')).toBe('false')
@@ -165,14 +167,14 @@ describe('All projects table', () => {
     await waitFor(() => r.container.querySelector(`[data-projects-row="${work}"]`)!.textContent!.includes('50% done'))
     expect(cell(r.container, reno, '[data-next-due]')!.getAttribute('data-next-due')).toBe('late')
     expect(cell(r.container, work, '[data-next-due]')!.getAttribute('data-next-due')).toBe('')
-    expect(r.container.querySelector('[data-health-note]')!.textContent).toMatch(/worked out on your device/)
+    expect(r.container.querySelector('[data-health-note]')).toBeNull() // no footnote under the table (quiet-interface)
     await r.unmount()
   })
 
   it('on a narrow table the health word says why: a tooltip on focus, the detail on a tap, read aloud always (briefing-links D5)', async () => {
     const original = globalThis.ResizeObserver
     // A table narrower than 36 rem: every observed size reads as 0 px wide.
-    globalThis.ResizeObserver = class { constructor(private cb: () => void) {} observe() { this.cb() } unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver = class { constructor(private cb: (entries: unknown[]) => void) {} observe() { this.cb([]) } unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
     try {
       const reno = await createProject({ name: 'Home renovation' })
       await createTask({ title: 'Tiles', project_id: reno, due: { date: '2020-01-02' } })

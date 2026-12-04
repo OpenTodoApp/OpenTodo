@@ -40,7 +40,7 @@ func TestStartEveningImportAndOwnRoundTrip(t *testing.T) {
 	}
 	got := map[string][2]string{}
 	for _, task := range h.list("task", false) {
-		got[str(task, "title")] = [2]string{str(task, "start"), string(task["evening"])}
+		got[task.String("title")] = [2]string{task.String("start"), string(task["evening"])}
 	}
 	if got["Sail"][0] != "someday" || got["Read"][1] != "true" {
 		t.Fatalf("tasks = %v", got)
@@ -50,7 +50,7 @@ func TestStartEveningImportAndOwnRoundTrip(t *testing.T) {
 		t.Fatalf("own job = %+v", job)
 	}
 	e, err := h.sync.Get(context.Background(), h.uid, "task", "t-own")
-	if err != nil || e == nil || str(e, "start") != "2026-12-01" || string(e["evening"]) != "true" {
+	if err != nil || e == nil || e.String("start") != "2026-12-01" || string(e["evening"]) != "true" {
 		t.Fatalf("own export task = %v %v", e, err)
 	}
 }

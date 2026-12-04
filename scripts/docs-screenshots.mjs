@@ -26,6 +26,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startFakeLLM } from './fake-llm.mjs'
+import { chooseProjectLayout, setListColumns } from './lib/harness.mjs'
 
 const OUT = 'docs/images'
 let eisenhowerPath = null
@@ -39,6 +40,11 @@ const want = (name) => !only || only.has(name)
 const DESKTOP = { width: 1200, height: 760 }
 const PHONE = { width: 390, height: 780 }
 const QUALITY = 0.72
+// Shots of today's plan read the browser's clock at 08:00 UTC today, so a late run still shows
+// the day ahead ("10:00 Get three quotes…") instead of an empty evening.
+const MORNING = new Set(['today', 'today-agenda', 'sidebar-schedule', 'display-today', 'upcoming', 'week', 'day', 'plan',
+  'mobile-today', 'mobile-menu', 'store-today', 'store-upcoming-dark', 'store-menu'])
+const morning = () => new Date(`${new Date().toISOString().slice(0, 10)}T08:00:00Z`)
 const PASSWORD = 'correct horse battery staple'
 const STORE = 'fastlane/metadata/android/en-US/images/phoneScreenshots'
 mkdirSync(OUT, { recursive: true }); mkdirSync(STORE, { recursive: true })
@@ -121,7 +127,8 @@ async function unfold(p, button) { if ((await button.getAttribute('aria-expanded
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
-  await link.click(); await p.getByRole('heading', { level: 1, name }).waitFor(); await settle(p)
+  // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
+  await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
 }
 /** One subscribed calendar's events for today (UTC, the contexts' zone), as the events route answers. */
 function agendaDay() {
@@ -558,40 +565,50 @@ const shots = [
       await p.locator('[data-focus-timer]').waitFor()
     }
     await p.locator('[data-focus-toggle]').click(); await p.mouse.move(0, 0); await settle(p, 1200)
+  }, async after(p) {
+    // The session leaves no time entry behind (Statistics would show a 0m entry): stop it and delete it.
+    await p.locator('[data-focus-toggle]').click().catch(() => {}); await settle(p, 1500)
+    await p.evaluate(async () => {
+      const json = (r) => (r.ok ? r.json() : {})
+      await fetch('/api/v1/time-entries/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {})
+      const { entries = [] } = await fetch('/api/v1/time-entries').then(json)
+      for (const e of entries) if (e.startedAt > Date.now() - 10 * 60_000) await fetch(`/api/v1/time-entries/${e.id}`, { method: 'DELETE' })
+    })
   } },
   // stats-and-review: the weekly review on its first unfinished step, and Statistics.
   { name: 'review', server: D, async run(p) { await go(p, demoBase, '/review', () => p.locator('#review-step-title').waitFor()); await settle(p, 300) } },
-  // Open Loops (open-loops-method): the Loop home with the sidebar by the Places, Next, and the project walk.
-  { name: 'loop', server: D, async run(p) {
-    await go(p, demoBase, '/settings/account/profile', () => p.locator('[data-method-mode="first"]').waitFor())
-    await p.locator('[data-method-mode="first"]').click()
-    await p.locator('[data-offer="start"]').getByRole('button', { name: 'Keep my start view' }).click()
-    const contexts = p.locator('[data-offer="contexts"]')
-    if (await contexts.count()) await contexts.getByRole('button', { name: 'Create them' }).click()
-    await go(p, demoBase, '/loop/clarify', () => p.locator('[data-loop-part="clarify"]').waitFor()); await settle(p, 300)
-  }, async after(p) {
-    await go(p, demoBase, '/settings/account/profile', () => p.locator('[data-method-mode="lists"]').waitFor())
-    await p.locator('[data-method-mode="lists"]').click(); await settle(p, 300)
-  } },
-  { name: 'next', server: D, async run(p) { await go(p, demoBase, '/next', () => p.locator('[data-group]').first().waitFor()); await settle(p, 300) } },
+  // Anytime's next actions (fewer-destinations D1), the image of the Do guide.
+  { name: 'next', server: D, async run(p) { await go(p, demoBase, '/anytime/first', () => p.locator('[data-group]').first().waitFor()); await settle(p, 300) } },
   // close-the-day-redesign: the What moves step with its decisions.
   { name: 'close-day', server: D, async run(p) {
     await go(p, demoBase, '/review/close', () => p.locator('#close-step-title').waitFor())
     await p.keyboard.press(']'); await p.locator('[data-close-step="moves"]').waitFor(); await settle(p, 300)
   } },
   { name: 'review-walk', server: D, async run(p) { await go(p, demoBase, '/review/projects', () => p.locator('[data-walk-card]').waitFor()); await settle(p, 300) } },
-  { name: 'stats', server: D, async run(p) { await go(p, demoBase, '/stats', () => p.locator('[data-period-chooser]').waitFor()); await settle(p, 300) } },
+  // Statistics with 45 minutes tracked on the kitchen quotes earlier today, deleted after the shot.
+  { name: 'stats', server: D, async run(p) {
+    await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
+    p.statsEntry = await p.evaluate(async () => {
+      const { tasks = [] } = await fetch('/api/v1/tasks').then((r) => r.json())
+      const task = tasks.find((t) => t.title === 'Get three quotes for the kitchen')
+      const end = Math.floor((Date.now() - 2 * 3_600_000) / 900_000) * 900_000
+      const r = await fetch('/api/v1/time-entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taskId: task.id, startedAt: end - 45 * 60_000, endedAt: end }) })
+      return (await r.json()).id
+    })
+    await go(p, demoBase, '/stats', () => p.locator('[data-period-chooser]').waitFor()); await settle(p, 600)
+  }, async after(p) { if (p.statsEntry) await p.evaluate((id) => fetch(`/api/v1/time-entries/${id}`, { method: 'DELETE' }), p.statsEntry) } },
   { name: 'upcoming', server: D, card: true, async run(p) { await go(p, demoBase, '/upcoming', () => p.getByRole('heading', { name: 'Tomorrow' }).first().waitFor()) } },
   { name: 'project-list', server: D, card: true, async run(p) { await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation') } },
   { name: 'task-detail', server: D, async run(p) { await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen') } },
   { name: 'board', server: D, card: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click(); await settle(p, 800)
-  }, async after(p) { await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {}) } },
+    await chooseProjectLayout(p, 'Board')
+    await p.mouse.move(0, 0); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 800)
+  }, async after(p) { await chooseProjectLayout(p, 'List').catch(() => {}) } },
   // Board polish (board-polish): the Q4 launch board with Review folded and the notes preview on; both are put back.
   { name: 'board-fold-notes', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'Board' }).click(); await p.locator('[data-board]').waitFor()
+    await chooseProjectLayout(p, 'Board'); await p.locator('[data-board]').waitFor()
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show notes on cards"]').click()
     await p.getByRole('button', { name: 'Section menu for Review' }).click(); await p.locator('[data-menu-label="Fold column"]').click()
     await p.locator('[data-column-strip]').first().waitFor(); await p.mouse.move(700, 40)
@@ -599,13 +616,36 @@ const shots = [
   }, async after(p) {
     await p.locator('[data-column-strip]').first().click().catch(() => {})
     await p.getByRole('button', { name: 'Project menu' }).click().catch(() => {}); await p.locator('[data-menu-label="Show notes on cards"]').click().catch(() => {})
-    await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: 'List' }).click().catch(() => {})
+    await chooseProjectLayout(p, 'List').catch(() => {})
   } },
   // Custom fields (custom-fields): the Side project's list in the columns layout.
   { name: 'custom-fields', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
-    await p.locator('[data-columns-toggle]').click(); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
-  }, async after(p) { await p.locator('[data-columns-toggle]').click().catch(() => {}) } },
+    await setListColumns(p, true); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
+  }, async after(p) { await setListColumns(p, false).catch(() => {}) } },
+  // Billable tasks (billable-tasks): Billing on with three snippets, then a task made billable with its
+  // billing text and a suggestion open under it. Billing and the snippets sync, so the scene puts them back.
+  { name: 'billing', server: D, async run(p) {
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor())
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked')) !== 'true') await p.locator('#billing-switch').click()
+    await p.locator('[data-billing-snippets]').fill('Site visit and measurements\nQuote comparison\nCall with the contractor')
+    await p.locator('[data-billing-snippets]').blur(); await settle(p, 400)
+    await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
+    const billable = detail(p).locator('[data-billable-switch] [role="switch"]')
+    if ((await billable.getAttribute('aria-checked')) !== 'true') await billable.click()
+    await detail(p).locator('[data-billing-text]').waitFor(); await detail(p).locator('[data-billing-text]').fill('')
+    await p.keyboard.type('Site visit and measurements'); await p.keyboard.press('Enter'); await p.keyboard.type('quo')
+    await p.locator('[data-billing-suggestions] [role="option"]').first().waitFor(); await settle(p, 500)
+    await detail(p).locator('[data-billing-group]').scrollIntoViewIfNeeded(); await settle(p, 300)
+  }, async after(p) {
+    await p.keyboard.press('Escape').catch(() => {})
+    await detail(p).locator('[data-billing-text]').fill('').catch(() => {}); await detail(p).locator('[data-billing-text]').blur().catch(() => {})
+    await detail(p).locator('[data-billable-switch] [role="switch"]').click().catch(() => {}); await settle(p, 300)
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor()).catch(() => {})
+    await p.locator('[data-billing-snippets]').fill('').catch(() => {}); await p.locator('[data-billing-snippets]').blur().catch(() => {})
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked').catch(() => 'false')) === 'true') await p.locator('#billing-switch').click()
+    await settle(p, 400)
+  } },
   { name: 'sidebar', server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
     return clipOf(p, sidebar(p), 0)
@@ -724,8 +764,8 @@ const shots = [
   // The Eisenhower board (rule-boards 4.2): created from its template once, opened again for the dark shot.
   { name: 'eisenhower', server: D, async run(p) {
     if (!eisenhowerPath) {
-      await go(p, demoBase, '/views', () => p.getByRole('button', { name: 'New board' }).waitFor())
-      await p.getByRole('button', { name: 'New board' }).click(); await p.locator('[data-board-choice="eisenhower"] input').check()
+      await go(p, demoBase, '/views', () => p.getByRole('button', { name: 'New dashboard' }).waitFor())
+      await p.getByRole('button', { name: 'New dashboard' }).click(); await p.locator('[data-board-choice="eisenhower"] input').check()
       await p.getByRole('button', { name: 'Next' }).click(); await p.getByRole('button', { name: 'Create' }).click()
       await p.locator('section[aria-label="Urgent and important"]').waitFor(); eisenhowerPath = new URL(p.url()).pathname
     } else await go(p, demoBase, eisenhowerPath, () => p.locator('section[aria-label="Urgent and important"]').waitFor())
@@ -819,20 +859,13 @@ const shots = [
     await p.setViewportSize({ width: 1280, height: 800 })
     await p.clock.setFixedTime(new Date(`${fixture.date}T12:00:00Z`))
     await go(p, plainBase, `/day/${fixture.date}`, () => p.locator(`[data-block="${fixture.open}"]`).waitFor())
-    await p.getByRole('button', { name: 'Show completed tasks', exact: true }).click()
+    await p.getByRole('button', { name: 'More actions' }).first().click(); await p.getByRole('menuitemcheckbox', { name: 'Show completed tasks' }).click()
     await p.locator(`[data-block="${fixture.timed}"] .line-through`).waitFor()
     await p.locator(`[data-lane-task="${fixture.allDay}"] .line-through`).waitFor()
-    await p.locator('[data-calendar-completed-toggle][aria-pressed="true"]').waitFor()
     await p.mouse.move(0, 0)
   } },
   // Projected occurrences of repeating tasks in the Week (series-occurrences): a weekday
   // study session at 18:00 and a Monday, Wednesday and Friday habit, both due next Monday.
-  // The Year (year-view 3.1): the demo's twelve months with their density marks.
-  { name: 'year-calendar', server: D, async run(p) {
-    await p.setViewportSize({ width: 1280, height: 1240 })
-    await go(p, demoBase, '/year', () => p.locator('[data-year-grid] [data-density]').first().waitFor()); await settle(p, 300)
-    await p.mouse.move(0, 0)
-  } },
   { name: 'repeating-calendar', server: P, async run(p, { ctx }) {
     const api = async (method, path, body) => {
       const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
@@ -967,7 +1000,8 @@ const shots = [
     const part = detail(p).getByRole('button', { name: /^Location: .*45\.4642/ }).first()
     if (!(await part.count())) {
       // The first theme sets it; the second finds it set (one sandbox for both).
-      await detail(p).getByRole('button', { name: 'Location: Add a place' }).click(); await d.waitFor()
+      // An unset location is an item of the facts' Add menu (task-facts-set-only).
+      await detail(p).getByRole('button', { name: 'Add a property' }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
       await d.getByRole('combobox').fill('45.4642, 9.19'); await d.getByRole('option').first().waitFor(); await p.keyboard.press('Enter'); await settle(p, 400)
     }
     await part.click(); await d.waitFor(); await settle(p, 400)
@@ -982,8 +1016,10 @@ const shots = [
     await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
     await ctx.setOffline(true); await settle(p, 800)
     const qa = p.getByRole('combobox', { name: 'Add a task' }); await qa.click(); await qa.fill('Buy stamps'); await qa.press('Enter'); await settle(p, 1200)
-    const main = p.locator('main'); const b = await main.boundingBox()
-    return { x: b.x, y: b.y, width: b.width, height: 330 }
+    // The status shows only while it needs attention, in the brand line's place at the sidebar's end (sync-indicator-attention).
+    await p.locator('[data-sync-attention]').waitFor()
+    const a = await p.locator('aside').first().boundingBox()
+    return { x: a.x, y: a.y + a.height - 240, width: a.width, height: 240 }
   }, async after(p, { ctx }) { await ctx.setOffline(false); await settle(p, 2500) } },
   // Phone
   { name: 'mobile-today', card: true, server: D, phone: true, async run(p) { await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor()) } },
@@ -1191,7 +1227,7 @@ const shots = [
   { name: 'reusable-list-menu', server: P, async run(p, { ctx }) {
     const id = await groceries(ctx)
     await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
-    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="List…"]').click()
+    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Reusable list…"]').click()
     await p.locator('[data-list-mode]').waitFor(); await p.locator('[data-list-mode]').hover(); await settle(p, 500)
   }, async after(p, { ctx }) {
     await p.keyboard.press('Escape')
@@ -1255,6 +1291,7 @@ for (const shot of shots) {
     const storageState = shot.server === D ? demo : shot.server === P ? plain.state : shot.server === 'assistant' ? assistant : undefined
     const ctx = await context(theme, { ...opts, storageState, ...(shot.permissions ? { permissions: shot.permissions } : {}) })
     const p = await ctx.newPage()
+    if (MORNING.has(shot.name)) await p.clock.setFixedTime(morning())
     try {
       const clip = await shot.run(p, { ctx, home: plain?.home, ...extra })
       const png = await p.screenshot(clip ? { clip } : {})

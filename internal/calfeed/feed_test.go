@@ -8,13 +8,11 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/caldav"
 )
 
-func sp(s string) *string { return &s }
-
 func TestWriteFeed(t *testing.T) {
 	now := time.Date(2026, 10, 15, 9, 0, 0, 0, time.UTC)
 	tasks := []FeedTask{
-		{ID: "t-dentist", Title: "Dentist", Date: "2026-10-16", Time: sp("15:00"), Estimate: 45, Labels: []string{"health", "a,b"}, Priority: 1, Description: "Bring the card"},
-		{ID: "t-standup", Title: "Standup", Date: "2026-10-19", Time: sp("09:30"), TZ: sp("Europe/Berlin"), RRULE: "FREQ=WEEKLY;BYDAY=MO"},
+		{ID: "t-dentist", Title: "Dentist", Date: "2026-10-16", Time: new("15:00"), Estimate: 45, Labels: []string{"health", "a,b"}, Priority: 1, Description: "Bring the card"},
+		{ID: "t-standup", Title: "Standup", Date: "2026-10-19", Time: new("09:30"), TZ: new("Europe/Berlin"), RRULE: "FREQ=WEEKLY;BYDAY=MO"},
 		{ID: "t-taxes", Title: "Taxes", Date: "2026-10-20"},
 		{ID: "t-old", Title: "Long ago", Date: "2025-01-01"},
 		{ID: "t-undated", Title: "Someday"},
@@ -53,8 +51,8 @@ func TestWriteFeed(t *testing.T) {
 func TestWriteFeedZoneDefinition(t *testing.T) {
 	now := time.Date(2026, 10, 15, 9, 0, 0, 0, time.UTC)
 	out := string(WriteFeed([]FeedTask{
-		{ID: "t-standup", Title: "Standup", Date: "2026-10-19", Time: sp("09:30"), TZ: sp("Europe/Berlin"), RRULE: "FREQ=WEEKLY;BYDAY=MO"},
-		{ID: "t-sync", Title: "Sync", Date: "2026-10-20", Time: sp("10:00"), TZ: sp("Europe/Berlin")},
+		{ID: "t-standup", Title: "Standup", Date: "2026-10-19", Time: new("09:30"), TZ: new("Europe/Berlin"), RRULE: "FREQ=WEEKLY;BYDAY=MO"},
+		{ID: "t-sync", Title: "Sync", Date: "2026-10-20", Time: new("10:00"), TZ: new("Europe/Berlin")},
 	}, FeedOptions{Now: now}))
 	if strings.Count(out, "BEGIN:VTIMEZONE") != 1 || strings.Index(out, "BEGIN:VTIMEZONE") > strings.Index(out, "BEGIN:VEVENT") {
 		t.Fatalf("one VTIMEZONE before the events:\n%s", out)

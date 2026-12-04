@@ -34,4 +34,24 @@ export interface CalendarRowProps {
   project?: Project
 }
 
+/**
+ * A list item that is not a task (the Trash's deleted tasks, projects and notes; OpenSpec
+ * change rows-one-system, design D6): its mark in the check's place, its title, one line,
+ * and a control at its end. The phone UI draws it as its row; without it the screen keeps its own.
+ */
+export interface ItemRowProps {
+  id: string
+  title: string
+  line: string
+  mark: ReactNode
+  end: ReactNode
+  /** The keyboard's cursor row. */
+  selected: boolean
+  /** A touch hold or a tap on the row: opens the row's menu. */
+  onHold?: () => void
+  attrs?: Record<`data-${string}`, string>
+}
+
+export const ItemRowDrawContext = createContext<((props: ItemRowProps) => ReactNode) | null>(null)
+
 export const CalendarRowDrawContext = createContext<((props: CalendarRowProps) => ReactNode) | null>(null)

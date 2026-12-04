@@ -7,7 +7,8 @@
 // runs (signed-web-app).
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Badge, Icon, Notice, SettingRow, SettingsSection } from '../ui'
+import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
+import { DOCS_URL, WEBSITE_URL } from '../lib/website'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
@@ -20,15 +21,13 @@ import { AppCodeRow } from './AppCodeRow'
 
 const WhatsNew = lazy(() => import('./WhatsNew'))
 
-export const WEBSITE_URL = 'https://open-todo.app'
-export const DOCS_URL = 'https://open-todo.app/docs/'
+export { DOCS_URL, WEBSITE_URL }
 
 function ExternalLink({ href, label, testId }: { href: string; label: string; testId: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-about-link={testId}
-      className="ui-btn ui-btn--secondary ui-btn--sm inline-flex items-center gap-1.5 whitespace-nowrap">
-      {label}<Icon name="external-link" size="xs" />
-    </a>
+    <LinkButton href={href} external size="sm" className="gap-1.5 whitespace-nowrap" data-about-link={testId}>
+      {label}
+    </LinkButton>
   )
 }
 
@@ -62,13 +61,13 @@ export function AboutSection({ user }: { user: User }) {
         <ShellAppRow app={app} />
         <AppCodeRow serverVersion={version} />
         <SettingRow id="about-help" {...rowCopy('about', 'help')}
-          control={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</button>} />
+          control={<Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>} />
         <SettingRow id="about-docs" {...rowCopy('about', 'docs')}
           control={<ExternalLink href={DOCS_URL} label={t('Read the docs')} testId="docs" />} />
         <SettingRow id="about-website" {...rowCopy('about', 'website')}
           control={<ExternalLink href={WEBSITE_URL} label="open-todo.app" testId="website" />} />
         <SettingRow id="about-feedback" {...rowCopy('about', 'feedback')}
-          control={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={openFeedback} data-about-feedback>{t("Something isn't working")}</button>} />
+          control={<Button size="sm" onClick={openFeedback} data-about-feedback>{t("Something isn't working")}</Button>} />
         <SettingRow id="about-community" {...rowCopy('about', 'community')}
           control={<ExternalLink href={DISCORD_URL} label={t('Join on Discord')} testId="discord" />} />
         <SettingRow id="about-x" {...rowCopy('about', 'x')}
@@ -77,7 +76,7 @@ export function AboutSection({ user }: { user: User }) {
           control={<ExternalLink href={REPO_URL} label="GitHub" testId="source" />} />
         {user.role === 'owner' && (
           <SettingRow id="about-welcome" {...rowCopy('about', 'welcome')}
-            control={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => setNote(true)} data-about-welcome>{t('Show it again')}</button>} />
+            control={<Button size="sm" onClick={() => setNote(true)} data-about-welcome>{t('Show it again')}</Button>} />
         )}
       </SettingsSection>
       <Suspense fallback={null}>

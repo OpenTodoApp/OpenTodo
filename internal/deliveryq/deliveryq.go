@@ -58,11 +58,9 @@ func Fanout[T any](ctx context.Context, batch []T, send func(context.Context, T)
 	sendCtx := context.WithoutCancel(ctx)
 	var wg sync.WaitGroup
 	for _, item := range batch {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			send(sendCtx, item)
-		}()
+		})
 	}
 	wg.Wait()
 }

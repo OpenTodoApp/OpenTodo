@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ConfirmDialog, Tooltip, TruncatedText, Dialog } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
+import { useRef, useState, type FormEvent } from 'react'
+import { Button, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { canManage, grantableRoles } from '../lib/sharing'
 import { requestSync } from '../lib/sync'
 import type { Membership, Project, ProjectRole } from '../lib/types'
@@ -13,7 +13,7 @@ import { InviteLinksSection } from './InviteLinksSection'
 import { PublicLinksSection } from './PublicLinksSection'
 import { AgentAccessRow } from './AgentAccessRow'
 import { t, msg, translatedMap } from '../lib/i18n'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import { useWorkspaceGroups, useWorkspaceState } from '../lib/localData'
 import { ShareDirectory } from './ShareDirectory'
 import { PendingInvitations } from './PendingInvitations'
@@ -46,7 +46,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   onPublicLinks?: (active: number) => void
   onClose: () => void
 }) {
-  const [membership, setMembership] = useState<Membership | undefined>(cached)
+  const { data: membership, setData: setMembership } = useLoaded<Membership | undefined>(() => api.listMembers(project.id), [project.id], { initial: cached })
   const [email, setEmail] = useState('')
   const myRole: ProjectRole = membership?.role ?? 'owner'
   // A demo instance refuses every membership change (OpenSpec `demo-mode`): the dialog only lists members.
@@ -67,11 +67,6 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   const groupNames = useWorkspaceGroups()
   const groupName = (id: string) => groupNames.find((g) => g.id === id)?.name ?? ''
 
-  useEffect(() => {
-    let cancelled = false
-    api.listMembers(project.id).then((m) => { if (!cancelled) setMembership(m) }, () => undefined)
-    return () => { cancelled = true }
-  }, [project.id])
 
   async function run(action: () => Promise<Membership | void>, after?: () => void) {
     await attempt(async () => {
@@ -106,12 +101,12 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(a) => void run(a)} />}
         {!directory && roles.length > 0 && (
           <form onSubmit={share} className="mb-4 flex flex-wrap gap-2">
-            <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_14rem]" placeholder={t('Email of an account on this server')}
+            <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
               aria-label={t('Email')} value={email} onChange={(e) => setEmail(e.target.value)} />
             <select className="ui-input w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-              {roles.map((r) => <option key={r} value={r}>{r}</option>)}
+              {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
-            <button className="ui-btn ui-btn--primary ui-btn--md" disabled={busy || !email.trim()}>{t('Share')}</button>
+            <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
           </form>
         )}
         {invited && !directory && roles.length > 0 && (
@@ -123,7 +118,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {!locked && (myRole === 'owner' || myRole === 'admin') && <PublicLinksSection projectId={project.id} focus={section === 'public'} onChange={onPublicLinks} />}
         <AgentAccessRow projectId={project.id} projectName={project.name} canChange={!locked && (myRole === 'owner' || myRole === 'admin')} />
         {locked && <p className="mb-3 text-body text-muted" data-testid="demo-share-note">{t('Sharing changes: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</p>}
-        {error && <p role="alert" className="mb-3 text-body text-danger">{error}</p>}
+        {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
         <ul aria-label={t('Members')} className="space-y-1">
           {members.map((m) => {
             const self = m.userId === userId
@@ -138,26 +133,26 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                 {manage ? (
                   <select className="ui-input w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: m.name || m.email })} value={m.role} disabled={busy}
                     onChange={(e) => void run(() => api.setMemberRole(project.id, m.userId, e.target.value as ProjectRole))}>
-                    {[...new Set([...grantableRoles(myRole), m.role])].map((r) => <option key={r} value={r}>{r}</option>)}
+                    {[...new Set([...grantableRoles(myRole), m.role])].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
                   </select>
                 ) : (
-                  <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleName(m.role)}</span></Tooltip>
+                  <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleLabel(m.role)}</span></Tooltip>
                 )}
                 {manage && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
-                    onClick={() => void run(async () => { await api.removeMember(project.id, m.userId); return api.listMembers(project.id) })}>{t('Remove')}</button>
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
+                    onClick={() => void run(async () => { await api.removeMember(project.id, m.userId); return api.listMembers(project.id) })}>{t('Remove')}</Button>
                 )}
                 {!locked && myRole === 'owner' && !self && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
                     onClick={() => setAsking({ kind: 'transfer', userId: m.userId, name: m.name || m.email })}>
                     {t('Make owner')}
-                  </button>
+                  </Button>
                 )}
                 {!locked && self && m.role !== 'owner' && (
-                  <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" disabled={busy}
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy}
                     onClick={() => setAsking({ kind: 'leave' })}>
                     {t('Leave')}
-                  </button>
+                  </Button>
                 )}
               </li>
             )
@@ -167,11 +162,10 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
           <PendingInvitations pending={membership.pending} disabled={busy}
             onCancel={(p) => void run(async () => { await api.cancelProjectInvitation(project.id, p.id); return api.listMembers(project.id) })} />
         )}
-        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-meta text-faint">
-          <span>{t('Adding by email works for accounts on this server; invite anyone else with a link. Labels stay personal.')}</span>
+        <p className="mt-3 flex justify-end text-meta">
           <HelpLink screen="share-dialog" topic={t('Sharing projects')} />
         </p>
-        <button className="ui-btn ui-btn--ghost ui-btn--md mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd k="Esc" only className="ms-1" /></button>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onClose}>{t('Close')} <Kbd hint k="Esc" only className="ms-1" /></Button>
         {asking?.kind === 'transfer' && (
           <ConfirmDialog title={t('Make {name} the owner?', { name: asking.name })} confirmLabel={t('Make owner')}
             consequence={t('Make {name} the owner of “{project}”? You become an admin.', { name: asking.name, project: project.name })}

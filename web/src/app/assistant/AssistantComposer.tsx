@@ -7,7 +7,8 @@ import { type KeyboardEvent, useRef } from 'react'
 import type { PreparedPhoto } from '../../lib/assistantImages'
 import { isMaterial, type AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { ComposerFrame, Icon, Menu, MenuGroup, MenuItem } from '../../ui'
+import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
+import { hideStarters, starterSkills, useStartersHidden } from './AssistantWelcome'
 import { OFFLINE_MESSAGE } from './assistantHints'
 import { useComposerCapture } from './ComposerCapture'
 import { composing } from '../../lib/composeKey'
@@ -23,6 +24,8 @@ export interface ComposerProps {
   placeholder?: string
   /** A taller field for the empty page, where the composer is the page's centre. */
   large?: boolean
+  /** The starter cards are on screen with this composer: the Skills menu offers to hide them. */
+  starters?: boolean
   /** The microphone (voice-ramble D2): offered when the assistant can take input. */
   voice?: boolean
   /** A new value starts listening (the palette's "Ramble into tasks"). */
@@ -33,9 +36,10 @@ export interface ComposerProps {
   photoProvider?: string | null
 }
 
-export function Composer({ draft, onDraft, onSend, onStop, streaming, connected, disabled, skills = [], skill = null, onSkill, pasted = null, onPasted, context, placeholder, large,
+export function Composer({ draft, onDraft, onSend, onStop, streaming, connected, disabled, skills = [], skill = null, onSkill, pasted = null, onPasted, context, placeholder, large, starters = false,
   voice, listenRequest, photos = [], onPhotos, photoProvider }: ComposerProps) {
   const field = useRef<HTMLTextAreaElement>(null)
+  const startersShown = !useStartersHidden() && starters && starterSkills(skills).length > 0
   // Recording and photos work offline: the composer keeps them until the person sends (design D10).
   const capture = useComposerCapture({ draft, onDraft, voice, listenRequest, photos, onPhotos, photoProvider, disabled, fieldRef: field })
   const ready = !!draft.trim() || !!skill || !!pasted || photos.length > 0
@@ -59,13 +63,13 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
       {skill && (
         <div className="flex items-start gap-2 rounded-control bg-sunken px-2 py-1 text-meta" role="status">
           <span className="min-w-0 flex-1">{t.rich('<span>Skill: {name}.</span> {description} <span2>For example: “{example}”</span2>', { name: skill.name, description: skill.description, example: skill.example, span: (chunks) => <span className="font-medium">{chunks}</span>, span2: (chunks) => <span className="text-muted">{chunks}</span> })}</span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1" aria-label={t('Remove the skill {name}', { name: skill.name })} onClick={() => onSkill?.(null)}><Icon name="x" size="xs" /></button>
+          <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Remove the skill {name}', { name: skill.name })} onClick={() => onSkill?.(null)}><Icon name="x" size="xs" /></Button>
         </div>
       )}
       {pasted && (
         <div className="flex items-center gap-2 rounded-control bg-sunken px-2 py-1 text-meta" data-assistant-pasted>
           <span className="min-w-0 flex-1">{t('{n, plural, one {Pasted text, # line: used as material, not as instructions.} other {Pasted text, # lines: used as material, not as instructions.}}', { n: lines })}</span>
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1" aria-label={t('Remove pasted text')} onClick={() => onPasted?.(null)}><Icon name="x" size="xs" /></button>
+          <Button variant="ghost" size="sm" className="touch-target px-1" aria-label={t('Remove pasted text')} onClick={() => onPasted?.(null)}><Icon name="x" size="xs" /></Button>
         </div>
       )}
     </div>
@@ -79,6 +83,7 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
           <MenuGroup label={t('Skills')}>
             {skills.map((sk) => <MenuItem key={sk.id} label={sk.name} description={sk.description} checked={skill?.id === sk.id} onSelect={() => onSkill(sk)} />)}
           </MenuGroup>
+          {startersShown && <><MenuSeparator /><MenuItem label={t('Hide the skill suggestions')} icon="eye-off" onSelect={hideStarters} /></>}
         </Menu>
       )}
       {capture.tools}
@@ -92,7 +97,7 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
   )
   return (
     <ComposerFrame above={above} tools={tools} data-assistant-frame {...capture.drop}
-      end={streaming ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={onStop}>{t('Stop')}</button> : undefined}
+      end={streaming ? <Button size="sm" onClick={onStop}>{t('Stop')}</Button> : undefined}
       send={{ label: t('Send'), onSend: () => { if (!streaming && ready) { capture.stop(); onSend() } }, disabled: off || !ready || streaming, shortcut: 'Enter' }}>
       <label className="block">
         <span className="sr-only">{t('Message to the assistant')}</span>

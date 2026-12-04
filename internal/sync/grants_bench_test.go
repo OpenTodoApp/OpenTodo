@@ -20,7 +20,7 @@ func BenchmarkRecomputeGroupChange(b *testing.B) {
 	for i := range 102 {
 		exec(`INSERT INTO users(id,email,name,password_hash,created_at) VALUES(?,?,?,'h',1)`, fmt.Sprintf("u%03d", i), fmt.Sprintf("u%d@x.y", i), "U")
 	}
-	w, err := s.CreateWorkspace(ctx, "u000", WorkspaceInput{Name: strp("Big")})
+	w, err := s.CreateWorkspace(ctx, "u000", WorkspaceInput{Name: new("Big")})
 	if err != nil {
 		b.Fatal(err)
 	}

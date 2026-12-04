@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Membership invitations (OpenSpec change member-add-consent): adding by email
@@ -69,6 +70,11 @@ const (
 	// InviteDeclined: the person declined an earlier invitation that has not
 	// expired yet, so nothing was stored.
 	InviteDeclined
+	// InviteAddressed: the open invitation for the address was a placeholder
+	// and the address now names an account (it signed up, signed on, or
+	// confirmed its address since). The invitation now goes to that account,
+	// keeping its dates, and the caller announces it as a new one (#2174).
+	InviteAddressed
 )
 
 // InviteMember stores an invitation to targetID of kind for email on behalf
@@ -93,11 +99,22 @@ func (s *Service) InviteMember(ctx context.Context, kind, targetID, inviterID st
 	}
 	inv := &MemberInvitation{Kind: kind, TargetID: targetID, Role: role, InviterID: inviterID, InviteeID: inviteeID.String}
 	var declined sql.NullInt64
-	err = tx.QueryRowContext(ctx, `SELECT id, created_at, expires_at, declined_at FROM member_invitations WHERE kind = ? AND target_id = ? AND email = ?`,
-		kind, targetID, email).Scan(&inv.ID, &inv.CreatedAt, &inv.ExpiresAt, &declined)
+	var stored sql.NullString
+	err = tx.QueryRowContext(ctx, `SELECT id, created_at, expires_at, declined_at, invitee_id FROM member_invitations WHERE kind = ? AND target_id = ? AND email = ?`,
+		kind, targetID, email).Scan(&inv.ID, &inv.CreatedAt, &inv.ExpiresAt, &declined, &stored)
 	switch {
 	case err == nil && declined.Valid:
 		return inv, InviteDeclined, nil
+	case err == nil && !stored.Valid && inviteeID.Valid:
+		// Nobody was told about the placeholder: it becomes the account's
+		// invitation and is announced. Its dates stay, exactly as for a
+		// refresh, so the pending list owners and admins see never shows that
+		// the address has gained an account (member-add-consent D2).
+		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ? WHERE id = ?`,
+			role, inviterID, inviteeID, inv.ID); err != nil {
+			return nil, 0, err
+		}
+		return inv, InviteAddressed, tx.Commit()
 	case err == nil:
 		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ? WHERE id = ?`,
 			role, inviterID, inviteeID, inv.ID); err != nil {
@@ -126,21 +143,12 @@ func (s *Service) InviteMember(ctx context.Context, kind, targetID, inviterID st
 // PendingMembers lists the open invitations of one project or workspace,
 // oldest first, placeholders included.
 func (s *Service) PendingMembers(ctx context.Context, kind, targetID string) ([]PendingMember, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, email, role, inviter_id, created_at, expires_at FROM member_invitations
-		WHERE kind = ? AND target_id = ? AND declined_at IS NULL AND expires_at > ? ORDER BY created_at, email`, kind, targetID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []PendingMember{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []PendingMember{}, func(row store.Scanner) (PendingMember, error) {
 		var p PendingMember
-		if err := rows.Scan(&p.ID, &p.Email, &p.Role, &p.InvitedBy, &p.CreatedAt, &p.ExpiresAt); err != nil {
-			return nil, err
-		}
-		out = append(out, p)
-	}
-	return out, rows.Err()
+		err := row.Scan(&p.ID, &p.Email, &p.Role, &p.InvitedBy, &p.CreatedAt, &p.ExpiresAt)
+		return p, err
+	}, `SELECT id, email, role, inviter_id, created_at, expires_at FROM member_invitations
+		WHERE kind = ? AND target_id = ? AND declined_at IS NULL AND expires_at > ? ORDER BY created_at, email`, kind, targetID, s.clock().UnixMilli())
 }
 
 const invitationColumns = `i.id, i.kind, i.target_id, i.role, i.inviter_id, COALESCE(u.name, ''), i.created_at, i.expires_at, COALESCE(i.invitee_id, '')`
@@ -153,21 +161,14 @@ func scanInvitation(sc interface{ Scan(...any) error }) (*MemberInvitation, erro
 
 // MemberInvitations lists the open invitations sent to userID, newest first.
 func (s *Service) MemberInvitations(ctx context.Context, userID string) ([]MemberInvitation, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+invitationColumns+` FROM member_invitations i JOIN users u ON u.id = i.inviter_id
-		WHERE i.invitee_id = ? AND i.declined_at IS NULL AND i.expires_at > ? ORDER BY i.created_at DESC, i.id`, userID, s.clock().UnixMilli())
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []MemberInvitation{}
-	for rows.Next() {
-		inv, err := scanInvitation(rows)
+	return store.AppendRows(ctx, s.db, []MemberInvitation{}, func(row store.Scanner) (MemberInvitation, error) {
+		inv, err := scanInvitation(row)
 		if err != nil {
-			return nil, err
+			return MemberInvitation{}, err
 		}
-		out = append(out, *inv)
-	}
-	return out, rows.Err()
+		return *inv, nil
+	}, `SELECT `+invitationColumns+` FROM member_invitations i JOIN users u ON u.id = i.inviter_id
+		WHERE i.invitee_id = ? AND i.declined_at IS NULL AND i.expires_at > ? ORDER BY i.created_at DESC, i.id`, userID, s.clock().UnixMilli())
 }
 
 // MemberInvitationFor returns userID's open invitation id, or ErrNotFound.

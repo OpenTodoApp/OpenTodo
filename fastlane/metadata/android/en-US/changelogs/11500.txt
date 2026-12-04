@@ -1,0 +1,3 @@
+A calmer, simpler app. Fewer places in the navigation: the Loop home, the Daily check and the Calendar's Year are gone, and Waiting, Someday and Assigned to me are built-in views.
+Every menu follows one order, rows and group bars look alike, page headers keep one row, and a task's page lists only what is set, with one Add for the rest.
+Screens no longer show the wrong thing while they load.

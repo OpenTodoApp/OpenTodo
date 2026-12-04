@@ -85,17 +85,13 @@ func (s *Store) InboxRuns(ctx context.Context, userID string, since int64, hideS
 		hide = 1
 	}
 	cols := "r." + strings.ReplaceAll(runColumns, ", ", ", r.")
-	rows, err := s.db.QueryContext(ctx, `SELECT `+cols+` FROM rule_runs r
+	list, err := s.runs(ctx, `SELECT `+cols+` FROM rule_runs r
 		WHERE r.user_id = ? AND r.test = 0 AND (r.outcome = 'waiting_device' OR (r.outcome = 'proposal' AND EXISTS (SELECT 1 FROM routine_proposals p
 			WHERE p.run_id = r.run_id AND p.state = 'waiting' AND p.expires_at > ?)) OR (NOT (r.source = 'manual' AND r.run_as = ?) AND (
 			(r.outcome IN (`+inboxFailed+`) AND r.undone_at IS NULL AND NOT EXISTS (
 				SELECT 1 FROM rule_runs l WHERE l.rule_id = r.rule_id AND l.test = 0 AND l.outcome IN (`+inboxHandles+`) AND (l.at > r.at OR (l.at = r.at AND l.id > r.id))))
 			OR ((? = 0 OR r.ai_auto = 1) AND r.outcome IN (`+inboxDone+`) AND r.at > ? AND r.dismissed_at IS NULL))))
 		ORDER BY r.at DESC, r.id DESC LIMIT ?`, userID, s.now().UnixMilli(), userID, hide, since, MaxInboxRuns)
-	if err != nil {
-		return nil, err
-	}
-	list, err := scanRuns(rows)
 	if err != nil {
 		return nil, err
 	}

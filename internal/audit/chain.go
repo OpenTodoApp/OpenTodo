@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // The hash chain (OpenSpec change `audit-hash-chain`): every event stores
@@ -214,22 +216,12 @@ func RechainTx(ctx context.Context, tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
-	rs, err := tx.QueryContext(ctx, `SELECT id, ts, name, outcome, actor_id, target_id, user_agent, details
+	rows, err := store.AppendRows(ctx, tx, nil, func(rs store.Scanner) (row chainRow, err error) {
+		err = rs.Scan(&row.id, &row.ts, &row.name, &row.outcome, &row.actorID, &row.targetID, &row.userAgent, &row.details)
+		return row, err
+	}, `SELECT id, ts, name, outcome, actor_id, target_id, user_agent, details
 		FROM audit_events WHERE id > ? ORDER BY id`, c.ID)
 	if err != nil {
-		return err
-	}
-	var rows []chainRow
-	for rs.Next() {
-		var row chainRow
-		if err := rs.Scan(&row.id, &row.ts, &row.name, &row.outcome, &row.actorID, &row.targetID, &row.userAgent, &row.details); err != nil {
-			rs.Close()
-			return err
-		}
-		rows = append(rows, row)
-	}
-	rs.Close()
-	if err := rs.Err(); err != nil {
 		return err
 	}
 	prev := c.Hash

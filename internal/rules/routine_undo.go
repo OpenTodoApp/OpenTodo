@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -42,22 +43,13 @@ type fieldOp struct {
 
 // fieldOps reads every op of one field, in arrival order.
 func (e *Engine) fieldOps(ctx context.Context, entity, id, field string) ([]fieldOp, error) {
-	rows, err := e.db.QueryContext(ctx, `SELECT op_id, value, ts, device FROM ops WHERE entity = ? AND entity_id = ? AND field = ? ORDER BY seq`, entity, id, field)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []fieldOp
-	for rows.Next() {
+	return store.AppendRows(ctx, e.db, nil, func(row store.Scanner) (fieldOp, error) {
 		var o fieldOp
 		var v string
-		if err := rows.Scan(&o.opID, &v, &o.ts, &o.device); err != nil {
-			return nil, err
-		}
+		err := row.Scan(&o.opID, &v, &o.ts, &o.device)
 		o.value = json.RawMessage(v)
-		out = append(out, o)
-	}
-	return out, rows.Err()
+		return o, err
+	}, `SELECT op_id, value, ts, device FROM ops WHERE entity = ? AND entity_id = ? AND field = ? ORDER BY seq`, entity, id, field)
 }
 
 // winner is the op last-writer-wins keeps among list, or nil.

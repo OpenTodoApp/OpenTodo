@@ -15,6 +15,7 @@ package audit
 
 import (
 	"maps"
+	"slices"
 	"strconv"
 )
 
@@ -224,12 +225,7 @@ var PersonalNames = []Name{
 
 // Known reports whether n is in the catalogue.
 func Known(n Name) bool {
-	for _, k := range Names {
-		if k == n {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Names, n)
 }
 
 // Outcome of an event.

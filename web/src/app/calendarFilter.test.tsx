@@ -67,7 +67,7 @@ const blocks = (root: ParentNode) => [...root.querySelectorAll('[data-block]')].
 describe('the Calendar\'s filter', () => {
   it('Filter… with ##Work draws only Work and its sub-projects, shows one chip, and capacity still counts the day', async () => {
     const ids = await seed()
-    const r = await render(<CalendarView mode="week" />)
+    let r = await render(<CalendarView mode="week" />)
     await waitFor(() => blocks(r.container).length === 4, 'four blocks')
     await click(r.container.querySelector('[data-page-actions] [aria-label="More actions"]')!)
     await waitFor(() => !!document.querySelector('[data-calendar-filter]'), 'Filter…')
@@ -83,7 +83,11 @@ describe('the Calendar\'s filter', () => {
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.pitch}"]`)).toBeTruthy()
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.essay}"]`)).toBeNull()
 
-    // Capacity: 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
+    // Capacity, in the Day view (rows-one-system D7): 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
+    expect(r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`)).toBeNull()
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date={TUE} />)
+    await waitFor(() => !!r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`), 'the Day view\'s capacity')
     const cap = r.container.querySelector<HTMLElement>(`[data-day-header="${TUE}"] [data-capacity]`)!
     expect(cap.textContent).toContain('3h')
     cap.focus()
@@ -103,6 +107,23 @@ describe('the Calendar\'s filter', () => {
     await waitFor(() => !!document.querySelector('[data-testid="query-filter"] .text-danger'), 'the error')
     expect(await getMeta('calendar.filter', '')).toBe('##Work')
     expect(blocks(r.container)).toHaveLength(2)
+    await r.unmount()
+  })
+
+  it('Clear filter drops a query typed just before it, still waiting to apply', async () => {
+    await seed()
+    await setMeta('calendar.filter', '##Work')
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => blocks(r.container).length === 2, 'the filter applied')
+    await click(chip()!.querySelector('button')!)
+    await waitFor(() => !!document.querySelector('[data-query-filter-input]'), 'the dialog')
+    await typeInto(document.querySelector<HTMLInputElement>('[data-query-filter-input]')!, 'p1')
+    await click(document.querySelector('[data-query-filter-remove]')!)
+    await waitFor(() => !document.querySelector('[data-testid="query-filter"]'), 'the dialog closed')
+    await waitFor(async () => (await getMeta('calendar.filter', 'x')) === '', 'cleared')
+    // Past the pause, the typed query has not come back.
+    await waitFor(() => !chip(), 'no chip')
+    expect(await getMeta('calendar.filter', 'x')).toBe('')
     await r.unmount()
   })
 
@@ -134,9 +155,9 @@ describe('Upcoming\'s filter', () => {
     await createTask({ title: 'Read a book', due: { date: '2026-11-21' } })
     const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
     await waitFor(() => r.container.textContent!.includes('Read a book'), 'Upcoming')
-    await click(r.container.querySelector('[data-duration-filter] button[aria-label="Filter"]')!)
-    await waitFor(() => !!document.querySelector('[data-query-filter-open]'), 'Filter… under the duration filter')
-    await click(document.querySelector('[data-query-filter-open]')!)
+    await click(r.container.querySelector('[data-duration-filter] [data-filter-menu]')!)
+    await waitFor(() => !!document.querySelector('[data-action="custom"]'), 'Custom… under the quick filters')
+    await click(document.querySelector('[data-action="custom"]')!)
     await waitFor(() => !!document.querySelector('[data-query-filter-label="errand"]'), 'the label checkboxes')
     await click(document.querySelector('[data-query-filter-label="errand"]')!)
     await click(document.querySelector('[data-query-filter-label="call"]')!)

@@ -46,6 +46,26 @@
 @custom-variant focus-visible (&:where(:not([data-tap])):focus-visible);
 @custom-variant focus-ring (&:where(:not([data-tap])):focus);
 
+/* The page rhythm (OpenSpec change page-rhythm-tokens): one set of spacing tokens for
+   every page, so each title, first row and section sits at the same place. `page-gutter`
+   is the side padding (16 px on a phone, 24 px from 768 px), `page-top` the room above
+   the header row, `page-row` the compact header row, `page-gap` the room between the
+   header and the content, `page-section` the room above a page column's first section
+   (Settings beside its pane); the room between sections stays with each page. Plain
+   @theme (not inline): the utilities read the variable, so the gutter can follow the
+   width below. Use them as px-page-gutter, -mx-page-gutter, pt-page-top, min-h-page-row,
+   mb-page-gap, space-y-page-section. */
+@theme {
+  --spacing-page-gutter: 1rem;
+  --spacing-page-top: 0.5rem;
+  --spacing-page-row: 2.5rem;
+  --spacing-page-gap: 0.75rem;
+  --spacing-page-section: 1.5rem;
+}
+@media (min-width: 48rem) {
+  :root { --spacing-page-gutter: 1.5rem; }
+}
+
 @theme inline {
   /* A theme may set --ot-font (theme-engine D1: a system, serif, monospace or installed
      font, never one from another host); without it the bundled Inter applies. */
@@ -139,14 +159,26 @@
   --radius-popover: var(--ot-radius-popover, 12px);
   /* A card of phone rows and a phone tile (phone-modern-look D3): rounder than a desktop card, as a phone's grouped lists are. */
   --radius-phone-card: var(--ot-radius-phone-card, 16px);
-  /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. */
+  /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. Each
+     elevation is a close and a far layer in the theme's shadow ink, so it also reads on a
+     dark canvas (floating-surfaces D2). */
   --shadow-1: 0 0 #0000;
-  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.10);
-  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.16);
+  --shadow-2: 0 1px 2px var(--ot-shadow-near), 0 4px 12px -2px var(--ot-shadow-far);
+  --shadow-3: 0 2px 6px var(--ot-shadow-near), 0 12px 32px -4px var(--ot-shadow-far);
   --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* The spring (tokens-v2 D9, motion-v2 D1): an ease-out quint that settles without
      overshoot, for the completion sequence, list reflow and overlay entrances. */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The stacking layers (z-raised ... z-tooltip). Within a component 0 to 9 stay bare (z-1). */
+  --z-index-raised: 10;
+  --z-index-sticky: 20;
+  --z-index-panel: 30;
+  --z-index-bar: 40;
+  --z-index-drawer: 45;
+  --z-index-toast: 46;
+  --z-index-overlay: 50;
+  --z-index-cover: 60;
+  --z-index-tooltip: 70;
 }
 
 :root, [data-theme="light"] {
@@ -164,6 +196,10 @@
   --ot-selected: oklch(0.9333 0.0046 258.33);
   --ot-selected-row: oklch(0.9632 0.0034 247.86);
   --ot-line-strong: oklch(0.878 0.0064 255.48);
+  /* The shadow ink of the elevations (floating-surfaces D2). */
+  --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
+  --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
+  color-scheme: light;
   --ot-text: oklch(0.2126 0.0067 258.37);
   --ot-muted: oklch(0.491 0.0142 259.82);
   --ot-faint: oklch(0.5145 0.0133 252.19);
@@ -285,6 +321,9 @@
     --ot-selected: oklch(0.2728 0.0097 268.32);
     --ot-selected-row: oklch(0.2389 0.0082 264.41);
     --ot-line-strong: oklch(0.3122 0.0099 260.71);
+    --ot-shadow-near: oklch(0 0 0 / 0.32);
+    --ot-shadow-far: oklch(0 0 0 / 0.48);
+    color-scheme: dark;
     --ot-text: oklch(0.9459 0.0029 264.54);
     --ot-muted: oklch(0.7273 0.0111 261.78);
     --ot-faint: oklch(0.66 0.0147 262.36);
@@ -353,6 +392,9 @@
   --ot-selected: oklch(0.2728 0.0097 268.32);
   --ot-selected-row: oklch(0.2389 0.0082 264.41);
   --ot-line-strong: oklch(0.3122 0.0099 260.71);
+  --ot-shadow-near: oklch(0 0 0 / 0.32);
+  --ot-shadow-far: oklch(0 0 0 / 0.48);
+  color-scheme: dark;
   --ot-text: oklch(0.9459 0.0029 264.54);
   --ot-muted: oklch(0.7273 0.0111 261.78);
   --ot-faint: oklch(0.66 0.0147 262.36);
@@ -732,7 +774,7 @@ html, body, #root {
   position: fixed;
   inset: 0 0 auto;
   height: var(--safe-top);
-  z-index: 20;
+  @apply z-sticky;
   background-color: var(--color-canvas);
 }
 /* Follow the visible viewport on phones (iOS toolbars), where supported. */
@@ -785,6 +827,18 @@ body {
    at zero specificity in the base layer, so a utility still chooses another cursor that
    means something (cursor-grab, cursor-text, cursor-not-allowed, cursor-progress).
    A task row opens from its empty area, so it shows the hand too. */
+/* One focus ring (state-fixes): whatever has no ring of its own draws the token ring, never the
+   browser's black or white one; what a tap focused draws none (`data-tap`). Zero specificity in the
+   base layer, so a component's own ring (an inset one in a scroller, a field's border) still wins. */
+@layer base {
+  :where(:focus-visible) { outline: 2px solid var(--color-focus); }
+  /* A tab panel or a scroll region draws its ring inside its edge, never under the tabs above it or a neighbour. */
+  :where([role="tabpanel"], [data-scroll-x], [data-main-scroller], [role="region"][tabindex]):focus-visible { outline-offset: -2px; }
+  /* A sidebar row's ring stays inside the row, so the sidebar's scroller never cuts it. */
+  :where([data-sidebar-scroll] :focus-visible) { outline-offset: -2px; }
+  :where([data-tap]:focus-visible) { outline: none; }
+}
+
 @layer base {
   :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], [role="option"]:not([aria-disabled="true"]), summary, label[for], a[href], li[data-task-id]) {
     cursor: pointer;
@@ -843,6 +897,9 @@ body {
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
 .surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
+/* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
+   option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
+.pop-option { @apply flex min-h-8 items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11; }
 /* Shared Button (src/ui/Button.tsx, OpenSpec change ui-primitives D3): the same
    tokens as the legacy classes, plus sizes, icon-only and busy states. */
 /* Labels may wrap on narrow screens instead of pushing the page sideways; heights are minimums. */
@@ -858,6 +915,8 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 .ui-btn--icon.ui-btn--md { @apply h-10 w-10 p-0; }
 .ui-btn--icon.ui-btn--lg { @apply h-12 w-12 p-0; }
 .ui-btn--primary { @apply bg-accent text-on-accent shadow-1 hover:bg-accent-hover active:translate-y-px; }
+/* A disabled primary button loses the accent (state-fixes): at half opacity the dark theme's deep accent still read as enabled. */
+.ui-btn--primary:disabled { @apply translate-y-0 bg-selected text-muted shadow-none; }
 .ui-btn--secondary { @apply border border-default bg-surface text-default hover:bg-hover active:bg-selected; }
 .ui-btn--ghost { @apply text-muted hover:bg-hover hover:text-default active:bg-selected; }
 /* A pressed ghost toggle (aria-pressed is its only source of truth): the canvas tone it sits on would hide a sunken fill (#2155). */
@@ -866,8 +925,10 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 /* WebKit lets a long option label in a native select paint past the box, and the
    GTK port (Linux) ignores overflow on it; paint containment keeps it inside. */
 select.ui-input { @apply truncate; contain: layout paint; }
-/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6). */
+/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6).
+   Its ring is a field's (the focus border and its soft ring), shown while the field has focus, not its tools (state-fixes). */
 [data-composer-frame] .ui-input { @apply rounded-none border-0 bg-transparent px-0 py-1 focus:ring-0; }
+[data-composer-frame]:has(:is(textarea, input, [contenteditable]:not([contenteditable="false"])):focus) { @apply border-focus ring-2 ring-focus/30; }
 /* The design-system select (precision-settings D4): no platform arrow; a chevron drawn
    with two gradients in the muted text colour, so no image and no hex. */
 select.ui-input:not([multiple]) {
@@ -977,8 +1038,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .linked-ref { @apply block min-w-0 space-y-0.5 rounded-control px-2 py-1.5 no-underline transition-colors duration-(--duration-ui) ease-calm hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised; }
 .linked-ref__link { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }
 .issue-chip { @apply inline-flex items-center gap-1 rounded-chip border border-default bg-sunken px-1 font-mono text-meta text-default no-underline; }
-.slash-menu { @apply z-50 w-64 max-w-[calc(100vw-2rem)] rounded-control border border-default bg-surface p-1 shadow-3 dark:bg-raised; }
-.slash-menu [aria-selected="true"] { @apply bg-accent-soft text-strong; }
+/* The editor's `/`, `@` and `[[` lists are floating lists: the overlay surface (floating-surfaces D1). */
+.slash-menu { @apply z-overlay max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-popover border border-strong bg-pop p-1 shadow-3; }
+.slash-menu [aria-selected="true"] { @apply bg-selected text-strong; }
 /* The `[[` picker (note-links D3): a little wider, its rows grouped by kind under quiet headings. */
 .slash-menu.link-menu { @apply w-80; }
 .link-menu__group { @apply px-2 pt-2 pb-0.5 text-meta font-medium text-faint first:pt-1; }
@@ -992,9 +1054,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .connections-graph__edge { stroke: var(--ot-line-strong); stroke-width: 1; transition: stroke var(--duration-ui) var(--ease-calm); }
 .connections-graph__edge[data-hot] { stroke: var(--ot-accent); stroke-width: 1.5; }
 .connections-graph--moved .connections-graph__edges { animation: row-fade-in var(--duration-ui) var(--ease-calm) var(--duration-emphasis) both; }
-.connections-node { @apply absolute top-0 left-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-default bg-surface px-2.5 text-meta text-default transition-[transform,border-color,color] duration-(--duration-emphasis) ease-calm hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+.connections-node { @apply absolute top-0 left-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-default bg-surface px-2.5 text-meta text-default transition-[transform,border-color,color] duration-(--duration-emphasis) ease-calm hover:z-raised focus-visible:z-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
 .connections-node > svg { @apply text-muted; }
-.connections-node[data-hot] { @apply z-10 border-accent text-strong; }
+.connections-node[data-hot] { @apply z-raised border-accent text-strong; }
 .connections-node--centre { @apply border-accent bg-accent-soft px-3 text-body font-semibold text-strong; }
 .connections-node--centre > svg { @apply text-accent; }
 .connections-node--compact { @apply px-0; }
@@ -1013,7 +1075,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    under the header, edge to edge, above a hairline; the zoom buttons and the centre's
    depth sit in its lower corners as a map's controls do. The canvas takes every touch
    (pan and pinch are the graph's own). */
-.notes-graph { @apply relative -mx-4 min-h-80 flex-1 md:-mx-8; }
+.notes-graph { @apply relative -mx-page-gutter min-h-80 flex-1; }
 .notes-graph__area { @apply absolute inset-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus; }
 .notes-graph__canvas { @apply block cursor-grab touch-none select-none; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
@@ -1029,7 +1091,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .formatting-toggle[aria-pressed="true"], .source-toggle[aria-pressed="true"] { @apply bg-selected text-strong; }
 /* One row at the top end for the Outline button, Markdown and Formatting (note-outline D2,
    note-markdown-source D4); the first block and the formatting row leave it room. */
-.notes-corner { @apply absolute end-0 top-0 z-10 flex items-center; }
+.notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
    It takes no room of its own, so a note without a code block reserves no corner. */
@@ -1163,6 +1225,34 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   border-radius: 9999px;
   border: 1.5px solid var(--ot-muted);
 }
+/* A thing planned on a Quarter day or a phone Month day (calendar-quarter-and-plan-polish D2, phone-month-glance D1): Month's chip,
+   the block recipe itself (.ui-block, --past, --projected and their high-contrast
+   outline), with its title. Where the day is too narrow for a title (its marks' box under
+   3.5 rem) the chip is seen from afar: a short bar in the hue, a projected one a lighter
+   fill with a dashed edge. A day of another month is hatched, apart from the days in
+   light and dark alike. */
+.ui-day-mark { display: block; min-width: 0; padding-inline: 0.25rem; font-size: var(--text-hint); line-height: var(--text-hint--line-height); }
+.ui-day-mark > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container day-marks (max-width: 3.5rem) {
+  .ui-day-mark.ui-block { height: 0.375rem; padding: 0; border: 0; border-radius: 9999px; background: var(--hue-solid); }
+  .ui-day-mark.ui-block > span { display: none; }
+  .ui-day-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
+  .ui-day-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
+}
+/* The chosen day of Month (phone-month-glance D3): its number in an ink circle, the
+   strongest mark of the grid and apart from both today's accent and the focus ring. */
+.ui-chosen-day { background: var(--ot-text-strong); color: var(--ot-surface); font-weight: 600; }
+.ui-quarter-outside { background: repeating-linear-gradient(-45deg, var(--ot-border) 0 1px, transparent 1px 6px), var(--ot-sunken); }
+/* The Plan's capacity bar (calendar-quarter-and-plan-polish D4): each segment drawn like
+   the rows it counts. Tasks are the solid accent; calendar events take an event row's
+   neutral hatch; repeating occurrences a lighter accent, as a projected row is a fainter
+   block. The track is the day length, in the divider tone so it shows on a past day's
+   sunken cell too. */
+.ui-load-track { background: var(--ot-border); }
+.ui-load--tasks { background: var(--ot-accent); }
+.ui-load--events { background: repeating-linear-gradient(-45deg, var(--ot-muted) 0 2px, var(--ot-border-input) 2px 4px); }
+.ui-load--projected { background: var(--ot-chart-seq-2); }
+.ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
 .ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
 /* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */
 .ui-column-add { @apply flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-card border border-dashed border-input p-1.5 text-meta text-muted sm:w-72; }
@@ -1212,6 +1302,27 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    preference", precision-tokens D5): comfortable rows are 36 px, compact 32 px. Touch
    targets keep 44 px on coarse pointers through the rules further down. */
 .row-pad { padding-block: 0.5rem; }
+/* The row's leading edge (OpenSpec change list-alignment, design D1): every list row's
+   checkbox stands at the row's 8 px inset, in line with the group bar's chevron and the
+   page title, in flat and tree lists alike. Nothing is reserved before it: the fold arrow
+   of a task with subtasks hangs in the inset and the page gutter before the checkbox. On a
+   coarse pointer the row keeps 24 px before the checkbox (`--row-lead`), so the arrow's
+   44 px area ends where the checkbox's begins; the group bar keeps the same lead, so the
+   two stay aligned on every device. `.row-lead` is the leading slot in a row whose items
+   are 8 px apart (gap-2): it takes no width and cancels the gap on a fine pointer. A level
+   of subtasks is one checkbox and its gap (1.75 rem), so without a time column a subtask's
+   checkbox stands under its parent's title. */
+:root { --row-lead: 0rem; }
+@media (pointer: coarse) { :root { --row-lead: 1.5rem; } }
+.row-lead { flex: none; width: 0; margin-inline-end: calc(var(--row-lead) - 0.5rem); }
+/* A level's indent as drawn, which a drag reads for its sideways step (indentStep): the task
+   row's 1.75 rem (rowIndent), and the phone's own row's 1.5 rem (PhoneRow's INDENT_REM). */
+:root { --row-step: 1.75rem; }
+[data-phone-row] { --row-step: 1.5rem; }
+/* A group bar's inset: the rows' 8 px and their lead, so its chevron stands over the checkboxes. */
+.row-inset { padding-inline: calc(0.5rem + var(--row-lead)) 0.5rem; }
+/* Where a row's title starts when the list has no time column: the inset, the lead, the 20 px checkbox and its 8 px gap. */
+.row-title-inset { padding-inline: calc(2.25rem + var(--row-lead)) 0.5rem; }
 /* The marks beside a row's title (sidebar-brand-and-row-grid D3): the priority, the repeat
    mark and the counts in one run at the metadata size with 12 px icons. A zero-width
    character gives the run a text baseline, so it sits on the title's first baseline
@@ -1228,6 +1339,9 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    rows drawn first (RowEstimate; a one-line row until then), so the scroll height is
    close before every row has been drawn once. */
 .row-offscreen { content-visibility: auto; contain-intrinsic-size: auto var(--row-estimate, 2.375rem); overflow-clip-margin: 0.25rem; }
+/* A row whose fold arrow hangs before its checkbox (list-alignment D1) draws normally, so its
+   arrow outside the row's box is never clipped by the row's paint containment; such rows are few. */
+.row-offscreen:has(> [data-leading-slot] button) { content-visibility: visible; }
 /* Not in WebKit (only it supports hanging-punctuation): its layout check twice found rows
    on screen left skipped, the list drawn blank and a tap on the checkbox landing on the
    row (release 0.22.0). Safari draws every row, as before list-rendering-at-scale. */
@@ -1236,7 +1350,10 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    test walked all of them. A block far from the viewport is skipped; its rows are drawn
    with it. A block holding a row that draws normally (above) draws normally too. Its
    size until drawn: its rows at the row estimate. */
-.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 0.25rem; }
+.row-block { display: block; content-visibility: auto; contain-intrinsic-size: auto calc(var(--row-estimate, 2.375rem) * var(--block-rows, 50)); overflow-clip-margin: 0.25rem;
+  /* The block's box reaches 1 rem into the gutter, its rows where they were, so a top-level fold
+     arrow (16 px before the row with a mouse) is inside the box the block's containment clips to. */
+  margin-inline-start: -1rem; padding-inline-start: 1rem; }
 .row-block .row-offscreen, .row-block:has(> ul > li[data-task-id]:not(.row-offscreen)) { content-visibility: visible; }
 @supports (hanging-punctuation: first) {
   .row-offscreen, .row-block { content-visibility: visible; }
@@ -1444,7 +1561,7 @@ html[data-phone-nav]::view-transition-group(phone-task-title) { animation-durati
 html[data-phone-nav]::view-transition-old(phone-task-title), html[data-phone-nav]::view-transition-new(phone-task-title) { animation-duration: var(--duration-emphasis); height: 100%; object-fit: none; object-position: left top; }
 @media (prefers-reduced-motion: reduce) { [data-glance-ring] { transition: none; } }
 [data-phone-row][aria-current="true"]:dir(rtl) { box-shadow: inset -3px 0 0 var(--ot-accent); }
-[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-s-12 inset-e-0 top-0 z-[1] border-t border-soft; }
+[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-s-12 inset-e-0 top-0 z-1 border-t border-soft; }
 [data-phone-list] [data-phone-list-body] > section { @apply mb-5; }
 
 /* The phone UI's screens push and pop (phone-ui-trial D6): the task page comes in from the end edge over the list, which
@@ -1494,10 +1611,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   :root[data-density="compact"] .row-pad { padding-block: 0.5rem; }
   .row-offscreen { contain-intrinsic-size: auto var(--row-estimate, 2.625rem); }
   .row-block { contain-intrinsic-size: auto calc(var(--row-estimate, 2.625rem) * var(--block-rows, 50)); }
-  /* A row with a fold arrow draws normally (phone-row-controls D2): the arrow's 44 px target
-     reaches back over the page's gutter, and a row that may be skipped takes no tap outside
-     its own box. In a long list's block the block is the box, and the gutter stays dead. */
-  .row-offscreen:has(> [data-leading-slot] > button) { content-visibility: visible; }
+  /* A row with a fold arrow draws normally at every pointer (the rule above; phone-row-controls
+     D2): the arrow's 44 px target reaches back over the page's gutter. In a long list's block the
+     block's box reaches 1 rem into the gutter, and the rest of the target stays dead. */
   :root[data-density="compact"] [data-sidebar-item] { min-height: 2.75rem; }
 }
 /* User-written text wraps instead of pushing the page sideways. */
@@ -1507,6 +1623,13 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
    the sentence. */
 .briefing-link { @apply inline cursor-pointer rounded-chip text-inherit underline-offset-2 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; font: inherit; text-align: inherit; }
 }
+
+/* A link inside a page header's lead line (statistics-time-entries D7): the line's own
+   colour and size, always underlined so it is not told apart by colour alone. On touch it
+   is an inline box 44 px tall that takes real room in the line, so its target overlaps
+   nothing around it (the day pages' lead line does not truncate, so nothing clips it). */
+.lead-link { @apply rounded-chip text-inherit underline decoration-dotted underline-offset-2 outline-none hover:decoration-solid focus-visible:decoration-solid focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; }
+@media (pointer: coarse) { .lead-link { display: inline-flex; align-items: center; min-block-size: 44px; } }
 
 /* The property column (precision-rows D1 to D3, sidebar-brand-and-row-grid D2 and D3,
    task-list-presentation "One row anatomy"). Every list row is its own size container.
@@ -1546,7 +1669,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @container row (width >= 40rem) {
   /* align-content: on touch the open control is at least 44 px tall (the coarse-pointer
      button rule); the lines stay at its top, on the circle's line, not in its middle. */
-  [data-row-open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: first baseline; align-content: start; column-gap: 0; row-gap: 0.125rem; }
+  /* column-gap: the title and its marks stay clear of the column's first value (list-alignment D3). */
+  [data-row-open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: first baseline; align-content: start; column-gap: 0.75rem; row-gap: 0.125rem; }
   [data-row-head] { grid-area: 1 / 1; }
   [data-row-meta="row"] { display: contents; }
   /* On the title's first baseline, also when the title takes two (task-list-width D1). */
@@ -1561,15 +1685,19 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-props][data-slots-off~="estimate"] { --slot-estimate: 0rem; }
   [data-row-props][data-slots-off~="date"] { --slot-date: 0rem; }
   [data-row-props][data-slots-off~="assignee"] { --slot-assignee: 0rem; }
-  [data-row-cell] { grid-row: 1; overflow: clip; padding-inline-start: 0.75rem; }
-  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline. */
-  [data-row-cell] .truncate { overflow: clip; }
-  [data-row-cell="labels"] [data-label-chip] > .truncate { min-width: 0; }
-  /* A date wider than its slot (a part of the day after the date words) ends in an ellipsis. */
-  [data-row-cell] [data-date] > .truncate { min-width: 0; }
+  [data-row-cell] { grid-row: 1; overflow: clip; }
+  /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
+  [data-row-props] > [data-row-cell] { padding-inline-start: 0.75rem; }
+  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline.
+     It does not let a flex item shrink as `hidden` does, so `min-width: 0` lets every value wider than its slot (a project's
+     name, a label, a date with its part of the day) end in an ellipsis instead of being cut mid-word (state-fixes). */
+  [data-row-cell] .truncate { overflow: clip; min-width: 0; }
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
+  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
+     the title's way unless a key reached it or its menu is open. */
+  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;
@@ -1595,9 +1723,6 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A readable measure on a very wide list (task-list-width D1): a long title wraps
      at about 100 characters before its two lines end, whatever room the column leaves. */
   [data-row-title] { max-width: 48rem; }
-  /* The Inbox's source line, in the column's place: on the title's first line too. */
-  /* At most 16 rem and 40 % of the row, cut with an ellipsis, so the title keeps most of a narrow row (GitHub issue 1258). */
-  [data-row-source] { align-self: start; min-height: 1.25rem; margin-top: 0; margin-inline-start: 0.75rem; max-width: min(16rem, 40cqw); }
 }
 @container row (40rem <= width < 48rem) {
   [data-row-props] { --slot-estimate: 0rem; --slot-assignee: 0rem; }
@@ -1617,7 +1742,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
    line. The open control is the row, 44 px with a one-line title and 64 px with two: 12 px
    above and below the title's 20 px lines, so on touch no row padding adds to its 44 px
    minimum; the slots before it and the cell at its end sit on the title's first line, also
-   when a second line (the title's, or the Inbox's source) follows. The time column shows
+   when the title's second line follows. The time column shows
    only where a row has a time, and the counts stay off the line. The row has no Show
    details arrow (phone-row-controls: a tap opens the task), and its grip sits on the first
    line with the other controls, inside the row. Screens only: a printed
@@ -1644,10 +1769,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     [data-row-props] > [data-row-cell="deadline"][data-row-phone] { display: inline-flex; }
     [data-row-meta="row"] > [data-row-props] > [data-row-item]::before { content: none; }
     /* The title comes first (row-title-first-on-phones): the origin is left to the row's
-       details and the task page, and the Inbox's source line is the second line, never a
-       second column beside the title. */
+       details and the task page. */
     [data-row-trailing] { display: none; }
-    [data-row-source] { grid-area: 2 / 1 / 3 / 3; }
     /* The project marker and assignee avatar stand alone; both names stay in the accessible text. */
     [data-row-cell="project"][data-project-mark] > [data-project],
     [data-row-cell="assignee"] [data-assignee] > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1708,6 +1831,18 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 }
 .ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
+/* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
+   the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
+   rail draws no scrollbar (its fades show what is hidden), so its icons stay centred. */
+[data-sidebar-scroll] { scrollbar-gutter: stable; }
+[data-sidebar-collapsed] [data-sidebar-scroll] { scrollbar-width: none; }
+[data-sidebar-collapsed] [data-sidebar-scroll]::-webkit-scrollbar { display: none; }
+/* The sidebar's edge toggle (sidebar-edge-toggle D2): with a mouse, shown while the pointer is
+   over the sidebar or it or the drag edge has keyboard focus, and always while the sidebar is the rail. */
+@media (hover: hover) and (pointer: fine) {
+  [data-sidebar-edge][aria-expanded="true"] { opacity: 0; transition: opacity var(--duration-ui); }
+  aside[data-sidebar]:hover [data-sidebar-edge], aside[data-sidebar]:has([data-sidebar-resizer]:focus-visible) [data-sidebar-edge], [data-sidebar-edge]:focus-visible { opacity: 1; }
+}
 /* A tab row's baseline (tab-row-scrollbar D1): an inset box-shadow on the bar around the
    row, not a border, so the selected tab's underline covers it without overflowing the
    row; the row inside scrolls sideways only and never shows a vertical scrollbar (GitHub
@@ -1718,6 +1853,17 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .ui-scroller::-webkit-scrollbar { width: 6px; }
 .ui-scroller::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--ot-border); }
 @media (hover: hover) { .ui-scroller:hover::-webkit-scrollbar-thumb { background: var(--ot-border-input); } }
+/* Floating lists (floating-surfaces D5): menus, popovers, sheets, suggestion lists and
+   pickers scroll with a thin scrollbar in the theme's control edge. Standard properties
+   only, never ::-webkit-scrollbar, so an overlay scrollbar (macOS, iOS, Android) stays an
+   overlay one; forced colours keep the system's scrollbar. */
+:where(.surface-overlay, [data-overlay], [role="listbox"], [role="menu"], .slash-menu, .surface-overlay *, [data-overlay] *) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ot-border-input) transparent;
+}
+@media (forced-colors: active) {
+  :where(.surface-overlay, [data-overlay], [role="listbox"], [role="menu"], .slash-menu, .surface-overlay *, [data-overlay] *) { scrollbar-color: auto; }
+}
 .ui-scroller[data-fade-top] { --fade-top: 0.75rem; }
 .ui-scroller[data-fade-bottom] { --fade-bottom: 1rem; }
 /* Sideways (a tab row wider than the screen in a long translation): the tabs fade out at
@@ -1873,6 +2019,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   li[data-task-id] [data-row-details] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   li[data-task-id] :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
   :where(button, [role="button"], summary, select, a.ui-btn) { min-height: 44px; min-width: 44px; }
+  /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
+     target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
+  [data-sidebar-edge] { min-height: 0; min-width: 0; }
   /* A hold on a group's or a board column's name is the start of a drag or nothing: not a text selection with Android's Copy and Share bar. */
   [data-group-label], [data-timeline-group], [data-timeline-name] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]), textarea) { min-height: 44px; }
@@ -1887,6 +2036,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .help-prose h2 { @apply mt-8 mb-2 scroll-mt-16 border-t border-default pt-4 text-h2 font-semibold; }
 .help-prose h3 { @apply mt-6 mb-1.5 scroll-mt-16 text-h3 font-semibold; }
 .help-prose h4 { @apply mt-4 mb-1 font-semibold; }
+/* The panel's header sits outside its scroller, so anchors land at the top. */
+[data-help-panel] .help-prose :is(h2, h3) { @apply scroll-mt-0; }
 .help-prose h1 + p { @apply text-muted; }
 .help-prose p, .help-prose ul, .help-prose ol, .help-prose details { @apply mb-3; }
 .help-prose ul { @apply list-disc ps-5; }
@@ -2132,3 +2283,35 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :is(pre, code, kbd, .ui-kbd):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
 /* A run of figures (a time range such as 08:00–10:00, a count) keeps its order inside right-to-left text. */
 span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+
+/* A dark map without a second style (locations-map D6): the canvas is inverted with its
+   hues kept, so land is dark, labels light, water blue and parks green. Roads lose part of
+   their yellow: enough to keep them from turning brown, little enough that the accent stays
+   reachable for the circles. The pins are DOM elements and keep their colours; the reminder circles are drawn in the colour this filter turns into the accent (MapView
+   reads the filter from the canvas, so this is its only source). */
+@layer components {
+  .ui-map .maplibregl-canvas {
+    @variant dark {
+      filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.9) contrast(1.05);
+    }
+  }
+}
+
+/* The attribution in dark (locations-map D6), outside the layers: maplibre-gl.css is unlayered
+   and loads after this file, so these rules repeat a class to outrank its selectors. MapLibre's
+   "i" is a black disc drawn as a background image; in dark it is the same disc in the muted
+   tone, cut from the popover surface. */
+.ui-map .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib {
+  @variant dark {
+    background-color: var(--ot-pop);
+    color: var(--ot-muted);
+    & a { color: var(--ot-muted); }
+  }
+}
+.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button.maplibregl-ctrl-attrib-button {
+  @variant dark {
+    background-image: none;
+    background-color: var(--ot-muted);
+    mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+  }
+}

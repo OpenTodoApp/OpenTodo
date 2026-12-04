@@ -8,9 +8,8 @@
 // diacritics.
 //
 // Known differences from the web app: Normalize takes no language (the app lower-cases with the
-// app language, which only matters for Turkish, Azeri and Lithuanian), and decomposition covers
-// the blocks listed on fold (the app uses full NFKD). Keys are ordered by bytes, the app by
-// UTF-16 code units; they agree for ASCII keys such as ids.
+// app language, which only matters for Turkish, Azeri and Lithuanian). Keys are ordered by
+// bytes, the app by UTF-16 code units; they agree for ASCII keys such as ids.
 package notesearch
 
 import (
@@ -18,6 +17,8 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Segment is a piece of a snippet: plain text, marked when it is a match. It is never HTML.
@@ -86,36 +87,10 @@ func isASCIIPunct(r rune) bool {
 	return r < 0x80 && strings.ContainsRune("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", r)
 }
 
-// Normalize is text for comparison: each code point decomposed (fold), lower-cased, combining
-// marks removed and "ς" written "σ".
+// Normalize is text for comparison: textutil.Fold (NFKD, lower-cased, combining marks
+// removed) with "ς" written "σ".
 func Normalize(s string) string {
-	var b strings.Builder
-	b.Grow(len(s))
-	for _, r := range s {
-		writeFolded(&b, r)
-	}
-	return b.String()
-}
-
-func writeFolded(b *strings.Builder, r rune) {
-	if r < 0x80 {
-		b.WriteRune(unicode.ToLower(r))
-		return
-	}
-	d, ok := fold[r]
-	if !ok {
-		d = string(r)
-	}
-	for _, x := range d {
-		if unicode.Is(unicode.M, x) {
-			continue
-		}
-		x = unicode.ToLower(x)
-		if x == 'ς' {
-			x = 'σ'
-		}
-		b.WriteRune(x)
-	}
+	return strings.ReplaceAll(textutil.Fold(s), "ς", "σ")
 }
 
 // stripLinePrefix removes the block markers at the start of a line: quotes, headings, list
@@ -323,7 +298,7 @@ func StripMarkdown(md string) string {
 	md = strings.ReplaceAll(md, "\r\n", "\n")
 	md = strings.ReplaceAll(md, "\r", "\n")
 	var lines []string
-	for _, raw := range strings.Split(md, "\n") {
+	for raw := range strings.SplitSeq(md, "\n") {
 		line := []rune(raw)
 		if dropLine(line) {
 			continue
@@ -570,14 +545,16 @@ func max3(a, b, c int) int { return max(a, max(b, c)) }
 // findRanges returns every occurrence of every term in p as a [start, end) range of p's code
 // points, matched on the normalised text, sorted by start (longest first).
 func findRanges(p []rune, terms []string) [][2]int {
-	var norm []rune
-	var orig []int
-	var b strings.Builder
+	norm := make([]rune, 0, len(p))
+	orig := make([]int, 0, len(p))
+	var scratch []byte
 	for i, c := range p {
-		b.Reset()
-		writeFolded(&b, c)
-		for _, n := range b.String() {
-			norm = append(norm, n)
+		n := len(norm)
+		norm, scratch = textutil.AppendFoldRune(norm, scratch, c)
+		for k := n; k < len(norm); k++ {
+			if norm[k] == 'ς' {
+				norm[k] = 'σ'
+			}
 			orig = append(orig, i)
 		}
 	}

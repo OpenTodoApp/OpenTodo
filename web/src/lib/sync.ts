@@ -15,7 +15,7 @@ import { followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
 import { storeWorkspacesFromSync } from './workspaces'
-import { flushPendingPurges, removeLocally, RETENTION_KEY } from './trash'
+import { flushPendingPurges, onPurgePull, removeLocally, RETENTION_KEY } from './trash'
 import { onUploadRequest, refreshLimits, resumeFileMigration, runUploader } from './attachments'
 import { refreshMapsAvailable } from './locations'
 import { refreshAgentExclusions } from './agentAccess'
@@ -131,7 +131,7 @@ export function syncStarted(): boolean {
   return started
 }
 
-/** Hide the "changes were not accepted" notice. */
+/** Hide the "changes were not accepted" notice. @internal */
 export function dismissRejected(): void {
   publish({ rejected: null })
 }
@@ -258,15 +258,16 @@ async function runOnce(): Promise<void> {
   // (an await that never settles) is given up: it writes nothing more, and the next
   // exchange runs, so one hung step never stops this tab's sync (sync-exchange-watchdog D1).
   let abandoned = false
-  let progressAt = Date.now()
+  // Elapsed time, not the wall clock: a clock change neither cuts a healthy exchange nor hides a stalled one.
+  let progressAt = performance.now()
   const alive = () => {
     if (abandoned || localEpoch() !== epoch) throw new SessionEnded()
-    progressAt = Date.now()
+    progressAt = performance.now()
   }
   let watch: ReturnType<typeof setInterval> | undefined
   const stalled = new Promise<never>((_, reject) => {
     watch = setInterval(() => {
-      if (Date.now() - progressAt < EXCHANGE_STALL.ms) return
+      if (performance.now() - progressAt < EXCHANGE_STALL.ms) return
       abandoned = true
       reject(new ExchangeStalled())
     }, EXCHANGE_STALL.checkMs)
@@ -802,6 +803,7 @@ export function startSync(): void {
   }
   started = true
   onUploadRequest(() => requestSync(0))
+  onPurgePull(() => requestSync(0))
   void refreshLimits()
   // Whether the server shows maps (task-locations D6); offline keeps the last answer.
   void refreshMapsAvailable()
@@ -821,7 +823,7 @@ export function startSync(): void {
     clearNotePush()
     requestSync()
   })
-  const offs: (() => void)[] = [offMutation, () => onUploadRequest(null)]
+  const offs: (() => void)[] = [offMutation, () => onUploadRequest(null), () => onPurgePull(null)]
   offs.push(platform.network.onOnline(() => {
     requestSync(0)
     attempts = 0
@@ -1117,7 +1119,7 @@ function syncViaLeader(): Promise<void> {
   })
 }
 
-/** Whether this tab runs the sync loop (tests and diagnostics). */
+/** Whether this tab runs the sync loop (tests and diagnostics). @internal */
 export function isSyncLeader(): boolean {
   return leader
 }

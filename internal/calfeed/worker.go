@@ -3,7 +3,6 @@ package calfeed
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/url"
 	"sync"
 
@@ -22,7 +21,7 @@ type Worker struct {
 	Enabled func(ctx context.Context) bool
 	// Notify wakes the user's devices when their events changed.
 	Notify func(userID string)
-	Log    *slog.Logger
+	poll.Base
 
 	slotsOnce sync.Once
 	slots     chan struct{}
@@ -49,7 +48,7 @@ func (w *Worker) RunOnce(ctx context.Context) {
 	}
 	due, err := w.Store.Due(ctx, 50)
 	if err != nil {
-		w.log().Error("calendar feeds: due", "err", err)
+		w.Logger().Error("calendar feeds: due", "err", err)
 		return
 	}
 	poll.Each(due, InFlight, func(sub *Subscription) { _, _ = w.Refresh(ctx, sub) })
@@ -70,31 +69,23 @@ func (w *Worker) Refresh(ctx context.Context, sub *Subscription) (*Result, error
 		host = u.Host // the path may carry a secret (Google's private address): never logged
 	}
 	if err != nil {
-		var fe *FetchError
 		reason := "connection_failed"
-		if errors.As(err, &fe) {
+		if fe, ok := errors.AsType[*FetchError](err); ok {
 			reason = fe.Reason
 		}
-		w.log().Debug("calendar feeds: fetch failed", "host", host, "reason", reason)
+		w.Logger().Debug("calendar feeds: fetch failed", "host", host, "reason", reason)
 		if rerr := w.Store.Failure(ctx, sub.ID, reason); rerr != nil {
-			w.log().Error("calendar feeds: record failure", "err", rerr)
+			w.Logger().Error("calendar feeds: record failure", "err", rerr)
 		}
 		return nil, err
 	}
-	w.log().Debug("calendar feeds: fetched", "host", host, "replaced", res.Replaced, "events", len(res.Occurrences))
+	w.Logger().Debug("calendar feeds: fetched", "host", host, "replaced", res.Replaced, "events", len(res.Occurrences))
 	if err := w.Store.Success(ctx, sub.ID, res); err != nil {
-		w.log().Error("calendar feeds: store", "err", err)
+		w.Logger().Error("calendar feeds: store", "err", err)
 		return nil, err
 	}
 	if res.Replaced && w.Notify != nil {
 		w.Notify(sub.UserID)
 	}
 	return res, nil
-}
-
-func (w *Worker) log() *slog.Logger {
-	if w.Log == nil {
-		return slog.Default()
-	}
-	return w.Log
 }

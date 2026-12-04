@@ -125,6 +125,28 @@ describe('ProfileSection', () => {
     await r.unmount()
   })
 
+  it('Email: an unconfirmed address managed by the sign-in provider can be confirmed, not changed (#2174)', async () => {
+    calls.profile.mockResolvedValue(prof({ emailVerified: false, emailManagedBy: 'https://sso.example.com' }))
+    calls.changeEmail.mockResolvedValueOnce(prof({ emailVerified: false, emailManagedBy: 'https://sso.example.com', pendingEmail: 'raffa@example.com' }))
+    const r = await render(<ProfileSection user={me} />)
+    await waitFor(() => !!document.querySelector('[data-profile-confirm-email]'), 'the confirm action')
+    expect(edit('email')).toBeNull()
+    await click(document.querySelector('[data-profile-confirm-email]')!)
+    await waitFor(() => !!document.querySelector('[data-profile-pending]'), 'the link was sent')
+    expect(calls.changeEmail).toHaveBeenCalledWith('raffa@example.com')
+    expect(edit('email')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Email: a confirmed managed address shows neither action', async () => {
+    calls.profile.mockResolvedValue(prof({ emailVerified: true, emailManagedBy: 'https://sso.example.com' }))
+    const r = await render(<ProfileSection user={me} />)
+    await waitFor(() => calls.profile.mock.calls.length > 0 && !!document.querySelector('[data-profile-value="email"]'), 'the profile loaded')
+    expect(document.querySelector('[data-profile-confirm-email]')).toBeNull()
+    expect(edit('email')).toBeNull()
+    await r.unmount()
+  })
+
   it('Email: a confirmed address, or one from an older server, shows no confirm action', async () => {
     for (const over of [{ emailVerified: true }, {}, { emailVerified: false, emailByLink: false }]) {
       calls.profile.mockResolvedValue(prof(over))

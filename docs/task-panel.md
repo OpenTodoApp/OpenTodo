@@ -23,16 +23,9 @@ The **⋯** menu holds **Copy link**, **Attach** and **Delete**. Under the bread
 
 ## The facts
 
-Beside the notes (above them on a narrow screen) are the task's facts, in the words the list uses:
+Beside the notes (above them on a narrow screen) are the facts the task has, in the words the list uses: when it is due, starts, has its deadline and reminder, how it repeats; its priority, estimate, assignee, what it waits for and where; its labels; and its project, section, parent task and where it came from. A fact without a value is not listed: **Add** under the facts offers it, and picking one opens its editor. **Add** also holds **Attach**. On a phone the facts are cards of rows ending with **Add**.
 
-- **Schedule**: **Do** (the date and time, and evening), **Start**, **Deadline**, **Reminder** and **Repeat**.
-- **Details**: **Priority**, **Estimate**, **Assignee**, **Blocked by**, **Blocks** (when something waits for this task) and **Location**.
-- **Labels**.
-- **Project**: the project, the section, the parent task and where the task came from.
-
-On a phone the facts are one card of rows: those with a value, **Do** and **Deadline**, then **More properties** for the rest.
-
-A fact without a value reads as what sets it, such as **Set a deadline** or **Add a place**. Click a fact, or press <kbd>Enter</kbd> on it, to open its editor; <kbd>Esc</kbd> closes it. Every editor has **Clear** and **Close**; in **Estimate**, <kbd>↑</kbd> and <kbd>↓</kbd> step by 15 minutes. The **When** editor shows one part at a time (**Do on**, **Start**, **Deadline**, **Repeat**, **Reminders**), starting with the one you clicked; the part of the day (**Evening**), the time and its time zone are in **Do on**. Press <kbd>1</kbd> to <kbd>4</kbd> anywhere on the page for the priority. See [Dates and times](dates-and-times.md), [Deadlines and start dates](deadlines-and-start-dates.md) and [Assign tasks](sharing.md#assign-tasks).
+Click a fact, or press <kbd>Enter</kbd> on it, to open its editor; <kbd>Esc</kbd> closes it. Every editor has **Clear** and **Close**; in **Estimate**, <kbd>↑</kbd> and <kbd>↓</kbd> step by 15 minutes. The **When** editor shows one part at a time (**Do on**, **Start**, **Deadline**, **Repeat**, **Reminders**), starting with the one you clicked; the part of the day (**Evening**), the time and its time zone are in **Do on**. Press <kbd>1</kbd> to <kbd>4</kbd> anywhere on the page for the priority. See [Dates and times](dates-and-times.md), [Deadlines and start dates](deadlines-and-start-dates.md) and [Assign tasks](sharing.md#assign-tasks).
 
 ## Viewers
 

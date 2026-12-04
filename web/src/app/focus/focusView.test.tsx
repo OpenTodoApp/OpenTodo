@@ -18,7 +18,7 @@ import { FocusDetails, setFocusDetailsOpen } from './FocusParts'
 import { writeFocus } from '../../lib/focus/state'
 import { FOCUS_DEFAULTS } from '../../lib/focus/prefs'
 import { idleState, start } from '../../lib/focus/timer'
-import { setShortcutHints } from '../shortcuts/hints'
+import { setShortcutHints } from '../../lib/shortcutHints'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const T0 = new Date(2026, 9, 14, 9, 0).getTime()
@@ -123,13 +123,12 @@ describe('task selection', () => {
     await r.unmount()
   })
 
-  it('No focus chosen: the picker is offered, with the Daily check link in the Open Loops modes', async () => {
+  it('No focus chosen: the picker is offered, and no link to a Daily check in any mode (fewer-destinations D5)', async () => {
     await createTask({ title: 'Loose task' })
+    await mutate('user_prefs', 'me', { method_mode: 'companion' })
     const r = await shell()
     await waitFor(() => !!q('[data-empty-state="focus"]'), 'empty state')
     expect(q('[data-empty-state="focus"]')!.textContent).not.toContain('Daily check')
-    await mutate('user_prefs', 'me', { method_mode: 'companion' })
-    await waitFor(() => !!q('[data-empty-state="focus"]')!.textContent?.includes('Daily check'), 'method link')
     await click(button('Choose a task')!)
     await waitFor(() => !!q('[role="dialog"]')?.textContent?.includes('Loose task'), 'picker')
     await r.unmount()

@@ -14,7 +14,7 @@ import (
 	"math/big"
 	"net"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -271,13 +271,13 @@ func (f *fakeIMAP) sortedUIDs() []uint32 {
 	for uid := range f.msgs {
 		out = append(out, uid)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
+	slices.Sort(out)
 	return out
 }
 
 func parseSet(s string) []uint32 {
 	var out []uint32
-	for _, p := range strings.Split(s, ",") {
+	for p := range strings.SplitSeq(s, ",") {
 		n, _ := strconv.Atoi(p)
 		out = append(out, uint32(n))
 	}

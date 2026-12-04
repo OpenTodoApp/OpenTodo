@@ -152,8 +152,8 @@ func ucTaskState(e opsync.Entity) map[string]any {
 	slices.Sort(labels)
 	var prio float64
 	_ = json.Unmarshal(e["priority"], &prio)
-	return map[string]any{"title": strOf(e["title"]), "due": due, "priority": prio, "labels": strings.Join(labels, ","), "project_id": strOf(e["project_id"]),
-		"parent_id": strOf(e["parent_id"]), "description": strOf(e["description"]),
+	return map[string]any{"title": opsync.StringOf(e["title"]), "due": due, "priority": prio, "labels": strings.Join(labels, ","), "project_id": opsync.StringOf(e["project_id"]),
+		"parent_id": opsync.StringOf(e["parent_id"]), "description": opsync.StringOf(e["description"]),
 		"completed": !opsync.IsNull(e["completed_at"]), "deleted": !opsync.IsNull(e["deleted_at"])}
 }
 
@@ -161,7 +161,7 @@ func appendedOf(e opsync.Entity) []string {
 	var out []string
 	for f, v := range e {
 		if _, ok := opsync.AppendID(f); ok {
-			if s := strOf(v); s != "" {
+			if s := opsync.StringOf(v); s != "" {
 				out = append(out, strings.TrimSpace(s))
 			}
 		}
@@ -229,7 +229,7 @@ func runUseCase(t *testing.T, f ucFile, c ucCase) {
 func ucNoteState(e opsync.Entity) map[string]any {
 	labels := listOf(e["labels"])
 	slices.Sort(labels)
-	return map[string]any{"title": strOf(e["title"]), "text": strOf(e["description"]), "project_id": strOf(e["project_id"]),
+	return map[string]any{"title": opsync.StringOf(e["title"]), "text": opsync.StringOf(e["description"]), "project_id": opsync.StringOf(e["project_id"]),
 		"labels": strings.Join(labels, ","), "deleted": !opsync.IsNull(e["deleted_at"])}
 }
 
@@ -243,7 +243,7 @@ func checkUseCaseNotes(t *testing.T, h *harness, c ucCase, seed ucSeed) {
 	created := []map[string]any{}
 	changed := map[string]map[string]any{}
 	for _, r := range rows {
-		id := strOf(r["id"])
+		id := opsync.StringOf(r["id"])
 		now := ucNoteState(r)
 		i := slices.IndexFunc(seed.Notes, func(n struct {
 			ID        string   `json:"id"`
@@ -309,20 +309,20 @@ func checkUseCaseProjects(t *testing.T, h *harness, c ucCase, seed ucSeed) {
 	changed := map[string]map[string]any{}
 	created := []string{}
 	for _, p := range projects {
-		id := strOf(p["id"])
-		names[id] = strOf(p["name"])
+		id := opsync.StringOf(p["id"])
+		names[id] = opsync.StringOf(p["name"])
 		if !seeded[id] {
-			created = append(created, strOf(p["name"]))
+			created = append(created, opsync.StringOf(p["name"]))
 			continue
 		}
 		for _, sp := range seed.Projects {
 			if sp.ID != id {
 				continue
 			}
-			if strOf(p["name"]) != sp.Name {
-				ensure(changed, id)["name"] = strOf(p["name"])
+			if opsync.StringOf(p["name"]) != sp.Name {
+				ensure(changed, id)["name"] = opsync.StringOf(p["name"])
 			}
-			if a := boolOf(p, "archived"); a != sp.Archived {
+			if a := isTrue(p, "archived"); a != sp.Archived {
 				ensure(changed, id)["archived"] = a
 			}
 		}
@@ -341,7 +341,7 @@ func checkUseCaseProjects(t *testing.T, h *harness, c ucCase, seed ucSeed) {
 		}
 		got := []string{}
 		for _, r := range rows {
-			got = append(got, names[strOf(r["project_id"])]+"/"+strOf(r["name"]))
+			got = append(got, names[opsync.StringOf(r["project_id"])]+"/"+opsync.StringOf(r["name"]))
 		}
 		slices.Sort(got)
 		if !slices.Equal(got, e.Sections) {
@@ -355,8 +355,8 @@ func checkUseCaseProjects(t *testing.T, h *harness, c ucCase, seed ucSeed) {
 		}
 		got := []string{}
 		for _, r := range rows {
-			if !slices.ContainsFunc(seed.Labels, func(l struct{ ID, Name string }) bool { return l.ID == strOf(r["id"]) }) {
-				got = append(got, strOf(r["name"]))
+			if !slices.ContainsFunc(seed.Labels, func(l struct{ ID, Name string }) bool { return l.ID == opsync.StringOf(r["id"]) }) {
+				got = append(got, opsync.StringOf(r["name"]))
 			}
 		}
 		slices.Sort(got)
@@ -366,7 +366,7 @@ func checkUseCaseProjects(t *testing.T, h *harness, c ucCase, seed ucSeed) {
 	}
 	if e.Favourites != nil {
 		prefs, _ := h.sync.Get(h.ctx, "alice", "user_prefs", "me")
-		if got := strOf(prefs["favourites"]); got != *e.Favourites {
+		if got := opsync.StringOf(prefs["favourites"]); got != *e.Favourites {
 			t.Errorf("favourites %q, want %q", got, *e.Favourites)
 		}
 	}
@@ -501,7 +501,7 @@ func checkUseCase(t *testing.T, h *harness, c ucCase, seed ucSeed, before map[st
 	comments := map[string][]string{}
 	appended := map[string][]string{}
 	for _, r := range rows {
-		id := strOf(r["id"])
+		id := opsync.StringOf(r["id"])
 		now := ucTaskState(r)
 		if old, ok := before[id]; ok {
 			for k, v := range now {
@@ -526,7 +526,7 @@ func checkUseCase(t *testing.T, h *harness, c ucCase, seed ucSeed, before map[st
 			t.Fatal(err)
 		}
 		for _, cm := range cs {
-			comments[id] = append(comments[id], strOf(cm["body"]))
+			comments[id] = append(comments[id], opsync.StringOf(cm["body"]))
 		}
 		if a := appendedOf(r); len(a) > 0 {
 			appended[id] = a
@@ -539,7 +539,7 @@ func checkUseCase(t *testing.T, h *harness, c ucCase, seed ucSeed, before map[st
 		}
 		if a := appendedOf(row); len(a) > 0 {
 			appended[p.ID] = a
-		} else if d := strOf(row["description"]); d != p.Description {
+		} else if d := opsync.StringOf(row["description"]); d != p.Description {
 			appended[p.ID] = []string{strings.TrimSpace(strings.TrimPrefix(d, p.Description))}
 		}
 	}
@@ -604,7 +604,7 @@ func checkUseCase(t *testing.T, h *harness, c ucCase, seed ucSeed, before map[st
 	check("emails", mails, wantMails)
 	if c.Expect.Focus != "" {
 		review, _ := h.sync.Get(h.ctx, "alice", "review", "me")
-		if review == nil || strOf(review["focus"]) != c.Expect.Focus {
+		if review == nil || opsync.StringOf(review["focus"]) != c.Expect.Focus {
 			t.Errorf("focus %v, want %s", review["focus"], c.Expect.Focus)
 		}
 	}
@@ -615,7 +615,7 @@ func checkUseCase(t *testing.T, h *harness, c ucCase, seed ucSeed, before map[st
 	running := ""
 	for _, e := range entries {
 		if opsync.IsNull(e["ended_at"]) {
-			running = strOf(e["task_id"])
+			running = opsync.StringOf(e["task_id"])
 		}
 	}
 	if running != c.Expect.Timer {

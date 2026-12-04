@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"mime"
 	"net/http"
 	"regexp"
@@ -72,7 +73,7 @@ func (d *davRequest) checkPreconditions(etag string) bool {
 }
 
 func etagListHas(list, etag string) bool {
-	for _, e := range strings.Split(list, ",") {
+	for e := range strings.SplitSeq(list, ",") {
 		e = strings.TrimPrefix(strings.TrimSpace(e), "W/")
 		if e == etag {
 			return true
@@ -315,9 +316,7 @@ func (d *davRequest) fields(v *davView, in *caldav.Inbound, current opsync.Entit
 	// flag cleared, written only when it changes the task's part; Evening sent
 	// beside it wins, as the served form never carries both.
 	if in.DayPart != nil && (in.Evening == nil || !*in.Evening) && daypart.OfRow(current) != *in.DayPart {
-		for k, v := range daypart.Fields(*in.DayPart) {
-			f[k] = v
-		}
+		maps.Copy(f, daypart.Fields(*in.DayPart))
 	}
 	energyWrite(f, in, current)
 	originWrite(f, in, current)
@@ -539,7 +538,8 @@ func (d *davRequest) update(v *davView, cur opsync.Entity, in *caldav.Inbound) (
 		if field == "labels" {
 			same = sameLabels(val, cur["labels"])
 		}
-		if field == "ical_extra" && isNullish(cur[field]) && isNullish(val) {
+		// Client data in another order is the same client data (issue #1941).
+		if field == "ical_extra" && caldav.SameExtra(idOf(cur[field]), idOf(val)) {
 			same = true
 		}
 		// No DESCRIPTION is how a missing description is served (issue #1033).
@@ -1039,8 +1039,7 @@ func (d *davRequest) proppatch() {
 		}
 		if len(ops) > 0 {
 			if _, err := d.apply(ops); err != nil {
-				var rej *opsync.RejectedError
-				if errors.As(err, &rej) {
+				if _, ok := errors.AsType[*opsync.RejectedError](err); ok {
 					m.PropStatus(href, map[int][]caldav.PropName{http.StatusForbidden: accepted})
 					d.multistatus(m)
 					return

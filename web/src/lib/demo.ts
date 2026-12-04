@@ -25,11 +25,6 @@ export function demoBannerLead(info: Pick<DemoInfo, 'sandboxHours'> | null | und
   return t('Demo: private sandbox, deleted after {idle} h of inactivity.', { idle: hoursOf(info).idle })
 }
 
-/** The banner's one line: the lead and "Don't store anything personal." @internal */
-export function demoBannerText(info: Pick<DemoInfo, 'sandboxHours'> | null | undefined): string {
-  return `${demoBannerLead(info)} ${t(DEMO_NOTHING_PERSONAL)}`
-}
-
 /** The banner's second sentence, left to the Details control below 640 px. */
 export const DEMO_NOTHING_PERSONAL = msg("Don't store anything personal.")
 

@@ -2,7 +2,7 @@
 // habits-complete, design D1): the screen's model, the row's check-in logic and menu
 // items, the thread and the target bar, the dialogs, the day strip, and the habit's
 // page, which is one page on both. The phone imports them from here only.
-export { ActionMenu, type ActionItem } from '../menus/ActionMenu'
+export { ActionMenu, type ActionItem } from '../../ui'
 export { AmountHost } from './AmountDialog'
 export { openSetAmount } from './amountStore'
 export { CheckInNote } from './CheckInNote'

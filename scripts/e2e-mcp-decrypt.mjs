@@ -5,17 +5,15 @@
 // `ot mcp --decrypt` that lists, creates and renames, the server holding only
 // ciphertext, and a browser device that unlocks with the passphrase and shows the
 // plaintext after sync. Needs bin/ot (make cli). See scripts/README.md.
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+const pw = await loadPlaywright()
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+// A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
+const { base } = await serverFromEnv({ output: 'on-failure' })
 const ot = process.env.OT_BIN ?? './bin/ot'
 const step = (s) => console.log('·', s)
 const assert = (c, msg) => { if (!c) throw new Error('ASSERT: ' + msg) }
@@ -40,7 +38,7 @@ async function keyRecord() {
   }
 }
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch(pw)
 const errors = []
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } })

@@ -35,7 +35,7 @@ func checkSplit(raw json.RawMessage) error {
 	if err := checkID(members["series"]); err != nil {
 		return fmt.Errorf("series %v", err)
 	}
-	if isNullValue(members["date"]) || checkDate(members["date"]) != nil {
+	if IsNull(members["date"]) || checkDate(members["date"]) != nil {
 		return errors.New(`date must be a date "YYYY-MM-DD" that exists`)
 	}
 	return nil

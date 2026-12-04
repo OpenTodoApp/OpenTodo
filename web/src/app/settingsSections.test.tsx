@@ -248,7 +248,7 @@ describe('opening a section', () => {
     expect(theme).toContain('data-appearance-themes')
     expect(theme).toContain('data-testid="appearance-density"')
     expect(theme).not.toContain('id="sidebar-heading"')
-    expect(render(member, 'appearance', 'sidebar')).toContain('id="sidebar-someday"')
+    expect(render(member, 'appearance', 'sidebar')).toContain('id="sidebar-completed"')
     const data = render(member, 'data')
     expect(data).toContain('Download export (JSON)')
     expect(data).toContain('href="/settings/import"')
@@ -286,7 +286,7 @@ describe('opening a section', () => {
     expect(html).toContain('aria-labelledby="group-you"')
     expect(html).not.toContain('group-server')
     expect(html).not.toMatch(/<a href="\/settings\/general" data-settings-link="general" aria-current/)
-    expect(html).toMatch(/<a href="\/settings" class="[^"]*lg:hidden[^"]*" data-page-back/)
+    expect(html).toMatch(/<a class="[^"]*lg:hidden[^"]*" href="\/settings" data-page-back/)
     expect(html).toContain('data-help-screen="settings/data"')
   })
 

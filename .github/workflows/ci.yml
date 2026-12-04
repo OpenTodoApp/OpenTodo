@@ -235,6 +235,9 @@ jobs:
         if: matrix.shard == 1
         run: npm run lint
         working-directory: web
+      - run: npm run build-storybook
+        if: matrix.shard == 1
+        working-directory: web
       - run: npm test -- --shard="$SHARD/3"
         working-directory: web
         env:
@@ -380,7 +383,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: web
       # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # Below 768 px the run has the phone screens (OpenSpec phone-ui-only), and fails when a
       # screen has neither the phone header nor a phone screen.
       - name: Run the layout check against a fresh server
@@ -390,18 +393,14 @@ jobs:
           WIDTHS: ${{ matrix.widths }}
           OPENTODO_LANG: ${{ matrix.lang }}
           SHARD: ${{ matrix.shard }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-layout.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-layout.mjs layout-report
       # The safe-area check (GitHub issue 973): every screen and overlay as the installed app
       # on a phone with a Dynamic Island, portrait and landscape, insets emulated.
       - name: Safe-area check against a fresh server
         if: ${{ matrix.safearea }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-safe-area.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-safe-area.mjs layout-report
       # What `make e2e` runs (the image has no make).
       - name: End-to-end (two devices, offline sync, offline start, inbox triage, saved views)
         if: ${{ matrix.e2e }}
@@ -455,7 +454,7 @@ jobs:
       # axe-core (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measurement tests (fixtures in Chromium)
         if: matrix.shard == 1
         run: node --test scripts/ux-audit/measure.test.mjs
@@ -495,7 +494,7 @@ jobs:
       # axe-core for the accessibility checks (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - run: node scripts/e2e-docs.mjs docs-report
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -595,7 +594,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # axe-core (a web devDependency) for the check; the workbench comes built.
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -629,7 +628,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1 @playwright/test@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)" @playwright/test@"$(cat .playwright-version)"
       # The workbench comes built; nothing here reads web's node_modules.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

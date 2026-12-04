@@ -126,7 +126,7 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
     const projectOfRow = (id: string) => st.rows.find((r) => r.task.id === id)?.task.project_id
     // Ticked tasks of several projects take no place among rows: each project keeps its own order.
     const mixed = !!group && blocks && group.some((id) => projectOfRow(id) !== task.project_id)
-    const step = indentStep()
+    const step = indentStep(row)
     const height = host?.offsetHeight ?? 0
     let column: string | null = null
     const showColumn = (key: string | null) => {

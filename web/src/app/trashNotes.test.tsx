@@ -32,6 +32,13 @@ afterEach(() => {
 
 const row = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`[data-trash-id="${id}"]`)
 const button = (el: HTMLElement, name: string) => [...el.querySelectorAll('button')].find((b) => b.textContent === name)!
+/** Restore and Delete permanently are items of the row's menu (rows-one-system D6). */
+async function fromMenu(el: HTMLElement, name: string) {
+  await click(el.querySelector<HTMLElement>('button[aria-haspopup]')!)
+  const item = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((m) => m.textContent?.includes(name))
+  await waitFor(() => !!item(), `the menu item ${name}`)
+  await click(item()!)
+}
 
 describe('the Trash with standalone notes (notes-overview 4.9)', () => {
   it('lists a deleted note with a deleted task, untitled ones by "Untitled note", and Restore brings it back', async () => {
@@ -47,7 +54,7 @@ describe('the Trash with standalone notes (notes-overview 4.9)', () => {
     expect(row(r.container, 'n-trip')!.querySelector('svg')).not.toBeNull()
     expect(row(r.container, 'n-blank')!.textContent).toContain('Untitled note')
     expect(row(r.container, 'n-live')).toBeNull()
-    await click(button(row(r.container, 'n-trip')!, 'Restore'))
+    await fromMenu(row(r.container, 'n-trip')!, 'Restore')
     await waitFor(async () => (await db.notes.get('n-trip'))?.deleted_at === null, 'restored')
     await waitFor(() => !row(r.container, 'n-trip'), 'gone from the Trash')
     expect((await db.notes.get('n-trip'))?.description).toBe('Take the ferry')
@@ -58,7 +65,8 @@ describe('the Trash with standalone notes (notes-overview 4.9)', () => {
     await mutate('note', 'n-trip', { title: 'Trip', description: 'Take the ferry', deleted_at: Date.now() })
     const r = await render(<TrashView />)
     await waitFor(() => !!row(r.container, 'n-trip'), 'the note')
-    await click(button(row(r.container, 'n-trip')!, 'Delete permanently'))
+    await fromMenu(row(r.container, 'n-trip')!, 'Delete permanently')
+    await waitFor(() => !!r.container.querySelector('[role="alertdialog"]'), 'the confirmation')
     const dialog = r.container.querySelector<HTMLElement>('[role="alertdialog"]')!
     expect(dialog.textContent).toContain('Trip')
     await click(button(dialog, 'Delete permanently'))

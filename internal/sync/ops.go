@@ -114,6 +114,16 @@ var Schema = map[string]map[string]Field{
 		// not user text, so not content; additive.
 		"reusable": {Kind: kBool, Default: `false`},
 		"aisles":   {Kind: kBool, Default: `false`},
+		// The project needs no next action (OpenSpec change loop-next-structure,
+		// design D1): true mutes "without a next action" and the stalled marker,
+		// like maintenance, but leaves the health words alone; its tasks are
+		// unchanged. Shown as "Needs a next action", on while false. Shared and
+		// written by those who may change the project's other fields. A flag,
+		// not user text, so not content; additive.
+		"no_next_action": {Kind: kBool, Default: `false`},
+		// Every task of the project is billable (billable-tasks D2): read with each
+		// task's own flag, never copied onto tasks or sub-projects. Not content.
+		"billable": {Kind: kBool, Default: `false`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
@@ -258,6 +268,10 @@ var Schema = map[string]map[string]Field{
 		// (OpenSpec change workspaces, design D2); a task with a project follows
 		// its project and this value is ignored there.
 		"workspace_id": {Kind: kNullableString, Default: `null`},
+		// Billable (billable-tasks D1, D2): this flag or the project's. The text for
+		// the invoice is content, kept to 5,000 characters by clients.
+		"billable":     {Kind: kBool, Default: `false`},
+		"billing_text": {Kind: kString, Default: `""`, Content: true},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;
@@ -995,6 +1009,16 @@ var Schema = map[string]map[string]Field{
 		// no period and is kept (ParseAway). Not content: the server holds
 		// reminders with it. Setting it is paired with the period's skips.
 		"away": {Kind: kString, Default: `""`},
+		// The quick filters of a list's Filter menu (OpenSpec change
+		// quick-filters, design D5): their ids in order, comma-separated, a
+		// hidden one prefixed with "-" ("under30,quick,-over60"). "" reads as
+		// every quick filter in the default order; ids missing from it follow
+		// in that order, shown; unknown ids are ignored and kept. Not content.
+		"quick_filters": {Kind: kString, Default: `""`},
+		// Billing (billable-tasks D3, D6): "on" shows the billing controls (empty
+		// or unknown reads as off and is kept); the snippets, one per line, are content.
+		"billing":          {Kind: kString, Default: `""`},
+		"billing_snippets": {Kind: kString, Default: `""`, Content: true},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
 	// plan-objectives, design D1). Personal like place: it resolves to the

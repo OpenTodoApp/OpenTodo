@@ -8,6 +8,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	"github.com/OpenTodoApp/opentodo/internal/syncscope"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
@@ -85,24 +86,17 @@ func (s *Service) CreateAppPasswordAs(ctx context.Context, userID, name string, 
 
 // ListAppPasswords returns a user's app passwords, newest first, revoked ones included.
 func (s *Service) ListAppPasswords(ctx context.Context, userID string) ([]AppPassword, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT p.id,p.name,p.created_at,p.last_used_at,p.revoked_at,COALESCE(sc.scope,''),ev.app_password_id IS NOT NULL FROM app_passwords p
-		LEFT JOIN app_password_scopes sc ON sc.app_password_id = p.id LEFT JOIN app_password_events ev ON ev.app_password_id = p.id
-		WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []AppPassword{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []AppPassword{}, func(row store.Scanner) (AppPassword, error) {
 		var p AppPassword
 		var scope string
-		if err := rows.Scan(&p.ID, &p.Name, &p.CreatedAt, &p.LastUsedAt, &p.RevokedAt, &scope, &p.Events); err != nil {
-			return nil, err
+		if err := row.Scan(&p.ID, &p.Name, &p.CreatedAt, &p.LastUsedAt, &p.RevokedAt, &scope, &p.Events); err != nil {
+			return p, err
 		}
 		p.Scope = syncscope.Parse(scope)
-		out = append(out, p)
-	}
-	return out, rows.Err()
+		return p, nil
+	}, `SELECT p.id,p.name,p.created_at,p.last_used_at,p.revoked_at,COALESCE(sc.scope,''),ev.app_password_id IS NOT NULL FROM app_passwords p
+		LEFT JOIN app_password_scopes sc ON sc.app_password_id = p.id LEFT JOIN app_password_events ev ON ev.app_password_id = p.id
+		WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id`, userID)
 }
 
 // RevokeAppPassword revokes one of the user's app passwords (ErrNotFound for a

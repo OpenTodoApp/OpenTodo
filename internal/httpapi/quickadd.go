@@ -157,7 +157,7 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 	if l := idOf(prefs["language"]); l != "" && l != "system" {
 		langs = append(langs, l)
 	}
-	langs = append(langs, acceptedLanguages(acceptLanguage)...)
+	langs = append(langs, mail.AcceptLanguage(acceptLanguage)...)
 	a.ctx.Languages = quickadd.ActiveLanguages(langs)
 	a.lang = a.ctx.Languages[0]
 	switch idOf(prefs["date_format"]) {
@@ -205,18 +205,6 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 		}
 	}
 	return a, nil
-}
-
-// acceptedLanguages lists the language tags of an Accept-Language header in its order.
-func acceptedLanguages(h string) []string {
-	var out []string
-	for _, part := range strings.Split(h, ",") {
-		tag := strings.TrimSpace(strings.SplitN(part, ";", 2)[0])
-		if tag != "" && tag != "*" {
-			out = append(out, tag)
-		}
-	}
-	return out
 }
 
 // parseLine is the route's answer for one line in a known context: the handler
@@ -303,7 +291,7 @@ func parseLine(line string, a parseAccountData, today, now string) parseResponse
 // that do not exist (a quoted #name is literal and stays out).
 func unmatchedOf(title string) []string {
 	out := []string{}
-	for _, w := range strings.Fields(title) {
+	for w := range strings.FieldsSeq(title) {
 		if len(w) > 1 && w[0] == '#' {
 			out = append(out, w)
 		}

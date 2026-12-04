@@ -1,8 +1,8 @@
-import { Icon, Menu, NumberInput, Select } from '../ui'
+import { Button, ErrorText, Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useReminderRows } from '../lib/localData'
-import { addDaysISO, localDueOf, todayISO } from '../lib/dates'
+import { addDaysISO, hhmmOf, localDueOf, todayISO } from '../lib/dates'
 import { addReminder, deleteReminder, dismissReminder, rearmReminder, setReminderUrgent, snoozeReminder, sortReminders, updateReminder, type ReminderInput } from '../lib/reminders'
 import { isLocationKind, radiusOf, reminderPoint, useGeofencesHere, type LocationKind } from '../lib/geofences'
 import { locationLabel, shownLocation, usePlaceRows } from '../lib/locations'
@@ -25,8 +25,7 @@ import { composing } from '../lib/composeKey'
 /** A local date and wall-clock time for an instant (the date and time fields edit these). */
 function toLocalParts(ms: number): { date: string; time: string } {
   const d = new Date(ms)
-  const p = (n: number) => String(n).padStart(2, '0')
-  return { date: todayISO(d), time: `${p(d.getHours())}:${p(d.getMinutes())}` }
+  return { date: todayISO(d), time: hhmmOf(d) }
 }
 
 /** The instant of a local date and wall-clock time. */
@@ -66,7 +65,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
   const firesHere = useGeofencesHere()
   const [editing, setEditing] = useState<string | null>(null)
   const { formatInstant } = useDateTimeFormat()
-  const { error, run: attempt } = useAction({ describe: messageOf })
+  const { error, run: attempt } = useAction({ describe: messageOf, concurrent: true })
   // A change that succeeds also closes the editor it came from.
   const run = (fn: () => Promise<unknown>) => attempt(async () => {
     await fn()
@@ -199,7 +198,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
       {!task.deadline && reminders.some((r) => r.kind === 'deadline') && (
         <p className="text-meta text-faint">{t('Deadline reminders fire once the task has a deadline.')}</p>
       )}
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }
@@ -274,9 +273,9 @@ function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
           <TimeField label={t('Reminder time')} hideLabel value={moment.time} onChange={(time) => time && setMoment((m) => ({ ...m, time }))} />
         </>
       )}
-      <button type="submit" className="ui-btn ui-btn--primary ui-btn--sm px-2 py-1 text-meta">{t('Save')}</button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-meta" onClick={onCancel}>{t('Cancel')}</button>
-      {error && <p className="w-full text-meta text-danger">{error}</p>}
+      <Button variant="primary" size="sm" type="submit" className="px-2 py-1 text-meta">{t('Save')}</Button>
+      <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={onCancel}>{t('Cancel')}</Button>
+      {error && <ErrorText className="w-full">{error}</ErrorText>}
     </form>
   )
 }

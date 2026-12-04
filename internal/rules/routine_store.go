@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Run records of routines (routines-engine D10, migration 0052_routines.sql):
@@ -107,11 +109,7 @@ const visibleRuns = `(user_id = ? OR (project_id != '' AND project_id IN (SELECT
 
 // RunByID returns one of the runs the user sees, with its step records.
 func (s *Store) RunByID(ctx context.Context, userID, runID string) (Run, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE run_id = ? AND `+visibleRuns, runID, userID, userID)
-	if err != nil {
-		return Run{}, err
-	}
-	list, err := scanRuns(rows)
+	list, err := s.runs(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE run_id = ? AND `+visibleRuns, runID, userID, userID)
 	if err != nil {
 		return Run{}, err
 	}
@@ -124,22 +122,15 @@ func (s *Store) RunByID(ctx context.Context, userID, runID string) (Run, error) 
 }
 
 func (s *Store) stepRecords(ctx context.Context, runID string) ([]StepRecord, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT idx, step_id, kind, status, duration_ms, items, out_type, ids_json, error, tokens FROM rule_step_runs WHERE run_id = ? ORDER BY idx`, runID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []StepRecord{}
-	for rows.Next() {
+	return store.AppendRows(ctx, s.db, []StepRecord{}, func(row store.Scanner) (StepRecord, error) {
 		var st StepRecord
 		var idsJSON string
-		if err := rows.Scan(&st.Idx, &st.StepID, &st.Kind, &st.Status, &st.DurationMs, &st.Items, &st.OutType, &idsJSON, &st.Error, &st.Tokens); err != nil {
-			return nil, err
+		if err := row.Scan(&st.Idx, &st.StepID, &st.Kind, &st.Status, &st.DurationMs, &st.Items, &st.OutType, &idsJSON, &st.Error, &st.Tokens); err != nil {
+			return st, err
 		}
 		_ = json.Unmarshal([]byte(idsJSON), &st.IDs)
-		out = append(out, st)
-	}
-	return out, rows.Err()
+		return st, nil
+	}, `SELECT idx, step_id, kind, status, duration_ms, items, out_type, ids_json, error, tokens FROM rule_step_runs WHERE run_id = ? ORDER BY idx`, runID)
 }
 
 // RunFilter narrows the all-runs list.
@@ -172,11 +163,7 @@ func (s *Store) UserRuns(ctx context.Context, userID string, f RunFilter) ([]Run
 	if f.Limit <= 0 || f.Limit > KeepRuns {
 		f.Limit = 50
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE `+strings.Join(where, " AND ")+` ORDER BY id DESC LIMIT ?`, append(args, f.Limit)...)
-	if err != nil {
-		return nil, err
-	}
-	return scanRuns(rows)
+	return s.runs(ctx, `SELECT `+runColumns+` FROM rule_runs WHERE `+strings.Join(where, " AND ")+` ORDER BY id DESC LIMIT ?`, append(args, f.Limit)...)
 }
 
 // runWrites reads what a run wrote.

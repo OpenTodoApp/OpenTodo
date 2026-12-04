@@ -8,7 +8,7 @@ import { liveBlocked } from '../../lib/dependencies'
 import { useFlowView } from '../../lib/useFlow'
 import { durationPredicate, loadDurationFilter, saveDurationFilter, type DurationFilter } from '../../lib/filters'
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
-import { projectFilterKey } from '../../lib/deviceFilters'
+import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
 import { boardColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
@@ -16,11 +16,14 @@ import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/li
 import { useListDisplay } from './useListDisplay'
 import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
-import { useUserPrefsRow } from '../../lib/localData'
+import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { storedFocus } from '../../lib/review'
+import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
 import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { useClosedList, useWaitingNow } from './useClosedList'
+import { doneTodayChanged } from '../../lib/closedListPrefs'
 import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
@@ -106,10 +109,10 @@ function useProjectLayout(projectId: string | null) {
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted } = d ?? {}
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
-    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull])
+    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}) }
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -179,9 +182,10 @@ export function useListModel(route: ListRoute, userId?: string) {
     }
     return last
   }, [route.view, viewTasks, today])
-  // Upcoming's query filter (calendar-clarity D4), and each project's (project-query-filter D1),
-  // under the duration filter; per device, on local rows, before sections and board columns.
-  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id) : null
+  // Upcoming's query filter (calendar-clarity D4), each project's (project-query-filter D1), the Inbox's and Today's
+  // (quick-filters D4), under the duration filter; per device, on local rows, before sections and board columns.
+  const queryKey = route.view === 'upcoming' ? UPCOMING_FILTER_KEY : route.view === 'project' ? projectFilterKey(route.id)
+    : route.view === 'inbox' ? INBOX_FILTER_KEY : route.view === 'today' ? TODAY_FILTER_KEY : null
   const queryFilter = useQueryFilter(queryKey ?? UPCOMING_FILTER_KEY, allTasks)
   const queryTest = queryKey ? queryFilter.test : null
   // While Habits is on, Today's habits are in its strip, not among its rows (habits-home D3).
@@ -247,15 +251,17 @@ export function useListModel(route: ListRoute, userId?: string) {
   const todayDisplay = useStableDisplay(upcomingToday ? displayOf({ kind: 'today' }) : undefined)
   const todayContextFilter = useMemo(() => {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
-    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) }
-  }, [userId, othersShown, todayHabits, duration, filterKey])
+    return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) }
+  }, [userId, othersShown, todayHabits, duration, filterKey, queryTest])
   // Nest subtasks (D5): the rows are a tree, with the collapse toggle and Left and Right.
   const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs
-  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it.
+  // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and is offered while
+  // Completed tasks differs from the mode's default (today-show-completed D2).
   const todayOrder = route.view === 'today' || route.view === 'upcoming' ? accountPrefs?.today_manual_order : undefined
-  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, route.view === 'today' && !!todayOrder?.length)
+  const todayChanged = route.view === 'today' && (!!todayOrder?.length || doneTodayChanged(accountPrefs))
+  const listDisplay = useListDisplay(display, displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayChanged)
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   // The urgency order (urgency-sort D4): scores follow every write and sync, worked out only while it is chosen.
@@ -284,6 +290,15 @@ export function useListModel(route: ListRoute, userId?: string) {
     const done = route.view === 'today' ? closed.doneToday ?? undefined : undefined
     return done && todayHabits ? done.filter((x) => !(x.series_id && taskMap.get(x.series_id)?.habit)) : done
   }, [route.view, closed.doneToday, todayHabits, taskMap])
+  // Today's focus (fewer-destinations D5): the tasks pinned with `f` or a task's menu, first on Today, in their order.
+  const review = useReviewRow()
+  const focus = useMemo(() => {
+    if (route.view !== 'today') return undefined
+    const open = storedFocus(review, today).map((id) => taskMap.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
+    // In Bento the slot order (bento-daily-check D6): Frog Large first, Summit Medium first.
+    const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
+    return list.length ? list : undefined
+  }, [route.view, review, today, taskMap, accountPrefs])
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
@@ -293,10 +308,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   const keptGroups = useRef<ListGroup[] | null>(null)
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({
     view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, subProjects, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
-    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday,
+    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus,
     upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, upcomingToday, todayDisplay, todayContextFilter, sub.list])
+  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus, upcomingToday, todayDisplay, todayContextFilter, sub.list])
   // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
   const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])

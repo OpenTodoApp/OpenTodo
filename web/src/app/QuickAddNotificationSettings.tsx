@@ -7,22 +7,21 @@ import { Notice, SettingRow, SettingsSection, Switch } from '../ui'
 import { has, type ShellQuickAddState } from '../lib/shell'
 import { quickAddNotificationState, setQuickAddNotification } from '../lib/shellQuickAdd'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { useAction } from '../lib/useAction'
 
 export function QuickAddNotificationSection() {
   const [state, setState] = useState<ShellQuickAddState | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useAction()
   const offered = has('quick-add-notification')
   useEffect(() => {
     // A bridge that does not answer leaves the switch off and usable.
     if (offered) void quickAddNotificationState().then(setState, () => setState('off'))
   }, [offered])
   if (!offered) return null
-  const toggle = async (on: boolean) => {
-    setBusy(true)
+  const toggle = (on: boolean) => run(async () => {
     const next = await setQuickAddNotification(on).catch(() => quickAddNotificationState().catch(() => 'off' as const))
     setState(next ?? 'off')
-    setBusy(false)
-  }
+  })
   return <QuickAddNotificationView state={state} busy={busy} onToggle={(on) => void toggle(on)} />
 }
 

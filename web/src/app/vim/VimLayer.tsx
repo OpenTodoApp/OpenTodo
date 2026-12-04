@@ -11,7 +11,7 @@ import { navigate, useRoute } from '../router'
 import type { HelpSection } from '../ShortcutHelp'
 import { isGPending, isOtherSequencePending, setGPending } from '../signals'
 import { useShortcutScope } from '../shortcuts'
-import { Kbd } from '../shortcuts/Kbd'
+import { ErrorText, Kbd } from '../../ui'
 import { listActions } from './actions'
 import { complete, runCommand } from './commands'
 import { createDispatcher, isTextField, type Mode } from './dispatch'
@@ -142,7 +142,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
             }}
           />
           {message
-            ? <span role="alert" className="text-danger">{message}</span>
+            ? <ErrorText inline size="inherit">{message}</ErrorText>
             : <span className="truncate text-faint"><span className="sr-only">{t('Completions')} </span>{completions.slice(0, 6).join('  ')}</span>}
         </form>
       )}
@@ -152,7 +152,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
           {mode.toUpperCase()}
         </span>
         <span className="font-mono text-muted" data-vim-pending>{pending}</span>
-        <span className="ms-auto text-faint" data-kbd-hint>{t.rich('{kbd} command · {kbd2} help', { kbd: <Kbd k=":" />, kbd2: <Kbd k="?" /> })}</span>
+        <span className="ms-auto text-faint" data-kbd-hint>{t.rich('{kbd} command · {kbd2} help', { kbd: <Kbd hint k=":" />, kbd2: <Kbd hint k="?" /> })}</span>
       </div>
     </div>
   )

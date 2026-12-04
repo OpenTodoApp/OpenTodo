@@ -686,11 +686,18 @@ describe('the touch grip', () => {
   it('on touch the fold arrow, the checkbox and the grip each have a target of their own (phone-row-controls)', async () => {
     const r = await render(<ul><TaskRow task={task({})} selected={false} showProject={false} hasChildren onToggleCollapse={() => {}} onToggle={() => {}} onOpen={() => {}} onTick={() => {}} onGripDown={() => {}} onGripClick={() => {}} /></ul>)
     const fold = r.container.querySelector<HTMLElement>('[data-leading-slot] button')!
-    // 44 px that end where the checkbox's begin (its -m-3 around a 20 px slot, 8 px after the 16 px leading slot) and reach back over the indent.
-    for (const cls of ['pointer-coarse:w-11', 'pointer-coarse:h-11', 'pointer-coarse:-ms-8', 'pointer-coarse:me-1', 'pointer-coarse:justify-end']) expect(fold.className).toContain(cls)
+    // 44 px that end where the checkbox's begin (its -m-3 around the circle, 24 px of lead after the slot) and reach back over the indent (list-alignment D1).
+    for (const cls of ['pointer-coarse:w-11', 'pointer-coarse:h-11', 'pointer-coarse:end-[calc(0.75rem-var(--row-lead))]', 'pointer-coarse:justify-end']) expect(fold.className).toContain(cls)
+    // With a mouse it hangs before the circle, 4 px clear of it, and the slot takes no width.
+    expect(fold.className).toContain('end-[calc(0.25rem-var(--row-lead))]')
+    // The app's focus ring: around the button with a mouse, around the glyph's circle on touch.
+    expect(fold.className).toContain('focus-visible:outline-focus')
+    expect(fold.className).toContain('pointer-coarse:focus-visible:outline-transparent')
+    expect(r.container.querySelector('[data-leading-slot]')!.className).toContain('row-lead')
     expect(fold.className).not.toContain('-mx-3.5')
     // Its pressed circle is the glyph's, not the target's, and the press does not dim it.
     const mark = fold.querySelector<HTMLElement>('[data-fold-mark]')!
+    expect(mark.className).toContain('pointer-coarse:group-focus-visible/fold:outline-focus')
     expect(mark.className).toContain('pointer-coarse:group-active/fold:bg-selected')
     expect(mark.className).toContain('pointer-events-none')
     expect(fold.className).toContain('pointer-coarse:active:animate-none')
@@ -838,19 +845,6 @@ describe('a narrow row keeps its title (issue 844)', () => {
     expect(visibleText(chip)).toBe('')
     expect(chip.getAttribute('aria-label')).toBe('Imported from Trello')
     expect(r.container.innerHTML).not.toContain('5f3a9c1e2b7d4a00')
-    await r.unmount()
-  })
-
-  it('the Inbox\'s import line names the app, never the id, under the title', async () => {
-    const r = await row({ origin: todoist, created_at: Date.now() - 19 * 3600_000 }, { source: true })
-    const li = r.container.querySelector('[data-task-id]')!
-    const line = li.querySelector('[data-row-source="import"]')!
-    expect(line.textContent).toMatch(/^Imported from Todoist · /)
-    expect(li.querySelector('[data-row-title]')!.textContent).toBe(title)
-    expect(li.textContent).not.toContain('dfc92cb10aed05a4')
-    // In the open control, after the title's line: the phone rules give it the second grid row.
-    expect(line.closest('[data-row-open]')).toBeTruthy()
-    expect(phoneRules()).toMatch(/\[data-row-source\] \{ grid-area: 2 \/ 1 \/ 3 \/ 3; \}/)
     await r.unmount()
   })
 

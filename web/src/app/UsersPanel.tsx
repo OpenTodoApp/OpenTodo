@@ -1,8 +1,8 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Skeleton, Dialog as OverlayDialog, Menu, StatusIndicator, toneForHue } from '../ui'
-import { Kbd } from './shortcuts/Kbd'
-import { api, ApiError, isNetworkError } from '../lib/api'
+import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
+import { Skeleton, Dialog as OverlayDialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
+import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
+import { useLoaded } from '../lib/useLoaded'
 import { useOnline } from '../lib/online'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
 import { hasAnyAction, isAdministrator, rowActions, type RowActions } from '../lib/roles'
@@ -24,7 +24,6 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
 import { ACCOUNT_ROLE_LABEL } from '../lib/roleNames'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { copyText } from '../lib/clipboard'
 import { ACCOUNT_CHANGED_EVENT } from './accountChanged'
 
 
@@ -66,36 +65,28 @@ export interface UsersViewProps {
  */
 export function UsersPanel({ user }: { user: User }) {
   const online = useOnline()
-  const [users, setUsers] = useState<AdminUser[] | null>(null)
-  const [unreachable, setUnreachable] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const { busy, error, setError, run: attempt } = useAction({ describe: describeUserError, onStart: () => setNotice(null) })
   const [resetLink, setResetLink] = useState<UsersViewProps['resetLink']>(null)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, reset: resetCopied } = useCopy()
   const [dialog, setDialog] = useState<UsersDialog>(null)
 
-  const load = useCallback(async () => {
+  // Offline drops the list rather than show stale account data (reset).
+  const { data: users, error: loadError, reload } = useLoaded<AdminUser[] | null>(async () => {
     try {
-      setUsers((await api.listUsers()).users)
-      setUnreachable(false)
+      return (await api.listUsers()).users
     } catch (err) {
-      if (isNetworkError(err)) setUnreachable(true)
-      else setError(describeUserError(err))
+      if (!isNetworkError(err)) setError(describeUserError(err))
+      throw err
     }
-  }, [setError])
-
-  useEffect(() => {
-    if (online) void load()
-    // Offline: drop the list rather than show stale account data.
-    else setUsers(null)
-  }, [online, load])
+  }, [setError], { initial: null, when: online, reset: true })
 
   /** Runs an administrative action; resolves whether it worked. */
   async function run(action: () => Promise<unknown>, done: string) {
     const ok = await attempt(async () => {
       await action()
       setNotice(done)
-      await load()
+      await reload()
       return true
     })
     return ok ?? false
@@ -108,7 +99,7 @@ export function UsersPanel({ user }: { user: User }) {
   const [choosing, setChoosing] = useState<AdminUser | null>(null)
   const createLink = (u: AdminUser) => run(async () => {
     const res = await api.issuePasswordReset(u.id)
-    setCopied(false)
+    resetCopied()
     setResetLink({ email: u.email, link: res.link, expiresAt: res.expiresAt })
   }, t('Reset link created for {name}.', { name: name(u) }))
   async function sendReset(u: AdminUser) {
@@ -123,7 +114,7 @@ export function UsersPanel({ user }: { user: User }) {
       <UsersView
         viewer={user}
         users={online ? users : null}
-        offline={!online || unreachable}
+        offline={!online || isUnreachable(loadError)}
         busy={busy}
         error={error}
         notice={notice}
@@ -148,7 +139,7 @@ export function UsersPanel({ user }: { user: User }) {
         }}
         onCopy={() => {
           if (!resetLink) return
-          copyText(resetLink.link).then(() => setCopied(true), () => setError(t('Could not access the clipboard; select the link and copy it manually.')))
+          void copy(resetLink.link).then((ok) => ok || setError(t('Could not access the clipboard; select the link and copy it manually.')))
         }}
         onDismissLink={() => setResetLink(null)}
       />
@@ -158,11 +149,11 @@ export function UsersPanel({ user }: { user: User }) {
             <p className="text-meta text-muted">
               {t.rich('Send a reset link to <strong>{email}</strong>, or create one to deliver yourself. It works once and expires in 24 hours; any earlier link stops working.', { email: choosing.email, strong: (chunks) => <strong className="text-default">{chunks}</strong> })}
             </p>
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={() => setChoosing(null)}>{t('Cancel')}</Button>
               <Button variant="secondary" disabled={busy} onClick={() => { const u = choosing; setChoosing(null); void createLink(u) }}>{t('Create reset link')}</Button>
               <Button variant="primary" busy={busy} onClick={() => sendReset(choosing)}>{t('Send reset email')}</Button>
-            </div>
+            </DialogFooter>
           </div>
         </OverlayDialog>
       )}
@@ -325,7 +316,7 @@ export function UsersView(p: UsersViewProps) {
       {p.users && p.users.length === 0 && <EmptyState icon="users" title={t('No accounts')} body={t('Invite someone below to give them an account on this server.')} />}
       {p.users === null && !p.offline && <Skeleton shape="row" count={3} label={t('Loading users')} />}
       <p className="pt-2 text-meta text-faint" data-kbd-hint>
-        {t.rich('Keyboard, with a row focused: deactivate or reactivate with {kbd}, create a reset link with {kbd2}, delete with {kbd3}; each asks for confirmation.', { kbd: <Kbd k="d" />, kbd2: <Kbd k="r" />, kbd3: <Kbd k="Delete" /> })}
+        {t.rich('Keyboard, with a row focused: deactivate or reactivate with {kbd}, create a reset link with {kbd2}, delete with {kbd3}; each asks for confirmation.', { kbd: <Kbd hint k="d" />, kbd2: <Kbd hint k="r" />, kbd3: <Kbd hint k="Delete" /> })}
       </p>
 
       {p.dialog?.kind === 'delete' && (
@@ -361,10 +352,10 @@ export function DeleteDialog({ user, busy, offline, onCancel, onConfirm }: {
         <Field label={<>{t.rich('Type <strong>{email}</strong> to confirm', { email: user.email, strong: (chunks) => <strong>{chunks}</strong> })}</>}>
           <Input data-autofocus autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={t('Email to confirm deletion')} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button type="submit" variant="danger" className="border border-current" disabled={!matches || busy || offline}>{t('Delete account')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )
@@ -387,10 +378,10 @@ export function TransferDialog({ user, busy, offline, onCancel, onConfirm }: {
         <Field label={t('Your password')}>
           <Input type="password" data-autofocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onCancel}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" disabled={!password || busy || offline}>{t('Transfer ownership')}</Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   )

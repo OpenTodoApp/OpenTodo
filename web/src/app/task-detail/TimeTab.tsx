@@ -5,12 +5,13 @@
 // one's own entries. Every write goes through lib/timeEntries (ops, offline-safe).
 import { type FormEvent, useId, useMemo, useState } from 'react'
 import { PersonAvatar } from '../PersonAvatar'
-import { Button, Field, Icon, Input, Menu, MenuItem } from '../../ui'
+import { Button, ErrorText, Field, Icon, Input, Menu, MenuItem } from '../../ui'
 import { formatMinutes, parseDuration } from '../../lib/duration'
-import { formatDate, formatTime, logicalToday } from '../../lib/dates'
+import { hhmmOf, logicalToday, todayISO } from '../../lib/dates'
 import { keysOf } from '../../lib/shortcuts'
 import { memberName } from '../../lib/sharing'
-import { isRunning, minutesOf, entryDay } from '../../lib/time'
+import { isRunning, minutesOf } from '../../lib/time'
+import { entryParts } from './EntryLine'
 import { deleteTimeEntry, logTime, TimeRangeError, toggleTracking, updateTimeEntry, useMe, useMinuteNow, useOccurrenceStart, useRunningEntry, useTaskEntries } from '../../lib/timeEntries'
 import type { Task, TimeEntry } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -18,16 +19,15 @@ import { act } from '../actionError'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useMembershipMap } from '../../lib/localData'
 
-const pad = (n: number) => String(n).padStart(2, '0')
 /** The local wall time HH:MM of an instant. */
-export const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}` }
+export const hhmm = (ms: number) => hhmmOf(new Date(ms))
 /** An instant from a local day and HH:MM. */
 export function at(day: string, clock: string): number {
   const [y, m, d] = day.split('-').map(Number)
   const [h, min] = clock.split(':').map(Number)
   return new Date(y, m - 1, d, h, min).getTime()
 }
-const localDay = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+const localDay = (ms: number) => todayISO(new Date(ms))
 
 /** The Start or Stop item of the panel's task menu (design D5). */
 export function TrackMenuItem({ task }: { task: Task }) {
@@ -95,7 +95,7 @@ function AddTime({ taskId, onDone }: { taskId: string; onDone: () => void }) {
         <Field label={t('Day')} className="flex-1"><Input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} data-time-day /></Field>
         <Field label={t('Note')} className="flex-[2]"><Input value={note} onChange={(e) => setNote(e.target.value)} data-time-note /></Field>
       </div>
-      {error && <p role="alert" className="text-meta text-danger" data-time-error>{error}</p>}
+      {error && <ErrorText data-time-error>{error}</ErrorText>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" size="sm">{t('Save')}</Button>
         <Button size="sm" variant="ghost" onClick={() => { setRange((v) => !v); setError(null) }}>{range ? t('Enter a duration instead') : t('Enter a start and an end')}</Button>
@@ -136,7 +136,7 @@ function EditEntry({ entry, onDone }: { entry: TimeEntry; onDone: () => void }) 
         <Field label={t('End')} className="flex-1"><Input type="time" value={end} onChange={(e) => setEnd(e.target.value)} data-time-end /></Field>
       </div>
       <Field label={t('Note')}><Input value={note} onChange={(e) => setNote(e.target.value)} data-time-note /></Field>
-      {error && <p role="alert" className="text-meta text-danger" data-time-error>{error}</p>}
+      {error && <ErrorText data-time-error>{error}</ErrorText>}
       <div className="flex gap-2">
         <Button type="submit" variant="primary" size="sm">{t('Save')}</Button>
         <Button size="sm" variant="ghost" onClick={onDone}>{t('Cancel')}</Button>
@@ -148,17 +148,15 @@ function EditEntry({ entry, onDone }: { entry: TimeEntry; onDone: () => void }) 
 /** One entry: day, times, duration, note, and the author in a shared project. */
 function EntryRow({ entry, now, author, own, onEdit }: { entry: TimeEntry; now: number; author: string | null; own: boolean; onEdit: () => void }) {
   const dt = useDateTimeFormat()
-  const day = entryDay(entry.started_at)
-  const span = `${formatTime(hhmm(entry.started_at), dt.resolved)}–${entry.ended_at === null ? t('now') : formatTime(hhmm(entry.ended_at), dt.resolved)}`
-  const minutes = minutesOf(entry, now)
+  const line = entryParts(entry, now, dt.resolved)
   const inverted = entry.ended_at !== null && entry.ended_at < entry.started_at
   return (
     <li className="flex items-start gap-2 rounded-control px-2 py-1.5 hover:bg-sunken dark:hover:bg-raised" data-time-entry={entry.id} data-running={entry.ended_at === null || undefined}>
       {author && <PersonAvatar id={entry.user_id} name={author} className="mt-0.5" />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 text-body">
-          <span className="font-medium tabular-nums" data-time-duration-text>{formatMinutes(minutes)}</span>
-          <span className="text-meta tabular-nums text-muted">{formatDate(day, 'compact', dt.resolved)} · {span}</span>
+          <span className="font-medium tabular-nums" data-time-duration-text>{line.duration}</span>
+          <span className="text-meta tabular-nums text-muted">{line.dayText} · {line.span}</span>
           {author && <span className="text-meta text-muted" data-time-author>{author}</span>}
           {inverted && <span className="text-meta text-on-warning-soft">{t('The end is before the start; edit it to repair')}</span>}
         </div>

@@ -77,10 +77,10 @@ func projectMemberSet(ctx context.Context, q querier, projectID string) (map[str
 // least two members (design D1). The REST API, the agent tools and the CLI
 // refuse a rotation where it would be inert.
 func (s *Service) RotationAllowed(ctx context.Context, row Entity) (bool, error) {
-	if StringOf(row["recurrence"]) == "" || idValue(row["parent_id"]) != "" {
+	if StringOf(row["recurrence"]) == "" || StringOf(row["parent_id"]) != "" {
 		return false, nil
 	}
-	members, err := projectMemberSet(ctx, s.db, idValue(row["project_id"]))
+	members, err := projectMemberSet(ctx, s.db, StringOf(row["project_id"]))
 	return len(members) >= 2, err
 }
 
@@ -94,14 +94,14 @@ func (s *Service) rotateOnCompletion(ctx context.Context, row Entity, body map[s
 		return nil
 	}
 	rotation := idList(row["rotation"])
-	if len(rotation) == 0 || idValue(row["parent_id"]) != "" {
+	if len(rotation) == 0 || StringOf(row["parent_id"]) != "" {
 		return nil
 	}
-	members, err := projectMemberSet(ctx, s.db, idValue(row["project_id"]))
+	members, err := projectMemberSet(ctx, s.db, StringOf(row["project_id"]))
 	if err != nil || len(members) < 2 {
 		return err
 	}
-	current := idValue(row["assignee_id"])
+	current := StringOf(row["assignee_id"])
 	next := NextAssignee(rotation, current, func(id string) bool { return members[id] })
 	if next != current && next != "" {
 		body["assignee_id"] = JSONOf(next)
@@ -208,7 +208,7 @@ func taskRotates(ctx context.Context, tx *sql.Tx, scope, id string) (bool, error
 		return false, err
 	}
 	_, ok := openSeries(id, row)
-	return ok && idValue(row["parent_id"]) == "", nil
+	return ok && StringOf(row["parent_id"]) == "", nil
 }
 
 // likeEscape escapes LIKE wildcards with a backslash.

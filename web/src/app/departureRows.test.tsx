@@ -7,49 +7,39 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from '../ui/test-utils'
 import type { ListGroup } from '../lib/listGroups'
 import { useListMotion } from './task-list/ListGroups'
-import { cancelDeparture, departures$, ghostMemory, isGhost, markCompleted, resetDepartures, useDeparture, useDepartureEnds, withGhosts } from './motion'
+import { cancelDeparture, departures$, ghostMemory, isGhost, markCompleted, resetDepartures, useDeparture, withGhosts } from './motion'
 
 afterEach(() => { resetDepartures(); vi.useRealTimers() })
 
 describe('departure subscriptions', () => {
-  it('a departure that starts draws its own task only; the list draws when it ends', async () => {
+  it('a departure that starts or ends draws its own task only', async () => {
     vi.useFakeTimers()
-    const renders = { a: 0, b: 0, list: 0 }
+    const renders = { a: 0, b: 0 }
     const seen: Record<string, unknown> = {}
     function Row({ id }: { id: 'a' | 'b' }) {
       renders[id]++
       seen[id] = useDeparture(id)
       return null
     }
-    function List() {
-      renders.list++
-      useDepartureEnds()
-      return <><Row id="a" /><Row id="b" /></>
-    }
-    await render(<List />)
+    await render(<><Row id="a" /><Row id="b" /></>)
     const before = { ...renders }
     await act(async () => markCompleted('a'))
     expect(seen.a).toBe('leave')
     expect(renders.a).toBe(before.a + 1)
     expect(renders.b).toBe(before.b)
-    expect(renders.list).toBe(before.list)
-    // The moment ends: the list draws again (to drop a ghost), and the row is plain again.
+    // The moment ends: the row is plain again.
     await act(async () => { vi.advanceTimersByTime(1000) })
     expect(seen.a).toBeUndefined()
-    expect(renders.list).toBe(before.list + 1)
+    expect(renders.b).toBe(before.b)
   })
 
-  it('Undo during the moment ends the departure for the list and restores the row', async () => {
-    const renders = { list: 0 }
+  it('Undo during the moment restores the row', async () => {
     let state: unknown
     function Row() { state = useDeparture('a'); return null }
-    function List() { renders.list++; useDepartureEnds(); return <Row /> }
-    await render(<List />)
+    await render(<Row />)
     await act(async () => markCompleted('a'))
-    const before = renders.list
     await act(async () => cancelDeparture('a'))
     expect(state).toBe('restored')
-    expect(renders.list).toBe(before + 1)
   })
 })
 

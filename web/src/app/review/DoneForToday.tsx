@@ -2,13 +2,14 @@
 // "Done for today"): after the close writes, the Close the day screen shows one calm
 // state in place of its steps: the day-done drawing, "Day closed, 18:42", the
 // day's figures, tomorrow's first thing (close-the-day-redesign D4), the line for
-// tomorrow, "Back to Today" (focused) and "Reopen the day". No streak, score or comparison. Device state only: nothing is written to
+// tomorrow, "Back to Today" (focused) and Undo, which puts the evening back and returns
+// to the steps (close-the-day-wizard D6); "Reopen the day" where there is no Undo to offer. No streak, score or comparison. Device state only: nothing is written to
 // show it, and a reload shows the ordinary first step. It appears with a crossfade
 // (an opacity transition, which reduced motion keeps) and never moves.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../../lib/i18n'
 import type { Carried } from '../../lib/closeDay'
-import { Button, Illustration } from '../../ui'
+import { Button, Illustration, Tooltip } from '../../ui'
 
 export interface DayDoneFigures {
   /** The close's time, already formatted. */
@@ -34,7 +35,7 @@ export function figuresLine(f: Pick<DayDoneFigures, 'planned' | 'done' | 'carrie
   return parts.join(', ')
 }
 
-export function DoneForToday({ figures, onBack, onReopen }: { figures: DayDoneFigures; onBack: () => void; onReopen?: () => void }) {
+export function DoneForToday({ figures, onBack, onUndo, onReopen }: { figures: DayDoneFigures; onBack: () => void; onUndo?: () => void; onReopen?: () => void }) {
   const back = useRef<HTMLButtonElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -61,6 +62,11 @@ export function DoneForToday({ figures, onBack, onReopen }: { figures: DayDoneFi
       {figures.note && <blockquote className="max-w-sm text-body text-default" data-day-done-note>“{figures.note}”</blockquote>}
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Button ref={back} variant="primary" onClick={onBack} data-day-done-back>{t('Back to Today')}</Button>
+        {onUndo && (
+          <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
+            <Button variant="secondary" icon="undo-2" onClick={onUndo} data-day-done-undo>{t('Undo')}</Button>
+          </Tooltip>
+        )}
         {onReopen && <Button variant="secondary" icon="rotate-ccw" onClick={onReopen} data-reopen-day>{t('Reopen the day')}</Button>}
       </div>
     </section>

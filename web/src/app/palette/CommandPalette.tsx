@@ -14,7 +14,8 @@ import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
 import { useFieldDefs } from '../useFields'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type SetStateAction } from 'react'
-import { useLabels, useLiveSections, useProjects, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery } from '../../lib/localData'
+import { useLabels, useLiveSections, useProjects, useReviewRow, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery } from '../../lib/localData'
+import { focusMenuState } from '../focus/focusRequest'
 import { dayPartsOn } from '../../lib/dayParts'
 import { timeSectorsOn } from '../../lib/sectorNames'
 import { isFavourite } from '../../lib/favourites'
@@ -24,11 +25,10 @@ import { canEditProject, roleOf } from '../../lib/sharing'
 import { useViewMode } from '../../lib/sections'
 import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
 import type { User } from '../../lib/types'
-import { ComboboxField, ComboboxList, ComboboxPanel, Dialog } from '../../ui'
+import { ComboboxField, ComboboxList, ComboboxPanel, Dialog, Confirmation } from '../../ui'
 import { useCombobox } from '../../ui'
 import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
-import { Confirmation } from '../menus/ActionMenu'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
 import { useRoute } from '../router'
@@ -82,6 +82,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const labels = useLabels()
   const sections = useLiveSections()
   const prefs = useUserPrefsRow()
+  const review = useReviewRow()
   const views = useViews()
   const memberships = useMembershipMapOrLoading()
   const scores = usePickScores('palette')
@@ -138,11 +139,12 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       habits: habitsOn,
       dailyNotes: prefs?.daily_notes === true,
       slot: task ? slotStateOf(task.id) : null,
+      todayFocus: task ? focusMenuState(task, review, prefs, today) : null,
       missedBlocks,
       history,
       features,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -263,7 +265,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
             }}
             renderTrailing={(e) => (e.shortcut ? <ShortcutKeys keys={e.shortcut} /> : null)}
             renderSecondary={(e) => { const s = notes.snippets.get(e.key); return s?.length ? <Snippet segments={s} lead={e.kind === 'note' ? e.marker : undefined} /> : null }} />
-          <BarFooter ask={askAvailable} />
+          <BarFooter />
         </>}
       </div>
     </Dialog>

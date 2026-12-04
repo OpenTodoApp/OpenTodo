@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import type { DayCell } from '../../lib/habits'
 import type { DayChoice } from '../../lib/habitActions'
 import { t } from '../../lib/i18n'
-import { ActionMenu, type ActionItem } from '../menus/ActionMenu'
+import { ActionMenu, type ActionItem } from '../../ui'
 
 export function DayMenu({ cell, label, onPick, onNote, trigger, triggerClassName }: {
   cell: Pick<DayCell, 'date' | 'state'>

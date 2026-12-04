@@ -25,22 +25,7 @@ type workspaceEntry struct {
 }
 
 func (c *client) workspaces(ctx context.Context) ([]workspaceEntry, error) {
-	var out struct {
-		Workspaces []json.RawMessage `json:"workspaces"`
-	}
-	if err := c.getJSON(ctx, "/workspaces", &out); err != nil {
-		return nil, err
-	}
-	list := make([]workspaceEntry, 0, len(out.Workspaces))
-	for _, raw := range out.Workspaces {
-		var w workspaceEntry
-		if err := json.Unmarshal(raw, &w); err != nil {
-			return nil, serverErr("unexpected workspace shape: %v", err)
-		}
-		w.Raw = raw
-		list = append(list, w)
-	}
-	return list, nil
+	return listRows(ctx, c, "/workspaces", "workspaces", "workspace", func(w *workspaceEntry, raw json.RawMessage) { w.Raw = raw })
 }
 
 // wsScope is the workspace one command acts on.
@@ -131,7 +116,7 @@ func (s *wsScope) project(byID map[string]project, id string) string {
 
 // task is the workspace of a task: its project's, else its parent task's, else its own.
 func (s *wsScope) task(byID map[string]project, tasks map[string]task, t task) string {
-	for i := 0; i < 64; i++ {
+	for range 64 {
 		if t.ProjectID != nil && *t.ProjectID != "" {
 			if _, ok := byID[*t.ProjectID]; ok {
 				return s.project(byID, *t.ProjectID)

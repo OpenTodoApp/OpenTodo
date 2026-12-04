@@ -102,14 +102,12 @@ func (s *Service) notifyTask(ctx context.Context, uid string, wants func(Notify)
 		return
 	}
 	ctx = context.WithoutCancel(ctx)
-	s.inflight.Add(1)
-	go func() {
-		defer s.inflight.Done()
+	s.inflight.Go(func() {
 		defer func() { <-s.senders }()
 		ctx, cancel := context.WithTimeout(ctx, notifyTimeout)
 		defer cancel()
 		s.sendTask(ctx, uid, wants, p, title)
-	}()
+	})
 }
 
 // sendTask pushes p to every enabled subscription of uid that wants it, unless

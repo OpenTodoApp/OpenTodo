@@ -3,9 +3,6 @@ package store
 import (
 	"context"
 	"fmt"
-	"io/fs"
-	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -14,25 +11,8 @@ import (
 // checks both tables and their cascades on account deletion.
 func TestMigrationAssistantMemberProvider(t *testing.T) {
 	ctx := context.Background()
-	entries, err := fs.ReadDir(migrations, "migrations")
-	if err != nil {
-		t.Fatal(err)
-	}
-	name, version := "", 0
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_assistant_member_provider.sql") {
-			name = e.Name()
-			version, _ = strconv.Atoi(strings.SplitN(name, "_", 2)[0])
-		}
-	}
-	if name == "" {
-		t.Fatal("no *_assistant_member_provider.sql migration embedded")
-	}
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	name, version := migrationFile(t, "_assistant_member_provider.sql")
+	db := openTest(t)
 	for _, tbl := range []string{"assistant_member_provider", "assistant_usage_own_key"} {
 		if _, err := db.ExecContext(ctx, "DROP TABLE "+tbl); err != nil {
 			t.Fatal(err)
@@ -44,11 +24,8 @@ func TestMigrationAssistantMemberProvider(t *testing.T) {
 	if err := Migrate(ctx, db); err != nil {
 		t.Fatal(err)
 	}
-	body, _ := migrations.ReadFile("migrations/" + name)
-	for i := 0; i < 2; i++ {
-		if _, err := db.ExecContext(ctx, string(body)); err != nil {
-			t.Fatalf("re-run %d: %v", i, err)
-		}
+	for range 2 {
+		rerunMigration(t, db, name)
 	}
 	if _, err := db.ExecContext(ctx, `INSERT INTO users(id,email,password_hash,role,created_at) VALUES('u1','a@example.com','h','member',1);
 		INSERT INTO assistant_member_provider(user_id,provider,model,updated_at) VALUES('u1','openai','gpt-x',1);

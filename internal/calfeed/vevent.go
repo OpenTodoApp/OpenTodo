@@ -227,7 +227,7 @@ func parsePoint(p caldav.Prop, defaultLoc *time.Location, w warnings) (Point, er
 func parseList(p caldav.Prop, defaultLoc *time.Location, w warnings) []Point {
 	var out []Point
 	kind := strings.ToUpper(p.Param("VALUE"))
-	for _, v := range strings.Split(p.Value, ",") {
+	for v := range strings.SplitSeq(p.Value, ",") {
 		v = strings.TrimSpace(v)
 		if kind == "PERIOD" || strings.Contains(v, "/") {
 			v, _, _ = strings.Cut(v, "/")

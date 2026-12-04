@@ -5,19 +5,17 @@
 // the focused row checks in and Shift+Space logs the tiny version; a long press on the
 // button logs it too, and the button's menu offers both. The title opens the habit page.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { habitGoal, habitTarget, threadDays, type HabitOptions, type HabitStats } from '../../lib/habits'
-import { habitStep } from '../../lib/habitAmounts'
+import { habitGoal, habitStep, habitTarget, threadDays, type HabitOptions, type HabitStats } from '../../lib/habits'
 import { targetThread } from '../../lib/habitTargets'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { Icon, Tooltip, type HueName } from '../../ui'
+import { Icon, Tooltip, type HueName, ActionMenu, type ActionItem } from '../../ui'
 import { formatDate } from '../../lib/dates'
 import { act } from '../actionError'
-import { ActionMenu, type ActionItem } from '../menus/ActionMenu'
 import { checkInWithUndo, pickDay, skipWithUndo, stepAmount, uncheckWithUndo } from './habitUndo'
 import { navigate } from '../router'
-import { measureText } from './habitText'
+import { addStepName, measureText } from './habitText'
 import { Thread } from './Thread'
 import { TargetBar } from './TargetBar'
 import { openSetAmount } from './amountStore'
@@ -83,7 +81,7 @@ export function CheckButton({ series, state, today, compact = false }: { series:
   // A habit due later checks in its current occurrence early, named with its date (D2).
   // An amount habit's button adds its step to today (habit-targets D2). A kept habit's
   // button is pressed and takes the check-in back (habits-complete D4).
-  const name = amount ? t('Add {step} to {title}', { step: series.habit_unit ? `${step} ${series.habit_unit}` : step, title })
+  const name = amount ? addStepName(step, series.habit_unit, title)
     : state === 'later' && series.due ? t('Check in {title} early ({date})', { title, date: formatDate(series.due.date, 'full', undefined, today) })
       : t('Check in {title}', { title })
   const down = (e: PointerEvent) => {

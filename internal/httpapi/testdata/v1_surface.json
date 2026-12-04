@@ -1039,6 +1039,7 @@
       "issues_disabled": "5",
       "not_found": "1",
       "not_permitted": "5",
+      "note_ahead": "1",
       "poll_failed": "1",
       "provider_rate_limited": "1",
       "rate_limited": "1",
@@ -2118,6 +2119,10 @@
       "400",
       "listed"
     ],
+    "note_ahead": [
+      "409",
+      "listed"
+    ],
     "note_required": [
       "400",
       "listed"
@@ -2481,6 +2486,7 @@
       "projects": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -2489,6 +2495,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -2565,6 +2572,8 @@
       },
       "tasks": {
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
@@ -2640,6 +2649,8 @@
         "app_link_schemes": "string",
         "away": "string",
         "bento_order": "string",
+        "billing": "string",
+        "billing_snippets": "string",
         "briefing": "string",
         "calendars_hidden": "string",
         "complete_subtasks": "string",
@@ -2685,6 +2696,7 @@
         "priority_name_2": "string",
         "priority_name_3": "string",
         "priority_name_4": "string",
+        "quick_filters": "string",
         "reminder_default_dated": "string",
         "reminder_default_timed": "string",
         "routines_hide_successes": "string",
@@ -2897,6 +2909,8 @@
         "client_request_id": "string?",
         "items": "array",
         "items[].assignee": "string|null?",
+        "items[].billable": "boolean?",
+        "items[].billing_text": "string?",
         "items[].blocked_by": "array?",
         "items[].day_part": "string|null?",
         "items[].deadline": "string|null?",
@@ -3103,6 +3117,7 @@
         "projects[].fields": "array",
         "projects[].flow_mode": "string",
         "projects[].id": "string",
+        "projects[].no_next_action": "boolean",
         "projects[].open_count": "number",
         "projects[].reusable": "boolean",
         "projects[].shared": "boolean",
@@ -3168,6 +3183,7 @@
         "_notice": "string",
         "server_time": "string",
         "tasks": "array",
+        "tasks[].billable": "boolean",
         "tasks[].blocked": "boolean",
         "tasks[].blocked_by": "array",
         "tasks[].completed": "boolean",
@@ -3365,6 +3381,7 @@
         "counts.overdue": "number",
         "counts.per_project": "array",
         "due_today": "array",
+        "due_today[].billable": "boolean",
         "due_today[].blocked": "boolean",
         "due_today[].blocked_by": "array",
         "due_today[].completed": "boolean",
@@ -3458,6 +3475,7 @@
         "icon": "string|null?",
         "id": "string",
         "name": "string?",
+        "no_next_action": "boolean?",
         "parent_id": "string|null?",
         "position": "number?",
         "reusable": "boolean?",
@@ -3507,6 +3525,8 @@
       "arguments": {
         "updates": "array",
         "updates[].assignee": "string|null?",
+        "updates[].billable": "boolean?",
+        "updates[].billing_text": "string?",
         "updates[].blocked_by": "array?",
         "updates[].day_part": "string|null?",
         "updates[].deadline": "string|null?",
@@ -3667,6 +3687,7 @@
     "project": {
       "aisles": "bool",
       "archived": "bool",
+      "billable": "bool",
       "color": "string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -3674,6 +3695,7 @@
       "flow_mode": "string",
       "icon": "nullable_string",
       "name": "string",
+      "no_next_action": "bool",
       "notes_doc": "doc",
       "parent_id": "nullable_string",
       "position": "number",
@@ -3755,6 +3777,8 @@
     },
     "task": {
       "assignee_id": "nullable_string",
+      "billable": "bool",
+      "billing_text": "string",
       "blocked_by": "id_list",
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
@@ -3827,6 +3851,8 @@
       "app_link_schemes": "string",
       "away": "string",
       "bento_order": "string",
+      "billing": "string",
+      "billing_snippets": "string",
       "briefing": "string",
       "calendars_hidden": "string",
       "complete_subtasks": "string",
@@ -3871,6 +3897,7 @@
       "priority_name_2": "string",
       "priority_name_3": "string",
       "priority_name_4": "string",
+      "quick_filters": "string",
       "reminder_default_dated": "string",
       "reminder_default_timed": "string",
       "routines_hide_successes": "string",
@@ -5389,16 +5416,34 @@
     "GET /api/v1/me/assistant/usage": {
       "policy": "signed-in",
       "response": {
+        "cache_write_tokens": "number",
+        "cached_tokens": "number",
+        "cap": "number",
+        "cap_member_keys": "boolean",
+        "counted_tokens": "number",
         "drafts": "object",
         "drafts.calls": "number",
         "drafts.input_tokens": "number",
         "drafts.output_tokens": "number",
         "drafts.total_tokens": "number",
+        "input_tokens": "number",
+        "month": "string",
+        "output_tokens": "number",
+        "own_key": "object",
+        "own_key.cache_write_tokens": "number",
+        "own_key.cached_tokens": "number",
+        "own_key.input_tokens": "number",
+        "own_key.output_tokens": "number",
+        "own_key.total_tokens": "number",
+        "own_key.turns": "number",
+        "resets_at": "string",
         "routines": "object",
         "routines.calls": "number",
         "routines.input_tokens": "number",
         "routines.output_tokens": "number",
-        "routines.total_tokens": "number"
+        "routines.total_tokens": "number",
+        "total_tokens": "number",
+        "turns": "number"
       },
       "statuses": [
         "200"
@@ -5504,6 +5549,8 @@
     "GET /api/v1/me/rules": {
       "policy": "signed-in",
       "response": {
+        "enabled": "boolean",
+        "paused": "boolean",
         "rules": "object"
       },
       "statuses": [
@@ -6067,6 +6114,7 @@
         "projects": "array",
         "projects[].aisles": "bool",
         "projects[].archived": "bool",
+        "projects[].billable": "bool",
         "projects[].body_version": "string",
         "projects[].color": "string",
         "projects[].created_at": "number",
@@ -6076,6 +6124,7 @@
         "projects[].icon": "nullable_string",
         "projects[].id": "string",
         "projects[].name": "string",
+        "projects[].no_next_action": "bool",
         "projects[].notes_doc": "doc",
         "projects[].parent_id": "nullable_string",
         "projects[].position": "number",
@@ -6089,6 +6138,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -6098,6 +6148,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -6664,7 +6715,15 @@
       ]
     },
     "GET /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -6677,16 +6736,47 @@
       ]
     },
     "GET /api/v1/settings/caldav": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "encryption": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/caldav/push": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "available": "boolean",
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-feeds": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "google": "boolean",
+        "max_connections": "number",
+        "microsoft": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only",
@@ -6715,7 +6805,13 @@
       ]
     },
     "GET /api/v1/settings/issues": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/maps": {
       "policy": "owner-only",
@@ -6778,7 +6874,13 @@
       ]
     },
     "GET /api/v1/settings/notification-channels": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/oidc": {
       "policy": "owner-only",
@@ -6804,10 +6906,24 @@
       ]
     },
     "GET /api/v1/settings/project-invites": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/push/apple-relay": {
-      "policy": "signed-in"
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/smtp": {
       "policy": "owner-only.credential",
@@ -6928,6 +7044,8 @@
         "tasks": "array",
         "tasks[].appends": "array",
         "tasks[].assignee_id": "nullable_string",
+        "tasks[].billable": "bool",
+        "tasks[].billing_text": "string",
         "tasks[].blocked_by": "id_list",
         "tasks[].body_version": "string",
         "tasks[].completed_at": "nullable_number",
@@ -6985,6 +7103,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -8033,6 +8153,7 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -8040,6 +8161,7 @@
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
+        "no_next_action": "bool?",
         "notes_doc": "doc?",
         "parent_id": "nullable_string?",
         "position": "number?",
@@ -8050,6 +8172,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -8059,6 +8182,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -8202,6 +8326,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -8253,6 +8379,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -10388,6 +10516,7 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -10395,6 +10524,7 @@
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
+        "no_next_action": "bool?",
         "notes_doc": "doc?",
         "parent_id": "nullable_string?",
         "position": "number?",
@@ -10405,6 +10535,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -10414,6 +10545,7 @@
         "icon": "nullable_string",
         "id": "string",
         "name": "string",
+        "no_next_action": "bool",
         "notes_doc": "doc",
         "parent_id": "nullable_string",
         "position": "number",
@@ -11311,6 +11443,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -11362,6 +11496,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -12231,7 +12367,18 @@
       ]
     },
     "PUT /api/v1/settings/automations": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "locked": "boolean",
+        "locked_by": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/branding": {
       "policy": "owner-only",
@@ -12257,16 +12404,54 @@
       ]
     },
     "PUT /api/v1/settings/caldav": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "secure": "boolean",
+        "url": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/caldav/push": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-feeds": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/calendar-sync/google": {
       "policy": "owner-only.credential",
@@ -12304,7 +12489,16 @@
       ]
     },
     "PUT /api/v1/settings/issues": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/maps": {
       "policy": "owner-only.credential",
@@ -12350,7 +12544,16 @@
       ]
     },
     "PUT /api/v1/settings/notification-channels": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/oidc": {
       "policy": "owner-only.credential.recent",
@@ -12388,10 +12591,30 @@
       ]
     },
     "PUT /api/v1/settings/project-invites": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "response": {
+        "membersCanInviteNewPeople": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/push/apple-relay": {
-      "policy": "owner-only"
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/push/apple-relay/url": {
       "policy": "owner-only",

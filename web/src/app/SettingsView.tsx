@@ -1,6 +1,6 @@
 import { SettingsPendingGate } from './settingsPending'
 import { PersonAvatar } from './PersonAvatar'
-import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead } from '../ui'
+import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead, Kbd } from '../ui'
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../lib/types'
 import { LEGACY_SETTINGS_IDS, navigate, routePath, type SettingsSectionId } from './router'
@@ -53,9 +53,9 @@ function revealSetting(el: HTMLElement): void {
  */
 function whenSettled(el: HTMLElement, fn: () => void): () => void {
   let frame = 0
-  const started = Date.now()
+  const started = performance.now()
   const tick = () => {
-    if (!el.closest('[data-settings-settling]') || Date.now() - started > 2000) fn()
+    if (!el.closest('[data-settings-settling]') || performance.now() - started > 2000) fn()
     else frame = requestAnimationFrame(tick)
   }
   tick()
@@ -163,18 +163,18 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const wide = shown.id === 'workspaces'
   return (
     <div ref={pageRef} className="outline-none" data-settings-section={shown.id} data-settings-page={sub?.id}>
-      <div className="px-4 md:px-8">
+      <div className="px-page-gutter">
         <PageHeader title={title} leading={crumb} titleRef={headingRef} titleTabIndex={-1} help={sub?.help ?? PAGE_HELP_SCREENS[shown.id]} sticky={false}
           back={twoColumn && sub ? undefined : back} />
       </div>
-      <div className="lg:-mt-2 lg:grid lg:grid-cols-[14.25rem_minmax(0,1fr)]">
+      <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+          <aside className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact />
           </aside>
         )}
         {/* workspaces-settings-v2 D2: the Workspaces page's two panes need 56 rem; every other section keeps 45 (precision-settings D3). */}
-        <div className={`min-w-0 space-y-8 px-4 pt-4 pb-10 md:px-8 lg:px-16 lg:pt-10 ${wide ? 'lg:max-w-[64rem]' : 'lg:max-w-[53rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
+        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 ${wide ? 'lg:max-w-[59rem]' : 'lg:max-w-[48rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
           <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
             <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
               lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : shown.description(user)} />
@@ -359,7 +359,7 @@ function SettingsSearch({ user, compact = false }: { user: User; compact?: boole
         <Input ref={inputRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
           placeholder={t('Search settings')} aria-label={t('Search settings')} autoComplete="off" aria-keyshortcuts={slash}
           className={compact ? 'min-h-8 py-1 pe-8 ps-8 text-body' : 'ps-8'} />
-        {!query && slash && <kbd aria-hidden="true" className="ui-kbd pointer-events-none absolute top-1/2 inset-e-2 -translate-y-1/2">{slash}</kbd>}
+        {!query && slash && <Kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 inset-e-2 -translate-y-1/2" k={slash} only />}
       </div>
       {query.trim() && (
         <ul ref={listRef} className="rounded-card border border-default bg-surface p-1 shadow-1" aria-label={t('Matching settings')} data-settings-results>{/* surface-lint-allow: search results, not a section */}

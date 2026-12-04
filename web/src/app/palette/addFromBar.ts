@@ -3,7 +3,7 @@
 // screen the bar was opened from (a list view's own: today's date in Today, the
 // project in a project; the Inbox's elsewhere), the same local-first createTask as the
 // list's line, and one "Added to …" toast with Open.
-import { currentDateTime, logicalToday } from '../../lib/dates'
+import { currentDateTime, logicalToday, parseClock } from '../../lib/dates'
 import { loadQuickAddSettings, parse, resolveDayMonthOrder, resolveLanguages, toTaskInput, type LabelRef, type ProjectRef } from '../../lib/nlp'
 import { getProject, getTask } from '../../lib/localData'
 import { preferredLanguages, t } from '../../lib/i18n'
@@ -19,7 +19,7 @@ import { VIEW_SCOPES } from '../../lib/shortcuts'
 import { addedWhere } from '../addedWhere'
 import { ACTION_TOAST_MS, showBulkToast } from '../bulk/toastStore'
 import { taskDefaults } from '../listActions'
-import { createLabelByName, nowHHMM, type QuickAddInput } from '../QuickAdd'
+import { createLabelByName, type QuickAddInput } from '../QuickAdd'
 import { navigate, routePath, type Route } from '../router'
 import { selectTask } from '../signals'
 import { openTaskPage } from '../taskTrail'
@@ -106,7 +106,7 @@ export async function lineToInput(line: string, projects: readonly ProjectRef[],
   if (!settings.enabled) return { title: line }
   const langs = preferredLanguages()
   const parsed = parse(line, {
-    today: logicalToday(), now: nowHHMM(), languages: resolveLanguages(settings, langs), dayMonthOrder: resolveDayMonthOrder(settings, langs, null),
+    ...parseClock(), languages: resolveLanguages(settings, langs), dayMonthOrder: resolveDayMonthOrder(settings, langs, null),
     weekStart: currentDateTime().weekStart, projects, dismissed: [],
     // Part phrases only while the account uses day parts (day-parts D5).
     dayParts: await dayPartsPreferred(),

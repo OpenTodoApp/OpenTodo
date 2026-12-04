@@ -1,4 +1,4 @@
-// A segmented control (OpenSpec change series-exceptions, design D5): two or three
+// A segmented control (OpenSpec change series-exceptions, design D5): two to five
 // mutually exclusive options in one row, as a WAI-ARIA radio group with roving focus
 // (arrow keys, Home and End select). Each option is at least 24 px tall (WCAG 2.5.8)
 // and the row reaches 44 px on touch screens with `touch-target`. The options are

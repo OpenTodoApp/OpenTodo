@@ -105,7 +105,7 @@ func TestActivityRoutesAuthScopeAndPagination(t *testing.T) {
 	se.bob.mustStatus(resp, 200, out)
 	resp, out = se.alice.do("POST", "/api/v1/tasks/"+se.task+"/comments", map[string]any{"body": "thanks"})
 	se.alice.mustStatus(resp, 201, out)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		resp, out = se.bob.do("POST", "/api/v1/tasks", map[string]any{"title": fmt.Sprintf("Task %d", i), "project_id": se.project})
 		se.bob.mustStatus(resp, 201, out)
 	}

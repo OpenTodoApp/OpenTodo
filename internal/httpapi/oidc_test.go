@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -55,11 +56,13 @@ func newOIDCEnvWith(t *testing.T, allowSignup bool, opts ...Option) *oidcEnv {
 	// The test identity provider's client; SSO-only mode follows this service.
 	set.OIDC = svc
 	authSvc.SetSSOOnly(svc.SSOOnly)
-	h := New(set, nil, opts...)
+	var server *Server
+	// The server reads the same controllable clock as the auth service.
+	h := New(set, nil, append([]Option{WithClock(clk.now)}, append(opts, func(s *Server) { server = s })...)...)
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)
-	e := &oidcEnv{mfaEnv: &mfaEnv{env: &env{t: t, srv: srv, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc}, clock: clk}, idp: idp}
+	e := &oidcEnv{mfaEnv: &mfaEnv{env: &env{t: t, srv: srv, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc, server: server}, clock: clk}, idp: idp}
 	resp, out := e.do("POST", "/api/v1/auth/register", map[string]string{"email": "owner@example.com", "name": "Owner", "password": "correct horse battery"})
 	e.mustStatus(resp, 201, out)
 	return e
@@ -69,9 +72,7 @@ func newOIDCEnvWith(t *testing.T, allowSignup bool, opts ...Option) *oidcEnv {
 func (o *oidcEnv) configure(extra map[string]any) map[string]any {
 	o.t.Helper()
 	body := map[string]any{"issuer": o.idp.Issuer(), "clientId": o.idp.ClientID, "clientSecret": o.idp.ClientSecret, "displayName": "Home SSO"}
-	for k, v := range extra {
-		body[k] = v
-	}
+	maps.Copy(body, extra)
 	resp, out := o.do("PUT", "/api/v1/settings/oidc", body)
 	o.mustStatus(resp, 200, out)
 	return out
@@ -99,7 +100,13 @@ func raw(c *env, u string, headers ...string) *http.Response {
 // authorize runs start and the provider step for c and returns the callback URL.
 func (o *oidcEnv) authorize(c *env) string {
 	o.t.Helper()
-	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start")
+	return o.authorizeWith(c, "")
+}
+
+// authorizeWith is authorize with a query for the start route.
+func (o *oidcEnv) authorizeWith(c *env, query string) string {
+	o.t.Helper()
+	resp := raw(c, o.srv.URL+"/api/v1/auth/oidc/start"+query)
 	if resp.StatusCode != http.StatusFound {
 		o.t.Fatalf("start = %d", resp.StatusCode)
 	}
@@ -583,7 +590,7 @@ func TestOIDCProviderPicture(t *testing.T) {
 
 	// On: the next sign-in stores a 256×256 JPEG; the same address is not fetched again.
 	o.configure(map[string]any{"syncPictures": true})
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		if resp := o.ssoLogin(member); resp.StatusCode != http.StatusSeeOther {
 			t.Fatalf("callback = %d", resp.StatusCode)
 		}

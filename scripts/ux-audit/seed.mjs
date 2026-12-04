@@ -4,6 +4,7 @@
 // assistant. Written through the REST API against a FRESH data directory, by the
 // layout check (scripts/e2e-layout.mjs) and the audit tour (scripts/ux-audit/tour.mjs).
 import { startFakeLLM } from '../fake-llm.mjs'
+import { launch } from '../lib/harness.mjs'
 
 export const PASSWORD = 'correct horse battery staple'
 
@@ -33,7 +34,7 @@ export function calendarEvents(now) {
 // `now` is the moment the account is seeded around (Unix ms; the layout check passes
 // its fixed clock): today's tasks, the due reminder, the overdue and completed tasks.
 export async function seed({ base, pw, lang = '', now = Date.now() }) {
-  const browser = await pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+  const browser = await launch(pw)
   const ctx = await browser.newContext()
   const call = (c) => async (method, path, body) => {
     const r = await c.request.fetch(base + path, { method, headers: { Origin: base, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
@@ -78,7 +79,8 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   // Undated and without a project: an Inbox task (inbox-means-unplaced); dated tasks without a project are not.
   await T({ title: 'Undated inbox task with a long title that has to wrap or truncate on a narrow phone screen', labels: [L.errand] })
   await T({ title: 'Renew passport', priority: 2, due: { date: today }, labels: [L.errand], estimate_minutes: 30 })
-  await T({ title: 'Read ' + LONG_URL, description: 'See ' + LONG_URL })
+  // Captured from a page: the Inbox shows its origin at the row's end (rows-one-system D1).
+  await T({ title: 'Read ' + LONG_URL, description: 'See ' + LONG_URL, origin: { kind: 'url', url: 'https://example.org/post', title: 'A post' } })
   const quotes = await T({ title: 'Get three quotes for the kitchen', project_id: home.id, section_id: sections['In progress'], due: { date: today, time: '10:00' }, estimate_minutes: 60 })
   await T({ title: 'Pick paint colours', project_id: home.id, section_id: sections.Planning, labels: [L['deep-work']] })
   // Waits for the quotes (task-dependencies): dimmed in the project, in Today's Blocked group.

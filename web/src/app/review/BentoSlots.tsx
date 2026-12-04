@@ -1,65 +1,15 @@
-// Bento in the Daily check (OpenSpec change bento-daily-check, design D5, D8): the
-// three slot rows of today's focus and the slot menu. The rows list the slots in the
-// chosen order, an empty slot in the faint tone, then the Not sized tasks. The menu
+// Bento (OpenSpec change bento-daily-check, design D5, D8): the slot menu of today's
+// focus, opened by `f` on Today and by Put in a slot (fewer-destinations D5). The menu
 // is a dialog, a bottom sheet below 640 px, listing the free slots and, only for a
 // task the user may edit, Set estimate…, which sets the estimate and then places
 // the task by it.
-import { useState, type ReactNode } from 'react'
-import { BENTO_SLOTS, slotOrder, type BentoOrder, type BentoRead, type BentoSlot } from '../../lib/bento'
+import { useState } from 'react'
+import { BENTO_SLOTS, type BentoSlot } from '../../lib/bento'
 import { SLOT_HINTS, SLOT_NAMES } from '../../lib/bentoSlots'
 import { ESTIMATE_PRESETS, formatMinutes, parseDuration } from '../../lib/duration'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { Button, Dialog, Icon, Input } from '../../ui'
-
-// The slot's name lines up with the task titles (row padding, leading slot, check box and gaps).
-const LABEL = 'ps-15 pe-2 text-hint font-semibold uppercase tracking-wide text-faint'
-
-/**
- * The slot rows: each slot is its name over the held task (`row` renders a TaskRow),
- * or one faint 44 px row saying what fits in it (a button that asks for a task when
- * `onFill` is given); the Not sized tasks follow.
- */
-export function BentoSlotRows({ read, order, row, onFill }: {
-  read: BentoRead
-  order: BentoOrder
-  row: (task: Task) => ReactNode
-  /** An empty slot is a button that asks for a task (phone-touch-focus); without it, plain text. */
-  onFill?: (slot: BentoSlot) => void
-}) {
-  return (
-    <ul data-bento-slots>
-      {slotOrder(order).map((slot) => {
-        const task = read.slots[slot]
-        if (!task) {
-          return (
-            <li key={slot} className="flex min-h-11 items-center text-body text-faint" data-bento-slot={slot} data-bento-empty={slot}>
-              {onFill ? (
-                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-control ps-8 pe-2 text-start hover:bg-sunken hover:text-muted dark:hover:bg-raised"
-                  data-bento-fill={slot} onClick={() => onFill(slot)}>
-                  <span className="flex w-5 shrink-0 justify-center"><Icon name="plus" size="sm" /></span>
-                  {SLOT_HINTS[slot]}<span className="sr-only">{`, ${t('Choose a task')}`}</span>
-                </button>
-              ) : <span className="ps-15 pe-2">{SLOT_HINTS[slot]}</span>}
-            </li>
-          )
-        }
-        return (
-          <li key={slot} className="pt-1" data-bento-slot={slot}>
-            <p className={LABEL} aria-hidden="true">{SLOT_NAMES[slot]}</p>
-            <ul aria-label={SLOT_NAMES[slot]}>{row(task)}</ul>
-          </li>
-        )
-      })}
-      {read.unsized.length > 0 && (
-        <li className="pt-1" data-bento-slot="none">
-          <p className={LABEL} aria-hidden="true">{t('Not sized')}</p>
-          <ul aria-label={t('Not sized')}>{read.unsized.map((task) => row(task))}</ul>
-        </li>
-      )}
-    </ul>
-  )
-}
+import { Button, Dialog, ErrorText, Input } from '../../ui'
 
 /** The slot menu for one task: the free slots, then Set estimate… when the task may be edited. */
 export function SlotChooser({ task, free, editable, onPick, onEstimate, onClose }: {
@@ -106,7 +56,7 @@ export function SlotChooser({ task, free, editable, onPick, onEstimate, onClose 
               onChange={(e) => { setDraft(e.target.value); setError(false) }} />
             <Button type="submit" variant="primary">{t('Set')}</Button>
           </div>
-          {error && <p id="bento-estimate-error" role="alert" className="text-meta text-danger">{t('Use minutes or hours, for example 20, 45m, 1h30 (up to one week).')}</p>}
+          {error && <ErrorText id="bento-estimate-error">{t('Use minutes or hours, for example 20, 45m, 1h30 (up to one week).')}</ErrorText>}
         </form>
       )}
     </Dialog>

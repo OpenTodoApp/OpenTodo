@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The sidebar scrolls as one (OpenSpec change ux-overhaul, app-shell "Sidebar
-// structure"): the name and primary destinations are pinned at the top, Help and
-// the account at the bottom, and views, projects and labels share one scroller.
+// The sidebar scrolls as one (OpenSpec changes ux-overhaul and sidebar-small-screens,
+// app-shell "Sidebar structure"): the workspace row is pinned at the top, the account
+// at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPromoted } from '../lib/appearance'
@@ -22,6 +22,7 @@ import { navigate } from './router'
 import { sidebarFind } from './signals'
 import { Shell } from './Shell'
 import { Sidebar } from './Sidebar'
+import budget from './budget.json'
 import { resetSidebarLayout, setSidebarWidth, sidebarLayout, toggleSidebarCollapsed } from './sidebarLayout'
 
 
@@ -55,7 +56,7 @@ function openGroups(...ids: ('labels' | 'filters')[]) {
 
 
 describe('one scroller', () => {
-  it('only the middle part scrolls; More and labels live in it, the account row and the primary navigation outside it', async () => {
+  it('everything between the workspace row and the footer scrolls as one, the destinations included (sidebar-small-screens, issue 2193)', async () => {
     for (let i = 0; i < 40; i++) await createProject({ name: `Project ${i}` })
     await createLabel({ name: 'errand' })
     openGroups('labels')
@@ -71,14 +72,16 @@ describe('one scroller', () => {
     expect(labels).toBeTruthy()
     expect(scroller.contains(labels)).toBe(true)
     expect(side.querySelector('nav[aria-label="Projects"]')!.contains(labels)).toBe(false)
-    // On a desktop More is a menu among the primary destinations (sidebar-compact-desktop).
-    expect(scroller.contains(side.querySelector('[data-sidebar-more-menu]'))).toBe(false)
+    // On a desktop More is a menu among the primary destinations (sidebar-compact-desktop), and both scroll with the groups:
+    // many promoted destinations on a short screen never leave the projects without room.
     expect(side.querySelector('nav[data-sidebar-primary] [data-sidebar-more-menu]')).not.toBeNull()
-    // Pinned ends: Inbox and the account row are outside the scroller.
+    expect(scroller.contains(side.querySelector('nav[data-sidebar-primary]'))).toBe(true)
     const inbox = [...side.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Inbox'))!
+    expect(scroller.contains(inbox)).toBe(true)
+    // Pinned ends: the workspace row and the account row are outside the scroller.
     const account = side.querySelector('[data-account-menu]')!
     expect(account.textContent).toContain('Ada')
-    expect(scroller.contains(inbox)).toBe(false)
+    expect(scroller.contains(side.querySelector('[data-sidebar-header]'))).toBe(false)
     expect(scroller.contains(account)).toBe(false)
     expect(side.querySelector('[data-sidebar-footer]')!.contains(account)).toBe(true)
     await r.unmount()
@@ -102,20 +105,21 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
-  it('shows Inbox, Today, Upcoming and Calendar, then a closed More group; Assigned and Updates only once a project is shared', async () => {
+  // fewer-destinations D7: six primary destinations in every mode, within the interface budget.
+  it('shows Inbox, Today, Upcoming, Anytime, Calendar and Views, then a closed More group; Updates only once a project is shared', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views'])
+    expect(primaryOf(r.container).length).toBeLessThanOrEqual(budget.MAX_PRIMARY_DESTINATIONS)
     expect(moreToggle(r.container).getAttribute('aria-expanded')).toBe('false')
     expect(moreItems(r.container)).toEqual([])
     await click(moreToggle(r.container))
-    expect(moreItems(r.container)).toEqual(['loop', 'next', 'waiting', 'anytime', 'someday', 'completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
     expect(localStorage.getItem('ot.sidebar.more')).toBe('1')
-    // A shared project brings Assigned to me and Updates.
+    // A shared project brings Updates; Assigned to me is a built-in view on the Views page now.
     await db.memberships.put({ projectId: 'p1', role: 'editor', ownerId: 'alice', members: [] } as Membership)
-    await waitFor(() => moreItems(r.container).includes('assigned'))
-    expect(moreItems(r.container)).toEqual(['loop', 'next', 'waiting', 'anytime', 'someday', 'assigned', 'completed', 'review', 'stats', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
-    expect(primaryOf(r.container)).toHaveLength(4)
+    await waitFor(() => moreItems(r.container).includes('feed'))
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
     await r.unmount()
   })
 
@@ -124,66 +128,37 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     rememberCalendarMode('week')
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primaryOf(r.container).includes('completed'))
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'week', 'completed'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'week', 'views', 'completed'])
     await click(moreToggle(r.container))
     expect(moreItems(r.container)).not.toContain('completed')
     // Day and Week are one active item.
     await r.rerender(<Sidebar route={{ view: 'day' }} user={user} />)
     await waitFor(() => r.container.querySelector('[data-destination="week"]')?.getAttribute('aria-current') === 'page', 'Week current on the day view')
-    expect(r.container.querySelector('[data-destination="week"]')?.getAttribute('aria-current')).toBe('page')
+    // Anytime in full and by First task per project are one destination.
+    await r.rerender(<Sidebar route={{ view: 'anytime', first: true }} user={user} />)
+    await waitFor(() => r.container.querySelector('[data-destination="anytime"]')?.getAttribute('aria-current') === 'page', 'Anytime current on its next actions')
     await r.unmount()
   })
 
-  it('Companion promotes Next: it joins the primary items, and an entry an older client does not know is kept', async () => {
-    await applyOps([{ id: 'x1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'next,loop-of-the-future', ts: 5, device: 'laptop' } as Op])
+  it('Places that left the sidebar (fewer-destinations): stored promotions of Loop home, Next, Anytime and Someday are ignored and kept in the row; a promoted Someday is a favourite', async () => {
+    await applyOps([{ id: 'x1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'loop,next,anytime,someday,loop-of-the-future', ts: 5, device: 'laptop' } as Op])
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primaryOf(r.container).includes('next'))
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day', 'next'])
-    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('next,loop-of-the-future')
-    await r.unmount()
-  })
-
-  it('Open Loops first sidebar: six destinations by the Places; Upcoming and Calendar join More; promotions are kept for later', async () => {
-    await setPromoted(null, 'someday', true)
-    await applyOps([{ id: 'm1', entity: 'user_prefs', entityId: 'me', field: 'method_mode', value: 'first', ts: Date.now() + 1000, device: 'laptop' } as Op])
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primaryOf(r.container)[0] === 'loop')
-    expect(primaryOf(r.container)).toEqual(['loop', 'inbox', 'today', 'next', 'waiting', 'review'])
-    // Review is a primary item here, so the closed More row does not repeat its marker.
-    expect(r.container.querySelector('[data-review-due-more]')).toBeNull()
-    expect(r.container.querySelector('[data-destination="review"] [data-review-due]')).not.toBeNull()
+    await waitFor(() => !!r.container.querySelector('[data-favourite="list:someday"]'), 'Someday among the favourites')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views'])
     await click(moreToggle(r.container))
-    expect(moreItems(r.container).slice(0, 4)).toEqual(['upcoming', 'day', 'anytime', 'someday'])
-    expect(moreItems(r.container)).not.toContain('loop')
-    // Back to Companion: the promoted Someday is a primary destination again.
-    await applyOps([{ id: 'm2', entity: 'user_prefs', entityId: 'me', field: 'method_mode', value: 'companion', ts: Date.now() + 2000, device: 'laptop' } as Op])
-    await waitFor(() => primaryOf(r.container).includes('someday'))
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day', 'someday'])
+    for (const gone of ['loop', 'next', 'someday', 'waiting']) expect(moreItems(r.container)).not.toContain(gone)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('loop,next,anytime,someday,loop-of-the-future')
     await r.unmount()
   })
 
-  it('Notes left More (notes-space D4): a stored notes promotion is ignored and kept in the row', async () => {
-    await applyOps([{ id: 'n0', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'notes,someday', ts: Date.now() + 500, device: 'laptop' } as Op])
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primaryOf(r.container).includes('someday'))
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day', 'someday'])
-    await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
-    await click(moreToggle(r.container))
-    expect(moreItems(r.container)).not.toContain('notes')
-    await setPromoted(await db.userPrefs.get('me'), 'someday', false)
-    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('notes')
-    await r.unmount()
-  })
-
-  it('Reordered destinations (sidebar-polish 3.2): the stored order outside Open Loops first, the Places in it', async () => {
-    await setPromoted(null, 'someday', true)
-    await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,someday,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' } as Op])
+  it('Open Loops first keeps the same six destinations; the stored order still applies', async () => {
+    await applyOps([
+      { id: 'm1', entity: 'user_prefs', entityId: 'me', field: 'method_mode', value: 'first', ts: Date.now() + 1000, device: 'laptop' },
+      { id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,someday,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' },
+    ] as Op[])
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primaryOf(r.container)[0] === 'today')
-    expect(primaryOf(r.container)).toEqual(['today', 'inbox', 'someday', 'upcoming', 'day'])
-    await applyOps([{ id: 'm1', entity: 'user_prefs', entityId: 'me', field: 'method_mode', value: 'first', ts: Date.now() + 2000, device: 'laptop' } as Op])
-    await waitFor(() => primaryOf(r.container)[0] === 'loop')
-    expect(primaryOf(r.container)).toEqual(['loop', 'inbox', 'today', 'next', 'waiting', 'review'])
+    expect(primaryOf(r.container)).toEqual(['today', 'inbox', 'upcoming', 'day', 'anytime', 'views'])
     expect((await db.userPrefs.get('me'))?.sidebar_order).toBe('today,inbox,someday,upcoming,calendar')
     await r.unmount()
   })
@@ -252,22 +227,22 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await click(trigger)
     // The review state arrives on its own: wait for its marker on the Review entry.
     await waitFor(() => menuItems().length > 0 && !!document.querySelector('[data-menu-label="Review"]')?.textContent?.includes('Review due'), 'the More menu with Review due')
-    expect(menuItems()).toEqual(['Loop home', 'Next', 'Waiting', 'Anytime', 'Someday', 'Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Routines', 'Trash', 'New view'])
+    expect(menuItems()).toEqual(['Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Routines', 'Trash', 'New view'])
     // Never reviewed: the dot and the words are on the Review entry.
     const reviewItem = document.querySelector('[data-menu-label="Review"]')!
     expect(reviewItem.textContent).toContain('Review due')
     expect(reviewItem.querySelector('[data-menu-marker] [data-dot]')).not.toBeNull()
-    await click(document.querySelector<HTMLElement>('[data-menu-label="Someday"]')!)
-    await waitFor(() => window.location.pathname === '/someday')
+    await click(document.querySelector<HTMLElement>('[data-menu-label="Completed"]')!)
+    await waitFor(() => window.location.pathname === '/completed')
     expect(document.querySelector('[role="menu"]')).toBeNull()
     // While a More destination is open, the More heading is marked as the current place.
-    await r.rerender(<Sidebar route={{ view: 'someday' }} user={user} />)
+    await r.rerender(<Sidebar route={{ view: 'completed' }} user={user} />)
     expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
     await r.unmount()
   })
 
-  it('puts Search beside the name; the footer is one row with the account menu, the bell, the sync dot and collapse', async () => {
-    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} onToggleCollapse={() => {}} />)
+  it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
+    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!
     expect(search.getAttribute('aria-label')).toBe('Search and commands')
@@ -295,7 +270,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
       expect(r.container.querySelector('[data-sidebar-footer] [data-account-menu]')).not.toBeNull()
       await r.unmount()
     } finally { window.matchMedia = original }
-    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed onToggleCollapse={() => {}} />)
+    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed />)
     await waitFor(() => !!rail.container.querySelector('[data-sidebar-footer] [data-palette-button]'), 'the rail footer')
     expect(rail.container.querySelector('[data-sidebar-footer] [data-palette-button]')).not.toBeNull()
     expect(rail.container.querySelector('[data-account-menu]')?.getAttribute('aria-label')).toBe('Account menu for Ada')
@@ -349,15 +324,13 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
 
   it('collapsed to icons, the rail keeps every destination with its name for assistive technology and no group headings', async () => {
     await createProject({ name: 'Home' })
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed onToggleCollapse={() => {}} />)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed />)
     await waitFor(() => r.container.querySelector('[data-project-id]') !== null)
     expect(r.container.querySelector('[data-sidebar-collapsed]')).toBeTruthy()
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views'])
     const inbox = r.container.querySelector('[data-destination="inbox"]')!
     expect(inbox.querySelector('.sr-only')?.textContent).toBe('Inbox')
     expect(inbox.querySelector('[data-count]')).toBeNull()
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-expanded')).toBe('false')
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-label')).toBe('Expand sidebar')
     expect(r.container.textContent).not.toContain('Projects')
     expect(r.container.textContent).not.toContain('OpenTodo')
     await r.unmount()
@@ -384,6 +357,15 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
       await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
       expect(document.querySelector('[role="separator"][aria-label="Resize sidebar"]')).toBeNull()
       await key(document.body, '[')
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
+      // The toggle sits on the sidebar's edge, not in the page header (sidebar-edge-toggle D2).
+      const edge = () => aside().querySelector<HTMLButtonElement>('button[data-sidebar-edge]')!
+      expect(document.querySelector('[data-page-header] [data-sidebar-toggle]')).toBeNull()
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded'), edge().getAttribute('aria-controls')]).toEqual(['Hide sidebar', 'true', aside().id])
+      await click(edge())
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded')]).toEqual(['Show sidebar', 'false'])
+      await click(edge())
       await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
       // The calendar keeps [ for its range.
       navigate({ view: 'day' })
@@ -790,8 +772,8 @@ describe('favourites (sidebar-favourites 2.2, 2.3, 3.2)', () => {
     await waitFor(() => r.container.querySelector('[data-label-row]') !== null)
     await db.outbox.clear()
     await click(r.container.querySelector('[data-label-row] button[aria-label="Menu for label errand"]')!)
-    await waitFor(() => !!document.querySelector('[role="menuitemcheckbox"]'))
-    await click([...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')].find((el) => el.textContent?.includes('Pin to sidebar'))!)
+    await waitFor(() => !!document.querySelector('[data-action="pin"]'))
+    await click(document.querySelector<HTMLElement>('[data-action="pin"]')!)
     await waitFor(() => favRows(r.container).includes('errand'))
     expect((await db.outbox.toArray()).map((o) => `${o.entity}.${o.field}`)).toEqual(['user_prefs.favourites'])
     await r.unmount()
@@ -1092,14 +1074,15 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
       await r.unmount()
     })
 
-    it('Open Loops first in the morning: the primary Review entry carries one dot naming the Daily check', async () => {
+    it('Open Loops first in the morning: the Review entry is in More and names no Daily check (fewer-destinations D5)', async () => {
       await setMethodMode('first')
       await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - DAY, monthly_at: Date.now() - DAY, _clock: {} })
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-      const entry = () => r.container.querySelector('nav[data-sidebar-primary] [data-destination="review"]')
-      await waitFor(() => !!entry()?.querySelector('[data-review-due]'))
-      expect(entry()!.querySelectorAll('[data-dot]')).toHaveLength(1)
-      expect(spokenText(entry()!)).toBe('Review, Review due · the Daily check is due')
+      expect(r.container.querySelector('nav[data-sidebar-primary] [data-destination="review"]')).toBeNull()
+      await waitFor(() => !!moreButton(r.container), 'the More menu button')
+      await click(moreButton(r.container))
+      await waitFor(() => !!document.querySelector('[data-menu-label="Review"]'), 'the Review entry')
+      expect(document.querySelector('[data-menu-label="Review"]')!.textContent).not.toContain('Daily check')
       await r.unmount()
     })
   })
@@ -1177,7 +1160,7 @@ describe('the start guide entry (moments-and-onboarding 3.3)', () => {
     expect(entry()!.textContent).toBe('Start guide · 1 of 3 done')
     // After the other secondary destinations; never a primary one.
     expect(moreOf(r.container).lastElementChild!.contains(entry())).toBe(true)
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views'])
     await click(document.querySelector<HTMLElement>('[data-start-guide-menu]')!)
     await waitFor(() => !!document.querySelector('[role="menu"] [data-start-guide-hide]'))
     await click(document.querySelector<HTMLElement>('[role="menu"] [data-start-guide-hide]')!)

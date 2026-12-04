@@ -9,7 +9,7 @@ import type { AssistantBlock } from '../../../lib/assistantBlocks'
 import { useBlockTimeline, type TimelineLine } from '../../../lib/assistantBlockData'
 import { addDaysISO, daysBetweenISO, formatDate, formatDateRange, logicalToday } from '../../../lib/dates'
 import { t } from '../../../lib/i18n'
-import { hueFor, Icon } from '../../../ui'
+import { Button, hueFor, Icon } from '../../../ui'
 import { openTaskPanel } from '../../panel'
 import { navigate } from '../../router'
 
@@ -94,9 +94,7 @@ export default function TimelineBlock({ block }: { block: Extract<AssistantBlock
           {[more > 0 ? t('{n, plural, one {# more task} other {# more tasks}}', { n: more }) : '', data.undated > 0 ? t('{n, plural, one {# task without dates} other {# tasks without dates}}', { n: data.undated }) : ''].filter(Boolean).join(' · ')}
         </p>
       )}
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -ms-2 gap-1" onClick={() => navigate({ view: 'project', id: block.id })}>
-        <Icon name="arrow-right" size="sm" />{t('Open project')}
-      </button>
+      <Button variant="ghost" size="sm" icon="arrow-right" className="-ms-2 gap-1" onClick={() => navigate({ view: 'project', id: block.id })}>{t('Open project')}</Button>
     </div>
   )
 }

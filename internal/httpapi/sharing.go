@@ -305,8 +305,8 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 				e["origin"] = json.RawMessage("null")
 			}
 			// And energy, null when none (task-energy D7).
-			presentEnergy(e)
-			presentSector(e)
+			presentOptional(e, "energy")
+			presentOptional(e, "sector")
 			// And the people who take turns, [] when none (chore-rotation D6).
 			presentRotation(e)
 		}
@@ -343,6 +343,7 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 	for _, e := range list {
 		defaultFlowMode(e)
 		defaultProjectStatus(e)
+		defaultNoNextAction(e)
 		presentReusable(e)
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)

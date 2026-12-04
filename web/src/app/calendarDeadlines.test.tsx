@@ -33,7 +33,8 @@ afterEach(() => {
 })
 
 const strip = (root: ParentNode, d: string) => root.querySelector(`[data-day-header="${d}"]`)!
-const chips = (root: ParentNode, d: string) => [...strip(root, d).querySelectorAll<HTMLElement>('[data-deadline-marker-for]')]
+// The grid waits for the tasks behind the skeleton (state-fixes): a day may not be drawn yet.
+const chips = (root: ParentNode, d: string) => [...(root.querySelector(`[data-day-header="${d}"]`)?.querySelectorAll<HTMLElement>('[data-deadline-marker-for]') ?? [])]
 
 describe('Day and Week', () => {
   it('shows a deadline chip on Friday for a task due Thursday, without changing Friday\'s capacity', async () => {
@@ -91,7 +92,7 @@ describe('Month and Plan', () => {
     const d = await createTask({ title: 'Essay', due: { date: '2026-11-18' }, deadline: '2026-11-20' })
     const r = await render(<MonthView />)
     const cell = () => r.container.querySelector(`[data-month-day="2026-11-20"]`)!
-    await waitFor(() => !!cell().querySelector(`[data-deadline-marker-for="${d}"]`), 'the deadline row')
+    await waitFor(() => !!r.container.querySelector(`[data-month-day="2026-11-20"] [data-deadline-marker-for="${d}"]`), 'the deadline row')
     const rows = [...cell().querySelectorAll('[data-month-task], [data-deadline-marker-for]')]
     expect(rows.map((el) => spokenText(el))).toEqual(['One', 'Two', 'Deadline: Essay'])
     expect(rows[2].querySelector('[data-deadline-diamond]')).toBeTruthy()

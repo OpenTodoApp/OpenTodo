@@ -41,11 +41,11 @@ func TestRoutineWorkspaceBoundsTheTrigger(t *testing.T) {
 	h.task("alice", "personal-inbox", nil)
 	h.task("alice", "work-site", map[string]any{"project_id": "site"})
 	h.e.Drain(h.ctx)
-	if p := strOf(h.get("alice", "work-inbox")["project_id"]); p != "triage" {
+	if p := opsync.StringOf(h.get("alice", "work-inbox")["project_id"]); p != "triage" {
 		t.Fatalf("Work's Inbox task is in %q", p)
 	}
 	for _, id := range []string{"personal-inbox", "work-site"} {
-		if p := strOf(h.get("alice", id)["project_id"]); p != map[string]string{"personal-inbox": "", "work-site": "site"}[id] {
+		if p := opsync.StringOf(h.get("alice", id)["project_id"]); p != map[string]string{"personal-inbox": "", "work-site": "site"}[id] {
 			t.Fatalf("%s moved to %q", id, p)
 		}
 	}
@@ -82,7 +82,7 @@ func TestRoutineWorkspaceRefusesAMoveAcross(t *testing.T) {
 	if res.Run.Outcome != OutcomeFailed || !strings.Contains(strings.Join(statuses(res), " "), ErrCodeOtherWorkspace) {
 		t.Fatalf("run %+v steps %v", res.Run, statuses(res))
 	}
-	if p := strOf(h.get("alice", "t")["project_id"]); p != "" {
+	if p := opsync.StringOf(h.get("alice", "t")["project_id"]); p != "" {
 		t.Fatalf("moved to %q", p)
 	}
 	// The task of another workspace is not even found by Run now.
@@ -96,7 +96,7 @@ func TestRoutineWorkspaceRefusesAMoveAcross(t *testing.T) {
 	h.task("alice", "t2", map[string]any{"workspace_id": work})
 	h.e.Drain(h.ctx)
 	got := h.get("alice", "t2")
-	if strOf(got["project_id"]) != "" || string(got["priority"]) != "2" {
+	if opsync.StringOf(got["project_id"]) != "" || string(got["priority"]) != "2" {
 		t.Fatalf("legacy: project %s priority %s", got["project_id"], got["priority"])
 	}
 	if o := outcomes(h.runs("r2")); len(o) != 1 || o[0] != OutcomeApplied+":"+SkipOtherWorkspace {
@@ -119,8 +119,8 @@ func TestRoutineWorkspaceBoundsStepsAndCreates(t *testing.T) {
 	if res.Run.Outcome != OutcomeApplied || len(res.Run.Steps[0].IDs) != 1 || res.Run.Steps[0].IDs[0] != "w1" {
 		t.Fatalf("run %+v", res.Run)
 	}
-	created := h.live("alice", func(e opsync.Entity) bool { return strOf(e["title"]) == "Follow up" })
-	if len(created) != 1 || strOf(created[0]["workspace_id"]) != work {
+	created := h.live("alice", func(e opsync.Entity) bool { return opsync.StringOf(e["title"]) == "Follow up" })
+	if len(created) != 1 || opsync.StringOf(created[0]["workspace_id"]) != work {
 		t.Fatalf("created %v", created)
 	}
 }

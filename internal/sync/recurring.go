@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"maps"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 )
@@ -37,32 +38,6 @@ func decodeRecurringDue(raw json.RawMessage) *recurringDue {
 	return &d
 }
 
-// IsNull reports whether an op or field value is absent or JSON null.
-func IsNull(raw json.RawMessage) bool { return len(raw) == 0 || string(raw) == "null" }
-
-// StringOf is a string op value, "" when absent, null or not a string.
-func StringOf(raw json.RawMessage) string {
-	var s string
-	if IsNull(raw) {
-		return ""
-	}
-	_ = json.Unmarshal(raw, &s)
-	return s
-}
-
-// NumberOf is a number op value, 0 when absent, null or not a number.
-func NumberOf(raw json.RawMessage) float64 {
-	var f float64
-	_ = json.Unmarshal(raw, &f)
-	return f
-}
-
-// JSONOf is v as an op value; v must be JSON-encodable.
-func JSONOf(v any) json.RawMessage {
-	b, _ := json.Marshal(v)
-	return b
-}
-
 // RecurringCompletion turns a write that completes an open recurring task into
 // "record the occurrence and move the series": it removes completed_at from
 // body, sets body.due to the next occurrence that is not an exception date and
@@ -81,12 +56,8 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 		return "", nil, false, nil
 	}
 	merged := Entity{}
-	for k, v := range existing {
-		merged[k] = v
-	}
-	for k, v := range body {
-		merged[k] = v
-	}
+	maps.Copy(merged, existing)
+	maps.Copy(merged, body)
 	// The rule in effect is the one this write sets, if any.
 	merged["completed_at"] = json.RawMessage("null")
 	series, isSeries := openSeries(id, merged)
@@ -126,9 +97,7 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 	}
 	// The series' deadline and start move by the same days as its due date
 	// (OpenSpec changes deadlines D8, someday-and-evening D8).
-	for k, v := range movedDates(at, date, next) {
-		body[k] = v
-	}
+	maps.Copy(body, movedDates(at, date, next))
 	// A rotating series passes the turn; the record keeps who held it
 	// (chore-rotation D2).
 	if err := s.rotateOnCompletion(ctx, at, body); err != nil {
