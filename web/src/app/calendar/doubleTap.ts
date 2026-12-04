@@ -3,11 +3,13 @@
 // tap still selects; a second tap on the same task within DOUBLE_TAP_MS opens it,
 // the touch twin of the double-click. Mouse and pen clicks are unchanged.
 import type { MouseEvent } from 'react'
+import { resettable } from '../../lib/moduleState'
 
 /** How close two taps on one task must be to count as a double-tap. */
 export const DOUBLE_TAP_MS = 350
 
 let last: { id: string; at: number } | null = null
+resettable('calendar-double-tap', () => { last = null })
 
 /** Whether a click came from a finger (a PointerEvent click, or a mouse event a touch fired). */
 function byTouch(e: MouseEvent): boolean {
