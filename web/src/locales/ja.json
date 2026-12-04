@@ -5896,7 +5896,7 @@
   "Your content is not re-encrypted; other devices keep working.": "内容は再暗号化されません。ほかの端末は引き続き動作します。",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "内容は再暗号化されません。ほかの端末は引き続き動作します。新しい端末では新しいパスフレーズを使います。",
   "Your content is synced in plaintext again.": "内容は再び平文で同期されます。",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "内容は再び平文でサーバーにアップロードされます。意図して暗号化をオフにした場合にのみ行ってください。",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "このデバイスのすべてのプロジェクトとその中身は、再び平文でサーバーにアップロードされます。意図して暗号化をオフにした場合にのみ行ってください。",
   "Your current password is not correct.": "現在のパスワードが正しくありません。",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "現在のリカバリーコードは使えなくなります。新しいセットを安全な場所に保管してください。",
   "Your daily capacity; the Day view warns when planned work goes over it.": "1日の作業可能量。計画した作業がこれを超えると日表示で警告されます。",
@@ -7858,5 +7858,6 @@
   "Lines to reuse in billing texts, one per line.": "請求テキストで再利用する行。1 行に 1 つ。",
   "Mark tasks billable and write the text for the invoice.": "タスクを請求対象にし、請求書のテキストを書きます。",
   "No snippet matches.": "一致する定型文はありません。",
+  "Mark all as read": "すべて既読にする",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, other {#件の未完了タスクは、インボックスの「セクションなし」に移動します。}}"
 }

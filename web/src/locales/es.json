@@ -5776,7 +5776,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Tu contenido no se vuelve a cifrar; los demás dispositivos siguen funcionando.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Tu contenido no se vuelve a cifrar; los demás dispositivos siguen funcionando. Los dispositivos nuevos usan la nueva frase de contraseña.",
   "Your content is synced in plaintext again.": "Tu contenido vuelve a sincronizarse sin cifrar.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Tu contenido se volverá a subir al servidor en texto sin cifrar. Hazlo solo si desactivaste el cifrado a propósito.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Cada proyecto de este dispositivo, con todo lo que contiene, se volverá a subir al servidor en texto sin cifrar. Hazlo solo si desactivaste el cifrado a propósito.",
   "Your current password is not correct.": "Tu contraseña actual no es correcta.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Tus códigos de recuperación actuales dejan de funcionar. Guarda el nuevo juego en un lugar seguro.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Tu capacidad diaria; la vista Día avisa cuando el trabajo planificado la supera.",
@@ -7858,5 +7858,6 @@
   "Lines to reuse in billing texts, one per line.": "Líneas para reutilizar en los textos de facturación, una por línea.",
   "Mark tasks billable and write the text for the invoice.": "Marca tareas como facturables y escribe el texto de la factura.",
   "No snippet matches.": "Ningún fragmento coincide.",
+  "Mark all as read": "Marcar todo como leído",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Su tarea abierta pasa a «Sin sección» en la Bandeja de entrada.} other {Sus # tareas abiertas pasan a «Sin sección» en la Bandeja de entrada.}}"
 }
