@@ -33,6 +33,13 @@ function show(message, error = false) {
 
 const { server } = await ext.storage.sync.get('server')
 if (server) input.value = server
+// The saved address, kept in memory so a click can ask for access to it before
+// any await: Firefox accepts permissions.request only while the click still
+// counts as a gesture (GitHub issue #2463).
+let savedServer = server ?? ''
+ext.storage.onChanged?.addListener((changes, area) => {
+  if (area === 'sync' && changes.server) savedServer = changes.server.newValue ?? ''
+})
 
 const shots = document.getElementById('screenshots')
 const allow = document.getElementById('allow')
@@ -69,6 +76,7 @@ form.addEventListener('submit', async (e) => {
   input.value = origin
   // First, while the click still counts as a gesture: access for screenshots.
   const access = requestAccess(origin)
+  savedServer = origin
   await ext.storage.sync.set({ server: origin })
   await access
   await showAccess(origin)
@@ -116,12 +124,13 @@ for (const r of document.querySelectorAll('input[name="mode"]')) {
 
 tokenForm.addEventListener('submit', async (e) => {
   e.preventDefault()
-  const { server: current } = await ext.storage.sync.get('server')
+  const current = savedServer
   const token = tokenInput.value.trim()
   if (!current) return note(tokenStatus, msg('tokenNoServer'), true)
   if (!tokenAllowed(current)) return note(tokenStatus, msg('tokenHttp'), true)
   if (!token) return
-  // Access to the server's address, asked from this click (browsers require a gesture).
+  // Access to the server's address, asked from this click before anything is
+  // waited for (browsers require a gesture, and Firefox loses it on the first wait).
   const access = await requestAccess(current)
   if (!access) return note(tokenStatus, msg('tokenAccess'), true)
   note(tokenStatus, msg('tokenChecking'))
