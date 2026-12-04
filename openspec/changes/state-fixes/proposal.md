@@ -17,8 +17,9 @@ A review of the screens found ten places where the app breaks its own rules abou
 
 ## What Changes
 
-- The Day, Week and Month show the `Skeleton` until the tasks are read, as the Plan does.
-- One focus ring: a base rule draws the token ring on anything focused from the keyboard that has no ring of its own, the composer frame shows a field's focus, and a tab panel's ring is rounded and set off its text.
+- The Day, Week and Month keep their grid while the tasks are read and leave out only what would read as an empty day (load figures, slots, the lane's word, "Nothing planned.").
+- Toasts on one side stack in a column instead of overlapping.
+- One focus ring: a base rule draws the token ring on anything focused from the keyboard that has no ring of its own, the composer frame shows a field's focus, and tab panels and scroll regions draw the ring inside, and an overlay a tap opened rests on itself.
 - An overlay opening without a field to focus skips a danger button; the date sheet's Clear is a `danger` button.
 - A bulk toast counts what changed; an action that changed nothing says "Nothing to change" with no Undo. Real changes keep their Undo (they already had it).
 - A disabled primary button loses the accent: a neutral fill with muted text, in both themes.

@@ -1690,6 +1690,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
+  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
+     the title's way unless a key reached it or its menu is open. */
+  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;

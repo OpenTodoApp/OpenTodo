@@ -165,7 +165,7 @@ export function Tabs({ tabs, value, onChange, label, children, rowClassName = ''
         })}
       </div>
       </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${value}`} tabIndex={0} style={panelStyle} className="-mx-1 rounded-card px-1 pt-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${value}`} tabIndex={0} style={panelStyle} className="-mx-2 rounded-card px-2 pt-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
         {children}
       </div>
     </div>

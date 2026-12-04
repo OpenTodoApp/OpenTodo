@@ -6,17 +6,17 @@ Ten findings from a screen review, each a break of a rule the interface guide or
 
 ## Decisions
 
-### D1. The calendar waits like the Plan
+### D1. The calendar keeps its frame while it waits
 
-`CalendarView` and `MonthView` read `useLiveTasks()`; while it is `undefined` they draw `Skeleton shape="row"` in the grid's place, as `PlanView` already does. The header and range controls stay, so nothing above the grid moves. The Day and Week scroll to the grid's start hour once the grid exists (the effect now depends on `loaded`).
+`CalendarView` and `MonthView` provide `CalendarLoading` (`app/calendar/calendarLoading.ts`), true while `useLiveTasks()` is `undefined`. The grid draws its frame at once (the weekday header, the cells, the hour lines); the day's load figure, the Unscheduled lane's word and "Nothing planned." stay invisible, keeping their room, and slots wait for the tasks (`useSlotViews(…, loaded)`), so nothing reads as an empty day and nothing moves when the tasks arrive. A first version swapped the grid for list-row skeleton bars; review found that the wrong shape and a jump on load.
 
 ### D2. One focus ring
 
-A zero-specificity rule in the base layer draws `outline: 2px solid var(--color-focus)` with a 2 px offset on `:focus-visible`, and none on an element a tap focused (`data-tap`). Anything with its own ring (utilities, components) still wins; what had none (a row's open button, which showed the browser's black outline) now shows the token ring. The composer frame drops its `focus-within` outline (the `outline-focus` variant was not generated, so it drew `currentColor`) for the field's focus: border in the focus colour and the soft ring, only while its text field has focus, not its tool buttons. The tab panel's ring is rounded and offset, so it no longer runs along the first line of text.
+A zero-specificity rule in the base layer draws `outline: 2px solid var(--color-focus)` with a 2 px offset on `:focus-visible`, and none on an element a tap focused (`data-tap`). Anything with its own ring (utilities, components) still wins; what had none (a row's open button, which showed the browser's black outline) now shows the token ring. The composer frame drops its `focus-within` outline (the `outline-focus` variant was not generated, so it drew `currentColor`) for the field's focus: border in the focus colour and the soft ring, only while its text field has focus, not its tool buttons. A tab panel and a scroll region draw the ring inside their edge (`outline-offset: -2px`), the tab panel widened by 8 px each side so the ring does not touch its text; nothing a tap focused shows a ring.
 
 ### D3. No destructive control on open
 
-`entryOf` in `ui/overlay/stack.ts`, which picks where focus goes when an overlay opens, skips `.ui-btn--danger` as it skips Close. The phone date sheet's Clear becomes `variant="danger"` (the same red text). A sheet whose only control is destructive rests on the panel. `ConfirmDialog` already puts focus on Cancel.
+`entryOf` in `ui/overlay/stack.ts`, which picks where focus goes when an overlay opens, skips `.ui-btn--danger` as it skips Close. The phone date sheet's Clear becomes `variant="danger"` (the same red text). A sheet whose only control is destructive rests on the panel. An overlay a tap opened rests on itself (`lastInputWasTap()` in `lib/inputMode.ts`); one a key opened starts on its first choice. `ConfirmDialog` already puts focus on Cancel.
 
 ### D4. Bulk toast: count what changed
 
@@ -47,6 +47,14 @@ With a fine pointer the grid's column is 16 px (the largest dot is 16 px), so 2.
 ### D10. Role labels
 
 `roleLabel()` in `lib/roleNames.ts` maps a role to its capitalised catalog label ("Owner", "Admin", "Editor", "Viewer", "Member"); selects, chips and badges use it, sentences keep `roleName()`. "Editor" and "Viewer" are new in every catalog.
+
+### D11. Toasts stack
+
+Each toast host keeps its own `ToastRegion`. Regions register with one stack in `ui/overlay/Toasts.tsx`: per side, the region that started showing last sits at the edge and each earlier one is offset by the heights above it plus 8 px (`--toast-stack`, kept current by a ResizeObserver). The DOM and each host's clearance logic stay as they were.
+
+### D12. Smaller fixes from review
+
+The habit card clamps its name with an inner span (a button does not clamp its own lines). The row shown in the panel drops its hover actions (`useIsPanelTask`, which re-renders only the row that gains or loses the panel), so its title ends in an ellipsis instead of under the toolbar. The Share field's placeholder is "Email", and its basis is 8 rem, so Share stays on the field's row at 390 px.
 
 ## Interface budget
 

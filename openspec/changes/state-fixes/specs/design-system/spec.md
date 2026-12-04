@@ -16,7 +16,7 @@ The client SHALL offer buttons in four emphasis levels (primary, secondary, ghos
 - **THEN** its Share button has a neutral fill and muted text, not the accent, as it has in the light theme
 
 ### Requirement: One focus style
-Every interactive control in screens SHALL show the token focus ring on keyboard focus and nothing else; a control SHALL not draw its own border or colour change for focus. An element without a ring of its own (a row's open button, a tab panel) SHALL draw the token ring too, never the browser's default outline; a field and a frame around a field (the composer) SHALL show the field's focus border and soft ring. The accessibility gate SHALL include a focus-visibility check on the core-screen stories.
+Every interactive control in screens SHALL show the token focus ring on keyboard focus and nothing else; a control SHALL not draw its own border or colour change for focus. An element without a ring of its own (a row's open button, a tab panel) SHALL draw the token ring too, never the browser's default outline; a field and a frame around a field (the composer) SHALL show the field's focus border and soft ring. A tab panel and a scroll region SHALL draw the ring inside their edge. What a tap focused SHALL show no ring. The accessibility gate SHALL include a focus-visibility check on the core-screen stories.
 
 #### Scenario: Priority chip focus
 - **WHEN** a keyboard user focuses a priority option
@@ -33,8 +33,15 @@ Every interactive control in screens SHALL show the token focus ring on keyboard
 ## ADDED Requirements
 
 ### Requirement: Focus on open never lands on a destructive control
-An overlay (a dialog, a sheet, a popover) that opens without a field asking for focus SHALL focus its first control that is neither its Close button nor destructive (a danger button such as Clear), else the overlay itself.
+An overlay (a dialog, a sheet, a popover) that opens without a field asking for focus SHALL focus its first control that is neither its Close button nor destructive (a danger button such as Clear), else the overlay itself. One a tap opened SHALL rest on the overlay itself, so no choice is marked before a finger picks one.
 
 #### Scenario: The phone's date sheet
 - **WHEN** the task page's Do row opens the date sheet on a phone for a task that has a date
-- **THEN** focus is on the first choice (Today), not on Clear
+- **THEN** focus is on the first choice (Today) when a key opened it and on the sheet itself when a tap did, never on Clear
+
+### Requirement: Toasts stack
+Toasts shown at once on the same side SHALL stack in one column, 8 px apart, the one shown last nearest the screen's edge and the earlier ones pushed away from it; two toasts SHALL never overlap.
+
+#### Scenario: An Undo over a reminder
+- **WHEN** a reminder toast is showing and a bulk action shows its Undo toast
+- **THEN** the Undo toast sits at the bottom corner and the reminder moves up above it, both whole

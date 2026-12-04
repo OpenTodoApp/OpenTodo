@@ -1,6 +1,6 @@
 ## 1. Loading
 
-- [x] 1.1 Day, Week and Month show the `Skeleton` until the tasks are read, and the Day and Week scroll to the start hour once drawn; verified by a Playwright check sampling `/day`, `/week` and `/month` every 100 ms after navigation at 1280 and 390 px (no "0m / 8h", empty Unscheduled lane or "Nothing planned." before the tasks) and `npx vitest run src/app/calendarView.test.tsx src/app/monthView.test.tsx`
+- [x] 1.1 Day, Week and Month keep their grid's frame while the tasks are read and leave out the load figures, slots, the lane's word and "Nothing planned."; verified by early-* shots taken with the local task read held back, at 1280 and 390 px, and `npx vitest run src/app/calendarView.test.tsx src/app/monthView.test.tsx`
 
 ## 2. Focus
 
@@ -24,7 +24,13 @@
 - [x] 5.3 Theme cards and accent tiles wrap; verified by the /settings/appearance/theme shot at 390 px
 - [x] 5.4 Role labels capitalised from the catalog ("Editor", "Viewer" in every catalog); verified by the project:share shot and `make i18n-check`
 
-## 6. Check
+## 6. Review fixes
 
-- [x] 6.1 Docs (notifications, process-the-inbox, interface guide, design system), changelog fragment; `make docs && make docs-check`
-- [ ] 6.2 `make check`
+- [x] 6.1 Toasts on one side stack; verified by the bulk-undo shot over a reminder
+- [x] 6.2 Tab panels and scroll regions draw an inset ring, none after a tap; an overlay a tap opened rests on itself; verified by `npx vitest run src/ui/overlay/sheetFocus.test.tsx` and the tab-panel and tapped-sheet shots
+- [x] 6.3 Habit name clamps to two lines, the panel's row drops its hover actions, the Share placeholder is "Email"; verified by the today, inbox:task-detail and project:share shots
+
+## 7. Check
+
+- [x] 7.1 Docs (notifications, process-the-inbox, interface guide, design system), changelog fragment; `make docs && make docs-check`
+- [ ] 7.2 `make check`
