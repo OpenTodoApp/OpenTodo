@@ -6,7 +6,7 @@ import { countsAsUnread, dayOf, FEED_KINDS, fetchFeed, filterFeed, groupByDay, m
 import { useOnline } from '../lib/online'
 import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
-import { navigate } from './router'
+import { navigate, routePath } from './router'
 import { openTaskInList } from './signals'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -178,7 +178,9 @@ export function FeedView() {
                       <span className="text-muted">{describeEvent(e, name, (id) => projectName(id))}</span>
                       {title && e.entity !== 'project' && (
                         <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                          <button type="button" className="text-default underline decoration-dotted pointer-coarse:min-h-0 pointer-coarse:min-w-0" onClick={() => open(e)}>{title}</button>
+                          {/* A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet). */}
+                          <a href={e.taskId ? routePath({ view: 'task', id: e.taskId }) : '#'} className="text-default underline decoration-dotted"
+                            onClick={(ev) => { if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); open(e) }}>{title}</a>
                         </>
                       )}
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
