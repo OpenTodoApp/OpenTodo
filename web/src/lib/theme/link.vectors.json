@@ -1,0 +1,175 @@
+{
+  "note": "Theme link vectors (theme-library D2, D8): made from documents of internal/themes/testdata; the app (link.test.ts) and the theme kit (scripts/site-bundle.test.mjs) both run them.",
+  "accepted": [
+    {
+      "name": "one dark theme",
+      "docs": [
+        {
+          "opentodoTheme": 1,
+          "id": "example-dark",
+          "name": "Example Dark",
+          "author": "OpenTodo contributors",
+          "licence": "CC0-1.0",
+          "kind": "dark",
+          "seeds": {
+            "canvas": "#1e2127",
+            "surface": "#282c34",
+            "text": "#e6e6e6",
+            "accent": "#61afef"
+          }
+        }
+      ],
+      "payload": "1.LY49C4MwGIT_ipxrLCYttmS1nbu4lQ5p8oqiJhJjEcT_XqLltue4j9cKN5INzriqoYEgOUNrIEGLGsaeMqN8BwaroonHQZP7QdUcGuch8RzJVs64RDsbfPuZg_MTGPpWk9UxWZZ5xk85GLrWxoF_8URkJsgVWtmvmiCRchJcXKM3-1rt6VTchD5fwBBoCRFQERU_aE12RwVXNdXYtvcP"
+    },
+    {
+      "name": "a light and dark pair",
+      "docs": [
+        {
+          "opentodoTheme": 1,
+          "id": "example-light",
+          "name": "Example Light",
+          "author": "",
+          "licence": "",
+          "kind": "light",
+          "seeds": {
+            "canvas": "oklch(0.97 0.01 90)",
+            "surface": "#ffffff",
+            "text": "oklch(0.25 0.02 260)",
+            "accent": "#f2d45c"
+          },
+          "type": {
+            "family": "system",
+            "list": 14
+          }
+        },
+        {
+          "opentodoTheme": 1,
+          "id": "example-dark",
+          "name": "Example Dark",
+          "author": "OpenTodo contributors",
+          "licence": "CC0-1.0",
+          "kind": "dark",
+          "seeds": {
+            "canvas": "#1e2127",
+            "surface": "#282c34",
+            "text": "#e6e6e6",
+            "accent": "#61afef"
+          }
+        }
+      ],
+      "payload": "1.hZAxb8MgFIT_ivW8tBKxgDpOw5p2q9QlW9WBwnONbINlcBUr8n-vsNOmVobCxMF3j7u3M7gObXDaHStsEQQjYDQIwJNsuwY3jfmsAhCwMt7C8yInLxdZDqFyPQgAAo1RaBUuh9rYaPODe0TtQZxBSfslPQhwdaOqO5rtdwnNKEv29D6-G_pSzh5pOS8gEPAU_gB8GwGe8GImpFJowwxwnW8VTATC2GEcVsrWNCMI8KMP2M5_9AEEy6eJ_Btdy76-Tf60qL_BXzu0R6ddopwNvfkYguv9qo3DgW5YRq-lXIxvO0kZcsZ36x74I1cP-bWHFIu4V9ELJkssYZrevwE"
+    },
+    {
+      "name": "every key",
+      "docs": [
+        {
+          "opentodoTheme": 1,
+          "id": "nord-like",
+          "name": "Nord-like",
+          "author": "Example Author",
+          "licence": "MIT",
+          "source": "https://example.com/nord (shown as text, never fetched)",
+          "kind": "dark",
+          "seeds": {
+            "canvas": "#2e3440",
+            "surface": "#3b4252",
+            "text": "#eceff4",
+            "accent": "#88c0d0",
+            "success": "#a3be8c",
+            "warning": "#ebcb8b",
+            "danger": "#bf616a",
+            "info": "#81a1c1"
+          },
+          "tokens": {
+            "muted": "#d8dee9",
+            "hue-red": "#bf616a",
+            "scrim": "oklch(0 0 0 / 0.6)",
+            "p1": "oklch(0.65 0.12 20)"
+          },
+          "bar": "#2e3440",
+          "notes": {
+            "adapted": {
+              "muted": "#d8dee9"
+            },
+            "text": "Muted lifted for contrast."
+          },
+          "shape": {
+            "radius": {
+              "chip": 4,
+              "control": 5,
+              "card": 6,
+              "surface": 8,
+              "popover": 10
+            }
+          },
+          "type": {
+            "family": {
+              "local": "JetBrains Mono"
+            },
+            "list": 13
+          }
+        }
+      ],
+      "payload": "1.ZVDLbtswEPwVYnxJAMaW_ILCWwv00ALuKbeihxW5ighLpEDSToLA_16sBKQpCh5IzuzOzO6vd8SJQ4kuPvU8Mkyt4R0MQkzuYfBnhkYgYfDzE0SX0scEg2-vNE4Dqy8LoDF4y8FK_en7EzRyvKT525cyZbPZ8NKxtnHciIu6y318CYqyKvxatAp85aQ6LrZndw-Nsw8SyVE6iyCzyzDvsBSulGGw2vJuv6-Eu6SOZrfVrt1vD1toiKgAbLnr9pLdWg4z1DS2ckuftZxnLdq13FhovFAKPjzPra1tmxYajsIzy9irtjvWR4KGD12ctWqqbY2bRolnDnPC8VJYkq9c45gfodFf-CEt2IdCtsmPMIjnwfZ3lZKzUdX6KLNP9V9mfTyoal1v1ba6F6OW0j_Th1h49iVH0-z8f4Tbx0JOwqjBd3J1MSkbQ0mUy1qKck8Ti0Ai5y_Lvns_wew15sI4wBw0LCUHc_y0-kZjilO8yp7q6iaGb4tUR6Mf3uQ1REsDDH5w-ZrIh6xOMUTxHXwuMPXudvv9Bw"
+    }
+  ],
+  "refused": [
+    {
+      "name": "two dark themes",
+      "payload": "1.3Y9BDoIwFESvQsZtMbQaNN2iazfsjIvafgIBWlKKISHc3RQ8hZndm8z_M88FbiAbnHFlTT1BcobGQIJm1Q8dpUb5FgxWRRP3nSa3naop1M5D4jGQLZ1xiXY2-OY9BedHMHSNJqtjsiiylB8zMLSNjQ9-h0ciM0Iu0Mp-1AiJAyfBxSV6k6_Ulj6Iq9CnMxgCzSECyqNiB63JbijnqqIK68r-ctXrCw",
+      "code": "kinds"
+    },
+    {
+      "name": "no theme",
+      "payload": "1.i44FAA",
+      "code": "kinds"
+    },
+    {
+      "name": "not an array",
+      "payload": "1.LY5LCoMwGISvIuM2FmOLLdnarrvxAmnyi0FNJIlFEO9eomV23zCPDW4mG512bU8TQXAGoyFAq5zmkQot_QAGK5OJ10mz50nlEnvnIfCeybZOu0w5G735LNH5AIbRKLIqJZumLPilBMNgbBr4FwciHSA2KGm_MkAg51Tx6p68xXfySOfVo1LXGxgirTEBqpPSB6XIHqjmsqMO-_4D",
+      "code": "kinds"
+    },
+    {
+      "name": "a newer link version",
+      "payload": "2.hZAxb8MgFIT_ivW8tBKxgDpOw5p2q9QlW9WBwnONbINlcBUr8n-vsNOmVobCxMF3j7u3M7gObXDaHStsEQQjYDQIwJNsuwY3jfmsAhCwMt7C8yInLxdZDqFyPQgAAo1RaBUuh9rYaPODe0TtQZxBSfslPQhwdaOqO5rtdwnNKEv29D6-G_pSzh5pOS8gEPAU_gB8GwGe8GImpFJowwxwnW8VTATC2GEcVsrWNCMI8KMP2M5_9AEEy6eJ_Btdy76-Tf60qL_BXzu0R6ddopwNvfkYguv9qo3DgW5YRq-lXIxvO0kZcsZ36x74I1cP-bWHFIu4V9ELJkssYZrevwE",
+      "code": "version"
+    },
+    {
+      "name": "not base64url",
+      "payload": "1.ab$cd",
+      "code": "incomplete"
+    },
+    {
+      "name": "cut short",
+      "payload": "1.hZAxb8MgFIT_ivW8tBKxgDpOw5p2q9QlW9WBwnONbINlcBUr8n-vsNOmVobCxMF3j7u3M7gObXDaHStsEQQjYDQIwJNsuwY3jfmsAhCwMt7C8yInLxdZDqFyPQgAAo1RaBUuh9rYaPODe0TtQZxBSfslPQhwdaOqO5rtdwnN",
+      "code": "incomplete"
+    },
+    {
+      "name": "not DEFLATE",
+      "payload": "1.aGVsbG8gdGhlbWU",
+      "code": "incomplete"
+    },
+    {
+      "name": "not JSON",
+      "payload": "1.y8svUcgqzs8DAA",
+      "code": "incomplete"
+    },
+    {
+      "name": "a compression bomb",
+      "payload": "1.7cFBEQAADAKgKuvlrX8NM_gHcgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA7As",
+      "code": "too-large"
+    },
+    {
+      "name": "a refused document",
+      "payload": "1.LY49C8IwGIT_ilzXVJooKlmrs0s3cYjJKw1tk5KkUij97xIrtz3HfTwW-JFc8sY3LQ0EyRmsgQTNahh7Ko0KHRicyiZuG91dN6qm1PoAiftIrvHG77R3KdjXlHyIYOitJqdzsq6rku8rMHTW5YF_cSQyEXKBVu6jIiQKToKLc_am8Fa_dCEuQh-OYEg0pwzolJU_aE0uo0AG6_r8Ag",
+      "code": "document",
+      "error": "colour"
+    },
+    {
+      "name": "a newer format",
+      "payload": "1.LY49C4MwGIT_ipxrLCYttmS1nbu4lQ5p8oqiJhJjEcT_XqLltue4j9cKN5INzriqoYEgBUNrIEGLGsaeMqN8BwaroonHQZP7QdUcGuch8RzJVs64RDsbfPuZg_MTGPpWk9UxWZZ5xk85GLrWxoF_8URkJsgVWtmvmiCRchJcXKM3-1rt6VTchD5fwBBoCRFQERU_aE12RwVXNdXYtvcP",
+      "code": "document",
+      "error": "newer"
+    }
+  ]
+}

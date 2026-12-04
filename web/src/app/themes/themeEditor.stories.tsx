@@ -9,7 +9,9 @@ import nord from '../../lib/theme/builtin/nord.json'
 import light from '../../lib/theme/builtin/opentodo-light.json'
 import vscodeDark from '../../lib/theme/testdata/vscode/dark.json?raw'
 import { withClock } from '../stories/fixtures'
+import { AddThemeSheet } from './AddThemeSheet'
 import { ImportReport } from './ImportReport'
+import latte from '../../lib/theme/builtin/catppuccin-latte.json'
 import { ThemeEditor } from './ThemeEditor'
 import { PreviewSurface, type PreviewTab } from './ThemePreview'
 import type { ThemeEditorActions, ThemeEditorState } from './useThemeEditor'
@@ -62,7 +64,7 @@ export const YourThemesList: StoryObj = {
   render: () => (
     <div className="max-w-3xl bg-surface p-4">
       <YourThemes themes={[live('a', DRAFT), live('b', { ...(nord as unknown as ThemeDocument), name: 'Nord (custom)' }), live('c', { ...DRAFT, name: 'Evening paper', kind: 'dark', seeds: { ...DRAFT.seeds, canvas: '#1f1d1a', surface: '#292621', text: '#ece6da' } })]}
-        lowContrast={{ a: 2 }} takenNames={[]} onNew={() => {}} onTemplate={() => {}}
+        lowContrast={{ a: 2 }} takenNames={[]} side="light" prefs={null} onNew={() => {}} onTemplate={() => {}}
         actions={{ onUse: () => {}, onDuplicate: () => {}, onExport: () => {}, onDelete: () => {} }} />
     </div>
   ),
@@ -72,7 +74,7 @@ export const YourThemesList: StoryObj = {
 export const YourThemesEmpty: StoryObj = {
   render: () => (
     <div className="max-w-3xl bg-surface p-4">
-      <YourThemes themes={[]} lowContrast={{}} takenNames={[]} onNew={() => {}} onTemplate={() => {}}
+      <YourThemes themes={[]} lowContrast={{}} takenNames={[]} side="light" prefs={null} onNew={() => {}} onTemplate={() => {}}
         actions={{ onUse: () => {}, onDuplicate: () => {}, onExport: () => {}, onDelete: () => {} }} />
     </div>
   ),
@@ -86,4 +88,28 @@ export const VsCodeReport: StoryObj = {
     const failures = resolveDraft(r.doc).failures
     return <ImportReport report={r.report} failures={failures} onCancel={() => {}} onOpen={() => {}} />
   },
+}
+
+const HARBOUR_LIGHT = { ...(latte as unknown as ThemeDocument), id: 'harbour-light', name: 'Harbour Light', author: 'A. Painter' }
+const HARBOUR_DARK = { ...(nord as unknown as ThemeDocument), id: 'harbour-dark', name: 'Harbour Dark', author: 'A. Painter' }
+
+/** The Add theme sheet for a light and dark pair from a theme link (theme-library D4). */
+export const AddThemePair: StoryObj = {
+  render: () => (
+    <>
+      <AddThemeSheet docs={[HARBOUR_LIGHT, HARBOUR_DARK]} themes={[]} side="light" onAdd={() => {}} onEdit={() => {}} onCancel={() => {}} />
+      <PendingUntil selector="[data-add-theme-measured]" />
+    </>
+  ),
+}
+
+/** The Add theme sheet at the limit of 20: only Cancel is left. */
+export const AddThemeAtLimit: StoryObj = {
+  render: () => (
+    <>
+      <AddThemeSheet docs={[HARBOUR_DARK]} side="dark" onAdd={() => {}} onEdit={() => {}} onCancel={() => {}}
+        themes={Array.from({ length: 20 }, (_, i) => live(`t${i}`, { ...DRAFT, name: `Theme ${i + 1}`, seeds: { ...DRAFT.seeds, accent: `#2050${(16 + i).toString(16)}` } }))} />
+      <PendingUntil selector="[data-add-theme-measured]" />
+    </>
+  ),
 }
