@@ -115,7 +115,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (
-                <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
+                <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || f.id === 'labels' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
                   {f.mark}
                   {f.icon && <Icon name={f.icon} size="xs" />}
                   <span className="truncate">{f.text}</span>

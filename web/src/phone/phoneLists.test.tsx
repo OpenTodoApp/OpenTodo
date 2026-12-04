@@ -136,6 +136,28 @@ describe('rows of the phone list', () => {
     await r.unmount()
   })
 
+  it('shows the labels on a row, not on their own label page, and follows Show on rows (phone-row-labels)', async () => {
+    const s = await seed()
+    const milk = await createTask({ title: 'Buy milk', labels: [s.errand] })
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(milk), 'the Inbox')
+    expect(row(milk).querySelector('[data-fact="labels"]')!.textContent).toBe('errand')
+    expect(row(s.loose).querySelector('[data-fact="labels"]')).toBeNull()
+    // Labels off in the Inbox's Display options, on the phone.
+    await click(document.querySelector<HTMLElement>('[data-phone-header] [data-phone-overflow], [data-phone-header] button[aria-haspopup="menu"]')!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((el) => el.textContent === 'Display options'), 'Display options in the menu')
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Display options')!)
+    const prop = () => document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Display options"] [data-prop="labels"]')
+    await waitFor(() => !!prop(), 'Show on rows in the panel')
+    await click(prop()!)
+    await waitFor(() => !row(milk).querySelector('[data-fact="labels"]'), 'the row without its labels')
+    navigate({ view: 'label', id: s.errand })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'label' && !!row(milk), 'the label page')
+    expect(row(milk).querySelector('[data-fact="labels"]')).toBeNull()
+    await r.unmount()
+  })
+
   it('completing the last open subtask offers the parent', async () => {
     const s = await seed()
     navigate({ view: 'project', id: s.work })
