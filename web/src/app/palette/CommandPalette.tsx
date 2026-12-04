@@ -188,6 +188,8 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     source: commandsMode ? commandsOnly : source, emptySource: commandsMode ? commandsOnly : emptySource, prefix: commandsMode ? [] : prefix,
     suffix: commandsMode ? [] : [...notes.entries, ...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
     getKey: (e) => e.key, getLabel: labelOf, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
+    // Completed tasks and archived projects come after the rest of their kind (GitHub issue #2426).
+    getDemoted: (e) => !!e.marker?.split(' · ').some((m) => m === 'completed' || m === 'archived'),
     onPick: (e) => runEntry(e),
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })

@@ -47,9 +47,16 @@ export async function announceIfOutOfSight(id: string, opts: {
   inSight?: (row: HTMLElement) => boolean
   /** How long to wait for the row to show (ms). */
   wait?: number
+  /** The task went to another list (a date, a project): the caller says where (GitHub issue #2432). */
+  elsewhere?: () => void
 }): Promise<boolean> {
   const row = await renderedRow(id, opts.root ?? document, opts.wait)
-  if (!row || (opts.inSight ?? rowInSight)(row)) return false
+  if (!row) {
+    if (!opts.elsewhere) return false
+    opts.elsewhere()
+    return true
+  }
+  if ((opts.inSight ?? rowInSight)(row)) return false
   const label = opts.placement === 'top' ? t('Added to the top of {list}', { list: opts.list })
     : opts.placement === 'bottom' ? t('Added to the bottom of {list}', { list: opts.list })
     : t('Added to {name}', { name: opts.list })

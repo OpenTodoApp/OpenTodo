@@ -8,6 +8,7 @@
 // open tasks are the ones Today lists, so the cards agree with the list under them,
 // also while Done today is hidden.
 import { type ReactNode, useId, useMemo } from 'react'
+import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { formatMinutes } from '../../lib/duration'
 import { dayOf } from '../../lib/feed'
 import { t } from '../../lib/i18n'
@@ -87,6 +88,8 @@ export function TodayGlance({ listed, all, late, today, onLate, onDone, at }: {
   at?: number
 }) {
   const clock = useMinuteNow(at === undefined)
+  // The time in the person's 12- or 24-hour format, as every other list shows it (GitHub issue #2425).
+  const { formatTime } = useDateTimeFormat()
   const now = at ?? clock
   const g = useMemo(() => glanceOf(listed, all, late, today, now), [listed, all, late, today, now])
   if (!g.total && !g.late) return null
@@ -102,7 +105,7 @@ export function TodayGlance({ listed, all, late, today, onLate, onDone, at }: {
           <span className="flex shrink-0 flex-col items-start">
             <span className={`${KICKER} text-accent`}>{t('Up next')}</span>
             {time
-              ? <span className="text-display tabular-nums text-strong">{time}</span>
+              ? <span className="text-display tabular-nums text-strong" data-glance-time>{formatTime(time)}</span>
               : <span className="mt-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent text-on-accent"><Icon name="sun" size="sm" /></span>}
             {soon !== null && soon > 0 && <span className={LABEL}>{t('in {time}', { time: formatMinutes(soon) })}</span>}
           </span>

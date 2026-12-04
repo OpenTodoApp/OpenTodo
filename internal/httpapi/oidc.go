@@ -209,12 +209,17 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	prov := s.oidc.Provider(c.Issuer)
 	m, err := prov.Metadata(ctx)
 	var raw string
+	var tokens oidc.Tokens
 	var claims *oidc.Claims
 	if err == nil {
-		raw, err = oidc.Exchange(ctx, s.oidc.Client(), m, c.ClientID, c.ClientSecret, q.Get("code"), f.Verifier, s.oidcRedirectURI(r))
+		tokens, err = oidc.ExchangeTokens(ctx, s.oidc.Client(), m, c.ClientID, c.ClientSecret, q.Get("code"), f.Verifier, s.oidcRedirectURI(r))
+		raw = tokens.IDToken
 	}
 	if err == nil {
 		claims, err = prov.Verify(ctx, raw, c.ClientID, f.Nonce, s.oidc.Now())
+	}
+	if err == nil && claims.Email == "" {
+		s.oidcUserinfo(ctx, m, tokens.AccessToken, claims)
 	}
 	if err != nil {
 		s.log.Warn("oidc sign-in failed", "err", err)
@@ -237,6 +242,23 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.finishOIDCLogin(w, r, c, identityOf(claims, c), raw, claims.Picture)
+}
+
+// oidcUserinfo fills the claims a minimal identity token leaves out (Authelia
+// 4.39+, issue #2494) from the UserInfo endpoint, when the provider has one.
+// A failure is logged and sign-in goes on with the identity token alone.
+func (s *Server) oidcUserinfo(ctx context.Context, m *oidc.Metadata, accessToken string, claims *oidc.Claims) {
+	if m.UserinfoEndpoint == "" || accessToken == "" {
+		return
+	}
+	u, err := oidc.Userinfo(ctx, s.oidc.Client(), m, accessToken)
+	if err != nil {
+		s.log.Warn("oidc userinfo failed", "err", err)
+		return
+	}
+	if !oidc.MergeUserinfo(claims, u) {
+		s.log.Warn("oidc userinfo subject differs from the identity token; ignored")
+	}
 }
 
 // identityOf is the account-side view of verified claims. A token without any
