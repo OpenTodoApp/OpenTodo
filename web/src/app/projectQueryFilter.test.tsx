@@ -40,8 +40,11 @@ async function typeInto(input: HTMLInputElement, value: string) {
 const card = (root: ParentNode, id: string) => root.querySelector(`[data-task-id="${id}"]`)
 const chip = () => document.querySelector<HTMLElement>('[data-query-filter-chip]')
 
+/** Filter… is an item of the project menu (header-diet); it opens the Filter menu without a button of its own. */
 async function openFilter(root: ParentNode) {
-  await click(root.querySelector('[data-duration-filter] [data-filter-menu]')!)
+  await click(root.querySelector('[data-page-header] button[aria-label="Project menu"]')!)
+  await waitFor(() => !!document.querySelector('[data-action="query-filter"]'), 'Filter… in the project menu')
+  await click(document.querySelector('[data-action="query-filter"]')!)
   await waitFor(() => !!document.querySelector('[data-action="custom"]'), 'Custom… in the Filter menu')
   await click(document.querySelector('[data-action="custom"]')!)
   await waitFor(() => !!document.querySelector('[data-query-filter-input]'), 'the query step')
