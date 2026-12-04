@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const uploads: string[] = []
+const bodies = new Map<string, Blob>()
 let answer: (id: string) => { status: number; code?: string; message?: string } = () => ({ status: 204 })
 vi.mock('./api', () => {
   class ApiError extends Error {
@@ -10,8 +11,9 @@ vi.mock('./api', () => {
   }
   return {
     api: {
-      uploadAttachment: vi.fn(async (id: string) => {
+      uploadAttachment: vi.fn(async (id: string, blob: Blob) => {
         uploads.push(id)
+        bodies.set(id, blob)
         return answer(id)
       }),
       me: vi.fn(async () => ({ attachments: { enabled: true, max_file_bytes: 1000, quota_bytes: 0, used_bytes: 0 } })),
@@ -27,7 +29,8 @@ import { openAttachment } from './attachmentOpen'
 import { decryptFile } from './crypto'
 import { currentKey, enableEncryption, encryptionSnapshot, forgetMemoryKeys, onEncryptionChange } from './e2ee'
 import { db, setMeta, useDatabase } from './db'
-import { applyOps, createTask, resetDeviceId } from './ops'
+import { applyOps, createTask, mutate, resetDeviceId } from './ops'
+import { prepareOutgoing } from './e2eeSync'
 import { removeLocally } from './trash'
 import type { Op } from './types'
 import { nextMillisecond } from '../test/clock'
@@ -200,6 +203,37 @@ describe('attachment data layer', () => {
       expect(opened!.type).toBe('text/plain')
     } finally {
       vi.unstubAllGlobals()
+      forgetMemoryKeys()
+    }
+  })
+})
+
+// personal-stays-sealed D1: a project the device held as personal keeps its files encrypted.
+describe('files of a project the device keeps sealed', () => {
+  it('encrypts a file of a held project, and not of a shared one', async () => {
+    await enableEncryption('correct horse battery staple', { iterations: 1000 })
+    try {
+      await mutate('project', 'home', { name: 'Home', position: 1, created_at: 1, deleted_at: null })
+      const mine = await createTask({ title: 'Boiler', project_id: 'home' })
+      // Uploading the project it created holds it as personal.
+      await prepareOutgoing(await db.outbox.toArray())
+      await db.memberships.bulkPut([
+        { projectId: 'home', role: 'editor', ownerId: 'other', members: [] },
+        { projectId: 'team', role: 'editor', ownerId: 'other', members: [] },
+      ])
+      const [a] = await queueFiles(mine, [file('plan.txt', 'the plan')])
+      expect((await db.attachments.get(a))!.encrypted).toBe(true)
+      // The bytes the uploader sends are the encrypted envelope.
+      await syncRound()
+      await runUploader()
+      const sent = new Uint8Array(await bodies.get(a)!.arrayBuffer())
+      expect(new TextDecoder().decode(sent.slice(0, 5))).toBe('OTAT1')
+      expect(new TextDecoder().decode(sent)).not.toContain('the plan')
+      await mutate('project', 'team', { name: 'Team', position: 2, created_at: 1, deleted_at: null })
+      const theirs = await createTask({ title: 'Agenda', project_id: 'team' })
+      const [b] = await queueFiles(theirs, [file('agenda.txt', 'the agenda')])
+      expect((await db.attachments.get(b))!.encrypted).toBe(false)
+    } finally {
       forgetMemoryKeys()
     }
   })

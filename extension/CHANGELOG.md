@@ -2,6 +2,10 @@
 
 The browser extension versions on its own, independently of the app. `make extension` refuses a build whose manifest version is not the first entry here.
 
+## 0.6.5 - 2026-12-04
+
+- Firefox: saving the token on the settings page asks for access to the server's address straight from the click, so Quick save works once access is granted (it said access was not granted, GitHub issue #2463).
+
 ## 0.6.4 - 2026-11-06
 
 - The settings page's Save button has enough contrast in light and dark (WCAG 2.2 1.4.3), like the popup's.

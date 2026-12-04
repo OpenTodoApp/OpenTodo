@@ -6398,6 +6398,9 @@
   "Every project has a next action.": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": [
+    "web/src/app/UnlockScreen.tsx"
+  ],
   "Every project walked": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -9986,6 +9989,9 @@
   ],
   "Maps are turned off on this server.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "Mark all as read": [
+    "web/src/app/NotificationBell.tsx"
   ],
   "Mark as done": [
     "web/src/page/TaskPageScreen.tsx"
@@ -22461,9 +22467,6 @@
   ],
   "Your content is synced in plaintext again.": [
     "web/src/lib/settingsCopy.ts"
-  ],
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": [
-    "web/src/app/UnlockScreen.tsx"
   ],
   "Your current password is not correct.": [
     "web/src/app/PasswordSection.tsx"
