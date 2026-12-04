@@ -44,8 +44,9 @@
 //
 //   node scripts/e2e-layout.mjs [report-dir]        (default: layout-report)
 //
-// Run it against a FRESH data directory (it creates the owner account and seeds
-// data through the API). Env: OPENTODO_URL (default http://127.0.0.1:8080),
+// It starts bin/opentodo (OPENTODO_BIN) on a fresh data directory and seeds the owner's
+// account through the API; OPENTODO_URL runs it against a server you started on a FRESH
+// data directory instead (scripts/lib/harness.mjs). Env:
 // ENGINES (default chromium,webkit), WIDTHS (default 360,390,768), THEMES
 // (default light,dark), ONLY (comma-separated screen names), CONCURRENCY
 // (default 3), SHOTS=all (also save a screenshot of every screen and overlay),
@@ -63,17 +64,13 @@
 // month and weekday "today" is changed the Month grid (a Sunday today put its load line
 // in the last column) and a run passed or failed by date. The default is a Sunday in a
 // long-named month with six week rows.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 import { MAX_SCROLLERS, addButtonCovers, addButtonRoom, axeProblems, calendarGridRoom, crowdedControls, crumbOverlap, cutLabels, missingMainScroller, overlayContentFit, pageOverflow, rowCheckReach, rowMisalignment, settled, smallFields, smallTargets, tabRowOverflow, tintDrift, touchFeel, verticalScrollers } from './ux-audit/measure.mjs'
 import { calendarEvents, seed as seedAccount } from './ux-audit/seed.mjs'
 import { ANY_LANG_OVERLAYS, OVERLAYS, chooseLayout, closes, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+const pw = await loadPlaywright()
 const outDir = process.argv[2] ?? 'layout-report'
 const ENGINES = (process.env.ENGINES ?? 'chromium,webkit').split(',').filter(Boolean)
 // Tablets (tablet-layouts D4): iPad mini portrait, iPad landscape at 1024 and 1180 px.
@@ -197,9 +194,7 @@ async function runCombo(engine, width, theme, ids, attempt = 1) {
 
 async function runComboOnce(engine, width, theme, ids, failures, run) {
   const tag = `${engine} ${width}px ${theme}`
-  const launcher = pw[engine]
-  const exe = engine === 'chromium' ? process.env.CHROMIUM_PATH : engine === 'webkit' ? process.env.WEBKIT_PATH : undefined
-  const browser = await launcher.launch(exe ? { executablePath: exe } : {})
+  const browser = await launch(pw, engine)
   run.browser = browser
   run.step = 'signing in'
   // bypassCSP lets the check inject axe-core into the app's strict Content-Security-Policy.
@@ -885,6 +880,7 @@ async function checkOverlay(p, screen, name, { overlay, trigger, kind, destructi
 }
 
 // ------------------------------------------------------------------ main
+const { base } = await serverFromEnv()
 log('· seeding', base)
 const ids = { ...await seedAccount({ base, pw, lang: LANG, now: NOW }), date: LAYOUT_DATE }
 const llmServer = ids.llm
