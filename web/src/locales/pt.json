@@ -1576,7 +1576,6 @@
   "Edit habit": "Editar hábito",
   "Edit in place": "Editar no lugar",
   "Edit issue connection": "Editar conexão de issues",
-  "Edit labels": "Editar etiquetas",
   "Edit link": "Editar link",
   "Edit scope": "Alcance da edição",
   "Edit the current project’s note (Esc saves and closes it)": "Editar a nota do projeto atual (Esc salva e fecha)",
@@ -2656,7 +2655,6 @@
   "Maintenance ended for {name}": "Manutenção terminada para {name}",
   "Make a slot here": "Criar um lote aqui",
   "Make admin": "Tornar admin",
-  "Make a routine": "Criar uma rotina",
   "Make another member the owner; you become an admin.": "Torne outro membro o proprietário; você passa a ser admin.",
   "Make floating": "Tornar flutuante",
   "Make it a habit": "Tornar um hábito",
@@ -2762,7 +2760,6 @@
   "More actions for this comment": "Mais ações para este comentário",
   "More formatting": "Mais formatação",
   "More options": "Mais opções",
-  "More properties": "Mais propriedades",
   "More theme actions": "Mais ações do tema",
   "More ways to check in {title}": "Outras formas de marcar {title}",
   "Morning": "Manhã",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a} concluídas, {b} criadas",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# concluída depois do prazo} other {# concluídas depois do prazo}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "Esta nota tem texto mais recente do que esta cópia. Edite-a na app ou acrescente-lhe texto.",
-  "Show on a display": "Mostrar num ecrã",
-  "Unpin from sidebar": "Desafixar da barra lateral",
   "A theme link holds one theme, or one light and one dark theme.": "Uma ligação de tema contém um tema, ou um claro e um escuro.",
   "A theme link or a theme file's text": "Uma ligação de tema ou o texto de um ficheiro de tema",
   "Add and use": "Adicionar e usar",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Tema em uso",
   "This browser cannot read theme links. Download the theme and import it instead.": "Este navegador não consegue ler ligações de tema. Descarrega o tema e importa-o.",
   "This theme link needs a newer version of OpenTodo.": "Esta ligação de tema precisa de uma versão mais recente do OpenTodo.",
-  "You already have this theme": "Já tens este tema"
+  "You already have this theme": "Já tens este tema",
+  "Created by you": "Criado por você",
+  "Make a routine": "Criar uma rotina",
+  "Show on a display": "Mostrar num ecrã",
+  "Unpin from sidebar": "Desafixar da barra lateral"
 }

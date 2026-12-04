@@ -1625,7 +1625,6 @@
   "Edit habit": "Edytuj nawyk",
   "Edit in place": "Edytuj w miejscu",
   "Edit issue connection": "Edytuj połączenie ze zgłoszeniami",
-  "Edit labels": "Edytuj etykiety",
   "Edit link": "Edytuj link",
   "Edit memory": "Edytuj wspomnienie",
   "Edit question": "Edytuj pytanie",
@@ -2828,7 +2827,6 @@
   "Maintenance ended for {name}": "Zakończono konserwację: {name}",
   "Make a slot here": "Utwórz tu slot",
   "Make admin": "Nadaj uprawnienia administratora",
-  "Make a routine": "Utwórz rutynę",
   "Make another member the owner; you become an admin.": "Uczyń innego członka właścicielem; ty zostaniesz administratorem.",
   "Make floating": "Ustaw jako ruchome",
   "Make habits": "Utwórz nawyki",
@@ -2952,7 +2950,6 @@
   "More for {title}": "Więcej dla: {title}",
   "More formatting": "Więcej formatowania",
   "More options": "Więcej opcji",
-  "More properties": "Więcej właściwości",
   "More than 30 days ago": "Ponad 30 dni temu",
   "More theme actions": "Więcej akcji motywu",
   "More ways to check in {title}": "Więcej sposobów odhaczenia: {title}",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "Ukończone: {a}, utworzone: {b}",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# ukończone po terminie} few {# ukończone po terminie} many {# ukończonych po terminie} other {# ukończonego po terminie}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "Ta notatka ma nowszy tekst niż ta kopia. Edytuj ją w aplikacji lub dopisz do niej.",
-  "Show on a display": "Pokaż na wyświetlaczu",
-  "Unpin from sidebar": "Odepnij z paska bocznego",
   "A theme link holds one theme, or one light and one dark theme.": "Link motywu zawiera jeden motyw albo jasny i ciemny.",
   "A theme link or a theme file's text": "Link motywu lub tekst pliku motywu",
   "Add and use": "Dodaj i użyj",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Motyw w użyciu",
   "This browser cannot read theme links. Download the theme and import it instead.": "Ta przeglądarka nie odczyta linków motywów. Pobierz motyw i zaimportuj go.",
   "This theme link needs a newer version of OpenTodo.": "Ten link motywu wymaga nowszej wersji OpenTodo.",
-  "You already have this theme": "Masz już ten motyw"
+  "You already have this theme": "Masz już ten motyw",
+  "Created by you": "Utworzone przez Ciebie",
+  "Make a routine": "Utwórz rutynę",
+  "Show on a display": "Pokaż na wyświetlaczu",
+  "Unpin from sidebar": "Odepnij z paska bocznego"
 }

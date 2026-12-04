@@ -1532,7 +1532,6 @@
   "Edit habit": "Gewoonte bewerken",
   "Edit in place": "Direct bewerken",
   "Edit issue connection": "Issueverbinding bewerken",
-  "Edit labels": "Labels bewerken",
   "Edit link": "Link bewerken",
   "Edit scope": "Bewerkingsbereik",
   "Edit the current project’s note (Esc saves and closes it)": "Bewerk de notitie van het huidige project (Esc slaat op en sluit af)",
@@ -2676,7 +2675,6 @@
   "Maintenance ended for {name}": "Onderhoud voor {name} beëindigd",
   "Make a slot here": "Hier een plek maken",
   "Make admin": "Beheerder maken",
-  "Make a routine": "Een routine maken",
   "Make another member the owner; you become an admin.": "Maak een ander lid de eigenaar; jij wordt beheerder.",
   "Make floating": "Zwevend maken",
   "Make it a habit": "Maak er een gewoonte van",
@@ -2786,7 +2784,6 @@
   "More actions for this comment": "Meer acties voor deze reactie",
   "More formatting": "Meer opmaak",
   "More options": "Meer opties",
-  "More properties": "Meer eigenschappen",
   "More theme actions": "Meer thema-acties",
   "More ways to check in {title}": "Meer manieren om {title} af te vinken",
   "Morning": "Ochtend",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a} voltooid, {b} aangemaakt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# voltooid na de deadline} other {# voltooid na de deadline}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "Deze notitie heeft nieuwere tekst dan deze kopie. Bewerk hem in de app of vul hem aan.",
-  "Show on a display": "Op een scherm tonen",
-  "Unpin from sidebar": "Losmaken van zijbalk",
   "A theme link holds one theme, or one light and one dark theme.": "Een themalink bevat één thema, of een licht en een donker thema.",
   "A theme link or a theme file's text": "Een themalink of de tekst van een themabestand",
   "Add and use": "Toevoegen en gebruiken",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Thema in gebruik",
   "This browser cannot read theme links. Download the theme and import it instead.": "Deze browser kan geen themalinks lezen. Download het thema en importeer het.",
   "This theme link needs a newer version of OpenTodo.": "Deze themalink heeft een nieuwere versie van OpenTodo nodig.",
-  "You already have this theme": "Je hebt dit thema al"
+  "You already have this theme": "Je hebt dit thema al",
+  "Created by you": "Door jou aangemaakt",
+  "Make a routine": "Een routine maken",
+  "Show on a display": "Op een scherm tonen",
+  "Unpin from sidebar": "Losmaken van zijbalk"
 }

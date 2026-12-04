@@ -1625,7 +1625,6 @@
   "Edit habit": "Изменить привычку",
   "Edit in place": "Изменить на месте",
   "Edit issue connection": "Изменить подключение задач",
-  "Edit labels": "Изменить метки",
   "Edit link": "Изменить ссылку",
   "Edit memory": "Изменить память",
   "Edit question": "Изменить вопрос",
@@ -2826,7 +2825,6 @@
   "Maintenance ended for {name}": "Обслуживание {name} завершено",
   "Make a slot here": "Создать слот здесь",
   "Make admin": "Сделать администратором",
-  "Make a routine": "Создать процедуру",
   "Make another member the owner; you become an admin.": "Сделайте владельцем другого участника; вы станете администратором.",
   "Make floating": "Сделать плавающим",
   "Make habits": "Создать привычки",
@@ -2950,7 +2948,6 @@
   "More for {title}": "Ещё для {title}",
   "More formatting": "Другое форматирование",
   "More options": "Другие параметры",
-  "More properties": "Другие свойства",
   "More than 30 days ago": "Больше 30 дней назад",
   "More theme actions": "Другие действия с темой",
   "More ways to check in {title}": "Другие способы отметить {title}",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "Выполнено: {a}, создано: {b}",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# выполнена после срока} few {# выполнены после срока} many {# выполнено после срока} other {# выполнено после срока}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "В этой заметке есть более новый текст, чем в этой копии. Измените её в приложении или допишите к ней.",
-  "Show on a display": "Показать на экране",
-  "Unpin from sidebar": "Открепить от боковой панели",
   "A theme link holds one theme, or one light and one dark theme.": "Ссылка на тему содержит одну тему или одну светлую и одну тёмную.",
   "A theme link or a theme file's text": "Ссылка на тему или текст файла темы",
   "Add and use": "Добавить и использовать",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Тема используется",
   "This browser cannot read theme links. Download the theme and import it instead.": "Этот браузер не может читать ссылки на темы. Скачайте тему и импортируйте её.",
   "This theme link needs a newer version of OpenTodo.": "Для этой ссылки на тему нужна более новая версия OpenTodo.",
-  "You already have this theme": "У вас уже есть эта тема"
+  "You already have this theme": "У вас уже есть эта тема",
+  "Created by you": "Создано вами",
+  "Make a routine": "Создать процедуру",
+  "Show on a display": "Показать на экране",
+  "Unpin from sidebar": "Открепить от боковой панели"
 }

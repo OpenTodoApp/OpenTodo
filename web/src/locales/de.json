@@ -1576,7 +1576,6 @@
   "Edit habit": "Gewohnheit bearbeiten",
   "Edit in place": "Direkt bearbeiten",
   "Edit issue connection": "Issue-Verbindung bearbeiten",
-  "Edit labels": "Labels bearbeiten",
   "Edit link": "Link bearbeiten",
   "Edit scope": "Bearbeitungsumfang",
   "Edit the current project’s note (Esc saves and closes it)": "Notiz des aktuellen Projekts bearbeiten (Esc speichert und schließt)",
@@ -2656,7 +2655,6 @@
   "Maintenance ended for {name}": "Wartung für {name} beendet",
   "Make a slot here": "Hier einen Slot anlegen",
   "Make admin": "Zum Admin machen",
-  "Make a routine": "Routine erstellen",
   "Make another member the owner; you become an admin.": "Ein anderes Mitglied zum Eigentümer machen; du wirst Admin.",
   "Make floating": "Schwebend machen",
   "Make it a habit": "Zur Gewohnheit machen",
@@ -2762,7 +2760,6 @@
   "More actions for this comment": "Weitere Aktionen für diesen Kommentar",
   "More formatting": "Weitere Formatierung",
   "More options": "Weitere Optionen",
-  "More properties": "Weitere Eigenschaften",
   "More theme actions": "Weitere Designaktionen",
   "More ways to check in {title}": "Weitere Wege, {title} abzuhaken",
   "Morning": "Vormittag",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a} erledigt, {b} erstellt",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# nach dem Fälligkeitsdatum erledigt} other {# nach dem Fälligkeitsdatum erledigt}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "Diese Notiz hat neueren Text als diese Kopie. Bearbeite sie in der App oder füge etwas hinzu.",
-  "Show on a display": "Auf einem Display zeigen",
-  "Unpin from sidebar": "Von der Seitenleiste lösen",
   "A theme link holds one theme, or one light and one dark theme.": "Ein Design-Link enthält ein Design oder ein helles und ein dunkles.",
   "A theme link or a theme file's text": "Ein Design-Link oder der Text einer Designdatei",
   "Add and use": "Hinzufügen und verwenden",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Design wird verwendet",
   "This browser cannot read theme links. Download the theme and import it instead.": "Dieser Browser kann Design-Links nicht lesen. Lade das Design herunter und importiere es.",
   "This theme link needs a newer version of OpenTodo.": "Dieser Design-Link braucht eine neuere Version von OpenTodo.",
-  "You already have this theme": "Du hast dieses Design schon"
+  "You already have this theme": "Du hast dieses Design schon",
+  "Created by you": "Von dir erstellt",
+  "Make a routine": "Routine erstellen",
+  "Show on a display": "Auf einem Display zeigen",
+  "Unpin from sidebar": "Von der Seitenleiste lösen"
 }

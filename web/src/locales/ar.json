@@ -1643,7 +1643,6 @@
   "Edit habit": "تعديل العادة",
   "Edit in place": "التعديل في مكانه",
   "Edit issue connection": "تعديل اتصال المشكلات",
-  "Edit labels": "تعديل الوسوم",
   "Edit link": "تعديل الرابط",
   "Edit memory": "تعديل الذاكرة",
   "Edit question": "تعديل السؤال",
@@ -2873,7 +2872,6 @@
   "Maintenance ended for {name}": "انتهت صيانة {name}",
   "Make a slot here": "إنشاء خانة هنا",
   "Make admin": "جعله مسؤولًا",
-  "Make a routine": "إنشاء روتين",
   "Make another member the owner; you become an admin.": "اجعل عضوًا آخر المالك؛ وتصبح أنت مسؤولًا.",
   "Make floating": "جعله عائمًا",
   "Make habits": "إنشاء عادات",
@@ -3000,7 +2998,6 @@
   "More for {title}": "المزيد لـ {title}",
   "More formatting": "مزيد من التنسيق",
   "More options": "مزيد من الخيارات",
-  "More properties": "مزيد من الخصائص",
   "More than 30 days ago": "قبل أكثر من 30 يومًا",
   "More theme actions": "مزيد من إجراءات السمة",
   "More ways to check in {title}": "طرق أخرى لتسجيل حضور {title}",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a} مكتملة، {b} أُنشئت",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, zero {لم تكتمل أي مهمة بعد موعدها} one {مهمة واحدة اكتملت بعد موعدها} two {مهمتان اكتملتا بعد موعدهما} few {# مهام اكتملت بعد موعدها} many {# مهمة اكتملت بعد موعدها} other {# مهمة اكتملت بعد موعدها}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "لهذه الملاحظة نص أحدث من هذه النسخة. عدّلها في التطبيق، أو أضف إليها.",
-  "Show on a display": "عرض على شاشة",
-  "Unpin from sidebar": "إلغاء التثبيت من الشريط الجانبي",
   "A theme link holds one theme, or one light and one dark theme.": "يحمل رابط السمة سمة واحدة، أو سمة فاتحة وأخرى داكنة.",
   "A theme link or a theme file's text": "رابط سمة أو نص ملف سمة",
   "Add and use": "إضافة واستخدام",
@@ -7982,5 +7977,9 @@
   "Theme in use": "السمة قيد الاستخدام",
   "This browser cannot read theme links. Download the theme and import it instead.": "لا يستطيع هذا المتصفح قراءة روابط السمات. نزّل السمة واستوردها بدلًا من ذلك.",
   "This theme link needs a newer version of OpenTodo.": "يحتاج رابط السمة هذا إلى إصدار أحدث من OpenTodo.",
-  "You already have this theme": "لديك هذه السمة بالفعل"
+  "You already have this theme": "لديك هذه السمة بالفعل",
+  "Created by you": "أنشأته أنت",
+  "Make a routine": "إنشاء روتين",
+  "Show on a display": "عرض على شاشة",
+  "Unpin from sidebar": "إلغاء التثبيت من الشريط الجانبي"
 }

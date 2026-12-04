@@ -994,7 +994,8 @@ const shots = [
     const part = detail(p).getByRole('button', { name: /^Location: .*45\.4642/ }).first()
     if (!(await part.count())) {
       // The first theme sets it; the second finds it set (one sandbox for both).
-      await detail(p).getByRole('button', { name: 'Location: Add a place' }).click(); await d.waitFor()
+      // An unset location is an item of the facts' Add menu (task-facts-set-only).
+      await detail(p).getByRole('button', { name: 'Add a property' }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
       await d.getByRole('combobox').fill('45.4642, 9.19'); await d.getByRole('option').first().waitFor(); await p.keyboard.press('Enter'); await settle(p, 400)
     }
     await part.click(); await d.waitFor(); await settle(p, 400)

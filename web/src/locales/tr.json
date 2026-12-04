@@ -1627,7 +1627,6 @@
   "Edit habit": "Alışkanlığı düzenle",
   "Edit in place": "Yerinde düzenle",
   "Edit issue connection": "Sorun bağlantısını düzenle",
-  "Edit labels": "Etiketleri düzenle",
   "Edit link": "Bağlantıyı düzenle",
   "Edit memory": "Belleği düzenle",
   "Edit question": "Soruyu düzenle",
@@ -2830,7 +2829,6 @@
   "Maintenance ended for {name}": "{name} için bakım sona erdi",
   "Make a slot here": "Burada bir aralık oluştur",
   "Make admin": "Yönetici yap",
-  "Make a routine": "Rutin oluştur",
   "Make another member the owner; you become an admin.": "Başka bir üyeyi sahip yapın; siz yönetici olursunuz.",
   "Make floating": "Yüzer yap",
   "Make habits": "Alışkanlık yap",
@@ -2954,7 +2952,6 @@
   "More for {title}": "{title} için daha fazla",
   "More formatting": "Diğer biçimlendirmeler",
   "More options": "Diğer seçenekler",
-  "More properties": "Diğer özellikler",
   "More than 30 days ago": "30 günden daha önce",
   "More theme actions": "Diğer tema işlemleri",
   "More ways to check in {title}": "{title} için diğer işaretleme yolları",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a} tamamlandı, {b} oluşturuldu",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, one {# görev son tarihinden sonra tamamlandı} other {# görev son tarihinden sonra tamamlandı}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "Bu notta bu kopyadan daha yeni metin var. Uygulamada düzenleyin veya ekleme yapın.",
-  "Show on a display": "Bir ekranda göster",
-  "Unpin from sidebar": "Kenar çubuğundan çıkar",
   "A theme link holds one theme, or one light and one dark theme.": "Bir tema bağlantısı tek bir tema ya da bir açık ve bir koyu tema taşır.",
   "A theme link or a theme file's text": "Bir tema bağlantısı veya bir tema dosyasının metni",
   "Add and use": "Ekle ve kullan",
@@ -7982,5 +7977,9 @@
   "Theme in use": "Tema kullanımda",
   "This browser cannot read theme links. Download the theme and import it instead.": "Bu tarayıcı tema bağlantılarını okuyamaz. Temayı indirip içe aktarın.",
   "This theme link needs a newer version of OpenTodo.": "Bu tema bağlantısı OpenTodo'nun daha yeni bir sürümünü gerektiriyor.",
-  "You already have this theme": "Bu tema zaten sizde"
+  "You already have this theme": "Bu tema zaten sizde",
+  "Created by you": "Senin tarafından oluşturuldu",
+  "Make a routine": "Rutin oluştur",
+  "Show on a display": "Bir ekranda göster",
+  "Unpin from sidebar": "Kenar çubuğundan çıkar"
 }

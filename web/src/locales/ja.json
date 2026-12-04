@@ -1516,7 +1516,6 @@
   "Edit habit": "習慣を編集",
   "Edit in place": "その場で編集",
   "Edit issue connection": "Issue 連携を編集",
-  "Edit labels": "ラベルを編集",
   "Edit link": "リンクを編集",
   "Edit scope": "編集の範囲",
   "Edit the current project’s note (Esc saves and closes it)": "現在のプロジェクトのノートを編集（Esc で保存して閉じる）",
@@ -2654,7 +2653,6 @@
   "Maintenance ended for {name}": "{name} のメンテナンスを終了しました",
   "Make a slot here": "ここにスロットを作成",
   "Make admin": "管理者にする",
-  "Make a routine": "ルーティンを作成",
   "Make another member the owner; you become an admin.": "別のメンバーをオーナーにします。あなたは管理者になります。",
   "Make floating": "フローティングにする",
   "Make it a habit": "習慣にする",
@@ -2764,7 +2762,6 @@
   "More actions for this comment": "このコメントのその他の操作",
   "More formatting": "その他の書式",
   "More options": "その他のオプション",
-  "More properties": "その他のプロパティ",
   "More theme actions": "テーマのその他の操作",
   "More ways to check in {title}": "{title} のその他のチェックイン方法",
   "Morning": "朝",
@@ -7962,8 +7959,6 @@
   "{a} completed, {b} created": "{a}件完了、{b}件作成",
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": "{n, plural, other {#件が期日後に完了}}",
   "This note has newer text than this copy. Edit it in the app, or append to it.": "このノートにはこのコピーより新しいテキストがあります。アプリで編集するか、追記してください。",
-  "Show on a display": "ディスプレイに表示",
-  "Unpin from sidebar": "サイドバーから固定を解除",
   "A theme link holds one theme, or one light and one dark theme.": "テーマリンクには、テーマが1つ、またはライトとダークが1つずつ入ります。",
   "A theme link or a theme file's text": "テーマリンクまたはテーマファイルのテキスト",
   "Add and use": "追加して使う",
@@ -7982,5 +7977,9 @@
   "Theme in use": "テーマを使用中",
   "This browser cannot read theme links. Download the theme and import it instead.": "このブラウザはテーマリンクを読めません。テーマをダウンロードしてインポートしてください。",
   "This theme link needs a newer version of OpenTodo.": "このテーマリンクには新しいバージョンの OpenTodo が必要です。",
-  "You already have this theme": "このテーマはすでにあります"
+  "You already have this theme": "このテーマはすでにあります",
+  "Created by you": "あなたが作成",
+  "Make a routine": "ルーティンを作成",
+  "Show on a display": "ディスプレイに表示",
+  "Unpin from sidebar": "サイドバーから固定を解除"
 }
