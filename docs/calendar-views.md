@@ -28,6 +28,7 @@ Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter
 - Tinted bands are [frames](frames.md); checklist blocks are [slots](slots.md).
 - A diamond marks a [deadline](deadlines-and-start-dates.md#deadlines).
 - Bars across days are [multi-day tasks](tasks-that-span-days.md).
+- Click a task to select it and double-click to open it; on a touch screen, tap it twice.
 
 **‹** and **›** (<kbd>[</kbd>, <kbd>]</kbd>) go back and forward; **Today** (<kbd>t</kbd>) comes back.
 
