@@ -1,7 +1,7 @@
 import { ActionMenu, Button, EmptyState, ErrorText, Icon, MenuItem, PageBody, PageHeader, TruncatedText } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { navigate } from './router'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, use, useEffect, useMemo, useState } from 'react'
 import { useAllProjects, useDeletedTasks, useMembershipMap, useMeta } from '../lib/localData'
 import { mutate, restoreProject, restoreTask } from '../lib/ops'
 import { useNoteRows } from '../lib/noteRows'
@@ -12,6 +12,7 @@ import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { ProjectMark } from './ProjectMark'
+import { ItemRowDrawContext } from './task-list/rowDraw'
 
 const NO_PURGES: PurgeRequest[] = []
 
@@ -33,7 +34,10 @@ export function TrashView() {
   const pendingKeys = useMemo(() => new Set(pending.map((p) => `${p.entity}:${p.id}`)), [pending])
   const taskById = useMemo(() => new Map(tasks.map((tk) => [tk.id, tk])), [tasks])
   const noteById = useMemo(() => new Map(notes.map((n) => [n.id, n])), [notes])
-  const [selected, setSelected] = useState(0)
+  // No row is the cursor until the keyboard or a click picks one (rows-one-system D6).
+  const [selected, setSelected] = useState<number | null>(null)
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  const drawItem = use(ItemRowDrawContext)
   const [confirm, setConfirm] = useState<TrashItem | 'all' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const now = Date.now()
@@ -67,14 +71,14 @@ export function TrashView() {
   }
 
   useEffect(() => {
-    if (selected >= items.length && items.length > 0) setSelected(items.length - 1)
+    if (selected !== null && selected >= items.length && items.length > 0) setSelected(items.length - 1)
   }, [items.length, selected])
 
   // The Trash's `view` scope: j / k select, r restores, Delete asks, Enter confirms, Esc cancels.
-  const it = items[selected]
+  const it = selected === null ? undefined : items[selected]
   useShortcutScope('view', {
-    'trash.down': () => { if (confirm) return false; setSelected((i) => Math.min(i + 1, items.length - 1)) },
-    'trash.up': () => { if (confirm) return false; setSelected((i) => Math.max(i - 1, 0)) },
+    'trash.down': () => { if (confirm) return false; setSelected((i) => (i === null ? 0 : Math.min(i + 1, items.length - 1))) },
+    'trash.up': () => { if (confirm) return false; setSelected((i) => (i === null ? 0 : Math.max(i - 1, 0))) },
     'trash.restore': () => { if (confirm || !it || !allowed(it)) return false; void restore(it) },
     'trash.purge': () => { if (confirm || !it || !allowed(it)) return false; setConfirm(it) },
     'trash.confirm': () => { if (!confirm) return false; void purge(confirm) },
@@ -101,35 +105,39 @@ export function TrashView() {
           <EmptyState illustration="trash-empty" title={t('The Trash is empty.')} action={{ label: t('Open Inbox'), onClick: () => navigate({ view: 'inbox' }), shortcut: keysOf('go.inbox') }} />
         </div>
       ) : (
-        <ul aria-label={t('Deleted items')}>
+        <ul aria-label={t('Deleted items')} data-phone-rows={drawItem ? '' : undefined}>
           {items.map((it, i) => {
             const days = remainingDays(it.deletedAt, retention, now)
             const isPending = pendingKeys.has(`${it.entity}:${it.id}`)
-            const ok = allowed(it)
+            const key = `${it.entity}:${it.id}`
+            const line = [
+              it.entity === 'project' ? t('Project') : it.entity === 'note' ? [t('Note'), it.projectName].filter(Boolean).join(' · ') : it.projectName,
+              t('deleted {instant}', { instant: dt.formatInstant(it.deletedAt, 'datetime') }),
+              isPending ? t('pending permanent deletion') : days !== null ? t('{n, plural, one {# day left} other {# days left}}', { n: days }) : '',
+            ].filter(Boolean).join(' · ')
+            // A deleted task has no check: its mark says what it was (rows-one-system D6).
+            const mark = it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'list-checks'} size="sm" />
+            const menu = allowed(it) ? (
+              <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56"
+                open={menuFor === key} onOpenChange={(open) => setMenuFor(open ? key : null)} groups={[
+                  { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
+                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
+                ]} triggerClassName={drawItem
+                  ? 'touch-target flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted'
+                  : 'hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default'} />
+            ) : null
+            if (drawItem) return <Fragment key={key}>{drawItem({ id: key, title: it.title, line, mark, end: menu, selected: i === selected, onHold: menu ? () => setMenuFor(key) : undefined, attrs: { 'data-trash-id': it.id } })}</Fragment>
             return (
               // The list's row (rows-one-system D6): the mark in the checkbox's place, the title and one
               // muted line, Restore and Delete permanently in the row's menu, shown on hover or focus.
-              <li key={`${it.entity}:${it.id}`} data-trash-id={it.id} onClick={() => setSelected(i)}
+              <li key={key} data-trash-id={it.id} onClick={() => setSelected(i)} aria-current={i === selected || undefined}
                 className={`group relative flex items-start gap-2 rounded-control px-2 row-pad text-body ${i === selected ? 'row-selected' : 'row-hover'}`}>
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-faint" aria-hidden>
-                  {it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'circle'} size="sm" />}
-                </span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-faint" aria-hidden>{mark}</span>
                 <span className="min-w-0 flex-1">
                   <TruncatedText className="block" text={it.title} />
-                  <span className="block truncate text-meta text-muted">
-                    {[
-                      it.entity === 'project' ? t('Project') : it.entity === 'note' ? [t('Note'), it.projectName].filter(Boolean).join(' · ') : it.projectName,
-                      t('deleted {instant}', { instant: dt.formatInstant(it.deletedAt, 'datetime') }),
-                      isPending ? t('pending permanent deletion') : days !== null ? t('{n, plural, one {# day left} other {# days left}}', { n: days }) : '',
-                    ].filter(Boolean).join(' · ')}
-                  </span>
+                  <span className="block truncate text-meta text-muted">{line}</span>
                 </span>
-                {ok && (
-                  <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56" groups={[
-                    { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
-                    { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
-                  ]} triggerClassName="hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default" />
-                )}
+                {menu}
               </li>
             )
           })}

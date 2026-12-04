@@ -442,7 +442,7 @@ describe('time column (rows-v2 D2, D3)', () => {
     try { return await fn() } finally { vi.useRealTimers() }
   }
 
-  it('A day scans as a schedule: the column sits between the checkbox and the title at the shared width, absent from an untimed row', () => atNoon(async () => {
+  it('A day scans as a schedule: the column sits between the checkbox and the title at the shared width, empty for an untimed row', () => atNoon(async () => {
     const timed = await row({ due: { date: '2026-10-14', time: '09:00' } }, { implied: { date: '2026-10-14' } })
     const cell = timed.container.querySelector('[data-row-time]')!
     expect(cell.previousElementSibling!.hasAttribute('data-row-controls')).toBe(true)
@@ -455,8 +455,7 @@ describe('time column (rows-v2 D2, D3)', () => {
     expect(timed.container.querySelector('[data-date]')).toBeNull()
     await timed.unmount()
     const untimed = await row({ due: { date: '2026-10-14' } }, { implied: { date: '2026-10-14' } })
-    // No room on a row without a value (rows-one-system D2).
-    expect(untimed.container.querySelector('[data-row-time]')).toBeNull()
+    expect(untimed.container.querySelector('[data-row-time]')!.textContent).toBe('')
     await untimed.unmount()
   }))
 

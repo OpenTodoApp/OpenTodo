@@ -767,8 +767,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const partInColumn = column && !due?.time && !slotInColumn ? shownPart(part, implied) : null
   // A date does not fit the time column (deadline-dates D1): it stays with the row's facts.
   const deadlineInColumn = column && !due?.time && !slotInColumn && !partInColumn && !!deadline && !deadlineDates
-  // The column takes room only on a row with a value (rows-one-system D2): an untimed title starts after its checkbox, as in every list.
-  const timeShown = timeInColumn || !!slotInColumn || !!partInColumn || deadlineInColumn
   const comments = useCommentCount(task.id)
   const attachments = useAttachmentCount(task.id)
   // End-to-end encryption (OpenSpec e2ee): content the server still holds in
@@ -936,7 +934,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         </button>
         {onTick && !readOnly && <RowTick name={name} ticked={ticked} showCheckbox={showCheckbox} onTick={onTick} />}
       </span>
-      {timeShown && <TimeCell time={due?.time ?? null} slot={slotInColumn} part={partInColumn} timeTone={dueDay ? ladderTone(dueDay, logicalToday()) : 'muted'} deadline={deadlineInColumn ? deadline : null} deadlineLabel={deadlineLabel} />}
+      {column && <TimeCell time={due?.time ?? null} slot={slotInColumn} part={partInColumn} timeTone={dueDay ? ladderTone(dueDay, logicalToday()) : 'muted'} deadline={deadlineInColumn ? deadline : null} deadlineLabel={deadlineLabel} />}
       {inline ?? <button type="button" className="flex min-w-0 flex-1 flex-col text-start pointer-fine:-my-px pointer-fine:py-px" data-row-open
         aria-description={contextual ? t('Subtask shown for context') : undefined}
         aria-expanded={canExpand ? showDetails : undefined} aria-controls={showDetails ? detailsId : undefined}
@@ -968,9 +966,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         details={canExpand ? { expanded: showDetails, controls: detailsId, onToggle: onExpand! } : undefined} />}
       {grip && <RowGrip name={name} ticked={ticked} showCheckbox={showCheckbox} onDown={onGripDown!} onClick={onGripClick!} onMore={contextual ? onMore : undefined} />}
       {showDetails && (
-        // Indented under the title: past the leading slot, the checkbox and the row's time (row-expand D3).
+        // Indented under the title column: past the leading slot, the checkbox and the time column (row-expand D3).
         // The id lives here, so `aria-controls` names an element while the lazy details still load.
-        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${timeShown ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
+        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${column ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
           <Suspense fallback={null}>
             <RowDetails task={task} readOnly={readOnly} childrenShown={!!onToggleCollapse && hasChildren && !collapsed} onOpen={() => onOpen()} />
           </Suspense>

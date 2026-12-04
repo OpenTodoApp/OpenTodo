@@ -21,11 +21,9 @@
 
 Considered: keeping the line for tasks with a real source (mail, a page) only. Dropped: two kinds of Inbox row is the inconsistency this change removes, and the origin item already says it.
 
-### D2. The time takes room only on a row with a value
+### D2. The time column stays a fact of the list
 
-`TaskRow` renders `TimeCell` only when it has a time, a slot, a part of the day or a deadline countdown to show; the list still decides the column once, so the width (`--row-time-w`) and what the column may hold are unchanged. Timed rows' times stack and their titles align; untimed titles start after the checkbox, at the group bar's label. Add lines (`AddLine`, `SubtaskAddLine`) no longer reserve the column. `rowIndent` stays one checkbox and its gap per level, so the checkbox-to-title gap is constant.
-
-Considered: keeping the column only on Today. Dropped: Today is where a timed row beside untimed ones is most common, so the jump would stay where it is seen most. On a phone this was already the rule.
+First built as a per-row cell (a row without a time took no room); the review found that it made titles start at two places in a mixed list (Today, a project with one timed task). Reverted: the list decides the column once (`hasTimeColumn`, like `useUnusedSlots`), a list with no timed row has none and its titles start after the checkbox, and a list with any timed row keeps `--row-time-w` on every row. Below 768 px a row still shows its time only when it has one (phone-row-titles), unchanged.
 
 ### D3. One neutral group bar
 
@@ -41,11 +39,14 @@ The logbook's groups lose their `note` ("n done"), so the bar shows the count pi
 
 ### D6. Trash rows
 
+On a phone the Trash draws each item through `ItemRowDrawContext` as the phone's `PhoneRow` (a `mark` in the check's place, the menu as its `end` with a 44 px target, a tap or a hold opening the menu). No row is the cursor until the keyboard or a click picks one.
+
+
 The Trash keeps its own list (it mixes tasks, projects and notes, which `TaskRow` cannot draw) but takes the row's geometry and tokens: the 8 px inset, the mark in the 20 px checkbox slot, `row-pad`, `row-hover`, `row-selected`, the title and one muted line, no divider or card. Restore and Delete permanently are an `ActionMenu` at the row's end (`hover-reveal`: shown on hover or focus, always on touch), with their keys. Empty Trash is a `MenuItem` of the header's overflow. The inline confirmation is unchanged.
 
 ### D7. Week heads and blocks
 
-`DayHeader` shows the capacity line only in the Day view (`!showName`); `WeekAgenda` drops it (and its now unused `prefs`, `tasks` and `meetings` props). A task block clamps its title to the lines its height holds (16 px each, after the time line from 30 px). A slot's name no longer shrinks before its count; the count truncates instead.
+`DayHeader` shows the capacity line only in the Day view (`!showName`); in the Week an overfull day's head takes a quiet tint (`bg-danger-soft`, or `bg-warning-soft` over with meetings) with the state in screen-reader text, so the one over-capacity sign stays without the figures; `WeekAgenda` drops it (and its now unused `prefs`, `tasks` and `meetings` props). A task block clamps its title to the lines its height holds (16 px each, after the time line from 30 px). A slot's name no longer shrinks before its count; the count truncates instead.
 
 ### D8. Plan title
 
@@ -61,6 +62,5 @@ None. No op, field or API change; everything is presentation computed on the dev
 
 ## Risks / Trade-offs
 
-- [Timed and untimed titles start at two positions in a list with times] → the untimed edge is the one every list and every bar shares; the timed edge is one column further, the same for every timed row.
 - [Inbox rows lose "how long ago"] → History keeps it, and Process the Inbox shows the task.
 - [Dependencies, image size, memory] → none added.

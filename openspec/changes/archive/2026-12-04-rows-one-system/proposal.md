@@ -16,7 +16,7 @@ Interface rule 6 says every task row comes from `TaskRow`, with three metadata s
 ## What Changes
 
 - **Inbox rows are one line.** The source line goes; the origin item stands at the row's end, as in every list.
-- **The time takes room only where there is one.** A row without a time starts its title after its checkbox in every list, where the group bar's label starts; timed rows keep one column for their times. Subtask indentation stays one checkbox and its gap per level, so the checkbox-to-title gap is the same at every level. Add lines start where untimed titles start.
+- **Titles without a time column start after the checkbox.** A list with no timed row has no time column (as before); the review of the first build kept the column list-wide where any row has a time (see design D2).
 - **One neutral group bar.** A project's group keeps its icon but loses its tint, in lists and on boards; on a phone every group is the same quiet heading at the same edge. A coloured section keeps its tint (the user chose that colour).
 - **A row leaves out what its heading states.** Project groups in Anytime, Assigned, Someday and a label's view imply the project, as Today and saved views grouped by project already do.
 - **Trash rows are list rows.** Mark, title, one muted line; Restore and Delete permanently in the row's menu (hover or focus with a pointer, always shown on touch); Empty Trash in the page's More actions.

@@ -201,17 +201,19 @@ describe('the line\'s layout', () => {
     await r.unmount()
   })
 
-  it('starts both lines where an untimed title starts, with the row\'s padding (rows-one-system D2)', async () => {
-    const r = await render(<>
-      <SubtaskInput parent={parent} depth={1} onClose={() => {}} />
-      <SiblingInput anchor={parent} after={parent.id} depth={0} onAdded={() => {}} onClose={() => {}} />
-    </>)
-    const lines = [...document.querySelectorAll('[data-add-line]')]
-    expect(lines).toHaveLength(2)
-    for (const line of lines) {
-      expect(line.querySelectorAll('[data-row-time]')).toHaveLength(0)
-      expect(line.classList.contains('row-pad')).toBe(true)
+  it('reserves the time column only in a list that has one, for both lines, with the row\'s padding', async () => {
+    for (const timeColumn of [false, true]) {
+      const r = await render(<>
+        <SubtaskInput parent={parent} depth={1} timeColumn={timeColumn} onClose={() => {}} />
+        <SiblingInput anchor={parent} after={parent.id} depth={0} timeColumn={timeColumn} onAdded={() => {}} onClose={() => {}} />
+      </>)
+      const lines = [...document.querySelectorAll('[data-add-line]')]
+      expect(lines).toHaveLength(2)
+      for (const line of lines) {
+        expect(line.querySelectorAll('[data-row-time]')).toHaveLength(timeColumn ? 1 : 0)
+        expect(line.classList.contains('row-pad')).toBe(true)
+      }
+      await r.unmount()
     }
-    await r.unmount()
   })
 })

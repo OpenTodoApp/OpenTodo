@@ -225,7 +225,7 @@ export function rowRenderer(c: RowContext): RenderRow {
         />
         {c.addingUnder === r.task.id && !c.board && (
           <li>
-            <SubtaskInput parent={r.task} depth={r.depth + 1} onClose={c.onCloseSubtask} />
+            <SubtaskInput parent={r.task} depth={r.depth + 1} timeColumn={c.timeColumn} onClose={c.onCloseSubtask} />
           </li>
         )}
         {/* The "Add a subtask" lines under a parent's last visible subtask (quick-subtask-add): hidden
@@ -234,7 +234,7 @@ export function rowRenderer(c: RowContext): RenderRow {
         {tree && !ghost && !c.draggingId && r.subtaskAdds?.some((a) => !c.isReadOnly(a.task) && !a.task.completed_at) && (
           <li data-subtask-adds>
             {r.subtaskAdds.map((a) => !c.isReadOnly(a.task) && !a.task.completed_at && (
-              <SubtaskAddLine key={a.task.id} parent={a.task} depth={a.depth + 1}
+              <SubtaskAddLine key={a.task.id} parent={a.task} depth={a.depth + 1} timeColumn={c.timeColumn}
                 selected={c.selectedId === a.task.id} open={c.subtaskAddOpen === a.task.id}
                 onOpen={() => c.openSubtaskAdd(a.task.id)} onClose={c.onCloseSubtask} />
             ))}
@@ -251,7 +251,7 @@ export function rowRenderer(c: RowContext): RenderRow {
     ? (
       <li key={ADD_BELOW_KEY}>
         <Suspense fallback={null}>
-          <SiblingInput anchor={c.addingBelow.anchor} after={c.addingBelow.after} depth={c.addingBelow.depth} onAdded={c.onAddedBelow} onClose={c.onCloseSubtask} />
+          <SiblingInput anchor={c.addingBelow.anchor} after={c.addingBelow.after} depth={c.addingBelow.depth} timeColumn={c.timeColumn} onAdded={c.onAddedBelow} onClose={c.onCloseSubtask} />
         </Suspense>
       </li>
     )

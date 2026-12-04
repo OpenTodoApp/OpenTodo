@@ -79,7 +79,8 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   // Undated and without a project: an Inbox task (inbox-means-unplaced); dated tasks without a project are not.
   await T({ title: 'Undated inbox task with a long title that has to wrap or truncate on a narrow phone screen', labels: [L.errand] })
   await T({ title: 'Renew passport', priority: 2, due: { date: today }, labels: [L.errand], estimate_minutes: 30 })
-  await T({ title: 'Read ' + LONG_URL, description: 'See ' + LONG_URL })
+  // Captured from a page: the Inbox shows its origin at the row's end (rows-one-system D1).
+  await T({ title: 'Read ' + LONG_URL, description: 'See ' + LONG_URL, origin: { kind: 'url', url: 'https://example.org/post', title: 'A post' } })
   const quotes = await T({ title: 'Get three quotes for the kitchen', project_id: home.id, section_id: sections['In progress'], due: { date: today, time: '10:00' }, estimate_minutes: 60 })
   await T({ title: 'Pick paint colours', project_id: home.id, section_id: sections.Planning, labels: [L['deep-work']] })
   // Waits for the quotes (task-dependencies): dimmed in the project, in Today's Blocked group.

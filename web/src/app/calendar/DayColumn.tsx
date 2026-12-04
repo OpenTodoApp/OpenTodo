@@ -17,7 +17,7 @@ import { EventBlockView } from './EventBlock'
 import type { useCalendarDrag } from '../calendarDrag'
 import { ALL_DAY_CAP, toggleAllDay, useAllDayExpanded } from './allDayExpanded'
 import { laneShape, setLaneFold, useLaneFold } from './laneFold'
-import { CapacityLine, capacityTooltip, hiddenByFilter } from './CapacityLine'
+import { CapacityLine, capacityState, capacityTooltip, hiddenByFilter } from './CapacityLine'
 import { tapTarget } from './tapPlace'
 import { isEmptyPlace, startAddHold, type AddHere } from './addHere'
 import { DeadlineDiamond, deadlineMark, DeadlineMarker } from './DeadlineMarker'
@@ -118,11 +118,16 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   const shape = compact ? laneShape(count, choice) : { toggle: false, open: true }
   // A folded lane opens while the keyboard selection is one of its tasks, so the selection stays visible.
   const open = shape.open || (selectedId !== null && day.lane.some((tk) => tk.id === selectedId))
+  // The Week's head names the day; a day over capacity is a quiet tint, said to a screen reader (rows-one-system D7).
+  const over = showName ? (load.overTasks ? 'tasks' : load.overWithEvents ? 'meetings' : null) : null
   const head = (
     <div className="@container/dayhead">
-      <div className="flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1">
+      <div data-day-over={over ?? undefined} className={`flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1 ${over ? `rounded-chip ${over === 'tasks' ? 'bg-danger-soft' : 'bg-warning-soft'}` : ''}`}>
         {showName ? (
-          <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
+          <span className="min-w-0 max-w-full">
+            <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
+            {over && <span className="sr-only">{capacityState(load)}</span>}
+          </span>
         ) : <span />}
         {/* The Week's heads name the day only (rows-one-system D7): the Plan's bar and the Day view carry the load. */}
         {!showName && (
