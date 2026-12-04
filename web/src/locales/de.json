@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Textbaustein suchen…",
   "Lines to reuse in billing texts, one per line.": "Zeilen zum Wiederverwenden in Verrechnungstexten, eine pro Zeile.",
   "Mark tasks billable and write the text for the invoice.": "Aufgaben als verrechenbar markieren und den Text für die Rechnung erfassen.",
-  "No snippet matches.": "Kein Textbaustein passt."
+  "No snippet matches.": "Kein Textbaustein passt.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Aufgabe in der Befehlsleiste schnell hinzufügen, von jeder Ansicht aus, mit deren Vorgaben"
 }

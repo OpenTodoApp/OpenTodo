@@ -7857,5 +7857,6 @@
   "Find a snippet…": "ابحث عن مقتطف…",
   "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
-  "No snippet matches.": "لا يوجد مقتطف مطابق."
+  "No snippet matches.": "لا يوجد مقتطف مطابق.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "إضافة مهمة سريعًا في شريط الأوامر من أي شاشة، مع افتراضيات الشاشة"
 }

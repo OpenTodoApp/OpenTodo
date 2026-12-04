@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Parça bul…",
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
-  "No snippet matches.": "Eşleşen parça yok."
+  "No snippet matches.": "Eşleşen parça yok.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Herhangi bir ekrandan, ekranın varsayılanlarıyla komut çubuğunda hızlıca görev ekle"
 }

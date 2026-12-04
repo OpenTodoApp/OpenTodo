@@ -2625,6 +2625,7 @@
     "web/src/ui/NumberInput.tsx"
   ],
   "Billable": [
+    "web/src/app/filter/conditionText.ts",
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Billable tasks": [
@@ -14330,6 +14331,9 @@
     "web/src/app/palette/registry.ts"
   ],
   "Quick add a task (the command bar in Add mode on screens without a quick add)": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Quick add a task in the command bar from any screen, with the screen's defaults": [
     "web/src/lib/shortcuts.ts"
   ],
   "Quick add notification": [

@@ -7857,5 +7857,6 @@
   "Find a snippet…": "查找片段…",
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
-  "No snippet matches.": "没有匹配的片段。"
+  "No snippet matches.": "没有匹配的片段。",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值"
 }

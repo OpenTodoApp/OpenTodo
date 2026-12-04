@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Procurar um trecho…",
   "Lines to reuse in billing texts, one per line.": "Linhas para reutilizar nos textos de faturação, uma por linha.",
   "Mark tasks billable and write the text for the invoice.": "Marque tarefas como faturáveis e escreva o texto da fatura.",
-  "No snippet matches.": "Nenhum trecho corresponde."
+  "No snippet matches.": "Nenhum trecho corresponde.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Adicionar rapidamente uma tarefa na barra de comandos a partir de qualquer tela, com os padrões da tela"
 }
