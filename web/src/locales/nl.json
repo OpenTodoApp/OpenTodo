@@ -5943,7 +5943,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Je inhoud wordt niet opnieuw versleuteld; andere apparaten blijven werken.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Je inhoud wordt niet opnieuw versleuteld; andere apparaten blijven werken. Nieuwe apparaten gebruiken de nieuwe wachtwoordzin.",
   "Your content is synced in plaintext again.": "Je inhoud wordt opnieuw in leesbare tekst gesynchroniseerd.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Je inhoud wordt opnieuw in leesbare tekst naar de server geüpload. Doe dit alleen als je de versleuteling expres hebt uitgeschakeld.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Elk project op dit apparaat wordt met alles erin opnieuw in leesbare tekst naar de server geüpload. Doe dit alleen als je de versleuteling bewust hebt uitgezet.",
   "Your current password is not correct.": "Je huidige wachtwoord is niet correct.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Je huidige herstelcodes werken niet meer. Bewaar de nieuwe set ergens veilig.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Je dagelijkse capaciteit; de Dag-weergave waarschuwt wanneer gepland werk deze overschrijdt.",
@@ -7858,6 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
+  "Mark all as read": "Alles als gelezen markeren",
   "Colour of {name}": "Kleur van {name}",
   "From the calendar": "Uit de agenda"
 }
