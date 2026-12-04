@@ -35,7 +35,7 @@ describe('view icon', () => {
     const sideIcon = () => side.container.querySelector(`[data-view-id="${id}"] svg[data-icon]`)?.getAttribute('data-icon')
     await waitFor(() => sideIcon() === 'list', 'the default icon')
     const overview = await render(<ViewsView />)
-    await waitFor(() => overview.container.querySelector('li svg[data-icon]')?.getAttribute('data-icon') === 'list', 'the overview row')
+    await waitFor(() => overview.container.querySelector('li:not([data-builtin-view]) svg[data-icon]')?.getAttribute('data-icon') === 'list', 'the overview row')
 
     const menu = await render(<ViewMenu view={(await db.views.get(id))!} />)
     await click(menu.container.querySelector('button[aria-label="Menu for view Waiting"]')!)
@@ -48,7 +48,7 @@ describe('view icon', () => {
     const ops = (await db.outbox.toArray()).filter((o) => o.entityId === id && o.field === 'icon')
     expect(ops.map((o) => o.value)).toEqual(['hourglass'])
     await waitFor(() => sideIcon() === 'hourglass', 'the sidebar row')
-    await waitFor(() => overview.container.querySelector('li svg[data-icon]')?.getAttribute('data-icon') === 'hourglass', 'the overview row')
+    await waitFor(() => overview.container.querySelector('li:not([data-builtin-view]) svg[data-icon]')?.getAttribute('data-icon') === 'hourglass', 'the overview row')
     await menu.unmount()
     await overview.unmount()
     await side.unmount()

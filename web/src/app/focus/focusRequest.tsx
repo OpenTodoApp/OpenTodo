@@ -5,6 +5,7 @@
 // the first use, so the menus cost the first load only this file.
 import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
+import { resettable } from '../../lib/moduleState'
 import { readFocusStyle, type BentoSlot } from '../../lib/bento'
 import { t } from '../../lib/i18n'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
@@ -41,9 +42,15 @@ export function focusMenuLabel(state: Exclude<FocusMenuState, null>): string {
   return state === 'remove' ? t('Remove from focus') : state === 'slot' ? t('Put in a slot') : t('Add to focus')
 }
 
+// Presses run one after another: quick presses on Today (j f j f) each read the focus the one before wrote.
+let pressing: Promise<unknown> = Promise.resolve()
+resettable('focusPressing', () => { pressing = Promise.resolve() })
+
 /** Runs the command on `id` by the rules `f` follows, with a toast and Undo. */
 export function runFocusPress(id: string): void {
-  act(import('./focusActions').then((m) => m.pressFromMenu(id)))
+  const run = pressing.then(() => import('./focusActions').then((m) => m.pressFromMenu(id)))
+  pressing = run.catch(() => undefined)
+  act(run)
 }
 
 /** The command of a task's menu (panel, page, Focus screen); the focus is personal, so viewers too. */

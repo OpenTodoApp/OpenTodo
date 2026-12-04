@@ -9,7 +9,7 @@ import { useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
 import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
-import { dailyDue, dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
+import { dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
 import { keysOf, SHORTCUTS } from '../lib/shortcuts'
 import type { FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
@@ -41,11 +41,11 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
   // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
   const item = (r: Route, label: string, icon: IconName, count?: number, badge?: ReactNode, tip?: string) => {
-    // Day, Week, Month, Quarter, Plan and Year are one Calendar destination (ux-overhaul, planner-view).
-    const calendar = (v: string) => v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan' || v === 'year'
-    // A Loop home address with a move open (/loop/<move>) is still the Loop home.
+    // Day, Week, Month, Quarter and Plan are one Calendar destination (ux-overhaul, planner-view).
+    const calendar = (v: string) => v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan'
+    // Anytime is one destination in full or by First task per project (fewer-destinations D1).
     // All notes and Graph: the Notes page's two modes, a note open beside them or not (notes-graph-page D1).
-    const active = calendar(r.view) ? calendar(route.view) : r.view === 'loop' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : !route.day && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
+    const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : !route.day && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
     const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigate(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
@@ -60,20 +60,18 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const promoted = appearance.sidebar ?? []
   const unreadBadge = unreadTotal > 0 ? <UnreadBadge n={unreadTotal} label={t('unread updates')} /> : undefined
   // The weekly review (stats-and-review): when the last one was, and a marker once it is due.
-  const method = readMethodMode(prefsRow)
+  const method = readMethodMode(prefsRow), calendarMode = readCalendarMode()
   // More carries no marker (sidebar-v2 D7): the dot sits on the Review entry, the unread badge on Updates.
   const { text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
   const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, habits: habitsOn, on })
-  const first = method === 'first', calendarMode = readCalendarMode()
-  const moreList = first ? firstModeMore(moreEntries, calendarMode).filter((m) => routeOn(m.route, on)) : moreEntries
-  const more = moreList.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
-  const primaryExtra = first ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
-  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Calendar, or the method's destinations.
-  const rest = more.filter((m) => !primaryExtra.includes(m) && !(drawer && TAB_BAR_VIEWS.has(m.route.view)))
-  const primary = orderedPrimary([...primaryDestinations(first, calendarMode, counts, reviewDot, reviewText).filter((d) => routeOn(d.route, on)).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count, d.badge, d.tip), view: d.route.view })),
-    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], first ? null : prefsRow?.sidebar_order ?? '', drawer)
+  const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
+  const primaryExtra = more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
+  const rest = more.filter((m) => !primaryExtra.includes(m))
+  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on)).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
+    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
 
@@ -87,7 +85,7 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 }
 
 // Each More destination once, as data: an item in the inline group, or a menu item.
-export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'upcoming' | 'calendar' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
 /** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
 const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
@@ -99,14 +97,7 @@ const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) =>
 export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; habits: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
   const on = o.on ?? (() => true)
   const all: MoreEntry[] = [
-    // The Open Loops views (open-loops-method D7, D9), in every mode.
-    { id: 'loop', route: { view: 'loop' }, label: t('Loop home'), icon: 'rotate-ccw' },
-    { id: 'next', route: { view: 'next' }, label: t('Next', { context: 'method' }), icon: 'arrow-right' },
-    { id: 'waiting', route: { view: 'waiting' }, label: t('Waiting', { context: 'method' }), icon: 'hourglass' },
-    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'layers' },
-    { id: 'someday', route: { view: 'someday' }, label: t('Someday'), icon: 'archive' },
-    // Assigned to me only where tasks can be assigned: when the account shares a project.
-    ...(o.shared ? [{ id: 'assigned' as const, route: { view: 'assigned' } as Route, label: t('Assigned to me'), icon: 'user-check' as IconName }] : []),
+    // Waiting, Someday and Assigned to me are built-in views on the Views page (fewer-destinations D2).
     { id: 'completed', route: { view: 'completed' }, label: t('Completed'), icon: 'circle-check-big' },
     { id: 'review', route: { view: 'review' }, label: t('Review'), icon: 'clipboard-check', badge: o.reviewDot, note: o.reviewText, tip: o.reviewText },
     { id: 'stats', route: { view: 'stats' }, label: t('Statistics'), icon: 'chart-column' },
@@ -128,8 +119,8 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
 
 /**
  * The Review entry's marker (weekly-review "Rhythm markers", quiet-sidebar D4): the
- * weekly review in every mode, the Monthly look in Companion and Open Loops first, the
- * Daily check in Open Loops first. One accent dot while something is due, never a
+ * weekly review in every mode, the Monthly look in Companion and Open Loops first.
+ * One accent dot while something is due, never a
  * badge; `text` names each due rhythm (or when the last review was) for the tooltip,
  * the accessible name and the More menu's description.
  */
@@ -140,7 +131,6 @@ function reviewMarker(review: Review | null | undefined, method: MethodMode, tod
   const parts = [
     ...(weeklyDue ? [review?.completed_at ? t('last weekly review {ago}', { ago: reviewAgo(review.completed_at) }) : t('no weekly review yet')] : []),
     ...(method !== 'lists' && monthlyDue(review?.monthly_at) ? [t('the Monthly look is due')] : []),
-    ...(method === 'first' && dailyDue(review?.daily_at, today) ? [t('the Daily check is due')] : []),
   ]
   const due = parts.length > 0
   // Close the day (close-the-day D7): "Day closed" for the rest of the local day; a due marker wins and its text names both.
@@ -151,48 +141,37 @@ function reviewMarker(review: Review | null | undefined, method: MethodMode, tod
   return { due, text, marker: due ? <StatusDot label={text} data-review-due /> : null }
 }
 
-/**
- * More in Open Loops first (open-loops-method D7, app-shell "Sidebar structure"): the
- * six primary destinations are fixed by the Places, so Upcoming and Calendar join More
- * and the method's own destinations leave it. Promotions are set aside, not cleared.
- */
-function firstModeMore(entries: MoreEntry[], calendarMode: Route['view']): MoreEntry[] {
-  const primary = new Set(['loop', 'next', 'waiting', 'review'])
-  return [
-    { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' },
-    { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
-    ...entries.filter((m) => !primary.has(m.id)),
-  ]
-}
-
 type PrimaryRow = { id: string; node: ReactNode; view: Route['view'] }
 
 /**
- * The primary destinations as drawn (sidebar-polish D3): outside Open Loops first
- * (`order` not null) the fixed four and the promoted ones follow the user's order; the
- * phone drawer then leaves out what the tab bar holds.
+ * The primary destinations as drawn (sidebar-polish D3): the fixed six and the promoted
+ * ones follow the user's order; the phone drawer then leaves out what the tab bar holds.
  */
-function orderedPrimary(rows: PrimaryRow[], order: string | null, drawer: boolean): PrimaryRow[] {
+function orderedPrimary(rows: PrimaryRow[], order: string, drawer: boolean): PrimaryRow[] {
   const byId = new Map(rows.map((d) => [d.id, d]))
-  const ordered = order === null ? rows : orderDestinations(rows.map((d) => d.id as DestinationId), order).map((id) => byId.get(id)!)
+  const ordered = orderDestinations(rows.map((d) => d.id as DestinationId), order).map((id) => byId.get(id)!)
   return ordered.filter((d) => !(drawer && TAB_BAR_VIEWS.has(d.view)))
 }
+
+/** The pages under Views (fewer-destinations D2, D3): the overview, New view and the built-in views mark Views current. */
+const VIEWS_PAGES = new Set<Route['view']>(['views', 'filter', 'waiting', 'someday', 'assigned'])
 
 /** The destinations the phone tab bar already holds; the drawer leaves them out (phone-v2 D7). */
 const TAB_BAR_VIEWS = new Set<Route['view']>(['inbox', 'today', 'upcoming'])
 
-/** The primary destinations (app-shell "Sidebar structure"): by the Places in Open Loops first, else Inbox, Today, Upcoming and Calendar. */
-function primaryDestinations(first: boolean, calendarMode: Route['view'], counts: { inbox?: number; today?: number }, reviewDot: ReactNode, reviewText: string): { id: string; route: Route; label: string; icon: IconName; count?: number; badge?: ReactNode; tip?: string }[] {
-  const inbox = { id: 'inbox', route: { view: 'inbox' } as Route, label: t('Inbox'), icon: 'inbox' as IconName, count: counts.inbox }
-  const today = { id: 'today', route: { view: 'today' } as Route, label: t('Today'), icon: 'calendar-check' as IconName, count: counts.today }
-  return first
-    ? [
-        { id: 'loop', route: { view: 'loop' }, label: t('Loop home'), icon: 'rotate-ccw' }, inbox, today,
-        { id: 'next', route: { view: 'next' }, label: t('Next', { context: 'method' }), icon: 'arrow-right' },
-        { id: 'waiting', route: { view: 'waiting' }, label: t('Waiting', { context: 'method' }), icon: 'hourglass' },
-        { id: 'review', route: { view: 'review' }, label: t('Review'), icon: 'clipboard-check', badge: reviewDot, tip: reviewText },
-      ]
-    : [inbox, today, { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' }, { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' }]
+/**
+ * The primary destinations (app-shell "Sidebar structure", fewer-destinations D7), in
+ * every "How you work" mode: Inbox, Today, Upcoming, Anytime, Calendar and Views.
+ */
+function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: number; today?: number }): { id: string; route: Route; label: string; icon: IconName; count?: number }[] {
+  return [
+    { id: 'inbox', route: { view: 'inbox' }, label: t('Inbox'), icon: 'inbox', count: counts.inbox },
+    { id: 'today', route: { view: 'today' }, label: t('Today'), icon: 'calendar-check', count: counts.today },
+    { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' },
+    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'layers' },
+    { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
+    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'filter' },
+  ]
 }
 
 /** The sidebar's Add task (add-task-button D1): the phone add button's accent mark, the row's quiet tone and the `q` key. The label is a node, so the item does not add a second tooltip in the rail. */

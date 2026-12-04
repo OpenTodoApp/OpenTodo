@@ -567,7 +567,7 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
   const ROUTES: [string, Route, string[], string[]][] = [
     // Completed selects nothing, and its display options are a control of the bar.
     ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', ...BAR]],
-    ['Anytime', { view: 'anytime' }, MENU, BAR],
+    ['Anytime', { view: 'anytime' }, ['First task per project', ...MENU], BAR],
     ['Someday', { view: 'someday' }, MENU, BAR],
     ['Assigned to me', { view: 'assigned' }, MENU, BAR],
   ]

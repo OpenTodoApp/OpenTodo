@@ -442,7 +442,7 @@ function FirstStep({ tasks, projects, chosen, onChoose, note, onNote, onClose }:
         <Input value={note} maxLength={TOMORROW_NOTE_MAX} onChange={(e) => onNote(e.target.value)} placeholder={t('Start with…')} data-close-note-input />
       </label>
       {note.trim() && (
-        <p className="mt-2 text-meta text-muted" data-close-note-preview>{t('Tomorrow your Daily check starts with: “{note}”', { note: note.trim() })}</p>
+        <p className="mt-2 text-meta text-muted" data-close-note-preview>{t('Tomorrow Today starts with: “{note}”', { note: note.trim() })}</p>
       )}
     </form>
   )

@@ -28,15 +28,14 @@ const radio = (mode: string) => document.querySelector<HTMLButtonElement>(`[data
 const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === label)!
 
 describe('Choosing how you work', () => {
-  it('Pick Open Loops first and accept the Loop home: this device opens on it', async () => {
+  it('Pick Open Loops first: the mode is written and no start view is offered (fewer-destinations D4)', async () => {
     const r = await render(<HowYouWorkSection />)
     await waitFor(() => radio('lists')?.getAttribute('aria-checked') === 'true')
     await click(radio('first'))
     await waitFor(() => radio('first').getAttribute('aria-checked') === 'true')
     expect(readMethodMode(await db.userPrefs.get('me'))).toBe('first')
-    await click(button('Open on the Loop home'))
-    await waitFor(() => document.body.textContent!.includes('This device now opens on the Loop home.'))
-    expect(await getStartView()).toBe('loop')
+    expect(document.querySelector('[data-offer="start"]')).toBeNull()
+    expect(await getStartView()).toBe('inbox')
     await r.unmount()
   })
 
@@ -71,7 +70,7 @@ describe('Choosing how you work', () => {
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- the label read has no visible sign before the choice
     await flush(50)
     await click(radio('first'))
-    await waitFor(() => !!document.querySelector('[data-offer="start"]'))
+    await waitFor(() => radio('first').getAttribute('aria-checked') === 'true')
     expect(document.querySelector('[data-offer="contexts"]')).toBeNull()
     await r.unmount()
   })

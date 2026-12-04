@@ -1,7 +1,7 @@
-// The Next and Waiting views (OpenSpec change open-loops-method, design D9; spec
-// method-views): derived lists of ordinary task rows with the list keys. A task
-// can be in several Next groups, so a row's key is "<group>:<task>", as in a
-// saved view. Groups are the lists' group bars with their counts, and one line
+// Anytime's next actions and Waiting (OpenSpec change open-loops-method, design D9;
+// spec method-views; fewer-destinations D1, D2): derived lists of ordinary task rows
+// with the list keys. A task can be in several context groups, so a row's key is
+// "<group>:<task>", as in a saved view. Groups are the lists' group bars with their counts, and one line
 // above the list says what it holds (loop-next-structure D6).
 import { useEffect, useMemo, type MouseEvent, type ReactNode } from 'react'
 import { blockedMap } from '../../lib/dependencies'
@@ -11,10 +11,8 @@ import { hasTimeColumn } from '../../lib/rowTime'
 import { listSlotsOff } from '../../lib/rowSlots'
 import { useAllLabels } from '../../lib/localData'
 import { nextGroups, waitingGroups, type MethodGroup } from '../../lib/method/groups'
-import { MethodRules, placeFacts } from '../../lib/method/rules'
-import { canEditProject, roleOf } from '../../lib/sharing'
-import type { Membership, Project } from '../../lib/types'
-import { AddNext, factLine, PlaceRow } from './placeRows'
+import { MethodRules } from '../../lib/method/rules'
+import { AnytimeFirstItem } from '../anytimeFirst'
 import { completeWithUndo } from '../undoable'
 import { EmptyState, type EmptyStateAction, ListGroupHeader, PageBody, PageHeader, Skeleton, type IconName } from '../../ui'
 import { act } from '../actionError'
@@ -41,31 +39,32 @@ interface Props {
   summary: (count: number) => ReactNode
   /** What a group bar's count is read as. */
   countLabel: (n: number) => string
-  /** A last group after the task groups (Next's projects without a next action). */
-  after?: ReactNode
+  /** The header's menu items. */
+  overflow?: ReactNode
 }
 
-/** Next (`/next`): the next action of every project, by context, then the projects without one, each with its field. */
-export function NextView() {
+/**
+ * Anytime with First task per project (`/anytime/first`, fewer-destinations D1; the list
+ * once called Next): the next action of every project, by context. How many projects
+ * have none is one quiet link to the weekly review's project walk, where each gets one.
+ */
+export function NextActions() {
   const input = useMethodInput()
   const labels = useAllLabels()
   const groups = useMemo(() => (input ? nextGroups(input, labels) : null), [input, labels])
   // Why the list is short or empty: the working projects and those without a next action (D6).
   const place = useMemo(() => {
-    if (!input) return { working: 0, without: [] as Project[], rules: null }
+    if (!input) return { working: 0, without: 0 }
     const rules = new MethodRules(input)
-    return { working: rules.working.length, without: rules.working.filter((p) => rules.needsNextAction(p.id)), rules }
+    return { working: rules.working.length, without: rules.working.filter((p) => rules.needsNextAction(p.id)).length }
   }, [input])
-  const without = place.without.length
+  const without = place.without
   const empty = place.working === 0
     ? { title: t('No projects yet.'), label: t('Open Projects'), onClick: () => navigate({ view: 'projects' }) }
     : { title: t('Nothing to do next.'), label: t('Walk your projects'), onClick: () => navigate({ view: 'review', step: 'projects' }) }
-  const toWithout = (e: MouseEvent<HTMLAnchorElement>) => {
+  const toWalk = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
-    // The first project's field: open it (it takes the focus), or focus it when it is open.
-    const first = document.querySelector<HTMLElement>('[data-next-without-group] [data-add-next-open], [data-next-without-group] [data-loop-add-next]')
-    if (first?.matches('[data-add-next-open]')) first.click()
-    else first?.focus()
+    navigate({ view: 'review', step: 'projects' })
   }
   const summary = (count: number) => (
     <>
@@ -73,7 +72,7 @@ export function NextView() {
       {without > 0 && (
         <>
           <span aria-hidden="true" className="text-faint"> · </span>
-          <a href="#next-without" data-next-without onClick={toWithout}
+          <a href="/review/projects" data-next-without onClick={toWalk}
             className="rounded-chip text-accent underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
             {t('{n, plural, one {# project without one} other {# projects without one}}', { n: without })}
           </a>
@@ -81,21 +80,9 @@ export function NextView() {
       )}
     </>
   )
-  const rules = place.rules
-  const after = rules && without > 0 ? (
-    <section id="next-without" data-next-without-group className="mb-4" aria-labelledby="next-without-title">
-      <div id="next-without-title"><ListGroupHeader title={t('Without a next action')} count={without} countLabel={(n) => t('{n, plural, one {# project} other {# projects}}', { n })} /></div>
-      <ul className="flex flex-col">
-        {place.without.map((p) => (
-          <PlaceRow key={p.id} project={p} facts={factLine(placeFacts(rules, p.id), { stalled: false, now: Date.now() })}
-            canChange={canEditProject(roleOf(p.id, rules.input.memberships as Map<string, Membership>))} data-next-project={p.id} inset
-            action={<AddNext compact project={p} choices={rules.nextActionChoices(p.id)} onAdded={() => {}} />} />
-        ))}
-      </ul>
-    </section>
-  ) : null
   return (
-    <MethodList title={t('Next', { context: 'method' })} icon="arrow-right" move="do" help="next" groups={groups} empty={empty} summary={summary} after={after}
+    <MethodList title={t('Anytime')} icon="layers" move="do" help="anytime" groups={groups} empty={empty} summary={summary}
+      overflow={<AnytimeFirstItem on />}
       countLabel={(n) => t('{n, plural, one {# next action} other {# next actions}}', { n })} />
   )
 }
@@ -106,13 +93,13 @@ export function WaitingView() {
   const groups = useMemo(() => (input ? waitingGroups(input) : null), [input])
   return (
     <MethodList title={t('Waiting', { context: 'method' })} icon="hourglass" move="place" help="waiting" groups={groups}
-      empty={{ title: t('Nothing is waiting on anyone.'), label: t('Open Next'), onClick: () => navigate({ view: 'next' }), shortcut: keysOf('go.next') }}
+      empty={{ title: t('Nothing is waiting on anyone.'), label: t('Open Anytime'), onClick: () => navigate({ view: 'anytime' }), shortcut: keysOf('go.anytime') }}
       summary={(n) => t('{n, plural, one {# task waiting} other {# tasks waiting}}', { n })}
       countLabel={(n) => t('{n, plural, one {# task} other {# tasks}}', { n })} />
   )
 }
 
-function MethodList({ title, icon, move, help, groups, empty, summary, countLabel, after }: Props) {
+function MethodList({ title, icon, move, help, groups, empty, summary, countLabel, overflow }: Props) {
   const labels = useAllLabels()
   const input = useMethodInput()
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
@@ -134,9 +121,9 @@ function MethodList({ title, icon, move, help, groups, empty, summary, countLabe
 
   return (
     <PageBody width="list">
-      <PageHeader title={title} icon={icon} help={help} meta={meta} subtitle={meta} />
-      {!groups ? <Skeleton shape="row" count={4} /> : rows.length === 0 && !after ? (
-        <div data-empty-state={move === 'do' ? 'next' : 'waiting'}>
+      <PageHeader title={title} icon={icon} help={help} meta={meta} subtitle={meta} overflow={overflow} />
+      {!groups ? <Skeleton shape="row" count={4} /> : rows.length === 0 ? (
+        <div data-empty-state={move === 'do' ? 'anytime-first' : 'waiting'}>
           <EmptyState title={empty.title} action={{ label: empty.label, onClick: empty.onClick, shortcut: empty.shortcut }} />
         </div>
       ) : (
@@ -166,7 +153,6 @@ function MethodList({ title, icon, move, help, groups, empty, summary, countLabe
                 </ul>
               </section>
             ))}
-            {after}
           </div>
         </>
       )}

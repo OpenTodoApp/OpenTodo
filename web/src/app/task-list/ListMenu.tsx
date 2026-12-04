@@ -26,6 +26,7 @@ import { dayPartsOn, setDayParts } from '../../lib/dayParts'
 import { readMethodMode } from '../../lib/method/mode'
 import { navigate } from '../router'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
+import { AnytimeFirstItem } from '../anytimeFirst'
 
 export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEvents }: {
   /** The header's actions that do not fit a phone's bar (usePhoneListActions); empty on a desktop. */
@@ -92,7 +93,9 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
   )
   const phoneItems = route.view !== 'inbox' && route.view !== 'label' && items.length > 0 ? <PhoneMenuItems items={items} /> : null
-  const own = phoneItems || toggle || othersItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (toggle || othersItem) && <MenuSeparator />}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
+  // First task per project (fewer-destinations D1): Anytime's choice of each project's next action.
+  const firstItem = route.view === 'anytime' && <AnytimeFirstItem on={false} />
+  const own = phoneItems || toggle || othersItem || firstItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (toggle || othersItem || firstItem) && <MenuSeparator />}{firstItem}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return { menu, overflow: menu || (!own && !canPrint()) ? undefined : <>{own}{own && canPrint() && <MenuSeparator />}<PrintMenuItem /></> }
 }

@@ -494,6 +494,8 @@ export interface GroupInput {
   closedList?: { limit: number; waiting: readonly Task[]; now?: string }
   /** Today's Done today group (today-closed-list D6): the tasks completed today, newest first; absent when hidden. */
   doneToday?: readonly Task[]
+  /** Today's focus (fewer-destinations D5): the pinned open tasks in their order, first on Today and not repeated below; absent when empty. */
+  focus?: readonly Task[]
   /** Upcoming starts with Today's own groups, then Tomorrow onwards (upcoming-start-with-today D2). */
   upcomingToday?: boolean
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
@@ -857,7 +859,9 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   const parts = !!p.dayParts
   // Tasks waiting for a slot leave the day's groups (today-closed-list D1); the slots keep Today's order and groups.
   const slotWaiting = p.closedList?.waiting ?? []
-  const out = slotWaiting.length ? new Set(slotWaiting.map((x) => x.id)) : null
+  // Today's focus leads Today (fewer-destinations D5); its tasks leave the groups below. Not in Upcoming's Today portion.
+  const focus = inUpcoming ? [] : p.focus ?? []
+  const out = slotWaiting.length || focus.length ? new Set([...slotWaiting, ...focus].map((x) => x.id)) : null
   const listed = out ? p.tasks.filter((x) => !out.has(x.id)) : p.tasks
   const { overdue: earlier, day, morning, afternoon, evening, blocked: waiting } = groupToday(listed, p.today, p.blocked, parts)
   // Today's display options (builtin-view-options D3), also for Upcoming's Today groups (D4):
@@ -875,15 +879,16 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   const drop = (part: DayPart | 'none') => (inUpcoming ? {} : {
     ...(parts ? { dropPart: part } : {}), daySlot: PART_SLOTS[part],
   })
+  if (focus.length) g.push({ key: 'focus', heading: t('Today’s focus'), rows: focus.map(row) })
   // Earlier and Blocked imply nothing: how late a task is stays visible on its row (calm-rows D3, page-rhythm D5).
   if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier) })
   const groupBy = d?.groupBy ?? 'day'
   if (groupBy !== 'day') {
     // Another grouping lays out only the day's own tasks (D3); Earlier, Blocked, Waiting and Done keep their place.
     const own = new Set([...day, ...morning, ...afternoon, ...evening])
-    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0, inUpcoming, dayTree))
+    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0 || focus.length > 0, inUpcoming, dayTree))
   } else {
-    const others = earlier.length || morning.length || afternoon.length || evening.length
+    const others = focus.length || earlier.length || morning.length || afternoon.length || evening.length
     // With day parts on an empty Today group is left out, unless the list would be empty without it.
     // In Upcoming the group is named, since Tomorrow follows, and left out when empty (D2).
     if (inUpcoming ? day.length : !parts || day.length || !others) g.push({ key: 'today', heading: others || inUpcoming ? t('Today') : null, rows: withImplied(dayTree(day), { date: p.today }), ...drop('none') })

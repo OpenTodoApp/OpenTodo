@@ -16,7 +16,9 @@ import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/li
 import { useListDisplay } from './useListDisplay'
 import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
-import { useUserPrefsRow } from '../../lib/localData'
+import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { storedFocus } from '../../lib/review'
+import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
 import { assignedToSomeoneElse } from '../../lib/dayLists'
@@ -288,6 +290,15 @@ export function useListModel(route: ListRoute, userId?: string) {
     const done = route.view === 'today' ? closed.doneToday ?? undefined : undefined
     return done && todayHabits ? done.filter((x) => !(x.series_id && taskMap.get(x.series_id)?.habit)) : done
   }, [route.view, closed.doneToday, todayHabits, taskMap])
+  // Today's focus (fewer-destinations D5): the tasks pinned with `f` or a task's menu, first on Today, in their order.
+  const review = useReviewRow()
+  const focus = useMemo(() => {
+    if (route.view !== 'today') return undefined
+    const open = storedFocus(review, today).map((id) => taskMap.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
+    // In Bento the slot order (bento-daily-check D6): Frog Large first, Summit Medium first.
+    const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
+    return list.length ? list : undefined
+  }, [route.view, review, today, taskMap, accountPrefs])
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
@@ -297,10 +308,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   const keptGroups = useRef<ListGroup[] | null>(null)
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({
     view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, subProjects, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
-    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday,
+    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus,
     upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, upcomingToday, todayDisplay, todayContextFilter, sub.list])
+  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus, upcomingToday, todayDisplay, todayContextFilter, sub.list])
   // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
   const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])

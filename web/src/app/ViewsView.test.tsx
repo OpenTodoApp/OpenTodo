@@ -24,10 +24,10 @@ afterEach(() => {
 })
 
 const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!
-const nameInput = () => document.querySelector<HTMLInputElement>('input[aria-label="Board name"]')
+const nameInput = () => document.querySelector<HTMLInputElement>('input[aria-label="Dashboard name"]')
 
 async function choose(id: string) {
-  await click(button('New board'))
+  await click(button('New dashboard'))
   await waitFor(() => !!document.querySelector('[data-testid="new-board"]'))
   const options = [...document.querySelectorAll('[data-board-choice]')].map((e) => e.getAttribute('data-board-choice'))
   expect(options).toEqual(['empty', 'eisenhower'])

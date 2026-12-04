@@ -151,7 +151,6 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
       <PageHeader title={t('Weekly review')} icon="clipboard-check" meta={methodMeta} subtitle={subtitle} help="review"
         actions={<Button size="sm" variant={allDone ? 'primary' : 'secondary'} onClick={finish}>{t('Finish review')}</Button>}
         overflow={<>
-          <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
         </>} />
       {!steps || !step ? <Skeleton shape="row" count={4} /> : (
