@@ -1,0 +1,1 @@
+- **Print a list with Ctrl+P.** Browser print keeps the task list on paper when the printable area is narrower than the desktop layout. Today, Upcoming and other list views print their title, groups and rows from the browser's Print command. (#2422)

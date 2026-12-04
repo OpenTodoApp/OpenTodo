@@ -16,9 +16,14 @@ import { Shell } from './Shell'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
+let viewportWidth = 0
 function viewport(width: number) {
+  viewportWidth = width
   window.matchMedia = ((q: string) => ({
-    matches: /pointer:\s*fine/.test(q) ? true : /pointer:\s*coarse/.test(q) ? false : minWidthPx(q) <= width,
+    get matches() {
+      if (q === 'print') return false
+      return /pointer:\s*fine/.test(q) ? true : /pointer:\s*coarse/.test(q) ? false : minWidthPx(q) <= viewportWidth
+    },
     media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as typeof window.matchMedia
 }
