@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Buscar un fragmento…",
   "Lines to reuse in billing texts, one per line.": "Líneas para reutilizar en los textos de facturación, una por línea.",
   "Mark tasks billable and write the text for the invoice.": "Marca tareas como facturables y escribe el texto de la factura.",
-  "No snippet matches.": "Ningún fragmento coincide."
+  "No snippet matches.": "Ningún fragmento coincide.",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Notas que nombran una tarea, nota o proyecto sin enlazarlo, bajo Referencias enlazadas."
 }

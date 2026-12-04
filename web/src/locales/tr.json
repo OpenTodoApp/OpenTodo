@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Parça bul…",
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
-  "No snippet matches.": "Eşleşen parça yok."
+  "No snippet matches.": "Eşleşen parça yok.",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Bir görevi, notu veya projeyi bağlantı vermeden anan notlar, Bağlantılı referansların altında."
 }

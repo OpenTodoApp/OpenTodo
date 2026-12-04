@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Textbaustein suchen…",
   "Lines to reuse in billing texts, one per line.": "Zeilen zum Wiederverwenden in Verrechnungstexten, eine pro Zeile.",
   "Mark tasks billable and write the text for the invoice.": "Aufgaben als verrechenbar markieren und den Text für die Rechnung erfassen.",
-  "No snippet matches.": "Kein Textbaustein passt."
+  "No snippet matches.": "Kein Textbaustein passt.",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Notizen, die eine Aufgabe, Notiz oder ein Projekt nennen, ohne es zu verlinken, unter den verlinkten Verweisen."
 }

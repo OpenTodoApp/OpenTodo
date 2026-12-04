@@ -7857,5 +7857,6 @@
   "Find a snippet…": "Найти фрагмент…",
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
-  "No snippet matches.": "Нет подходящих фрагментов."
+  "No snippet matches.": "Нет подходящих фрагментов.",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Заметки, где задача, заметка или проект упомянуты без ссылки, под связанными ссылками."
 }
