@@ -13,4 +13,4 @@
 
 - [x] 3.1 The docs where the phone's Month is described; `changelog.d/Changed/phone-month-glance.md`; the Month story. Verify: `make docs && make docs-check`, `make ui-lint`.
 - [x] 3.2 `npm test` and `npm run build` in `web/`, `make openspec-validate`, `make repo-check`. Verify: all pass.
-- [ ] 3.3 Story baselines from `ui-baselines.yml` for the changed Month and Quarter stories. Verify: the images looked at.
+- [x] 3.3 Story baselines from `ui-baselines.yml` for the changed Month and Quarter stories. Verify: the images looked at.
