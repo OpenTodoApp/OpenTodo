@@ -7859,6 +7859,7 @@
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
   "Mark all as read": "全部标为已读",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, other {其中的 # 项未完成任务将移至收件箱的“无分组”中。}}",
   "Include sub-projects ({n})": "包括子项目（{n}）",
   "Also remove from sub-projects ({n})": "同时从子项目中移除（{n}）",
   "Left unchanged: {names}": "未更改：{names}",

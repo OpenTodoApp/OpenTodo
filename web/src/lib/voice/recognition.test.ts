@@ -26,6 +26,15 @@ describe('feature detection', () => {
     // The vitest environment (node) has no speech recognition, like Firefox.
     expect(isSupported()).toBe(false)
   })
+
+  // GitHub issue 2469: Android's web view names the constructor but cannot recognise; the mic
+  // button reloaded the page (Today or Inbox) instead of listening.
+  it('finds nothing in the Android app, whose web view cannot recognise', () => {
+    const android = { ...fakeWindow(), opentodoShell: { platform: 'android' } }
+    expect(isSupported(android)).toBe(false)
+    expect(isSupported({ ...fakeWindow({ prefixed: true }), opentodoShell: { platform: 'android' } })).toBe(false)
+    expect(isSupported({ ...fakeWindow(), opentodoShell: { platform: 'ios' } })).toBe(true)
+  })
 })
 
 describe('startRecognition', () => {
