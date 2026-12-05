@@ -65,6 +65,8 @@ The generated files are committed, so a reader sees them and a build needs no No
 
 `counts` = `{ inbox: number, today: number, nextTimedToday: { id, title?, time } | null, locked: boolean }`, computed with `useTabCounts` and `nextTimedToday` (`web/src/app/tabCounts`). Titles follow the encrypted-account rule. It is small, live, used by the native tab bar first, and exercises subscribe, push, coalescing and locked states.
 
+As built (task 3.1): the contract has no `null`, so `nextTimedToday` is an optional field, absent when there is none. While locked both counts are 0 and there is no next task. The view comes from `shellCounts` in `web/src/app/tabCounts.ts`, the same counting as the tab bar (`tabCountsOf`). `args` and `data` in the envelope are payloads (`x-payload`) read with the definition `x-channel` names for the message's name, so the envelope is checked once and each view, intent and event keeps its own definition. An error `code` is optional: a code the shell does not know reads as absent and the request still failed; `limit` joins the closed list for a request over the channel's limits (the 17th subscription).
+
 ### D9. Versioning
 
 - The contract has an integer version (`mobile/contract/VERSION`), raised by every change that adds a definition or a field. Additions only: a field is never renamed, retyped or made required later. A field that is no longer used stays, marked `deprecated` in its description, as op fields do.

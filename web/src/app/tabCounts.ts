@@ -11,6 +11,7 @@ import { isInboxTask } from '../lib/inbox'
 import { sidebarCounts } from '../lib/sidebarCounts'
 import { liveProgress } from '../lib/subtasks'
 import type { Task } from '../lib/types'
+import type { ShellCounts } from '../generated/bridge'
 import { useSettledValue } from '../lib/useSettledValue'
 import { useToday } from './useViews'
 
@@ -21,11 +22,29 @@ export function useTabCounts(): { inbox: number; today: number } {
   const me = useMe()
   // All workspaces has no Inbox: its tab opens the default workspace's, so it carries no dot (all-workspaces Q4).
   const all = !!useWorkspaceState().all
-  return useMemo(() => {
-    if (!me) return { inbox: 0, today: 0 }
-    const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
-    return { inbox: all ? 0 : c.inbox.size, today: c.today }
-  }, [live, today, me, all])
+  return useMemo(() => tabCountsOf(live, today, me, all), [live, today, me, all])
+}
+
+/** The tab bar's two numbers for `live`, worked out as `useTabCounts` does. */
+export function tabCountsOf(live: readonly Task[], today: string, me: string | null, all: boolean): { inbox: number; today: number } {
+  if (!me) return { inbox: 0, today: 0 }
+  const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
+  return { inbox: all ? 0 : c.inbox.size, today: c.today }
+}
+
+/**
+ * The `counts` view of the version 2 channel (bridge-contract D8): the tab bar's numbers and the
+ * next timed task of today. Nothing while `locked`; the title only when `titles` allows it (the
+ * include-titles rule, never on an encrypted account).
+ */
+export function shellCounts(live: readonly Task[], today: string, me: string | null, now: Date, o: { all: boolean; locked: boolean; titles: boolean }): ShellCounts {
+  if (o.locked) return { inbox: 0, today: 0, locked: true }
+  const next = nextTimedToday(live, today, now)
+  return {
+    ...tabCountsOf(live, today, me, o.all),
+    ...(next ? { nextTimedToday: { id: next.id, time: next.due!.time!, ...(o.titles && next.title ? { title: next.title } : {}) } } : {}),
+    locked: false,
+  }
 }
 
 /**

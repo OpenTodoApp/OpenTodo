@@ -1,6 +1,11 @@
 package app.opentodo
 
+import app.opentodo.contract.Contract
 import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellChannelKind
+import app.opentodo.contract.ShellChannelMessage
+import app.opentodo.contract.ShellCounts
+import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellFileChunk
 import app.opentodo.contract.ShellFocus
 import app.opentodo.contract.ShellGeofencePayload
@@ -12,7 +17,9 @@ import app.opentodo.contract.parseShellReminderSchedule
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -100,5 +107,44 @@ class ContractFixtureTest {
         val w = ShellWidgetData.parse("""{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","later"]}""")
         assertEquals(listOf(app.opentodo.contract.ShellWidgetAction.COMPLETE), w.actions)
         assertNull(ShellHaptic.fromWire(fixture("haptics.json").getString("unknown")))
+    }
+
+    @Test
+    fun countsViewsReadAsTheShellShowsThem() {
+        for (name in fixtures.filter { it.startsWith("counts-") }) {
+            val f = fixture(name)
+            val c = ShellCounts.parse(f.getString("data"))
+            val want = f.getJSONObject("expect")
+            assertEquals(name, want.getLong("inbox"), c.inbox)
+            assertEquals(name, want.getLong("today"), c.today)
+            assertEquals(name, want.getBoolean("locked"), c.locked)
+            val next = want.optJSONObject("next")
+            assertEquals(name, next?.getString("id"), c.nextTimedToday?.id)
+            assertEquals(name, next?.getString("time"), c.nextTimedToday?.time)
+            assertEquals(name, next?.optString("title")?.takeIf { next.opt("title") != JSONObject.NULL }, c.nextTimedToday?.title)
+            assertEquals(name, JSONObject(f.getString("data")).toString(), c.toJson().toString())
+        }
+    }
+
+    @Test
+    fun channelMessagesReadAndRefusedOnesThrow() {
+        val messages = fixture("channel-messages.json")
+        assertEquals(Contract.VERSION.toLong(), messages.getLong("version"))
+        val list = messages.getJSONArray("messages")
+        for (i in 0 until list.length()) {
+            val raw = list.getJSONObject(i).getString("message")
+            val m = ShellChannelMessage.parse(raw)
+            when {
+                m.kind == ShellChannelKind.PUSH || (m.kind == ShellChannelKind.ANSWER && m.error == null) -> ShellCounts.fromJson(m.data!!)
+                m.kind == ShellChannelKind.EVENT && m.name == "navigated" -> assertEquals("/today", ShellNavigated.fromJson(m.data!!).route)
+                m.kind == ShellChannelKind.EVENT -> assertTrue(raw, m.name in Contract.PAGE_EVENTS + Contract.SHELL_EVENTS)
+            }
+            if (m.id == "q-3") { assertNotNull(m.error); assertNull(m.error!!.code) }
+        }
+        val refused = fixture("channel-refused.json").getJSONArray("refused")
+        for (i in 0 until refused.length()) {
+            val r = refused.getJSONObject(i)
+            assertThrows(r.getString("why"), ContractException::class.java) { ShellChannelMessage.parse(r.getString("message")) }
+        }
     }
 }

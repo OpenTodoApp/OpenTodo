@@ -128,10 +128,52 @@
       },
       "maxItems": 10,
       "x-since": 0
+    },
+    "Envelope": {
+      "description": "A message whose body the name picks (x-channel).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "x-payload": true
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
     }
   },
   "x-methods": {
     "publishRows": "Rows",
     "setTag": "Tag"
+  },
+  "x-channel": {
+    "views": {
+      "tags": {
+        "since": 0,
+        "data": "Tag"
+      }
+    },
+    "intents": {
+      "pin": {
+        "since": 2,
+        "args": "Tag"
+      }
+    },
+    "events": {
+      "ready": {
+        "since": 0,
+        "from": "page"
+      },
+      "hidden": {
+        "since": 0,
+        "from": "shell"
+      }
+    }
   }
 }

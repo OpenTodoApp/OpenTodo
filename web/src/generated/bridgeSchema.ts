@@ -4,6 +4,173 @@
 type Node = Record<string, unknown>
 
 export const DEFS: Record<string, Node> = {
+  "ShellChannelKind": {
+    "type": "string",
+    "enum": [
+      "query",
+      "subscribe",
+      "unsubscribe",
+      "intent",
+      "answer",
+      "push",
+      "event"
+    ]
+  },
+  "ShellChannelErrorCode": {
+    "type": "string",
+    "enum": [
+      "invalid",
+      "not-found",
+      "locked",
+      "forbidden",
+      "conflict",
+      "limit"
+    ]
+  },
+  "ShellChannelError": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "$ref": "#/$defs/ShellChannelErrorCode"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "ShellChannelMessage": {
+    "type": "object",
+    "properties": {
+      "v": {
+        "const": 2
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "kind": {
+        "$ref": "#/$defs/ShellChannelKind"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "args": {
+        "type": "object",
+        "x-payload": true
+      },
+      "data": {
+        "type": "object",
+        "x-payload": true
+      },
+      "seq": {
+        "type": "integer"
+      },
+      "error": {
+        "$ref": "#/$defs/ShellChannelError"
+      }
+    },
+    "required": [
+      "v",
+      "id",
+      "kind"
+    ],
+    "additionalProperties": false
+  },
+  "ShellIntentStatus": {
+    "type": "string",
+    "enum": [
+      "applied",
+      "queued"
+    ]
+  },
+  "ShellIntentResult": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "$ref": "#/$defs/ShellIntentStatus"
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "ShellNextTimed": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string"
+      },
+      "time": {
+        "type": "string",
+        "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+      }
+    },
+    "required": [
+      "id",
+      "time"
+    ],
+    "additionalProperties": false
+  },
+  "ShellCounts": {
+    "type": "object",
+    "properties": {
+      "inbox": {
+        "type": "integer"
+      },
+      "today": {
+        "type": "integer"
+      },
+      "nextTimedToday": {
+        "$ref": "#/$defs/ShellNextTimed"
+      },
+      "locked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "inbox",
+      "today",
+      "locked"
+    ],
+    "additionalProperties": false
+  },
+  "ShellNavigated": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "title": {
+        "type": "string"
+      },
+      "canGoBack": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "route",
+      "canGoBack"
+    ],
+    "additionalProperties": false
+  },
   "ShellFileChunk": {
     "type": "object",
     "properties": {
@@ -767,6 +934,56 @@ export const METHODS: Record<string, string> = {
   "publishWidget": "ShellWidgetData"
 }
 
+/** The views, intents and events of the version 2 channel, with the definitions of their arguments and data and the version that added them. */
+export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { since: number; from?: 'page' | 'shell'; args?: string; data?: string }>> = {
+  "views": {
+    "counts": {
+      "since": 1,
+      "data": "ShellCounts"
+    }
+  },
+  "intents": {},
+  "events": {
+    "ready": {
+      "since": 1,
+      "from": "page"
+    },
+    "locked": {
+      "since": 1,
+      "from": "page"
+    },
+    "unlocked": {
+      "since": 1,
+      "from": "page"
+    },
+    "signed-out": {
+      "since": 1,
+      "from": "page"
+    },
+    "navigated": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellNavigated"
+    },
+    "server-upgraded": {
+      "since": 1,
+      "from": "page"
+    },
+    "visible": {
+      "since": 1,
+      "from": "shell"
+    },
+    "hidden": {
+      "since": 1,
+      "from": "shell"
+    },
+    "memory-low": {
+      "since": 1,
+      "from": "shell"
+    }
+  }
+}
+
 /** Checks `value` against definition `name`: null when valid, else the first problem with its path. */
 export function validate(name: string, value: unknown): string | null {
   const def = DEFS[name]
@@ -775,6 +992,7 @@ export function validate(name: string, value: unknown): string | null {
 }
 
 function check(s: Node, v: unknown, at: string): string | null {
+  if (s['x-payload']) return v && typeof v === 'object' && !Array.isArray(v) ? null : `${at}: must be an object`
   if (typeof s.$ref === 'string') return check(DEFS[s.$ref.replace('#/$defs/', '')], v, at)
   if (Array.isArray(s.oneOf)) {
     const kind = v && typeof v === 'object' ? (v as Node).kind : undefined

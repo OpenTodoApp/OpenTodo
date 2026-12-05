@@ -1,0 +1,11 @@
+{
+  "description": "The counts view (bridge-contract D8): a locked account: nothing counted, no next task.",
+  "view": "counts",
+  "data": "{\"inbox\":0,\"today\":0,\"locked\":true}",
+  "expect": {
+    "inbox": 0,
+    "today": 0,
+    "locked": true,
+    "next": null
+  }
+}

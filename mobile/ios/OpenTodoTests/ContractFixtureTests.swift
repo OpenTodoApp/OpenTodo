@@ -69,4 +69,39 @@ final class ContractFixtureTests: XCTestCase {
         let w = try Contract.decode(ShellWidgetData.self, from: #"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","later"]}"#)
         XCTAssertEqual(w.actions, [.complete])
     }
+
+    func testCountsViewsReadAsTheShellShowsThem() throws {
+        for name in try FileManager.default.contentsOfDirectory(atPath: dir.path).filter({ $0.hasPrefix("counts-") }).sorted() {
+            let f = try fixture(name)
+            let c = try Contract.decode(ShellCounts.self, from: try XCTUnwrap(f["data"] as? String))
+            let want = try XCTUnwrap(f["expect"] as? [String: Any])
+            XCTAssertEqual(c.inbox, want["inbox"] as? Int, name)
+            XCTAssertEqual(c.today, want["today"] as? Int, name)
+            XCTAssertEqual(c.locked, want["locked"] as? Bool, name)
+            let next = want["next"] as? [String: Any]
+            XCTAssertEqual(c.nextTimedToday?.id, next?["id"] as? String, name)
+            XCTAssertEqual(c.nextTimedToday?.time, next?["time"] as? String, name)
+            XCTAssertEqual(c.nextTimedToday?.title, next?["title"] as? String, name)
+        }
+    }
+
+    func testChannelMessagesReadAndRefusedOnesThrow() throws {
+        let messages = try fixture("channel-messages.json")
+        XCTAssertEqual(messages["version"] as? Int, Contract.version)
+        for item in try XCTUnwrap(messages["messages"] as? [[String: Any]]) {
+            let raw = try XCTUnwrap(item["message"] as? String)
+            let m = try Contract.decode(ShellChannelMessage.self, from: raw)
+            switch m.kind {
+            case .push: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
+            case .answer where m.error == nil: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
+            case .event where m.name == "navigated": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellNavigated.self).route, "/today")
+            case .event: XCTAssertTrue(Contract.pageEvents.union(Contract.shellEvents).contains(m.name ?? ""), raw)
+            default: break
+            }
+            if m.id == "q-3" { XCTAssertNotNil(m.error); XCTAssertNil(m.error?.code) }
+        }
+        for r in try XCTUnwrap(try fixture("channel-refused.json")["refused"] as? [[String: Any]]) {
+            XCTAssertThrowsError(try Contract.decode(ShellChannelMessage.self, from: try XCTUnwrap(r["message"] as? String)), r["why"] as? String ?? "")
+        }
+    }
 }

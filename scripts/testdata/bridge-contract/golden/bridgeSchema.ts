@@ -117,12 +117,54 @@ export const DEFS: Record<string, Node> = {
       "$ref": "#/$defs/Row"
     },
     "maxItems": 10
+  },
+  "Envelope": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "x-payload": true
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
   }
 }
 
 export const METHODS: Record<string, string> = {
   "publishRows": "Rows",
   "setTag": "Tag"
+}
+
+/** The views, intents and events of the version 2 channel, with the definitions of their arguments and data and the version that added them. */
+export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { since: number; from?: 'page' | 'shell'; args?: string; data?: string }>> = {
+  "views": {
+    "tags": {
+      "since": 0,
+      "data": "Tag"
+    }
+  },
+  "intents": {
+    "pin": {
+      "since": 2,
+      "args": "Tag"
+    }
+  },
+  "events": {
+    "ready": {
+      "since": 0,
+      "from": "page"
+    },
+    "hidden": {
+      "since": 0,
+      "from": "shell"
+    }
+  }
 }
 
 /** Checks `value` against definition `name`: null when valid, else the first problem with its path. */
@@ -133,6 +175,7 @@ export function validate(name: string, value: unknown): string | null {
 }
 
 function check(s: Node, v: unknown, at: string): string | null {
+  if (s['x-payload']) return v && typeof v === 'object' && !Array.isArray(v) ? null : `${at}: must be an object`
   if (typeof s.$ref === 'string') return check(DEFS[s.$ref.replace('#/$defs/', '')], v, at)
   if (Array.isArray(s.oneOf)) {
     const kind = v && typeof v === 'object' ? (v as Node).kind : undefined

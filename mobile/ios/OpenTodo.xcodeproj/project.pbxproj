@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		93AE08EE100208A78F2FD36C /* ContractChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59551318B16C063C46766A97 /* ContractChannel.swift */; };
+		A806C1243990298838C85724 /* ContractChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59551318B16C063C46766A97 /* ContractChannel.swift */; };
+		469CF9E28FB1CD234E1FDCB6 /* ContractVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */; };
+		8600625D8534C3B1C03B7BF7 /* ContractVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */; };
 		91866FF68CC5D19B6034E582 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
 		3D49A55D64FB291CDAA22262 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
 		8B4D82E49AC7746B70BCF791 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB6D874C0F01693029685A /* ContractFocus.swift */; };
@@ -130,6 +134,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		59551318B16C063C46766A97 /* ContractChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractChannel.swift; sourceTree = "<group>"; };
+		97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractVersion.swift; sourceTree = "<group>"; };
 		2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFiles.swift; sourceTree = "<group>"; };
 		ABFB6D874C0F01693029685A /* ContractFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFocus.swift; sourceTree = "<group>"; };
 		1348CA244EBD34B163E80E22 /* ContractGeofences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractGeofences.swift; sourceTree = "<group>"; };
@@ -211,6 +217,8 @@
 		590192A59BA4C3DCE368C246 /* Contract */ = {
 			isa = PBXGroup;
 			children = (
+				97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */,
+				59551318B16C063C46766A97 /* ContractChannel.swift */,
 				2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */,
 				ABFB6D874C0F01693029685A /* ContractFocus.swift */,
 				1348CA244EBD34B163E80E22 /* ContractGeofences.swift */,
@@ -580,6 +588,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				469CF9E28FB1CD234E1FDCB6 /* ContractVersion.swift in Sources */,
+				93AE08EE100208A78F2FD36C /* ContractChannel.swift in Sources */,
 				CC7539923BD03AB2BCA036B4 /* ContractWidgets.swift in Sources */,
 				F9D97FA4259264FF99884D27 /* ContractShell.swift in Sources */,
 				78CC0BC70FBFD0237EE5B7B7 /* ContractRuntime.swift in Sources */,
@@ -626,6 +636,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8600625D8534C3B1C03B7BF7 /* ContractVersion.swift in Sources */,
+				A806C1243990298838C85724 /* ContractChannel.swift in Sources */,
 				EF751D07D214E6AF73D967F6 /* ContractWidgets.swift in Sources */,
 				AC514213DA1C5DF715511ABD /* ContractShell.swift in Sources */,
 				F521A3404A3F3EEA92970031 /* ContractRuntime.swift in Sources */,
