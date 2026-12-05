@@ -7860,6 +7860,8 @@
   "No snippet matches.": "Нет подходящих фрагментов.",
   "Mark all as read": "Отметить все как прочитанные",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, =1 {Его открытая задача переместится в «Без раздела» во Входящих.} one {Его # открытая задача переместится в «Без раздела» во Входящих.} few {Его # открытые задачи переместятся в «Без раздела» во Входящих.} many {Его # открытых задач переместятся в «Без раздела» во Входящих.} other {Его # открытой задачи переместятся в «Без раздела» во Входящих.}}",
+  "No member “{name}” · stays in the title": "Нет участника «{name}» · остаётся в названии",
+  "{count} members match “{name}”": "Участников, подходящих под «{name}»: {count}",
   "Flowtime break": "Перерыв Flowtime",
   "One minute of break for this many minutes of work.": "Минута перерыва на столько минут работы."
 }

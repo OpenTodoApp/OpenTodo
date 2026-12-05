@@ -7860,6 +7860,8 @@
   "No snippet matches.": "Aucun extrait ne correspond.",
   "Mark all as read": "Tout marquer comme lu",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Sa tâche ouverte passe dans « Sans section » de la Boîte de réception.} other {Ses # tâches ouvertes passent dans « Sans section » de la Boîte de réception.}}",
+  "No member “{name}” · stays in the title": "Aucun membre « {name} » · reste dans le titre",
+  "{count} members match “{name}”": "{count} membres correspondent à « {name} »",
   "Flowtime break": "Pause Flowtime",
   "One minute of break for this many minutes of work.": "Une minute de pause pour ce nombre de minutes de travail."
 }
