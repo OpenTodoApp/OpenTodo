@@ -31,6 +31,32 @@ enum KitGallery {
         GalleryState(name: "task-row") {
             AnyView(VStack(spacing: 0) { ForEach(KitGallery.rows) { TaskRow(row: $0, onCheck: { _ in }, onOpen: {}) } })
         },
+        GalleryState(name: "page-header") {
+            AnyView(VStack(alignment: .leading, spacing: 16) {
+                ZStack(alignment: .top) {
+                    PageGlow()
+                    VStack(spacing: 0) {
+                        PageHeader(title: "Today", shown: false)
+                        PageTitle(title: "Today", lead: "Friday 5 December · 4 open")
+                    }
+                }
+                .frame(height: 220, alignment: .top).clipped()
+                ZStack(alignment: .top) {
+                    VStack(spacing: 0) { ForEach(KitGallery.rows.prefix(2)) { TaskRow(row: $0, onCheck: { _ in }, onOpen: {}) } }.padding(.top, 24)
+                    PageHeader(title: "Today", shown: true)
+                }
+                .frame(height: 160, alignment: .top).clipped()
+            })
+        },
+        GalleryState(name: "sheet") {
+            AnyView(Sheet(onDismiss: {}, header: { SectionHeader(title: "Reschedule 3 tasks") }) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(["Today", "Tomorrow", "Next week", "Pick a date"], id: \.self) { Text($0).padding(12) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(8)
+            }
+            .frame(height: 320))
+        },
         GalleryState(name: "section-header") {
             AnyView(VStack(spacing: 0) {
                 SectionHeader(title: "Earlier", count: 3, countLabel: "3 open tasks", action: "Reschedule")

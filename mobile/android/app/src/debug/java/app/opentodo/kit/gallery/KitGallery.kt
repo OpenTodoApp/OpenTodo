@@ -3,7 +3,9 @@ package app.opentodo.kit.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
@@ -20,6 +22,11 @@ import androidx.compose.ui.unit.sp
 import app.opentodo.R
 import app.opentodo.kit.CheckState
 import app.opentodo.kit.EmptyState
+import app.opentodo.kit.PageGlow
+import app.opentodo.kit.PageHeader
+import app.opentodo.kit.PageTitle
+import app.opentodo.kit.PullToSync
+import app.opentodo.kit.Sheet
 import app.opentodo.kit.SectionHeader
 import app.opentodo.kit.UndoToast
 import app.opentodo.kit.Kit
@@ -76,6 +83,39 @@ val KIT_GALLERY: List<GalleryState> = listOf(
     GalleryState("task-row") {
         Column {
             GALLERY_ROWS.forEach { TaskRow(it, {}, {}) }
+        }
+    },
+    GalleryState("page-header") {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Label("top: clear, the accent light behind the title")
+            Box(Modifier.fillMaxWidth().height(220.dp)) {
+                PageGlow()
+                Column {
+                    PageHeader("Today", shown = false)
+                    PageTitle("Today", lead = "Friday 5 December · 4 open")
+                }
+            }
+            Label("scrolled: frosted, the title in the bar")
+            Box(Modifier.fillMaxWidth().height(160.dp)) {
+                Column(Modifier.padding(top = 24.dp)) { GALLERY_ROWS.take(2).forEach { TaskRow(it, {}, {}) } }
+                PageHeader("Today", shown = true)
+            }
+        }
+    },
+    GalleryState("sheet") {
+        Box(Modifier.fillMaxWidth().height(320.dp)) {
+            Sheet({}, header = { SectionHeader("Reschedule 3 tasks") }) {
+                Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    listOf("Today", "Tomorrow", "Next week", "Pick a date").forEach { BasicText(it, Modifier.padding(12.dp), style = Kit.current.text(Tokens.Type.PROSE, "textStrong")) }
+                }
+            }
+        }
+    },
+    GalleryState("pull-to-sync") {
+        Box(Modifier.fillMaxWidth().height(200.dp)) {
+            PullToSync(syncing = true, onSync = {}, syncingLabel = "Syncing") {
+                Column(Modifier.padding(top = 56.dp)) { GALLERY_ROWS.take(2).forEach { TaskRow(it, {}, {}) } }
+            }
         }
     },
     GalleryState("section-header") {
