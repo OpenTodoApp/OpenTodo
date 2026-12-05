@@ -27,7 +27,7 @@ import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Project, Reminder, Task } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
-import { flattenTree } from './tree'
+import { buildTree, flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
@@ -201,6 +201,48 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
   const list = flattenTree(sorted).map((n) => n.item)
   if (locked) return { count: list.length, tasks: [] }
   return { count: list.length, tasks: list.slice(0, WIDGET_MAX).map((task) => ({ id: task.id, title: task.title, ...widgetDetails(task, opts.progress ?? NO_PROGRESS), priority: task.priority })) }
+}
+
+/** The Project widget's projects and rows per project (android-project-widget D1). */
+const PROJECT_MAX = 50
+const PROJECT_ROWS = 20
+
+/**
+ * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
+ * archived nor trashed), of every workspace, in its order, at most 50; each with its count of
+ * open tasks and its first 20, ordered by position as the project's task tree, each subtask after
+ * its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while readable;
+ * locked, the counts alone.
+ */
+export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['projects']> {
+  const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const byProject = new Map<string, Task[]>()
+  for (const task of tasks) {
+    if (!task.project_id) continue
+    const list = byProject.get(task.project_id)
+    if (list) list.push(task)
+    else byProject.set(task.project_id, [task])
+  }
+  return shown.map((p) => {
+    const list = flattenTree(buildTaskTree(byProject.get(p.id) ?? []).roots).map((n) => n.item)
+    if (locked) return { id: p.id, count: list.length, tasks: [] }
+    return {
+      id: p.id,
+      name: p.name,
+      count: list.length,
+      tasks: list.slice(0, PROJECT_ROWS).map((task) => {
+        const due = localDueOf(task.due)
+        return {
+          id: task.id,
+          title: task.title,
+          ...(due ? { due: due.date } : {}),
+          ...(due?.time ? { time: due.time } : {}),
+          ...widgetDetails(task, progress),
+          priority: task.priority,
+        }
+      }),
+    }
+  })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -380,6 +422,8 @@ async function publishToday(now = Date.now()): Promise<void> {
       display: inboxDisplay, workspaces, projects, progress,
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
+    // The Project widget's projects (android-project-widget D1), of every workspace.
+    projects: shellProjects(open, projects, locked, progress),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
