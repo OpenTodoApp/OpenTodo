@@ -119,6 +119,10 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.6.1")
+    // The kit gallery's photographs (KitGalleryShots, native-kit 4.1): test and debug only.
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     // A local OpenTodo stand-in (health check, pages, the share screen), plain and with a self-signed certificate.
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     androidTestImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")

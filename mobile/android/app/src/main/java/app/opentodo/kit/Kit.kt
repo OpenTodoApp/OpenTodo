@@ -22,7 +22,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import app.opentodo.R
 import app.opentodo.contract.ShellDensity
 import app.opentodo.contract.ShellRadius
@@ -40,6 +43,16 @@ class KitValues(
 ) {
     /** The colour of a role (`canvas`, `textStrong`, `accent`, ...). */
     fun color(role: String): Color = Color(roles[role])
+
+    /** A step of the type scale in the theme's face, in [color]'s role; sp, so it follows the font scale. */
+    fun text(step: TypeStep, color: String = "text"): TextStyle = TextStyle(
+        fontFamily = fontFamily,
+        fontSize = step.size.sp,
+        lineHeight = step.lineHeight.sp,
+        fontWeight = FontWeight(step.weight),
+        letterSpacing = step.tracking.em,
+        color = color(color),
+    )
 
     /** The press ripple, in the side's strong text colour (the ripple only, no material theme). */
     val ripple: IndicationNodeFactory = KitRipple(color("textStrong"))
@@ -82,13 +95,12 @@ fun fontFamily(typeface: ShellTypeface): FontFamily = when (typeface) {
 
 /** Gives [content] the account's theme, following each new `theme` event and the system's side. */
 @Composable
-fun ProvideKit(theme: KitTheme, content: @Composable () -> Unit) {
+fun ProvideKit(theme: KitTheme, systemDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     var current: ShellTheme? by remember { mutableStateOf(theme.current) }
     DisposableEffect(theme) {
         val off = theme.onChange { current = theme.current }
         onDispose(off)
     }
-    val systemDark = isSystemInDarkTheme()
     val values = remember(current, systemDark) {
         KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface))
     }

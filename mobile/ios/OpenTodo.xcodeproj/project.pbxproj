@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6349EC41A1F886AB0AE6C532 /* KitGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A7CA111E65AD43479545D2 /* KitGallery.swift */; };
+		7AC4BDFAD114D2C06C89D3D4 /* KitGalleryShots.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF61B7647F88471D2647762 /* KitGalleryShots.swift */; };
 		C6697F5E98754A8ADD0BBBD2 /* Check.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9917200DD8AA7649F92104BC /* Check.swift */; };
 		09E173E1B04B9D7F364A1B82 /* Kit.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED8B1AF23E2E0EE5057652E /* Kit.swift */; };
 		059B8D7232216950B12A4586 /* PriorityCircle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC4A55B3046A202B4363C5B7 /* PriorityCircle.swift */; };
@@ -147,6 +149,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		57A7CA111E65AD43479545D2 /* KitGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitGallery.swift; sourceTree = "<group>"; };
+		DDF61B7647F88471D2647762 /* KitGalleryShots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitGalleryShots.swift; sourceTree = "<group>"; };
 		9917200DD8AA7649F92104BC /* Check.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Check.swift; sourceTree = "<group>"; };
 		AED8B1AF23E2E0EE5057652E /* Kit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kit.swift; sourceTree = "<group>"; };
 		FC4A55B3046A202B4363C5B7 /* PriorityCircle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriorityCircle.swift; sourceTree = "<group>"; };
@@ -251,6 +255,7 @@
 		0ABFF91B09D1D1D9D7253CB0 /* Kit */ = {
 			isa = PBXGroup;
 			children = (
+				57A7CA111E65AD43479545D2 /* KitGallery.swift */,
 				FC4A55B3046A202B4363C5B7 /* PriorityCircle.swift */,
 				AED8B1AF23E2E0EE5057652E /* Kit.swift */,
 				9917200DD8AA7649F92104BC /* Check.swift */,
@@ -348,6 +353,7 @@
 		F2ED2068FA1E94E2C849ABE0 /* OpenTodoTests */ = {
 			isa = PBXGroup;
 			children = (
+				DDF61B7647F88471D2647762 /* KitGalleryShots.swift */,
 				5E897DE6F19BB716775B76AE /* CheckTests.swift */,
 				C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */,
 				886E352481A6DF2F36645056 /* ChannelTests.swift */,
@@ -643,6 +649,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6349EC41A1F886AB0AE6C532 /* KitGallery.swift in Sources */,
 				059B8D7232216950B12A4586 /* PriorityCircle.swift in Sources */,
 				09E173E1B04B9D7F364A1B82 /* Kit.swift in Sources */,
 				C6697F5E98754A8ADD0BBBD2 /* Check.swift in Sources */,
@@ -723,6 +730,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7AC4BDFAD114D2C06C89D3D4 /* KitGalleryShots.swift in Sources */,
 				291353F10D37E035E050BA12 /* CheckTests.swift in Sources */,
 				FF2F1923CD5DC34B9C7B9E6F /* KitThemeTests.swift in Sources */,
 				FC59A767487A108FE7858FFF /* ChannelTests.swift in Sources */,
