@@ -105,6 +105,38 @@ response_variable: added
 
 Home Assistant's own list sentences work with every list: "add bread to the Home list" and "check off bread from the Home list". A conversation agent that uses an AI model can also read the lists. Lists are named after the project, so give them aliases in Home Assistant when a project's name is hard to say.
 
+### Zones
+
+Home Assistant's zones can be your [saved locations](locations-and-places.md) in OpenTodo, so the places you already keep in Home Assistant are offered when you give a task a location, and its [location reminders](location-reminders.md) use them. Home Assistant stays the source: a zone added there is added in OpenTodo, a renamed or moved zone changes there too, and a removed zone is no longer offered, while the tasks that already use it keep the location as it was set. Locations you made in OpenTodo are never touched, and you can still type any other location.
+
+A zone kept this way cannot be edited or deleted in OpenTodo; change it in Home Assistant. The list is sent with [`PUT /api/v1/places/home-assistant`](api.md), so an automation can send it until the integration does, with a `full` token in `secrets.yaml`:
+
+```yaml
+rest_command:
+  opentodo_zones:
+    url: https://todo.example.com/api/v1/places/home-assistant
+    method: put
+    headers:
+      Authorization: !secret opentodo_token
+    content_type: application/json
+    payload: >
+      {"zones": [{% for z in states.zone %}{"id": {{ z.entity_id | to_json }},
+      "name": {{ z.name | to_json }}, "lat": {{ z.attributes.latitude }},
+      "lon": {{ z.attributes.longitude }}}{% if not loop.last %},{% endif %}{% endfor %}]}
+
+automation:
+  - alias: Zones to OpenTodo
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        hours: "/1"
+    actions:
+      - action: rest_command.opentodo_zones
+```
+
+An account with end-to-end encryption cannot keep zones: the server would have to write the names in plain text.
+
 ## Instant updates
 
 When it starts, the integration creates one [webhook](webhooks.md) in your account that calls Home Assistant on every task and project change, so the lists and events follow within a second. Every delivery is signed and Home Assistant checks the signature and its time before it accepts it. The integration checks the webhook every hour: it re-enables it when OpenTodo disabled it after failures and follows a change of Home Assistant's address. Removing the integration deletes the webhook. Without the webhook it asks OpenTodo for changes every two minutes (an option); with it, every 15 minutes as a safety net.

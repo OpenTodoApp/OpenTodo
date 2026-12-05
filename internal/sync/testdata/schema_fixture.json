@@ -106,7 +106,8 @@
       "deleted_at",
       "geo",
       "name",
-      "position"
+      "position",
+      "source"
     ],
     "project": [
       "aisles",
