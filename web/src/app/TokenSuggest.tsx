@@ -8,9 +8,9 @@
 // ARIA attributes and a key handler that runs before the field's own.
 import { type KeyboardEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createProject } from '../lib/ops'
-import { energySuggestions, hasExact, insertToken, labelSuggestions, labelToken, PRIORITY_SUGGESTIONS, projectSuggestions, tokenAtCaret, type TokenAtCaret } from '../lib/nlp/suggest'
+import { energySuggestions, hasExact, insertToken, labelSuggestions, labelToken, memberSuggestions, PRIORITY_SUGGESTIONS, projectSuggestions, tokenAtCaret, type TokenAtCaret } from '../lib/nlp/suggest'
 import { priorityName } from '../lib/priority'
-import type { LabelRef, ProjectRef } from '../lib/nlp'
+import type { LabelRef, MemberRef, ProjectRef } from '../lib/nlp'
 import { t } from '../lib/i18n'
 import { energyName } from '../lib/energy'
 import { hueFor, Icon, useAnchored } from '../ui'
@@ -32,6 +32,8 @@ export interface TokenSuggestOptions {
   setValue: (next: string) => void
   projects: readonly ProjectRef[]
   labels: readonly LabelRef[]
+  /** The members of the line's target project, suggested after `&` (quick-add-assignee D5); none in a personal project. */
+  people?: readonly MemberRef[]
   /** Off with the per-device parsing switch, and for viewers. */
   enabled: boolean
   /** The account offers energy (task-energy D3): `~` suggests the three levels. */
@@ -46,7 +48,9 @@ export interface TokenSuggestOptions {
   choices?: { items: readonly NextChoice[]; onPick: (choice: NextChoice) => void }
 }
 
-export function useTokenSuggest({ input, value, setValue, projects, labels, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices }: TokenSuggestOptions) {
+const NO_PEOPLE: readonly MemberRef[] = []
+
+export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices }: TokenSuggestOptions) {
   const listId = useId()
   const [caret, setCaret] = useState<number | null>(null)
   // The highlighted entry of one list (kind, token start and query): a new query starts again.
@@ -59,7 +63,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   const listRef = useRef<HTMLUListElement>(null)
   // The caret the button left after its token: the list stays next to the button for that token only.
   const [anchoredEnd, setAnchoredEnd] = useState<number | null>(null)
-  const at: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy }) : null
+  const at: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy, members: people.length > 0 }) : null
   const open = !!at && closedAt !== at.start
   // Only while the field has focus (caret), and no query at all until two characters are typed.
   const typed = (tickedQuery ?? value).trim().length >= 2
@@ -75,6 +79,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
     if (at.kind === 'energy') return energySuggestions(q).map((s) => ({ key: s.level, label: energyName(s.level), run: () => s.token }))
     // `p` lists the levels as "p1 · Must" (priority-names D4); never a Create entry.
     if (at.kind === 'priority') return PRIORITY_SUGGESTIONS.map((s) => ({ key: s.token, label: `${s.token} · ${priorityName(s.level)}`, level: s.level, run: () => s.token }))
+    // `&` lists the target project's members; never a Create entry (quick-add-assignee D5).
+    if (at.kind === 'member') return memberSuggestions(q, people).map((s) => ({ key: s.member.id, label: s.member.name || s.member.email || s.member.id, secondary: s.member.name ? s.member.email : undefined, run: () => s.token }))
     const list: Item[] = at.kind === 'project'
       ? projectSuggestions(q, projects).map((s) => ({ key: s.project.id, label: s.project.name, secondary: s.path.join(' › ') || undefined, run: () => s.token }))
       : labelSuggestions(q, labels).map((s) => ({ key: s.label.id, label: s.label.name, color: s.label.color, run: () => s.token }))
@@ -87,7 +93,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
         : { key: 'create', label: t('Create label “{name}”', { name }), create: true, run: () => labelToken({ id: '', name }) })
     }
     return list
-  }, [at, projects, labels])
+  }, [at, projects, labels, people])
 
   // Create is never highlighted on its own: not first in a list of only Create, not after
   // ↑ from the first entry, not left there when the list narrows (#2409). -1 is none.
@@ -165,7 +171,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   }
 
   const shown = open && items.length > 0
-  const placed = shown && anchoredEnd !== null && tokenAtCaret(value, anchoredEnd, { energy })?.start === at!.start
+  const placed = shown && anchoredEnd !== null && tokenAtCaret(value, anchoredEnd, { energy, members: people.length > 0 })?.start === at!.start
   const pos = useAnchored(placed ? at!.kind : null, anchor, listRef, { placement: 'bottom-end', gap: 4, padding: 8, logical: true, follow: true })
   const activeId = shown && active >= 0 ? `${listId}-${active}` : undefined
   const fieldProps = {
@@ -186,7 +192,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
   }
 
   const list = shown ? (
-    <ul ref={listRef} id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : t('Labels')} data-token-suggestions={at!.kind}
+    <ul ref={listRef} id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : at!.kind === 'member' ? t('Members') : t('Labels')} data-token-suggestions={at!.kind}
       data-anchored={placed ? '' : undefined}
       className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72'}`}
       style={placed ? { /* physical: useAnchored returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 } : undefined}>
@@ -201,6 +207,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, enab
               ? <Icon name="folder" size="xs" className="text-faint" />
               : at!.kind === 'energy'
               ? <Icon name="zap" size="xs" className="text-faint" />
+              : at!.kind === 'member'
+              ? <Icon name="user-round" size="xs" className="text-faint" />
               : at!.kind === 'priority'
               ? <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] ${PRIORITY_RING[item.level ?? 4]}`} />
               : <span aria-hidden="true" data-hue={item.color ? hueFor(item.color) : undefined} className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${item.color ? 'bg-hue-solid' : 'bg-faint'}`} />}
