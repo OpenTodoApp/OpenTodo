@@ -415,6 +415,30 @@ export async function attachmentCounts(): Promise<Map<string, number>> {
   return out
 }
 
+/** A task's link as its row shows it (row-link): the address and the attachment's name. */
+export interface RowLink { url: string; name: string }
+
+/**
+ * The first link attachment of each task, by `created_at` then id, for the row's
+ * trailing group (row-link D1). Only a task's own links count (a comment's stay in
+ * the comment), and only one the device would open: http(s) as it reads it after
+ * any decryption (attachment-client-hardening D3).
+ */
+export function firstLinkOf(rows: readonly Attachment[]): Map<string, RowLink> {
+  const out = new Map<string, Attachment>()
+  for (const a of rows) {
+    if (a.deleted_at || !a.url || a.note_id || a.comment_id || !a.task_id || !linkHref(a.url)) continue
+    const prev = out.get(a.task_id)
+    if (!prev || a.created_at < prev.created_at || (a.created_at === prev.created_at && a.id < prev.id)) out.set(a.task_id, a)
+  }
+  return new Map([...out].map(([task, a]) => [task, { url: a.url as string, name: a.name }]))
+}
+
+/** Live first link per task (row-link), read by every row from one shared query. */
+export async function rowLinks(): Promise<Map<string, RowLink>> {
+  return firstLinkOf(await db.attachments.filter((a) => !a.deleted_at && !!a.url).toArray())
+}
+
 /** Live attachments per standalone note (note-attachments), for the paperclip in the notes list. */
 export async function noteAttachmentCounts(): Promise<Map<string, number>> {
   const out = new Map<string, number>()

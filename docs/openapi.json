@@ -344,6 +344,12 @@
             "description": "Display options of the label's page (OpenSpec change list-display-options, design D1): grouping, order and direction, enumerations carried as strings like a view's; \"\" or an unknown value reads as the default. Labels are personal, so the choice follows the user to their own devices only.",
             "type": "string"
           },
+          "hidden_props": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "description": "The label's id.",
             "type": "string"
@@ -15833,6 +15839,12 @@
                   "group_by": {
                     "type": "string"
                   },
+                  "hidden_props": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "manual_order": {
                     "description": "Ids in their display order.",
                     "items": {
@@ -16019,6 +16031,12 @@
                   },
                   "group_by": {
                     "type": "string"
+                  },
+                  "hidden_props": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "manual_order": {
                     "description": "Ids in their display order.",
