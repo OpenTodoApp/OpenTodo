@@ -115,11 +115,12 @@ func (t fieldTree) workspaceName(id string) string {
 }
 
 // inWorkspace lists the live projects of one workspace that its fields apply
-// to (the person's own), sorted by id.
+// to (the person's own), sorted by id; for AllWorkspaces, every project of the
+// person's own (global-fields D2).
 func (t fieldTree) inWorkspace(ws string) []string {
 	var out []string
 	for id := range t.projects {
-		if t.place.Project(id) == ws {
+		if ws == opsync.AllWorkspaces && t.place.Mine(id) || t.place.Project(id) == ws {
 			out = append(out, id)
 		}
 	}
@@ -240,6 +241,9 @@ func (s *Server) checkField(ctx context.Context, uid, id string, body map[string
 				return fmt.Sprintf("field.project_id references unknown or deleted project %q", project), nil
 			}
 			delete(body, "workspace_id")
+		case workspace == opsync.AllWorkspaces:
+			// A global field (global-fields D1): the caller's own, for every project.
+			delete(body, "project_id")
 		default:
 			list, err := s.sync.Workspaces(ctx, uid)
 			if err != nil {
@@ -318,12 +322,20 @@ func (s *Server) checkField(ctx context.Context, uid, id string, body map[string
 
 // checkWorkspace applies the rules of a workspace to a workspace field create
 // or rename (workspace-fields "Names and limits across a workspace"): the 30
-// limit for every project of the workspace, and a name unique, ignoring case,
-// among the workspace's fields and every own field of its projects.
+// limit, global fields included, for every project of the workspace, and a
+// name unique, ignoring case, among the workspace's fields, the global fields
+// and every own field of its projects. A global field (ws AllWorkspaces,
+// global-fields D3) is checked against every workspace the person owns and
+// every project of theirs.
 func (t fieldTree) checkWorkspace(ws, id, name string, create bool) string {
 	projects := t.inWorkspace(ws)
+	global := opsync.WorkspaceFields(opsync.AllWorkspaces, t.place, t.defs)
 	if create {
-		if len(opsync.WorkspaceFields(ws, t.place, t.defs)) >= opsync.MaxFieldsPerProject {
+		count := len(opsync.WorkspaceFields(ws, t.place, t.defs))
+		if ws != opsync.AllWorkspaces {
+			count += len(global)
+		}
+		if count >= opsync.MaxFieldsPerProject {
 			return fmt.Sprintf("a workspace can have at most %d fields", opsync.MaxFieldsPerProject)
 		}
 		for _, pid := range projects {
@@ -335,8 +347,25 @@ func (t fieldTree) checkWorkspace(ws, id, name string, create bool) string {
 	if name == "" {
 		return ""
 	}
-	for _, d := range opsync.WorkspaceFields(ws, t.place, t.defs) {
+	for _, d := range global {
 		if other, clash := sameFieldName(d, id, name); clash {
+			return fmt.Sprintf("field.name: %q is already a field of every project", other)
+		}
+	}
+	if ws == opsync.AllWorkspaces {
+		for _, w := range t.workspaces {
+			if !t.place.Owns(w.ID) {
+				continue
+			}
+			for _, d := range opsync.WorkspaceFields(w.ID, t.place, t.defs) {
+				if other, clash := sameFieldName(d, id, name); clash {
+					return fmt.Sprintf("field.name: the workspace %q already has a field named %q", w.Name, other)
+				}
+			}
+		}
+	}
+	for _, d := range opsync.WorkspaceFields(ws, t.place, t.defs) {
+		if other, clash := sameFieldName(d, id, name); clash && ws != opsync.AllWorkspaces {
 			return fmt.Sprintf("field.name: the workspace already has a field named %q", other)
 		}
 	}
@@ -384,6 +413,9 @@ func (t fieldTree) check(project, id, name string, create bool) string {
 		other, clash := same(d)
 		if !clash {
 			continue
+		}
+		if opsync.IsGlobalField(d) {
+			return fmt.Sprintf("field.name: %q is already a field of every project", other)
 		}
 		if opsync.IsWorkspaceField(d) {
 			return fmt.Sprintf("field.name: the project already has a field named %q from the workspace %q", other, t.workspaceName(opsync.FieldWorkspace(d, t.place)))

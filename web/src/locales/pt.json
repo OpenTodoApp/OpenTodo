@@ -7108,6 +7108,7 @@
   "Connect {client} to your account?": "Ligar {client} à sua conta?",
   "{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.": "{client} poderá ler as suas tarefas, projetos e notas e, onde permitir que os assistentes de IA façam alterações, criá-los e alterá-los.",
   "{client} will be able to read your tasks, projects and notes.": "{client} poderá ler as suas tarefas, projetos e notas.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Esta app registou-se sozinha no seu servidor como «{name}». Recebe a resposta em {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Esta app registou-se sozinha no seu servidor. Recebe a resposta em {host}.",
   "Your server’s owner added this app. It receives the answer at {host}.": "O proprietário do seu servidor adicionou esta app. Recebe a resposta em {host}.",
   "Only allow this if you started connecting {client} yourself just now.": "Só permita isto se acabou de começar a ligar {client} por si.",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "Mudar para Todos os espaços de trabalho",
   "{feature} is off in these workspaces.": "{feature} está desativado nestes espaços de trabalho.",
   "{today} today": "{today} hoje",
+  "Every project": "Cada projeto",
+  "For every project": "Para cada projeto",
+  "Fields of every project": "Campos de cada projeto",
+  "Fields every project of yours has, in every workspace.": "Campos que cada um dos seus projetos tem, em cada espaço de trabalho.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Campos que cada um dos seus projetos tem, em cada espaço de trabalho, antes dos seus. Só você os vê. No máximo {max} campos.",
+  "Fields for every project are edited in Settings → Data.": "Os campos de cada projeto são editados em Configurações → Dados.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "O espaço de trabalho «{workspace}» já tem um campo chamado «{name}».",
+  "“{name}” is already a field of every project.": "«{name}» já é um campo de cada projeto.",
   "Notes that name a task, note or project without linking it, below Linked references.": "Notas que mencionam uma tarefa, nota ou projeto sem o ligar, abaixo de Referências ligadas."
 }

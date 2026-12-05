@@ -7108,6 +7108,7 @@
   "Connect {client} to your account?": "{client} mit deinem Konto verbinden?",
   "{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.": "{client} kann deine Aufgaben, Projekte und Notizen lesen und sie, wo du KI-Assistenten Änderungen erlaubst, anlegen und ändern.",
   "{client} will be able to read your tasks, projects and notes.": "{client} kann deine Aufgaben, Projekte und Notizen lesen.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Diese App hat sich selbst bei deinem Server als „{name}“ registriert. Sie erhält die Antwort unter {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Diese App hat sich selbst bei deinem Server registriert. Sie erhält die Antwort unter {host}.",
   "Your server’s owner added this app. It receives the answer at {host}.": "Der Inhaber deines Servers hat diese App hinzugefügt. Sie erhält die Antwort unter {host}.",
   "Only allow this if you started connecting {client} yourself just now.": "Erlaube das nur, wenn du gerade selbst begonnen hast, {client} zu verbinden.",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "Zu „Alle Arbeitsbereiche“ wechseln",
   "{feature} is off in these workspaces.": "{feature} ist in diesen Arbeitsbereichen aus.",
   "{today} today": "{today} heute",
+  "Every project": "Jedes Projekt",
+  "For every project": "Für jedes Projekt",
+  "Fields of every project": "Felder jedes Projekts",
+  "Fields every project of yours has, in every workspace.": "Felder, die jedes deiner Projekte hat, in jedem Arbeitsbereich.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Felder, die jedes deiner Projekte in jedem Arbeitsbereich vor seinen eigenen hat. Nur du siehst sie. Höchstens {max} Felder.",
+  "Fields for every project are edited in Settings → Data.": "Felder für jedes Projekt bearbeitest du unter Einstellungen → Daten.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "Der Arbeitsbereich „{workspace}“ hat bereits ein Feld namens „{name}“.",
+  "“{name}” is already a field of every project.": "„{name}“ ist bereits ein Feld jedes Projekts.",
   "Notes that name a task, note or project without linking it, below Linked references.": "Notizen, die eine Aufgabe, Notiz oder ein Projekt nennen, ohne es zu verlinken, unter den verlinkten Verweisen."
 }
