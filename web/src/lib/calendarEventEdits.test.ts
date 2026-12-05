@@ -195,7 +195,7 @@ describe('event outbox (calendar-event-edits 4.4)', () => {
     old.close()
     const d = useDatabase(name)
     await d.open()
-    expect(d.verno).toBe(33)
+    expect(d.verno).toBeGreaterThanOrEqual(33) // later versions (v34 forms) upgrade through v33
     expect(await d.calendarEvents.get('e1')).toMatchObject({ summary: 'Standup' })
     expect(await d.eventOutbox.count()).toBe(0)
     await d.delete()

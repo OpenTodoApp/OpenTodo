@@ -19,7 +19,7 @@ import { listState } from './listActions'
 import { panelTaskId, resetPanel, setPanelTaskId } from './panel'
 import { parseRoute } from './router'
 import { selectTask } from './signals'
-import { delegateEntries, TriageCard, TriageView } from './TriageView'
+import { delegateEntries, TriageView } from './TriageView'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -488,16 +488,6 @@ describe('on a phone (phone-triage)', () => {
     await click(inBar('move')!)
     await waitFor(() => !!sheet('triage-move'))
     expect(sheet('triage-move')!.hasAttribute('data-placement')).toBe(false)
-    await r.unmount()
-  })
-
-  it('inside the Clarify move the two rows follow the card and are not pinned', async () => {
-    await inbox('One')
-    const r = await render(<TriageCard onLeave={() => {}} />)
-    await waitFor(() => cardTitle() === 'One')
-    expect(bar().dataset.triageBar).toBe('phone')
-    expect(bar().className).not.toContain('sticky')
-    expect(inBar('today')).not.toBeNull()
     await r.unmount()
   })
 

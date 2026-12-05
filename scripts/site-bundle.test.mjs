@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import {
   brandFiles, buildManifest, iconSprite, METHOD_FEATURES, methodVocabulary, serverFacts, missingScreenshots, parseChangelog, repoRoot, SCREENSHOTS, SHOTS_DIR, routineTemplateFile, templateLibraryFiles, TEMPLATES_SCHEMA, tokensCss, validateManifest,
@@ -217,4 +218,70 @@ test('api/openapi.json: the description of this version (openapi-description)', 
   assert.equal(doc.openapi, '3.1.1')
   assert.equal(doc.info.version, '1.6.0')
   assert.ok(doc.paths['/api/v1/tasks/{id}'], 'the task routes are described')
+})
+
+// theme-library D8, task 4.2: the theme kit, built as the bundle builds it, runs in
+// plain Node with nothing beside it and passes the shared theme examples and link
+// vectors it ships with.
+test('theme-kit/: one module that reads, links and colours themes as the app does', async () => {
+  const { buildThemeKit, THEME_KIT_EXPORTS } = await import('./theme-kit.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'bundle-kit-'))
+  const file = await buildThemeKit(dir)
+  const src = readFileSync(file, 'utf8')
+  assert.ok(!/^\s*import\s/m.test(src), 'the module imports nothing')
+  assert.ok(!/\bfetch\(|XMLHttpRequest|Date\.now|new Date\(/.test(src), 'no request and no clock')
+  const kit = await import(pathToFileURL(file).href)
+  for (const name of THEME_KIT_EXPORTS) assert.ok(name in kit, `exports ${name}`)
+
+  const examples = join(dir, 'examples/themes')
+  const expected = JSON.parse(readFileSync(join(examples, 'expected.json'), 'utf8'))
+  for (const [name, code] of Object.entries(expected)) {
+    const r = kit.parseTheme(readFileSync(join(examples, name), 'utf8'))
+    assert.equal(r.ok ? 'ok' : r.error, code, name)
+  }
+  for (const f of ['opentodo-light.jsonc', 'opentodo-dark.jsonc']) assert.ok(kit.readTheme(readFileSync(join(examples, 'template', f), 'utf8')).ok, f)
+
+  const links = JSON.parse(readFileSync(join(dir, 'examples/links.json'), 'utf8'))
+  for (const v of links.accepted) {
+    assert.deepEqual(await kit.decodeThemePayload(v.payload), { ok: true, docs: v.docs }, v.name)
+    assert.equal(await kit.encodeThemePayload(v.docs), v.payload, v.name)
+  }
+  for (const v of links.refused) {
+    const r = await kit.decodeThemePayload(v.payload)
+    assert.equal(r.ok ? 'ok' : r.code, v.code, v.name)
+  }
+  const doc = kit.readTheme(readFileSync(join(examples, 'valid/seeds-only-dark.json'), 'utf8')).doc
+  assert.ok(Object.keys(kit.deriveTheme(doc).tokens).length > 40)
+  assert.ok(Array.isArray(kit.checkTheme(kit.deriveTheme(doc))))
+  assert.ok(readFileSync(join(dir, 'opentodo-theme.schema.json'), 'utf8').includes('"$schema"'))
+})
+
+// docs-content-bundle D1: the docs as content, from the same build as docs/, every page listed once.
+test('docs-content/: nav.json lists every page once, each page a body without chrome', async () => {
+  const { buildAll } = await import('../web/scripts/docs/build.mjs')
+  const lib = await import('../web/scripts/docs/lib.mjs')
+  const { docsContent, DOCS_CONTENT_SCHEMA } = await import('./site-bundle.mjs')
+  const docs = await buildAll(repoRoot, { site: 'dist/test-docs-content' })
+  assert.deepEqual(docs.problems, [])
+  const files = docsContent({ ...docs, dates: new Map([['docs/backups.md', '2026-12-01']]) }, lib)
+  const nav = files.get('nav.json')
+  assert.equal(nav.schema, DOCS_CONTENT_SCHEMA)
+  assert.deepEqual(nav.entries.map((e) => e.key), lib.ENTRIES.map((e) => e.key))
+  const listed = nav.entries.flatMap((e) => e.groups.flatMap((g) => g.items.flatMap((it) => [it.slug, ...it.children.map((c) => c.slug)])))
+  assert.equal(new Set(listed).size, listed.length, 'each page listed once')
+  const pages = [...files.keys()].filter((k) => k.startsWith('pages/')).map((k) => k.slice('pages/'.length, -'.json'.length))
+  assert.deepEqual([...pages].sort(), [...listed].sort(), 'a file for every listed page and no other')
+  assert.equal(pages.length, docs.sorted.length, "the manifest's docsPages")
+
+  const groups = nav.entries.flatMap((e) => e.groups)
+  for (const g of groups) assert.equal(g.audience, ['Internals', 'Contributing'].includes(g.title) ? 'contributors' : 'users', g.title)
+  assert.ok(groups.some((g) => g.audience === 'contributors'))
+
+  const page = files.get('pages/backups.json')
+  assert.equal(page.href, '/docs/backups/')
+  assert.equal(page.updated, '2026-12-01')
+  assert.match(page.html, /^<h1 id="/)
+  assert.ok(!/<header|<footer|<script|<link /.test(page.html), 'no chrome in the body')
+  assert.ok(page.headings.length > 1 && page.headings.every((h) => h.id && h.text && h.depth))
+  assert.equal(files.get(`pages/${listed[1]}.json`).updated, null, 'no date without history')
 })

@@ -65,5 +65,7 @@ export function usePropertyEditing(taskId: string, has: Record<Optional, boolean
   })
   /** Editing state of a chip that is always present (no reveal to settle). */
   const fixedChip = (id: string): ChipEditing => ({ editing: isEditing(id), onEditingChange: (on) => setEditing(id, on) })
-  return { editing, isEditing, visible: (id: Optional) => has[id] || shown.has(id), reveal, chipProps, fixedChip }
+  /** Revealed by Add or a list key and not settled yet (the task page shows only these and set facts, task-facts-set-only). */
+  const revealed = (id: Optional) => shown.has(id)
+  return { editing, isEditing, visible: (id: Optional) => has[id] || shown.has(id), revealed, reveal, chipProps, fixedChip }
 }

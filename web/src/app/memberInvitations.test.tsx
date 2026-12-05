@@ -79,7 +79,7 @@ describe('pending rows', () => {
     const row = document.querySelector('[data-pending-invitation="x1"]')!
     expect(document.body.textContent).toContain('Waiting for an answer')
     expect(row.textContent).toContain('dan@example.com')
-    expect(row.textContent).toContain('editor')
+    expect(row.textContent).toContain('Editor')
     await click(row.querySelector('button')!)
     expect(cancel).toHaveBeenCalledWith(pending[0])
     await r.unmount()

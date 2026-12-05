@@ -158,6 +158,30 @@ describe('calendar sync panel', () => {
     await r.unmount()
   })
 
+  it('chooses a colour for a shown calendar (#2180)', async () => {
+    const family = 'https://caldav.fastmail.com/cal/family/'
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [{ ...base, state: 'choose_calendar', read: [family] }] },
+      'GET /api/v1/settings/calendar-sync/google': { client_id: '', secret_set: false, from_env: false, redirect_uri: 'x' },
+      'PATCH /api/v1/calendar-sync/connections/c1': { connection: base },
+      'GET /api/v1/calendar-feeds/events': { events: [], subscriptions: [] },
+    })
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => button(r.container, 'Choose calendars') !== undefined)
+    await click(button(r.container, 'Choose calendars')!)
+    await waitFor(() => document.querySelector(`[data-calendar-color="${family}"]`) !== null)
+    const pick = document.querySelector<HTMLSelectElement>(`[data-calendar-color="${family}"]`)!
+    expect(pick.value).toBe('')
+    pick.value = 'blue'
+    pick.dispatchEvent(new Event('change', { bubbles: true }))
+    await click(button(document.querySelector('[data-testid="calendar-choice"]')!, 'Save')!)
+    await waitFor(() => keys().includes('PATCH /api/v1/calendar-sync/connections/c1'))
+    expect((calls.find((c) => c.key === 'PATCH /api/v1/calendar-sync/connections/c1')!.body as { calendar_colors: unknown }).calendar_colors)
+      .toEqual({ [family]: '#3b82f6' })
+    await r.unmount()
+  })
+
   it('turns on editing events, then letting assistants edit them (calendar-event-edits 5.5)', async () => {
     serve({
       'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },

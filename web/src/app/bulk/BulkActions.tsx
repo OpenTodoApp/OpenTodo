@@ -3,6 +3,7 @@
 // the shared ActionMenu so its items, pickers, shortcuts and disabled reasons work
 // like every other object menu. Moves and assignments go through the review (D6).
 import { useFeatures } from '../../lib/features'
+import { onForTasks, useWorkspaceOfTask } from '../../lib/allWorkspaces'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
@@ -19,6 +20,7 @@ import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
+import { duplicateTask } from '../../lib/templates'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
@@ -294,6 +296,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ...(editTitle ? [{ kind: 'action' as const, id: 'edit-title', label: t('Edit'), icon: 'pencil' as const, shortcut: keysOf('list.edit-inline'), closeBeforeSelect: true, onSelect: () => editTitle(ids[0]) }] : []),
     ...(showDetails ? [{ kind: 'action' as const, id: 'show-details', label: shown ? t('Hide details') : t('Show details'), icon: 'chevron-down' as const, shortcut: keysOf(shown ? 'list.collapse' : 'list.expand'), onSelect: () => showDetails(ids[0]) }] : []),
     ...(openDetails ? [{ kind: 'action' as const, id: 'open-details', label: t('Open details'), icon: 'chevron-right' as const, shortcut: keysOf('list.open'), onSelect: () => openDetails(ids[0]) }] : []),
+    // Duplicate (row-duplicate, GitHub issue #2490): the task page's action and Shift+D, with its open subtasks.
+    ...(editTitle ? [{ kind: 'action' as const, id: 'duplicate', label: t('Duplicate'), icon: 'copy' as const, shortcut: keysOf('list.duplicate'), onSelect: () => { act(duplicateTask(ids[0])) } }] : []),
   ]
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
@@ -379,6 +383,8 @@ function useBulkData(ids: readonly string[]): Data {
   const energy = energyLevelsOn(prefs)
   const habits = useHabitsEnabled()
   const on = useFeatures()
+  // In All workspaces the tasks' own workspaces decide (all-workspaces D5).
+  const of = useWorkspaceOfTask()
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
@@ -386,7 +392,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !on('time-tracking'), focusOff: !on('focus') }
+  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**

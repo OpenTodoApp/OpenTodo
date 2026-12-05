@@ -317,6 +317,24 @@ describe('opening notes', () => {
     expect(location.pathname).toBe(`/notes/${id}`)
   })
 
+  it('A space typed before a pause in the title stays (#2429)', async () => {
+    const id = await createNote()
+    navigate({ view: 'notes', id })
+    const panel = await render(<NotePanel id={id} />)
+    await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
+    const field = panel.container.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    await act(async () => field.focus())
+    await type(field, 'Shopping ')
+    // The timed save writes the trimmed title, which comes back to the field.
+    await waitFor(async () => (await db.notes.get(id))?.title === 'Shopping', 'the timed save')
+    await flush()
+    expect(field.value).toBe('Shopping ')
+    await type(field, 'Shopping list')
+    await act(async () => field.blur())
+    await waitFor(async () => (await db.notes.get(id))?.title === 'Shopping list', 'the saved title')
+    await panel.unmount()
+  })
+
   it('A note that does not exist, or is deleted, goes back to the list', async () => {
     await createNote({ title: 'Existing' })
     const { container } = await page()

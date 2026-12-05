@@ -68,3 +68,19 @@ describe('focus on open, with a keyboard', () => {
     await b.unmount()
   })
 })
+
+describe('focus on open skips a destructive control (state-fixes)', () => {
+  it('a danger button first in the sheet is passed over for the first choice', async () => {
+    device(false)
+    const { unmount } = await open(<><button className="ui-btn ui-btn--danger" aria-label="Clear">Clear</button><button aria-label="Today">Today</button></>)
+    expect(document.activeElement).toBe(named('Today'))
+    await unmount()
+  })
+
+  it('a sheet with only a destructive control rests on the panel', async () => {
+    device(false)
+    const { unmount } = await open(<button className="ui-btn ui-btn--danger" aria-label="Delete">Delete</button>)
+    expect(document.activeElement).toBe(panel())
+    await unmount()
+  })
+})

@@ -33,7 +33,7 @@ The choice is yours, like your mark of when you last reviewed it: in a shared pr
 
 Some projects are deliberately on low burn for a while: the garden in winter, the car between services. **Put in maintenance** in the project's menu, in its row menu on the [Projects page](all-projects.md), or <kbd>m</kbd> on its card in the walk, says so for everyone who shares it. While a project is in maintenance:
 - its [health](all-projects.md#health) reads **Maintenance** instead of Overdue, Quiet or On track. **Late** (a passed deadline) still shows, because a deadline is usually a promise to someone else;
-- it is never marked stalled or without a next action: not in the walk, not on the Loop home and not in the [weekly digest](statistics.md#weekly-digest-by-email);
+- it is never marked stalled or without a next action: not in the walk, not in Anytime's count of projects without a next action and not in the [weekly digest](statistics.md#weekly-digest-by-email);
 - its tasks are listed, counted, dated and reminded as before, and its progress still shows;
 - the project page reads **In maintenance** beside its name.
 

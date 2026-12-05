@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Vos tâches sans projet ni date</string>
     <string name="widget_inbox_empty">Rien dans la boîte de réception.</string>
     <string name="widget_inbox_locked">Verrouillé. Tâches dans la boîte de réception : %1$d</string>
+    <string name="widget_project">Projet</string>
+    <string name="widget_project_description">Les tâches d’un projet</string>
+    <string name="widget_project_choose">Choisissez un projet.</string>
+    <string name="widget_project_empty">Plus rien dans ce projet.</string>
+    <string name="widget_project_locked">Verrouillé. Tâches du projet : %1$d</string>
+    <string name="widget_project_pick">Choisir un projet</string>
+    <string name="widget_project_pick_label">Choisir le projet, actuellement %1$s</string>
+    <string name="widget_project_unlock">Déverrouillez OpenTodo pour choisir un projet.</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_calendar">Calendrier</string>
     <string name="widget_calendar_description">Le mois, avec les jours qui ont des tâches</string>

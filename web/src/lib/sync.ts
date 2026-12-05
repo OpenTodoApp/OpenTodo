@@ -24,7 +24,7 @@ import { refreshEvents } from './calendarFeeds'
 import { ENTITIES, type Clock, type Op, type RowEncryption, type SyncResponse, type SyncState } from './types'
 import { isEnabled, loadEncryptionState, refreshFromServer, syncBlocked } from './e2ee'
 import { HELD_RETRY_MS, heldCount, holdOps, limitMessage, UNKNOWN_FIELD_REASON, requeueHeld, splitRejected } from './limits'
-import { catchUpEncryption, decryptIncoming, LockedError, markSent, normalizeOnSight, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
+import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
@@ -408,6 +408,13 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         publish({ state: 'locked', error: null, pending: (await db.outbox.count()) + (await heldCount()) })
         return
       }
+      // Projects the batch showed sealed are held first, then the batch's scopes
+      // are stored, then its rows applied: an exchange that stops part way never
+      // leaves rows without their scope (personal-stays-sealed D2, D3).
+      await holdSealedIncoming(incoming)
+      alive()
+      if (res.memberships) await storeMemberships(res.memberships)
+      alive()
       await applyOps(incoming.ops, { wire: incoming.wire })
       alive()
       if (res.ops.length > 0) {
@@ -415,8 +422,6 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         perfMarkAfterPaint(REMOTE_APPLIED)
       }
       await dropUnconfirmed(keys)
-      alive()
-      if (res.memberships) await storeMemberships(res.memberships)
       alive()
       // The workspace directory (workspaces D8): replaced on every exchange.
       if (res.workspaces) await storeWorkspacesFromSync(res.workspaces)

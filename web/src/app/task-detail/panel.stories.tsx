@@ -83,7 +83,7 @@ function TabsArea({ count = 0 }: { count?: number }) {
   return (
     <section className="mt-auto border-t border-default px-4 pb-4 pt-1" aria-label="Comments, activity, history and time">
       <Tabs label="Task conversation" value="comments" onChange={noop} tabs={[{ id: 'comments', label: 'Comments', count }, { id: 'activity', label: 'Activity' }, { id: 'history', label: 'History' }]}>
-        <p className="text-meta text-faint">No comments yet. Ask a question or leave a note; comments work offline.</p>
+        <p className="text-meta text-faint">No comments yet.</p>
       </Tabs>
     </section>
   )

@@ -7,6 +7,7 @@
 // its measure; a narrow one stacks the mark over the title. The cards share one row
 // on an even grid; what does not fit folds into a "+N" card that opens Habits. No
 // heading, count or fold. On the first load: no thread, no menu, no form.
+import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
@@ -66,7 +67,9 @@ function remPx(): number {
 }
 
 export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[]; projects: readonly Project[]; today: string }) {
-  const habits = useMemo(() => stripHabits(tasks, today), [tasks, today])
+  // In All workspaces a habit of a workspace with Habits off stays out (all-workspaces D5).
+  const taskOn = useTaskFeature()
+  const habits = useMemo(() => stripHabits(tasks, today).filter((h) => taskOn(h.task, 'habits')), [tasks, today, taskOn])
   const opts = useHabitOptions()
   const rowsOf = useMemo(() => habitRowsOf(tasks), [tasks])
   const colours = useMemo(() => new Map(projects.map((p) => [p.id, p.color])), [projects])
@@ -157,7 +160,10 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
         {/* The card's own target: the title's button stretches over it (the mark sits above). */}
         <button type="button" onClick={() => navigate({ view: 'habits', id: task.id })} data-strip-open
           className={`min-w-0 max-w-full rounded-card text-default after:absolute after:inset-0 after:rounded-card max-md:after:rounded-phone-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus
-            ${stacked ? 'line-clamp-2 text-hint break-words' : 'truncate text-start text-body'}`}>{title}</button>
+            ${stacked ? 'text-hint' : 'truncate text-start text-body'}`}>
+          {/* A button does not clamp its own lines: a span inside it does, two lines ending in an ellipsis (state-fixes). */}
+          {stacked ? <span className="line-clamp-2 break-words">{title}</span> : title}
+        </button>
         {measure ? <span className={stacked ? 'sr-only' : 'truncate text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
           : measured && <span aria-hidden className="text-hint">{'\u00a0'}</span>}
       </div>

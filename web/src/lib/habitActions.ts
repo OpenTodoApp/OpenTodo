@@ -101,6 +101,59 @@ export interface HabitInput {
   amount?: { goal: number; unit: string; step: number } | null
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
+  /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
+  remindAlso?: string[]
+}
+
+/** How many more reminder times a habit takes beside Remind me (#2459). */
+export const MAX_REMIND_ALSO = 5
+
+/** The id of the n-th later reminder of a habit (1-based, #2459): the same on every device. */
+export function habitExtraReminderId(taskId: string, n: number): string {
+  return nameId('habit-reminder', `${taskId}:${n}`)
+}
+
+const minutesOf = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
+const hhmmOf = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+/** The later times a habit is reminded at (#2459): its later reminders after the due time, the same day, in order. */
+export function remindAlsoOf(task: Pick<Task, 'id' | 'due'> | null | undefined, reminders: readonly Reminder[]): string[] {
+  const time = task?.due?.time
+  if (!task || !time) return []
+  const base = minutesOf(time)
+  const out: number[] = []
+  for (let n = 1; n <= MAX_REMIND_ALSO; n++) {
+    const r = reminders.find((x) => x.id === habitExtraReminderId(task.id, n))
+    const off = r && !r.deleted_at && r.kind === 'relative' ? r.offset_minutes ?? 0 : 0
+    if (off > 0 && base + off < 24 * 60) out.push(base + off)
+  }
+  return out.sort((a, b) => a - b).map(hhmmOf)
+}
+
+/**
+ * The writes of the later times (#2459) for a habit whose due (with its time) is `due`:
+ * one relative reminder per time, at its minutes after the due time, the rest removed.
+ * A time not after the due time on the same day is left out.
+ */
+export function planRemindAlso(taskId: string, due: Due, times: readonly string[], reminders: readonly Reminder[], now: number): Change[] {
+  const base = due.time ? minutesOf(due.time) : null
+  const offsets = base === null ? [] : [...new Set(times.map(minutesOf))].filter((m) => m > base && m < 24 * 60).sort((a, b) => a - b).map((m) => m - base).slice(0, MAX_REMIND_ALSO)
+  const changes: Change[] = []
+  for (let n = 1; n <= MAX_REMIND_ALSO; n++) {
+    const id = habitExtraReminderId(taskId, n)
+    const own = reminders.find((r) => r.id === id)
+    const off = offsets[n - 1]
+    if (off === undefined) {
+      if (own && !own.deleted_at) changes.push({ entity: 'reminder', entityId: id, patch: { deleted_at: now } })
+      continue
+    }
+    const fire = relativeFireAt(due, off)
+    if (own && !own.deleted_at && own.kind === 'relative' && own.offset_minutes === off && own.fire_at === fire) continue
+    changes.push({ entity: 'reminder', entityId: id, patch: own
+      ? { kind: 'relative', offset_minutes: off, fire_at: fire, delivered_at: null, dismissed_at: null, deleted_at: null }
+      : { task_id: taskId, kind: 'relative', offset_minutes: off, fire_at: fire, delivered_at: null, dismissed_at: null, created_at: now, deleted_at: null } })
+  }
+  return changes
 }
 
 /** The id of the form's reminder on a habit (habits-complete D6): the same on every device. */
@@ -122,7 +175,8 @@ export function remindTimeOf(task: Pick<Task, 'due'> | null | undefined, reminde
  */
 export function planRemind(taskId: string, due: Due, remindAt: string | null, reminders: readonly Reminder[], now: number): { due?: Due; changes: Change[] } {
   if (remindAt === null) {
-    const live = reminders.filter(atDue)
+    // No Remind me: the later times go with it (#2459).
+    const live = [...reminders.filter(atDue), ...reminders.filter((r) => !r.deleted_at && !atDue(r) && Array.from({ length: MAX_REMIND_ALSO }, (_, i) => habitExtraReminderId(taskId, i + 1)).includes(r.id))]
     if (!live.length) return { changes: [] }
     const { time: _time, ...rest } = due
     return { due: rest, changes: live.map((r) => ({ entity: 'reminder' as const, entityId: r.id, patch: { deleted_at: now } })) }
@@ -173,10 +227,14 @@ export function planMakeHabit(task: Task, input: HabitInput, today: string, remi
   const due = task.due ?? { date: firstOccurrence(p.rule, today) }
   if (!task.due) patch.due = due
   if (task.recurrence !== p.canonical) patch.recurrence = compatibleRule(p.canonical, due.date)
-  if (input.remindAt === undefined) return [{ entity: 'task', entityId: task.id, patch }]
-  const remind = planRemind(task.id, due, input.remindAt, reminders.filter((r) => r.task_id === task.id), now)
+  if (input.remindAt === undefined && input.remindAlso === undefined) return [{ entity: 'task', entityId: task.id, patch }]
+  const own = reminders.filter((r) => r.task_id === task.id)
+  const remind = input.remindAt === undefined ? { due: undefined, changes: [] as Change[] } : planRemind(task.id, due, input.remindAt, own, now)
   if (remind.due) patch.due = remind.due
-  return [{ entity: 'task', entityId: task.id, patch }, ...remind.changes]
+  // The later times follow the (new) due time; none without Remind me (#2459).
+  const timed = remind.due ?? due
+  const also = input.remindAlso !== undefined && input.remindAt !== null ? planRemindAlso(task.id, timed, input.remindAlso, own, now) : []
+  return [{ entity: 'task', entityId: task.id, patch }, ...remind.changes, ...also]
 }
 
 /** The rule the form proposes for a task (D9): its own rule (a completion-relative one is then refused), else `every day`. */
@@ -270,7 +328,7 @@ export async function createHabit(input: HabitInput) {
     const due = (patch.due as Due | null | undefined) ?? { date: firstOccurrence(input.rule, logicalToday()) }
     const remind = planRemind(planned.id, due, input.remindAt, [], Date.now())
     patch.due = remind.due
-    extra.push(...remind.changes)
+    extra.push(...remind.changes, ...planRemindAlso(planned.id, remind.due ?? due, input.remindAlso ?? [], [], Date.now()))
   }
   const r = await apply([{ entity: 'task', entityId: planned.id, patch }, ...extra], t('Habit created'))
   return r ? { ...r, id: planned.id } : null
@@ -279,7 +337,7 @@ export async function createHabit(input: HabitInput) {
 /** Make an existing task a habit (D9), or save an edited habit (habits-polish D4), with an Undo offer. */
 export async function makeHabit(taskId: string, input: HabitInput, today = logicalToday()) {
   const task = await db.tasks.get(taskId)
-  const reminders = input.remindAt !== undefined ? await db.reminders.where('task_id').equals(taskId).toArray() : []
+  const reminders = input.remindAt !== undefined || input.remindAlso !== undefined ? await db.reminders.where('task_id').equals(taskId).toArray() : []
   const changes = task ? planMakeHabit(task, input, today, reminders) : null
   return changes ? apply(changes, task?.habit ? t('Habit saved') : t('Habit created')) : null
 }

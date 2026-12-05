@@ -411,32 +411,10 @@ func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder,
 			if !ok {
 				continue
 			}
-			held, seen := away[d.UserID]
-			if !seen {
-				if held, err = s.awayQuiet(ctx, d.UserID, time.UnixMilli(nowMs)); err != nil {
-					return nil, err
-				}
-				away[d.UserID] = held
-			}
-			if held {
-				// Away with reminders paused: dropped, not delivered later
-				// (away-periods D4); the reminder stays on the task.
-				if err := s.recordDismissed(ctx, d.UserID, d.ID, nowMs); err != nil {
-					return nil, err
-				}
+			if keep, err := s.deliverable(ctx, &d, nowMs, away, sealed); err != nil {
+				return nil, err
+			} else if !keep {
 				continue
-			}
-			// An end-to-end encrypted account pushes no content at all, not even a
-			// due or a title that happens to be plaintext (push-due-date D3).
-			enc, seen := sealed[d.UserID]
-			if !seen {
-				if enc, err = e2ee.NewStore(s.db).Enabled(ctx, d.UserID); err != nil {
-					return nil, err
-				}
-				sealed[d.UserID] = enc
-			}
-			if enc {
-				d.Title, d.Due = "", nil
 			}
 			out = append(out, d)
 			if len(out) == batchLimit {
@@ -444,10 +422,59 @@ func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder,
 			}
 		}
 		if len(cands) < scanPage {
-			return out, nil
+			break
 		}
 		after = &cands[len(cands)-1]
 	}
+	// Repeating tasks left open fire again on each later occurrence day
+	// (missed-occurrence-reminders); a firing time of its own each day.
+	repeats, err := s.dueRepeats(ctx, nowMs, quiet)
+	if err != nil {
+		return nil, err
+	}
+	for i := range repeats {
+		d := repeats[i]
+		if keep, err := s.deliverable(ctx, &d, nowMs, away, sealed); err != nil {
+			return nil, err
+		} else if !keep {
+			continue
+		}
+		out = append(out, d)
+		if len(out) == batchLimit {
+			break
+		}
+	}
+	return out, nil
+}
+
+// deliverable applies the account-wide rules to an eligible reminder: dropped
+// (and dismissed) while its user is away with reminders paused (away-periods
+// D4), and without title or due for an end-to-end encrypted account
+// (push-due-date D3). away and sealed cache the answers for the pass.
+func (s *Service) deliverable(ctx context.Context, d *dueReminder, nowMs int64, away, sealed map[string]bool) (bool, error) {
+	held, seen := away[d.UserID]
+	if !seen {
+		var err error
+		if held, err = s.awayQuiet(ctx, d.UserID, time.UnixMilli(nowMs)); err != nil {
+			return false, err
+		}
+		away[d.UserID] = held
+	}
+	if held {
+		return false, s.recordDismissed(ctx, d.UserID, d.ID, nowMs)
+	}
+	enc, seen := sealed[d.UserID]
+	if !seen {
+		var err error
+		if enc, err = e2ee.NewStore(s.db).Enabled(ctx, d.UserID); err != nil {
+			return false, err
+		}
+		sealed[d.UserID] = enc
+	}
+	if enc {
+		d.Title, d.Due = "", nil
+	}
+	return true, nil
 }
 
 // candidates runs dueQuery: undelivered reminders firing at or before
@@ -559,6 +586,8 @@ func (s *Service) NextDue(ctx context.Context) (time.Time, bool, error) {
 	if err != nil {
 		return time.Time{}, false, err
 	}
+	var next time.Time
+	found := false
 	quiet := map[string]bool{}
 	for _, d := range cands {
 		ok, _, err := s.eligible(ctx, &d, quiet)
@@ -566,10 +595,20 @@ func (s *Service) NextDue(ctx context.Context) (time.Time, bool, error) {
 			return time.Time{}, false, err
 		}
 		if ok {
-			return time.UnixMilli(d.FireAt), true, nil
+			next, found = time.UnixMilli(d.FireAt), true
+			break
 		}
 	}
-	return time.Time{}, false, nil
+	// A repeating task left open fires again on its next occurrence day
+	// (missed-occurrence-reminders).
+	rep, ok, err := s.nextRepeatDue(ctx, s.now().UnixMilli())
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	if ok && (!found || rep.Before(next)) {
+		next, found = rep, true
+	}
+	return next, found, nil
 }
 
 // pushedDue is a task's due as the payload carries it: an object with a date,
@@ -652,7 +691,9 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 		}
 		attempted, transient, deferred := 0, 0, false
 		for _, sub := range subs {
-			if sub.Disabled(now) {
+			// A device that turned reminders off is skipped like one without a
+			// subscription: the firing is still recorded (push-categories D2).
+			if sub.Disabled(now) || !sub.Notify.Reminder {
 				continue
 			}
 			if time.Since(start) >= s.userBudget {

@@ -23,7 +23,7 @@ With a limit on, the line under Today's title reads **3 of 5**: the slots in use
 
 Slots are filled first come, first served:
 
-1. today's focus from the [Daily check](method/rhythms.md#daily-check);
+1. [today's focus](method/rhythms.md#todays-focus);
 2. the tasks you let in with **Take a slot**, in the order you took them;
 3. **Earlier** tasks, the oldest first;
 4. the other tasks by when they were created, the oldest first.

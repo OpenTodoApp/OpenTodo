@@ -10,7 +10,6 @@ import { ListGroupHeader, ActionMenu } from '../../ui'
 import type { Project, Task, ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from '../collapsedGroups'
-import { projectHue } from '../projectHue'
 import { useShortcutScope } from '../shortcuts'
 import { mapTaskGroups } from '../task-list/taskGroupSeparators'
 
@@ -65,10 +64,8 @@ export function ViewResults({ groups, layout, renderTask, isNested, foldScope, s
       fold(g.key, !g.folded)
     },
   }, { enabled: layout === 'board' && !!foldScope })
-  const appearance = (key: string) => {
-    const project = projectOf?.(key)
-    return { hue: projectHue(project), icon: project?.icon }
-  }
+  // A project's group shows its icon; the bar stays neutral (rows-one-system D3).
+  const appearance = (key: string) => ({ icon: projectOf?.(key)?.icon })
   if (layout === 'board') {
     return (
       <div className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-view-board data-scroll-x data-edge-scroll="x">

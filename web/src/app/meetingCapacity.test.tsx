@@ -79,7 +79,7 @@ describe('Day and Week', () => {
   it('over only with meetings is the warning tone and is said, over by tasks stays danger', async () => {
     await seed([ev('a', DAY, '09:00', '12:00')])
     const id = await createTask({ title: 'Deep work', due: { date: DAY }, estimate_minutes: 360 })
-    const r = await render(<CalendarView mode="week" />)
+    const r = await render(<CalendarView mode="day" />)
     await waitFor(() => capacity(r.container)?.hasAttribute('data-over-meetings') ?? false, 'over with meetings')
     const line = capacity(r.container)!
     expect(line.textContent).toContain('9h / 8h')
@@ -133,7 +133,7 @@ describe('Month', () => {
     await seed([ev('a', '2026-10-12', '09:00', '12:00'), ev('b', '2026-10-15', '13:00', '16:00')])
     await createTask({ title: 'Deep work', due: { date: '2026-10-15' }, estimate_minutes: 360 })
     const r = await render(<MonthView date={DAY} />)
-    await waitFor(() => cell(r.container, '2026-10-12')?.querySelector('[data-capacity]') !== null, 'the meeting-only day')
+    await waitFor(() => !!cell(r.container, '2026-10-12')?.querySelector('[data-capacity]'), 'the meeting-only day')
     expect(cell(r.container, '2026-10-12').querySelector('[data-capacity]')!.textContent).toBe('3h / 8h')
     const over = cell(r.container, '2026-10-15')
     await waitFor(() => over.querySelector('[data-over-meetings]') !== null, 'over with meetings')
@@ -148,7 +148,7 @@ describe('Month', () => {
     await seed([ev('a', '2026-10-12', '09:00', '12:00')], { count: false })
     await createTask({ title: 'Estimated', due: { date: '2026-10-13' }, estimate_minutes: 60 })
     const r = await render(<MonthView date={DAY} />)
-    await waitFor(() => cell(r.container, '2026-10-13')?.querySelector('[data-capacity]') !== null, 'the estimated day')
+    await waitFor(() => !!cell(r.container, '2026-10-13')?.querySelector('[data-capacity]'), 'the estimated day')
     expect(cell(r.container, '2026-10-12').querySelector('[data-capacity]')).toBeNull()
     await r.unmount()
   })

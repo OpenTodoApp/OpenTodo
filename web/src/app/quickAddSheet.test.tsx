@@ -6,7 +6,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { addDaysISO, quickChoices, todayISO } from '../lib/dates'
+import { addDaysISO, quickChoices, todayISO, weekStartOf } from '../lib/dates'
 import { resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { act } from 'react'
@@ -29,7 +29,7 @@ beforeEach(async () => {
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
 })
-afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
+afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals(); vi.useRealTimers() })
 
 const sheet = () => document.querySelector('[data-overlay="sheet"]')
 const field = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-sheet] textarea[aria-label="Add a task"]')
@@ -198,7 +198,14 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
   })
 
   // phone-delight D6: a date in one tap while the line has none.
+  // The chips depend on the weekday (phone-ui "Phone details that say a thing once"), so the clock is pinned.
+  const pinDay = (iso: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(`${iso}T12:00:00`))
+  }
+
   it('Today, Tomorrow and Next week as dashed chips while the line has no date; a tap writes it and they go', async () => {
+    pinDay('2026-11-04') // a Wednesday: the three days differ whatever the first day of the week
     const r = await openSheet()
     await type(field()!, 'Call Anna')
     const chips = () => [...document.querySelectorAll<HTMLElement>('[data-sheet-date]')].map((c) => c.dataset.sheetDate)
@@ -208,6 +215,15 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
     await waitFor(() => field()!.value === 'Call Anna tomorrow', 'the date in the line')
     await waitFor(() => chips().length === 0, 'the date chips gone')
     expect(document.querySelector('[data-sheet-chip="due"]')).toBeTruthy()
+    await r.unmount()
+  })
+
+  it('leaves out Next week on the last day of the week, where it is Tomorrow', async () => {
+    pinDay(addDaysISO(weekStartOf('2026-11-04'), 6))
+    const r = await openSheet()
+    await type(field()!, 'Call Anna')
+    const chips = [...document.querySelectorAll<HTMLElement>('[data-sheet-date]')].map((c) => c.dataset.sheetDate)
+    expect(chips).toEqual(['today', 'tomorrow'])
     await r.unmount()
   })
 
