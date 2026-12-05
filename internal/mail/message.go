@@ -44,15 +44,25 @@ const (
 	// "Routine email"): the subject and text the user's routine produced, to
 	// the account's own verified address only.
 	KindRoutine Kind = "routine"
+	// The request kinds (OpenSpec change desk-forms, design D8), each sent only
+	// to a desk request's requester, who has no account: the link that
+	// confirms a submission (no content), and the received, public reply and
+	// resolved messages, which carry only what the request page shows.
+	KindRequestConfirm  Kind = "request_confirm"
+	KindRequestReceived Kind = "request_received"
+	KindRequestReply    Kind = "request_reply"
+	KindRequestResolved Kind = "request_resolved"
 )
 
 // Kinds lists every kind.
-var Kinds = []Kind{KindVerifySignup, KindPasswordReset, KindInvitation, KindProjectInvite, KindWorkspaceInvite, KindTest, KindDigest, KindEmailChange, KindEmailChangeNotice, KindMemberInvitation, KindRoutine}
+var Kinds = []Kind{KindVerifySignup, KindPasswordReset, KindInvitation, KindProjectInvite, KindWorkspaceInvite, KindTest, KindDigest, KindEmailChange, KindEmailChangeNotice, KindMemberInvitation, KindRoutine,
+	KindRequestConfirm, KindRequestReceived, KindRequestReply, KindRequestResolved}
 
 // carriesContent marks kinds that include entity content and must never be
 // built for an account with end-to-end encryption (design D8): the weekly
 // digest of `stats-and-review` (task and project names) and a routine's email.
-var carriesContent = map[Kind]bool{KindDigest: true, KindRoutine: true}
+var carriesContent = map[Kind]bool{KindDigest: true, KindRoutine: true,
+	KindRequestReceived: true, KindRequestReply: true, KindRequestResolved: true}
 
 // RoutineVars are a routine email's values (KindRoutine only): the routine's
 // name and the step's subject and text, as the user's routine produced them.
@@ -61,6 +71,13 @@ var carriesContent = map[Kind]bool{KindDigest: true, KindRoutine: true}
 type RoutineVars struct {
 	Name, Subject, Text string
 	Stop                string
+}
+
+// RequestVars are a request email's values (the request kinds but
+// request_confirm): the request's title and, for request_reply, the public
+// reply's text, nothing the request page does not show.
+type RequestVars struct {
+	Title, Text string
 }
 
 // Languages are the supported message languages, English first.
@@ -83,6 +100,8 @@ type Vars struct {
 	// Routine holds a routine email's text (KindRoutine only); Link is then
 	// the run's address.
 	Routine *RoutineVars
+	// Request holds a request email's text; Link is then the request page.
+	Request *RequestVars
 }
 
 // Message is one message to render and send.
@@ -96,6 +115,9 @@ type Message struct {
 	UserID string
 	// ActorID is the account that caused the message, if any.
 	ActorID string
+	// Owner is the desk owner whose form or team caused a request kind: their
+	// desks share one hourly cap (RequestOwnerLimit).
+	Owner string
 	// Origin is the server's public origin, named in the message.
 	Origin string
 }
@@ -117,6 +139,9 @@ type templateData struct {
 // routineKnown are the variables only routine templates may use.
 var routineKnown = map[string]bool{"Routine": true, "Subject": true, "Text": true, "Stop": true}
 
+// requestKnown are the variables only request templates may use.
+var requestKnown = map[string]bool{"Title": true, "Text": true}
+
 // placeholder matches `{{.Field}}`, with optional spaces inside the braces.
 var placeholder = regexp.MustCompile(`\{\{\s*\.(\w+)\s*\}\}`)
 
@@ -136,9 +161,10 @@ var templates = func() map[string]string {
 		name := strings.TrimSuffix(e.Name(), ".txt")
 		isDigest := strings.HasPrefix(name, string(KindDigest)+".")
 		isRoutine := strings.HasPrefix(name, string(KindRoutine)+".") || strings.HasPrefix(name, "routine_members.")
+		isRequest := strings.HasPrefix(name, "request_")
 		text := placeholder.ReplaceAllStringFunc(string(raw), func(m string) string {
 			field := placeholder.FindStringSubmatch(m)[1]
-			if !known[field] && !(isDigest && digestKnown[field]) && !(isRoutine && routineKnown[field]) {
+			if !known[field] && !(isDigest && digestKnown[field]) && !(isRoutine && routineKnown[field]) && !(isRequest && requestKnown[field]) {
 				panic(fmt.Sprintf("mail: template %s uses unknown variable %s", e.Name(), field))
 			}
 			return "{{." + field + "}}"
@@ -243,11 +269,13 @@ func simplifiedChineseTag(tag string) bool {
 // honouring q values; English when none matches.
 func LangFrom(header string) string {
 	for _, tag := range AcceptLanguage(header) {
-		if l := langTag(tag); slices.Contains(Languages, l) {
-			return l
+		// The listed entry, never the header's text: nothing a client sent
+		// reaches a message.
+		if i := slices.Index(Languages, langTag(tag)); i >= 0 {
+			return Languages[i]
 		}
 	}
-	return "en"
+	return Languages[0]
 }
 
 // AcceptLanguage lists the lowercase tags of an Accept-Language header by q
@@ -323,6 +351,10 @@ func Render(m Message, origin string) (subject, body string, err error) {
 		// The subject is a header: one line, whatever the routine wrote.
 		subject := strings.Join(strings.Fields(m.Vars.Routine.Subject), " ")
 		data.digest = map[string]string{"Routine": m.Vars.Routine.Name, "Subject": subject, "Text": m.Vars.Routine.Text, "Stop": m.Vars.Routine.Stop}
+	}
+	if m.Vars.Request != nil && strings.HasPrefix(string(m.Kind), "request_") {
+		// The title reaches the subject, a header: one line.
+		data.digest = map[string]string{"Title": strings.Join(strings.Fields(m.Vars.Request.Title), " "), "Text": m.Vars.Request.Text}
 	}
 	subject, body, _ = strings.Cut(data.execute(t), "\n")
 	return strings.TrimSpace(subject), strings.TrimLeft(body, "\n"), nil

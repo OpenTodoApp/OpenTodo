@@ -241,5 +241,8 @@ func (s *Server) registerWebAppRoutes(mux *routes, web http.Handler) {
 		// A routine email's stop page (routines-shared-email D5): the same small
 		// document, never the app; its data comes from the stop link API.
 		mux.handle("GET /routine-emails/", public("a routine email's stop page; its data comes from the stop link API"), taskPage)
+		// A request form's page (desk-forms D4): the same small document; with
+		// ?embed=1 only the form's allowed origins may frame it.
+		mux.handle("GET /f/", public("a request form's page; its data comes from the request form API").DemoDenied(), s.formPage(web))
 	}
 }

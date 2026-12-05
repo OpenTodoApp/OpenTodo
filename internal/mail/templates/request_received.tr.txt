@@ -1,0 +1,9 @@
+Talep alındı
+
+Bu, OpenTodo'dan bir onaydır.
+
+{{.Origin}} adresindeki ekip "{{.Title}}" talebini aldı. Talebini sayfasından takip et ve ekibe yanıt ver:
+
+{{.Link}}
+
+Bağlantının süresi dolmaz. Kendine sakla: bağlantıya sahip olan herkes talebi okuyup yanıt verebilir.
