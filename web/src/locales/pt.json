@@ -7865,6 +7865,13 @@
   "Moved to Upcoming, starts {date}": "Movida para Em breve, começa a {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# tarefa movida para {target}} other {# tarefas movidas para {target}}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# tarefa agendada} other {# tarefas agendadas}}",
+  "Include sub-projects ({n})": "Incluir subprojetos ({n})",
+  "Also remove from sub-projects ({n})": "Remover também dos subprojetos ({n})",
+  "Left unchanged: {names}": "Sem alterações: {names}",
+  "Remove {name} from “{project}”?": "Remover {name} de “{project}”?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Removido de “{project}” e de {n, plural, one {# subprojeto} many {# subprojetos} other {# subprojetos}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Partilhado: “{project}” e {n, plural, one {# subprojeto} many {# subprojetos} other {# subprojetos}}.",
+  "Sub-projects: {names}": "Subprojetos: {names}",
   "Flowtime break": "Pausa do Flowtime",
   "One minute of break for this many minutes of work.": "Um minuto de pausa por estes minutos de trabalho."
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -72,15 +73,7 @@ func (s *Server) handleListMembers(w http.ResponseWriter, r *http.Request) {
 func (s *Server) respondMembers(w http.ResponseWriter, r *http.Request, status int, targetID string, ch opsync.MemberChange) {
 	ctx := r.Context()
 	actor := userFrom(ctx).ID
-	s.sync.NotifyMembership(ch.Audience)
-	if s.rules != nil && ch.From != ch.To {
-		// A routine running as someone who no longer edits the project
-		// pauses now (routines-shared D9).
-		s.rules.CheckProject(ctx, r.PathValue("id"))
-	}
-	if ch.From != ch.To {
-		s.audit.Record(ctx, audit.RoleChanged(actor, targetID, projectRoleLabel(ch.From), projectRoleLabel(ch.To)))
-	}
+	s.memberEffects(ctx, actor, targetID, r.PathValue("id"), ch)
 	if status == http.StatusNoContent {
 		w.WriteHeader(status)
 		return
@@ -95,7 +88,60 @@ func (s *Server) respondMembers(w http.ResponseWriter, r *http.Request, status i
 		s.internal(w, err)
 		return
 	}
+	v.Subprojects = ch.Subprojects
 	writeJSON(w, status, v)
+}
+
+// memberEffects wakes every affected device and records the change on the
+// project and each sub-project it reached.
+func (s *Server) memberEffects(ctx context.Context, actor, targetID, projectID string, ch opsync.MemberChange) {
+	s.sync.NotifyMembership(ch.Audience)
+	s.memberChanged(ctx, actor, targetID, projectID, ch.From, ch.To)
+	if ch.Subprojects != nil {
+		for _, c := range ch.Subprojects.Changed {
+			s.memberChanged(ctx, actor, targetID, c.ProjectID, c.From, c.To)
+		}
+	}
+}
+
+// memberChanged records a change of targetID's role on one project and
+// pauses the routines it affects.
+func (s *Server) memberChanged(ctx context.Context, actor, targetID, projectID, from, to string) {
+	if from == to {
+		return
+	}
+	if s.rules != nil {
+		// A routine running as someone who no longer edits the project
+		// pauses now (routines-shared D9).
+		s.rules.CheckProject(ctx, projectID)
+	}
+	s.audit.Record(ctx, audit.ProjectRoleChanged(actor, targetID, projectID, projectRoleLabel(from), projectRoleLabel(to)))
+}
+
+// subprojectsParam reads the optional `subprojects` query parameter of a
+// removal (share-sub-projects) and answers 400 for anything but a boolean.
+func subprojectsParam(w http.ResponseWriter, r *http.Request) (on, ok bool) {
+	v := r.URL.Query().Get("subprojects")
+	if v == "" {
+		return false, true
+	}
+	on, err := strconv.ParseBool(v)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_input", "subprojects must be true or false")
+		return false, false
+	}
+	return on, true
+}
+
+// treeOptions is how a change includes the sub-projects: an account with
+// end-to-end encryption cannot share a project that is not shared yet, so
+// those sub-projects are skipped (e2ee D8).
+func (s *Server) treeOptions(ctx context.Context, actorID string, subprojects bool) (opsync.TreeOptions, error) {
+	if !subprojects {
+		return opsync.TreeOptions{}, nil
+	}
+	encrypted, err := s.encryptionEnabled(ctx, actorID)
+	return opsync.TreeOptions{Subprojects: true, KeepUnshared: encrypted}, err
 }
 
 // projectRoleLabel is how a project role appears in the audit log's from/to
@@ -116,6 +162,9 @@ func (s *Server) handleAddMember(w http.ResponseWriter, r *http.Request) {
 		// an email (OpenSpec change workspaces); only for a created workspace.
 		UserID string `json:"userId"`
 		Role   string `json:"role"`
+		// Subprojects also adds the person to the sub-projects the caller
+		// may share (share-sub-projects).
+		Subprojects bool `json:"subprojects"`
 	}
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
@@ -155,23 +204,42 @@ func (s *Server) handleAddMember(w http.ResponseWriter, r *http.Request) {
 			s.internal(w, err)
 			return
 		}
-	} else if target = s.memberByEmail(w, r, m.Role, in.Email, in.Role); target == nil {
+	} else if target = s.memberByEmail(w, r, m.Role, in.Email, in.Role, in.Subprojects); target == nil {
 		return
 	}
-	ch, err := s.sync.AddMember(ctx, actor.ID, r.PathValue("id"), target.ID, in.Role)
+	opts, err := s.treeOptions(ctx, actor.ID, in.Subprojects)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	ch, err := s.sync.AddMemberTree(ctx, actor.ID, r.PathValue("id"), target.ID, in.Role, opts)
 	if err != nil {
 		s.memberError(w, err)
 		return
 	}
 	s.audit.Record(ctx, audit.ProjectMemberAdded(actor.ID, target.ID, r.PathValue("id"), in.Role))
+	s.recordSubprojectAdds(ctx, actor.ID, target.ID, in.Role, ch.Subprojects)
 	s.respondMembers(w, r, http.StatusCreated, target.ID, ch)
+}
+
+// recordSubprojectAdds records the person's addition to each sub-project an
+// add reached for the first time (a raised role is a role change).
+func (s *Server) recordSubprojectAdds(ctx context.Context, actor, targetID, role string, tree *opsync.Subprojects) {
+	if tree == nil {
+		return
+	}
+	for _, c := range tree.Changed {
+		if c.From == "" {
+			s.audit.Record(ctx, audit.ProjectMemberAdded(actor, targetID, c.ProjectID, role))
+		}
+	}
 }
 
 // memberByEmail resolves an add by email (member-add-consent D1): it returns
 // the account to add at once, or answers the request itself (an invitation,
 // or an error) and returns nil. In a project of a created workspace only its
 // directory can be added, whether or not the address has an account.
-func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, email, role string) *auth.User {
+func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, email, role string, subprojects bool) *auth.User {
 	ctx := r.Context()
 	actor := userFrom(ctx)
 	if !s.allowMemberAdd(w, actor.ID) {
@@ -209,7 +277,15 @@ func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, e
 		s.memberError(w, opsync.ErrForbidden)
 		return nil
 	}
-	s.inviteMember(w, r, auth.InvitationProject, r.PathValue("id"), target, email, role)
+	// The invitation records the sub-projects included now (share-sub-projects D4).
+	var subs []string
+	if subprojects {
+		if subs, err = s.sync.SubprojectIDs(ctx, actor.ID, r.PathValue("id")); err != nil {
+			s.internal(w, err)
+			return nil
+		}
+	}
+	s.inviteMember(w, r, auth.InvitationProject, r.PathValue("id"), target, email, role, subs)
 	return nil
 }
 
@@ -252,9 +328,19 @@ func (s *Server) handleRemoveMember(w http.ResponseWriter, r *http.Request) {
 	if target == "me" {
 		target = actor
 	}
-	ch, err := s.sync.RemoveMember(r.Context(), actor, r.PathValue("id"), target)
+	subprojects, ok := subprojectsParam(w, r)
+	if !ok {
+		return
+	}
+	ch, err := s.sync.RemoveMemberTree(r.Context(), actor, r.PathValue("id"), target, opsync.TreeOptions{Subprojects: subprojects})
 	if err != nil {
 		s.memberError(w, err)
+		return
+	}
+	if ch.Subprojects != nil {
+		// A removal that included the sub-projects says what it reached.
+		s.memberEffects(r.Context(), actor, target, r.PathValue("id"), ch)
+		writeJSON(w, http.StatusOK, subprojectsAnswer{ch.Subprojects})
 		return
 	}
 	s.respondMembers(w, r, http.StatusNoContent, target, ch)
@@ -274,7 +360,7 @@ func (s *Server) handleTransferProject(w http.ResponseWriter, r *http.Request) {
 		s.memberError(w, err)
 		return
 	}
-	s.audit.Record(r.Context(), audit.RoleChanged(actor, actor, projectRoleLabel(opsync.RoleOwner), projectRoleLabel(opsync.RoleAdmin)))
+	s.audit.Record(r.Context(), audit.ProjectRoleChanged(actor, actor, r.PathValue("id"), projectRoleLabel(opsync.RoleOwner), projectRoleLabel(opsync.RoleAdmin)))
 	s.respondMembers(w, r, http.StatusOK, in.UserID, ch)
 }
 

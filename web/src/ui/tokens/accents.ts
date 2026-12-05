@@ -22,6 +22,12 @@ export const DEFAULT_ACCENT: AccentId = 'emerald'
 export const DARK_BAR = '#0d0e10'
 
 /**
+ * The colour a native shell's bars take in light mode: the light canvas (oklch
+ * 0.9542 0.0034 247.86), which the page draws under the status bar (GitHub issue 2259).
+ */
+export const LIGHT_BAR = '#eef0f2'
+
+/**
  * The custom accent (OpenSpec change accent-colour, design D1): the user's own
  * colour, derived on the device into the values a theme declares and set on the
  * root as inline properties under data-accent="custom". Not one of ACCENTS.
