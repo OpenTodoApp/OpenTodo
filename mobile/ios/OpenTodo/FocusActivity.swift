@@ -26,26 +26,24 @@ struct FocusPublication: Equatable {
 
     /// A publication; anything malformed or of an unknown version reads as none, so nothing stale stays shown.
     static func parse(_ json: String) -> FocusPublication {
-        guard json.utf8.count <= 4096, let data = json.data(using: .utf8),
-              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              (o["v"] as? NSNumber)?.intValue == 1,
-              let state = (o["state"] as? String).flatMap(State.init(rawValue:)), state != .none
+        guard json.utf8.count <= 4096, let f = try? Contract.decode(ShellFocus.self, from: json),
+              let state = State(rawValue: f.state.rawValue), state != .none
         else { return .none }
-        func number(_ key: String) -> Double? { (o[key] as? NSNumber).map(\.doubleValue).flatMap { $0 >= 0 ? $0 : nil } }
-        func count(_ key: String) -> Int? { (o[key] as? NSNumber).map(\.intValue).flatMap { (1...99).contains($0) ? $0 : nil } }
-        func text(_ key: String, _ max: Int) -> String? { (o[key] as? String).map { String($0.prefix(max)) }.flatMap { $0.isEmpty ? nil : $0 } }
-        let runningSince = number("runningSince")
+        func number(_ v: Int?) -> Double? { v.flatMap { $0 >= 0 ? Double($0) : nil } }
+        func count(_ v: Int?) -> Int? { v.flatMap { (1...99).contains($0) ? $0 : nil } }
+        func text(_ v: String?, _ max: Int) -> String? { v.map { String($0.prefix(max)) }.flatMap { $0.isEmpty ? nil : $0 } }
+        let runningSince = number(f.runningSince)
         // A running session needs to know since when; without it nothing can be drawn.
         if state == .running && runningSince == nil { return .none }
-        let isBreak = (o["phase"] as? String) == "break"
+        let isBreak = f.phase?.rawValue == "break"
         return FocusPublication(
-            state: state, taskId: text("taskId", 100), title: text("title", 200),
-            isBreak: isBreak, longBreak: isBreak && (o["breakKind"] as? String) == "long",
-            cycle: count("cycle"), cycleLength: count("cycleLength"),
+            state: state, taskId: text(f.taskId, 100), title: text(f.title, 200),
+            isBreak: isBreak, longBreak: isBreak && f.breakKind == .long,
+            cycle: count(f.cycle), cycleLength: count(f.cycleLength),
             runningSince: state == .running ? runningSince : nil,
-            elapsedMs: number("elapsedMs") ?? 0,
-            plannedEndAt: state == .running ? number("plannedEndAt") : nil,
-            plannedMs: number("plannedMs"))
+            elapsedMs: number(f.elapsedMs) ?? 0,
+            plannedEndAt: state == .running ? number(f.plannedEndAt) : nil,
+            plannedMs: number(f.plannedMs))
     }
 
     /// An activity is shown while a session runs or is paused.

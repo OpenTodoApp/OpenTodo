@@ -1,8 +1,10 @@
 # Mobile that feels native
 
+Closed on 2026-12-05 and continued by the umbrella change `native-surfaces`, which takes over `focus-live-activity`, `tablet-shells` and the measure of success (its design D12 and D13).
+
 ## Why
 
-Since 2026-11-13 the phones and tablets are served by the Kotlin and Swift shells around the web app, and the React Native app is paused. Testers who compared us with TREK (a well-liked Capacitor app whose feel comes from its web layer) and with Todoist found the app capable but not native-feeling: screens swap without motion, the back swipe does not follow the finger, presses flash during scrolls, the iOS keyboard shows WebKit's bar, a status bar tap does nothing, haptics are sparse, and tablets get a stretched phone or a squeezed desktop. This change is the plan to close that gap after 1.6.0, in small steps that each ship on their own.
+Since 2026-11-13 the phones and tablets are served by the Kotlin and Swift shells around the web app, and the React Native app was removed on 2026-11-21. Testers who compared us with TREK (a well-liked Capacitor app whose feel comes from its web layer) and with Todoist found the app capable but not native-feeling: screens swap without motion, the back swipe does not follow the finger, presses flash during scrolls, the iOS keyboard shows WebKit's bar, a status bar tap does nothing, haptics are sparse, and tablets get a stretched phone or a squeezed desktop. This change is the plan to close that gap after 1.6.0, in small steps that each ship on their own.
 
 ## What Changes
 
@@ -26,7 +28,6 @@ The umbrella adds one requirement: every step adds its rows to the device check 
 ## Out of scope
 
 - The architecture: the shells plus the web app stay; no new framework or runtime.
-- Removing the paused React Native app (`mobile/app`, `native-app-*` changes): its own change. Today the docs still call it paused, and `native-app-handover` still says the shells would be retired; that change needs closing or rewriting when the app is removed.
 - New features: this plan changes how existing things feel.
 
 ROADMAP.md: "Shells that feel native" (continues the list archived on 2026-11-21).
