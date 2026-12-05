@@ -31286,7 +31286,7 @@
     },
     "/api/v1/push/subscriptions": {
       "post": {
-        "description": "`{deviceId, endpoint, keys:{p256dh, auth}, includeContent?}` → 201 `{subscription}` (200 when the device's subscription was replaced)",
+        "description": "`{deviceId, endpoint, keys:{p256dh, auth}, includeContent?, notify?}` → 201 `{subscription}` (200 when the device's subscription was replaced)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -31304,7 +31304,12 @@
                 },
                 "notify": {
                   "assigned": false,
-                  "status": false
+                  "mentioned": false,
+                  "page": false,
+                  "reminder": false,
+                  "routine": false,
+                  "status": false,
+                  "unblocked": false
                 }
               },
               "schema": {
@@ -31338,8 +31343,38 @@
                       "assigned": {
                         "type": "boolean"
                       },
+                      "mentioned": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "page": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "reminder": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "routine": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
                       "status": {
                         "type": "boolean"
+                      },
+                      "unblocked": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -31380,7 +31415,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   }
                 },
@@ -31420,13 +31460,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }
@@ -31550,7 +31610,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   },
                   "testId": "00000000-0000-4000-8000-000000000001"
@@ -31600,13 +31665,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }
@@ -31664,7 +31749,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   }
                 },
@@ -31707,13 +31797,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }

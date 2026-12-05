@@ -5776,7 +5776,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Il tuo contenuto non viene cifrato di nuovo; gli altri dispositivi continuano a funzionare.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Il tuo contenuto non viene cifrato di nuovo; gli altri dispositivi continuano a funzionare. I nuovi dispositivi usano la nuova passphrase.",
   "Your content is synced in plaintext again.": "Il tuo contenuto viene di nuovo sincronizzato in chiaro.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "I tuoi contenuti verranno di nuovo caricati sul server in chiaro. Fallo solo se hai disattivato la cifratura di proposito.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Ogni progetto su questo dispositivo, con tutto ciò che contiene, verrà di nuovo caricato sul server in chiaro. Fallo solo se hai disattivato la cifratura di proposito.",
   "Your current password is not correct.": "La password attuale non è corretta.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "I codici di recupero attuali smettono di funzionare. Conserva il nuovo set in un posto sicuro.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "La tua capacità giornaliera; la vista Giorno avvisa quando il lavoro pianificato la supera.",
@@ -7858,5 +7858,9 @@
   "Find a snippet…": "Trova un frammento…",
   "Lines to reuse in billing texts, one per line.": "Righe da riutilizzare nei testi di fatturazione, una per riga.",
   "Mark tasks billable and write the text for the invoice.": "Segna le attività come fatturabili e scrivi il testo per la fattura.",
-  "No snippet matches.": "Nessun frammento corrisponde."
+  "No snippet matches.": "Nessun frammento corrisponde.",
+  "Mark all as read": "Segna tutto come letto",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {La sua attività aperta passa in «Nessuna sezione» in In arrivo.} other {Le sue # attività aperte passano in «Nessuna sezione» in In arrivo.}}",
+  "No member “{name}” · stays in the title": "Nessun membro “{name}” · resta nel titolo",
+  "{count} members match “{name}”": "{count} membri corrispondono a “{name}”"
 }

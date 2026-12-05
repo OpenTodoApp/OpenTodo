@@ -10,7 +10,15 @@ import type { Section, Task } from './types'
 import { t } from './i18n'
 import { uuid } from './ids'
 
-/** Live sections of a project, in display order. */
+/**
+ * Where a section lives: a project's id, or '' for the Inbox (OpenSpec change
+ * inbox-sections, D1). An Inbox task has no project (null); its sections have the
+ * empty project_id, so both read as the same home.
+ */
+export const INBOX_HOME = ''
+export const homeOf = (projectId: string | null | undefined): string => projectId ?? INBOX_HOME
+
+/** Live sections of a project ('' for the Inbox), in display order. */
 export async function projectSections(projectId: string): Promise<Section[]> {
   const list = await db.sections.where('project_id').equals(projectId).filter((s) => !s.deleted_at).toArray()
   return list.sort(compareByPosition)
@@ -86,7 +94,7 @@ export async function planDeleteSection(id: string, now = Date.now()): Promise<C
 export function effectiveSection(task: Pick<Task, 'section_id' | 'project_id'>, sections: Map<string, Section>): string | null {
   if (!task.section_id) return null
   const s = sections.get(task.section_id)
-  if (!s || s.deleted_at || s.project_id !== task.project_id) return null
+  if (!s || s.deleted_at || homeOf(s.project_id) !== homeOf(task.project_id)) return null
   return s.id
 }
 
@@ -101,7 +109,7 @@ export async function planTaskToSection(id: string, sectionId: string | null): P
   if (!task || task.deleted_at) throw new Error('task not found')
   if (sectionId !== null) {
     const s = await db.sections.get(sectionId)
-    if (!s || s.deleted_at || s.project_id !== task.project_id) throw new Error(t('section is not in the task’s project'))
+    if (!s || s.deleted_at || homeOf(s.project_id) !== homeOf(task.project_id)) throw new Error(t('section is not in the task’s project'))
   }
   return { entity: 'task', entityId: id, patch: { section_id: sectionId, position: await endOfSection(task, sectionId) } }
 }
@@ -109,16 +117,16 @@ export async function planTaskToSection(id: string, sectionId: string | null): P
 /** The position after the last open task of a section ('' or null = "No section") of the task's project. */
 export async function endOfSection(task: Task, sectionId: string | null): Promise<number> {
   const map = await sectionMap(task.project_id)
+  const open = (tk: Task) => !tk.deleted_at && !tk.completed_at && tk.id !== task.id && effectiveSection(tk, map) === sectionId
+  // An Inbox task's column is the other tasks without a project (inbox-sections D3).
   const column = task.project_id
-    ? await db.tasks.where('project_id').equals(task.project_id)
-      .filter((tk) => !tk.deleted_at && !tk.completed_at && tk.id !== task.id && effectiveSection(tk, map) === sectionId).toArray()
-    : []
+    ? await db.tasks.where('project_id').equals(task.project_id).filter(open).toArray()
+    : await db.tasks.filter((tk) => !tk.project_id && open(tk)).toArray()
   return positionAtEnd(column)
 }
 
 async function sectionMap(projectId: string | null): Promise<Map<string, Section>> {
-  if (!projectId) return new Map()
-  const list = await db.sections.where('project_id').equals(projectId).toArray()
+  const list = await db.sections.where('project_id').equals(homeOf(projectId)).toArray()
   return new Map(list.map((s) => [s.id, s]))
 }
 
@@ -140,7 +148,7 @@ export function groupBySection<T extends Pick<Task, 'id' | 'position' | 'created
   projectId: string, tasks: T[], sections: Section[],
 ): SectionGroup<T>[] {
   const map = new Map(sections.map((s) => [s.id, s]))
-  const live = sections.filter((s) => s.project_id === projectId && !s.deleted_at).sort(compareByPosition)
+  const live = sections.filter((s) => homeOf(s.project_id) === projectId && !s.deleted_at).sort(compareByPosition)
   const groups: SectionGroup<T>[] = [{ section: null, key: '', tasks: [] }, ...live.map((s) => ({ section: s, key: s.id, tasks: [] as T[] }))]
   const index = new Map(groups.map((g, i) => [g.key, i]))
   for (const task of tasks) groups[index.get(effectiveSection(task, map) ?? '') ?? 0].tasks.push(task)

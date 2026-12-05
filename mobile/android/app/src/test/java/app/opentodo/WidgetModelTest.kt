@@ -341,6 +341,81 @@ class WidgetModelTest {
         assertEquals("Today a", both.row("a", null)?.title)
     }
 
+    private fun pRow(id: String, extra: String = "", priority: Int = 4) = """{"id":"$id","title":"Task $id","priority":$priority$extra}"""
+    private fun withProjects(vararg projects: String, locked: Boolean = false) =
+        """{"updatedAt":1,"locked":$locked,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"projects":[${projects.joinToString(",")}]}"""
+    private fun project(id: String, vararg rows: String, count: Int = rows.size, name: String = "Project $id") =
+        """{"id":"$id","name":"$name","count":$count,"tasks":[${rows.joinToString(",")}]}"""
+
+    /** android-project-widget D1: each project with its name, count and rows in the published order, due date and time kept. */
+    @Test fun projectsInTheirOrder() {
+        val m = WidgetModel.parse(withProjects(
+            project("garden", pRow("seeds"), pRow("plan", ",\"due\":\"2026-10-25\",\"time\":\"09:30\"", priority = 2), count = 5),
+            project("work"),
+        ))!!
+        assertEquals(listOf("garden", "work"), m.projects!!.map { it.id })
+        val garden = m.project("garden")!!
+        assertEquals("Project garden", garden.name)
+        assertEquals(WidgetModel.Row("plan", "Task plan", "09:30", null, null, 2, false, due = "2026-10-25"), garden.rows[1])
+        assertEquals(3, garden.more)
+        assertEquals(listOf("seeds", "plan"), m.projectItems(garden, emptySet()).filterIsInstance<WidgetModel.Item.Task>().map { it.row.id })
+        assertEquals(WidgetModel.Item.More(3), m.projectItems(garden, emptySet()).last())
+        assertEquals(5, m.projectCount(garden, emptySet()))
+        assertEquals(listOf("garden", "work"), m.pickable().map { it.id })
+    }
+
+    /** D2: each widget reads its own choice; a choice the publication no longer lists, or none, finds no project. */
+    @Test fun aWidgetsProjectIsFoundByItsChoice() {
+        val m = WidgetModel.parse(withProjects(project("garden", pRow("a")), project("work", pRow("b"))))!!
+        assertEquals("work", m.project("work")?.id)
+        assertEquals("garden", m.project("garden")?.id)
+        assertNull(m.project("archived"))
+        assertNull(m.project(null))
+        // The picker checks the widget's current project, none when it has none (D3).
+        assertEquals(1, ProjectPick.checked(m.pickable(), "work"))
+        assertEquals(-1, ProjectPick.checked(m.pickable(), null))
+        assertEquals(-1, ProjectPick.checked(m.pickable(), "archived"))
+    }
+
+    /** An older web app publishes no projects; bad entries are left out and the lists capped. */
+    @Test fun projectsNeedTheirListAndTameBadEntries() {
+        val none = WidgetModel.parse(publication(row("a")))!!
+        assertNull(none.projects)
+        assertTrue(none.pickable().isEmpty())
+        val rows = (1..25).map { pRow("t$it") }.toTypedArray()
+        val many = (1..60).map { project("p$it") }.toTypedArray()
+        val m = WidgetModel.parse(withProjects("7", """{"name":"no id","count":1,"tasks":[]}""", project("big", *rows), *many))!!
+        assertEquals(WidgetModel.MAX_PROJECTS, m.projects!!.size)
+        assertEquals("big", m.projects.first().id)
+        assertEquals(WidgetModel.MAX_PROJECT_ROWS, m.project("big")!!.rows.size)
+        assertEquals(5, m.project("big")!!.more)
+    }
+
+    /** Locked: each project's count, no name, no rows, nothing to pick. */
+    @Test fun projectsLockedShowTheCountOnly() {
+        val m = WidgetModel.parse(withProjects(project("garden", pRow("a"), pRow("b")), locked = true))!!
+        val garden = m.project("garden")!!
+        assertNull(garden.name)
+        assertTrue(garden.rows.isEmpty())
+        assertEquals(2, garden.count)
+        assertTrue(m.projectItems(garden, emptySet()).isEmpty())
+        assertTrue(m.pickable().isEmpty())
+    }
+
+    /** D4: a tick in a project is found, hidden, sent as its occurrence, and kept until a publication leaves it out. */
+    @Test fun projectTicksAreHiddenAndConfirmed() {
+        val now = 1_000_000L
+        val m = WidgetModel.parse(withProjects(project("garden", pRow("a"), pRow("b", ",\"due\":\"2026-10-25\""))))!!
+        val row = m.row("b", null)!!
+        assertEquals("b@2026-10-25", m.completion(row))
+        val pending = WidgetPending.add(emptyMap(), "b", now)
+        val garden = m.project("garden")!!
+        assertEquals(listOf("a"), m.projectItems(garden, pending.keys).filterIsInstance<WidgetModel.Item.Task>().map { it.row.id })
+        assertEquals(1, m.projectCount(garden, pending.keys))
+        assertEquals(pending.keys, WidgetPending.prune(pending, m, now + 1).keys)
+        assertTrue(WidgetPending.prune(pending, WidgetModel.parse(withProjects(project("garden", pRow("a")))), now + 2).isEmpty())
+    }
+
     /** A row tap's fill-in, read by WidgetActionActivity: open a task (or Today), or complete one. */
     @Test fun rowTapsRoute() {
         assertEquals(WidgetAction.Open("/?task=t%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN, "t/1"))
@@ -352,6 +427,9 @@ class WidgetModelTest {
         assertEquals(WidgetAction.Open("/upcoming"), WidgetAction.route(WidgetAction.KIND_OPEN_UPCOMING, null))
         // inbox-widget D1: the Inbox's "+ N more" opens the Inbox.
         assertEquals(WidgetAction.Open("/inbox"), WidgetAction.route(WidgetAction.KIND_OPEN_INBOX, null))
+        // android-project-widget D4: a project's "+ N more" opens that project; without one, nothing.
+        assertEquals(WidgetAction.Open("/project/p%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN_PROJECT, "p/1"))
+        assertNull(WidgetAction.route(WidgetAction.KIND_OPEN_PROJECT, null))
         assertNull(WidgetAction.route(WidgetAction.KIND_COMPLETE, ""))
         assertNull(WidgetAction.route("delete", "a"))
         assertNull(WidgetAction.route(null, "a"))

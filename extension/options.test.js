@@ -60,3 +60,18 @@ test('the options page writes the token to local storage and never to sync', asy
   for (const m of src.matchAll(/storage\.sync\.(?:set|remove)\(([^)]*)\)/g)) assert.doesNotMatch(m[1], /token|scope|account/, m[0])
   assert.match(src, /storage\.local\.set\(/)
 })
+
+// GitHub issue #2463: Firefox accepts permissions.request only while the click is
+// a gesture, so no handler that asks for access may await anything before it.
+test('every click that asks for access asks before its first await', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('./options.js', import.meta.url), 'utf8')
+  const handlers = [...src.matchAll(/addEventListener\('(?:submit|click)', async \([^)]*\) => \{([\s\S]*?)\n\}\)/g)].map((m) => m[1]).filter((b) => b.includes('requestAccess('))
+  assert.equal(handlers.length, 3)
+  for (const body of handlers) {
+    // The call itself may be awaited; nothing before it may be.
+    const before = body.slice(0, body.indexOf('requestAccess(')).replace(/await\s*$/, '')
+    assert.doesNotMatch(before, /\bawait\b/, before)
+  }
+})
+
