@@ -50,7 +50,7 @@ func TestHomeAssistantZonesFollowTheList(t *testing.T) {
 		t.Fatalf("first list = %v", out)
 	}
 	gym := zonePlaceID(uid, "zone.gym")
-	if p := e.place(gym); p.String("name") != "Gym" || p.String("source") != "homeassistant" || string(p["geo"]) != `{"lat":45.47,"lon":9.2}` || p.Deleted() {
+	if p := e.place(gym); p.String("name") != "Gym" || p.String("managed_by") != "homeassistant" || string(p["geo"]) != `{"lat":45.47,"lon":9.2}` || p.Deleted() {
 		t.Fatalf("gym = %v", p)
 	}
 	task := e.newTask(map[string]any{"title": "Swim", "location": map[string]any{"name": "Gym", "lat": 45.47, "lon": 9.2, "place_id": gym}})

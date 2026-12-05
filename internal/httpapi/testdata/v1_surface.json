@@ -2469,9 +2469,9 @@
         "deleted_at": "nullable_number",
         "geo": "geo",
         "id": "string",
+        "managed_by": "string",
         "name": "string",
-        "position": "number",
-        "source": "string"
+        "position": "number"
       },
       "project_prefs": {
         "card_notes": "bool",
@@ -3682,9 +3682,9 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "geo": "geo",
+      "managed_by": "string",
       "name": "string",
-      "position": "number",
-      "source": "string"
+      "position": "number"
     },
     "project": {
       "aisles": "bool",

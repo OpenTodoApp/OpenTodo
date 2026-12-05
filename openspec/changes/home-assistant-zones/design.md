@@ -16,12 +16,12 @@
 
 The cost: nothing happens until the integration (or an automation) sends the list. The docs give an automation that works today.
 
-**D2. `place.source` marks a managed place.** An additive `kString` op field, default `""`, not content (it names no place, and encrypted accounts are refused anyway, D5). `"homeassistant"` is the only value; devices read an unknown value as `""`. The field is written when the place is created or restored from a zone. Data model impact: one new field on an existing entity, nothing renamed.
+**D2. `place.managed_by` marks a managed place.** An additive `kString` op field, default `""`, not content (it names no place, and encrypted accounts are refused anyway, D5). `"homeassistant"` is the only value; devices read an unknown value as `""`. The field is written when the place is created or restored from a zone. Data model impact: one new field on an existing entity, nothing renamed.
 
 **D3. The whole list, reconciled into ops.** `PUT /api/v1/places/home-assistant` with `{"zones": [{id, name, lat, lon}]}` (at most 100 zones, unique ids of at most 255 characters, a name of 1 to 200 characters after trimming, both coordinates in range). The server lists the account's places, deleted ones included, and plans:
-- a zone whose place does not exist: `name`, `geo` (rounded to 6 decimals like the app), `position` after every live place, `created_at`, `source`;
-- a zone whose place exists: only the fields that differ (`name`, `geo`, `source`), plus `deleted_at: null` and a new last `position` when it was deleted;
-- a live place with `source = "homeassistant"` whose id is not in the list: `deleted_at`.
+- a zone whose place does not exist: `name`, `geo` (rounded to 6 decimals like the app), `position` after every live place, `created_at`, `managed_by`;
+- a zone whose place exists: only the fields that differ (`name`, `geo`, `managed_by`), plus `deleted_at: null` and a new last `position` when it was deleted;
+- a live place with `managed_by = "homeassistant"` whose id is not in the list: `deleted_at`.
 
 The place id is `NameID("place:homeassistant:<user id>", zone id)`, so two lists sent at once, or a retry, write the same places and converge by last-writer-wins like any place edit. At most 100 zones make at most 600 ops, under `MaxOpsPerRequest`, so the plan is one `ApplyStrict` batch: it applies whole or not at all, and `NotifyApplied` wakes the user's devices. The answer is `{created, updated, removed}`. An unchanged list writes nothing, so the integration can send it whenever it likes.
 
@@ -39,6 +39,6 @@ Interface budget: no new row, chrome, property, scroll region, sidebar destinati
 
 - A user who deletes a zone in Home Assistant and expects the tasks to lose it: the tasks keep their copy, as the issue asks and as deleting any place does.
 - An old device edits a zone: corrected by the next list (D4).
-- An account imported from an export gets the places with their `source`; the next list from Home Assistant creates the zones under the new account's ids and deletes the imported copies, since they carry `source` and are not in the list.
+- An account imported from an export gets the places with their `managed_by`; the next list from Home Assistant creates the zones under the new account's ids and deletes the imported copies, since they carry `managed_by` and are not in the list.
 
 No dependency; no effect on image size or memory.

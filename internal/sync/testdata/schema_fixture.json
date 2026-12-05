@@ -105,9 +105,9 @@
       "created_at",
       "deleted_at",
       "geo",
+      "managed_by",
       "name",
-      "position",
-      "source"
+      "position"
     ],
     "project": [
       "aisles",

@@ -31,9 +31,9 @@ func (s *Server) handleListPlaces(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"places": list})
 }
 
-// PlaceSourceHomeAssistant marks a place that follows a Home Assistant zone
-// (place.source, home-assistant-zones D2).
-const PlaceSourceHomeAssistant = "homeassistant"
+// PlaceManagerHomeAssistant marks a place that follows a Home Assistant zone
+// (place.managed_by, home-assistant-zones D2).
+const PlaceManagerHomeAssistant = "homeassistant"
 
 // maxZones bounds one zone list: 100 zones make at most 600 ops, one batch.
 const (
@@ -51,7 +51,7 @@ type haZone struct {
 // zonePlaceID is the place a zone becomes: one id per account and zone, so a
 // repeated or concurrent list writes the same place (home-assistant-zones D3).
 func zonePlaceID(uid, zoneID string) string {
-	return ids.NameID("place:"+PlaceSourceHomeAssistant+":"+uid, zoneID)
+	return ids.NameID("place:"+PlaceManagerHomeAssistant+":"+uid, zoneID)
 }
 
 // syncHomeAssistantZones makes the account's Home Assistant places match the
@@ -150,7 +150,7 @@ func planZones(uid string, zones []haZone, places []opsync.Entity, now, ts int64
 		p, ok := byID[id]
 		if !ok {
 			next++
-			write(id, map[string]any{"name": z.Name, "geo": geo, "position": next, "created_at": now, "source": PlaceSourceHomeAssistant})
+			write(id, map[string]any{"name": z.Name, "geo": geo, "position": next, "created_at": now, "managed_by": PlaceManagerHomeAssistant})
 			c.Created++
 			continue
 		}
@@ -162,8 +162,8 @@ func planZones(uid string, zones []haZone, places []opsync.Entity, now, ts int64
 		if json.Unmarshal(p["geo"], &old) != nil || string(p["geo"]) == "null" || old != geo {
 			fields["geo"] = geo
 		}
-		if p.String("source") != PlaceSourceHomeAssistant {
-			fields["source"] = PlaceSourceHomeAssistant
+		if p.String("managed_by") != PlaceManagerHomeAssistant {
+			fields["managed_by"] = PlaceManagerHomeAssistant
 		}
 		if p.Deleted() {
 			next++
@@ -176,7 +176,7 @@ func planZones(uid string, zones []haZone, places []opsync.Entity, now, ts int64
 	}
 	for _, p := range places {
 		id := p.String("id")
-		if !keep[id] && !p.Deleted() && p.String("source") == PlaceSourceHomeAssistant {
+		if !keep[id] && !p.Deleted() && p.String("managed_by") == PlaceManagerHomeAssistant {
 			write(id, map[string]any{"deleted_at": now})
 			c.Removed++
 		}

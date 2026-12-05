@@ -312,7 +312,7 @@ describe('edit', () => {
 
   it('a selected Home Assistant zone does not drag (home-assistant-zones)', async () => {
     const { office, gym } = await seed()
-    await db.places.update(gym, { source: 'homeassistant' })
+    await db.places.update(gym, { managed_by: 'homeassistant' })
     const r = await render(<PlacesView />)
     await waitFor(() => !!row(gym) && !!map.props, 'the page')
     await click(row(gym)!.querySelector('[data-place-main]')!)

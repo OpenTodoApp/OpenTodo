@@ -79,7 +79,7 @@ describe('Locations page', () => {
   it('offers a Home Assistant zone for reordering only (home-assistant-zones)', async () => {
     const { db } = await import('../../lib/db')
     const zone = await createPlace({ name: 'Home' })
-    await db.places.update(zone, { source: 'homeassistant' })
+    await db.places.update(zone, { managed_by: 'homeassistant' })
     await createPlace({ name: 'Gym' })
     const r = await render(<PlacesView />)
     await waitFor(() => rows().length === 2, 'two rows')

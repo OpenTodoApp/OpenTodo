@@ -2,7 +2,7 @@
 
 ## 1. Server
 
-- [x] 1.1 `place.source` in `internal/sync/ops.go` (D2), the generated op schema and fixture. Verify: `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`.
+- [x] 1.1 `place.managed_by` in `internal/sync/ops.go` (D2), the generated op schema and fixture. Verify: `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`.
 - [x] 1.2 `PUT /api/v1/places/home-assistant` in `internal/httpapi/places.go`: validation, the encrypted refusal and `planZones` (D3, D5) in one `applyREST` batch. Verify: `TestHomeAssistantZonesFollowTheList` and `TestHomeAssistantZonesRefused` in `internal/httpapi/places_test.go` (first list, same list, rename, removal with the task's copy kept, restore after the other places, empty list, the user's own place untouched; invalid lists, 401, `read` and `agent` 403, `full` token, encrypted 409); `go test ./internal/httpapi`.
 - [x] 1.3 The v1 surface and the API doc test. Verify: `go test ./internal/httpapi -run 'TestV1SurfaceIsAdditive|TestEveryRouteIsInTheAPIDoc'`.
 
