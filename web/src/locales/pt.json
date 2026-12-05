@@ -7108,6 +7108,7 @@
   "Connect {client} to your account?": "Ligar {client} à sua conta?",
   "{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.": "{client} poderá ler as suas tarefas, projetos e notas e, onde permitir que os assistentes de IA façam alterações, criá-los e alterá-los.",
   "{client} will be able to read your tasks, projects and notes.": "{client} poderá ler as suas tarefas, projetos e notas.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Esta app registou-se sozinha no seu servidor como «{name}». Recebe a resposta em {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Esta app registou-se sozinha no seu servidor. Recebe a resposta em {host}.",
   "Your server’s owner added this app. It receives the answer at {host}.": "O proprietário do seu servidor adicionou esta app. Recebe a resposta em {host}.",
   "Only allow this if you started connecting {client} yourself just now.": "Só permita isto se acabou de começar a ligar {client} por si.",

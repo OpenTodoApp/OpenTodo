@@ -18403,6 +18403,7 @@
               "application/json": {
                 "example": {
                   "client": {
+                    "claimedName": "Ada",
                     "dynamic": false,
                     "id": "00000000-0000-4000-8000-000000000001",
                     "name": "Ada"
@@ -18416,6 +18417,9 @@
                   "properties": {
                     "client": {
                       "properties": {
+                        "claimedName": {
+                          "type": "string"
+                        },
                         "dynamic": {
                           "type": "boolean"
                         },
@@ -18427,6 +18431,7 @@
                         }
                       },
                       "required": [
+                        "claimedName",
                         "dynamic",
                         "id",
                         "name"
