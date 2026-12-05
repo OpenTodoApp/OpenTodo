@@ -7864,5 +7864,7 @@
   "This form can’t take requests right now.": "Ce formulaire ne peut pas recevoir de demandes pour le moment.",
   "This form needs email confirmation, which this server does not offer yet.": "Ce formulaire demande une confirmation par e-mail, que ce serveur ne propose pas encore.",
   "A desk isn’t available: {detail}": "Un desk n’est pas disponible : {detail}",
-  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Sa tâche ouverte passe dans « Sans section » de la Boîte de réception.} other {Ses # tâches ouvertes passent dans « Sans section » de la Boîte de réception.}}"
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Sa tâche ouverte passe dans « Sans section » de la Boîte de réception.} other {Ses # tâches ouvertes passent dans « Sans section » de la Boîte de réception.}}",
+  "Request form link created": "Lien du formulaire de demande créé",
+  "Request form link revoked": "Lien du formulaire de demande révoqué"
 }

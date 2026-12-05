@@ -83,6 +83,10 @@ type ResolvedTaskPage struct {
 	TaskPage
 	PublisherDeactivated bool
 	Snapshot             []byte
+	// IsRequestPage marks a desk request's page (desk-forms D6). It is the
+	// page's own fact, so what the page hides never depends on the task's
+	// current state.
+	IsRequestPage bool
 }
 
 // PublishInput is a publish request the caller validated.
@@ -300,9 +304,11 @@ func (s *Service) LookupTaskPage(ctx context.Context, secret string) (*ResolvedT
 	var stored string
 	var deactivated sql.NullInt64
 	var snapshot []byte
-	p, err := scanTaskPage(s.db.QueryRowContext(ctx, `SELECT `+taskPageColumns+`, p.secret_hash, st.deactivated_at, p.snapshot
+	var request bool
+	p, err := scanTaskPage(s.db.QueryRowContext(ctx, `SELECT `+taskPageColumns+`, p.secret_hash, st.deactivated_at, p.snapshot,
+		EXISTS(SELECT 1 FROM request_pages rq WHERE rq.page_id = p.id)
 		FROM task_pages p LEFT JOIN user_status st ON st.user_id = p.user_id
-		WHERE p.secret_hash = ? AND `+activeTaskPage, want, s.clock().UnixMilli()), &stored, &deactivated, &snapshot)
+		WHERE p.secret_hash = ? AND `+activeTaskPage, want, s.clock().UnixMilli()), &stored, &deactivated, &snapshot, &request)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrTaskPageInvalid
 	}
@@ -312,7 +318,7 @@ func (s *Service) LookupTaskPage(ctx context.Context, secret string) (*ResolvedT
 	if subtle.ConstantTimeCompare([]byte(stored), []byte(want)) != 1 {
 		return nil, ErrTaskPageInvalid
 	}
-	return &ResolvedTaskPage{TaskPage: *p, PublisherDeactivated: deactivated.Valid, Snapshot: snapshot}, nil
+	return &ResolvedTaskPage{TaskPage: *p, PublisherDeactivated: deactivated.Valid, Snapshot: snapshot, IsRequestPage: request}, nil
 }
 
 // TouchTaskPage stamps last_opened_at, at most once a minute.

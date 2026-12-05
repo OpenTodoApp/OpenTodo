@@ -31,16 +31,20 @@ import (
 // Abuse limits of the public routes (desk-forms D5).
 const (
 	formSubmitsPerHour = 10  // per client address and form
-	formDailyCap       = 200 // per form
-	formMinFill        = 3 * time.Second
-	formMaxAge         = 24 * time.Hour
-	formMaxBody        = 64 << 10
-	formHoneypot       = "website"
-	formStamp          = "stamp"
-	maxRequestTitle    = 500
-	maxRequestText     = 10000
-	requestReopenDays  = 14
-	requestPageLabel   = "request"
+	formDailyCap       = 200 // requests created per form; refused and bot submissions don't count
+	formAddrPerMinute  = 120 // public form requests per client address
+	// Per link, far above one address's limit, so a single address can't
+	// make a form unavailable to everyone else.
+	formLinkPerMinute = 20 * formAddrPerMinute
+	formMinFill       = 3 * time.Second
+	formMaxAge        = 24 * time.Hour
+	formMaxBody       = 64 << 10
+	formHoneypot      = opsync.FormHoneypotKey
+	formStamp         = opsync.FormStampKey
+	maxRequestTitle   = 500
+	maxRequestText    = 10000
+	requestReopenDays = 14
+	requestPageLabel  = "request"
 )
 
 type formLimiters struct {
@@ -52,10 +56,10 @@ type formLimiters struct {
 func (s *Server) registerFormRoutes(mux *routes) {
 	s.forms = formLimiters{
 		create: s.limit("form.create", 20, time.Hour),
-		read:   s.limit("form.read", 120, time.Minute),
+		read:   s.limit("form.read", formLinkPerMinute, time.Minute),
 		submit: s.limit("form.submit", formSubmitsPerHour, time.Hour),
 		daily:  s.limit("form.daily", formDailyCap, 24*time.Hour),
-		addr:   s.limit("form.addr", 120, time.Minute),
+		addr:   s.limit("form.addr", formAddrPerMinute, time.Minute),
 		key:    make([]byte, 32),
 	}
 	if _, err := rand.Read(s.forms.key); err != nil {
@@ -210,7 +214,7 @@ func (s *Server) handleRevokeFormLink(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	err := s.auth.RevokeFormLink(r.Context(), idOf(f["id"]))
+	err := s.auth.RevokeFormLink(r.Context(), userFrom(r.Context()).ID, idOf(f["id"]))
 	switch {
 	case errors.Is(err, auth.ErrNotFound):
 		writeError(w, http.StatusNotFound, "not_found", "this form has no active link")
@@ -439,7 +443,8 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "attachments: this form takes no files")
 		return
 	}
-	if !s.forms.submit.allow(clientIP(r)+"|"+lf.link.ID) || !s.forms.daily.allow(lf.link.FormID) {
+	// The daily cap is checked here and charged only once a request exists.
+	if !s.forms.submit.allow(clientIP(r)+"|"+lf.link.ID) || s.forms.daily.blocked(lf.link.FormID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
 		return
 	}
@@ -464,7 +469,7 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 	req := opsync.Requester{Name: strings.TrimSpace(r.PostForm.Get("name")), Email: strings.TrimSpace(r.PostForm.Get("email"))}
 	switch {
 	case !utf8.ValidString(req.Name) || !validName(req.Name):
-		writeError(w, http.StatusBadRequest, "invalid_input", "name: 1 to 100 characters on one line")
+		writeError(w, http.StatusBadRequest, "invalid_input", "name: 1 to 40 characters on one line")
 		return
 	case !opsync.ValidEmail(req.Email):
 		writeError(w, http.StatusBadRequest, "invalid_input", "email: one email address")
@@ -625,6 +630,7 @@ func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveFo
 		unavailable("apply", err)
 		return
 	}
+	s.forms.daily.allow(lf.link.FormID)
 	u, err := s.auth.UserByID(ctx, creator)
 	if err != nil {
 		s.internal(w, err)

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 )
 
@@ -53,11 +54,14 @@ func (s *Service) CreateFormLink(ctx context.Context, creator *User, formID, pro
 		return nil, "", err
 	}
 	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `UPDATE form_links SET revoked_at = ? WHERE form_id = ? AND revoked_at IS NULL`, now, formID); err != nil {
+	if err := revokeFormLinkTx(ctx, tx, s, creator.ID, formID, now); err != nil && !errors.Is(err, ErrNotFound) {
 		return nil, "", err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO form_links(id,token_hash,form_id,project_id,created_by,created_at) VALUES(?,?,?,?,?,?)`,
 		l.ID, hashToken(secret), formID, projectID, creator.ID, now); err != nil {
+		return nil, "", err
+	}
+	if err := s.audit.RecordTx(ctx, tx, audit.FormLinkCreated(creator.ID, l.ID, formID, projectID)); err != nil {
 		return nil, "", err
 	}
 	if err := tx.Commit(); err != nil {
@@ -81,15 +85,33 @@ func (s *Service) ActiveFormLink(ctx context.Context, formID string) (*FormLink,
 }
 
 // RevokeFormLink revokes a form's active link; ErrNotFound when it has none.
-func (s *Service) RevokeFormLink(ctx context.Context, formID string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE form_links SET revoked_at = ? WHERE form_id = ? AND revoked_at IS NULL`, s.clock().UnixMilli(), formID)
+func (s *Service) RevokeFormLink(ctx context.Context, actorID, formID string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	defer tx.Rollback()
+	if err := revokeFormLinkTx(ctx, tx, s, actorID, formID, s.clock().UnixMilli()); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// revokeFormLinkTx revokes the form's active link, if any, and records it;
+// ErrNotFound when there is none.
+func revokeFormLinkTx(ctx context.Context, tx *sql.Tx, s *Service, actorID, formID string, now int64) error {
+	var id, projectID string
+	err := tx.QueryRowContext(ctx, `SELECT id, project_id FROM form_links WHERE form_id = ? AND revoked_at IS NULL`, formID).Scan(&id, &projectID)
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrNotFound
 	}
-	return nil
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE form_links SET revoked_at = ? WHERE id = ?`, now, id); err != nil {
+		return err
+	}
+	return s.audit.RecordTx(ctx, tx, audit.FormLinkRevoked(actorID, id, formID, projectID))
 }
 
 // LookupFormLink resolves a secret to its active link; every failure is

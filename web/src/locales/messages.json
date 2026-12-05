@@ -5761,6 +5761,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
+    "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Edit as text": [
@@ -14999,6 +15000,12 @@
   ],
   "Repositories or projects": [
     "web/src/app/IssueEditor.tsx"
+  ],
+  "Request form link created": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Request form link revoked": [
+    "web/src/app/auditFormat.ts"
   ],
   "Requesting a reset link needs a connection to the server.": [
     "web/src/app/EmailScreens.tsx"

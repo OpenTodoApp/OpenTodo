@@ -2,14 +2,17 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"mime/multipart"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // Service desks and request forms (OpenSpec change desk-forms, tasks 1.3,
@@ -472,5 +475,189 @@ func TestDeskRefusedWithEncryption(t *testing.T) {
 	resp, out = d.alice.do("POST", "/api/v1/sync", map[string]any{"device": "form:" + d.form, "cursor": 0, "ops": []any{}})
 	if resp.StatusCode != 400 || errCode(out) != "invalid_op" {
 		t.Fatalf("forged device = %d %v", resp.StatusCode, out)
+	}
+}
+
+// submitRequest submits the visitor's request and returns its task id and the
+// secret of its page.
+func (d *deskEnv) submitRequest() (string, string) {
+	d.anon.t.Helper()
+	_, stamp := d.load()
+	d.alice.now.Advance(5 * time.Second)
+	status, out := d.submit(d.visitor(stamp, nil))
+	if status != 201 {
+		d.anon.t.Fatalf("submit = %d %v", status, out)
+	}
+	_, after, _ := strings.Cut(out["pageLink"].(string), "/t/")
+	secret, _, _ := strings.Cut(after, "/")
+	return d.requests()[0]["id"].(string), secret
+}
+
+// TestRequestPageStaysARequestPage: what makes a page a request page is the
+// page, not the task's live state. Clearing the requester never reveals the
+// team's internal notes, subtasks or links (desk-forms D6, fail closed).
+func TestRequestPageStaysARequestPage(t *testing.T) {
+	d := newDeskEnv(t)
+	task, secret := d.submitRequest()
+	now := time.Now().UnixMilli()
+	resp, c := d.bob.do("POST", "/api/v1/tasks/"+task+"/comments", map[string]any{"body": "Customer is on the old firmware"})
+	d.bob.mustStatus(resp, 201, c)
+	d.syncOps(d.bob,
+		deskOp("task", "sub-internal", "project_id", d.project), deskOp("task", "sub-internal", "parent_id", task),
+		deskOp("task", "sub-internal", "title", "Order a spare fuser"), deskOp("task", "sub-internal", "created_at", now),
+		deskOp("attachment", "att-internal", "task_id", task), deskOp("attachment", "att-internal", "name", "Supplier sheet"),
+		deskOp("attachment", "att-internal", "url", "https://intranet.example/supplier"), deskOp("attachment", "att-internal", "created_at", now),
+		deskOp("attachment", "att-internal", "author_id", d.ids["bob"]),
+		deskOp("task", task, "requester", nil),
+	)
+	resp, got := d.alice.do("GET", "/api/v1/tasks/"+task, nil)
+	d.alice.mustStatus(resp, 200, got)
+	if got["requester"] != nil {
+		t.Fatalf("requester not cleared: %v", got["requester"])
+	}
+	resp, raw := d.anon.raw("GET", "/api/v1/pages/"+secret, nil)
+	for _, internal := range []string{"old firmware", "spare fuser", "intranet.example"} {
+		if resp.StatusCode == 200 && bytes.Contains(raw, []byte(internal)) {
+			t.Fatalf("page shows %q: %s", internal, raw)
+		}
+	}
+	// A reply still lands as a public comment.
+	resp, reply := d.anon.do("POST", "/api/v1/pages/"+secret+"/replies", map[string]any{"name": "Mara", "body": "Any news?"})
+	d.anon.mustStatus(resp, 201, reply)
+	resp, list := d.alice.do("GET", "/api/v1/tasks/"+task+"/comments", nil)
+	d.alice.mustStatus(resp, 200, list)
+	for _, x := range list["comments"].([]any) {
+		if cm := x.(map[string]any); cm["body"] == "Any news?" && cm["visibility"] != "public" {
+			t.Fatalf("reply = %v", cm)
+		}
+	}
+}
+
+// TestFormLinkAudit: creating, replacing and revoking a form's link are audit
+// events with ids only, never the secret (desk-forms D4, audit-log).
+func TestFormLinkAudit(t *testing.T) {
+	d := newDeskEnv(t)
+	p := "/api/v1/forms/" + d.form + "/link"
+	resp, out := d.alice.do("POST", p, nil)
+	d.alice.mustStatus(resp, 201, out)
+	resp, out = d.alice.do("DELETE", p, nil)
+	d.alice.mustStatus(resp, 204, out)
+	count := func(name string) int {
+		var n int
+		if err := d.alice.db.QueryRow(`SELECT COUNT(*) FROM audit_events WHERE name = ? AND actor_id = ? AND details LIKE '%form_link_id%'
+			AND details LIKE '%`+d.form+`%' AND details NOT LIKE '%otf_%'`, name, d.ids["alice"]).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	// Two links created; the first revoked by its replacement, the second by hand.
+	if c, r := count("form_link.created"), count("form_link.revoked"); c != 2 || r != 2 {
+		t.Fatalf("created %d, revoked %d", c, r)
+	}
+}
+
+// TestEditorCannotRepointAForm: an editor can't change where a published form
+// sends visitors, who may embed it or what its requests start with; the owner
+// can (desk-forms D4).
+func TestEditorCannotRepointAForm(t *testing.T) {
+	d := newDeskEnv(t)
+	ops := []any{
+		deskOp("form", d.form, "redirect_url", "https://phish.example/login"),
+		deskOp("form", d.form, "origins", []string{"https://phish.example"}),
+		deskOp("form", d.form, "presets", map[string]any{"billable": false}),
+	}
+	resp, out := d.bob.do("POST", "/api/v1/sync", map[string]any{"device": "dev-desk", "cursor": 0, "ops": ops})
+	d.bob.mustStatus(resp, 200, out)
+	if rej, _ := out["rejected"].([]any); len(rej) != len(ops) {
+		t.Fatalf("editor's ops rejected = %v", rej)
+	}
+	if strings.Contains(redirectURL(d.formEntity()), "phish") {
+		t.Fatal("editor changed the redirect")
+	}
+	d.syncOps(d.alice, deskOp("form", d.form, "redirect_url", "https://example.ch/thanks"))
+	if redirectURL(d.formEntity()) != "https://example.ch/thanks" {
+		t.Fatal("owner could not change the redirect")
+	}
+	// Editors still edit the rest of the form.
+	d.syncOps(d.bob, deskOp("form", d.form, "confirmation", "Thanks!"))
+}
+
+func (d *deskEnv) formEntity() opsync.Entity {
+	d.alice.t.Helper()
+	f, err := d.alice.sync.Get(context.Background(), d.ids["alice"], "form", d.form)
+	if err != nil {
+		d.alice.t.Fatal(err)
+	}
+	return f
+}
+
+// TestRequesterNameFitsAReply: the form takes the name a page reply can carry
+// (40 characters), so every requester can answer on their request page.
+func TestRequesterNameFitsAReply(t *testing.T) {
+	d := newDeskEnv(t)
+	_, stamp := d.load()
+	d.alice.now.Advance(5 * time.Second)
+	long := strings.Repeat("n", 41)
+	if status, out := d.submit(d.visitor(stamp, map[string]string{"name": long})); status != 400 || errCode(out) != "invalid_input" {
+		t.Fatalf("41 characters = %d %v", status, out)
+	}
+	name := strings.Repeat("é", 40)
+	status, out := d.submit(d.visitor(stamp, map[string]string{"name": name}))
+	if status != 201 {
+		t.Fatalf("40 characters = %d %v", status, out)
+	}
+	_, after, _ := strings.Cut(out["pageLink"].(string), "/t/")
+	secret, _, _ := strings.Cut(after, "/")
+	resp, reply := d.anon.do("POST", "/api/v1/pages/"+secret+"/replies", map[string]any{"body": "Still broken"})
+	d.anon.mustStatus(resp, 201, reply)
+	if reply["name"] != name {
+		t.Fatalf("reply = %v", reply)
+	}
+}
+
+// TestFormOneAddressCannotBlockTheForm: the per-link limit is far above the
+// per-address one, so an address that spends its own limit leaves the form
+// open to everyone else (desk-forms D5).
+func TestFormOneAddressCannotBlockTheForm(t *testing.T) {
+	d := newDeskEnv(t)
+	flood := newClientAt(d.alice, "10.9.2.1")
+	refused := false
+	for range 130 {
+		resp, _ := flood.do("GET", "/api/v1/forms/"+d.token, nil)
+		refused = refused || resp.StatusCode == 429
+	}
+	if !refused {
+		t.Fatal("one address was never limited")
+	}
+	d.anon = newClientAt(d.alice, "10.9.2.2")
+	d.load()
+}
+
+// TestFormDailyCapCountsOnlyRequests: the daily cap of a form counts the
+// requests it created, never refused, expired or bot submissions (D5).
+func TestFormDailyCapCountsOnlyRequests(t *testing.T) {
+	d := newDeskEnv(t)
+	for i := range formDailyCap + 5 {
+		c := newClientAt(d.alice, "10.9.3."+strconv.Itoa(i/formSubmitsPerHour))
+		resp, raw := c.raw("POST", "/api/v1/forms/"+d.token+"/submit", []byte("name=x&email=x%40example.com&stamp=1.forged"),
+			"Content-Type", "application/x-www-form-urlencoded")
+		if resp.StatusCode != 400 {
+			t.Fatalf("forged %d = %d %s", i, resp.StatusCode, raw)
+		}
+	}
+	_, stamp := d.load()
+	d.alice.now.Advance(5 * time.Second)
+	for i := range formDailyCap {
+		d.anon = newClientAt(d.alice, "10.9.4."+strconv.Itoa(i/formSubmitsPerHour))
+		if status, out := d.submit(d.visitor(stamp, nil)); status != 201 {
+			t.Fatalf("request %d = %d %v", i, status, out)
+		}
+	}
+	d.anon = newClientAt(d.alice, "10.9.5.1")
+	if status, out := d.submit(d.visitor(stamp, nil)); status != 429 || errCode(out) != "rate_limited" {
+		t.Fatalf("over the cap = %d %v", status, out)
+	}
+	if n := len(d.requests()); n != formDailyCap {
+		t.Fatalf("requests = %d", n)
 	}
 }

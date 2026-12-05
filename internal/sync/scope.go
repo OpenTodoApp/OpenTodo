@@ -132,12 +132,21 @@ func CanWrite(role, entity, field string) bool {
 		// Editors may write the project's note but nothing else of the project
 		// (OpenSpec change project-notes, design D2), except the reusable-list
 		// switches, which shape how they add items (reusable-lists D1). Editors
-		// and admins write the project's routines (routines-shared D2).
-		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" || entity == "form" ||
+		// and admins write the project's routines (routines-shared D2). A
+		// desk's form is theirs too, except what it does with a visitor
+		// (desk-forms D4): only those who publish its link set those.
+		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" ||
+			(entity == "form" && !formPublishField[field]) ||
 			(entity == "project" && (field == "description" || field == "notes_doc" || field == "reusable" || field == "aisles"))
 	}
 	return false
 }
+
+// formPublishField names a form's fields that shape what its public link does
+// with a visitor: where they go after sending, which sites may embed the form
+// and what every request starts with (desk-forms D4). Like the link itself,
+// only the owner and admins write them.
+var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true}
 
 // resolver decides the scope of each incoming op (design D2) inside the batch
 // transaction and caches what it learns.

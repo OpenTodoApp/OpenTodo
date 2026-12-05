@@ -2129,6 +2129,7 @@ export const AUDIT_EVENT_NAMES = [
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
+  'form_link.created', 'form_link.revoked',
   'mcp_oauth.client_created', 'mcp_oauth.client_deleted', 'mcp_oauth.granted', 'mcp_oauth.revoked', 'mcp_oauth.refresh_reused', 'mcp_oauth.disconnected',
 ] as const
 export type AuditEventName = (typeof AUDIT_EVENT_NAMES)[number]

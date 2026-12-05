@@ -48,6 +48,13 @@ type resolvedPage struct {
 	encrypted bool
 }
 
+// request reports whether the page is served as a desk request's page
+// (desk-forms D6): a page published as one always is, whatever its task's
+// state now, and so is any page of a task with a requester (fail closed).
+func (rp resolvedPage) request() bool {
+	return rp.page.IsRequestPage || opsync.IsRequest(rp.tp.Task)
+}
+
 // lookupPage runs the limits and checks every public page route shares, task
 // and note pages alike (lifecycle requirement): the client address limit, the
 // secret (unknown ones charged to the sign-in limiter), the page's own limit
@@ -132,7 +139,7 @@ func (s *Server) resolveTask(w http.ResponseWriter, r *http.Request, p *auth.Res
 	}
 	// A request is served live only (desk-forms D6): the server must filter its
 	// comments, which it can't do in a snapshot.
-	if encrypted && opsync.IsRequest(tp.Task) {
+	if encrypted && (p.IsRequestPage || opsync.IsRequest(tp.Task)) {
 		return invalid()
 	}
 	if err := s.auth.TouchTaskPage(ctx, p.ID); err != nil {
@@ -176,7 +183,7 @@ func (s *Server) handleTaskPage(w http.ResponseWriter, r *http.Request) {
 	// A request page (desk-forms D6) shows its status and the requester's name
 	// for their replies, never their address; the team's subtasks, files,
 	// links and place stay internal.
-	request := opsync.IsRequest(t)
+	request := rp.request()
 	subtasks := make([]map[string]any, 0, len(rp.tp.Subtasks))
 	links, files := []map[string]any{}, []map[string]any{}
 	if !request {
@@ -229,7 +236,7 @@ func (s *Server) pageComments(r *http.Request, rp resolvedPage) []map[string]any
 	out := []map[string]any{}
 	// A request page shows its public replies, whenever they were written, and
 	// never an internal note (desk-forms D6).
-	request := opsync.IsRequest(rp.tp.Task)
+	request := rp.request()
 	for _, c := range rp.tp.Comments {
 		var created int64
 		_ = json.Unmarshal(c["created_at"], &created)
@@ -300,10 +307,9 @@ func (s *Server) handleTaskPageReply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name, okName := guestName(in.Name)
-	request := opsync.IsRequest(rp.tp.Task)
-	if request {
+	request := rp.request()
+	if q, ok := opsync.DecodeRequester(rp.tp.Task["requester"]); request && ok {
 		// The requester answers under their own name, never a typed one (D6).
-		q, _ := opsync.DecodeRequester(rp.tp.Task["requester"])
 		name, okName = guestName(q.Name)
 	}
 	body := strings.TrimSpace(in.Body)
@@ -369,7 +375,7 @@ func (s *Server) handleTaskPageTick(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := rp.page
-	if p.Rights != "tick" {
+	if p.Rights != "tick" || rp.request() {
 		writeError(w, http.StatusForbidden, "forbidden", "this page does not allow ticking")
 		return
 	}
@@ -488,7 +494,7 @@ func (s *Server) handleTaskPageFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	attachments := rp.tp.Attachments
-	if opsync.IsRequest(rp.tp.Task) {
+	if rp.request() {
 		attachments = nil // a request's files stay internal (desk-forms D6)
 	}
 	a, f, info, ok := s.openPageFile(w, r, attachments, rp.encrypted)
@@ -513,7 +519,7 @@ func (s *Server) pageMap(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	p, err := s.auth.LookupTaskPage(r.Context(), r.PathValue("secret"))
-	if err != nil || p.Kind == "note" || !p.IncludeMap || p.PublisherDeactivated || !s.mapRoutes.Available(r.Context()) {
+	if err != nil || p.Kind == "note" || !p.IncludeMap || p.IsRequestPage || p.PublisherDeactivated || !s.mapRoutes.Available(r.Context()) {
 		writeError(w, http.StatusNotFound, "page_invalid", auth.ErrTaskPageInvalid.Error())
 		return false
 	}

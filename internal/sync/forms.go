@@ -38,9 +38,17 @@ const (
 	MaxFormFields   = 20
 	MaxFormLabel    = 100
 	MaxFormHelp     = 300
-	MaxRequesterLen = 100
+	MaxRequesterLen = 40 // what a reply on the request page carries as its name
 	MaxEmailLen     = 254
 	maxFormLabels   = 20
+)
+
+// The form route's own values beside the fields (desk-forms D5): the hidden
+// field a bot fills and the signed load time. With name and email, no field
+// key may take them.
+const (
+	FormHoneypotKey = "website"
+	FormStampKey    = "stamp"
 )
 
 // Requester is who opened a request.
@@ -174,7 +182,7 @@ func ValidateFormFields(fields []FormField) error {
 		switch {
 		case !formKey.MatchString(f.Key):
 			return fmt.Errorf("field %d: key must be 1 to 40 lower-case letters, digits, hyphens or underscores", i+1)
-		case f.Key == "name" || f.Key == "email" || keys[f.Key]:
+		case f.Key == "name" || f.Key == "email" || f.Key == FormHoneypotKey || f.Key == FormStampKey || keys[f.Key]:
 			return fmt.Errorf("field %d: key %q is taken", i+1, f.Key)
 		case !ValidTarget(f.Target) || targets[f.Target]:
 			return fmt.Errorf("field %d: target must be one of title, description, priority, due, deadline or field:<id>, each once", i+1)
