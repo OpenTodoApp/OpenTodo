@@ -3,7 +3,7 @@
 // and the one-time cue.
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
-import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTask } from '../../lib/localData'
 import { addDaysISO, formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
 import { addTaskToSlot, liveSlots, slotName, useSlots } from '../../lib/slots'
@@ -20,6 +20,7 @@ import { showBulkToast } from '../bulk/toastStore'
 import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
+import { ScheduleSheetDrawContext } from './rowDraw'
 
 const EDGE = 'data-swipe-edge'
 
@@ -128,15 +129,36 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
 const scheduleId = createStore<string | null>('rowSchedule', null)
 export const openRowSchedule = scheduleId.set
 
-/** The Schedule sheet of the task a swipe or the touch menu asked for. */
+/** The Schedule sheet of the task a swipe or the touch menu asked for: the phone's date sheet when it gives one (phone-one-date-sheet D1). */
 export function RowScheduleHost() {
   const id = scheduleId.use()
   const task = useTask(id)
+  const draw = useContext(ScheduleSheetDrawContext)
   if (!id || !task) return null
-  return <RowScheduleSheet task={task} onClose={() => openRowSchedule(null)} />
+  const close = () => openRowSchedule(null)
+  return draw ? draw(task, close) : <RowScheduleSheet task={task} onClose={close} />
 }
 
-type Choice = { id: string; label: string; apply: () => Promise<void> }
+export type ScheduleChoice = { id: string; label: string; apply: () => Promise<void> }
+type Choice = ScheduleChoice
+
+/**
+ * The slots a Schedule sheet offers (calendar-slots D10): today's and those of the task's day
+ * that do not hold it yet, at most four, earliest first ("Add to Admin 16:00").
+ */
+export function useSlotChoices(task: Task): ScheduleChoice[] {
+  const today = logicalToday()
+  const slots = useSlots()
+  return liveSlots(slots)
+    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
+    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
+    .slice(0, 4)
+    .map((s) => ({
+      id: `slot:${s.id}`,
+      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
+      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
+    }))
+}
 
 /**
  * The day a choice sets: the task keeps its time, a parked task comes back. One step of undo
@@ -159,17 +181,7 @@ export function RowScheduleSheet({ task, onClose }: { task: Task; onClose: () =>
     { id: 'next-week', label: t('Next week'), apply: () => schedule(task, nextWeek) },
     { id: 'someday', label: t('Someday'), apply: () => parkWithUndo(task.id) },
   ]
-  // Slots of today and of the task's day (calendar-slots D10): "Add to Admin 16:00".
-  const slots = useSlots()
-  const slotChoices: Choice[] = liveSlots(slots)
-    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
-    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
-    .slice(0, 4)
-    .map((s) => ({
-      id: `slot:${s.id}`,
-      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
-      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
-    }))
+  const slotChoices = useSlotChoices(task)
   const run = (c: Choice) => { onClose(); void act(c.apply()) }
   return (
     <Dialog title={t('Schedule')} onClose={onClose} size="sm" placement="sheet" testId="row-schedule-sheet">
