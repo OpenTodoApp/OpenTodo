@@ -1,10 +1,34 @@
-# OpenTodo native shells
+# OpenTodo apps: native shells and native surfaces
 
 Thin apps around the OpenTodo web app (OpenSpec change `native-shells`). A shell never bundles the web app: it loads it from the user's own server, so sessions, IndexedDB, the service worker and the capture screen work exactly as in the installed web app, and the shell needs no release when the web app changes. What only a native app can do (reminders without a push service, the share menu, widgets, biometric unlock) goes through a small, versioned bridge.
 
 - `android/`: the Android app (Kotlin, one `app` module, AndroidX only; OpenSpec change `native-shells`).
 - `ios/`: the iOS app (Swift, one app target and two extensions, no third-party code; OpenSpec change `ios-shell`).
 - Desktop (`desktop-shell`) is a separate change.
+
+## Architecture: one engine, native surfaces
+
+The plan for these apps is the umbrella OpenSpec change [`native-surfaces`](../openspec/changes/native-surfaces/). The web app stays the only **engine**: IndexedDB, `mutate()` and the op log, sync, end-to-end encryption, the quick-add parser, recurrence, rules and translations. The apps add a **native frame** (tab bar, add button, navigation, back) and **native surfaces**, the screens used every day, drawn in Compose and SwiftUI. Every other page is the web app, **hosted** inside the frame. Watches are companions of the phone app.
+
+```
+native frame (shell) ── native surfaces ◄─ views ─┐
+        │                    │                    │  bridge v2 (mobile/contract)
+        └── hosted web pages └── intents ─────────►  engine = the web app in its web view ── /api/v1/sync ── server
+```
+
+What goes where:
+
+| Belongs in | What |
+| --- | --- |
+| The engine (`web/`) | Anything about tasks: what a list contains, its order and groups, dates and deadline words, which actions a row allows, every write (through `mutate()`), parsing, encryption and every translated text a row shows |
+| A surface (`android/…/surfaces`, `ios/OpenTodo/Surfaces`) | Drawing a view, gestures, animation, haptics, optimistic drawing and sending intents |
+| The shell (`android/`, `ios/`) | The frame, the web view, the bridge, notifications, widgets, background runs, biometrics and anything the system offers only to apps |
+
+The rule: **no task semantics in Swift or Kotlin.** If a surface needs a decision, the view carries it. A surface never reads the database, never calls the server and never holds the account key. Until the native frame ships, the apps are the shells described below. Each step of the plan updates this section.
+
+### Working on the apps from a home computer
+
+Android work goes fastest with Android Studio and its emulators (phone, tablet and Wear OS) on a computer, plus a real phone for the device checks. Connect a phone with USB once, or without a cable (Android 11 and later): on the phone, open Developer options, then Wireless debugging, then Pair device with pairing code, and run `adb pair <ip>:<port>` and `adb connect <ip>:<port>` on the computer. Then `cd mobile/android && ./gradlew :app:installDebug` installs a debug build. iOS needs no cable: the iPhone gets builds through TestFlight from CI ([below](#the-ios-app-testflight-from-ci)).
 
 ## Building the Android app
 
