@@ -7892,5 +7892,7 @@
   "Remove this time": "إزالة هذا الوقت",
   "Another time": "وقت آخر",
   "Flowtime break": "استراحة Flowtime",
-  "One minute of break for this many minutes of work.": "دقيقة استراحة لكل هذا العدد من دقائق العمل."
+  "One minute of break for this many minutes of work.": "دقيقة استراحة لكل هذا العدد من دقائق العمل.",
+  "Colour of {name}": "لون {name}",
+  "From the calendar": "من التقويم"
 }

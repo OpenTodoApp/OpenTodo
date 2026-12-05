@@ -7892,5 +7892,7 @@
   "Remove this time": "Usuń tę godzinę",
   "Another time": "Kolejna godzina",
   "Flowtime break": "Przerwa Flowtime",
-  "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy."
+  "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy.",
+  "Colour of {name}": "Kolor: {name}",
+  "From the calendar": "Z kalendarza"
 }

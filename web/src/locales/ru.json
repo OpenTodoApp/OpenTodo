@@ -7892,5 +7892,7 @@
   "Remove this time": "Убрать это время",
   "Another time": "Ещё время",
   "Flowtime break": "Перерыв Flowtime",
-  "One minute of break for this many minutes of work.": "Минута перерыва на столько минут работы."
+  "One minute of break for this many minutes of work.": "Минута перерыва на столько минут работы.",
+  "Colour of {name}": "Цвет: {name}",
+  "From the calendar": "Из календаря"
 }

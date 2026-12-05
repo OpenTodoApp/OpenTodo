@@ -7892,5 +7892,7 @@
   "Remove this time": "Bu saati kaldır",
   "Another time": "Başka bir saat",
   "Flowtime break": "Flowtime molası",
-  "One minute of break for this many minutes of work.": "Bu kadar dakikalık çalışma için bir dakika mola."
+  "One minute of break for this many minutes of work.": "Bu kadar dakikalık çalışma için bir dakika mola.",
+  "Colour of {name}": "{name} rengi",
+  "From the calendar": "Takvimden"
 }

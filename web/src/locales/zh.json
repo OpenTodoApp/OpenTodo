@@ -7892,5 +7892,7 @@
   "Remove this time": "移除此时间",
   "Another time": "再加一个时间",
   "Flowtime break": "Flowtime 休息",
-  "One minute of break for this many minutes of work.": "每工作这么多分钟休息一分钟。"
+  "One minute of break for this many minutes of work.": "每工作这么多分钟休息一分钟。",
+  "Colour of {name}": "{name} 的颜色",
+  "From the calendar": "使用日历的颜色"
 }

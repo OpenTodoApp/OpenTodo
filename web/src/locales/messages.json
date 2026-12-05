@@ -3759,6 +3759,9 @@
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
+  "Colour of {name}": [
+    "web/src/app/CalendarSyncDialogs.tsx"
+  ],
   "Colour {name}": [
     "web/src/app/NewWorkspaceDialog.tsx",
     "web/src/app/menus/objectMenu.tsx",
@@ -7359,6 +7362,9 @@
   ],
   "From the backup destination": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "From the calendar": [
+    "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "From the theme": [
     "web/src/app/AppearanceSection.tsx"

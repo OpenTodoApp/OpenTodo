@@ -7892,5 +7892,7 @@
   "Remove this time": "Deze tijd verwijderen",
   "Another time": "Nog een tijd",
   "Flowtime break": "Flowtime-pauze",
-  "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk."
+  "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk.",
+  "Colour of {name}": "Kleur van {name}",
+  "From the calendar": "Uit de agenda"
 }
