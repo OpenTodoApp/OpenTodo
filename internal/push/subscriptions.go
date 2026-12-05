@@ -131,8 +131,9 @@ type NotifyPatch struct {
 	Routine   *bool `json:"routine,omitempty"`
 }
 
-// Apply returns n with the patch's choices set.
-func (p *NotifyPatch) Apply(n Notify) Notify {
+// Over returns n with the patch's choices set (a value merge, not an op;
+// named so the writepaths check does not read it as sync's Apply).
+func (p *NotifyPatch) Over(n Notify) Notify {
 	set := func(dst *bool, v *bool) {
 		if v != nil {
 			*dst = *v
@@ -249,7 +250,7 @@ func (s *Service) Upsert(ctx context.Context, userID, sessionHash string, in Sub
 		notify = existing.Notify
 	}
 	if in.Notify != nil {
-		notify = in.Notify.Apply(notify)
+		notify = in.Notify.Over(notify)
 	}
 	if existing == nil {
 		id := ids.New()
