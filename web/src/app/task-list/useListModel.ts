@@ -36,6 +36,7 @@ import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { hasTimeColumn } from '../../lib/rowTime'
 import { useUnusedSlots } from '../../lib/rowSlots'
+import { useRowLinks } from '../useCommentCounts'
 import { localDueOf } from '../../lib/dates'
 import { useSlotted } from '../../lib/slots'
 import type { Route } from '../router'
@@ -335,7 +336,9 @@ export function useListModel(route: ListRoute, userId?: string) {
       return localDueOf(task.due).date !== day || (!!task.due.time && !timeColumn)
     }
   }, [rows, timeColumn])
-  const slotsOff = useUnusedSlots(board ? undefined : rowTasks, { omitLabel: route.view === 'label' ? route.id : undefined, dateShown })
+  // A task's first link holds the trailing group when it has no origin (row-link).
+  const links = useRowLinks()
+  const slotsOff = useUnusedSlots(board ? undefined : rowTasks, { omitLabel: route.view === 'label' ? route.id : undefined, dateShown, links })
 
   const completedOpen = !!projectId && collapsed.has(completedOpenKey(projectId))
 
