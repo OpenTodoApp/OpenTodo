@@ -67,6 +67,7 @@ Specified or named, not started.
 | [`telegram-channel`](openspec/changes/telegram-channel/) | Telegram as a notification channel (postponed by the owner on 2026-11-10) |  |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | |
 | [`ios-push-relay`](openspec/changes/ios-push-relay/) | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | [#1377](https://github.com/OpenTodoApp/OpenTodo/issues/1377) |
+| [`quick-add-workspace-token`](openspec/changes/quick-add-workspace-token/) | Proposal: `%Workspace` in quick add files a task into another workspace, its Inbox or one of its projects, without switching | [#2120](https://github.com/OpenTodoApp/OpenTodo/issues/2120) |
 
 ### [0.17 "Calm constraints"](https://github.com/OpenTodoApp/OpenTodo/milestone/1)
 
