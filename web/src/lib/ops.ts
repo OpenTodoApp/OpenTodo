@@ -218,10 +218,11 @@ export async function applyOps(
         else writes.set(entity, [row as EntityRow])
       }
       if (rt && NOTE_ENTITIES.has(entity) && (merged !== undefined || list.some((o) => appendId(o.field)))) {
-        let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged) : null
+        const fits = projectionFits(entity)
+        let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged, fits) : null
         // Rule 5 (notes-overview D13): fold pending appends at the end of the
         // document and keep one copy of each, in the same republished pair.
-        const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged)
+        const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged, docCap(), fits)
         if (folded) patch = { ...patch, ...folded }
         if (patch) {
           // The republished pair must beat the values it extends or folds in.
@@ -249,7 +250,42 @@ export async function applyOps(
   // Stored, so a reload (and the service worker) keeps stamping after them.
   if (!opts.local && hlcLast() > (await getMeta<number>(HLC_META, 0))) await setMeta(HLC_META, hlcLast())
   // Merge-and-republish (design D1): only when the merge grew the winning value.
-  if (republish.length) await mutateMany(republish, { docAlone: true })
+  if (republish.length) await republishNotes(republish)
+}
+
+/**
+ * Publish the merged notes of a received batch. It never throws for size
+ * (note-followups D1): applyOps has stored the rows and the exchange goes on. A
+ * note whose merge cannot travel keeps the newer document, the other device's
+ * edit not merged into it; the others still go.
+ */
+async function republishNotes(changes: Change[]): Promise<void> {
+  const tooLarge = (err: unknown) => err instanceof DocTooLargeError || err instanceof PlaintextTooLongError
+  try {
+    await mutateMany(changes, { docAlone: true })
+  } catch (err) {
+    if (!tooLarge(err)) throw err
+    for (const c of changes) {
+      await mutateMany([c], { docAlone: true }).catch((e: unknown) => {
+        if (!tooLarge(e)) throw e
+      })
+    }
+  }
+}
+
+/**
+ * Whether a note's projection can travel on this account (note-followups D1):
+ * it fits the value cap and, with end-to-end encryption, the plaintext cap its
+ * envelope must fit (checkEncryptedSize).
+ */
+function projectionFits(entity: string): (projection: string) => boolean {
+  const encrypted = encryptionSnapshot().enabled && isContentField(entity as Entity, 'description')
+  return (s) => fitsTextValue(s) && (!encrypted || byteLength(s) <= MAX_PLAINTEXT_BYTES)
+}
+
+/** The document cap on this account: lower with end-to-end encryption (checkEncryptedSize). */
+function docCap(): number {
+  return encryptionSnapshot().enabled ? MAX_DOC_CHARS_ENCRYPTED : MAX_DOC_CHARS
 }
 
 const sameClock = (a?: { ts: number; device: string }, b?: { ts: number; device: string }) => !!a && !!b && a.ts === b.ts && a.device === b.device
@@ -265,7 +301,7 @@ const sameClock = (a?: { ts: number; device: string }, b?: { ts: number; device:
  * A note without a document, or with one this build cannot read, is left alone
  * (legacy notes are upgraded when opened, see foldNote).
  */
-export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'description' | '_clock'> & { day?: string }, merged?: string): { notes_doc: string; description?: string } | null {
+export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'description' | '_clock'> & { day?: string }, merged?: string, fits: (projection: string) => boolean = fitsTextValue): { notes_doc: string; description?: string } | null {
   const winner = row.notes_doc ?? ''
   let doc = merged ?? winner
   // A stored value this device cannot read (another format, undecryptable) is
@@ -281,10 +317,11 @@ export function reconcileNote(rt: RichText, row: Pick<Task, 'notes_doc' | 'descr
   } else if (!publish && !sameClock(cd, cn) && rt.projectDoc(doc) !== (row.description ?? '')) publish = true
   if (!publish) return null
   const description = rt.projectDoc(doc)
-  if (fitsTextValue(description)) return { notes_doc: doc, description }
+  if (fits(description)) return { notes_doc: doc, description }
   // The document always travels, the projection only when it fits the value
-  // cap (note-text-byte-cap D3): a merge that grew the note is published as its
-  // document alone; a re-projection alone has nothing to publish.
+  // cap (note-text-byte-cap D3; on an encrypted account the plaintext cap,
+  // note-followups D1): a merge that grew the note is published as its document
+  // alone; a re-projection alone has nothing to publish.
   return adds ? { notes_doc: doc } : null
 }
 
@@ -518,6 +555,7 @@ async function withNotePairs(rt: RichText, changes: Change[], ts: number, device
     const row = (await tableOf(c.entity).get(c.entityId)) as { notes_doc?: string } | undefined
     const stored = row?.notes_doc ?? ''
     const patch = { ...c.patch }
+    const fits = projectionFits(c.entity)
     if (hasAppendPatch(c)) {
       // An append made on this device (an assistant proposal it confirmed) is a
       // direct insertion into the document, never a pending `appends.<id>` op
@@ -533,7 +571,7 @@ async function withNotePairs(rt: RichText, changes: Change[], ts: number, device
       }
       const clock = { ...((row as AppendRow | undefined)?._clock ?? {}) }
       for (const f of added) clock[f] = { ts, device }
-      const folded = rt.foldAppends(rt, { ...(row as AppendRow | undefined), appends, _clock: clock, notes_doc: (patch.notes_doc as string | undefined) ?? stored })
+      const folded = rt.foldAppends(rt, { ...(row as AppendRow | undefined), appends, _clock: clock, notes_doc: (patch.notes_doc as string | undefined) ?? stored }, undefined, docCap(), fits)
       if (folded) {
         // Folded: no op for the new keys. Not folded (the note is full): the
         // append goes as a pending op, so the text is never lost.
@@ -558,19 +596,30 @@ async function withNotePairs(rt: RichText, changes: Change[], ts: number, device
     }
     // Pending appends are folded before any local write of the pair (rule 5).
     if (typeof patch.notes_doc === 'string' && row) {
-      const folded = rt.foldAppends(rt, { ...(row as AppendRow), notes_doc: patch.notes_doc }, patch.notes_doc)
+      const folded = rt.foldAppends(rt, { ...(row as AppendRow), notes_doc: patch.notes_doc }, patch.notes_doc, docCap(), fits)
       if (folded) Object.assign(patch, folded)
     }
     if (typeof patch.notes_doc === 'string' && patch.notes_doc.length > MAX_DOC_CHARS) throw new DocTooLargeError(patch.notes_doc.length)
     // The projection is an ordinary string field: it must fit the 64 KB value
-    // cap, measured in UTF-8 bytes as the server does (note-text-byte-cap).
-    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && !fitsTextValue(patch.description)) {
-      if (!docAlone) throw new DocTooLargeError(textValueBytes(patch.description), MAX_TEXT_VALUE)
-      delete patch.description
+    // cap, measured in UTF-8 bytes as the server does (note-text-byte-cap), and
+    // the plaintext cap on an encrypted account. The document always travels:
+    // a republish, or an edit that does not make an oversized note longer
+    // (note-followups D3), goes as its document alone; only an edit that grows
+    // the note past the cap is refused.
+    if (typeof patch.description === 'string' && patch.notes_doc !== undefined && !fits(patch.description)) {
+      if (docAlone || !grows(rt, stored, patch.description)) delete patch.description
+      else if (!fitsTextValue(patch.description)) throw new DocTooLargeError(textValueBytes(patch.description), MAX_TEXT_VALUE)
+      // Otherwise it is over the plaintext cap only: checkEncryptedSize refuses it.
     }
     out.push({ ...c, patch })
   }
   return out
+}
+
+/** Whether a note's new projection is longer than the stored document's (note-followups D3). */
+function grows(rt: RichText, stored: string, projection: string): boolean {
+  if (!stored || !rt.isReadable(stored)) return true
+  return textValueBytes(projection) > textValueBytes(rt.projectDoc(stored))
 }
 
 /**
@@ -597,7 +646,7 @@ export async function foldNote(entityOrTaskId: string, id?: string): Promise<boo
     await mutate(entity, entityId, { notes_doc: doc })
     return true
   }
-  const patch = reconcileNote(rt, row)
+  const patch = reconcileNote(rt, row, undefined, projectionFits(entity))
   if (!patch) return false
   hlcSeed(Math.max(row._clock?.description?.ts ?? 0, row._clock?.notes_doc?.ts ?? 0))
   await mutate(entity, entityId, patch)

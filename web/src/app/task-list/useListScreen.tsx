@@ -28,7 +28,7 @@ import { getPlace, locationFromPlace } from '../../lib/locations'
 import { dayTotalsParts } from '../../lib/time'
 import { TrackedLink } from './TrackedLink'
 import { useDayTotals } from '../../lib/timeEntries'
-import { nextViewMode, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
+import { nextViewMode, saveListColumns, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
 import type { AccountRole, Task } from '../../lib/types'
 import { act } from '../actionError'
@@ -50,7 +50,7 @@ import { type QuickAddInput } from '../QuickAdd'
 import { useSelection } from '../selection'
 import { completeWithUndo, stepRowWithUndo } from '../undoable'
 import { useBoardMoves } from './useBoardMoves'
-import { usePhoneListActions } from './ListChrome'
+import { LayoutTrigger, ProjectDisplayLead, usePhoneListActions } from './ListChrome'
 import { useCalmUpcoming, useListMotion } from './ListGroups'
 import { useListSplit } from './useInboxSplit'
 import { afterListAdd, afterListAddMany } from './afterListAdd'
@@ -70,6 +70,7 @@ import { addManyToList, createUnlessReused } from '../reuseAdd'
 
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 const CompletedOptions = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedOptions })))
+const CompletedSearch = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
 
 /** Transient UI of the list: pickers, prompts, quick adds and the actions menu. */
 function useListUi(ticked: ReadonlySet<string>, order: readonly string[], items: RowMenuItems, expandedId: string | null) {
@@ -282,7 +283,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   }, [projectId])
   // The checkbox's completion path, defined below; the board's Completed column completes through it.
   const toggleCompleteRef = useRef<(id: string, completed: boolean) => Promise<void>>(async () => {})
-  const { toggleSection, moveToSection } = useBoardMoves(projectId, collapsedSections, sectionMap, toggleCompleteRef)
+  const { toggleSection, moveToSection } = useBoardMoves(m.sectionHome, collapsedSections, sectionMap, toggleCompleteRef)
   // Manual ordering (manual-ordering): projects (editors and above) and the Inbox by positions; a label page by its own order (view-manual-order); Today and Upcoming by the day order (day-manual-order).
   const { dayOrder, dayOrderIds } = useDayOrderPage(route, m.display?.groupBy, m.dayParts, selection.ticked, upcomingCal.groups), projectManual = (route.view === 'project' && m.projectEditable) || route.view === 'inbox', ownOrder = useOwnOrder(route, rows, upcomingCal.groups, board, route.view === 'today' && m.display?.groupBy === 'project', m.nested, taskMap, dayOrder), manual = projectManual || !!ownOrder, listReorder = useListReorder(manual, ownOrder, m.listDisplay.onReorder, useListAdd(projectManual && m.treeView && !board, ui, m.toggleCollapsed))
   const sectionOfRow = useMemo(() => sectionOfRows(board, dataColumns, upcomingCal.groups), [board, dataColumns, upcomingCal.groups])
@@ -352,7 +353,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Vim's `o` inserts by project position: only where positions are the order (manual: projectManual).
   const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, projectReadOnly: m.projectReadOnly, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
 
-  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId ? { mode: viewMode, onChoose: chooseViewMode } : null, projectId) // Colour by on boards (calendar-clarity)
+  const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId) // Colour by on boards (calendar-clarity)
   const queryFilter = m.queryFilter // the Filter menu's Custom… (quick-filters D4)
 
   // The list's own rows: Today's Done today group is not part of them (today-closed-list D6).
@@ -361,11 +362,15 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const hiddenDone = !m.showCompleted && projectId && viewMode === 'list' ? [...m.doneBySection.values()].reduce((n, tasks) => n + tasks.length, 0) : 0
   const showCompleted = projectId ? () => act(saveShowCompleted(projectId, true)) : undefined
   // Completed has its own display options (completed-view-review D1).
-  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedOptions value={m.completedDisplay} /></Suspense> : m.listDisplay.control
+  // A project's layout, the timeline's scale and the columns open its display options, in every layout (header-diet).
+  const projectLead = projectId ? <ProjectDisplayLead mode={viewMode} onChoose={chooseViewMode}
+    columns={m.offerColumns ? { on: !!m.columnsPref, onToggle: () => act(saveListColumns(projectId, !m.columnsPref)) } : undefined} /> : null
+  // Completed: its search beside its display options (rows-one-system).
+  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /><CompletedOptions value={m.completedDisplay} /></Suspense> : projectLead ? m.listDisplay.panel(projectLead, <LayoutTrigger mode={viewMode} />) : m.listDisplay.control
   const completedNarrowed = route.view === 'completed' && isNarrowed(m.completedDisplay, m.completedQuery)
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).
-  const { phone, room, ...phoneActions } = usePhoneListActions({ route, root: listRoot, userRole, rowCount: own.length, topLevelCount: own.filter((r) => r.depth === 0).length,
+  const { phone, room, ...phoneActions } = usePhoneListActions({ route, root: listRoot, userRole, rowCount: own.length,
     onSelectMode: () => setSelectMode(true), extraSlot: displayControl, displayInMenu: route.view !== 'completed' && !!m.listDisplay.control, filterKey: m.filterKey, duration: m.duration, onDuration: m.chooseDuration, queryFilter,
     project: currentProject && { row: currentProject, editable: m.projectEditable, viewMode, onViewMode: chooseViewMode } })
   // The Open Loops move this screen serves (open-loops "References to the method").

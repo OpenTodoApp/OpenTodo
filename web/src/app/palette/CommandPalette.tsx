@@ -14,7 +14,8 @@ import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
 import { useFieldDefs } from '../useFields'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type SetStateAction } from 'react'
-import { useLabels, useLiveSections, useProjects, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery } from '../../lib/localData'
+import { useLabels, useLiveSections, useProjects, useReviewRow, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery } from '../../lib/localData'
+import { focusMenuState } from '../focus/focusRequest'
 import { dayPartsOn } from '../../lib/dayParts'
 import { timeSectorsOn } from '../../lib/sectorNames'
 import { isFavourite } from '../../lib/favourites'
@@ -81,6 +82,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const labels = useLabels()
   const sections = useLiveSections()
   const prefs = useUserPrefsRow()
+  const review = useReviewRow()
   const views = useViews()
   const memberships = useMembershipMapOrLoading()
   const scores = usePickScores('palette')
@@ -137,11 +139,12 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       habits: habitsOn,
       dailyNotes: prefs?.daily_notes === true,
       slot: task ? slotStateOf(task.id) : null,
+      todayFocus: task ? focusMenuState(task, review, prefs, today) : null,
       missedBlocks,
       history,
       features,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -185,6 +188,8 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     source: commandsMode ? commandsOnly : source, emptySource: commandsMode ? commandsOnly : emptySource, prefix: commandsMode ? [] : prefix,
     suffix: commandsMode ? [] : [...notes.entries, ...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
     getKey: (e) => e.key, getLabel: labelOf, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
+    // Completed tasks and archived projects come after the rest of their kind (GitHub issue #2426).
+    getDemoted: (e) => !!e.marker?.split(' · ').some((m) => m === 'completed' || m === 'archived'),
     onPick: (e) => runEntry(e),
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
@@ -262,7 +267,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
             }}
             renderTrailing={(e) => (e.shortcut ? <ShortcutKeys keys={e.shortcut} /> : null)}
             renderSecondary={(e) => { const s = notes.snippets.get(e.key); return s?.length ? <Snippet segments={s} lead={e.kind === 'note' ? e.marker : undefined} /> : null }} />
-          <BarFooter ask={askAvailable} />
+          <BarFooter />
         </>}
       </div>
     </Dialog>

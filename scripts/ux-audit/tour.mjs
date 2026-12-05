@@ -26,16 +26,9 @@
 // finding of those rules or a screen that did not open; serious and critical axe findings
 // cannot be exempted. SHARD=i/n checks every n-th entry from the i-th (CI runs two shards);
 // REFLOW_SHOTS=1 saves each entry at 320 px as shots/<id>-320.jpg.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { launch as launchEngine, loadPlaywright, startServer } from '../lib/harness.mjs'
 import { BUDGET, axeProblems, verticalScrollers } from './measure.mjs'
 import {
   chromeRows, credentialFields, focusWalk, horizontalOverflow, installHelpers, layoutShift, LAYOUT_SHIFT_INIT, motionSeen,
@@ -49,7 +42,6 @@ import { coverage } from './stories.mjs'
 import { markScreen, tracePage, traceOf } from './pageTrace.mjs'
 
 const OUT = resolve(process.env.OUT_DIR ?? 'ux-audit-report')
-const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
 const WIDTHS = (process.env.WIDTHS ?? '360,768,1280').split(',').map(Number)
 const THEMES = (process.env.THEMES ?? 'light,dark').split(',')
@@ -75,18 +67,9 @@ const log = (...a) => console.log(...a)
 mkdirSync(join(OUT, 'shots'), { recursive: true })
 
 // ---------------------------------------------------------------- server
-const freePort = () => new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)) }) })
-const dataDir = mkdtempSync(join(tmpdir(), 'opentodo-ux-audit-'))
-const port = await freePort()
-const base = `http://127.0.0.1:${port}`
-const server = spawn(BIN, [], { env: { ...process.env, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: dataDir }, stdio: 'ignore' })
-const stopServer = () => { if (server.exitCode === null) server.kill() }
-process.on('exit', () => { stopServer(); rmSync(dataDir, { recursive: true, force: true }) })
-for (let i = 0; ; i++) {
-  try { if ((await fetch(`${base}/healthz`)).ok) break } catch { /* starting */ }
-  if (i > 100) throw new Error(`${BIN} did not start on ${base}`)
-  await new Promise((r) => setTimeout(r, 100))
-}
+const pw = await loadPlaywright()
+const server = await startServer()
+const { base } = server
 
 // ---------------------------------------------------------------- what to open
 const entries = inventory()
@@ -145,8 +128,7 @@ async function measure(p, e, combo, overlay) {
   await installHelpers(p)
   if (A11Y_ONLY) return [...v, ...await accessibility(p, e, combo)]
   if (e.kind !== 'overlay') {
-    const allowance = e.route === 'project' ? BUDGET.PROJECT_CHROME_ALLOWANCE : BUDGET.MAX_CHROME_ROWS
-    v.push(...await p.evaluate(chromeRows, allowance))
+    v.push(...await p.evaluate(chromeRows, [BUDGET.MAX_CHROME_ROWS, BUDGET.MAX_HEADER_ACTIONS]))
     v.push(...await p.evaluate(rowMetaItems, BUDGET.MAX_ROW_META_ITEMS))
     v.push(...await p.evaluate(primaryDestinations, BUDGET.MAX_PRIMARY_DESTINATIONS))
     const scrollers = await p.evaluate(verticalScrollers)
@@ -270,7 +252,7 @@ function serial(key, fn) {
   locks.set(key, run.catch(() => {}))
   return run
 }
-const launch = () => pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const launch = () => launchEngine(pw)
 
 async function runCombo(combo, ids) {
   const browser = await launch()
@@ -406,8 +388,7 @@ async function firstInteraction(ids) {
     const targets = [['inbox', '/inbox'], ['today', '/today'], ['project', `/project/${ids.home}`]]
     for (const [, path] of targets) { await p.goto(base + path); await p.locator('[data-task-id]').first().waitFor({ timeout: 30000 }) }
     await p.waitForTimeout(1500)
-    stopServer()
-    await new Promise((r) => server.exitCode === null ? server.once('exit', r) : r())
+    await server.stop()
     for (const [id, path] of targets) {
       const t0 = Date.now()
       let ms = null

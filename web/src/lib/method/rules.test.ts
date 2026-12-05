@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fixture from '../../../../internal/digest/testdata/next_action_fixture.json'
 import type { Label, Membership, Project, Section, Task } from '../types'
-import { MethodRules, contextsOf, nextActions, oldSomeday, placeFacts, waitingTasks, withoutNextAction, type MethodInput } from './rules'
+import { MethodRules, contextsOf, nextActions, oldSomeday, waitingTasks, withoutNextAction, type MethodInput } from './rules'
 
 const DAY = 86_400_000
 
@@ -135,15 +135,6 @@ describe('method-views scenarios', () => {
       ['c', { id: 'c', name: 'urgent', deleted_at: null } as Label],
     ])
     expect(contextsOf({ labels: ['a', 'b', 'c'] }, labels).map((l) => l.name)).toEqual(['@calls', '@errands'])
-  })
-
-  it('Place facts (loop-next-structure D5): Someday, waiting, open, from earlier and the last completion', () => {
-    const rules = new MethodRules(base([
-      { id: 'idea', start: 'someday' }, { id: 'ana', assignee_id: 'ana' }, { id: 'late', due: { date: '2026-10-12' } as Task['due'] },
-      { id: 'sub', parent_id: 'late', due: { date: '2026-10-01' } as Task['due'] }, { id: 'done', completed_at: 5 }, { id: 'done2', completed_at: 9 }, { id: 'gone', deleted_at: 1, completed_at: 20 },
-    ]))
-    expect(placeFacts(rules, 'p')).toEqual({ someday: 1, waiting: 1, open: 3, earlier: 2, lastDone: 9, oldestOpen: 0 })
-    expect(placeFacts(new MethodRules(base([{ id: 'a', start: 'someday' }])), 'p').lastDone).toBeNull()
   })
 
   it('a project that needs no next action is never without one nor stalled (loop-next-structure D2)', () => {

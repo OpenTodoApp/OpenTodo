@@ -123,7 +123,7 @@ for (const path of PAGES) {
   if (await np.locator('form[data-search]:visible').count()) await fail(np, where, 'search form shown without JavaScript')
   // The website's navigation (docs-landing-restyle D3): the header menu opens without scripts.
   await np.locator('.nav-menu > summary').click()
-  for (const href of ['/features/', '/learn/', '/docs/', '/blog/']) if (!(await np.locator(`.nav-menu a[href="${href}"]`).isVisible())) await fail(np, where, `header menu lacks ${href}`)
+  for (const href of ['/features/', '/academy/', '/docs/', '/blog/']) if (!(await np.locator(`.nav-menu a[href="${href}"]`).isVisible())) await fail(np, where, `header menu lacks ${href}`)
   await np.locator('.nav-menu > summary').click()
   if (path === '/docs/') {
     // The six entry points, each leading to its section page.

@@ -44,7 +44,7 @@
 
 The [iPhone and iPad](docs/ios-app.md) and [Android](docs/android-app.md) apps connect to your OpenTodo server and add reminders on the phone, the share sheet, widgets and Face ID or fingerprint unlock. On a computer, [install the web app](docs/install-app.md) from your server.
 
-**Ways to run it:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 21 platforms](docs/self-hosting/README.md#1-install)
+**Ways to run it:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [InstaPods](https://instapods.com/apps/opentodo/) (hosted, your own pod) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 21 platforms](docs/self-hosting/README.md#1-install)
 
 ## Why OpenTodo
 
@@ -130,7 +130,7 @@ make run
 
 `make run` builds the web app and the server into `bin/opentodo` and starts it on port 8080. To work on the code, `(cd web && npm ci) && make dev` runs the API on :8080 and the web app with hot reload on <http://localhost:5173>; [your first contribution](docs/contributing/first-contribution.md) takes it from there.
 
-**Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo), [Railway](https://railway.com/deploy/opentodo?referralCode=nbgVDr). These links support the project: OpenTodo receives a share when you host through them.
+**Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo), [InstaPods](https://instapods.com/apps/opentodo/). The PikaPods link supports the project: OpenTodo receives a share when you host through it. InstaPods is listed without one.
 
 ### Configuration
 
@@ -208,7 +208,7 @@ OpenTodo is free and always will be, with no paid tier to fund it. If it helps y
 
 - **[GitHub Sponsors](https://github.com/sponsors/pixari):** monthly or one-time.
 - **[Buy Me a Coffee](https://buymeacoffee.com/pixari):** one-time, no GitHub account needed.
-- **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) and [Railway](https://railway.com/deploy/opentodo?referralCode=nbgVDr) pass a share to the project when you host through them.
+- **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) passes a share to the project when you host through it.
 
 The [support page](https://open-todo.app/support/) says what it costs to run and where the money goes.
 

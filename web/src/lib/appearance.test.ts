@@ -27,7 +27,7 @@ describe('readAppearance', () => {
   it('defaults to system and emerald, and reads an unknown value as the default without writing', async () => {
     expect(readAppearance(null)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: [] })
     expect(readAppearance({ theme_mode: 'dark', theme_accent: 'orange' } as never)).toEqual({ mode: 'dark', accent: 'orange', density: 'comfortable', sidebar: [] })
-    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: ['someday'] })
+    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'trash,someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: ['trash'] })
     expect(await db.outbox.count()).toBe(0)
   })
 
@@ -82,9 +82,9 @@ describe('orderDestinations (sidebar-polish 3.1)', () => {
     const row = await db.userPrefs.get('me')
     expect(destinationOrder(row).slice(0, 3)).toEqual(['today', 'inbox', 'upcoming'])
     expect(await moveDestination(row, 'today', -1)).toBe(false)
-    expect(await moveDestination(row, 'calendar', -3)).toBe(true)
+    expect(await moveDestination(row, 'calendar', -4)).toBe(true)
     const stored = (await db.userPrefs.get('me'))!.sidebar_order!.split(',')
-    expect(stored.slice(0, 4)).toEqual(['calendar', 'today', 'inbox', 'upcoming'])
+    expect(stored.slice(0, 5)).toEqual(['calendar', 'today', 'inbox', 'upcoming', 'anytime'])
     expect(stored.at(-1)).toBe('hologram')
   })
   it('the phone tab bar keeps Inbox, Today and Upcoming in that order, and nothing else', () => {

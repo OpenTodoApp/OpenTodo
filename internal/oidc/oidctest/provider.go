@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -61,6 +62,16 @@ type Provider struct {
 	TokenRequests, JWKSRequests int
 	// LastClientAuth is "basic" or "post".
 	LastClientAuth string
+	// MinimalIDToken leaves email, email_verified, name and picture out of the
+	// identity token and serves them from UserInfo only, as Authelia does from
+	// 4.39 (issue #2494). UserinfoSubject, when set, is the subject UserInfo
+	// reports instead of the user's; NoUserinfo drops the endpoint from discovery.
+	MinimalIDToken  bool
+	UserinfoSubject string
+	NoUserinfo      bool
+	// UserinfoRequests counts UserInfo calls.
+	UserinfoRequests int
+	access           map[string]User
 }
 
 type grant struct {
@@ -79,7 +90,7 @@ type TB interface {
 // New starts a provider; it is closed with the test.
 func New(t TB) *Provider {
 	t.Helper()
-	p := &Provider{ClientID: "opentodo", ClientSecret: "s3cret-value-1234", alg: "RS256", codes: map[string]grant{},
+	p := &Provider{ClientID: "opentodo", ClientSecret: "s3cret-value-1234", alg: "RS256", codes: map[string]grant{}, access: map[string]User{},
 		user: User{Subject: "user-1", Email: "member@example.com", EmailVerified: true, Name: "Member"}}
 	var err error
 	if p.RSA, err = rsa.GenerateKey(rand.Reader, 2048); err != nil {
@@ -96,6 +107,7 @@ func New(t TB) *Provider {
 	mux.HandleFunc("GET /authorize", p.authorize)
 	mux.HandleFunc("POST /token", p.token)
 	mux.HandleFunc("GET /jwks", p.jwks)
+	mux.HandleFunc("GET /userinfo", p.userinfo)
 	mux.HandleFunc("GET /logout", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	p.Server = httptest.NewTLSServer(mux)
 	t.Cleanup(p.Server.Close)
@@ -121,7 +133,7 @@ func (p *Provider) discovery(w http.ResponseWriter, r *http.Request) {
 	if p.IssuerOverride != "" {
 		iss = p.IssuerOverride
 	}
-	writeJSON(w, map[string]any{
+	doc := map[string]any{
 		"issuer":                                iss,
 		"authorization_endpoint":                p.Issuer() + "/authorize",
 		"token_endpoint":                        p.Issuer() + "/token",
@@ -130,7 +142,35 @@ func (p *Provider) discovery(w http.ResponseWriter, r *http.Request) {
 		"code_challenge_methods_supported":      []string{"S256"},
 		"token_endpoint_auth_methods_supported": []string{"client_secret_basic", "client_secret_post"},
 		"id_token_signing_alg_values_supported": []string{"RS256", "PS256", "ES256", "EdDSA"},
-	})
+	}
+	if !p.NoUserinfo {
+		doc["userinfo_endpoint"] = p.Issuer() + "/userinfo"
+	}
+	writeJSON(w, doc)
+}
+
+// userinfo serves the profile claims of the user an access token was issued for.
+func (p *Provider) userinfo(w http.ResponseWriter, r *http.Request) {
+	p.mu.Lock()
+	p.UserinfoRequests++
+	u, ok := p.access[strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")]
+	sub := p.UserinfoSubject
+	p.mu.Unlock()
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if sub == "" {
+		sub = u.Subject
+	}
+	out := map[string]any{"sub": sub, "name": u.Name, "preferred_username": u.Subject}
+	if u.Email != "" {
+		out["email"], out["email_verified"] = u.Email, u.EmailVerified
+	}
+	if u.Picture != "" {
+		out["picture"] = u.Picture
+	}
+	writeJSON(w, out)
 }
 
 func (p *Provider) authorize(w http.ResponseWriter, r *http.Request) {
@@ -204,10 +244,19 @@ func (p *Provider) token(w http.ResponseWriter, r *http.Request) {
 	if g.user.Picture != "" {
 		claims["picture"] = g.user.Picture
 	}
+	if p.MinimalIDToken {
+		for _, k := range []string{"email", "email_verified", "name", "picture"} {
+			delete(claims, k)
+		}
+	}
 	if p.MutateClaims != nil {
 		p.MutateClaims(claims)
 	}
-	writeJSON(w, map[string]any{"access_token": "at", "token_type": "Bearer", "expires_in": 300, "id_token": p.Sign(claims, alg)})
+	at := "at-" + ids.Secret(16)
+	p.mu.Lock()
+	p.access[at] = g.user
+	p.mu.Unlock()
+	writeJSON(w, map[string]any{"access_token": at, "token_type": "Bearer", "expires_in": 300, "id_token": p.Sign(claims, alg)})
 }
 
 func tokenError(w http.ResponseWriter, code string) {

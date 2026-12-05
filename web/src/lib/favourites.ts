@@ -6,21 +6,35 @@
 // is a favourite after the listed entries, and pinning or unpinning one writes both.
 // A standalone note is a favourite of the kind `note` (notes-home D4): the Notes
 // page lists it under Pinned and the sidebar beside the other pins; a 1.0 client
-// keeps the entry as an unknown kind.
+// keeps the entry as an unknown kind. A built-in view (Waiting, Someday, Assigned to me)
+// is a favourite of the kind `list` (fewer-destinations D2); one the user promoted to the
+// sidebar before (`sidebar_destinations`) is shown as a favourite until it is unpinned.
 import { db } from './db'
 import { resettable } from './moduleState'
 import { mutateMany, type Change } from './ops'
 import type { Label, Note, Project, UserPrefs, View } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 
-export const FAVOURITE_KINDS = ['project', 'label', 'view', 'note'] as const
+export const FAVOURITE_KINDS = ['project', 'label', 'view', 'note', 'list'] as const
 export type FavouriteKind = (typeof FAVOURITE_KINDS)[number]
+
+/** The built-in views listed on the Views page and pinned like a saved view (fewer-destinations D2); each id is its route. */
+export const BUILTIN_VIEWS = ['waiting', 'someday', 'assigned'] as const
+export type BuiltinViewId = (typeof BUILTIN_VIEWS)[number]
+export const isBuiltinView = (id: string): id is BuiltinViewId => (BUILTIN_VIEWS as readonly string[]).includes(id)
+
+/** The built-in views promoted to the sidebar before they were views (the old `sidebar_destinations` entries). */
+export function promotedBuiltins(prefs: Partial<UserPrefs> | null | undefined): BuiltinViewId[] {
+  const stored = (prefs?.sidebar_destinations ?? '').split(',').map((s) => s.trim())
+  return BUILTIN_VIEWS.filter((id) => stored.includes(id))
+}
 
 export type Favourite =
   | { kind: 'project'; id: string; item: Project }
   | { kind: 'label'; id: string; item: Label }
   | { kind: 'view'; id: string; item: View }
   | { kind: 'note'; id: string; item: Note }
+  | { kind: 'list'; id: BuiltinViewId; item: { id: BuiltinViewId } }
 
 export interface FavouriteSources {
   projects: readonly Project[]
@@ -69,13 +83,16 @@ export function favouritesOf(prefs: Partial<UserPrefs> | null | undefined, src: 
   const named = new Set<string>()
   for (const entry of parseFavourites(prefs?.favourites)) {
     const { kind, id } = split(entry)
-    if (kind === 'view') named.add(id)
+    if (kind === 'view' || kind === 'list') named.add(`${kind}:${id}`)
     if (kind === 'project') { const item = projects.get(id); if (item) out.push({ kind, id, item }) }
     else if (kind === 'label') { const item = labels.get(id); if (item) out.push({ kind, id, item }) }
     else if (kind === 'view') { const item = views.get(id); if (item && item.pinned !== false) out.push({ kind, id, item }) }
     else if (kind === 'note') { const item = notes.get(id); if (item) out.push({ kind, id, item }) }
+    else if (kind === 'list' && isBuiltinView(id)) out.push({ kind, id, item: { id } })
   }
-  const extra = [...views.values()].filter((v) => v.pinned === true && !named.has(v.id))
+  // A built-in view promoted to the sidebar before fewer-destinations stays in reach as a favourite.
+  for (const id of promotedBuiltins(prefs)) if (!named.has(`list:${id}`)) out.push({ kind: 'list', id, item: { id } })
+  const extra = [...views.values()].filter((v) => v.pinned === true && !named.has(`view:${v.id}`))
     .sort((a, b) => a.position - b.position || a.created_at - b.created_at || (a.id < b.id ? -1 : 1))
   for (const item of extra) out.push({ kind: 'view', id: item.id, item })
   return out
@@ -84,6 +101,7 @@ export function favouritesOf(prefs: Partial<UserPrefs> | null | undefined, src: 
 /** Whether an item is a favourite: a view by its pinned flag, a project, label or note by the list. */
 export function isFavourite(prefs: Partial<UserPrefs> | null | undefined, kind: FavouriteKind, id: string, view?: Pick<View, 'pinned'>): boolean {
   if (kind === 'view') return view?.pinned === true
+  if (kind === 'list' && isBuiltinView(id) && promotedBuiltins(prefs).includes(id)) return true
   return parseFavourites(prefs?.favourites).includes(entryOf(kind, id))
 }
 
@@ -98,6 +116,13 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 async function storedList(): Promise<string[]> {
   return parseFavourites((await db.userPrefs.get(USER_PREFS_ID))?.favourites)
+}
+
+/** Unpinning a built-in view also ends its old promotion, in the same op, so it does not come back. */
+async function demoteChange(kind: FavouriteKind, id: string): Promise<Record<string, string>> {
+  if (kind !== 'list') return {}
+  const stored = ((await db.userPrefs.get(USER_PREFS_ID))?.sidebar_destinations ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  return stored.includes(id) ? { sidebar_destinations: stored.filter((x) => x !== id).join(',') } : {}
 }
 
 function prefsChange(list: string[]): Change {
@@ -127,7 +152,8 @@ export function unpin(kind: FavouriteKind, id: string): Promise<void> {
   return serial(async () => {
     const list = await storedList()
     const changes: Change[] = []
-    if (list.includes(entryOf(kind, id))) changes.push(prefsChange(list.filter((e) => e !== entryOf(kind, id))))
+    const demote = await demoteChange(kind, id)
+    if (list.includes(entryOf(kind, id)) || Object.keys(demote).length) changes.push({ entity: 'user_prefs', entityId: USER_PREFS_ID, patch: { favourites: list.filter((e) => e !== entryOf(kind, id)).join(','), ...demote } })
     if (kind === 'view') {
       const view = await db.views.get(id)
       if (view && !view.deleted_at && view.pinned !== false) changes.push({ entity: 'view', entityId: id, patch: { pinned: false } })

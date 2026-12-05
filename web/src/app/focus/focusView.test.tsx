@@ -123,13 +123,12 @@ describe('task selection', () => {
     await r.unmount()
   })
 
-  it('No focus chosen: the picker is offered, with the Daily check link in the Open Loops modes', async () => {
+  it('No focus chosen: the picker is offered, and no link to a Daily check in any mode (fewer-destinations D5)', async () => {
     await createTask({ title: 'Loose task' })
+    await mutate('user_prefs', 'me', { method_mode: 'companion' })
     const r = await shell()
     await waitFor(() => !!q('[data-empty-state="focus"]'), 'empty state')
     expect(q('[data-empty-state="focus"]')!.textContent).not.toContain('Daily check')
-    await mutate('user_prefs', 'me', { method_mode: 'companion' })
-    await waitFor(() => !!q('[data-empty-state="focus"]')!.textContent?.includes('Daily check'), 'method link')
     await click(button('Choose a task')!)
     await waitFor(() => !!q('[role="dialog"]')?.textContent?.includes('Loose task'), 'picker')
     await r.unmount()

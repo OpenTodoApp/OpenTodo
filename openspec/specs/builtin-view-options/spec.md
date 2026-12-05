@@ -9,7 +9,7 @@ Lets a person change how Today, Upcoming and the Inbox are laid out (row layout,
 Today, Upcoming and the Inbox SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions, and below 768 px in the phone bar's slot that project and label pages use. The panel SHALL show only these parts:
 - **Today:** Rows (One line, Detailed); Group by: Time of day (default), Project, Deadline, Priority, Label or None; Order by: Due date (default), Priority, Created, Deadline, Title, Manual order or a sortable Number or Date custom field; the direction under More options (ascending by default); Completed tasks: Hide or Show (see "Completed tasks on Today"); Nest subtasks (off by default).
 - **Upcoming:** Rows; Later days: Summarised (default) or In full (see "Calm Upcoming"); Order by with the same choices as Today, Manual order included; the direction; Nest subtasks. No Group by.
-- **Inbox:** Rows; Group by: None (default), Due date, Deadline, Priority or Label; Order by: Manual order (default), Priority, Due date, Created, Deadline or Title; the direction. No Nest subtasks, because the Inbox always shows subtasks under their parent.
+- **Inbox:** Rows; Group by: Section (default; the Inbox's own sections, read as None while it has none), None, Due date, Deadline, Priority or Label; Order by: Manual order (default), Priority, Due date, Created, Deadline or Title; the direction. No Nest subtasks, because the Inbox always shows subtasks under their parent.
 
 None of the three SHALL offer Layout or Show on rows, and Upcoming and the Inbox SHALL not offer Completed tasks. Today SHALL offer Manual order under every grouping, and Upcoming SHALL offer it too (see "Manual order of the day"). A stored order this build does not know SHALL read as the view's default. A choice SHALL apply at once. Rows SHALL show the account's row layout until the view has its own choice. Custom-field orders SHALL be matched and sorted as on a label page (OpenSpec `list-display-options` "Display options on project and label pages").
 
@@ -23,7 +23,7 @@ None of the three SHALL offer Layout or Show on rows, and Upcoming and the Inbox
 
 #### Scenario: Inbox's choices
 - **WHEN** the user opens Display options on the Inbox
-- **THEN** Group by offers None, Due date, Deadline, Priority and Label, Order by offers Manual order first, and no Nest subtasks switch is shown
+- **THEN** Group by offers Section, None, Due date, Deadline, Priority and Label with Section chosen, Order by offers Manual order first, and no Nest subtasks switch is shown
 
 #### Scenario: Phone
 - **WHEN** the user opens Today on a 375 px screen
@@ -302,3 +302,34 @@ Today's Completed tasks SHALL be the Done today preference of OpenSpec `today-cl
 #### Scenario: Counts
 - **WHEN** Completed tasks is Show and Today holds two open tasks and one completed today
 - **THEN** the sidebar's Today count and the icon badge show 2
+
+### Requirement: First task per project on Anytime
+Anytime SHALL offer "First task per project" in its page menu, checked while it is on. On, Anytime SHALL list the next action of every project (`method-views` "Actionable tasks and a project's next action"), grouped by context label with tasks without a context under "Anywhere", each group under the list group bar with its count and each row naming its project, with the list keys and shortcuts. Both modes SHALL share Anytime's header (its title, with no icon, and its menu) and its quick add. When some project is without a next action, one line above the list SHALL say how many, as a link; activating it SHALL list those projects after the next actions under "Without a next action", each with its name, an "Add next step" field that adds the project's next action (or chooses one of its open tasks) and its menu, and SHALL move the focus to the first project's field. A project leaves that list once it has a next action. Completing a next action SHALL replace it with the project's following one. Off, Anytime SHALL list its undated tasks as before. The choice SHALL be the address (`/anytime/first` on, `/anytime` off) and SHALL be remembered on the device, never synced, so the sidebar's Anytime opens the choice last made there; it adds no preference field. Everything is derived from local rows, so it works offline and follows changes from other devices as they sync, with no write.
+
+#### Scenario: Turn it on
+- **WHEN** the user opens Anytime and chooses First task per project in its menu
+- **THEN** the address becomes `/anytime/first`, each project's next action is listed under its context, and the menu shows the choice checked
+
+#### Scenario: Remembered on the device
+- **WHEN** the user turned the option on and later chooses Anytime in the sidebar on the same device
+- **THEN** Anytime opens with First task per project on, while another device opens Anytime as last chosen there
+
+#### Scenario: Projects without a next action
+- **WHEN** five projects have a next action and two projects have none
+- **THEN** the line above the list reads "2 projects without a next action", and activating it lists the two projects under "Without a next action" with the focus in the first one's next-step field
+
+#### Scenario: Add a next step from the list
+- **WHEN** the user types "Buy seeds" in Garden's next-step field and presses Enter
+- **THEN** "Buy seeds" is added to Garden as one op, Garden leaves the list, and the task is listed among the next actions
+
+#### Scenario: One header in both modes
+- **WHEN** the user turns First task per project on
+- **THEN** the title stays "Anytime" with no icon, and the quick add stays under it
+
+#### Scenario: Complete and continue
+- **WHEN** the user completes "Measure wall" with `c` while First task per project is on
+- **THEN** "Buy brackets", the project's following next action, takes its place
+
+#### Scenario: Empty
+- **WHEN** the user has no project
+- **THEN** the empty state reads "No projects yet." with "Open Projects"

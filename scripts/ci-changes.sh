@@ -22,7 +22,7 @@ code_files=$files
 code=false
 docs=false
 mobile=false
-if printf '%s\n' "$code_files" | grep -qE '^(internal/|cmd/|web/|extension/|deploy/|skills/|go\.(mod|sum)$|Dockerfile|\.dockerignore$|docker-compose\.yml$|Makefile$|\.github/|templates/|scripts/(e2e-layout|e2e-safe-area|e2e-smoke|e2e-views|e2e-offline|cli-smoke|ui-check|coolify|deploy|ci-changes|repo-checks|templates-|release/|bundle-budget))'; then
+if printf '%s\n' "$code_files" | grep -qE '^(internal/|cmd/|web/|extension/|deploy/|skills/|go\.(mod|sum)$|Dockerfile|\.dockerignore$|docker-compose\.yml$|Makefile$|\.playwright-version$|\.github/|templates/|scripts/(lib/|e2e\.sh$|e2e-layout|e2e-safe-area|e2e-smoke|e2e-views|e2e-offline|cli-smoke|ui-check|coolify|deploy|ci-changes|repo-checks|templates-|release/|bundle-budget))'; then
   code=true
 fi
 if printf '%s\n' "$files" | grep -qE '^(docs/|website/|CHANGELOG\.md$|changelog\.d/|README\.md$|openspec/|scripts/(site-bundle|e2e-docs|screenshots|docs-screenshots))'; then
@@ -34,10 +34,10 @@ fi
 # Changes to CI itself run every tier, so a workflow edit is tested by its own run.
 ci='\.github/workflows/ci\.yml$|scripts/ci-changes\.sh$'
 match() { printf '%s\n' "$code_files" | grep -qE "^($1|$ci)" && echo true || echo false; }
-ui=$(match 'web/src/|web/public/|web/\.storybook/|web/index\.html$|web/package(-lock)?\.json$|web/vite\.config\.ts$|scripts/ui-check/')
-layout=$(match 'web/|internal/|cmd/opentodo/|templates/|go\.(mod|sum)$|Makefile$|scripts/(e2e-|ux-audit/)')
+ui=$(match '\.playwright-version$|web/src/|web/public/|web/\.storybook/|web/index\.html$|web/package(-lock)?\.json$|web/vite\.config\.ts$|scripts/ui-check/')
+layout=$(match 'web/|internal/|cmd/opentodo/|templates/|go\.(mod|sum)$|Makefile$|\.playwright-version$|scripts/(e2e|ux-audit/|lib/)')
 # The accessibility gate on real screens (accessibility-aa D1): the web app and the audit scripts.
-a11y=$(match 'web/|scripts/ux-audit/')
+a11y=$(match 'web/|scripts/ux-audit/|scripts/lib/|\.playwright-version$')
 extension=$(match 'extension/|Makefile$')
 # The Obsidian plugin (obsidian-plugin task 6.4): its folder and the shared code it bundles.
 obsidian=$(match 'obsidian/|web/src/lib/nlp/|web/src/lib/e2eeEnvelope\.ts$|web/src/lib/crypto\.ts$|web/src/lib/hlc\.ts$|web/src/lib/recurrence\.ts$|web/src/lib/i18n/format\.ts$|web/src/lib/taskOrigin\.ts$|web/src/lib/ids\.ts$|web/src/lib/moduleState\.ts$|web/src/lib/types\.ts$|web/src/lib/theme/|web/src/lib/colourMath\.ts$|web/src/generated/opSchema\.ts$|internal/vault/testdata/|internal/origin/testdata/|internal/httpapi/sync_handlers\.go$|Makefile$')

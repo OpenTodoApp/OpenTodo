@@ -67,7 +67,7 @@ export const SETTINGS_COPY = {
     options: {
       lists: { label: msg('Simple lists'), description: msg('Just your tasks and lists, nothing else.') },
       companion: { label: msg('Lists with method hints'), description: msg("Same sidebar, plus a hint on each screen's purpose.") },
-      first: { label: msg('Full Open Loops method'), description: msg('A home page for the method and a daily check-in.') },
+      first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
       guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },
@@ -82,6 +82,9 @@ export const SETTINGS_COPY = {
       habits: { label: msg('Habits'), description: msg('A Habits screen, a strip in Today and a thread of the last seven days.') },
       // Energy levels (task-energy D3): synced user_prefs.energy, off by default in every mode.
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
+      // Billing (billable-tasks D3, D6): synced user_prefs.billing, off by default; the snippets row shows while it is on.
+      billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
+      snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       // Formatting button (notes-toolbar-desktop D4): synced user_prefs.formatting_toggle, on by default.
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.') },
     },

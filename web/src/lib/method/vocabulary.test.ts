@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { METHOD_NAME, MOVES, RHYTHMS, move, type Term } from '.'
+import { METHOD_NAME, MOVES, move, type Term } from '.'
 import vocabulary from './vocabulary.json'
 
 const PRINCIPLES: Term[] = vocabulary.principles
 const PLACES: Term[] = vocabulary.places
 const HORIZONS: Term[] = vocabulary.horizons
+const RHYTHMS: Term[] = vocabulary.rhythms
 
 describe('Open Loops vocabulary (open-loops "One method vocabulary")', () => {
   const groups = { moves: MOVES, principles: PRINCIPLES, places: PLACES, rhythms: RHYTHMS, horizons: HORIZONS }

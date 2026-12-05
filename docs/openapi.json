@@ -197,6 +197,7 @@
                   "not_in_workspace",
                   "not_opted_in",
                   "not_recurring",
+                  "note_ahead",
                   "note_required",
                   "oidc_disabled",
                   "oidc_email_unverified",
@@ -540,6 +541,10 @@
           "archived": {
             "type": "boolean"
           },
+          "billable": {
+            "description": "Every task of the project is billable (billable-tasks D2): read with each task's own flag, never copied onto tasks or sub-projects. Not content.",
+            "type": "boolean"
+          },
           "color": {
             "type": "string"
           },
@@ -765,6 +770,13 @@
               "string",
               "null"
             ]
+          },
+          "billable": {
+            "description": "Billable (billable-tasks D1, D2): this flag or the project's. The text for the invoice is content, kept to 5,000 characters by clients.",
+            "type": "boolean"
+          },
+          "billing_text": {
+            "type": "string"
           },
           "blocked_by": {
             "description": "The tasks this one waits for, in its own sharing scope (OpenSpec change task-dependencies): one whole-list register; the resolver refuses ids of other scopes and lists that close a cycle.",
@@ -27541,6 +27553,9 @@
                   "archived": {
                     "type": "boolean"
                   },
+                  "billable": {
+                    "type": "boolean"
+                  },
                   "color": {
                     "type": "string"
                   },
@@ -27780,6 +27795,9 @@
                     "type": "boolean"
                   },
                   "archived": {
+                    "type": "boolean"
+                  },
+                  "billable": {
                     "type": "boolean"
                   },
                   "color": {
@@ -42594,6 +42612,12 @@
                       "null"
                     ]
                   },
+                  "billable": {
+                    "type": "boolean"
+                  },
+                  "billing_text": {
+                    "type": "string"
+                  },
                   "blocked_by": {
                     "description": "A list of ids.",
                     "items": {
@@ -43103,6 +43127,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "billable": {
+                    "type": "boolean"
+                  },
+                  "billing_text": {
+                    "type": "string"
                   },
                   "blocked_by": {
                     "description": "A list of ids.",

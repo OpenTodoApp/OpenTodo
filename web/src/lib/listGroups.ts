@@ -419,7 +419,8 @@ export function splitLater(tasks: readonly Task[], today: string): { active: Tas
 
 /** Top-level tasks of the project bucketed by section: list headings and board columns. */
 export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null, sections: Section[]): SectionBucket[] | null {
-  if (!projectId || !tree) return null
+  // null: a list without sections; '' is the Inbox's (inbox-sections D2).
+  if (projectId === null || !tree) return null
   const byId = new Map(tree.roots.map((n) => [n.id, n]))
   return groupBySection(projectId, tree.roots.map((n) => n.item), sections).map((g) => ({
     ...g, roots: g.tasks.map((task) => byId.get(task.id) as TreeNode<Task>),
@@ -493,6 +494,8 @@ export interface GroupInput {
   closedList?: { limit: number; waiting: readonly Task[]; now?: string }
   /** Today's Done today group (today-closed-list D6): the tasks completed today, newest first; absent when hidden. */
   doneToday?: readonly Task[]
+  /** Today's focus (fewer-destinations D5): the pinned open tasks in their order, first on Today and not repeated below; absent when empty. */
+  focus?: readonly Task[]
   /** Upcoming starts with Today's own groups, then Tomorrow onwards (upcoming-start-with-today D2). */
   upcomingToday?: boolean
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
@@ -798,12 +801,12 @@ function flatGroups(p: GroupInput): ListGroup[] {
   if (p.logbook) {
     // Completed as a logbook: one group per local completion day, newest first.
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
+    // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
-      const note = t('{n, plural, one {# done} other {# done}}', { n: g.tasks.length })
-      if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), note, rows: g.tasks.map(row) }
+      if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
       return {
-        key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), note, named: true,
+        key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true,
         rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),
       }
     })
@@ -835,7 +838,8 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const sort = p.view === 'label' ? displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement) : null
     const byProject = groupBy(sort ? [...p.tasks].sort(sort) : p.tasks, (tk) => tk.project_id ?? '')
     const order = ['', ...p.projects.slice().sort(compareByPosition).map((pr) => pr.id)]
-    const implied: RowImplied | undefined = p.view === 'someday' ? { someday: true } : undefined
+    // The heading names the project, so its rows leave it out (rows-one-system D4).
+    const implied: RowImplied = p.view === 'someday' ? { someday: true, project: true } : { project: true }
     return order.filter((id) => byProject.has(id)).map((id) => ({
       key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(byProject.get(id)!.map(row), implied), named: true as const,
       ...(id && p.projectMap.has(id) ? { project: id } : {}),
@@ -856,7 +860,9 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   const parts = !!p.dayParts
   // Tasks waiting for a slot leave the day's groups (today-closed-list D1); the slots keep Today's order and groups.
   const slotWaiting = p.closedList?.waiting ?? []
-  const out = slotWaiting.length ? new Set(slotWaiting.map((x) => x.id)) : null
+  // Today's focus leads Today (fewer-destinations D5); its tasks leave the groups below. Not in Upcoming's Today portion.
+  const focus = inUpcoming ? [] : p.focus ?? []
+  const out = slotWaiting.length || focus.length ? new Set([...slotWaiting, ...focus].map((x) => x.id)) : null
   const listed = out ? p.tasks.filter((x) => !out.has(x.id)) : p.tasks
   const { overdue: earlier, day, morning, afternoon, evening, blocked: waiting } = groupToday(listed, p.today, p.blocked, parts)
   // Today's display options (builtin-view-options D3), also for Upcoming's Today groups (D4):
@@ -874,15 +880,16 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   const drop = (part: DayPart | 'none') => (inUpcoming ? {} : {
     ...(parts ? { dropPart: part } : {}), daySlot: PART_SLOTS[part],
   })
+  if (focus.length) g.push({ key: 'focus', heading: t('Today’s focus'), rows: focus.map(row) })
   // Earlier and Blocked imply nothing: how late a task is stays visible on its row (calm-rows D3, page-rhythm D5).
   if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier) })
   const groupBy = d?.groupBy ?? 'day'
   if (groupBy !== 'day') {
     // Another grouping lays out only the day's own tasks (D3); Earlier, Blocked, Waiting and Done keep their place.
     const own = new Set([...day, ...morning, ...afternoon, ...evening])
-    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0, inUpcoming, dayTree))
+    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0 || focus.length > 0, inUpcoming, dayTree))
   } else {
-    const others = earlier.length || morning.length || afternoon.length || evening.length
+    const others = focus.length || earlier.length || morning.length || afternoon.length || evening.length
     // With day parts on an empty Today group is left out, unless the list would be empty without it.
     // In Upcoming the group is named, since Tomorrow follows, and left out when empty (D2).
     if (inUpcoming ? day.length : !parts || day.length || !others) g.push({ key: 'today', heading: others || inUpcoming ? t('Today') : null, rows: withImplied(dayTree(day), { date: p.today }), ...drop('none') })
