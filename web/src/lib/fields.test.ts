@@ -7,7 +7,7 @@ import { applyOps, completeTask, createProject, createTask, getDeviceId, mutate,
 import {
   countValues, createField, FieldError, fieldBadges, formatValue, liveFields, matchesType, MAX_FIELDS, parseLocaleNumber,
   parseOptions, renameField, reorderField, setFieldOptions, setFieldValue, validateValue, fieldDescendants,
-  createWorkspaceField, workspaceFieldsOf,
+  createWorkspaceField, workspaceFieldsOf, createGlobalField, ALL_WORKSPACES,
 } from './fields'
 import { applicableFields, fieldPlace, type FieldProject } from './fieldTree'
 import { deleteFieldUndoable as deleteField } from './undoActions'
@@ -388,6 +388,76 @@ describe('inherited fields', () => {
       expect((await db.tasks.get(task))?.fields?.[stage]).toBe('On order')
       expect(await reorderField(second, -1)).toBe(true)
       expect((await workspaceFieldsOf('home')).map((d) => d.id)).toEqual([second, stage])
+    })
+  })
+
+  // Global fields (OpenSpec global-fields): a workspace field of "*", for
+  // every project of the person's own, before the workspace's fields.
+  describe('global fields', () => {
+    const ws = (id: string, name: string, isDefault: boolean): Workspace => ({ id, name, icon: '', color: '', default: isDefault, role: 'owner', ownerId: 'u1' })
+    const home = ws('home', 'Personal', true)
+    const work = ws('work', 'Work', false)
+    beforeEach(async () => {
+      await use(run())
+      await db.workspaces.bulkPut([home, work])
+    })
+    const place = async (foreign: string[] = []) => fieldPlace(new Partition('home', ['home', 'work'], await db.projects.toArray()), ['home'], foreign)
+
+    it('applies to every project of the person, first, in every workspace', async () => {
+      const kitchen = await createProject({ name: 'Kitchen' })
+      const office = await createProject({ name: 'Office' })
+      await mutate('project', office, { workspace_id: 'work' })
+      const client = await createWorkspaceField(home, { name: 'Client', type: 'text' })
+      const billable = await createGlobalField({ name: 'Billable', type: 'checkbox' })
+      const ops = (await outbox()).filter((o) => o.entityId === billable)
+      expect(ops.map((o) => o.field)).not.toContain('project_id')
+      expect(ops.find((o) => o.field === 'workspace_id')?.value).toBe(ALL_WORKSPACES)
+      const defs = await db.fields.toArray()
+      const projects = await db.projects.toArray()
+      // Work is not owned here: only the global field applies to Office.
+      expect(applicableFields(kitchen, projects, defs, await place()).map((d) => d.id)).toEqual([billable, client])
+      expect(applicableFields(office, projects, defs, await place()).map((d) => d.id)).toEqual([billable])
+      expect(applicableFields(office, projects, defs, await place([office])).map((d) => d.id)).toEqual([])
+      expect((await workspaceFieldsOf(ALL_WORKSPACES)).map((d) => d.id)).toEqual([billable])
+    })
+
+    it('refuses a name a workspace, a project or another global field uses, and the other way round', async () => {
+      const office = await createProject({ name: 'Office' })
+      await mutate('project', office, { workspace_id: 'work' })
+      await createField(office, { name: 'Size', type: 'number' })
+      await createWorkspaceField(home, { name: 'Client', type: 'text' })
+      await expect(createGlobalField({ name: 'client', type: 'text' })).rejects.toThrow(/workspace “Personal” already has a field named “client”/)
+      await expect(createGlobalField({ name: 'SIZE', type: 'text' })).rejects.toThrow(/project “Office” already has a field named “SIZE”/)
+      const billable = await createGlobalField({ name: 'Billable', type: 'checkbox' })
+      await expect(createGlobalField({ name: 'billable', type: 'text' })).rejects.toThrow(/already a field of every project/)
+      await expect(createField(office, { name: 'billable', type: 'text' })).rejects.toThrow(/already a field of every project/)
+      await expect(createWorkspaceField(work, { name: 'Billable', type: 'text' })).rejects.toThrow(/already a field of every project/)
+      await expect(renameField(billable, 'Size')).rejects.toThrow(/project “Office”/)
+      await renameField(billable, 'Invoiced')
+      expect((await db.fields.get(billable))?.name).toBe('Invoiced')
+    })
+
+    it('counts toward every project\'s limit of 30', async () => {
+      const office = await createProject({ name: 'Office' })
+      await mutate('project', office, { workspace_id: 'work' })
+      for (let i = 0; i < MAX_FIELDS - 1; i++) {
+        await mutate('field', `own-${i}`, { name: `F${i}`, project_id: office, type: 'text', options: '', position: i, created_at: 1, deleted_at: null })
+      }
+      await createGlobalField({ name: 'Last', type: 'text' })
+      await expect(createGlobalField({ name: 'One more', type: 'text' })).rejects.toThrow(/project “Office” would have more than 30 fields/)
+    })
+
+    it('renames an option in the tasks of every workspace', async () => {
+      const kitchen = await createProject({ name: 'Kitchen' })
+      const office = await createProject({ name: 'Office' })
+      await mutate('project', office, { workspace_id: 'work' })
+      const stage = await createGlobalField({ name: 'Stage', type: 'choice', options: 'Quote\nOrdered' })
+      const a = await createTask({ title: 'Tiles', project_id: kitchen })
+      const b = await createTask({ title: 'Desk', project_id: office })
+      await setFieldValue(a, stage, 'Ordered')
+      await setFieldValue(b, stage, 'Ordered')
+      expect(await setFieldOptions(stage, 'Quote\nOn order', { Ordered: 'On order' })).toBe(2)
+      expect((await db.tasks.get(b))?.fields?.[stage]).toBe('On order')
     })
   })
 })

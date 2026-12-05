@@ -12,7 +12,7 @@
 //
 // Env: OUT_DIR (default ux-audit-report), ONLY (inventory ids), WIDTHS (360,768,1280),
 // THEMES (light,dark), LANGS (en,de), CONCURRENCY (2), TEXT_SIZE (the browser's default font size in px,
-// as its text size setting sets it, e.g. 20 or 24; default 16), CHROMIUM_PATH, OPENTODO_BIN
+// as its text size setting sets it, e.g. 20 or 24; default 16), LAYOUT_DATE (see below), CHROMIUM_PATH, OPENTODO_BIN
 // (bin/opentodo), TOUCH_BELOW (1280: narrower widths are touch devices), UX_AUDIT_STRICT=1 (exit 1 on budget, overflow, story-coverage and reduced-motion
 // violations; otherwise the tour only reports and exits 0).
 //
@@ -26,16 +26,18 @@
 // finding of those rules or a screen that did not open; serious and critical axe findings
 // cannot be exempted. SHARD=i/n checks every n-th entry from the i-th (CI runs two shards);
 // REFLOW_SHOTS=1 saves each entry at 320 px as shots/<id>-320.jpg.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+//
+// The browsers' clock starts at 16:00 UTC on LAYOUT_DATE (default 2026-11-01, as the
+// layout check) on every page load and the account is seeded around that moment, so a
+// run sees the same screens whatever day and hour it starts: the nightly gate passed or
+// failed by the hour it ran, as the seeded 10:00 and 14:00 blocks were or were not yet
+// behind and the calendar header did or did not show "2 blocks behind · Re-plan"
+// (GitHub issue #2326). 16:00 is after both, so that header is always checked. Only Date
+// moves (CLOCK_INIT): Playwright's clock also fakes the performance timeline, whose marks
+// the tour waits for and measures with.
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { launch as launchEngine, loadPlaywright, startServer } from '../lib/harness.mjs'
 import { BUDGET, axeProblems, verticalScrollers } from './measure.mjs'
 import {
   chromeRows, credentialFields, focusWalk, horizontalOverflow, installHelpers, layoutShift, LAYOUT_SHIFT_INIT, motionSeen,
@@ -49,7 +51,6 @@ import { coverage } from './stories.mjs'
 import { markScreen, tracePage, traceOf } from './pageTrace.mjs'
 
 const OUT = resolve(process.env.OUT_DIR ?? 'ux-audit-report')
-const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
 const WIDTHS = (process.env.WIDTHS ?? '360,768,1280').split(',').map(Number)
 const THEMES = (process.env.THEMES ?? 'light,dark').split(',')
@@ -71,22 +72,30 @@ const A11Y = A11Y_ONLY || process.env.A11Y_STRICT === '1'
 const SHARD = process.env.SHARD ? process.env.SHARD.split('/').map(Number) : null
 const REFLOW_EXEMPT = JSON.parse(readFileSync(new URL('./reflow-exempt.json', import.meta.url), 'utf8')).regions.map((r) => r.selector)
 const HEIGHTS = { 360: 740, 768: 1024, 1280: 900 }
+const LAYOUT_DATE = process.env.LAYOUT_DATE ?? '2026-11-01'
+const NOW = new Date(`${LAYOUT_DATE}T16:00:00Z`).getTime()
+if (!/^\d{4}-\d{2}-\d{2}$/.test(LAYOUT_DATE) || Number.isNaN(NOW)) throw new Error(`LAYOUT_DATE ${LAYOUT_DATE}: expected YYYY-MM-DD`)
+/** An init script: Date starts at `now` when the page loads and runs on from there. */
+const CLOCK_INIT = (now) => {
+  const Real = Date
+  const offset = now - Real.now()
+  function Shifted(...a) {
+    if (!new.target) return new Real(Real.now() + offset).toString()
+    return a.length ? new Real(...a) : new Real(Real.now() + offset)
+  }
+  Shifted.prototype = Real.prototype
+  Shifted.now = () => Real.now() + offset
+  Shifted.parse = Real.parse
+  Shifted.UTC = Real.UTC
+  globalThis.Date = Shifted
+}
 const log = (...a) => console.log(...a)
 mkdirSync(join(OUT, 'shots'), { recursive: true })
 
 // ---------------------------------------------------------------- server
-const freePort = () => new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)) }) })
-const dataDir = mkdtempSync(join(tmpdir(), 'opentodo-ux-audit-'))
-const port = await freePort()
-const base = `http://127.0.0.1:${port}`
-const server = spawn(BIN, [], { env: { ...process.env, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: dataDir }, stdio: 'ignore' })
-const stopServer = () => { if (server.exitCode === null) server.kill() }
-process.on('exit', () => { stopServer(); rmSync(dataDir, { recursive: true, force: true }) })
-for (let i = 0; ; i++) {
-  try { if ((await fetch(`${base}/healthz`)).ok) break } catch { /* starting */ }
-  if (i > 100) throw new Error(`${BIN} did not start on ${base}`)
-  await new Promise((r) => setTimeout(r, 100))
-}
+const pw = await loadPlaywright()
+const server = await startServer()
+const { base } = server
 
 // ---------------------------------------------------------------- what to open
 const entries = inventory()
@@ -145,8 +154,7 @@ async function measure(p, e, combo, overlay) {
   await installHelpers(p)
   if (A11Y_ONLY) return [...v, ...await accessibility(p, e, combo)]
   if (e.kind !== 'overlay') {
-    const allowance = e.route === 'project' ? BUDGET.PROJECT_CHROME_ALLOWANCE : BUDGET.MAX_CHROME_ROWS
-    v.push(...await p.evaluate(chromeRows, allowance))
+    v.push(...await p.evaluate(chromeRows, [BUDGET.MAX_CHROME_ROWS, BUDGET.MAX_HEADER_ACTIONS]))
     v.push(...await p.evaluate(rowMetaItems, BUDGET.MAX_ROW_META_ITEMS))
     v.push(...await p.evaluate(primaryDestinations, BUDGET.MAX_PRIMARY_DESTINATIONS))
     const scrollers = await p.evaluate(verticalScrollers)
@@ -270,7 +278,7 @@ function serial(key, fn) {
   locks.set(key, run.catch(() => {}))
   return run
 }
-const launch = () => pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const launch = () => launchEngine(pw)
 
 async function runCombo(combo, ids) {
   const browser = await launch()
@@ -283,6 +291,7 @@ async function runCombo(combo, ids) {
     const anonCtx = await browser.newContext(opts)
     const ctx = await browser.newContext({ ...opts, storageState: ids.storageState })
     for (const c of [anonCtx, ctx]) {
+      await c.addInitScript(CLOCK_INIT, NOW)
       c.on('page', tracePage)
       await c.addInitScript(LAYOUT_SHIFT_INIT)
       await c.addInitScript((code) => { try { localStorage.setItem('opentodo.lang', code) } catch { /* storage blocked */ } }, combo.lang)
@@ -341,6 +350,7 @@ async function reducedMotion(ids) {
     try {
       const touch = width < 1280
       const ctx = await browser.newContext({ viewport: { width, height: HEIGHTS[width] ?? 900 }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', storageState: ids.storageState, bypassCSP: true, locale: 'en-GB', timezoneId: 'UTC' })
+      await ctx.addInitScript(CLOCK_INIT, NOW)
       await ctx.addInitScript((code) => { try { localStorage.setItem('opentodo.lang', code) } catch { /* storage blocked */ } }, 'en')
       ctx.on('page', tracePage)
       const p = await ctx.newPage()
@@ -402,12 +412,12 @@ async function firstInteraction(ids) {
   const out = []
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: ids.storageState, locale: 'en-GB', timezoneId: 'UTC' })
+    await ctx.addInitScript(CLOCK_INIT, NOW)
     const p = await ctx.newPage()
     const targets = [['inbox', '/inbox'], ['today', '/today'], ['project', `/project/${ids.home}`]]
     for (const [, path] of targets) { await p.goto(base + path); await p.locator('[data-task-id]').first().waitFor({ timeout: 30000 }) }
     await p.waitForTimeout(1500)
-    stopServer()
-    await new Promise((r) => server.exitCode === null ? server.once('exit', r) : r())
+    await server.stop()
     for (const [id, path] of targets) {
       const t0 = Date.now()
       let ms = null
@@ -428,7 +438,7 @@ async function firstInteraction(ids) {
 // ---------------------------------------------------------------- main
 const started = new Date().toISOString()
 log('· seeding', base)
-const ids = await seed({ base, pw })
+const ids = await seed({ base, pw, now: NOW })
 const captures = []
 for (const lang of LANGS) {
   await setLanguage(ids, lang)

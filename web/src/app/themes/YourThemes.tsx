@@ -1,22 +1,36 @@
 // "Your themes" in Settings › Appearance (OpenSpec change theme-editor, design D2,
-// D3, D11, D12; themes-layout-template): a card per custom theme (its colours, a
-// "Low contrast · n" mark, a menu to use, edit, duplicate, export or delete it),
-// then one row of actions: New theme, Import (a theme file or a VS Code theme, by
-// choosing a file or dropping one here) and Download a template. At 20 themes
-// adding is unavailable and says why. Files are read on the device; a VS Code
-// theme shows its import report first. Lazy, with the Theme row.
+// D3, D11, D12; themes-layout-template; theme-library D3, D6, D7): a card per custom
+// theme (its colours, a "Low contrast · n" mark, a menu to use, edit, duplicate,
+// export or delete it), then one group of actions: New theme, Import (a theme file
+// or a VS Code theme, by choosing a file or dropping one here), Paste theme (also
+// Cmd/Ctrl+V anywhere on the page), Download a template and Browse themes. A theme
+// link or a pasted theme opens the Add theme sheet; a link opened on /theme arrives
+// here once. At 20 themes adding is unavailable and says why. Files, links and
+// pasted text are read on the device; a VS Code theme shows its import report first.
+// Lazy, with the Theme row.
 import { Suspense, useEffect, useRef, useState, type DragEvent } from 'react'
+import { addThemes } from '../../lib/theme/addFromLink'
+import { decodeThemeLink, decodeThemePayload } from '../../lib/theme/link'
+import { stripJsonc } from '../../lib/theme/jsonc'
+import { takePendingThemeLink } from '../../lib/theme/pendingLink'
+import type { UserPrefs } from '../../lib/types'
+import { themeLibraryUrl } from '../../lib/website'
+import { showUndoToast } from '../bulk/toastStore'
+import { actionErrorMessage } from '../actionError'
+import { AddThemeSheet } from './AddThemeSheet'
+import { PasteThemeDialog } from './PasteThemeDialog'
 import { t } from '../../lib/i18n'
 import type { Side } from '../../lib/theme/choice'
 import type { ContrastFailure } from '../../lib/theme/check'
 import { canAddTheme, limitMessage, MAX_CUSTOM_THEMES, newThemeId, type LiveTheme } from '../../lib/theme/custom'
-import { fileErrorText, importedDraft, MAX_THEME_FILE_BYTES, readThemeFile } from '../../lib/theme/files'
+import { describeLinkError, fileErrorText, importedDraft, MAX_THEME_FILE_BYTES, readThemeFile } from '../../lib/theme/files'
 import type { ThemeDocument } from '../../lib/theme/format'
 import { createResolver } from '../../lib/theme/resolver'
-import { Button, Icon, LearnMore, Menu, MenuItem, MenuSeparator, Notice, ThemeSwatches } from '../../ui'
+import { Button, Icon, LearnMore, LinkButton, Menu, MenuItem, MenuSeparator, Notice, ThemeSwatches } from '../../ui'
 import { ImportReport } from './ImportReport'
 import { openDraft, openTheme } from './openEditor'
 import type { VsCodeReport } from '../../lib/theme/vscode'
+import { docSwatches } from './swatches'
 
 export interface ThemeCardActions {
   onUse: (theme: LiveTheme, side: Side) => void
@@ -25,11 +39,7 @@ export interface ThemeCardActions {
   onDelete: (theme: LiveTheme) => void
 }
 
-/** The swatches of a theme document: its seeds, and its label hues where it sets them or they are resolved. */
-export function docSwatches(doc: ThemeDocument, resolved?: Record<string, string>) {
-  const hue = (h: string) => doc.tokens?.[`hue-${h}`] ?? resolved?.[`hue-${h}-solid`] ?? doc.seeds.accent
-  return { canvas: doc.seeds.canvas, surface: doc.seeds.surface, text: doc.seeds.text, accent: doc.seeds.accent, hues: ['green', 'blue', 'violet', 'orange'].map(hue) }
-}
+export { docSwatches }
 
 /** "Low contrast · 2" (themes "Themes saved with contrast warnings"). */
 export const lowContrastBadge = (n: number | undefined) => (n ? t('Low contrast · {n}', { n }) : undefined)
@@ -86,22 +96,47 @@ export interface YourThemesProps {
   onTemplate: () => void | Promise<void>
   /** The names already taken, for an import's free name. */
   takenNames: readonly string[]
+  /** The side the app is showing: Edit first opens that theme of a pair (theme-library D4). */
+  side: Side
+  /** The user's preferences, for the sides Add and use changes and Undo restores. */
+  prefs: Partial<UserPrefs> | null | undefined
+}
+
+/** Whether the text is a VS Code colour theme (JSON with comments, a `colors` object). */
+function isVsCodeTheme(text: string): boolean {
+  try {
+    const v = JSON.parse(stripJsonc(text)) as { colors?: unknown }
+    return !!v && typeof v === 'object' && !!v.colors && typeof v.colors === 'object'
+  } catch {
+    return false
+  }
+}
+
+/** A paste outside text fields and other dialogs (theme-library D6). */
+function pastedHere(e: ClipboardEvent): string | null {
+  const el = e.target instanceof Element ? e.target : null
+  if (el?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return null
+  const text = e.clipboardData?.getData('text/plain') ?? ''
+  return text.trim() ? text : null
 }
 
 type Pending = { report: VsCodeReport; doc: ThemeDocument; failures: ContrastFailure[] | null } | null
 
-export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew, onTemplate, takenNames }: YourThemesProps) {
+export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew, onTemplate, takenNames, side, prefs }: YourThemesProps) {
   const room = canAddTheme(themes.length)
   const fileInput = useRef<HTMLInputElement>(null)
   const vsInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending>(null)
   const [dropping, setDropping] = useState(false)
+  // The themes a link or a paste brought, waiting for the Add theme sheet's decision.
+  const [incoming, setIncoming] = useState<ThemeDocument[] | null>(null)
+  const [pasting, setPasting] = useState(false)
 
   const readFile = async (file: File, as: 'theme' | 'vscode' | 'auto') => {
     setError(null)
     if (!room) { setError(limitMessage()); return }
-    const { MAX_VSCODE_BYTES, importVsCodeTheme } = await import('../../lib/theme/vscode')
+    const { MAX_VSCODE_BYTES } = await import('../../lib/theme/vscode')
     if (file.size > (as === 'theme' ? MAX_THEME_FILE_BYTES : MAX_VSCODE_BYTES)) {
       setError(as === 'theme' ? t('The file is larger than 64 KB.') : t('The file is larger than 1 MB.'))
       return
@@ -114,7 +149,12 @@ export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew,
       openDraft(importedDraft(r.doc, takenNames))
       return
     }
-    const r = importVsCodeTheme(text, file.name, file.size, newThemeId())
+    await readVsCode(text, file.name, file.size)
+  }
+  const readVsCode = async (text: string, name: string, bytes: number) => {
+    if (!room) { setError(limitMessage()); return }
+    const { importVsCodeTheme } = await import('../../lib/theme/vscode')
+    const r = importVsCodeTheme(text, name, bytes, newThemeId())
     if (!r.ok) { setError(r.message); return }
     const doc = { ...r.doc, name: importedDraft(r.doc, takenNames, r.doc.id).name }
     setPending({ report: { ...r.report, name: doc.name }, doc, failures: null })
@@ -122,6 +162,75 @@ export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew,
     const res = await resolver.resolve(doc)
     resolver.dispose()
     setPending((p) => (p && p.doc === doc ? { ...p, failures: res?.failures ?? [] } : p))
+  }
+  // Pasted text (theme-library D6): a theme link, a theme document, a VS Code theme, or nothing.
+  const receiveText = async (text: string) => {
+    setError(null)
+    const link = await decodeThemeLink(text)
+    if (link) {
+      if (link.ok) setIncoming(link.docs)
+      else setError(describeLinkError(link))
+      return
+    }
+    const bytes = new TextEncoder().encode(text).length
+    if (/"opentodoTheme"\s*:/.test(text)) {
+      const r = readThemeFile(text, bytes)
+      if (r.ok) setIncoming([r.doc])
+      else setError(fileErrorText(r))
+      return
+    }
+    if (isVsCodeTheme(text)) { await readVsCode(text, t('Pasted theme'), bytes); return }
+    setError(t('The clipboard holds no theme.'))
+  }
+  const onPaste = async () => {
+    let text: string | null = null
+    try {
+      text = navigator.clipboard?.readText ? await navigator.clipboard.readText() : null
+    } catch {
+      text = null
+    }
+    // The browser would not let the app read the clipboard: a field to paste into.
+    if (text === null) { setPasting(true); return }
+    await receiveText(text)
+  }
+  // Cmd/Ctrl+V anywhere on the page, outside text fields and dialogs.
+  const receive = useRef(receiveText)
+  receive.current = receiveText
+  const open = incoming !== null || pending !== null || pasting
+  useEffect(() => {
+    if (open) return
+    const onPasteEvent = (e: ClipboardEvent) => {
+      const text = pastedHere(e)
+      if (!text) return
+      e.preventDefault()
+      void receive.current(text)
+    }
+    document.addEventListener('paste', onPasteEvent)
+    return () => document.removeEventListener('paste', onPasteEvent)
+  }, [open])
+  // A link opened on /theme, kept through sign-in, arrives here once (theme-library D3).
+  useEffect(() => {
+    const payload = takePendingThemeLink()
+    if (payload === null) return
+    void decodeThemePayload(payload).then((r) => {
+      if (r.ok) setIncoming(r.docs)
+      else setError(describeLinkError(r))
+    })
+  }, [])
+  const addIncoming = async (use: boolean) => {
+    if (!incoming) return
+    try {
+      const r = await addThemes(incoming, { use, prefs })
+      setIncoming(null)
+      showUndoToast(r.label, r.entry?.id ?? null)
+    } catch (err) {
+      setIncoming(null)
+      setError(actionErrorMessage(err))
+    }
+  }
+  const editIncoming = (doc: ThemeDocument) => {
+    setIncoming(null)
+    openDraft(importedDraft(doc, takenNames))
   }
   const openImported = async (fixContrast: boolean) => {
     if (!pending) return
@@ -182,7 +291,9 @@ export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew,
           <MenuItem icon="file" label={t('Theme file')} description={t('An OpenTodo theme or a filled-in template')} onSelect={() => fileInput.current?.click()} data-theme-import-file />
           <MenuItem icon="code" label={t('VS Code theme')} description={t('A VS Code colour theme file')} onSelect={() => vsInput.current?.click()} data-theme-import-vscode />
         </Menu>
+        <Button size="sm" variant="secondary" icon="clipboard-paste" onClick={() => void onPaste()} data-theme-paste>{t('Paste theme')}</Button>
         <Button size="sm" variant="secondary" icon="download" onClick={onTemplate} data-theme-template>{t('Download a template')}</Button>
+        <LinkButton size="sm" variant="ghost" icon="palette" external href={themeLibraryUrl(location.origin)} data-theme-browse>{t('Browse themes')}</LinkButton>
       </div>
       {!room && <p className="text-meta text-muted" role="note" data-theme-limit>{limitMessage()}</p>}
       {error && <Notice tone="danger">{error}</Notice>}
@@ -190,6 +301,8 @@ export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew,
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readFile(f, 'theme') }} />
       <input ref={vsInput} type="file" accept=".json,.jsonc,application/json" hidden aria-hidden="true" tabIndex={-1} data-theme-vscode-file
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readFile(f, 'vscode') }} />
+      {incoming && <AddThemeSheet docs={incoming} themes={themes} side={side} onAdd={addIncoming} onEdit={editIncoming} onCancel={() => setIncoming(null)} />}
+      {pasting && <PasteThemeDialog onPaste={(text) => { setPasting(false); void receiveText(text) }} onCancel={() => setPasting(false)} />}
       {pending && <Suspense fallback={null}><ImportReport report={pending.report} failures={pending.failures} onCancel={() => setPending(null)} onOpen={openImported} /></Suspense>}
     </section>
   )

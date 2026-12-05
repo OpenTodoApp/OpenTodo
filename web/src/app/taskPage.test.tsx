@@ -239,6 +239,28 @@ describe('the task page', () => {
     await r.unmount()
   })
 
+  it('a subtask opened from a parent the list did not hold steps through its siblings (#2135)', async () => {
+    const project = await createProject({ name: 'Work' })
+    const budget = await createTask({ title: 'Draft the budget', project_id: project })
+    const gather = await createTask({ title: 'Gather numbers', project_id: project, parent_id: budget })
+    const check = await createTask({ title: 'Check last year', project_id: project, parent_id: budget })
+    navigate({ view: 'task', id: budget })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => title() === 'Draft the budget', 'the parent page')
+    expect(position()).toBeUndefined()
+    const subtask = () => [...page()!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Gather numbers')
+    await waitFor(() => !!subtask(), 'the subtask row')
+    await click(subtask()!)
+    await waitFor(() => location.pathname === `/task/${gather}` && position() === '1 / 2', 'its place among the siblings')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-prev]')!.disabled).toBe(true)
+    await key(document.body, 'j')
+    await waitFor(() => location.pathname === `/task/${check}` && position() === '2 / 2', 'the next sibling')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-next]')!.disabled).toBe(true)
+    await act(async () => history.back())
+    await waitFor(() => location.pathname === `/task/${budget}` && title() === 'Draft the budget', 'Back shows the parent')
+    await r.unmount()
+  })
+
   /** A project of three with a subtask under the second (the list shows it under its parent), opened from the second's page. */
   async function onSubtaskPage() {
     const { project, ids } = await projectOfThree()
@@ -326,25 +348,47 @@ describe('the docked panel path', () => {
 })
 
 describe('the facts column', () => {
-  it('names every fact, offers unset ones as actions, and opens the same editor as the panel', async () => {
+  it('lists the facts with a value, offers the rest in one Add menu, and opens the same editor as the panel', async () => {
     const id = await createTask({ title: 'Call the plumber', priority: 2, due: { date: '2099-03-04' } })
     navigate({ view: 'task', id })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!page()?.querySelector('[data-facts]'))
     const facts = page()!.querySelector<HTMLElement>('[data-facts]')!
-    const fact = (name: string) => facts.querySelector<HTMLElement>(`[data-fact="${name}"]`)!
-    expect([...facts.querySelectorAll('[data-fact-group] > h3')].map((h) => h.textContent)).toEqual(['Schedule', 'Details', 'Labels', 'Project'])
-    expect(fact('priority').textContent).toContain('Priority 2')
-    expect(fact('deadline').textContent).toContain('Set a deadline')
-    expect(fact('location').textContent).toContain('Add a place')
-    expect(fact('repeat').textContent).toContain('Doesn’t repeat')
-    // Blocks and the origin only appear with a value.
-    expect(facts.querySelector('[data-fact="blocks"]')).toBeNull()
-    await click(fact('deadline').querySelector('button')!)
-    await waitFor(() => !!document.querySelector('[role="dialog"]'))
-    expect(fact('deadline').querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
-    // The When editor opens on its Deadline segment.
+    const fact = (name: string) => facts.querySelector<HTMLElement>(`[data-fact="${name}"]`)
+    // What is set, and no heading over rows that name themselves (task-facts-set-only).
+    // A dated task without a project has none (inbox-means-unplaced): no "No project" row, Project is in Add.
+    expect([...facts.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))).toEqual(['due', 'priority'])
+    expect(facts.querySelector('[data-fact-group] h3')).toBeNull()
+    expect(fact('priority')!.textContent).toContain('Priority 2')
+    expect(facts.querySelector('[data-part].text-faint')).toBeNull()
+    // The rest is one Add menu.
+    await click(facts.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!)
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+    for (const name of ['Start', 'Deadline', 'Reminder', 'Repeat', 'Estimate', 'Labels', 'Project', 'Parent task', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    expect(items.some((l) => l.startsWith('Priority'))).toBe(false)
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.startsWith('Deadline'))!)
+    // Its row shows while its editor is open, anchored there, on the Deadline segment.
+    await waitFor(() => !!document.querySelector('[role="dialog"]') && !!fact('deadline'), 'the deadline editor and its row')
+    expect(fact('deadline')!.querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
     expect(document.querySelector('[role="dialog"] [aria-pressed="true"], [role="dialog"] [aria-checked="true"], [role="dialog"] [aria-selected="true"]')?.textContent).toContain('Deadline')
+    // Closed without a date, the row leaves again and focus is back on Add.
+    await key(document.activeElement as HTMLElement, 'Escape')
+    await waitFor(() => !fact('deadline') && document.activeElement === facts.querySelector('[data-add-property] button[aria-haspopup="menu"]'), 'the row gone, focus on Add')
+    await r.unmount()
+  })
+
+  it('a fact that is not optional (Priority) added and closed empty leaves too, with focus back on Add', async () => {
+    const id = await createTask({ title: 'Call the plumber' })
+    navigate({ view: 'task', id })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!page()?.querySelector('[data-facts] [data-add-property]'))
+    const facts = page()!.querySelector<HTMLElement>('[data-facts]')!
+    const add = () => facts.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!
+    await click(add())
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.startsWith('Priority'))!)
+    await waitFor(() => !!facts.querySelector('[data-fact="priority"]') && !!document.querySelector('[role="dialog"]'), 'the priority row and its editor')
+    await key(document.activeElement as HTMLElement, 'Escape')
+    await waitFor(() => !facts.querySelector('[data-fact="priority"]') && document.activeElement === add(), 'the row gone, focus on Add')
     await r.unmount()
   })
 })

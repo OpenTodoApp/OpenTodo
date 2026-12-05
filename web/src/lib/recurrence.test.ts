@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  firstOccurrence, followingOccurrence, MAX_RULE_LENGTH, nextAfterCompletion, nextCalendar, nthWeekdayDate, parseRule, previewOccurrences,
+  firstOccurrence, followingOccurrence, latestOccurrence, MAX_RULE_LENGTH, nextAfterCompletion, nextCalendar, nthWeekdayDate, parseRule, previewOccurrences,
   RULE_SUGGESTIONS,
 } from './recurrence'
 // Shared with internal/recurrence (Go): both implementations must satisfy every vector.
@@ -101,5 +101,14 @@ describe('nthWeekdayDate (quick-add-nth-weekday D1)', () => {
   it('agrees with the first occurrence of the matching rule', () => {
     expect(firstOccurrence('every 2nd monday', '2026-10-09')).toBe(nthWeekdayDate(2026, 10, 2, 1))
     expect(firstOccurrence('every last friday', '2026-10-09')).toBe(nthWeekdayDate(2026, 10, -1, 5))
+  })
+})
+
+// OpenSpec change missed-occurrence-reminders: shared with internal/recurrence Latest.
+interface LatestVector { name: string; rule: string; due: string; target: string; expected: string | null }
+describe('latestOccurrence vectors', () => {
+  it('has the shared cases', () => expect((vectors as unknown as { latest: LatestVector[] }).latest.length).toBeGreaterThanOrEqual(10))
+  it.each(((vectors as unknown as { latest: LatestVector[] }).latest).map((v) => [v.name, v] as const))('latest: %s', (_name, v) => {
+    expect(latestOccurrence(v.rule, v.due, v.target)).toBe(v.expected)
   })
 })

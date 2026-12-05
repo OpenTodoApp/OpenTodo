@@ -59,3 +59,46 @@ func BenchmarkRecomputeGroupChange(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkShareSubprojects measures sharing a three-level tree of 50
+// projects with its sub-projects and removing the person again
+// (share-sub-projects, design "Risks"). The first add shares all 50.
+func BenchmarkShareSubprojects(b *testing.B) {
+	s := newTestService(b)
+	ctx := context.Background()
+	for _, u := range []string{"a", "b"} {
+		if _, err := s.db.Exec(`INSERT INTO users(id,email,name,password_hash,created_at) VALUES(?,?,?,'h',1)`, u, u+"@x.y", u); err != nil {
+			b.Fatal(err)
+		}
+	}
+	// root, 7 children, 6 grandchildren each: 1 + 7 + 42 = 50.
+	var ops []Op
+	add := func(id, parent string) {
+		ops = append(ops, Op{ID: id + "-n", Entity: "project", EntityID: id, Field: "name", Value: []byte(`"P"`), TS: 1, Device: "d"})
+		if parent != "" {
+			ops = append(ops, Op{ID: id + "-p", Entity: "project", EntityID: id, Field: "parent_id", Value: []byte(fmt.Sprintf("%q", parent)), TS: 1, Device: "d"})
+		}
+	}
+	add("root", "")
+	for c := range 7 {
+		child := fmt.Sprintf("c%d", c)
+		add(child, "root")
+		for g := range 6 {
+			add(fmt.Sprintf("%s-%d", child, g), child)
+		}
+	}
+	if _, err := s.Apply(ctx, "a", ops); err != nil {
+		b.Fatal(err)
+	}
+	opts := TreeOptions{Subprojects: true}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ch, err := s.AddMemberTree(ctx, "a", "root", "b", RoleEditor, opts)
+		if err != nil || len(ch.Subprojects.Changed) != 49 {
+			b.Fatalf("add: %v %v", ch.Subprojects, err)
+		}
+		if _, err := s.RemoveMemberTree(ctx, "a", "root", "b", opts); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

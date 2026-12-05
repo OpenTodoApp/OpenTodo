@@ -378,6 +378,10 @@ func (p *publicLabels) label(ctx context.Context, device string, ts int64) strin
 		}
 		return name + " (guest, task page)"
 	}
+	// A request a form created (desk-forms D5).
+	if strings.HasPrefix(device, opsync.FormDevicePrefix) {
+		return "Request form"
+	}
 	linkID, ok := strings.CutPrefix(device, opsync.PublicDevicePrefix)
 	if !ok {
 		return ""

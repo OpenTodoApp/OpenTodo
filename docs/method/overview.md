@@ -4,7 +4,7 @@ summary: OpenTodo's own method for everything on your mind, inspired by GTD - fi
 audience: user
 section: Open Loops
 specs: [open-loops, weekly-review]
-screens: [method/overview, loop#how-prominent-it-is]
+screens: [method/overview]
 order: 1
 ---
 # Open Loops
@@ -36,22 +36,13 @@ It is OpenTodo's own method, inspired by David Allen's GTD and simplified. You c
 ## The rest of the method
 
 - [Places](places.md): the seven homes a task can have, and the screen for each.
-- [Rhythms](rhythms.md): the Daily check, the weekly review and the Monthly look.
+- [Rhythms](rhythms.md): today's focus, Close the day, the weekly review and the Monthly look.
 - [Horizons](horizons.md): next steps, projects and areas.
 - [Set up in ten minutes](set-up.md): turn the method on and start.
 - [Coming from GTD](coming-from-gtd.md): the words you know, and where they live here.
 
 ## How prominent it is
 
-<picture><source srcset="../images/loop-dark.webp" media="(prefers-color-scheme: dark)"><img src="../images/loop-light.webp" alt="The Loop home with the full Open Loops method: the Next step card saying how many things in the Inbox are waiting, the five moves as a stepper with Clarify lit, the Loop pulse as one line, and Clarify open below with the triage card on the first Inbox task."></picture>
+The method has no screen of its own: each move happens where its work is. You catch with <kbd>q</kbd> into the Inbox, clarify with [Process the Inbox](../process-the-inbox.md), place with the task's menus, do from [Today](../today-and-upcoming.md) and Anytime's next actions, and review in the [weekly review](review.md).
 
-The **Loop home** (<kbd>g</kbd> <kbd>Shift+L</kbd>, and the start view with the full Open Loops method) is the method on one screen, and it tells you what to do next.
-
-- The **Next step** card names one move and why, with one button: Clarify while the Inbox has items ("7 things in the Inbox are waiting."), then Place while a project has no next action, then Review while the Daily check, the weekly review or the Monthly look is due, then Do while a next action is ready. When everything is clear it says your loops are closed and offers to catch something.
-- The **stepper** lists the five moves in method order: Catch, Clarify, Place, Do and Review. Each shows its count, or a check mark when it has nothing for you; Review shows **due** when a rhythm is due. Only the next move is highlighted. <kbd>←</kbd> and <kbd>→</kbd> move between the steps.
-- A move **opens in place**, as a card below the stepper; the address becomes `/loop/<move>`, so Back closes it and a link opens it. **Catch** has the field **Catch into the Inbox** and your latest captures; **Clarify** has the [triage card](../process-the-inbox.md) with its single-key decisions and how many are left; **Place** lists the projects without a next action, each with a field to add one, then the stalled ones, each saying why it is listed; **Do** has [today's focus](rhythms.md#daily-check) with how many of the chosen tasks are done, then your next actions by context; **Review** lists the three rhythms with when each was last done, and **Close the day**. <kbd>Esc</kbd> closes the open move. On a phone the open move takes the screen, with Back.
-- The **Loop pulse** is one quiet line under the stepper: tasks done this week, how many of the items caught in the last fourteen days have been decided, and the age of the oldest Inbox item, marked when it is over a week. Select it for the details: done this week against last week, completions per day for fourteen days, and a link to Statistics. The pulse uses the same definitions as [Statistics](../statistics.md), is computed on your device and sends nothing anywhere.
-
-<kbd>q</kbd> and the add button still capture into the Inbox from the Loop home, as from everywhere.
-
-In **Settings → Account → Profile → How you work** you choose how much the app shows the method: **Simple lists** (no method words at all), **Lists with method hints** (each screen gets a hint on its purpose and links here) or **Full Open Loops method** (the Loop home opens first and the sidebar is arranged by the Places). See [Set up in ten minutes](set-up.md).
+In **Settings → Account → Profile → How you work** you choose how much the app shows the method: **Simple lists** (no method words at all), **Lists with method hints** (each screen gets a hint on its purpose and links here) or **Full Open Loops method** (the hints, plus the Monthly look in the review). The sidebar is the same in every choice. See [Set up in ten minutes](set-up.md).

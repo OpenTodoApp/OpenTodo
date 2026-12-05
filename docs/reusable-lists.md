@@ -20,7 +20,7 @@ Some lists come back every week: groceries, the pharmacy, packing. Make such a p
 
 ## Turn it on
 
-Open the **Project** menu at the top right of the project and choose **List…**. Turn on **Reusable list**. The setting is synced to everyone who shares the project. Editors, admins and the owner can change it; viewers cannot.
+Open the **Project** menu at the top right of the project and choose **Reusable list…**. Turn on **Reusable list**. The setting is synced to everyone who shares the project. Editors, admins and the owner can change it; viewers cannot.
 
 Turning it off changes no items; completed tasks follow your **Show completed tasks** choice again (see [Completed tasks in a project](completed-in-projects.md)).
 

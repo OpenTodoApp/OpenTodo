@@ -98,7 +98,7 @@ describe('quarter grid', () => {
   it('sits between Month and Plan in the range switch, and steps a quarter keeping the day', async () => {
     const r = await render(<Routed />)
     const sw = r.container.querySelector('[role="group"][aria-label="Calendar range"]')!
-    expect([...sw.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Day', 'Week', 'Month', 'Quarter', 'Plan', 'Year'])
+    expect([...sw.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Day', 'Week', 'Month', 'Quarter', 'Plan'])
     expect(sw.querySelector('[aria-pressed="true"]')!.textContent).toBe('Quarter')
     await click(r.container.querySelector('[data-page-header] button[aria-label="Next quarter"]')!)
     await waitFor(() => r.container.querySelector('h1')!.textContent?.includes('Q1 2027'), 'the next quarter')

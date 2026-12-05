@@ -78,21 +78,22 @@ export function ThemeList({ label, themes, value, onChange, note, menuFor, ...ho
   return (
     <div {...hooks}>
       <p id={labelId} className="mb-1.5 text-meta font-medium text-muted">{label}</p>
-      <div role="radiogroup" aria-labelledby={labelId} onKeyDown={move} data-scroll-x
-        className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0">
+      {/* Two cards a row on a phone, three from 640 px: the list wraps, never scrolls sideways (state-fixes). */}
+      <div role="radiogroup" aria-labelledby={labelId} onKeyDown={move}
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         {themes.map((theme, i) => {
           const on = theme.id === value
           const card = (
             <button key={theme.id} ref={(el) => { refs.current[i] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
               data-theme-card={theme.id} onClick={() => { if (!on) onChange(theme.id) }}
-              className={`flex ${menuFor ? 'h-full w-full' : 'w-40 shrink-0 snap-start sm:w-auto'} flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent ring-2 ring-accent' : 'border-default'}`}>
+              className={`flex ${menuFor ? 'h-full ' : ''}w-full min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent ring-2 ring-accent' : 'border-default'}`}>
               <ThemeSwatches swatches={theme.swatches} scheme={theme.scheme} />
               <CardText theme={theme} roomForMenu={!!menuFor} />
             </button>
           )
           if (!menuFor) return card
           return (
-            <div key={theme.id} className="relative w-40 shrink-0 snap-start sm:w-auto">
+            <div key={theme.id} className="relative min-w-0">
               {card}
               <div className="absolute inset-e-1 bottom-1">{menuFor(theme)}</div>
             </div>

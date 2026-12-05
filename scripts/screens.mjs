@@ -25,6 +25,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inventory } from './ux-audit/inventory.mjs'
+import { chooseProjectLayout } from './lib/harness.mjs'
 
 const OUT = process.env.OUT_DIR ?? 'dist/screens'
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
@@ -85,7 +86,7 @@ async function focusQuickAdd(p) {
 }
 /** Switch a project between List and Board; the pointer then leaves the button so its tooltip is not in the shot. */
 async function setLayout(p, layout) {
-  await p.getByRole('group', { name: 'Project layout' }).getByRole('button', { name: layout }).click()
+  await chooseProjectLayout(p, layout)
   await p.mouse.move(0, 0); await settle(p, 800)
 }
 
@@ -162,7 +163,7 @@ for (const screen of screens) {
       try {
         await screen.run(p, { ctx, ids: demo.ids, device })
         // A calendar shell can render before the fresh context's first sync delivers its tasks.
-        if (screen.name.startsWith('calendar-')) await p.locator('[data-cal-id], [data-month-task], [data-month-count], [data-plan-task]').first().waitFor()
+        if (screen.name.startsWith('calendar-')) await p.locator('[data-cal-id], [data-month-task], [data-month-mark], [data-plan-task]').first().waitFor()
         const png = await p.screenshot()
         writeFileSync(join(OUT, file), png); written.push(file)
         console.log(`  ${file} ${(png.length / 1024).toFixed(0)} KB`)

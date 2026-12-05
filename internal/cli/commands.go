@@ -90,7 +90,7 @@ var (
 	// addOnlyFields are the quick-add flags of `ot add` (quick-add-recurrence D6).
 	addOnlyFields = []flagSpec{
 		{Name: "remind", Type: "string_list", Description: "reminder without the reminder word: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)"},
-		{Name: "natural", Type: "bool", Description: "parse the title like the app's quick add: dates, #project, @label, p1, +30m, every …, remind me …"},
+		{Name: "natural", Type: "bool", Description: "parse the title like the app's quick add: dates, #project, @label, &name, p1, +30m, every …, remind me …"},
 		{Name: "lang", Type: "string", Description: "languages for --natural and --remind, e.g. de,en (default: the locale; English always)"},
 		{Name: "done", Type: "bool", Description: "log a win: create the task already completed now (refuses --repeat and --remind)"},
 		{Name: "new", Type: "bool", Description: "in a reusable list, create a new task even when an item with the same title is there"},
@@ -464,6 +464,7 @@ var errorCodes = []map[string]any{
 	{"code": "audit_chain_broken", "exit": ExitServer, "meaning": "`ot audit verify`: the audit log was changed outside OpenTodo; the message names the first broken event"},
 	{"code": "invalid_input", "exit": ExitServer, "meaning": "the server refused a value"},
 	{"code": "body_changed", "exit": ExitServer, "meaning": "the note changed since the command read it (on a device or by another write); nothing was replaced: read it again"},
+	{"code": "note_ahead", "exit": ExitServer, "meaning": "the note's document has newer text than its plain-text copy; nothing was replaced: edit it in the app, or append"},
 	{"code": "too_many_objectives", "exit": ExitServer, "meaning": "the period already has 5 open objectives; finish or delete one first"},
 	{"code": "too_many_appends", "exit": ExitServer, "meaning": "the note already holds 100 appends no device has merged yet; open it in the app, then append again"},
 	{"code": "import_failed", "exit": ExitServer, "meaning": "an import job ended failed; its counts say how far it got and undo in the app removes what it wrote"},

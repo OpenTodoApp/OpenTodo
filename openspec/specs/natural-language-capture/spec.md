@@ -405,7 +405,7 @@ A moment reminder (`remind me at 9`, `remind me tomorrow at 9`) SHALL be resolve
 - **THEN** the task is due today and the reminder is relative, offset 0, because the view's default due is applied before the reminder is resolved
 
 ### Requirement: Token suggestions
-In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, and typing `@` at the start of a word SHALL open a list of labels, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. Nested projects SHALL show their path. Arrow keys SHALL move through the list, Enter or Tab SHALL pick, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. Inside double quotes no list SHALL open.
+In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, and typing `@` at the start of a word SHALL open a list of labels, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. Nested projects SHALL show their path. Arrow keys SHALL move through the list, Enter or Tab SHALL pick the highlighted entry, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name. The create entry SHALL be highlighted only when the user moves to it, with ↓ from the entry before it or with a pointer: ↑ from the first entry SHALL wrap to the last project or label, typing that changes the list SHALL highlight its first entry again, and a list that holds only the create entry SHALL have nothing highlighted, so that Enter adds the task with the token left in the title and Tab leaves the list to the field. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. Inside double quotes no list SHALL open.
 
 #### Scenario: Pick a project with spaces
 - **WHEN** a project "Home renovation" exists and the user types `Paint the hall #ren` in quick add and presses Enter on the highlighted "Home renovation"
@@ -426,6 +426,22 @@ In every field that parses (quick add, the task panel's title, the inline title 
 #### Scenario: Esc keeps the text
 - **WHEN** the project list is open after `#ho` and the user presses Esc
 - **THEN** the list closes, `#ho` stays in the line, and quick add is not closed
+
+#### Scenario: Up from the first entry does not reach Create
+- **WHEN** a project "ToDo" exists and the user types `Plan week #to` in quick add, presses ↑ and then Enter
+- **THEN** "ToDo" stays highlighted, the line reads `Plan week #ToDo `, and no project is created
+
+#### Scenario: Narrowing the list
+- **WHEN** projects "Tax", "Tea" and "Tennis" exist, the user types `#t`, presses ↓ twice to "Tennis" and then types `e`
+- **THEN** the list shows "Tea", "Tennis" and "Create project “te”", and "Tea" is highlighted
+
+#### Scenario: Only Create on offer
+- **WHEN** no project matches "gardn" and the user types `Rake leaves #gardn` in quick add and presses Enter
+- **THEN** nothing in the list is highlighted, the task is added with the title `Rake leaves #gardn`, and no project is created
+
+#### Scenario: Create chosen deliberately
+- **WHEN** the list shows "ToDo" and "Create project “to”" and the user presses ↓ and then Enter
+- **THEN** a top-level project "to" is created as in "Create a project offline"
 
 ### Requirement: Unmatched tokens are explained
 When the caret leaves a `#token` that resolves to no project, the preview SHALL show a muted chip that says no project matches, or how many projects match when the token is ambiguous, and that the text stays in the title. Activating that chip SHALL open the project list for the token. An `@token` with no matching label SHALL show its chip as a new label.
@@ -1066,3 +1082,42 @@ In quick add in a list on the web, the calendar of the calendar button SHALL ope
 #### Scenario: A typed token
 - **WHEN** the user types `Buy primer #` in the line
 - **THEN** the projects open under the field
+
+### Requirement: Assignee token
+In every quick add (the list's line, a section's add row, the phone's sheet, the command bar's Add mode and each line of a multi-line paste), a whitespace-separated token of `&` followed by letters, digits, `.`, `_`, `-` or `'` (a trailing comma dropped) SHALL name the task's assignee among the members of its target project: the line's `#project`, else the project the field adds to. A member SHALL answer to their whole name without spaces, its first word and the part of their email before `@`, ignoring case and accents; one exact match SHALL win, else one prefix match. The first `&` token that names a member SHALL set the assignee, be removed from the title and be previewed as a dismissible chip reading the member's name; every other `&` token SHALL stay in the title. Without a target project, or when the target is not shared, `&` tokens SHALL stay in the title with no chip. In a shared target, a token that names nobody or several members SHALL stay in the title with a grey chip that says so without naming anyone. Only members of projects the field offers SHALL ever be matched, so a name from another workspace never resolves. A `&` alone or inside a word SHALL be text. Dismissal and double quotes SHALL apply as to every token. Typing `&` SHALL list the target project's members, narrowed as typed, while it has any, with no Create entry; picking one SHALL insert a token that names exactly that member. The command bar SHALL show an Assignee row when the line sets one. The assignee SHALL be written as the task's `assignee_id` in the task's creating batch, offline included, and the server's membership check SHALL apply as to any assignment. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
+
+#### Scenario: Assign while adding
+- **WHEN** the user is in the shared project "Flat", whose members include Vanessa Rossi, and enters `Take out the bins tomorrow &vanessa`
+- **THEN** the task "Take out the bins" is due tomorrow and assigned to Vanessa Rossi, and the preview showed a chip reading "Vanessa Rossi"
+
+#### Scenario: The line's project decides
+- **WHEN** the user is in the shared project "Office", whose members include Vanessa Bianchi, and enters `#flat Water plants &vanessa`
+- **THEN** the task goes to "Flat" assigned to Vanessa Rossi, and `&vanessa #flat` gives the same task
+
+#### Scenario: Prefix, first name and email name
+- **WHEN** "Flat" has Sam Lee (sam's email starts with `sl@`) and Samira Haddad, and the user enters `Bins &sam`, `Bins &sl` or `Bins &samira`
+- **THEN** the first two assign Sam Lee and the third Samira Haddad, while `Bins &sa` assigns nobody, keeps `&sa` in the title and shows "2 members match “sa”"
+
+#### Scenario: Nobody else to assign
+- **WHEN** the user enters `Bins &vanessa` in the Inbox, in Today without a `#project`, or in a project that is not shared
+- **THEN** the title is `Bins &vanessa`, nobody is assigned and no chip is shown
+
+#### Scenario: Another project's member
+- **WHEN** Vanessa Bianchi is a member of "Office" only and the user enters `Call &bianchi` in "Flat"
+- **THEN** nobody is assigned, the title keeps `&bianchi` and the grey chip says no member matches
+
+#### Scenario: Not a token
+- **WHEN** the user enters `Fish & chips for R&D` in "Flat"
+- **THEN** the title is unchanged and no chip is shown
+
+#### Scenario: Suggestions
+- **WHEN** the user types `Bins &va` in "Flat"
+- **THEN** a list under the field offers Vanessa Rossi, and Enter turns the line into `Bins &Vanessa ` with her chip
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user enters `Bins &vanessa` in "Flat"
+- **THEN** the task appears assigned to Vanessa at once, survives a reload, and uploads with its assignee in the next successful sync
+
+#### Scenario: Same in both parsers
+- **WHEN** an assignee line of the shared vectors is parsed by the web and the server parsers with the same members
+- **THEN** both give the same title and assignee

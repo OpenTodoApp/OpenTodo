@@ -309,6 +309,19 @@ describe('edit', () => {
     expect((await db.places.get(office))!.address).toBe('Via Po 2')
     await r.unmount()
   })
+
+  it('a selected Home Assistant zone does not drag (home-assistant-zones)', async () => {
+    const { office, gym } = await seed()
+    await db.places.update(gym, { managed_by: 'homeassistant' })
+    const r = await render(<PlacesView />)
+    await waitFor(() => !!row(gym) && !!map.props, 'the page')
+    await click(row(gym)!.querySelector('[data-place-main]')!)
+    await waitFor(() => map.props!.selected === gym, 'zone selected')
+    expect(map.props!.onMove).toBeUndefined()
+    await click(row(office)!.querySelector('[data-place-main]')!)
+    await waitFor(() => map.props!.selected === office && !!map.props!.onMove, 'a place of the user drags')
+    await r.unmount()
+  })
 })
 
 describe('circles', () => {

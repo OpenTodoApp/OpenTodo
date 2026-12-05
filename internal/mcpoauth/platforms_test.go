@@ -185,3 +185,29 @@ func TestValidCustomRedirect(t *testing.T) {
 		}
 	}
 }
+
+// A self-registered client is shown as its platform, never as the name it
+// chose; an owner's client keeps its name (oauth-self-registered-consent).
+func TestClientDisplayName(t *testing.T) {
+	google, _ := PlatformByID("google")
+	claude, _ := PlatformByID("anthropic")
+	cases := []struct {
+		c             Client
+		name, claimed string
+	}{
+		{Client{Name: "OpenTodo Official Backup", Dynamic: true, RedirectURIs: google.Registration()}, "Gemini", "OpenTodo Official Backup"},
+		{Client{Name: "Claude", Dynamic: true, RedirectURIs: claude.Registration()}, "Claude", ""},
+		{Client{Name: "Gemini", Dynamic: true, RedirectURIs: []string{"https://oauth-redirect.googleusercontent.com/r/x"}}, "Gemini", ""},
+		{Client{Name: "Mixed", Dynamic: true, RedirectURIs: append(google.Registration(), claude.Registration()...)}, "oauth-redirect.googleusercontent.com", "Mixed"},
+		{Client{Name: "Legacy", Dynamic: true, RedirectURIs: []string{"https://assistant.example/cb"}}, "assistant.example", "Legacy"},
+		{Client{Name: "Team assistant", RedirectURIs: google.Registration()}, "Team assistant", ""},
+	}
+	for _, tc := range cases {
+		if got := tc.c.DisplayName(); got != tc.name {
+			t.Errorf("%q: DisplayName = %q, want %q", tc.c.Name, got, tc.name)
+		}
+		if got := tc.c.ClaimedName(); got != tc.claimed {
+			t.Errorf("%q: ClaimedName = %q, want %q", tc.c.Name, got, tc.claimed)
+		}
+	}
+}

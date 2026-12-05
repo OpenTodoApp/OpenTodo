@@ -33,10 +33,13 @@ const (
 	// KindObsidian is a note in an Obsidian vault (obsidian-origin): its id is
 	// the note's vault-relative path, its url the Obsidian link to that note.
 	KindObsidian = "obsidian"
+	// KindForm is a desk request a form created (desk-forms D5): its id is the
+	// form's id, its title the form's name.
+	KindForm = "form"
 )
 
 // Kinds lists every accepted kind.
-var Kinds = []string{KindURL, KindEmail, KindIssue, KindImport, KindObsidian}
+var Kinds = []string{KindURL, KindEmail, KindIssue, KindImport, KindObsidian, KindForm}
 
 // Limits on the members (design D1). MaxURL counts bytes, MaxID and MaxTitle
 // characters; MaxTitle is the capture screen's title limit.
@@ -232,6 +235,10 @@ func (o Origin) Label() string {
 			return o.Title
 		}
 		return NoteName(o.ID)
+	}
+	// A request form reads as its name (desk-forms D5).
+	if o.Kind == KindForm && o.Title != "" {
+		return o.Title
 	}
 	if o.Kind == KindEmail && o.URL != "" && o.Provider != "" {
 		return strings.ToUpper(o.Provider[:1]) + o.Provider[1:]

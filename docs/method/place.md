@@ -25,19 +25,17 @@ The full list, with the screen for each, is in [Places](places.md).
 
 ## Projects without a next action
 
-The Loop home's **Place** move lists every project without a next action, then the stalled ones, each group with its count. Each row says why it is there. A project without a next action says what it holds ("2 in Someday", "Empty") and when something in it was last done; a stalled one says how long nothing has moved ("No progress in 5 weeks"). Both say how many tasks are open and how many are from earlier.
+The weekly review's project walk shows every project that is due, one card at a time, with whether it has a next action and whether it has stalled. Anytime with **First task per project** says how many projects have none: choose that line to list them below the next actions, each with **Add next step**.
 
-A project without a next action has a field. Type the next step and press <kbd>Enter</kbd> to add it. To choose a task the project already holds, such as a Someday task, type a few letters of it (or press <kbd>↓</kbd> in the empty field), move to it with <kbd>↓</kbd> and press <kbd>Enter</kbd>: it leaves Someday or its later start, and **Undo** puts it back. In the weekly review, a task listed after the project's current next action also moves just above it. The weekly review's project walk does the same with <kbd>q</kbd>.
-
-A stalled project shows its next action with **Do today**, which plans it for today. Each row's menu has **Doesn’t need a next action**, **Put in maintenance** and **Open project**; **Walk your projects** at the bottom opens the weekly review's project walk.
+On a project's card, <kbd>q</kbd> adds the next step. To choose a task the project already holds, such as a Someday task, type a few letters of it (or press <kbd>↓</kbd> in the empty field), move to it with <kbd>↓</kbd> and press <kbd>Enter</kbd>: it leaves Someday or its later start, and a task listed after the project's current next action moves just above it. **Undo** puts it back.
 
 ## Projects that never have a next step
 
-Some projects never have a next step: a family list, a reference project. Uncheck **Needs a next action** in the project's menu (or choose **Doesn’t need a next action** in Place or the command palette) and the project is no longer listed as without a next action or stalled, in the Loop home, the weekly review and the weekly email. Its tasks still show in Next and everywhere else, and its [health](../all-projects.md#health) is unchanged. Each change offers Undo; in a shared project the owner and admins can change it.
+Some projects never have a next step: a family list, a reference project. Uncheck **Needs a next action** in the project's menu (or choose **Doesn’t need a next action** in the command palette) and the project is no longer listed as without a next action or stalled, in the weekly review, Anytime's count and the weekly email. Its tasks still show among the next actions and everywhere else, and its [health](../all-projects.md#health) is unchanged. Each change offers Undo; in a shared project the owner and admins can change it.
 
 ## Waiting
 
-**Waiting** (<kbd>g</kbd> <kbd>Shift+W</kbd>) lists everything assigned to someone else, grouped by person, and everything blocked by another open task. Look at it in the weekly review and follow up where something has stalled.
+**Waiting** (<kbd>g</kbd> <kbd>Shift+W</kbd>, on the Views page) lists everything assigned to someone else, grouped by person, and everything blocked by another open task. Look at it in the weekly review and follow up where something has stalled.
 
 ## Hide what is not now
 

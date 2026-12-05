@@ -3,7 +3,7 @@
 // and the one-time cue.
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
-import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTask } from '../../lib/localData'
 import { addDaysISO, formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
 import { addTaskToSlot, liveSlots, slotName, useSlots } from '../../lib/slots'
@@ -20,6 +20,7 @@ import { showBulkToast } from '../bulk/toastStore'
 import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
+import { ScheduleSheetDrawContext } from './rowDraw'
 
 const EDGE = 'data-swipe-edge'
 
@@ -102,15 +103,21 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     })
   }, [canEdit, enabled, onComplete, onEditTitle, onSchedule, task.id])
   const doneTask = !!task.completed_at
+  const editOnLeft = dir === 'left' && canEdit
+  const edgeTone = dir === 'right' ? 'inset-s-0 bg-success-soft text-on-success-soft'
+    : editOnLeft ? 'inset-e-0 bg-info-soft text-on-info-soft data-[full-swipe]:bg-accent-soft data-[full-swipe]:text-on-accent-soft'
+      : 'inset-e-0 bg-accent-soft text-on-accent-soft'
+  const fullOnly = editOnLeft ? 'hidden group-data-[full-swipe]/edge:block' : undefined
   const layers = dir && (
     <span aria-hidden="true" {...{ [EDGE]: dir }}
       // The icon over its word, so both fit from the reveal distance (64 px) on.
-      className={`group/edge pointer-events-none absolute inset-y-0 flex w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-1 text-hint font-medium ${dir === 'right' ? 'inset-s-0 bg-success-soft text-on-success-soft' : 'inset-e-0 bg-accent-soft text-on-accent-soft'}`}>
-      {dir === 'left' && canEdit && <Icon name="pencil" size="sm" className="group-data-[full-swipe]/edge:hidden" />}
+      className={`group/edge pointer-events-none absolute inset-y-0 flex w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-1 text-hint font-medium ${edgeTone}`}>
+      {editOnLeft && <Icon name="pencil" size="sm" className="group-data-[full-swipe]/edge:hidden" />}
       <Icon name={dir === 'right' ? (doneTask ? 'rotate-ccw' : 'check') : 'calendar-days'} size="sm"
-        className={dir === 'left' && canEdit ? 'hidden group-data-[full-swipe]/edge:block' : undefined} />
-      <span className={`whitespace-nowrap opacity-0 transition-opacity duration-(--duration-ui) ${dir === 'left' && canEdit ? 'hidden group-data-[full-swipe]/edge:block' : ''} group-data-revealed/edge:opacity-100`}>
-        {dir === 'right' ? (doneTask ? t('Reopen') : t('Complete')) : t('Schedule')}
+        className={fullOnly} />
+      <span className="whitespace-nowrap opacity-0 transition-opacity duration-(--duration-ui) group-data-revealed/edge:opacity-100">
+        {editOnLeft && <span className="group-data-[full-swipe]/edge:hidden">{t('Edit')}</span>}
+        <span className={fullOnly}>{dir === 'right' ? (doneTask ? t('Reopen') : t('Complete')) : t('Schedule')}</span>
       </span>
     </span>
   )
@@ -122,15 +129,36 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
 const scheduleId = createStore<string | null>('rowSchedule', null)
 export const openRowSchedule = scheduleId.set
 
-/** The Schedule sheet of the task a swipe or the touch menu asked for. */
+/** The Schedule sheet of the task a swipe or the touch menu asked for: the phone's date sheet when it gives one (phone-one-date-sheet D1). */
 export function RowScheduleHost() {
   const id = scheduleId.use()
   const task = useTask(id)
+  const draw = useContext(ScheduleSheetDrawContext)
   if (!id || !task) return null
-  return <RowScheduleSheet task={task} onClose={() => openRowSchedule(null)} />
+  const close = () => openRowSchedule(null)
+  return draw ? draw(task, close) : <RowScheduleSheet task={task} onClose={close} />
 }
 
-type Choice = { id: string; label: string; apply: () => Promise<void> }
+export type ScheduleChoice = { id: string; label: string; apply: () => Promise<void> }
+type Choice = ScheduleChoice
+
+/**
+ * The slots a Schedule sheet offers (calendar-slots D10): today's and those of the task's day
+ * that do not hold it yet, at most four, earliest first ("Add to Admin 16:00").
+ */
+export function useSlotChoices(task: Task): ScheduleChoice[] {
+  const today = logicalToday()
+  const slots = useSlots()
+  return liveSlots(slots)
+    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
+    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
+    .slice(0, 4)
+    .map((s) => ({
+      id: `slot:${s.id}`,
+      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
+      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
+    }))
+}
 
 /**
  * The day a choice sets: the task keeps its time, a parked task comes back. One step of undo
@@ -153,17 +181,7 @@ export function RowScheduleSheet({ task, onClose }: { task: Task; onClose: () =>
     { id: 'next-week', label: t('Next week'), apply: () => schedule(task, nextWeek) },
     { id: 'someday', label: t('Someday'), apply: () => parkWithUndo(task.id) },
   ]
-  // Slots of today and of the task's day (calendar-slots D10): "Add to Admin 16:00".
-  const slots = useSlots()
-  const slotChoices: Choice[] = liveSlots(slots)
-    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
-    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
-    .slice(0, 4)
-    .map((s) => ({
-      id: `slot:${s.id}`,
-      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
-      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
-    }))
+  const slotChoices = useSlotChoices(task)
   const run = (c: Choice) => { onClose(); void act(c.apply()) }
   return (
     <Dialog title={t('Schedule')} onClose={onClose} size="sm" placement="sheet" testId="row-schedule-sheet">

@@ -63,7 +63,8 @@ describe('empty state in the sheet (D2)', () => {
   }
   it('greets and offers the starters, with no composer of its own', () => {
     const html = renderToStaticMarkup(<AssistantPanelBody {...props} />)
-    expect(html).toContain('What should we sort out?')
+    expect(html).toMatch(/Good (morning|afternoon|evening), Ada\./)
+    expect(html).not.toContain('What should we sort out?')
     expect((html.match(/data-assistant-starter="/g) ?? []).length).toBe(3)
     expect(html).not.toContain('data-assistant-composer')
   })

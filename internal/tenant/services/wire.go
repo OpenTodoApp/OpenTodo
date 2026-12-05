@@ -28,6 +28,8 @@ const (
 	CalendarFeedsKey = "calendar_feeds.enabled"
 	IssuesKey        = "integrations.issues"
 	CalendarSyncKey  = "calendar_sync.enabled"
+	// DesksKey is service desks and request forms (desk-forms D7).
+	DesksKey = "desks.enabled"
 	// MembersInviteKey is "Members can invite new people with project and
 	// workspace invite links" (project-invite-links).
 	MembersInviteKey = "project_invites.members_create_accounts"
@@ -50,6 +52,7 @@ func (s *Set) openSwitches(ctx context.Context, db *sql.DB) {
 	s.CalDAVPush = open(CalDAVPushKey, true)
 	s.CalendarFeeds = open(CalendarFeedsKey, true)
 	s.IssuesOn = open(IssuesKey, true)
+	s.Desks = open(DesksKey, true)
 	s.CalendarSync = open(CalendarSyncKey, true)
 	s.MembersInvite = open(MembersInviteKey, false)
 	s.AppleRelay = open(push.AppleRelayKey, true)

@@ -1,13 +1,14 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the
 // words of its one line of facts, from the functions the desktop row and the task
 // page read (`describeDue`, the subtask progress, the project), in a fixed order:
-// when, subtasks, repeat, project. At most four.
+// when, subtasks, repeat, project, labels. At most four. The list's Show on rows can
+// leave out the date, the project and the labels (OpenSpec change phone-row-labels).
 import { addDaysISO, describeDue } from '../lib/dates'
 import type { ResolvedDateTime } from '../lib/dates'
 import { t } from '../lib/i18n'
 import type { ListRow } from '../lib/listGroups'
 import type { Progress } from '../lib/subtasks'
-import type { Project, Task } from '../lib/types'
+import type { Label, Project, RowProperty, Task } from '../lib/types'
 import { ProjectMark } from '../app/ProjectMark'
 import { MAX_ROW_FACTS, type PhoneRowFact, type PhoneRowModel } from './components/PhoneRow'
 
@@ -23,12 +24,19 @@ export interface FactsOf {
   dateTime?: ResolvedDateTime
   project?: Project
   progress?: Progress
+  /** The task's labels, resolved; deleted ones are left out. */
+  labels?: readonly Label[]
+  /** The label whose page is open: its name is left out. */
+  omitLabel?: string
+  /** The properties the list's Show on rows hides. */
+  hidden?: readonly RowProperty[]
 }
 
 /** The facts of one task, for a row that is given its project and progress (the list's rows, phone-lists D4). */
 export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): PhoneRowFact[] {
   const facts: PhoneRowFact[] = []
-  const due = describeDue(task.due ?? null, of.today, of.zone, of.dateTime)
+  const hides = (p: RowProperty) => !!of.hidden?.includes(p)
+  const due = hides('date') ? null : describeDue(task.due ?? null, of.today, of.zone, of.dateTime)
   if (due) {
     // Under a heading that names the day, the time alone; a task of another day keeps its day.
     const sameDay = !!implied?.date && due.tone === 'today'
@@ -40,7 +48,9 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
   if (task.recurrence) facts.push({ id: 'repeat', text: task.recurrence, icon: 'repeat' })
-  if (of.project && !implied?.project) facts.push({ id: 'project', text: of.project.name, mark: <ProjectMark project={of.project} /> })
+  if (of.project && !implied?.project && !hides('project')) facts.push({ id: 'project', text: of.project.name, mark: <ProjectMark project={of.project} /> })
+  const names = hides('labels') ? [] : (of.labels ?? []).filter((l) => l.id !== of.omitLabel && !l.deleted_at).map((l) => l.name)
+  if (names.length) facts.push({ id: 'labels', text: names.join(', '), icon: 'tag' })
   return facts.slice(0, MAX_ROW_FACTS)
 }
 
