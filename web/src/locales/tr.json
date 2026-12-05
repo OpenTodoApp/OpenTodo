@@ -7872,5 +7872,10 @@
   "Remove {name} from “{project}”?": "{name} kullanıcısı “{project}” projesinden çıkarılsın mı?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "“{project}” ve {n, plural, one {# alt projeden} other {# alt projeden}} çıkarıldı.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Paylaşıldı: “{project}” ve {n, plural, one {# alt proje} other {# alt proje}}.",
-  "Sub-projects: {names}": "Alt projeler: {names}"
+  "Sub-projects: {names}": "Alt projeler: {names}",
+  "No workspace is shown here.": "Burada hiçbir çalışma alanı gösterilmiyor.",
+  "Show in All workspaces": "Tüm çalışma alanlarında göster",
+  "Switch to All workspaces": "Tüm çalışma alanlarına geç",
+  "{feature} is off in these workspaces.": "{feature} bu çalışma alanlarında kapalı.",
+  "{today} today": "Bugün {today}"
 }

@@ -976,6 +976,9 @@ var Schema = map[string]map[string]Field{
 		// A hide-list, so new calendars and workspaces show. Clients read a
 		// malformed value as none hidden and ignore unknown ids. Not content.
 		"calendars_hidden": {Kind: kString, Default: `""`},
+		// Workspaces left out of All workspaces (all-workspaces D3): a JSON
+		// array of ids, "" for none. Malformed reads as none. Not content.
+		"all_workspaces_hidden": {Kind: kString, Default: `""`},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never

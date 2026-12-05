@@ -7872,5 +7872,10 @@
   "Remove {name} from “{project}”?": "Rimuovere {name} da «{project}»?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Rimosso da «{project}» e da {n, plural, one {# sottoprogetto} many {# sottoprogetti} other {# sottoprogetti}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Condiviso: «{project}» e {n, plural, one {# sottoprogetto} many {# sottoprogetti} other {# sottoprogetti}}.",
-  "Sub-projects: {names}": "Sottoprogetti: {names}"
+  "Sub-projects: {names}": "Sottoprogetti: {names}",
+  "No workspace is shown here.": "Qui non è mostrato nessuno spazio di lavoro.",
+  "Show in All workspaces": "Mostra in Tutti gli spazi di lavoro",
+  "Switch to All workspaces": "Passa a Tutti gli spazi di lavoro",
+  "{feature} is off in these workspaces.": "{feature} è disattivato in questi spazi di lavoro.",
+  "{today} today": "{today} oggi"
 }

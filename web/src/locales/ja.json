@@ -7872,5 +7872,10 @@
   "Remove {name} from “{project}”?": "{name} を「{project}」から外しますか？",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "「{project}」と {n, plural, other {# 件のサブプロジェクト}}から外しました。",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "「{project}」と {n, plural, other {# 件のサブプロジェクト}}を共有しました。",
-  "Sub-projects: {names}": "サブプロジェクト：{names}"
+  "Sub-projects: {names}": "サブプロジェクト：{names}",
+  "No workspace is shown here.": "ここに表示されるワークスペースはありません。",
+  "Show in All workspaces": "「すべてのワークスペース」に表示",
+  "Switch to All workspaces": "「すべてのワークスペース」に切り替え",
+  "{feature} is off in these workspaces.": "これらのワークスペースでは {feature} がオフです。",
+  "{today} today": "今日 {today}"
 }

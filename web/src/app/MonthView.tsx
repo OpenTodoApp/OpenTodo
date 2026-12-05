@@ -13,7 +13,8 @@ import { beginDrag } from '../lib/dnd'
 import { addMonthsISO, stackedMonths, visibleRows } from '../lib/month'
 import { calendarEditUndoable } from '../lib/undoActions'
 import { canEditTasks, roleOf } from '../lib/sharing'
-import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
+import { NO_TASKS } from '../lib/liveTasks'
+import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { slotsByDate, useSlots } from '../lib/slots'
 import type { CalendarEvent, Task } from '../lib/types'
 import { EventRow } from './CalendarEvents'
@@ -127,7 +128,7 @@ export function MonthView({ date }: { date?: string }) {
   const isShown = useCallback((d: string) => shownMonths.some((m) => m.month === d.slice(0, 7)), [shownMonths])
   const projects = useProjects()
   const memberMap = useMembershipMap()
-  const liveTasks = useLiveTasks()
+  const liveTasks = useCalendarLiveTasks()
   const rawTasks = liveTasks ?? NO_TASKS
   const viewed = useMemo(() => rawTasks.map((task) => viewedTask(task, zone)), [rawTasks, zone])
   const chrome = useCalendarChrome(viewed, projects, { projections: true }) // Colour by, the filter, the project scope, adding with the pointer (calendar-clarity)

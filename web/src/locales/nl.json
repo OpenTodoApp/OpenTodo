@@ -7872,5 +7872,10 @@
   "Remove {name} from “{project}”?": "{name} uit “{project}” verwijderen?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Verwijderd uit “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Gedeeld: “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
-  "Sub-projects: {names}": "Subprojecten: {names}"
+  "Sub-projects: {names}": "Subprojecten: {names}",
+  "No workspace is shown here.": "Hier wordt geen werkruimte getoond.",
+  "Show in All workspaces": "Tonen in Alle werkruimten",
+  "Switch to All workspaces": "Wissel naar Alle werkruimten",
+  "{feature} is off in these workspaces.": "{feature} staat uit in deze werkruimten.",
+  "{today} today": "{today} vandaag"
 }
