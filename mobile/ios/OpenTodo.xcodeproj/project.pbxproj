@@ -7,6 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		91866FF68CC5D19B6034E582 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
+		3D49A55D64FB291CDAA22262 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
+		8B4D82E49AC7746B70BCF791 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB6D874C0F01693029685A /* ContractFocus.swift */; };
+		B19917692F42EFD608A900AD /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB6D874C0F01693029685A /* ContractFocus.swift */; };
+		E8602D77F0176D76B63409D1 /* ContractGeofences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1348CA244EBD34B163E80E22 /* ContractGeofences.swift */; };
+		4BA71DB3410EBDD591D514EC /* ContractGeofences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1348CA244EBD34B163E80E22 /* ContractGeofences.swift */; };
+		9FD15112E66D6AFB6B3DB7E7 /* ContractPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */; };
+		CB25A7AE100C54CDF2571FD2 /* ContractPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */; };
+		3F4C93F3EE76DA9460C17469 /* ContractReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */; };
+		10E382C4E1C1D97D7D10D5EF /* ContractReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */; };
+		78CC0BC70FBFD0237EE5B7B7 /* ContractRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = E781CF6293FD381CAD7FD3B8 /* ContractRuntime.swift */; };
+		F521A3404A3F3EEA92970031 /* ContractRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = E781CF6293FD381CAD7FD3B8 /* ContractRuntime.swift */; };
+		F9D97FA4259264FF99884D27 /* ContractShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA5F4226D294609573E2C81 /* ContractShell.swift */; };
+		AC514213DA1C5DF715511ABD /* ContractShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA5F4226D294609573E2C81 /* ContractShell.swift */; };
+		CC7539923BD03AB2BCA036B4 /* ContractWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5077F76824A9E523BFA19B /* ContractWidgets.swift */; };
+		EF751D07D214E6AF73D967F6 /* ContractWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5077F76824A9E523BFA19B /* ContractWidgets.swift */; };
+		2260F057DCB73E010D460BEA /* ContractFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFAC1138658A84249F33B213 /* ContractFixtureTests.swift */; };
 		7E3B9A52C1D04F86B2A5E913 /* Downloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A71C3E9B24F6881A3C0D7 /* Downloads.swift */; };
 		C92F6B14D8A34E7085B1F3A6 /* StatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C8E1F03B7D4926958E2D61 /* StatusBar.swift */; };
 		F6D2B8E4A1C7439E80B5D7C2 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E17A3C59B0F2486D9C4E8B25 /* InfoPlist.xcstrings */; };
@@ -113,6 +130,15 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFiles.swift; sourceTree = "<group>"; };
+		ABFB6D874C0F01693029685A /* ContractFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFocus.swift; sourceTree = "<group>"; };
+		1348CA244EBD34B163E80E22 /* ContractGeofences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractGeofences.swift; sourceTree = "<group>"; };
+		3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractPush.swift; sourceTree = "<group>"; };
+		D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractReminders.swift; sourceTree = "<group>"; };
+		E781CF6293FD381CAD7FD3B8 /* ContractRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractRuntime.swift; sourceTree = "<group>"; };
+		1BA5F4226D294609573E2C81 /* ContractShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractShell.swift; sourceTree = "<group>"; };
+		7B5077F76824A9E523BFA19B /* ContractWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractWidgets.swift; sourceTree = "<group>"; };
+		BFAC1138658A84249F33B213 /* ContractFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFixtureTests.swift; sourceTree = "<group>"; };
 		5D0A71C3E9B24F6881A3C0D7 /* Downloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downloads.swift; sourceTree = "<group>"; };
 		A4C8E1F03B7D4926958E2D61 /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
 		E17A3C59B0F2486D9C4E8B25 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -182,6 +208,21 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		590192A59BA4C3DCE368C246 /* Contract */ = {
+			isa = PBXGroup;
+			children = (
+				2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */,
+				ABFB6D874C0F01693029685A /* ContractFocus.swift */,
+				1348CA244EBD34B163E80E22 /* ContractGeofences.swift */,
+				3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */,
+				D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */,
+				E781CF6293FD381CAD7FD3B8 /* ContractRuntime.swift */,
+				1BA5F4226D294609573E2C81 /* ContractShell.swift */,
+				7B5077F76824A9E523BFA19B /* ContractWidgets.swift */,
+			);
+			path = Contract;
+			sourceTree = "<group>";
+		};
 		233BB44BBE9AD4EFF1E16A55 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -217,6 +258,7 @@
 		3DC5F625831D805FBA4576F2 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				590192A59BA4C3DCE368C246 /* Contract */,
 				22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */,
 			);
 			path = Shared;
@@ -250,6 +292,7 @@
 		F2ED2068FA1E94E2C849ABE0 /* OpenTodoTests */ = {
 			isa = PBXGroup;
 			children = (
+				BFAC1138658A84249F33B213 /* ContractFixtureTests.swift */,
 				429C3ACEEA9056DA74A5CD60 /* AppShortcutsTests.swift */,
 				96393A759F2B87B27D9E7E0A /* ShellDataTests.swift */,
 				C7E631346169346BF2C4779E /* ShellTests.swift */,
@@ -537,6 +580,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC7539923BD03AB2BCA036B4 /* ContractWidgets.swift in Sources */,
+				F9D97FA4259264FF99884D27 /* ContractShell.swift in Sources */,
+				78CC0BC70FBFD0237EE5B7B7 /* ContractRuntime.swift in Sources */,
+				3F4C93F3EE76DA9460C17469 /* ContractReminders.swift in Sources */,
+				9FD15112E66D6AFB6B3DB7E7 /* ContractPush.swift in Sources */,
+				E8602D77F0176D76B63409D1 /* ContractGeofences.swift in Sources */,
+				8B4D82E49AC7746B70BCF791 /* ContractFocus.swift in Sources */,
+				91866FF68CC5D19B6034E582 /* ContractFiles.swift in Sources */,
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				66ACE71599133FD6F72251D1 /* AppModel.swift in Sources */,
@@ -575,6 +626,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EF751D07D214E6AF73D967F6 /* ContractWidgets.swift in Sources */,
+				AC514213DA1C5DF715511ABD /* ContractShell.swift in Sources */,
+				F521A3404A3F3EEA92970031 /* ContractRuntime.swift in Sources */,
+				10E382C4E1C1D97D7D10D5EF /* ContractReminders.swift in Sources */,
+				CB25A7AE100C54CDF2571FD2 /* ContractPush.swift in Sources */,
+				4BA71DB3410EBDD591D514EC /* ContractGeofences.swift in Sources */,
+				B19917692F42EFD608A900AD /* ContractFocus.swift in Sources */,
+				3D49A55D64FB291CDAA22262 /* ContractFiles.swift in Sources */,
 				F828197F8671C5728F9820EB /* FocusActivity.swift in Sources */,
 				02B6A227C22CAB4187DA4C46 /* FocusActivityWidget.swift in Sources */,
 				4A84DB2EF94F4EDC2A6CBEF4 /* JSON.swift in Sources */,
@@ -589,6 +648,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2260F057DCB73E010D460BEA /* ContractFixtureTests.swift in Sources */,
 				EB0C0F8E1EAC347805457EA2 /* AppShortcutsTests.swift in Sources */,
 				405EE73A8C49116F83C05E74 /* ShellDataTests.swift in Sources */,
 				D8775F2B3AE3CD58BD32000F /* ShellTests.swift in Sources */,

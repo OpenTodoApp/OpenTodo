@@ -129,6 +129,7 @@ targets:
     sources:
       - path: OpenTodoWidget
       - path: Shared/Localizable.xcstrings
+      - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift

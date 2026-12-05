@@ -15,13 +15,8 @@ struct SystemBars: Equatable {
 
     /// The bars of a payload, or nil for a malformed one: the shell then keeps its bars.
     static func parse(_ json: String) -> SystemBars? {
-        guard json.utf8.count <= 200, let data = json.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let hex = object["color"] as? String,
-              hex.range(of: "^#[0-9a-f]{6}$", options: .regularExpression) != nil,
-              let dark = object["dark"] as? NSNumber, CFGetTypeID(dark) == CFBooleanGetTypeID()
-        else { return nil }
-        return SystemBars(hex: hex, lightIcons: dark.boolValue)
+        guard json.utf8.count <= 200, let bars = try? Contract.decode(ShellSystemBars.self, from: json) else { return nil }
+        return SystemBars(hex: bars.color, lightIcons: bars.dark)
     }
 
     var color: UIColor {
