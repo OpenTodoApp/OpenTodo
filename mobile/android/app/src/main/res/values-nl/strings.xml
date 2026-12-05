@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Je taken zonder project of datum</string>
     <string name="widget_inbox_empty">Niets in de inbox.</string>
     <string name="widget_inbox_locked">Vergrendeld. Taken in de inbox: %1$d</string>
+    <string name="widget_project">Project</string>
+    <string name="widget_project_description">De taken van één project</string>
+    <string name="widget_project_choose">Kies een project.</string>
+    <string name="widget_project_empty">Niets meer in dit project.</string>
+    <string name="widget_project_locked">Vergrendeld. Taken in het project: %1$d</string>
+    <string name="widget_project_pick">Kies een project</string>
+    <string name="widget_project_pick_label">Project kiezen, nu %1$s</string>
+    <string name="widget_project_unlock">Ontgrendel OpenTodo om een project te kiezen.</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">De maand, met de dagen waarop taken staan</string>
