@@ -243,20 +243,21 @@ func TestRestDueChangeMovesRelativeReminders(t *testing.T) {
 	}
 }
 
-// assignee-notifications 2.1: a device's assignment and status choices are off
-// by default, stored with the subscription and returned with it.
+// assignee-notifications 2.1, push-categories: a new device gets reminders
+// and no other category; the choices are stored with the subscription and
+// returned with it, and a posted key changes only itself.
 func TestPushSubscribeNotifyChoices(t *testing.T) {
 	e, _ := pushEnv(t, false)
 	resp, out := e.do("POST", "/api/v1/push/subscriptions", subscriptionBody("phone"))
 	e.mustStatus(resp, 201, out)
-	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:false status:false]" {
+	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:false mentioned:false page:false reminder:true routine:false status:false unblocked:false]" {
 		t.Fatalf("default notify = %v", n)
 	}
 	b := subscriptionBody("phone")
 	b["notify"] = map[string]any{"assigned": true}
 	resp, out = e.do("POST", "/api/v1/push/subscriptions", b)
 	e.mustStatus(resp, 200, out)
-	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:true status:false]" {
+	if n := out["subscription"].(map[string]any)["notify"]; fmt.Sprint(n) != "map[assigned:true mentioned:false page:false reminder:true routine:false status:false unblocked:false]" {
 		t.Fatalf("notify = %v", n)
 	}
 	b["notify"] = "yes"

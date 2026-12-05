@@ -91,7 +91,7 @@ describe('sendTestPush', () => {
 })
 
 const healthy: PushState = {
-  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { assigned: false, status: false }, needsRenewal: false,
+  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }, needsRenewal: false,
   serviceWorker: true, serverUnreachable: false,
   subscription: { id: 's', deviceId: 'dev', includeContent: false, createdAt: 1, lastOkAt: 1_760_000_000_000, lastError: '', failures: 0, needsRenewal: false },
 }
@@ -145,15 +145,18 @@ describe('pushChecklist', () => {
 // assignee-notifications D2: the device's choices come from its subscription on
 // the server, else from what this device stored.
 describe('push notify choices', () => {
-  it('reads them from the subscription, and an older server without them means off', async () => {
+  it('reads them from the subscription; an older server means reminders only', async () => {
     vi.useRealTimers()
-    const { loadPushState, setPushNotify } = await import('./push')
+    const { loadPushState, setPushNotify, NOTIFY_DEFAULT } = await import('./push')
+    answer(200, { publicKey: 'k', subscription: { id: 's', deviceId: 'd', includeContent: false, notify: { reminder: false, assigned: true, mentioned: true, unblocked: false, status: false, page: false, routine: true }, createdAt: 1, lastOkAt: null, lastError: '', failures: 0, needsRenewal: false } })
+    expect((await loadPushState()).notify).toEqual({ reminder: false, assigned: true, mentioned: true, unblocked: false, status: false, page: false, routine: true })
+    // An older server knows two categories (push-categories D2): reminders stay on.
     answer(200, { publicKey: 'k', subscription: { id: 's', deviceId: 'd', includeContent: false, notify: { assigned: true, status: false }, createdAt: 1, lastOkAt: null, lastError: '', failures: 0, needsRenewal: false } })
-    expect((await loadPushState()).notify).toEqual({ assigned: true, status: false })
+    expect((await loadPushState()).notify).toEqual({ ...NOTIFY_DEFAULT, assigned: true })
     answer(200, { publicKey: 'k', subscription: { id: 's', deviceId: 'd', includeContent: false, createdAt: 1, lastOkAt: null, lastError: '', failures: 0, needsRenewal: false } })
-    expect((await loadPushState()).notify).toEqual({ assigned: false, status: false })
+    expect((await loadPushState()).notify).toEqual(NOTIFY_DEFAULT)
     // Push off on this device: the choice is kept for when it is turned on.
     answer(200, { publicKey: 'k', subscription: null })
-    expect((await setPushNotify({ assigned: false, status: true })).notify).toEqual({ assigned: false, status: true })
+    expect((await setPushNotify({ ...NOTIFY_DEFAULT, page: true })).notify).toEqual({ ...NOTIFY_DEFAULT, page: true })
   })
 })

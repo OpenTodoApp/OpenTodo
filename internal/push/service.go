@@ -691,7 +691,9 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 		}
 		attempted, transient, deferred := 0, 0, false
 		for _, sub := range subs {
-			if sub.Disabled(now) {
+			// A device that turned reminders off is skipped like one without a
+			// subscription: the firing is still recorded (push-categories D2).
+			if sub.Disabled(now) || !sub.Notify.Reminder {
 				continue
 			}
 			if time.Since(start) >= s.userBudget {

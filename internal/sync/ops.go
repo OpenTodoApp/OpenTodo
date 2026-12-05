@@ -373,7 +373,8 @@ var Schema = map[string]map[string]Field{
 		"sort_by":  {Kind: kString, Default: `""`},
 		"sort_dir": {Kind: kString, Default: `""`},
 		// The label page's row layout (row-layouts D1); "" follows the account's.
-		"row_layout": {Kind: kString, Default: `""`},
+		"row_layout":   {Kind: kString, Default: `""`},
+		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -669,7 +670,8 @@ var Schema = map[string]map[string]Field{
 		"sort_by":  {Kind: kString, Default: `""`},
 		"sort_dir": {Kind: kString, Default: `""`},
 		// The project list's row layout (row-layouts D1); "" follows the account's.
-		"row_layout": {Kind: kString, Default: `""`},
+		"row_layout":   {Kind: kString, Default: `""`},
+		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
 		// How often this user reviews the project in the weekly review's walk
 		// (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
 		// "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -943,21 +945,20 @@ var Schema = map[string]map[string]Field{
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
 		// Today's row layout (row-layouts): "line" or "detailed"; empty or
-		// unknown follows the account's row_layout.
-		"today_row_layout": {Kind: kString, Default: `""`},
-		// Today's Nest subtasks (builtin-view-options D5): "nested" lists a
-		// subtask under its parent when both are in the same group; anything
-		// else reads as flat.
+		// unknown follows the account's row_layout. *_hidden_props: Show on
+		// rows (issue #2263), as a view's hidden_props.
+		"today_row_layout":   {Kind: kString, Default: `""`},
+		"today_hidden_props": {Kind: kStringList, Default: `[]`},
+		// Today's Nest subtasks (builtin-view-options D5): "nested" lists a subtask
+		// under its parent in the same group; anything else reads as flat.
 		"today_subtasks": {Kind: kString, Default: `""`},
-		// Upcoming's order within each day (builtin-view-options D2, D4): the
-		// same values as today_sort_by ("position": the shared day order); empty
-		// or unknown reads as "due".
+		// Upcoming's order within each day (builtin-view-options D2, D4): as
+		// today_sort_by ("position": the shared day order); "" reads as "due".
 		"upcoming_sort_by": {Kind: kString, Default: `""`},
-		// Upcoming's order direction: "asc" or "desc"; empty or unknown reads as "asc".
-		"upcoming_sort_dir": {Kind: kString, Default: `""`},
-		// Upcoming's row layout: "line" or "detailed"; empty or unknown follows
-		// the account's row_layout.
-		"upcoming_row_layout": {Kind: kString, Default: `""`},
+		// Upcoming's order direction, "asc" or "desc", and row layout, as Today's.
+		"upcoming_sort_dir":     {Kind: kString, Default: `""`},
+		"upcoming_row_layout":   {Kind: kString, Default: `""`},
+		"upcoming_hidden_props": {Kind: kStringList, Default: `[]`},
 		// Upcoming's Nest subtasks: "nested" or flat, as today_subtasks.
 		"upcoming_subtasks": {Kind: kString, Default: `""`},
 		// Upcoming's later days (OpenSpec change sidebar-brand-and-row-grid,
@@ -968,17 +969,15 @@ var Schema = map[string]map[string]Field{
 		// Settings, never content.
 		"upcoming_later": {Kind: kString, Default: `""`},
 		// The Inbox's grouping of its top-level tasks (builtin-view-options D6):
-		// "none", "due", "priority" or "label"; empty, unknown or not-offered
-		// reads as "none".
+		// "none", "due", "priority", "label" and more; "" reads as the default.
 		"inbox_group_by": {Kind: kString, Default: `""`},
-		// The Inbox's order: "position" (manual), "priority", "due", "created",
-		// "deadline" or "title"; empty or unknown reads as "position".
+		// The Inbox's order: "position" (manual, the default for "" or unknown),
+		// "priority", "due", "created", "deadline" or "title".
 		"inbox_sort_by": {Kind: kString, Default: `""`},
-		// The Inbox's order direction: "asc" or "desc"; empty or unknown reads as "asc".
-		"inbox_sort_dir": {Kind: kString, Default: `""`},
-		// The Inbox's row layout: "line" or "detailed"; empty or unknown follows
-		// the account's row_layout.
-		"inbox_row_layout": {Kind: kString, Default: `""`},
+		// The Inbox's order direction, "asc" or "desc", and row layout, as Today's.
+		"inbox_sort_dir":     {Kind: kString, Default: `""`},
+		"inbox_row_layout":   {Kind: kString, Default: `""`},
+		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the

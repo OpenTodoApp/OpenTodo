@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Your tasks without a project or a date</string>
     <string name="widget_inbox_empty">Nothing in the Inbox.</string>
     <string name="widget_inbox_locked">Locked. Inbox tasks: %1$d</string>
+    <string name="widget_project">Project</string>
+    <string name="widget_project_description">One project’s tasks</string>
+    <string name="widget_project_choose">Choose a project.</string>
+    <string name="widget_project_empty">Nothing left in this project.</string>
+    <string name="widget_project_locked">Locked. Project tasks: %1$d</string>
+    <string name="widget_project_pick">Choose a project</string>
+    <string name="widget_project_pick_label">Choose project, now %1$s</string>
+    <string name="widget_project_unlock">Unlock OpenTodo to choose a project.</string>
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_calendar">Calendar</string>
     <string name="widget_calendar_description">The month, with the days that have tasks</string>

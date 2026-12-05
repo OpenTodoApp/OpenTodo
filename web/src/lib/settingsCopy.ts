@@ -359,9 +359,14 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('This device') },
       titles: { label: msg('Include task titles'), description: msg('Off: the push carries only encrypted ids and this device adds the title.') },
-      // assignee-notifications: pushes about other people's changes to tasks assigned to you.
+      // push-categories: one row per category, in the order of the delivery channels' events.
+      reminder: { label: msg('Reminders') },
       assigned: { label: msg('Assigned to me') },
+      mentioned: { label: msg('Mentions') },
+      unblocked: { label: msg('Ready to start') },
       status: { label: msg('Completed or reopened') },
+      page: { label: msg('Task page replies') },
+      routine: { label: msg('Routine notices') },
       // A native shell's rows (native-shells): no push service, the app schedules reminders.
       shell: { label: msg('Notifications through the app'), description: msg('Reminders are scheduled on this phone and shown without a push service.') },
       shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app. Never with encryption.') },

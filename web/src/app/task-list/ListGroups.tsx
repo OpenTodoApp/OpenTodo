@@ -10,7 +10,7 @@ import { memberName } from '../../lib/sharing'
 import type { Progress } from '../../lib/subtasks'
 import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
-import type { FieldDef, Label, Membership, Project, Task } from '../../lib/types'
+import type { FieldDef, Label, Membership, Project, RowProperty, Task } from '../../lib/types'
 import { Button, GroupBarContext, ListGroupHeader, type HueName } from '../../ui'
 
 // Upcoming's projected rows load with their switch (series-occurrences D4).
@@ -76,6 +76,8 @@ export interface RowContext {
   slotsOff?: string
   /** A project's or label's own row layout (row-layouts); absent follows the account's. */
   rowLayout?: RowLayout
+  /** Show on rows (GitHub issue #2263): the properties the page's display options leave out. */
+  hidden?: readonly RowProperty[]
   actions: RowActions
   addingUnder: string | null
   /** The open "Add task below" line (add-below): its row, its depth and the row it follows (the last of the row's subtree). */
@@ -200,6 +202,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           timeColumn={c.timeColumn}
           slotsOff={c.slotsOff}
           layout={c.rowLayout}
+          hidden={c.hidden}
           draggable={!ghost && !editing && (!r.contextual || !!c.ownOrder) && ((c.view === 'label' && c.ownOrder) || !!c.dayOrderIds?.has(r.task.id) || !c.isReadOnly(r.task))}
           reorderable={!r.contextual && !ghost && c.manual && ((c.view !== 'today' && c.view !== 'upcoming') || !!c.dayOrderIds?.has(r.task.id) || (!!r.implied?.project && !c.isReadOnly(r.task)))}
           collapsible={tree}
