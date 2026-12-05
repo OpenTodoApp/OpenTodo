@@ -2,7 +2,9 @@
 // the people picker lists the workspace's members by name from the cache (no
 // email field: the directory is closed), and a Groups section grants a group
 // one role on the project. Changes need a connection; offline the lists stay
-// and the controls are disabled with a line saying why.
+// and the controls are disabled with a line saying why. "Include sub-projects"
+// applies to adding a person and to granting or removing a group
+// (share-sub-projects); changing a group's role stays per project.
 import { useState } from 'react'
 import { api } from '../lib/api'
 import { t } from '../lib/i18n'
@@ -12,6 +14,7 @@ import { roleLabel } from '../lib/roleNames'
 import type { Membership, ProjectRole, Workspace } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { Button } from '../ui'
+import { IncludeSubprojects, useSubprojects, type TreeNote } from './ShareSubprojects'
 
 type GrantRole = Exclude<ProjectRole, 'owner'>
 
@@ -23,7 +26,8 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
   /** The roles the caller may grant. */
   roles: ProjectRole[]
   busy: boolean
-  run: (action: () => Promise<Membership | void>) => void
+  /** Runs a change; `kind` names what a `subprojects` answer reports. */
+  run: (kind: TreeNote['kind'], action: () => Promise<Membership | void>) => void
 }) {
   const online = useOnline()
   const people = useWorkspaceMembers().filter((m) => m.workspaceId === workspace.id)
@@ -35,10 +39,13 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
   const grants = new Map((membership?.grants ?? []).map((g) => [g.groupId, g.role]))
   const disabled = !online || busy
   const grantable = roles.filter((r): r is GrantRole => r !== 'owner')
+  const subs = useSubprojects(projectId)
+  const [includeSubs, setIncludeSubs] = useState(true)
+  const tree = (r: ProjectRole) => includeSubs && subs.shareable(r).length > 0
   return (
     <div className="mb-4 space-y-3" data-share-directory>
       {!online && <p role="status" className="text-meta text-muted" data-share-offline>{t('Sharing needs a connection. The people and groups below are from this device.')}</p>}
-      <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (who) run(() => workspaceApi.addMemberById(projectId, who, role)); setWho('') }}>
+      <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (who) run('add', () => workspaceApi.addMemberById(projectId, who, role, tree(role))); setWho('') }}>
         <select className="ui-input min-w-0 flex-1" aria-label={t('Person')} value={who} disabled={disabled} onChange={(e) => setWho(e.target.value)} data-directory-picker>
           <option value="">{candidates.length ? t('Choose a person') : t('Everyone in {workspace} is on this project', { workspace: workspace.name })}</option>
           {candidates.map((p) => <option key={p.userId} value={p.userId}>{p.name || t('Unnamed')}</option>)}
@@ -47,6 +54,7 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
           {grantable.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
         </select>
         <Button variant="primary" type="submit" disabled={disabled || !who}>{t('Share')}</Button>
+        <IncludeSubprojects count={subs.shareable(role).length} checked={includeSubs} onChange={setIncludeSubs} disabled={disabled} />
       </form>
       {groups.length > 0 && (
         <section aria-label={t('Groups')} data-share-groups>
@@ -60,9 +68,12 @@ export function ShareDirectory({ projectId, workspace, membership, roles, busy, 
                   <select className="ui-input w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: g.name })} value={current ?? ''} disabled={disabled || (!!current && !grantable.includes(current))}
                     onChange={(e) => {
                       const next = e.target.value as GrantRole | ''
-                      run(async () => {
-                        if (!next) { await workspaceApi.removeGrant(projectId, g.id); return api.listMembers(projectId) }
-                        return current ? workspaceApi.changeGrant(projectId, g.id, next) : workspaceApi.grant(projectId, g.id, next)
+                      run(next ? 'add' : 'remove', async () => {
+                        if (!next) {
+                          const res = await workspaceApi.removeGrant(projectId, g.id, includeSubs && subs.shareable('viewer').length > 0)
+                          return { ...await api.listMembers(projectId), subprojects: res?.subprojects }
+                        }
+                        return current ? workspaceApi.changeGrant(projectId, g.id, next) : workspaceApi.grant(projectId, g.id, next, tree(next))
                       })
                     }}>
                     <option value="">{t('Not shared')}</option>

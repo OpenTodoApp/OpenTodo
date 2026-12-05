@@ -7864,5 +7864,12 @@
   "{count} members match “{name}”": "{count} أعضاء يطابقون «{name}»",
   "Moved to Upcoming, starts {date}": "نُقلت إلى القادمة، تبدأ {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {نُقلت مهمة واحدة إلى {target}} two {نُقلت مهمتان إلى {target}} few {نُقلت # مهام إلى {target}} other {نُقلت # مهمة إلى {target}}}",
-  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {جُدولت مهمة واحدة} two {جُدولت مهمتان} few {جُدولت # مهام} other {جُدولت # مهمة}}"
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {جُدولت مهمة واحدة} two {جُدولت مهمتان} few {جُدولت # مهام} other {جُدولت # مهمة}}",
+  "Include sub-projects ({n})": "تضمين المشاريع الفرعية ({n})",
+  "Also remove from sub-projects ({n})": "الإزالة من المشاريع الفرعية أيضًا ({n})",
+  "Left unchanged: {names}": "دون تغيير: {names}",
+  "Remove {name} from “{project}”?": "إزالة {name} من «{project}»؟",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "أُزيل من «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعين فرعيين} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "تمت المشاركة: «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعان فرعيان} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
+  "Sub-projects: {names}": "المشاريع الفرعية: {names}"
 }
