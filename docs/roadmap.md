@@ -32,7 +32,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (2 of 22) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
-| `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | In progress (5 of 15) |
+| `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped |
 | `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (13 of 15) |
 | `android-home-network-notice` | The Android app says when the server address only works at home | In progress (2 of 3) |
@@ -304,5 +304,25 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `phone-ui-default` | The phone screens are what a phone shows by default; the switch stays as the way back on a device | In progress (7 of 8) |
 | `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | In progress (11 of 12) |
 | `shell-push` | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | Shipped in 1.5 |
+
+## Native surfaces
+
+| Change | What | Status |
+| --- | --- | --- |
+| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (12 of 38) |
+| `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
+| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Planned |
+| `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages | Planned |
+| `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | Planned |
+| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
+| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |
+| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
+| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |
+| `native-chrome-ios` | The same native set on iPhone and iPad | Planned |
+| `watch-companion-ios` | An Apple Watch app with complications | Planned |
+| `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
+| `native-default` | Native screens on by default | Planned |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | Planned |
 
 <!-- roadmap:end -->

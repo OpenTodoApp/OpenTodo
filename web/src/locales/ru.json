@@ -7957,5 +7957,7 @@
   "Write to the requester": "Написать заявителю",
   "Your email": "Ваш e-mail",
   "last used {time}": "последнее использование {time}",
-  "“{text}” is not a website address such as https://example.com": "«{text}» — не адрес сайта вроде https://example.com"
+  "“{text}” is not a website address such as https://example.com": "«{text}» — не адрес сайта вроде https://example.com",
+  "Native channel": "Нативный канал",
+  "Dropped messages: {list}": "Отброшенные сообщения: {list}"
 }

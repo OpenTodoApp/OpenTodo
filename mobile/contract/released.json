@@ -1,0 +1,410 @@
+{
+  "ShellCapability": {
+    "enum": [
+      "reminders",
+      "share",
+      "widgets",
+      "biometric",
+      "links",
+      "obsidian-links",
+      "system-bars",
+      "microphone",
+      "geofences",
+      "files",
+      "haptics",
+      "completion-sound",
+      "alarm-settings",
+      "urgent-alarms",
+      "background",
+      "pull-refresh",
+      "first-paint",
+      "push",
+      "app-links",
+      "scroll-top",
+      "focus",
+      "quick-add-notification",
+      "badge"
+    ]
+  },
+  "ShellFileChunk": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "type": "string",
+      "data": "string",
+      "last": "boolean"
+    },
+    "required": [
+      "data",
+      "id",
+      "last",
+      "name",
+      "type"
+    ]
+  },
+  "ShellFocus": {
+    "fields": {
+      "v": "const 1",
+      "state": "ShellFocusState",
+      "taskId": "string",
+      "title": "string",
+      "mode": "ShellFocusMode",
+      "phase": "ShellFocusPhase",
+      "breakKind": "ShellFocusBreak",
+      "cycle": "integer",
+      "cycleLength": "integer",
+      "phaseStartedAt": "integer",
+      "runningSince": "integer",
+      "elapsedMs": "integer",
+      "plannedEndAt": "integer",
+      "plannedMs": "integer"
+    },
+    "required": [
+      "state",
+      "v"
+    ]
+  },
+  "ShellFocusBreak": {
+    "enum": [
+      "short",
+      "long"
+    ]
+  },
+  "ShellFocusMode": {
+    "enum": [
+      "pomodoro",
+      "flowtime",
+      "countdown"
+    ]
+  },
+  "ShellFocusPhase": {
+    "enum": [
+      "work",
+      "break"
+    ]
+  },
+  "ShellFocusState": {
+    "enum": [
+      "running",
+      "paused",
+      "done",
+      "none"
+    ]
+  },
+  "ShellGeofence": {
+    "fields": {
+      "id": "string",
+      "taskId": "string",
+      "lat": "number",
+      "lon": "number",
+      "radius": "number",
+      "on": "ShellGeofenceTrigger",
+      "title": "string"
+    },
+    "required": [
+      "id",
+      "lat",
+      "lon",
+      "on",
+      "radius",
+      "taskId"
+    ]
+  },
+  "ShellGeofencePayload": {
+    "fields": {
+      "version": "const 1",
+      "ask": "const true",
+      "regions": "ShellGeofence[]"
+    },
+    "required": [
+      "regions",
+      "version"
+    ]
+  },
+  "ShellGeofenceTrigger": {
+    "enum": [
+      "arrive",
+      "leave"
+    ]
+  },
+  "ShellHaptic": {
+    "enum": [
+      "tick",
+      "success",
+      "warning",
+      "error",
+      "selection"
+    ]
+  },
+  "ShellLocationPermission": {
+    "enum": [
+      "granted",
+      "foreground-only",
+      "denied",
+      "unavailable"
+    ]
+  },
+  "ShellPermission": {
+    "enum": [
+      "granted",
+      "denied",
+      "exact-denied"
+    ]
+  },
+  "ShellPushError": {
+    "enum": [
+      "no-distributor",
+      "cancelled",
+      "failed",
+      "action-required",
+      "network"
+    ]
+  },
+  "ShellPushState": {
+    "fields": {
+      "available": "boolean",
+      "registered": "boolean",
+      "endpoint": "string",
+      "p256dh": "string",
+      "auth": "string"
+    },
+    "required": [
+      "available",
+      "registered"
+    ]
+  },
+  "ShellPushSubscription": {
+    "fields": {
+      "endpoint": "string",
+      "p256dh": "string",
+      "auth": "string"
+    },
+    "required": [
+      "auth",
+      "endpoint",
+      "p256dh"
+    ]
+  },
+  "ShellQuickAddRequest": {
+    "fields": {
+      "on": "boolean",
+      "reply": "boolean"
+    },
+    "required": [
+      "reply"
+    ]
+  },
+  "ShellQuickAddState": {
+    "enum": [
+      "on",
+      "off",
+      "denied"
+    ]
+  },
+  "ShellReminder": {
+    "fields": {
+      "id": "string",
+      "taskId": "string",
+      "fireAt": "integer",
+      "title": "string",
+      "due": "string",
+      "urgent": "const true"
+    },
+    "required": [
+      "fireAt",
+      "id",
+      "taskId"
+    ]
+  },
+  "ShellReminderSchedule": {
+    "type": "ShellReminder[]"
+  },
+  "ShellSystemBars": {
+    "fields": {
+      "color": "string",
+      "dark": "boolean"
+    },
+    "required": [
+      "color",
+      "dark"
+    ]
+  },
+  "ShellWidgetAction": {
+    "enum": [
+      "complete",
+      "complete-on"
+    ]
+  },
+  "ShellWidgetBadge": {
+    "fields": {
+      "counts": "{integer}"
+    },
+    "required": [
+      "counts"
+    ]
+  },
+  "ShellWidgetCalendar": {
+    "fields": {
+      "weekStart": "integer",
+      "dayView": "boolean",
+      "days": "{integer}"
+    },
+    "required": [
+      "dayView",
+      "weekStart"
+    ]
+  },
+  "ShellWidgetCompleted": {
+    "fields": {
+      "today": "integer",
+      "days": "ShellWidgetDay[]"
+    },
+    "required": [
+      "today"
+    ]
+  },
+  "ShellWidgetData": {
+    "fields": {
+      "updatedAt": "integer",
+      "locked": "boolean",
+      "count": "integer",
+      "overdue": "integer",
+      "tasks": "ShellWidgetTodayRow[]",
+      "actions": "ShellWidgetAction[]",
+      "today": "string",
+      "dayStart": "integer",
+      "completed": "ShellWidgetCompleted",
+      "upcoming": "ShellWidgetUpcoming",
+      "calendar": "ShellWidgetCalendar",
+      "inbox": "ShellWidgetInbox",
+      "projects": "ShellWidgetProject[]",
+      "deadlineDates": "const true",
+      "badge": "ShellWidgetBadge"
+    },
+    "required": [
+      "count",
+      "locked",
+      "overdue",
+      "tasks",
+      "updatedAt"
+    ]
+  },
+  "ShellWidgetDay": {
+    "fields": {
+      "day": "string",
+      "done": "integer"
+    },
+    "required": [
+      "day",
+      "done"
+    ]
+  },
+  "ShellWidgetInbox": {
+    "fields": {
+      "count": "integer",
+      "tasks": "ShellWidgetInboxRow[]"
+    },
+    "required": [
+      "count",
+      "tasks"
+    ]
+  },
+  "ShellWidgetInboxRow": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "priority": "integer",
+      "deadline": "string",
+      "subtasks": "ShellWidgetSubtasks"
+    },
+    "required": [
+      "id",
+      "priority"
+    ]
+  },
+  "ShellWidgetProject": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "count": "integer",
+      "tasks": "ShellWidgetProjectRow[]"
+    },
+    "required": [
+      "count",
+      "id",
+      "tasks"
+    ]
+  },
+  "ShellWidgetProjectRow": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "due": "string",
+      "time": "string",
+      "priority": "integer",
+      "deadline": "string",
+      "subtasks": "ShellWidgetSubtasks"
+    },
+    "required": [
+      "id",
+      "priority"
+    ]
+  },
+  "ShellWidgetSubtasks": {
+    "fields": {
+      "done": "integer",
+      "total": "integer"
+    },
+    "required": [
+      "done",
+      "total"
+    ]
+  },
+  "ShellWidgetTodayRow": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "time": "string",
+      "date": "string",
+      "due": "string",
+      "project": "string",
+      "priority": "integer",
+      "overdue": "boolean",
+      "deadline": "string",
+      "subtasks": "ShellWidgetSubtasks"
+    },
+    "required": [
+      "id",
+      "overdue",
+      "priority"
+    ]
+  },
+  "ShellWidgetUpcoming": {
+    "fields": {
+      "count": "integer",
+      "tasks": "ShellWidgetUpcomingRow[]"
+    },
+    "required": [
+      "count",
+      "tasks"
+    ]
+  },
+  "ShellWidgetUpcomingRow": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "date": "string",
+      "time": "string",
+      "due": "string",
+      "project": "string",
+      "priority": "integer",
+      "deadline": "string",
+      "subtasks": "ShellWidgetSubtasks"
+    },
+    "required": [
+      "date",
+      "id",
+      "priority"
+    ]
+  }
+}

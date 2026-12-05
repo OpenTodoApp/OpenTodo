@@ -1,0 +1,55 @@
+{
+  "description": "The bridge object and its answers (native-shells \"The bridge is optional and versioned\").",
+  "$defs": {
+    "ShellCapability": {
+      "description": "A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called.",
+      "type": "string",
+      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces"],
+      "x-since": 0
+    },
+    "ShellPermission": {
+      "description": "The answer of `scheduleReminders`: whether the shell may show notifications.",
+      "type": "string",
+      "enum": ["granted", "denied", "exact-denied"],
+      "x-since": 0
+    },
+    "ShellHaptic": {
+      "description": "A kind of haptic feedback (shell-repairs D5, haptic-kinds D1); an unknown kind is ignored by the shell.",
+      "type": "string",
+      "enum": ["tick", "success", "warning", "error", "selection"],
+      "x-since": 0
+    },
+    "ShellSystemBars": {
+      "description": "The payload of `setSystemBars` (theme-engine D8): the bar colour and whether its icons must be light.",
+      "type": "object",
+      "properties": {
+        "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "description": "`#rrggbb`, lowercase." },
+        "dark": { "type": "boolean", "description": "Whether the icons on the colour must be light." }
+      },
+      "required": ["color", "dark"],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellQuickAddRequest": {
+      "description": "The argument of `quickAddNotification` (android-quick-add-notification D2): `on` absent only reads the state; `reply` offers the inline field (D3).",
+      "type": "object",
+      "properties": {
+        "on": { "type": "boolean" },
+        "reply": { "type": "boolean" }
+      },
+      "required": ["reply"],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellQuickAddState": {
+      "description": "The answer of `quickAddNotification`.",
+      "type": "string",
+      "enum": ["on", "off", "denied"],
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "setSystemBars": "ShellSystemBars",
+    "quickAddNotification": "ShellQuickAddRequest"
+  }
+}

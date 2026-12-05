@@ -7957,5 +7957,7 @@
   "Write to the requester": "Napisz do zgłaszającego",
   "Your email": "Twój e-mail",
   "last used {time}": "ostatnio użyty {time}",
-  "“{text}” is not a website address such as https://example.com": "„{text}” nie jest adresem strony, takim jak https://example.com"
+  "“{text}” is not a website address such as https://example.com": "„{text}” nie jest adresem strony, takim jak https://example.com",
+  "Native channel": "Kanał natywny",
+  "Dropped messages: {list}": "Odrzucone wiadomości: {list}"
 }

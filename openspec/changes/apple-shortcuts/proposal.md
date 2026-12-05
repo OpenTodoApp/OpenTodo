@@ -28,9 +28,9 @@ Not **BREAKING**. No new environment variable. Bridge version 1 gains one capabi
 ## Out of scope
 
 - Live Activities and the Dynamic Island for Focus: `focus-live-activity`.
-- Apple Watch complications and a watch app.
+- Apple Watch complications and a watch app: `watch-companion-ios`, phase 6 of `native-surfaces`.
 - A Scriptable widget (it is a third-party app; the native widgets cover the need).
-- Intents that edit, complete or search existing tasks. They would need the app to answer from the encrypted local store in the background, and they enlarge the bridge. A later change can add them once the capture path has proven itself.
+- Intents that edit, complete or search existing tasks. They would need the app to answer from the encrypted local store in the background, and they enlarge the bridge. A later change can add them once the capture path has proven itself: `app-intents-engine`, phase 7 of `native-surfaces`, answers them through the engine.
 - Android App Actions and Android Quick Settings tiles.
 - A new token scope just for capture. The pack reuses the browser extension's model: a `full` token per device, or no token at all (design D6).
 

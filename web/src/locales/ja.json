@@ -7957,5 +7957,7 @@
   "Write to the requester": "依頼者に書く",
   "Your email": "メールアドレス",
   "last used {time}": "最終使用 {time}",
-  "“{text}” is not a website address such as https://example.com": "「{text}」は https://example.com のようなサイトのアドレスではありません"
+  "“{text}” is not a website address such as https://example.com": "「{text}」は https://example.com のようなサイトのアドレスではありません",
+  "Native channel": "ネイティブチャネル",
+  "Dropped messages: {list}": "破棄されたメッセージ：{list}"
 }

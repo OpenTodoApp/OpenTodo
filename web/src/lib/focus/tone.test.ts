@@ -28,7 +28,7 @@ afterEach(() => { vi.unstubAllGlobals(); resetTone() })
 describe('tone', () => {
   it('synthesizes the same completion cue as the native shells', () => {
     const fixture = JSON.parse(readFileSync(new URL(
-      '../../../../mobile/android/app/src/test/resources/bridge/completion-sound.json',
+      '../../../../mobile/contract/fixtures/completion-sound.json',
       import.meta.url,
     ), 'utf8')) as { sampleRate: number; frames: number; samples: [number, number][] }
     const samples = new Float32Array(fixture.frames)
