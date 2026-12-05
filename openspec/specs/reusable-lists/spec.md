@@ -6,7 +6,7 @@ Lets a project be a reusable list, such as groceries or packing: adding an item 
 ## Requirements
 
 ### Requirement: Reusable list mode
-A project SHALL be markable as a reusable list through its synced `reusable` field, from a "Reusable list" switch in the "List…" step of the project menu (an anchored step of the menu, never a modal dialog), off by default. Editors, admins and the owner of a shared project SHALL be able to change it; viewers SHALL see the mode and SHALL NOT change it. The mode SHALL be written as an ordinary project operation, applied locally first so it works offline, and SHALL converge by last-writer-wins on every member's devices. Turning it off SHALL write nothing to the project's tasks.
+A project SHALL be markable as a reusable list through its synced `reusable` field, from a "Reusable list" switch in the "Reusable list…" step of the project menu (named for what it sets, menus-one-order) (an anchored step of the menu, never a modal dialog), off by default. Editors, admins and the owner of a shared project SHALL be able to change it; viewers SHALL see the mode and SHALL NOT change it. The mode SHALL be written as an ordinary project operation, applied locally first so it works offline, and SHALL converge by last-writer-wins on every member's devices. Turning it off SHALL write nothing to the project's tasks.
 
 #### Scenario: Turn on offline
 - **WHEN** the owner of "Groceries" turns on Reusable list while offline
@@ -17,7 +17,7 @@ A project SHALL be markable as a reusable list through its synced `reusable` fie
 - **THEN** every device shows the renamed project in reusable mode
 
 #### Scenario: Viewer
-- **WHEN** a viewer opens the "List…" step of a reusable shared project's menu
+- **WHEN** a viewer opens the "Reusable list…" step of a reusable shared project's menu
 - **THEN** the switch is shown on and disabled, and no operation can be queued
 
 ### Requirement: Adding an existing item reopens it

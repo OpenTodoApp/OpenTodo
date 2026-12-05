@@ -30,8 +30,8 @@ afterEach(() => {
 const menuItem = (label: string) => [...document.querySelectorAll('[data-menu-label]')].find((e) => e.getAttribute('data-menu-label') === label) as HTMLElement
 
 describe('project header', () => {
-  it('keeps Share and the layout control in the header; Activity and History open in the panel slot from the menu', async () => {
-    const r = await render(<><ProjectHeader project={p('home', 'Home')} layout={<span data-layout-control>List</span>} /><PanelHost /></>)
+  it('keeps Share and the display options in the header; Activity and History open in the panel slot from the menu', async () => {
+    const r = await render(<><ProjectHeader project={p('home', 'Home')} display={<span data-layout-control>Display</span>} /><PanelHost /></>)
     await waitFor(() => r.container.querySelector('[data-page-header] h1 [data-project-name]')?.textContent === 'Home', 'the header')
     const header = r.container.querySelector('[data-page-header]')!
     expect(header).toBeTruthy()

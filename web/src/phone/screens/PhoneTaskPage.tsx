@@ -9,13 +9,14 @@ import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
 import type { Task } from '../../lib/types'
-import { setPageBar } from '../../ui'
+import { Icon, setPageBar } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
 import { useShortcutScope } from '../../app/shortcuts'
 import { TitleField } from '../../app/TitleField'
-import { AttachMenu, AttachmentsRow } from '../../app/task-detail/AttachmentsRow'
+import { AddFactMenu } from '../../app/task-detail/AddFactMenu'
+import { AttachmentsRow } from '../../app/task-detail/AttachmentsRow'
 import { ConversationTabs } from '../../app/task-detail/ConversationTabs'
 import { PartEditor, type PropertiesProps } from '../../app/task-detail/Facets'
 import { FieldsGroup } from '../../app/task-detail/FieldsGroup'
@@ -31,7 +32,7 @@ import { type TaskDetailModel, useTaskDetail } from '../../app/task-detail/useTa
 import { type Fact, useTaskFacts } from '../../app/task-detail/useTaskFacts'
 import { useOwnBar } from '../chrome'
 import { leaveScreen } from '../transition'
-import { FACT_CHIP, type FactModel } from '../components/FactRow'
+import { FACT_ROW, type FactModel } from '../components/FactRow'
 import { PhoneTaskView } from './PhoneTaskView'
 import { TaskDateSheet } from './TaskDateSheet'
 
@@ -77,10 +78,10 @@ export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labe
   )
 }
 
-/** A fact as the phone draws it; `value` falls back to the fact's quiet action ("Set a date"). */
-const shown = (f: Fact, fixed: boolean, placeholder = false): FactModel => ({
+/** A fact as the phone draws it; while its sheet opens from Add, `value` is the fact's quiet action ("Set a deadline"). */
+const shown = (f: Fact, fixed: boolean): FactModel => ({
   id: f.id, label: f.label, icon: f.icon, fixed,
-  value: f.value ?? (placeholder ? f.empty : null),
+  value: f.value ?? f.empty,
   tone: f.value === null ? 'text-faint' : f.tone,
 })
 
@@ -95,19 +96,17 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
-  const offered = (x: Fact) => !((x.onlySet || readOnly) && x.value === null)
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
-  // The date is always a row, so a task without one says so; every other fact is a row once it has a value.
-  const schedule = f.schedule.filter(offered).filter((x) => x.id === 'due' || x.value !== null).map((x) => shown(x, fixed(x), x.id === 'due'))
-  const details = [...f.where, ...f.details].filter(offered).filter((x) => x.value !== null).map((x) => shown(x, fixed(x)))
+  // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
+  const schedule = f.schedule.filter((x) => f.shows(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
+  // The desktop column's order: details, labels, then where the task is.
+  const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
   const labels = f.m.labels
-  if (labels.length) {
-    details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly,
-      value: <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> })
+  if (f.labelsShown) {
+    details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
+      value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
-  const unset = [...f.schedule, ...f.details, ...f.where].filter(offered).filter((x) => x.value === null && x.id !== 'due')
-    .map((x) => ({ id: x.id, label: x.label, icon: x.icon }))
-  if (!labels.length) unset.push({ id: 'labels', label: t('Labels'), icon: 'tag' })
+  details.push(...f.where.filter(f.shows).map((x) => shown(x, fixed(x))))
 
   const openFact = (id: string) => {
     if (id === 'due' && !readOnly) { setDating(true); return }
@@ -126,9 +125,14 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         )}
         done={!!task.completed_at} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
         backLabel={nav.backLabel}
-        schedule={schedule} details={details} unset={unset} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef}
+        schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
+        add={!locked && (
+          <AddFactMenu groups={f.offers} attachTo={task.id} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
+            trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add')}</span></>}
+            triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
+        )}
         notice={<>{viewer && <ReadOnlyNote />}{isSample(task) && !readOnly && <SampleNotice />}</>}
-        relations={<TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />}
+        relations={<TaskRelations m={m} onOpen={onOpen} readOnly={viewer} parentLine={false} />}
         notes={(
           <div className="space-y-2" data-task-notes-block>
             <TaskNotes task={task} readOnly={locked} outline="auto" />
@@ -145,7 +149,6 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <div ref={setFooter} data-panel-footer className="sticky bottom-0 z-[6] bg-canvas pb-3 pt-2 empty:hidden" />
           </div>
         )}
-        chipEnd={!locked && <AttachMenu taskId={task.id} chip={FACT_CHIP} />}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen}
           step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep } : undefined} />}
         onBack={onBack} onToggle={() => m.toggle(task)} onFact={openFact} />

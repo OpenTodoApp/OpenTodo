@@ -1,0 +1,1 @@
+Only the server and the web app changed in 1.16.0: billable tasks with a billing text and reusable snippets. The Android app itself is unchanged and shows the new features from your server.

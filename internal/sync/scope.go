@@ -127,17 +127,26 @@ func CanWrite(role, entity, field string) bool {
 	case RoleAdmin:
 		// Only the owner deletes a shared project or moves it to another of
 		// their workspaces (OpenSpec change workspaces, design D12).
-		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" || (entity == "project" && field != "deleted_at" && field != "workspace_id")
+		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" || entity == "form" || (entity == "project" && field != "deleted_at" && field != "workspace_id")
 	case RoleEditor:
 		// Editors may write the project's note but nothing else of the project
 		// (OpenSpec change project-notes, design D2), except the reusable-list
 		// switches, which shape how they add items (reusable-lists D1). Editors
-		// and admins write the project's routines (routines-shared D2).
+		// and admins write the project's routines (routines-shared D2). A
+		// desk's form is theirs too, except what it does with a visitor
+		// (desk-forms D4): only those who publish its link set those.
 		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" ||
+			(entity == "form" && !formPublishField[field]) ||
 			(entity == "project" && (field == "description" || field == "notes_doc" || field == "reusable" || field == "aisles"))
 	}
 	return false
 }
+
+// formPublishField names a form's fields that shape what its public link does
+// with a visitor: where they go after sending, which sites may embed the form,
+// what every request starts with and whether visitors may upload files
+// (desk-forms D4). Like the link itself, only the owner and admins write them.
+var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true}
 
 // resolver decides the scope of each incoming op (design D2) inside the batch
 // transaction and caches what it learns.
@@ -245,7 +254,7 @@ func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolv
 // tasks (project-sharing D2) and sections (board-view: a section of a shared
 // project lives in that project's scope), and routines (routines-shared D1:
 // a rule with a project_id; null keeps it personal).
-var projectChild = map[string]bool{"task": true, "section": true, "field": true, "note": true, "rule": true}
+var projectChild = map[string]bool{"task": true, "section": true, "field": true, "note": true, "rule": true, "form": true}
 
 func (r *resolver) projectShared(pid string) (bool, error) {
 	if v, ok := r.shared[pid]; ok {
@@ -338,7 +347,10 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		if reason, err := r.checkWorkspace(op); err != nil || reason != "" {
 			return "", reason, err
 		}
-	case "task", "section", "field", "note", "rule":
+		if reason, err := r.checkParent(op, scope); err != nil || reason != "" {
+			return "", reason, err
+		}
+	case "task", "section", "field", "note", "rule", "form":
 		if scope, err = r.scopeOfChild(op.Entity, op.EntityID); err != nil {
 			return "", "", err
 		}
@@ -480,7 +492,7 @@ func (r *resolver) restoreOps(refused []Op) ([]Op, error) {
 		seen[key] = true
 		var scope string
 		switch op.Entity {
-		case "task", "section", "field", "note", "rule":
+		case "task", "section", "field", "note", "rule", "form":
 			sc, found, err := r.existingChildScope(op.Entity, op.EntityID)
 			if err != nil {
 				return nil, err

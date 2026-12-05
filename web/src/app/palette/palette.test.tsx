@@ -207,6 +207,19 @@ describe('the box (2.2, 2.3, 5.2)', () => {
     await r.unmount()
   })
 
+  it('a completed task comes after open ones even when it matches better (#2426)', async () => {
+    const done = await createTask({ title: 'Passport' })
+    await db.tasks.update(done, { completed_at: 1 })
+    await createTask({ title: 'Renew the old passport photos' })
+    navigate({ view: 'inbox' })
+    const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().filter((o) => o.toLowerCase().includes('passport')).length >= 2, 'both tasks')
+    const labels = options()
+    expect(labels.findIndex((o) => o.includes('Renew the old passport photos'))).toBeLessThan(labels.findIndex((o) => o.startsWith('Passport')))
+    await r.unmount()
+  })
+
   it('a project picked before ranks first on a tie', async () => {
     const a = await createProject({ name: 'Garden A' })
     const b = await createProject({ name: 'Garden B' })

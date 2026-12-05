@@ -953,3 +953,18 @@ describe('assignee terms (today-assigned-filter)', () => {
     expect(parse('"assigned" = x')).toMatchObject({ kind: 'field', name: 'assigned' })
   })
 })
+
+describe('request terms (desk-forms)', () => {
+  it('parses request and request: status, case ignored, quotes allowed', () => {
+    expect(parse('request')).toEqual({ kind: 'keyword', keyword: 'request' })
+    expect(parse('REQUEST: Waiting')).toEqual({ kind: 'request', value: 'waiting' })
+    expect(parse('request:"closed"')).toEqual({ kind: 'request', value: 'closed' })
+  })
+  it('an unknown status is an error naming the five', () => {
+    expect(() => parse('request: done')).toThrow('Request status must be new, open, waiting, resolved or closed at position 1')
+  })
+  it('request is a reserved word: a field named request needs its quoted name', () => {
+    expect(() => parse('request = x')).toThrow(FilterSyntaxError)
+    expect(parse('"request" = x')).toMatchObject({ kind: 'field', name: 'request' })
+  })
+})

@@ -148,7 +148,7 @@ A syntax error SHALL be reported under the input with the character position and
 - **THEN** a warning reads `No label named "errands"` and the priority-1 tasks are still listed
 
 ### Requirement: Filter view
-The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the usage hint shown while the query is empty, the error or warning line, and live results grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
+The client SHALL provide a Filter view, called "New view" in the interface (OpenSpec `custom-views` "Saved filters and boards in the user interface"), opened with `g f`, from the sidebar's More group and from the Views overview's "New view" action, at `/views/new`. It SHALL use the page header (title "Views › New view", actions Save as view and Help), the toolbar of `custom-views` "Toolbar filter chips", a filter panel holding the visual builder and the query input, the error or warning line, and live results (every open task while the query is empty) grouped and ordered as a saved view (by project and due date unless the display panel says otherwise) with the standard task rows and keyboard navigation.
 
 The filter panel SHALL open in place under the toolbar, so the results stay in view. Its header reads "Filter" with the number of matching tasks; above the query input it SHALL offer a visual builder of the same query:
 - **Conditions:** each term is a chip that reads in words (for example "Label is errand", "Due on or before tomorrow", "Priority is P1", "No project").
@@ -166,9 +166,13 @@ The builder only reads and writes the query text. It works offline like the rest
 - **WHEN** the user presses `g f`, types `@work & due <= tomorrow & p1` and presses Enter
 - **THEN** the matching tasks are grouped by project and the first result is selected
 
+#### Scenario: Nothing printed under an empty query
+- **WHEN** the user opens New view with no query
+- **THEN** the builder shows its Condition and Group actions with no sentence about matching every task, no syntax reference is drawn under the filter panel (the syntax is in Help), and every open task is listed under the panel, or the one-sentence empty view when there is none
+
 #### Scenario: Hint folds away
 - **WHEN** the user has typed a query that returns results
-- **THEN** the usage hint is gone and the results start directly below the filter panel
+- **THEN** the results start directly below the filter panel, as they did with no hint before them
 
 #### Scenario: Build a query without typing
 - **WHEN** the user adds a condition "Label is work", then a condition "Due on or before tomorrow", then a group "Any of these" with "Priority is P1" and "Priority is P2"
@@ -424,7 +428,7 @@ Rules for the draft:
 
 #### Scenario: Saving clears it
 - **WHEN** the user saves the draft as "Work tomorrow" and opens New view again
-- **THEN** the page is empty with the usage hint, and Up in the query input recalls the saved query from the history
+- **THEN** the query is empty and every open task is listed, and Up in the query input recalls the saved query from the history
 
 #### Scenario: Clear and undo
 - **WHEN** the user chooses "Clear" in the filter panel's header
@@ -750,3 +754,14 @@ The Inbox and Today SHALL each offer the query filter of Upcoming, from Custom�
 #### Scenario: Remembered on this device only
 - **WHEN** the device is offline, the Inbox's filter is active and the page is reloaded
 - **THEN** the same filter is active, and the Inbox on another device of the account is unfiltered
+
+### Requirement: Billable term
+`billable` SHALL match tasks that are billable, by their own flag or their project's (OpenSpec `billable-tasks`), with the same open-only default as every other term; `!billable` SHALL match the others. It SHALL be a keyword in the published grammar and a reserved word, accepted by the server's validation of saved views and evaluated on the device from local data, offline included, whether or not the Billing switch is on.
+
+#### Scenario: Invoicing list
+- **WHEN** the user enters `billable & completed = this month`
+- **THEN** the tasks completed this month that are billable, by flag or by project, are listed
+
+#### Scenario: Saved and offline
+- **WHEN** the user saves `billable & #Client A` as a view and opens it on an offline device
+- **THEN** the server accepts the view and the device lists the open billable tasks of "Client A" from local data

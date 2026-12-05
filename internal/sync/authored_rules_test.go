@@ -19,7 +19,7 @@ func TestAuthoredRulesMatrix(t *testing.T) {
 	other := map[string]map[string]string{
 		"comment": {
 			"task_id": `"t2"`, "parent_id": `"c0"`, "body": `"edited"`, "author_id": `"carol"`, "mentions": `["carol"]`,
-			"created_at": `2000`, "edited_at": `2000`, "deleted_at": `2000`, "guest_name": `"Guest"`, "page_id": `"pg1"`,
+			"created_at": `2000`, "edited_at": `2000`, "deleted_at": `2000`, "guest_name": `"Guest"`, "page_id": `"pg1"`, "visibility": `"public"`,
 			"reactions.alice": `["heart"]`, "reactions.bob": `["heart"]`,
 		},
 		"attachment": {

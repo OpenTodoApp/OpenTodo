@@ -63,6 +63,10 @@ async function seedToday() {
   return { report, call, first }
 }
 
+
+/** The period the header's button shows (header-diet: one menu button). */
+const chosen = (root: ParentNode) => root.querySelector('[data-period-chooser]')?.getAttribute('data-period-chooser')
+
 describe('Statistics: time entries', () => {
   it("Today's entries: newest first, the running one reading now, no day; only the user's own; no request; axe", async () => {
     const { report } = await seedToday()
@@ -255,12 +259,14 @@ describe('Statistics: Today and the address', () => {
     localStorage.setItem('ot.stats.period', 'this-month')
     navigate({ view: 'stats', period: 'today' })
     const r = await render(<Host />)
-    await waitFor(() => r.container.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'Today')
+    await waitFor(() => chosen(r.container) === 'today')
     expect(localStorage.getItem('ot.stats.period')).toBe('this-month')
-    await click(r.container.querySelector<HTMLElement>('[role="radio"][data-id="this-week"], [role="radio"]:nth-child(2)')!)
+    await click(r.container.querySelector<HTMLElement>('[data-period-chooser]')!)
+    await waitFor(() => !!document.querySelector('[role="menuitemradio"][data-period="this-week"]'), 'the periods')
+    await click(document.querySelector<HTMLElement>('[role="menuitemradio"][data-period="this-week"]')!)
     await waitFor(() => location.search === '' && location.pathname === '/stats', 'the address without a period')
     expect(localStorage.getItem('ot.stats.period')).toBe('this-week')
-    expect(r.container.querySelector('[role="radio"][aria-checked="true"]')!.textContent).toBe('This week')
+    expect(chosen(r.container)).toBe('this-week')
     await r.unmount()
   })
 
@@ -269,7 +275,7 @@ describe('Statistics: Today and the address', () => {
     history.replaceState(null, '', '/stats?period=fortnight')
     navigate({ view: 'stats' }, { replace: true })
     const r = await render(<StatsView />)
-    await waitFor(() => r.container.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'This year')
+    await waitFor(() => chosen(r.container) === 'this-year')
     await r.unmount()
   })
 

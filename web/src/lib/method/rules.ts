@@ -185,35 +185,6 @@ export class MethodRules {
   }
 }
 
-/** What Place says about a project (open-loops "Place facts and actions"): each fact is absent when it does not apply. */
-export interface PlaceFacts {
-  /** Open top-level tasks parked in Someday, waiting (blocked or delegated), and the total. */
-  someday: number
-  waiting: number
-  open: number
-  /** Open tasks (any level) planned for a day before today. */
-  earlier: number
-  /** The latest completion in the project, or null when nothing was ever completed. */
-  lastDone: number | null
-  /** When its oldest open top-level task was created, or null with none open. */
-  oldestOpen: number | null
-}
-
-/** The facts of one project for Place, from the same rows as the rules. */
-export function placeFacts(rules: MethodRules, projectId: string): PlaceFacts {
-  const { tasks, today } = rules.input
-  const top = rules.inListOrder(projectId)
-  let lastDone: number | null = null
-  let earlier = 0
-  for (const t of tasks) {
-    if (t.project_id !== projectId || t.deleted_at) continue
-    if (t.completed_at) { if (lastDone === null || t.completed_at > lastDone) lastDone = t.completed_at; continue }
-    if (t.due?.date && t.due.date < today) earlier++
-  }
-  const oldestOpen = top.length ? Math.min(...top.map((t) => t.created_at)) : null
-  return { someday: top.filter((t) => isSomeday(t)).length, waiting: rules.waitingIn(projectId).length, open: top.length, earlier, lastDone, oldestOpen }
-}
-
 /** The working projects without a next action, in sidebar order (the review, the Loop home and the digest). @internal */
 export function withoutNextAction(input: MethodInput): Project[] {
   const rules = new MethodRules(input)

@@ -39,31 +39,23 @@ const menuButton = () => document.querySelector<HTMLButtonElement>('[data-phone-
 const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.textContent ?? '')
 
 describe('the phone drawer at 390 px', () => {
-  it('Companion: Calendar first, and no Today, Inbox or Upcoming (the tab bar has them)', async () => {
-    await setMethodMode('companion')
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length > 0)
-    expect(primary()[0]).toMatch(/^Calendar/)
-    for (const name of ['Today', 'Inbox', 'Upcoming']) expect(primary().some((p) => p.startsWith(name)), name).toBe(false)
-    await r.unmount()
+  // fewer-destinations D7: the drawer lists what the tab bar lacks, in every mode.
+  it('Anytime, Calendar and Views, and no Today, Inbox or Upcoming (the tab bar has them), in every mode', async () => {
+    for (const mode of ['companion', 'first'] as const) {
+      await setMethodMode(mode)
+      const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+      await waitFor(() => primary().length >= 3)
+      expect(primary().map((p) => p.split(',')[0])).toEqual(['Anytime', 'Calendar', 'Views'])
+      await r.unmount()
+    }
   })
 
   it('Reordered destinations (sidebar-polish 3.2): the drawer lists what the tab bar lacks in the stored order', async () => {
-    const { setPromoted } = await import('../lib/appearance')
     const { applyOps } = await import('../lib/ops')
-    await setPromoted(null, 'someday', true)
-    await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,someday,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
+    await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,views,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 2 && primary()[0].startsWith('Someday'))
-    expect(primary().map((p) => p.split(',')[0])).toEqual(['Someday', 'Calendar'])
-    await r.unmount()
-  })
-
-  it('Open Loops first: Loop home, Next, Waiting and Review', async () => {
-    await setMethodMode('first')
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 4)
-    expect(primary().map((p) => p.split(',')[0].replace(/\d+$/, ''))).toEqual(['Loop home', 'Next', 'Waiting', 'Review'])
+    await waitFor(() => primary().length >= 3 && primary()[0].startsWith('Views'))
+    expect(primary().map((p) => p.split(',')[0])).toEqual(['Views', 'Calendar', 'Anytime'])
     await r.unmount()
   })
 

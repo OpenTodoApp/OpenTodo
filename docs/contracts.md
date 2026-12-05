@@ -88,7 +88,7 @@ Some logic runs on the server and in the web app: the server needs it for REST, 
 
 Thin vector sets give false confidence: when you change one of these modules, add the case you fixed or added to its fixture first.
 
-Other fixtures are not shared between the two languages: the agent tool lists (`internal/agenttools/testdata/*.golden.json`, also read by the Claude plugin check), the MCP tool list, the CLI schema, the importers' golden outputs, `web/src/lib/briefing.fixtures.json`, `web/src/lib/accent.vectors.json` (the custom accent derivation, client-only: the server never renders the accent) and `web/src/lib/theme/derive.vectors.json` (the theme derivation, client-only for the same reason).
+Other fixtures are not shared between the two languages: the agent tool lists (`internal/agenttools/testdata/*.golden.json`, also read by the Claude plugin check), the MCP tool list, the CLI schema, the importers' golden outputs, `web/src/lib/briefing.fixtures.json`, `web/src/lib/accent.vectors.json` (the custom accent derivation, client-only: the server never renders the accent) `web/src/lib/theme/derive.vectors.json` (the theme derivation, client-only for the same reason) and `web/src/lib/theme/link.vectors.json` (theme links: the server never reads one; the site bundle's theme kit ships it as `examples/links.json` for the themes repository and the website).
 
 ## The v1 surface snapshot
 

@@ -15,7 +15,7 @@ When the Inbox has piled up, select **Process** in its header (or press <kbd>P</
 
 ## The Inbox beside its tasks
 
-From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and show its details beside the Inbox. Click its title again or press <kbd>F2</kbd> to edit in the list. <kbd>a</kbd> adds a subtask, <kbd>Enter</kbd> opens details as a page, and <kbd>Esc</kbd> clears selection. From 1440 px the panel also appears with no selection. Rows show their source and age, such as "From email · 3 d ago". The header shows the number left to sort.
+From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and show its details beside the Inbox. Click its title again or press <kbd>F2</kbd> to edit in the list. <kbd>a</kbd> adds a subtask, <kbd>Enter</kbd> opens details as a page, and <kbd>Esc</kbd> clears selection. From 1440 px the panel also appears with no selection. Rows show their source and age, such as "From email · 3 d ago". The header shows the number left to sort, subtasks included.
 
 ## Decide each task
 

@@ -4,6 +4,7 @@
 // with plain objects.
 import { useSyncExternalStore } from 'react'
 import { raisesKeyboard, touchOnly } from '../../lib/keyboardLikely'
+import { lastInputWasTap } from '../../lib/inputMode'
 import { createSignal } from '../../lib/store'
 import { composing } from '../../lib/composeKey'
 
@@ -184,10 +185,13 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
 /** `data-autofocus` value of a picker's search field: focused on open only where a key can be pressed. */
 const KEYBOARD_ONLY = 'keyboard'
 
-/** The element an overlay hands focus to: an [autofocus] element, else the first focusable that is not Close. */
+/** A destructive control (a danger button): never where focus lands on open (state-fixes). */
+const DESTRUCTIVE = '.ui-btn--danger'
+
+/** The element an overlay hands focus to: an [autofocus] element, else the first focusable that is neither Close nor destructive. */
 function entryOf(panel: HTMLElement): HTMLElement | undefined {
   return panel.querySelector<HTMLElement>('[autofocus], [data-autofocus]')
-    ?? [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find((el) => !el.hasAttribute('data-overlay-close'))
+    ?? [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find((el) => !el.hasAttribute('data-overlay-close') && !el.matches(DESTRUCTIVE))
 }
 
 /**
@@ -200,14 +204,19 @@ function entryOf(panel: HTMLElement): HTMLElement | undefined {
 export function focusInto(panel: HTMLElement) {
   if (panel.contains(document.activeElement)) return
   const first = entryOf(panel)
-  ;(waits(first) ? panel : first ?? panel).focus({ preventScroll: true })
+  // An overlay a tap opened rests on itself, so no choice is marked before a finger picks one
+  // (state-fixes); one a key opened starts on its first choice. A field that asks for focus gets it.
+  const tapped = lastInputWasTap() && !(first && asks(first))
+  ;(tapped || waits(first) ? panel : first ?? panel).focus({ preventScroll: true })
 }
+
+/** Whether a control asked for focus on open (`autoFocus`, `data-autofocus` other than a picker field's). */
+const asks = (el: HTMLElement): boolean => el.hasAttribute('autofocus') || (el.hasAttribute('data-autofocus') && el.getAttribute('data-autofocus') !== KEYBOARD_ONLY)
 
 /** Whether `first` is a text field that did not ask for focus, on a device without a keyboard. */
 function waits(first: HTMLElement | null | undefined): boolean {
   if (!first || !raisesKeyboard(first)) return false
-  const asked = first.hasAttribute('autofocus') || (first.hasAttribute('data-autofocus') && first.getAttribute('data-autofocus') !== KEYBOARD_ONLY)
-  return !asked && touchOnly()
+  return !asks(first) && touchOnly()
 }
 
 /**

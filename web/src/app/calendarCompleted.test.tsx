@@ -54,17 +54,25 @@ const modes = {
   plan: () => <PlanView date={DATE} />,
 }
 const taskRow = (root: ParentNode, id: string) => root.querySelector<HTMLElement>(`[data-cal-id="${id}"], [data-month-task="${id}"], [data-plan-task="${id}"]`)
-const toggle = (root: ParentNode) => root.querySelector<HTMLButtonElement>('[data-calendar-completed-toggle]')!
 /** The shell normally renders the overflow menu that a phone header declares. */
 function PhoneMenu() {
   const bar = usePageBar()
   return bar ? <PageActions overflow={bar.overflow} /> : null
 }
+/** "Show completed tasks" is an item of the page's menu at every width (header-diet). */
 async function controlAtWidth(root: ParentNode) {
-  if (toggle(root)) return toggle(root)
+  const open = document.querySelector<HTMLButtonElement>('[data-calendar-completed-toggle]')
+  if (open) return open
   await click(root.querySelector('[aria-label="More actions"]')!)
   await waitFor(() => !!document.querySelector('[data-calendar-completed-toggle]'))
   return document.querySelector<HTMLButtonElement>('[data-calendar-completed-toggle]')!
+}
+/** Whether the menu item is checked; the menu is closed again. */
+async function checkedOf(root: ParentNode) {
+  const value = (await controlAtWidth(root)).getAttribute('aria-checked')
+  await key(document.body, 'Escape')
+  await waitFor(() => !document.querySelector('[data-calendar-completed-toggle]'), 'the menu closed')
+  return value
 }
 
 describe.each([1280, 390])('completed calendar tasks at %i px', (width) => {
@@ -84,7 +92,7 @@ describe.each([1280, 390])('completed calendar tasks at %i px', (width) => {
     const writes = await db.outbox.count()
     const control = await controlAtWidth(r.container)
     expect(control.textContent?.trim()).toBe('Show completed tasks')
-    expect(control.getAttribute(width === 1280 ? 'aria-pressed' : 'aria-checked')).toBe('false')
+    expect(control.getAttribute('aria-checked')).toBe('false')
     await click(control)
     await waitFor(() => !!taskRow(r.container, done) && !!taskRow(r.container, lane))
     expect(await getMeta(CALENDAR_COMPLETED_META_KEY, false)).toBe(true)
@@ -99,9 +107,7 @@ describe.each([1280, 390])('completed calendar tasks at %i px', (width) => {
     expect(await db.outbox.count()).toBe(writes)
     const active = await controlAtWidth(r.container)
     expect(active.textContent?.trim()).toBe('Show completed tasks')
-    expect(active.getAttribute(width === 1280 ? 'aria-pressed' : 'aria-checked')).toBe('true')
-    // aria-pressed alone styles the pressed button: no fill of its own to hide it (#2155).
-    if (width === 1280) expect([...active.classList].filter((c) => /^(bg|text)-/.test(c))).toEqual([])
+    expect(active.getAttribute('aria-checked')).toBe('true')
     await click(active)
     await waitFor(() => !taskRow(r.container, done) && !taskRow(r.container, lane))
     expect(taskRow(r.container, open)).toBeTruthy()
@@ -130,7 +136,8 @@ describe.each(['month', 'plan'] as const)('%s completed-task permissions', (mode
   })
 })
 
-it.each(['day', 'week', 'month'] as const)('%s keeps counted meetings in capacity while showing or hiding completed work', async (mode) => {
+// The Week's heads carry no capacity (rows-one-system D7).
+it.each(['day', 'month'] as const)('%s keeps counted meetings in capacity while showing or hiding completed work', async (mode) => {
   await db.calendarSubscriptions.put({ id: 'work', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: Date.now() })
   await db.calendarEvents.put({
     id: 'meeting', subscriptionId: 'work', uid: 'meeting', summary: 'Planning', location: '',
@@ -145,10 +152,10 @@ it.each(['day', 'week', 'month'] as const)('%s keeps counted meetings in capacit
   const capacity = () => r.container.querySelector(`[data-day-header="${DATE}"] [data-capacity], [data-month-day="${DATE}"] [data-capacity]`)
   await waitFor(() => capacity()?.textContent === '3h / 8h')
   const writes = await db.outbox.count()
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(() => !!taskRow(r.container, done)?.querySelector('.line-through'))
   expect(capacity()?.textContent).toBe('3h / 8h')
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(() => !taskRow(r.container, done))
   expect(capacity()?.textContent).toBe('3h / 8h')
   expect(await db.outbox.count()).toBe(writes)
@@ -158,15 +165,15 @@ it.each(['day', 'week', 'month'] as const)('%s keeps counted meetings in capacit
 it('remembers the preference through all modes and remounts without overwriting grid preferences or queuing ops', async () => {
   await setMeta('calendar.grid', { startHour: 8, endHour: 17, dayLength: 360, planDays: 21 })
   const r = await render(modes.day())
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(async () => await getMeta(CALENDAR_COMPLETED_META_KEY, false) === true)
   for (const view of Object.values(modes)) {
     await r.rerender(view())
-    await waitFor(() => toggle(r.container).getAttribute('aria-pressed') === 'true')
+    await waitFor(async () => (await checkedOf(r.container)) === 'true')
   }
   await r.unmount()
   const reloaded = await render(modes.week())
-  await waitFor(() => toggle(reloaded.container).getAttribute('aria-pressed') === 'true')
+  await waitFor(async () => (await checkedOf(reloaded.container)) === 'true')
   expect(await getMeta('calendar.grid', null)).toEqual({ startHour: 8, endHour: 17, dayLength: 360, planDays: 21 })
   expect(await db.outbox.count()).toBe(0)
   await reloaded.unmount()
@@ -177,7 +184,7 @@ it.each(['true', 1, null])('treats invalid stored preference %s as off', async (
   const r = await render(modes.day())
   const open = await createTask({ title: 'Wait for live data', due: { date: DATE } })
   await waitFor(() => !!taskRow(r.container, open))
-  expect(toggle(r.container).getAttribute('aria-pressed')).toBe('false')
+  expect(await checkedOf(r.container)).toBe('false')
   await r.unmount()
 })
 
@@ -221,8 +228,8 @@ it('updates completion and reopening live, including completed recurring occurre
   await waitFor(() => !!occurrence && !!taskRow(r.container, occurrence)?.querySelector('.line-through') && r.container.querySelectorAll('[data-plan-projected]').length === 12)
   const projections = r.container.querySelectorAll('[data-plan-projected]').length
   const capacities = [...r.container.querySelectorAll('[data-capacity]')].map((e) => e.textContent)
-  await click(toggle(r.container))
-  await waitFor(() => toggle(r.container).getAttribute('aria-pressed') === 'false')
+  await click(await controlAtWidth(r.container))
+  await waitFor(async () => (await checkedOf(r.container)) === 'false')
   expect(r.container.querySelectorAll('[data-plan-projected]')).toHaveLength(projections)
   expect([...r.container.querySelectorAll('[data-capacity]')].map((e) => e.textContent)).toEqual(capacities)
   await r.unmount()
@@ -239,7 +246,7 @@ it('marks completed titles in the expanded overlap list and removes its overflow
   await click(r.container.querySelector('[data-overflow]')!)
   await waitFor(() => r.container.querySelectorAll('[data-cal-id] .line-through').length === 8)
   expect([...r.container.querySelectorAll('[data-cal-id]')].every((e) => e.textContent?.includes('(completed)'))).toBe(true)
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(() => !r.container.querySelector('[data-overflow], [data-cal-id]'))
   await r.unmount()
 })
@@ -283,13 +290,13 @@ it.each(['day', 'week'] as const)('%s preserves Slots checklists, capacity and c
   const capacity = () => [...r.container.querySelectorAll('[data-capacity]')].map((e) => e.textContent)
   const before = capacity()
   const writes = await db.outbox.count()
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(() => !!taskRow(r.container, outside)?.querySelector('.line-through'))
   expect(completedRow().getAttribute('aria-checked')).toBe('true')
   expect(r.container.querySelector(`[data-lane-task="${done}"]`)).toBeNull()
   expect(capacity()).toEqual(before)
   expect(await db.outbox.count()).toBe(writes)
-  await click(toggle(r.container))
+  await click(await controlAtWidth(r.container))
   await waitFor(() => !taskRow(r.container, outside))
   expect(completedRow().getAttribute('aria-checked')).toBe('true')
   expect(capacity()).toEqual(before)

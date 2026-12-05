@@ -23,6 +23,7 @@ const GO_EDGES = [
   'origin', 'no origin', 'origin: github', 'origin:github', 'origin: "my tracker"', 'origin: url | origin: email',
   'no origin & #Work', 'origin: github & open', '!origin',
   'energy', 'no energy', 'energy: deep', 'energy:LOW', 'energy: "medium"', 'energy: low & unblocked & today', 'energy: deep & #Work',
+  'request', 'request: new | request: open', 'REQUEST: Waiting', '!request & #Support',
   'notes', 'no notes', 'notes: permit', 'notes:permit', 'notes: "permit office"', 'NOTES: x', 'notes & #Renovation', 'no notes & p1',
   '!notes', '"Notes" = 3', 'no "Notes"', 'notes: "a & b"',
   'assigned', 'unassigned', '!assigned', 'assigned: me', 'assigned:me', 'assigned: "Sam Lee"', 'ASSIGNED: sam',

@@ -42,6 +42,8 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { estimateUndoable, eveningUndoable, priorityUndoable } from '../../lib/undoActions'
 import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
+import { RequestStatusChoice } from '../desk/RequestStatusChoice'
+import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -85,6 +87,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const origin = originOf(task)
   useAppLinkSchemes() // an app link origin opens for this viewer's list (app-links D5)
   const shownLocation = useShownLocation(task)
+  // A desk request's status and requester (desk-forms D2), while the project is a desk.
+  const request = m.project?.desk ? requestStatusOf(task) : null
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -102,6 +106,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: task.assignee_id ? m.assigneeName : null,
+    requestStatus: request ? requestStatusName(request) : null,
+    requesterName: request ? requesterOf(task)?.name ?? null : null,
     revealed,
     dateTime: dt.resolved,
   })
@@ -243,6 +249,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
       ))
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
+    case 'request':
+      return frame('inbox', t('Request status'), <RequestStatusChoice task={task} onChosen={onClose} />)
     case 'energy':
       return frame('zap', t('Energy'), <EnergyChoice task={task} onChosen={onClose} />, energyOf(task) ? () => act(setTaskEnergy(task.id, null)) : undefined)
     case 'labels':

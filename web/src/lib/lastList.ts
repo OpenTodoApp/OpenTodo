@@ -11,9 +11,12 @@ export const LAST_LIST_KEY = 'lastList'
  * remembered, so the list under it stays the last one. A dated page reopens on today.
  */
 const PLAIN_LISTS = [
-  'inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'next', 'waiting', 'loop',
-  'projects', 'labels', 'views', 'day', 'week', 'month', 'quarter', 'plan', 'year',
+  'inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'waiting',
+  'projects', 'labels', 'views', 'day', 'week', 'month', 'quarter', 'plan',
 ] as const
+
+/** The lists folded into others (fewer-destinations): a remembered one reopens its replacement. */
+const FOLDED: Readonly<Record<string, (typeof PLAIN_LISTS)[number]>> = { next: 'anytime', loop: 'today', year: 'month' }
 const ENTITY_LISTS = ['project', 'label', 'view'] as const
 
 export type LastList = { view: (typeof PLAIN_LISTS)[number] } | { view: (typeof ENTITY_LISTS)[number]; id: string }
@@ -24,6 +27,7 @@ const isEntity = (v: unknown): v is (typeof ENTITY_LISTS)[number] => (ENTITY_LIS
 /** The list a route shows, or null when it is not one. */
 export function listOf(route: { view: string; id?: unknown }): LastList | null {
   if (isPlain(route.view)) return { view: route.view }
+  if (typeof route.view === 'string' && Object.hasOwn(FOLDED, route.view)) return { view: FOLDED[route.view] }
   if (isEntity(route.view) && typeof route.id === 'string' && route.id) return { view: route.view, id: route.id }
   return null
 }

@@ -10,7 +10,7 @@ import type { AppliedTheme } from './theme/apply'
 import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
 import { db } from './db'
 import { applyOps, resetDeviceId } from './ops'
-import { DARK_BAR, DEFAULT_ACCENT } from '../ui/tokens/accents'
+import { DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR } from '../ui/tokens/accents'
 
 beforeEach(async () => {
   await db.delete()
@@ -27,7 +27,7 @@ describe('readAppearance', () => {
   it('defaults to system and emerald, and reads an unknown value as the default without writing', async () => {
     expect(readAppearance(null)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: [] })
     expect(readAppearance({ theme_mode: 'dark', theme_accent: 'orange' } as never)).toEqual({ mode: 'dark', accent: 'orange', density: 'comfortable', sidebar: [] })
-    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: ['someday'] })
+    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'trash,someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: ['trash'] })
     expect(await db.outbox.count()).toBe(0)
   })
 
@@ -82,9 +82,9 @@ describe('orderDestinations (sidebar-polish 3.1)', () => {
     const row = await db.userPrefs.get('me')
     expect(destinationOrder(row).slice(0, 3)).toEqual(['today', 'inbox', 'upcoming'])
     expect(await moveDestination(row, 'today', -1)).toBe(false)
-    expect(await moveDestination(row, 'calendar', -3)).toBe(true)
+    expect(await moveDestination(row, 'calendar', -4)).toBe(true)
     const stored = (await db.userPrefs.get('me'))!.sidebar_order!.split(',')
-    expect(stored.slice(0, 4)).toEqual(['calendar', 'today', 'inbox', 'upcoming'])
+    expect(stored.slice(0, 5)).toEqual(['calendar', 'today', 'inbox', 'upcoming', 'anytime'])
     expect(stored.at(-1)).toBe('hologram')
   })
   it('the phone tab bar keeps Inbox, Today and Upcoming in that order, and nothing else', () => {
@@ -339,5 +339,27 @@ describe('static startup colours', () => {
     expect(web('public/appearance.js')).toContain(`add(lightBar || '${light}')`)
     expect(web('vite.config.ts')).toContain(`theme_color: '${light}'`)
     expect(web('vite.config.ts')).toContain(`background_color: '${DARK_BAR}'`)
+  })
+})
+
+// #2259: the page draws the canvas under the status bar, so a native shell gets the
+// canvas colour in light mode (dark icons), not the accent (light icons on near white).
+describe('the bars a native shell is handed', () => {
+  const metas = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
+  it('light mode hands the light canvas; dark mode the dark canvas', () => {
+    const sent: string[] = []
+    const w = window as unknown as { opentodoShell?: unknown }
+    w.opentodoShell = { bridge: 1, platform: 'ios', app: '1.0.0', capabilities: ['system-bars'], setSystemBars: (j: string) => void sent.push(j) }
+    try {
+      applyAppearance({ mode: 'light', accent: 'blue' })
+      expect(JSON.parse(sent.at(-1)!)).toEqual({ color: LIGHT_BAR, dark: false })
+      applyAppearance({ mode: 'dark', accent: 'blue' })
+      expect(JSON.parse(sent.at(-1)!)).toEqual({ color: DARK_BAR, dark: true })
+      // The browser's own bar keeps the accent.
+      applyAppearance({ mode: 'light', accent: 'blue' })
+      expect(metas()).toEqual([['#1d4ed8', '']])
+    } finally {
+      delete w.opentodoShell
+    }
   })
 })

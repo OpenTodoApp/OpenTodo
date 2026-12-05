@@ -190,6 +190,14 @@ export async function reorderPlaces(ids: readonly string[]): Promise<void> {
   if (changes.length) await mutateMany(changes)
 }
 
+/**
+ * Whether Home Assistant keeps the place (OpenSpec change home-assistant-zones, design D2): the
+ * server writes it from Home Assistant's zones, so the app offers it but does not edit or delete it.
+ */
+export function placeManaged(place: Pick<Place, 'managed_by'>): boolean {
+  return place.managed_by === 'homeassistant'
+}
+
 /** A task's location linking to a place, with the place's members as the snapshot. */
 export function locationFromPlace(place: Place): TaskLocation | null {
   const g = geoOf(place)

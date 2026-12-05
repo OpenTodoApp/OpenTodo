@@ -6,7 +6,7 @@ import type { OutboxOp } from './db'
 
 /** A batch closes once it holds this many ops. */
 export const BATCH = 500
-/** The server's limit per request (MaxOpsPerRequest in internal/sync/ops.go). */
+/** The server's limit per request (MaxOpsPerRequest in internal/sync/limits.go). */
 export const MAX_OPS = 1000
 /**
  * A batch also closes once its ops come to about this many bytes: half the

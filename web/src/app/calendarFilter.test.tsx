@@ -67,7 +67,7 @@ const blocks = (root: ParentNode) => [...root.querySelectorAll('[data-block]')].
 describe('the Calendar\'s filter', () => {
   it('Filter… with ##Work draws only Work and its sub-projects, shows one chip, and capacity still counts the day', async () => {
     const ids = await seed()
-    const r = await render(<CalendarView mode="week" />)
+    let r = await render(<CalendarView mode="week" />)
     await waitFor(() => blocks(r.container).length === 4, 'four blocks')
     await click(r.container.querySelector('[data-page-actions] [aria-label="More actions"]')!)
     await waitFor(() => !!document.querySelector('[data-calendar-filter]'), 'Filter…')
@@ -83,7 +83,11 @@ describe('the Calendar\'s filter', () => {
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.pitch}"]`)).toBeTruthy()
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.essay}"]`)).toBeNull()
 
-    // Capacity: 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
+    // Capacity, in the Day view (rows-one-system D7): 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
+    expect(r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`)).toBeNull()
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date={TUE} />)
+    await waitFor(() => !!r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`), 'the Day view\'s capacity')
     const cap = r.container.querySelector<HTMLElement>(`[data-day-header="${TUE}"] [data-capacity]`)!
     expect(cap.textContent).toContain('3h')
     cap.focus()

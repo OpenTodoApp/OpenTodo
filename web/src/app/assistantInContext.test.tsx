@@ -82,7 +82,7 @@ describe('from a project and from Today', () => {
     setAssistantStatus(off)
     const r2 = await render(<ProjectHeader project={project} />)
     await click(r2.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!document.querySelector('[data-menu-label="Display mode"]'), 'the project menu')
+    await waitFor(() => !!document.querySelector('[data-menu-label="Show on a display"]'), 'the project menu')
     expect(document.querySelector('[data-menu-label="What’s next?"]')).toBeNull()
     await r2.unmount()
   })

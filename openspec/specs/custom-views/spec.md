@@ -93,11 +93,15 @@ Every saved view SHALL be listed in a "Views" group in the sidebar, in the sideb
 - **THEN** its sidebar row changes from "4" to "3" without a reload, and the board "Week" in the same group shows no number
 
 ### Requirement: Saved filters and boards in the user interface
-The user interface SHALL call saved views "views" and dashboards "boards": the sidebar group and the overview are "Views", the overview's sections are "Saved views" and "Boards", the page that builds a new query is "New view", and a view's header reads "Views › <name>", where "Views" opens the overview. The addresses SHALL be `/views` (the overview), `/views/new` (the New view page, with an optional `?q=` query) and `/views/<id>` (a view or a board). The earlier addresses `/filter` and `/view/<id>` SHALL keep working and SHALL be replaced in place by the new ones without adding a history entry. Data, operations, the API and the export keep their names (`view`, `/api/v1/views`); the query language stays "filter queries", and the conditions of a view are its filter.
+The user interface SHALL call saved views "views" and dashboards "dashboards", so that "board" only names a project's board layout: the sidebar group, the primary destination and the overview are "Views", the overview's sections are "Built-in views", "Saved views" and "Dashboards", its actions are "New view" and "New dashboard", the page that builds a new query is "New view" with no other heading over its filter panel, and a view's header reads "Views › <name>", where "Views" opens the overview. The addresses SHALL be `/views` (the overview), `/views/new` (the New view page, with an optional `?q=` query) and `/views/<id>` (a view or a dashboard). The earlier addresses `/filter` and `/view/<id>` SHALL keep working and SHALL be replaced in place by the new ones without adding a history entry. Data, operations, the API and the export keep their names (`view`, `kind: dashboard`, `/api/v1/views`); the query language stays "filter queries", and the conditions of a view are its filter.
 
 #### Scenario: Group name
 - **WHEN** the user looks at the sidebar
-- **THEN** the group is titled "Views" and its overview page is titled "Views" with "Saved views" and "Boards" as its sections
+- **THEN** the group is titled "Views" and its overview page is titled "Views" with "Built-in views", "Saved views" and "Dashboards" as its sections
+
+#### Scenario: One name for the New view page
+- **WHEN** the user opens New view
+- **THEN** the header reads "Views › New view", and the filter panel under it shows how many tasks match with no "Filter" heading
 
 #### Scenario: View header
 - **WHEN** the user opens "Waiting for"
@@ -250,11 +254,11 @@ The API SHALL expose `/api/v1/views` with list, get, create, patch and delete fo
 - **THEN** the response is 400 `invalid_input` naming the field and nothing is written
 
 ### Requirement: View menu actions
-Every saved view SHALL have one action menu, the same in the sidebar, the views overview, the view header and on dashboards, offering Rename, a checkable "Pin to sidebar", a checkable "Start view on this device", Move up, Move down and Delete view. Deleting SHALL require confirming a dialog stating that tasks are not affected. Pin, order and rename are operations that work offline and converge; the start view stays a per-device preference.
+Every saved view SHALL have one action menu, the same in the sidebar, the views overview, the view header and on dashboards, in the order of every object menu (`action-menus`): Rename, Appearance… (its icon), "Pin to sidebar" (or "Unpin from sidebar" while pinned, with the pin icon); Move up and Move down, each only where the view can go; a checkable "Start view on this device", and for a list view Display mode and "Make a routine"; then Delete view. Deleting SHALL require confirming a dialog stating that tasks are not affected. Pin, order and rename are operations that work offline and converge; the start view stays a per-device preference. A row of the views overview SHALL show the view's mark, its name, its open count (or its error mark) and its menu button, and SHALL NOT show its query, its number of panels or a separate pin button: pinning is the menu's "Pin to sidebar".
 
 #### Scenario: Same menu everywhere
 - **WHEN** the user opens the menu of "Waiting" from the sidebar and then from the view header
-- **THEN** both menus list the same items in the same order with the same checked states
+- **THEN** both menus list the same items in the same order, with the same pin wording and the same checked start view
 
 #### Scenario: Start view is checked
 - **WHEN** "Waiting" is the start view on this device and the user opens its menu
@@ -265,8 +269,12 @@ Every saved view SHALL have one action menu, the same in the sidebar, the views 
 - **THEN** a dialog names the view and says its tasks are not affected, and the view is deleted only after "Delete view" is pressed, offline included
 
 #### Scenario: Move within Favourites
-- **WHEN** "Waiting" is pinned and the user chooses Move up from its menu in the Favourites group
-- **THEN** it moves up among the favourites, and its position among the saved filters is unchanged
+- **WHEN** "Waiting" is pinned and second among the favourites, and the user chooses Move up from its menu in the Favourites group
+- **THEN** it moves up among the favourites, its position among the saved filters is unchanged, and its menu there now offers Move down and no Move up
+
+#### Scenario: A quiet overview row
+- **WHEN** the user opens the views overview with the pinned view "Deep work" (query `@deep-work | p1`, 2 open tasks)
+- **THEN** its row shows its mark, "Deep work", 2 and its menu button, with no query and no Pin or Unpin button, and its menu offers "Unpin from sidebar"
 
 ### Requirement: On-drop rule
 A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
@@ -318,19 +326,19 @@ After a drop a toast SHALL name the column and the changes with an Undo control 
 - **THEN** the other device shows the task only where its filters match it
 
 ### Requirement: New board chooser
-The **New board** action on Filters → Boards SHALL offer a choice between an empty board and the built-in board templates, each with a one-line description, before asking for a name. Creating from a template SHALL write its saved filters and the board as ordinary view operations in one batch, in the current workspace (the same stamp a view saved there gets; none in the default workspace), applied locally first and working offline, so every part can be renamed, edited, unpinned or deleted afterwards.
+The **New dashboard** action on the Views page SHALL offer a choice between an empty dashboard and the built-in dashboard templates, each with a one-line description, before asking for a name. Creating from a template SHALL write its saved filters and the dashboard as ordinary view operations in one batch, in the current workspace (the same stamp a view saved there gets; none in the default workspace), applied locally first and working offline, so every part can be renamed, edited, unpinned or deleted afterwards.
 
 #### Scenario: Empty board as before
-- **WHEN** the user chooses New board, then "Empty board", and names it "Morning"
-- **THEN** an empty board "Morning" opens, as the New board action did before
+- **WHEN** the user chooses New dashboard, then "Empty dashboard", and names it "Morning"
+- **THEN** an empty dashboard "Morning" opens, as the New board action did before
 
 #### Scenario: Template offline
-- **WHEN** the device is offline and the user creates a board from a template
-- **THEN** the board and its filters are usable at once on this device and appear on the user's other devices after the network returns
+- **WHEN** the device is offline and the user creates a dashboard from a template
+- **THEN** the dashboard and its filters are usable at once on this device and appear on the user's other devices after the network returns
 
 #### Scenario: Created in the current workspace
-- **WHEN** the current workspace is Work and the user creates a board from a template
-- **THEN** the board and its filters are saved in Work, and none of them is in the default workspace
+- **WHEN** the current workspace is Work and the user creates a dashboard from a template
+- **THEN** the dashboard and its filters are saved in Work, and none of them is in the default workspace
 
 ### Requirement: Eisenhower matrix template
 The Eisenhower matrix template SHALL create four unpinned saved filters over priority and date, each with its rule, and one pinned board of the four in matrix order: Urgent and important, Important, not urgent, Urgent, not important, Neither. Important SHALL mean priority 1 or 2 and urgent a due date or deadline by tomorrow; the two not-urgent quadrants SHALL leave out parked tasks. Each query SHALL parse under the published grammar on the client and the server.
@@ -356,10 +364,10 @@ The Eisenhower matrix template SHALL create four unpinned saved filters over pri
 - **THEN** every one is accepted with 201
 
 ### Requirement: Convert a column rule into an automation rule
-A board column's Rule dialog and a saved filter's action menu SHALL offer "Make an automation rule" (OpenSpec `automation-rules`), opening the rule editor with the actions set to the column's on-drop rule and the condition built from the structural terms of the filter's query (`#project`, `##project`, `@label`, `no labels`, `no project`, `p1`–`p4`, `no date`, `overdue`, `today`, `due <= today`, `blocked`, `habit`, `origin: kind`); any other term SHALL be named in the editor as not carried over. The trigger defaults to "a task is created" and the user chooses before saving. The saved filter and the board SHALL be unchanged by the conversion.
+A board column's Rule dialog and a saved filter's action menu SHALL offer "Make a routine" (OpenSpec `automation-rules`; the Routines page's name for a rule), opening the rule editor with the actions set to the column's on-drop rule and the condition built from the structural terms of the filter's query (`#project`, `##project`, `@label`, `no labels`, `no project`, `p1`–`p4`, `no date`, `overdue`, `today`, `due <= today`, `blocked`, `habit`, `origin: kind`); any other term SHALL be named in the editor as not carried over. The trigger defaults to "a task is created" and the user chooses before saving. The saved filter and the board SHALL be unchanged by the conversion.
 
 #### Scenario: Convert a quadrant
-- **WHEN** the user opens Arrange on the Eisenhower board, chooses Rule on "Urgent and important" and then "Make an automation rule"
+- **WHEN** the user opens Arrange on the Eisenhower board, chooses Rule on "Urgent and important" and then "Make a routine"
 - **THEN** the rule editor opens with the actions "priority 1, due today" and the condition "priority 1, due today or overdue", and saving creates a rule without changing the column
 
 #### Scenario: Term not carried over
@@ -534,3 +542,26 @@ The built-in start view choices SHALL include "All projects", which opens the de
 #### Scenario: An unknown start view falls back
 - **WHEN** the device's stored start view is a value this version does not know
 - **THEN** the app opens on the Inbox with no notice, and Settings shows the Inbox as the start view
+
+### Requirement: Built-in views
+The Views page SHALL list, before the saved views, the built-in views Waiting, Someday and Assigned to me (the last only while the user is a member of a shared project), each opening its own list at `/waiting`, `/someday` or `/assigned` with the same tasks as before. Each row SHALL have the saved views' trailing slots: its count, its Pin action, and the menu's width left empty, so the Pin actions line up; the page header carries no count, since each section bar has its own. A built-in view's page SHALL be titled "Views › <name>" like a saved view's, with Views marked current in the sidebar. A pinned built-in view SHALL be a Favourites entry of the kind `list` (`list:waiting`, `list:someday`, `list:assigned`) in the user's synced favourites, ordered and unpinned like any favourite; nothing else is written. A built-in view SHALL not be renamed, edited or deleted. Pins are written offline through the outbox and converge by last-writer-wins on the favourites list; a client that predates this change keeps a `list:` entry as an unknown kind.
+
+#### Scenario: Pin Waiting
+- **WHEN** the user chooses Pin on Waiting on the Views page
+- **THEN** Waiting appears in the Favourites group on every device of that user after sync, opens `/waiting`, and the Views page offers Unpin
+
+#### Scenario: Pinned offline
+- **WHEN** the device is offline and the user pins Someday
+- **THEN** Someday is in the Favourites group at once and the pin reaches the user's other devices once the network returns
+
+#### Scenario: Rows line up
+- **WHEN** the user opens the Views page with one saved view and three Someday tasks
+- **THEN** Someday's row shows 3 and its Pin sits in the same column as the saved view's Pin
+
+#### Scenario: Title of a built-in view
+- **WHEN** the user opens Waiting from the Views page
+- **THEN** its title reads "Views › Waiting", "Views" goes back to the Views page, and Views is current in the sidebar
+
+#### Scenario: Assigned to me only when shared
+- **WHEN** a user who shares no project opens the Views page
+- **THEN** it lists Waiting and Someday, and no Assigned to me
