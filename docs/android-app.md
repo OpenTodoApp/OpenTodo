@@ -216,7 +216,7 @@ The phone's status and navigation bars take the colour of your [theme](themes.md
 
 ## Voice input
 
-Dictate in quick add the same way as in a browser (**Settings → Capture → Voice capture**). The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
+Dictate in quick add with your server's speech service (**Settings → Capture → Voice capture**, once the owner has connected one). Android's web view has no speech recognition of its own, so the app does not offer "This browser". The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
 
 ## Fingerprint unlock
 

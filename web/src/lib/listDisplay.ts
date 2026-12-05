@@ -70,7 +70,8 @@ export const DISPLAY_KINDS: Record<DisplayScope['kind'], DisplayKind> = {
   today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
   // Upcoming is its days: no Group by.
   upcoming: { groups: [], sorts: DAY_SORT_OPTIONS, groupBy: 'none', sortBy: 'due', nest: true, later: true, fields: true },
-  inbox: { groups: ['none', 'due', 'deadline', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'none', sortBy: 'position', fields: false },
+  // The Inbox's own sections first (inbox-sections D2); without any it reads as None.
+  inbox: { groups: ['section', 'none', 'due', 'deadline', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', fields: false },
 }
 
 const isBuiltin = (kind: DisplayScope['kind']): kind is BuiltinDisplayKind => kind === 'today' || kind === 'upcoming' || kind === 'inbox'
