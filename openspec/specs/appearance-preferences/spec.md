@@ -110,11 +110,19 @@ The colour the browser or operating system uses around the app (address bar, ins
 - **THEN** the splash screen shows the server's neutral colour, and the first frame after it uses the user's remembered appearance
 
 ### Requirement: Density preference
-Each user SHALL have a density preference, `comfortable` (default) or `compact`, stored and synced like mode and theme as an additive preference, applied at once to task rows, group headers and the sidebar. Comfortable rows SHALL be 36 px and compact rows 32 px with a fine pointer. A client SHALL treat an unknown value as `comfortable` and keep the stored value unchanged. Touch targets SHALL stay 44 px on coarse pointers in both densities.
+Each user SHALL have a density preference, `comfortable` (default) or `compact`, stored and synced like mode and theme as an additive preference, applied at once to task rows, group headers and the sidebar. Comfortable rows SHALL be 36 px and compact rows 32 px with a fine pointer. Below 768 px a phone list's task row with a one-line title and no line of facts SHALL be 48 px in Comfortable and 44 px in Compact, and grow by its title's second line and its line of facts only; its check, tick box, fold and end cell SHALL be as tall as that row. A client SHALL treat an unknown value as `comfortable` and keep the stored value unchanged. Touch targets SHALL stay 44 px on coarse pointers in both densities. This is presentation only: the preference is written offline like any other and converges by last-writer-wins.
 
 #### Scenario: Compact on two devices
 - **WHEN** the user picks Compact on a laptop
 - **THEN** rows are 32 px tall there at once and on the user's tablet after sync, where touch targets remain 44 px
+
+#### Scenario: A project on a phone
+- **WHEN** a project with the tasks "Task 1", "Task 2" and "Task 3" is open on a 390 px phone in Comfortable
+- **THEN** each row is 48 px tall and its check is a 48 px tall target
+
+#### Scenario: Compact on a phone
+- **WHEN** the user picks Compact and opens the Inbox on a 390 px phone
+- **THEN** a row with a one-line title is 44 px tall, as in 1.0, and its check and its open control are each at least 44 px tall
 
 ### Requirement: Sidebar destinations preference
 Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view, Focus, and Habits while it is on. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me) SHALL be ignored the same way and kept; Anytime is a primary destination, and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
