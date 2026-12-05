@@ -18,18 +18,18 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 3. Components
 
-- [ ] 3.1 `PriorityCircle` in Compose and SwiftUI: states, colours from roles, fill animation with the `success` haptic, reduced motion. Verified by gallery states and unit tests of the state machine on both platforms.
-- [ ] 3.2 `TaskRow`: row view input, two-line title, details with tones, badges, press feedback rule, swipe hint areas, accessibility name and custom actions. Verified by gallery states (long titles, every badge, overdue, done, at 2x text), a Compose UI test and an XCTest of the accessibility elements.
-- [ ] 3.3 `SectionHeader`, `EmptyState` and `UndoToast` (Undo sends the `undo` intent through the channel). Verified by gallery states and a test that the toast's button posts `undo` with the token.
-- [ ] 3.4 `Sheet` with drag to dismiss and keyboard avoidance, and `PageHeader` with clear, frosted and accent-light states. Verified by gallery states (top, scrolled) and a Compose UI test and an XCUITest of the drag threshold.
-- [ ] 3.5 `PullToSync` and `Haptics` mapped to the existing kinds. Verified by gallery states and the existing haptic kind fixtures.
+- [x] 3.1 `PriorityCircle` in Compose and SwiftUI: states, colours from roles, fill animation with the `success` haptic, reduced motion. Verified by gallery states and unit tests of the state machine on both platforms.
+- [x] 3.2 `TaskRow`: row view input, two-line title, details with tones, badges, press feedback rule, swipe hint areas, accessibility name and custom actions. Verified by gallery states (long titles, every badge, overdue, done, at 2x text), a Compose UI test and an XCTest of the accessibility elements.
+- [x] 3.3 `SectionHeader`, `EmptyState` and `UndoToast` (Undo sends the `undo` intent through the channel). Verified by gallery states and a test that the toast's button posts `undo` with the token.
+- [x] 3.4 `Sheet` with drag to dismiss and keyboard avoidance, and `PageHeader` with clear, frosted and accent-light states. Verified by gallery states (top, scrolled) and a Compose UI test and an XCUITest of the drag threshold.
+- [x] 3.5 `PullToSync` and `Haptics` mapped to the existing kinds. Verified by gallery states and the existing haptic kind fixtures.
 
 ## 4. Gallery and review loop
 
-- [ ] 4.1 Android `KitGalleryActivity` (debug source set) and the instrumented `KitGalleryShots` writing PNGs in light, dark, 1.0x and 2.0x, including a state showing every Inter weight. The CI `android` job uploads them. Verified by the artifact on the pull request.
-- [ ] 4.2 iOS `KitGalleryShots` with `ImageRenderer` at iPhone and iPad widths, light and dark, `.large` and `.accessibility3`, including a state showing every Inter weight. The CI `ios` job uploads them. Verified by the artifact on the pull request.
-- [ ] 4.3 `scripts/contact-sheet.mjs` and a CI step making one contact sheet per platform, in the gallery artifact with its states listed in the job summary (design, as built). Verified by `scripts/contact-sheet.test.mjs` and the sheets in this change's CI run.
-- [ ] 4.4 `mobile/README.md`: the kit, its components, how to add a state to the gallery and how to read the contact sheet. Verified by `make docs-check`.
+- [x] 4.1 Android `KitGalleryActivity` (debug source set) and the instrumented `KitGalleryShots` writing PNGs in light, dark, 1.0x and 2.0x, including a state showing every Inter weight. The CI `android` job uploads them. Verified by the artifact on the pull request.
+- [x] 4.2 iOS `KitGalleryShots` with `ImageRenderer` at iPhone and iPad widths, light and dark, `.large` and `.accessibility3`, including a state showing every Inter weight. The CI `ios` job uploads them. Verified by the artifact on the pull request.
+- [x] 4.3 `scripts/contact-sheet.mjs` and a CI step making one contact sheet per platform, in the gallery artifact with its states listed in the job summary (design, as built). Verified by `scripts/contact-sheet.test.mjs` and the sheets in this change's CI run (run 47564174601: 40 Android and 72 iOS photographs).
+- [x] 4.4 `mobile/README.md`: the kit, its components, how to add a state to the gallery and how to read the contact sheet. Verified by `make docs-check`.
 
 ## 5. Parity list
 
@@ -38,4 +38,4 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 ## 6. Close
 
 - [x] 6.1 Changelog fragment `changelog.d/Changed/native-kit.md` (internal: the apps bundle the app's typeface). Device check rows: ~~the gallery on both Android phones (debug build) and the TestFlight build's gallery screen on the iPhone~~ the gallery is debug-only and a TestFlight build has none, so the owner reviews the two contact sheets and the phones check the kit where it first ships (`native-today-android` 3.2). Verified by the rows in `mobile/AUDIT.md` (Owner reviews; Not run).
-- [ ] 6.2 `npm test`, `npm run build`, `make android`, the CI `ios` job, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
+- [x] 6.2 `npm test`, `npm run build`, `make android`, the CI `ios` job, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes (CI run 47564174601 on 07041723, every job green).
