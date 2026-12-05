@@ -502,7 +502,7 @@ if (typeof window !== 'undefined') {
 }
 
 /** Go to a route; `replace` swaps the current history entry (the start view on launch, leaving the capture screen). */
-export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
+export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: boolean } = {}): void {
   // A closed overlay's history.go() is still on its way: it would step back over the new entry.
   if (afterOverlayPops(() => navigate(r, opts))) return
   const path = routePath(r)
@@ -516,7 +516,16 @@ export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
   else history.pushState(null, '', path)
   const from = current
   track(path)
-  show(emit, from, path, false)
+  show(opts.resetScroll ? () => {
+    const scroller = document.querySelector<HTMLElement>('[data-main-scroller]')
+    if (scroller) scroller.scrollTop = 0
+    emit()
+  } : emit, from, path, false)
+}
+
+/** A different sidebar destination starts at the top of the shared content scroller. */
+export function navigateFromSidebar(route: Route): void {
+  navigate(route, { resetScroll: true })
 }
 
 export function useRoute(): Route {
