@@ -7860,6 +7860,8 @@
   "No snippet matches.": "Żaden fragment nie pasuje.",
   "Mark all as read": "Oznacz wszystkie jako przeczytane",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Jej otwarte zadanie trafi do „Bez sekcji” w Skrzynce.} few {Jej # otwarte zadania trafią do „Bez sekcji” w Skrzynce.} many {Jej # otwartych zadań trafi do „Bez sekcji” w Skrzynce.} other {Jej # otwartego zadania trafi do „Bez sekcji” w Skrzynce.}}",
+  "No member “{name}” · stays in the title": "Brak członka „{name}” · zostaje w tytule",
+  "{count} members match “{name}”": "członkowie pasujący do „{name}”: {count}",
   "No workspace is shown here.": "Żaden obszar roboczy nie jest tu pokazany.",
   "Show in All workspaces": "Pokazuj we Wszystkich obszarach roboczych",
   "Switch to All workspaces": "Przełącz na Wszystkie obszary robocze",
