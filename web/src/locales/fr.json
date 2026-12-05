@@ -615,6 +615,7 @@
   "Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.": "Saisis un nom, une adresse, un lieu enregistré ou des coordonnées comme 45.4642, 9.19.",
   "Unlinked mentions": "Mentions sans lien",
   "Unlock encryption on this device to edit it.": "Déverrouille le chiffrement sur cet appareil pour le modifier.",
+  "Change it in Home Assistant.": "Modifie-le dans Home Assistant.",
   "Unlock encryption on this device to publish this note.": "Déverrouille le chiffrement sur cet appareil pour publier cette note.",
   "Untitled heading": "Titre sans texte",
   "Use the app’s scheme, like zotero": "Utilisez le schéma de l’app, comme zotero",
@@ -7872,6 +7873,11 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Retiré de « {project} » et de {n, plural, one {# sous-projet} many {# sous-projets} other {# sous-projets}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Partagé : « {project} » et {n, plural, one {# sous-projet} many {# sous-projets} other {# sous-projets}}.",
   "Sub-projects: {names}": "Sous-projets : {names}",
+  "No workspace is shown here.": "Aucun espace de travail n’est affiché ici.",
+  "Show in All workspaces": "Afficher dans Tous les espaces de travail",
+  "Switch to All workspaces": "Passer à Tous les espaces de travail",
+  "{feature} is off in these workspaces.": "{feature} est désactivé dans ces espaces de travail.",
+  "{today} today": "{today} aujourd’hui",
   "Flowtime break": "Pause Flowtime",
   "One minute of break for this many minutes of work.": "Une minute de pause pour ce nombre de minutes de travail."
 }

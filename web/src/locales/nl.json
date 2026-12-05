@@ -1450,6 +1450,7 @@
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Sleep <strong>Toevoegen aan OpenTodo</strong> naar je bladwijzerbalk en klik erop op een pagina.",
   "Show Markdown source": "Markdown-bron tonen",
   "Unlock encryption on this device to edit it.": "Ontgrendel de versleuteling op dit apparaat om deze te bewerken.",
+  "Change it in Home Assistant.": "Wijzig deze in Home Assistant.",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, one {# openstaande taak bij {name}} other {# openstaande taken bij {name}}}",
   "Drag a task onto a time, or focus one and press {key}.": "Sleep een taak op een tijdstip, of focus er een en druk op {key}.",
   "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Sleep of gebruik het menu van een rij om te herschikken. Ingeschakelde staan naast Inbox en Vandaag.",
@@ -7872,6 +7873,11 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Verwijderd uit “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Gedeeld: “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
   "Sub-projects: {names}": "Subprojecten: {names}",
+  "No workspace is shown here.": "Hier wordt geen werkruimte getoond.",
+  "Show in All workspaces": "Tonen in Alle werkruimten",
+  "Switch to All workspaces": "Wissel naar Alle werkruimten",
+  "{feature} is off in these workspaces.": "{feature} staat uit in deze werkruimten.",
+  "{today} today": "{today} vandaag",
   "Flowtime break": "Flowtime-pauze",
   "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk."
 }

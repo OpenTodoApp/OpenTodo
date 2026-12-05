@@ -3514,6 +3514,7 @@
   "One per line": "Po jednym w wierszu",
   "One project at a time: is it still alive, and is its next step clear?": "Jeden projekt naraz: czy nadal jest aktualny i czy jego następny krok jest jasny?",
   "Unlock encryption on this device to edit it.": "Odblokuj szyfrowanie na tym urządzeniu, aby je edytować.",
+  "Change it in Home Assistant.": "Zmień to w Home Assistant.",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, one {# otwarte zadanie w: {name}} few {# otwarte zadania w: {name}} many {# otwartych zadań w: {name}} other {# otwartego zadania w: {name}}}",
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": "{r} oznacza go jako przejrzany, {q} dodaje następny krok, {e} ustawia, jak często się pojawia.",
   "One step at a time, in list order": "Krok po kroku, w kolejności listy",
@@ -7872,6 +7873,11 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Usunięto z „{project}” i {n, plural, one {# podprojektu} few {# podprojektów} many {# podprojektów} other {# podprojektu}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Udostępniono: „{project}” i {n, plural, one {# podprojekt} few {# podprojekty} many {# podprojektów} other {# podprojektu}}.",
   "Sub-projects: {names}": "Podprojekty: {names}",
+  "No workspace is shown here.": "Żaden obszar roboczy nie jest tu pokazany.",
+  "Show in All workspaces": "Pokazuj we Wszystkich obszarach roboczych",
+  "Switch to All workspaces": "Przełącz na Wszystkie obszary robocze",
+  "{feature} is off in these workspaces.": "{feature}: wyłączone w tych obszarach roboczych.",
+  "{today} today": "{today} dziś",
   "Flowtime break": "Przerwa Flowtime",
   "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy."
 }

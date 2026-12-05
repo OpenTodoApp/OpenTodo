@@ -1,7 +1,7 @@
 // Keyboard handling shared by the Filter view and saved views: the `list` scope
 // handlers for j / k, Enter, c, 1–4, Shift+L, Delete, e, d, n, Shift+N, Shift+E, → / ←
 // and Esc (the shortcut registry names them; the shell's dispatcher resolves the keys).
-import { useFeature } from '../lib/features'
+import { useTaskFeature } from '../lib/allWorkspaces'
 import { useEffect, useRef, useState } from 'react'
 import { unparkTask } from '../lib/ops'
 import type { Priority, Task } from '../lib/types'
@@ -56,8 +56,8 @@ export function useListState() {
 }
 
 export function useListKeys(opts: ListKeys): void {
-  // `y` does nothing while the current workspace has Time tracking off (workspace-feature-switches D4).
-  const tracking = useFeature('time-tracking')
+  // `y` does nothing while the task's workspace has Time tracking off (workspace-feature-switches D4, all-workspaces D5).
+  const taskOn = useTaskFeature()
   const ref = useRef(opts)
   ref.current = opts
   // The Filter view and saved views expose their list to the command palette too
@@ -164,7 +164,7 @@ export function useListKeys(opts: ListKeys): void {
     },
     'list.estimate': openWith(estimateFocus),
     // Start or stop tracking (time-tracking D5); a completed task offers no start.
-    'list.track': () => { if (!row || !tracking) return false; act(toggleTracking(row.id, { canStart: !row.completed_at })) },
+    'list.track': () => { if (!row || !taskOn(row, 'time-tracking')) return false; act(toggleTracking(row.id, { canStart: !row.completed_at })) },
     'list.deadline': openWith(deadlineFocus),
     'list.defer': openWith(deferFocus),
     'list.blocked-by': openWith(blockedByFocus),

@@ -11,6 +11,7 @@ import { useFocusState } from '../lib/focus/state'
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
 import { workspaceApi } from '../lib/workspaceApi'
+import { ALL_WORKSPACES } from '../lib/workspaces'
 import { act } from './actionError'
 import { manages } from './workspaceRoles'
 
@@ -26,7 +27,7 @@ export default function FeatureOff({ id }: { id: FeatureId }) {
     : undefined
   return (
     <div className="px-4 py-6" data-feature-off={id}>
-      <EmptyState title={t('{feature} is off in this workspace.', { feature: featureName(id) })}
+      <EmptyState title={ws?.id === ALL_WORKSPACES ? t('{feature} is off in these workspaces.', { feature: featureName(id) }) : t('{feature} is off in this workspace.', { feature: featureName(id) })}
         action={stop ?? turnOn} secondary={stop && turnOn} />
     </div>
   )
