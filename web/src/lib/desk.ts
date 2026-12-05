@@ -58,8 +58,12 @@ export async function setProjectDesk(projectId: string, on: boolean): Promise<vo
   await mutate('project', projectId, { desk: on })
 }
 
-/** A new form with its required title field, last in the desk. Returns its id. */
-export async function createForm(projectId: string, name: string, after: readonly Form[]): Promise<string> {
+/**
+ * A new form with its required title field, last in the desk. Returns its id.
+ * `confirmEmail`: whether its requests wait for the email confirmation, on when the
+ * server can send mail (D8: only a confirmed requester is ever mailed).
+ */
+export async function createForm(projectId: string, name: string, after: readonly Form[], confirmEmail = false): Promise<string> {
   const id = uuid()
   const position = after.reduce((m, f) => Math.max(m, f.position), 0) + 1
   const fields: FormField[] = [
@@ -68,13 +72,13 @@ export async function createForm(projectId: string, name: string, after: readonl
   ]
   await mutate('form', id, {
     project_id: projectId, name: name.trim() || t('Request'), fields, presets: null, confirmation: '', redirect_url: '', origins: [],
-    attachments: false, confirm_email: false, position, created_at: Date.now(), deleted_at: null,
+    attachments: false, confirm_email: confirmEmail, position, created_at: Date.now(), deleted_at: null,
   })
   return id
 }
 
 /** Change a form's own fields; each is its own op, so edits on two devices both win. */
-export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins'>>): Promise<void> {
+export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins' | 'attachments' | 'confirm_email'>>): Promise<void> {
   await mutate('form', id, patch)
 }
 

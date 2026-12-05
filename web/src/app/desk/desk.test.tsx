@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../../lib/db'
 import { createForm, fieldsOf, setProjectDesk } from '../../lib/desk'
 import { createProject, resetDeviceId } from '../../lib/ops'
+import { setOutgoingEmail } from '../../lib/outgoingEmail'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { Form, Project, ProjectRole } from '../../lib/types'
 import { click, flush, render, type, waitFor } from '../../ui/test-utils'
@@ -121,7 +122,7 @@ describe('desk mode', () => {
 
 describe('the form builder', () => {
   const form = { id: 'f', name: 'Bug', fields: [{ key: 'subject', target: 'title', label: 'Subject', required: true }], presets: null, confirmation: '', redirect_url: '', origins: [] } as unknown as Form
-  const draft = (d: Partial<Draft>): Draft => ({ name: 'Bug', fields: fieldsOf(form), confirmation: '', redirect_url: '', presets: {}, ...d })
+  const draft = (d: Partial<Draft>): Draft => ({ name: 'Bug', fields: fieldsOf(form), confirmation: '', redirect_url: '', presets: {}, confirm_email: false, attachments: false, ...d })
 
   it('checks a name, labels and the address after sending', () => {
     expect(draftError(draft({}))).toBeNull()
@@ -135,6 +136,45 @@ describe('the form builder', () => {
     expect(draftPatch(form, draft({ name: 'Bugs ' }), false)).toEqual({ name: 'Bugs' })
     expect(draftPatch(form, draft({ redirect_url: 'https://a.ch', presets: { priority: 1 } }), false)).toEqual({})
     expect(draftPatch(form, draft({ redirect_url: 'https://a.ch', presets: { priority: 1 } }), true)).toEqual({ redirect_url: 'https://a.ch', presets: { priority: 1 } })
+    // The email confirmation is any editor's; whether strangers upload files is the owner's and admins' (D4).
+    expect(draftPatch(form, draft({ confirm_email: true, attachments: true }), false)).toEqual({ confirm_email: true })
+    expect(draftPatch(form, draft({ confirm_email: true, attachments: true }), true)).toEqual({ confirm_email: true, attachments: true })
+  })
+
+  it('a new form confirms its requesters’ email when the server can send mail', async () => {
+    serve(desksOn(true))
+    setOutgoingEmail(true)
+    const p = await project(true)
+    const r = await dialog((await db.projects.get(p.id))!)
+    await waitFor(() => !!document.querySelector('[data-form-new]'), 'New form')
+    await click(document.querySelector('[data-form-new]')!)
+    await waitFor(async () => (await db.forms.count()) === 1, 'the form')
+    expect((await db.forms.toArray())[0].confirm_email).toBe(true)
+    await r.unmount()
+    setOutgoingEmail(false)
+    expect((await db.forms.get(await createForm(p.id, 'Kiosk', [])))!.confirm_email).toBe(false)
+  })
+
+  it('the email confirmation switch says why it is off without outgoing email, and saves', async () => {
+    const p = await project(true)
+    const id = await createForm(p.id, 'Hardware problem', [])
+    setOutgoingEmail(false)
+    let r = await render(<FormBuilder form={(await db.forms.get(id))!} project={p} role="editor" onClose={() => {}} />)
+    const sw = () => document.querySelector<HTMLButtonElement>('[data-form-confirm-email] [role="switch"]')!
+    expect(sw().disabled).toBe(true)
+    expect(document.querySelector('[data-form-confirm-email]')!.textContent).toContain('This server can’t send email.')
+    expect(document.querySelector('[data-form-attachments]')).toBeNull()
+    await r.unmount()
+    setOutgoingEmail(true)
+    r = await render(<FormBuilder form={(await db.forms.get(id))!} project={p} role="owner" onClose={() => {}} />)
+    expect(sw().disabled).toBe(false)
+    expect(document.querySelector('[data-form-confirm-email]')!.textContent).not.toContain('can’t send email')
+    expect(document.querySelector('[data-form-attachments] [role="switch"]')).not.toBeNull()
+    await click(sw())
+    await click(document.querySelector('[data-form-save]')!)
+    await waitFor(async () => (await db.forms.get(id))?.confirm_email === true, 'saved')
+    await r.unmount()
+    setOutgoingEmail(false)
   })
 
   it('adds a field, previews it and saves the list', async () => {

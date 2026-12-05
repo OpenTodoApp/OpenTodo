@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { createForm, deleteForm, deskRefusal, deskRefusalText, MAX_FORMS, setProjectDesk, useDeskForms, type DeskRefusal } from '../../lib/desk'
 import { t } from '../../lib/i18n'
+import { useOutgoingEmail } from '../../lib/outgoingEmail'
 import { canEditProject, canEditTasks } from '../../lib/sharing'
 import type { Form, Project, ProjectRole } from '../../lib/types'
 import { Button, ConfirmDialog, Dialog, Icon, Menu, MenuItem, Notice, Switch } from '../../ui'
@@ -26,8 +27,10 @@ export function DeskDialog({ project, role, onClose }: { project: Project; role:
   const [open, setOpen] = useState<{ kind: 'edit' | 'share'; id: string } | null>(null)
   const [deleting, setDeleting] = useState<Form | null>(null)
   const desk = !!project.desk
+  const mail = useOutgoingEmail()
 
-  const add = () => act(createForm(project.id, t('Request'), forms).then((id) => setOpen({ kind: 'edit', id })))
+  // A new form confirms its requesters' email when the server can send mail (D8).
+  const add = () => act(createForm(project.id, t('Request'), forms, mail).then((id) => setOpen({ kind: 'edit', id })))
   const shown = open ? forms.find((f) => f.id === open.id) : undefined
 
   return (

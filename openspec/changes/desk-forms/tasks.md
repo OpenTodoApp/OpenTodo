@@ -25,7 +25,7 @@
 - [x] 3.2 Share dialog: link, embed snippet, QR code (lazy), revoke; tests
 - [x] 3.3 Request status property, menu and board column choice; composer Internal note / Reply to requester and the thread marks; tests
 - [x] 3.4 Filter terms `request` and `request: <status>` in web and Go with shared vectors
-- [ ] 3.5 The public form page (own entry chunk): 360 px, keyboard, light and dark, languages; layout check. It also serves `/f/confirm#<secret>`: a "Confirm" button that posts `{secret}` to `POST /api/v1/forms/confirm` only when pressed, never on load (link scanners), and sends a submission's values before its files
+- [x] 3.5 The public form page (own entry chunk): 360 px, keyboard, light and dark, languages; layout check. It also serves `/f/confirm#<secret>`: a "Confirm" button that posts `{secret}` to `POST /api/v1/forms/confirm` only when pressed, never on load (link scanners), and sends a submission's values before its files; the builder's "Email confirmation" switch (on for new forms when the server reports outgoing email) and "Allow files" (owner and admins); happy-dom tests (`web/src/page/formPage.test.tsx`, `web/src/app/desk/desk.test.tsx`)
 - [x] 3.6 Strings in every catalog; `make i18n-check` (the server's new error codes)
 - [x] 3.7 The web client stores the `form` entity, seals `task.requester` and `form.fields` as object content on an encrypted account, and reads a `form` origin by its title
 

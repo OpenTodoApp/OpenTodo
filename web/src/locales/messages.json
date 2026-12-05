@@ -1661,6 +1661,9 @@
   "Allow delivery channels on this server": [
     "web/src/app/NotificationChannels.tsx"
   ],
+  "Allow files": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Allow issue connections on this server": [
     "web/src/app/IssuesPanel.tsx"
   ],
@@ -2404,7 +2407,9 @@
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Attach files": [
-    "web/src/app/task-detail/Composer.tsx"
+    "web/src/app/desk/FormPreview.tsx",
+    "web/src/app/task-detail/Composer.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Attach files…": [
     "web/src/app/notes/NoteRow.tsx"
@@ -3304,9 +3309,13 @@
   "Check in {title} early ({date})": [
     "web/src/app/habits/HabitRow.tsx"
   ],
+  "Check this field.": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "Check your email": [
     "web/src/app/AuthScreen.tsx",
-    "web/src/app/EmailScreens.tsx"
+    "web/src/app/EmailScreens.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Check your operating system's notification settings for this browser, and any do-not-disturb mode.": [
     "web/src/lib/push.ts"
@@ -4052,6 +4061,9 @@
   "Configured": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
+  "Confirm": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "Confirm changes first": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -4095,6 +4107,9 @@
   ],
   "Confirm your password, then download again.": [
     "web/src/app/ServerArchivePanel.tsx"
+  ],
+  "Confirm your request": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Confirming needs a connection.": [
     "web/src/app/EmailScreens.tsx"
@@ -4167,7 +4182,8 @@
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
-    "web/src/app/themes/PasteThemeDialog.tsx"
+    "web/src/app/themes/PasteThemeDialog.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Continues as {title} from {date}": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
@@ -4272,7 +4288,8 @@
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageDialog.tsx"
+    "web/src/app/task-detail/TaskPageDialog.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Copy note": [
     "web/src/app/NotesEditor.tsx"
@@ -5986,6 +6003,9 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/auditFormat.ts"
   ],
+  "Email confirmation": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Email me": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -6230,6 +6250,9 @@
   "Enter a link starting with http:// or https://.": [
     "web/src/lib/fields.ts"
   ],
+  "Enter a link that starts with https://": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "Enter a model id of up to 100 characters: letters, digits, dots, underscores, colons and hyphens.": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -6240,7 +6263,8 @@
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "Enter a number.": [
-    "web/src/lib/fields.ts"
+    "web/src/lib/fields.ts",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Enter a start and an end": [
     "web/src/app/task-detail/TimeTab.tsx"
@@ -6266,6 +6290,9 @@
   ],
   "Enter an address that starts with https://, http:// or mailto:.": [
     "web/src/app/LinkDialog.tsx"
+  ],
+  "Enter an email address.": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Enter common, organizations, consumers, a tenant ID or a domain name.": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -6887,7 +6914,8 @@
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Files": [
-    "web/src/app/ShareCapture.tsx"
+    "web/src/app/ShareCapture.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Files are not attached on this demo instance.": [
     "web/src/app/ShareCapture.tsx",
@@ -6901,6 +6929,9 @@
   ],
   "Files to attach": [
     "web/src/app/quickadd/PendingFiles.tsx"
+  ],
+  "Fill in this field.": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Filter": [
     "web/src/app/FeedView.tsx",
@@ -9104,6 +9135,9 @@
   "Keep the last {keep}, delete after {days, plural, one {# day} other {# days}}": [
     "web/src/app/BackupsPanel.tsx"
   ],
+  "Keep this link to follow your request": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "Keep this week": [
     "web/src/app/review/SectorReview.tsx"
   ],
@@ -9847,6 +9881,7 @@
     "web/src/app/PlanView.tsx"
   ],
   "Loading…": [
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/NotePageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx",
     "web/src/ui/Combobox/Combobox.tsx",
@@ -11834,6 +11869,7 @@
   ],
   "Not available offline.": [
     "web/src/app/RestoreSection.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/RoutineEmailStopScreen.tsx"
   ],
   "Not available with end-to-end encryption: calendar apps cannot read encrypted titles.": [
@@ -12893,6 +12929,7 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/inboxVisit.ts",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Open Account settings": [
@@ -13058,6 +13095,12 @@
   ],
   "Open the focused dashboard panel’s view": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Open the link we sent to {email} to confirm your request. It works for 24 hours.": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
+  "Open the link we sent you to confirm your request. It works for 24 hours.": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Open the menu of the focused row: a label, view, section heading or project": [
     "web/src/lib/shortcuts.ts"
@@ -14980,7 +15023,8 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
-    "web/src/app/task-detail/RotationEditor.tsx"
+    "web/src/app/task-detail/RotationEditor.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Remove {name} from {group}": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -15214,6 +15258,9 @@
   ],
   "Request form link revoked": [
     "web/src/app/auditFormat.ts"
+  ],
+  "Request sent": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Request status": [
     "web/src/app/desk/RequestStatusChoice.tsx",
@@ -16265,6 +16312,7 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Send a confirmation link": [
@@ -17397,7 +17445,8 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "Something went wrong.": [
-    "web/src/app/EmailScreens.tsx"
+    "web/src/app/EmailScreens.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Something went wrong. Is the server reachable?": [
     "web/src/app/AuthScreen.tsx"
@@ -19888,6 +19937,9 @@
   "This file looks like {format}, not the format you chose.": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "This form can’t take files right now. Send it without them, or try again later.": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "This form can’t take requests right now.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -20228,6 +20280,9 @@
   ],
   "This server cannot email links until the owner sets its public address (OPENTODO_BASE_URL).": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "This server can’t send email.": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "This server changed how the app checks updates. Don't enter your passphrase, and ask the server's operator.": [
     "web/src/lib/appCodeCopy.ts"
@@ -20968,7 +21023,8 @@
   "Try again": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/task-detail/AttachmentsRow.tsx"
+    "web/src/app/task-detail/AttachmentsRow.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Try the demo": [
     "web/src/app/AuthScreen.tsx"
@@ -21750,6 +21806,9 @@
   "Use as template": [
     "web/src/app/notes/NoteRow.tsx"
   ],
+  "Use at most {n} characters.": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "Use for dark": [
     "web/src/app/themes/YourThemes.tsx"
   ],
@@ -22060,6 +22119,9 @@
   ],
   "Watches the places of your location reminders, even with the app closed.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "We emailed you a link to follow your request.": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "We send a link to the new address; the change happens when you open it.": [
     "web/src/app/profile/ProfileSection.tsx"
@@ -22838,7 +22900,8 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "Your email": [
-    "web/src/app/desk/FormPreview.tsx"
+    "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Your files need a connection to be decrypted. Encryption stays on; try again when you are online.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -22866,6 +22929,7 @@
   ],
   "Your name": [
     "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Your name, email and profile picture are account data and are never encrypted.": [
@@ -26283,6 +26347,9 @@
   "{n, plural, one {Assistant: # change applied.} other {Assistant: # changes applied.}}": [
     "web/src/app/assistant/useAssistantConversation.ts"
   ],
+  "{n, plural, one {At most # file of {size}.} other {At most # files of {size} each.}}": [
+    "web/src/page/FormPageScreen.tsx"
+  ],
   "{n, plural, one {Date removed from # task} other {Date removed from # tasks}}": [
     "web/src/lib/bulk.ts"
   ],
@@ -27118,6 +27185,9 @@
   ],
   "“{name}” (read-only)": [
     "web/src/app/auditFormat.ts"
+  ],
+  "“{name}” can’t be attached. Attach a PDF, an image or an office document.": [
+    "web/src/page/FormPageScreen.tsx"
   ],
   "“{name}” is already a field of every project.": [
     "web/src/lib/fields.ts"

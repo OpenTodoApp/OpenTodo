@@ -1,7 +1,7 @@
 // The form builder's live preview (OpenSpec change desk-forms, design D3): the form
 // as a visitor sees it, drawn from the draft: its name, the fields with their help,
-// then the requester's name and email, which every form asks for. Nothing in it is
-// sent; the fields are inert.
+// then the requester's name and email, which every form asks for, and the files
+// when it takes them. Nothing in it is sent; the fields are inert.
 import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
 import type { FieldDef, FormField } from '../../lib/types'
@@ -31,7 +31,7 @@ function Control({ f, defs }: { f: FormField; defs: ReadonlyMap<string, FieldDef
   return <Input type={kind === 'date' ? 'date' : kind === 'number' ? 'number' : kind === 'link' ? 'url' : 'text'} {...common} />
 }
 
-export function FormPreview({ name, fields, defs }: { name: string; fields: readonly FormField[]; defs: ReadonlyMap<string, FieldDef> }) {
+export function FormPreview({ name, fields, defs, files }: { name: string; fields: readonly FormField[]; defs: ReadonlyMap<string, FieldDef>; files?: boolean }) {
   const label = (f: FormField) => (f.required ? `${f.label || t('Untitled field')} *` : f.label || t('Untitled field'))
   return (
     <section aria-label={t('Preview')} className="space-y-3 rounded-card border border-default bg-surface p-4" data-form-preview inert>
@@ -41,6 +41,7 @@ export function FormPreview({ name, fields, defs }: { name: string; fields: read
       ))}
       <Field label={`${t('Your name')} *`}><Input tabIndex={-1} readOnly /></Field>
       <Field label={`${t('Your email')} *`}><Input type="email" tabIndex={-1} readOnly /></Field>
+      {files && <div><Button icon="paperclip" tabIndex={-1}>{t('Attach files')}</Button></div>}
       <Button variant="primary" tabIndex={-1}>{t('Send')}</Button>
     </section>
   )
