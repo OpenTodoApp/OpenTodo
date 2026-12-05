@@ -7887,6 +7887,10 @@
   "Fields for every project are edited in Settings → Data.": "Les champs de chaque projet se modifient dans Réglages → Données.",
   "The workspace “{workspace}” already has a field named “{name}”.": "L’espace de travail « {workspace} » a déjà un champ nommé « {name} ».",
   "“{name}” is already a field of every project.": "« {name} » est déjà un champ de chaque projet.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Ajouter rapidement une tâche dans la barre de commandes depuis n’importe quel écran, avec les valeurs par défaut de l’écran",
+  "Also at": "Aussi à",
+  "Remove this time": "Retirer cette heure",
+  "Another time": "Une autre heure",
   "Flowtime break": "Pause Flowtime",
   "One minute of break for this many minutes of work.": "Une minute de pause pour ce nombre de minutes de travail."
 }

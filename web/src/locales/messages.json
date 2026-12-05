@@ -1713,6 +1713,9 @@
   "Already on the list": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Also at": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -1855,6 +1858,9 @@
   ],
   "Another label has this name. Merge them from the menu or the banner on the labels page.": [
     "web/src/app/LabelsView.tsx"
+  ],
+  "Another time": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Answer AI connectors here": [
     "web/src/lib/settingsCopy.ts"
@@ -14401,6 +14407,9 @@
   "Quick add a task (the command bar in Add mode on screens without a quick add)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Quick add a task in the command bar from any screen, with the screen's defaults": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Quick add notification": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -14832,6 +14841,9 @@
   ],
   "Remove this group": [
     "web/src/app/filter/FilterBuilder.tsx"
+  ],
+  "Remove this time": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Remove {condition}": [
     "web/src/app/filter/FilterBuilder.tsx"

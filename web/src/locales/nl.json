@@ -7887,6 +7887,10 @@
   "Fields for every project are edited in Settings → Data.": "Velden voor elk project bewerk je in Instellingen → Gegevens.",
   "The workspace “{workspace}” already has a field named “{name}”.": "De werkruimte “{workspace}” heeft al een veld met de naam “{name}”.",
   "“{name}” is already a field of every project.": "“{name}” is al een veld van elk project.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Snel een taak toevoegen in de opdrachtbalk vanaf elk scherm, met de standaarden van dat scherm",
+  "Also at": "Ook om",
+  "Remove this time": "Deze tijd verwijderen",
+  "Another time": "Nog een tijd",
   "Flowtime break": "Flowtime-pauze",
   "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk."
 }

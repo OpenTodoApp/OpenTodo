@@ -50,6 +50,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | --- | --- |
 | <kbd>Ctrl+K</kbd> / <kbd>⌘+K</kbd> | Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes) |
 | <kbd>q</kbd> | Quick add a task (the command bar in Add mode on screens without a quick add) |
+| <kbd>Shift+Q</kbd> | Quick add a task in the command bar from any screen, with the screen's defaults |
 | <kbd>+</kbd> · <kbd>&gt;</kbd> · <kbd>?</kbd> | First character in the command bar: add a task, run a command, ask the assistant; the same character again returns to Search |
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the command bar: add what you typed as a task |
 | <kbd>Shift+Enter</kbd> | In the command bar's Add mode: add the task and open it |
