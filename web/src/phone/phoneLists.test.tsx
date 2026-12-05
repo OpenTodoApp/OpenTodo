@@ -9,7 +9,9 @@ import { db } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
 import { createLabel } from '../lib/labels'
 import { createPlace, locationFromPlace, getPlace } from '../lib/locations'
-import { createProject, createSubtask, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createProject, createSubtask, createTask, parkTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createSlot } from '../lib/slots'
+import { undoBatch } from '../lib/undo'
 import { createSection, saveViewMode } from '../lib/sections'
 import type { User } from '../lib/types'
 import { click, minWidthPx, render, type, waitFor } from '../ui/test-utils'
@@ -255,6 +257,70 @@ describe('the row\'s menu in the phone list', () => {
     await waitFor(() => !!editItem(), 'the row menu')
     await click(editItem()!)
     await waitFor(() => !!row(s.late).querySelector('[data-phone-inline] textarea, [data-phone-inline] input, [data-phone-inline] [contenteditable]'), 'the title field in the row')
+    await r.unmount()
+  })
+
+  // One date sheet for scheduling on a phone (OpenSpec change phone-one-date-sheet).
+  const sheet = () => document.querySelector('[data-testid="phone-date-sheet"]')
+  async function scheduleFromMenu(id: string) {
+    openMenu(id)
+    await waitFor(() => !!item('Schedule…'), 'Schedule… in the row menu')
+    await click(item('Schedule…')!)
+    await waitFor(() => !!sheet(), 'the date sheet')
+  }
+
+  it('Schedule… opens the date sheet the swipe opens; a day is one tap and one Rescheduled step', async () => {
+    const s = await seed()
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.now), 'Today')
+    await scheduleFromMenu(s.now)
+    expect(document.querySelector('[data-testid="row-schedule-sheet"]')).toBeNull()
+    expect(document.body.textContent).not.toContain('Pick a day…')
+    expect(sheet()!.querySelector('[data-date-choice="someday"]')).not.toBeNull()
+    const day = `${today.slice(0, 8)}${today.slice(8) === '20' ? '21' : '20'}`
+    await click(sheet()!.querySelector<HTMLElement>(`[data-date-day="${day}"]`)!)
+    await waitFor(() => !sheet(), 'the sheet closed')
+    await waitFor(async () => (await db.tasks.get(s.now))!.due?.date === day, 'the new date')
+    expect((await db.tasks.get(s.now))!.due).toEqual({ date: day, time: '09:30' })
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'the step')
+    const steps = await db.assistantUndo.toArray()
+    expect(steps.map((x) => x.label)).toEqual(['Rescheduled'])
+    await r.unmount()
+  })
+
+  it('a day picked for a parked task brings it back from Someday in the same step', async () => {
+    const id = await createTask({ title: 'Paint the shed' })
+    await parkTask(id)
+    navigate({ view: 'someday' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(id), 'Someday')
+    await scheduleFromMenu(id)
+    await click(sheet()!.querySelector<HTMLElement>('[data-date-choice="tomorrow"]')!)
+    await waitFor(async () => (await db.tasks.get(id))!.due?.date === addDaysISO(today, 1), 'the new date')
+    expect((await db.tasks.get(id))!.start ?? null).toBeNull()
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'the step')
+    const steps = await db.assistantUndo.toArray()
+    expect(steps.map((x) => x.label)).toEqual(['Rescheduled'])
+    await undoBatch(steps[0].id)
+    const back = (await db.tasks.get(id))!
+    expect(back.start).toBe('someday')
+    expect(back.due ?? null).toBeNull()
+    await r.unmount()
+  })
+
+  it('offers today\'s slots under the month and adds the task to one', async () => {
+    const s = await seed()
+    const { id: slot } = await createSlot({ date: today, start: '16:00', minutes: 120, title: 'Admin' })
+    navigate({ view: 'upcoming' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.soon), 'Upcoming')
+    await scheduleFromMenu(s.soon)
+    const choice = () => sheet()?.querySelector<HTMLElement>(`[data-schedule-choice="slot:${slot}"]`)
+    await waitFor(() => !!choice(), 'the slot choice')
+    expect(choice()!.textContent).toBe('Add to Admin 16:00')
+    await click(choice()!)
+    await waitFor(async () => !!(await db.slots.get(slot))?.task_ids?.includes(s.soon), 'the task in the slot')
     await r.unmount()
   })
 })
