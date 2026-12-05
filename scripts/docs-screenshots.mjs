@@ -1216,6 +1216,29 @@ const shots = [
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
   } },
+  // All workspaces (all-workspaces): Today with Personal's and Family's tasks, each chip with its workspace.
+  { name: 'all-workspaces', server: P, async run(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const api = async (method, path, body) => (await p.request.fetch(plainBase + path, { method, headers: head, data: body === undefined ? undefined : JSON.stringify(body) })).json()
+    const today = new Date().toISOString().slice(0, 10)
+    const { workspaces } = await api('GET', '/api/v1/workspaces')
+    const family = workspaces.find((w) => w.name === 'Family')
+    // Once for both themes.
+    const tasks = await api('GET', '/api/v1/tasks')
+    if (!(tasks.tasks ?? tasks).some((t) => t.title === 'Book the dentist')) {
+      const projects = await api('GET', '/api/v1/projects')
+      const house = (projects.projects ?? projects).find((x) => x.name === 'House')
+      await api('POST', '/api/v1/tasks', { title: 'Book the dentist', due: { date: today, time: '09:00' } })
+      await api('POST', '/api/v1/tasks', { title: 'Send the slides', due: { date: today } })
+      if (house) await api('POST', '/api/v1/tasks', { title: 'Fix the boiler', project_id: house.id, due: { date: today, time: '11:00' } })
+      await api('POST', '/api/v1/tasks', { title: 'Take out the bins', workspace_id: family.id, due: { date: today } })
+    }
+    await go(p, plainBase, '/today', () => p.locator('[data-workspace-trigger]').waitFor())
+    await p.locator('[data-workspace-trigger]').click(); await p.locator('[data-workspace-item="*"]').click()
+    await p.locator('[data-task-id] [data-workspace="' + family.id + '"]').first().waitFor(); await settle(p, 800)
+  }, async after(p) {
+    await p.locator('[data-workspace-trigger]').click(); await p.locator('[data-workspace-item]').nth(1).click(); await settle(p, 400)
+  } },
   // A reusable list sorting into aisles (reusable-lists): made for these two scenes and
   // deleted after the last one, so no other screenshot shows it.
   { name: 'reusable-list', server: P, async run(p, { ctx }) {

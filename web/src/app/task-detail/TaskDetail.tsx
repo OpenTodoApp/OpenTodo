@@ -2,6 +2,8 @@
 // task beside a list in the shell's panel slot, on a page that keeps a split (the
 // Inbox, task-full-page D3). Everywhere else a task opens as its page (TaskPageView);
 // both read the same model (useTaskDetail) and the same parts.
+import { FeatureScopeProvider } from '../../lib/features'
+import { useWorkspaceIdOfTask } from '../../lib/allWorkspaces'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { roleOf } from '../../lib/sharing'
 import type { Label, Project, Task } from '../../lib/types'
@@ -54,7 +56,12 @@ export interface TaskDetailProps {
   onToggleComplete?: (task: Task) => void
 }
 
-export function TaskDetail({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false }: TaskDetailProps) {
+/** The panel; in All workspaces, under its task's own workspace's feature switches (all-workspaces D5). */
+export function TaskDetail(props: TaskDetailProps) {
+  return <FeatureScopeProvider value={useWorkspaceIdOfTask(props.taskId)}><TaskDetailBody {...props} /></FeatureScopeProvider>
+}
+
+function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false }: TaskDetailProps) {
   const panel = useRef<HTMLElement>(null)
   const m = useTaskDetail({ taskId, initial, readOnly: viewer, projects, labelMap, onClose, onOpen, onToggleComplete, scope: panel })
   // On This occurrence a series' values show without editing them: an edit there
