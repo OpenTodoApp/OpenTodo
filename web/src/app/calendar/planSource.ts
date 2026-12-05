@@ -6,6 +6,7 @@ import { localDueOf } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { inboxTasks } from '../../lib/inbox'
 import { compareDueThenPriority } from '../../lib/ordering'
+import { archivedIds, listed } from '../../lib/dayLists'
 import type { Label, Project, Task, View } from '../../lib/types'
 import { isDashboard, runView, type ViewContext } from '../../lib/views'
 import { readString, writeString } from '../../lib/deviceStorage'
@@ -69,8 +70,8 @@ export function resolveSource(key: string, sources: readonly PlanSource[]): Plan
  * appear, whatever a view's options say.
  */
 export function planSourceTasks(source: PlanSource, d: PlanSourceData & { tasks: readonly Task[]; today: string; ctx?: ViewContext }): Task[] {
-  const archived = new Set(d.projects.filter((p) => p.archived).map((p) => p.id))
-  const usable = (task: Task) => !task.completed_at && !task.deleted_at && task.habit_graduated_at == null && !(task.project_id && archived.has(task.project_id))
+  const archived = archivedIds(d.projects)
+  const usable = (task: Task) => !task.completed_at && !task.deleted_at && listed(task, archived)
   if (source.kind === 'view') {
     const view = d.views.find((v) => `view:${v.id}` === source.key)
     const r = view && d.ctx ? runView(view, d.ctx) : null

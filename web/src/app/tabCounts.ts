@@ -4,11 +4,12 @@
 // first open task due today at a time still ahead.
 import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
-import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
-import { useMe } from '../lib/sharing'
+import { listed } from '../lib/dayLists'
 import { isInboxTask } from '../lib/inbox'
-import { sidebarCounts } from '../lib/sidebarCounts'
-import { liveProgress } from '../lib/subtasks'
+import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
+import { useArchivedIds } from '../lib/localData'
+import { useMe } from '../lib/sharing'
+import { countLookups, sidebarCounts } from '../lib/sidebarCounts'
 import type { Task } from '../lib/types'
 import { useSettledValue } from '../lib/useSettledValue'
 import { useToday } from './useViews'
@@ -18,11 +19,12 @@ export function useTabCounts(): { inbox: number; today: number } {
   const live = useSettledValue(useLiveTasks() ?? open)
   const today = useToday()
   const me = useMe()
+  const archived = useArchivedIds()
   return useMemo(() => {
     if (!me) return { inbox: 0, today: 0 }
-    const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
+    const c = sidebarCounts(live, today, me, countLookups(live, archived))
     return { inbox: c.inbox.size, today: c.today }
-  }, [live, today, me])
+  }, [live, today, me, archived])
 }
 
 /**
@@ -36,7 +38,7 @@ export function useInboxCount(on = true): number {
     if (!on || !live) return 0
     const parentOf = (id: string) => taskIndexOf(live).get(id)
     let n = 0
-    for (const task of live) if (!task.completed_at && isInboxTask(task, parentOf)) n++
+    for (const task of live) if (!task.completed_at && listed(task) && isInboxTask(task, parentOf)) n++
     return n
   }, [on, live])
 }
