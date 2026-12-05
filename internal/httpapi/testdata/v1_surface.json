@@ -5523,6 +5523,7 @@
       "policy": "signed-in.session-only",
       "response": {
         "client": "object",
+        "client.claimedName": "string",
         "client.dynamic": "boolean",
         "client.id": "string",
         "client.name": "string",

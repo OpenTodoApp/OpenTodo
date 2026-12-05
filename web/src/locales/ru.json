@@ -5452,6 +5452,7 @@
   "This aisle is not one of the standard aisles.": "Этот отдел не входит в стандартные отделы.",
   "This and following": "Эту и последующие",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Это приложение старее, чем ожидает сервер. Обновите OpenTodo в магазине приложений, чтобы всё работало.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Это приложение зарегистрировалось на вашем сервере как «{name}». Оно получит ответ на {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Это приложение зарегистрировалось на вашем сервере. Оно получит ответ на {host}.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "Этот архив создан в более новой версии OpenTodo. Сначала обновите этот сервер. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "Этот архив создан в более новой версии OpenTodo. Сначала обновите сервер.",
@@ -7878,6 +7879,14 @@
   "Switch to All workspaces": "Перейти во «Все рабочие пространства»",
   "{feature} is off in these workspaces.": "{feature}: выключено в этих рабочих пространствах.",
   "{today} today": "{today} на сегодня",
+  "Every project": "Каждый проект",
+  "For every project": "Для каждого проекта",
+  "Fields of every project": "Поля каждого проекта",
+  "Fields every project of yours has, in every workspace.": "Поля, которые есть у каждого вашего проекта, в каждом рабочем пространстве.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Поля, которые есть у каждого вашего проекта, в каждом рабочем пространстве, перед его собственными. Их видите только вы. Не больше {max} полей.",
+  "Fields for every project are edited in Settings → Data.": "Поля для каждого проекта изменяются в Настройки → Данные.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "В рабочем пространстве «{workspace}» уже есть поле «{name}».",
+  "“{name}” is already a field of every project.": "«{name}» уже является полем каждого проекта.",
   "Colour of {name}": "Цвет: {name}",
   "From the calendar": "Из календаря"
 }
