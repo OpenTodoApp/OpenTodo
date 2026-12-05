@@ -26,7 +26,7 @@ const NO_TASKS: Task[] = []
 /** Every section row of a project, deleted ones included (they still resolve a task's section). */
 export function useProjectSectionRows(projectId: string | null): Section[] {
   return useLiveQuery(
-    () => (projectId ? db.sections.where('project_id').equals(projectId).toArray() : Promise.resolve(NO_SECTIONS)), [projectId], NO_SECTIONS,
+    () => (projectId !== null ? db.sections.where('project_id').equals(projectId).toArray() : Promise.resolve(NO_SECTIONS)), [projectId], NO_SECTIONS,
   )
 }
 
@@ -45,7 +45,7 @@ export function useProjectViewMode(projectId: string | null): ProjectViewMode {
 
 /** Section keys folded on this device. */
 export function useCollapsedSections(projectId: string | null): string[] {
-  return useLiveQuery(() => (projectId ? loadCollapsedSections(projectId) : Promise.resolve(NO_STRINGS)), [projectId], NO_STRINGS)
+  return useLiveQuery(() => (projectId !== null ? loadCollapsedSections(projectId) : Promise.resolve(NO_STRINGS)), [projectId], NO_STRINGS)
 }
 
 /** Whether the project's list shows custom fields as columns on this device. */
