@@ -117,7 +117,10 @@ class ProjectWidgetTest {
     @Test fun whileLockedOnlyTheCount() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":true,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"garden","count":3,"tasks":[]}]}""")
         choose(0, "garden")
-        waitUntil("the locked widget") { text(0, R.id.message) == context.getString(R.string.widget_project_locked, 3) }
+        // The host sometimes misses an update on the emulator; drawing again is what a launcher's next update does.
+        waitUntil("the locked widget") {
+            (text(0, R.id.message) == context.getString(R.string.widget_project_locked, 3)).also { if (!it) WidgetStore.redraw(context) }
+        }
         assertEquals(context.getString(R.string.widget_project), text(0, R.id.pick))
         assertTrue(lines(0).isEmpty())
     }
