@@ -7877,5 +7877,13 @@
   "Show in All workspaces": "「すべてのワークスペース」に表示",
   "Switch to All workspaces": "「すべてのワークスペース」に切り替え",
   "{feature} is off in these workspaces.": "これらのワークスペースでは {feature} がオフです。",
-  "{today} today": "今日 {today}"
+  "{today} today": "今日 {today}",
+  "Every project": "すべてのプロジェクト",
+  "For every project": "すべてのプロジェクト用",
+  "Fields of every project": "すべてのプロジェクトのフィールド",
+  "Fields every project of yours has, in every workspace.": "すべてのワークスペースで、あなたのすべてのプロジェクトが持つフィールドです。",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "すべてのワークスペースで、あなたのすべてのプロジェクトが独自のフィールドより前に持つフィールドです。表示されるのはあなただけです。最大 {max} 個。",
+  "Fields for every project are edited in Settings → Data.": "すべてのプロジェクト用のフィールドは 設定 → データ で編集します。",
+  "The workspace “{workspace}” already has a field named “{name}”.": "ワークスペース「{workspace}」にはすでに「{name}」という名前のフィールドがあります。",
+  "“{name}” is already a field of every project.": "「{name}」はすでにすべてのプロジェクトのフィールドです。"
 }

@@ -7877,5 +7877,13 @@
   "Show in All workspaces": "إظهار في كل مساحات العمل",
   "Switch to All workspaces": "التبديل إلى كل مساحات العمل",
   "{feature} is off in these workspaces.": "{feature} معطّل في مساحات العمل هذه.",
-  "{today} today": "{today} اليوم"
+  "{today} today": "{today} اليوم",
+  "Every project": "كل مشروع",
+  "For every project": "لكل مشروع",
+  "Fields of every project": "حقول كل مشروع",
+  "Fields every project of yours has, in every workspace.": "حقول يحملها كل مشروع من مشاريعك، في كل مساحة عمل.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "حقول يحملها كل مشروع من مشاريعك، في كل مساحة عمل، قبل حقوله الخاصة. لا يراها غيرك. {max} حقلًا على الأكثر.",
+  "Fields for every project are edited in Settings → Data.": "تُعدَّل الحقول الخاصة بكل مشروع في الإعدادات ← البيانات.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "تحتوي مساحة العمل «{workspace}» بالفعل على حقل باسم «{name}».",
+  "“{name}” is already a field of every project.": "«{name}» حقل لكل مشروع بالفعل."
 }

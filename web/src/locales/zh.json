@@ -7877,5 +7877,13 @@
   "Show in All workspaces": "在“所有工作区”中显示",
   "Switch to All workspaces": "切换到所有工作区",
   "{feature} is off in these workspaces.": "这些工作区已关闭{feature}。",
-  "{today} today": "今天有 {today} 项"
+  "{today} today": "今天有 {today} 项",
+  "Every project": "每个项目",
+  "For every project": "适用于每个项目",
+  "Fields of every project": "每个项目的字段",
+  "Fields every project of yours has, in every workspace.": "你在每个工作区中的每个项目都拥有的字段。",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "你在每个工作区中的每个项目都拥有的字段，排在项目自己的字段之前。只有你能看到。最多 {max} 个字段。",
+  "Fields for every project are edited in Settings → Data.": "适用于每个项目的字段需在 设置 → 数据 中编辑。",
+  "The workspace “{workspace}” already has a field named “{name}”.": "工作区“{workspace}”已有名为“{name}”的字段。",
+  "“{name}” is already a field of every project.": "“{name}”已是每个项目的字段。"
 }
