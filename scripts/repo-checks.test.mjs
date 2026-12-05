@@ -1243,3 +1243,19 @@ test('every :hover in the web app\'s CSS needs a pointer that hovers (touch-inpu
   assert.deepEqual(found, [], 'wrap these in @media (hover: hover)')
   assert.deepEqual(unguardedHover('a:hover { x: 1 }\n@media (hover: hover) { b:hover { y: 2 } }\nc { &:hover { z: 3 } }').map((h) => h.line), [1, 3])
 })
+
+// A module path that differs from another only in letter case resolves to either file on a
+// case-insensitive disk, the default on macOS and Windows: `import('./PullToSync')` loaded
+// pullToSync.ts instead of PullToSync.tsx under `make dev` on a Mac. Tests and stories are
+// never imported, so only importable modules count; the extension is left out, as imports leave it out.
+test('no two importable web modules differ only in letter case', () => {
+  const files = execFileSync('git', ['ls-files', 'web/src', 'extension', 'obsidian'], { cwd: root, encoding: 'utf8' })
+    .split('\n').filter((f) => /\.(m?[jt]sx?)$/.test(f) && !/\.(test|stories|spec)\.[^.]+$/.test(f))
+  const byKey = new Map()
+  for (const f of files) {
+    const key = f.replace(/\.(m?[jt]sx?)$/, '').toLowerCase()
+    byKey.set(key, [...(byKey.get(key) ?? []), f])
+  }
+  const clashes = [...byKey.values()].filter((fs) => new Set(fs.map((f) => f.replace(/\.(m?[jt]sx?)$/, ''))).size > 1)
+  assert.deepEqual(clashes, [], `rename one of each pair: ${clashes.map((c) => c.join(' and ')).join('; ')}`)
+})
