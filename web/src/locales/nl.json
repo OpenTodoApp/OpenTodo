@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
-  "Mark all as read": "Alles als gelezen markeren"
+  "Mark all as read": "Alles als gelezen markeren",
+  "No workspace is shown here.": "Hier wordt geen werkruimte getoond.",
+  "Show in All workspaces": "Tonen in Alle werkruimten",
+  "Switch to All workspaces": "Wissel naar Alle werkruimten",
+  "{feature} is off in these workspaces.": "{feature} staat uit in deze werkruimten.",
+  "{today} today": "{today} vandaag"
 }

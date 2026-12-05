@@ -20,7 +20,7 @@ Not **BREAKING**: one additive `user_prefs` field, no new environment variable, 
 
 ## Out of scope
 
-- A combined Inbox, project list, labels, saved views, Notes, Habits, Review, Statistics, Activity or Trash. Notes stay per workspace (the issue mentions notes; see design.md, Option C).
+- A combined Inbox, project list, labels, saved views, Notes, Habits, Review, Statistics, Activity or Trash. Notes stay per workspace for now; combined Notes are a later, separate change (design.md, Q3).
 - Filters across workspaces: `workspace:` terms already exist. A `workspace: any` shorthand is Option D, not part of A.
 - Choosing the combined set per device, or more than one combined set.
 - REST, CLI and MCP: they already read across workspaces.
@@ -42,5 +42,5 @@ None.
 
 - Web app: workspace control and switcher, sidebar, Today, Upcoming and Calendar data sources (they already have an every-workspace snapshot, `useTasksOfEveryWorkspace`), project chip, quick add default, Settings → Workspaces General tab, `calendars_hidden` read and write.
 - Server: one additive `user_prefs` field in `internal/sync/ops.go` and the regenerated op schema. No route.
-- Phone UI (`web/src/phone`): the same switcher entry. How the bottom bar's other tabs behave in combined mode is open question Q4 in design.md.
+- Phone UI: the same switcher entry in the drawer. The bottom bar keeps its tabs; the Inbox tab switches to the default workspace (design.md, Q4).
 - Docs: `docs/workspaces.md` gets a section.

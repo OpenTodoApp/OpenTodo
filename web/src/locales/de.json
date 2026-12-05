@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Zeilen zum Wiederverwenden in Verrechnungstexten, eine pro Zeile.",
   "Mark tasks billable and write the text for the invoice.": "Aufgaben als verrechenbar markieren und den Text für die Rechnung erfassen.",
   "No snippet matches.": "Kein Textbaustein passt.",
-  "Mark all as read": "Alle als gelesen markieren"
+  "Mark all as read": "Alle als gelesen markieren",
+  "No workspace is shown here.": "Hier wird kein Arbeitsbereich angezeigt.",
+  "Show in All workspaces": "In „Alle Arbeitsbereiche“ zeigen",
+  "Switch to All workspaces": "Zu „Alle Arbeitsbereiche“ wechseln",
+  "{feature} is off in these workspaces.": "{feature} ist in diesen Arbeitsbereichen aus.",
+  "{today} today": "{today} heute"
 }

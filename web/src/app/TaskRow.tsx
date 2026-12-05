@@ -29,12 +29,15 @@ import { memo, type ReactNode, Suspense, use, useLayoutEffect, useRef } from 're
 import { lazy } from '../lib/lazy'
 import { RowBlockContext } from './task-list/rowBlockContext'
 import { ProjectMark } from './ProjectMark'
+import { WorkspaceMark } from './WorkspaceMark'
+import { useTaskWorkspace } from '../lib/allWorkspaces'
+import { workspaceLabel } from '../lib/workspaces'
 import type { RowImplied } from '../lib/listGroups'
 import { describeDeadline, describeDue, formatDate, formatTime, localDueOf, logicalToday, zoneHint, type ResolvedDateTime } from '../lib/dates'
 import { formatMinutes } from '../lib/duration'
 import type { Progress } from '../lib/subtasks'
 import { streakLabel, type HabitStats } from '../lib/habits'
-import type { Label, Project, RowProperty, Task } from '../lib/types'
+import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
 import { AssigneeChip } from './AssigneePicker'
 import { rowTakesTurns } from '../lib/rotation'
 import { useAttachmentCount, useCommentCount, useSharedProject } from './useCommentCounts'
@@ -72,6 +75,17 @@ const RowDetails = lazy(() => import('./task-list/RowDetails'))
 // A board card's notes preview (board-polish D6): loaded with the first board that shows it.
 const CardNotes = lazy(() => import('./CardNotes'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
+
+/** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
+function ProjectCell({ name, workspace, named }: { name: string; workspace: Workspace | undefined; named: boolean }) {
+  return (
+    <span data-project="" data-workspace={workspace?.id} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
+      {workspace && <WorkspaceMark workspace={workspace} size={16} />}
+      {workspace && named && <span className="sr-only">{workspaceLabel(workspace.name, workspace.default)}: </span>}
+      <TruncatedText text={name} />
+    </span>
+  )
+}
 
 function RowLineLabels({ labels, omit, projectColumn }: { labels: Label[]; omit?: string; projectColumn: boolean }) {
   const fallback = <span className="contents" data-row-label-fallback=""><LabelChips labels={labels} omit={omit} /></span>
@@ -791,7 +805,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // An import's id is never shown (row-title-first-on-phones).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} /> : null
-  const projectName = showProject && project && !hides('project') ? project.name : null
+  // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
+  const workspace = useTaskWorkspace(task, showProject && !hides('project'))
+  const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
   const hint = zoneHint(task.due)
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
   const sector = !task.due && !hides('date') ? sectorLabel(task.sector, logicalToday(), dt.resolved) : null
@@ -814,7 +830,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   }
   if (hides('labels') || !labels.some((l) => l.id !== omitLabel)) m.labels = null
   // The project: a cell of a list row's column (precision-rows D1), the end of a card's line.
-  if (projectName) m.project = <span data-project="" className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted"><TruncatedText text={projectName} /></span>
+  if (projectName) m.project = <ProjectCell name={projectName} workspace={workspace} named={!!project} />
   // The subtask progress stays in the counts beside the title (sidebar-brand-and-row-grid D2); a card leads its property row with it.
   const progressCount = counts.find((c) => c.key === 'progress')
   if (card) {

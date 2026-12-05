@@ -92,9 +92,15 @@ One additive field, `user_prefs.all_workspaces_hidden` (string). No migration, n
 - **Large accounts**: filtering `every` per render. The snapshot's derived lists are memoised per snapshot (`perList`), so the combined lists are one more derived list each.
 - **Native widgets** keep showing the current workspace, and with `*` they show the default workspace until a follow-up.
 
-## Open questions for the maintainer
+## Decisions of the maintainer
 
-- Q1. Option A, B, C or D? (Recommended: A.)
-- Q2. Should combined mode include the **Inbox** (a fourth destination, with quick add filing into the default workspace's Inbox)? The recommendation is no: the Inbox is triage, and triage belongs to a workspace.
-- Q3. Notes were asked for in #2411. Should they follow in a second change (a combined Notes list, read-only switching on open) or stay per workspace?
-- Q4. Phone bottom bar in combined mode: should tabs other than Today, Upcoming and Calendar switch to the default workspace, or should combined mode show a three-tab bar?
+- Q1. **Option A**: a combined day view, not a combined workspace.
+- Q2. Combined mode does **not** include the Inbox. Quick add files into the default workspace's Inbox, and opening the Inbox switches to the default workspace.
+- Q3. Notes follow in a **later, separate change** (a combined Notes list). Follow-up, not part of this change.
+- Q4. On phones the bottom bar **keeps its existing tabs**. A tab that combined mode doesn't combine (the Inbox) switches to the item's workspace, as on desktop: for the Inbox, the default workspace. Its tab carries no count dot in combined mode, since the number it would show is not the one it opens.
+
+## Follow-ups
+
+- Combined Notes (Q3).
+- Native widgets in combined mode.
+- `workspace: any` filter shorthand (Option D), if asked.

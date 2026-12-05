@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
-  "Mark all as read": "Отметить все как прочитанные"
+  "Mark all as read": "Отметить все как прочитанные",
+  "No workspace is shown here.": "Здесь не показано ни одного рабочего пространства.",
+  "Show in All workspaces": "Показывать во «Всех рабочих пространствах»",
+  "Switch to All workspaces": "Перейти во «Все рабочие пространства»",
+  "{feature} is off in these workspaces.": "{feature}: выключено в этих рабочих пространствах.",
+  "{today} today": "{today} на сегодня"
 }

@@ -2646,6 +2646,7 @@
       },
       "user_prefs": {
         "add_position": "string",
+        "all_workspaces_hidden": "string",
         "app_link_schemes": "string",
         "away": "string",
         "bento_order": "string",
@@ -3848,6 +3849,7 @@
     },
     "user_prefs": {
       "add_position": "string",
+      "all_workspaces_hidden": "string",
       "app_link_schemes": "string",
       "away": "string",
       "bento_order": "string",

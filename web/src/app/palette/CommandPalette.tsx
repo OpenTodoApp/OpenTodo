@@ -118,7 +118,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     const sorted = [...views].sort((a, b) => a.position - b.position)
     return {
       route, user, today, list, task, filterQuery: route.view === 'filter' ? currentFilter() : null, query, vimEnabled, showShortcuts,
-      workspaces: { list: workspaceState.list, current: workspaceState.current },
+      workspaces: { list: workspaceState.list, current: workspaceState.current, all: workspaceState.all },
       focusQuickAdd: () => list?.focusQuickAdd(null) ?? false,
       project: project && canEditProject(role) ? {
         row: project, role, shared: !!memberships?.get(project.id), targets: moveTargets(project, projects),

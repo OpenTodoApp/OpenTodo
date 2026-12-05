@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
-  "Mark all as read": "全部标为已读"
+  "Mark all as read": "全部标为已读",
+  "No workspace is shown here.": "这里没有显示任何工作区。",
+  "Show in All workspaces": "在“所有工作区”中显示",
+  "Switch to All workspaces": "切换到所有工作区",
+  "{feature} is off in these workspaces.": "这些工作区已关闭{feature}。",
+  "{today} today": "今天有 {today} 项"
 }

@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Lignes à réutiliser dans les textes de facturation, une par ligne.",
   "Mark tasks billable and write the text for the invoice.": "Marquez des tâches comme facturables et rédigez le texte de la facture.",
   "No snippet matches.": "Aucun extrait ne correspond.",
-  "Mark all as read": "Tout marquer comme lu"
+  "Mark all as read": "Tout marquer comme lu",
+  "No workspace is shown here.": "Aucun espace de travail n’est affiché ici.",
+  "Show in All workspaces": "Afficher dans Tous les espaces de travail",
+  "Switch to All workspaces": "Passer à Tous les espaces de travail",
+  "{feature} is off in these workspaces.": "{feature} est désactivé dans ces espaces de travail.",
+  "{today} today": "{today} aujourd’hui"
 }

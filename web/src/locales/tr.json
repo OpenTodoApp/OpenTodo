@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "No workspace is shown here.": "Burada hiçbir çalışma alanı gösterilmiyor.",
+  "Show in All workspaces": "Tüm çalışma alanlarında göster",
+  "Switch to All workspaces": "Tüm çalışma alanlarına geç",
+  "{feature} is off in these workspaces.": "{feature} bu çalışma alanlarında kapalı.",
+  "{today} today": "Bugün {today}"
 }
