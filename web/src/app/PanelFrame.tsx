@@ -17,7 +17,7 @@ export function PanelFrame({ title, children, actions, edge, testId, inline, onE
   /** On the frame's left edge, positioned against it (a resize handle). */
   edge?: ReactNode
   testId?: string
-  /** Drawn in place inside the page (phone-split-planning D1): no sheet, no shadow, no safe areas. */
+  /** Drawn in place inside the page (phone-split-planning D1): not as a sheet: flat, and without safe-area padding. */
   inline?: boolean
   /** Runs before Escape closes the slot; true when it handled the key (the planning list cancels a placement first). */
   onEscape?: () => boolean
