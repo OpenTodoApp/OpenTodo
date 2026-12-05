@@ -803,8 +803,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const estimate = hides('estimate') ? null : tracked !== undefined
     ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
-  // Where the task came from (task-origin D7): quiet text, in the trailing group of a row and the line of a card.
-  // An import's id is never shown (row-title-first-on-phones).
+  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
   const link = useRowLink(task.id)
