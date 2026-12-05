@@ -81,13 +81,13 @@ class ProjectWidgetTest {
 
     @Test fun beforeAnyPublicationItAsksToOpenTheApp() {
         WidgetStore.redraw(context)
-        waitUntil("the empty widget") { text(0, R.id.message) == context.getString(R.string.widget_open_app) }
+        waitForWidget("the empty widget") { text(0, R.id.message) == context.getString(R.string.widget_open_app) }
         assertTrue(lines(0).isEmpty())
     }
 
     @Test fun withoutAChoiceItAsksForAProject() {
         WidgetStore.publish(context, publication)
-        waitUntil("the choice asked") { text(0, R.id.message) == context.getString(R.string.widget_project_choose) }
+        waitForWidget("the choice asked") { text(0, R.id.message) == context.getString(R.string.widget_project_choose) }
         assertEquals(context.getString(R.string.widget_project), text(0, R.id.pick))
         assertTrue(lines(0).isEmpty())
     }
@@ -96,13 +96,13 @@ class ProjectWidgetTest {
         WidgetStore.publish(context, publication)
         choose(0, "garden")
         choose(1, "work")
-        waitUntil("both titles") { text(0, R.id.pick) == "Garden" && text(1, R.id.pick) == "Work" }
+        waitForWidget("both titles") { text(0, R.id.pick) == "Garden" && text(1, R.id.pick) == "Work" }
         assertEquals("3", text(0, R.id.count))
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(0))
         assertEquals(listOf("Send the report"), lines(1))
         // Switching one leaves the other as it was.
         choose(1, "garden")
-        waitUntil("the switched title") { text(1, R.id.pick) == "Garden" }
+        waitForWidget("the switched title") { text(1, R.id.pick) == "Garden" }
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(1))
         assertEquals("Garden", text(0, R.id.pick))
     }
@@ -110,17 +110,14 @@ class ProjectWidgetTest {
     @Test fun aProjectNoLongerPublishedAsksAgain() {
         WidgetStore.publish(context, publication)
         choose(0, "archived")
-        waitUntil("the choice asked") { text(0, R.id.message) == context.getString(R.string.widget_project_choose) }
+        waitForWidget("the choice asked") { text(0, R.id.message) == context.getString(R.string.widget_project_choose) }
         assertTrue(lines(0).isEmpty())
     }
 
     @Test fun whileLockedOnlyTheCount() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":true,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"garden","count":3,"tasks":[]}]}""")
         choose(0, "garden")
-        // The host sometimes misses an update on the emulator; drawing again is what a launcher's next update does.
-        waitUntil("the locked widget") {
-            (text(0, R.id.message) == context.getString(R.string.widget_project_locked, 3)).also { if (!it) WidgetStore.redraw(context) }
-        }
+        waitForWidget("the locked widget") { text(0, R.id.message) == context.getString(R.string.widget_project_locked, 3) }
         assertEquals(context.getString(R.string.widget_project), text(0, R.id.pick))
         assertTrue(lines(0).isEmpty())
     }
@@ -130,7 +127,7 @@ class ProjectWidgetTest {
         choose(0, "garden")
         WidgetStore.clear(context)
         assertNull(Prefs(context).widgetProject(ids[0]))
-        waitUntil("the empty widget") { text(0, R.id.message) == context.getString(R.string.widget_open_app) }
+        waitForWidget("the empty widget") { text(0, R.id.message) == context.getString(R.string.widget_open_app) }
     }
 
     companion object { private const val HOST_ID = 4244 }

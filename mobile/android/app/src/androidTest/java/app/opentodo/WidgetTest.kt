@@ -114,7 +114,7 @@ class WidgetTest {
 
     @Test fun beforeAnyPublicationItAsksToOpenTheApp() {
         WidgetStore.redraw(context)
-        waitUntil("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }
+        waitForWidget("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }
         assertTrue(lines().isEmpty())
     }
 
@@ -123,7 +123,7 @@ class WidgetTest {
         WidgetStore.publish(context, """{"updatedAt":${System.currentTimeMillis()},"locked":false,"count":3,"overdue":1,"actions":["complete"],
             "tasks":[{"id":"a","title":"Pay rent","date":"2026-10-20","project":"Home","priority":1,"overdue":true},
                      {"id":"b","title":"Call Ana","time":"09:00","priority":4},{"id":"c","title":"Water the plants","priority":4}]}""")
-        waitUntil("the count") { text(R.id.count) == "3" }
+        waitForWidget("the count") { text(R.id.count) == "3" }
         assertTrue(exists(R.id.list))
         assertTrue(exists(R.id.add))
         val drawn = lines()
@@ -147,11 +147,11 @@ class WidgetTest {
 
     @Test fun theCircleHidesTheRowAndQueuesTheCompletionForTheWebApp() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":2,"actions":["complete"],"tasks":[{"id":"a","title":"Pay rent"},{"id":"b","title":"Call Ana"}]}""")
-        waitUntil("the count") { text(R.id.count) == "2" }
+        waitForWidget("the count") { text(R.id.count) == "2" }
         // The row's circle, as the launcher sends it: the list's template with the row's fill-in.
         tap(WidgetAction.fillComplete("a"))
-        waitUntil("the row hidden") { lines().map { it.text } == listOf("Call Ana") }
-        waitUntil("the count") { text(R.id.count) == "1" }
+        waitForWidget("the row hidden") { lines().map { it.text } == listOf("Call Ana") }
+        waitForWidget("the count") { text(R.id.count) == "1" }
         // One hidden run at the web app's completion address; the shell writes no task data.
         assertEquals("/?complete=a", server.waitForPath("/?complete=", timeoutMs = 60_000))
         val runs = WorkManager.getInstance(context).getWorkInfosForUniqueWork("widget").get()
@@ -175,21 +175,21 @@ class WidgetTest {
 
     @Test fun nothingLeftForToday() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":0,"actions":["complete"],"tasks":[]}""")
-        waitUntil("the empty state") { text(R.id.message) == context.getString(R.string.widget_empty) }
+        waitForWidget("the empty state") { text(R.id.message) == context.getString(R.string.widget_empty) }
         assertTrue(lines().isEmpty())
     }
 
     @Test fun whileLockedOnlyCounts() {
         WidgetStore.publish(context, """{"updatedAt":${System.currentTimeMillis()},"locked":true,"count":3,"overdue":1,"tasks":[{"id":"a","title":"Secret"}]}""")
-        waitUntil("the locked widget") { text(R.id.message) == context.getString(R.string.widget_locked, 3, 1) }
+        waitForWidget("the locked widget") { text(R.id.message) == context.getString(R.string.widget_locked, 3, 1) }
         assertTrue(lines().isEmpty())
     }
 
     @Test fun clearingTheServerEmptiesTheWidget() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":1,"tasks":[{"id":"a","title":"Pay rent"}]}""")
-        waitUntil("the count") { text(R.id.count) == "1" }
+        waitForWidget("the count") { text(R.id.count) == "1" }
         WidgetStore.clear(context)
-        waitUntil("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }
+        waitForWidget("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }
         assertTrue(lines().isEmpty())
     }
 
