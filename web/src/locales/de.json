@@ -7865,5 +7865,12 @@
   "{count} members match “{name}”": "{count} Mitglieder passen zu „{name}“",
   "Moved to Upcoming, starts {date}": "Nach Demnächst verschoben, beginnt am {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# Aufgabe nach {target} verschoben} other {# Aufgaben nach {target} verschoben}}",
-  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# Aufgabe geplant} other {# Aufgaben geplant}}"
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# Aufgabe geplant} other {# Aufgaben geplant}}",
+  "Include sub-projects ({n})": "Unterprojekte einschließen ({n})",
+  "Also remove from sub-projects ({n})": "Auch aus Unterprojekten entfernen ({n})",
+  "Left unchanged: {names}": "Unverändert: {names}",
+  "Remove {name} from “{project}”?": "{name} aus „{project}“ entfernen?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Aus „{project}“ und {n, plural, one {# Unterprojekt} other {# Unterprojekten}} entfernt.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Mit „{project}“ und {n, plural, one {# Unterprojekt} other {# Unterprojekten}} geteilt.",
+  "Sub-projects: {names}": "Unterprojekte: {names}"
 }

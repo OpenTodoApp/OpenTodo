@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -312,7 +313,7 @@ func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request
 		case ws.Role == opsync.WorkspaceAdmin && in.Role == opsync.WorkspaceAdmin:
 			s.directoryError(w, opsync.ErrForbidden)
 		default:
-			s.inviteMember(w, r, auth.InvitationWorkspace, id, target, email, in.Role)
+			s.inviteMember(w, r, auth.InvitationWorkspace, id, target, email, in.Role, nil)
 		}
 		return
 	}
@@ -442,12 +443,15 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		GroupID string `json:"groupId"`
 		Role    string `json:"role"`
+		// Subprojects also grants the group the sub-projects the caller may
+		// share (share-sub-projects).
+		Subprojects bool `json:"subprojects"`
 	}
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
 		return
 	}
-	s.changeGrant(w, r, in.GroupID, in.Role, true)
+	s.changeGrant(w, r, in.GroupID, in.Role, true, in.Subprojects)
 }
 
 func (s *Server) handleChangeGrant(w http.ResponseWriter, r *http.Request) {
@@ -462,44 +466,62 @@ func (s *Server) handleChangeGrant(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "role must be viewer, editor or admin")
 		return
 	}
-	s.changeGrant(w, r, r.PathValue("groupId"), in.Role, false)
+	s.changeGrant(w, r, r.PathValue("groupId"), in.Role, false, false)
 }
 
 func (s *Server) handleRemoveGrant(w http.ResponseWriter, r *http.Request) {
-	s.changeGrant(w, r, r.PathValue("groupId"), "", false)
+	subprojects, ok := subprojectsParam(w, r)
+	if !ok {
+		return
+	}
+	gc := s.changeGrant(w, r, r.PathValue("groupId"), "", false, subprojects)
+	switch {
+	case gc == nil:
+	case gc.Subprojects != nil:
+		// A removal that included the sub-projects says what it reached.
+		writeJSON(w, http.StatusOK, subprojectsAnswer{gc.Subprojects})
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
-// changeGrant creates (create), changes or removes (role "") a group grant
-// and answers with the project's fresh member list.
-func (s *Server) changeGrant(w http.ResponseWriter, r *http.Request, groupID, role string, create bool) {
+// subprojectsAnswer is a removal's answer when it included the sub-projects.
+type subprojectsAnswer struct {
+	Subprojects *opsync.Subprojects `json:"subprojects"`
+}
+
+// changeGrant creates (create), changes or removes (role "") a group grant.
+// A creation or change answers with the project's fresh member list; for a
+// removal the caller answers. It returns nil after answering an error.
+func (s *Server) changeGrant(w http.ResponseWriter, r *http.Request, groupID, role string, create, subprojects bool) *opsync.GrantChange {
 	ctx := r.Context()
 	actor, project := userFrom(ctx).ID, r.PathValue("id")
 	if create {
 		m, err := s.sync.ProjectMembers(ctx, actor, project)
 		if err != nil {
 			s.memberError(w, err)
-			return
+			return nil
 		}
 		if m.Role != opsync.RoleOwner && m.Role != opsync.RoleAdmin {
 			s.memberError(w, opsync.ErrForbidden)
-			return
+			return nil
 		}
 		if s.encryptedDirectory(w, r) {
-			return
+			return nil
 		}
 	}
-	gc, err := s.sync.SetGroupGrant(ctx, actor, project, groupID, role, create)
+	// An encrypted account was refused above for a new grant, so a removal
+	// is the only change that reaches here with one, and it shares nothing.
+	gc, err := s.sync.SetGroupGrantTree(ctx, actor, project, groupID, role, create, opsync.TreeOptions{Subprojects: subprojects})
 	if err != nil {
 		s.memberError(w, err)
-		return
+		return nil
 	}
-	switch {
-	case create:
-		s.audit.Record(ctx, audit.ProjectGrantAdded(actor, project, groupID, role))
-	case role == "":
-		s.audit.Record(ctx, audit.ProjectGrantRemoved(actor, project, groupID))
-	case gc.From != gc.To:
-		s.audit.Record(ctx, audit.ProjectGrantChanged(actor, project, groupID, gc.From, gc.To))
+	s.recordGrant(ctx, actor, project, groupID, gc.From, role)
+	if gc.Subprojects != nil {
+		for _, c := range gc.Subprojects.Changed {
+			s.recordGrant(ctx, actor, c.ProjectID, groupID, c.From, c.To)
+		}
 	}
 	s.sync.NotifyMembership(gc.Audience)
 	status := http.StatusOK
@@ -507,13 +529,29 @@ func (s *Server) changeGrant(w http.ResponseWriter, r *http.Request, groupID, ro
 		status = http.StatusCreated
 	}
 	if role == "" {
-		w.WriteHeader(http.StatusNoContent)
-		return
+		return &gc
 	}
 	m, err := s.sync.ProjectMembers(ctx, actor, project)
 	if err != nil {
 		s.memberError(w, err)
-		return
+		return nil
 	}
-	writeJSON(w, status, m)
+	writeJSON(w, status, struct {
+		opsync.Membership
+		Subprojects *opsync.Subprojects `json:"subprojects,omitempty"`
+	}{m, gc.Subprojects})
+	return &gc
+}
+
+// recordGrant records a group grant's change on one project, from the
+// group's role before to after ("" for none).
+func (s *Server) recordGrant(ctx context.Context, actor, project, groupID, from, to string) {
+	switch {
+	case from == "" && to != "":
+		s.audit.Record(ctx, audit.ProjectGrantAdded(actor, project, groupID, to))
+	case to == "" && from != "":
+		s.audit.Record(ctx, audit.ProjectGrantRemoved(actor, project, groupID))
+	case from != to:
+		s.audit.Record(ctx, audit.ProjectGrantChanged(actor, project, groupID, from, to))
+	}
 }

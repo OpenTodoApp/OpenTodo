@@ -6,7 +6,7 @@ import { OP_DEFAULTS } from '../generated/opSchema'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { forgetEntities } from './activity'
 import { db, entityTables, getMeta, setMeta, syncedTables, tableOf } from './db'
-import type { Entity, Membership, Op, ProjectMember, ProjectRole, Rejection, Task } from './types'
+import type { Entity, Membership, Op, Project, ProjectMember, ProjectRole, Rejection, Task } from './types'
 import { t } from './i18n'
 
 /** The local scope label of a project: its own scope when shared, else the user's personal scope. */
@@ -107,6 +107,49 @@ export function canManage(actor: ProjectRole, target: ProjectRole): boolean {
   if (target === 'owner') return false
   if (actor === 'owner') return true
   return actor === 'admin' && (target === 'viewer' || target === 'editor')
+}
+
+// ---- sub-projects (OpenSpec change share-sub-projects) ----
+
+/**
+ * The live sub-projects of `projectId` at any depth, by parent_id over the
+ * projects on this device: exactly those the user can see, as the server walks
+ * them. A cycle in synced data ends the walk.
+ */
+export function subprojectsOf(projectId: string, projects: readonly Pick<Project, 'id' | 'parent_id'>[]): string[] {
+  const children = new Map<string, string[]>()
+  for (const p of projects) {
+    if (!p.parent_id) continue
+    const list = children.get(p.parent_id) ?? []
+    list.push(p.id)
+    children.set(p.parent_id, list)
+  }
+  const seen = new Set([projectId])
+  const out: string[] = []
+  const queue = [projectId]
+  while (queue.length) {
+    for (const id of children.get(queue.shift()!) ?? []) {
+      if (seen.has(id)) continue
+      seen.add(id)
+      out.push(id)
+      queue.push(id)
+    }
+  }
+  return out
+}
+
+/** The sub-projects on which the user may give someone `role`: what "Include sub-projects" reaches. */
+export function shareableSubprojects(projectId: string, role: ProjectRole, projects: readonly Pick<Project, 'id' | 'parent_id'>[], memberships: Map<string, Membership>): string[] {
+  return subprojectsOf(projectId, projects).filter((id) => (grantableRoles(roleOf(id, memberships)) as ProjectRole[]).includes(role))
+}
+
+/** The sub-projects the user may remove `userId` from: where they are a member the user may manage. */
+export function removableSubprojects(projectId: string, userId: string, projects: readonly Pick<Project, 'id' | 'parent_id'>[], memberships: Map<string, Membership>): string[] {
+  return subprojectsOf(projectId, projects).filter((id) => {
+    const m = memberships.get(id)
+    const them = m?.members.find((x) => x.userId === userId)
+    return !!m && !!them && canManage(m.role, them.role)
+  })
 }
 
 /**

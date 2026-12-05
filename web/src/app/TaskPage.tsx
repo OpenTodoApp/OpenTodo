@@ -5,8 +5,8 @@
 import { Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { lazy } from '../lib/lazy'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useTask } from '../lib/localData'
-import type { User } from '../lib/types'
+import { useSubtasks, useTask } from '../lib/localData'
+import type { Task, User } from '../lib/types'
 import { PageBody, Skeleton } from '../ui'
 import { closePanel } from './panel'
 import { useTaskDetailData } from './PanelHost'
@@ -30,6 +30,9 @@ export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
   const data = useTaskDetailData()
   const task = useTask(id)
   const trail = useTaskTrail()
+  // A subtask's siblings, in the order its parent lists them: the page steps through them
+  // when it was not opened from a list that holds it (GitHub issue #2135).
+  const siblings = useSubtasks(task?.parent_id ?? '')
   // The page replaces the panel; nothing stays open in the slot behind it.
   useEffect(() => closePanel(), [id])
 
@@ -57,7 +60,7 @@ export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
   return (
     <View key={id} taskId={id} userId={user?.id} readOnly={data.readOnly(task)} projects={data.projects} labelMap={data.labelMap}
       onOpen={(next) => openTaskPage(next)}
-      nav={{
+      nav={siblingNav(id, trailPosition(id), siblings, {
         position: trailPosition(id),
         hasPrev: !!trailNeighbour(id, -1),
         hasNext: !!trailNeighbour(id, 1),
@@ -65,6 +68,28 @@ export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
         onBack: back,
         backLabel: trail?.label ?? '',
         fromProject,
-      }} />
+      })} />
   )
 }
+
+/**
+ * The page's steps: the list's (the trail) when the task is in it, else its siblings
+ * under the same parent, so a subtask opened from its parent steps to the next one
+ * (GitHub issue #2135); a lone subtask has no arrows.
+ */
+function siblingNav(id: string, inTrail: ReturnType<typeof trailPosition>, siblings: readonly Pick<Task, 'id'>[], nav: TaskPageViewProps['nav']): TaskPageViewProps['nav'] {
+  if (inTrail) return nav
+  const index = siblings.findIndex((s) => s.id === id)
+  if (index < 0 || siblings.length < 2) return nav
+  return {
+    ...nav,
+    position: { index, total: siblings.length },
+    hasPrev: index > 0,
+    hasNext: index < siblings.length - 1,
+    onStep: (step) => {
+      const next = siblings[index + step]
+      if (next) openTaskPage(next.id, undefined, true)
+    },
+  }
+}
+
