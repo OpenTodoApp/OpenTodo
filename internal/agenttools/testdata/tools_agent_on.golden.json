@@ -846,6 +846,15 @@
                     "null"
                   ]
                 },
+                "billable": {
+                  "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable).",
+                  "type": "boolean"
+                },
+                "billing_text": {
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it.",
+                  "maxLength": 5000,
+                  "type": "string"
+                },
                 "blocked_by": {
                   "description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker.",
                   "items": {
@@ -1159,6 +1168,15 @@
                     "string",
                     "null"
                   ]
+                },
+                "billable": {
+                  "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable).",
+                  "type": "boolean"
+                },
+                "billing_text": {
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it.",
+                  "maxLength": 5000,
+                  "type": "string"
                 },
                 "blocked_by": {
                   "description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker.",

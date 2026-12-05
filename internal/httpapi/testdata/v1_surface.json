@@ -2486,6 +2486,7 @@
       "projects": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -2571,6 +2572,8 @@
       },
       "tasks": {
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
@@ -2646,6 +2649,8 @@
         "app_link_schemes": "string",
         "away": "string",
         "bento_order": "string",
+        "billing": "string",
+        "billing_snippets": "string",
         "briefing": "string",
         "calendars_hidden": "string",
         "complete_subtasks": "string",
@@ -2905,6 +2910,8 @@
         "client_request_id": "string?",
         "items": "array",
         "items[].assignee": "string|null?",
+        "items[].billable": "boolean?",
+        "items[].billing_text": "string?",
         "items[].blocked_by": "array?",
         "items[].day_part": "string|null?",
         "items[].deadline": "string|null?",
@@ -3177,6 +3184,7 @@
         "_notice": "string",
         "server_time": "string",
         "tasks": "array",
+        "tasks[].billable": "boolean",
         "tasks[].blocked": "boolean",
         "tasks[].blocked_by": "array",
         "tasks[].completed": "boolean",
@@ -3374,6 +3382,7 @@
         "counts.overdue": "number",
         "counts.per_project": "array",
         "due_today": "array",
+        "due_today[].billable": "boolean",
         "due_today[].blocked": "boolean",
         "due_today[].blocked_by": "array",
         "due_today[].completed": "boolean",
@@ -3517,6 +3526,8 @@
       "arguments": {
         "updates": "array",
         "updates[].assignee": "string|null?",
+        "updates[].billable": "boolean?",
+        "updates[].billing_text": "string?",
         "updates[].blocked_by": "array?",
         "updates[].day_part": "string|null?",
         "updates[].deadline": "string|null?",
@@ -3677,6 +3688,7 @@
     "project": {
       "aisles": "bool",
       "archived": "bool",
+      "billable": "bool",
       "color": "string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -3766,6 +3778,8 @@
     },
     "task": {
       "assignee_id": "nullable_string",
+      "billable": "bool",
+      "billing_text": "string",
       "blocked_by": "id_list",
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
@@ -3838,6 +3852,8 @@
       "app_link_schemes": "string",
       "away": "string",
       "bento_order": "string",
+      "billing": "string",
+      "billing_snippets": "string",
       "briefing": "string",
       "calendars_hidden": "string",
       "complete_subtasks": "string",
@@ -6100,6 +6116,7 @@
         "projects": "array",
         "projects[].aisles": "bool",
         "projects[].archived": "bool",
+        "projects[].billable": "bool",
         "projects[].body_version": "string",
         "projects[].color": "string",
         "projects[].created_at": "number",
@@ -6123,6 +6140,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -7028,6 +7046,8 @@
         "tasks": "array",
         "tasks[].appends": "array",
         "tasks[].assignee_id": "nullable_string",
+        "tasks[].billable": "bool",
+        "tasks[].billing_text": "string",
         "tasks[].blocked_by": "id_list",
         "tasks[].body_version": "string",
         "tasks[].completed_at": "nullable_number",
@@ -7085,6 +7105,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -8133,6 +8155,7 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -8151,6 +8174,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -8304,6 +8328,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -8355,6 +8381,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -10490,6 +10518,7 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -10508,6 +10537,7 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
@@ -11415,6 +11445,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -11466,6 +11498,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",

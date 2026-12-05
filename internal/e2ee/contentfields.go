@@ -9,7 +9,7 @@ package e2ee
 // scheduling, ordering and structure keep working everywhere (design D2).
 var ContentFields = map[string][]string{
 	"project":    {"name", "description", "notes_doc"},
-	"task":       {"title", "description", "ical_extra", "notes_doc", "habit_tiny", "habit_anchor", "habit_unit", "origin", "location"},
+	"task":       {"title", "description", "ical_extra", "notes_doc", "habit_tiny", "habit_anchor", "habit_unit", "origin", "location", "billing_text"},
 	"section":    {"name"},
 	"field":      {"name", "options"},
 	"note":       {"title", "notes_doc", "description"},
@@ -22,7 +22,7 @@ var ContentFields = map[string][]string{
 	"frame":      {"title"},
 	"slot":       {"title"},
 	"place":      {"name", "address", "geo"},
-	"user_prefs": {"priority_name_1", "priority_name_2", "priority_name_3", "priority_name_4", "app_link_schemes"},
+	"user_prefs": {"priority_name_1", "priority_name_2", "priority_name_3", "priority_name_4", "app_link_schemes", "billing_snippets"},
 	"objective":  {"title"},
 	"memory":     {"text"},
 	"review":     {"tomorrow_note"},

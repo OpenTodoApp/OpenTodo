@@ -2,6 +2,7 @@
 // out of MonthView: time, title, priority and the deadline diamond; a span shows its
 // range (multi-day-tasks D8) and a date-only row its trailing end, which makes it a
 // span when dragged (D2).
+import { tapTask } from './doubleTap'
 import { formatTime } from '../../lib/dates'
 import { use } from 'react'
 import { beginDrag } from '../../lib/dnd'
@@ -45,7 +46,7 @@ export function MonthRow({ task, v, compact, list = false, today, selected, hue,
         if (e.button !== 0) return
         beginDrag(e, { label: task.title, onDrop: (key) => { if (key.startsWith('day:')) onDrop(task.id, key.slice(4)) } })
       } : undefined}
-      onClick={(e) => { e.stopPropagation(); onSelect(task.id, v?.due?.date) }}
+      onClick={(e) => { e.stopPropagation(); tapTask(e, task.id, (id) => onSelect(id, v?.due?.date), onOpen) }}
       onDoubleClick={() => onOpen(task.id)}
       className={`ui-block ui-block--row relative flex w-full min-w-0 touch-manipulation items-center gap-1 px-1 text-start ${compact ? 'py-0 text-hint' : list ? 'title-phone-row py-0.5 text-meta pointer-fine:[--title-phone-row:1.375rem]' : 'py-0.5 text-meta'} ${task.completed_at || (v?.due && v.due.date < today) ? 'ui-block--past' : ''} ${selected ? 'ring-1 ring-accent' : ''} ${canMove ? 'cursor-grab' : ''}`}>
       {/* Named by its content (WCAG 2.5.3 Label in Name): the spoken text is visually hidden, the visible one is not read twice. */}

@@ -19,6 +19,7 @@ import { maintenanceItem, nextActionItem, reviewEveryItem } from './reviewMenu'
 import type { MethodMode } from '../../lib/method/mode'
 import { openTaskCount } from '../../lib/liveTasks'
 import { listModeItem } from './listMenu'
+import { setProjectBillable } from '../../lib/billing'
 import { objectMenu, renameItem } from './objectMenu'
 
 /** Sort the projects under `parent` (null = the top level) by name once, with an Undo toast (sort-projects-by-name). */
@@ -62,7 +63,7 @@ export function moveTargets(project: Project, projects: Project[]): MoveTarget[]
  * Archive, then Delete project last. "Pin to sidebar" (sidebar-favourites) is offered to
  * every role: it changes the user's own preferences, never the project.
  */
-export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
+export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; billing?: boolean; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
   const { role, targets, subCount, openTasks } = o
   const editable = canEditProject(role)
   // After an archive or delete: the caller's step (the Inbox for the page of the project), else the Inbox.
@@ -105,6 +106,8 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
     ...(a.fields && canEditTasks(role) ? [{ kind: 'action' as const, id: 'fields', label: t('Fields…'), icon: 'list' as const, shortcut: keysOf('project.fields'), onSelect: a.fields }] : []),
     // "Reusable list…" (reusable-lists D7): the reusable-list switches; editors and up change them, viewers see them.
     listModeItem(project, { canEdit: canEditTasks(role) }),
+    // "Billable tasks" (billable-tasks D7): owner and admins, while Billing is on or the project is billable.
+    ...(editable && (o.billing || project.billable) ? [{ kind: 'check' as const, id: 'billable', label: t('Billable tasks'), checked: !!project.billable, onSelect: () => { act(setProjectBillable(project.id, !project.billable)) } }] : []),
     ...(flow ? [flow] : []),
     ...(every ? [every] : []),
     ...(nextAction ? [nextAction] : []),

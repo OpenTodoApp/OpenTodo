@@ -6302,7 +6302,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Twoja treść nie jest szyfrowana ponownie; inne urządzenia działają dalej.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Twoja treść nie jest szyfrowana ponownie; inne urządzenia działają dalej. Nowe urządzenia używają nowego hasła szyfrującego.",
   "Your content is synced in plaintext again.": "Twoja treść jest znów synchronizowana jawnie.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Twoja treść zostanie znów wysłana na serwer jawnie. Zrób to tylko, jeśli szyfrowanie wyłączono celowo.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Każdy projekt na tym urządzeniu, ze wszystkim, co zawiera, zostanie znów wysłany na serwer jawnie. Zrób to tylko, jeśli szyfrowanie wyłączono celowo.",
   "Your current password is not correct.": "Twoje obecne hasło jest nieprawidłowe.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Twoje obecne kody odzyskiwania przestaną działać. Przechowuj nowy zestaw w bezpiecznym miejscu.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Twoje dzienne możliwości; widok Dzień ostrzega, gdy zaplanowana praca je przekracza.",
@@ -7850,5 +7850,18 @@
   "Editor": "Edytor",
   "Viewer": "Czytelnik",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Każdy z linkiem widzi otwarte zadania tego projektu bez konta: bez notatek, etykiet i nazwisk.",
-  "No comments yet.": "Brak komentarzy."
+  "No comments yet.": "Brak komentarzy.",
+  "Add snippets": "Dodaj fragmenty",
+  "Billable": "Do rozliczenia",
+  "Billable tasks": "Zadania do rozliczenia",
+  "Billing": "Rozliczenia",
+  "Billing snippets": "Fragmenty rozliczeń",
+  "Billing text": "Tekst rozliczenia",
+  "Every task of {project} is billable.": "Każde zadanie z {project} jest do rozliczenia.",
+  "Find a snippet…": "Znajdź fragment…",
+  "Lines to reuse in billing texts, one per line.": "Wiersze do ponownego użycia w tekstach rozliczeń, jeden w wierszu.",
+  "Mark tasks billable and write the text for the invoice.": "Oznaczaj zadania do rozliczenia i pisz tekst na fakturę.",
+  "No snippet matches.": "Żaden fragment nie pasuje.",
+  "Mark all as read": "Oznacz wszystkie jako przeczytane",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Jej otwarte zadanie trafi do „Bez sekcji” w Skrzynce.} few {Jej # otwarte zadania trafią do „Bez sekcji” w Skrzynce.} many {Jej # otwartych zadań trafi do „Bez sekcji” w Skrzynce.} other {Jej # otwartego zadania trafi do „Bez sekcji” w Skrzynce.}}"
 }

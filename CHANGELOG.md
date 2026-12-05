@@ -6,6 +6,14 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.16.0] - 2026-12-04
+
+Billable tasks. Turn on **Billing** in How you work to mark tasks, or whole projects, billable and write the text for the invoice on each task, from reusable snippets and suggestions while you type. The filter term `billable` lists the work to invoice. A web and server release only: the Android and iPhone apps are unchanged. Nothing stored changes: no migration, and Billing is off until you turn it on.
+
+### Added
+
+- **Billable tasks and billing text.** Turn on **Billing** in Settings → Account → Profile → How you work, then mark a task **Billable**, or a whole project with **Billable tasks** in its menu, and write the text for the invoice in the task's **Billing text**. **Add snippets** inserts several of your reusable lines at once, and typing suggests your snippets and lines already used in other billing texts. The filter term `billable` lists the work to invoice. Requested in GitHub issue 2492.
+
 ## [1.15.0] - 2026-12-04
 
 A calmer, simpler interface. The navigation has fewer places: the Loop home, the Daily check and the Calendar's Year are gone (their links open Today or Month), and Next, Waiting, Someday and Assigned to me live in Anytime and in built-in views. Every project, section, label and view menu follows one order, task rows and group bars follow one system, page headers keep one row with the rest in their menus, and a task's page lists only what the task has, with one **Add** for the rest. Nothing stored changes: no migration and no new setting.
@@ -2346,7 +2354,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...v1.14.0
 [1.13.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.3
