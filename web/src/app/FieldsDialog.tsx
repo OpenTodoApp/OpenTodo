@@ -1,5 +1,6 @@
 // The "Fields…" dialog of a project (OpenSpec custom-fields, "Managing
-// definitions") or of a workspace the user owns (workspace-fields): list, add,
+// definitions"), of a workspace the user owns (workspace-fields) or of every
+// project (global-fields, from Settings → Data): list, add,
 // rename, edit options, reorder (drag or Alt+↑/↓) and delete the field
 // definitions. Every action is an ordinary op through lib/fields.ts, so it works
 // offline and converges; every action is reachable with the keyboard. Offered to
@@ -8,7 +9,7 @@
 import { useMemo, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { useMembership, useProjectFieldRows, useProjects, useProjectsOfEveryWorkspace, useTaskRowsOfProjects, useWorkspaceMembers, useWorkspaceState } from '../lib/localData'
 import {
-  countValues, createField, createWorkspaceField, FIELD_TYPES, FieldError, fieldDescendants, fieldWorkspace, isWorkspaceField, liveFields, MAX_FIELDS, parseOptions,
+  ALL_WORKSPACES, countValues, createField, createGlobalField, createWorkspaceField, FIELD_TYPES, FieldError, fieldDescendants, fieldWorkspace, isGlobalField, isWorkspaceField, liveFields, MAX_FIELDS, parseOptions,
   renameField, reorderField, setFieldOptions, workspaceFields,
 } from '../lib/fields'
 import { deleteFieldUndoable } from '../lib/undoActions'
@@ -27,9 +28,27 @@ const typeLabel = (item: string) => FIELD_TYPES.find((x) => x.type === item)?.la
 
 type FieldInput = { name: string; type: FieldType; options?: string }
 
-/** The dialog of a project (its own fields, after the workspace's and the inherited ones) or of a workspace. */
-export function FieldsDialog(props: { project: Project; onClose: () => void } | { workspace: Workspace; onClose: () => void }) {
+/** The dialog of a project (its own fields, after the global, the workspace's and the inherited ones), of a workspace, or of every project. */
+export function FieldsDialog(props: { project: Project; onClose: () => void } | { workspace: Workspace; onClose: () => void } | { everyProject: true; onClose: () => void }) {
+  if ('everyProject' in props) return <WorkspaceFieldsDialog onClose={props.onClose} />
   return 'workspace' in props ? <WorkspaceFieldsDialog workspace={props.workspace} onClose={props.onClose} /> : <ProjectFieldsDialog project={props.project} onClose={props.onClose} />
+}
+
+/** A group of fields the dialog lists read-only: the global ones, a workspace's or an ancestor's. */
+function ReadOnlyFields({ id, heading, defs }: { id: string; heading: string; defs: FieldDef[] }) {
+  return (
+    <section className="space-y-1.5" aria-label={heading} data-inherited-fields={id}>
+      <h3 className="text-meta font-semibold text-muted">{heading}</h3>
+      <ul className="divide-y divide-default rounded-card border border-default">
+        {defs.map((d) => (
+          <li key={d.id} data-field-inherited={d.id} className="flex items-center gap-2 px-3 py-2">
+            <span className="user-text min-w-0 flex-1 truncate text-body text-default">{d.name}</span>
+            <span className="shrink-0 text-meta text-faint">{typeLabel(d.type)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 function ProjectFieldsDialog({ project, onClose }: { project: Project; onClose: () => void }) {
@@ -44,7 +63,7 @@ function ProjectFieldsDialog({ project, onClose }: { project: Project; onClose: 
   const inherited = useMemo(() => applicable.filter((d) => d.project_id !== project.id), [applicable, project.id])
   const groupOf = useMemo(() => (d: FieldDef) => (isWorkspaceField(d) ? `workspace:${fieldWorkspace(d, place)}` : d.project_id), [place])
   const groups = useMemo(() => {
-    const out: { key: string; name: string; workspace: boolean; defs: FieldDef[] }[] = []
+    const out: { key: string; name: string; workspace: boolean; global: boolean; defs: FieldDef[] }[] = []
     for (const d of inherited) {
       const key = groupOf(d)
       const last = out[out.length - 1]
@@ -54,8 +73,8 @@ function ProjectFieldsDialog({ project, onClose }: { project: Project; onClose: 
       }
       const ws = isWorkspaceField(d) ? workspaces.find((w) => w.id === fieldWorkspace(d, place)) : undefined
       out.push({
-        key, workspace: isWorkspaceField(d), defs: [d],
-        name: isWorkspaceField(d) ? (ws ? workspaceLabel(ws.name, ws.default) : '') : projects.find((p) => p.id === d.project_id)?.name ?? '',
+        key, workspace: isWorkspaceField(d) && !isGlobalField(d), global: isGlobalField(d), defs: [d],
+        name: isGlobalField(d) ? t('Every project') : isWorkspaceField(d) ? (ws ? workspaceLabel(ws.name, ws.default) : '') : projects.find((p) => p.id === d.project_id)?.name ?? '',
       })
     }
     return out
@@ -68,32 +87,23 @@ function ProjectFieldsDialog({ project, onClose }: { project: Project; onClose: 
     const other = inherited.find((i) => i.name.trim().toLocaleLowerCase() === key)
     return other ? groups.find((g) => g.key === groupOf(other))?.name ?? '' : null
   }
-  const fromProject = groups.some((g) => !g.workspace)
+  const fromProject = groups.some((g) => !g.workspace && !g.global)
   const fromWorkspace = groups.some((g) => g.workspace)
+  const fromEvery = groups.some((g) => g.global)
   return (
     <Dialog title={t('Fields of {name}', { name: project.name })} onClose={onClose} size="md" testId="fields-dialog">
       <div className="space-y-4">
         <p className="text-meta text-muted">
           {t('Typed values every task of this project can hold, shown in the task panel, on cards and in the columns layout, and usable in filters. At most {max} fields.', { max: MAX_FIELDS })}{' '}<HelpLink screen="project-fields" topic={t('Custom fields')} />
         </p>
-        {groups.map((g) => (
-          <section key={g.key} className="space-y-1.5" aria-label={t('From {name}', { name: g.name })} data-inherited-fields={g.key}>
-            <h3 className="text-meta font-semibold text-muted">{t('From {name}', { name: g.name })}</h3>
-            <ul className="divide-y divide-default rounded-card border border-default">
-              {g.defs.map((d) => (
-                <li key={d.id} data-field-inherited={d.id} className="flex items-center gap-2 px-3 py-2">
-                  <span className="user-text min-w-0 flex-1 truncate text-body text-default">{d.name}</span>
-                  <span className="shrink-0 text-meta text-faint">{typeLabel(d.type)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {groups.map((g) => <ReadOnlyFields key={g.key} id={g.key} defs={g.defs} heading={g.global ? t('For every project') : t('From {name}', { name: g.name })} />)}
         {groups.length > 0 && (
           <p className="text-meta text-muted" data-inherited-note>
-            {fromProject && t('Inherited fields are edited in the project that defines them.')}
-            {fromProject && fromWorkspace && ' '}
-            {fromWorkspace && t('Workspace fields are edited in the workspace’s settings.')}
+            {[
+              fromProject && t('Inherited fields are edited in the project that defines them.'),
+              fromWorkspace && t('Workspace fields are edited in the workspace’s settings.'),
+              fromEvery && t('Fields for every project are edited in Settings → Data.'),
+            ].filter(Boolean).join(' ')}
             {shared && <> {t('People this project is shared with see them only if they can also see that project.')}</>}
           </p>
         )}
@@ -104,31 +114,49 @@ function ProjectFieldsDialog({ project, onClose }: { project: Project; onClose: 
   )
 }
 
-/** A workspace's own fields (workspace-fields): they apply to every project in it, for its owner only. */
-function WorkspaceFieldsDialog({ workspace, onClose }: { workspace: Workspace; onClose: () => void }) {
+/**
+ * A workspace's own fields (workspace-fields), for its owner only, after the
+ * global fields read-only; or, without a workspace, the global fields
+ * (global-fields): they apply to every project of the person's own.
+ */
+function WorkspaceFieldsDialog({ workspace, onClose }: { workspace?: Workspace; onClose: () => void }) {
+  const id = workspace?.id ?? ALL_WORKSPACES
   const defs = useFieldDefs()
   const place = useFieldPlacement()
-  const live = useMemo(() => workspaceFields(workspace.id, place, defs), [workspace.id, place, defs])
+  const live = useMemo(() => workspaceFields(id, place, defs), [id, place, defs])
+  const global = useMemo(() => (workspace ? workspaceFields(ALL_WORKSPACES, place, defs) : []), [workspace, place, defs])
+  const workspaces = useWorkspaceState().list
   const everyProject = useProjectsOfEveryWorkspace()
-  const projectIds = useMemo(() => everyProject.filter((p) => place.project(p.id) === workspace.id).map((p) => p.id), [everyProject, place, workspace.id])
+  const projectIds = useMemo(() => everyProject.filter((p) => (workspace ? place.project(p.id) === id : place.mine(p.id))).map((p) => p.id), [everyProject, place, workspace, id])
   const tasks = useTaskRowsOfProjects(projectIds)
-  // A clash that arrived through sync or a move: a project of the workspace with its own field of the same name.
+  // A clash that arrived through sync or a move: a global field, another
+  // workspace's field (for a global field) or a project's own field of the same name.
   const clashOf = (d: FieldDef) => {
     const key = d.name.trim().toLocaleLowerCase()
-    const p = everyProject.find((x) => projectIds.includes(x.id) && liveFields(x.id, defs).some((o) => o.name.trim().toLocaleLowerCase() === key))
+    const same = (o: FieldDef) => o.id !== d.id && o.name.trim().toLocaleLowerCase() === key
+    if (global.some(same)) return t('Every project')
+    const ws = workspace ? undefined : workspaces.find((w) => place.owns(w.id) && workspaceFields(w.id, place, defs).some(same))
+    if (ws) return workspaceLabel(ws.name, ws.default)
+    const p = everyProject.find((x) => projectIds.includes(x.id) && liveFields(x.id, defs).some(same))
     return p ? p.name : null
   }
-  const others = useWorkspaceMembers().some((m) => m.workspaceId === workspace.id && m.userId !== workspace.ownerId)
-  const name = workspaceLabel(workspace.name, workspace.default)
+  const others = useWorkspaceMembers().some((m) => !!workspace && m.workspaceId === workspace.id && m.userId !== workspace.ownerId)
+  const title = workspace ? t('Fields of {name}', { name: workspaceLabel(workspace.name, workspace.default) }) : t('Fields of every project')
   return (
-    <Dialog title={t('Fields of {name}', { name })} onClose={onClose} size="md" testId="fields-dialog">
+    <Dialog title={title} onClose={onClose} size="md" testId="fields-dialog">
       <div className="space-y-4">
         <p className="text-meta text-muted">
-          {t('Fields every project of this workspace has, before its own. At most {max} fields.', { max: MAX_FIELDS })}{' '}<HelpLink screen="project-fields" topic={t('Custom fields')} />
+          {workspace
+            ? t('Fields every project of this workspace has, before its own. At most {max} fields.', { max: MAX_FIELDS })
+            : t('Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.', { max: MAX_FIELDS })}{' '}<HelpLink screen="project-fields" topic={t('Custom fields')} />
         </p>
         {others && <p className="text-meta text-muted" data-workspace-fields-private>{t('Only you see these fields; other members of the workspace do not.')}</p>}
-        <FieldList live={live} tasks={tasks} clashOf={clashOf} empty={t('No fields yet.')} />
-        <AddField create={(input) => createWorkspaceField(workspace, input)} disabled={live.length >= MAX_FIELDS} />
+        {global.length > 0 && <>
+          <ReadOnlyFields id={`workspace:${ALL_WORKSPACES}`} heading={t('For every project')} defs={global} />
+          <p className="text-meta text-muted" data-inherited-note>{t('Fields for every project are edited in Settings → Data.')}</p>
+        </>}
+        <FieldList live={live} tasks={tasks} clashOf={clashOf} empty={global.length > 0 ? t('No fields of its own yet.') : t('No fields yet.')} />
+        <AddField create={(input) => (workspace ? createWorkspaceField(workspace, input) : createGlobalField(input))} disabled={live.length + global.length >= MAX_FIELDS} />
       </div>
     </Dialog>
   )
