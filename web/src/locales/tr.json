@@ -7887,6 +7887,7 @@
   "Fields for every project are edited in Settings → Data.": "Her proje için alanlar Ayarlar → Veri bölümünde düzenlenir.",
   "The workspace “{workspace}” already has a field named “{name}”.": "“{workspace}” çalışma alanında zaten “{name}” adlı bir alan var.",
   "“{name}” is already a field of every project.": "“{name}” zaten her projenin bir alanı.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Herhangi bir ekrandan, ekranın varsayılanlarıyla komut çubuğunda hızlıca görev ekle",
   "Also at": "Ayrıca saat",
   "Remove this time": "Bu saati kaldır",
   "Another time": "Başka bir saat"

@@ -7887,6 +7887,7 @@
   "Fields for every project are edited in Settings → Data.": "Поля для каждого проекта изменяются в Настройки → Данные.",
   "The workspace “{workspace}” already has a field named “{name}”.": "В рабочем пространстве «{workspace}» уже есть поле «{name}».",
   "“{name}” is already a field of every project.": "«{name}» уже является полем каждого проекта.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Быстро добавить задачу в командной строке с любого экрана, с настройками этого экрана",
   "Also at": "Также в",
   "Remove this time": "Убрать это время",
   "Another time": "Ещё время"
