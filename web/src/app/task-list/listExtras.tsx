@@ -7,7 +7,8 @@ import type { ProjectViewMode } from '../../lib/sections'
 import { BOARD_COLOR_BY_KEY } from '../../lib/colorBy'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
-import type { HueName, ActionGroup } from '../../ui'
+import type { HueName, ActionGroup, ActionItem } from '../../ui'
+import { setBoardColumnsBy, useBoardColumnsBy } from '../../lib/desk'
 import { COLOR_BY_LABEL, useColorBy } from '../calendar/colorByControls'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { mutate } from '../../lib/ops'
@@ -29,12 +30,17 @@ export interface ListExtras {
 /**
  * `projectId`: the project whose board offers "Show notes on cards" (board-polish D4), personal and synced.
  */
-export function useListExtras(board: boolean, projectId: string | null = null): ListExtras {
+export function useListExtras(board: boolean, projectId: string | null = null, desk = false): ListExtras {
   // One device choice for every board; Project leaves cards as they were.
   const color = useColorBy(BOARD_COLOR_BY_KEY)
   // The user's own choice for this project's board, also on a shared project and as a viewer.
   const cardNotes = useProjectPrefsRow(board ? projectId : null)?.card_notes === true
-  const boardGroups: ActionGroup[] | undefined = board ? [{ items: [{ kind: 'submenu', id: 'color-by', label: t('Colour by'), icon: 'palette',
+  // A desk's board: columns by section or by request status, on this device (desk-forms D2).
+  const columnsBy = useBoardColumnsBy(board && desk ? projectId : null)
+  const columnsItem: ActionItem[] = board && desk && projectId ? [{ kind: 'submenu', id: 'columns-by', label: t('Columns'), icon: 'kanban',
+    items: (['sections', 'status'] as const).map((by) => ({ kind: 'check' as const, id: `columns-by-${by}`, label: by === 'sections' ? t('Sections') : t('Request status'), checked: columnsBy === by,
+      onSelect: () => act(setBoardColumnsBy(projectId, by)) })) }] : []
+  const boardGroups: ActionGroup[] | undefined = board ? [{ items: [...columnsItem, { kind: 'submenu', id: 'color-by', label: t('Colour by'), icon: 'palette',
     items: (['project', 'label', 'priority'] as const).map((mode) => ({ kind: 'check' as const, id: `color-by-${mode}`, label: COLOR_BY_LABEL[mode], checked: color.mode === mode, onSelect: () => color.setMode(mode) })) },
   ...(projectId ? [{ kind: 'check' as const, id: 'card-notes', label: t('Show notes on cards'), icon: 'text-quote' as const, checked: cardNotes,
     onSelect: () => act(mutate('project_prefs', projectId, { card_notes: !cardNotes })) }] : [])] }] : undefined

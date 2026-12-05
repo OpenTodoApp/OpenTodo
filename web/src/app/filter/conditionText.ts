@@ -6,6 +6,7 @@ import type { Cmp, Keyword } from '../../lib/filter/parse'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { isNoPriority, priorityShort } from '../../lib/priority'
 import { energyName } from '../../lib/energy'
+import { requestStatusName } from '../../lib/requests'
 import { SECTOR_WORDS, type SectorWord } from '../../lib/sectors'
 import { sectorWordName } from '../../lib/sectorNames'
 
@@ -53,6 +54,7 @@ export const KEYWORD_NAME = translatedMap<Keyword>({
   assigned: msg('Has an assignee'),
   unassigned: msg('Unassigned'),
   billable: msg('Billable'),
+  request: msg('Is a request'),
 })
 
 const WEEKDAY = [msg('Sunday'), msg('Monday'), msg('Tuesday'), msg('Wednesday'), msg('Thursday'), msg('Friday'), msg('Saturday')]
@@ -123,6 +125,7 @@ export function conditionText(leaf: Leaf): string {
     case 'origin': return t('Origin is {value}', { value: leaf.value })
     case 'assigned': return leaf.name.toLocaleLowerCase() === 'me' ? t('Assigned to me') : t('Assigned to {name}', { name: leaf.name })
     case 'energy': return t('Energy is {level}', { level: energyName(leaf.value) })
+    case 'request': return t('Request status is {status}', { status: requestStatusName(leaf.value) })
     case 'sector': return t('Time sector is {name}', { name: (SECTOR_WORDS as readonly string[]).includes(leaf.value) ? sectorWordName(leaf.value as SectorWord) : leaf.value })
     case 'workspace': return t('Workspace is {name}', { name: leaf.name })
     case 'section': return t('Section is {name}', { name: leaf.name })
