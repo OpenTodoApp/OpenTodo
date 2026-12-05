@@ -181,15 +181,23 @@ func FieldChain(projectID string, projects map[string]Entity) []string {
 	return chain
 }
 
+// AllWorkspaces is the workspace_id of a global field (global-fields D1): a
+// workspace field that applies to every project of the person, in every
+// workspace. No workspace id is "*" (ValidEntityID refuses it).
+const AllWorkspaces = "*"
+
 // FieldPlacement says which workspace's fields apply to a project
 // (workspace-fields D2). Project is that workspace, or "" when none applies:
 // the project was shared with the person by someone else, or its workspace is
 // not one the person owns. Default is the default workspace and Owns whether
-// the person owns a workspace. FieldPlace is the implementation.
+// the person owns a workspace (always AllWorkspaces). Mine reports whether a
+// project is the person's own, so their global fields apply to it
+// (global-fields D2). FieldPlace is the implementation.
 type FieldPlacement interface {
 	Project(id string) string
 	Default() string
 	Owns(workspaceID string) bool
+	Mine(projectID string) bool
 }
 
 // FieldPlace places projects for workspace fields: the partition of the
@@ -238,8 +246,23 @@ func (f *FieldPlace) Default() string {
 	return f.Partition.Default
 }
 
-// Owns reports whether the person owns a workspace.
-func (f *FieldPlace) Owns(ws string) bool { return f != nil && ws != "" && f.Owned[ws] }
+// Owns reports whether the person owns a workspace; their global fields
+// (AllWorkspaces) are always theirs.
+func (f *FieldPlace) Owns(ws string) bool {
+	return f != nil && (ws == AllWorkspaces || ws != "" && f.Owned[ws])
+}
+
+// Mine reports whether a project is the person's own: not one someone else
+// shared with them (global-fields D2).
+func (f *FieldPlace) Mine(id string) bool {
+	return f != nil && f.Partition != nil && id != "" && !f.Foreign[id]
+}
+
+// IsGlobalField reports whether a definition is a global field: a workspace
+// field of AllWorkspaces (global-fields D1).
+func IsGlobalField(d Entity) bool {
+	return IsWorkspaceField(d) && d.String("workspace_id") == AllWorkspaces
+}
 
 // IsWorkspaceField reports whether a definition belongs to a workspace rather
 // than a project (workspace-fields D1): its project_id is empty.
@@ -256,7 +279,8 @@ func FieldWorkspace(d Entity, place FieldPlacement) string {
 	return place.Default()
 }
 
-// WorkspaceFields returns the live fields of one workspace in position order.
+// WorkspaceFields returns the live fields of one workspace in position order;
+// for AllWorkspaces, the global fields.
 // They apply only while the person owns the workspace (workspace-fields D1):
 // a field an import, a sync or a transfer left in another's workspace applies
 // nowhere. Without a placement there are none.
@@ -275,8 +299,9 @@ func WorkspaceFields(workspace string, place FieldPlacement, defs []Entity) []En
 }
 
 // ApplicableFields returns the live field definitions that apply to a project
-// (none for Inbox, an empty id): its workspace's fields first (workspace-fields
-// D2, only with a placement), then the inherited ones, then its own.
+// (none for Inbox, an empty id): with a placement, the global fields when the
+// project is the person's own (global-fields D2) and its workspace's fields
+// (workspace-fields D2); then the inherited ones, then its own.
 func ApplicableFields(projectID string, projects map[string]Entity, defs []Entity, place FieldPlacement) []Entity {
 	if projectID == "" {
 		return nil
@@ -290,6 +315,9 @@ func ApplicableFields(projectID string, projects map[string]Entity, defs []Entit
 	}
 	var out []Entity
 	if place != nil {
+		if place.Mine(projectID) {
+			out = append(out, WorkspaceFields(AllWorkspaces, place, defs)...)
+		}
 		out = append(out, WorkspaceFields(place.Project(projectID), place, defs)...)
 	}
 	for _, pid := range FieldChain(projectID, projects) {
