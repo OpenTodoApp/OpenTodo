@@ -27,7 +27,8 @@
       "mentions",
       "page_id",
       "parent_id",
-      "task_id"
+      "task_id",
+      "visibility"
     ],
     "field": [
       "created_at",
@@ -38,6 +39,20 @@
       "project_id",
       "type",
       "workspace_id"
+    ],
+    "form": [
+      "attachments",
+      "confirm_email",
+      "confirmation",
+      "created_at",
+      "deleted_at",
+      "fields",
+      "name",
+      "origins",
+      "position",
+      "presets",
+      "project_id",
+      "redirect_url"
     ],
     "frame": [
       "color",
@@ -118,6 +133,7 @@
       "created_at",
       "deleted_at",
       "description",
+      "desk",
       "flow_mode",
       "icon",
       "name",
@@ -241,6 +257,8 @@
       "priority",
       "project_id",
       "recurrence",
+      "request_status",
+      "requester",
       "rotation",
       "sample",
       "section_id",
@@ -421,6 +439,11 @@
       "name",
       "options"
     ],
+    "form": [
+      "confirmation",
+      "fields",
+      "name"
+    ],
     "frame": [
       "title"
     ],
@@ -470,6 +493,7 @@
       "location",
       "notes_doc",
       "origin",
+      "requester",
       "title"
     ],
     "time_entry": [

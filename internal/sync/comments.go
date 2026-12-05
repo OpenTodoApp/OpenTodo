@@ -140,6 +140,21 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 	if err != nil {
 		return "", "", err
 	}
+	if st.found && op.Field == "visibility" {
+		// Written once with the comment (desk-forms D6): an internal note never
+		// becomes a reply after the fact, and a reply never turns internal.
+		if st.scope == "" || (st.author != r.acc.userID && !ReservedDevice(op.Device)) {
+			return "", ReasonForbidden, nil
+		}
+		stored, err := r.storedField(st.scope, "comment", op.EntityID, "visibility")
+		if err != nil {
+			return "", "", err
+		}
+		if StringOf(stored) != StringOf(op.Value) {
+			return "", ReasonForbidden, nil
+		}
+		return st.scope, "", nil
+	}
 	if st.found {
 		if reason, done := r.existingAuthored(op, st.scope, st.author, map[string]string{"author_id": st.author, "task_id": st.task}); done {
 			if reason != "" {

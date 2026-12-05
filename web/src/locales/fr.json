@@ -7895,5 +7895,12 @@
   "One minute of break for this many minutes of work.": "Une minute de pause pour ce nombre de minutes de travail.",
   "Colour of {name}": "Couleur de {name}",
   "From the calendar": "Celle du calendrier",
-  "Notes that name a task, note or project without linking it, below Linked references.": "Les notes qui nomment une tâche, une note ou un projet sans le lier, sous Références liées."
+  "Notes that name a task, note or project without linking it, below Linked references.": "Les notes qui nomment une tâche, une note ou un projet sans le lier, sous Références liées.",
+  "This form is no longer available.": "Ce formulaire n’est plus disponible.",
+  "The form is out of date. Reload it and send it again.": "Le formulaire n’est plus à jour. Recharge-le et envoie-le à nouveau.",
+  "This form can’t take requests right now.": "Ce formulaire ne peut pas recevoir de demandes pour le moment.",
+  "This form needs email confirmation, which this server does not offer yet.": "Ce formulaire demande une confirmation par e-mail, que ce serveur ne propose pas encore.",
+  "A desk isn’t available: {detail}": "Un desk n’est pas disponible : {detail}",
+  "Request form link created": "Lien du formulaire de demande créé",
+  "Request form link revoked": "Lien du formulaire de demande révoqué"
 }

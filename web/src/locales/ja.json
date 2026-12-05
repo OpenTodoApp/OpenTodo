@@ -7895,5 +7895,12 @@
   "One minute of break for this many minutes of work.": "この分数の作業ごとに 1 分の休憩。",
   "Colour of {name}": "{name} の色",
   "From the calendar": "カレンダーの色",
-  "Notes that name a task, note or project without linking it, below Linked references.": "タスク・ノート・プロジェクトをリンクせずに名前で挙げているノート（リンクされた参照の下）。"
+  "Notes that name a task, note or project without linking it, below Linked references.": "タスク・ノート・プロジェクトをリンクせずに名前で挙げているノート（リンクされた参照の下）。",
+  "This form is no longer available.": "このフォームはもう利用できません。",
+  "The form is out of date. Reload it and send it again.": "フォームが古くなっています。再読み込みしてもう一度送信してください。",
+  "This form can’t take requests right now.": "このフォームは現在リクエストを受け付けられません。",
+  "This form needs email confirmation, which this server does not offer yet.": "このフォームにはメール確認が必要ですが、このサーバーはまだ対応していません。",
+  "A desk isn’t available: {detail}": "デスクを利用できません: {detail}",
+  "Request form link created": "リクエストフォームのリンクを作成",
+  "Request form link revoked": "リクエストフォームのリンクを取り消し"
 }

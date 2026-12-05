@@ -18,10 +18,11 @@ What is new: a desk flag, the request status, a requester, a form entity, a publ
 | --- | --- | --- | --- | --- |
 | `project` | `desk` | bool | no | desk mode; owner and admins write it |
 | `task` | `request_status` | string | no | `""` (not a request), `new`, `open`, `waiting`, `resolved`, `closed`; unknown reads as open and is kept |
-| `task` | `requester` | `{name, email}` whole value | yes | set when the request is created; agents and REST may correct it |
+| `task` | `requester` | `{name, email}` whole value | yes | set when the request is created; agents and REST may correct or clear it (what a request page hides is keyed on the page, D6) |
 | `comment` | `visibility` | string | no | `""` (internal on a request, ordinary elsewhere) or `public` |
 | `form` (new) | `project_id`, `name`, `fields` (JSON), `presets` (JSON), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`, `position`, `created_at`, `deleted_at` | | name, fields, confirmation: yes | lives in its desk's sharing scope like a section; `project_id` never changes |
 | server table `form_links` | form id, token hash, created by, created at, revoked at | | | like `public_links`, never an op |
+| server table `request_pages` | task page id | | | marks a request's page, which does not count toward the publisher's 100 active pages |
 | server table `form_pending` | token hash, form id, payload, expires at | | | submissions waiting for email confirmation, 24 hours |
 
 `requester` and the form's text are content, so they are encrypted on an encrypted account. Desks are refused there anyway (D7), so the content marking only keeps an encrypted account consistent if a form ever reaches it.
@@ -52,7 +53,7 @@ All transitions are ordinary ops: the server's for guest replies, the device's f
 - `kind` follows the target.
 - `title` is required, and at most 20 fields are allowed.
 
-The requester's name and email are fixed fields of every form.
+The requester's name and email are fixed fields of every form. The name is 1 to 40 characters, the most a reply on the request page carries as its guest name, so a requester can always answer. A field's `key` can't be `name`, `email`, `website` (the honeypot) or `stamp` (the signed load time), which the submit route reads itself.
 
 **`presets`** can set labels, a section, an assignee, a priority and billable.
 
@@ -66,13 +67,21 @@ The requester's name and email are fixed fields of every form.
 - Every other page keeps `frame-ancestors 'none'`.
 - The QR code is drawn on the device from the link (a small encoder, lazy loaded). The server keeps no image.
 - Prefill: query parameters named by field `key` fill the form and stay editable.
+- Creating, replacing and revoking a link are audit events (`form_link.created`, `form_link.revoked`) with ids only, like task pages and public links.
+
+**Who changes a published form (decision for the maintainer to confirm).** Editors edit a desk's forms, but a link is published by the owner or an admin, and some fields decide what that link does with a stranger: `redirect_url` (where a visitor goes after sending), `origins` (which sites may frame the form) `presets` (the labels, section, assignee, priority and billing of every request) and `attachments` (whether strangers may upload files into the desk). Only the owner and admins write those four, on every form, through `CanWrite`; editors keep the name, fields, confirmation and order.
+
+- Chosen over "only on a form with a live link": the role table is the same on every device and offline, while link state is server-side and a device can't see it. A draft form's redirect, origins, presets and uploads are set by whoever will publish it anyway.
+- Rejected: revoking the link when one of these changes. A visitor holding a printed QR code would lose the form because of a harmless edit, and the person who changed it would not see why.
 
 ### D5 Submission and abuse protection
 
 `POST /api/v1/forms/{token}/submit` is multipart: the fields, at most 3 attachments of at most 10 MB each, PDF, images except SVG and office documents. No authentication; the policy is `public("request forms")`.
 
 Checks:
-- a rate limit of 10 submissions per hour per IP and form, and the form's own daily cap (default 200);
+- a rate limit of 10 submissions per hour per IP and form, and the form's own daily cap (default 200), which counts only the requests the form created: a refused, expired or bot submission never uses it up, so a script can't close a form for the day. A submission reserves its slot in one step, before the stamp, the honeypot or the fields are checked, and gives it back when no request comes of it (a forged or expired stamp, a bot, a validation error, a refused write). Checking first and charging after the write let concurrent submissions all pass the check and overrun the cap; a reservation can't;
+- per-address limits read the client address from `X-Forwarded-For` only when the peer is in `OPENTODO_TRUSTED_PROXIES`; set wrong, every visitor shares the proxy's address or a client picks its own;
+- every public form route is limited to 120 requests a minute per address, and to 20 times that per link, so one address can't make a form unavailable to everyone else;
 - a honeypot field must be empty;
 - the page's signed load time must be at least 3 seconds old.
 
@@ -91,9 +100,10 @@ Its request page (D6) is published in the same step. Attachments are stored thro
 
 A request's task page is a task page with reply rights, label "Request", no expiry, and these differences:
 
-- It shows the request status in words, the requester's original description, and **only comments whose `visibility` is `public`**.
+- It shows the request status in words, the requester's original description, and **only comments whose `visibility` is `public`**. The team's subtasks, files, links and place stay off it, and it is never served from an encrypted snapshot (the server could not filter one).
 - A guest's reply is written with `visibility: "public"`, and the guest name is the requester's name, not typed.
-- Revoking it is possible as for any page; a new one can be sent.
+- Revoking it is possible as for any page; a new one can be sent. A task has one page, so publishing an ordinary page on a request replaces the requester's page and its link stops working.
+- What makes a page a request page is the page: `request_pages` marks it when it is published, and the page lookup reads that mark. The task's live state is not trusted: a member who clears or replaces the requester (allowed, D1) does not turn the page into an ordinary one that shows internal notes, subtasks, files and links. Any page of a task with a requester is served the same way, so it fails closed both ways.
 
 In the app, on a request:
 - the composer offers **Internal note** (the default) and **Reply to requester**;

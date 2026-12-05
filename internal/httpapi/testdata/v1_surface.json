@@ -1789,6 +1789,10 @@
       "400",
       "listed"
     ],
+    "confirmation_unavailable": [
+      "409",
+      "listed"
+    ],
     "conflict": [
       "409",
       "listed"
@@ -1828,6 +1832,10 @@
     ],
     "demo_token": [
       "403",
+      "listed"
+    ],
+    "desk_unavailable": [
+      "409",
       "listed"
     ],
     "destination_error": [
@@ -1889,6 +1897,18 @@
     ],
     "forbidden": [
       "403",
+      "listed"
+    ],
+    "form_expired": [
+      "400",
+      "listed"
+    ],
+    "form_invalid": [
+      "404",
+      "listed"
+    ],
+    "form_unavailable": [
+      "409",
       "listed"
     ],
     "google_not_configured": [
@@ -2399,7 +2419,8 @@
         "mentions": "string_list",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
-        "task_id": "id"
+        "task_id": "id",
+        "visibility": "string"
       },
       "fields": {
         "created_at": "number",
@@ -2494,6 +2515,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -2613,6 +2635,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -2779,6 +2803,7 @@
       "exportedAt": "string",
       "fields": "array",
       "format": "string",
+      "forms": "array",
       "frames": "array",
       "habit_tallies": "array",
       "labels": "array",
@@ -3612,7 +3637,8 @@
       "mentions": "string_list",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
-      "task_id": "id"
+      "task_id": "id",
+      "visibility": "string"
     },
     "field": {
       "created_at": "number",
@@ -3623,6 +3649,20 @@
       "project_id": "id",
       "type": "string",
       "workspace_id": "nullable_string"
+    },
+    "form": {
+      "attachments": "bool",
+      "confirm_email": "bool",
+      "confirmation": "string",
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "fields": "form_fields",
+      "name": "string",
+      "origins": "string_list",
+      "position": "number",
+      "presets": "form_presets",
+      "project_id": "id",
+      "redirect_url": "string"
     },
     "frame": {
       "color": "string",
@@ -3703,6 +3743,7 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "description": "string",
+      "desk": "bool",
       "flow_mode": "string",
       "icon": "nullable_string",
       "name": "string",
@@ -3826,6 +3867,8 @@
       "priority": "priority",
       "project_id": "nullable_string",
       "recurrence": "recurrence",
+      "request_status": "string",
+      "requester": "requester",
       "rotation": "id_list",
       "sample": "bool",
       "section_id": "nullable_string",
@@ -4025,6 +4068,9 @@
     },
     "DELETE /api/v1/fields/{id}": {
       "policy": "signed-in"
+    },
+    "DELETE /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens"
     },
     "DELETE /api/v1/frames/{id}": {
       "policy": "signed-in",
@@ -4985,6 +5031,7 @@
         "encryption.wrappedByRecovery": "string",
         "exportedAt": "string",
         "format": "string",
+        "forms": "array",
         "habit_tallies": "array",
         "memory": "array",
         "places": "array",
@@ -5032,6 +5079,34 @@
         "type": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "GET /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "createdBy": "string",
+        "formId": "string",
+        "id": "string",
+        "lastUsedAt": "number|null",
+        "projectId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/forms/{token}": {
+      "policy": "public",
+      "response": {
+        "attachments": "boolean",
+        "confirmEmail": "boolean",
+        "fields": "array",
+        "honeypot": "string",
+        "name": "string",
+        "stamp": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/frames": {
       "policy": "signed-in",
@@ -6070,6 +6145,9 @@
         "links": "array",
         "location": "string",
         "mode": "string",
+        "request": "object",
+        "request.requesterName": "string",
+        "request.status": "string",
         "rights": "string",
         "serverTime": "number",
         "snapshot": "string",
@@ -6158,6 +6236,7 @@
         "projects[].created_at": "number",
         "projects[].deleted_at": "nullable_number",
         "projects[].description": "string",
+        "projects[].desk": "bool",
         "projects[].flow_mode": "string",
         "projects[].icon": "nullable_string",
         "projects[].id": "string",
@@ -6182,6 +6261,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -6853,6 +6933,15 @@
         "200"
       ]
     },
+    "GET /api/v1/settings/desks": {
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/settings/issues": {
       "policy": "signed-in",
       "response": {
@@ -7133,6 +7222,8 @@
         "tasks[].priority": "priority",
         "tasks[].project_id": "nullable_string",
         "tasks[].recurrence": "recurrence",
+        "tasks[].request_status": "string",
+        "tasks[].requester": "requester",
         "tasks[].rotation": "id_list",
         "tasks[].sample": "bool",
         "tasks[].section_id": "nullable_string",
@@ -7192,6 +7283,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -8211,6 +8304,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "description": "string?",
+        "desk": "bool?",
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
@@ -8231,6 +8325,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -8428,6 +8523,8 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "request_status": "string?",
+        "requester": "requester?",
         "rotation": "id_list?",
         "sample": "bool?",
         "section_id": "nullable_string?",
@@ -8484,6 +8581,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -9389,6 +9488,30 @@
         "type": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "POST /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens.recent",
+      "response": {
+        "createdAt": "number",
+        "formId": "string",
+        "id": "string",
+        "lastUsedAt": "any",
+        "link": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/forms/{token}/submit": {
+      "policy": "public",
+      "response": {
+        "confirmation": "string",
+        "pageLink": "string",
+        "redirectUrl": "string"
+      },
+      "statuses": [
+        "201"
+      ]
     },
     "POST /api/v1/frames": {
       "policy": "signed-in",
@@ -10590,6 +10713,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "description": "string?",
+        "desk": "bool?",
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
@@ -10610,6 +10734,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -11584,6 +11709,8 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "request_status": "string?",
+        "requester": "requester?",
         "rotation": "id_list?",
         "sample": "bool?",
         "section_id": "nullable_string?",
@@ -11640,6 +11767,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -12605,6 +12734,18 @@
         "refused_at": "any",
         "secret_set": "boolean",
         "tenant": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/settings/desks": {
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
       },
       "statuses": [
         "200"

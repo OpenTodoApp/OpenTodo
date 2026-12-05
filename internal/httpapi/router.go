@@ -54,6 +54,7 @@ func (s *Server) registerAccountRoutes(mux *routes) {
 	s.registerSignupRoutes(mux)
 	s.registerPublicLinkRoutes(mux)
 	s.registerTaskPageRoutes(mux)
+	s.registerFormRoutes(mux)
 	s.registerNotePageRoutes(mux)
 
 	mux.handle("GET /api/v1/me", signedIn, s.handleMe)

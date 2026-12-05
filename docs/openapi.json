@@ -116,6 +116,7 @@
                   "channels_disabled",
                   "clock_skew",
                   "confirmation_mismatch",
+                  "confirmation_unavailable",
                   "conflict",
                   "connection_disabled",
                   "connection_stopped",
@@ -126,6 +127,7 @@
                   "demo_limit",
                   "demo_restricted",
                   "demo_token",
+                  "desk_unavailable",
                   "destination_error",
                   "email_disabled",
                   "email_failed",
@@ -141,6 +143,9 @@
                   "fallback",
                   "feeds_disabled",
                   "forbidden",
+                  "form_expired",
+                  "form_invalid",
+                  "form_unavailable",
                   "google_not_configured",
                   "group_exists",
                   "host_managed",
@@ -566,6 +571,10 @@
           "description": {
             "description": "The project's note (OpenSpec change project-notes): Markdown in description, the mergeable document in notes_doc, as on tasks.",
             "type": "string"
+          },
+          "desk": {
+            "description": "The project is a service desk (desk-forms D1): tasks with a requester are requests, its forms take new ones. Owner and admins write it; REST refuses it while desks.enabled is off or the account is end-to-end encrypted. Not content.",
+            "type": "boolean"
           },
           "flow_mode": {
             "description": "How the project's tasks flow (OpenSpec change project-flow-modes): \"parallel\", \"sequential\" or \"area\"; empty, missing or unknown reads as parallel. Sync checks the kind only, so a later value stays additive; REST and the agent tools check the set. Not user text.",
@@ -999,6 +1008,13 @@
               "string",
               "null"
             ]
+          },
+          "request_status": {
+            "description": "A desk request's status (desk-forms D2): \"\", new, open, waiting, resolved or closed. Sync checks the kind; clients read unknown as open; REST checks the set.",
+            "type": "string"
+          },
+          "requester": {
+            "description": "Who opened the request (desk-forms D1): one whole value {name, email}, or null. Set when a form creates the request; user text, so content."
           },
           "rotation": {
             "description": "Who takes turns on a recurring task, in order (OpenSpec change chore-rotation; see rotation.go): plaintext member ids like assignee_id, not content; inert without a rule or a second member.",
@@ -10751,6 +10767,9 @@
                   },
                   "exportedAt": "example",
                   "format": "example",
+                  "forms": [
+                    {}
+                  ],
                   "habit_tallies": [
                     {}
                   ],
@@ -10843,6 +10862,12 @@
                     "format": {
                       "type": "string"
                     },
+                    "forms": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "habit_tallies": {
                       "items": {
                         "type": "object"
@@ -10910,6 +10935,7 @@
                     "encryption",
                     "exportedAt",
                     "format",
+                    "forms",
                     "habit_tallies",
                     "memory",
                     "places",
@@ -11307,6 +11333,336 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/forms/{id}/link": {
+      "delete": {
+        "description": "revoke → 204\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteFormsByIdLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete form link",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "get": {
+        "description": "the active link's status (never the secret)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormsByIdLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "createdBy": "example",
+                  "formId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "lastUsedAt": 1794906000000,
+                  "projectId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    },
+                    "formId": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "lastUsedAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "createdBy",
+                    "formId",
+                    "id",
+                    "lastUsedAt",
+                    "projectId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get form link",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "→ 201 the form's link (shown once); replaces an active one\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postFormsByIdLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "formId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "lastUsedAt": 1794906000000,
+                  "link": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "formId": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "lastUsedAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "link": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "formId",
+                    "id",
+                    "lastUsedAt",
+                    "link"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Form link",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      }
+    },
+    "/api/v1/forms/{token}": {
+      "get": {
+        "description": "the form as a visitor sees it, with a signed `stamp`\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormsByToken",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "attachments": false,
+                  "confirmEmail": false,
+                  "fields": [
+                    {}
+                  ],
+                  "honeypot": "example",
+                  "name": "Ada",
+                  "stamp": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "attachments": {
+                      "type": "boolean"
+                    },
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "fields": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "honeypot": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "stamp": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "attachments",
+                    "confirmEmail",
+                    "fields",
+                    "honeypot",
+                    "name",
+                    "stamp"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Get a form",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/forms/{token}/submit": {
+      "post": {
+        "description": "the visitor's values as a form body → 201 `{confirmation, redirectUrl, pageLink}`\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postFormsByTokenSubmit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmation": "example",
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmation",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Form submit",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
       }
     },
     "/api/v1/frames": {
@@ -26182,6 +26538,10 @@
                   ],
                   "location": "example",
                   "mode": "example",
+                  "request": {
+                    "requesterName": "Ada",
+                    "status": "example"
+                  },
                   "rights": "example",
                   "serverTime": 1794906000000,
                   "snapshot": "example",
@@ -26235,6 +26595,21 @@
                     },
                     "mode": {
                       "type": "string"
+                    },
+                    "request": {
+                      "properties": {
+                        "requesterName": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requesterName",
+                        "status"
+                      ],
+                      "type": "object"
                     },
                     "rights": {
                       "type": "string"
@@ -27753,6 +28128,9 @@
                   "description": {
                     "type": "string"
                   },
+                  "desk": {
+                    "type": "boolean"
+                  },
                   "flow_mode": {
                     "type": "string"
                   },
@@ -27996,6 +28374,9 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "desk": {
+                    "type": "boolean"
                   },
                   "flow_mode": {
                     "type": "string"
@@ -39375,6 +39756,111 @@
         "x-opentodo-policy": "owner-only.credential"
       }
     },
+    "/api/v1/settings/desks": {
+      "get": {
+        "description": "`{enabled}`, the owner switch `desks.enabled`, see [Service desks](https://open-todo.app/docs/api/#service-desks)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getSettingsDesks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "enabled": false
+                },
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List settings desks",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "`{enabled: true|false}` → the same shape\n\nOnly the server's owner.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putSettingsDesks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "enabled": false
+              },
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "enabled": false
+                },
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update settings desks",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "owner-only"
+      }
+    },
     "/api/v1/settings/issues": {
       "get": {
         "description": "`{enabled}`, the setting `integrations.issues`; off by default; a change is recorded as `settings.changed`",
@@ -43559,6 +44045,12 @@
                       "null"
                     ]
                   },
+                  "request_status": {
+                    "type": "string"
+                  },
+                  "requester": {
+                    "description": "Who opened a desk request: {name, email}, ciphertext on an end-to-end encrypted account, or null."
+                  },
                   "rotation": {
                     "description": "A list of ids.",
                     "items": {
@@ -44074,6 +44566,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "request_status": {
+                    "type": "string"
+                  },
+                  "requester": {
+                    "description": "Who opened a desk request: {name, email}, ciphertext on an end-to-end encrypted account, or null."
                   },
                   "rotation": {
                     "description": "A list of ids.",

@@ -363,6 +363,9 @@
     "web/src/app/routines/RunHistory.tsx",
     "web/src/lib/rules/inbox.ts"
   ],
+  "A desk isn’t available: {detail}": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -15086,6 +15089,12 @@
   "Repositories or projects": [
     "web/src/app/IssueEditor.tsx"
   ],
+  "Request form link created": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Request form link revoked": [
+    "web/src/app/auditFormat.ts"
+  ],
   "Requesting a reset link needs a connection to the server.": [
     "web/src/app/EmailScreens.tsx"
   ],
@@ -18601,6 +18610,9 @@
   "The first, the last, all, or the ones that match": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "The form is out of date. Reload it and send it again.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "The format version. Keep 1.": [
     "web/src/app/themes/templateText.ts"
   ],
@@ -19693,6 +19705,15 @@
   ],
   "This file looks like {format}, not the format you chose.": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "This form can’t take requests right now.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This form is no longer available.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This form needs email confirmation, which this server does not offer yet.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "This habit no longer exists.": [
     "web/src/app/habits/HabitPage.tsx"

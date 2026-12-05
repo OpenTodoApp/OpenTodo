@@ -7895,5 +7895,12 @@
   "One minute of break for this many minutes of work.": "Eén minuut pauze per zoveel minuten werk.",
   "Colour of {name}": "Kleur van {name}",
   "From the calendar": "Uit de agenda",
-  "Notes that name a task, note or project without linking it, below Linked references.": "Notities die een taak, notitie of project noemen zonder ernaar te linken, onder Gekoppelde verwijzingen."
+  "Notes that name a task, note or project without linking it, below Linked references.": "Notities die een taak, notitie of project noemen zonder ernaar te linken, onder Gekoppelde verwijzingen.",
+  "This form is no longer available.": "Dit formulier is niet meer beschikbaar.",
+  "The form is out of date. Reload it and send it again.": "Het formulier is verouderd. Laad het opnieuw en verstuur het nog eens.",
+  "This form can’t take requests right now.": "Dit formulier kan nu geen verzoeken aannemen.",
+  "This form needs email confirmation, which this server does not offer yet.": "Dit formulier vraagt een bevestiging per e-mail, die deze server nog niet biedt.",
+  "A desk isn’t available: {detail}": "Een desk is niet beschikbaar: {detail}",
+  "Request form link created": "Link naar aanvraagformulier gemaakt",
+  "Request form link revoked": "Link naar aanvraagformulier ingetrokken"
 }
