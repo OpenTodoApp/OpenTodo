@@ -34,9 +34,6 @@ public struct ShellGeofence: Codable, Equatable, Sendable, ContractValidating {
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellGeofence.id") }
         guard taskId.utf16.count <= 200 else { throw ContractError.invalid("ShellGeofence.taskId") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellGeofence.title") }
-        }
     }
 }
 

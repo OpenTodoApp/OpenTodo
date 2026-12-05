@@ -20,7 +20,7 @@ data class ShellPushSubscription(
     companion object {
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellPushSubscription = ShellPushSubscription(
-            endpoint = ContractJson.str(ContractJson.need(o, "endpoint", "ShellPushSubscription.endpoint"), "ShellPushSubscription.endpoint", 1, 2000),
+            endpoint = ContractJson.str(ContractJson.need(o, "endpoint", "ShellPushSubscription.endpoint"), "ShellPushSubscription.endpoint", 1, Int.MAX_VALUE),
             p256dh = ContractJson.str(ContractJson.need(o, "p256dh", "ShellPushSubscription.p256dh"), "ShellPushSubscription.p256dh", 1, 200),
             auth = ContractJson.str(ContractJson.need(o, "auth", "ShellPushSubscription.auth"), "ShellPushSubscription.auth", 1, 100),
         )
@@ -68,7 +68,7 @@ data class ShellPushState(
         fun fromJson(o: JSONObject): ShellPushState = ShellPushState(
             available = ContractJson.bool(ContractJson.need(o, "available", "ShellPushState.available"), "ShellPushState.available"),
             registered = ContractJson.bool(ContractJson.need(o, "registered", "ShellPushState.registered"), "ShellPushState.registered"),
-            endpoint = o.opt("endpoint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellPushState.endpoint", 0, 2000) },
+            endpoint = o.opt("endpoint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellPushState.endpoint", 0, Int.MAX_VALUE) },
             p256dh = o.opt("p256dh")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellPushState.p256dh", 0, 200) },
             auth = o.opt("auth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellPushState.auth", 0, 100) },
         )

@@ -13,13 +13,10 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 500
+        "type": "string"
       },
       "type": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "data": {
         "type": "string",
@@ -83,8 +80,7 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "mode": {
         "$ref": "#/$defs/ShellFocusMode"
@@ -154,8 +150,7 @@ export const DEFS: Record<string, Node> = {
         "$ref": "#/$defs/ShellGeofenceTrigger"
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       }
     },
     "required": [
@@ -205,8 +200,7 @@ export const DEFS: Record<string, Node> = {
     "properties": {
       "endpoint": {
         "type": "string",
-        "minLength": 1,
-        "maxLength": 2000
+        "minLength": 1
       },
       "p256dh": {
         "type": "string",
@@ -246,8 +240,7 @@ export const DEFS: Record<string, Node> = {
         "type": "boolean"
       },
       "endpoint": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "p256dh": {
         "type": "string",
@@ -279,12 +272,10 @@ export const DEFS: Record<string, Node> = {
         "type": "integer"
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "due": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "urgent": {
         "const": true
@@ -302,7 +293,7 @@ export const DEFS: Record<string, Node> = {
     "items": {
       "$ref": "#/$defs/ShellReminder"
     },
-    "maxItems": 500
+    "maxItems": 10000
   },
   "ShellCapability": {
     "type": "string",
@@ -414,24 +405,19 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "time": {
-        "type": "string",
-        "maxLength": 50
+        "type": "string"
       },
       "date": {
-        "type": "string",
-        "maxLength": 50
+        "type": "string"
       },
       "due": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "project": {
-        "type": "string",
-        "maxLength": 500
+        "type": "string"
       },
       "priority": {
         "type": "integer"
@@ -440,8 +426,7 @@ export const DEFS: Record<string, Node> = {
         "type": "boolean"
       },
       "deadline": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
@@ -462,31 +447,25 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "date": {
-        "type": "string",
-        "maxLength": 50
+        "type": "string"
       },
       "time": {
-        "type": "string",
-        "maxLength": 50
+        "type": "string"
       },
       "due": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "project": {
-        "type": "string",
-        "maxLength": 500
+        "type": "string"
       },
       "priority": {
         "type": "integer"
       },
       "deadline": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
@@ -507,15 +486,13 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "priority": {
         "type": "integer"
       },
       "deadline": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
@@ -535,23 +512,19 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
-        "type": "string",
-        "maxLength": 2000
+        "type": "string"
       },
       "due": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "time": {
-        "type": "string",
-        "maxLength": 50
+        "type": "string"
       },
       "priority": {
         "type": "integer"
       },
       "deadline": {
-        "type": "string",
-        "maxLength": 200
+        "type": "string"
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
@@ -669,8 +642,7 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "name": {
-        "type": "string",
-        "maxLength": 500
+        "type": "string"
       },
       "count": {
         "type": "integer"

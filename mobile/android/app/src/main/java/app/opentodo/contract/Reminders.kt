@@ -29,8 +29,8 @@ data class ShellReminder(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellReminder.id"), "ShellReminder.id", 0, 200),
             taskId = ContractJson.str(ContractJson.need(o, "taskId", "ShellReminder.taskId"), "ShellReminder.taskId", 0, 200),
             fireAt = ContractJson.long(ContractJson.need(o, "fireAt", "ShellReminder.fireAt"), "ShellReminder.fireAt"),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.title", 0, 2000) },
-            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.due", 0, 200) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.title", 0, Int.MAX_VALUE) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.due", 0, Int.MAX_VALUE) },
             urgent = o.opt("urgent")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.const(ContractJson.bool(it, "ShellReminder.urgent"), true, "ShellReminder.urgent") },
         )
 
@@ -38,10 +38,10 @@ data class ShellReminder(
     }
 }
 
-/** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`. */
+/** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
 typealias ShellReminderSchedule = List<ShellReminder>
 
-internal fun ShellReminderScheduleParse(v: Any?, at: String): ShellReminderSchedule = ContractJson.list(v, at, 500) { v, a -> ShellReminder.fromJson(ContractJson.obj(v, a)) }
+internal fun ShellReminderScheduleParse(v: Any?, at: String): ShellReminderSchedule = ContractJson.list(v, at, 10000) { v, a -> ShellReminder.fromJson(ContractJson.obj(v, a)) }
 
 /** Reads the JSON text of a [ShellReminderSchedule]; throws [ContractException] on a wrong value. */
 fun parseShellReminderSchedule(json: String): ShellReminderSchedule = ShellReminderScheduleParse(ContractJson.parse(json), "ShellReminderSchedule")

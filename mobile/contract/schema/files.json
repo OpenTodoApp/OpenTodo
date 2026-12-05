@@ -5,13 +5,34 @@
       "description": "One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "name": { "type": "string", "minLength": 1, "maxLength": 500 },
-        "type": { "type": "string", "maxLength": 200 },
-        "data": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$", "description": "base64 of the chunk's bytes." },
-        "last": { "type": "boolean" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "description": "The proposed file name; the shell cleans it and falls back to `download` when nothing is left."
+        },
+        "type": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+          "description": "base64 of the chunk's bytes."
+        },
+        "last": {
+          "type": "boolean"
+        }
       },
-      "required": ["id", "name", "type", "data", "last"],
+      "required": [
+        "id",
+        "name",
+        "type",
+        "data",
+        "last"
+      ],
       "additionalProperties": false,
       "x-since": 0
     }

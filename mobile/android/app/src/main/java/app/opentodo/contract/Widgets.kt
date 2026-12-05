@@ -56,14 +56,14 @@ data class ShellWidgetTodayRow(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellWidgetTodayRow = ShellWidgetTodayRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetTodayRow.id"), "ShellWidgetTodayRow.id", 0, 200),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.title", 0, 2000) },
-            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.time", 0, 50) },
-            date = o.opt("date")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.date", 0, 50) },
-            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.due", 0, 200) },
-            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.project", 0, 500) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.title", 0, Int.MAX_VALUE) },
+            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.time", 0, Int.MAX_VALUE) },
+            date = o.opt("date")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.date", 0, Int.MAX_VALUE) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.due", 0, Int.MAX_VALUE) },
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.project", 0, Int.MAX_VALUE) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetTodayRow.priority"), "ShellWidgetTodayRow.priority"),
             overdue = ContractJson.bool(ContractJson.need(o, "overdue", "ShellWidgetTodayRow.overdue"), "ShellWidgetTodayRow.overdue"),
-            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.deadline", 0, 200) },
+            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetTodayRow.subtasks")) },
         )
 
@@ -99,13 +99,13 @@ data class ShellWidgetUpcomingRow(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellWidgetUpcomingRow = ShellWidgetUpcomingRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetUpcomingRow.id"), "ShellWidgetUpcomingRow.id", 0, 200),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.title", 0, 2000) },
-            date = ContractJson.str(ContractJson.need(o, "date", "ShellWidgetUpcomingRow.date"), "ShellWidgetUpcomingRow.date", 0, 50),
-            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.time", 0, 50) },
-            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.due", 0, 200) },
-            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.project", 0, 500) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.title", 0, Int.MAX_VALUE) },
+            date = ContractJson.str(ContractJson.need(o, "date", "ShellWidgetUpcomingRow.date"), "ShellWidgetUpcomingRow.date", 0, Int.MAX_VALUE),
+            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.time", 0, Int.MAX_VALUE) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.due", 0, Int.MAX_VALUE) },
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.project", 0, Int.MAX_VALUE) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetUpcomingRow.priority"), "ShellWidgetUpcomingRow.priority"),
-            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.deadline", 0, 200) },
+            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetUpcomingRow.subtasks")) },
         )
 
@@ -133,9 +133,9 @@ data class ShellWidgetInboxRow(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellWidgetInboxRow = ShellWidgetInboxRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetInboxRow.id"), "ShellWidgetInboxRow.id", 0, 200),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetInboxRow.title", 0, 2000) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetInboxRow.title", 0, Int.MAX_VALUE) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetInboxRow.priority"), "ShellWidgetInboxRow.priority"),
-            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetInboxRow.deadline", 0, 200) },
+            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetInboxRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetInboxRow.subtasks")) },
         )
 
@@ -167,11 +167,11 @@ data class ShellWidgetProjectRow(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellWidgetProjectRow = ShellWidgetProjectRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProjectRow.id"), "ShellWidgetProjectRow.id", 0, 200),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.title", 0, 2000) },
-            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.due", 0, 200) },
-            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.time", 0, 50) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.title", 0, Int.MAX_VALUE) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.due", 0, Int.MAX_VALUE) },
+            time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.time", 0, Int.MAX_VALUE) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetProjectRow.priority"), "ShellWidgetProjectRow.priority"),
-            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.deadline", 0, 200) },
+            deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetProjectRow.subtasks")) },
         )
 
@@ -305,7 +305,7 @@ data class ShellWidgetProject(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellWidgetProject = ShellWidgetProject(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProject.id"), "ShellWidgetProject.id", 0, 200),
-            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.name", 0, 500) },
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.name", 0, Int.MAX_VALUE) },
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetProject.count"), "ShellWidgetProject.count"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetProject.tasks"), "ShellWidgetProject.tasks", 20) { v, a -> ShellWidgetProjectRow.fromJson(ContractJson.obj(v, a)) },
         )

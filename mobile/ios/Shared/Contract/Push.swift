@@ -21,7 +21,6 @@ public struct ShellPushSubscription: Codable, Equatable, Sendable, ContractValid
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard endpoint.utf16.count >= 1 else { throw ContractError.invalid("ShellPushSubscription.endpoint") }
-        guard endpoint.utf16.count <= 2000 else { throw ContractError.invalid("ShellPushSubscription.endpoint") }
         guard p256dh.utf16.count >= 1 else { throw ContractError.invalid("ShellPushSubscription.p256dh") }
         guard p256dh.utf16.count <= 200 else { throw ContractError.invalid("ShellPushSubscription.p256dh") }
         guard auth.utf16.count >= 1 else { throw ContractError.invalid("ShellPushSubscription.auth") }
@@ -56,9 +55,6 @@ public struct ShellPushState: Codable, Equatable, Sendable, ContractValidating {
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
-        if let v = endpoint {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellPushState.endpoint") }
-        }
         if let v = p256dh {
             guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellPushState.p256dh") }
         }

@@ -25,8 +25,8 @@ data class ShellFileChunk(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellFileChunk = ShellFileChunk(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellFileChunk.id"), "ShellFileChunk.id", 1, 200),
-            name = ContractJson.str(ContractJson.need(o, "name", "ShellFileChunk.name"), "ShellFileChunk.name", 1, 500),
-            type = ContractJson.str(ContractJson.need(o, "type", "ShellFileChunk.type"), "ShellFileChunk.type", 0, 200),
+            name = ContractJson.str(ContractJson.need(o, "name", "ShellFileChunk.name"), "ShellFileChunk.name", 0, Int.MAX_VALUE),
+            type = ContractJson.str(ContractJson.need(o, "type", "ShellFileChunk.type"), "ShellFileChunk.type", 0, Int.MAX_VALUE),
             data = ContractJson.str(ContractJson.need(o, "data", "ShellFileChunk.data"), "ShellFileChunk.data", 0, Int.MAX_VALUE, Regex("^[A-Za-z0-9+/]*={0,2}\$")),
             last = ContractJson.bool(ContractJson.need(o, "last", "ShellFileChunk.last"), "ShellFileChunk.last"),
         )

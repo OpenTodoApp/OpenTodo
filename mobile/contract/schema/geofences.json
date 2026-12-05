@@ -36,8 +36,7 @@
           "$ref": "#/$defs/ShellGeofenceTrigger"
         },
         "title": {
-          "type": "string",
-          "maxLength": 2000
+          "type": "string"
         }
       },
       "required": [

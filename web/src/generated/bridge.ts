@@ -5,6 +5,7 @@
 /** One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last. */
 export interface ShellFileChunk {
   id: string
+  /** The proposed file name; the shell cleans it and falls back to `download` when nothing is left. */
   name: string
   type: string
   /** base64 of the chunk's bytes. */
@@ -111,7 +112,7 @@ export interface ShellReminder {
   urgent?: true
 }
 
-/** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`. */
+/** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
 export type ShellReminderSchedule = ShellReminder[]
 
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").

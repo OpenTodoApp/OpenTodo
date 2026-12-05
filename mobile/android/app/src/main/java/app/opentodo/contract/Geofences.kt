@@ -49,7 +49,7 @@ data class ShellGeofence(
             lon = ContractJson.double(ContractJson.need(o, "lon", "ShellGeofence.lon"), "ShellGeofence.lon"),
             radius = ContractJson.double(ContractJson.need(o, "radius", "ShellGeofence.radius"), "ShellGeofence.radius"),
             on = ShellGeofenceTrigger.parse(ContractJson.need(o, "on", "ShellGeofence.on"), "ShellGeofence.on"),
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellGeofence.title", 0, 2000) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellGeofence.title", 0, Int.MAX_VALUE) },
         )
 
         fun parse(json: String): ShellGeofence = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellGeofence"))

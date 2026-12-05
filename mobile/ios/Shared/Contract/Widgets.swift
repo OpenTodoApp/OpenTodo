@@ -47,24 +47,6 @@ public struct ShellWidgetTodayRow: Codable, Equatable, Sendable, ContractValidat
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetTodayRow.id") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellWidgetTodayRow.title") }
-        }
-        if let v = time {
-            guard v.utf16.count <= 50 else { throw ContractError.invalid("ShellWidgetTodayRow.time") }
-        }
-        if let v = date {
-            guard v.utf16.count <= 50 else { throw ContractError.invalid("ShellWidgetTodayRow.date") }
-        }
-        if let v = due {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetTodayRow.due") }
-        }
-        if let v = project {
-            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellWidgetTodayRow.project") }
-        }
-        if let v = deadline {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetTodayRow.deadline") }
-        }
         if let v = subtasks {
             try v.validate()
         }
@@ -98,22 +80,6 @@ public struct ShellWidgetUpcomingRow: Codable, Equatable, Sendable, ContractVali
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetUpcomingRow.id") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellWidgetUpcomingRow.title") }
-        }
-        guard date.utf16.count <= 50 else { throw ContractError.invalid("ShellWidgetUpcomingRow.date") }
-        if let v = time {
-            guard v.utf16.count <= 50 else { throw ContractError.invalid("ShellWidgetUpcomingRow.time") }
-        }
-        if let v = due {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetUpcomingRow.due") }
-        }
-        if let v = project {
-            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellWidgetUpcomingRow.project") }
-        }
-        if let v = deadline {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetUpcomingRow.deadline") }
-        }
         if let v = subtasks {
             try v.validate()
         }
@@ -139,12 +105,6 @@ public struct ShellWidgetInboxRow: Codable, Equatable, Sendable, ContractValidat
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetInboxRow.id") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellWidgetInboxRow.title") }
-        }
-        if let v = deadline {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetInboxRow.deadline") }
-        }
         if let v = subtasks {
             try v.validate()
         }
@@ -174,18 +134,6 @@ public struct ShellWidgetProjectRow: Codable, Equatable, Sendable, ContractValid
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProjectRow.id") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellWidgetProjectRow.title") }
-        }
-        if let v = due {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProjectRow.due") }
-        }
-        if let v = time {
-            guard v.utf16.count <= 50 else { throw ContractError.invalid("ShellWidgetProjectRow.time") }
-        }
-        if let v = deadline {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProjectRow.deadline") }
-        }
         if let v = subtasks {
             try v.validate()
         }
@@ -301,9 +249,6 @@ public struct ShellWidgetProject: Codable, Equatable, Sendable, ContractValidati
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProject.id") }
-        if let v = name {
-            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellWidgetProject.name") }
-        }
         guard tasks.count <= 20 else { throw ContractError.invalid("ShellWidgetProject.tasks") }
         for item in tasks {
             try item.validate()

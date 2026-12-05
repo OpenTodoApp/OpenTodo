@@ -55,8 +55,7 @@
           "maxLength": 200
         },
         "title": {
-          "type": "string",
-          "maxLength": 2000
+          "type": "string"
         },
         "mode": {
           "$ref": "#/$defs/ShellFocusMode"

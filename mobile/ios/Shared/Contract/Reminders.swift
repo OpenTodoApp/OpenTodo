@@ -28,17 +28,11 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellReminder.id") }
         guard taskId.utf16.count <= 200 else { throw ContractError.invalid("ShellReminder.taskId") }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellReminder.title") }
-        }
-        if let v = due {
-            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellReminder.due") }
-        }
         if let v = urgent {
             guard v == true else { throw ContractError.invalid("ShellReminder.urgent") }
         }
     }
 }
 
-/// The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`.
+/// The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500.
 public typealias ShellReminderSchedule = [ShellReminder]

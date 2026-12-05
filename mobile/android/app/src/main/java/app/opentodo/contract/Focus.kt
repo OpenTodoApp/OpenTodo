@@ -108,7 +108,7 @@ data class ShellFocus(
             v = ContractJson.const(ContractJson.long(ContractJson.need(o, "v", "ShellFocus.v"), "ShellFocus.v"), 1L, "ShellFocus.v"),
             state = ShellFocusState.parse(ContractJson.need(o, "state", "ShellFocus.state"), "ShellFocus.state"),
             taskId = o.opt("taskId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFocus.taskId", 0, 200) },
-            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFocus.title", 0, 2000) },
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFocus.title", 0, Int.MAX_VALUE) },
             mode = o.opt("mode")?.takeIf { it != JSONObject.NULL }?.let { ShellFocusMode.parse(it, "ShellFocus.mode") },
             phase = o.opt("phase")?.takeIf { it != JSONObject.NULL }?.let { ShellFocusPhase.parse(it, "ShellFocus.phase") },
             breakKind = o.opt("breakKind")?.takeIf { it != JSONObject.NULL }?.let { ShellFocusBreak.parse(it, "ShellFocus.breakKind") },

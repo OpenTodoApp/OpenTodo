@@ -6,6 +6,7 @@ import Foundation
 /// One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last.
 public struct ShellFileChunk: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
+    /// The proposed file name; the shell cleans it and falls back to `download` when nothing is left.
     public var name: String
     public var `type`: String
     /// base64 of the chunk's bytes.
@@ -24,9 +25,6 @@ public struct ShellFileChunk: Codable, Equatable, Sendable, ContractValidating {
     public func validate() throws {
         guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellFileChunk.id") }
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellFileChunk.id") }
-        guard name.utf16.count >= 1 else { throw ContractError.invalid("ShellFileChunk.name") }
-        guard name.utf16.count <= 500 else { throw ContractError.invalid("ShellFileChunk.name") }
-        guard `type`.utf16.count <= 200 else { throw ContractError.invalid("ShellFileChunk.type") }
         guard data.range(of: "^[A-Za-z0-9+/]*={0,2}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellFileChunk.data") }
     }
 }

@@ -70,8 +70,5 @@ public struct ShellFocus: Codable, Equatable, Sendable, ContractValidating {
         if let v = taskId {
             guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellFocus.taskId") }
         }
-        if let v = title {
-            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellFocus.title") }
-        }
     }
 }
