@@ -784,6 +784,14 @@ export interface PlaceFields {
   name?: string
   address?: string
   geo?: Geo | string | null
+  /**
+   * Who keeps the place (OpenSpec change home-assistant-zones, design
+   * D2): "" for one the user made, "homeassistant" for a Home Assistant
+   * zone the server writes from PUT /api/v1/places/home-assistant, which
+   * devices offer but do not let the user edit or delete. An unknown
+   * value reads like "". Not content: it names no place.
+   */
+  managed_by?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1446,7 +1454,7 @@ export const OP_DEFAULTS = {
     doc: null, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<CustomTheme, 'id' | '_clock'>,
   place: {
-    name: '', address: '', geo: null, position: 0, created_at: 0, deleted_at: null,
+    name: '', address: '', geo: null, managed_by: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Place, 'id' | '_clock'>,
   project_prefs: {
     feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false,
