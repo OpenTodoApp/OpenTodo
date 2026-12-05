@@ -58,7 +58,7 @@ final class ContractFixtureTests: XCTestCase {
     }
 
     func testUnknownFieldsAreIgnoredAndWrongValuesRefused() throws {
-        let bars = try Contract.decode(ShellSystemBars.self, from: #"{"color":"#047857","dark":true,"later":1}"#)
+        let bars = try Contract.decode(ShellSystemBars.self, from: ##"{"color":"#047857","dark":true,"later":1}"##)
         XCTAssertEqual(bars, ShellSystemBars(color: "#047857", dark: true))
         XCTAssertThrowsError(try Contract.decode(ShellFocus.self, from: #"{"v":1,"state":"sleeping"}"#))
         XCTAssertThrowsError(try Contract.decode(ShellFocus.self, from: #"{"v":2,"state":"none"}"#))
