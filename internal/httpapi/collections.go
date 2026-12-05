@@ -158,7 +158,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) {
+	if !valuesOK(w, entity, body) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -464,7 +464,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
-	if !valuesOK(w, entity, body) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) {
+	if !valuesOK(w, entity, body) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
 		return
 	}
 	if entity == "objective" && !s.objectiveWriteOK(r.Context(), w, userFrom(r.Context()).ID, r.PathValue("id"), body, existing) {

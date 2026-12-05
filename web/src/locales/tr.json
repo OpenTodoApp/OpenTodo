@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "This form is no longer available.": "Bu form artık kullanılamıyor.",
+  "The form is out of date. Reload it and send it again.": "Form güncel değil. Yeniden yükleyip tekrar gönder.",
+  "This form can’t take requests right now.": "Bu form şu anda talep alamıyor.",
+  "This form needs email confirmation, which this server does not offer yet.": "Bu form, bu sunucunun henüz sunmadığı e-posta onayı gerektiriyor.",
+  "A desk isn’t available: {detail}": "Desk kullanılamıyor: {detail}"
 }

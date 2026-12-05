@@ -98,6 +98,9 @@ type PublishInput struct {
 	// Snapshot and WrappedKey are set for an encrypted task (design D3).
 	Snapshot   []byte
 	WrappedKey string
+	// Request marks a desk request's page (desk-forms D6): it does not count
+	// toward MaxActiveTaskPages.
+	Request bool
 }
 
 const taskPageColumns = `p.id, p.task_id, p.user_id, p.rights, p.label, p.include_map, p.published_at, p.expires_at, p.last_opened_at,
@@ -156,11 +159,13 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 	// Task and note pages share the limit (note-public-links "Note page lifecycle
 	// and limits"); the page this one replaces does not count.
 	var active int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM task_pages p WHERE p.user_id = ? AND NOT (p.kind = ? AND `+pageItem+` = ?) AND `+activeTaskPage,
+	// A desk request's page counts toward nothing (desk-forms D6).
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM task_pages p WHERE p.user_id = ? AND NOT (p.kind = ? AND `+pageItem+` = ?) AND `+activeTaskPage+`
+		AND p.id NOT IN (SELECT page_id FROM request_pages)`,
 		publisher.ID, kind, item, now.UnixMilli()).Scan(&active); err != nil {
 		return nil, "", err
 	}
-	if active >= MaxActiveTaskPages {
+	if active >= MaxActiveTaskPages && !in.Request {
 		return nil, "", ErrTaskPageLimit
 	}
 	if err := revokePageTx(ctx, tx, s, publisher.ID, kind, item, now); err != nil {
@@ -192,6 +197,11 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		p.ID, p.Kind, p.TaskID, noteID, p.UserID, hashToken(secret), p.Rights, p.Label, p.IncludeMap, p.ExpiresAt, p.PublishedAt, snapshot, p.SnapshotVersion, p.SnapshotAt, wrapped); err != nil {
 		return nil, "", err
+	}
+	if in.Request {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO request_pages(page_id) VALUES(?)`, p.ID); err != nil {
+			return nil, "", err
+		}
 	}
 	if err := s.audit.RecordTx(ctx, tx, audit.TaskPagePublished(publisher.ID, p.ID, p.Rights)); err != nil {
 		return nil, "", err

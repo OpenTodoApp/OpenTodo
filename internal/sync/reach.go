@@ -123,7 +123,7 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 		return p.Project(e.String("id"))
 	case "task":
 		return p.Task(e.String("id"))
-	case "section":
+	case "section", "form":
 		return p.Project(e.String("project_id"))
 	case "field":
 		// A workspace field (workspace-fields D1) has no project.

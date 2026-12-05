@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
-  "Mark all as read": "全部标为已读"
+  "Mark all as read": "全部标为已读",
+  "This form is no longer available.": "此表单已不可用。",
+  "The form is out of date. Reload it and send it again.": "表单已过期。请重新加载后再次提交。",
+  "This form can’t take requests right now.": "此表单暂时无法接收请求。",
+  "This form needs email confirmation, which this server does not offer yet.": "此表单需要邮件确认，但此服务器尚不支持。",
+  "A desk isn’t available: {detail}": "无法使用服务台：{detail}"
 }

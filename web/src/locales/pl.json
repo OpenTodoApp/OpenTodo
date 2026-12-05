@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Wiersze do ponownego użycia w tekstach rozliczeń, jeden w wierszu.",
   "Mark tasks billable and write the text for the invoice.": "Oznaczaj zadania do rozliczenia i pisz tekst na fakturę.",
   "No snippet matches.": "Żaden fragment nie pasuje.",
-  "Mark all as read": "Oznacz wszystkie jako przeczytane"
+  "Mark all as read": "Oznacz wszystkie jako przeczytane",
+  "This form is no longer available.": "Ten formularz nie jest już dostępny.",
+  "The form is out of date. Reload it and send it again.": "Formularz jest nieaktualny. Odśwież go i wyślij ponownie.",
+  "This form can’t take requests right now.": "Ten formularz nie może teraz przyjmować zgłoszeń.",
+  "This form needs email confirmation, which this server does not offer yet.": "Ten formularz wymaga potwierdzenia e-mailem, którego ten serwer jeszcze nie oferuje.",
+  "A desk isn’t available: {detail}": "Desk jest niedostępny: {detail}"
 }

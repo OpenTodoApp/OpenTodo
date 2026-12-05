@@ -269,6 +269,13 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/pages/{secret}/tick` | none (a `tick` page) | `{taskId, completed, name}` → `{taskId, completed_at}` |
 | GET | `/api/v1/pages/{secret}/files/{fileId}` | none | a file of the task, as a download; of a note page, a raster image inline |
 | GET | `/api/v1/pages/{secret}/maps/…` | none | the page's map style, tiles, fonts and sprites, see [Maps](#maps) |
+| GET | `/api/v1/settings/desks` | yes | `{enabled}`, the owner switch `desks.enabled`, see [Service desks](#service-desks) |
+| PUT | `/api/v1/settings/desks` | owner | `{enabled: true\|false}` → the same shape |
+| POST | `/api/v1/forms/{id}/link` | owner or admin of the form's desk; fresh; full token | → 201 the form's link (shown once); replaces an active one |
+| GET | `/api/v1/forms/{id}/link` | the same | the active link's status (never the secret) |
+| DELETE | `/api/v1/forms/{id}/link` | the same | revoke → 204 |
+| GET | `/api/v1/forms/{token}` | none | the form as a visitor sees it, with a signed `stamp` |
+| POST | `/api/v1/forms/{token}/submit` | none | the visitor's values as a form body → 201 `{confirmation, redirectUrl, pageLink}` |
 | GET | `/api/v1/settings/project-invites` | yes | `{membersCanInviteNewPeople}` (the owner switch) |
 | PUT | `/api/v1/settings/project-invites` | owner | `{membersCanInviteNewPeople: true\|false}` → the same shape |
 | POST | `/api/v1/sync` | yes (not `read`) | device sync, see [sync.md](sync.md#exchange); the response carries the log `generation`; with `"features": ["push_only"]` the ops are applied and nothing is pulled (for devices that only write) |
@@ -2517,6 +2524,22 @@ One standalone note published read-only at `/n/<secret>[/<label>]` (OpenSpec `no
 
 **The page** — `GET /api/v1/pages/{secret}` answers `kind: "note"`, `rights: "view"` and, live, `title`, `text` (the Markdown with links to notes, tasks and projects reduced to their text), `changedAt`, `links` and `files` (each with `image` for a raster image served inline through `/files/{fileId}`); never labels, the project, account ids or Linked references. An encrypted page returns `snapshot` and `snapshotAt`, and shows no files. Replies and ticks answer 403. The page is invalid once the note is in the Trash or purged, its project deleted or archived, or its publisher no longer allowed.
 
+## Service desks
+
+A project in desk mode takes requests from people without an account through its request forms (OpenSpec `desk-forms`). Off until the owner turns on `PUT /api/v1/settings/desks`; refused on the public demo.
+
+**Desk mode** — `project.desk` (owner and admins). A write that turns it on answers `409 desk_unavailable` with the reason while the owner switch is off or the account has end-to-end encryption. A desk's task with a `requester` (`{name, email}`, content) is a request; its `request_status` is `new`, `open`, `waiting`, `resolved` or `closed` (REST refuses any other value with `400 invalid_input`; an unknown stored value reads as open). A comment's `visibility` is `""` (an internal note on a request) or `public` (a reply the requester sees), written once when the comment is created.
+
+**Forms** — the synced entity `form` in its desk's scope: `project_id`, `name`, `fields` (`[{key, target, label, help?, required?, kind?}]`, at most 20, `target` one of `title`, `description`, `priority`, `due`, `deadline` or `field:<definition id>`, a required `title` field), `presets` (`{labels?, section_id?, assignee_id?, priority?, billable?}`), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`. Owners, admins and editors write it; it is in the export as `forms`.
+
+**The link** — `POST /api/v1/forms/{id}/link` answers `{id, formId, createdAt, link}` with the link `/f/<token>` shown once; a new one revokes the one before, `DELETE` revokes it. An editor or viewer gets `403 forbidden`, a form of a project that is not a desk, or with desks unavailable, `409 desk_unavailable`.
+
+**The form** — `GET /api/v1/forms/{token}` needs no authentication and answers `name`, `fields` (`key`, `label`, `help`, `required`, `kind`: `text`, `textarea`, `priority`, `date` or a custom field's type, with `options` for a choice), `confirmEmail`, `honeypot` (the name of a field that must stay empty) and `stamp` (the signed time the form was served); never the desk, its ids or the presets. Every unusable link (unknown, revoked, the form deleted or without a title field, a custom field gone, the project no longer a desk or archived, the creator deactivated, no longer an owner or admin or with encryption, the switch off) answers the same `404 form_invalid`.
+
+**Submitting** — `POST /api/v1/forms/{token}/submit` takes `multipart/form-data` or `application/x-www-form-urlencoded` of at most 64 KB: `name`, `email`, `stamp`, the honeypot field and one value per field `key`. A missing or invalid value answers `400 invalid_input` naming the key, a missing, forged or day-old `stamp` `400 form_expired`, a file part `400` (attachments come later), a form with `confirm_email` `409 confirmation_unavailable` (not offered yet), and a preset the desk no longer allows `409 form_unavailable`. A filled honeypot, or a submission less than 3 seconds after the stamp, answers like a success and creates nothing. Otherwise the request is a task in the desk written by the link's creator from the device `form:<form-id>`, with `origin` `{kind: "form", id: <form id>, title: <form name>}`, the `requester`, `request_status: "new"` and the presets, and its request page is published (reply rights, label `request`, no expiry, outside the 100-page limit); the answer is `201 {confirmation, redirectUrl, pageLink}`. Limits: 10 submissions an hour per address and form, 200 a day per form, 120 requests a minute per address; unknown links count against the address's sign-in limit. Responses carry `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+
+**Request pages** — a page of a request (any page of a task with a `requester`) answers `request: {status, requesterName}` and, among the comments, only public ones, whenever they were written; never its subtasks, links, files or place, and never served from an encrypted snapshot. A reply there takes the requester's name, whatever `name` says, is public, and moves a `waiting` request, or a `resolved` one completed in the last 14 days, back to `open` (reopening it).
+
 ## Examples
 
 ### Checked examples
@@ -2935,6 +2958,11 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `stt_unavailable` | 502 | the speech-to-text service did not answer or refused the audio |
 | `page_invalid` | 404 | an unknown, expired or revoked [task page](#task-pages) |
 | `page_not_encrypted` | 409 | sending a snapshot for a task page that is served live |
+| `desk_unavailable` | 409 | turning a project into a [desk](#service-desks), or publishing a form, while desks are off, on an end-to-end encrypted account, or for a project that is not a desk |
+| `form_invalid` | 404 | an unknown, revoked or no longer usable [request form](#service-desks) link |
+| `form_expired` | 400 | a form submission without a valid stamp from the last day: reload the form |
+| `form_unavailable` | 409 | a form submission whose presets the desk no longer allows |
+| `confirmation_unavailable` | 409 | a submission to a form that needs email confirmation, not offered yet |
 | `not_encrypted` | 409 | the [device relay](#device-relay) or a device-run routine on an account without end-to-end encryption |
 | `not_opted_in` | 403 | a relay or routine request from a device that has not opted in from this session |
 | `session_only` | 403 | running a routine on a device with an API token instead of a signed-in session |

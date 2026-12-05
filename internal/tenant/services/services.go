@@ -142,6 +142,9 @@ type Set struct {
 	CalDAVPush    *settings.Switch
 	CalendarFeeds *settings.Switch
 	IssuesOn      *settings.Switch
+	// Desks is "Service desks and request forms" (desk-forms D7), off by
+	// default and fixed off on a demo instance.
+	Desks         *settings.Switch
 	CalendarSync  *settings.Switch
 	MembersInvite *settings.Switch
 	// AppleRelay is "iPhone push through the OpenTodo relay" (ios-push-relay),

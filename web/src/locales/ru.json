@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
-  "Mark all as read": "Отметить все как прочитанные"
+  "Mark all as read": "Отметить все как прочитанные",
+  "This form is no longer available.": "Эта форма больше недоступна.",
+  "The form is out of date. Reload it and send it again.": "Форма устарела. Перезагрузите её и отправьте снова.",
+  "This form can’t take requests right now.": "Эта форма сейчас не может принимать запросы.",
+  "This form needs email confirmation, which this server does not offer yet.": "Этой форме нужно подтверждение по почте, которого этот сервер пока не предлагает.",
+  "A desk isn’t available: {detail}": "Деск недоступен: {detail}"
 }

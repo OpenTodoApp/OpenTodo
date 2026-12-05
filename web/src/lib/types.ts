@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form']
 
 export interface Op {
   id: string
@@ -380,7 +380,7 @@ export interface MemoryItem extends MemoryItemFields {
 }
 
 /** A task's origin kind; the list is closed (the server refuses any other). */
-export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian'
+export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form'
 
 /**
  * A task's origin (task-origin D1): `url` needs `url`, the other kinds need
@@ -418,6 +418,49 @@ export interface FieldDef extends FieldDefFields {
   deleted_at: number | null
   _clock: Clock
   /** Local-only end-to-end encryption bookkeeping (OpenSpec `e2ee`). */
+  _e2ee?: RowEncryption
+}
+
+/** Who opened a desk request (OpenSpec `desk-forms`). */
+export interface Requester {
+  name: string
+  email: string
+}
+
+/** One field of a request form: the task field it fills (desk-forms D3). */
+export interface FormField {
+  key: string
+  /** title, description, priority, due, deadline or field:<definition id>. */
+  target: string
+  label: string
+  help?: string
+  required?: boolean
+  kind?: string
+}
+
+/** What every request from a form starts with (desk-forms D3). */
+export interface FormPresets {
+  labels?: string[]
+  section_id?: string
+  assignee_id?: string
+  priority?: number
+  billable?: boolean
+}
+
+/**
+ * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
+ * sharing scope like a section; its public link is server data.
+ */
+export interface Form extends FormFields {
+  id: string
+  project_id: string
+  name: string
+  fields: FormField[] | string
+  presets: FormPresets | null
+  position: number
+  created_at: number
+  deleted_at: number | null
+  _clock: Clock
   _e2ee?: RowEncryption
 }
 

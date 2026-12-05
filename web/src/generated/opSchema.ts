@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Frame, Geo, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
+  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormField, FormPresets, Frame, Geo, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -75,6 +75,14 @@ export interface ProjectFields {
    * task's own flag, never copied onto tasks or sub-projects. Not content.
    */
   billable?: boolean
+  /**
+   * The project is a service desk (OpenSpec change desk-forms, design D1):
+   * its tasks with a requester are requests, and its forms take new ones.
+   * Owner and admins write it; REST refuses turning it on while the owner
+   * switch desks.enabled is off or the account has end-to-end encryption.
+   * A flag, not content; additive.
+   */
+  desk?: boolean
 }
 
 /**
@@ -288,6 +296,18 @@ export interface TaskFields {
    */
   billable?: boolean
   billing_text?: string
+  /**
+   * A desk request's status (desk-forms D2): "" (not a request), "new",
+   * "open", "waiting", "resolved" or "closed". Sync checks the kind only,
+   * so a client reads an unknown value as open and keeps it; REST checks
+   * the set. Not content; additive.
+   */
+  request_status?: string
+  /**
+   * Who opened the request (desk-forms D1): one whole value {name, email},
+   * or null. Set when a form creates the request; user text, so content.
+   */
+  requester?: Requester | string | null
 }
 
 /**
@@ -351,6 +371,46 @@ export interface FieldDefFields {
   workspace_id?: string | null
   type?: string
   options?: string
+  position?: number
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * form: a desk's request form (OpenSpec change desk-forms, design D3). Like a
+ * section it lives in its project's sharing scope and project_id never
+ * changes after creation. Its public link is server data (form_links), never
+ * an op. fields and presets are whole values checked in forms.go.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface FormFields {
+  project_id?: string
+  name?: string
+  /** The form's fields in order: [{key, target, label, help?, required?, kind?}]. */
+  fields?: FormField[] | string
+  /**
+   * What every request from the form starts with: {labels?, section_id?,
+   * assignee_id?, priority?, billable?}, or null.
+   */
+  presets?: FormPresets | null
+  /** The text shown after a submission. */
+  confirmation?: string
+  /**
+   * Where the visitor goes after a submission: "" or an http(s) URL,
+   * checked when the form is served.
+   */
+  redirect_url?: string
+  /**
+   * The origins allowed to embed the form (frame-ancestors), such as
+   * "https://example.ch"; checked when the form is served.
+   */
+  origins?: string[]
+  /**
+   * Whether visitors may attach files, and whether a request waits until
+   * its requester confirms their email address.
+   */
+  attachments?: boolean
+  confirm_email?: boolean
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -556,6 +616,13 @@ export interface CommentFields {
    */
   guest_name?: string | null
   page_id?: string | null
+  /**
+   * Who a comment on a desk request reaches (OpenSpec change desk-forms,
+   * design D6): "" (an internal note) or "public" (a reply the requester
+   * sees). Written once when the comment is created and never changed; on
+   * any other task it has no effect. Not content; additive.
+   */
+  visibility?: string
 }
 
 /**
@@ -1402,10 +1469,10 @@ export interface ReviewFields {
 /** The row a field op creates when its entity is new: one key per op field, a family (`fields.<id>`) in one key named after its prefix. */
 export const OP_DEFAULTS = {
   project: {
-    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false,
+    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
@@ -1413,6 +1480,9 @@ export const OP_DEFAULTS = {
   field: {
     name: '', project_id: '', workspace_id: null, type: 'text', options: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<FieldDef, 'id' | '_clock'>,
+  form: {
+    project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
+  } satisfies Omit<Form, 'id' | '_clock'>,
   note: {
     title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, day: '', appends: {},
   } satisfies Omit<Note, 'id' | '_clock'>,
@@ -1426,7 +1496,7 @@ export const OP_DEFAULTS = {
     task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
-    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, reactions: {},
+    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', reactions: {},
   } satisfies Omit<Comment, 'id' | '_clock'>,
   attachment: {
     task_id: '', comment_id: null, note_id: null, file_id: null, name: '', mime: 'application/octet-stream', size: 0, sha256: '', url: null, encrypted: false, author_id: '', created_at: 0, uploaded_at: null, deleted_at: null,
@@ -1472,9 +1542,10 @@ export const OP_DEFAULTS = {
 /** User-written fields a device encrypts for an account with end-to-end encryption (e2ee D2). */
 export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
-  task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text'],
+  task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
   field: ['name', 'options'],
+  form: ['name', 'fields', 'confirmation'],
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],

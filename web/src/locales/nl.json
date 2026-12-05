@@ -7858,5 +7858,10 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
-  "Mark all as read": "Alles als gelezen markeren"
+  "Mark all as read": "Alles als gelezen markeren",
+  "This form is no longer available.": "Dit formulier is niet meer beschikbaar.",
+  "The form is out of date. Reload it and send it again.": "Het formulier is verouderd. Laad het opnieuw en verstuur het nog eens.",
+  "This form can’t take requests right now.": "Dit formulier kan nu geen verzoeken aannemen.",
+  "This form needs email confirmation, which this server does not offer yet.": "Dit formulier vraagt een bevestiging per e-mail, die deze server nog niet biedt.",
+  "A desk isn’t available: {detail}": "Een desk is niet beschikbaar: {detail}"
 }

@@ -124,6 +124,12 @@ var Schema = map[string]map[string]Field{
 		// Every task of the project is billable (billable-tasks D2): read with each
 		// task's own flag, never copied onto tasks or sub-projects. Not content.
 		"billable": {Kind: kBool, Default: `false`},
+		// The project is a service desk (OpenSpec change desk-forms, design D1):
+		// its tasks with a requester are requests, and its forms take new ones.
+		// Owner and admins write it; REST refuses turning it on while the owner
+		// switch desks.enabled is off or the account has end-to-end encryption.
+		// A flag, not content; additive.
+		"desk": {Kind: kBool, Default: `false`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
@@ -272,6 +278,14 @@ var Schema = map[string]map[string]Field{
 		// the invoice is content, kept to 5,000 characters by clients.
 		"billable":     {Kind: kBool, Default: `false`},
 		"billing_text": {Kind: kString, Default: `""`, Content: true},
+		// A desk request's status (desk-forms D2): "" (not a request), "new",
+		// "open", "waiting", "resolved" or "closed". Sync checks the kind only,
+		// so a client reads an unknown value as open and keeps it; REST checks
+		// the set. Not content; additive.
+		"request_status": {Kind: kString, Default: `""`},
+		// Who opened the request (desk-forms D1): one whole value {name, email},
+		// or null. Set when a form creates the request; user text, so content.
+		"requester": {Kind: kRequester, Default: `null`, Content: true},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;
@@ -322,6 +336,34 @@ var Schema = map[string]map[string]Field{
 		"position":     {Kind: kNumber, Default: `0`},
 		"created_at":   {Kind: kNumber, Default: `0`},
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
+	},
+	// form: a desk's request form (OpenSpec change desk-forms, design D3). Like a
+	// section it lives in its project's sharing scope and project_id never
+	// changes after creation. Its public link is server data (form_links), never
+	// an op. fields and presets are whole values checked in forms.go.
+	"form": {
+		"project_id": {Kind: kID, Default: `""`},
+		"name":       {Kind: kString, Default: `""`, Content: true},
+		// The form's fields in order: [{key, target, label, help?, required?, kind?}].
+		"fields": {Kind: kFormFields, Default: `[]`, Content: true},
+		// What every request from the form starts with: {labels?, section_id?,
+		// assignee_id?, priority?, billable?}, or null.
+		"presets": {Kind: kFormPresets, Default: `null`},
+		// The text shown after a submission.
+		"confirmation": {Kind: kString, Default: `""`, Content: true},
+		// Where the visitor goes after a submission: "" or an http(s) URL,
+		// checked when the form is served.
+		"redirect_url": {Kind: kString, Default: `""`},
+		// The origins allowed to embed the form (frame-ancestors), such as
+		// "https://example.ch"; checked when the form is served.
+		"origins": {Kind: kStringList, Default: `[]`},
+		// Whether visitors may attach files, and whether a request waits until
+		// its requester confirms their email address.
+		"attachments":   {Kind: kBool, Default: `false`},
+		"confirm_email": {Kind: kBool, Default: `false`},
+		"position":      {Kind: kNumber, Default: `0`},
+		"created_at":    {Kind: kNumber, Default: `0`},
+		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -472,6 +514,11 @@ var Schema = map[string]map[string]Field{
 		// the name they typed (content, encrypted for encrypted accounts) and the page.
 		"guest_name": {Kind: kNullableText, Default: `null`, Content: true},
 		"page_id":    {Kind: kNullableString, Default: `null`},
+		// Who a comment on a desk request reaches (OpenSpec change desk-forms,
+		// design D6): "" (an internal note) or "public" (a reply the requester
+		// sees). Written once when the comment is created and never changed; on
+		// any other task it has no effect. Not content; additive.
+		"visibility": {Kind: kString, Default: `""`},
 	},
 	// attachment: a file or link on a task or one of its comments (OpenSpec change
 	// attachments, design D1). Metadata only: the bytes live under

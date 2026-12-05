@@ -22,6 +22,7 @@ What is new: a desk flag, the request status, a requester, a form entity, a publ
 | `comment` | `visibility` | string | no | `""` (internal on a request, ordinary elsewhere) or `public` |
 | `form` (new) | `project_id`, `name`, `fields` (JSON), `presets` (JSON), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`, `position`, `created_at`, `deleted_at` | | name, fields, confirmation: yes | lives in its desk's sharing scope like a section; `project_id` never changes |
 | server table `form_links` | form id, token hash, created by, created at, revoked at | | | like `public_links`, never an op |
+| server table `request_pages` | task page id | | | marks a request's page, which does not count toward the publisher's 100 active pages |
 | server table `form_pending` | token hash, form id, payload, expires at | | | submissions waiting for email confirmation, 24 hours |
 
 `requester` and the form's text are content, so they are encrypted on an encrypted account. Desks are refused there anyway (D7), so the content marking only keeps an encrypted account consistent if a form ever reaches it.
@@ -91,7 +92,7 @@ Its request page (D6) is published in the same step. Attachments are stored thro
 
 A request's task page is a task page with reply rights, label "Request", no expiry, and these differences:
 
-- It shows the request status in words, the requester's original description, and **only comments whose `visibility` is `public`**.
+- It shows the request status in words, the requester's original description, and **only comments whose `visibility` is `public`**. The team's subtasks, files, links and place stay off it, and it is never served from an encrypted snapshot (the server could not filter one).
 - A guest's reply is written with `visibility: "public"`, and the guest name is the requester's name, not typed.
 - Revoking it is possible as for any page; a new one can be sent.
 
