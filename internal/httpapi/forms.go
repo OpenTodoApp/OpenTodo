@@ -10,6 +10,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -118,10 +119,8 @@ func requestStatusOK(body map[string]json.RawMessage) string {
 	if v == "" && string(raw) == `""` {
 		return ""
 	}
-	for _, st := range opsync.RequestStatuses {
-		if v == st {
-			return ""
-		}
+	if slices.Contains(opsync.RequestStatuses, v) {
+		return ""
 	}
 	return "request_status must be \"\" or one of new, open, waiting, resolved, closed"
 }
@@ -363,7 +362,7 @@ func (lf liveForm) publicKind(fd opsync.FormField) (string, []string) {
 		return typ, nil
 	}
 	var opts []string
-	for _, o := range strings.Split(rawStr(d, "options"), "\n") {
+	for o := range strings.SplitSeq(rawStr(d, "options"), "\n") {
 		if o = strings.TrimSpace(o); o != "" {
 			opts = append(opts, o)
 		}

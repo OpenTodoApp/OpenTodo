@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -217,10 +218,8 @@ func (s *Server) handleTaskPage(w http.ResponseWriter, r *http.Request) {
 // unknown value reads as open (desk-forms D2).
 func requestStatus(t opsync.Entity) string {
 	v := idOf(t["request_status"])
-	for _, st := range opsync.RequestStatuses {
-		if v == st {
-			return v
-		}
+	if slices.Contains(opsync.RequestStatuses, v) {
+		return v
 	}
 	return opsync.RequestOpen
 }

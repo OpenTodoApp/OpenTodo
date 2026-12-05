@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/mail"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -161,12 +162,7 @@ func ValidTarget(t string) bool {
 	if id, ok := strings.CutPrefix(t, FieldTargetPrefix); ok {
 		return id != "" && len(id) <= MaxIDLen
 	}
-	for _, x := range FormTargets {
-		if t == x {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(FormTargets, t)
 }
 
 // ValidateFormFields checks a plaintext field list: at most MaxFormFields
