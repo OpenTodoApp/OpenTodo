@@ -33,15 +33,16 @@ export function tabCountsOf(live: readonly Task[], today: string, me: string | n
 }
 
 /**
- * The `counts` view of the version 2 channel (bridge-contract D8): the tab bar's numbers and the
- * next timed task of today. Nothing while `locked`; the title only when `titles` allows it (the
- * include-titles rule, never on an encrypted account).
+ * The `counts` view of the version 2 channel (bridge-contract D8): the tab bar's numbers `tab` and
+ * the next timed task of today among `live`. Nothing while `locked`; the title only when `titles`
+ * allows it (the include-titles rule, never on an encrypted account).
  */
-export function shellCounts(live: readonly Task[], today: string, me: string | null, now: Date, o: { all: boolean; locked: boolean; titles: boolean }): ShellCounts {
+export function shellCounts(tab: { inbox: number; today: number }, live: readonly Task[], today: string, now: Date, o: { locked: boolean; titles: boolean }): ShellCounts {
   if (o.locked) return { inbox: 0, today: 0, locked: true }
   const next = nextTimedToday(live, today, now)
   return {
-    ...tabCountsOf(live, today, me, o.all),
+    inbox: tab.inbox,
+    today: tab.today,
     ...(next ? { nextTimedToday: { id: next.id, time: next.due!.time!, ...(o.titles && next.title ? { title: next.title } : {}) } } : {}),
     locked: false,
   }

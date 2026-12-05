@@ -60,6 +60,7 @@ The generated files are committed, so a reader sees them and a build needs no No
 - Web app → shell: `ready` (after the local database opened and the first sync state is known), `locked` and `unlocked` (encrypted accounts), `signed-out`, `navigated` (`{ route, title, canGoBack }`, used by the native frame), `theme` (content defined by `native-kit`), and `server-upgraded` (the web app is about to reload itself).
 - Shell → web app: `visible`, `hidden` (the app went to the background or the web view was covered by a surface; the web app keeps syncing but stops animations) and `memory-low`.
 - An event is fire-and-forget. A shell that does not know an event name ignores it.
+- As built (task 3.3): `ShellChannelHost` (lazy, mounted by `ShellChannelGate` beside the signed-in app only in a shell offering the channel) serves `counts` and sends the events. `ready` once the tasks are loaded; `locked` and `unlocked` on a change of the lock; `navigated` after each route change, with the document title and `canGoBack` as `history.length > 1` until `native-chrome-android` needs better; `server-upgraded` when a newer release is installed and the page asks to reload; `signed-out` when the signed-in app unmounts, which also closes the channel. The shell's `visible`, `hidden` and `memory-low` reach listeners (`on`), which no screen uses yet.
 
 ### D8. The proving view: `counts`
 

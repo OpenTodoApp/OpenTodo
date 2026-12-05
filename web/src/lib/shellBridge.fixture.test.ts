@@ -30,7 +30,7 @@ import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
-import { shellCounts } from '../app/tabCounts'
+import { shellCounts, tabCountsOf } from '../app/tabCounts'
 import type { ShellChannelMessage, ShellCounts } from '../generated/bridge'
 
 // Vitest runs in web/ (happy-dom's URL cannot resolve file: addresses).
@@ -594,10 +594,10 @@ function countsFixtures(): Record<string, unknown> {
     expect: { inbox: c.inbox, today: c.today, locked: c.locked, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
   })
   return {
-    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, and the first timed task still ahead today with its title.', shellCounts(live, TODAY, 'me', now, { all: false, locked: false, titles: true })),
-    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(live, TODAY, 'me', now, { all: false, locked: false, titles: false })),
-    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(live, TODAY, 'me', now, { all: false, locked: true, titles: true })),
-    'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts([], TODAY, 'me', now, { all: false, locked: false, titles: true })),
+    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, and the first timed task still ahead today with its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true })),
+    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false })),
+    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true })),
+    'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts(tabCountsOf([], TODAY, 'me', false), [], TODAY, now, { locked: false, titles: true })),
   }
 }
 
@@ -607,7 +607,8 @@ function countsFixtures(): Record<string, unknown> {
  * answers `invalid` (`refused`, with why). Strings, as they cross the bridge.
  */
 function channelFixtures(): Record<string, unknown> {
-  const counts = shellCounts([task('a', { due: { date: TODAY, time: '18:00' } })], TODAY, 'me', new Date(2026, 9, 22, 12, 0), { all: false, locked: false, titles: false })
+  const one = [task('a', { due: { date: TODAY, time: '18:00' } })]
+  const counts = shellCounts(tabCountsOf(one, TODAY, 'me', false), one, TODAY, new Date(2026, 9, 22, 12, 0), { locked: false, titles: false })
   const m = (from: 'shell' | 'page', message: ShellChannelMessage, carries: string) => ({ from, message: JSON.stringify(message), carries })
   return {
     'channel-messages.json': {
