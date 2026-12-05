@@ -77,9 +77,8 @@ class Bridge(
 
     /**
      * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
-     * Debug builds only until the first surface ships (task 3.4).
      */
-    val channel: SurfaceChannel? = if (host != null && BuildConfig.DEBUG) SurfaceChannel() else null
+    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null
 
     fun capabilities(): List<String> = capabilities(BuildConfig.PLAY_BUILD)
 
@@ -213,18 +212,18 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = false): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true): List<String> {
             val caps = mutableListOf("reminders", "widgets")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
             if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification")
+            // bridge-contract D4: the version 2 channel, with `schema` in the page script.
+            if (surfaces && hasScreen) caps += "surfaces"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
             if (background && !hasScreen) caps += "background"
-            // bridge-contract D4: the version 2 channel, with `schema` in the page script.
-            if (surfaces && hasScreen) caps += "surfaces"
             return caps
         }
 

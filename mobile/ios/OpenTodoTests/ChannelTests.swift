@@ -144,13 +144,6 @@ final class ChannelTests: XCTestCase {
         await fulfillment(of: [pushed], timeout: 20)
         XCTAssertEqual(values, [2, 3])
         // The timing for a 200-row payload (bridge-contract 3.5): page to shell, decoded.
-        let rows = expectation(description: "a 200-row push")
-        var elapsed: [Double] = []
-        port.channel.subscribe("rows") { raw in
-            guard case .object(let o) = raw, case .number(let sentAt)? = o["sentAt"], case .array(let list)? = o["rows"], list.count == 200 else { return }
-            elapsed.append(Date().timeIntervalSince1970 * 1000 - sentAt)
-            if elapsed.count == 10 { rows.fulfill() }
-        }
         _ = try await web.evaluateJavaScript("""
         (function () {
           var prev = window.__opentodoChannel.receive, n = 0;
@@ -168,8 +161,17 @@ final class ChannelTests: XCTestCase {
           return 1;
         })()
         """)
+        // Subscribed once the page answers `rows`: sent before, the counts handler would answer it.
+        let rows = expectation(description: "a 200-row push")
+        var elapsed: [Double] = []
+        port.channel.subscribe("rows") { raw in
+            guard case .object(let o) = raw, case .number(let sentAt)? = o["sentAt"], case .array(let list)? = o["rows"], list.count == 200 else { return }
+            elapsed.append(Date().timeIntervalSince1970 * 1000 - sentAt)
+            if elapsed.count == 10 { rows.fulfill() }
+        }
         await fulfillment(of: [rows], timeout: 20)
         let sorted = elapsed.sorted()
+        guard sorted.count == 10 else { return XCTFail("10 pushes of 200 rows, got \(sorted.count)") }
         print("ChannelTiming: 200-row payload, 10 messages: median \(Int(sorted[5])) ms, max \(Int(sorted.last!)) ms")
         XCTAssertLessThan(sorted[5], 250, "\(sorted)")
         port.channel.event("hidden")

@@ -154,8 +154,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// listed without a screen: the run that can be told it is done. `badge`: the app sets its
     /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
     /// `surfaces` (bridge-contract D4): the version 2 channel, with `schema` in the page script;
-    /// the visible app of a debug build only, until the first native surface ships.
-    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = false) -> [String] {
+    /// the visible app only.
+    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true) -> [String] {
         var caps = ["reminders", "widgets", "badge"]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }

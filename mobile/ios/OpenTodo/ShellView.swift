@@ -33,7 +33,7 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
     private var answers = AnswerWatch()
     private var bridge: Bridge?
-    /// The version 2 channel's port (bridge-contract D4): debug builds only for now.
+    /// The version 2 channel's port (bridge-contract D4).
     private(set) var channelPort: ChannelPort?
     private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
@@ -72,10 +72,10 @@ final class ShellController: NSObject, ObservableObject {
         let bridge = Bridge(origin: origin, actions: BridgeHost(interactive: true))
         bridge.install(into: config.userContentController,
                        app: Version.app,
-                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available, surfaces: Self.surfaces))
+                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
-        let port = Self.surfaces ? ChannelPort(origin: origin) : nil
-        port?.install(into: config.userContentController)
+        let port = ChannelPort(origin: origin)
+        port.install(into: config.userContentController)
         let web = WKWebView(frame: .zero, configuration: config)
         self.webView = web
         self.bridge = bridge
@@ -132,12 +132,6 @@ final class ShellController: NSObject, ObservableObject {
         #endif
         if port != nil { observeLifecycle() }
     }
-
-    #if DEBUG
-    static let surfaces = true
-    #else
-    static let surfaces = false
-    #endif
 
     /// The shell's events on the channel (bridge-contract D7): `visible` and `hidden` with the
     /// app's activity, `memory-low` with the system's warning; only once the page has spoken.
