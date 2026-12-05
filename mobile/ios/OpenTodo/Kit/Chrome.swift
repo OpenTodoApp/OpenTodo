@@ -44,9 +44,9 @@ struct PageTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(kit.font(Tokens.TypeScale.display, relativeTo: .largeTitle)).foregroundColor(kit.color("textStrong"))
+            Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
                 .accessibilityAddTraits(.isHeader)
-            if let lead { Text(lead).font(kit.font(Tokens.TypeScale.prose)).foregroundColor(kit.color("muted")) }
+            if let lead { Text(lead).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, Tokens.Space.pageGutter + 4).padding(.trailing, Tokens.Space.pageGutter)
@@ -69,7 +69,7 @@ struct PageHeader<Leading: View, Trailing: View>: View {
         let t = shown ? 1.0 : 0.0
         HStack(spacing: 0) {
             leading()
-            Text(title).font(kit.font(Tokens.TypeScale.title, relativeTo: .headline)).foregroundColor(kit.color("textStrong"))
+            Text(title).kitFont(Tokens.TypeScale.title, relativeTo: .headline).foregroundColor(kit.color("textStrong"))
                 .lineLimit(1).frame(maxWidth: .infinity).opacity(t).accessibilityHidden(!shown)
             trailing()
         }

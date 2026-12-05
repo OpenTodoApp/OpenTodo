@@ -28,7 +28,7 @@ struct KitTextButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(label).font(kit.font(Tokens.TypeScale.meta)).fontWeight(.medium).foregroundColor(kit.color(role))
+            Text(label).kitFont(Tokens.TypeScale.meta, weight: 500).foregroundColor(kit.color(role))
                 .padding(.horizontal, 8).frame(minHeight: Tokens.Size.hitTarget)
                 .contentShape(Rectangle())
         }
@@ -49,9 +49,9 @@ struct SectionHeader: View {
     var body: some View {
         HStack(spacing: 6) {
             HStack(spacing: 6) {
-                Text(title).font(kit.font(Tokens.TypeScale.meta)).fontWeight(.medium).foregroundColor(kit.color("text")).lineLimit(1)
+                Text(title).kitFont(Tokens.TypeScale.meta, weight: 500).foregroundColor(kit.color("text")).lineLimit(1)
                 if let count {
-                    Text("\(count)").font(kit.font(Tokens.TypeScale.hint)).monospacedDigit().foregroundColor(kit.color("muted"))
+                    Text("\(count)").kitFont(Tokens.TypeScale.hint, tabular: true).foregroundColor(kit.color("muted"))
                         .padding(.horizontal, 6).frame(minWidth: 18, minHeight: 18)
                         .background(Capsule().fill(kit.color("selected")))
                         .accessibilityLabel(countLabel ?? "\(count)")
@@ -77,10 +77,10 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(title).font(kit.font(Tokens.TypeScale.body)).fontWeight(.medium).foregroundColor(kit.color("text"))
+            Text(title).kitFont(Tokens.TypeScale.body, weight: 500).foregroundColor(kit.color("text"))
                 .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
             if let detail {
-                Text(detail).font(kit.font(Tokens.TypeScale.meta)).foregroundColor(kit.color("muted"))
+                Text(detail).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
                     .multilineTextAlignment(.center).frame(maxWidth: 384)
             }
             if let action { KitTextButton(label: action, action: onAction) }
@@ -106,7 +106,7 @@ struct UndoToast: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(message).font(kit.font(Tokens.TypeScale.body)).foregroundColor(kit.color("text"))
+            Text(message).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("text"))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
             KitTextButton(label: undoLabel) {
                 onUndo()

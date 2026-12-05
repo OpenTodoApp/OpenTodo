@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 /// What a kit view reads (native-kit D6, the SwiftUI side of Android's `KitValues`): the side's
@@ -20,21 +21,39 @@ struct KitValues {
     /// The colour of a role (`canvas`, `textStrong`, `accent`, ...).
     func color(_ role: String) -> Color { Color(rgba: roles[role]) }
 
-    /// A step of the type scale in the theme's face, scaled with Dynamic Type like `style`.
-    func font(_ step: TypeStep, relativeTo style: Font.TextStyle = .body) -> Font {
-        let weight = Self.weight(step.weight)
+    /// A step of the type scale in the theme's face at [scale] (Dynamic Type's factor, which
+    /// `kitFont` reads), at [weight] when given instead of the step's own. Inter is set on its
+    /// weight axis, so every weight the web app uses draws as itself (650 included); `.weight()`
+    /// on a custom face would round to a few of them. [tabular] keeps digits the same width.
+    func font(_ step: TypeStep, weight: Int? = nil, scale: CGFloat = 1, tabular: Bool = false) -> Font {
+        let w = weight ?? step.weight
+        let size = step.size * scale
         switch typeface {
-        case .inter: return .custom(Self.inter, size: step.size, relativeTo: style).weight(weight)
-        case .system: return .system(size: step.size, weight: weight)
-        case .serif: return .system(size: step.size, weight: weight, design: .serif)
-        case .mono: return .system(size: step.size, weight: weight, design: .monospaced)
+        case .inter: return Font(Self.inter(size: size, weight: w, tabular: tabular))
+        case .system: return Self.digits(.system(size: size, weight: Self.weight(w)), tabular)
+        case .serif: return Self.digits(.system(size: size, weight: Self.weight(w), design: .serif), tabular)
+        case .mono: return .system(size: size, weight: Self.weight(w), design: .monospaced)
         }
     }
 
     /// The bundled variable Inter's PostScript name (Kit/Fonts/Inter.ttf, UIAppFonts).
     static let inter = "InterVariable"
 
-    /// The nearest system weight: SwiftUI has no 650, which draws as semibold.
+    /// Inter at [size] points with its `wght` axis at [weight].
+    static func inter(size: CGFloat, weight: Int, tabular: Bool = false) -> CTFont {
+        var attributes: [CFString: Any] = [
+            kCTFontNameAttribute: inter,
+            kCTFontVariationAttribute: [0x7767_6874 as UInt32: weight] as [UInt32: Int] as CFDictionary, // 'wght'
+        ]
+        if tabular {
+            attributes[kCTFontFeatureSettingsAttribute] = [[kCTFontOpenTypeFeatureTag: "tnum", kCTFontOpenTypeFeatureValue: 1]] as CFArray
+        }
+        return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(attributes as CFDictionary), size, nil)
+    }
+
+    private static func digits(_ font: Font, _ tabular: Bool) -> Font { tabular ? font.monospacedDigit() : font }
+
+    /// The nearest system weight, for the system faces: SwiftUI has no 650, which draws as semibold.
     static func weight(_ w: Int) -> Font.Weight {
         switch w {
         case ..<350: return .light
@@ -44,6 +63,34 @@ struct KitValues {
         case ..<750: return .bold
         default: return .heavy
         }
+    }
+}
+
+/// Sets a step of the kit's type scale, scaled with Dynamic Type like [style] (`kitFont`).
+private struct KitFont: ViewModifier {
+    @Environment(\.kit) private var kit
+    @ScaledMetric private var scaled: CGFloat
+    let step: TypeStep
+    let weight: Int?
+    let tabular: Bool
+
+    init(step: TypeStep, weight: Int?, tabular: Bool, style: Font.TextStyle) {
+        self.step = step
+        self.weight = weight
+        self.tabular = tabular
+        _scaled = ScaledMetric(wrappedValue: 100, relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content.kitFont(step, weight: weight, scale: scaled / 100, tabular: tabular)
+    }
+}
+
+extension View {
+    /// A step of the kit's type scale in the theme's face, at [weight] when given (500 for a
+    /// medium label), growing with Dynamic Type like [style].
+    func kitFont(_ step: TypeStep, weight: Int? = nil, tabular: Bool = false, relativeTo style: Font.TextStyle = .body) -> some View {
+        modifier(KitFont(step: step, weight: weight, tabular: tabular, style: style))
     }
 }
 

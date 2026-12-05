@@ -88,7 +88,7 @@ private struct InterWeights: View {
             ForEach(KitGallery.everyWeight, id: \.self) { w in
                 // The variable face at the weight itself, not the nearest system step.
                 Text("\(w)  Today, 9:41 · Ångström café")
-                    .font(.custom(KitValues.inter, size: Tokens.TypeScale.prose.size, relativeTo: .body).weight(KitValues.weight(w)))
+                    .kitFont(Tokens.TypeScale.prose, weight: w)
                     .foregroundColor(kit.color("textStrong"))
             }
         }
@@ -106,7 +106,7 @@ private struct TypeScaleState: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(steps, id: \.0) { row in
-                Text("\(row.0) — Plan the week").font(kit.font(row.1)).foregroundColor(kit.color("textStrong"))
+                Text("\(row.0) — Plan the week").kitFont(row.1).foregroundColor(kit.color("textStrong"))
             }
         }
     }
@@ -127,7 +127,7 @@ private struct PriorityCircles: View {
                         PriorityCircle(priority: p, state: row.1, label: "Complete task", enabled: row.2) { _ in }
                             .frame(height: Tokens.Size.phoneRow)
                     }
-                    Text(row.0).font(kit.font(Tokens.TypeScale.hint)).foregroundColor(kit.color("muted"))
+                    Text(row.0).kitFont(Tokens.TypeScale.hint).foregroundColor(kit.color("muted"))
                 }
             }
         }
@@ -141,7 +141,7 @@ struct GalleryFrame: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(state.name).font(kit.font(Tokens.TypeScale.meta)).foregroundColor(kit.color("muted"))
+            Text(state.name).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
             state.content()
         }
         .padding(Tokens.Space.pageGutter)

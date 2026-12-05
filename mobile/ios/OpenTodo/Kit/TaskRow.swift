@@ -81,7 +81,7 @@ struct TaskRow: View {
             PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).font(kit.font(Tokens.TypeScale.prose)).foregroundColor(kit.color(RowLook.titleRole(row)))
+                    Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
                         .strikethrough(row.done).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                     let facts = RowLook.facts(row)
                     if !facts.isEmpty {
@@ -89,7 +89,7 @@ struct TaskRow: View {
                             ForEach(facts, id: \.id) { f in
                                 HStack(spacing: 4) {
                                     if let mark = f.mark { Circle().fill(kit.color(mark)).frame(width: 8, height: 8) }
-                                    Text(f.text).font(kit.font(Tokens.TypeScale.meta)).foregroundColor(kit.color(RowLook.factRole(f))).lineLimit(1)
+                                    Text(f.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(RowLook.factRole(f))).lineLimit(1)
                                 }
                                 .layoutPriority(f.id == "project" || f.id == "labels" || facts.count == 1 ? 0 : 1)
                             }
