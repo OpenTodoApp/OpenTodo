@@ -68,6 +68,10 @@ Compose is built on `foundation`, `ui`, `animation` and `material-ripple` (the r
 
 The Kotlin Compose compiler plugin and the Compose BOM pinned with the other versions (`play-production` D4 keeps builds reproducible). Compose hosts are `ComposeView`s inside the existing activity, so the View-based shell keeps working while surfaces arrive. R8 full mode, and a baseline profile for the kit generated in CI with the Macrobenchmark module (test-only). Budget: at most 4 MB added to the release APK. If it is exceeded, `material-ripple` is replaced by an own indication and the font subsets are cut, before phase 2.
 
+As built (task 2.1): the Compose BOM is 2026.09.00 (Compose 1.12.1). The December BOM's Compose 1.13 needs compileSdk 37.1, and the app pins 37.0 with the other build tools. The Kotlin Compose plugin is 2.4.21, the same version as Kotlin. The dependencies are `foundation`, `ui`, `animation` and `material-ripple`, all AndroidX, so `:app:checkDependencies` passes. R8 full mode is AGP's default and nothing turns it off. `kit/Kit.kt` holds `ProvideKit`, which gives the current `KitValues` (the side's roles, radius, density, font family) through a composition local and follows `KitTheme.onChange` and the system's side. It also holds `Kit.current` and the kit's ripple, which is material-ripple's `createRippleModifierNode` in the side's strong text colour with no material theme. Inter is one `FontFamily` of the variable font at the type scale's weights.
+
+Measured by building the unsigned release APK (`:app:assembleRelease`): 1,192,204 bytes before Compose and 1,987,059 bytes with a Compose screen. That screen was a `ComponentActivity` with `setContent`, `ProvideKit`, a `LazyColumn` of 50 clickable `BasicText` rows with the kit's ripple, and an `AnimatedVisibility`. The difference is +0.79 MB, well inside the 4 MB budget, so `material-ripple` stays. The screen was only for the measurement and was removed. `activity-compose`, which it used, is not a dependency: surfaces are `ComposeView`s in the existing activity.
+
 ### D7. The parity list
 
 `mobile/contract/parity.json`: `{ "<surface>": { "mirrors": ["phone-ui#A calm Today on a phone", "app-shell#Phone tab bar", …], "hosted": ["<requirement drawn by opening the web page>"] } }`. `scripts/native-parity.mjs` checks that each named requirement exists in `openspec/specs` and that each surface listed in `native-surfaces` requirements has an entry. It runs in `make repo-check`. When a mirrored requirement is MODIFIED by an archived change after the surface's last update (by archive date), the script prints a warning naming the surface, which is the trigger for demotion (umbrella D7).
@@ -76,7 +80,7 @@ The Kotlin Compose compiler plugin and the Compose BOM pinned with the other ver
 
 - Data model: none. The theme is a resolved copy of the account's already-synced preference, stored in the shell's private storage only.
 - Web first load: unchanged. The `theme` event's code is in the lazy channel chunk.
-- Android APK: Compose +2 to 4 MB (measured in 2.1), Inter +0.3 MB. iOS: Inter +0.3 MB.
+- Android APK: Compose +0.79 MB (measured in 2.1), Inter +0.19 MB. iOS: Inter +0.19 MB.
 - Server and container: unchanged.
 - Interface budget: no screen changes in this step. Components keep the phone's chrome and row numbers.
 

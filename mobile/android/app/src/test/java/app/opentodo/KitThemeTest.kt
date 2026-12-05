@@ -79,12 +79,17 @@ class KitThemeTest {
         val store = Memory()
         val t = KitTheme(store)
         var changes = 0
-        t.onChange { changes++ }
+        val off = t.onChange { changes++ }
         val sent = event("theme-user.json")
         assertTrue(t.receive(sent))
         assertFalse(t.receive(JSONObject(sent.toString())))
         assertEquals(1, changes)
         assertEquals(1, store.saves)
+        off()
+        assertTrue(t.receive(event("theme-palette.json")))
+        assertEquals(1, changes)
+        assertEquals(2, store.saves)
+        t.receive(sent)
         // The next cold start draws it before the page is ready.
         val next = KitTheme(Memory(store.json))
         assertEquals(t.current, next.current)

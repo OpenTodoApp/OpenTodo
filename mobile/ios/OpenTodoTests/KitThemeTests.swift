@@ -70,12 +70,17 @@ final class KitThemeTests: XCTestCase {
         let store = Memory()
         let t = KitTheme(store: store)
         var changes = 0
-        t.onChange { changes += 1 }
+        let off = t.onChange { changes += 1 }
         let sent = try event("theme-user.json")
         XCTAssertTrue(t.receive(sent))
         XCTAssertFalse(t.receive(sent))
         XCTAssertEqual(changes, 1)
         XCTAssertEqual(store.saves, 1)
+        off()
+        XCTAssertTrue(t.receive(try event("theme-palette.json")))
+        XCTAssertEqual(changes, 1)
+        XCTAssertEqual(store.saves, 2)
+        t.receive(sent)
         // The next cold start draws it before the page is ready.
         let next = KitTheme(store: Memory(store.json))
         XCTAssertEqual(next.current, t.current)

@@ -12,7 +12,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 2. Compose in the Android app
 
-- [ ] 2.1 Compose BOM, `foundation`, `ui`, `animation`, `material-ripple`, and the Kotlin Compose compiler plugin, pinned. R8 full mode. Measure the release APK before and after, and record both in this design. Verified by `make android`, `:app:checkDependencies` passing and the size difference at most 4 MB.
+- [x] 2.1 Compose BOM, `foundation`, `ui`, `animation`, `material-ripple`, and the Kotlin Compose compiler plugin, pinned. R8 full mode. Measure the release APK before and after, and record both in this design. Verified by `make android`, `:app:checkDependencies` passing and the size difference at most 4 MB.
 - [ ] 2.2 The reproducible build still holds with Compose. Verified by `scripts/android-repro.sh` on the branch's head comparing two builds.
 - [ ] 2.3 Macrobenchmark module (test-only) and a baseline profile for the kit, generated in CI. Verified by the profile file in the APK and the first gallery frame under 120 ms on the CI emulator's reference device, recorded here.
 

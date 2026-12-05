@@ -29,16 +29,19 @@ final class KitTheme {
     private let store: ThemeStore
     /// The last theme the web app sent, or nil before the first one on this device.
     private(set) var current: ShellTheme?
-    private var listeners: [() -> Void] = []
+    private var listeners: [UUID: () -> Void] = [:]
 
     init(store: ThemeStore) {
         self.store = store
         current = store.load().flatMap { try? Contract.decode(ShellTheme.self, from: $0) }
     }
 
-    /// Calls `fn` after each new theme.
-    func onChange(_ fn: @escaping () -> Void) {
-        listeners.append(fn)
+    /// Calls `fn` after each new theme, until the returned function is called.
+    @discardableResult
+    func onChange(_ fn: @escaping () -> Void) -> () -> Void {
+        let key = UUID()
+        listeners[key] = fn
+        return { [weak self] in self?.listeners[key] = nil }
     }
 
     /// A `theme` event's data. A repeat of the current id or a wrong payload changes nothing; returns true on a change.
@@ -48,7 +51,7 @@ final class KitTheme {
               let json = try? String(decoding: JSONEncoder().encode(data), as: UTF8.self) else { return false }
         current = t
         store.save(json)
-        for fn in listeners { fn() }
+        for fn in listeners.values { fn() }
         return true
     }
 

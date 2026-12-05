@@ -34,9 +34,11 @@ class KitTheme(private val store: ThemeStore) {
 
     private val listeners = mutableListOf<() -> Unit>()
 
-    /** Calls [fn] after each new theme. */
-    fun onChange(fn: () -> Unit) {
-        listeners += fn
+    /** Calls [fn] after each new theme, until the returned function is called. */
+    fun onChange(fn: () -> Unit): () -> Unit {
+        val entry = { fn() }
+        listeners += entry
+        return { listeners.remove(entry) }
     }
 
     /** A `theme` event's data. A repeat of the current id or a wrong payload changes nothing; returns true on a change. */
