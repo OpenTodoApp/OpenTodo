@@ -23,6 +23,8 @@
   const SHOWN_KEY = 'reminders:shown'
   const SNOOZE_MS = 10 * 60 * 1000
   const BADGE_KEY = 'badge:today'
+  // The push categories shown by the generic branch (push-categories D3).
+  const OTHER_CATEGORIES = ['mentioned', 'unblocked', 'page', 'routine']
 
   // Notification texts in the interface language stored on this device (OpenSpec
   // change app-localization, design D7). The worker runs outside the app's bundle and
@@ -34,18 +36,18 @@
   // work-in-progress language may have an empty entry, `scripts/i18n/new-language.mjs`
   // adds one).
   const OWN_TEXT = {
-    en: { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone' },
-    de: { reminder: 'Erinnerung', today: 'Heute', tomorrow: 'Morgen', tiny: '{tiny} reicht', generic: 'Du hast eine Erinnerung', done: 'Erledigt', snooze: '10 Min. später', dismiss: 'Verwerfen', test: 'Testbenachrichtigung: Push funktioniert auf diesem Gerät.', assigned: '{name} hat dir eine Aufgabe zugewiesen', completed: '{name} hat eine Aufgabe erledigt', reopened: '{name} hat eine Aufgabe wieder geöffnet', someone: 'Jemand' },
-    fr: { reminder: 'Rappel', today: 'Aujourd’hui', tomorrow: 'Demain', tiny: '{tiny} suffit', generic: 'Tu as un rappel', done: 'Terminé', snooze: 'Reporter de 10 min', dismiss: 'Ignorer', test: 'Notification de test : les notifications push fonctionnent sur cet appareil.', assigned: '{name} t’a attribué une tâche', completed: '{name} a terminé une tâche', reopened: '{name} a rouvert une tâche', someone: 'Quelqu’un' },
-    es: { reminder: 'Recordatorio', today: 'Hoy', tomorrow: 'Mañana', tiny: 'Con {tiny} basta', generic: 'Tienes un recordatorio', done: 'Hecho', snooze: 'Posponer 10 min', dismiss: 'Descartar', test: 'Notificación de prueba: las notificaciones push funcionan en este dispositivo.', assigned: '{name} te asignó una tarea', completed: '{name} completó una tarea', reopened: '{name} reabrió una tarea', someone: 'Alguien' },
-    it: { reminder: 'Promemoria', today: 'Oggi', tomorrow: 'Domani', tiny: 'Basta {tiny}', generic: 'Hai un promemoria', done: 'Fatto', snooze: 'Posticipa di 10 min', dismiss: 'Ignora', test: 'Notifica di prova: le notifiche push funzionano su questo dispositivo.', assigned: '{name} ti ha assegnato un’attività', completed: '{name} ha completato un’attività', reopened: '{name} ha riaperto un’attività', someone: 'Qualcuno' },
-    pt: { reminder: 'Lembrete', today: 'Hoje', tomorrow: 'Amanhã', tiny: '{tiny} já basta', generic: 'Você tem um lembrete', done: 'Concluído', snooze: 'Adiar 10 min', dismiss: 'Dispensar', test: 'Notificação de teste: as notificações push funcionam neste dispositivo.', assigned: '{name} atribuiu uma tarefa a você', completed: '{name} concluiu uma tarefa', reopened: '{name} reabriu uma tarefa', someone: 'Alguém' },
-    zh: { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny}就够了', generic: '你有一条提醒', done: '完成', snooze: '延后 10 分钟', dismiss: '忽略', test: '测试通知：推送在此设备上正常工作。', assigned: '{name} 给你分配了一项任务', completed: '{name} 完成了一项任务', reopened: '{name} 重新打开了一项任务', someone: '某人' },
-    nl: { reminder: 'Herinnering', today: 'Vandaag', tomorrow: 'Morgen', tiny: '{tiny} is genoeg', generic: 'Je hebt een herinnering', done: 'Voltooid', snooze: '10 min. later', dismiss: 'Sluiten', test: 'Testmelding: push werkt op dit apparaat.', assigned: '{name} heeft je een taak toegewezen', completed: '{name} heeft een taak voltooid', reopened: '{name} heeft een taak opnieuw geopend', someone: 'Iemand' },
-    tr: { reminder: 'Hatırlatıcı', today: 'Bugün', tomorrow: 'Yarın', tiny: '{tiny} yeterli', generic: 'Bir hatırlatıcınız var', done: 'Tamamlandı', snooze: '10 dk ertele', dismiss: 'Kapat', test: 'Test bildirimi: bu cihazda anlık bildirimler çalışıyor.', assigned: '{name} sana bir görev atadı', completed: '{name} bir görevi tamamladı', reopened: '{name} bir görevi yeniden açtı', someone: 'Biri' },
-    pl: { reminder: 'Przypomnienie', today: 'Dziś', tomorrow: 'Jutro', tiny: '{tiny} wystarczy', generic: 'Masz przypomnienie', done: 'Zrobione', snooze: 'Odłóż o 10 min', dismiss: 'Zamknij', test: 'Powiadomienie testowe: powiadomienia push działają na tym urządzeniu.', assigned: '{name} przypisał(a) ci zadanie', completed: '{name} ukończył(a) zadanie', reopened: '{name} ponownie otworzył(a) zadanie', someone: 'Ktoś' },
-    ja: { reminder: 'リマインダー', today: '今日', tomorrow: '明日', tiny: '{tiny}で十分', generic: 'リマインダーがあります', done: '完了', snooze: '10分後に再通知', dismiss: '閉じる', test: 'テスト通知：この端末でプッシュが動作しています。', assigned: '{name} があなたにタスクを割り当てました', completed: '{name} がタスクを完了しました', reopened: '{name} がタスクを再開しました', someone: '誰か' },
-    ar: { reminder: 'تذكير', today: 'اليوم', tomorrow: 'غدًا', tiny: '{tiny} يكفي', generic: 'لديك تذكير', done: 'منجزة', snooze: 'تأجيل 10 د', dismiss: 'إخفاء', test: 'إشعار اختبار: الإشعارات الفورية تعمل على هذا الجهاز.', assigned: 'كلّفك {name} بمهمة', completed: 'أكمل {name} مهمة', reopened: 'أعاد {name} فتح مهمة', someone: 'شخص ما' },
+    en: { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone', mentioned: 'Mentions', unblocked: 'Ready to start', page: 'Task page replies', routine: 'Routine notices' },
+    de: { reminder: 'Erinnerung', today: 'Heute', tomorrow: 'Morgen', tiny: '{tiny} reicht', generic: 'Du hast eine Erinnerung', done: 'Erledigt', snooze: '10 Min. später', dismiss: 'Verwerfen', test: 'Testbenachrichtigung: Push funktioniert auf diesem Gerät.', assigned: '{name} hat dir eine Aufgabe zugewiesen', completed: '{name} hat eine Aufgabe erledigt', reopened: '{name} hat eine Aufgabe wieder geöffnet', someone: 'Jemand', mentioned: 'Erwähnungen', unblocked: 'Kann beginnen', page: 'Antworten auf Aufgabenseiten', routine: 'Routinen-Hinweise' },
+    fr: { reminder: 'Rappel', today: 'Aujourd’hui', tomorrow: 'Demain', tiny: '{tiny} suffit', generic: 'Tu as un rappel', done: 'Terminé', snooze: 'Reporter de 10 min', dismiss: 'Ignorer', test: 'Notification de test : les notifications push fonctionnent sur cet appareil.', assigned: '{name} t’a attribué une tâche', completed: '{name} a terminé une tâche', reopened: '{name} a rouvert une tâche', someone: 'Quelqu’un', mentioned: 'Mentions', unblocked: 'Peut commencer', page: 'Réponses sur les pages de tâche', routine: 'Avis des routines' },
+    es: { reminder: 'Recordatorio', today: 'Hoy', tomorrow: 'Mañana', tiny: 'Con {tiny} basta', generic: 'Tienes un recordatorio', done: 'Hecho', snooze: 'Posponer 10 min', dismiss: 'Descartar', test: 'Notificación de prueba: las notificaciones push funcionan en este dispositivo.', assigned: '{name} te asignó una tarea', completed: '{name} completó una tarea', reopened: '{name} reabrió una tarea', someone: 'Alguien', mentioned: 'Menciones', unblocked: 'Lista para empezar', page: 'Respuestas en páginas de tarea', routine: 'Avisos de rutinas' },
+    it: { reminder: 'Promemoria', today: 'Oggi', tomorrow: 'Domani', tiny: 'Basta {tiny}', generic: 'Hai un promemoria', done: 'Fatto', snooze: 'Posticipa di 10 min', dismiss: 'Ignora', test: 'Notifica di prova: le notifiche push funzionano su questo dispositivo.', assigned: '{name} ti ha assegnato un’attività', completed: '{name} ha completato un’attività', reopened: '{name} ha riaperto un’attività', someone: 'Qualcuno', mentioned: 'Menzioni', unblocked: 'Può iniziare', page: 'Risposte sulle pagine dell’attività', routine: 'Avvisi delle routine' },
+    pt: { reminder: 'Lembrete', today: 'Hoje', tomorrow: 'Amanhã', tiny: '{tiny} já basta', generic: 'Você tem um lembrete', done: 'Concluído', snooze: 'Adiar 10 min', dismiss: 'Dispensar', test: 'Notificação de teste: as notificações push funcionam neste dispositivo.', assigned: '{name} atribuiu uma tarefa a você', completed: '{name} concluiu uma tarefa', reopened: '{name} reabriu uma tarefa', someone: 'Alguém', mentioned: 'Menções', unblocked: 'Pronta para começar', page: 'Respostas em páginas de tarefa', routine: 'Avisos de rotinas' },
+    zh: { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny}就够了', generic: '你有一条提醒', done: '完成', snooze: '延后 10 分钟', dismiss: '忽略', test: '测试通知：推送在此设备上正常工作。', assigned: '{name} 给你分配了一项任务', completed: '{name} 完成了一项任务', reopened: '{name} 重新打开了一项任务', someone: '某人', mentioned: '提及', unblocked: '可随时开始', page: '任务页面回复', routine: '例行流程通知' },
+    nl: { reminder: 'Herinnering', today: 'Vandaag', tomorrow: 'Morgen', tiny: '{tiny} is genoeg', generic: 'Je hebt een herinnering', done: 'Voltooid', snooze: '10 min. later', dismiss: 'Sluiten', test: 'Testmelding: push werkt op dit apparaat.', assigned: '{name} heeft je een taak toegewezen', completed: '{name} heeft een taak voltooid', reopened: '{name} heeft een taak opnieuw geopend', someone: 'Iemand', mentioned: 'Vermeldingen', unblocked: 'Klaar om te beginnen', page: 'Reacties op taakpagina’s', routine: 'Routinemeldingen' },
+    tr: { reminder: 'Hatırlatıcı', today: 'Bugün', tomorrow: 'Yarın', tiny: '{tiny} yeterli', generic: 'Bir hatırlatıcınız var', done: 'Tamamlandı', snooze: '10 dk ertele', dismiss: 'Kapat', test: 'Test bildirimi: bu cihazda anlık bildirimler çalışıyor.', assigned: '{name} sana bir görev atadı', completed: '{name} bir görevi tamamladı', reopened: '{name} bir görevi yeniden açtı', someone: 'Biri', mentioned: 'Bahsetmeler', unblocked: 'Başlamaya hazır', page: 'Görev sayfası yanıtları', routine: 'Rutin bildirimleri' },
+    pl: { reminder: 'Przypomnienie', today: 'Dziś', tomorrow: 'Jutro', tiny: '{tiny} wystarczy', generic: 'Masz przypomnienie', done: 'Zrobione', snooze: 'Odłóż o 10 min', dismiss: 'Zamknij', test: 'Powiadomienie testowe: powiadomienia push działają na tym urządzeniu.', assigned: '{name} przypisał(a) ci zadanie', completed: '{name} ukończył(a) zadanie', reopened: '{name} ponownie otworzył(a) zadanie', someone: 'Ktoś', mentioned: 'Wzmianki', unblocked: 'Gotowe do rozpoczęcia', page: 'Odpowiedzi na stronach zadań', routine: 'Komunikaty rutyn' },
+    ja: { reminder: 'リマインダー', today: '今日', tomorrow: '明日', tiny: '{tiny}で十分', generic: 'リマインダーがあります', done: '完了', snooze: '10分後に再通知', dismiss: '閉じる', test: 'テスト通知：この端末でプッシュが動作しています。', assigned: '{name} があなたにタスクを割り当てました', completed: '{name} がタスクを完了しました', reopened: '{name} がタスクを再開しました', someone: '誰か', mentioned: 'メンション', unblocked: '開始可能', page: 'タスクのページへの返信', routine: 'ルーティンのお知らせ' },
+    ar: { reminder: 'تذكير', today: 'اليوم', tomorrow: 'غدًا', tiny: '{tiny} يكفي', generic: 'لديك تذكير', done: 'منجزة', snooze: 'تأجيل 10 د', dismiss: 'إخفاء', test: 'إشعار اختبار: الإشعارات الفورية تعمل على هذا الجهاز.', assigned: 'كلّفك {name} بمهمة', completed: 'أكمل {name} مهمة', reopened: 'أعاد {name} فتح مهمة', someone: 'شخص ما', mentioned: 'الإشارات', unblocked: 'جاهزة للبدء', page: 'ردود صفحة المهمة', routine: 'تنبيهات الروتين' },
   }
   self.__opentodoText = OWN_TEXT
   const TEXT = {}
@@ -493,6 +495,32 @@
           icon: '/pwa-192.png',
           badge: '/pwa-192.png',
           data: { url: `/?task=${encodeURIComponent(data.taskId)}` },
+        })
+        return
+      }
+      if (OTHER_CATEGORIES.includes(data.type) && (data.taskId || data.runId)) {
+        // The other push categories (push-categories D3): titled with the
+        // category and who acted, the task's title (a routine's name and text) as
+        // the body. With the app in front the bell already shows it.
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        if (windows.some((c) => c.focused || c.visibilityState === 'visible')) return
+        const text = await storedText()
+        const name = typeof data.actorName === 'string' ? data.actorName : ''
+        let body = ''
+        if (data.type === 'routine') {
+          body = [data.title, data.text].filter((s) => typeof s === 'string' && s).join(': ')
+        } else {
+          const task = data.title ? undefined : await readTask(data.taskId)
+          body = data.title || (task && typeof task.title === 'string' && !task.title.startsWith('enc:') ? task.title : '')
+        }
+        // A routine's notice without a task opens its run, as the bell does.
+        const run = data.type === 'routine' && !data.taskId
+        await self.registration.showNotification(name ? `${text[data.type]} · ${name}` : text[data.type], {
+          body,
+          tag: run ? `routine:${data.runId}` : `task:${data.taskId}`,
+          icon: '/pwa-192.png',
+          badge: '/pwa-192.png',
+          data: { url: run ? `/routines/${encodeURIComponent(data.ruleId || '')}?run=${encodeURIComponent(data.runId)}` : `/?task=${encodeURIComponent(data.taskId)}` },
         })
         return
       }
