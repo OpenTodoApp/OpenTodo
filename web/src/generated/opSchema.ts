@@ -1273,10 +1273,8 @@ export interface UserPrefsFields {
    */
   calendars_hidden?: string
   /**
-   * The workspaces left out of All workspaces (OpenSpec change
-   * all-workspaces, design D3): a JSON array of workspace ids; "" leaves
-   * none out, so a new workspace starts counted. Clients read a malformed
-   * value as none left out and keep unknown ids on write. Not content.
+   * Workspaces left out of All workspaces (all-workspaces D3): a JSON
+   * array of ids, "" for none. Malformed reads as none. Not content.
    */
   all_workspaces_hidden?: string
   /**
