@@ -365,7 +365,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   // Page changes are announced (assistive-tech-semantics): the tab title names the
   // page and a navigation moves focus to its heading; the skip link jumps there too.
   const content = useRef<HTMLDivElement>(null), openDrawer = useCallback(() => setSidebarOpen(true), [setSidebarOpen])
-  usePageFocus(route, frame, content)
+  // A step of the Weekly review is one page: its address changes with the step, and
+  // the step's own title takes focus, not the page heading (#2257).
+  const focusKey = route.view === 'review' && route.step !== 'monthly' ? 'review' : route
+  usePageFocus(focusKey, frame, content)
   // The phone's bottom chrome: the tab bar minimises while scrolling down, the toast sits above it (phone-v2 D5, D6).
   const minimised = usePhoneChrome(content, phoneChrome, sidebarOpen)
 
@@ -424,7 +427,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}><TaskPage id={route.id} user={user} asTask={route.asTask} View={phoneUi ? PhoneTaskPage : undefined} /></Suspense>
           ) : route.view === 'review' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading the review…')}</p>}>
-              {route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView key={route.step ?? ''} userId={user.id} step={route.step} />}
+              {route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView userId={user.id} step={route.step} />}
             </Suspense>
           ) : route.view === 'anytime' && route.first ? (
             <Suspense fallback={null}><NextActions /></Suspense>

@@ -301,3 +301,22 @@ describe('the project walk introduction and shortcut hints', () => {
     await r.unmount()
   })
 })
+
+// #2257: the address follows the step, so Back from a project opened in the walk
+// returns to the step the person was on. Thanks to theluckystrike for #2273.
+describe('the step in the address', () => {
+  it('Back from a page opened in the review returns to the same step', async () => {
+    await createTask({ title: 'Unsorted idea' })
+    navigate({ view: 'review' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => currentStep() === 'clear')
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-progress-step="projects"]')!.click())
+    expect(location.pathname).toBe('/review/projects')
+    expect(document.activeElement).toBe(stepTitle())
+    await act(async () => navigate({ view: 'upcoming' }))
+    await act(async () => history.back())
+    await waitFor(() => location.pathname === '/review/projects', 'Back returns to the review')
+    await waitFor(() => currentStep() === 'projects', 'the Projects step')
+    await r.unmount()
+  })
+})
