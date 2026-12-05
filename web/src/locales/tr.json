@@ -7858,5 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "No member “{name}” · stays in the title": "“{name}” üyesi yok · başlıkta kalır",
+  "{count} members match “{name}”": "{count} üye “{name}” ile eşleşiyor"
 }

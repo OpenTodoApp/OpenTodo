@@ -7858,5 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
-  "Mark all as read": "全部标为已读"
+  "Mark all as read": "全部标为已读",
+  "No member “{name}” · stays in the title": "没有成员“{name}” · 保留在标题中",
+  "{count} members match “{name}”": "{count} 个成员匹配“{name}”"
 }

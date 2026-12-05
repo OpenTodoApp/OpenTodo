@@ -7858,5 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
-  "Mark all as read": "Отметить все как прочитанные"
+  "Mark all as read": "Отметить все как прочитанные",
+  "No member “{name}” · stays in the title": "Нет участника «{name}» · остаётся в названии",
+  "{count} members match “{name}”": "Участников, подходящих под «{name}»: {count}"
 }

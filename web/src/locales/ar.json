@@ -7858,5 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
   "No snippet matches.": "لا يوجد مقتطف مطابق.",
-  "Mark all as read": "وضع علامة مقروء على الكل"
+  "Mark all as read": "وضع علامة مقروء على الكل",
+  "No member “{name}” · stays in the title": "لا عضو «{name}» · يبقى في العنوان",
+  "{count} members match “{name}”": "{count} أعضاء يطابقون «{name}»"
 }

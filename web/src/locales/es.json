@@ -7858,5 +7858,7 @@
   "Lines to reuse in billing texts, one per line.": "Líneas para reutilizar en los textos de facturación, una por línea.",
   "Mark tasks billable and write the text for the invoice.": "Marca tareas como facturables y escribe el texto de la factura.",
   "No snippet matches.": "Ningún fragmento coincide.",
-  "Mark all as read": "Marcar todo como leído"
+  "Mark all as read": "Marcar todo como leído",
+  "No member “{name}” · stays in the title": "Ningún miembro «{name}» · queda en el título",
+  "{count} members match “{name}”": "{count} miembros coinciden con «{name}»"
 }
