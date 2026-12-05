@@ -101,6 +101,46 @@ describe('the habit page', () => {
     await waitFor(() => check()?.getAttribute('aria-pressed') === 'false', 'Check in again')
     await r.unmount()
   })
+
+  // habit-log-options (GitHub issue #2114): today's three choices side by side, not in the menu.
+  const log = () => [...document.querySelectorAll('[data-habit-page] [data-habit-log] button')].map((b) => b.textContent?.trim())
+  const menu = async () => {
+    await click(document.querySelector<HTMLElement>('[data-habit-page] [aria-label="Habit actions"]')!)
+    await waitFor(() => !!document.querySelector('[role="menu"]'), 'the menu')
+    const out = [...document.querySelectorAll('[role="menuitem"]')].map((x) => x.textContent?.trim() ?? '')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await waitFor(() => !document.querySelector('[role="menu"]'), 'closed')
+    return out
+  }
+
+  it('puts Check in, Tiny version and Skip this day side by side, and the tiny version logs today', async () => {
+    const read = await habit('Read', 'every day', '2026-11-11', { habit_tiny: 'One page' })
+    const r = await render(<HabitPage id={read} />)
+    await waitFor(() => log().length === 3, 'the log row')
+    expect(log()).toEqual(['Check in', 'Tiny version', 'Skip'])
+    expect(document.querySelector('[data-page-actions] [data-check-in]')).toBeNull()
+    expect((await menu()).filter((x) => /tiny|Skip/i.test(x))).toEqual([])
+    await click(document.querySelector<HTMLElement>('[data-habit-log] [data-log-tiny]')!)
+    await waitFor(async () => (await record(read))?.tiny === true, 'tiny')
+    expect((await record(read))!.skipped).toBe(false)
+    await waitFor(() => log().join() === 'Done today', 'kept')
+    await r.unmount()
+  })
+
+  it('skips today from the row, and offers no Skip for a target habit', async () => {
+    const run = await habit('Run', 'every mon, wed, fri', '2026-11-11')
+    const gym = await habit('Gym', 'every day', '2026-11-11', { habit_target: 3, habit_period: 'week' })
+    let r = await render(<HabitPage id={gym} />)
+    await waitFor(() => log().length > 0, 'Gym')
+    expect(log()).toEqual(['Check in', 'Tiny version'])
+    await r.unmount()
+    r = await render(<HabitPage id={run} />)
+    await waitFor(() => !!document.querySelector('[data-log-skip]'), 'Skip this day')
+    await click(document.querySelector<HTMLElement>('[data-log-skip]')!)
+    await waitFor(async () => (await record(run))?.skipped === true, 'skipped')
+    expect((await db.tasks.get(run))!.due?.date).toBe('2026-11-13')
+    await r.unmount()
+  })
 })
 
 describe('Today\'s strip', () => {

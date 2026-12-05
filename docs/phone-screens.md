@@ -38,11 +38,11 @@ Every list shows the same tasks, groups and order as on a computer, and does the
 
 ### Choosing a date
 
-The **Do** row opens a sheet made for a phone: **Today**, **Tomorrow**, **This weekend** and **Next week** each with its date, never two for one day, then a month with days large enough for a thumb, then the time of day. A tap sets the date and closes the sheet; a task keeps its time. **Clear** removes the date. In lists, a full swipe left opens this sheet and also offers **Someday**.
+The **Do** row opens a sheet made for a phone: **Today**, **Tomorrow**, **This weekend** and **Next week** each with its date, never two for one day, then a month with days large enough for a thumb, then the time of day. A tap sets the date and closes the sheet; a task keeps its time. **Clear** removes the date. In lists, a full swipe left and **Schedule…** in a task's menu open this same sheet, which then also offers **Someday** and the day's slots.
 
 ## The calendar
 
-In **Week**, **Month** and **Plan** a task is the row of the lists: tap to open, the circle completes, swipe left to move it to another day. In **Day**, hold a block near an edge to change its length.
+In **Week**, **Month** and **Plan** a task is the row of the lists: tap to open, the circle completes, swipe left to move it to another day. In **Day**, hold a block's edge to resize it; **Plan from a list** shares the screen: tap a task, then a time, or drag.
 
 ## Tell us
 

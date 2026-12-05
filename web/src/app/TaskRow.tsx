@@ -40,7 +40,7 @@ import { streakLabel, type HabitStats } from '../lib/habits'
 import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
 import { AssigneeChip } from './AssigneePicker'
 import { rowTakesTurns } from '../lib/rotation'
-import { useAttachmentCount, useCommentCount, useSharedProject } from './useCommentCounts'
+import { useAttachmentCount, useCommentCount, useRowLink, useSharedProject } from './useCommentCounts'
 import { notYetEncrypted, useEncryption } from '../lib/e2ee'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { prefersReducedMotion } from './motion'
@@ -55,7 +55,7 @@ import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
-import { OriginChip } from './OriginChip'
+import { linkOrigin, OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone, PRIORITY_RING } from './rowTone'
 import { RowActionCluster } from './task-list/RowActionCluster'
 import { useIsPanelTask } from './panel'
@@ -804,7 +804,10 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // Where the task came from (task-origin D7): quiet text, in the trailing group of a row and the line of a card.
   // An import's id is never shown (row-title-first-on-phones).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
-  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} /> : null
+  // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
+  const link = useRowLink(task.id)
+  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} />
+    : link && !hides('origin') ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
   const workspace = useTaskWorkspace(task, showProject && !hides('project'))
   const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
