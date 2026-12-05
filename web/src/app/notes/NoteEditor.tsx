@@ -85,8 +85,13 @@ function TitleInput({ note, readOnly }: { note: Note; readOnly: boolean }) {
   const focused = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const dirty = useRef(false)
-  // Another device's title arrives while the field is not being edited.
-  useResetOnChange([note.id, note.title], () => { if (!focused.current || !dirty.current) setValue(note.title) })
+  // Another device's title arrives while the field is not being edited. The
+  // title this field saved comes back trimmed: keep the typed text, or a space
+  // typed before the pause would vanish and the next word stick to the last (#2429).
+  useResetOnChange([note.id, note.title], () => {
+    if (note.title === value.trim()) return
+    if (!focused.current || !dirty.current) setValue(note.title)
+  })
   const save = (push: 'now' | 'deferred') => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null

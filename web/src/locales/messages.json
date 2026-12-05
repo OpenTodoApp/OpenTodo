@@ -1714,6 +1714,9 @@
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
+  "Also remove from sub-projects ({n})": [
+    "web/src/app/ShareDialog.tsx"
+  ],
   "Also runs by itself": [
     "web/src/app/palette/routineCommand.ts"
   ],
@@ -8611,6 +8614,9 @@
   "Include sub-projects": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
+  "Include sub-projects ({n})": [
+    "web/src/app/ShareSubprojects.tsx"
+  ],
   "Include task titles": [
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/NotificationsSettings.tsx",
@@ -9364,6 +9370,9 @@
   ],
   "Leaving {place}": [
     "web/src/app/LocationReminders.tsx"
+  ],
+  "Left unchanged: {names}": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Left {title}": [
     "web/src/app/focus/startFocus.ts"
@@ -12829,6 +12838,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Open link {name}": [
+    "web/src/app/OriginChip.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Open links to Zotero, mail or other apps from your notes": [
@@ -14809,6 +14819,9 @@
   "Remove {name} from {group}": [
     "web/src/app/WorkspaceGroups.tsx"
   ],
+  "Remove {name} from “{project}”?": [
+    "web/src/app/ShareDialog.tsx"
+  ],
   "Remove {scheme}": [
     "web/src/app/AppLinksSettings.tsx"
   ],
@@ -14832,6 +14845,9 @@
   ],
   "Removed from a group": [
     "web/src/app/auditFormat.ts"
+  ],
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Removed image": [
     "web/src/app/Markdown.tsx"
@@ -16426,6 +16442,9 @@
   "Shared with OpenTodo. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"
   ],
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
+    "web/src/app/ShareSubprojects.tsx"
+  ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"
   ],
@@ -16934,6 +16953,7 @@
   "Skip": [
     "web/src/app/FirstRun.tsx",
     "web/src/app/TriageView.tsx",
+    "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -17588,6 +17608,9 @@
   "Sub-projects": [
     "web/src/app/SubProjects.tsx",
     "web/src/lib/listGroups.ts"
+  ],
+  "Sub-projects: {names}": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Subject": [
     "web/src/lib/rules/sentence.ts"

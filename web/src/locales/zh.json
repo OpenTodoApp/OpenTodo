@@ -7865,5 +7865,12 @@
   "Moved to Upcoming, starts {date}": "已移至即将到来，开始于 {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, other {已将 # 项任务移至 {target}}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, other {已安排 # 项任务}}",
+  "Include sub-projects ({n})": "包括子项目（{n}）",
+  "Also remove from sub-projects ({n})": "同时从子项目中移除（{n}）",
+  "Left unchanged: {names}": "未更改：{names}",
+  "Remove {name} from “{project}”?": "要将 {name} 从“{project}”中移除吗？",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已从“{project}”和 {n, plural, other {# 个子项目}}中移除。",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已共享“{project}”和 {n, plural, other {# 个子项目}}。",
+  "Sub-projects: {names}": "子项目：{names}",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值"
 }

@@ -7865,5 +7865,12 @@
   "Moved to Upcoming, starts {date}": "Перемещено в «Предстоящие», начало {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# задача перемещена в {target}} few {# задачи перемещены в {target}} many {# задач перемещено в {target}} other {# задачи перемещено в {target}}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# задача запланирована} few {# задачи запланированы} many {# задач запланировано} other {# задачи запланировано}}",
+  "Include sub-projects ({n})": "Включая подпроекты ({n})",
+  "Also remove from sub-projects ({n})": "Удалить и из подпроектов ({n})",
+  "Left unchanged: {names}": "Без изменений: {names}",
+  "Remove {name} from “{project}”?": "Исключить {name} из «{project}»?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Исключён из «{project}» и {n, plural, one {# подпроекта} few {# подпроектов} many {# подпроектов} other {# подпроекта}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Общий доступ: «{project}» и {n, plural, one {# подпроект} few {# подпроекта} many {# подпроектов} other {# подпроекта}}.",
+  "Sub-projects: {names}": "Подпроекты: {names}",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Быстро добавить задачу в командной строке с любого экрана, с настройками этого экрана"
 }

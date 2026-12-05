@@ -7865,5 +7865,12 @@
   "Moved to Upcoming, starts {date}": "Verplaatst naar Binnenkort, start op {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# taak naar {target} verplaatst} other {# taken naar {target} verplaatst}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# taak gepland} other {# taken gepland}}",
+  "Include sub-projects ({n})": "Subprojecten meenemen ({n})",
+  "Also remove from sub-projects ({n})": "Ook uit subprojecten verwijderen ({n})",
+  "Left unchanged: {names}": "Ongewijzigd: {names}",
+  "Remove {name} from “{project}”?": "{name} uit “{project}” verwijderen?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Verwijderd uit “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Gedeeld: “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
+  "Sub-projects: {names}": "Subprojecten: {names}",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Snel een taak toevoegen in de opdrachtbalk vanaf elk scherm, met de standaarden van dat scherm"
 }
