@@ -153,12 +153,15 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// no exact-alarm permission. `background` (shell-reminders-on D4) is only ever
     /// listed without a screen: the run that can be told it is done. `badge`: the app sets its
     /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
-    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true) -> [String] {
+    /// `surfaces` (bridge-contract D4): the version 2 channel, with `schema` in the page script;
+    /// the visible app of a debug build only, until the first native surface ships.
+    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = false) -> [String] {
         var caps = ["reminders", "widgets", "badge"]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }
         if biometric { caps.append("biometric") }
+        if share && surfaces { caps.append("surfaces") }
         return caps
     }
 
@@ -333,7 +336,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
           if (!h || window.opentodoShell) return;
           function call(m, a) { return h.postMessage({ m: m, a: a || [] }) }
           window.opentodoShell = Object.freeze({
-            bridge: \(version), platform: 'ios', app: \(appLiteral),
+            bridge: \(version), platform: 'ios', app: \(appLiteral),\(capabilities.contains("surfaces") ? " schema: \(Contract.version)," : "")
             capabilities: Object.freeze(\(caps)),
             scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
             testNotification: function () { return call('testNotification') },
