@@ -19,9 +19,9 @@ const STORIES = [
   { name: 'Settings → Appearance', id: 'settings-app-appearance--default', ready: '#appearance-text-size-select' },
 ]
 
-async function open(page: Page, id: string, ready: string, scale = LARGEST) {
-  await page.setViewportSize({ width: WIDTH, height: 740 })
-  await page.goto(storyPath(id, 'theme:light'))
+async function open(page: Page, id: string, ready: string, scale = LARGEST, locale = 'en', width = WIDTH) {
+  await page.setViewportSize({ width, height: 740 })
+  await page.goto(storyPath(id, `theme:light;locale:${locale}`))
   await page.locator(ready).first().waitFor()
   await waitForStory(page)
   // Once the story has settled, as the app's hook sets the scale after start.
@@ -132,3 +132,23 @@ test(`at 100 % every English tab name is whole at ${WIDTH} px`, async ({ page })
   expect(tabs.map((t) => t.name)).toEqual(NAMES)
   expect(tabs.filter((t) => !t.fits || !t.inside).map((t) => t.name), 'every name is whole and in its tab').toEqual([])
 })
+
+// In every shipped language (GitHub issue 2213: Dutch "Vandaag" and "Binnenkort" ran into
+// each other on a phone): at the narrow phone widths, at 100 % and at the largest step, each
+// tab's name stays in its tab, wrapped at a space or ending in an ellipsis inside it.
+const LANGUAGES = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
+for (const width of [360, 390]) for (const scale of [1, LARGEST]) {
+  test(`in every language the tab names stay in their tabs at ${width} px and ${scale * 100} %`, async ({ page }) => {
+    const out: string[] = []
+    for (const locale of LANGUAGES) {
+      await open(page, 'screens-shell--list-only', '[data-tab-bar]', scale, locale, width)
+      const tabs = await tabNames(page)
+      expect(tabs, `${locale}: the four tab names are shown`).toHaveLength(4)
+      for (const t of tabs) {
+        if (!t.inside) out.push(`${locale}: ${t.name} runs out of its tab`)
+        else if (!t.fits && !t.clipped) out.push(`${locale}: ${t.name} spills instead of ending in an ellipsis`)
+      }
+    }
+    expect(out).toEqual([])
+  })
+}

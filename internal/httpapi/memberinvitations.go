@@ -69,10 +69,10 @@ func (s *Server) addsAtOnce(ctx context.Context, actorID string, target *auth.Us
 // inviteMember stores an invitation and answers 202 {pending: true}. A new
 // invitation to an existing account is announced after the answer, so the
 // response takes the same time with or without an account (D2).
-func (s *Server) inviteMember(w http.ResponseWriter, r *http.Request, kind, targetID string, invitee *auth.User, email, role string) {
+func (s *Server) inviteMember(w http.ResponseWriter, r *http.Request, kind, targetID string, invitee *auth.User, email, role string, subprojects []string) {
 	ctx := r.Context()
 	inviter := userFrom(ctx)
-	inv, outcome, err := s.auth.InviteMember(ctx, kind, targetID, inviter.ID, invitee, email, role)
+	inv, outcome, err := s.auth.InviteMemberTree(ctx, kind, targetID, inviter.ID, invitee, email, role, subprojects)
 	if errors.Is(err, auth.ErrInvitationLimit) {
 		writeError(w, http.StatusConflict, "limit_reached", "limit reached: "+err.Error())
 		return
@@ -245,7 +245,11 @@ func (s *Server) joinInvitation(ctx context.Context, inv *auth.MemberInvitation,
 	if !live || !opsync.CanGrant(role, inv.Role) || (!shared && encrypted) {
 		return nil, errInvitationStale
 	}
-	ch, err := s.sync.AddMember(ctx, inv.InviterID, inv.TargetID, inviteeID, inv.Role)
+	// The sub-projects listed when the invitation was made that are still
+	// under the project are walked as the inviter, with their rights now; one
+	// added since stays private (share-sub-projects D4).
+	opts := opsync.TreeOptions{Subprojects: inv.Subprojects != nil, Only: inv.Subprojects, KeepUnshared: encrypted}
+	ch, err := s.sync.AddMemberTree(ctx, inv.InviterID, inv.TargetID, inviteeID, inv.Role, opts)
 	switch {
 	case errors.Is(err, opsync.ErrAlreadyMember):
 		return nil, err
@@ -256,8 +260,12 @@ func (s *Server) joinInvitation(ctx context.Context, inv *auth.MemberInvitation,
 		return nil, err
 	}
 	s.audit.Record(ctx, audit.ProjectMemberAdded(inv.InviterID, inviteeID, inv.TargetID, inv.Role))
-	if ch.From != ch.To {
-		s.audit.Record(ctx, audit.RoleChanged(inv.InviterID, inviteeID, projectRoleLabel(ch.From), projectRoleLabel(ch.To)))
+	s.recordSubprojectAdds(ctx, inv.InviterID, inviteeID, inv.Role, ch.Subprojects)
+	s.memberChanged(ctx, inv.InviterID, inviteeID, inv.TargetID, ch.From, ch.To)
+	if ch.Subprojects != nil {
+		for _, c := range ch.Subprojects.Changed {
+			s.memberChanged(ctx, inv.InviterID, inviteeID, c.ProjectID, c.From, c.To)
+		}
 	}
 	return ch.Audience, nil
 }
@@ -322,6 +330,8 @@ func (s *Server) cancelInvitation(w http.ResponseWriter, r *http.Request, kind s
 type membersView struct {
 	opsync.Membership
 	Pending any `json:"pending,omitempty"`
+	// Subprojects is what an add that included the sub-projects did.
+	Subprojects *opsync.Subprojects `json:"subprojects,omitempty"`
 }
 
 // projectMembersView adds the open invitations to m when the caller manages

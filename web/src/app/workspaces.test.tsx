@@ -113,7 +113,7 @@ describe('palette commands', () => {
     const cmds = commands({ route: { view: 'inbox' }, user, today: '2026-10-22', list: null, filterQuery: null, query: '', vimEnabled: false,
       workspaces: { list, current: 'w-p' }, showShortcuts: () => {}, focusQuickAdd: () => false })
     const sw = cmds.filter((c) => c.id.startsWith('workspace:'))
-    expect(sw.map((c) => c.label)).toEqual(['Switch to workspace: Work', 'New workspace'])
+    expect(sw.map((c) => c.label)).toEqual(['Switch to workspace: Work', 'Switch to All workspaces', 'New workspace'])
     expect(sw.every((c) => !c.shortcut)).toBe(true)
   })
 })

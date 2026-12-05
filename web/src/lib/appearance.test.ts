@@ -10,7 +10,7 @@ import type { AppliedTheme } from './theme/apply'
 import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
 import { db } from './db'
 import { applyOps, resetDeviceId } from './ops'
-import { DARK_BAR, DEFAULT_ACCENT } from '../ui/tokens/accents'
+import { DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR } from '../ui/tokens/accents'
 
 beforeEach(async () => {
   await db.delete()
@@ -339,5 +339,27 @@ describe('static startup colours', () => {
     expect(web('public/appearance.js')).toContain(`add(lightBar || '${light}')`)
     expect(web('vite.config.ts')).toContain(`theme_color: '${light}'`)
     expect(web('vite.config.ts')).toContain(`background_color: '${DARK_BAR}'`)
+  })
+})
+
+// #2259: the page draws the canvas under the status bar, so a native shell gets the
+// canvas colour in light mode (dark icons), not the accent (light icons on near white).
+describe('the bars a native shell is handed', () => {
+  const metas = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
+  it('light mode hands the light canvas; dark mode the dark canvas', () => {
+    const sent: string[] = []
+    const w = window as unknown as { opentodoShell?: unknown }
+    w.opentodoShell = { bridge: 1, platform: 'ios', app: '1.0.0', capabilities: ['system-bars'], setSystemBars: (j: string) => void sent.push(j) }
+    try {
+      applyAppearance({ mode: 'light', accent: 'blue' })
+      expect(JSON.parse(sent.at(-1)!)).toEqual({ color: LIGHT_BAR, dark: false })
+      applyAppearance({ mode: 'dark', accent: 'blue' })
+      expect(JSON.parse(sent.at(-1)!)).toEqual({ color: DARK_BAR, dark: true })
+      // The browser's own bar keeps the accent.
+      applyAppearance({ mode: 'light', accent: 'blue' })
+      expect(metas()).toEqual([['#1d4ed8', '']])
+    } finally {
+      delete w.opentodoShell
+    }
   })
 })

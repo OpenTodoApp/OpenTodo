@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Projesi veya tarihi olmayan görevleriniz</string>
     <string name="widget_inbox_empty">Gelen Kutusu boş.</string>
     <string name="widget_inbox_locked">Kilitli. Gelen Kutusu görevleri: %1$d</string>
+    <string name="widget_project">Proje</string>
+    <string name="widget_project_description">Bir projenin görevleri</string>
+    <string name="widget_project_choose">Bir proje seçin.</string>
+    <string name="widget_project_empty">Bu projede bir şey kalmadı.</string>
+    <string name="widget_project_locked">Kilitli. Proje görevleri: %1$d</string>
+    <string name="widget_project_pick">Bir proje seçin</string>
+    <string name="widget_project_pick_label">Proje seç, şu an %1$s</string>
+    <string name="widget_project_unlock">Proje seçmek için OpenTodo’nun kilidini açın.</string>
     <string name="widget_tomorrow">Yarın</string>
     <string name="widget_calendar">Takvim</string>
     <string name="widget_calendar_description">Görevi olan günleriyle ay</string>

@@ -25,37 +25,6 @@ type Op struct {
 	Actor string `json:"actor,omitempty"`
 }
 
-// Limits protect the server from abusive or buggy clients.
-const (
-	MaxOpsPerRequest = 1000
-	MaxValueBytes    = 64 * 1024
-	MaxIDLen         = 64
-	// MaxBlockedBy caps a task's blockers (OpenSpec change task-dependencies).
-	MaxBlockedBy = 50
-	// MaxManualOrder caps the task ids of a label's or view's own manual order
-	// (OpenSpec change view-manual-order, design D2): about 19 KB of UUIDs.
-	MaxManualOrder  = 500
-	MaxFutureSkewMs = 5 * 60 * 1000
-	// MaxDocBytes caps a kDoc value (OpenSpec change collaborative-rich-text): the
-	// length of the envelope string, i.e. 256 KB of base64 text. Every other kind
-	// keeps MaxValueBytes.
-	MaxDocBytes = 256 * 1024
-	// MaxPullBytes is the byte budget of one pull page (OpenSpec change
-	// `harden-server-edges`): the summed length of the op values it serves. A page
-	// stops before the op that would exceed it, but always carries at least one
-	// op so a device makes progress; hasMore tells it to ask again.
-	MaxPullBytes = 4 * 1024 * 1024
-)
-
-// MaxFocusSession is the largest time_entry.focus_session (focus-session-readable D2).
-const MaxFocusSession = 99
-
-// MaxReminderOffset bounds reminder.offset_minutes: one year before or after the due time.
-const MaxReminderOffset = 525600
-
-// MaxPositiveInt bounds kPositiveInt fields; for estimate_minutes it is one week.
-const MaxPositiveInt = 10080
-
 // Field is one op field of Schema: its kind (what Validate accepts), the JSON
 // value a client's row holds before an op sets it, and whether it is
 // user-written text that an account with end-to-end encryption encrypts.
@@ -315,7 +284,8 @@ var Schema = map[string]map[string]Field{
 		// applies to every project of this workspace, before the projects' own
 		// fields. Null is the default workspace, as for a label. It lives in the
 		// author's personal scope and never changes after creation; it is
-		// ignored on a field with a project. Additive.
+		// ignored on a field with a project. "*" (AllWorkspaces) makes it a
+		// global field, for every project of the person (global-fields D1). Additive.
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},
@@ -373,7 +343,8 @@ var Schema = map[string]map[string]Field{
 		"sort_by":  {Kind: kString, Default: `""`},
 		"sort_dir": {Kind: kString, Default: `""`},
 		// The label page's row layout (row-layouts D1); "" follows the account's.
-		"row_layout": {Kind: kString, Default: `""`},
+		"row_layout":   {Kind: kString, Default: `""`},
+		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -642,9 +613,15 @@ var Schema = map[string]map[string]Field{
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	"place": {
-		"name":       {Kind: kString, Default: `""`, Content: true},
-		"address":    {Kind: kString, Default: `""`, Content: true},
-		"geo":        {Kind: kGeo, Default: `null`, Content: true},
+		"name":    {Kind: kString, Default: `""`, Content: true},
+		"address": {Kind: kString, Default: `""`, Content: true},
+		"geo":     {Kind: kGeo, Default: `null`, Content: true},
+		// Who keeps the place (OpenSpec change home-assistant-zones, design
+		// D2): "" for one the user made, "homeassistant" for a Home Assistant
+		// zone the server writes from PUT /api/v1/places/home-assistant, which
+		// devices offer but do not let the user edit or delete. An unknown
+		// value reads like "". Not content: it names no place.
+		"managed_by": {Kind: kString, Default: `""`},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -669,7 +646,8 @@ var Schema = map[string]map[string]Field{
 		"sort_by":  {Kind: kString, Default: `""`},
 		"sort_dir": {Kind: kString, Default: `""`},
 		// The project list's row layout (row-layouts D1); "" follows the account's.
-		"row_layout": {Kind: kString, Default: `""`},
+		"row_layout":   {Kind: kString, Default: `""`},
+		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
 		// How often this user reviews the project in the weekly review's walk
 		// (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
 		// "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -943,21 +921,20 @@ var Schema = map[string]map[string]Field{
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
 		// Today's row layout (row-layouts): "line" or "detailed"; empty or
-		// unknown follows the account's row_layout.
-		"today_row_layout": {Kind: kString, Default: `""`},
-		// Today's Nest subtasks (builtin-view-options D5): "nested" lists a
-		// subtask under its parent when both are in the same group; anything
-		// else reads as flat.
+		// unknown follows the account's row_layout. *_hidden_props: Show on
+		// rows (issue #2263), as a view's hidden_props.
+		"today_row_layout":   {Kind: kString, Default: `""`},
+		"today_hidden_props": {Kind: kStringList, Default: `[]`},
+		// Today's Nest subtasks (builtin-view-options D5): "nested" lists a subtask
+		// under its parent in the same group; anything else reads as flat.
 		"today_subtasks": {Kind: kString, Default: `""`},
-		// Upcoming's order within each day (builtin-view-options D2, D4): the
-		// same values as today_sort_by ("position": the shared day order); empty
-		// or unknown reads as "due".
+		// Upcoming's order within each day (builtin-view-options D2, D4): as
+		// today_sort_by ("position": the shared day order); "" reads as "due".
 		"upcoming_sort_by": {Kind: kString, Default: `""`},
-		// Upcoming's order direction: "asc" or "desc"; empty or unknown reads as "asc".
-		"upcoming_sort_dir": {Kind: kString, Default: `""`},
-		// Upcoming's row layout: "line" or "detailed"; empty or unknown follows
-		// the account's row_layout.
-		"upcoming_row_layout": {Kind: kString, Default: `""`},
+		// Upcoming's order direction, "asc" or "desc", and row layout, as Today's.
+		"upcoming_sort_dir":     {Kind: kString, Default: `""`},
+		"upcoming_row_layout":   {Kind: kString, Default: `""`},
+		"upcoming_hidden_props": {Kind: kStringList, Default: `[]`},
 		// Upcoming's Nest subtasks: "nested" or flat, as today_subtasks.
 		"upcoming_subtasks": {Kind: kString, Default: `""`},
 		// Upcoming's later days (OpenSpec change sidebar-brand-and-row-grid,
@@ -968,17 +945,15 @@ var Schema = map[string]map[string]Field{
 		// Settings, never content.
 		"upcoming_later": {Kind: kString, Default: `""`},
 		// The Inbox's grouping of its top-level tasks (builtin-view-options D6):
-		// "none", "due", "priority" or "label"; empty, unknown or not-offered
-		// reads as "none".
+		// "none", "due", "priority", "label" and more; "" reads as the default.
 		"inbox_group_by": {Kind: kString, Default: `""`},
-		// The Inbox's order: "position" (manual), "priority", "due", "created",
-		// "deadline" or "title"; empty or unknown reads as "position".
+		// The Inbox's order: "position" (manual, the default for "" or unknown),
+		// "priority", "due", "created", "deadline" or "title".
 		"inbox_sort_by": {Kind: kString, Default: `""`},
-		// The Inbox's order direction: "asc" or "desc"; empty or unknown reads as "asc".
-		"inbox_sort_dir": {Kind: kString, Default: `""`},
-		// The Inbox's row layout: "line" or "detailed"; empty or unknown follows
-		// the account's row_layout.
-		"inbox_row_layout": {Kind: kString, Default: `""`},
+		// The Inbox's order direction, "asc" or "desc", and row layout, as Today's.
+		"inbox_sort_dir":     {Kind: kString, Default: `""`},
+		"inbox_row_layout":   {Kind: kString, Default: `""`},
+		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the
@@ -1004,6 +979,9 @@ var Schema = map[string]map[string]Field{
 		// A hide-list, so new calendars and workspaces show. Clients read a
 		// malformed value as none hidden and ignore unknown ids. Not content.
 		"calendars_hidden": {Kind: kString, Default: `""`},
+		// Workspaces left out of All workspaces (all-workspaces D3): a JSON
+		// array of ids, "" for none. Malformed reads as none. Not content.
+		"all_workspaces_hidden": {Kind: kString, Default: `""`},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never

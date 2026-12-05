@@ -62,3 +62,34 @@ func TestTurnsLine(t *testing.T) {
 		t.Fatalf("line = %q", got)
 	}
 }
+
+// TestAddNaturalAssignee (OpenSpec change quick-add-assignee, task 3.1): `ot add
+// --natural` reads `&name` among the members of the line's #project or of
+// --project, as the app does; a personal project or an unknown name keeps it as text.
+func TestAddNaturalAssignee(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	owner := h.apiJSON("GET", "/api/v1/me", nil)["user"].(map[string]any)["id"].(string)
+	if _, err := h.db.Exec(`INSERT INTO users(id,email,name,password_hash,created_at) VALUES('vanessa','vanessa@example.com','Vanessa Rossi','h',1)`); err != nil {
+		t.Fatal(err)
+	}
+	h.put("project", "flat", map[string]any{"name": "Flat"})
+	h.put("project", "home", map[string]any{"name": "Home"})
+	if _, err := h.sync.AddMember(context.Background(), owner, "flat", "vanessa", opsync.RoleEditor); err != nil {
+		t.Fatal(err)
+	}
+	id := strings.TrimSpace(h.mustRun("add", "--natural", "Take out the bins tomorrow &van #flat"))
+	if got := h.task(id); got["title"] != "Take out the bins" || got["assignee_id"] != "vanessa" || got["project_id"] != "flat" {
+		t.Fatalf("task = %v", got)
+	}
+	id = strings.TrimSpace(h.mustRun("add", "--natural", "Water plants &vanessa", "--project", "Flat"))
+	if got := h.task(id); got["assignee_id"] != "vanessa" {
+		t.Fatalf("--project task = %v", got)
+	}
+	for _, line := range []string{"Bins &vanessa #home", "Bins &nobody #flat", "Bins &vanessa"} {
+		id = strings.TrimSpace(h.mustRun("add", "--natural", line))
+		if got := h.task(id); got["assignee_id"] != nil || !strings.Contains(got["title"].(string), "&") {
+			t.Fatalf("%q: task = %v", line, got)
+		}
+	}
+}

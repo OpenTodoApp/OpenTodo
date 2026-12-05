@@ -26,8 +26,14 @@ In desktop lists, a faint line separates each top-level task and its visible sub
 
 ## Priority circles
 
-**Settings › Appearance › Theme and density › Priority circles** changes how open-task circles look in lists and task details, on desktop and phone. **Filled** (the default) uses a stronger fill for P1 and a lighter one for P2. **Outline only** keeps their coloured borders. P3 and P4 always use blue and neutral outlines respectively. Your choice syncs to your devices.
+**Settings › Appearance › Theme and density › Priority circles** sets the style for open tasks in lists and details on desktop and phone. **Filled** (default) fills P1 more strongly than P2. **Outline only** keeps their coloured borders. P3 always has a blue outline and P4 a neutral one. The setting syncs across devices.
 
 ## For one view, project or label
 
 **Display options** (the button at the right of the header) of a saved view, a project's list or a label's page has **One line** and **Detailed** at the top. The choice is kept for that view, project or label on all your devices and wins over the setting. See [Group and order a list](group-and-order.md) and [Saved views](saved-views.md).
+
+## Choose what rows show
+
+**Show on rows**, in the same **Display options** of a saved view, a project, a label, Today, Upcoming and the Inbox, has one switch per property: date, project, labels, estimate, assignee, deadline, start, origin and energy. Turn one off and that page's rows leave it out; the task itself still shows it. Each page keeps its own choice on all your devices, and **Reset** on Today, Upcoming or the Inbox shows everything again.
+
+On a phone a row's line under the title shows the time or date, the subtasks, the repeat, the project and the labels, at most four of them. Its labels follow the same switch: to keep them off a page's rows on your phone, open the page's menu, choose **Display options** and turn off **Labels** under **Show on rows**.

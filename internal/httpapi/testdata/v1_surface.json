@@ -2431,6 +2431,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -2469,6 +2470,7 @@
         "deleted_at": "nullable_number",
         "geo": "geo",
         "id": "string",
+        "managed_by": "string",
         "name": "string",
         "position": "number"
       },
@@ -2476,6 +2478,7 @@
         "card_notes": "bool",
         "feed_seen_at": "number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "review_every": "string",
         "reviewed_at": "number",
@@ -2646,6 +2649,7 @@
       },
       "user_prefs": {
         "add_position": "string",
+        "all_workspaces_hidden": "string",
         "app_link_schemes": "string",
         "away": "string",
         "bento_order": "string",
@@ -2685,6 +2689,7 @@
         "haptics": "string",
         "id": "string",
         "inbox_group_by": "string",
+        "inbox_hidden_props": "string_list",
         "inbox_row_layout": "string",
         "inbox_sort_by": "string",
         "inbox_sort_dir": "string",
@@ -2721,6 +2726,7 @@
         "today_done": "string",
         "today_events": "string",
         "today_group_by": "string",
+        "today_hidden_props": "string_list",
         "today_limit": "number",
         "today_manual_order": "order_list",
         "today_row_layout": "string",
@@ -2728,6 +2734,7 @@
         "today_sort_dir": "string",
         "today_subtasks": "string",
         "upcoming_events": "string",
+        "upcoming_hidden_props": "string_list",
         "upcoming_later": "string",
         "upcoming_row_layout": "string",
         "upcoming_sort_by": "string",
@@ -3642,6 +3649,7 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "group_by": "string",
+      "hidden_props": "string_list",
       "manual_order": "order_list",
       "name": "string",
       "position": "number",
@@ -3682,6 +3690,7 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "geo": "geo",
+      "managed_by": "string",
       "name": "string",
       "position": "number"
     },
@@ -3708,6 +3717,7 @@
       "card_notes": "bool",
       "feed_seen_at": "number",
       "group_by": "string",
+      "hidden_props": "string_list",
       "review_every": "string",
       "reviewed_at": "number",
       "row_layout": "string",
@@ -3849,6 +3859,7 @@
     },
     "user_prefs": {
       "add_position": "string",
+      "all_workspaces_hidden": "string",
       "app_link_schemes": "string",
       "away": "string",
       "bento_order": "string",
@@ -3887,6 +3898,7 @@
       "habits": "string",
       "haptics": "string",
       "inbox_group_by": "string",
+      "inbox_hidden_props": "string_list",
       "inbox_row_layout": "string",
       "inbox_sort_by": "string",
       "inbox_sort_dir": "string",
@@ -3923,6 +3935,7 @@
       "today_done": "string",
       "today_events": "string",
       "today_group_by": "string",
+      "today_hidden_props": "string_list",
       "today_limit": "number",
       "today_manual_order": "order_list",
       "today_row_layout": "string",
@@ -3930,6 +3943,7 @@
       "today_sort_dir": "string",
       "today_subtasks": "string",
       "upcoming_events": "string",
+      "upcoming_hidden_props": "string_list",
       "upcoming_later": "string",
       "upcoming_row_layout": "string",
       "upcoming_sort_by": "string",
@@ -4143,8 +4157,17 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
-      }
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/projects/{id}/invites/{inviteId}": {
       "policy": "signed-in"
@@ -4171,9 +4194,16 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
+        "200",
         "204"
       ]
     },
@@ -5257,6 +5287,7 @@
         "labels[].created_at": "number",
         "labels[].deleted_at": "nullable_number",
         "labels[].group_by": "string",
+        "labels[].hidden_props": "string_list",
         "labels[].id": "string",
         "labels[].manual_order": "order_list",
         "labels[].name": "string",
@@ -5274,6 +5305,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -6257,7 +6289,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -6342,7 +6380,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       },
       "statuses": [
         "200"
@@ -7993,6 +8036,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "group_by": "string?",
+        "hidden_props": "string_list?",
         "manual_order": "order_list?",
         "name": "string?",
         "position": "number?",
@@ -8006,6 +8050,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -8214,7 +8259,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "PATCH /api/v1/projects/{id}/members/{userId}": {
@@ -8239,7 +8290,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -9732,6 +9789,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "group_by": "string?",
+        "hidden_props": "string_list?",
         "manual_order": "order_list?",
         "name": "string?",
         "position": "number?",
@@ -9745,6 +9803,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -10560,7 +10619,8 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "groupId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "boolean"
       },
       "response": {
         "grants": "array",
@@ -10578,7 +10638,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "POST /api/v1/projects/{id}/invites": {
@@ -10612,6 +10678,7 @@
       "request": {
         "email": "string",
         "role": "string",
+        "subprojects": "boolean",
         "userId": "string"
       },
       "response": {
@@ -10631,7 +10698,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "201",
@@ -10685,7 +10758,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -10737,7 +10816,12 @@
         "keys.p256dh": "string",
         "notify": "object|null?",
         "notify.assigned": "boolean",
-        "notify.status": "boolean"
+        "notify.mentioned": "boolean|null?",
+        "notify.page": "boolean|null?",
+        "notify.reminder": "boolean|null?",
+        "notify.routine": "boolean|null?",
+        "notify.status": "boolean",
+        "notify.unblocked": "boolean|null?"
       },
       "response": {
         "subscription": "object",
@@ -10751,7 +10835,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       }
     },
     "POST /api/v1/push/test": {
@@ -10774,7 +10863,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
         "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean",
         "testId": "string"
       },
       "statuses": [
@@ -12278,6 +12372,24 @@
       },
       "response": {
         "ok": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/places/home-assistant": {
+      "policy": "signed-in",
+      "request": {
+        "zones": "array",
+        "zones[].id": "string",
+        "zones[].lat": "number|null",
+        "zones[].lon": "number|null",
+        "zones[].name": "string"
+      },
+      "response": {
+        "created": "number",
+        "removed": "number",
+        "updated": "number"
       },
       "statuses": [
         "200"
