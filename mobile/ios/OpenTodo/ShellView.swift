@@ -34,7 +34,7 @@ final class ShellController: NSObject, ObservableObject {
     private var answers = AnswerWatch()
     private var bridge: Bridge?
     /// The version 2 channel's port (bridge-contract D4).
-    private(set) var channelPort: ChannelPort?
+    let channelPort: ChannelPort
     private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
@@ -80,7 +80,7 @@ final class ShellController: NSObject, ObservableObject {
         self.webView = web
         self.bridge = bridge
         self.channelPort = port
-        port?.webView = web
+        port.webView = web
         super.init()
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
@@ -151,7 +151,8 @@ final class ShellController: NSObject, ObservableObject {
     }
 
     private func channelEvent(_ name: String) {
-        guard let channel = channelPort?.channel, channel.connected else { return }
+        let channel = channelPort.channel
+        guard channel.connected else { return }
         channel.event(name)
     }
 
@@ -557,7 +558,7 @@ extension ShellController: WKNavigationDelegate {
         provisional = false
         cacheLoad = false
         // Another document: the channel waits for it to speak.
-        channelPort?.pageChanged()
+        channelPort.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()
