@@ -14,10 +14,23 @@ enum KitGallery {
     /// Every weight of the bundled Inter (the variable face draws each one).
     static let everyWeight = [100, 200, 300, 400, 500, 600, 650, 700, 800, 900]
 
+    /// The task rows of the gallery: long titles, every tone and mark, overdue, done, read-only (as on Android).
+    static let rows: [RowModel] = [
+        RowModel(id: "1", title: "Call the dentist", priority: 1, facts: [RowFact(id: "date", text: "Yesterday", tone: "danger"), RowFact(id: "project", text: "Health", mark: "hueRedSolid")], checkLabel: "Complete task", actions: [RowAction(id: "reschedule", label: "Reschedule")]),
+        RowModel(id: "2", title: "Write the quarterly report for the board, with the numbers from finance and the notes from the offsite in Lisbon", priority: 2, facts: [RowFact(id: "time", text: "14:30", tone: "accent"), RowFact(id: "project", text: "Work", mark: "hueBlueSolid"), RowFact(id: "labels", text: "writing, deep work")], checkLabel: "Complete task"),
+        RowModel(id: "3", title: "Water the plants", priority: 3, facts: [RowFact(id: "repeat", text: "Every 3 days")], checkLabel: "Complete task"),
+        RowModel(id: "4", title: "Buy oat milk", priority: 4, checkLabel: "Complete task"),
+        RowModel(id: "5", title: "Book the train to Turin", priority: 2, done: true, facts: [RowFact(id: "date", text: "Today")], checkLabel: "Reopen task"),
+        RowModel(id: "6", title: "A task shared read-only", priority: 1, facts: [RowFact(id: "project", text: "Family", mark: "hueGreenSolid"), RowFact(id: "date", text: "Fri"), RowFact(id: "time", text: "9:00"), RowFact(id: "labels", text: "home"), RowFact(id: "extra", text: "hidden: fifth fact")], checkLabel: "Complete task", readOnly: true),
+    ]
+
     static let states: [GalleryState] = [
         GalleryState(name: "inter-weights") { AnyView(InterWeights()) },
         GalleryState(name: "type-scale") { AnyView(TypeScaleState()) },
         GalleryState(name: "priority-circle") { AnyView(PriorityCircles()) },
+        GalleryState(name: "task-row") {
+            AnyView(VStack(spacing: 0) { ForEach(KitGallery.rows) { TaskRow(row: $0, onCheck: { _ in }, onOpen: {}) } })
+        },
         GalleryState(name: "section-header") {
             AnyView(VStack(spacing: 0) {
                 SectionHeader(title: "Earlier", count: 3, countLabel: "3 open tasks", action: "Reschedule")

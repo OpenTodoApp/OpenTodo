@@ -24,6 +24,10 @@ import app.opentodo.kit.SectionHeader
 import app.opentodo.kit.UndoToast
 import app.opentodo.kit.Kit
 import app.opentodo.kit.PriorityCircle
+import app.opentodo.kit.RowAction
+import app.opentodo.kit.RowFact
+import app.opentodo.kit.RowModel
+import app.opentodo.kit.TaskRow
 import app.opentodo.kit.Tokens
 
 /**
@@ -69,6 +73,11 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             }
         }
     },
+    GalleryState("task-row") {
+        Column {
+            GALLERY_ROWS.forEach { TaskRow(it, {}, {}) }
+        }
+    },
     GalleryState("section-header") {
         Column {
             SectionHeader("Earlier", count = 3, countLabel = "3 open tasks", action = "Reschedule")
@@ -89,6 +98,16 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             UndoToast("Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
         }
     },
+)
+
+/** The task rows of the gallery: long titles, every tone and mark, overdue, done, read-only. */
+val GALLERY_ROWS = listOf(
+    RowModel("1", "Call the dentist", 1, facts = listOf(RowFact("date", "Yesterday", "danger"), RowFact("project", "Health", mark = "hueRedSolid")), checkLabel = "Complete task", actions = listOf(RowAction("reschedule", "Reschedule"))),
+    RowModel("2", "Write the quarterly report for the board, with the numbers from finance and the notes from the offsite in Lisbon", 2, facts = listOf(RowFact("time", "14:30", "accent"), RowFact("project", "Work", mark = "hueBlueSolid"), RowFact("labels", "writing, deep work")), checkLabel = "Complete task"),
+    RowModel("3", "Water the plants", 3, facts = listOf(RowFact("repeat", "Every 3 days")), checkLabel = "Complete task"),
+    RowModel("4", "Buy oat milk", 4, checkLabel = "Complete task"),
+    RowModel("5", "Book the train to Turin", 2, done = true, facts = listOf(RowFact("date", "Today")), checkLabel = "Reopen task"),
+    RowModel("6", "A task shared read-only", 1, facts = listOf(RowFact("project", "Family", mark = "hueGreenSolid"), RowFact("date", "Fri"), RowFact("time", "9:00"), RowFact("labels", "home"), RowFact("extra", "hidden: fifth fact")), checkLabel = "Complete task", readOnly = true),
 )
 
 /** A state on the side's canvas, with its name above it. */
