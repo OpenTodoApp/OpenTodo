@@ -2,12 +2,16 @@
 // fields in order, each filling a task field (title, description, priority, due,
 // deadline or one of the desk's custom fields), with a label, help and required;
 // the confirmation text; and, for the owner and admins, the redirect and the
-// presets every request starts with. A live preview shows the public page. The
-// draft is written on Save, one op per changed field of the form.
+// presets every request starts with and whether visitors may attach files. The email
+// confirmation (D8) is on for a form whose requesters should be mailed. A live preview
+// shows the public page. The draft is written on Save, one op per changed field.
 import { useMemo, useState } from 'react'
 import { fieldKey, fieldsOf, FORM_TARGETS, MAX_FORM_FIELDS, presetsOf, updateForm } from '../../lib/desk'
+import { useAttachmentLimits } from '../../lib/attachments'
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
+import { ERROR_MESSAGES } from '../../lib/i18n/errors'
+import { useOutgoingEmail } from '../../lib/outgoingEmail'
 import { useLabels, useMembership } from '../../lib/localData'
 import { useProjectSectionRows } from '../../lib/liveData'
 import { priorityName } from '../../lib/priority'
@@ -23,6 +27,8 @@ export interface Draft {
   confirmation: string
   redirect_url: string
   presets: FormPresets
+  confirm_email: boolean
+  attachments: boolean
 }
 
 /** A task field's name as a form target. */
@@ -55,6 +61,8 @@ export function draftPatch(form: Form, d: Draft, admin: boolean): Partial<Form> 
   if (admin && d.redirect_url.trim() !== (form.redirect_url ?? '')) patch.redirect_url = d.redirect_url.trim()
   const presets = Object.keys(d.presets).length ? d.presets : null
   if (admin && JSON.stringify(presets) !== JSON.stringify(form.presets ?? null)) patch.presets = presets
+  if (d.confirm_email !== !!form.confirm_email) patch.confirm_email = d.confirm_email
+  if (admin && d.attachments !== !!form.attachments) patch.attachments = d.attachments
   return patch
 }
 
@@ -63,7 +71,10 @@ export default function FormBuilder({ form, project, role, onClose }: { form: Fo
   const readOnly = !canEditTasks(role)
   const [d, setD] = useState<Draft>(() => ({
     name: form.name, fields: fieldsOf(form), confirmation: form.confirmation ?? '', redirect_url: form.redirect_url ?? '', presets: presetsOf(form),
+    confirm_email: !!form.confirm_email, attachments: !!form.attachments,
   }))
+  const mail = useOutgoingEmail()
+  const files = useAttachmentLimits()?.enabled !== false
   const [error, setError] = useState('')
   const set = (patch: Partial<Draft>) => setD((cur) => ({ ...cur, ...patch }))
   const custom = useApplicableFields()(project.id)
@@ -109,6 +120,16 @@ export default function FormBuilder({ form, project, role, onClose }: { form: Fo
               {free.map((tg) => <MenuItem key={tg} label={targetName(tg, defs)} onSelect={() => addField(tg)} />)}
             </Menu>
           )}
+          <div data-form-confirm-email>
+            <Switch checked={d.confirm_email} disabled={!mail && !d.confirm_email} onChange={(on) => set({ confirm_email: on })}
+              label={t('Email confirmation')} description={mail ? undefined : t('This server can’t send email.')} />
+          </div>
+          {admin && (
+            <div data-form-attachments>
+              <Switch checked={d.attachments} disabled={!files && !d.attachments} onChange={(on) => set({ attachments: on })}
+                label={t('Allow files')} description={files ? undefined : t(ERROR_MESSAGES.attachments_disabled)} />
+            </div>
+          )}
           <Field label={t('After sending')}>
             <Textarea rows={2} value={d.confirmation} placeholder={t('Thanks, we got your request.')} onChange={(e) => set({ confirmation: e.target.value })} data-form-confirmation />
           </Field>
@@ -121,7 +142,7 @@ export default function FormBuilder({ form, project, role, onClose }: { form: Fo
             </>
           )}
         </fieldset>
-        <FormPreview name={d.name} fields={d.fields} defs={defs} />
+        <FormPreview name={d.name} fields={d.fields} defs={defs} files={d.attachments && files} />
       </div>
       {error && <ErrorText>{error}</ErrorText>}
       {!readOnly && (

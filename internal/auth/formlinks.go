@@ -122,24 +122,41 @@ func (s *Service) LookupFormLink(ctx context.Context, secret string) (*ResolvedF
 		return nil, ErrFormLinkInvalid
 	}
 	want := hashToken(secret)
-	var l ResolvedFormLink
-	var stored string
-	var deactivated sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `SELECT f.id, f.token_hash, f.form_id, f.project_id, f.created_by, f.created_at, f.last_used_at, st.deactivated_at
-		FROM form_links f LEFT JOIN user_status st ON st.user_id = f.created_by
-		WHERE f.token_hash = ? AND f.revoked_at IS NULL`, want).
-		Scan(&l.ID, &stored, &l.FormID, &l.ProjectID, &l.CreatedBy, &l.CreatedAt, &l.LastUsedAt, &deactivated)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrFormLinkInvalid
-	}
+	l, stored, err := s.formLink(ctx, "f.token_hash = ?", want)
 	if err != nil {
 		return nil, err
 	}
 	if subtle.ConstantTimeCompare([]byte(stored), []byte(want)) != 1 {
 		return nil, ErrFormLinkInvalid
 	}
+	return l, nil
+}
+
+// FormLinkByID is the active link id, for a confirmation, which names its
+// link by id (desk-forms D5); every failure is ErrFormLinkInvalid.
+func (s *Service) FormLinkByID(ctx context.Context, id string) (*ResolvedFormLink, error) {
+	l, _, err := s.formLink(ctx, "f.id = ?", id)
+	return l, err
+}
+
+// formLink reads the active link that where (a condition on form_links f)
+// selects, and its stored hash.
+func (s *Service) formLink(ctx context.Context, where string, arg any) (*ResolvedFormLink, string, error) {
+	var l ResolvedFormLink
+	var stored string
+	var deactivated sql.NullInt64
+	err := s.db.QueryRowContext(ctx, `SELECT f.id, f.token_hash, f.form_id, f.project_id, f.created_by, f.created_at, f.last_used_at, st.deactivated_at
+		FROM form_links f LEFT JOIN user_status st ON st.user_id = f.created_by
+		WHERE `+where+` AND f.revoked_at IS NULL`, arg).
+		Scan(&l.ID, &stored, &l.FormID, &l.ProjectID, &l.CreatedBy, &l.CreatedAt, &l.LastUsedAt, &deactivated)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, "", ErrFormLinkInvalid
+	}
+	if err != nil {
+		return nil, "", err
+	}
 	l.CreatorDeactivated = deactivated.Valid
-	return &l, nil
+	return &l, stored, nil
 }
 
 // TouchFormLink stamps last_used_at, at most once a minute.

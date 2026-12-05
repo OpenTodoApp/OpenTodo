@@ -1,0 +1,9 @@
+Verzoek ontvangen
+
+Dit is een bevestiging van OpenTodo.
+
+Het team op {{.Origin}} heeft je verzoek "{{.Title}}" ontvangen. Volg het en antwoord het team op de pagina ervan:
+
+{{.Link}}
+
+De link verloopt niet. Houd hem voor jezelf: iedereen die hem heeft, kan het verzoek lezen en antwoorden.
