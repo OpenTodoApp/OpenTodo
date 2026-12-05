@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">没有项目或日期的任务</string>
     <string name="widget_inbox_empty">收件箱是空的。</string>
     <string name="widget_inbox_locked">已锁定。收件箱任务：%1$d</string>
+    <string name="widget_project">项目</string>
+    <string name="widget_project_description">一个项目的任务</string>
+    <string name="widget_project_choose">选择一个项目。</string>
+    <string name="widget_project_empty">此项目中没有剩余任务。</string>
+    <string name="widget_project_locked">已锁定。项目任务：%1$d</string>
+    <string name="widget_project_pick">选择项目</string>
+    <string name="widget_project_pick_label">选择项目，当前为 %1$s</string>
+    <string name="widget_project_unlock">解锁 OpenTodo 以选择项目。</string>
     <string name="widget_tomorrow">明天</string>
     <string name="widget_calendar">日历</string>
     <string name="widget_calendar_description">本月，标出有任务的日子</string>

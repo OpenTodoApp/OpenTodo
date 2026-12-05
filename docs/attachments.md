@@ -11,13 +11,13 @@ order: 35
 
 <picture><source srcset="images/task-detail-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-detail-light.webp" alt="A project list with the task panel open on the right, showing the task's title, notes and properties; attachments are added further down the panel."></picture>
 
-A task, a comment on it, or a [note](notes.md) can carry files and links: a receipt, a photo of a whiteboard, a PDF, the link to a design. Open a task and use its **Add** menu, the paperclip in the comment box, or **Attach files…** in a note's menu.
+A task, a comment on it, or a [note](notes.md) can carry files and links: a receipt, a PDF, a design. Open a task and use its **Add** menu, the paperclip in the comment box, or **Attach files…** in a note's menu.
 
 ## Add a file or a link
 
 - **Pick, paste or drop.** Choose **Attach › Choose files…** to pick files, paste an image or a file into the task panel, or drop files onto it (a drop zone appears while you drag).
 - **In the text.** An image pasted into the notes or a comment is attached and shown in place ([details](formatting.md#images)).
-- **Links.** Paste an `http(s)` address in **Attach › Add a link…** or [quick add](quick-add.md#tokens-any-language). The server never downloads a link.
+- **Links.** Paste an `http(s)` address in **Attach › Add a link…** or [quick add](quick-add.md#tokens-any-language). The server never downloads a link. A task's first link also opens from its row.
 - **Offline.** A file added without a connection appears at once, marked "waiting to upload", and uploads after the next sync; other devices show "uploading" until it arrives.
 
 Images show a thumbnail; other files show their name, type and size. **Open** shows the file in a new tab when the browser can display it safely (images, PDF, text, audio, video); anything else, and every encrypted file, is downloaded. In the phone apps, **Open** saves the file. You can rename and remove your own attachments; the notice that follows undoes a removal.

@@ -98,6 +98,12 @@ export interface ShellWidgetData {
    * parent, at most 50; `count` the whole list. Locked: the count and no rows.
    */
   inbox?: { count: number; tasks: ({ id: string; title?: string; priority: number } & ShellWidgetDetails)[] }
+  /**
+   * The Project widget (android-project-widget D1): the sidebar's projects in its order, at most
+   * 50, each with its open-task count and its first 20 tasks in the project's order, subtasks after
+   * their parent. Locked: ids and counts, no names or rows.
+   */
+  projects?: { id: string; name?: string; count: number; tasks: ({ id: string; title?: string; due?: string; time?: string; priority: number } & ShellWidgetDetails)[] }[]
   /** The account shows deadlines as dates, not as the countdown (deadline-dates D1; widget-rows-like-app D2); absent when off. */
   deadlineDates?: true
   /**
