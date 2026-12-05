@@ -23,7 +23,7 @@ interface RowActions {
   onTap?: (id: string) => void
 }
 
-/** One task of the planning list: drag it onto a time, focus it and press s (or Enter), or on a phone tap it and then a time. */
+/** One task of the planning list: drag it onto a time, focus it and press s (or Enter), or on a phone tap it and then a time; on touch a hold lifts it (44 px, no text selection: phone-split-planning D4). */
 export function PlanRow({ task, actions }: { task: Task; actions: () => RowActions | null }) {
   return (
     <button data-drag-id="sector-task"
@@ -39,7 +39,7 @@ export function PlanRow({ task, actions }: { task: Task; actions: () => RowActio
       }}
       onClick={() => actions()?.onTap?.(task.id)}
       onDoubleClick={() => actions()?.onOpen(task.id)}
-      className="flex w-full min-w-0 cursor-grab touch-manipulation items-center gap-1 rounded-control px-2 py-1.5 text-start text-body hover:bg-sunken dark:hover:bg-raised"
+      className="flex w-full min-w-0 cursor-grab touch-manipulation select-none items-center gap-1 rounded-control px-2 py-1.5 text-start text-body [-webkit-touch-callout:none] hover:bg-sunken pointer-coarse:min-h-11 dark:hover:bg-raised"
     >
       <span className="truncate">{task.title || t('Untitled')}</span>
       {task.estimate_minutes ? <span className="ms-auto shrink-0 text-meta tabular-nums text-muted">{formatMinutes(task.estimate_minutes)}</span> : null}
