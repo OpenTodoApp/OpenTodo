@@ -2673,6 +2673,7 @@
         "focus_alert": "string",
         "focus_auto_start": "string",
         "focus_break_after_minutes": "number",
+        "focus_flow_ratio": "number",
         "focus_long_break_every": "number",
         "focus_long_break_minutes": "number",
         "focus_mode": "string",
@@ -3883,6 +3884,7 @@
       "focus_alert": "string",
       "focus_auto_start": "string",
       "focus_break_after_minutes": "number",
+      "focus_flow_ratio": "number",
       "focus_long_break_every": "number",
       "focus_long_break_minutes": "number",
       "focus_mode": "string",
@@ -4879,6 +4881,7 @@
       "response": {
         "connections": "array",
         "connections[].assistant_edits": "boolean",
+        "connections[].calendar_colors": "object",
         "connections[].calendars": "array",
         "connections[].calendars[].caps": "object|null",
         "connections[].calendars[].caps.create": "boolean",
@@ -7793,6 +7796,7 @@
       "policy": "signed-in",
       "request": {
         "assistant_edits": "boolean|null?",
+        "calendar_colors": "object|null?",
         "edit_events": "boolean|null?",
         "enabled": "boolean|null?",
         "include_date_only": "boolean|null?",
@@ -7810,6 +7814,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",
@@ -9155,6 +9160,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",
@@ -9244,6 +9250,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",

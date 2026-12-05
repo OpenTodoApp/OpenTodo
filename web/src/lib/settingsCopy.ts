@@ -337,6 +337,8 @@ export const SETTINGS_COPY = {
       mode: { label: msg('Timer mode'), description: msg('Pomodoro alternates work and breaks, Flowtime counts up, Countdown runs a set length.') },
       work: { label: msg('Work session'), description: msg('Pomodoro work length in minutes') },
       shortBreak: { label: msg('Short break') },
+      // Flowtime's break ratio (GitHub issue #2130): synced user_prefs.focus_flow_ratio, 1:5 by default.
+      flowRatio: { label: msg('Flowtime break'), description: msg('One minute of break for this many minutes of work.') },
       longBreak: { label: msg('Long break') },
       longEvery: { label: msg('Long break after'), description: msg('Work sessions before a long break') },
       autoBreaks: { label: msg('Start breaks automatically') },

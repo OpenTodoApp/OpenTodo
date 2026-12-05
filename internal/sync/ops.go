@@ -828,6 +828,8 @@ var Schema = map[string]map[string]Field{
 		// short and keep it. A client without this field plays the short
 		// tone.
 		"focus_alert": {Kind: kString, Default: `""`},
+		// Flowtime's break for the time worked (issue #2130): 1 to 6 minutes of work per minute of break; 0 or out of range reads as 5.
+		"focus_flow_ratio": {Kind: kNumber, Default: `0`},
 		// The person's Focus session on every device (OpenSpec change
 		// sync-focus-sessions, design D1): one JSON record {v, rev, taskId,
 		// mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle,

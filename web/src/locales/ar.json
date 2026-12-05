@@ -7887,5 +7887,13 @@
   "Fields for every project are edited in Settings → Data.": "تُعدَّل الحقول الخاصة بكل مشروع في الإعدادات ← البيانات.",
   "The workspace “{workspace}” already has a field named “{name}”.": "تحتوي مساحة العمل «{workspace}» بالفعل على حقل باسم «{name}».",
   "“{name}” is already a field of every project.": "«{name}» حقل لكل مشروع بالفعل.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "إضافة مهمة سريعًا في شريط الأوامر من أي شاشة، مع افتراضيات الشاشة",
+  "Also at": "وأيضًا في",
+  "Remove this time": "إزالة هذا الوقت",
+  "Another time": "وقت آخر",
+  "Flowtime break": "استراحة Flowtime",
+  "One minute of break for this many minutes of work.": "دقيقة استراحة لكل هذا العدد من دقائق العمل.",
+  "Colour of {name}": "لون {name}",
+  "From the calendar": "من التقويم",
   "Notes that name a task, note or project without linking it, below Linked references.": "الملاحظات التي تذكر مهمة أو ملاحظة أو مشروعًا دون ربطه، أسفل المراجع المرتبطة."
 }

@@ -7887,5 +7887,13 @@
   "Fields for every project are edited in Settings → Data.": "Pola każdego projektu edytuje się w Ustawienia → Dane.",
   "The workspace “{workspace}” already has a field named “{name}”.": "Obszar roboczy „{workspace}” ma już pole o nazwie „{name}”.",
   "“{name}” is already a field of every project.": "„{name}” jest już polem każdego projektu.",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Szybko dodaj zadanie w pasku poleceń z dowolnego ekranu, z domyślnymi ustawieniami ekranu",
+  "Also at": "Także o",
+  "Remove this time": "Usuń tę godzinę",
+  "Another time": "Kolejna godzina",
+  "Flowtime break": "Przerwa Flowtime",
+  "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy.",
+  "Colour of {name}": "Kolor: {name}",
+  "From the calendar": "Z kalendarza",
   "Notes that name a task, note or project without linking it, below Linked references.": "Notatki, które wymieniają zadanie, notatkę lub projekt bez linku, pod Połączonymi odwołaniami."
 }

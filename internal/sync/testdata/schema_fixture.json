@@ -299,6 +299,7 @@
       "focus_alert",
       "focus_auto_start",
       "focus_break_after_minutes",
+      "focus_flow_ratio",
       "focus_long_break_every",
       "focus_long_break_minutes",
       "focus_mode",
