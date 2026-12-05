@@ -293,6 +293,7 @@
     ],
     "user_prefs": [
       "add_position",
+      "all_workspaces_hidden",
       "app_link_schemes",
       "away",
       "bento_order",
