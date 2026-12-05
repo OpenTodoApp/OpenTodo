@@ -841,7 +841,21 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: mobile/android
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          # The kit gallery's photographs (native-kit 4.1): KitGalleryShots writes them on the emulator.
+          script: |
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest; s=$?; adb pull /data/local/tmp/kit-gallery app/build/kit-gallery; exit $s
+      - name: Kit gallery contact sheet (Android)
+        if: ${{ !cancelled() && hashFiles('mobile/android/app/build/kit-gallery/*.png') != '' }}
+        run: |
+          echo "### Kit gallery (Android): contact-sheet.png in the kit-gallery-android artifact" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/contact-sheet.mjs mobile/android/app/build/kit-gallery mobile/android/app/build/kit-gallery/contact-sheet.png >> "$GITHUB_STEP_SUMMARY"
+      - name: Kit gallery (Android)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-gallery-android
+          path: mobile/android/app/build/kit-gallery/
+          retention-days: 14
       - name: Keep the emulator snapshot (main only)
         if: success() && steps.avd-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -995,6 +1009,19 @@ jobs:
           echo "booted in $(( $(date +%s) - start )) s"
       - name: Unit tests, device build and the dependency check (make ios)
         run: make ios
+      # The kit gallery's photographs (native-kit 4.2): KitGalleryShots writes them during the tests.
+      - name: Kit gallery contact sheet (iOS)
+        if: ${{ !cancelled() && hashFiles('mobile/ios/build/kit-gallery/*.png') != '' }}
+        run: |
+          echo "### Kit gallery (iOS): contact-sheet.png in the kit-gallery-ios artifact" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/contact-sheet.mjs mobile/ios/build/kit-gallery mobile/ios/build/kit-gallery/contact-sheet.png >> "$GITHUB_STEP_SUMMARY"
+      - name: Kit gallery (iOS)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-gallery-ios
+          path: mobile/ios/build/kit-gallery/
+          retention-days: 14
       # A failed test's screenshots and its accessibility snapshot, which the log does not
       # carry (open the .xcresult in Xcode): xcodebuild writes the bundle under the derived data.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

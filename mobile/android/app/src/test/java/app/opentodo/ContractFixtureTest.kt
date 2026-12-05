@@ -12,6 +12,8 @@ import app.opentodo.contract.ShellGeofencePayload
 import app.opentodo.contract.ShellHaptic
 import app.opentodo.contract.ShellQuickAddRequest
 import app.opentodo.contract.ShellSystemBars
+import app.opentodo.contract.ShellTheme
+import app.opentodo.kit.FallbackRoles
 import app.opentodo.contract.ShellWidgetData
 import app.opentodo.contract.parseShellReminderSchedule
 import org.json.JSONArray
@@ -124,6 +126,33 @@ class ContractFixtureTest {
             assertEquals(name, next?.optString("title")?.takeIf { next.opt("title") != JSONObject.NULL }, c.nextTimedToday?.title)
             assertEquals(name, JSONObject(f.getString("data")).toString(), c.toJson().toString())
         }
+    }
+
+    /** native-kit 1.2: the theme events read as sent; OpenTodo's own roles are the generated fallback table. */
+    @Test
+    fun themeEventsReadAsSent() {
+        for (name in fixtures.filter { it.startsWith("theme-") }) {
+            val f = fixture(name)
+            val t = ShellTheme.parse(f.getString("data"))
+            val want = f.getJSONObject("expect")
+            assertEquals(name, want.optString("side").takeIf { want.opt("side") != JSONObject.NULL }, t.side?.wire)
+            assertEquals(name, want.getString("density"), t.density.wire)
+            assertEquals(name, want.getString("typeface"), t.typeface.wire)
+            assertEquals(name, want.optLong("listSize").takeIf { want.opt("listSize") != JSONObject.NULL }, t.listSize)
+            assertEquals(name, want.getJSONObject("radius").getDouble("card"), t.radius.card, 0.0)
+            assertEquals(name, want.getInt("roles"), t.light.size)
+            for (side in listOf("light", "dark")) {
+                val roles = if (side == "light") t.light else t.dark
+                val picked = want.getJSONObject(side)
+                for (k in picked.keys()) assertEquals("$name $side $k", picked.getString(k), roles[k])
+            }
+            // A map's keys keep no order, so the round trip is compared as values.
+            assertEquals(name, t, ShellTheme.parse(t.toJson().toString()))
+        }
+        val default = ShellTheme.parse(fixture("theme-default.json").getString("data"))
+        val hex = { argb: Long -> "#%06x".format(argb and 0xFFFFFF) + if (argb ushr 24 == 0xFFL) "" else "%02x".format(argb ushr 24) }
+        assertEquals(default.light, FallbackRoles.LIGHT.mapValues { hex(it.value) })
+        assertEquals(default.dark, FallbackRoles.DARK.mapValues { hex(it.value) })
     }
 
     @Test

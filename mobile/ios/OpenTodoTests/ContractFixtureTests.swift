@@ -85,6 +85,31 @@ final class ContractFixtureTests: XCTestCase {
         }
     }
 
+    /// native-kit 1.2: the theme events read as sent; OpenTodo's own roles are the generated fallback table.
+    func testThemeEventsReadAsSent() throws {
+        for name in try FileManager.default.contentsOfDirectory(atPath: dir.path).filter({ $0.hasPrefix("theme-") }).sorted() {
+            let f = try fixture(name)
+            let t = try Contract.decode(ShellTheme.self, from: try XCTUnwrap(f["data"] as? String))
+            let want = try XCTUnwrap(f["expect"] as? [String: Any])
+            XCTAssertEqual(t.side?.rawValue, want["side"] as? String, name)
+            XCTAssertEqual(t.density.rawValue, want["density"] as? String, name)
+            XCTAssertEqual(t.typeface.rawValue, want["typeface"] as? String, name)
+            XCTAssertEqual(t.listSize, want["listSize"] as? Int, name)
+            XCTAssertEqual(t.radius.card, (want["radius"] as? [String: Any])?["card"] as? Double, name)
+            XCTAssertEqual(t.light.count, want["roles"] as? Int, name)
+            for (side, roles) in [("light", t.light), ("dark", t.dark)] {
+                for (k, v) in try XCTUnwrap(want[side] as? [String: String]) { XCTAssertEqual(roles[k], v, "\(name) \(side) \(k)") }
+            }
+        }
+        let def = try Contract.decode(ShellTheme.self, from: try XCTUnwrap(try fixture("theme-default.json")["data"] as? String))
+        let hex = { (rgba: UInt32) -> String in
+            let rgb = String(format: "#%06x", rgba >> 8)
+            return rgba & 0xFF == 0xFF ? rgb : rgb + String(format: "%02x", rgba & 0xFF)
+        }
+        XCTAssertEqual(def.light, FallbackRoles.light.mapValues(hex))
+        XCTAssertEqual(def.dark, FallbackRoles.dark.mapValues(hex))
+    }
+
     func testChannelMessagesReadAndRefusedOnesThrow() throws {
         let messages = try fixture("channel-messages.json")
         XCTAssertEqual(messages["version"] as? Int, Contract.version)

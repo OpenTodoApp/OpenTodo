@@ -161,6 +161,7 @@ What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *ap
 | `phone-one-date-sheet` 3.2 | The date sheet in the iOS app | app | 3 min | |
 | `drag-edge-scroll` 1.4, `phone-board` 4.4 | Hold a task and a sidebar project and move them; hold a board card at the edge; the list scrolls, the board turns one column at a time | app and Safari | 5 min | |
 | `icon-quick-actions` 3.2 (iPhone half) | Each icon quick action from a running app and from a cold start | app | 5 min | |
+| `native-kit` 6.1 (on a phone) | The gallery is in debug builds only: on a phone it needs a debug APK over adb, or Xcode for the iPhone. The kit first reaches a phone in `native-today-android`, whose device check (3.2) covers it | `native-today-android` 3.2 |
 | `ios-unreachable-server` 1.3 | Needs an Xcode build: run on the rented Mac day, or on the TestFlight build if it carries the change | rented Mac or app | 10 min | |
 | `app-sso-system-browser` 2.3 | Sign-in with Google through the system browser, linking from Settings, an older server | app, server with Google sign-in | 10 min | |
 
@@ -200,6 +201,7 @@ What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *ap
 | `phone-triage` 6.1 | Process the Inbox on a phone | 10 min | |
 | `phone-split-planning` 4.1 | Plan an Inbox into a day by tapping and by dragging, on the iPhone and on Android | 10 min | |
 | `phone-delight` 4.4 | The screenshots of each item at 390 px in both themes | 5 min | |
+| `native-kit` 6.1 | The two kit contact sheets (`contact-sheet.png` in the `kit-gallery-android` and `kit-gallery-ios` artifacts of the pull request's CI run): does each part look like the web app's, in both themes and at the largest text | 5 min | |
 
 ### Not run: no hardware yet
 

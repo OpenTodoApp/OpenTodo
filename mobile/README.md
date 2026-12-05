@@ -190,6 +190,19 @@ Views today: `counts` (`{inbox, today, nextTimedToday?: {id, title?, time}, lock
 
 **Adding a view.** 1. Define its data (and arguments, if any) in a schema file of `mobile/contract/schema` and name it under `x-channel.views` with the `since` of the next contract version, raising `mobile/contract/VERSION` if needed; run `make bridge-contract`. 2. Register a provider in the web app (`channel.view(name, emit => stop)`), computed from the same functions the web screens use. 3. Add a fixture from the real provider in `shellBridge.fixture.test.ts` and read it in `ContractFixtureTest.kt` and `ContractFixtureTests.swift`. 4. Subscribe from the surface with `SurfaceChannel.subscribe(name)` and decode the data with the generated type. **Adding an intent** is the same with `x-channel.intents` and `channel.intent(name, handler)`, whose handler calls the function the web screen calls and answers `applied` (with an undo token), `queued` or a refusal code.
 
+## The native kit
+
+The kit (`app/…/kit/` on Android, `OpenTodo/Kit/` on iOS) is the small set of components every native surface draws with. It decides only how things look and feel; words, states and actions come from the web app's views (native-kit D4), and an action goes back as an intent.
+
+- **Theme.** The web app sends `theme` with the 81 resolved colour roles for each side, the radius, the density and the typeface (`web/src/lib/nativeRoles.ts`). `KitTheme` keeps the last one (so a cold start draws it before the page loads), picks the side the person or the system chose, and falls back to the generated OpenTodo table. `ProvideKit` hands it to the components as `Kit.current` (Compose) or `\.kit` (SwiftUI).
+- **Tokens and type.** Sizes, durations and easings are generated from the web app's CSS (`Tokens.kt`, `Tokens.swift`, `make tokens-native`). Inter ships in both apps as the variable font decoded from the web app's file (`scripts/fonts-native.sh`).
+- **Components.** `PriorityCircle` (the check, with its pop and the `success` haptic), `TaskRow`, `SectionHeader`, `EmptyState`, `UndoToast` (Undo sends the `undo` intent with the change's token), `PageHeader`, `Sheet` (drag to dismiss with the web app's numbers), `PullToSync` and the haptics. Their rules live in plain objects (`Check`, `RowLook`, `Undo`, `Gestures`) with unit tests on both platforms.
+- **Compose without Material.** The Android kit uses `foundation`, `ui` and `animation` only, with the ripple from `material-ripple`, so the app is about 0.8 MB larger.
+
+**The gallery.** Every component state is a gallery state: `KitGallery.kt` (debug source set, `KitGalleryActivity`) and `KitGallery.swift` (debug builds). `KitGalleryShots` photographs each state in light and dark at two text sizes; CI uploads the PNGs as the `kit-gallery-android` and `kit-gallery-ios` artifacts. To add a state, add an entry to `GALLERY_ROWS` (Android) and to the list in `KitGallery.swift` with the same name, then compare the two artifacts side by side: the same name must look like the same thing. Each artifact holds `contact-sheet.png` (`scripts/contact-sheet.mjs`): one row per state, one column per variant in the order the job summary lists them, on grey, so a transparent edge shows.
+
+**Parity.** `mobile/contract/parity.json` lists, per native surface, the web requirements it mirrors and the date it was last brought in line; `make repo-check` fails on an unknown requirement and warns when a mirrored one changed since (`scripts/native-parity.mjs`).
+
 ## Testing
 
 - JVM unit tests (`./gradlew :app:testDebugUnitTest`): address rules, the health check against a local socket, schedule parsing, the widget model, share mapping and limits, the offline copy of the web app.
