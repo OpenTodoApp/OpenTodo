@@ -24,7 +24,7 @@ vi.mock('./api', () => {
   }
 })
 
-import { AttachmentError, cleanName, commitFiles, planFiles, queueFiles, queueLink, removeAttachment, restoreAttachment, resumeFileMigration, runFileMigration, runUploader, stateOf } from './attachments'
+import { AttachmentError, cleanName, commitFiles, firstLinkOf, planFiles, queueFiles, queueLink, removeAttachment, restoreAttachment, resumeFileMigration, runFileMigration, runUploader, stateOf } from './attachments'
 import { openAttachment } from './attachmentOpen'
 import { decryptFile } from './crypto'
 import { currentKey, enableEncryption, encryptionSnapshot, forgetMemoryKeys, onEncryptionChange } from './e2ee'
@@ -32,7 +32,7 @@ import { db, setMeta, useDatabase } from './db'
 import { applyOps, createTask, mutate, resetDeviceId } from './ops'
 import { prepareOutgoing } from './e2eeSync'
 import { removeLocally } from './trash'
-import type { Op } from './types'
+import type { Attachment, Op } from './types'
 import { nextMillisecond } from '../test/clock'
 
 let n = 0
@@ -341,3 +341,25 @@ describe('file phase of the encryption migration', () => {
   })
 })
 
+
+// A task's link in its row (row-link D1).
+describe('firstLinkOf', () => {
+  const link = (over: Partial<Attachment>): Attachment => ({
+    id: 'a', task_id: 't', comment_id: null, author_id: 'u', name: 'example.org', mime: 'text/uri-list', size: 0, sha256: '',
+    url: 'https://example.org/', encrypted: false, created_at: 1, uploaded_at: null, deleted_at: null, ...over,
+  } as Attachment)
+
+  it('keeps the earliest openable link of each task, never a comment\'s, a note\'s or a file', () => {
+    const m = firstLinkOf([
+      link({ id: 'late', created_at: 5, url: 'https://late.example/' }),
+      link({ id: 'first', created_at: 2, url: 'https://first.example/', name: 'First' }),
+      link({ id: 'gone', created_at: 1, url: 'https://gone.example/', deleted_at: 3 }),
+      link({ id: 'comment', created_at: 0, url: 'https://comment.example/', comment_id: 'c' }),
+      link({ id: 'file', created_at: 0, url: null, mime: 'image/png' }),
+      link({ id: 'note', task_id: '', note_id: 'n', url: 'https://note.example/' } as Partial<Attachment>),
+      // A decrypted value never passed the server's check: only http(s) shows.
+      link({ id: 'js', task_id: 'u', created_at: 0, url: 'javascript:alert(1)' }),
+    ])
+    expect([...m]).toEqual([['t', { url: 'https://first.example/', name: 'First' }]])
+  })
+})

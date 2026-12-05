@@ -23,6 +23,8 @@ export interface SlotOptions {
   hidden?: readonly RowProperty[]
   /** Whether a dated task's row shows date words: false where its group heading names the day (Upcoming). */
   dateShown?: (task: SlotFields) => boolean
+  /** The tasks with a link attachment the row shows in the trailing group when it has no origin (row-link). */
+  links?: ReadonlyMap<string, unknown>
 }
 
 /** The slots a task's row fills, by its own fields (tracked time aside: see `useUnusedSlots`). */
@@ -48,20 +50,21 @@ export function unusedSlots(tasks: Iterable<SlotFields>, opts: SlotOptions & { t
   if (opts.tracked) used.add('estimate')
   for (const task of tasks) {
     for (const slot of filled(task, opts.omitLabel, opts.dateShown)) used.add(slot)
+    if (opts.links?.has(task.id)) used.add('origin')
     if (used.size === ALL.length) break
   }
   return ALL.filter((s) => !used.has(s) || opts.hidden?.includes(s)).join(' ')
 }
 
 /** `unusedSlots` for a smaller list that does not follow tracked time: its estimate slot always stays. */
-export function listSlotsOff(tasks: Iterable<SlotFields>, omitLabel?: string): string {
-  return unusedSlots(tasks, { omitLabel, tracked: true })
+export function listSlotsOff(tasks: Iterable<SlotFields>, omitLabel?: string, links?: ReadonlyMap<string, unknown>): string {
+  return unusedSlots(tasks, { omitLabel, tracked: true, links })
 }
 
 /** `unusedSlots` for a list, live: it changes only when a slot's use changes, so the rows (memoized) keep their props. */
 export function useUnusedSlots(tasks: readonly SlotFields[] | undefined, opts: SlotOptions = {}): string {
-  const { omitLabel, hidden, dateShown } = opts
-  const base = useMemo(() => unusedSlots(tasks ?? [], { omitLabel, hidden, dateShown }), [tasks, omitLabel, hidden, dateShown])
+  const { omitLabel, hidden, dateShown, links } = opts
+  const base = useMemo(() => unusedSlots(tasks ?? [], { omitLabel, hidden, dateShown, links }), [tasks, omitLabel, hidden, dateShown, links])
   // Only while no estimate is set does tracked time decide the estimate slot.
   const ids = useMemo(() => (tasks && base.split(' ').includes('estimate') && !hidden?.includes('estimate') ? tasks.map((t) => t.id) : null), [tasks, base, hidden])
   const tracked = useAnyTracked(ids)

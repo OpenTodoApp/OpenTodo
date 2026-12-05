@@ -1,6 +1,7 @@
 // A habit's own page at /habits/<id> (OpenSpec change habits-polish, design D3): the
-// title, one line of facts (how often, the part of the day, the anchor), the tiny
-// version, its numbers, Check in, and the month history with editable past days;
+// title, one line of facts (how often, the part of the day, the anchor), today's log
+// row (Check in, the tiny version and Skip this day: habit-log-options), the tiny
+// version, its numbers, and the month history with editable past days;
 // with habit-notes the habit's own note comes first and its Check-ins come last.
 // Edit opens the lean habit form; everything a habit leaves out (project, labels,
 // reminders, notes) is one step away in Open as a task. Rendered from the device's
@@ -15,7 +16,7 @@ import { useLiveTasks } from '../../lib/liveTasks'
 import { useProjects } from '../../lib/localData'
 import type { Task } from '../../lib/types'
 import { trashUndoable } from '../../lib/undoActions'
-import { Button, Icon, PageBody, PageHeader, Skeleton, ActionMenu, type ActionItem } from '../../ui'
+import { Button, Icon, PageBody, PageHeader, Skeleton, ActionMenu, Tooltip, type ActionItem } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { HabitHistory } from '../HabitHistory'
@@ -74,30 +75,47 @@ function Tiles({ task, stats, rows, today, opts }: { task: Task; stats: HabitSta
   )
 }
 
-/** Check in as a labelled button: Done today once kept (pressed, it takes the check-in back, habits-complete D4), Check in early for a habit due later. */
-function CheckIn({ task, state }: { task: Task; state: CheckState }) {
+/**
+ * Today's log row (habit-log-options D1), first in the page at every width (a header holds two
+ * actions at most): Check in (Done today once kept, pressed, it takes the check-in back,
+ * habits-complete D4; Check in early for a habit due later; Add N for an amount habit), and
+ * beside it the tiny version and Skip this day, on the terms their menu items had (D2).
+ */
+function LogToday({ task, state }: { task: Task; state: CheckState }) {
   const kept = state === 'kept'
   // An amount habit adds its step (habit-targets D2).
   const step = task.habit_amount ? task.habit_step || 1 : 0
+  const tiny = !kept && !step
+  // Skip this day (habits-complete D5): not for a target habit, which rests, or an amount habit.
+  const skip = state === 'due' && !step && !habitTarget(task)
   return (
-    <Button size="sm" variant={kept && !step ? 'ghost' : 'secondary'} icon={step ? 'plus' : 'check'} aria-pressed={step ? undefined : kept}
-      onClick={() => act(onCheck(task, state))} data-check-in={task.id} data-kept={kept || undefined}>
-      {kept ? t('Done today') : step ? t('Add {step}', { step }) : state === 'later' ? t('Check in early') : t('Check in')}
-    </Button>
+    <div className="flex flex-wrap items-center gap-2" data-habit-log>
+      <Button size="sm" variant={kept && !step ? 'ghost' : 'secondary'} icon={step ? 'plus' : 'check'} aria-pressed={step ? undefined : kept}
+        onClick={() => act(onCheck(task, state))} data-check-in={task.id} data-kept={kept || undefined}>
+        {kept ? t('Done today') : step ? t('Add {step}', { step }) : state === 'later' ? t('Check in early') : t('Check in')}
+      </Button>
+      {tiny && (
+        <Tooltip label={task.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: task.habit_tiny }) : t('Log the tiny version')}>
+          <Button size="sm" variant="ghost" icon="circle" onClick={() => act(checkInWithUndo(task.id, true))} data-log-tiny>{t('Tiny version')}</Button>
+        </Tooltip>
+      )}
+      {/* "Skip", named in full in its tooltip, so the three share one line on a 360 px phone. */}
+      {skip && (
+        <Tooltip label={t('Skip this day')}>
+          <Button size="sm" variant="ghost" icon="arrow-right" onClick={() => act(skipWithUndo(task.id))} data-log-skip>{t('Skip')}</Button>
+        </Tooltip>
+      )}
+    </div>
   )
 }
 
-function menuItems(task: Task, graduated: boolean, state: CheckState, choice: ReturnType<typeof useHabitsChoice>, today: string): ActionItem[] {
-  const kept = state === 'kept'
+function menuItems(task: Task, graduated: boolean, choice: ReturnType<typeof useHabitsChoice>, today: string): ActionItem[] {
   const step = task.habit_step || 1
   return [
     ...(!graduated && task.habit_amount ? [
       { kind: 'action' as const, id: 'subtract', label: t('Subtract {step}', { step }), icon: 'minus' as const, onSelect: () => stepAmount(task.id, -step) },
       { kind: 'action' as const, id: 'set', label: t('Set amount…'), icon: 'pencil' as const, onSelect: () => openSetAmount(task.id, today) },
     ] : []),
-    ...(!graduated && !kept && !task.habit_amount ? [{ kind: 'action' as const, id: 'tiny', label: task.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: task.habit_tiny }) : t('Log the tiny version'), icon: 'circle' as const, onSelect: () => checkInWithUndo(task.id, true) }] : []),
-    // Skip this day (habits-complete D5): not for a target habit, which rests, or an amount habit.
-    ...(!graduated && state === 'due' && !task.habit_amount && !habitTarget(task) ? [{ kind: 'action' as const, id: 'skip', label: t('Skip this day'), icon: 'arrow-right' as const, onSelect: () => skipWithUndo(task.id) }] : []),
     { kind: 'action', id: 'edit', label: t('Edit…'), icon: 'pencil', onSelect: () => openHabitForm({ taskId: task.id }) },
     graduated
       ? { kind: 'action', id: 'resume', label: t('Resume'), icon: 'rotate-ccw', onSelect: () => undo(resume(task.id)) }
@@ -139,9 +157,9 @@ export function HabitPage({ id }: { id: string }) {
       <div data-hue={habitHue(task, colour)}>
         <PageHeader title={task.title || t('Untitled')} back={back} meta={habitFacts(task)}
           leading={<span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" aria-hidden="true" />}
-          actions={graduated ? undefined : <CheckIn task={task} state={state} />}
-          menu={<ActionMenu label={t('Habit actions')} groups={[{ items: menuItems(task, graduated, state, choice, today) }]} />} />
+          menu={<ActionMenu label={t('Habit actions')} groups={[{ items: menuItems(task, graduated, choice, today) }]} />} />
         <div className="max-w-[72rem] space-y-4 px-1 pb-8">
+          {!graduated && <LogToday task={task} state={state} />}
           <CheckInNote seriesId={task.id} title={task.title || t('Untitled')} />
           {graduated && (
             <div className="flex items-center gap-2" data-habit-graduated>
