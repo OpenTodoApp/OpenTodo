@@ -27,7 +27,7 @@ Reference: [Architecture](docs/architecture.md), [Sync protocol](docs/sync.md), 
 
 ## Workflow
 
-1. Open an issue or pick one up, so the scope is agreed.
+1. Open an issue or pick one up, so the scope is agreed (the `report-bug` and `suggest-feature` skills with Claude Code, or the issue forms by hand).
 2. For a behaviour change, plan it as an OpenSpec change (`/opsx:propose "<idea>"` with Claude Code, or by hand).
 3. Implement it, ticking `tasks.md` as you go. Update the user docs in `docs/` with the behaviour, and run `make docs-check`. The in-app help (`web/src/generated/help.json`) is built from `docs/` by the web app's scripts and is not committed.
 4. Text people read goes through `t()` and into every catalog ([Translating](docs/translating.md)).
