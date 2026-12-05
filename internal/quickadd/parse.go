@@ -33,6 +33,13 @@ type Context struct {
 	// Links reads http(s) URLs as link attachments (quick-add-links D1), for the
 	// callers that attach them; routines leave it off.
 	Links bool `json:"links,omitempty"`
+	// ProjectID is the project the field adds to when the line names none (the
+	// list's project); an `&name` resolves among its members then
+	// (quick-add-assignee D2).
+	ProjectID string `json:"projectId,omitempty"`
+	// Members are the people the caller may assign in each project it lists,
+	// only the projects the field offers (quick-add-assignee D2).
+	Members []Member `json:"members,omitempty"`
 }
 
 // Due is a floating due date with an optional time.
@@ -68,6 +75,9 @@ type Result struct {
 	// Links are the URLs to attach, in line order (quick-add-links), only with
 	// Context.Links; nil when the line has none.
 	Links []string `json:"links,omitempty"`
+	// AssigneeID is the member an `&name` token named in the line's target
+	// project (quick-add-assignee); "" when none.
+	AssigneeID string `json:"assigneeId,omitempty"`
 }
 
 func spanOf(line string, tokens []token, from, to int) Span {
@@ -97,7 +107,7 @@ func Parse(line string, ctx Context) Result {
 // Mark is one recognised attribute and the span of the line it came from, in
 // line order: the chips a client previews (OpenSpec change extension-v2, D1).
 // Kind is date, time, deadline, evening, daypart, someday, project, label,
-// priority, energy, estimate, recurrence, reminder or link.
+// priority, energy, estimate, recurrence, reminder, link or assignee.
 type Mark struct {
 	Kind string
 	Span Span
@@ -159,6 +169,7 @@ func (p *parser) marks(r Result) []Mark {
 	for _, l := range p.links {
 		add("link", l.span, true)
 	}
+	add("assignee", p.assignee.span, p.assignee.set)
 	sort.SliceStable(out, func(a, b int) bool { return out[a].Span.Start < out[b].Span.Start })
 	return out
 }
@@ -209,6 +220,10 @@ type parser struct {
 	}
 	// links are the link tokens by index (quick-add-links D1).
 	links map[int]found
+	// people are the `&name` tokens, folded, in line order; assignee is the
+	// first that names a member of the target project (quick-add-assignee D3).
+	people   []found
+	assignee found
 }
 
 func (p *parser) span(from, to int) Span { return spanOf(p.line, p.tokens, from, to) }
@@ -235,6 +250,10 @@ func (p *parser) attribute(i int) (int, bool) {
 			p.project = found{pr.ID, one, true}
 			return i + 1, true
 		}
+	}
+	if q := memberQuery(t.text); q != "" {
+		p.people = append(p.people, found{q, one, true})
+		return i + 1, true
 	}
 	if l, ok := matchLabel(t.text); ok {
 		p.labels = append(p.labels, found{l, one, true})
@@ -503,6 +522,8 @@ func (p *parser) result(quotes []Span) Result {
 	add(p.rec.span, p.rec.set)
 	add(p.priority.span, p.priority.value > 0)
 	add(p.estimate.span, p.estimate.value > 0)
+	p.resolveAssignee()
+	add(p.assignee.span, p.assignee.set)
 	due := p.due()
 	rule := p.rec.value
 	if due != nil && rule != "" {
@@ -510,7 +531,8 @@ func (p *parser) result(quotes []Span) Result {
 		rule = recurrence.Compatible(rule, due.Date)
 	}
 	out := Result{Due: due, Deadline: p.deadline.value, Someday: parked, Sector: map[bool]string{true: p.sector.value}[sectored], Evening: p.evening != nil, DayPart: p.dayPart.value, ProjectID: p.project.value,
-		Priority: p.priority.value, EstimateMinutes: p.estimate.value, SpentMinutes: p.spent, Recurrence: rule, Labels: []string{}, Reminders: []Reminder{}}
+		Priority: p.priority.value, EstimateMinutes: p.estimate.value, SpentMinutes: p.spent, Recurrence: rule, Labels: []string{}, Reminders: []Reminder{},
+		AssigneeID: p.assignee.value}
 	for _, e := range p.energies {
 		remove = append(remove, e.span)
 		out.Energy = e.value
@@ -527,6 +549,22 @@ func (p *parser) result(quotes []Span) Result {
 	out.Title = stripSpans(p.line, remove, quotes)
 	out.Title, out.Links = p.withLinks(out.Title, remove, quotes)
 	return out
+}
+
+// resolveAssignee sets the assignee from the first `&name` that names a member
+// of the target project: the line's #project, else Context.ProjectID. Read after
+// the whole line, so `&sam #home` and `#home &sam` agree (quick-add-assignee D3).
+func (p *parser) resolveAssignee() {
+	target := p.ctx.ProjectID
+	if p.project.set {
+		target = p.project.value
+	}
+	for _, c := range p.people {
+		if m := matchMember(c.value, target, p.ctx.Members); m != nil {
+			p.assignee = found{m.ID, c.span, true}
+			return
+		}
+	}
 }
 
 func rmTo(m *recMatch) (int, bool) {
