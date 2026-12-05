@@ -18,7 +18,7 @@ import { useMembershipMap } from '../lib/localData'
 import { canEditTasks, roleOf } from '../lib/sharing'
 import { LabelMenu } from './LabelsView'
 import { ProjectRowMenu } from './ProjectRowMenu'
-import { navigate, type Route } from './router'
+import { navigateFromSidebar, type Route } from './router'
 import { openTasksLabel } from './useSidebarCounts'
 import { ProjectMark } from './ProjectMark'
 import { ViewMark, ViewMenu } from './ViewsView'
@@ -85,7 +85,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
       {favourites.map((f) => {
         const common = {
           'data-favourite': keyOf(f), active: isActive(f), collapsed, onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => onKey(e, f),
-          onClick: () => navigate(f.kind === 'note' ? { view: 'notes', id: f.id } : f.kind === 'list' ? { view: f.id } : { view: f.kind, id: f.id } as Route),
+          onClick: () => navigateFromSidebar(f.kind === 'note' ? { view: 'notes', id: f.id } : f.kind === 'list' ? { view: f.id } : { view: f.kind, id: f.id } as Route),
         }
         let item
         let menu
