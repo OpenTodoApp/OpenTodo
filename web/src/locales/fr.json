@@ -5776,7 +5776,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Ton contenu n’est pas rechiffré ; les autres appareils continuent de fonctionner.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Ton contenu n’est pas rechiffré ; les autres appareils continuent de fonctionner. Les nouveaux appareils utilisent la nouvelle phrase secrète.",
   "Your content is synced in plaintext again.": "Ton contenu est à nouveau synchronisé en clair.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Ton contenu sera de nouveau envoyé au serveur en clair. Ne le fais que si tu as désactivé le chiffrement volontairement.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Chaque projet de cet appareil, avec tout son contenu, sera de nouveau envoyé au serveur en clair. Ne le fais que si tu as désactivé le chiffrement volontairement.",
   "Your current password is not correct.": "Ton mot de passe actuel n’est pas correct.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Tes codes de récupération actuels cessent de fonctionner. Conserve le nouveau jeu en lieu sûr.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Ta capacité quotidienne ; la vue Jour t’avertit quand le travail planifié la dépasse.",
@@ -7846,5 +7846,18 @@
   "Editor": "Éditeur",
   "Viewer": "Lecteur",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Toute personne disposant du lien voit les tâches ouvertes de ce projet sans compte : ni notes, ni étiquettes, ni noms.",
-  "No comments yet.": "Aucun commentaire pour l’instant."
+  "No comments yet.": "Aucun commentaire pour l’instant.",
+  "Add snippets": "Ajouter des extraits",
+  "Billable": "Facturable",
+  "Billable tasks": "Tâches facturables",
+  "Billing": "Facturation",
+  "Billing snippets": "Extraits de facturation",
+  "Billing text": "Texte de facturation",
+  "Every task of {project} is billable.": "Toutes les tâches de {project} sont facturables.",
+  "Find a snippet…": "Trouver un extrait…",
+  "Lines to reuse in billing texts, one per line.": "Lignes à réutiliser dans les textes de facturation, une par ligne.",
+  "Mark tasks billable and write the text for the invoice.": "Marquez des tâches comme facturables et rédigez le texte de la facture.",
+  "No snippet matches.": "Aucun extrait ne correspond.",
+  "Mark all as read": "Tout marquer comme lu",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Sa tâche ouverte passe dans « Sans section » de la Boîte de réception.} other {Ses # tâches ouvertes passent dans « Sans section » de la Boîte de réception.}}"
 }

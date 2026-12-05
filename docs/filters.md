@@ -53,7 +53,7 @@ keyword  := "overdue" | "today" | "tomorrow" | "no date" | "no project"
           | "someday" | "deferred" | "evening" | "morning" | "afternoon" | "blocked" | "unblocked" | "available" | "habit" | "recurring"
           | "origin" | "no origin" | "tracked" | "tracked occurrence" | "energy" | "no energy" | "notes" | "no notes"
           | "sector" | "no sector" | "carried" | "assigned" | "unassigned"
-          | "no section"
+          | "no section" | "billable"
 sectorword := ("this" | "next") ("week" | "month" | "quarter"), with a space or a hyphen
 period   := YYYY "-W" WW | YYYY "-" MM | YYYY "-Q" N              a week, a month or a quarter
 duration := INT ("m" | "min" | "mins" | "minutes")? | NUM "h" (INT ("m" | "min")?)?
@@ -123,6 +123,7 @@ text     := word | '"' chars '"'
 | `energy` | tasks with an [energy](method/set-up.md#energy-levels) set (Deep, Medium or Low) |
 | `no energy` | tasks without one |
 | `energy: value` | tasks whose energy is `deep`, `medium` or `low`, ignoring case; quotes allowed. Any other value is an error. The terms work whether or not **Energy levels** is on |
+| `billable` | tasks that are [billable](billing.md), by their own flag or their project's. `billable & completed = last week` lists the work to invoice. The term works whether or not **Billing** is on |
 | `assigned` | tasks that have an assignee |
 | `unassigned` | tasks with no assignee. `!assigned` is the same |
 | `assigned: me` | tasks assigned to you |
@@ -140,7 +141,7 @@ text     := word | '"' chars '"'
 
 ### Custom fields
 
-A [custom field](custom-fields.md) is named like a project or label, ignoring case, in every project you see that defines a field of that name; quote names with spaces: `"Order date" <= friday`. The words the grammar already uses (`due`, `created`, `deadline`, `start`, `completed`, `no`, `origin`, `tracked`, `energy`, `notes`, `assigned`, `section`, the keywords and `p1` to `p4`) keep their meaning, so a field named "due" is reached only through its quoted name, `"due" <= tomorrow`. How a field compares depends on its type:
+A [custom field](custom-fields.md) is named like a project or label, ignoring case, in every project you see that defines a field of that name; quote names with spaces: `"Order date" <= friday`. The words the grammar already uses (`due`, `created`, `deadline`, `start`, `completed`, `no`, `origin`, `tracked`, `energy`, `notes`, `assigned`, `section`, `billable`, the keywords and `p1` to `p4`) keep their meaning, so a field named "due" is reached only through its quoted name, `"due" <= tomorrow`. How a field compares depends on its type:
 
 | Type | Terms |
 | --- | --- |

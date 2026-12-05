@@ -52,6 +52,7 @@ export const KEYWORD_NAME = translatedMap<Keyword>({
   'no notes': msg('No note'),
   assigned: msg('Has an assignee'),
   unassigned: msg('Unassigned'),
+  billable: msg('Billable'),
 })
 
 const WEEKDAY = [msg('Sunday'), msg('Monday'), msg('Tuesday'), msg('Wednesday'), msg('Thursday'), msg('Friday'), msg('Saturday')]

@@ -46,6 +46,8 @@ export interface ComboboxConfig<T> {
   getGroup?: (item: T) => string | undefined
   /** Ancestor labels (project tree): indented without a query, shown as a path when filtering. */
   getPath?: (item: T) => string[]
+  /** Ranked after every match that is not (a completed task, an archived project), whatever the text matched. */
+  getDemoted?: (item: T) => boolean
   /** Keys listed first in this order, before ranking (e.g. "Unassigned", "You"). */
   pinned?: readonly string[]
   /** Keys currently selected (marked). */
@@ -216,7 +218,8 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
       else for (let i = 0; i < items.length; i++) consider(i)
       narrowed.current = { items, q: pq.q, compact: pq.compact.length, hits: matches.map((x) => x.i) }
       type Hit = (typeof matches)[number]
-      const order = (a: Hit, b: Hit) => b.m.tier - a.m.tier || a.m.gaps - b.m.gaps
+      const demoted = (h: Hit) => (cfg.getDemoted?.(h.item) ? 1 : 0)
+      const order = (a: Hit, b: Hit) => demoted(a) - demoted(b) || b.m.tier - a.m.tier || a.m.gaps - b.m.gaps
         || (scores.get(cfg.getKey(b.item)) ?? 0) - (scores.get(cfg.getKey(a.item)) ?? 0) || a.i - b.i
       out = sortedHead(matches, cfg.limit, order).map((x) => toOption(x.item, x.m))
     }

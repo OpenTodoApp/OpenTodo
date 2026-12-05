@@ -869,6 +869,15 @@ func (k *compiler) keyword(w string) Pred {
 		return func(t Row) bool { return str(t, "assignee_id") != "" }
 	case "unassigned":
 		return func(t Row) bool { return str(t, "assignee_id") == "" }
+	case "billable":
+		// By the task's own flag or its project's (billable-tasks D2, D8).
+		billable := map[string]bool{}
+		for _, p := range c.Projects {
+			if string(p["billable"]) == "true" {
+				billable[str(p, "id")] = true
+			}
+		}
+		return func(t Row) bool { return string(t["billable"]) == "true" || billable[str(t, "project_id")] }
 	case "notes":
 		return func(t Row) bool { return desc(t) != "" }
 	case "no notes":

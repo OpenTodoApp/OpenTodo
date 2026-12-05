@@ -24,7 +24,7 @@ Each heading shows how many open tasks it holds. Tasks without a section are lis
 
 ## Add tasks to a section
 
-Select the **+** on a section heading and type: the task goes straight into that section. You can also open any task and choose a **Section** in its panel.
+Select the **+** on a section heading and type, or choose a **Section** in a task's panel.
 
 ## Rename, reorder or delete a section
 
@@ -34,9 +34,9 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Colour…** and **Icon…** mark the section before its name.
 - **Flow…**: one at a time or together ([flows](project-flows.md)).
 - **Move** it up or down (left or right on the board).
-- **Delete section…** asks first and says how many open tasks move to **No section**. The tasks stay; **Undo** restores it.
+- **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
-Fold a section with the small arrow next to its name. Folding is remembered on that device only.
+Fold a section with the arrow by its name; folding is kept per device.
 
 ## Switch to a board
 
@@ -71,7 +71,7 @@ Choose **Timeline** in the project's display options (or press <kbd>v</kbd> unti
 
 ## Good to know
 
-- Moving a task to another project removes it from its section, because sections belong to one project.
+- A task moved to another project, or out of the Inbox, leaves its section.
 - If a section is deleted while another device moves a task into it, the task ends up under **No section**. Nothing is lost.
 - Sections are exported and come back on import.
 
@@ -79,3 +79,4 @@ Choose **Timeline** in the project's display options (or press <kbd>v</kbd> unti
 
 - A simple flow: **To do**, **Doing**, **Done**.
 - By week: **This week**, **Next week**, **Later** for a launch plan.
+- In the Inbox (**+ Add section** under its list): **Work** and **Home**, to process one part at a time. They are yours alone.

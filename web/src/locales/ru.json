@@ -6298,7 +6298,7 @@
   "Your content is not re-encrypted; other devices keep working.": "Содержимое не шифруется заново; другие устройства продолжают работать.",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "Содержимое не шифруется заново; другие устройства продолжают работать. Новые устройства используют новую парольную фразу.",
   "Your content is synced in plaintext again.": "Ваше содержимое снова синхронизируется в открытом виде.",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Ваше содержимое снова будет загружаться на сервер в открытом виде. Делайте это, только если вы намеренно выключили шифрование.",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "Каждый проект на этом устройстве со всем содержимым снова будет загружаться на сервер в открытом виде. Делайте это, только если отключили шифрование намеренно.",
   "Your current password is not correct.": "Текущий пароль неверен.",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "Текущие коды восстановления перестанут работать. Сохраните новый набор в надёжном месте.",
   "Your daily capacity; the Day view warns when planned work goes over it.": "Ваша дневная нагрузка; вид «День» предупреждает, когда запланированная работа её превышает.",
@@ -7846,5 +7846,18 @@
   "Editor": "Редактор",
   "Viewer": "Читатель",
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": "Любой со ссылкой видит открытые задачи этого проекта без аккаунта: без заметок, меток и имён.",
-  "No comments yet.": "Комментариев пока нет."
+  "No comments yet.": "Комментариев пока нет.",
+  "Add snippets": "Добавить фрагменты",
+  "Billable": "Оплачиваемая",
+  "Billable tasks": "Оплачиваемые задачи",
+  "Billing": "Выставление счетов",
+  "Billing snippets": "Фрагменты для счетов",
+  "Billing text": "Текст для счёта",
+  "Every task of {project} is billable.": "Все задачи проекта {project} оплачиваемые.",
+  "Find a snippet…": "Найти фрагмент…",
+  "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
+  "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
+  "No snippet matches.": "Нет подходящих фрагментов.",
+  "Mark all as read": "Отметить все как прочитанные",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, =1 {Его открытая задача переместится в «Без раздела» во Входящих.} one {Его # открытая задача переместится в «Без раздела» во Входящих.} few {Его # открытые задачи переместятся в «Без раздела» во Входящих.} many {Его # открытых задач переместятся в «Без раздела» во Входящих.} other {Его # открытой задачи переместятся в «Без раздела» во Входящих.}}"
 }

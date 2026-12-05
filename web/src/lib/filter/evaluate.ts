@@ -479,12 +479,12 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
           case 'no origin': return (task) => originOf(task) === null
           case 'energy': return (task) => energyOf(task) !== null
           case 'no energy': return (task) => energyOf(task) === null
-          case 'sector': return (task) => isSector(task.sector)
-          case 'no sector': return (task) => !isSector(task.sector)
+          case 'sector': case 'no sector': { const want = n.keyword === 'sector'; return (task) => isSector(task.sector) === want }
           case 'carried': return (task) => isCarried(task.sector ?? '', today, weekStart)
           // A note of only whitespace is no note (notes-overview D5).
           case 'assigned': return (task) => !!task.assignee_id
           case 'unassigned': return (task) => !task.assignee_id
+          case 'billable': return billableIn(ctx.projects)
           case 'notes': return (task) => (task.description ?? '').trim() !== ''
           case 'no notes': return (task) => (task.description ?? '').trim() === ''
           // At least one minute of live tracked time (time-tracking D9).
@@ -524,4 +524,10 @@ export function runFilter(source: string, tasks: readonly Task[], ctx: FilterCon
     if (typeof err.offset !== 'number') throw e
     return { ok: false, error: err.message, offset: err.offset, position: err.offset + 1 }
   }
+}
+
+/** Billable by the task's own flag or its project's (billable-tasks D2, D8). */
+function billableIn(projects: readonly Project[]): (task: Task) => boolean {
+  const billable = new Set(projects.filter((p) => p.billable).map((p) => p.id))
+  return (task) => task.billable === true || (task.project_id !== null && billable.has(task.project_id))
 }
