@@ -72,3 +72,17 @@ test("the fallback roles are the web app's OpenTodo theme event (mobile/contract
   assert.deepEqual(t.light, sent.light)
   assert.deepEqual(t.dark, sent.dark)
 })
+
+test("the apps bundle the web app's Inter with its licence (scripts/fonts-native.sh)", () => {
+  const read = (p) => readFileSync(join(ROOT, p))
+  const android = read('mobile/android/app/src/main/res/font/inter.ttf')
+  const ios = read('mobile/ios/OpenTodo/Kit/Fonts/Inter.ttf')
+  assert.ok(android.equals(ios), 'the two apps carry different Inter files: run scripts/fonts-native.sh')
+  // A TrueType font with the variable weight axis.
+  assert.equal(android.readUInt32BE(0), 0x00010000)
+  assert.ok(android.includes(Buffer.from('fvar')) && android.includes(Buffer.from('wght')))
+  const ofl = read('web/src/assets/fonts/OFL.txt')
+  assert.ok(read('mobile/android/app/src/main/assets/licenses/Inter-OFL.txt').equals(ofl))
+  assert.ok(read('mobile/ios/OpenTodo/Kit/Fonts/Inter-OFL.txt').equals(ofl))
+  assert.match(read('mobile/ios/OpenTodo/Info.plist').toString(), /<key>UIAppFonts<\/key>\s*<array>\s*<string>Inter\.ttf<\/string>/)
+})

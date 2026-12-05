@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B8B101C2D6561586022057D2 /* Inter-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8AC182A07F58EC4BC2E1DA4B /* Inter-OFL.txt */; };
+		CE0510E13C42A04C9EAD6DC3 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3D43E97C06C368B3B8A10B8C /* Inter.ttf */; };
 		08981F44657611545F910962 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14498C48369A05913FB8C360 /* Theme.swift */; };
 		FF2F1923CD5DC34B9C7B9E6F /* KitThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */; };
 		150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */; };
@@ -141,6 +143,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8AC182A07F58EC4BC2E1DA4B /* Inter-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Inter-OFL.txt"; sourceTree = "<group>"; };
+		3D43E97C06C368B3B8A10B8C /* Inter.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Inter.ttf; sourceTree = "<group>"; };
 		14498C48369A05913FB8C360 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitThemeTests.swift; sourceTree = "<group>"; };
 		8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTheme.swift; sourceTree = "<group>"; };
@@ -227,9 +231,19 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0D853DC363350F8517ABACA7 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				3D43E97C06C368B3B8A10B8C /* Inter.ttf */,
+				8AC182A07F58EC4BC2E1DA4B /* Inter-OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
 		0ABFF91B09D1D1D9D7253CB0 /* Kit */ = {
 			isa = PBXGroup;
 			children = (
+				0D853DC363350F8517ABACA7 /* Fonts */,
 				14498C48369A05913FB8C360 /* Theme.swift */,
 				36D67822408017FCBBEFEAD7 /* Tokens.swift */,
 			);
@@ -548,6 +562,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE0510E13C42A04C9EAD6DC3 /* Inter.ttf in Resources */,
+				B8B101C2D6561586022057D2 /* Inter-OFL.txt in Resources */,
 				032BA581CF50EFF2510AEC32 /* AppShortcuts.strings in Resources */,
 				49BDEDE91D605613D757ED93 /* Assets.xcassets in Resources */,
 				F6D2B8E4A1C7439E80B5D7C2 /* InfoPlist.xcstrings in Resources */,

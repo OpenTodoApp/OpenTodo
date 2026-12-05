@@ -8,7 +8,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 - [x] 1.2 Contract: the `theme` event and the `Roles` definition (design D2). Verified by `make bridge-contract` and fixtures `theme-default.json`, `theme-palette.json` (Solarized, with adapted colours) and `theme-user.json`.
 - [x] 1.3 Web: `web/src/lib/theme/nativeRoles.ts` resolves the roles from the same values as the CSS variables, and the channel sends `theme` on open and on every change. Verified by vitest: each built-in theme's roles equal the computed CSS values, and a change of theme or light/dark side sends one event.
 - [x] 1.4 Android `kit/Theme.kt` and iOS `Kit/Theme.swift`: hold the current roles, persist the last ones, choose the side by the system or the forced mode, and fall back by the generated table. Verified by JVM tests and XCTest over the three fixtures.
-- [ ] 1.5 Inter bundled (TTF subsets matching the web app's) in both apps, with `web/src/assets/fonts/OFL.txt` shipped beside it in each app and named in each app's licence notices. Verified by the CI builds, a gallery state showing every weight, and the OFL text present in the built APK and app bundle.
+- [x] 1.5 Inter bundled (TTF subsets matching the web app's) in both apps, with `web/src/assets/fonts/OFL.txt` shipped beside it in each app and named in each app's licence notices. Verified by the CI builds, the OFL text present in the built APK and app bundle, and `scripts/tokens.test.mjs`. The gallery state showing every weight lands with the gallery (4.1, 4.2).
 
 ## 2. Compose in the Android app
 
@@ -26,8 +26,8 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 4. Gallery and review loop
 
-- [ ] 4.1 Android `KitGalleryActivity` (debug source set) and the instrumented `KitGalleryShots` writing PNGs in light, dark, 1.0x and 2.0x. The CI `android` job uploads them. Verified by the artifact on the pull request.
-- [ ] 4.2 iOS `KitGalleryShots` with `ImageRenderer` at iPhone and iPad widths, light and dark, `.large` and `.accessibility3`. The CI `ios` job uploads them. Verified by the artifact on the pull request.
+- [ ] 4.1 Android `KitGalleryActivity` (debug source set) and the instrumented `KitGalleryShots` writing PNGs in light, dark, 1.0x and 2.0x, including a state showing every Inter weight. The CI `android` job uploads them. Verified by the artifact on the pull request.
+- [ ] 4.2 iOS `KitGalleryShots` with `ImageRenderer` at iPhone and iPad widths, light and dark, `.large` and `.accessibility3`, including a state showing every Inter weight. The CI `ios` job uploads them. Verified by the artifact on the pull request.
 - [ ] 4.3 `scripts/contact-sheet.mjs` and a CI step posting one contact sheet per platform on pull requests that touch `mobile/`. Verified by the comment appearing on this change's pull request.
 - [ ] 4.4 `mobile/README.md`: the kit, its components, how to add a state to the gallery and how to read the contact sheet. Verified by `make docs-check`.
 

@@ -37,6 +37,8 @@ Both apps bundle Inter as a variable TTF (latin, latin-ext, Greek and Cyrillic s
 
 Rejected: system fonts always. They feel native in isolation, but they make every hosted page look foreign next to a surface.
 
+As built (task 1.5): the TTF is the web app's own file, `InterVariable-latin.woff2`, decoded by `scripts/fonts-native.sh` (fontTools, pinned, with no timestamp, so the output is reproducible). It has the same latin subset and the weight and optical-size axes, and is 191 KB in each app. The web app ships Latin only, so the apps do too, and Greek and Cyrillic fall back to the system face in both. It is one variable file, which Android (minSdk 26) and iOS (16.4) both draw at any weight. Neither app has a native licence screen, so `OFL.txt` ships beside the font in each bundle, and `docs/design-system.md` names it. `scripts/tokens.test.mjs` checks that both apps carry the same file, that the licence matches the web app's, and that `UIAppFonts` lists the font. The gallery state that shows every weight comes with the gallery (task 4.1 and 4.2).
+
 ### D4. Components and their contracts
 
 Each component takes view data from the bridge contract, never domain objects:
