@@ -10593,11 +10593,15 @@
     "web/src/lib/viewOrderMove.ts"
   ],
   "Moved to Someday": [
+    "web/src/app/addedWhere.ts",
     "web/src/lib/undoActions.ts"
   ],
   "Moved to Trash": [
     "web/src/lib/noteOps.ts",
     "web/src/lib/undoActions.ts"
+  ],
+  "Moved to Upcoming, starts {date}": [
+    "web/src/app/addedWhere.ts"
   ],
   "Moved to the Trash": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
@@ -10620,6 +10624,7 @@
     "web/src/app/TriageView.tsx"
   ],
   "Moved to {target}": [
+    "web/src/app/addedWhere.ts",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
@@ -12733,6 +12738,7 @@
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
+    "web/src/app/task-list/inboxVisit.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Open Account settings": [
@@ -12829,6 +12835,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Open link {name}": [
+    "web/src/app/OriginChip.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Open links to Zotero, mail or other apps from your notes": [
@@ -16935,6 +16942,7 @@
   "Skip": [
     "web/src/app/FirstRun.tsx",
     "web/src/app/TriageView.tsx",
+    "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -17088,6 +17096,7 @@
     "web/src/app/TaskRow.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/UrgencyChip.tsx",
+    "web/src/app/addedWhere.ts",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/builtinViews.ts",
     "web/src/app/filter/conditionText.ts",
@@ -20395,6 +20404,7 @@
     "web/src/app/TimelineView.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/WorkspaceActivity.tsx",
+    "web/src/app/addedWhere.ts",
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
@@ -25822,6 +25832,9 @@
   "{n, plural, one {# task moved to today} other {# tasks moved to today}}": [
     "web/src/lib/bulk.ts"
   ],
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": [
+    "web/src/app/addedWhere.ts"
+  ],
   "{n, plural, one {# task moved} other {# tasks moved}}": [
     "web/src/lib/undoActions.ts"
   ],
@@ -25839,6 +25852,9 @@
   ],
   "{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}": [
     "web/src/lib/undoActions.ts"
+  ],
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": [
+    "web/src/app/addedWhere.ts"
   ],
   "{n, plural, one {# task waiting} other {# tasks waiting}}": [
     "web/src/app/method/MethodListView.tsx"

@@ -31,7 +31,7 @@ import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
 import { filterCompleted, useCompletedDisplay } from '../../lib/completedDisplay'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { liveProgress } from '../../lib/subtasks'
-import type { Project, Section, Task } from '../../lib/types'
+import type { Project, RowProperty, Section, Task } from '../../lib/types'
 import { inToday, upcomingDate } from '../../lib/views'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -49,8 +49,44 @@ import { useUpcomingGroups } from './upcomingProjections'
 import { isReusable } from '../../lib/reusable'
 import { scoreOf, useUrgencyOf } from '../useUrgency'
 import { useSubProjectList } from './useSubProjectList'
+import { heldTasks, releaseHolds, useInboxHolds } from '../../lib/inboxHold'
+import { useInboxVisit } from './inboxVisit'
 
 export type ListRoute = Extract<Route, ListScope>
+
+/**
+ * The Inbox's tasks with the held ones (lib/inboxHold) among them, and their open subtasks,
+ * which left with them; in id order as the view keeps them.
+ */
+function withHeld(tasks: readonly Task[], held: readonly Task[], all: readonly Task[], byId: ReadonlyMap<string, Task>): Task[] {
+  const listed = new Set(tasks.map((task) => task.id))
+  const heldIds = new Set(held.map((task) => task.id))
+  const under = (task: Task): boolean => {
+    let up = task.parent_id
+    for (let depth = 0; up && depth < 64; depth++) {
+      if (heldIds.has(up)) return true
+      up = byId.get(up)?.parent_id ?? null
+    }
+    return false
+  }
+  const subtasks = all.filter((task) => task.parent_id && !task.deleted_at && !task.completed_at && task.project_id === null && under(task)) // inbox-rule-ok: subtasks that left with a held parent, not the Inbox
+  const extra: Task[] = []
+  for (const task of [...held, ...subtasks]) {
+    if (listed.has(task.id)) continue
+    listed.add(task.id)
+    extra.push(task)
+  }
+  return extra.length ? [...tasks, ...extra].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) : tasks as Task[]
+}
+
+/** The Inbox's tasks with its held rows while `inbox` (inbox-scheduled-held D2); ended holds are let go. */
+function useInboxHeld(inbox: boolean, viewTasks: Task[], allTasks: readonly Task[], taskMap: ReadonlyMap<string, Task>): Task[] {
+  useInboxVisit(inbox)
+  const holds = useInboxHolds()
+  const holding = useMemo(() => (inbox && holds.size ? heldTasks(holds, (id) => taskMap.get(id)) : null), [inbox, holds, taskMap])
+  useEffect(() => { if (holding?.ended.length) releaseHolds(holding.ended) }, [holding])
+  return useMemo(() => (holding?.tasks.length ? withHeld(viewTasks, holding.tasks, allTasks, taskMap) : viewTasks), [viewTasks, holding, allTasks, taskMap])
+}
 
 /** Whether any task of the list has `id` as its parent. */
 function taskHasChildren(tasks: readonly Task[], id: string): boolean {
@@ -111,10 +147,13 @@ function useProjectLayout(projectId: string | null, sectionHome: string | null) 
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hidden } = d ?? {}
+  // Show on rows (#2263) compared by value: a new array with the same properties keeps the object.
+  const hiddenKey = hidden?.join() ?? null
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
-    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted])
+    ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}),
+      ...(hiddenKey !== null ? { hidden: hiddenKey ? (hiddenKey.split(',') as RowProperty[]) : [] } : {}) }
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hiddenKey])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -199,10 +238,13 @@ export function useListModel(route: ListRoute, userId?: string) {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
     return byDuration || queryTest ? (task: Task) => (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) : null
   }, [duration, filterKey, queryTest])
+  // A task scheduled while the Inbox is on screen keeps its row until the user leaves (inbox-scheduled-held D2).
+  const inbox = route.view === 'inbox'
+  const listed = useInboxHeld(inbox, viewTasks, allTasks, taskMap)
   const tasks = useMemo(() => {
-    const own = todayHabits ? viewTasks.filter((x) => !x.habit) : viewTasks
+    const own = todayHabits ? listed.filter((x) => !x.habit) : listed
     return keep ? own.filter(keep) : own
-  }, [viewTasks, keep, todayHabits])
+  }, [listed, keep, todayHabits])
 
   // Completed renders a page of the logbook at a time; a new route starts again.
   const [logbookLimit, setLogbookLimit] = useState(LOGBOOK_PAGE)
@@ -223,9 +265,9 @@ export function useListModel(route: ListRoute, userId?: string) {
   // is grouped by section (later-in-section), else in a Later group at the end (someday-and-evening D2);
   // the board keeps every card in its column.
   // The split, the tree and the section buckets follow the rows a write changed (incremental-list-updates D2).
-  const partsOf = useRef(new Derived<TreeParts, [boolean, boolean, string, string | null, Section[]]>(treeParts,
+  const partsOf = useRef(new Derived<TreeParts, [boolean, boolean, string, string | null, Section[], boolean]>(treeParts,
     (prev, changes, tasks) => patchTreeParts(prev, changes, (id) => taskHasChildren(tasks, id)))).current
-  const { split, tree, buckets } = partsOf.get(tasks, treeView, board, today, sectionHome, sections)
+  const { split, tree, buckets } = partsOf.get(tasks, treeView, board, today, sectionHome, sections, inbox)
   const laterTasks = split?.later ?? NO_TASKS
   // Sections with only completed tasks keep a header with "n completed" and Show
   // (task-list-presentation "Empty groups").

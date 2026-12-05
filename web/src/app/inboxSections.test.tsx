@@ -10,6 +10,8 @@ import { createTask, mutate, resetDeviceId } from '../lib/ops'
 import { createSection, INBOX_HOME, planTaskToSection } from '../lib/sections'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
+import { setDueWithUndo } from './undoable'
+import { hideBulkToast } from './bulk/toastStore'
 
 beforeEach(async () => {
   mockFetch(noPublicLinks)
@@ -51,6 +53,21 @@ describe('Inbox sections', () => {
     await waitFor(() => sectionOf(r.container, 'Reply to Anna') === `section:${work}`, 'the task under Work')
     expect(sectionOf(r.container, 'Buy stamps')).toBe('section:')
     expect(r.container.querySelector(`[data-drop-target="section:${work}"]`)!.textContent).toContain('Work')
+    await r.unmount()
+  })
+
+  it('a task scheduled in the Inbox stays held in its section (inbox-scheduled-held D2)', async () => {
+    const work = await createSection(INBOX_HOME, 'Work')
+    const a = await createTask({ title: 'Reply to Anna' })
+    await createTask({ title: 'Buy stamps' })
+    const change = await planTaskToSection(a, work)
+    await mutate('task', change.entityId, change.patch)
+    const r = await render(<TaskListView route={{ view: 'inbox' }} />)
+    await waitFor(() => sectionOf(r.container, 'Reply to Anna') === `section:${work}`, 'the task under Work')
+    await act(() => setDueWithUndo(a, { date: '2030-01-04' }))
+    await waitFor(() => !!r.container.querySelector(`[data-task-id="${a}"][data-held]`), 'the held row')
+    expect(sectionOf(r.container, 'Reply to Anna')).toBe(`section:${work}`)
+    hideBulkToast()
     await r.unmount()
   })
 

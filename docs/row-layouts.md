@@ -27,3 +27,7 @@ In desktop lists, a faint line separates each top-level task and its visible sub
 ## For one view, project or label
 
 **Display options** (the button at the right of the header) of a saved view, a project's list or a label's page has **One line** and **Detailed** at the top. The choice is kept for that view, project or label on all your devices and wins over the setting. See [Group and order a list](group-and-order.md) and [Saved views](saved-views.md).
+
+## Choose what rows show
+
+**Show on rows**, in the same **Display options** of a saved view, a project, a label, Today, Upcoming and the Inbox, has one switch per property: date, project, labels, estimate, assignee, deadline, start, origin and energy. Turn one off and that page's rows leave it out; the task itself still shows it. Each page keeps its own choice on all your devices, and **Reset** on Today, Upcoming or the Inbox shows everything again.
