@@ -1,7 +1,6 @@
 package agenttools
 
 import (
-	"encoding/json"
 	"slices"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
@@ -12,8 +11,9 @@ import (
 // Desk requests in the agent tools (OpenSpec change desk-forms, task 4.1): a
 // request's status is structural, its requester's name and address are text
 // a stranger typed into a public form, so they travel in untrusted_text. A
-// comment's visibility is shown; the tools never write a public reply, so an
-// assistant can't send the team's notes to a requester.
+// comment's visibility is shown. The tools never write a public reply, a
+// request's status, or a request's title or description, so an assistant
+// can't send the team's notes to a requester.
 
 // requesterText is who opened a request, as they typed it.
 type requesterText struct {
@@ -40,21 +40,24 @@ func renderRequest(t opsync.Entity, out *taskOut) {
 	}
 }
 
-// requestStatusProp is update_tasks' request_status.
-var requestStatusProp = map[string]any{"type": "string", "enum": opsync.RequestStatuses,
-	"description": "A desk request's status: new, open, waiting (on the requester), resolved or closed. Completing a request does not set it; send resolved too."}
-
-// requestStatusPatch reads an update's request_status into patch.
-func requestStatusPatch(p string, it args, patch map[string]json.RawMessage) error {
-	v, ok := it["request_status"]
-	if !ok {
+// requestGuard refuses what an assistant may not change about a desk request
+// (desk-forms D8): its status, whose resolved value emails the requester, and
+// the title and description of a task with a requester, which the
+// requester's page shows and its emails carry. Text a stranger typed into a
+// form could otherwise steer an assistant into sending the team's internal
+// notes to that stranger. t is nil for a task not found.
+func requestGuard(p string, it args, t opsync.Entity) error {
+	if _, ok := it["request_status"]; ok {
+		return argErr(p + "request_status: an assistant can't change a request's status, which emails its requester; a member sets it in the app")
+	}
+	if t == nil || opsync.IsNull(t["requester"]) {
 		return nil
 	}
-	var st string
-	if json.Unmarshal(v, &st) != nil || !slices.Contains(opsync.RequestStatuses, st) {
-		return argErr(p + "request_status: must be new, open, waiting, resolved or closed")
+	for _, f := range []string{"title", "description"} {
+		if _, ok := it[f]; ok {
+			return argErr(p + f + ": this task is a desk request whose requester sees its title and description; an assistant can't change them")
+		}
 	}
-	patch["request_status"] = raw(st)
 	return nil
 }
 

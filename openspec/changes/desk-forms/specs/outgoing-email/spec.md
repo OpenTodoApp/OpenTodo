@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Message kinds and content
-The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invitation`, `project_invite`, `test`, `request_confirm`, `request_received`, `request_reply` and `request_resolved`. Every message SHALL be plain text (UTF-8), SHALL name the server by its public origin, SHALL carry at most one action link on its own line, SHALL state when the link expires (or that a request page's link does not), SHALL carry `Auto-Submitted: auto-generated` and a Message-ID, and SHALL contain no other person's email address. No message SHALL contain task, project, label or comment content, except the three request kinds that follow a request: each is sent only to the request's requester and carries only what the request page shows (the request's title, and for `request_reply` the public reply's text), with the request page's link.
+The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invitation`, `project_invite`, `test`, `request_confirm`, `request_received`, `request_reply` and `request_resolved`. Every message SHALL be plain text (UTF-8), SHALL name the server by its public origin, SHALL carry at most one action link on its own line, SHALL state when the link expires (or that a request page's link does not), SHALL carry `Auto-Submitted: auto-generated` and a Message-ID, and SHALL contain no other person's email address. No message SHALL contain task, project, label or comment content, except the three request kinds that follow a request: each is sent only to the address the request's requester proved by confirming their submission, only while the request's requester still has that address, and carries only what the request page shows (the request's title, and for `request_reply` the public reply's text), with a link to the request page minted for that message, of which only a hash is stored. No message SHALL carry text a stranger or a member wrote to an address nobody proved: `request_confirm` carries only the recipient's own address, the link and its expiry, and a request made without a confirmation SHALL never be mailed.
 
 #### Scenario: Password reset message
 - **WHEN** a reset message is sent for `/reset/otr_…` expiring in 24 hours
@@ -22,3 +22,26 @@ The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invi
 #### Scenario: Confirming a submission
 - **WHEN** a visitor submits a form that needs email confirmation
 - **THEN** a `request_confirm` message reaches the address they typed, with the confirmation link and its expiry of 24 hours, and nothing of what they wrote
+
+#### Scenario: A stranger types someone else's address
+- **WHEN** a visitor submits a form without email confirmation with another person's address and a title that reads like a phishing message
+- **THEN** that address receives nothing, and the visitor sees the request page's link once
+
+#### Scenario: A member repoints a request
+- **WHEN** a member changes a confirmed request's requester to another address and then replies publicly
+- **THEN** no message is sent to either address, and the request's page link stops working
+
+### Requirement: Sending limits
+The server SHALL send at most 5 messages of one kind to one recipient address per hour and at most 100 transactional messages per hour in total. The request kinds, which strangers cause through public forms, SHALL NOT count towards or wait for those 100: they SHALL have their own limits of 40 per hour on the server and 20 per hour across all desks of one owner. A message refused by a limit SHALL NOT be sent, SHALL be recorded as `email.failed` with reason `rate_limited`, and SHALL make an authenticated request fail with 429 `rate_limited` while anonymous requests keep their neutral answer.
+
+#### Scenario: Sixth reset for one address
+- **WHEN** six password reset requests for the same address arrive within an hour
+- **THEN** five messages are sent, the sixth is not, every request is answered 202, and the sixth is recorded as `email.failed` with reason `rate_limited`
+
+#### Scenario: Server-wide cap
+- **WHEN** 100 transactional messages were sent in the last hour and an admin sends an invitation by email
+- **THEN** the response is 429 `rate_limited`, no invitation is created, and nothing is sent
+
+#### Scenario: Forms can't starve password resets
+- **WHEN** request forms caused 40 messages in the last hour and someone asks for a password reset
+- **THEN** the reset message is sent, and the next request message waits for the hour to pass

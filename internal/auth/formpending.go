@@ -94,9 +94,15 @@ func cmpErr(err, fallback error) error {
 }
 
 // ReleasePendingForm gives a claimed submission back, so its link works again.
-func (s *Service) ReleasePendingForm(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE form_pending SET claimed_at = NULL WHERE id = ?`, id)
-	return err
+// It reports false when the row is gone (swept as expired meanwhile): its files
+// are then the caller's to remove.
+func (s *Service) ReleasePendingForm(ctx context.Context, id string) (bool, error) {
+	res, err := s.db.ExecContext(ctx, `UPDATE form_pending SET claimed_at = NULL WHERE id = ?`, id)
+	if err != nil {
+		return true, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1 || err != nil, err
 }
 
 // DeletePendingForm removes a submission: confirmed, or not sent.
@@ -105,21 +111,34 @@ func (s *Service) DeletePendingForm(ctx context.Context, id string) error {
 	return err
 }
 
-// PendingFormBytes is the size of the files waiting in uid's forms'
-// unconfirmed submissions, which count against uid's attachment quota.
-func (s *Service) PendingFormBytes(ctx context.Context, uid string) (int64, error) {
-	var n int64
-	err := s.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(bytes),0) FROM form_pending WHERE created_by = ? AND expires_at > ?`,
-		uid, s.clock().UnixMilli()).Scan(&n)
-	return n, err
+// PendingFormBytes is the size of the files waiting in the unconfirmed
+// submissions of formID and of all uid's forms. Each has its own small budget
+// apart from uid's attachment quota, so strangers can't fill that quota.
+func (s *Service) PendingFormBytes(ctx context.Context, formID, uid string) (form, owner int64, err error) {
+	err = s.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(CASE WHEN form_id = ? THEN bytes END),0), COALESCE(SUM(bytes),0)
+		FROM form_pending WHERE created_by = ? AND expires_at > ?`, formID, uid, s.clock().UnixMilli()).Scan(&form, &owner)
+	return form, owner, err
 }
 
 // TakeExpiredPendingForms removes up to limit expired submissions and returns
-// their payloads, so the caller removes the files they hold.
+// the payloads of those nobody claimed, so the caller removes their files. A
+// claimed one may have become a request that owns its files; when it did not,
+// the attachment orphan sweep removes them later.
 func (s *Service) TakeExpiredPendingForms(ctx context.Context, limit int) ([][]byte, error) {
-	now := s.clock().UnixMilli()
-	rows, err := s.db.QueryContext(ctx, `DELETE FROM form_pending WHERE id IN
-		(SELECT id FROM form_pending WHERE expires_at <= ? ORDER BY expires_at LIMIT ?) RETURNING payload`, now, limit)
+	return s.pendingPayloads(ctx, `DELETE FROM form_pending WHERE id IN
+		(SELECT id FROM form_pending WHERE expires_at <= ? ORDER BY expires_at LIMIT ?) RETURNING payload, claimed_at IS NULL`, s.clock().UnixMilli(), limit)
+}
+
+// UnclaimedPendingForms returns the payloads of uid's unclaimed submissions,
+// whose rows go with the account, so their files can go too.
+func (s *Service) UnclaimedPendingForms(ctx context.Context, uid string) ([][]byte, error) {
+	return s.pendingPayloads(ctx, `SELECT payload, 1 FROM form_pending WHERE created_by = ? AND claimed_at IS NULL`, uid)
+}
+
+// pendingPayloads runs a query of (payload, unclaimed) rows and returns the
+// unclaimed payloads.
+func (s *Service) pendingPayloads(ctx context.Context, query string, args ...any) ([][]byte, error) {
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -127,25 +146,51 @@ func (s *Service) TakeExpiredPendingForms(ctx context.Context, limit int) ([][]b
 	var out [][]byte
 	for rows.Next() {
 		var p string
-		if err := rows.Scan(&p); err != nil {
+		var unclaimed bool
+		if err := rows.Scan(&p, &unclaimed); err != nil {
 			return nil, err
 		}
-		out = append(out, []byte(p))
+		if unclaimed {
+			out = append(out, []byte(p))
+		}
 	}
 	return out, rows.Err()
 }
 
-// RequestPageMail returns what a request email needs about taskID's page: the
-// secret of its active request page and the requester's language, or
-// ErrNotFound when the task has no such page (none, revoked, an ordinary one,
-// or its publisher deactivated).
-func (s *Service) RequestPageMail(ctx context.Context, taskID string) (secret, lang string, err error) {
-	err = s.db.QueryRowContext(ctx, `SELECT m.secret, m.lang FROM task_pages p
+// RequestMailTarget is what a request email needs about a task's request
+// page: the page, the address its requester proved and their language.
+type RequestMailTarget struct {
+	PageID, Email, Lang string
+}
+
+// RequestPageMail returns the mail target of taskID's active request page, or
+// ErrNotFound when there is none to mail: no page, revoked, an ordinary one,
+// its publisher deactivated, or a request whose address was never proven
+// (desk-forms D8).
+func (s *Service) RequestPageMail(ctx context.Context, taskID string) (RequestMailTarget, error) {
+	var t RequestMailTarget
+	err := s.db.QueryRowContext(ctx, `SELECT p.id, m.email, m.lang FROM task_pages p
 		JOIN request_page_mail m ON m.page_id = p.id
 		LEFT JOIN user_status st ON st.user_id = p.user_id
-		WHERE p.kind = 'task' AND p.task_id = ? AND st.deactivated_at IS NULL AND `+activeTaskPage, taskID, s.clock().UnixMilli()).Scan(&secret, &lang)
+		WHERE p.kind = 'task' AND p.task_id = ? AND st.deactivated_at IS NULL AND `+activeTaskPage, taskID, s.clock().UnixMilli()).
+		Scan(&t.PageID, &t.Email, &t.Lang)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", "", ErrNotFound
+		return t, ErrNotFound
 	}
-	return secret, lang, err
+	return t, err
+}
+
+// MintRequestPageLink returns a new secret that opens the request page pageID,
+// for one email. Only its hash is kept, until the page is revoked.
+func (s *Service) MintRequestPageLink(ctx context.Context, pageID string) (string, error) {
+	secret := ids.Secret(TaskPageSecretBytes)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO request_page_links(secret_hash, page_id, created_at) VALUES(?,?,?)`,
+		hashToken(secret), pageID, s.clock().UnixMilli())
+	return secret, err
+}
+
+// DropRequestPageLink forgets a minted secret whose email was not sent.
+func (s *Service) DropRequestPageLink(ctx context.Context, secret string) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM request_page_links WHERE secret_hash = ?`, hashToken(secret))
+	return err
 }

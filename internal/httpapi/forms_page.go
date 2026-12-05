@@ -71,14 +71,15 @@ func embedOrigins(raw json.RawMessage) []string {
 func (s *Server) formEmbedOrigins(r *http.Request) []string {
 	token, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/f/"), "/")
 	ip := clientIP(r)
-	if !s.forms.addr.allow(ip) {
+	// Guessing links costs as much as guessing passwords, here too: an address
+	// that used up its attempts learns nothing, not even from a right guess.
+	if !s.forms.addr.allow(ip) || s.limiter.blocked(ip) {
 		return nil
 	}
 	ctx := r.Context()
 	l, err := s.auth.LookupFormLink(ctx, token)
 	if errors.Is(err, auth.ErrFormLinkInvalid) {
-		// Guessing links costs as much as guessing passwords, here too.
-		s.limiter.allow(ip)
+		_ = s.limiter.allow(ip)
 		return nil
 	}
 	if err != nil || !s.forms.read.allow(l.ID) {

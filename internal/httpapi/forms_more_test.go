@@ -441,24 +441,17 @@ func TestFormConfirmationMailLimit(t *testing.T) {
 	}
 }
 
-// TestRequestEmails: the requester gets the received message with the page
-// link, a public reply's text and the resolution, never an internal note;
-// a guest's own reply mails nothing (desk-forms D8).
+// TestRequestEmails: a requester who confirmed their address gets the
+// received message with the page link, a public reply's text and the
+// resolution, never an internal note; a guest's own reply mails nothing
+// (desk-forms D8).
 func TestRequestEmails(t *testing.T) {
 	d, srv := mailDesk(t)
-	_, stamp := d.load()
-	d.alice.now.Advance(5 * time.Second)
-	status, out := d.submit(d.visitor(stamp, map[string]string{"subject": "Printer shows error E04"}))
-	if status != 201 || out["pageLink"] != "" || out["emailed"] != true {
-		t.Fatalf("submit = %d %v", status, out)
-	}
+	task, secret := d.submitRequestMailed(t, srv)
 	msgs := messagesTo(t, srv, "mara@example.ch")
-	if len(msgs) != 1 || !strings.Contains(msgs[0], "Printer shows error E04") || !strings.Contains(msgs[0], testBaseURL+"/t/") {
+	if len(msgs) != 2 || !strings.Contains(msgs[1], "Printer shows error E04") || !strings.Contains(msgs[1], testBaseURL+"/t/"+secret+"/request") {
 		t.Fatalf("received = %v", msgs)
 	}
-	_, after, _ := strings.Cut(msgs[0], testBaseURL+"/t/")
-	secret, _, _ := strings.Cut(after, "/")
-	task := d.requests()[0]["id"].(string)
 	// An internal note mails nothing; a public reply mails its text.
 	resp, c := d.bob.do("POST", "/api/v1/tasks/"+task+"/comments", map[string]any{"body": "Customer is on the old firmware"})
 	d.bob.mustStatus(resp, 201, c)
@@ -470,7 +463,7 @@ func TestRequestEmails(t *testing.T) {
 	)
 	d.alice.server.requestMails.Wait()
 	msgs = messagesTo(t, srv, "mara@example.ch")
-	if len(msgs) != 2 || !strings.Contains(msgs[1], "Please send a photo of the display") || !strings.Contains(msgs[1], "/t/"+secret+"/request") {
+	if len(msgs) != 3 || !strings.Contains(msgs[2], "Please send a photo of the display") {
 		t.Fatalf("reply = %v", msgs)
 	}
 	for _, m := range msgs {
@@ -478,33 +471,61 @@ func TestRequestEmails(t *testing.T) {
 			t.Fatalf("an internal note or a member's address reached the requester: %q", m)
 		}
 	}
+	// Each later message carries a link minted for it (only its hash is
+	// stored), which opens the same page.
+	minted := pageSecret(t, msgs[2])
+	if minted == secret {
+		t.Fatal("the reply carries the page's own secret: it was kept in plaintext")
+	}
+	if resp, raw := d.anon.raw("GET", "/api/v1/pages/"+minted, nil); resp.StatusCode != 200 || !bytes.Contains(raw, []byte("Please send a photo")) {
+		t.Fatalf("minted link = %d %s", resp.StatusCode, raw)
+	}
+	var plain int
+	_ = d.alice.db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('request_page_mail') WHERE name = 'secret'`).Scan(&plain)
+	if plain != 0 {
+		t.Fatal("request_page_mail keeps a plaintext secret")
+	}
 	// The requester's own reply on the page mails nothing.
-	resp, reply := d.anon.do("POST", "/api/v1/pages/"+secret+"/replies", map[string]any{"body": "Photo attached"})
+	resp, reply := d.anon.do("POST", "/api/v1/pages/"+minted+"/replies", map[string]any{"body": "Photo attached"})
 	d.anon.mustStatus(resp, 201, reply)
 	d.alice.server.requestMails.Wait()
-	if n := len(messagesTo(t, srv, "mara@example.ch")); n != 2 {
+	if n := len(messagesTo(t, srv, "mara@example.ch")); n != 3 {
 		t.Fatalf("after the guest's reply: %d messages", n)
 	}
 	// Resolved.
-	resp, out = d.bob.do("PATCH", "/api/v1/tasks/"+task, map[string]any{"request_status": "resolved"})
+	resp, out := d.bob.do("PATCH", "/api/v1/tasks/"+task, map[string]any{"request_status": "resolved"})
 	d.bob.mustStatus(resp, 200, out)
 	d.alice.server.requestMails.Wait()
 	msgs = messagesTo(t, srv, "mara@example.ch")
-	if len(msgs) != 3 || !strings.Contains(msgs[2], "resolved") || !strings.Contains(msgs[2], "Printer shows error E04") {
+	if len(msgs) != 4 || !strings.Contains(msgs[3], "resolved") || !strings.Contains(msgs[3], "Printer shows error E04") {
 		t.Fatalf("resolved = %v", msgs)
 	}
-	// A revoked page sends nothing more: its link is gone.
+	// A revoked page sends nothing more: its links are gone, minted ones too.
 	resp, out = d.alice.do("DELETE", "/api/v1/tasks/"+task+"/page", nil)
 	d.alice.mustStatus(resp, 204, out)
+	if resp, _ := d.anon.raw("GET", "/api/v1/pages/"+minted, nil); resp.StatusCode != 404 {
+		t.Fatalf("minted link after revoking = %d", resp.StatusCode)
+	}
 	d.syncOps(d.bob,
 		deskOp("comment", "reply-2", "task_id", task), deskOp("comment", "reply-2", "author_id", d.ids["bob"]),
 		deskOp("comment", "reply-2", "body", "Anything else?"), deskOp("comment", "reply-2", "created_at", time.Now().UnixMilli()),
 		deskOp("comment", "reply-2", "visibility", "public"),
 	)
 	d.alice.server.requestMails.Wait()
-	if n := len(messagesTo(t, srv, "mara@example.ch")); n != 3 {
+	if n := len(messagesTo(t, srv, "mara@example.ch")); n != 4 {
 		t.Fatalf("after revoking: %d messages", n)
 	}
+}
+
+// pageSecret is the request page secret of the link in a message.
+func pageSecret(t *testing.T, msg string) string {
+	t.Helper()
+	_, after, ok := strings.Cut(msg, testBaseURL+"/t/")
+	if !ok {
+		t.Fatalf("no page link in %q", msg)
+	}
+	secret, _, _ := strings.Cut(after, "/")
+	return secret
 }
 
 // TestRequestEmailsOnlyOnRequests: a public comment outside a request mails
@@ -535,7 +556,7 @@ func TestRequestRESTShapes(t *testing.T) {
 		t.Fatalf("comment = %v", out)
 	}
 	d.alice.server.requestMails.Wait()
-	if msgs := messagesTo(t, srv, "mara@example.ch"); len(msgs) != 2 || !strings.Contains(msgs[1], "We ordered the part") {
+	if msgs := messagesTo(t, srv, "mara@example.ch"); len(msgs) != 3 || !strings.Contains(msgs[2], "We ordered the part") {
 		t.Fatalf("messages = %v", msgs)
 	}
 	id := out["id"].(string)
@@ -559,19 +580,22 @@ func TestRequestRESTShapes(t *testing.T) {
 	}
 }
 
-// submitRequestMailed submits a request on a desk with outgoing email and
-// returns its task id and its page's secret, read from the received message.
+// submitRequestMailed submits a request on a form with email confirmation,
+// confirms it as its requester and returns its task id and its page's
+// secret, read from the received message (the second to mara@example.ch).
 func (d *deskEnv) submitRequestMailed(t *testing.T, srv *smtptest.Server) (string, string) {
 	t.Helper()
+	d.syncOps(d.alice, deskOp("form", d.form, "confirm_email", true))
 	_, stamp := d.load()
 	d.alice.now.Advance(5 * time.Second)
-	if status, out := d.submit(d.visitor(stamp, nil)); status != 201 {
+	if status, out := d.submit(d.visitor(stamp, nil)); status != 202 {
 		t.Fatalf("submit = %d %v", status, out)
 	}
+	if status, out := d.confirm(confirmSecret(t, srv, "mara@example.ch", d.token)); status != 201 || out["pageLink"] != "" || out["emailed"] != true {
+		t.Fatalf("confirm = %d %v", status, out)
+	}
 	msgs := messagesTo(t, srv, "mara@example.ch")
-	_, after, _ := strings.Cut(msgs[len(msgs)-1], testBaseURL+"/t/")
-	secret, _, _ := strings.Cut(after, "/")
-	return d.requests()[0]["id"].(string), secret
+	return d.requests()[0]["id"].(string), pageSecret(t, msgs[len(msgs)-1])
 }
 
 // TestRequestFormsDeniedOnDemo: a demo instance serves no form page, takes no

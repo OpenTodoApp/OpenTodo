@@ -3595,7 +3595,6 @@
         "updates[].origin_url": "string|null?",
         "updates[].priority": "integer?",
         "updates[].recurrence": "string|null?",
-        "updates[].request_status": "string?",
         "updates[].rotation": "array|null?",
         "updates[].sector": "string|null?",
         "updates[].span": "boolean?",

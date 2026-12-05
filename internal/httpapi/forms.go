@@ -54,19 +54,23 @@ type formLimiters struct {
 	// mail bounds the messages a form's visitors cause (confirmations and
 	// received messages), so a form can't spend the server's mail.
 	mail *rateLimiter
+	// pending holds the bytes of unconfirmed submissions' files being stored,
+	// per form and per link creator, until their form_pending row counts them.
+	pending *opsync.QuotaHolds
 	// key signs a form page's load time; a restart asks open pages to reload.
 	key []byte
 }
 
 func (s *Server) registerFormRoutes(mux *routes) {
 	s.forms = formLimiters{
-		create: s.limit("form.create", 20, time.Hour),
-		read:   s.limit("form.read", formLinkPerMinute, time.Minute),
-		submit: s.limit("form.submit", formSubmitsPerHour, time.Hour),
-		daily:  s.limit("form.daily", formDailyCap, 24*time.Hour),
-		addr:   s.limit("form.addr", formAddrPerMinute, time.Minute),
-		mail:   s.limit("form.mail", formMailsPerHour, time.Hour),
-		key:    make([]byte, 32),
+		create:  s.limit("form.create", 20, time.Hour),
+		read:    s.limit("form.read", formLinkPerMinute, time.Minute),
+		submit:  s.limit("form.submit", formSubmitsPerHour, time.Hour),
+		daily:   s.limit("form.daily", formDailyCap, 24*time.Hour),
+		addr:    s.limit("form.addr", formAddrPerMinute, time.Minute),
+		mail:    s.limit("form.mail", formMailsPerHour, time.Hour),
+		key:     make([]byte, 32),
+		pending: &opsync.QuotaHolds{},
 	}
 	if _, err := rand.Read(s.forms.key); err != nil {
 		panic(err)

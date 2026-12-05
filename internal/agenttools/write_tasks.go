@@ -199,6 +199,9 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, argErr(p + "id: each task may appear only once per call")
 		}
 		seen[id] = true
+		if err := requestGuard(p, it, snap.task(id)); err != nil {
+			return Plan{}, err
+		}
 		patch := map[string]json.RawMessage{}
 		if v, has, err := it.contentText(c, "title", false, 500); err != nil {
 			return Plan{}, argErr(p + err.Error())
@@ -236,7 +239,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		} else if has {
 			patch["origin"] = v
 		}
-		if err := firstErr(snap.planningPatch(p, it, c, patch), requestStatusPatch(p, it, patch)); err != nil {
+		if err := snap.planningPatch(p, it, c, patch); err != nil {
 			return Plan{}, err
 		}
 		rotation, hasRotation := it["rotation"]

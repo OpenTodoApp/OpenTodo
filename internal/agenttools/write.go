@@ -97,11 +97,9 @@ func init() {
 		desc := fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns or custom field values of up to %d tasks", PerCall)
 		if !c.Encrypted {
 			props["origin_url"] = originURLClearProp
-			// A desk's request (desk-forms): never on an encrypted account.
-			props["request_status"] = requestStatusProp
 			desc = fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns, origin or custom field values of up to %d tasks", PerCall)
 		}
-		desc += ". Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete." + linkHowTo
+		desc += ". Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete. A desk request's title, description and status are not changed here: its requester sees them." + linkHowTo
 		return writeDef("update_tasks", "Update tasks", desc,
 			object([]string{"updates"}, map[string]any{
 				"updates": map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": object([]string{"id"}, props)},

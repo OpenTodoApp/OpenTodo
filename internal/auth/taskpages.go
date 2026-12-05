@@ -104,9 +104,11 @@ type PublishInput struct {
 	Snapshot   []byte
 	WrappedKey string
 	// Request marks a desk request's page (desk-forms D6): it does not count
-	// toward MaxActiveTaskPages. Its secret and Lang, the requester's
-	// language, are kept for the request emails (D8) until it is revoked.
+	// toward MaxActiveTaskPages. MailTo, set only for a requester who proved
+	// their address by confirming the submission, and Lang, their language,
+	// are kept for the request emails (D8) until it is revoked.
 	Request bool
+	MailTo  string
 	Lang    string
 }
 
@@ -209,7 +211,9 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 		if _, err := tx.ExecContext(ctx, `INSERT INTO request_pages(page_id) VALUES(?)`, p.ID); err != nil {
 			return nil, "", err
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO request_page_mail(page_id, secret, lang) VALUES(?,?,?)`, p.ID, secret, cmp.Or(in.Lang, "en")); err != nil {
+	}
+	if in.Request && in.MailTo != "" {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO request_page_mail(page_id, email, lang) VALUES(?,?,?)`, p.ID, in.MailTo, cmp.Or(in.Lang, "en")); err != nil {
 			return nil, "", err
 		}
 	}
@@ -239,8 +243,10 @@ func revokePageTx(ctx context.Context, tx *sql.Tx, s *Service, actorID, kind, it
 	if _, err := tx.ExecContext(ctx, `DELETE FROM task_page_replies WHERE page_id = ?`, id); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM request_page_mail WHERE page_id = ?`, id); err != nil {
-		return err
+	for _, q := range []string{`DELETE FROM request_page_mail WHERE page_id = ?`, `DELETE FROM request_page_links WHERE page_id = ?`} {
+		if _, err := tx.ExecContext(ctx, q, id); err != nil {
+			return err
+		}
 	}
 	return s.audit.RecordTx(ctx, tx, audit.TaskPageRevoked(actorID, id))
 }
@@ -253,6 +259,20 @@ func (s *Service) RevokeTaskPage(ctx context.Context, actorID, taskID string) er
 // RevokeNotePage revokes the note's active page; ErrNotFound when there is none.
 func (s *Service) RevokeNotePage(ctx context.Context, actorID, noteID string) error {
 	return s.revokePage(ctx, actorID, "note", noteID)
+}
+
+// RevokeRequestPage revokes the task's active page when it is a request's page
+// (desk-forms D8: its requester changed); ErrNotFound otherwise.
+func (s *Service) RevokeRequestPage(ctx context.Context, actorID, taskID string) error {
+	var n int
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM task_pages p JOIN request_pages rq ON rq.page_id = p.id
+		WHERE p.kind = 'task' AND p.task_id = ? AND `+activeTaskPage, taskID, s.clock().UnixMilli()).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return s.revokePage(ctx, actorID, "task", taskID)
 }
 
 func (s *Service) revokePage(ctx context.Context, actorID, kind, item string) error {
@@ -302,8 +322,8 @@ func (s *Service) UserTaskPages(ctx context.Context, userID string) ([]TaskPage,
 		userID, s.clock().UnixMilli())
 }
 
-// LookupTaskPage resolves a secret to its active page; every failure is
-// ErrTaskPageInvalid.
+// LookupTaskPage resolves a secret to its active page: the page's own secret,
+// or one minted for a request email. Every failure is ErrTaskPageInvalid.
 func (s *Service) LookupTaskPage(ctx context.Context, secret string) (*ResolvedTaskPage, error) {
 	secret = strings.TrimSpace(secret)
 	if len(secret) != taskPageSecretLength {
@@ -314,10 +334,14 @@ func (s *Service) LookupTaskPage(ctx context.Context, secret string) (*ResolvedT
 	var deactivated sql.NullInt64
 	var snapshot []byte
 	var request bool
-	p, err := scanTaskPage(s.db.QueryRowContext(ctx, `SELECT `+taskPageColumns+`, p.secret_hash, st.deactivated_at, p.snapshot,
-		EXISTS(SELECT 1 FROM request_pages rq WHERE rq.page_id = p.id)
+	// stored is the hash that matched: the page's own, or that of a secret
+	// minted for a request email (request_page_links).
+	p, err := scanTaskPage(s.db.QueryRowContext(ctx, `SELECT `+taskPageColumns+`,
+		CASE WHEN p.secret_hash = ? THEN p.secret_hash ELSE (SELECT k.secret_hash FROM request_page_links k WHERE k.secret_hash = ? AND k.page_id = p.id) END,
+		st.deactivated_at, p.snapshot, EXISTS(SELECT 1 FROM request_pages rq WHERE rq.page_id = p.id)
 		FROM task_pages p LEFT JOIN user_status st ON st.user_id = p.user_id
-		WHERE p.secret_hash = ? AND `+activeTaskPage, want, s.clock().UnixMilli()), &stored, &deactivated, &snapshot, &request)
+		WHERE p.id IN (SELECT id FROM task_pages WHERE secret_hash = ? UNION ALL SELECT page_id FROM request_page_links WHERE secret_hash = ?)
+		AND `+activeTaskPage, want, want, want, want, s.clock().UnixMilli()), &stored, &deactivated, &snapshot, &request)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrTaskPageInvalid
 	}

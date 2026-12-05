@@ -15,12 +15,27 @@ const (
 	LimitWindow       = time.Hour
 )
 
-// serverKey is the server-wide window's key among the recipients'.
-const serverKey = "\x00server"
+// The request kinds' own limits (OpenSpec change desk-forms, design D8):
+// strangers cause them through public forms, so they neither count towards
+// nor wait for the server-wide window, and no desk can starve password resets
+// or invitations. RequestServerLimit is their own server-wide window, well
+// below ServerLimit; RequestOwnerLimit caps all of one desk owner's forms.
+const (
+	RequestServerLimit = 40
+	RequestOwnerLimit  = 20
+)
 
-// Limiter is a sliding window per (kind, recipient) and one for the server.
-// Once kept by a ratelimit.Store its windows survive a restart
-// (persistent-limits D4).
+// serverKey is the server-wide window's key among the recipients'; requestKey
+// is the request kinds' server-wide window, and the prefix of their per-owner
+// windows.
+const (
+	serverKey  = "\x00server"
+	requestKey = "\x00requests"
+)
+
+// Limiter is a sliding window per (kind, recipient) and one for the server,
+// plus the request kinds' own windows. Once kept by a ratelimit.Store its
+// windows survive a restart (persistent-limits D4).
 type Limiter struct {
 	mu   sync.Mutex
 	now  func() time.Time
@@ -55,36 +70,67 @@ func (s *Service) KeepLimits(store *ratelimit.Store) {
 // Friday morning of digests never blocks a password reset.
 func paced(kind Kind) bool { return kind == KindDigest }
 
+// IsRequest reports whether kind is one of the request kinds (desk-forms D8).
+func IsRequest(kind Kind) bool { return strings.HasPrefix(string(kind), "request_") }
+
 func recipientKey(kind Kind, recipient string) string {
 	return string(kind) + "\x00" + strings.ToLower(strings.TrimSpace(recipient))
 }
 
-// fullLocked reports whether either window is full at now (l.mu held).
-func (l *Limiter) fullLocked(kind Kind, key string, now time.Time) bool {
-	return len(l.sent.Recent(key, now)) >= PerRecipientLimit || (!paced(kind) && len(l.sent.Recent(serverKey, now)) >= ServerLimit)
+// window is one sliding window a message counts in.
+type window struct {
+	key   string
+	limit int
+}
+
+// windows are the windows of a message of kind to recipient; owner is the
+// desk owner whose form or team caused a request kind.
+func windows(kind Kind, recipient, owner string) []window {
+	w := []window{{recipientKey(kind, recipient), PerRecipientLimit}}
+	switch {
+	case IsRequest(kind):
+		w = append(w, window{requestKey, RequestServerLimit}, window{requestKey + "\x00" + owner, RequestOwnerLimit})
+	case !paced(kind):
+		w = append(w, window{serverKey, ServerLimit})
+	}
+	return w
+}
+
+// fullLocked reports whether any of ws is full at now (l.mu held).
+func (l *Limiter) fullLocked(ws []window, now time.Time) bool {
+	for _, w := range ws {
+		if len(l.sent.Recent(w.key, now)) >= w.limit {
+			return true
+		}
+	}
+	return false
 }
 
 // Full reports whether a message of kind to recipient would be refused now,
 // without reserving anything.
-func (l *Limiter) Full(kind Kind, recipient string) bool {
+func (l *Limiter) Full(kind Kind, recipient string) bool { return l.full(kind, recipient, "") }
+
+func (l *Limiter) full(kind Kind, recipient, owner string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.fullLocked(kind, recipientKey(kind, recipient), l.now())
+	return l.fullLocked(windows(kind, recipient, owner), l.now())
 }
 
-// Allow reserves one message of kind to recipient, or reports false when
-// either window is full.
-func (l *Limiter) Allow(kind Kind, recipient string) bool {
+// Allow reserves one message of kind to recipient, or reports false when one
+// of its windows is full.
+func (l *Limiter) Allow(kind Kind, recipient string) bool { return l.allow(kind, recipient, "") }
+
+// allow is Allow for a message that owner's desk caused (the request kinds).
+func (l *Limiter) allow(kind Kind, recipient, owner string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
-	key := recipientKey(kind, recipient)
-	if l.fullLocked(kind, key, now) {
+	ws := windows(kind, recipient, owner)
+	if l.fullLocked(ws, now) {
 		return false
 	}
-	l.sent.Add(key, now)
-	if !paced(kind) {
-		l.sent.Add(serverKey, now)
+	for _, w := range ws {
+		l.sent.Add(w.key, now)
 	}
 	return true
 }

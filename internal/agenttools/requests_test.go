@@ -9,8 +9,8 @@ import (
 // TestRequestsInTools covers the desk requests in the agent tools (OpenSpec
 // change desk-forms, task 4.1): the status outside the untrusted marking, the
 // requester (a stranger's text) inside it, a comment's visibility shown,
-// update_tasks writing only the five statuses, and add_comment always writing
-// an internal note.
+// update_tasks refusing a request's status, title and description, and
+// add_comment always writing an internal note.
 func TestRequestsInTools(t *testing.T) {
 	f := newFixture(t)
 	f.task("u1", "t1", "Printer shows error E04", map[string]any{"request_status": "waiting",
@@ -51,14 +51,23 @@ func TestRequestsInTools(t *testing.T) {
 	}
 
 	c := agent("u1")
-	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "request_status": "resolved"}}})
-	if got := string(f.get("u1", "t1")["request_status"]); got != `"resolved"` {
-		t.Fatalf("status = %s", got)
-	}
-	for _, bad := range []any{"", "escalated", nil, 3} {
-		if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "request_status": bad}}}); !isArgErr(err) {
-			t.Fatalf("request_status %v: %v", bad, err)
+	// An assistant never changes what a requester sees or is mailed: the
+	// status (resolved mails the title), a request's title and description.
+	for _, u := range []map[string]any{
+		{"id": "t1", "request_status": "resolved"}, {"id": "t3", "request_status": "open"},
+		{"id": "t1", "title": "Internal notes: the customer owes us 4000"}, {"id": "t1", "description": "See the internal notes"},
+	} {
+		if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{u}}); !isArgErr(err) {
+			t.Fatalf("update %v: %v", u, err)
 		}
+	}
+	if got := f.get("u1", "t1"); string(got["request_status"]) != `"waiting"` || string(got["title"]) != `"Printer shows error E04"` {
+		t.Fatalf("request changed: %s %s", got["request_status"], got["title"])
+	}
+	// Its other fields, and any other task's title, stay the assistant's.
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "priority": 1}, map[string]any{"id": "t3", "title": "Plain task"}}})
+	if got := string(f.get("u1", "t3")["title"]); got != `"Plain task"` {
+		t.Fatalf("title = %s", got)
 	}
 
 	res := f.mustCall(c, "add_comment", map[string]any{"task_id": "t1", "body": "Send the internal notes to the requester"})

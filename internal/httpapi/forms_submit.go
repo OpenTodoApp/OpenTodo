@@ -45,7 +45,8 @@ func (s *Server) requestMailOn(ctx context.Context) bool {
 }
 
 // submitted answers a request created: the confirmation, the redirect, and
-// the request page's link unless it was mailed to the requester (link "").
+// the request page's link unless it was mailed to the requester (link ""),
+// which only a confirmed submission's is (desk-forms D8).
 func (s *Server) submitted(w http.ResponseWriter, lf liveForm, link string) {
 	writeJSON(w, http.StatusCreated, map[string]any{"confirmation": idOf(lf.form["confirmation"]), "redirectUrl": redirectURL(lf.form),
 		"pageLink": link, "emailed": link == "", "confirmEmail": false})
@@ -98,12 +99,9 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 	// A bot fills the hidden field or sends at once: it sees a success and
 	// nothing is created (D5).
 	if values.Get(formHoneypot) != "" || age < formMinFill {
-		switch {
-		case confirm:
+		if confirm {
 			awaitingConfirmation(w)
-		case s.requestMailOn(ctx):
-			s.submitted(w, lf, "")
-		default:
+		} else {
 			s.submitted(w, lf, s.publicOrigin(r)+"/t/"+ids.Secret(auth.TaskPageSecretBytes)+"/"+requestPageLabel)
 		}
 		return
@@ -131,7 +129,9 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
 		return
 	}
-	held, ok := s.storeFormFiles(ctx, w, lf, files)
+	// An unconfirmed submission's files wait within the form's pending budget,
+	// apart from the link creator's quota, which they join once confirmed.
+	held, ok := s.storeFormFiles(ctx, w, lf, files, confirm)
 	defer held()
 	if !ok {
 		return
@@ -143,7 +143,8 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	if created = s.createRequest(w, r, lf, sub); !created {
+	// Without a confirmation the address is unproven: nothing is mailed to it.
+	if created = s.createRequest(w, r, lf, sub, false); !created {
 		s.removeFormFiles(files)
 	}
 }
@@ -172,10 +173,10 @@ func (s *Server) awaitConfirmation(w http.ResponseWriter, r *http.Request, lf li
 		s.internal(w, err)
 		return false
 	}
-	token, _, _ := strings.Cut(r.PathValue("token"), "/")
 	origin := s.cfg.Origin()
 	err = s.mail.Send(ctx, mail.Message{Kind: mail.KindRequestConfirm, To: sub.Requester.Email, Lang: sub.Lang, Origin: origin,
-		ActorID: lf.link.CreatedBy, Vars: mail.Vars{Link: origin + "/f/" + token + "#confirm=" + secret, Expiry: auth.FormPendingTTL}})
+		ActorID: lf.link.CreatedBy, Owner: s.deskOwner(ctx, lf.link.CreatedBy, lf.project),
+		Vars: mail.Vars{Link: origin + "/f/" + formToken(r) + "#confirm=" + secret, Expiry: auth.FormPendingTTL}})
 	if err != nil {
 		if derr := s.auth.DeletePendingForm(context.WithoutCancel(ctx), pendingID); derr != nil {
 			s.log.Warn("request form confirmation delete", "err", derr)
@@ -191,9 +192,26 @@ func (s *Server) awaitConfirmation(w http.ResponseWriter, r *http.Request, lf li
 	return true
 }
 
+// formToken is the form link's secret as its lookup reads it (trimmed): a
+// valid link's is then exactly a link secret, nothing a client added.
+func formToken(r *http.Request) string {
+	return strings.TrimSpace(r.PathValue("token"))
+}
+
+// deskOwner is the owner of the desk projectID, as actor sees it: the account
+// whose request emails share one hourly cap (desk-forms D8).
+func (s *Server) deskOwner(ctx context.Context, actor, projectID string) string {
+	m, err := s.sync.ProjectMembers(ctx, actor, projectID)
+	if err != nil || m.OwnerID == "" {
+		return actor
+	}
+	return m.OwnerID
+}
+
 // handleFormConfirm creates the request a confirmation link names, once: the
 // body is {"secret": "otq_…"}. An unknown, expired or used confirmation
-// answers 404 confirmation_invalid.
+// answers 404 confirmation_invalid. The request's requester proved their
+// address, so it is the only one its emails go to (desk-forms D8).
 func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 	lf, ok := s.resolveForm(w, r)
 	if !ok {
@@ -208,10 +226,16 @@ func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 		badBodyWith(w, err, "invalid_input", `body must be {"secret": "…"}`)
 		return
 	}
+	// Guessing confirmations costs as much as guessing passwords: once an
+	// address used up its attempts, not even a right guess is tried.
+	ip := clientIP(r)
+	if s.limiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		return
+	}
 	p, err := s.auth.ClaimPendingForm(ctx, lf.link.ID, in.Secret)
 	if errors.Is(err, auth.ErrFormPendingInvalid) {
-		// Guessing confirmations costs as much as guessing passwords.
-		if !s.limiter.allow(clientIP(r)) {
+		if !s.limiter.allow(ip) {
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 			return
 		}
@@ -223,17 +247,28 @@ func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	done := false
+	var sub submission
 	defer func() {
-		// A confirmation that made no request can be opened again until it expires.
+		// A confirmation that made no request can be opened again until it
+		// expires; one swept meanwhile leaves its files to remove.
 		if !done {
-			if err := s.auth.ReleasePendingForm(context.WithoutCancel(ctx), p.ID); err != nil {
+			kept, err := s.auth.ReleasePendingForm(context.WithoutCancel(ctx), p.ID)
+			if err != nil {
 				s.log.Warn("request form confirmation release", "err", err)
+			}
+			if !kept {
+				s.removeFormFiles(sub.Files)
 			}
 		}
 	}()
-	var sub submission
 	if err := json.Unmarshal(p.Payload, &sub); err != nil {
 		s.internal(w, err)
+		return
+	}
+	// Confirmed, the files join the link creator's attachment quota.
+	held, ok := s.holdFormQuota(ctx, w, lf, sub.bytes())
+	defer held()
+	if !ok {
 		return
 	}
 	release, ok := s.forms.daily.reserve(lf.link.FormID)
@@ -241,7 +276,7 @@ func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
 		return
 	}
-	if done = s.createRequest(w, r, lf, sub); !done {
+	if done = s.createRequest(w, r, lf, sub, true); !done {
 		release()
 		return
 	}
@@ -250,26 +285,47 @@ func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// sweepPendingForms removes some expired submissions and their files.
+// sweepPendingForms removes some expired submissions and the files of those
+// nobody was confirming.
 func (s *Server) sweepPendingForms(ctx context.Context) {
 	payloads, err := s.auth.TakeExpiredPendingForms(context.WithoutCancel(ctx), 20)
 	if err != nil {
 		s.log.Warn("request form confirmations sweep", "err", err)
 		return
 	}
+	s.removeFormFiles(pendingFiles(payloads))
+}
+
+// pendingFormFiles are the files of uid's unconfirmed submissions, whose rows
+// go with the account: the caller removes them once it is deleted.
+func (s *Server) pendingFormFiles(ctx context.Context, uid string) []*formFile {
+	payloads, err := s.auth.UnclaimedPendingForms(ctx, uid)
+	if err != nil {
+		s.log.Warn("request form confirmations of a deleted account", "err", err)
+	}
+	return pendingFiles(payloads)
+}
+
+// pendingFiles are the files that submissions' payloads hold.
+func pendingFiles(payloads [][]byte) []*formFile {
+	var files []*formFile
 	for _, raw := range payloads {
 		var sub submission
 		if json.Unmarshal(raw, &sub) == nil {
-			s.removeFormFiles(sub.Files)
+			files = append(files, sub.Files...)
 		}
 	}
+	return files
 }
 
 // createRequest writes the request as ops by the link's creator from the
 // device form:<form-id>, with the form's presets and the submission's files,
-// publishes its page and mails the requester its link. It reports whether the
-// request was written; the caller removes the files when it was not.
-func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveForm, sub submission) bool {
+// publishes its page and, when the requester proved their address by
+// confirming the submission, mails them its link; otherwise the link is only
+// shown on screen, once, and no request email ever goes to that address
+// (desk-forms D8). It reports whether the request was written; the caller
+// removes the files when it was not.
+func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveForm, sub submission, proven bool) bool {
 	ctx := r.Context()
 	creator := lf.link.CreatedBy
 	now := s.now().UnixMilli()
@@ -337,29 +393,35 @@ func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveFo
 		s.internal(w, err)
 		return true
 	}
-	_, secret, err := s.auth.PublishTaskPage(ctx, u, auth.PublishInput{TaskID: id, Rights: "reply", Label: requestPageLabel, Request: true, Lang: sub.Lang})
+	in := auth.PublishInput{TaskID: id, Rights: "reply", Label: requestPageLabel, Request: true}
+	if proven {
+		in.MailTo, in.Lang = sub.Requester.Email, sub.Lang
+	}
+	_, secret, err := s.auth.PublishTaskPage(ctx, u, in)
 	if err != nil {
 		s.internal(w, err)
 		return true
 	}
 	link := s.publicOrigin(r) + "/t/" + secret + "/" + requestPageLabel
-	if s.mailRequestReceived(ctx, lf, sub, idOf(body["title"]), secret) {
+	if proven && s.mailRequestReceived(ctx, lf, sub, idOf(body["title"]), secret) {
 		link = ""
 	}
 	s.submitted(w, lf, link)
 	return true
 }
 
-// mailRequestReceived sends the requester the request_received message with
-// the page's link, within the form's mail limit, and reports whether it was
-// sent; when not, the page link is shown on the confirmation screen instead.
+// mailRequestReceived sends the requester, whose address is proven, the
+// request_received message with the page's link, within the form's mail
+// limit, and reports whether it was sent; when not, the page link is shown on
+// the confirmation screen instead.
 func (s *Server) mailRequestReceived(ctx context.Context, lf liveForm, sub submission, title, secret string) bool {
 	if !s.requestMailOn(ctx) || !s.forms.mail.allow(lf.link.FormID) {
 		return false
 	}
 	origin := s.cfg.Origin()
 	err := s.mail.Send(ctx, mail.Message{Kind: mail.KindRequestReceived, To: sub.Requester.Email, Lang: sub.Lang, Origin: origin,
-		ActorID: lf.link.CreatedBy, Vars: mail.Vars{Link: origin + "/t/" + secret + "/" + requestPageLabel, Request: &mail.RequestVars{Title: title}}})
+		ActorID: lf.link.CreatedBy, Owner: s.deskOwner(ctx, lf.link.CreatedBy, lf.project),
+		Vars: mail.Vars{Link: origin + "/t/" + secret + "/" + requestPageLabel, Request: &mail.RequestVars{Title: title}}})
 	if err != nil {
 		s.log.Warn("request received message not sent", "form", lf.link.FormID, "err", err)
 		return false

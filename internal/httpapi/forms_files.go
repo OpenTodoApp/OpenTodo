@@ -170,6 +170,9 @@ func (s *Server) readSubmission(w http.ResponseWriter, r *http.Request, lf liveF
 	values := url.Values{}
 	var files []*formFile
 	text := int64(formMaxBody)
+	// The form's fields, the fixed ones and the files, with room to spare:
+	// empty parts can't make the reading loop run for long.
+	parts, maxParts := 0, len(lf.fields)+formMaxFiles+10
 	tooLarge := func() (url.Values, []*formFile, bool) {
 		writeError(w, http.StatusRequestEntityTooLarge, "attachment_too_large",
 			fmt.Sprintf("attachments: at most %d files of at most %d MB each", formMaxFiles, perFile>>20))
@@ -185,6 +188,10 @@ func (s *Server) readSubmission(w http.ResponseWriter, r *http.Request, lf liveF
 				return tooLarge()
 			}
 			writeError(w, http.StatusBadRequest, "invalid_input", "the body must be a form of at most 64 KB")
+			return nil, files, false
+		}
+		if parts++; parts > maxParts {
+			writeError(w, http.StatusBadRequest, "invalid_input", "the form has too many parts")
 			return nil, files, false
 		}
 		if part.FileName() == "" {
@@ -270,44 +277,98 @@ func (h *headWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// storeFormFiles stores a submission's files under new ids, within the link
-// creator's attachment quota (with the files of their forms' unconfirmed
-// submissions). The returned release frees the quota hold once the files are
-// committed as attachments or kept for a confirmation. On failure it has
-// answered, and nothing is left stored.
-func (s *Server) storeFormFiles(ctx context.Context, w http.ResponseWriter, lf liveForm, files []*formFile) (func(), bool) {
+// The budgets of unconfirmed submissions' files (desk-forms D5): strangers
+// fill them, not the link creator's attachment quota, and only for a day.
+// Variables so tests can lower them.
+var (
+	formPendingBytes      int64 = 60 << 20  // per form
+	formPendingOwnerBytes int64 = 200 << 20 // per link creator, all their forms
+)
+
+// formFilesRefused answers files a form can't take now: over a budget or quota.
+func (s *Server) formFilesRefused(w http.ResponseWriter, lf liveForm, why string) {
+	s.log.Warn("request form refused files", "form", idOf(lf.form["id"]), "why", why)
+	writeError(w, http.StatusConflict, "form_unavailable", "this form can't take files right now")
+}
+
+// holdFormQuota holds total bytes of the link creator's attachment quota for
+// a request's files. The returned release frees the hold once the files are
+// committed as attachments. On failure it has answered.
+func (s *Server) holdFormQuota(ctx context.Context, w http.ResponseWriter, lf liveForm, total int64) (func(), bool) {
 	release := func() {}
-	if len(files) == 0 {
+	if total == 0 {
 		return release, true
-	}
-	var total int64
-	for _, f := range files {
-		total += f.Size
 	}
 	a, err := s.attachmentSettings(ctx)
 	if err != nil {
 		s.internal(w, err)
 		return release, false
 	}
+	q := a.QuotaBytes()
+	if q <= 0 {
+		return release, true
+	}
 	creator := lf.link.CreatedBy
-	if q := a.QuotaBytes(); q > 0 {
-		s.uploadsMu.Lock()
-		held, rel := s.sync.QuotaHolds().Hold(creator, total)
-		used, err := s.attachmentUsage(ctx, creator)
-		pending, perr := s.auth.PendingFormBytes(ctx, creator)
-		s.uploadsMu.Unlock()
-		if err = errors.Join(err, perr); err != nil {
-			rel()
-			s.internal(w, err)
-			return release, false
-		}
-		if used+pending+held > q {
-			rel()
-			s.log.Warn("request form refused files over the attachment quota", "form", idOf(lf.form["id"]))
-			writeError(w, http.StatusConflict, "form_unavailable", "this form can't take files right now")
-			return release, false
-		}
-		release = rel
+	s.uploadsMu.Lock()
+	held, rel := s.sync.QuotaHolds().Hold(creator, total)
+	used, err := s.attachmentUsage(ctx, creator)
+	s.uploadsMu.Unlock()
+	if err != nil {
+		rel()
+		s.internal(w, err)
+		return release, false
+	}
+	if used+held > q {
+		rel()
+		s.formFilesRefused(w, lf, "attachment quota")
+		return release, false
+	}
+	return rel, true
+}
+
+// holdFormPending holds total bytes of the form's and its link creator's
+// budgets for unconfirmed files, until the submission's row counts them.
+func (s *Server) holdFormPending(ctx context.Context, w http.ResponseWriter, lf liveForm, total int64) (func(), bool) {
+	creator := lf.link.CreatedBy
+	s.uploadsMu.Lock()
+	formHeld, relForm := s.forms.pending.Hold("form:"+lf.link.FormID, total)
+	ownerHeld, relOwner := s.forms.pending.Hold("user:"+creator, total)
+	form, owner, err := s.auth.PendingFormBytes(ctx, lf.link.FormID, creator)
+	s.uploadsMu.Unlock()
+	release := func() { relForm(); relOwner() }
+	if err != nil {
+		release()
+		s.internal(w, err)
+		return func() {}, false
+	}
+	if form+formHeld > formPendingBytes || owner+ownerHeld > formPendingOwnerBytes {
+		release()
+		s.formFilesRefused(w, lf, "unconfirmed files")
+		return func() {}, false
+	}
+	return release, true
+}
+
+// storeFormFiles stores a submission's files under new ids: a request's
+// within the link creator's attachment quota, an unconfirmed submission's
+// (pending) within the budgets of unconfirmed files instead. The returned
+// release frees the hold once the files are committed as attachments or kept
+// for a confirmation. On failure it has answered, and nothing is left stored.
+func (s *Server) storeFormFiles(ctx context.Context, w http.ResponseWriter, lf liveForm, files []*formFile, pending bool) (func(), bool) {
+	var total int64
+	for _, f := range files {
+		total += f.Size
+	}
+	if total == 0 {
+		return func() {}, true
+	}
+	hold := s.holdFormQuota
+	if pending {
+		hold = s.holdFormPending
+	}
+	release, ok := hold(ctx, w, lf, total)
+	if !ok {
+		return release, false
 	}
 	for i, f := range files {
 		id := ids.New()

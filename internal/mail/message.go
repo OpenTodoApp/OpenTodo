@@ -115,6 +115,9 @@ type Message struct {
 	UserID string
 	// ActorID is the account that caused the message, if any.
 	ActorID string
+	// Owner is the desk owner whose form or team caused a request kind: their
+	// desks share one hourly cap (RequestOwnerLimit).
+	Owner string
 	// Origin is the server's public origin, named in the message.
 	Origin string
 }

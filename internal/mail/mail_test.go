@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -579,6 +580,46 @@ func TestDigestIsPacedButLimitedPerRecipient(t *testing.T) {
 	}
 	if l.Allow(KindDigest, "ana@example.com") {
 		t.Fatal("the per-recipient limit does not apply to digests")
+	}
+}
+
+// TestRequestKindsHaveTheirOwnWindows (desk-forms D8): what strangers cause
+// through request forms counts in its own server-wide window and per desk
+// owner, never in the window of password resets and invitations.
+func TestRequestKindsHaveTheirOwnWindows(t *testing.T) {
+	now := time.Unix(1_000_000, 0)
+	l := NewLimiter(func() time.Time { return now })
+	addr := func(i int) string { return "v" + strconv.Itoa(i) + "@example.com" }
+	// One owner's forms stop at RequestOwnerLimit; another owner's go on.
+	for i := range RequestOwnerLimit {
+		if !l.allow(KindRequestConfirm, addr(i), "owner-a") {
+			t.Fatalf("owner a refused at %d", i)
+		}
+	}
+	if l.allow(KindRequestReceived, addr(1000), "owner-a") {
+		t.Fatal("one owner's forms passed their cap")
+	}
+	n := RequestOwnerLimit
+	for owner := 0; n < RequestServerLimit; owner++ {
+		for i := 0; i < RequestOwnerLimit && n < RequestServerLimit; i++ {
+			if !l.allow(KindRequestConfirm, addr(n), "owner-"+strconv.Itoa(owner)) {
+				t.Fatalf("refused at %d", n)
+			}
+			n++
+		}
+	}
+	if l.allow(KindRequestConfirm, addr(2000), "owner-new") {
+		t.Fatal("request messages passed their server-wide window")
+	}
+	// Security mail is never starved by them, and has its whole window.
+	for i := range ServerLimit {
+		if !l.Allow(KindPasswordReset, addr(3000+i)) {
+			t.Fatalf("a password reset was refused at %d after request messages", i)
+		}
+	}
+	now = now.Add(LimitWindow + time.Second)
+	if !l.allow(KindRequestReply, addr(4000), "owner-a") {
+		t.Fatal("the request windows did not slide")
 	}
 }
 
