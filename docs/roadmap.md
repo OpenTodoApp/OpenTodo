@@ -311,7 +311,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | --- | --- | --- |
 | `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (12 of 38) |
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
-| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Planned |
+| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | In progress (1 of 20) |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages | Planned |
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | Planned |
 | `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
