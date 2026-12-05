@@ -6,6 +6,7 @@
 // imported where the user asks for the file, so it stays out of the first load.
 import { resettable } from './moduleState'
 import { has, shell } from './shell'
+import type { ShellFileChunk } from '../generated/bridge'
 
 /** `saved`: written (in a browser: handed to the browser). `cancelled`: the user closed the dialog. */
 export type SaveResult = 'saved' | 'cancelled' | 'failed'
@@ -13,14 +14,8 @@ export type SaveResult = 'saved' | 'cancelled' | 'failed'
 /** Bytes per bridge call, before base64. */
 export const SAVE_CHUNK = 256 * 1024
 
-/** One call of the bridge's `saveFile`: a chunk of the file `id`, in order; `last` ends it. */
-export interface ShellFileChunk {
-  id: string
-  name: string
-  type: string
-  data: string
-  last: boolean
-}
+/** One call of the bridge's `saveFile` (a chunk of the file `id`, in order; `last` ends it) comes from the bridge contract. */
+export type { ShellFileChunk }
 
 /** Dispatched on `window` when a save fails, `detail` the file's name: the app shows a notice (main.tsx). */
 export const SAVE_FAILED_EVENT = 'opentodo:save-failed'
