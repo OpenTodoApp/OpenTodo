@@ -35,6 +35,8 @@ final class ShellController: NSObject, ObservableObject {
     private var bridge: Bridge?
     /// The version 2 channel's port (bridge-contract D4).
     let channelPort: ChannelPort
+    /// native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events.
+    let theme = KitTheme(store: DefaultsThemeStore())
     private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
@@ -82,6 +84,8 @@ final class ShellController: NSObject, ObservableObject {
         self.channelPort = port
         port.webView = web
         super.init()
+        let theme = self.theme
+        port.channel.on("theme") { theme.receive($0) }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.

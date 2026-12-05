@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08981F44657611545F910962 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14498C48369A05913FB8C360 /* Theme.swift */; };
+		FF2F1923CD5DC34B9C7B9E6F /* KitThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */; };
 		150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */; };
 		62A0089151B486EAC7A87E54 /* ContractTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */; };
 		10C64F9E9FF8629BA3C7D29C /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D67822408017FCBBEFEAD7 /* Tokens.swift */; };
@@ -139,6 +141,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		14498C48369A05913FB8C360 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitThemeTests.swift; sourceTree = "<group>"; };
 		8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTheme.swift; sourceTree = "<group>"; };
 		36D67822408017FCBBEFEAD7 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
 		A17137754F89B9DBC671232B /* Channel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Channel.swift; sourceTree = "<group>"; };
@@ -226,6 +230,7 @@
 		0ABFF91B09D1D1D9D7253CB0 /* Kit */ = {
 			isa = PBXGroup;
 			children = (
+				14498C48369A05913FB8C360 /* Theme.swift */,
 				36D67822408017FCBBEFEAD7 /* Tokens.swift */,
 			);
 			path = Kit;
@@ -318,6 +323,7 @@
 		F2ED2068FA1E94E2C849ABE0 /* OpenTodoTests */ = {
 			isa = PBXGroup;
 			children = (
+				C4FD62704D8E107FCA0C1460 /* KitThemeTests.swift */,
 				886E352481A6DF2F36645056 /* ChannelTests.swift */,
 				BFAC1138658A84249F33B213 /* ContractFixtureTests.swift */,
 				429C3ACEEA9056DA74A5CD60 /* AppShortcutsTests.swift */,
@@ -609,6 +615,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				08981F44657611545F910962 /* Theme.swift in Sources */,
 				150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */,
 				10C64F9E9FF8629BA3C7D29C /* Tokens.swift in Sources */,
 				5D3773062A078C5E8298A6FD /* Channel.swift in Sources */,
@@ -685,6 +692,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF2F1923CD5DC34B9C7B9E6F /* KitThemeTests.swift in Sources */,
 				FC59A767487A108FE7858FFF /* ChannelTests.swift in Sources */,
 				2260F057DCB73E010D460BEA /* ContractFixtureTests.swift in Sources */,
 				EB0C0F8E1EAC347805457EA2 /* AppShortcutsTests.swift in Sources */,

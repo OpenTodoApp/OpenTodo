@@ -58,6 +58,11 @@ class Prefs(context: Context) {
         get() = p.getString("focus", null)
         set(v) = p.edit().apply { if (v == null) remove("focus") else putString("focus", v) }.apply()
 
+    /** The last `theme` event the web app sent (native-kit D2), drawn at the next cold start before the page is ready. */
+    var theme: String?
+        get() = p.getString("theme", null)
+        set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)

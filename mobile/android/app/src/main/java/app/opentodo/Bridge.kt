@@ -10,6 +10,8 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.opentodo.contract.Contract
+import app.opentodo.kit.KitTheme
+import app.opentodo.kit.ThemeStore
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -79,6 +81,16 @@ class Bridge(
      * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
      */
     val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null
+
+    /** native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events. */
+    val theme: KitTheme = KitTheme(object : ThemeStore {
+        override fun load() = Prefs(context).theme
+        override fun save(json: String) { Prefs(context).theme = json }
+    })
+
+    init {
+        channel?.on("theme") { theme.receive(it) }
+    }
 
     fun capabilities(): List<String> = capabilities(BuildConfig.PLAY_BUILD)
 
