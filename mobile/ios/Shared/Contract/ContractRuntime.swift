@@ -16,6 +16,19 @@ public enum Contract {
         return value
     }
 
+    /// Decodes a JSON array item by item: an item that does not follow the contract is left out, never the whole list.
+    public static func decodeEach<T: Decodable>(_ type: T.Type, from json: String) -> [T] {
+        guard let data = json.data(using: .utf8),
+              let list = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return [] }
+        return list.compactMap { item in
+            guard JSONSerialization.isValidJSONObject(item),
+                  let itemData = try? JSONSerialization.data(withJSONObject: item),
+                  let value = try? JSONDecoder().decode(T.self, from: itemData),
+                  (try? validateAny(value)) != nil else { return nil }
+            return value
+        }
+    }
+
     static func validateAny(_ value: Any) throws {
         if let v = value as? any ContractValidating { try v.validate() }
         if let a = value as? [Any] { for item in a { try validateAny(item) } }
