@@ -1,0 +1,2 @@
+- [x] 1.1 Hand shells the canvas colour in both modes (`LIGHT_BAR`, a theme's canvas token)
+- [x] 1.2 Test: light mode hands the light canvas with dark icons; the browser bar keeps the accent

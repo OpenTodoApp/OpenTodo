@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Button, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText } from '../ui'
+import { Button, Checkbox, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -17,6 +17,7 @@ import { roleLabel } from '../lib/roleNames'
 import { useWorkspaceGroups, useWorkspaceState } from '../lib/localData'
 import { ShareDirectory } from './ShareDirectory'
 import { PendingInvitations } from './PendingInvitations'
+import { IncludeSubprojects, SubprojectsNote, useSubprojects, type TreeNote } from './ShareSubprojects'
 
 const ROLE_HINT = translatedMap<ProjectRole>({
   owner: msg('Owner'),
@@ -32,7 +33,8 @@ const ROLE_HINT = translatedMap<ProjectRole>({
  * the local cache on all devices. Owners and admins can also invite with a
  * single-use link (OpenSpec `project-invite-links`, InviteLinksSection). Someone the owner shares nothing
  * with yet is asked first (OpenSpec change member-add-consent): the add answers "pending" and the address
- * waits under the members until they accept. Fully keyboard operable: the email field has
+ * waits under the members until they accept. Adding and removing can include the project's
+ * sub-projects (OpenSpec change share-sub-projects). Fully keyboard operable: the email field has
  * focus, Enter shares, Esc closes.
  */
 export function ShareDialog({ project, userId, cached, section, onPublicLinks, onClose }: {
@@ -57,7 +59,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
     describe: (err) => errorText(err, { capitalise: false, offline: t('The server could not be reached; sharing needs a connection.') }),
   })
   // Handing over the project and leaving it are confirmed in the app's own dialog.
-  const [asking, setAsking] = useState<{ kind: 'transfer'; userId: string; name: string } | { kind: 'leave' } | null>(null)
+  const [asking, setAsking] = useState<{ kind: 'transfer'; userId: string; name: string } | { kind: 'leave' } | { kind: 'remove'; userId: string; name: string; subprojects: number } | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   // The address of the last add that became an invitation, for the note under the form.
   const [invited, setInvited] = useState<string | null>(null)
@@ -66,10 +68,15 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   const directory = wsState.list.find((w) => w.id === wsState.current && !w.default)
   const groupNames = useWorkspaceGroups()
   const groupName = (id: string) => groupNames.find((g) => g.id === id)?.name ?? ''
-
+  // Sub-projects (share-sub-projects): included by default when there are any to include.
+  const subs = useSubprojects(project.id)
+  const [includeSubs, setIncludeSubs] = useState(true)
+  const [alsoSubs, setAlsoSubs] = useState(true)
+  const [treeNote, setTreeNote] = useState<TreeNote | null>(null)
 
   async function run(action: () => Promise<Membership | void>, after?: () => void) {
     await attempt(async () => {
+      setTreeNote(null)
       const m = await action()
       if (m) setMembership(m)
       after?.()
@@ -77,12 +84,33 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
     })
   }
 
+  /** Runs a change and notes what it did to the sub-projects (`kind`), from its answer's `subprojects`. */
+  function runTree(kind: TreeNote['kind'], action: () => Promise<Membership | void>, after?: () => void) {
+    return run(async () => {
+      const m = await action()
+      if (m?.subprojects) setTreeNote({ kind, project: project.name, result: m.subprojects })
+      return m
+    }, after)
+  }
+
+  /** Removes a member; with sub-projects to remove them from too, asks first. */
+  function remove(userId: string, name: string) {
+    const subprojects = subs.removable(userId).length
+    if (subprojects > 0) {
+      setAlsoSubs(true)
+      setAsking({ kind: 'remove', userId, name, subprojects })
+      return
+    }
+    void run(async () => { await api.removeMember(project.id, userId); return api.listMembers(project.id) })
+  }
+
   function share(e: FormEvent) {
     e.preventDefault()
     if (!email.trim()) return
     const address = email.trim()
-    void run(async () => {
-      const res = await api.addMember(project.id, address, role)
+    const tree = includeSubs && subs.shareable(role).length > 0
+    void runTree('add', async () => {
+      const res = await api.addMember(project.id, address, role, tree)
       if ('pending' in res) {
         setInvited(address)
         return api.listMembers(project.id)
@@ -96,9 +124,10 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   }
 
   const members = membership?.members ?? []
+  const shareable = roles.length > 0 ? subs.shareable(role).length : 0
   return (
     <Dialog title={<span className="user-text">{t('Share “{name}”', { name: project.name })}</span>} label={t('Share {name}', { name: project.name })} onClose={onClose} size="md">
-        {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(a) => void run(a)} />}
+        {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(kind, a) => void runTree(kind, a)} />}
         {!directory && roles.length > 0 && (
           <form onSubmit={share} className="mb-4 flex flex-wrap gap-2">
             <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
@@ -107,6 +136,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
               {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
             <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
+            <IncludeSubprojects count={shareable} checked={includeSubs} onChange={setIncludeSubs} disabled={busy} />
           </form>
         )}
         {invited && !directory && roles.length > 0 && (
@@ -118,6 +148,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {!locked && (myRole === 'owner' || myRole === 'admin') && <PublicLinksSection projectId={project.id} focus={section === 'public'} onChange={onPublicLinks} />}
         <AgentAccessRow projectId={project.id} projectName={project.name} canChange={!locked && (myRole === 'owner' || myRole === 'admin')} />
         {locked && <p className="mb-3 text-body text-muted" data-testid="demo-share-note">{t('Sharing changes: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</p>}
+        {treeNote && <SubprojectsNote note={treeNote} name={subs.name} />}
         {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
         <ul aria-label={t('Members')} className="space-y-1">
           {members.map((m) => {
@@ -140,7 +171,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                 )}
                 {manage && (
                   <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
-                    onClick={() => void run(async () => { await api.removeMember(project.id, m.userId); return api.listMembers(project.id) })}>{t('Remove')}</Button>
+                    onClick={() => remove(m.userId, m.name || m.email)}>{t('Remove')}</Button>
                 )}
                 {!locked && myRole === 'owner' && !self && (
                   <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
@@ -171,10 +202,19 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
             consequence={t('Make {name} the owner of “{project}”? You become an admin.', { name: asking.name, project: project.name })}
             onConfirm={() => run(() => api.transferProject(project.id, asking.userId))} onCancel={() => setAsking(null)} />
         )}
+        {asking?.kind === 'remove' && (
+          <ConfirmDialog title={t('Remove {name} from “{project}”?', { name: asking.name, project: project.name })} confirmLabel={t('Remove')}
+            consequence={<Checkbox checked={alsoSubs} onChange={(e) => setAlsoSubs(e.target.checked)}
+              label={t('Also remove from sub-projects ({n})', { n: asking.subprojects })} data-remove-subprojects />}
+            onConfirm={() => runTree('remove', async () => {
+              const res = await api.removeMember(project.id, asking.userId, alsoSubs)
+              return { ...await api.listMembers(project.id), subprojects: res?.subprojects }
+            })} onCancel={() => setAsking(null)} />
+        )}
         {asking?.kind === 'leave' && (
           <ConfirmDialog title={t('Leave “{project}”?', { project: project.name })} confirmLabel={t('Leave')}
             consequence={t('It disappears from your devices.')}
-            onConfirm={() => run(() => api.removeMember(project.id, 'me'), onClose)} onCancel={() => setAsking(null)} />
+            onConfirm={() => run(async () => { await api.removeMember(project.id, 'me') }, onClose)} onCancel={() => setAsking(null)} />
         )}
     </Dialog>
   )
