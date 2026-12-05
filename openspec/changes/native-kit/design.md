@@ -97,7 +97,7 @@ As built (task 5.1): each entry also carries `updated` (YYYY-MM-DD), the date th
 
 ## Risks / Trade-offs
 
-- [Compose's first composition adds start time] → Baseline profile and measuring the first gallery frame in the Macrobenchmark. Budget: under 120 ms on the slowest phone. Otherwise the start surface is drawn with a lighter path in `native-today-android`.
+- [Compose's first composition adds start time] → Baseline profile and measuring the first gallery frame in the Macrobenchmark. Budget: under 120 ms on the slowest phone. Otherwise the start surface is drawn with a lighter path in `native-today-android`. *As built:* the Macrobenchmark module and the baseline profile move to `native-today-android` 3.1. Until a surface ships, Compose draws only the debug gallery, so a profile would hold the gallery's code paths and the first frame would time a screen nobody opens; Today's own fling and cold start are the numbers that matter, and its profile covers the kit's components as Today uses them.
 - [`ImageRenderer` output differs from on-device rendering for some effects (frost, blur)] → Effects that need the real compositor are marked in the gallery and checked on TestFlight. The frost is approximated with the canvas colour at 92% in the renderer.
 - [Variable fonts on Android below API 26] → minSdk is 26, so variable font support is present. Weight axes are set explicitly.
 - [Theme roles grow] → Additive contract. A role the shell does not know is ignored, and a missing role falls back to the nearest one in the generated table.
