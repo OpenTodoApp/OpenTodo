@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Añadir rápido una tarea en la barra de comandos desde cualquier pantalla, con los valores de esa pantalla",
   "Also at": "También a las",
   "Remove this time": "Quitar esta hora",
-  "Another time": "Otra hora"
+  "Another time": "Otra hora",
+  "Flowtime break": "Pausa de Flowtime",
+  "One minute of break for this many minutes of work.": "Un minuto de pausa por estos minutos de trabajo."
 }

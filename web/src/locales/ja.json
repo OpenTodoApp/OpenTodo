@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "どの画面からでもコマンドバーでタスクをすばやく追加（画面の既定値を使用）",
   "Also at": "ほかの時刻",
   "Remove this time": "この時刻を削除",
-  "Another time": "時刻を追加"
+  "Another time": "時刻を追加",
+  "Flowtime break": "Flowtime の休憩",
+  "One minute of break for this many minutes of work.": "この分数の作業ごとに 1 分の休憩。"
 }

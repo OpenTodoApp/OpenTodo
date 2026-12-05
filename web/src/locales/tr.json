@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Herhangi bir ekrandan, ekranın varsayılanlarıyla komut çubuğunda hızlıca görev ekle",
   "Also at": "Ayrıca saat",
   "Remove this time": "Bu saati kaldır",
-  "Another time": "Başka bir saat"
+  "Another time": "Başka bir saat",
+  "Flowtime break": "Flowtime molası",
+  "One minute of break for this many minutes of work.": "Bu kadar dakikalık çalışma için bir dakika mola."
 }

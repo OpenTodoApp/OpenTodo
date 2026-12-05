@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "إضافة مهمة سريعًا في شريط الأوامر من أي شاشة، مع افتراضيات الشاشة",
   "Also at": "وأيضًا في",
   "Remove this time": "إزالة هذا الوقت",
-  "Another time": "وقت آخر"
+  "Another time": "وقت آخر",
+  "Flowtime break": "استراحة Flowtime",
+  "One minute of break for this many minutes of work.": "دقيقة استراحة لكل هذا العدد من دقائق العمل."
 }

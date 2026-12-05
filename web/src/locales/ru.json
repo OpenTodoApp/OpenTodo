@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Быстро добавить задачу в командной строке с любого экрана, с настройками этого экрана",
   "Also at": "Также в",
   "Remove this time": "Убрать это время",
-  "Another time": "Ещё время"
+  "Another time": "Ещё время",
+  "Flowtime break": "Перерыв Flowtime",
+  "One minute of break for this many minutes of work.": "Минута перерыва на столько минут работы."
 }

@@ -7133,6 +7133,9 @@
   "Flowtime": [
     "web/src/lib/focus/prefs.ts"
   ],
+  "Flowtime break": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TrackingIndicator.tsx",
@@ -12619,6 +12622,9 @@
   ],
   "One line or detailed rows in every list without its own choice": [
     "web/src/app/settingsIndex.ts"
+  ],
+  "One minute of break for this many minutes of work.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "One moment.": [
     "web/src/app/EmailScreens.tsx",

@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Szybko dodaj zadanie w pasku poleceń z dowolnego ekranu, z domyślnymi ustawieniami ekranu",
   "Also at": "Także o",
   "Remove this time": "Usuń tę godzinę",
-  "Another time": "Kolejna godzina"
+  "Another time": "Kolejna godzina",
+  "Flowtime break": "Przerwa Flowtime",
+  "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy."
 }

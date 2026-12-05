@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值",
   "Also at": "另外在",
   "Remove this time": "移除此时间",
-  "Another time": "再加一个时间"
+  "Another time": "再加一个时间",
+  "Flowtime break": "Flowtime 休息",
+  "One minute of break for this many minutes of work.": "每工作这么多分钟休息一分钟。"
 }

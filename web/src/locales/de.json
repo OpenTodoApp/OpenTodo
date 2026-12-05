@@ -7890,5 +7890,7 @@
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Aufgabe in der Befehlsleiste schnell hinzufügen, von jeder Ansicht aus, mit deren Vorgaben",
   "Also at": "Auch um",
   "Remove this time": "Diese Uhrzeit entfernen",
-  "Another time": "Weitere Uhrzeit"
+  "Another time": "Weitere Uhrzeit",
+  "Flowtime break": "Flowtime-Pause",
+  "One minute of break for this many minutes of work.": "Eine Minute Pause für so viele Minuten Arbeit."
 }
