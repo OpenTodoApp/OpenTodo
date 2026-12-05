@@ -305,4 +305,24 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | In progress (11 of 12) |
 | `shell-push` | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | Shipped in 1.5 |
 
+## Native surfaces
+
+| Change | What | Status |
+| --- | --- | --- |
+| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (3 of 38) |
+| `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | Planned |
+| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Planned |
+| `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages | Planned |
+| `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | Planned |
+| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
+| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |
+| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
+| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |
+| `native-chrome-ios` | The same native set on iPhone and iPad | Planned |
+| `watch-companion-ios` | An Apple Watch app with complications | Planned |
+| `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
+| `native-default` | Native screens on by default | Planned |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | Planned |
+
 <!-- roadmap:end -->
