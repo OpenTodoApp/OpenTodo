@@ -18,10 +18,11 @@ func TestFormFieldKeysReserved(t *testing.T) {
 }
 
 // TestCanWriteFormPublishing: what a published form does with a visitor
-// (where it sends them, who may embed it, what each request starts with) is
-// the owner's and admins', like publishing the link; editors write the rest.
+// (where it sends them, who may embed it, what each request starts with,
+// whether they may upload files) is the owner's and admins', like publishing
+// the link; editors write the rest.
 func TestCanWriteFormPublishing(t *testing.T) {
-	for _, field := range []string{"redirect_url", "origins", "presets"} {
+	for _, field := range []string{"redirect_url", "origins", "presets", "attachments"} {
 		if CanWrite(RoleEditor, "form", field) || !CanWrite(RoleAdmin, "form", field) || !CanWrite(RoleOwner, "form", field) {
 			t.Errorf("form.%s: editors may write it, or admins may not", field)
 		}

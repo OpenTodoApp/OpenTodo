@@ -443,11 +443,24 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "attachments: this form takes no files")
 		return
 	}
-	// The daily cap is checked here and charged only once a request exists.
-	if !s.forms.submit.allow(clientIP(r)+"|"+lf.link.ID) || s.forms.daily.blocked(lf.link.FormID) {
+	if !s.forms.submit.allow(clientIP(r) + "|" + lf.link.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
 		return
 	}
+	// A slot of the daily cap is reserved before anything else, so concurrent
+	// submissions can't overrun it, and given back unless a request is created
+	// (desk-forms D5).
+	release, ok := s.forms.daily.reserve(lf.link.FormID)
+	if !ok {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
+		return
+	}
+	created := false
+	defer func() {
+		if !created {
+			release()
+		}
+	}()
 	age, fresh := s.stampAge(lf.link.ID, r.PostForm.Get(formStamp))
 	if !fresh {
 		writeError(w, http.StatusBadRequest, "form_expired", "the form is out of date: reload it and send it again")
@@ -480,7 +493,7 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", msg)
 		return
 	}
-	s.createRequest(w, r, lf, req, body)
+	created = s.createRequest(w, r, lf, req, body)
 }
 
 func validName(name string) bool {
@@ -571,8 +584,9 @@ func fieldInput(typ, v string) json.RawMessage {
 }
 
 // createRequest writes the request as ops by the link's creator from the
-// device form:<form-id>, with the form's presets, and publishes its page.
-func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveForm, req opsync.Requester, body map[string]json.RawMessage) {
+// device form:<form-id>, with the form's presets, and publishes its page. It
+// reports whether the request was written.
+func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveForm, req opsync.Requester, body map[string]json.RawMessage) bool {
 	ctx := r.Context()
 	creator := lf.link.CreatedBy
 	now := s.now().UnixMilli()
@@ -611,37 +625,36 @@ func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveFo
 	}
 	if msg, err := s.checkTaskFields(ctx, creator, body, nil); err != nil || msg != "" {
 		unavailable(msg, err)
-		return
+		return false
 	}
 	if msg, err := s.checkReferences(ctx, creator, "task", body); err != nil || msg != "" {
 		unavailable(msg, err)
-		return
+		return false
 	}
 	if msg, err := s.checkSections(ctx, creator, "task", body, nil); err != nil || msg != "" {
 		unavailable(msg, err)
-		return
+		return false
 	}
 	id := ids.New()
 	device := opsync.FormDevice(formID)
 	if _, err := s.applyAs(ctx, creator, device, deviceOps("task", id, body, s.opTS(), device)); err != nil {
-		if writeLimited(w, err) {
-			return
+		if !writeLimited(w, err) {
+			unavailable("apply", err)
 		}
-		unavailable("apply", err)
-		return
+		return false
 	}
-	s.forms.daily.allow(lf.link.FormID)
 	u, err := s.auth.UserByID(ctx, creator)
 	if err != nil {
 		s.internal(w, err)
-		return
+		return true
 	}
 	_, secret, err := s.auth.PublishTaskPage(ctx, u, auth.PublishInput{TaskID: id, Rights: "reply", Label: requestPageLabel, Request: true})
 	if err != nil {
 		s.internal(w, err)
-		return
+		return true
 	}
 	s.submitted(w, r, lf, s.publicOrigin(r)+"/t/"+secret+"/"+requestPageLabel)
+	return true
 }
 
 func truncateRunes(s string, n int) string {

@@ -14,6 +14,7 @@
 - [ ] 2.4 Email confirmation (`form_pending`, 24 hours, one request per confirmation); tests. Until then a form with `confirm_email` answers `409 confirmation_unavailable` and creates nothing
 - [x] 2.5 Request pages: status, public comments only, the requester as guest name, replies public; status transitions on guest replies; the team's subtasks, files, links and place stay off the page; tests on every requester path that internal comments never appear
 - [x] 2.5b Review fixes: a request page is keyed on `request_pages` (fails closed when the requester is cleared); the per-link limit far above the per-address one and the daily cap charged only for created requests; `form_link.created` and `form_link.revoked` audit events; requester names of at most 40 characters; reserved field keys `website` and `stamp`; only owners and admins write a form's `redirect_url`, `origins` and `presets`; tests for each
+- [x] 2.5c Security re-review: the daily cap reserves a slot before a submission is checked and gives it back when no request is made (a concurrent test); `attachments` joins the fields only owners and admins write; `docs/api.md` names the page a request loses to an ordinary one and the limits' reliance on `OPENTODO_TRUSTED_PROXIES`
 - [ ] 2.6 Email kinds `request_received`, `request_reply`, `request_resolved`, limits, templates in every mail language; tests with `smtptest`
 
 ## 3. App

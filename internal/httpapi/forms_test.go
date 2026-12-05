@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"mime/multipart"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -557,14 +560,15 @@ func TestFormLinkAudit(t *testing.T) {
 }
 
 // TestEditorCannotRepointAForm: an editor can't change where a published form
-// sends visitors, who may embed it or what its requests start with; the owner
-// can (desk-forms D4).
+// sends visitors, who may embed it, what its requests start with or whether
+// visitors may upload files; the owner can (desk-forms D4).
 func TestEditorCannotRepointAForm(t *testing.T) {
 	d := newDeskEnv(t)
 	ops := []any{
 		deskOp("form", d.form, "redirect_url", "https://phish.example/login"),
 		deskOp("form", d.form, "origins", []string{"https://phish.example"}),
 		deskOp("form", d.form, "presets", map[string]any{"billable": false}),
+		deskOp("form", d.form, "attachments", true),
 	}
 	resp, out := d.bob.do("POST", "/api/v1/sync", map[string]any{"device": "dev-desk", "cursor": 0, "ops": ops})
 	d.bob.mustStatus(resp, 200, out)
@@ -659,5 +663,49 @@ func TestFormDailyCapCountsOnlyRequests(t *testing.T) {
 	}
 	if n := len(d.requests()); n != formDailyCap {
 		t.Fatalf("requests = %d", n)
+	}
+}
+
+// TestFormDailyCapHoldsUnderConcurrency: submissions sent at once can't
+// overrun the daily cap, because each reserves its slot before it is checked
+// and gives it back only when no request is made (D5).
+func TestFormDailyCapHoldsUnderConcurrency(t *testing.T) {
+	d := newDeskEnv(t)
+	const left, senders = 20, 100
+	for range formDailyCap - left {
+		d.alice.server.forms.daily.hit(d.form)
+	}
+	_, stamp := d.load()
+	d.alice.now.Advance(5 * time.Second)
+	body := []byte(d.visitor(stamp, nil).Encode())
+	statuses := make(chan int, senders)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := range senders {
+		wg.Go(func() {
+			req, _ := http.NewRequest("POST", d.alice.srv.URL+"/api/v1/forms/"+d.token+"/submit", bytes.NewReader(body))
+			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			req.Header.Set("X-Forwarded-For", "10.9.6."+strconv.Itoa(i))
+			<-start
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				statuses <- 0
+				return
+			}
+			_, _ = io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			statuses <- resp.StatusCode
+		})
+	}
+	close(start)
+	wg.Wait()
+	close(statuses)
+	count := map[int]int{}
+	for s := range statuses {
+		count[s]++
+	}
+	d.alice.server.background.Wait()
+	if count[201] != left || count[429] != senders-left || len(d.requests()) != left {
+		t.Fatalf("statuses = %v, requests = %d, want %d created", count, len(d.requests()), left)
 	}
 }
