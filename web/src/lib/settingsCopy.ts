@@ -86,6 +86,8 @@ export const SETTINGS_COPY = {
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       // Formatting button (notes-toolbar-desktop D4): synced user_prefs.formatting_toggle, on by default.
+      // Unlinked mentions (GitHub issue #2246): synced user_prefs.unlinked_mentions, on by default.
+      unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.') },
     },
   },

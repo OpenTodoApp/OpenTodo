@@ -11973,6 +11973,9 @@
   "Notes on cards": [
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
+  "Notes that name a task, note or project without linking it, below Linked references.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Notes without links": [
     "web/src/app/notes/NotesPage.tsx"
   ],
@@ -21147,7 +21150,9 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Unlinked mentions": [
-    "web/src/app/UnlinkedMentions.tsx"
+    "web/src/app/UnlinkedMentions.tsx",
+    "web/src/app/method/HowYouWorkSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Unlock": [
     "web/src/app/UnlockScreen.tsx"

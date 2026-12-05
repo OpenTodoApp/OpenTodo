@@ -7894,5 +7894,6 @@
   "Flowtime break": "Przerwa Flowtime",
   "One minute of break for this many minutes of work.": "Minuta przerwy na tyle minut pracy.",
   "Colour of {name}": "Kolor: {name}",
-  "From the calendar": "Z kalendarza"
+  "From the calendar": "Z kalendarza",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Notatki, które wymieniają zadanie, notatkę lub projekt bez linku, pod Połączonymi odwołaniami."
 }

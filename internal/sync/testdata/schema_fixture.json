@@ -358,6 +358,7 @@
       "today_sort_by",
       "today_sort_dir",
       "today_subtasks",
+      "unlinked_mentions",
       "upcoming_events",
       "upcoming_hidden_props",
       "upcoming_later",

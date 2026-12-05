@@ -7894,5 +7894,6 @@
   "Flowtime break": "Flowtime molası",
   "One minute of break for this many minutes of work.": "Bu kadar dakikalık çalışma için bir dakika mola.",
   "Colour of {name}": "{name} rengi",
-  "From the calendar": "Takvimden"
+  "From the calendar": "Takvimden",
+  "Notes that name a task, note or project without linking it, below Linked references.": "Bir görevi, notu veya projeyi bağlantı vermeden anan notlar, Bağlantılı referansların altında."
 }

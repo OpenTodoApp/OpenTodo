@@ -7894,5 +7894,6 @@
   "Flowtime break": "Flowtime 休息",
   "One minute of break for this many minutes of work.": "每工作这么多分钟休息一分钟。",
   "Colour of {name}": "{name} 的颜色",
-  "From the calendar": "使用日历的颜色"
+  "From the calendar": "使用日历的颜色",
+  "Notes that name a task, note or project without linking it, below Linked references.": "提到任务、笔记或项目但未链接的笔记，显示在链接引用下方。"
 }
