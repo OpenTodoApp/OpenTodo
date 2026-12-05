@@ -96,6 +96,7 @@ final class ChannelTests: XCTestCase {
     }
 
     #if canImport(UIKit)
+    @MainActor
     func testOnlyTheVisibleAppListsSurfacesWithItsSchema() throws {
         let caps = Bridge.capabilities(biometric: false, share: true, surfaces: true)
         XCTAssertTrue(caps.contains("surfaces"))

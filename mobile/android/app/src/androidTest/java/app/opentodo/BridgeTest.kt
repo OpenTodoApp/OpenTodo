@@ -106,14 +106,13 @@ class BridgeTest {
             val cover = android.view.View(a).apply { setBackgroundColor(android.graphics.Color.WHITE) }
             a.addContentView(cover, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        val lags = java.util.concurrent.LinkedBlockingQueue<Long>()
-        scenario.onActivity { it.surfaceChannel()!!.subscribe("lag") { d -> lags.add(System.currentTimeMillis() - d.getLong("sentAt")) } }
         web.js(
             """(function () {
               var p = window.opentodoShellChannel, prev = p.onmessage, n = 0;
               p.onmessage = function (e) {
                 var m = JSON.parse(e.data);
                 if (m.kind !== 'subscribe' || m.name !== 'lag') return prev(e);
+                window.__channelSent.push('subscribe:lag');
                 p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: { sentAt: Date.now() } }));
                 var t = setInterval(function () {
                   p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'push', name: 'lag', seq: ++n, data: { sentAt: Date.now() } }));
@@ -123,6 +122,9 @@ class BridgeTest {
               return 1;
             })()""".trimIndent(),
         )
+        // Subscribed once the page answers `lag`: sent before, the counts handler would answer it.
+        val lags = java.util.concurrent.LinkedBlockingQueue<Long>()
+        scenario.onActivity { it.surfaceChannel()!!.subscribe("lag") { d -> lags.add(System.currentTimeMillis() - d.getLong("sentAt")) } }
         val samples = List(21) { lags.poll(10, java.util.concurrent.TimeUnit.SECONDS) ?: -1L }.drop(1).sorted()
         android.util.Log.i("ChannelLatency", "covered web view, 20 pushes: median ${samples[10]} ms, max ${samples.last()} ms")
         assertTrue("every push arrived: $samples", samples.all { it >= 0 })
