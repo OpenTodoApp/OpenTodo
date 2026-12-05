@@ -7886,5 +7886,6 @@
   "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "すべてのワークスペースで、あなたのすべてのプロジェクトが独自のフィールドより前に持つフィールドです。表示されるのはあなただけです。最大 {max} 個。",
   "Fields for every project are edited in Settings → Data.": "すべてのプロジェクト用のフィールドは 設定 → データ で編集します。",
   "The workspace “{workspace}” already has a field named “{name}”.": "ワークスペース「{workspace}」にはすでに「{name}」という名前のフィールドがあります。",
-  "“{name}” is already a field of every project.": "「{name}」はすでにすべてのプロジェクトのフィールドです。"
+  "“{name}” is already a field of every project.": "「{name}」はすでにすべてのプロジェクトのフィールドです。",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "どの画面からでもコマンドバーでタスクをすばやく追加（画面の既定値を使用）"
 }

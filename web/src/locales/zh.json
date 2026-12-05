@@ -7886,5 +7886,6 @@
   "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "你在每个工作区中的每个项目都拥有的字段，排在项目自己的字段之前。只有你能看到。最多 {max} 个字段。",
   "Fields for every project are edited in Settings → Data.": "适用于每个项目的字段需在 设置 → 数据 中编辑。",
   "The workspace “{workspace}” already has a field named “{name}”.": "工作区“{workspace}”已有名为“{name}”的字段。",
-  "“{name}” is already a field of every project.": "“{name}”已是每个项目的字段。"
+  "“{name}” is already a field of every project.": "“{name}”已是每个项目的字段。",
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值"
 }
