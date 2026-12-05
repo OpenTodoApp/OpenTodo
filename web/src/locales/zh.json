@@ -7860,5 +7860,7 @@
   "No snippet matches.": "没有匹配的片段。",
   "Mark all as read": "全部标为已读",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, other {其中的 # 项未完成任务将移至收件箱的“无分组”中。}}",
+  "No member “{name}” · stays in the title": "没有成员“{name}” · 保留在标题中",
+  "{count} members match “{name}”": "{count} 个成员匹配“{name}”",
   "Notes that name a task, note or project without linking it, below Linked references.": "提到任务、笔记或项目但未链接的笔记，显示在链接引用下方。"
 }

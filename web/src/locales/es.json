@@ -7860,5 +7860,7 @@
   "No snippet matches.": "Ningún fragmento coincide.",
   "Mark all as read": "Marcar todo como leído",
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Su tarea abierta pasa a «Sin sección» en la Bandeja de entrada.} other {Sus # tareas abiertas pasan a «Sin sección» en la Bandeja de entrada.}}",
+  "No member “{name}” · stays in the title": "Ningún miembro «{name}» · queda en el título",
+  "{count} members match “{name}”": "{count} miembros coinciden con «{name}»",
   "Notes that name a task, note or project without linking it, below Linked references.": "Notas que nombran una tarea, nota o proyecto sin enlazarlo, bajo Referencias enlazadas."
 }
