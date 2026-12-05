@@ -20,10 +20,10 @@
 
 ## 3. App
 
-- [ ] 3.1 Project menu "Desk…": desk mode, forms list, form builder with preview, presets; refusal reasons; happy-dom tests
-- [ ] 3.2 Share dialog: link, embed snippet, QR code (lazy), revoke; tests
-- [ ] 3.3 Request status property, menu and board column choice; composer Internal note / Reply to requester and the thread marks; tests
-- [ ] 3.4 Filter terms `request` and `request: <status>` in web and Go with shared vectors
+- [x] 3.1 Project menu "Desk…": desk mode, forms list, form builder with preview, presets; refusal reasons; happy-dom tests
+- [x] 3.2 Share dialog: link, embed snippet, QR code (lazy), revoke; tests
+- [x] 3.3 Request status property, menu and board column choice; composer Internal note / Reply to requester and the thread marks; tests
+- [x] 3.4 Filter terms `request` and `request: <status>` in web and Go with shared vectors
 - [ ] 3.5 The public form page (own entry chunk): 360 px, keyboard, light and dark, languages; layout check
 - [x] 3.6 Strings in every catalog; `make i18n-check` (the server's new error codes)
 - [x] 3.7 The web client stores the `form` entity, seals `task.requester` and `form.fields` as object content on an encrypted account, and reads a `form` origin by its title

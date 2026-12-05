@@ -65,6 +65,7 @@ import { rowClickMode } from '../lib/rowClickPref'
 import { useAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { dayPartName, dayPartOf, dayPartWord, type DayPart } from '../lib/dayParts'
 import { energyChipLabel, energyName, energyOf, type Energy } from '../lib/energy'
+import { requestStatusName, requestStatusOf, type RequestStatus } from '../lib/requests'
 import { sectorLabel } from '../lib/sectorNames'
 import { formatSpan, spanOf, type Span } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
@@ -221,6 +222,8 @@ interface MetaValues {
   estimate: { text: string; label: string; tracked: boolean } | null
   /** The task's energy as one muted word (task-energy D6), only when set. */
   energy: Energy | null
+  /** A desk request's status (desk-forms D2), only on a desk's requests. */
+  request?: RequestStatus | null
   blockedBy: number
   /** The holding step's title while the task waits in sequence (project-flow-modes); the blocked marker wins. */
   waitsFor: string | null
@@ -237,7 +240,7 @@ interface MetaValues {
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.labels, m.counts, m.progress].filter(Boolean).length
 }
 
 /**
@@ -267,6 +270,12 @@ function EnergyWord({ energy, rowItem = false }: { energy: Energy; rowItem?: boo
   return <ToneText data-energy={energy} data-row-item={rowItem ? '' : undefined} label={energyChipLabel(energy)}>{energyName(energy)}</ToneText>
 }
 
+/** A request's status as one muted word with the inbox mark (desk-forms D2). */
+function RequestWord({ status, rowItem = false }: { status: RequestStatus; rowItem?: boolean }) {
+  const name = requestStatusName(status)
+  return <ToneText icon="inbox" data-request-status={status} data-row-item={rowItem ? '' : undefined} label={t('Request: {status}', { status: name })}>{name}</ToneText>
+}
+
 /**
  * A card's property row (precision-boards-timeline D3): the date, the estimate and the
  * subtask progress lead with their icons, the other facts and the label chips follow,
@@ -285,6 +294,7 @@ function CardMeta({ m }: { m: MetaValues }) {
       {m.date && <DateText m={m} />}
       {m.estimate && <ToneText icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>}
       {m.progress && <ToneText leading={m.progress.share !== undefined && <ProgressRing value={m.progress.share} size={12} className="" />} data-progress="" label={m.progress.label}>{m.progress.text}</ToneText>}
+      {m.request && <RequestWord status={m.request} />}
       {m.energy && <EnergyWord energy={m.energy} />}
       {m.sample && <ToneText data-sample="">{t('Sample')}</ToneText>}
       {m.breadcrumb && <ToneText icon="corner-down-right" label={t('In {breadcrumb}', { breadcrumb: m.breadcrumb })} data-breadcrumb="">{m.breadcrumb}</ToneText>}
@@ -354,6 +364,7 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
       </span>
     ),
     m.estimate && <ToneText key="estimate" icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>,
+    m.request && <RequestWord key="request" status={m.request} />,
     m.energy && <EnergyWord key="energy" energy={m.energy} />,
     m.assignee && <span key="assignee" data-row-assignee="" className="inline-flex min-w-0 items-center gap-1 text-meta">{m.assignee}</span>,
     m.sample && <ToneText key="sample" data-sample="">{t('Sample')}</ToneText>,
@@ -399,6 +410,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   const deadline = (rowItem: boolean) => m.deadline && <ToneText tone={DEADLINE_TONE[m.deadline.tone]} icon="hourglass" data-deadline="" data-row-item={rowItem ? '' : undefined} label={m.deadlineLabel}>{m.deadline.label}</ToneText>
   const rest = [
     // After the column, so it reads right after the estimate; a phone row hides the rest (precision-phone D2).
+    m.request && <RequestWord key="request" status={m.request} rowItem />,
     m.energy && <EnergyWord key="energy" energy={m.energy} rowItem />,
     m.sample && <ToneText key="sample" data-sample="" data-row-item="">{t('Sample')}</ToneText>,
     m.breadcrumb && <ToneText key="crumb" icon="corner-down-right" label={t('In {breadcrumb}', { breadcrumb: m.breadcrumb })} data-breadcrumb="" data-row-item="">{m.breadcrumb}</ToneText>,
@@ -825,7 +837,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     repeat: task.recurrence ? t('repeats') : task.series_id ? t('occurrence') : null, recurring: !!task.recurrence,
     deadline: deadlineInColumn ? null : deadline, deadlineLabel,
     startText, someday: start === 'someday',
-    estimate, energy: hides('energy') ? null : energyOf(task), blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
+    estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
     origin: null,

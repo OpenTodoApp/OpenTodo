@@ -17,6 +17,7 @@ import { keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
+import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
 import { byteLength, MAX_PLAINTEXT_BYTES } from './crypto'
 import { encryptionSnapshot, isContentField } from './e2ee'
@@ -1287,7 +1288,8 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
   if (!completed) {
     // Reopening an occurrence record leaves series_id, so it becomes a standalone
     // open task; reopening an ended series keeps its rule (design D6).
-    await mutate('task', id, { completed_at: null })
+    // Reopening a request writes open in the same batch (desk-forms D2).
+    await mutate('task', id, { completed_at: null, ...(isRequest(await db.tasks.get(id)) ? { request_status: 'open' } : {}) })
     return
   }
   await completeTask(id)
@@ -1338,7 +1340,9 @@ export async function trackingStops(taskId: string, now: number): Promise<Change
  * unless `keep`: then only the task, and its open subtasks are kept (keep-open-subtasks D4).
  */
 export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
-  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now } }]
+  // Completing a request writes resolved in the same batch (desk-forms D2).
+  const resolved = isRequest(all.find((x) => x.id === id)) ? { request_status: 'resolved' } : {}
+  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved } }]
   if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)
