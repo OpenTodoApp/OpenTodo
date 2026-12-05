@@ -9,6 +9,7 @@ import android.webkit.WebView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import app.opentodo.contract.Contract
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -74,6 +75,12 @@ class Bridge(
 
     private val main = Handler(Looper.getMainLooper())
 
+    /**
+     * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
+     * Debug builds only until the first surface ships (task 3.4).
+     */
+    val channel: SurfaceChannel? = if (host != null && BuildConfig.DEBUG) SurfaceChannel() else null
+
     fun capabilities(): List<String> = capabilities(BuildConfig.PLAY_BUILD)
 
     /**
@@ -86,6 +93,7 @@ class Bridge(
         background = host == null && backgroundDone != null,
         sdkInt = Build.VERSION.SDK_INT,
         biometric = host != null && BiometricKeyStore.available(context),
+        surfaces = channel != null,
     )
 
     /** False on a WebView too old for origin-restricted injection: the app then runs as the plain web app. */
@@ -95,6 +103,15 @@ class Bridge(
         val rules = setOf(origin)
         WebViewCompat.addWebMessageListener(webView, "opentodoNative", rules) { _, message, sourceOrigin, isMainFrame, reply ->
             if (isMainFrame && originOf(sourceOrigin) == origin) handle(message.data ?: return@addWebMessageListener, reply)
+        }
+        channel?.let { ch ->
+            // The page's channel port (D4): requests and events in, and the top frame's reply
+            // proxy kept for what the shell sends; another document brings another proxy.
+            WebViewCompat.addWebMessageListener(webView, "opentodoShellChannel", rules) { _, message, sourceOrigin, isMainFrame, reply ->
+                if (!isMainFrame || originOf(sourceOrigin) != origin) return@addWebMessageListener
+                ch.connect { json -> reply.postMessage(json) }
+                ch.receive(message.data ?: return@addWebMessageListener)
+            }
         }
         WebViewCompat.addDocumentStartJavaScript(webView, script(BuildConfig.VERSION_NAME, capabilities(), BuildConfig.PLAY_BUILD, context.resources.configuration.fontScale), rules)
         return true
@@ -196,7 +213,7 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = false): List<String> {
             val caps = mutableListOf("reminders", "widgets")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
@@ -206,6 +223,8 @@ class Bridge(
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
             if (background && !hasScreen) caps += "background"
+            // bridge-contract D4: the version 2 channel, with `schema` in the page script.
+            if (surfaces && hasScreen) caps += "surfaces"
             return caps
         }
 
@@ -262,7 +281,7 @@ class Bridge(
               window.opentodoShell = Object.freeze({
                 bridge: $VERSION, platform: 'android', app: ${JSONObject.quote(app)},${if (play) " store: 'play'," else ""}
                 capabilities: Object.freeze(${JSONArray(caps)}),
-                textScale: ${textScaleLiteral(textScale)},
+                textScale: ${textScaleLiteral(textScale)},${if ("surfaces" in caps) "\n                schema: ${Contract.VERSION}," else ""}
                 scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },

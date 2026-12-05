@@ -2,7 +2,7 @@
 // The version 2 channel (bridge-contract task 3.2): discovery, envelope checks, coalesced
 // pushes, idempotent intents, the limits and the version filter.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createShellChannel, MAX_MESSAGE, MAX_SUBSCRIPTIONS, openShellChannel, prune, resetShellChannel, shellChannel, type ViewProvider } from './shellChannel'
+import { createShellChannel, MAX_MESSAGE, MAX_SUBSCRIPTIONS, openShellChannel, prune, resetShellChannel, type ViewProvider } from './shellChannel'
 import type { ShellChannelMessage } from '../generated/bridge'
 
 function harness(schema = 1) {
@@ -42,7 +42,7 @@ describe('shell channel', () => {
     window.opentodoShellChannel = port
     const ch = openShellChannel({ capabilities: ['surfaces'], schema: 1 })!
     expect(ch).not.toBeNull()
-    expect(shellChannel()).toBe(ch)
+    expect(openShellChannel({ capabilities: ['surfaces'], schema: 1 })).toBe(ch)
     // Android replies arrive on the port, iOS calls the page's receiver: both reach the channel.
     ;(port as { onmessage: ((e: { data: string }) => void) | null }).onmessage!({ data: JSON.stringify({ v: 2, id: 'q', kind: 'query', name: 'agenda' }) })
     window.__opentodoChannel!.receive(JSON.stringify({ v: 2, id: 'r', kind: 'query', name: 'agenda' }))

@@ -66,6 +66,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var cameFromSignIn = false
     private var origin: String? = null
     private var started = false
+    /** The bridge of the web view, for the version 2 channel's lifecycle events (bridge-contract D7). */
+    private var bridge: Bridge? = null
+
+    /** The version 2 channel of the web view, when this build has it (bridge-contract D4). */
+    internal fun surfaceChannel(): SurfaceChannel? = bridge?.channel
     /** The phone's copy of the web app, served when the server can't be reached. */
     @Volatile private var shell: ShellStore? = null
     @Volatile private var serveOffline = false
@@ -210,16 +215,24 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onResume() {
         super.onResume()
         Focus.foreground = true
+        bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
     }
 
     override fun onPause() {
         Focus.foreground = false
+        bridge?.channel?.takeIf { it.connected }?.event("hidden")
         completionSound.release()
         // A login wall's or provider's session cookie survives the app being closed.
         CookieManager.getInstance().flush()
         super.onPause()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) bridge?.channel?.takeIf { it.connected }?.event("memory-low")
     }
 
     override fun onDestroy() {
@@ -330,7 +343,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 answer.answered()
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
-            Bridge(this, server, this).install(web)
+            bridge = Bridge(this, server, this).also { it.install(web) }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
         }
@@ -511,6 +524,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             // Every page starts with the web view's own text zoom until it applies the scale (text-size D3).
             view.settings.textZoom = Bridge.TextZoom.of(applied = false, system = systemTextZoom)
+            // A new document has a new channel port: what the shell sends waits for it to speak.
+            bridge?.channel?.disconnect()
             mainFrameFailed = false
             errorView.visibility = View.GONE
             if (url == null) return

@@ -355,11 +355,6 @@ export function openShellChannel(shell: { capabilities: string[]; schema?: numbe
   return channel
 }
 
-/** The open channel, if any. */
-export function shellChannel(): ShellChannel | null {
-  return open
-}
-
 /** Forgets the open channel (sign-out ends it; tests start without one). */
 export const resetShellChannel = resettable('shellChannel', () => {
   open?.close()
