@@ -27390,6 +27390,113 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/places/home-assistant": {
+      "put": {
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#agent-tokens"
+        },
+        "operationId": "putPlacesHomeAssistant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "zones": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "lat": 1,
+                    "lon": 1,
+                    "name": "Ada"
+                  }
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "zones": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "lat": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "lon": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "zones"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created": 1,
+                  "removed": 1,
+                  "updated": 1
+                },
+                "schema": {
+                  "properties": {
+                    "created": {
+                      "type": "number"
+                    },
+                    "removed": {
+                      "type": "number"
+                    },
+                    "updated": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "created",
+                    "removed",
+                    "updated"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update places home assistant",
+        "tags": [
+          "Agent tokens"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/project-invites/{token}": {
       "get": {
         "description": "preview `{inviterName, projectName, role, email, expiresAt, canCreateAccount, alreadyMember?}` or 404 `invitation_invalid`, see [Project invite links](https://open-todo.app/docs/api/#project-invite-links)\n\nNo authentication.",

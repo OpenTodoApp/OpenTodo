@@ -1601,7 +1601,9 @@
     "web/src/app/Sidebar.tsx"
   ],
   "All workspaces": [
-    "web/src/app/WorkspaceChoice.tsx"
+    "web/src/app/WorkspaceChoice.tsx",
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
     "web/src/app/calendar/DayColumn.tsx"
@@ -3104,6 +3106,9 @@
   ],
   "Change email": [
     "web/src/app/profile/ProfileSection.tsx"
+  ],
+  "Change it in Home Assistant.": [
+    "web/src/app/locations/PlacesView.tsx"
   ],
   "Change logo": [
     "web/src/app/BrandingPanel.tsx"
@@ -9963,6 +9968,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Manage workspaces": [
+    "web/src/app/AllWorkspacesEmpty.tsx",
     "web/src/app/WorkspaceControl.tsx"
   ],
   "Manual order": [
@@ -11601,6 +11607,9 @@
   ],
   "No webhooks yet.": [
     "web/src/app/routines/words.tsx"
+  ],
+  "No workspace is shown here.": [
+    "web/src/app/AllWorkspacesEmpty.tsx"
   ],
   "No workspace named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
@@ -13561,6 +13570,7 @@
   ],
   "Personal": [
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
@@ -16556,6 +16566,9 @@
     "web/src/app/settingsIndex.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Show in All workspaces": [
+    "web/src/app/WorkspaceGeneral.tsx"
+  ],
   "Show in Assigned to me": [
     "web/src/app/task-detail/AssigneeEditor.tsx",
     "web/src/app/task-detail/Facets.tsx"
@@ -17735,6 +17748,9 @@
   ],
   "Switch between Comments, Activity and History in the task panel": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Switch to All workspaces": [
+    "web/src/app/palette/registry.ts"
   ],
   "Switch to workspace: {name}": [
     "web/src/app/palette/registry.ts"
@@ -25235,6 +25251,9 @@
   "{estimate} in {length}": [
     "web/src/lib/slots.ts"
   ],
+  "{feature} is off in these workspaces.": [
+    "web/src/app/FeatureOff.tsx"
+  ],
   "{feature} is off in this workspace.": [
     "web/src/app/FeatureOff.tsx"
   ],
@@ -26750,6 +26769,9 @@
   ],
   "{title}, {kind, select, note {note} task {task} other {project}}, {ring, select, centre {in the centre} direct {linked directly} other {two steps away}}": [
     "web/src/app/connections/ConnectionsGraph.tsx"
+  ],
+  "{today} today": [
+    "web/src/app/WorkspaceControl.tsx"
   ],
   "{token} asks to read this with {tool}:": [
     "web/src/app/RelayConfirm.tsx"

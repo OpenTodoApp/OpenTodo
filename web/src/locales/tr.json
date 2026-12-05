@@ -3518,6 +3518,7 @@
   "One per line": "Satır başına bir tane",
   "One project at a time: is it still alive, and is its next step clear?": "Her seferinde bir proje: hâlâ aktif mi ve sonraki adımı net mi?",
   "Unlock encryption on this device to edit it.": "Düzenlemek için bu cihazda şifrelemenin kilidini açın.",
+  "Change it in Home Assistant.": "Bunu Home Assistant'ta değiştirin.",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, one {# açık görev ({name})} other {# açık görev ({name})}}",
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": "{r} gözden geçirildi olarak işaretler, {q} sonraki eylem ekler, {e} ne sıklıkla karşınıza çıkacağını ayarlar.",
   "One step at a time, in list order": "Liste sırasıyla her seferinde bir adım",
@@ -7872,6 +7873,11 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "“{project}” ve {n, plural, one {# alt projeden} other {# alt projeden}} çıkarıldı.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Paylaşıldı: “{project}” ve {n, plural, one {# alt proje} other {# alt proje}}.",
   "Sub-projects: {names}": "Alt projeler: {names}",
+  "No workspace is shown here.": "Burada hiçbir çalışma alanı gösterilmiyor.",
+  "Show in All workspaces": "Tüm çalışma alanlarında göster",
+  "Switch to All workspaces": "Tüm çalışma alanlarına geç",
+  "{feature} is off in these workspaces.": "{feature} bu çalışma alanlarında kapalı.",
+  "{today} today": "Bugün {today}",
   "Colour of {name}": "{name} rengi",
   "From the calendar": "Takvimden"
 }

@@ -19,7 +19,8 @@ export function elsewhereOf(state: WorkspaceState, everyProject: readonly Projec
   const names = new Map(state.list.map((w) => [w.id, workspaceLabel(w.name, w.default)]))
   return (kind: 'task' | 'project', row: { id: string }) => {
     const ws = kind === 'task' ? p.taskRow(row as Task) : p.project(row.id)
-    return ws === here ? undefined : names.get(ws)
+    // In All workspaces every result names its workspace (all-workspaces D7).
+    return ws === here && !state.all ? undefined : names.get(ws)
   }
 }
 

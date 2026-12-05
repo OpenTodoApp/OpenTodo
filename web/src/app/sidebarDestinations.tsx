@@ -15,6 +15,7 @@ import type { FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
 import { navigate, type Route } from './router'
 import { ROUTE_FEATURES } from './screens'
+import { COMBINED_VIEWS } from './combinedViews'
 import { taskDrop } from './taskDrop'
 import { openTasksLabel } from './useSidebarCounts'
 
@@ -30,9 +31,11 @@ const TODAY_DROP = { 'data-task-drop': taskDrop.today, className: 'data-drop-act
  * The sidebar's destinations (app-shell "Sidebar structure"): `item` draws one, `primary`
  * are the rows at the top, `rest` the More group's (or menu's) entries.
  */
-export function useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared, unreadTotal, on }: {
+export function useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared, unreadTotal, on, all = false }: {
   route: Route; collapsed: boolean; drawer: boolean; hints: boolean; prefsRow: UserPrefs | null | undefined; today: string
   counts: { inbox?: number; today?: number }; shared: boolean; unreadTotal: number; on: (id: FeatureId | null | undefined) => boolean
+  /** All workspaces: Today, Upcoming and the Calendar only (all-workspaces D8). */
+  all?: boolean
 }) {
   const review = useReviewRow()
   const assistant = useAssistantStatus()
@@ -67,10 +70,10 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   // (with its badge as the item's description) in the desktop menu.
   const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, habits: habitsOn, on })
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
-  const primaryExtra = more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
-  const rest = more.filter((m) => !primaryExtra.includes(m))
+  const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
+  const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on)).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
