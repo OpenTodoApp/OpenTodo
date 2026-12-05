@@ -17,4 +17,4 @@
 
 ## 4. Check
 
-- [ ] 4.1 `make check`
+- [x] 4.1 `make check`: the parts for this change pass (`go test ./internal/oidc ./internal/httpapi ./internal/auth ./internal/mail`, `SsoPanel.test.ts`, `make openspec-validate`, `make docs-check`, `make repo-check`); the rest runs in CI

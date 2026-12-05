@@ -3,7 +3,7 @@ title: Quick add syntax
 summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, nine languages and voice capture."
 audience: user
 section: Reference
-specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation]
+specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
 screens: [settings/quick-add, settings/voice]
 order: 10
 ---
@@ -39,7 +39,7 @@ To write the task's [notes](notes-and-subtasks.md#write-notes) while you add it,
 
 ## In the command bar
 
-In the [command bar](search.md#four-modes)'s Add mode (<kbd>Shift</kbd>+<kbd>Q</kbd> anywhere, <kbd>q</kbd> on screens without a quick add, or <kbd>+</kbd> in the box), what quick add understood is a row per field: **When**, **Project**, **Label**, **Priority** and **Estimate**, plus **Deadline**, **Repeats**, **Reminder** and **Time spent** when you type them. Each row shows its value, or how to set it (`#`, `@`, `p1`, `+30m`). Click a row, or move to it with <kbd>↓</kbd> and press <kbd>Tab</kbd>: a set field's words are selected so you can type over them, and an empty field gets its token at the end of the line. The `×` on a row keeps its words as text. <kbd>Enter</kbd> adds the task and keeps the box open for the next one; <kbd>Shift</kbd>+<kbd>Enter</kbd> adds it and opens it.
+In the [command bar](search.md#four-modes)'s Add mode (<kbd>Shift</kbd>+<kbd>Q</kbd> anywhere, <kbd>q</kbd> on screens without a quick add, or <kbd>+</kbd> in the box), what quick add understood is a row per field: **When**, **Project**, **Label**, **Priority** and **Estimate**, plus **Assignee**, **Deadline**, **Repeats**, **Reminder** and **Time spent** when you type them. Each row shows its value, or how to set it (`#`, `@`, `p1`, `+30m`). Click a row, or move to it with <kbd>↓</kbd> and press <kbd>Tab</kbd>: a set field's words are selected so you can type over them, and an empty field gets its token at the end of the line. The `×` on a row keeps its words as text. <kbd>Enter</kbd> adds the task and keeps the box open for the next one; <kbd>Shift</kbd>+<kbd>Enter</kbd> adds it and opens it.
 
 On a phone, the add sheet shows plain chips for what it understood, then a row of buttons. The date button opens the quick dates, the month and a few times: a tap writes the date into the line in words (`tomorrow 17:00`, `Fri 28 Nov`), replacing a date the line already has, and **Clear** takes it out again, so the line always shows what will be saved. The priority, label, estimate and project buttons start a token for you, and the notes button opens the notes field. The sheet stays open after you add a task, with the box empty and the keyboard up, so you can type the next one straight away; tap outside it or swipe it down when you are done.
 
@@ -49,6 +49,7 @@ On a phone, the add sheet shows plain chips for what it understood, then a row o
 | --- | --- | --- |
 | `#name` | Project, including sub-projects. Case-insensitive; spaces, `-` and `_` are ignored. An exact name wins, otherwise a unique prefix; `#Home/Docs` picks *Docs* under *Home*. If nothing matches, or a prefix fits several projects, the token stays in the title and a grey chip says so. | `#work`, `#trav` (Travel), `#sideproject` (Side Project), `#Home/Docs` |
 | `@name` | Label, matched ignoring case. A name with no label yet creates one when you press Enter; its chip says *New label* until then. Use as many as you like. | `@call`, `@waiting-for` |
+| `&name` | [Assignee](roles-and-assignments.md#assign-tasks), in a shared project: a member of the line's `#project`, or of the project you are adding to. Their first name, whole name (spaces left out) or the part of their email before the `@`, ignoring case and accents; an exact name wins, otherwise a unique prefix. The first `&name` that names someone counts. Anywhere else (the Inbox, Today without a `#project`, a project you haven't shared) it stays in the title. A name that fits nobody, or several people, stays in the title and a grey chip says so. A `&` on its own or inside a word (`R&D`) is always text. | `Take out the bins tomorrow &vanessa`, `&sam #flat`, `&van` |
 | `p1`–`p4` | Priority, 1 highest, 4 [no priority](priorities.md#no-priority), the default. Typing `p` after a space lists the four levels with [your names for them](priorities.md); only the number is read. | `p1`, `P3` |
 | `+duration` | Estimate in minutes, from 1 minute to 7 days (10080 minutes). Shown on the task row. | `+30`, `+30m`, `+45min`, `+2h`, `+1h30`, `+1.5h` |
 | `spent/estimate` | Time already spent and an estimate (see [Time spent](#time-spent)). | `30m/2h`, `1h/1h30`, `45min/2h` |
@@ -56,7 +57,7 @@ On a phone, the add sheet shows plain chips for what it understood, then a row o
 
 The same works when you edit a title in the task panel: type ` tomorrow p1` after the title and press <kbd>Enter</kbd>, and the date and priority are set with the title left as it was; only what you typed in this edit is read, and **Undo** takes it back. A time typed alone (` at 9`) on a task due after today keeps its date and time zone and sets only its time; on a task due today, overdue or without a date it means today, or tomorrow once that time has passed. A day word, a date, ` in 2 hours` or a repeat rule moves the date.
 
-Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it.
+Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
 
 Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish or Portuguese is active, because those languages write times as `15h`.
 
@@ -281,7 +282,7 @@ Rules cover the whole [rule grammar](recurrence.md): weekday lists (`every mon, 
 
 ## Not understood
 
-An unknown `#name` stays in the title unless you pick **Create project** from the list. The server and the REST API do not parse lines; the [`ot` CLI](cli.md) does with `ot add --natural`. Some ideas are listed under [future ideas](../ROADMAP.md#future-ideas).
+An unknown `#name` stays in the title unless you pick **Create project** from the list. The server and the REST API do not parse lines; the [`ot` CLI](cli.md) does with `ot add --natural`, `&name` included (among the members of the line's `#project` or of `--project`). A title edit in the task panel does not read `&name`: use **Assignee** there. Some ideas are listed under [future ideas](../ROADMAP.md#future-ideas).
 
 ## Data
 
