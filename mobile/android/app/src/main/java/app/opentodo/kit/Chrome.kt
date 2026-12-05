@@ -118,9 +118,13 @@ fun PageTitle(title: String, modifier: Modifier = Modifier, lead: String? = null
 
 /**
  * The phone's page bar (`PhoneHeader`): clear over the accent light at the top; once the large
- * title has scrolled away ([shown]), frosted (the canvas at 85 %) with a hairline and the title in
- * the middle, fading in over the ui duration.
+ * title has scrolled away ([shown]), frosted with a hairline and the title in the middle, fading in
+ * over the ui duration. The web bar is the canvas at 85 % over a 24 px blur; a view cannot blur what
+ * lies behind it here, so the canvas is at [PAGE_BAR_FROST] instead, where rows passing under read as a shade.
  */
+/** The frosted bar's canvas opacity without a backdrop blur (the web's 85 % reads as see-through without one). */
+const val PAGE_BAR_FROST = 0.94f
+
 @Composable
 fun PageHeader(title: String, shown: Boolean, modifier: Modifier = Modifier, leading: @Composable () -> Unit = {}, trailing: @Composable () -> Unit = {}) {
     val kit = Kit.current
@@ -132,7 +136,7 @@ fun PageHeader(title: String, shown: Boolean, modifier: Modifier = Modifier, lea
         modifier
             .fillMaxWidth()
             .drawBehind {
-                drawRect(canvas.copy(alpha = 0.85f * t))
+                drawRect(canvas.copy(alpha = PAGE_BAR_FROST * t))
                 drawLine(hairline.copy(alpha = hairline.alpha * t), Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1f)
             }
             .statusBarsPadding()
@@ -205,7 +209,8 @@ fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boo
                         Box(Modifier.width(36.dp).height(4.dp).background(kit.color("borderInput"), RoundedCornerShape(2.dp)))
                     }
                 }
-                header()
+                // The header keeps the sheet's 16 dp inset, so a title lines up with the rows below it.
+                Box(Modifier.padding(horizontal = 16.dp)) { header() }
             }
             content()
         }

@@ -119,7 +119,8 @@ struct Sheet<Header: View, Content: View>: View {
                         Capsule().fill(kit.color("borderInput")).frame(width: 36, height: 4).padding(.top, 8).padding(.bottom, 4)
                             .accessibilityHidden(true)
                     }
-                    header()
+                    // The header keeps the sheet's 16 pt inset, so a title lines up with the rows below it.
+                    header().padding(.horizontal, 16)
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
