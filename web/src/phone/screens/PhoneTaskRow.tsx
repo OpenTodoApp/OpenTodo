@@ -63,7 +63,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           onPointerDown: selectMode || departing ? undefined : (e) => holdForRow(e, drag, onRowMenu),
           onContextMenu,
         }} />
-      {dating && <TaskDateSheet task={task} someday onClose={() => setDating(false)} />}
+      {dating && <TaskDateSheet task={task} schedule onClose={() => setDating(false)} />}
     </>
   )
 }
