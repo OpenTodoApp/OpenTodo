@@ -182,3 +182,55 @@ export function matchDuration(token: string, opts: { bareHourIsTime: boolean }):
   if (minutes === null || !Number.isInteger(minutes) || minutes < 1 || minutes > MAX_ESTIMATE_MINUTES) return null
   return minutes
 }
+
+/**
+ * A person a task in a shared project may be assigned to (quick-add-assignee D2): the
+ * caller lists the members of the projects the field offers, and only those, so a
+ * name from another workspace can never match. Member in internal/quickadd.
+ */
+export interface MemberRef {
+  projectId: string
+  /** The account id. */
+  id: string
+  name: string
+  email?: string
+}
+
+/** The folded name an `&name` token asks for (letters, digits and `. _ - '`, a trailing comma dropped), or null. */
+export function memberQuery(token: string): string | null {
+  if (!token.startsWith('&')) return null
+  const name = token.slice(1).replace(/[,;]+$/, '')
+  return /^[\p{L}\p{N}._'-]+$/u.test(name) ? foldName(name) : null
+}
+
+/** The folded names a member answers to: the whole name, its first word and the email's name. */
+function memberKeys(m: MemberRef): string[] {
+  const name = m.name.trim()
+  const keys = [foldName(name)]
+  const space = name.indexOf(' ')
+  if (space >= 0) keys.push(foldName(name.slice(0, space)))
+  const email = m.email ?? ''
+  if (email.indexOf('@') > 0) keys.push(foldName(email.slice(0, email.indexOf('@'))))
+  return keys.filter(Boolean)
+}
+
+/** What an `&name` token resolved to: the member, or why it named none (the preview says it). */
+export type MemberMatch = { member: MemberRef } | { reason: 'none' } | { reason: 'ambiguous'; count: number }
+
+/**
+ * Resolve a folded `&name` query among the members of `projectId` (quick-add-assignee
+ * D3): one member whose name, first name or email name is the query, else the one
+ * member whose name or email name starts with it. Null when there is no query, no
+ * target project or no member listed for it (a personal project): the token is text.
+ */
+export function matchMember(q: string | null, projectId: string | null | undefined, members: readonly MemberRef[] = []): MemberMatch | null {
+  if (!q || !projectId) return null
+  const pool = members.filter((m) => m.projectId === projectId && m.id)
+  if (!pool.length) return null
+  const exact = pool.filter((m) => memberKeys(m).includes(q))
+  if (exact.length === 1) return { member: exact[0] }
+  const prefix = pool.filter((m) => memberKeys(m).some((k) => k.startsWith(q)))
+  if (!exact.length && prefix.length === 1) return { member: prefix[0] }
+  const count = exact.length || prefix.length
+  return count > 1 ? { reason: 'ambiguous', count } : { reason: 'none' }
+}
