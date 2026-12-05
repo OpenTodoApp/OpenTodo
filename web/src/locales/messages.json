@@ -3105,6 +3105,9 @@
   "Change email": [
     "web/src/app/profile/ProfileSection.tsx"
   ],
+  "Change it in Home Assistant.": [
+    "web/src/app/locations/PlacesView.tsx"
+  ],
   "Change logo": [
     "web/src/app/BrandingPanel.tsx"
   ],

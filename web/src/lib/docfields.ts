@@ -11,7 +11,7 @@ export const DOC_FIELDS: Record<string, string> = { 'task.notes_doc': 'descripti
 /** Entities that carry a mergeable note (notes_doc with its description projection). */
 export const NOTE_ENTITIES: ReadonlySet<string> = new Set(Object.keys(DOC_FIELDS).map((k) => k.split('.')[0]))
 
-/** Envelope length cap; identical to MaxDocBytes in internal/sync/ops.go. */
+/** Envelope length cap; identical to MaxDocBytes in internal/sync/limits.go. */
 export const MAX_DOC_CHARS = 256 * 1024
 
 /**

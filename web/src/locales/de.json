@@ -615,6 +615,7 @@
   "Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.": "Gib einen Namen, eine Adresse, einen gespeicherten Ort oder Koordinaten wie 45.4642, 9.19 ein.",
   "Unlinked mentions": "Unverlinkte Erwähnungen",
   "Unlock encryption on this device to edit it.": "Entsperre die Verschlüsselung auf diesem Gerät, um ihn zu bearbeiten.",
+  "Change it in Home Assistant.": "Ändere ihn in Home Assistant.",
   "Unlock encryption on this device to publish this note.": "Entsperre die Verschlüsselung auf diesem Gerät, um diese Notiz zu veröffentlichen.",
   "Untitled heading": "Überschrift ohne Text",
   "Use the app’s scheme, like zotero": "Nutze das Schema der App, etwa zotero",
