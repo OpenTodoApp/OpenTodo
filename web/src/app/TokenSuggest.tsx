@@ -2,7 +2,8 @@
 // natural-language-capture "Token suggestions", design D1): a listbox under the field
 // for the token at the caret, filtered on any word of the name, with Create last when
 // nothing has exactly that name. Arrows move, Enter or Tab picks, Esc closes and keeps
-// the text. Picking inserts a token the parser resolves to exactly that item. The
+// the text. Create is highlighted only when the user moves to it (↓ to the end), so
+// Enter never makes a project by accident (#2409). Picking inserts a token the parser resolves to exactly that item. The
 // field keeps focus throughout (the combobox pattern); the hook hands the field its
 // ARIA attributes and a key handler that runs before the field's own.
 import { type KeyboardEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -52,7 +53,8 @@ const NO_PEOPLE: readonly MemberRef[] = []
 export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices }: TokenSuggestOptions) {
   const listId = useId()
   const [caret, setCaret] = useState<number | null>(null)
-  const [active, setActive] = useState(0)
+  // The highlighted entry of one list (kind, token start and query): a new query starts again.
+  const [cursor, setCursor] = useState({ list: '', i: 0 })
   // The token start the user closed with Esc: the list stays shut until the caret leaves it.
   const [closedAt, setClosedAt] = useState<number | null>(null)
   // Opened from a field button: the list sits under that button, not at the field's start,
@@ -93,6 +95,14 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
     return list
   }, [at, projects, labels, people])
 
+  // Create is never highlighted on its own: not first in a list of only Create, not after
+  // ↑ from the first entry, not left there when the list narrows (#2409). -1 is none.
+  const listKey = at ? `${at.kind}:${at.start}:${at.query}` : ''
+  const last = items.length - 1
+  const first = items[0]?.create ? -1 : 0
+  const lastPick = items[last]?.create ? last - 1 : last
+  const active = cursor.list === listKey ? Math.min(cursor.i, last) : first
+
   const track = () => {
     const el = input.current
     setCaret(el ? el.selectionStart : null)
@@ -106,7 +116,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
     const token = await item.run()
     const next = insertToken(value, at, token)
     setValue(next.value)
-    setActive(0)
+    setCursor({ list: '', i: 0 })
     requestAnimationFrame(() => {
       const el = input.current
       if (!el) return
@@ -122,12 +132,14 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
     if (!open || !items.length) return ticked.onKeyDown(e)
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      setActive((i) => (i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length)
+      const i = e.key === 'ArrowDown' ? (active >= last ? first : active + 1) : (active <= 0 ? lastPick : active - 1)
+      setCursor({ list: listKey, i })
       return true
     }
-    if (e.key === 'Enter' || e.key === 'Tab') {
+    // Nothing highlighted (only Create on offer): Enter and Tab are the field's, and the token stays in the title.
+    if ((e.key === 'Enter' || e.key === 'Tab') && active >= 0) {
       e.preventDefault()
-      void pick(items[Math.min(active, items.length - 1)])
+      void pick(items[active])
       return true
     }
     if (e.key === 'Escape') {
@@ -161,7 +173,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const shown = open && items.length > 0
   const placed = shown && anchoredEnd !== null && tokenAtCaret(value, anchoredEnd, { energy, members: people.length > 0 })?.start === at!.start
   const pos = useAnchored(placed ? at!.kind : null, anchor, listRef, { placement: 'bottom-end', gap: 4, padding: 8, logical: true, follow: true })
-  const activeId = shown ? `${listId}-${Math.min(active, items.length - 1)}` : undefined
+  const activeId = shown && active >= 0 ? `${listId}-${active}` : undefined
   const fieldProps = {
     role: 'combobox' as const,
     'aria-autocomplete': 'list' as const,
@@ -185,10 +197,10 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
       className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72'}`}
       style={placed ? { /* physical: useAnchored returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 } : undefined}>
       {items.map((item, i) => (
-        <li key={item.key} id={`${listId}-${i}`} role="option" aria-selected={i === Math.min(active, items.length - 1)}
-          className={`pop-option ${i === Math.min(active, items.length - 1) ? 'bg-selected' : ''}`}
+        <li key={item.key} id={`${listId}-${i}`} role="option" aria-selected={i === active}
+          className={`pop-option ${i === active ? 'bg-selected' : ''}`}
           // Keep focus in the field: the pick happens on mouse down.
-          onMouseDown={(e) => { e.preventDefault(); void pick(item) }} onMouseEnter={() => setActive(i)} data-suggestion={item.create ? 'create' : item.key}>
+          onMouseDown={(e) => { e.preventDefault(); void pick(item) }} onMouseEnter={() => setCursor({ list: listKey, i })} data-suggestion={item.create ? 'create' : item.key}>
           {item.create
             ? <Icon name="plus" size="xs" className="text-faint" />
             : at!.kind === 'project'
