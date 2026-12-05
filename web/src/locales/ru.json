@@ -3512,6 +3512,7 @@
   "One per line": "По одному на строку",
   "One project at a time: is it still alive, and is its next step clear?": "По одному проекту: жив ли он ещё и ясен ли следующий шаг?",
   "Unlock encryption on this device to edit it.": "Разблокируйте шифрование на этом устройстве, чтобы изменить.",
+  "Change it in Home Assistant.": "Измените это в Home Assistant.",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, one {# открытая задача: {name}} few {# открытые задачи: {name}} many {# открытых задач: {name}} other {# открытой задачи: {name}}}",
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": "{r} отмечает его просмотренным, {q} добавляет следующее действие, {e} задаёт, как часто он появляется.",
   "One step at a time, in list order": "По одному шагу, в порядке списка",
@@ -7872,5 +7873,10 @@
   "Remove {name} from “{project}”?": "Исключить {name} из «{project}»?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Исключён из «{project}» и {n, plural, one {# подпроекта} few {# подпроектов} many {# подпроектов} other {# подпроекта}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Общий доступ: «{project}» и {n, plural, one {# подпроект} few {# подпроекта} many {# подпроектов} other {# подпроекта}}.",
-  "Sub-projects: {names}": "Подпроекты: {names}"
+  "Sub-projects: {names}": "Подпроекты: {names}",
+  "No workspace is shown here.": "Здесь не показано ни одного рабочего пространства.",
+  "Show in All workspaces": "Показывать во «Всех рабочих пространствах»",
+  "Switch to All workspaces": "Перейти во «Все рабочие пространства»",
+  "{feature} is off in these workspaces.": "{feature}: выключено в этих рабочих пространствах.",
+  "{today} today": "{today} на сегодня"
 }

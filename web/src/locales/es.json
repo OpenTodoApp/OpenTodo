@@ -615,6 +615,7 @@
   "Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.": "Escribe un nombre, una dirección, un lugar guardado o coordenadas como 45.4642, 9.19.",
   "Unlinked mentions": "Menciones sin enlace",
   "Unlock encryption on this device to edit it.": "Desbloquea el cifrado en este dispositivo para editarlo.",
+  "Change it in Home Assistant.": "Cámbialo en Home Assistant.",
   "Unlock encryption on this device to publish this note.": "Desbloquea el cifrado en este dispositivo para publicar esta nota.",
   "Untitled heading": "Encabezado sin texto",
   "Use the app’s scheme, like zotero": "Usa el esquema de la app, como zotero",
@@ -7872,5 +7873,10 @@
   "Remove {name} from “{project}”?": "¿Quitar a {name} de «{project}»?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Quitado de «{project}» y de {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Compartido: «{project}» y {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}.",
-  "Sub-projects: {names}": "Subproyectos: {names}"
+  "Sub-projects: {names}": "Subproyectos: {names}",
+  "No workspace is shown here.": "Aquí no se muestra ningún espacio de trabajo.",
+  "Show in All workspaces": "Mostrar en Todos los espacios de trabajo",
+  "Switch to All workspaces": "Cambiar a Todos los espacios de trabajo",
+  "{feature} is off in these workspaces.": "{feature} está desactivado en estos espacios de trabajo.",
+  "{today} today": "{today} hoy"
 }
