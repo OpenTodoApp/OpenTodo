@@ -182,6 +182,17 @@ export const Sector: StoryObj = {
   ),
 }
 
+/** Scheduled out of the Inbox while it is on screen (inbox-scheduled-held D2): the title is muted, its date says where it went. */
+export const HeldInInbox: StoryObj = {
+  render: () => (
+    <List>
+      <TaskRow {...base} task={task({ id: 't1', title: 'Call the bank' })} />
+      <TaskRow {...base} held task={task({ id: 't2', title: 'Renew passport', due: { date: TOMORROW } })} />
+      <TaskRow {...base} held task={task({ id: 't3', title: 'Learn the guitar', start: 'someday' })} />
+    </List>
+  ),
+}
+
 /** Blocked by open tasks: the title is muted and a lock item counts the blockers. */
 export const Blocked: StoryObj = {
   render: () => (
