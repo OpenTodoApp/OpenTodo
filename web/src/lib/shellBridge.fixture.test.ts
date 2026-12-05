@@ -2,7 +2,7 @@
 // The Android bridge contract (OpenSpec native-shells "The bridge is optional"):
 // the exact strings this web app hands the shell, built by the real builders
 // (shellReminders, shellWidget, forgetShellData) from fixed rows, with what the
-// shell must make of them. Written to mobile/android/app/src/test/resources/bridge/,
+// shell must make of them. Written to mobile/contract/fixtures/,
 // where the Kotlin unit tests (BridgeFixtureTest) parse the same files. This test
 // fails when the files are out of date; `UPDATE_BRIDGE_FIXTURES=1 npx vitest run
 // src/lib/shellBridge.fixture.test.ts` rewrites them.
@@ -29,9 +29,10 @@ import type { Place, Reminder, Task } from './types'
 import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
+import { METHODS, validate } from '../generated/bridgeSchema'
 
 // Vitest runs in web/ (happy-dom's URL cannot resolve file: addresses).
-const dir = path.resolve(process.cwd(), '../mobile/android/app/src/test/resources/bridge')
+const dir = path.resolve(process.cwd(), '../mobile/contract/fixtures')
 const update = process.env.UPDATE_BRIDGE_FIXTURES === '1'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -581,7 +582,7 @@ afterEach(() => {
 })
 
 describe('Android bridge fixtures', () => {
-  it('are current (mobile/android/app/src/test/resources/bridge)', () => {
+  it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures() })) want[name] = text(f)
     if (update) {
@@ -592,6 +593,27 @@ describe('Android bridge fixtures', () => {
       const file = path.join(dir, name)
       expect(existsSync(file) ? readFileSync(file, 'utf8') : '(missing)', `${name} is out of date: UPDATE_BRIDGE_FIXTURES=1 npx vitest run src/lib/shellBridge.fixture.test.ts`).toBe(body)
     }
+  })
+
+  it('follow the bridge contract (mobile/contract/schema)', () => {
+    const json = (s: string) => JSON.parse(s) as unknown
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures() }) as [string, { method?: string; payload?: string }][]) {
+      const def = f.method && METHODS[f.method]
+      if (def && f.payload !== undefined) expect(validate(def, json(f.payload)), name).toBeNull()
+    }
+    for (const h of systemBars().handed) expect(validate('ShellSystemBars', json(h.payload))).toBeNull()
+    for (const r of systemBars().refused) expect(validate('ShellSystemBars', r === 'not json' ? r : json(r)), r).not.toBeNull()
+    for (const c of saveFileCalls().calls) expect(validate('ShellFileChunk', json(c))).toBeNull()
+    for (const r of saveFileCalls().refused) expect(validate('ShellFileChunk', r === 'not json' ? r : json(r)), r).not.toBeNull()
+    for (const c of quickAdd().calls) expect(validate('ShellQuickAddRequest', json(c.json))).toBeNull()
+    for (const k of haptics().kinds) expect(validate('ShellHaptic', k)).toBeNull()
+    const push = pushBridge()
+    expect(validate('ShellPushSubscription', push.subscription)).toBeNull()
+    for (const e of push.errors) expect(validate('ShellPushError', e)).toBeNull()
+    for (const st of push.states) expect(validate('ShellPushState', st)).toBeNull()
+    const caps = capabilities()
+    for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
+    expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
   })
 
   it('the web app reads every quick-add reply address back as add', () => {

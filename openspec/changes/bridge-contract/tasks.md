@@ -4,16 +4,16 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 1. The contract and the generator
 
-- [ ] 1.1 `mobile/contract/README.md`: what the contract is, the supported JSON Schema subset (design D1), the additive rule and how to regenerate. Verified by `make docs-check`.
-- [ ] 1.2 `scripts/bridge-contract.mjs` and `scripts/bridge-contract.test.mjs`: read the schema, emit TypeScript, Kotlin and Swift for a sample schema covering every construct (objects, enums, arrays with limits, `oneOf` by `kind`, `$ref`, `x-since`, descriptions), and `--check` mode. Verified by `node --test scripts/bridge-contract.test.mjs`, including golden files for the three languages.
-- [ ] 1.3 The additive rule: `--check` compares with the last released contract (`mobile/contract/released.json`, updated by `make release-prepare`) and fails on a renamed, retyped, removed or newly required field. Verified by test cases in 1.2's test.
-- [ ] 1.4 `Makefile`: `bridge-contract` regenerates; `make check` runs `--check` through `repo-check`. Verified by `make repo-check` failing on an edited generated file and passing after `make bridge-contract`.
+- [x] 1.1 `mobile/contract/README.md`: what the contract is, the supported JSON Schema subset (design D1), the additive rule and how to regenerate. Verified by `make docs-check`.
+- [x] 1.2 `scripts/bridge-contract.mjs` and `scripts/bridge-contract.test.mjs`: read the schema, emit TypeScript, Kotlin and Swift for a sample schema covering every construct (objects, enums, arrays with limits, `oneOf` by `kind`, `$ref`, `x-since`, descriptions), and `--check` mode. Verified by `node --test scripts/bridge-contract.test.mjs`, including golden files for the three languages.
+- [x] 1.3 The additive rule: `--check` compares with the last released contract (`mobile/contract/released.json`, updated by `make release-prepare`) and fails on a renamed, retyped, removed or newly required field. Verified by test cases in 1.2's test.
+- [x] 1.4 `Makefile`: `bridge-contract` regenerates; `make check` runs `--check` through `repo-check`. Verified by `make repo-check` failing on an edited generated file and passing after `make bridge-contract`.
 
 ## 2. Version 1 on the contract (no behaviour change)
 
-- [ ] 2.1 Schema for every version 1 payload: reminders, widget data (Today, Upcoming, Inbox, projects, completed, details, actions), geofences, system bars, focus, haptic kinds, file save, push, capture queue and the addresses. Verified by the generated `web/src/generated/bridge.ts` compiling under `npm run build`.
-- [ ] 2.2 Fixtures move to `mobile/contract/fixtures/`. The web fixture test writes there and validates each fixture against its definition. Android `sourceSets` and the iOS test bundle read from there. Verified by `git diff --stat` showing the fixtures moved byte-identical, `npm test`, `make android` and the CI `ios` job.
-- [ ] 2.3 `web/src/lib/shell*.ts` import the generated types. The hand-written interfaces are removed. Verified by `npm test` and `npm run build`, and `make bundle-budget` unchanged.
+- [x] 2.1 Schema for every version 1 payload: reminders, widget data (Today, Upcoming, Inbox, projects, completed, details, actions), geofences, system bars, focus, haptic kinds, file save, push, capture queue and the addresses. Verified by the generated `web/src/generated/bridge.ts` compiling under `npm run build`.
+- [x] 2.2 Fixtures move to `mobile/contract/fixtures/`. The web fixture test writes there and validates each fixture against its definition. Android `sourceSets` and the iOS test bundle read from there. Verified by `git diff --stat` showing the fixtures moved byte-identical, `npm test`, `make android` and the CI `ios` job.
+- [x] 2.3 `web/src/lib/shell*.ts` import the generated types. The hand-written interfaces are removed. Verified by `npm test` and `npm run build`, and `make bundle-budget` unchanged.
 - [ ] 2.4 Android: the parsers in `Bridge.kt`, `Reminders.kt`, `WidgetModel.kt`, `Geofences`, `Focus` and `FileSave` use the generated classes. Verified by `make android` (JVM tests over the shared fixtures, unchanged expectations).
 - [ ] 2.5 iOS: `Bridge.swift`, `Reminders.swift`, `WidgetPublication.swift` and the focus and capture code use the generated structs in `Shared/Contract`, added to the three targets in `project.yml`, regenerated with `xcodegen` in CI. Verified by the CI `ios` job (unit tests over the shared fixtures, unchanged expectations).
 - [ ] 2.6 Pull request 1 merged with screenshots of the unchanged widgets from the CI Android emulator and the iOS walkthrough. Verified by both shots attached to the pull request.
