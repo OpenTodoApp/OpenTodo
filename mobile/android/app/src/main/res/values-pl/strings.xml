@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Twoje zadania bez projektu i daty</string>
     <string name="widget_inbox_empty">Skrzynka jest pusta.</string>
     <string name="widget_inbox_locked">Zablokowane. Zadania w skrzynce: %1$d</string>
+    <string name="widget_project">Projekt</string>
+    <string name="widget_project_description">Zadania jednego projektu</string>
+    <string name="widget_project_choose">Wybierz projekt.</string>
+    <string name="widget_project_empty">W tym projekcie nic nie zostało.</string>
+    <string name="widget_project_locked">Zablokowane. Zadania w projekcie: %1$d</string>
+    <string name="widget_project_pick">Wybierz projekt</string>
+    <string name="widget_project_pick_label">Wybierz projekt, teraz %1$s</string>
+    <string name="widget_project_unlock">Odblokuj OpenTodo, aby wybrać projekt.</string>
     <string name="widget_tomorrow">Jutro</string>
     <string name="widget_calendar">Kalendarz</string>
     <string name="widget_calendar_description">Miesiąc z dniami, w które są zadania</string>

@@ -6341,7 +6341,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       },
       "statuses": [
         "200"
@@ -10740,7 +10745,12 @@
         "keys.p256dh": "string",
         "notify": "object|null?",
         "notify.assigned": "boolean",
-        "notify.status": "boolean"
+        "notify.mentioned": "boolean|null?",
+        "notify.page": "boolean|null?",
+        "notify.reminder": "boolean|null?",
+        "notify.routine": "boolean|null?",
+        "notify.status": "boolean",
+        "notify.unblocked": "boolean|null?"
       },
       "response": {
         "subscription": "object",
@@ -10754,7 +10764,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       }
     },
     "POST /api/v1/push/test": {
@@ -10777,7 +10792,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
         "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean",
         "testId": "string"
       },
       "statuses": [
