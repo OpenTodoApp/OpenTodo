@@ -76,11 +76,9 @@ export interface ProjectFields {
    */
   billable?: boolean
   /**
-   * The project is a service desk (OpenSpec change desk-forms, design D1):
-   * its tasks with a requester are requests, and its forms take new ones.
-   * Owner and admins write it; REST refuses turning it on while the owner
-   * switch desks.enabled is off or the account has end-to-end encryption.
-   * A flag, not content; additive.
+   * The project is a service desk (desk-forms D1): tasks with a requester are
+   * requests, its forms take new ones. Owner and admins write it; REST refuses it
+   * while desks.enabled is off or the account is end-to-end encrypted. Not content.
    */
   desk?: boolean
 }
