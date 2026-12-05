@@ -16,6 +16,10 @@ const states: PhoneRowModel[] = [
     { id: 'due', text: 'Tomorrow 09:30' }, { id: 'subtasks', text: '1/3', icon: 'list-checks' }, { id: 'repeat', text: 'every month', icon: 'repeat' },
     { id: 'project', text: 'Work and everything that belongs to the office', mark: <Dot c={BLUE} /> },
   ] },
+  { ...base, id: 'labels', title: 'Pick up the parcel', facts: [
+    { id: 'due', text: '17:00', tone: 'accent' }, { id: 'project', text: 'Home', mark: <Dot c={BLUE} /> },
+    { id: 'labels', text: 'post office, errand, on the way home from work', icon: 'tag' },
+  ] },
   { ...base, id: 'late', title: 'Book the dentist', priority: 2, facts: [{ id: 'due', text: '13 Oct', tone: 'danger' }] },
   { ...base, id: 'p3', title: 'Stretch for ten minutes', priority: 3 },
   { ...base, id: 'done', title: 'Answer Mia about the tiles', done: true, facts: [{ id: 'due', text: '11:00' }] },
