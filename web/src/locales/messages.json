@@ -5669,7 +5669,7 @@
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
   "Dropped messages: {list}": [
-    "web/src/app/ChannelRow.tsx"
+    "web/src/lib/settingsCopy.ts"
   ],
   "Due": [
     "web/src/app/ParseChips.tsx",
@@ -10847,7 +10847,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Native channel": [
-    "web/src/app/ChannelRow.tsx"
+    "web/src/lib/settingsCopy.ts"
   ],
   "Natural-language parsing, its languages and the date order": [
     "web/src/app/settingsIndex.ts"

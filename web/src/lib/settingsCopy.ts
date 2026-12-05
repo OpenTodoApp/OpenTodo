@@ -544,6 +544,7 @@ export const SETTINGS_COPY = {
       x: { label: msg('Follow on X'), description: msg('Releases and what is being built, on X.') },
       source: { label: msg('Source code'), description: msg('A star on GitHub helps other people find it.') },
       welcome: { label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.') },
+      channel: { label: msg('Native channel'), description: msg('Dropped messages: {list}') },
     },
   },
   // Settings → About → What's new (OpenSpec whats-new): the card's copy; its entries are English.
