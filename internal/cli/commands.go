@@ -90,7 +90,7 @@ var (
 	// addOnlyFields are the quick-add flags of `ot add` (quick-add-recurrence D6).
 	addOnlyFields = []flagSpec{
 		{Name: "remind", Type: "string_list", Description: "reminder without the reminder word: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)"},
-		{Name: "natural", Type: "bool", Description: "parse the title like the app's quick add: dates, #project, @label, p1, +30m, every …, remind me …"},
+		{Name: "natural", Type: "bool", Description: "parse the title like the app's quick add: dates, #project, @label, &name, p1, +30m, every …, remind me …"},
 		{Name: "lang", Type: "string", Description: "languages for --natural and --remind, e.g. de,en (default: the locale; English always)"},
 		{Name: "done", Type: "bool", Description: "log a win: create the task already completed now (refuses --repeat and --remind)"},
 		{Name: "new", Type: "bool", Description: "in a reusable list, create a new task even when an item with the same title is there"},
