@@ -39,10 +39,35 @@ export type Row = TextRow | TagRow
 /** A top-level array. */
 export type Rows = Row[]
 
+/** A message whose body the name picks (x-channel). */
+export interface Envelope {
+  name: string
+  data?: Record<string, unknown>
+}
+
 /** The payload definition of each bridge method that takes JSON. */
 export interface BridgeMethods {
   publishRows: Rows
   setTag: Tag
+}
+
+/** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
+export const CONTRACT_VERSION = 2
+
+/** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
+export interface ChannelViews {
+  "tags": { args: undefined; data: Tag }
+}
+
+/** The intents of the version 2 channel: their arguments and the data of an applied answer. */
+export interface ChannelIntents {
+  "pin": { args: Tag; data: undefined }
+}
+
+/** The events of the version 2 channel: who sends each and its data. */
+export interface ChannelEvents {
+  "ready": { from: "page"; data: undefined }
+  "hidden": { from: "shell"; data: undefined }
 }
 
 /** The contract version each definition first appeared in (bridge-contract D6). */
@@ -53,4 +78,5 @@ export const SINCE = {
   TagRow: 2,
   Row: 0,
   Rows: 0,
+  Envelope: 0,
 } as const

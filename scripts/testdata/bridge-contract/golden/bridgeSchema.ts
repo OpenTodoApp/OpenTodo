@@ -10,7 +10,8 @@ export const DEFS: Record<string, Node> = {
       "red",
       "dark-blue",
       "default"
-    ]
+    ],
+    "x-since": 0
   },
   "Tag": {
     "type": "object",
@@ -56,7 +57,8 @@ export const DEFS: Record<string, Node> = {
       "count",
       "v"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "TextRow": {
     "type": "object",
@@ -73,7 +75,8 @@ export const DEFS: Record<string, Node> = {
       "kind",
       "text"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "TagRow": {
     "type": "object",
@@ -99,7 +102,8 @@ export const DEFS: Record<string, Node> = {
       "kind",
       "tags"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 2
   },
   "Row": {
     "oneOf": [
@@ -109,20 +113,65 @@ export const DEFS: Record<string, Node> = {
       {
         "$ref": "#/$defs/TagRow"
       }
-    ]
+    ],
+    "x-since": 0
   },
   "Rows": {
     "type": "array",
     "items": {
       "$ref": "#/$defs/Row"
     },
-    "maxItems": 10
+    "maxItems": 10,
+    "x-since": 0
+  },
+  "Envelope": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "x-payload": true
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false,
+    "x-since": 0
   }
 }
 
 export const METHODS: Record<string, string> = {
   "publishRows": "Rows",
   "setTag": "Tag"
+}
+
+/** The views, intents and events of the version 2 channel, with the definitions of their arguments and data and the version that added them. */
+export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { since: number; from?: 'page' | 'shell'; args?: string; data?: string }>> = {
+  "views": {
+    "tags": {
+      "since": 0,
+      "data": "Tag"
+    }
+  },
+  "intents": {
+    "pin": {
+      "since": 2,
+      "args": "Tag"
+    }
+  },
+  "events": {
+    "ready": {
+      "since": 0,
+      "from": "page"
+    },
+    "hidden": {
+      "since": 0,
+      "from": "shell"
+    }
+  }
 }
 
 /** Checks `value` against definition `name`: null when valid, else the first problem with its path. */
@@ -133,6 +182,7 @@ export function validate(name: string, value: unknown): string | null {
 }
 
 function check(s: Node, v: unknown, at: string): string | null {
+  if (s['x-payload']) return v && typeof v === 'object' && !Array.isArray(v) ? null : `${at}: must be an object`
   if (typeof s.$ref === 'string') return check(DEFS[s.$ref.replace('#/$defs/', '')], v, at)
   if (Array.isArray(s.oneOf)) {
     const kind = v && typeof v === 'object' ? (v as Node).kind : undefined

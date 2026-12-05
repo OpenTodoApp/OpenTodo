@@ -27,6 +27,11 @@ export interface OpenTodoShell {
   app: string
   capabilities: string[]
   /**
+   * bridge-contract D4: the contract version the shell was generated from (mobile/contract/VERSION).
+   * With `surfaces` in `capabilities`, the web app opens the version 2 channel.
+   */
+  schema?: number
+  /**
    * play-location-later: set by the Android app built for Google Play, which leaves
    * location reminders out until Play approves background location (the GitHub and
    * F-Droid app has them). Absent elsewhere.

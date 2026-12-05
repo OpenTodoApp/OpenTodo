@@ -7957,5 +7957,7 @@
   "Write to the requester": "Aan de aanvrager schrijven",
   "Your email": "Je e-mailadres",
   "last used {time}": "laatst gebruikt {time}",
-  "“{text}” is not a website address such as https://example.com": "‘{text}’ is geen websiteadres zoals https://example.com"
+  "“{text}” is not a website address such as https://example.com": "‘{text}’ is geen websiteadres zoals https://example.com",
+  "Native channel": "Native kanaal",
+  "Dropped messages: {list}": "Verworpen berichten: {list}"
 }

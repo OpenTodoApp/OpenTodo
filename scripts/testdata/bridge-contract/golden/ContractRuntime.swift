@@ -39,3 +39,49 @@ public enum Contract {
 public protocol ContractValidating {
     func validate() throws
 }
+
+/// Any JSON value: the arguments and data of a channel message, read as a contract type once its name is known.
+public enum ContractRaw: Codable, Sendable, Equatable {
+    case null
+    case bool(Bool)
+    case number(Double)
+    case string(String)
+    case array([ContractRaw])
+    case object([String: ContractRaw])
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+        else if let v = try? c.decode(Double.self) { self = .number(v) }
+        else if let v = try? c.decode(String.self) { self = .string(v) }
+        else if let v = try? c.decode([ContractRaw].self) { self = .array(v) }
+        else { self = .object(try c.decode([String: ContractRaw].self)) }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .null: try c.encodeNil()
+        case .bool(let v): try c.encode(v)
+        case .number(let v):
+            // A whole number is written without a fraction, so a contract integer reads back as one.
+            if v.rounded() == v, abs(v) <= 9007199254740991 { try c.encode(Int64(v)) } else { try c.encode(v) }
+        case .string(let v): try c.encode(v)
+        case .array(let v): try c.encode(v)
+        case .object(let v): try c.encode(v)
+        }
+    }
+
+    /// The value of a contract type, to send as a payload.
+    public init<T: Encodable>(encoding value: T) throws {
+        self = try JSONDecoder().decode(ContractRaw.self, from: JSONEncoder().encode(value))
+    }
+
+    /// Reads this payload as a contract type and checks its limits; ignores fields this build does not know.
+    public func decode<T: Decodable>(_ type: T.Type) throws -> T {
+        let value = try JSONDecoder().decode(T.self, from: JSONEncoder().encode(self))
+        try Contract.validateAny(value)
+        return value
+    }
+}
