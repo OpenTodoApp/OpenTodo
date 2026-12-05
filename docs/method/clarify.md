@@ -26,4 +26,4 @@ Press <kbd>g</kbd> <kbd>p</kbd> (or **Process** in the Inbox header) to see one 
 
 ## How often
 
-Once a day keeps the Inbox small; the [Daily check](rhythms.md#daily-check) reminds you. An Inbox at zero is a good feeling, but the point is that nothing in it is undecided for long.
+Once a day keeps the Inbox small; Today's [briefing](../briefing.md) and the Inbox count remind you. An Inbox at zero is a good feeling, but the point is that nothing in it is undecided for long.

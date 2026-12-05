@@ -34,6 +34,8 @@ A task with a point on the map can also remind you when you arrive there or leav
 
 **Locations**, in the sidebar's **More** group, lists your saved locations. A location's menu edits its name, address and coordinates, reorders or deletes it. Saved locations are yours alone; they are never shared.
 
+Your [Home Assistant zones](home-assistant.md#zones) can be saved locations too. Home Assistant keeps them: they follow its changes, and their menu only reorders them.
+
 On a computer with maps on, a map sits beside the list:
 
 - **Select** a location to see it on the map, or click a pin to find it in the list.

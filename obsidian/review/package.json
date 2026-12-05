@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "devDependencies": {
-    "eslint-plugin-obsidianmd": "0.4.2",
+    "eslint-plugin-obsidianmd": "0.6.0",
     "typescript": "6.0.3"
   }
 }

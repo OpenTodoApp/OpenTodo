@@ -3,6 +3,7 @@
 // entity, written with a single mutateMany through the undo store (lib/undo.ts).
 // They reuse the single-task rules (recurring roll-forward, subtree completion and
 // trash, project moves across sharing scopes) so a batch behaves like the keys.
+import { isRequest } from './requests'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
@@ -50,7 +51,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
 }
 
 export function planReopen(tasks: readonly Task[]): Change[] {
-  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: { completed_at: null } }))
+  // Reopening a request writes open in the same batch (desk-forms D2).
+  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: isRequest(tk) ? { completed_at: null, request_status: 'open' } : { completed_at: null } }))
 }
 
 export function planPriority(tasks: readonly Task[], p: Priority): Change[] {
@@ -245,7 +247,8 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
       label = bulkLabel(reopen ? { kind: 'reopen' } : action, reopen ? tasks.length : tasks.filter((task) => !task.completed_at).length)
       break
     }
-    case 'priority': changes = planPriority(tasks, action.priority); label = bulkLabel(action, tasks.length); break
+    // Counted from what changes: a toast never names a change it did not make, and a change always has Undo (state-fixes).
+    case 'priority': changes = planPriority(tasks, action.priority); label = bulkLabel(action, changes.length); break
     case 'due': {
       // A series is never put on one of its own records (#1971): left as it is and counted.
       const kept = refusedSeries(planDue(tasks, action.pick, today), all)
@@ -256,6 +259,8 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
     case 'label': changes = planLabels(tasks, action.labelId, action.add); label = bulkLabel(action, changes.length); break
     case 'trash': changes = planTrash(tasks, all, now); label = bulkLabel(action, tasks.length); break
   }
+  // Nothing to write (the ticked tasks already had that priority, label or date): say so, with no Undo to offer.
+  if (changes.length === 0 && (action.kind === 'priority' || action.kind === 'label' || !label)) label = t('Nothing to change')
   const entry = await applyBatch(await toProposed(changes), { source: 'bulk', label })
   const result = { undoId: entry?.id ?? null, label, count: tasks.length }
   return action.kind === 'complete' && entry && !allCompleted(tasks) ? { ...result, completed: true } : result

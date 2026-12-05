@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -211,5 +212,64 @@ func TestMemberInvitationAddressedLooksLikePlaceholder(t *testing.T) {
 	same("asked again after expiry")
 	if v := view("gained"); len(v) != 1 || v[0].CreatedAt != now.UnixMilli() || v[0].ExpiresAt != now.Add(MemberInvitationTTL).UnixMilli() {
 		t.Fatalf("after expiry = %+v", v)
+	}
+}
+
+// share-sub-projects D4: a project invitation records the sub-projects the
+// inviter included until it is accepted; asking again takes the latest list,
+// a placeholder that gains an account keeps it, and a workspace never has one.
+func TestMemberInvitationSubprojects(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t, true)
+	owner := mustOwner(t, s)
+	bob, err := s.Register(ctx, "bob@example.com", "Bob", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := func(id string) string {
+		t.Helper()
+		inv, err := s.MemberInvitationFor(ctx, bob.ID, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(inv.Subprojects, ",")
+	}
+	inv, _, err := s.InviteMemberTree(ctx, InvitationProject, "p1", owner.ID, bob, "bob@example.com", "editor", []string{"s1", "s2"})
+	if err != nil || strings.Join(inv.Subprojects, ",") != "s1,s2" || stored(inv.ID) != "s1,s2" {
+		t.Fatalf("create = %+v %v", inv, err)
+	}
+	if _, outcome, err := s.InviteMemberTree(ctx, InvitationProject, "p1", owner.ID, bob, "bob@example.com", "editor", nil); err != nil || outcome != InviteRefreshed || stored(inv.ID) != "" {
+		t.Fatalf("refresh without = %v %v", outcome, err)
+	}
+	if _, _, err := s.InviteMember(ctx, InvitationProject, "p2", owner.ID, bob, "bob@example.com", "editor"); err != nil {
+		t.Fatal(err)
+	}
+	mine, err := s.MemberInvitations(ctx, bob.ID)
+	if err != nil || len(mine) != 2 || mine[0].Subprojects != nil || mine[1].Subprojects != nil {
+		t.Fatalf("listed = %+v %v", mine, err)
+	}
+	// A placeholder keeps the list once its address gains an account.
+	if _, _, err := s.InviteMemberTree(ctx, InvitationProject, "p3", owner.ID, nil, "late@example.com", "viewer", []string{"s3"}); err != nil {
+		t.Fatal(err)
+	}
+	late, err := s.Register(ctx, "late@example.com", "Late", "correct horse battery", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addressed, outcome, err := s.InviteMemberTree(ctx, InvitationProject, "p3", owner.ID, late, "late@example.com", "viewer", []string{"s3"})
+	if err != nil || outcome != InviteAddressed || strings.Join(addressed.Subprojects, ",") != "s3" {
+		t.Fatalf("addressed = %+v %v %v", addressed, outcome, err)
+	}
+	if got, err := s.MemberInvitationFor(ctx, late.ID, addressed.ID); err != nil || strings.Join(got.Subprojects, ",") != "s3" {
+		t.Fatalf("late's = %+v %v", got, err)
+	}
+	// A workspace invitation stores NULL, whatever is asked.
+	ws, _, err := s.InviteMemberTree(ctx, InvitationWorkspace, "w1", owner.ID, bob, "bob@example.com", "member", []string{"s1"})
+	if err != nil || ws.Subprojects != nil {
+		t.Fatalf("workspace = %+v %v", ws, err)
+	}
+	var null bool
+	if err := s.db.QueryRowContext(ctx, `SELECT subproject_ids IS NULL FROM member_invitations WHERE id = ?`, ws.ID).Scan(&null); err != nil || !null {
+		t.Fatalf("workspace column null = %v %v", null, err)
 	}
 }

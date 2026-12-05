@@ -19,6 +19,7 @@ import { openTaskPage } from '../taskTrail'
 import { TaskRow, type TaskRowProps } from '../TaskRow'
 import { completeWithUndo } from '../undoable'
 import { UrgencyChip, type UrgencyOf } from '../useUrgency'
+import { useRowLinks } from '../useCommentCounts'
 import { useListState, type ListKeys } from '../useListKeys'
 import type { ViewDisplay } from './DisplayPanel'
 import { ViewResults, type ResultGroup } from './ViewResults'
@@ -43,7 +44,8 @@ type RowFacts = ReturnType<typeof useRowFacts>
 export function useQueryList(shown: ResultGroup[]) {
   const rows = useMemo(() => shown.flatMap((g) => g.tasks.map((task) => ({ key: `${g.key}:${task.id}`, task }))), [shown])
   // The time column (rows-v2 D2): one fact of the whole result.
-  const [timeColumn, slotsOff] = useMemo(() => { const ts = rows.map((r) => r.task); return [hasTimeColumn(ts), listSlotsOff(ts)] as const }, [rows])
+  const links = useRowLinks()
+  const [timeColumn, slotsOff] = useMemo(() => { const ts = rows.map((r) => r.task); return [hasTimeColumn(ts), listSlotsOff(ts, undefined, links)] as const }, [rows, links])
   const state = useListState()
   // The one row (by key) whose details are shown under it (row-expand D4); a board layout has none.
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -72,11 +74,9 @@ export function QueryInput({ inputRef, label, describedBy, invalid, placeholder,
 }
 
 /** The bulk bar, the results region (list or board) and the label picker. */
-export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, pickerHint, projectOf, isNested, rowProps }: {
+export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, projectOf, isNested, rowProps }: {
   list: QueryList; facts: RowFacts; groups: ResultGroup[]; display: ViewDisplay; foldScope: string; label: string
   listRef: RefObject<HTMLDivElement | null>; urgency: UrgencyOf | null
-  /** The picker's keyboard hint line. */
-  pickerHint?: boolean
   projectOf?: (key: string) => Project | undefined
   isNested?: (key: string) => boolean
   /** A screen's own props for a row (a saved view's nesting, drag and card colour), applied last. */
@@ -115,7 +115,7 @@ export function QueryResults({ list, facts, groups, display, foldScope, label, l
             />
           )} />
       </div>
-      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} hint={pickerHint} />
+      <LabelPickerDialog taskId={pickerFor} onClose={() => setPickerFor(null)} />
     </>
   )
 }

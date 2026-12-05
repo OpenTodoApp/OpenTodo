@@ -6,7 +6,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Field, Input, Select, SettingsSection } from '../ui'
 import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import type { PendingMember, User, Workspace, WorkspaceMember, WorkspaceRole } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { cardCopy } from '../lib/settingsCopy'
@@ -48,14 +48,14 @@ function MemberRow({ ws, m, you, canManage, online }: { ws: Workspace; m: Worksp
           <span className="flex basis-full items-center gap-2 sm:basis-auto">
             <Select aria-label={t('Role of {name}', { name })} value={m.role} disabled={!online || locked}
               onChange={(e) => act(workspaceApi.setRole(ws.id, m.userId, e.target.value as WorkspaceRole))}>
-              <option value="member">{roleName('member')}</option>
-              {(ws.role === 'owner' || m.role === 'admin') && <option value="admin">{roleName('admin')}</option>}
+              <option value="member">{roleLabel('member')}</option>
+              {(ws.role === 'owner' || m.role === 'admin') && <option value="admin">{roleLabel('admin')}</option>}
             </Select>
             <Button variant="ghost" icon="x" disabled={!online || locked} onClick={() => act(workspaceApi.removeMember(ws.id, m.userId))}
               aria-label={t('Remove {name}', { name })}>{t('Remove')}</Button>
           </span>
         )
-        : <Badge>{roleName(m.role)}</Badge>}
+        : <Badge>{roleLabel(m.role)}</Badge>}
     </li>
   )
 }
@@ -85,8 +85,8 @@ function AddMember({ ws, online, onAdded }: { ws: Workspace; online: boolean; on
         <div className="flex flex-wrap gap-2">
           <Input type="email" value={email} disabled={!online} onChange={(e) => setEmail(e.target.value)} className="min-w-0 flex-1" />
           <Select aria-label={t('Role')} value={role} disabled={!online} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
-            <option value="member">{roleName('member')}</option>
-            {ws.role === 'owner' && <option value="admin">{roleName('admin')}</option>}
+            <option value="member">{roleLabel('member')}</option>
+            {ws.role === 'owner' && <option value="admin">{roleLabel('admin')}</option>}
           </Select>
           <Button type="submit" disabled={!online || !email.trim()}>{t('Add')}</Button>
         </div>

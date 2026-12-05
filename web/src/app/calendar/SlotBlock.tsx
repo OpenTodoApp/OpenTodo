@@ -101,8 +101,9 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
           onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onSelect(view.key); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'ArrowDown' && rows.length) { e.preventDefault(); e.stopPropagation(); focusRow(0) } }}>
           <Icon name="layers" size="xs" className="shrink-0" />
-          <span className="min-w-0 truncate">{name}</span>
-          <span data-slot-count className={`ms-auto shrink-0 text-hint font-normal tabular-nums ${view.overfull ? 'text-warning' : ''}`}>{count}</span>
+          {/* The name keeps its room before the count (rows-one-system D7): the count is cut first. */}
+          <span className="min-w-0 shrink-0 basis-auto max-w-full truncate">{name}</span>
+          <span data-slot-count className={`ms-auto min-w-0 truncate text-hint font-normal tabular-nums ${view.overfull ? 'text-warning' : ''}`}>{count}</span>
         </button>
         {b.overlap && <span data-overlap-marker className="shrink-0 text-warning" aria-hidden>⧉</span>}
       </div>

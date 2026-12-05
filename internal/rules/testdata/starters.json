@@ -929,7 +929,7 @@
      "es": "Toma notas en una tarea de reunión y escribe cada acción como casilla: `- [ ] enviar el orden del día`. Después de la reunión, ejecuta esta rutina sobre la tarea desde la paleta de comandos o el menú de la tarea. Cada casilla abierta se convierte en una tarea en el proyecto de la tarea de reunión; las líneas simples y las casillas marcadas se quedan fuera.\n\nUna tarea de reunión sin proyecto envía las tareas nuevas a la bandeja de entrada.",
      "fr": "Prends des notes dans une tâche de réunion et écris chaque action comme une case : `- [ ] envoyer l’ordre du jour`. Après la réunion, lance cette routine sur la tâche depuis la palette de commandes ou le menu de la tâche. Chaque case ouverte devient une tâche dans le projet de la tâche de réunion ; les lignes simples et les cases cochées sont ignorées.\n\nUne tâche de réunion sans projet envoie les nouvelles tâches dans la boîte de réception.",
      "it": "Prendi appunti in un'attività di riunione e scrivi ogni azione come casella: `- [ ] mandare l'ordine del giorno`. Dopo la riunione, avvia questa routine sull'attività dalla palette dei comandi o dal menu dell'attività. Ogni casella aperta diventa un'attività nel progetto dell'attività di riunione; le righe semplici e le caselle spuntate restano fuori.\n\nUn'attività di riunione senza progetto manda le nuove attività in In arrivo.",
-     "pt": "Toma notas numa tarefa de reunião e escreve cada ação como caixa de seleção: `- [ ] enviar a agenda`. Depois da reunião, executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada caixa aberta torna-se uma tarefa no projeto da tarefa de reunião; as linhas simples e as caixas marcadas ficam de fora.\n\nUma tarefa de reunião sem projeto envia as tarefas novas para a caixa de entrada."
+     "pt": "Toma notas numa tarefa de reunião e escreve cada ação como caixa de seleção: `- [ ] enviar a agenda`. Depois da reunião, executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada caixa aberta torna-se uma tarefa no projeto da tarefa de reunião; as linhas simples e as caixas marcadas ficam de fora.\n\nUma tarefa de reunião sem projeto envia as tarefas novas para a Entrada."
     }
    },
    "ask": {},
@@ -1250,7 +1250,7 @@
      "es": "Bandeja de entrada por encima de 20",
      "fr": "Boîte de réception au-delà de 20",
      "it": "In arrivo oltre 20",
-     "pt": "Caixa de entrada acima de 20"
+     "pt": "Entrada acima de 20"
     },
     "summary": {
      "en": "On weekday mornings, tell you when your Inbox holds more than 20 tasks.",
@@ -1258,7 +1258,7 @@
      "es": "Las mañanas de diario, te avisa cuando tu bandeja de entrada tiene más de 20 tareas.",
      "fr": "Les matins de semaine, te prévient quand ta boîte de réception contient plus de 20 tâches.",
      "it": "Nelle mattine dei giorni feriali, ti avvisa quando In arrivo contiene più di 20 attività.",
-     "pt": "Nas manhãs de dias úteis, avisa-te quando a tua caixa de entrada tem mais de 20 tarefas."
+     "pt": "Nas manhãs de dias úteis, avisa-te quando a tua Entrada tem mais de 20 tarefas."
     },
     "description": {
      "en": "An Inbox works when it is emptied often. Every weekday at 09:00 this routine counts the tasks without a project and notifies you when there are more than 20, so you know it is time to sort them.\n\nChange the number on the If card to the size that feels too big for you.",
@@ -1266,7 +1266,7 @@
      "es": "Una bandeja de entrada funciona cuando se vacía a menudo. Cada día laborable a las 9:00 esta rutina cuenta las tareas sin proyecto y te avisa cuando hay más de 20, para que sepas que toca ordenarlas.\n\nCambia el número en la tarjeta Si al tamaño que te parezca demasiado.",
      "fr": "Une boîte de réception fonctionne quand on la vide souvent. Chaque matin de semaine à 9:00, cette routine compte les tâches sans projet et te prévient quand il y en a plus de 20, pour que tu saches qu’il est temps de les trier.\n\nChange le nombre sur la carte Si pour la taille qui te semble trop grande.",
      "it": "In arrivo funziona quando si svuota spesso. Ogni giorno feriale alle 9:00 questa routine conta le attività senza progetto e ti avvisa quando sono più di 20, così sai che è ora di smistarle.\n\nCambia il numero nella scheda Se con la dimensione che per te è troppa.",
-     "pt": "Uma caixa de entrada funciona quando é esvaziada com frequência. Todos os dias úteis às 9:00 esta rotina conta as tarefas sem projeto e avisa-te quando são mais de 20, para saberes que é hora de as organizar.\n\nMuda o número no cartão Se para o tamanho que te parece demasiado."
+     "pt": "Uma Entrada funciona quando é esvaziada com frequência. Todos os dias úteis às 9:00 esta rotina conta as tarefas sem projeto e avisa-te quando são mais de 20, para saberes que é hora de as organizar.\n\nMuda o número no cartão Se para o tamanho que te parece demasiado."
     }
    },
    "ask": {},
@@ -1335,7 +1335,7 @@
      "es": "Tu bandeja de entrada tiene {b} tareas: toca ordenarla",
      "fr": "Ta boîte de réception contient {b} tâches : il est temps de la trier",
      "it": "In arrivo ci sono {b} attività: è ora di smistarle",
-     "pt": "A tua caixa de entrada tem {b} tarefas: é hora de a organizar"
+     "pt": "A tua Entrada tem {b} tarefas: é hora de a organizar"
     }
    },
    "test": {

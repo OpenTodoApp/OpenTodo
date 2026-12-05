@@ -30,7 +30,7 @@ export const Bare: StoryObj = {
 
 function Sheet({ id }: { id: string }) {
   const task = useTask(id)
-  return task ? <TaskDateSheet task={task} someday onClose={noop} /> : null
+  return task ? <TaskDateSheet task={task} schedule onClose={noop} /> : null
 }
 
 export const DateSheet: StoryObj = {

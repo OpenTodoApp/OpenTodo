@@ -179,7 +179,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Six home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
 
@@ -187,7 +187,9 @@ Six home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Calendar**, **Com
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
 
-In all three, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
+**Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. It shows the first 20 tasks; **+ N more** opens the project in the app.
+
+In all four, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
 **Calendar** shows a month, starting on your first day of the week (**Settings → Language and region → Date and time**), with a dot under each day that has open tasks (a repeating task on its next date) and today ringed. Tap a day to open it in [Day](calendar-views.md), or the month's name to open Month; while the current workspace has [Calendar switched off](workspace-features.md), both open Upcoming instead. The arrows move to the next five months and back; each Calendar widget keeps its own month.
 
@@ -195,7 +197,7 @@ The widgets list the tasks the app's own lists show: open subtasks you [kept](ke
 
 **Completed** shows how many tasks you completed today and a bar for each of the last 7 days (counted as in [Statistics](statistics.md), which a tap opens), and **Quick add** opens the app's quick add.
 
-The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming and Inbox widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
+The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming, Inbox and Project widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
 
 ## Quick add in the notifications
 
@@ -216,7 +218,7 @@ The phone's status and navigation bars take the colour of your [theme](themes.md
 
 ## Voice input
 
-Dictate in quick add the same way as in a browser (**Settings → Capture → Voice capture**). The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
+Dictate in quick add with your server's speech service (**Settings → Capture → Voice capture**, once the owner has connected one). Android's web view has no speech recognition of its own, so the app does not offer "This browser". The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
 
 ## Fingerprint unlock
 

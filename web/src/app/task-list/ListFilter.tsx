@@ -33,20 +33,22 @@ export function useShownQuickFilters(): typeof DURATION_FILTERS[number][] {
 
 const labelOf = (kind: DurationFilter) => DURATION_FILTERS.find((f) => f.kind === kind)!.label
 
-export function ListFilter({ duration, onDuration, query, phone = false }: {
+export function ListFilter({ duration, onDuration, query, phone = false, inMenu = phone }: {
   duration: DurationFilter | null
   onDuration: (kind: DurationFilter | null) => void
   /** The view's query filter (Custom…). */
   query: QueryFilter | null
   /** In the phone bar: compact chips, and the menu opens from the overflow (requestListFilter). */
   phone?: boolean
+  /** No button of its own: the page's overflow item opens it (requestListFilter); a project's header (header-diet). */
+  inMenu?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [start, setStart] = useState<Start | null>(null)
   const anchor = useRef<HTMLElement | null>(null)
   const shown = useShownQuickFilters()
   useEffect(() => {
-    if (!phone) return
+    if (!inMenu) return
     // Placed at, and gives focus back to, what has focus then: the overflow's button.
     const show = (e: Event) => {
       const at = document.activeElement
@@ -57,9 +59,9 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
     }
     window.addEventListener(OPEN_EVENT, show)
     return () => window.removeEventListener(OPEN_EVENT, show)
-  }, [phone])
+  }, [inMenu])
   const openAt = (step: Start | null) => {
-    if (phone) { requestListFilter(step); return }
+    if (inMenu) { requestListFilter(step); return }
     setStart(step)
     setOpen(true)
   }
@@ -79,7 +81,7 @@ export function ListFilter({ duration, onDuration, query, phone = false }: {
     <span className="flex items-center gap-1" data-duration-filter={phone ? undefined : ''}>
       {query?.query && <FilterQueryChip query={query.query} onOpen={() => openAt('custom')} onClear={() => query.setQuery('')} />}
       {current && (phone ? <PhoneDurationChip label={current.label} onClear={() => onDuration(null)} /> : <DurationChip label={current.label} onClear={() => onDuration(null)} />)}
-      <ActionMenu label={t('Filter')} groups={groups} width="sm:w-56" open={open} startPicker={start} anchor={phone ? anchor : undefined} headless={phone}
+      <ActionMenu label={t('Filter')} groups={groups} width="sm:w-56" open={open} startPicker={start} anchor={inMenu ? anchor : undefined} headless={inMenu}
         onOpenChange={(v) => { setOpen(v); if (!v) setStart(null) }}
         trigger={<Icon name="filter" />}
         triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1 ${active ? 'text-accent' : ''}`}

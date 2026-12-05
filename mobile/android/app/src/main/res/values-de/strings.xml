@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Deine Aufgaben ohne Projekt oder Datum</string>
     <string name="widget_inbox_empty">Nichts im Eingang.</string>
     <string name="widget_inbox_locked">Gesperrt. Aufgaben im Eingang: %1$d</string>
+    <string name="widget_project">Projekt</string>
+    <string name="widget_project_description">Die Aufgaben eines Projekts</string>
+    <string name="widget_project_choose">Wähle ein Projekt.</string>
+    <string name="widget_project_empty">Nichts mehr in diesem Projekt.</string>
+    <string name="widget_project_locked">Gesperrt. Aufgaben im Projekt: %1$d</string>
+    <string name="widget_project_pick">Projekt wählen</string>
+    <string name="widget_project_pick_label">Projekt wählen, jetzt %1$s</string>
+    <string name="widget_project_unlock">Entsperre OpenTodo, um ein Projekt zu wählen.</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">Der Monat, mit den Tagen, an denen Aufgaben anstehen</string>

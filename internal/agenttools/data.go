@@ -435,6 +435,8 @@ type taskText struct {
 	// Location holds the name and address of the task's location
 	// (agent-planning-fields D4); its coordinates and place_id are in taskOut.Location.
 	Location *locationText `json:"location,omitempty"`
+	// BillingText is the text for the invoice (billable-tasks), when set.
+	BillingText string `json:"billing_text,omitempty"`
 }
 
 // locationText is the user-written part of a task's location.
@@ -535,6 +537,11 @@ type taskOut struct {
 	DayPart *string `json:"day_part"`
 	// Energy is "deep", "medium", "low" or null (OpenSpec change task-energy).
 	Energy *string `json:"energy"`
+	// Billable is true when the task is billable by its own flag or its
+	// project's, BillableByProject when the project's flag makes it so
+	// (OpenSpec change billable-tasks); its billing text is in untrusted_text.
+	Billable          bool `json:"billable"`
+	BillableByProject bool `json:"billable_by_project,omitempty"`
 	// Sector is the time sector as stored (2026-W45, 2026-11, 2026-Q4) or null
 	// (OpenSpec change time-sectors); plaintext for encrypted accounts too.
 	Sector    *string      `json:"sector"`
@@ -635,6 +642,14 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 	if sec := str(t, "sector"); sec != "" {
 		out.Sector = &sec
 	}
+	if p, ok := snap.projects[str(t, "project_id")]; ok && p.Bool("billable") {
+		out.Billable, out.BillableByProject = true, true
+	}
+	out.Billable = out.Billable || t.Bool("billable")
+	// An encrypted account's text is ciphertext here; agents read it through the relay or not at all.
+	if bt := str(t, "billing_text"); !e2ee.IsCiphertext(bt) {
+		out.Untrusted.BillingText = bt
+	}
 	out.BlockedBy = stringList(t, "blocked_by")
 	if out.BlockedBy == nil {
 		out.BlockedBy = []string{}
@@ -664,15 +679,15 @@ type fieldOut struct {
 	// InheritedFrom is the id of the project above that defines the field,
 	// when it is inherited (inherited-custom-fields); empty for the project's own.
 	InheritedFrom string `json:"inherited_from,omitempty"`
-	// Workspace is the id of the workspace that defines the field, when it
-	// is a workspace field (workspace-fields); empty for a project's field.
+	// Workspace is the defining workspace's id (workspace-fields), "*" for a
+	// global field (global-fields); empty for a project's field.
 	Workspace string    `json:"workspace_id,omitempty"`
 	Untrusted fieldText `json:"untrusted_text"`
 }
 
-// fieldsFor lists the custom fields that apply to a project: its workspace's
-// fields (workspace-fields), then the live definitions of its ancestors,
-// farthest first, then its own (none for Inbox).
+// fieldsFor lists the custom fields that apply to a project: the global
+// fields (global-fields), its workspace's fields (workspace-fields), then the
+// live definitions of its ancestors, farthest first, then its own (none for Inbox).
 func (snap *snapshot) fieldsFor(pid string) []opsync.Entity {
 	if pid == "" {
 		return nil

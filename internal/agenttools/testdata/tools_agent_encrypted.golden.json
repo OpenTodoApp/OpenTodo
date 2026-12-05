@@ -846,6 +846,14 @@
                     "null"
                   ]
                 },
+                "billable": {
+                  "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable).",
+                  "type": "boolean"
+                },
+                "billing_text": {
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "type": "string"
+                },
                 "blocked_by": {
                   "description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker.",
                   "items": {
@@ -1119,6 +1127,14 @@
                     "string",
                     "null"
                   ]
+                },
+                "billable": {
+                  "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable).",
+                  "type": "boolean"
+                },
+                "billing_text": {
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "type": "string"
                 },
                 "blocked_by": {
                   "description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker.",

@@ -6,7 +6,7 @@
 // first paint; the cache is written from the synced value only, never the reverse.
 // The custom accent (accent-colour) is a picked colour whose derived values are set
 // as inline properties on the root; the derivation itself loads lazily.
-import { ACCENTS, CUSTOM_ACCENT, DARK_BAR, DEFAULT_ACCENT, isAccent, type AccentId, type ThemeAccent } from '../ui/tokens/accents'
+import { ACCENTS, CUSTOM_ACCENT, DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR, isAccent, type AccentId, type ThemeAccent } from '../ui/tokens/accents'
 import type { FeatureId } from './features'
 import { mutate } from './ops'
 import type { ThemeModePref, UserPrefs } from './types'
@@ -14,6 +14,7 @@ import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
 import { setSystemBars } from './shell'
+import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
 import { resettable } from './moduleState'
 
 export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
@@ -21,8 +22,11 @@ export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
 /**
  * Destinations the user may promote from the sidebar's More group to its primary items (app-shell "Sidebar structure").
  * `notes` left with notes-space (D4): Notes is a sidebar space now; a stored `notes` is ignored on read and kept in the row.
+ * fewer-destinations (D2, D4, D7): Anytime is primary; Loop home and Next are gone; Waiting, Someday and Assigned to me
+ * are built-in views, pinned like any view. A stored `loop`, `next`, `anytime`, `waiting`, `someday` or `assigned` is
+ * ignored here and kept in the row (lib/favourites shows a promoted built-in view as a favourite).
  */
-export const PROMOTABLE = ['loop', 'next', 'waiting', 'anytime', 'someday', 'assigned', 'completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
+export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
 export type Promotable = (typeof PROMOTABLE)[number]
 
 /** The workspace feature of a destination that has one (workspace-feature-switches D4); the others are always on. */
@@ -120,8 +124,8 @@ export function setSidebarCounts(value: SidebarCounts): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { sidebar_counts: value === 'all' ? 'all' : '' })
 }
 
-/** The destinations that are always primary outside Open Loops first, in the default order (app-shell "Sidebar structure"). */
-export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'calendar'] as const
+/** The destinations that are always primary, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
+export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views'] as const
 export type DestinationId = (typeof FIXED_DESTINATIONS)[number] | Promotable
 
 const splitIds = (s: string | null | undefined) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean)
@@ -142,7 +146,7 @@ export function orderDestinations<T extends string>(primary: readonly T[], store
   return [...first, ...primary.filter((id) => !seen.has(id))]
 }
 
-/** Every destination that can be primary, in the user's order: the fixed four and the promotable ones. */
+/** Every destination that can be primary, in the user's order: the fixed six and the promotable ones. */
 export function destinationOrder(row: Partial<UserPrefs> | null | undefined): DestinationId[] {
   return orderDestinations<DestinationId>([...FIXED_DESTINATIONS, ...PROMOTABLE], row?.sidebar_order)
 }
@@ -180,6 +184,20 @@ export async function moveDestination(row: Partial<UserPrefs> | null | undefined
 /** The light-mode bar colour of an accent. */
 export function lightBar(accent: AccentId): string {
   return ACCENTS.find((a) => a.id === accent)?.bar ?? ACCENTS[0].bar
+}
+
+/** A theme's canvas as `#rrggbb`, or null when its token cannot be read. */
+function canvasHex(tokens: Record<string, string>): string | null {
+  // Theme tokens are `oklch(L C H)` (theme/derive.ts formatLch) or `#rrggbb`; the
+  // CSS resolver (ui/tokens/resolve.ts) stays out of the first-load bundle.
+  const v = tokens.canvas?.trim() ?? ''
+  const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*[\d.]+\s*)?\)$/.exec(v)
+  if (m) return toHex(labToRgb(lchToLab(Number(m[1]), Number(m[2]), Number(m[3]))))
+  try {
+    return toHex(hexToRgb(v.slice(0, 7)))
+  } catch {
+    return null
+  }
 }
 
 /** The device cache read by public/appearance.js before the first paint. */
@@ -296,8 +314,11 @@ export function applyAppearance(a: Appearance, doc: Document = document, derived
     add(lightBarColour, '(prefers-color-scheme: light)')
     add(darkBarColour, '(prefers-color-scheme: dark)')
   } else add(a.mode === 'dark' ? darkBarColour : lightBarColour)
-  // A native shell colours its status and navigation bars the same (native-shells "System bars follow the app's theme").
-  const shown = side === 'dark' ? darkBarColour : lightBarColour
+  // A native shell's bars take the colour the page draws under the status bar: the
+  // canvas, also in light mode, where the browser's bar is the accent (native-shells
+  // "System bars follow the app's theme", GitHub issue 2259).
+  const theme = themesNow[side]
+  const shown = (theme && canvasHex(theme.tokens)) ?? (side === 'dark' ? DARK_BAR : LIGHT_BAR)
   if (doc === document && shown !== barsSent && setSystemBars(shown)) barsSent = shown
   // Private mode or blocked storage: the next start shows the defaults until the row is read.
   writeJSON(CACHE_KEY, { mode: a.mode, accent, bar, ...(custom ? { custom: { input: a.custom, ...custom } } : {}) })
