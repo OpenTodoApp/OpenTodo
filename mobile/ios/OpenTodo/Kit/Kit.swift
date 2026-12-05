@@ -82,7 +82,7 @@ private struct KitFont: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.kitFont(step, weight: weight, scale: scaled / 100, tabular: tabular)
+        content.font(kit.font(step, weight: weight, scale: scaled / 100, tabular: tabular))
     }
 }
 
