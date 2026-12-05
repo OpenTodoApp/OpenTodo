@@ -7108,6 +7108,7 @@
   "Connect {client} to your account?": "Connecter {client} à ton compte ?",
   "{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.": "{client} pourra lire tes tâches, projets et notes et, là où tu autorises les assistants IA à faire des modifications, les créer et les modifier.",
   "{client} will be able to read your tasks, projects and notes.": "{client} pourra lire tes tâches, projets et notes.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Cette app s’est enregistrée elle-même auprès de ton serveur sous le nom « {name} ». Elle reçoit la réponse à l’adresse {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Cette app s’est enregistrée elle-même auprès de ton serveur. Elle reçoit la réponse à l’adresse {host}.",
   "Your server’s owner added this app. It receives the answer at {host}.": "Le propriétaire de ton serveur a ajouté cette app. Elle reçoit la réponse à l’adresse {host}.",
   "Only allow this if you started connecting {client} yourself just now.": "N’autorise ceci que si tu viens toi-même de commencer à connecter {client}.",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "Passer à Tous les espaces de travail",
   "{feature} is off in these workspaces.": "{feature} est désactivé dans ces espaces de travail.",
   "{today} today": "{today} aujourd’hui",
+  "Every project": "Chaque projet",
+  "For every project": "Pour chaque projet",
+  "Fields of every project": "Champs de chaque projet",
+  "Fields every project of yours has, in every workspace.": "Les champs que chacun de vos projets a, dans chaque espace de travail.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Les champs que chacun de vos projets a, dans chaque espace de travail, avant les siens. Vous seul les voyez. {max} champs maximum.",
+  "Fields for every project are edited in Settings → Data.": "Les champs de chaque projet se modifient dans Réglages → Données.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "L’espace de travail « {workspace} » a déjà un champ nommé « {name} ».",
+  "“{name}” is already a field of every project.": "« {name} » est déjà un champ de chaque projet.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Ajouter rapidement une tâche dans la barre de commandes depuis n’importe quel écran, avec les valeurs par défaut de l’écran"
 }

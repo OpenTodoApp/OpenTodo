@@ -284,7 +284,8 @@ var Schema = map[string]map[string]Field{
 		// applies to every project of this workspace, before the projects' own
 		// fields. Null is the default workspace, as for a label. It lives in the
 		// author's personal scope and never changes after creation; it is
-		// ignored on a field with a project. Additive.
+		// ignored on a field with a project. "*" (AllWorkspaces) makes it a
+		// global field, for every project of the person (global-fields D1). Additive.
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},

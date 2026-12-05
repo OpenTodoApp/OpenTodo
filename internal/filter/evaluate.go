@@ -110,12 +110,18 @@ type Context struct {
 
 // FieldPlace is what a field term reads to apply workspace fields: the
 // workspace whose fields apply to a project ("" for none), the default
-// workspace and whether the viewer owns a workspace.
+// workspace, whether the viewer owns a workspace, and whether a project is the
+// viewer's own, so their global fields apply (global-fields D2).
 type FieldPlace interface {
 	Project(id string) string
 	Default() string
 	Owns(workspaceID string) bool
+	Mine(projectID string) bool
 }
+
+// allWorkspaces is the workspace_id of a global field (internal/sync
+// AllWorkspaces, global-fields D1): it applies to every project that is Mine.
+const allWorkspaces = "*"
 
 // tracked is the map a tracked term reads.
 func (c Context) tracked(occurrence bool) map[string]int {
@@ -550,6 +556,9 @@ func (k *compiler) applies(t Row, def Row) bool {
 		ws := str(def, "workspace_id")
 		if ws == "" {
 			ws = place.Default()
+		}
+		if ws == allWorkspaces {
+			return place.Mine(pid)
 		}
 		return place.Owns(ws) && place.Project(pid) == ws
 	}

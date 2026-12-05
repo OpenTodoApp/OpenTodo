@@ -7108,6 +7108,7 @@
   "Connect {client} to your account?": "¿Conectar {client} a tu cuenta?",
   "{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.": "{client} podrá leer tus tareas, proyectos y notas y, donde permitas que los asistentes de IA hagan cambios, crearlos y cambiarlos.",
   "{client} will be able to read your tasks, projects and notes.": "{client} podrá leer tus tareas, proyectos y notas.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Esta app se registró por sí misma en tu servidor como «{name}». Recibe la respuesta en {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "Esta app se registró por sí misma en tu servidor. Recibe la respuesta en {host}.",
   "Your server’s owner added this app. It receives the answer at {host}.": "El propietario de tu servidor añadió esta app. Recibe la respuesta en {host}.",
   "Only allow this if you started connecting {client} yourself just now.": "Permítelo solo si acabas de empezar tú mismo a conectar {client}.",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "Cambiar a Todos los espacios de trabajo",
   "{feature} is off in these workspaces.": "{feature} está desactivado en estos espacios de trabajo.",
   "{today} today": "{today} hoy",
+  "Every project": "Cada proyecto",
+  "For every project": "Para cada proyecto",
+  "Fields of every project": "Campos de cada proyecto",
+  "Fields every project of yours has, in every workspace.": "Campos que tiene cada uno de tus proyectos, en cada espacio de trabajo.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Campos que tiene cada uno de tus proyectos, en cada espacio de trabajo, antes de los suyos. Solo tú los ves. Como máximo {max} campos.",
+  "Fields for every project are edited in Settings → Data.": "Los campos de cada proyecto se editan en Ajustes → Datos.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "El espacio de trabajo «{workspace}» ya tiene un campo llamado «{name}».",
+  "“{name}” is already a field of every project.": "«{name}» ya es un campo de cada proyecto.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Añadir rápido una tarea en la barra de comandos desde cualquier pantalla, con los valores de esa pantalla"
 }

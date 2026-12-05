@@ -5101,6 +5101,7 @@
   "This aisle is not one of the standard aisles.": "这个过道不是标准过道之一。",
   "This and following": "此次及后续",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "此应用版本低于服务器要求。请从应用商店更新 OpenTodo 以确保各项功能正常。",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "此应用以“{name}”的名称向你的服务器自行注册。它在 {host} 接收答复。",
   "This app registered itself with your server. It receives the answer at {host}.": "此应用已向你的服务器自行注册。它在 {host} 接收答复。",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "此归档来自更新版本的 OpenTodo。请先更新此服务器。（{detail}）",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "此归档来自更新版本的 OpenTodo。请先升级服务器。",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "切换到所有工作区",
   "{feature} is off in these workspaces.": "这些工作区已关闭{feature}。",
   "{today} today": "今天有 {today} 项",
+  "Every project": "每个项目",
+  "For every project": "适用于每个项目",
+  "Fields of every project": "每个项目的字段",
+  "Fields every project of yours has, in every workspace.": "你在每个工作区中的每个项目都拥有的字段。",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "你在每个工作区中的每个项目都拥有的字段，排在项目自己的字段之前。只有你能看到。最多 {max} 个字段。",
+  "Fields for every project are edited in Settings → Data.": "适用于每个项目的字段需在 设置 → 数据 中编辑。",
+  "The workspace “{workspace}” already has a field named “{name}”.": "工作区“{workspace}”已有名为“{name}”的字段。",
+  "“{name}” is already a field of every project.": "“{name}”已是每个项目的字段。",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值"
 }

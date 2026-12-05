@@ -153,6 +153,60 @@ func GoogleRegistration() []string {
 	return p.Registration()
 }
 
+// platformHolding returns the platform a stored redirect entry belongs to: one
+// of its exact addresses or prefixes, or an address under a prefix.
+func platformHolding(entry string) (Platform, bool) {
+	for _, p := range Platforms {
+		if p.holds(entry) || p.Matches(entry) {
+			return p, true
+		}
+	}
+	return Platform{}, false
+}
+
+// DisplayName is the name a person is shown for this client (OpenSpec change
+// oauth-self-registered-consent): the name an owner gave a client created in
+// Settings, never the name an anonymous registrant chose. A self-registered
+// client is named after the platform its registered redirect addresses belong
+// to, or after the host of its first address when they belong to no single
+// platform.
+func (c Client) DisplayName() string {
+	if !c.Dynamic {
+		return c.Name
+	}
+	var platform Platform
+	for i, r := range c.RedirectURIs {
+		p, ok := platformHolding(r)
+		if !ok || (i > 0 && p.ID != platform.ID) {
+			platform = Platform{}
+			break
+		}
+		platform = p
+	}
+	if platform.Name != "" {
+		return platform.Name
+	}
+	if len(c.RedirectURIs) > 0 {
+		if u, err := url.Parse(c.RedirectURIs[0]); err == nil && u.Hostname() != "" {
+			return u.Hostname()
+		}
+	}
+	return "MCP client"
+}
+
+// ClaimedName is the name a self-registered client gave itself when it differs
+// from its DisplayName, and empty otherwise: what the consent screen may quote
+// but never present as the app's identity.
+func (c Client) ClaimedName() string {
+	if !c.Dynamic {
+		return ""
+	}
+	if name := strings.TrimSpace(c.Name); name != c.DisplayName() {
+		return name
+	}
+	return ""
+}
+
 // opaqueSegment is the one path segment a platform prefix may be followed by:
 // not empty, not a dot segment, and nothing that would start another segment,
 // a query or a fragment, or hide one behind an escape.

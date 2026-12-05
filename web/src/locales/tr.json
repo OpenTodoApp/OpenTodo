@@ -5457,6 +5457,7 @@
   "This aisle is not one of the standard aisles.": "Bu reyon standart reyonlardan biri değil.",
   "This and following": "Bu ve sonrakiler",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "Bu uygulama sunucunun beklediğinden daha eski. Her şeyin çalışmaya devam etmesi için OpenTodo’yu uygulama mağazanızdan güncelleyin.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "Bu uygulama sunucunuza kendi kendini “{name}” adıyla kaydetti. Yanıtı {host} adresinden alır.",
   "This app registered itself with your server. It receives the answer at {host}.": "Bu uygulama sunucunuza kendi kendini kaydetti. Yanıtı {host} adresinden alır.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "Bu arşiv OpenTodo’nun daha yeni bir sürümünden geliyor. Önce bu sunucuyu güncelleyin. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "Bu arşiv OpenTodo’nun daha yeni bir sürümünden geliyor. Önce sunucuyu yükseltin.",
@@ -7878,5 +7879,13 @@
   "Switch to All workspaces": "Tüm çalışma alanlarına geç",
   "{feature} is off in these workspaces.": "{feature} bu çalışma alanlarında kapalı.",
   "{today} today": "Bugün {today}",
+  "Every project": "Her proje",
+  "For every project": "Her proje için",
+  "Fields of every project": "Her projenin alanları",
+  "Fields every project of yours has, in every workspace.": "Her çalışma alanında, her projenizin sahip olduğu alanlar.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Her çalışma alanında, her projenizin kendi alanlarından önce sahip olduğu alanlar. Yalnızca siz görürsünüz. En fazla {max} alan.",
+  "Fields for every project are edited in Settings → Data.": "Her proje için alanlar Ayarlar → Veri bölümünde düzenlenir.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "“{workspace}” çalışma alanında zaten “{name}” adlı bir alan var.",
+  "“{name}” is already a field of every project.": "“{name}” zaten her projenin bir alanı.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Herhangi bir ekrandan, ekranın varsayılanlarıyla komut çubuğunda hızlıca görev ekle"
 }

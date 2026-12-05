@@ -26,7 +26,15 @@ export interface OAuthConsentViewProps {
 
 /** Pure rendering of the consent dialog. */
 export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [], only = null, onOnlyChange }: OAuthConsentViewProps) {
+  // A self-registered client is named after its platform; the name it chose
+  // is only quoted below, never the identity (oauth-self-registered-consent).
   const client = info.client.name
+  const host = info.redirectHost
+  const origin = !info.client.dynamic
+    ? t('Your server’s owner added this app. It receives the answer at {host}.', { host })
+    : info.client.claimedName
+      ? t('This app registered itself with your server as “{name}”. It receives the answer at {host}.', { name: info.client.claimedName, host })
+      : t('This app registered itself with your server. It receives the answer at {host}.', { host })
   return (
     <Dialog title={t('Connect {client} to your account?', { client })} onClose={onDeny} dismissable={false} size="md" testId="oauth-consent">
       <div className="space-y-3 text-body">
@@ -35,11 +43,7 @@ export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [],
             ? t('{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.', { client })
             : t('{client} will be able to read your tasks, projects and notes.', { client })}
         </p>
-        <p className="text-muted">
-          {info.client.dynamic
-            ? t('This app registered itself with your server. It receives the answer at {host}.', { host: info.redirectHost })
-            : t('Your server’s owner added this app. It receives the answer at {host}.', { host: info.redirectHost })}
-        </p>
+        <p className="text-muted">{origin}</p>
         <p className="text-muted">{t('Only allow this if you started connecting {client} yourself just now.', { client })}</p>
         {workspaces.length > 1 && <WorkspaceChoice workspaces={workspaces} only={only} onChange={(v) => onOnlyChange?.(v)} />}
       </div>
