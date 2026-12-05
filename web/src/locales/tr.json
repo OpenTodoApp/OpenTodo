@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "Include sub-projects ({n})": "Alt projeleri dahil et ({n})",
+  "Also remove from sub-projects ({n})": "Alt projelerden de çıkar ({n})",
+  "Left unchanged: {names}": "Değişmeyenler: {names}",
+  "Remove {name} from “{project}”?": "{name} kullanıcısı “{project}” projesinden çıkarılsın mı?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "“{project}” ve {n, plural, one {# alt projeden} other {# alt projeden}} çıkarıldı.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Paylaşıldı: “{project}” ve {n, plural, one {# alt proje} other {# alt proje}}."
 }

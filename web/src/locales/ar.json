@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "أسطر لإعادة استخدامها في نصوص الفواتير، سطر لكل منها.",
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
   "No snippet matches.": "لا يوجد مقتطف مطابق.",
-  "Mark all as read": "وضع علامة مقروء على الكل"
+  "Mark all as read": "وضع علامة مقروء على الكل",
+  "Include sub-projects ({n})": "تضمين المشاريع الفرعية ({n})",
+  "Also remove from sub-projects ({n})": "الإزالة من المشاريع الفرعية أيضًا ({n})",
+  "Left unchanged: {names}": "دون تغيير: {names}",
+  "Remove {name} from “{project}”?": "إزالة {name} من «{project}»؟",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "أُزيل من «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعين فرعيين} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "تمت المشاركة: «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعان فرعيان} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}."
 }

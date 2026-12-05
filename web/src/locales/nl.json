@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
-  "Mark all as read": "Alles als gelezen markeren"
+  "Mark all as read": "Alles als gelezen markeren",
+  "Include sub-projects ({n})": "Subprojecten meenemen ({n})",
+  "Also remove from sub-projects ({n})": "Ook uit subprojecten verwijderen ({n})",
+  "Left unchanged: {names}": "Ongewijzigd: {names}",
+  "Remove {name} from “{project}”?": "{name} uit “{project}” verwijderen?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Verwijderd uit “{project}” en {n, plural, one {# subproject} other {# subprojecten}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Gedeeld: “{project}” en {n, plural, one {# subproject} other {# subprojecten}}."
 }

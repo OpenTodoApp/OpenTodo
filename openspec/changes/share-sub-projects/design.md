@@ -28,7 +28,8 @@ The server picks them, not the client, inside the same transaction as the parent
 
 1. Walk `parent_id` down from the project over the projects the actor can see: those in the actor's personal scope and the shared projects they are a member of. A visited set bounds the walk if synced data holds a cycle. Deleted projects and their subtrees are skipped. Archived ones are included, because they still belong to the project.
 2. Keep a sub-project only if the actor may grant the role there (`CanGrant` with the actor's role in that sub-project). It is always in the project's workspace, because a sub-project follows its root's workspace. For an unshared sub-project the actor must be its owner. The server first shares it with `share()`, exactly as the dialog does today.
-3. A sub-project that another member keeps private is invisible to the actor, so it is never touched, listed or counted. A sub-project where the actor may not grant the role is skipped and reported as `forbidden`. So is one where the grant would fail on its own, with that grant's reason (`not_in_workspace`, `project_id_conflict`).
+3. A sub-project that another member keeps private is invisible to the actor, so it is never touched, listed or counted. A sub-project where the actor may not grant the role is skipped and reported as `forbidden`. So is one where the grant would fail on its own, with that grant's reason (`not_in_workspace`, `project_id_conflict`). One where the person already holds an equal or higher direct grant is reported as `already_member`. An account with end-to-end encryption cannot share a project that is not shared yet (e2ee D8), so its unshared sub-projects are skipped as `encrypted`. Leaving a tree skips the sub-projects the actor owns as `owner_must_transfer`. A sub-project where the change has nothing to do (a removal for someone who has no direct grant there) is in neither list.
+4. Each sub-project runs in a savepoint of the one transaction. A refusal rolls back that sub-project alone, so a skipped one stays exactly as it was (an unshared one stays unshared); any other error aborts the whole change. The project's own change runs first, with today's rules and errors.
 
 Nothing reaches beyond the subtree. Each grant is the call the dialog already makes for that project, authorized on that project.
 
@@ -45,6 +46,8 @@ Adding a stranger can become an invitation (`project-sharing` "Membership invita
 ## D5. Client
 
 The Share dialog (`web/src/app/ShareDialog.tsx`) counts the sub-projects from local data by the same rules, because the device holds exactly what the actor can see. It shows the checkbox only when the count is above zero, so a project without sub-projects looks as it does today. After the request it shows the server's answer, "Shared with Home and 2 sub-projects", and names any sub-project that was skipped. Sharing needs a connection, as today, and the add stays disabled offline.
+
+Remove asks for confirmation only when the person is on sub-projects the actor may remove them from; otherwise it removes at once, as today. In a created workspace's directory the one checkbox under the person picker also applies to granting a group and to setting a group back to "Not shared"; changing a group's role stays per project.
 
 Interface budget: one checkbox in the add row and one in the remove confirmation. There is no new chrome above a list and no new shortcut.
 

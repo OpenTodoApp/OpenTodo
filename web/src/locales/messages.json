@@ -1423,6 +1423,7 @@
     "web/src/app/addedWhere.ts"
   ],
   "Added to {name}": [
+    "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/announceAdded.ts",
     "web/src/app/workspaceNav.ts"
   ],
@@ -1712,6 +1713,9 @@
   ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
+  ],
+  "Also remove from sub-projects ({n})": [
+    "web/src/app/ShareDialog.tsx"
   ],
   "Also runs by itself": [
     "web/src/app/palette/routineCommand.ts"
@@ -5663,6 +5667,7 @@
   ],
   "Duplicate": [
     "web/src/app/TemplateDialogs.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -5756,6 +5761,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
+    "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Edit as text": [
@@ -8576,6 +8582,7 @@
     "web/src/app/task-detail/TaskPageView.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/todayGroupDrop.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/titleEdit.ts",
@@ -8606,6 +8613,9 @@
   ],
   "Include sub-projects": [
     "web/src/app/filter/ConditionEditor.tsx"
+  ],
+  "Include sub-projects ({n})": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Include task titles": [
     "web/src/app/NotificationChannelEditor.tsx",
@@ -9360,6 +9370,9 @@
   ],
   "Leaving {place}": [
     "web/src/app/LocationReminders.tsx"
+  ],
+  "Left unchanged: {names}": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Left {title}": [
     "web/src/app/focus/startFocus.ts"
@@ -14787,6 +14800,9 @@
   "Remove {name} from {group}": [
     "web/src/app/WorkspaceGroups.tsx"
   ],
+  "Remove {name} from “{project}”?": [
+    "web/src/app/ShareDialog.tsx"
+  ],
   "Remove {scheme}": [
     "web/src/app/AppLinksSettings.tsx"
   ],
@@ -14810,6 +14826,9 @@
   ],
   "Removed from a group": [
     "web/src/app/auditFormat.ts"
+  ],
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Removed image": [
     "web/src/app/Markdown.tsx"
@@ -16401,6 +16420,9 @@
   ],
   "Shared with OpenTodo. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"
+  ],
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
+    "web/src/app/ShareSubprojects.tsx"
   ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"

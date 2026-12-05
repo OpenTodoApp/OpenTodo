@@ -28227,7 +28227,8 @@
             "application/json": {
               "example": {
                 "groupId": "00000000-0000-4000-8000-000000000001",
-                "role": "member"
+                "role": "member",
+                "subprojects": false
               },
               "schema": {
                 "properties": {
@@ -28236,11 +28237,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "subprojects": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "groupId",
-                  "role"
+                  "role",
+                  "subprojects"
                 ],
                 "type": "object"
               }
@@ -28277,7 +28282,20 @@
                   ],
                   "ownerId": "00000000-0000-4000-8000-000000000001",
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -28358,6 +28376,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -28440,7 +28502,20 @@
                   ],
                   "ownerId": "00000000-0000-4000-8000-000000000001",
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -28521,14 +28596,52 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
-                  "required": [
-                    "members",
-                    "ownerId",
-                    "projectId",
-                    "role"
-                  ],
                   "type": "object"
                 }
               }
@@ -28622,7 +28735,20 @@
                   ],
                   "ownerId": "00000000-0000-4000-8000-000000000001",
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -28703,6 +28829,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -29273,7 +29443,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29381,6 +29564,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -29409,7 +29636,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{email, role}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`)",
+        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29430,6 +29657,7 @@
               "example": {
                 "email": "ada@example.com",
                 "role": "member",
+                "subprojects": false,
                 "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -29440,6 +29668,9 @@
                   "role": {
                     "type": "string"
                   },
+                  "subprojects": {
+                    "type": "boolean"
+                  },
                   "userId": {
                     "type": "string"
                   }
@@ -29447,6 +29678,7 @@
                 "required": [
                   "email",
                   "role",
+                  "subprojects",
                   "userId"
                 ],
                 "type": "object"
@@ -29494,7 +29726,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29609,6 +29854,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object"
@@ -29655,7 +29944,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29770,6 +30072,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object"
@@ -29794,7 +30140,7 @@
     },
     "/api/v1/projects/{id}/members/{userId}": {
       "delete": {
-        "description": "remove a member, or leave with your own id or `me` → 204",
+        "description": "remove a member, or leave with your own id or `me` → 204; with `?subprojects=true` also from the sub-projects → 200 `{subprojects}`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29818,6 +30164,217 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "grants": [
+                    {
+                      "groupId": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada",
+                      "role": "member"
+                    }
+                  ],
+                  "members": [
+                    {
+                      "avatarVersion": 1,
+                      "email": "ada@example.com",
+                      "name": "Ada",
+                      "role": "member",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "via": [
+                        {
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "name": "Ada"
+                        }
+                      ]
+                    }
+                  ],
+                  "ownerId": "00000000-0000-4000-8000-000000000001",
+                  "pending": [
+                    {
+                      "createdAt": 1794906000000,
+                      "email": "ada@example.com",
+                      "expiresAt": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invitedBy": "example",
+                      "role": "member"
+                    }
+                  ],
+                  "projectId": "00000000-0000-4000-8000-000000000001",
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "grants": {
+                      "items": {
+                        "properties": {
+                          "groupId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "groupId",
+                          "name",
+                          "role"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "members": {
+                      "items": {
+                        "properties": {
+                          "avatarVersion": {
+                            "type": "number"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "via": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "name",
+                          "role",
+                          "userId",
+                          "via"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    },
+                    "pending": {
+                      "description": "The open invitations, shown to the owner and admins.",
+                      "items": {
+                        "properties": {
+                          "createdAt": {
+                            "type": "number"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "expiresAt": {
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invitedBy": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
           "204": {
             "description": "No content"
           },
@@ -29918,7 +30475,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -30026,6 +30596,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -30550,7 +31164,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -30658,6 +31285,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [

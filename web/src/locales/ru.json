@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
-  "Mark all as read": "Отметить все как прочитанные"
+  "Mark all as read": "Отметить все как прочитанные",
+  "Include sub-projects ({n})": "Включая подпроекты ({n})",
+  "Also remove from sub-projects ({n})": "Удалить и из подпроектов ({n})",
+  "Left unchanged: {names}": "Без изменений: {names}",
+  "Remove {name} from “{project}”?": "Исключить {name} из «{project}»?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Исключён из «{project}» и {n, plural, one {# подпроекта} few {# подпроектов} many {# подпроектов} other {# подпроекта}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Общий доступ: «{project}» и {n, plural, one {# подпроект} few {# подпроекта} many {# подпроектов} other {# подпроекта}}."
 }

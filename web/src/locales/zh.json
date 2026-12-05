@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
-  "Mark all as read": "全部标为已读"
+  "Mark all as read": "全部标为已读",
+  "Include sub-projects ({n})": "包括子项目（{n}）",
+  "Also remove from sub-projects ({n})": "同时从子项目中移除（{n}）",
+  "Left unchanged: {names}": "未更改：{names}",
+  "Remove {name} from “{project}”?": "要将 {name} 从“{project}”中移除吗？",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已从“{project}”和 {n, plural, other {# 个子项目}}中移除。",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已共享“{project}”和 {n, plural, other {# 个子项目}}。"
 }

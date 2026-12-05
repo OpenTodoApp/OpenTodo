@@ -1,6 +1,6 @@
 # Share sub-projects with their parent
 
-> **Decision needed.** This change is a proposal only, with no code. Sharing a project tree changes who can see what. On #1903 the maintainer decided not to take on access that is worked out for a whole tree "for now". The design sets out three options. The specs and tasks describe the recommended one, option A, which needs no new access model. Pick A, B, C or none before `/opsx:apply`.
+> **Decided: option A.** The maintainer chose option A on the proposal pull request (#2545): "Include sub-projects (N)" when sharing, "Also remove from sub-projects (N)" when removing, on by default, and invitations to people without an account carry the choice until accepted. Options B and C (design D1) stay out of scope.
 
 ## Why
 

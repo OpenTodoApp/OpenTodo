@@ -7858,5 +7858,11 @@
   "Lines to reuse in billing texts, one per line.": "Líneas para reutilizar en los textos de facturación, una por línea.",
   "Mark tasks billable and write the text for the invoice.": "Marca tareas como facturables y escribe el texto de la factura.",
   "No snippet matches.": "Ningún fragmento coincide.",
-  "Mark all as read": "Marcar todo como leído"
+  "Mark all as read": "Marcar todo como leído",
+  "Include sub-projects ({n})": "Incluir subproyectos ({n})",
+  "Also remove from sub-projects ({n})": "Quitar también de los subproyectos ({n})",
+  "Left unchanged: {names}": "Sin cambios: {names}",
+  "Remove {name} from “{project}”?": "¿Quitar a {name} de «{project}»?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Quitado de «{project}» y de {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Compartido: «{project}» y {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}."
 }
