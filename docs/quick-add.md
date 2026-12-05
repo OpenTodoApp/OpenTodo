@@ -57,7 +57,7 @@ On a phone, the add sheet shows plain chips for what it understood, then a row o
 
 The same works when you edit a title in the task panel: type ` tomorrow p1` after the title and press <kbd>Enter</kbd>, and the date and priority are set with the title left as it was; only what you typed in this edit is read, and **Undo** takes it back. A time typed alone (` at 9`) on a task due after today keeps its date and time zone and sets only its time; on a task due today, overdue or without a date it means today, or tomorrow once that time has passed. A day word, a date, ` in 2 hours` or a repeat rule moves the date.
 
-Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
+Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. That entry is never highlighted on its own: reach it with <kbd>↓</kbd> or click it. When it is the only entry, <kbd>Enter</kbd> adds the task and the `#name` stays in the title. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
 
 Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish or Portuguese is active, because those languages write times as `15h`.
 

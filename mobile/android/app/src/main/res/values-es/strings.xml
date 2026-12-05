@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Tus tareas sin proyecto ni fecha</string>
     <string name="widget_inbox_empty">Nada en la bandeja de entrada.</string>
     <string name="widget_inbox_locked">Bloqueado. Tareas en la bandeja de entrada: %1$d</string>
+    <string name="widget_project">Proyecto</string>
+    <string name="widget_project_description">Las tareas de un proyecto</string>
+    <string name="widget_project_choose">Elige un proyecto.</string>
+    <string name="widget_project_empty">No queda nada en este proyecto.</string>
+    <string name="widget_project_locked">Bloqueado. Tareas del proyecto: %1$d</string>
+    <string name="widget_project_pick">Elige un proyecto</string>
+    <string name="widget_project_pick_label">Elegir proyecto, ahora %1$s</string>
+    <string name="widget_project_unlock">Desbloquea OpenTodo para elegir un proyecto.</string>
     <string name="widget_tomorrow">Mañana</string>
     <string name="widget_calendar">Calendario</string>
     <string name="widget_calendar_description">El mes, con los días que tienen tareas</string>

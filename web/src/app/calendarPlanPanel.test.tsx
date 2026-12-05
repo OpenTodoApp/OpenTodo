@@ -224,7 +224,8 @@ describe('the planning list is remembered', () => {
   })
 })
 
-// On a phone the list covers the calendar: tap a task, then a time (plan-list-tap-to-place, #1433).
+// On a phone the list shares the page with the grid: tap a task, then a time (plan-list-tap-to-place, #1433;
+// phone-split-planning, #2099).
 describe('tap to place from the planning list', () => {
   const original = window.matchMedia
   function viewport(px: number) {
@@ -248,35 +249,77 @@ describe('tap to place from the planning list', () => {
     await click([...planList()!.querySelectorAll<HTMLElement>('[data-tray-task]')].find((e) => e.textContent?.includes(title))!)
   }
 
-  it('on a phone: a tap on a task, then on 14:30 in the Day, plans it there with Undo and brings the list back', async () => {
+  const half = () => document.querySelector('[data-calendar-page] [data-plan-split]')
+  const trayTask = (title: string) => [...planList()!.querySelectorAll<HTMLElement>('[data-tray-task]')].find((e) => e.textContent?.includes(title))!
+
+  it('on a phone the list takes a half of the Day page instead of covering it, and covers the Month again', async () => {
+    viewport(390)
+    await createTask({ title: 'Call the plumber' })
+    const r = await render(<><Calendar /><PanelHost /></>)
+    await waitFor(() => !!document.querySelector('[data-calendar-page]'), 'the calendar')
+    act(() => openPlanPanel())
+    await waitFor(() => !!half()?.querySelector('[data-panel-frame="calendar-plan"]'), 'the list in its half')
+    // Drawn in place: not the fixed sheet, and the grid is still on the page beside it.
+    expect(planList()!.hasAttribute('data-panel-inline')).toBe(true)
+    expect(planList()!.className).not.toContain('fixed')
+    expect(day()).toBeTruthy()
+    // The Month has no times to drop on: the list is the sheet over it again.
+    act(() => navigate({ view: 'month' }))
+    await waitFor(() => !!document.querySelector('[data-calendar-page="month"]'), 'the month')
+    await waitFor(() => planList() !== null && !planList()!.hasAttribute('data-panel-inline'), 'the sheet')
+    expect(half()).toBeNull()
+    act(() => navigate({ view: 'day' }))
+    await waitFor(() => !!half()?.querySelector('[data-panel-frame="calendar-plan"]'), 'back in its half')
+    await r.unmount()
+  })
+
+  it('on a phone: a tap on a task, then on 14:30 in the Day, plans it there with Undo; the list never leaves', async () => {
     viewport(390)
     const id = await createTask({ title: 'Call the plumber' })
     await createTask({ title: 'Renew passport' })
     const r = await render(<><Calendar /><PanelHost /></>)
     await tapFirst('Call the plumber')
-    // The list stepped aside; the bar names the task, Cancel has focus, the status is announced.
+    // The bar names the task, Cancel has focus, the status is announced; the list stays in its half.
     await waitFor(() => !!bar(), 'the bar')
-    expect(planList()).toBeNull()
+    expect(half()?.querySelector('[data-panel-frame="calendar-plan"]')).toBeTruthy()
     expect(bar()!.querySelector('[role="status"]')!.textContent).toBe('Tap a time to plan Call the plumber')
     expect(document.activeElement?.textContent).toBe('Cancel')
     tapAt(day(), 14 * 60 + 30)
     await waitFor(async () => (await getTask(id))?.due?.time === '14:30', 'planned at 14:30')
     expect((await getTask(id))?.due).toEqual({ date: '2026-10-14', time: '14:30' })
     await waitFor(() => !!bulkToast()?.undoId, 'the Undo toast')
-    // The list is back for the next one, and the bar is gone.
-    await waitFor(() => planList() !== null && !bar(), 'the list back')
+    // Focus is on the next task for the next tap, and the bar is gone.
+    await waitFor(() => !bar() && (document.activeElement as HTMLElement | null)?.dataset.trayTask !== undefined, 'focus on the next task')
+    expect(document.activeElement?.textContent).toContain('Renew passport')
+    expect(planList()).toBeTruthy()
     expect(localStorage.getItem('opentodo.calendarPlan.open')).toBe('1')
     await r.unmount()
   })
 
-  it('Cancel ends the placement without a change and brings the list back', async () => {
+  it('a tap on another list task during a placement places that one instead', async () => {
+    viewport(390)
+    const first = await createTask({ title: 'Call the plumber' })
+    const second = await createTask({ title: 'Renew passport' })
+    const r = await render(<><Calendar /><PanelHost /></>)
+    await tapFirst('Call the plumber')
+    await waitFor(() => !!bar(), 'the bar')
+    await click(trayTask('Renew passport'))
+    await waitFor(() => bar()?.textContent?.includes('Renew passport') === true, 'the bar names the second task')
+    tapAt(day(), 10 * 60)
+    await waitFor(async () => (await getTask(second))?.due?.time === '10:00', 'the second planned at 10:00')
+    expect((await getTask(first))?.due).toBeFalsy()
+    await r.unmount()
+  })
+
+  it('Cancel ends the placement without a change and gives focus back to the task in the list', async () => {
     viewport(390)
     const id = await createTask({ title: 'Call the plumber' })
     const r = await render(<><Calendar /><PanelHost /></>)
     await tapFirst('Call the plumber')
     await waitFor(() => !!bar(), 'the bar')
     await click([...bar()!.querySelectorAll('button')].find((b) => b.textContent === 'Cancel')!)
-    await waitFor(() => planList() !== null && !bar(), 'the list back')
+    await waitFor(() => planList() !== null && !bar(), 'the bar gone')
+    await waitFor(() => document.activeElement === trayTask('Call the plumber'), 'focus on the task')
     expect((await getTask(id))?.due).toBeFalsy()
     await r.unmount()
   })

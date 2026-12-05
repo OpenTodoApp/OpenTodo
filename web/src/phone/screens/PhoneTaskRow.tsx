@@ -18,7 +18,7 @@ import { rowOf } from '../rowModel'
 import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
-export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false,
+export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
   dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
@@ -36,7 +36,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   const drag = departing ? undefined : onPointerDown
   return (
     <>
-      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging} strike={!logbook}
+      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging} strike={!logbook} dim={held}
         swipe={swipes ? swiping : undefined}
         fold={onToggleCollapse && hasChildren ? { open: !collapsed, onToggle: onToggleCollapse } : undefined}
         selecting={selectMode} ticked={ticked} onTick={onTick ? () => onTick(false) : undefined}
@@ -51,6 +51,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           'data-task-id': departing ? undefined : task.id,
           'data-departing': departing ? task.id : undefined,
           'data-contextual': contextual ? '' : undefined,
+          'data-held': held ? '' : undefined,
           'data-drop-target': dropKey,
           'data-draggable': drag ? '' : undefined,
           'data-swipeable': swipes ? '' : undefined,
@@ -63,7 +64,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           onPointerDown: selectMode || departing ? undefined : (e) => holdForRow(e, drag, onRowMenu),
           onContextMenu,
         }} />
-      {dating && <TaskDateSheet task={task} someday onClose={() => setDating(false)} />}
+      {dating && <TaskDateSheet task={task} schedule onClose={() => setDating(false)} />}
     </>
   )
 }

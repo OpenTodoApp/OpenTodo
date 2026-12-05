@@ -6,7 +6,8 @@
 // the last 20 batches, from the assistant and from bulk actions alike.
 import { db, tableOf, type AssistantUndo } from './db'
 import { resettable } from './moduleState'
-import { mutateMany, readField, unfoldFieldPatches, type Change } from './ops'
+import { deviceFor, mutateMany, readField, unfoldFieldPatches, type Change } from './ops'
+import { holdScheduled, inboxShown, noteMoved } from './inboxHold'
 import { defaultReminderChanges } from './defaultReminder'
 import { withSectorClears } from './sectorWrites'
 import type { ProposedChange } from './assistantTypes'
@@ -78,6 +79,8 @@ export async function applyBatch(changes: ProposedChange[], opts: BatchOptions):
       switched.push({ entity: 'reminder', entityId: d.entityId, patch: d.patch })
     }
   }
+  // Scheduled while the Inbox is on screen: held before the write, so the row never leaves (inbox-scheduled-held D2).
+  const held = inboxShown() ? await holdScheduled(changes, await deviceFor()) : null
   await mutateMany(batch, opts.origin ? { origin: opts.origin } : undefined)
   if (unreadable) return null
   const clocks: AssistantUndo['clocks'] = []
@@ -95,6 +98,7 @@ export async function applyBatch(changes: ProposedChange[], opts: BatchOptions):
   const redone = await db.assistantUndo.filter((e) => !!e.undone_at).primaryKeys()
   if (redone.length > 0) await db.assistantUndo.bulkDelete(redone)
   await db.assistantUndo.put(entry)
+  if (held) noteMoved(entry.id, held)
   const all = await db.assistantUndo.orderBy('created_at').reverse().primaryKeys()
   if (all.length > UNDO_KEEP) await db.assistantUndo.bulkDelete(all.slice(UNDO_KEEP))
   return entry

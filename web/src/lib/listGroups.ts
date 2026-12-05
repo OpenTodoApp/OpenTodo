@@ -329,9 +329,13 @@ export interface TreeParts {
   buckets: SectionBucket[] | null
 }
 
-/** TreeParts in full (what useListModel derives for a project or the Inbox). */
-export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[]): TreeParts {
-  const split = treeView && !board ? splitLater(tasks, today) : null
+/**
+ * TreeParts in full (what useListModel derives for a project or the Inbox). `noLater`: the
+ * Inbox, whose own tasks are never deferred, keeps a row scheduled from it in place
+ * (inbox-scheduled-held D2), not in a Later group.
+ */
+export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[], noLater = false): TreeParts {
+  const split = treeView && !board && !noLater ? splitLater(tasks, today) : null
   const tree = treeView ? buildTaskTree((split?.later.length ? split.active : tasks) as Task[]) : null
   return { split, tree, buckets: sectionBuckets(projectId, tree, sections) }
 }
