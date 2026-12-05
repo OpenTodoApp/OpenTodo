@@ -19462,6 +19462,9 @@
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": [
     "web/src/app/AboutSection.tsx"
   ],
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": [
+    "web/src/app/OAuthConsent.tsx"
+  ],
   "This app registered itself with your server. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"
   ],

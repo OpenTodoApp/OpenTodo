@@ -5554,6 +5554,7 @@
   "This aisle is not one of the standard aisles.": "هذا الممر ليس من الممرات القياسية.",
   "This and following": "هذا وما يليه",
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": "هذا التطبيق أقدم مما يتوقعه هذا الخادم. حدّث OpenTodo من متجر تطبيقاتك ليستمر كل شيء بالعمل.",
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": "سجّل هذا التطبيق نفسه لدى خادمك باسم «{name}». يستلم الإجابة على {host}.",
   "This app registered itself with your server. It receives the answer at {host}.": "سجّل هذا التطبيق نفسه لدى خادمك. يستلم الإجابة على {host}.",
   "This archive comes from a newer version of OpenTodo. Update this server first. ({detail})": "هذا الأرشيف من إصدار أحدث من OpenTodo. حدّث هذا الخادم أولًا. ({detail})",
   "This archive comes from a newer version of OpenTodo. Upgrade the server first.": "هذا الأرشيف من إصدار أحدث من OpenTodo. رقِّ الخادم أولًا.",
