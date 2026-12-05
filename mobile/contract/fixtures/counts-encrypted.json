@@ -6,6 +6,7 @@
     "inbox": 3,
     "today": 5,
     "locked": false,
+    "tabs": null,
     "next": {
       "id": "mum",
       "time": "17:45",

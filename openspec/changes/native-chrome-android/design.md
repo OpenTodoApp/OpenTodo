@@ -34,10 +34,11 @@ The web app turns off its edge swipe, page transitions and `TabBar` when hosted.
 
 ### D3. Hosted mode in the web app
 
-- The web app is hosted when the channel is open and the shell sent `frame: { tabs: true, back: true }` with `visible`. Hosted mode is a module-level flag read by `phoneFrame.tsx`, `TabBar.tsx`, the router's transition hook and the edge swipe. Each keeps its browser behaviour when the flag is off.
-- The page keeps reserving the tab bar's footprint under the last row (the "last row is readable" scenario). The frame sends its bar's height in `frame.insets`, so the CSS variable the reservation uses follows the native bar.
-- The minimising of the tab bar is driven by the page's scroll: the web app already computes the direction (`useScrollDirection.ts`) and sends `scroll { direction, atEnd }` events to the frame at most every 100 ms.
-- `navigated { route, title, depth, canGoBack, painted }`: `depth` 0 for a tab root (Inbox, Today, Upcoming and the drawer's destinations), more for pushed pages. The frame maps `depth` changes to push, pop or replace.
+- The web app is hosted when the shell lists `frame` and sends the shell event `frame { setting, hosted, insetBottom }`: `setting` is the switch on this device, `hosted` says the frame draws the chrome now (on, and the window narrow enough, D7), `insetBottom` the room its bar takes in CSS pixels. `web/src/app/nativeFrame.ts` holds that state. The web app calls it "framed", because "hosted" already names a hosted server in Settings. While framed, `Shell.tsx` leaves out `TabBar` and the add button, `pageTransition.ts` applies route changes at once and `edgeWatch.ts` turns its edge swipe off. Each keeps its browser behaviour otherwise.
+- The page keeps reserving the bar's footprint under the last row (the "last row is readable" scenario): `--tab-bar-h` is set to `insetBottom`.
+- The minimising rule stays in the web app (`useScrollDirection.ts`: 24 px down, back on scroll up, at the end or after 600 ms). The page sends `scroll { minimised }` only when the state changes, instead of a throttled `{ direction, atEnd }`, so the rule exists once.
+- `navigated { route, title, canGoBack, depth, step, painted }`. `depth` is `routeDepth` (the depth the web transitions already use: lists 0, Settings 1 to 3, a task 2). `step` is how the web history moved (`push`, `pop` or `replace`), so the frame mirrors the web history exactly rather than guessing from depth: a project opened from a task is a push to depth 0. Each route is reported twice: `painted: false` once its effects ran, `painted: true` two frames later. An encrypted account's reports carry no title.
+- Intents: `navigate { route }`, `back` (`history.back()`), `tab { tab, hold }`, `open-drawer` and `open-quick-add`. `tab` runs the web tab bar's own tap and hold code (`useTabActions`), so the holds are not written twice. Without the shell mounted they answer `not-found`.
 
 ### D4. The tab bar in Compose
 
@@ -53,7 +54,7 @@ The time from the launcher tap to the first frame, and to `painted`, are measure
 
 ### D6. The switch
 
-`Native screens (beta)` lives in Settings → Appearance, in the web app, shown when the channel is open and the shell lists `frame`. Turning it on or off sends `frame-setting { on }`. The shell stores it in `SharedPreferences` and recreates the activity's content. It is never synced, because it describes this device's app.
+`Native screens (beta)` lives in Settings → Appearance, in the web app, shown when the channel is open and the shell lists `frame`. Turning it on or off sends the page event `frame-setting { on }`; the shell answers with a new `frame` event, which moves the switch. The shell stores it in `SharedPreferences` and recreates the activity's content. It is never synced, because it describes this device's app.
 
 ### D7. Widths
 

@@ -4,10 +4,10 @@ Web tasks run `npm test` and `npm run build` in `web/`, plus `make shots` at 390
 
 ## 1. Contract and web hosted mode
 
-- [ ] 1.1 Contract: the `frame` capability's state (`tabs`, `back`, `insets`), the `navigated` fields (`title`, `depth`, `canGoBack`, `painted`), `scroll`, the requests `navigate`, `back`, `open-drawer`, `open-quick-add` and `frame-setting`, and `counts.tabs`. Verified by `make bridge-contract` and new fixtures.
-- [ ] 1.2 Web hosted flag and its effect on `TabBar.tsx`, `phoneFrame.tsx`, the page transition hook and the edge swipe, with the bar's footprint from `insets`. Verified by vitest (each part off when hosted, on otherwise) and `make shots` of hosted Today, a project and Settings at 390 px.
-- [ ] 1.3 Web: `navigated` with depth and `painted` (after the route's first paint), `scroll` throttled to 100 ms, and the requests handled through the router and the existing drawer and quick-add functions. Verified by vitest with a fake channel: a link tap reports a deeper route, `back` from a task reports depth 0, a locked account reports generic titles.
-- [ ] 1.4 Settings → Appearance → Native screens (beta), shown only with `frame` in the capabilities, six languages. Verified by a happy-dom test and `make i18n-check`.
+- [x] 1.1 Contract: the `frame` capability and shell event (`setting`, `hosted`, `insetBottom`), the `navigated` fields (`title`, `depth`, `step`, `canGoBack`, `painted`), the page events `scroll` and `frame-setting`, the intents `navigate`, `back`, `tab`, `open-drawer` and `open-quick-add`, and `counts.tabs`. Verified by `make bridge-contract` and new fixtures.
+- [ ] 1.2 Web hosted flag and its effect on `TabBar.tsx`, `phoneFrame.tsx`, the page transition hook and the edge swipe, with the bar's footprint from `insetBottom`. Verified by vitest (each part off when hosted, on otherwise) and `make shots` of hosted Today, a project and Settings at 390 px.
+- [x] 1.3 Web: `navigated` with depth, step and `painted` (after the route's first paint), `scroll` when the minimised state changes, and the requests handled through the router and the existing drawer and quick-add functions. Verified by vitest with a fake channel: a link tap reports a deeper route, `back` from a task reports depth 0, an encrypted account reports no titles.
+- [x] 1.4 Settings → Appearance → Native screens (beta), shown only with `frame` in the capabilities, six languages. Verified by a happy-dom test and `make i18n-check`.
 
 ## 2. The Android frame
 
