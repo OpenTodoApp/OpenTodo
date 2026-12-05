@@ -10,18 +10,18 @@ This is an umbrella change. Its own tasks are planning, docs and checks. Each st
 
 ## 2. Harmonize what exists (phase 0)
 
-- [ ] 2.1 `mobile-native-feel`: tick 2.4 to 2.8 and 2.10 (their changes are archived), move 2.9 and 2.11 to this plan with a line pointing here, and record that D12 replaces its measure of success. Then archive it. Verified by `make openspec-validate` and the change appearing under `openspec/changes/archive/`.
-- [ ] 2.2 `tablet-shells` and `focus-live-activity`: their proposals say they are steps of `native-surfaces` (phases 4 and 5, and the sweep). Verified by reading both proposals and `make openspec-validate`.
-- [ ] 2.3 `apple-shortcuts`: its out-of-scope lines name `app-intents-engine` and `watch-companion-ios`. Verified by `make openspec-validate`.
-- [ ] 2.4 Remove the stale mentions of the paused React Native app (`mobile-native-feel` proposal "Out of scope", any `native-app-*` reference in `docs/` and `mobile/`). Verified by `grep -rn "React Native" docs mobile openspec/changes --include=*.md` listing only archive entries and this plan's history.
-- [ ] 2.5 `mobile/README.md`: an "Architecture" section with D1's diagram, what belongs in the engine, a surface and the shell, and the rule "no task semantics in Swift or Kotlin". Verified by `make docs-check`.
-- [ ] 2.6 `AGENTS.md`: one line under "On every change" pointing to that section for any work in `mobile/`. Verified by `make repo-check`.
-- [ ] 2.7 `mobile/AUDIT.md`: the plan's header (shells plus native surfaces, not shells only), D12's extended tester script, and the hardware column in the device check table. Verified by `make docs-check`.
-- [ ] 2.8 `docs/contributing/openspec.md`: umbrella changes and rolling-wave planning in two sentences. Verified by `make docs-check`.
+- [x] 2.1 `mobile-native-feel`: tick 2.4 to 2.8 and 2.10 (their changes are archived), move 2.9 and 2.11 to this plan with a line pointing here, and record that D12 replaces its measure of success. Then archive it. Verified by `make openspec-validate` and the change appearing under `openspec/changes/archive/`.
+- [x] 2.2 `tablet-shells` and `focus-live-activity`: their proposals say they are steps of `native-surfaces` (phases 4 and 5, and the sweep). Verified by reading both proposals and `make openspec-validate`.
+- [x] 2.3 `apple-shortcuts`: its out-of-scope lines name `app-intents-engine` and `watch-companion-ios`. Verified by `make openspec-validate`.
+- [x] 2.4 Remove the stale mentions of the paused React Native app (`mobile-native-feel` proposal "Out of scope", any `native-app-*` reference in `docs/` and `mobile/`). Verified by `grep -rn "React Native" docs mobile openspec/changes --include=*.md` listing only archive entries and this plan's history.
+- [x] 2.5 `mobile/README.md`: an "Architecture" section with D1's diagram, what belongs in the engine, a surface and the shell, and the rule "no task semantics in Swift or Kotlin". Verified by `make docs-check`.
+- [x] 2.6 `AGENTS.md`: one line under "On every change" pointing to that section for any work in `mobile/`. Verified by `make repo-check`.
+- [x] 2.7 `mobile/AUDIT.md`: the plan's header (shells plus native surfaces, not shells only), D12's extended tester script, and the hardware column in the device check table. Verified by `make docs-check`.
+- [x] 2.8 `docs/contributing/openspec.md`: umbrella changes and rolling-wave planning in two sentences. Verified by `make docs-check`.
 
 ## 3. Device sweep (phase 0, on the owner's iPhone and Android phones)
 
-- [ ] 3.1 Collect every open device-run task of the mobile changes listed in design D13 into one table in `mobile/AUDIT.md` ("Sweep 2026-12"), with the change, the task, the device needed and the time it takes. Verified by the table listing each open `- [ ]` that names a device, emulator or owner review.
+- [x] 3.1 Collect every open device-run task of the mobile changes listed in design D13 into one table in `mobile/AUDIT.md` ("Sweep 2026-12"), with the change, the task, the device needed and the time it takes. Verified by the table listing each open `- [ ]` that names a device, emulator or owner review.
 - [ ] 3.2 Run the rows that need an iPhone or an Android phone in one session. Record the result and the device, and tick the task in its change. Verified by the sweep table having a result in every iPhone and Android row.
 - [ ] 3.3 Rows that need hardware the project does not have (iPad, Android tablet, foldable, watch) are recorded as "not run: no hardware", with the change that will run them (`tablet-shells`, `native-tablet-*`, the companions). Verified by no row left without a result or a reason.
 - [ ] 3.4 Archive each change whose last open tasks were the sweep's. Verified by `make openspec-validate` and the roadmap page showing them shipped.
