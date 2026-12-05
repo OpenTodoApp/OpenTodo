@@ -23,7 +23,8 @@ What is new: a desk flag, the request status, a requester, a form entity, a publ
 | `form` (new) | `project_id`, `name`, `fields` (JSON), `presets` (JSON), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`, `position`, `created_at`, `deleted_at` | | name, fields, confirmation: yes | lives in its desk's sharing scope like a section; `project_id` never changes |
 | server table `form_links` | form id, token hash, created by, created at, revoked at | | | like `public_links`, never an op |
 | server table `request_pages` | task page id | | | marks a request's page, which does not count toward the publisher's 100 active pages |
-| server table `form_pending` | token hash, form id, payload, expires at | | | submissions waiting for email confirmation, 24 hours |
+| server table `form_pending` | token hash, link id, form id, creator, payload, bytes, expires at, claimed at | | | submissions waiting for email confirmation, 24 hours; their files are already stored and count toward the creator's quota |
+| server table `request_page_mail` | task page id, secret, language | | | what the reply and resolved emails need: the page link and the requester's language; deleted when the page is revoked |
 
 `requester` and the form's text are content, so they are encrypted on an encrypted account. Desks are refused there anyway (D7), so the content marking only keeps an encrypted account consistent if a form ever reaches it.
 
@@ -62,9 +63,10 @@ The requester's name and email are fixed fields of every form. The name is 1 to 
 ### D4 Publishing
 
 - `POST /api/v1/forms/{id}/link` (desk owner and admins) creates a link and shows its token once; `DELETE` revokes it.
-- `/f/<token>` serves the form page.
+- `/f/<token>` serves the form page: the task page document (`t.html`), whose script draws the form (its own lazy chunk), not indexed, no referrer, never stored.
 - `/f/<token>?embed=1` serves the same page without chrome, with `Content-Security-Policy: frame-ancestors <origins>` from the form. With no origins it can't be embedded.
 - Every other page keeps `frame-ancestors 'none'`.
+- An origin reaches the header only as `http(s)://host[:port]` (lower-case letters, digits, dots and hyphens; no path, query, wildcard or keyword), at most 20; anything else is dropped, so a stored origin can never add a CSP directive. An unusable link, embedded or not, is never framable.
 - The QR code is drawn on the device from the link (a small encoder, lazy loaded). The server keeps no image.
 - Prefill: query parameters named by field `key` fill the form and stay editable.
 - Creating, replacing and revoking a link are audit events (`form_link.created`, `form_link.revoked`) with ids only, like task pages and public links.
@@ -87,7 +89,9 @@ Checks:
 
 A failing check answers the same success page without creating anything: no signal to a bot. Validation errors (a missing field or a bad email address) answer 400 with the field.
 
-With `confirm_email` on, the submission is stored in `form_pending` and a confirmation link is mailed; only the click creates the request.
+Files: at most 3, each at most 10 MB or the server's per-file limit when smaller, only while the form's `attachments` and the server's attachment switch are on. The type is read from the extension against an allow-list (PDF, PNG, JPEG, GIF, WebP, OOXML, ODF and the old Office formats) and checked against the file's first bytes; the stored type is the allow-list's, never the browser's. The files count toward the link creator's attachment quota (with those of the creator's unconfirmed submissions) and are written in the request's batch, `uploaded_at` by the server device.
+
+With `confirm_email` on, the submission is stored in `form_pending` (its files already stored) and a `request_confirm` message is mailed with the link `/f/<token>#confirm=<secret>`: the secret stays in the fragment, out of server logs, and the form page posts it to `POST /api/v1/forms/{token}/confirm`. Only that creates the request, once: the confirmation is claimed in one step, so two clicks at once make one request; a used, expired or unknown secret answers `404 confirmation_invalid`. The daily cap is reserved at confirmation, not at submission. Expired submissions and their files are swept when forms are submitted or confirmed. Without outgoing email (or `OPENTODO_BASE_URL`) such a form answers `409 confirmation_unavailable`. A form's visitors cause at most 20 messages an hour (confirmations and received messages), so one form can't spend the server's hourly mail budget.
 
 Otherwise the task is created at once through `ApplyStrict`, with:
 - device `form:<form-id>`, which reserves the prefix like `public:`;
@@ -122,19 +126,24 @@ Rejected: filtering in the browser. The requester's page is served by the server
 
 ### D8 Emails
 
-Three kinds are added to outgoing email:
+Four kinds are added to outgoing email:
+- `request_confirm`: the confirmation link of a submission (D5), without content;
 - `request_received`: the request's title and the page link;
 - `request_reply`: the public reply's text and the page link;
 - `request_resolved`: the title and the page link.
 
-Each is sent only to the request's requester, rate limited per requester, and carries the server's public origin. These are the only messages with task content, and they carry only what the requester's page already shows.
+Each is sent only to the request's requester, rate limited per requester, in the language of the browser that submitted the form, and carries the server's public origin. These are the only messages with task content, and they carry only what the requester's page already shows.
+
+- `request_received` is sent when the request is created; the reply and resolved messages come from the sync observer, whatever wrote the change (a device, REST or an agent): a public comment not written through the page, and a status that became `resolved`. They are sent in the background and only while the request's page is live.
+- A page's secret is stored only as a hash, so the request page's secret is also kept in `request_page_mail` for these messages until the page is revoked. The database already holds everything the page shows, so this adds the power to answer on the page, nothing to read.
+- The agent tools never write a public reply (`add_comment` is an internal note): text a stranger typed into a form could otherwise steer an assistant into mailing the team's notes to that stranger.
 
 Without outgoing email, the confirmation screen shows the page link once, with "Keep this link", and no further messages are sent.
 
 ## Data model impact
 
 - Additive op fields on `project`, `task` and `comment`, and one new entity `form`. No field is renamed.
-- Two server tables in one migration.
+- Server tables: `form_links` and `request_pages` (0080), `form_pending` and `request_page_mail` (0081).
 - The export carries forms and the new fields; `form_links` and `form_pending` stay out of the export, as public links do.
 
 ## Size impact

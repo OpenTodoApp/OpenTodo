@@ -1785,6 +1785,10 @@
       "400",
       "listed"
     ],
+    "confirmation_invalid": [
+      "404",
+      "listed"
+    ],
     "confirmation_mismatch": [
       "400",
       "listed"
@@ -3591,6 +3595,7 @@
         "updates[].origin_url": "string|null?",
         "updates[].priority": "integer?",
         "updates[].recurrence": "string|null?",
+        "updates[].request_status": "string?",
         "updates[].rotation": "array|null?",
         "updates[].sector": "string|null?",
         "updates[].span": "boolean?",
@@ -5100,6 +5105,10 @@
         "attachments": "boolean",
         "confirmEmail": "boolean",
         "fields": "array",
+        "files": "object",
+        "files.maxFileBytes": "number",
+        "files.maxFiles": "number",
+        "files.types": "array",
         "honeypot": "string",
         "name": "string",
         "stamp": "string"
@@ -6309,6 +6318,15 @@
       "response": {
         "inherited_from": "any",
         "kept_away": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/projects/{id}/forms": {
+      "policy": "signed-in",
+      "response": {
+        "forms": "array"
       },
       "statuses": [
         "200"
@@ -9502,15 +9520,34 @@
         "201"
       ]
     },
-    "POST /api/v1/forms/{token}/submit": {
+    "POST /api/v1/forms/{token}/confirm": {
       "policy": "public",
+      "request": {
+        "secret": "string"
+      },
       "response": {
+        "confirmEmail": "boolean",
         "confirmation": "string",
+        "emailed": "boolean",
         "pageLink": "string",
         "redirectUrl": "string"
       },
       "statuses": [
         "201"
+      ]
+    },
+    "POST /api/v1/forms/{token}/submit": {
+      "policy": "public",
+      "response": {
+        "confirmEmail": "boolean",
+        "confirmation": "string",
+        "emailed": "boolean",
+        "pageLink": "string",
+        "redirectUrl": "string"
+      },
+      "statuses": [
+        "201",
+        "202"
       ]
     },
     "POST /api/v1/frames": {

@@ -214,6 +214,7 @@ var demoRules = []demoRule{
 	// Request forms take anyone's submissions and publish request pages
 	// (desk-forms D7): every method; the desks switch is fixed off too.
 	{"Request forms", false, prefix("/api/v1/forms")},
+	{"Request forms", false, prefix("/f")},
 	// The instance's default theme and themes (theme-instance-default D2): changes are refused.
 	{"Server themes", true, prefix("/api/v1/settings/themes")},
 	{"Server settings", true, prefix("/api/v1/settings")},

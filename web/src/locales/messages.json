@@ -5476,6 +5476,7 @@
     "web/src/app/OlderVersionsDialog.tsx",
     "web/src/app/ProjectNote.tsx",
     "web/src/app/RefChip.tsx",
+    "web/src/app/ReminderToasts.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
@@ -19565,6 +19566,9 @@
   "This change would move the item out of its project’s sharing.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This confirmation link has expired or was already used.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This confirmation link is no longer valid.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -19712,7 +19716,7 @@
   "This form is no longer available.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This form needs email confirmation, which this server does not offer yet.": [
+  "This form needs email confirmation, which this server can’t send.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "This habit no longer exists.": [

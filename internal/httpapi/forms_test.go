@@ -48,7 +48,13 @@ func deskOp(entity, id, field string, value any) map[string]any {
 // with a title, a description and a required priority, and a link.
 func newDeskEnv(t *testing.T) *deskEnv {
 	t.Helper()
-	se := newShareEnv(t)
+	return newDeskEnvWith(t)
+}
+
+// newDeskEnvWith is newDeskEnv with server options.
+func newDeskEnvWith(t *testing.T, opts ...Option) *deskEnv {
+	t.Helper()
+	se := newShareEnvWith(t, opts...)
 	se.share(se.alice, "bob@example.com", "editor")
 	d := &deskEnv{shareEnv: se, anon: newClientAt(se.alice, "10.9.0.1"), form: "form-1", section: "sec-1"}
 	resp, out := se.alice.do("PUT", "/api/v1/settings/desks", map[string]any{"enabled": true})

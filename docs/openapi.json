@@ -115,6 +115,7 @@
                   "calendar_unreachable",
                   "channels_disabled",
                   "clock_skew",
+                  "confirmation_invalid",
                   "confirmation_mismatch",
                   "confirmation_unavailable",
                   "conflict",
@@ -11550,6 +11551,13 @@
                   "fields": [
                     {}
                   ],
+                  "files": {
+                    "maxFileBytes": 1,
+                    "maxFiles": 1,
+                    "types": [
+                      "example"
+                    ]
+                  },
                   "honeypot": "example",
                   "name": "Ada",
                   "stamp": "example"
@@ -11568,6 +11576,31 @@
                       },
                       "type": "array"
                     },
+                    "files": {
+                      "properties": {
+                        "maxFileBytes": {
+                          "type": "number"
+                        },
+                        "maxFiles": {
+                          "type": "number"
+                        },
+                        "types": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "maxFileBytes",
+                        "maxFiles",
+                        "types"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
                     "honeypot": {
                       "type": "string"
                     },
@@ -11582,6 +11615,7 @@
                     "attachments",
                     "confirmEmail",
                     "fields",
+                    "files",
                     "honeypot",
                     "name",
                     "stamp"
@@ -11604,9 +11638,101 @@
         "x-opentodo-policy": "public"
       }
     },
+    "/api/v1/forms/{token}/confirm": {
+      "post": {
+        "description": "`{secret}` from the mailed confirmation link → 201 as `submit`; the request is created once\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postFormsByTokenConfirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "secret": "example-secret"
+              },
+              "schema": {
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "secret"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmEmail": false,
+                  "confirmation": "example",
+                  "emailed": false,
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmEmail",
+                    "confirmation",
+                    "emailed",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Form confirm",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
     "/api/v1/forms/{token}/submit": {
       "post": {
-        "description": "the visitor's values as a form body → 201 `{confirmation, redirectUrl, pageLink}`\n\nNo authentication.",
+        "description": "the visitor's values (and files) as a form body → 201 `{confirmation, redirectUrl, pageLink, emailed, confirmEmail}`, or 202 when the form needs email confirmation\n\nNo authentication.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -11626,14 +11752,22 @@
             "content": {
               "application/json": {
                 "example": {
+                  "confirmEmail": false,
                   "confirmation": "example",
+                  "emailed": false,
                   "pageLink": "example",
                   "redirectUrl": "https://todo.example.com/"
                 },
                 "schema": {
                   "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
                     "confirmation": {
                       "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
                     },
                     "pageLink": {
                       "type": "string"
@@ -11643,7 +11777,9 @@
                     }
                   },
                   "required": [
+                    "confirmEmail",
                     "confirmation",
+                    "emailed",
                     "pageLink",
                     "redirectUrl"
                   ],
@@ -11652,6 +11788,47 @@
               }
             },
             "description": "Created"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmEmail": false,
+                  "confirmation": "example",
+                  "emailed": false,
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmEmail",
+                    "confirmation",
+                    "emailed",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Accepted"
           },
           "4XX": {
             "$ref": "#/components/responses/Error"
@@ -28768,6 +28945,64 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/projects/{id}/forms": {
+      "get": {
+        "description": "`{forms}`: the desk's live forms in their order, read-only (forms are written as ops)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getProjectsByIdForms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "forms": [
+                    {}
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "forms": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "forms"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List project forms",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/projects/{id}/grants": {
       "post": {
         "description": "Refuses read and agent tokens.",
@@ -45125,7 +45360,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{body, parent_id?, mentions?}` → 201 comment; 429 `rate_limited` past 60 new comments a minute",
+        "description": "`{body, parent_id?, mentions?, visibility?}` → 201 comment; `visibility` `\"\"` or `public` (a reply a desk request's requester sees, written once); 429 `rate_limited` past 60 new comments a minute",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },

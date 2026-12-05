@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"cmp"
 	"context"
 	"crypto/subtle"
 	"database/sql"
@@ -103,8 +104,10 @@ type PublishInput struct {
 	Snapshot   []byte
 	WrappedKey string
 	// Request marks a desk request's page (desk-forms D6): it does not count
-	// toward MaxActiveTaskPages.
+	// toward MaxActiveTaskPages. Its secret and Lang, the requester's
+	// language, are kept for the request emails (D8) until it is revoked.
 	Request bool
+	Lang    string
 }
 
 const taskPageColumns = `p.id, p.task_id, p.user_id, p.rights, p.label, p.include_map, p.published_at, p.expires_at, p.last_opened_at,
@@ -206,6 +209,9 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 		if _, err := tx.ExecContext(ctx, `INSERT INTO request_pages(page_id) VALUES(?)`, p.ID); err != nil {
 			return nil, "", err
 		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO request_page_mail(page_id, secret, lang) VALUES(?,?,?)`, p.ID, secret, cmp.Or(in.Lang, "en")); err != nil {
+			return nil, "", err
+		}
 	}
 	if err := s.audit.RecordTx(ctx, tx, audit.TaskPagePublished(publisher.ID, p.ID, p.Rights)); err != nil {
 		return nil, "", err
@@ -231,6 +237,9 @@ func revokePageTx(ctx context.Context, tx *sql.Tx, s *Service, actorID, kind, it
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM task_page_replies WHERE page_id = ?`, id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM request_page_mail WHERE page_id = ?`, id); err != nil {
 		return err
 	}
 	return s.audit.RecordTx(ctx, tx, audit.TaskPageRevoked(actorID, id))

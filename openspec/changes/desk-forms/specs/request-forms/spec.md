@@ -26,6 +26,10 @@ The desk's owner and admins SHALL create a form link through `POST /api/v1/forms
 - **WHEN** a visitor opens `/f/<token>?device=PR-204`
 - **THEN** the field "Device" reads PR-204 and stays editable
 
+#### Scenario: Embedding refused
+- **WHEN** a form's allowed origins hold "https://evil.example; script-src *" or a path, a wildcard or a keyword
+- **THEN** that entry is left out of `frame-ancestors`, and a form with no usable origin can't be framed at all
+
 #### Scenario: Revoked
 - **WHEN** an admin revokes the link and a visitor reloads the form
 - **THEN** the page says the form is no longer available
@@ -49,6 +53,14 @@ The desk's owner and admins SHALL create a form link through `POST /api/v1/forms
 - **WHEN** a submission has no title
 - **THEN** the answer is 400 naming the title and nothing is created
 
+#### Scenario: Files
+- **WHEN** a visitor attaches a photo and a PDF to a form that takes files
+- **THEN** the request carries both as attachments of the types the allow-list names, counted to the link creator's quota
+
+#### Scenario: Disguised file
+- **WHEN** a visitor attaches an SVG, a fourth file, a file over 10 MB, or an HTML page named photo.png
+- **THEN** the answer is 400 (413 for the size) naming the attachments, and no request and no file are left
+
 ### Requirement: Abuse protection
 Submissions SHALL be limited to 10 per hour per IP address and form, and to the form's daily cap (default 200), which SHALL count only the requests the form created, never refused, expired or bot submissions, and SHALL hold when submissions arrive at the same time: each SHALL reserve its place under the cap before it is checked and give it back when it creates nothing. The limit per link SHALL be far above the limit per address, so one address can't make a form unavailable to others. A submission with the honeypot field filled, or sent less than 3 seconds after the page was served (a signed load time), SHALL be answered like a success and create nothing. With email confirmation on, a submission SHALL be kept for 24 hours and create the request only when the link mailed to the requester is opened; nothing SHALL be created for a confirmation that never comes. No third-party service SHALL be called.
 
@@ -59,6 +71,10 @@ Submissions SHALL be limited to 10 per hour per IP address and form, and to the 
 #### Scenario: Confirmation required
 - **WHEN** a form needs email confirmation and a visitor submits it
 - **THEN** no request exists until the visitor opens the link in the email, and then exactly one exists
+
+#### Scenario: Confirmation replayed or late
+- **WHEN** a confirmation link is opened a second time, or after 24 hours
+- **THEN** nothing is created and the page says the link expired or was already used
 
 #### Scenario: One address floods the form
 - **WHEN** one address loads a form until it is rate limited

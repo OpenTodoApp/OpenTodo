@@ -188,7 +188,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		p := fmt.Sprintf("updates[%d].", i)
 		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee", "billable", "billing_text",
-			"habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
+			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
 			return Plan{}, err
 		}
 		id, err := it.str("id")
@@ -236,7 +236,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		} else if has {
 			patch["origin"] = v
 		}
-		if err := snap.planningPatch(p, it, c, patch); err != nil {
+		if err := firstErr(snap.planningPatch(p, it, c, patch), requestStatusPatch(p, it, patch)); err != nil {
 			return Plan{}, err
 		}
 		rotation, hasRotation := it["rotation"]

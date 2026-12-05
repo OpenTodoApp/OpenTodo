@@ -8,14 +8,14 @@
 
 - [x] 2.1 Form link create and revoke (owner and admins), with tests for 401, 403 and revocation at use time
 - [x] 2.2 `GET /api/v1/forms/{token}`: the form as a visitor sees it, with a signed load time; tests for headers, noindex and no referrer
-- [ ] 2.2b The `/f/<token>` page route, `?embed=1` with `frame-ancestors` from the form's origins (with the form page, 3.5)
+- [x] 2.2b The `/f/<token>` page route (the task page document, `t.html`; the form page itself is 3.5), `?embed=1` with `frame-ancestors` from the form's origins (strict origin parsing, never framable when unusable), redacted in the request log; tests
 - [x] 2.3 `POST /api/v1/forms/{token}/submit`: validation, `ApplyStrict` with `form:<id>`, origin, requester, status, presets, request page; tests for success, 400, files refused, rate limits, honeypot, minimum fill time
-- [ ] 2.3b Attachments on submissions (at most 3 of 10 MB, the type allow-list, through `internal/blobs`); until then a file part answers 400
-- [ ] 2.4 Email confirmation (`form_pending`, 24 hours, one request per confirmation); tests. Until then a form with `confirm_email` answers `409 confirmation_unavailable` and creates nothing
+- [x] 2.3b Attachments on submissions (at most 3 of 10 MB, the type allow-list checked by the first bytes, through `internal/blobs`, the link creator's quota); tests for too many, too large, disguised and disallowed files, nothing left behind
+- [x] 2.4 Email confirmation (`form_pending`, 24 hours, one request per confirmation, `POST /api/v1/forms/{token}/confirm`, the secret in the link's fragment); tests for replayed, concurrent and expired confirmations, the mail limit per form, encryption turned on meanwhile. Without outgoing email a form with `confirm_email` answers `409 confirmation_unavailable`
 - [x] 2.5 Request pages: status, public comments only, the requester as guest name, replies public; status transitions on guest replies; the team's subtasks, files, links and place stay off the page; tests on every requester path that internal comments never appear
 - [x] 2.5b Review fixes: a request page is keyed on `request_pages` (fails closed when the requester is cleared); the per-link limit far above the per-address one and the daily cap charged only for created requests; `form_link.created` and `form_link.revoked` audit events; requester names of at most 40 characters; reserved field keys `website` and `stamp`; only owners and admins write a form's `redirect_url`, `origins` and `presets`; tests for each
 - [x] 2.5c Security re-review: the daily cap reserves a slot before a submission is checked and gives it back when no request is made (a concurrent test); `attachments` joins the fields only owners and admins write; `docs/api.md` names the page a request loses to an ordinary one and the limits' reliance on `OPENTODO_TRUSTED_PROXIES`
-- [ ] 2.6 Email kinds `request_received`, `request_reply`, `request_resolved`, limits, templates in every mail language; tests with `smtptest`
+- [x] 2.6 Email kinds `request_confirm`, `request_received`, `request_reply`, `request_resolved`, limits, templates in every mail language; `request_page_mail` keeps the page link; tests with `smtptest`
 
 ## 3. App
 
@@ -29,6 +29,6 @@
 
 ## 4. API, agents, docs
 
-- [ ] 4.1 REST shapes and agent tools: `request_status`, `requester` (untrusted text), comment `visibility`, read-only forms; tests and goldens
+- [x] 4.1 REST shapes and agent tools: `request_status`, `requester` (untrusted text), comment `visibility` (REST at creation; agents write internal notes only), read-only forms (`GET /api/v1/projects/{id}/forms`); tests and goldens
 - [ ] 4.2 Docs: a "Service desk" guide with screenshots, `docs/filters.md`, the security docs (new public routes); `make docs-check` (`docs/api.md` "Service desks" is done)
 - [ ] 4.3 Security review of the change before archiving; changelog fragment; `make check`, `make openspec-validate`

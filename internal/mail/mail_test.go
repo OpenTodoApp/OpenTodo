@@ -276,7 +276,8 @@ func TestTemplatesEveryKindAndLanguage(t *testing.T) {
 				}
 				m := Message{Kind: kind, To: "bob@example.com", Lang: lang, Origin: "https://todo.example.com",
 					Vars: Vars{Link: link, Expiry: 24 * time.Hour, Inviter: "Alice", Role: "editor", Existing: existing,
-						Routine: &RoutineVars{Name: "Friday digest", Subject: "This week", Text: "14 tasks done"}}}
+						Routine: &RoutineVars{Name: "Friday digest", Subject: "This week", Text: "14 tasks done"},
+						Request: &RequestVars{Title: "Printer shows error E04", Text: "Please restart it."}}}
 				subj, body, err := Render(m, m.Origin)
 				if err != nil {
 					t.Fatalf("%s %s: %v", kind, lang, err)
@@ -288,7 +289,10 @@ func TestTemplatesEveryKindAndLanguage(t *testing.T) {
 				if strings.Contains(body, "\n"+link+"\n") != withLink {
 					t.Fatalf("%s %s: link on its own line = %v", kind, lang, !withLink)
 				}
-				if withLink && kind != KindDigest && kind != KindRoutine && !strings.Contains(body, "24 ") {
+				// A request page's link does not expire (desk-forms D6); its
+				// messages say so instead.
+				lasting := kind == KindRequestReceived || kind == KindRequestReply || kind == KindRequestResolved
+				if withLink && kind != KindDigest && kind != KindRoutine && !lasting && !strings.Contains(body, "24 ") {
 					t.Fatalf("%s %s: no expiry: %q", kind, lang, body)
 				}
 				if kind == KindInvitation && !strings.Contains(body, "Alice") {
@@ -329,7 +333,8 @@ func TestTemplateVariablesCarryNoContent(t *testing.T) {
 		t.Fatalf("template variables changed: %v", got)
 	}
 	for _, k := range Kinds {
-		if carriesContent[k] != (k == KindDigest || k == KindRoutine) {
+		request := k == KindRequestReceived || k == KindRequestReply || k == KindRequestResolved
+		if carriesContent[k] != (k == KindDigest || k == KindRoutine || request) {
 			t.Fatalf("%s carries content = %v", k, carriesContent[k])
 		}
 	}
@@ -670,5 +675,30 @@ func TestAcceptLanguage(t *testing.T) {
 	got := AcceptLanguage("fr;q=0.1, de-CH, es;q=0, it;Q=0.5;level=1, en_GB;q=0.5, , *;q=0.05")
 	if want := "de-ch it en_gb fr *"; strings.Join(got, " ") != want {
 		t.Fatalf("AcceptLanguage = %v, want %s", got, want)
+	}
+}
+
+// TestRequestMessages: the request kinds (desk-forms D8) carry only the
+// request's title, the public reply's text and the page link; the
+// confirmation carries no content at all, and a title can't break the
+// subject into a second header line.
+func TestRequestMessages(t *testing.T) {
+	link := "https://todo.example.com/t/SECRET/request"
+	vars := Vars{Link: link, Expiry: 24 * time.Hour, Request: &RequestVars{Title: "Printer\r\nBcc: evil@example.com", Text: "Restart it, please."}}
+	for _, lang := range Languages {
+		subj, body, err := Render(Message{Kind: KindRequestReply, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.ContainsAny(subj, "\r\n") || !strings.Contains(subj, "Printer Bcc:") {
+			t.Fatalf("%s subject = %q", lang, subj)
+		}
+		if !strings.Contains(body, "Restart it, please.") || !strings.Contains(body, "\n"+link+"\n") {
+			t.Fatalf("%s body = %q", lang, body)
+		}
+		subj, body, _ = Render(Message{Kind: KindRequestConfirm, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
+		if strings.Contains(subj+body, "Printer") || strings.Contains(body, "Restart") || !strings.Contains(body, "mara@example.ch") {
+			t.Fatalf("%s confirmation carries content: %q %q", lang, subj, body)
+		}
 	}
 }

@@ -1,0 +1,11 @@
+Neue Antwort auf deine Anfrage: {{.Title}}
+
+Das Team auf {{.Origin}} hat auf deine Anfrage „{{.Title}}“ geantwortet:
+
+{{.Text}}
+
+Um zu antworten, öffne die Seite der Anfrage:
+
+{{.Link}}
+
+Der Link läuft nicht ab. Antworten auf diese Nachricht werden nicht gelesen.

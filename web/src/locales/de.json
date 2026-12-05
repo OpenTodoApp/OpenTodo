@@ -7897,9 +7897,10 @@
   "From the calendar": "Aus dem Kalender",
   "Notes that name a task, note or project without linking it, below Linked references.": "Notizen, die eine Aufgabe, Notiz oder ein Projekt nennen, ohne es zu verlinken, unter den verlinkten Verweisen.",
   "This form is no longer available.": "Dieses Formular ist nicht mehr verfügbar.",
+  "This confirmation link has expired or was already used.": "Dieser Bestätigungslink ist abgelaufen oder wurde schon verwendet.",
   "The form is out of date. Reload it and send it again.": "Das Formular ist veraltet. Lade es neu und sende es noch einmal.",
   "This form can’t take requests right now.": "Dieses Formular nimmt gerade keine Anfragen an.",
-  "This form needs email confirmation, which this server does not offer yet.": "Dieses Formular braucht eine Bestätigung per E-Mail, die dieser Server noch nicht anbietet.",
+  "This form needs email confirmation, which this server can’t send.": "Dieses Formular braucht eine Bestätigung per E-Mail, die dieser Server nicht senden kann.",
   "A desk isn’t available: {detail}": "Ein Desk ist nicht verfügbar: {detail}",
   "Request form link created": "Link zum Anfrageformular erstellt",
   "Request form link revoked": "Link zum Anfrageformular widerrufen"
