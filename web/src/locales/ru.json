@@ -7878,5 +7878,13 @@
   "Show in All workspaces": "Показывать во «Всех рабочих пространствах»",
   "Switch to All workspaces": "Перейти во «Все рабочие пространства»",
   "{feature} is off in these workspaces.": "{feature}: выключено в этих рабочих пространствах.",
-  "{today} today": "{today} на сегодня"
+  "{today} today": "{today} на сегодня",
+  "Every project": "Каждый проект",
+  "For every project": "Для каждого проекта",
+  "Fields of every project": "Поля каждого проекта",
+  "Fields every project of yours has, in every workspace.": "Поля, которые есть у каждого вашего проекта, в каждом рабочем пространстве.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Поля, которые есть у каждого вашего проекта, в каждом рабочем пространстве, перед его собственными. Их видите только вы. Не больше {max} полей.",
+  "Fields for every project are edited in Settings → Data.": "Поля для каждого проекта изменяются в Настройки → Данные.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "В рабочем пространстве «{workspace}» уже есть поле «{name}».",
+  "“{name}” is already a field of every project.": "«{name}» уже является полем каждого проекта."
 }

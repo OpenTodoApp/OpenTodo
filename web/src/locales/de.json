@@ -7878,5 +7878,13 @@
   "Show in All workspaces": "In „Alle Arbeitsbereiche“ zeigen",
   "Switch to All workspaces": "Zu „Alle Arbeitsbereiche“ wechseln",
   "{feature} is off in these workspaces.": "{feature} ist in diesen Arbeitsbereichen aus.",
-  "{today} today": "{today} heute"
+  "{today} today": "{today} heute",
+  "Every project": "Jedes Projekt",
+  "For every project": "Für jedes Projekt",
+  "Fields of every project": "Felder jedes Projekts",
+  "Fields every project of yours has, in every workspace.": "Felder, die jedes deiner Projekte hat, in jedem Arbeitsbereich.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Felder, die jedes deiner Projekte in jedem Arbeitsbereich vor seinen eigenen hat. Nur du siehst sie. Höchstens {max} Felder.",
+  "Fields for every project are edited in Settings → Data.": "Felder für jedes Projekt bearbeitest du unter Einstellungen → Daten.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "Der Arbeitsbereich „{workspace}“ hat bereits ein Feld namens „{name}“.",
+  "“{name}” is already a field of every project.": "„{name}“ ist bereits ein Feld jedes Projekts."
 }
