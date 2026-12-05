@@ -449,7 +449,7 @@ function swCheck(s, v, at, defs, ind) {
   if (s.type === 'string') {
     if (s.minLength) c += `${ind}guard ${v}.utf16.count >= ${s.minLength} else { throw ContractError.invalid(${at}) }\n`
     if (s.maxLength !== undefined) c += `${ind}guard ${v}.utf16.count <= ${s.maxLength} else { throw ContractError.invalid(${at}) }\n`
-    if (s.pattern) c += `${ind}guard ${v}.range(of: ${JSON.stringify(s.pattern).replace(/\\\\/g, '\\\\')}, options: .regularExpression) != nil else { throw ContractError.invalid(${at}) }\n`
+    if (s.pattern) c += `${ind}guard ${v}.range(of: ${JSON.stringify(s.pattern)}, options: .regularExpression) != nil else { throw ContractError.invalid(${at}) }\n`
   }
   if (s.type === 'array') {
     c += `${ind}guard ${v}.count <= ${s.maxItems} else { throw ContractError.invalid(${at}) }\n`
