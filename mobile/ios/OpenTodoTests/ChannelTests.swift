@@ -142,9 +142,38 @@ final class ChannelTests: XCTestCase {
         }
         await fulfillment(of: [pushed], timeout: 20)
         XCTAssertEqual(values, [2, 3])
+        // The timing for a 200-row payload (bridge-contract 3.5): page to shell, decoded.
+        let rows = expectation(description: "a 200-row push")
+        var elapsed: [Double] = []
+        port.channel.subscribe("rows") { raw in
+            guard case .object(let o) = raw, case .number(let sentAt)? = o["sentAt"], case .array(let list)? = o["rows"], list.count == 200 else { return }
+            elapsed.append(Date().timeIntervalSince1970 * 1000 - sentAt)
+            if elapsed.count == 10 { rows.fulfill() }
+        }
+        _ = try await web.evaluateJavaScript("""
+        (function () {
+          var prev = window.__opentodoChannel.receive, n = 0;
+          window.__opentodoChannel.receive = function (json) {
+            var m = JSON.parse(json);
+            if (m.kind !== 'subscribe' || m.name !== 'rows') return prev(json);
+            window.__got.push('subscribe:rows');
+            var t = setInterval(function () {
+              var list = [];
+              for (var i = 0; i < 200; i++) list.push({ id: 'task-' + i, title: 'Task number ' + i + ' with a title of some length', time: '09:30', priority: i % 4 + 1, project: 'Home', overdue: i % 7 === 0 });
+              window.webkit.messageHandlers.opentodoChannel.postMessage(JSON.stringify({ v: 2, id: m.id, kind: n === 0 ? 'answer' : 'push', name: 'rows', seq: n, data: { sentAt: Date.now(), rows: list } }));
+              if (++n === 10) clearInterval(t);
+            }, 50);
+          };
+          return 1;
+        })()
+        """)
+        await fulfillment(of: [rows], timeout: 20)
+        let sorted = elapsed.sorted()
+        print("ChannelTiming: 200-row payload, 10 messages: median \(Int(sorted[5])) ms, max \(Int(sorted.last!)) ms")
+        XCTAssertLessThan(sorted[5], 250, "\(sorted)")
         port.channel.event("hidden")
         for _ in 0..<100 {
-            if (try? await web.evaluateJavaScript("window.__got.join(',')")) as? String == "subscribe:counts,event:hidden" { return }
+            if (try? await web.evaluateJavaScript("window.__got.join(',')")) as? String == "subscribe:counts,subscribe:rows,event:hidden" { return }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         XCTFail("the page did not get the subscription and hidden")

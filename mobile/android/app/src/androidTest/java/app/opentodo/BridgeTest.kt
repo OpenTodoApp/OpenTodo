@@ -100,10 +100,37 @@ class BridgeTest {
         scenario.onActivity { it.surfaceChannel()!!.subscribe("counts") { d -> values.add(d.getLong("today")) } }
         assertEquals(2L, values.poll(10, java.util.concurrent.TimeUnit.SECONDS))
         assertEquals(3L, values.poll(10, java.util.concurrent.TimeUnit.SECONDS))
+        // The push latency with the web view covered by a native view (bridge-contract 3.4):
+        // the page stamps each push with its clock, the shell reads its own on arrival.
+        scenario.onActivity { a ->
+            val cover = android.view.View(a).apply { setBackgroundColor(android.graphics.Color.WHITE) }
+            a.addContentView(cover, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        val lags = java.util.concurrent.LinkedBlockingQueue<Long>()
+        scenario.onActivity { it.surfaceChannel()!!.subscribe("lag") { d -> lags.add(System.currentTimeMillis() - d.getLong("sentAt")) } }
+        web.js(
+            """(function () {
+              var p = window.opentodoShellChannel, prev = p.onmessage, n = 0;
+              p.onmessage = function (e) {
+                var m = JSON.parse(e.data);
+                if (m.kind !== 'subscribe' || m.name !== 'lag') return prev(e);
+                p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: { sentAt: Date.now() } }));
+                var t = setInterval(function () {
+                  p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'push', name: 'lag', seq: ++n, data: { sentAt: Date.now() } }));
+                  if (n === 20) clearInterval(t);
+                }, 30);
+              };
+              return 1;
+            })()""".trimIndent(),
+        )
+        val samples = List(21) { lags.poll(10, java.util.concurrent.TimeUnit.SECONDS) ?: -1L }.drop(1).sorted()
+        android.util.Log.i("ChannelLatency", "covered web view, 20 pushes: median ${samples[10]} ms, max ${samples.last()} ms")
+        assertTrue("every push arrived: $samples", samples.all { it >= 0 })
+        assertTrue("a push arrives within 250 ms when covered: $samples", samples[10] < 250)
         // Covered by another activity, the shell says hidden; back in front, visible.
         scenario.moveToState(Lifecycle.State.STARTED)
         scenario.moveToState(Lifecycle.State.RESUMED)
-        web.waitForJs("window.__channelSent.join(',')", "\"subscribe:counts,event:hidden,event:visible\"")
+        web.waitForJs("window.__channelSent.join(',')", "\"subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
     }
 
     @Test fun theBridgeIsThereOnTheServersOrigin() {
