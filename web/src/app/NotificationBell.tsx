@@ -1,7 +1,8 @@
 import { Button, Popover } from '../ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { getProject, useNotifications, useTask } from '../lib/localData'
-import { markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
+import { markAllNotificationsRead, markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
+import { act } from './actionError'
 import type { AppNotification, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
 import { navigate, routePath, type Route } from './router'
 import { notificationsOpen } from './signals'
@@ -64,6 +65,8 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
   const dt = useDateTimeFormat()
   const list = useNotifications(50)
   const unread = list.filter((n) => n.readAt === null).length
+  // What Mark all as read clears: every unread notice but an invitation waiting for its answer.
+  const clearable = list.some((n) => n.readAt === null && n.kind !== 'member_invitation')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLButtonElement>(null)
   // The briefing's replies ask for the list (briefing-links D2); on a phone the drawer
@@ -108,6 +111,11 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
       </Button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={ref} label={t('Notifications')} width="sm:w-80" className="py-1">
           {list.length === 0 && <p className="px-3 py-2 text-meta text-faint">{t('No notifications.')}</p>}
+          {clearable && (
+            <div className="flex justify-end px-2 pb-1">
+              <Button variant="ghost" size="sm" icon="check" onClick={() => act(markAllNotificationsRead())} data-mark-all-read>{t('Mark all as read')}</Button>
+            </div>
+          )}
           <ul>
             {list.map((n) => n.kind === 'member_invitation' && 'invitationId' in n.payload ? (
               <li key={n.id}>

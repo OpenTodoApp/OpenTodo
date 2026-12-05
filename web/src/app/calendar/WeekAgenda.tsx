@@ -1,3 +1,4 @@
+import { tapTask } from './doubleTap'
 import { use, useState } from 'react'
 import type { DayData } from '../../lib/calendarDays'
 import { formatDateParts } from '../../lib/dates'
@@ -51,7 +52,7 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
   const loading = useCalendarLoading()
   const row = (task: Task, time: string | null, past: boolean, date: string, position?: string) => draw ? draw({ task, date, today, time, note: position }) : (
     <li key={task.id}>
-      <button type="button" data-cal-id={task.id} data-agenda-task={task.id} onClick={() => onSelect(task.id)} onDoubleClick={() => onOpen(task.id)}
+      <button type="button" data-cal-id={task.id} data-agenda-task={task.id} onClick={(e) => tapTask(e, task.id, onSelect, onOpen)} onDoubleClick={() => onOpen(task.id)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onOpen(task.id) } }}
         className={`ui-block title-phone-row flex min-h-11 w-full items-center gap-2 px-2 py-1 text-start text-body ${past || task.completed_at ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
         data-hue={hueOf(task)}>

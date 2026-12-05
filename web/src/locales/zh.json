@@ -5896,7 +5896,7 @@
   "Your content is not re-encrypted; other devices keep working.": "你的内容不会重新加密；其他设备可继续正常使用。",
   "Your content is not re-encrypted; other devices keep working. New devices use the new passphrase.": "你的内容不会重新加密；其他设备可继续正常使用。新设备将使用新口令。",
   "Your content is synced in plaintext again.": "你的内容已重新以明文同步。",
-  "Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "你的内容将重新以明文上传到服务器。请仅在你有意关闭加密时执行此操作。",
+  "Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.": "此设备上的每个项目及其全部内容将重新以明文上传到服务器。请仅在你有意关闭加密时执行此操作。",
   "Your current password is not correct.": "你当前的密码不正确。",
   "Your current recovery codes stop working. Store the new set somewhere safe.": "你当前的恢复码将失效。请将新生成的恢复码保存在安全的地方。",
   "Your daily capacity; the Day view warns when planned work goes over it.": "你的每日工作容量；当日计划工作量超出此限额时，日视图会发出提醒。",
@@ -7857,5 +7857,7 @@
   "Find a snippet…": "查找片段…",
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
-  "No snippet matches.": "没有匹配的片段。"
+  "No snippet matches.": "没有匹配的片段。",
+  "Mark all as read": "全部标为已读",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, other {其中的 # 项未完成任务将移至收件箱的“无分组”中。}}"
 }

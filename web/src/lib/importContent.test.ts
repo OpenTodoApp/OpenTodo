@@ -362,7 +362,7 @@ describe('a hostile server (design D4)', () => {
     expect(wrote('project', P)).toBe(false)
   })
 
-  it('never sends the content in plaintext when a membership arrives between the write and the push', async () => {
+  it('uploads the import content sealed', async () => {
     await setUp()
     const res = await writeImportContent('job1')
     expect(res.written).toBeGreaterThan(5)
@@ -373,22 +373,26 @@ describe('a hostile server (design D4)', () => {
     await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
     await syncNow()
     expect(plainOps(uploadedOps())).toEqual([])
-    expect(wrote('task', T1)).toBe(false)
+    // Held sealed, never dropped: the device and the server keep the same value.
+    const title = uploadedOps().find((o) => o.entity === 'task' && o.entityId === T1 && o.field === 'title' && o.device !== 'import')
+    expect(isEnvelope(title?.value)).toBe(true)
+    expect((await db.tasks.get(T1))?.title).toBe('Prune the roses')
     // The mark is local: it never goes on the wire.
     expect(uploadedOps().some((o) => 'seal' in o)).toBe(false)
     // Content still personal (a label) went up sealed.
     expect(uploadedOps().some((o) => o.entity === 'label' && o.field === 'name' && isEnvelope(o.value))).toBe(true)
   })
 
-  it('drops a marked op in a batch whose target turned shared (prepareOutgoing)', async () => {
+  it('seals a marked op and keeps its project sealed (prepareOutgoing)', async () => {
     await setUp()
     await db.memberships.put({ projectId: P, role: 'editor', ownerId: 'other', members: [] } as never)
     const op = { id: 'x1', entity: 'task' as const, entityId: T1, field: 'title', value: 'Prune the roses', ts: Date.now(), device: 'd' }
     const out = await prepareOutgoing([{ ...op, seal: true }, { ...op, id: 'x2', entity: 'label' as const, entityId: 'l1', field: 'color', value: '#fff' }])
-    expect(out.map((o) => o.id)).toEqual(['x2'])
-    expect('seal' in out[0]).toBe(false)
-    // An ordinary edit of a shared project is unchanged: plaintext, as shared projects are.
-    expect((await prepareOutgoing([op]))[0].value).toBe('Prune the roses')
+    expect(out.map((o) => o.id)).toEqual(['x1', 'x2'])
+    expect(isEnvelope(out[0].value)).toBe(true)
+    expect(out.some((o) => 'seal' in o)).toBe(false)
+    // A later ordinary edit of the same project stays sealed too (personal-stays-sealed).
+    expect(isEnvelope((await prepareOutgoing([{ ...op, id: 'x3' }]))[0].value)).toBe(true)
   })
 
   it('writes an "updated" item\'s differing values under overwrite', async () => {
