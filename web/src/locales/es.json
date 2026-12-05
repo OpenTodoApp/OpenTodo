@@ -7862,6 +7862,9 @@
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {Su tarea abierta pasa a «Sin sección» en la Bandeja de entrada.} other {Sus # tareas abiertas pasan a «Sin sección» en la Bandeja de entrada.}}",
   "No member “{name}” · stays in the title": "Ningún miembro «{name}» · queda en el título",
   "{count} members match “{name}”": "{count} miembros coinciden con «{name}»",
+  "Moved to Upcoming, starts {date}": "Movida a Próximo, empieza el {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# tarea movida a {target}} other {# tareas movidas a {target}}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# tarea programada} other {# tareas programadas}}",
   "Also at": "También a las",
   "Remove this time": "Quitar esta hora",
   "Another time": "Otra hora"

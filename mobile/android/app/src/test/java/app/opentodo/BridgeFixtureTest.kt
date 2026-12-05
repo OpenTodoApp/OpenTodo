@@ -85,6 +85,23 @@ class BridgeFixtureTest {
                     more = i.getInt("more"),
                 )
             },
+            // android-project-widget D1: the sidebar's projects, each with its name (none while locked), count and rows.
+            projects = want.optJSONArray("projects")?.let { ps ->
+                (0 until ps.length()).map { n ->
+                    val p = ps.getJSONObject(n)
+                    val list = p.getJSONArray("rows")
+                    WidgetModel.Project(
+                        id = p.getString("id"),
+                        name = nullableString(p, "name"),
+                        count = p.getInt("count"),
+                        rows = (0 until list.length()).map { i ->
+                            val r = list.getJSONObject(i)
+                            WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), null, null, r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
+                        },
+                        more = p.getInt("more"),
+                    )
+                }
+            },
             canCompleteOn = want.getBoolean("canCompleteOn"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),

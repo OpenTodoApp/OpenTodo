@@ -7862,6 +7862,9 @@
   "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {تنتقل مهمته المفتوحة إلى «بلا قسم» في الوارد.} two {تنتقل مهمتاه المفتوحتان إلى «بلا قسم» في الوارد.} few {تنتقل مهامه المفتوحة الـ # إلى «بلا قسم» في الوارد.} other {تنتقل مهامه المفتوحة الـ # إلى «بلا قسم» في الوارد.}}",
   "No member “{name}” · stays in the title": "لا عضو «{name}» · يبقى في العنوان",
   "{count} members match “{name}”": "{count} أعضاء يطابقون «{name}»",
+  "Moved to Upcoming, starts {date}": "نُقلت إلى القادمة، تبدأ {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {نُقلت مهمة واحدة إلى {target}} two {نُقلت مهمتان إلى {target}} few {نُقلت # مهام إلى {target}} other {نُقلت # مهمة إلى {target}}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {جُدولت مهمة واحدة} two {جُدولت مهمتان} few {جُدولت # مهام} other {جُدولت # مهمة}}",
   "Also at": "وأيضًا في",
   "Remove this time": "إزالة هذا الوقت",
   "Another time": "وقت آخر"

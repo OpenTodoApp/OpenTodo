@@ -34,6 +34,7 @@ import { setUpcomingProjections } from '../app/calendar/projectionSwitches'
 import { hideBulkToast } from '../app/bulk/toastStore'
 import { navigate, type Route } from '../app/router'
 import { Shell } from '../app/Shell'
+import { setDueWithUndo } from '../app/undoable'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
@@ -168,6 +169,24 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the count in the head')
     await click(inList('[data-triage-start]')!)
     await waitFor(() => location.pathname === '/triage', 'the triage')
+    await r.unmount()
+  })
+
+  it('a task scheduled in the Inbox keeps its row, dimmed and not counted, until the person leaves (inbox-scheduled-held)', async () => {
+    const idea = await createTask({ title: 'An idea' })
+    await createTask({ title: 'Another thought' })
+    const r = await open({ view: 'inbox' })
+    await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the count in the head')
+    await setDueWithUndo(idea, { date: addDaysISO(today, 2) })
+    await waitFor(() => !!document.body.textContent?.includes('1 to sort'), 'one fewer to sort')
+    await waitFor(() => inList(`[data-phone-row="${idea}"]`)?.hasAttribute('data-held') === true, 'the held row')
+    expect(rowIds()).toHaveLength(2)
+    navigate({ view: 'today' })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'today', 'Today')
+    navigate({ view: 'inbox' })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'inbox' && rowIds().length === 1, 'the Inbox without it')
+    expect(rowIds()).not.toContain(idea)
+    hideBulkToast()
     await r.unmount()
   })
 
