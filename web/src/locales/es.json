@@ -1,6 +1,10 @@
 {
   "Click the map to save a location.": "Haz clic en el mapa para guardar un lugar.",
   "No saved locations yet.": "Aún no hay lugares guardados.",
+  "Priority circles": "Círculos de prioridad",
+  "Filled": "Rellenos",
+  "Outline only": "Solo contorno",
+  "Choose how P1 and P2 look in task lists and details.": "Elige cómo se ven P1 y P2 en las listas y los detalles de las tareas.",
   "Text size": "Tamaño del texto",
   "Larger": "Más grande",
   "Largest": "Máximo",

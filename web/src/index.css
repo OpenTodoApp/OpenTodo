@@ -45,6 +45,7 @@
    a field's `:focus` ring; its border still shows the focus. */
 @custom-variant focus-visible (&:where(:not([data-tap])):focus-visible);
 @custom-variant focus-ring (&:where(:not([data-tap])):focus);
+@custom-variant filled-priority (&:where(:root:not([data-priority-circles-outline]) *));
 
 /* The page rhythm (OpenSpec change page-rhythm-tokens): one set of spacing tokens for
    every page, so each title, first row and section sits at the same place. `page-gutter`
