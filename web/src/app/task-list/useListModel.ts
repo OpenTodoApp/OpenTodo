@@ -1,6 +1,7 @@
 // The task list's data (OpenSpec change web-component-structure): live reads from
 // lib/liveData and the shared task snapshot, turned into rows and groups by the
 // pure functions of lib/listGroups. One hook, so TaskListView only renders.
+import { INBOX_HOME } from '../../lib/sections'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePlace } from '../../lib/locations'
@@ -77,6 +78,15 @@ function withHeld(tasks: readonly Task[], held: readonly Task[], all: readonly T
   return extra.length ? [...tasks, ...extra].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) : tasks as Task[]
 }
 
+/** The Inbox's tasks with its held rows while `inbox` (inbox-scheduled-held D2); ended holds are let go. */
+function useInboxHeld(inbox: boolean, viewTasks: Task[], allTasks: readonly Task[], taskMap: ReadonlyMap<string, Task>): Task[] {
+  useInboxVisit(inbox)
+  const holds = useInboxHolds()
+  const holding = useMemo(() => (inbox && holds.size ? heldTasks(holds, (id) => taskMap.get(id)) : null), [inbox, holds, taskMap])
+  useEffect(() => { if (holding?.ended.length) releaseHolds(holding.ended) }, [holding])
+  return useMemo(() => (holding?.tasks.length ? withHeld(viewTasks, holding.tasks, allTasks, taskMap) : viewTasks), [viewTasks, holding, allTasks, taskMap])
+}
+
 /** Whether any task of the list has `id` as its parent. */
 function taskHasChildren(tasks: readonly Task[], id: string): boolean {
   return tasks.some((task) => task.parent_id === id)
@@ -112,11 +122,11 @@ function useDurationFilter(route: ListRoute) {
 }
 
 /** Sections, layout and columns of a project (OpenSpec `board-view`, custom-fields); per-device preferences. */
-function useProjectLayout(projectId: string | null) {
-  const sections = useProjectSectionRows(projectId)
+function useProjectLayout(projectId: string | null, sectionHome: string | null) {
+  const sections = useProjectSectionRows(sectionHome)
   const liveSections = useMemo(() => sections.filter((s) => !s.deleted_at), [sections])
   const viewMode = useProjectViewMode(projectId)
-  const collapsedSections = useCollapsedSections(projectId)
+  const collapsedSections = useCollapsedSections(sectionHome)
   // Custom fields (custom-fields): the list's columns layout, offered on wide
   // screens when the project defines fields; below 768 px rows show badges.
   // Inherited fields are columns too (inherited-custom-fields).
@@ -162,6 +172,8 @@ export function useListModel(route: ListRoute, userId?: string) {
   const isReadOnly = useCallback((tk: Task | undefined) => !!tk && roleOf(tk.project_id, memberMap) === 'viewer', [memberMap])
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
   const projectId = route.view === 'project' ? route.id : null
+  // Where the list's sections live: the project, '' for the Inbox (inbox-sections D2), none elsewhere.
+  const sectionHome = projectId ?? (route.view === 'inbox' ? INBOX_HOME : null)
 
   // Every live task once; views, breadcrumbs and progress badges derive from this set,
   // so a remote op that lands in IndexedDB updates all of them without a reload. The
@@ -224,11 +236,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   }, [duration, filterKey, queryTest])
   // A task scheduled while the Inbox is on screen keeps its row until the user leaves (inbox-scheduled-held D2).
   const inbox = route.view === 'inbox'
-  useInboxVisit(inbox)
-  const holds = useInboxHolds()
-  const holding = useMemo(() => (inbox && holds.size ? heldTasks(holds, (id) => taskMap.get(id)) : null), [inbox, holds, taskMap])
-  useEffect(() => { if (holding?.ended.length) releaseHolds(holding.ended) }, [holding])
-  const listed = useMemo(() => (holding?.tasks.length ? withHeld(viewTasks, holding.tasks, allTasks, taskMap) : viewTasks), [viewTasks, holding, allTasks, taskMap])
+  const listed = useInboxHeld(inbox, viewTasks, allTasks, taskMap)
   const tasks = useMemo(() => {
     const own = todayHabits ? listed.filter((x) => !x.habit) : listed
     return keep ? own.filter(keep) : own
@@ -245,7 +253,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   [route.view, tasks, logbookLimit, completedDisplay, completedQuery])
 
   const { collapsed, toggleCollapsed } = useCollapsedRows()
-  const layout = useProjectLayout(projectId)
+  const layout = useProjectLayout(projectId, sectionHome)
   const { board, sections, liveSections, collapsedSections } = layout
 
   // Project lists keep deferred and parked tasks apart from the active ones, each with its
@@ -255,7 +263,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The split, the tree and the section buckets follow the rows a write changed (incremental-list-updates D2).
   const partsOf = useRef(new Derived<TreeParts, [boolean, boolean, string, string | null, Section[], boolean]>(treeParts,
     (prev, changes, tasks) => patchTreeParts(prev, changes, (id) => taskHasChildren(tasks, id)))).current
-  const { split, tree, buckets } = partsOf.get(tasks, treeView, board, today, projectId, sections, inbox)
+  const { split, tree, buckets } = partsOf.get(tasks, treeView, board, today, sectionHome, sections, inbox)
   const laterTasks = split?.later ?? NO_TASKS
   // Sections with only completed tasks keep a header with "n completed" and Show
   // (task-list-presentation "Empty groups").
@@ -386,6 +394,8 @@ export function useListModel(route: ListRoute, userId?: string) {
     currentPlace,
     projectReadOnly: route.view === 'project' && roleOf(route.id, memberMap) === 'viewer',
     projectEditable: !!projectId && canEditTasks(roleOf(projectId, memberMap)),
+    // The Inbox is the person's own: its sections are always theirs to change (inbox-sections D2).
+    sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery,
     collapsed, toggleCollapsed, ...layout, tree, columns, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
     showCompleted, completedTasks, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
