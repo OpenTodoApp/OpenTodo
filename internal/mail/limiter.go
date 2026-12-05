@@ -15,22 +15,26 @@ const (
 	LimitWindow       = time.Hour
 )
 
-// The request kinds' own limits (OpenSpec change desk-forms, design D8):
-// strangers cause them through public forms, so they neither count towards
-// nor wait for the server-wide window, and no desk can starve password resets
-// or invitations. RequestServerLimit is their own server-wide window, well
-// below ServerLimit; RequestOwnerLimit caps all of one desk owner's forms.
+// The request kinds' own limits (OpenSpec change desk-forms, design D8): they
+// neither count towards nor wait for the server-wide window, so no desk can
+// starve password resets or invitations. The kinds strangers cause through
+// public forms (the confirmation and the received message) and those the
+// team's work causes (a reply, a resolution) have separate windows, so
+// strangers can't silence the team's messages either. Each group has
+// RequestServerLimit for the server, well below ServerLimit, and
+// RequestOwnerLimit for all of one desk owner's desks.
 const (
 	RequestServerLimit = 40
 	RequestOwnerLimit  = 20
 )
 
-// serverKey is the server-wide window's key among the recipients'; requestKey
-// is the request kinds' server-wide window, and the prefix of their per-owner
-// windows.
+// serverKey is the server-wide window's key among the recipients'; visitorKey
+// and teamKey are the request kinds' server-wide windows, and the prefixes of
+// their per-owner windows.
 const (
 	serverKey  = "\x00server"
-	requestKey = "\x00requests"
+	visitorKey = "\x00requests"
+	teamKey    = "\x00requests-team"
 )
 
 // Limiter is a sliding window per (kind, recipient) and one for the server,
@@ -73,6 +77,10 @@ func paced(kind Kind) bool { return kind == KindDigest }
 // IsRequest reports whether kind is one of the request kinds (desk-forms D8).
 func IsRequest(kind Kind) bool { return strings.HasPrefix(string(kind), "request_") }
 
+// VisitorCaused reports whether kind is a request kind a form's visitor causes
+// (desk-forms D8): the confirmation and the received message.
+func VisitorCaused(kind Kind) bool { return kind == KindRequestConfirm || kind == KindRequestReceived }
+
 func recipientKey(kind Kind, recipient string) string {
 	return string(kind) + "\x00" + strings.ToLower(strings.TrimSpace(recipient))
 }
@@ -89,7 +97,11 @@ func windows(kind Kind, recipient, owner string) []window {
 	w := []window{{recipientKey(kind, recipient), PerRecipientLimit}}
 	switch {
 	case IsRequest(kind):
-		w = append(w, window{requestKey, RequestServerLimit}, window{requestKey + "\x00" + owner, RequestOwnerLimit})
+		key := teamKey
+		if VisitorCaused(kind) {
+			key = visitorKey
+		}
+		w = append(w, window{key, RequestServerLimit}, window{key + "\x00" + owner, RequestOwnerLimit})
 	case !paced(kind):
 		w = append(w, window{serverKey, ServerLimit})
 	}

@@ -12,10 +12,12 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/config"
@@ -261,8 +263,13 @@ func TestLangFrom(t *testing.T) {
 		"zh-u-nu-hanidec": "en", "zh-CN-u-nu-hanidec": "zh", "zh-US": "en",
 		// Only two-letter codes name a language, as in the web app.
 		"deu": "en", "ger": "en", "fre": "en", "deutsch": "en", "und-DE": "en", "pl-Cyrl": "pl"} {
-		if got := LangFrom(h); got != want {
+		got := LangFrom(h)
+		if got != want {
 			t.Errorf("LangFrom(%q) = %s, want %s", h, got, want)
+		}
+		// The listed entry itself, never a string cut from the header.
+		if i := slices.Index(Languages, got); i < 0 || unsafe.StringData(got) != unsafe.StringData(Languages[i]) {
+			t.Errorf("LangFrom(%q) returned header text, not the Languages entry", h)
 		}
 	}
 }
@@ -617,6 +624,23 @@ func TestRequestKindsHaveTheirOwnWindows(t *testing.T) {
 			t.Fatalf("a password reset was refused at %d after request messages", i)
 		}
 	}
+	// Nor are the team's replies and resolutions: strangers filled only the
+	// visitors' windows.
+	for i := range RequestOwnerLimit {
+		kind := KindRequestReply
+		if i%2 == 1 {
+			kind = KindRequestResolved
+		}
+		if !l.allow(kind, addr(5000+i), "owner-a") {
+			t.Fatalf("the team's message %d was refused after strangers' confirmations", i)
+		}
+	}
+	if l.allow(KindRequestReply, addr(6000), "owner-a") {
+		t.Fatal("the team's messages passed the owner's cap")
+	}
+	if !l.allow(KindRequestReply, addr(6002), "owner-other") {
+		t.Fatal("one owner's team messages used up another owner's")
+	}
 	now = now.Add(LimitWindow + time.Second)
 	if !l.allow(KindRequestReply, addr(4000), "owner-a") {
 		t.Fatal("the request windows did not slide")
@@ -737,9 +761,18 @@ func TestRequestMessages(t *testing.T) {
 		if !strings.Contains(body, "Restart it, please.") || !strings.Contains(body, "\n"+link+"\n") {
 			t.Fatalf("%s body = %q", lang, body)
 		}
+		// The confirmation carries nothing a visitor typed, not even the
+		// address it goes to.
 		subj, body, _ = Render(Message{Kind: KindRequestConfirm, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
-		if strings.Contains(subj+body, "Printer") || strings.Contains(body, "Restart") || !strings.Contains(body, "mara@example.ch") {
+		if strings.Contains(subj+body, "Printer") || strings.Contains(body, "Restart") || strings.Contains(subj+body, "mara@example.ch") ||
+			!strings.Contains(body, "\n"+link+"\n") {
 			t.Fatalf("%s confirmation carries content: %q %q", lang, subj, body)
+		}
+		// The received message's subject is generic: a stranger's title stays
+		// out of the victim's inbox list (desk-forms D8).
+		subj, body, _ = Render(Message{Kind: KindRequestReceived, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
+		if strings.Contains(subj, "Printer") || subj == "" || !strings.Contains(body, link) {
+			t.Fatalf("%s received = %q %q", lang, subj, body)
 		}
 	}
 }

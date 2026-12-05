@@ -1,4 +1,4 @@
-Zgłoszenie otrzymane: {{.Title}}
+Zgłoszenie otrzymane
 
 To potwierdzenie od OpenTodo.
 

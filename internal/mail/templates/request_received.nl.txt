@@ -1,4 +1,4 @@
-Verzoek ontvangen: {{.Title}}
+Verzoek ontvangen
 
 Dit is een bevestiging van OpenTodo.
 

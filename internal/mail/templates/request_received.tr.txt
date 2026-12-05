@@ -1,4 +1,4 @@
-Talep alındı: {{.Title}}
+Talep alındı
 
 Bu, OpenTodo'dan bir onaydır.
 

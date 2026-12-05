@@ -8,6 +8,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
+	"github.com/OpenTodoApp/opentodo/internal/importer"
 	"github.com/OpenTodoApp/opentodo/internal/mail"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -44,10 +45,15 @@ type requestMailJob struct {
 func requestMailJobs(changes []opsync.Change) []requestMailJob {
 	var jobs []requestMailJob
 	for _, c := range changes {
+		// An import (the restore of an own export and its undo included)
+		// replays history: its public comments and resolutions were mailed,
+		// if at all, when they happened. A requester it repoints still
+		// revokes the page.
+		replay := c.Origin == importer.Device
 		switch c.Entity {
 		case "comment":
 			v, ok := c.Fields["visibility"]
-			if !ok || idOf(v.To) != opsync.CommentPublic || idOf(v.From) == opsync.CommentPublic || opsync.IsPageDevice(c.Origin) {
+			if replay || !ok || idOf(v.To) != opsync.CommentPublic || idOf(v.From) == opsync.CommentPublic || opsync.IsPageDevice(c.Origin) {
 				continue
 			}
 			if p, ok := c.Fields["page_id"]; ok && !isNullish(p.To) {
@@ -61,7 +67,7 @@ func requestMailJobs(changes []opsync.Change) []requestMailJob {
 				jobs = append(jobs, requestMailJob{kind: requestRevoke, user: c.UserID, task: c.EntityID})
 			}
 			st, ok := c.Fields["request_status"]
-			if ok && idOf(st.To) == opsync.RequestResolved && idOf(st.From) != opsync.RequestResolved {
+			if ok && !replay && idOf(st.To) == opsync.RequestResolved && idOf(st.From) != opsync.RequestResolved {
 				jobs = append(jobs, requestMailJob{kind: mail.KindRequestResolved, user: c.UserID, task: c.EntityID})
 			}
 		}

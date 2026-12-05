@@ -310,7 +310,7 @@ func confirmSecret(t *testing.T, srv *smtptest.Server, addr, token string) strin
 	if len(msgs) == 0 {
 		t.Fatal("no confirmation mailed")
 	}
-	_, after, ok := strings.Cut(msgs[len(msgs)-1], testBaseURL+"/f/"+token+"#confirm=")
+	_, after, ok := strings.Cut(msgs[len(msgs)-1], testBaseURL+"/f/confirm#")
 	if !ok {
 		t.Fatalf("no confirmation link in %q", msgs[len(msgs)-1])
 	}
@@ -320,7 +320,7 @@ func confirmSecret(t *testing.T, srv *smtptest.Server, addr, token string) strin
 
 func (d *deskEnv) confirm(secret string) (int, map[string]any) {
 	d.anon.t.Helper()
-	resp, out := d.anon.do("POST", "/api/v1/forms/"+d.token+"/confirm", map[string]any{"secret": secret})
+	resp, out := d.anon.do("POST", "/api/v1/forms/confirm", map[string]any{"secret": secret})
 	return resp.StatusCode, out
 }
 
@@ -606,7 +606,7 @@ func TestRequestFormsDeniedOnDemo(t *testing.T) {
 	token := "otf_" + strings.Repeat("A", 43)
 	for _, c := range []struct{ method, path string }{
 		{"GET", "/f/" + token}, {"GET", "/f/" + token + "?embed=1"}, {"GET", "/api/v1/forms/" + token},
-		{"POST", "/api/v1/forms/" + token + "/submit"}, {"POST", "/api/v1/forms/" + token + "/confirm"},
+		{"POST", "/api/v1/forms/" + token + "/submit"}, {"POST", "/api/v1/forms/confirm"},
 	} {
 		resp, out := v.do(c.method, c.path, map[string]any{"secret": "otq_x"})
 		if resp.StatusCode != 403 || errCode(out) != "demo_restricted" {

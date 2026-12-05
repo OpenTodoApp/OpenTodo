@@ -269,11 +269,13 @@ func simplifiedChineseTag(tag string) bool {
 // honouring q values; English when none matches.
 func LangFrom(header string) string {
 	for _, tag := range AcceptLanguage(header) {
-		if l := langTag(tag); slices.Contains(Languages, l) {
-			return l
+		// The listed entry, never the header's text: nothing a client sent
+		// reaches a message.
+		if i := slices.Index(Languages, langTag(tag)); i >= 0 {
+			return Languages[i]
 		}
 	}
-	return "en"
+	return Languages[0]
 }
 
 // AcceptLanguage lists the lowercase tags of an Accept-Language header by q

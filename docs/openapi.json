@@ -11336,6 +11336,88 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/forms/confirm": {
+      "post": {
+        "description": "`{secret}` from the mailed confirmation link, which finds its form → 201 as `submit`; the request is created once\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postFormsConfirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "secret": "example-secret"
+              },
+              "schema": {
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "secret"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmEmail": false,
+                  "confirmation": "example",
+                  "emailed": false,
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmEmail",
+                    "confirmation",
+                    "emailed",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Forms confirm",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
     "/api/v1/forms/{id}/link": {
       "delete": {
         "description": "revoke → 204\n\nRefuses read and agent tokens.",
@@ -11632,98 +11714,6 @@
         },
         "security": [],
         "summary": "Get a form",
-        "tags": [
-          "Tasks, projects and other synced data"
-        ],
-        "x-opentodo-policy": "public"
-      }
-    },
-    "/api/v1/forms/{token}/confirm": {
-      "post": {
-        "description": "`{secret}` from the mailed confirmation link → 201 as `submit`; the request is created once\n\nNo authentication.",
-        "externalDocs": {
-          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
-        },
-        "operationId": "postFormsByTokenConfirm",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "token",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "secret": "example-secret"
-              },
-              "schema": {
-                "properties": {
-                  "secret": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "secret"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "confirmEmail": false,
-                  "confirmation": "example",
-                  "emailed": false,
-                  "pageLink": "example",
-                  "redirectUrl": "https://todo.example.com/"
-                },
-                "schema": {
-                  "properties": {
-                    "confirmEmail": {
-                      "type": "boolean"
-                    },
-                    "confirmation": {
-                      "type": "string"
-                    },
-                    "emailed": {
-                      "type": "boolean"
-                    },
-                    "pageLink": {
-                      "type": "string"
-                    },
-                    "redirectUrl": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "confirmEmail",
-                    "confirmation",
-                    "emailed",
-                    "pageLink",
-                    "redirectUrl"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [],
-        "summary": "Form confirm",
         "tags": [
           "Tasks, projects and other synced data"
         ],

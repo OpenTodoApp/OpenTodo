@@ -1,4 +1,4 @@
-Pedido recebido: {{.Title}}
+Pedido recebido
 
 Esta é uma confirmação do OpenTodo.
 

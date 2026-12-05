@@ -1,4 +1,4 @@
-Solicitud recibida: {{.Title}}
+Solicitud recibida
 
 Esta es una confirmación de OpenTodo.
 

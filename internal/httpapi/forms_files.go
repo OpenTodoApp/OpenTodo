@@ -98,12 +98,15 @@ type formFile struct {
 	tmp    string
 }
 
-// formFileName is a file's name as stored: its base name without control
-// characters or slashes, at most opsync.MaxAttachmentName characters.
+// formFileName is a file's name as stored: its base name without control or
+// format characters (the bidirectional overrides and isolates, U+202A–202E
+// and U+2066–2069, and the marks U+200E and U+200F among them, which could
+// make "invoice\u202Efdp.exe" read as another name) or slashes, at most
+// opsync.MaxAttachmentName characters.
 func formFileName(raw, ext string) string {
 	name := path.Base(strings.ReplaceAll(raw, "\\", "/"))
 	name = strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || r == '/' {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || isBidiControl(r) || r == '/' {
 			return -1
 		}
 		return r
@@ -116,6 +119,12 @@ func formFileName(raw, ext string) string {
 		name = string(n[:opsync.MaxAttachmentName])
 	}
 	return name
+}
+
+// isBidiControl reports the bidirectional formatting characters by name, so
+// they are stripped whatever Unicode version classifies them.
+func isBidiControl(r rune) bool {
+	return (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C
 }
 
 // formFileLimit is the largest file a form takes: formMaxFileBytes, or the
@@ -173,6 +182,7 @@ func (s *Server) readSubmission(w http.ResponseWriter, r *http.Request, lf liveF
 	// The form's fields, the fixed ones and the files, with room to spare:
 	// empty parts can't make the reading loop run for long.
 	parts, maxParts := 0, len(lf.fields)+formMaxFiles+10
+	gated := false
 	tooLarge := func() (url.Values, []*formFile, bool) {
 		writeError(w, http.StatusRequestEntityTooLarge, "attachment_too_large",
 			fmt.Sprintf("attachments: at most %d files of at most %d MB each", formMaxFiles, perFile>>20))
@@ -212,6 +222,25 @@ func (s *Server) readSubmission(w http.ResponseWriter, r *http.Request, lf liveF
 			writeError(w, http.StatusBadRequest, "invalid_input", fmt.Sprintf("attachments: at most %d files", formMaxFiles))
 			return nil, files, false
 		}
+		if !gated {
+			gated = true
+			bot, ok := s.filesGate(w, lf, values)
+			if !ok {
+				return nil, files, false
+			}
+			if bot {
+				// Its files are never read; the handler answers a bot.
+				values.Set(formHoneypot, "files")
+				return values, files, true
+			}
+			select {
+			case s.forms.uploads <- struct{}{}:
+				defer func() { <-s.forms.uploads }()
+			default:
+				writeError(w, http.StatusTooManyRequests, "rate_limited", "too many files are being sent right now, try again in a minute")
+				return nil, files, false
+			}
+		}
 		f, msg, err := s.receiveFormFile(part, perFile)
 		if f != nil {
 			files = append(files, f)
@@ -229,6 +258,26 @@ func (s *Server) readSubmission(w http.ResponseWriter, r *http.Request, lf liveF
 		}
 	}
 	return values, files, true
+}
+
+// filesGate checks, before a submission's first file is read, what its text
+// parts sent before the files already tell (desk-forms D5): the stamp is
+// fresh and the form's daily cap has room, or it answers and returns
+// ok=false; a filled hidden field or a form sent too fast is a bot, whose files
+// are not read. A client therefore sends the text fields first.
+func (s *Server) filesGate(w http.ResponseWriter, lf liveForm, values url.Values) (bot, ok bool) {
+	age, fresh := s.stampAge(lf.link.ID, values.Get(formStamp))
+	switch {
+	case !fresh:
+		writeError(w, http.StatusBadRequest, "form_expired", "the form is out of date: reload it and send it again")
+		return false, false
+	case values.Get(formHoneypot) != "" || age < formMinFill:
+		return true, true
+	case s.forms.daily.blocked(lf.link.FormID):
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
+		return false, false
+	}
+	return false, true
 }
 
 // receiveFormFile streams one file part to a temporary file, hashing it, and

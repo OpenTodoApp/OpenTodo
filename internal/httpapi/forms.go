@@ -35,6 +35,8 @@ const (
 	formDailyCap       = 200 // requests created per form; refused and bot submissions don't count
 	formAddrPerMinute  = 120 // public form requests per client address
 	formMailsPerHour   = 20  // confirmation and received messages per form
+	formConfirmsPerIP  = 5   // confirmations an hour per client address, all forms together
+	formUploads        = 8   // submissions streaming files at once, server-wide
 	// Per link, far above one address's limit, so a single address can't
 	// make a form unavailable to everyone else.
 	formLinkPerMinute = 20 * formAddrPerMinute
@@ -54,6 +56,11 @@ type formLimiters struct {
 	// mail bounds the messages a form's visitors cause (confirmations and
 	// received messages), so a form can't spend the server's mail.
 	mail *rateLimiter
+	// confirmIP bounds the confirmations one client address causes across all
+	// forms, so a few addresses can't fill an owner's request mail.
+	confirmIP *rateLimiter
+	// uploads bounds the submissions streaming files to <data>/tmp at once.
+	uploads chan struct{}
 	// pending holds the bytes of unconfirmed submissions' files being stored,
 	// per form and per link creator, until their form_pending row counts them.
 	pending *opsync.QuotaHolds
@@ -63,14 +70,16 @@ type formLimiters struct {
 
 func (s *Server) registerFormRoutes(mux *routes) {
 	s.forms = formLimiters{
-		create:  s.limit("form.create", 20, time.Hour),
-		read:    s.limit("form.read", formLinkPerMinute, time.Minute),
-		submit:  s.limit("form.submit", formSubmitsPerHour, time.Hour),
-		daily:   s.limit("form.daily", formDailyCap, 24*time.Hour),
-		addr:    s.limit("form.addr", formAddrPerMinute, time.Minute),
-		mail:    s.limit("form.mail", formMailsPerHour, time.Hour),
-		key:     make([]byte, 32),
-		pending: &opsync.QuotaHolds{},
+		create:    s.limit("form.create", 20, time.Hour),
+		read:      s.limit("form.read", formLinkPerMinute, time.Minute),
+		submit:    s.limit("form.submit", formSubmitsPerHour, time.Hour),
+		daily:     s.limit("form.daily", formDailyCap, 24*time.Hour),
+		addr:      s.limit("form.addr", formAddrPerMinute, time.Minute),
+		mail:      s.limit("form.mail", formMailsPerHour, time.Hour),
+		confirmIP: s.limit("form.confirm_ip", formConfirmsPerIP, time.Hour),
+		uploads:   make(chan struct{}, formUploads),
+		key:       make([]byte, 32),
+		pending:   &opsync.QuotaHolds{},
 	}
 	if _, err := rand.Read(s.forms.key); err != nil {
 		panic(err)
@@ -86,7 +95,9 @@ func (s *Server) registerFormRoutes(mux *routes) {
 	const why = "request forms, OpenSpec desk-forms: anyone with the link opens the form and submits a request; the secret in the address is the credential"
 	mux.handle("GET /api/v1/forms/{token}", public(why).DemoDenied(), s.handleFormDefinition)
 	mux.handle("POST /api/v1/forms/{token}/submit", public(why).DemoDenied(), s.handleFormSubmit)
-	mux.handle("POST /api/v1/forms/{token}/confirm", public(why).DemoDenied(), s.handleFormConfirm)
+	// The confirmation names no form: its secret finds the link (D5), so the
+	// mailed link carries nothing a visitor sent.
+	mux.handle("POST /api/v1/forms/confirm", public("request forms, OpenSpec desk-forms: a visitor confirms their submission with the secret mailed to them, which is the credential").DemoDenied(), s.handleFormConfirm)
 }
 
 // deskUnavailable is why a desk can't be turned on for uid ("" when it can):
@@ -288,10 +299,6 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return liveForm{}, false
 	}
-	invalid := func() (liveForm, bool) {
-		writeError(w, http.StatusNotFound, "form_invalid", auth.ErrFormLinkInvalid.Error())
-		return liveForm{}, false
-	}
 	l, err := s.auth.LookupFormLink(ctx, r.PathValue("token"))
 	if errors.Is(err, auth.ErrFormLinkInvalid) {
 		// Guessing links costs as much as guessing passwords.
@@ -299,12 +306,25 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 			return liveForm{}, false
 		}
-		return invalid()
+		return formInvalid(w)
 	}
 	if err != nil {
 		s.internal(w, err)
 		return liveForm{}, false
 	}
+	return s.openForm(w, r, l)
+}
+
+// formInvalid answers the one 404 of every unusable link.
+func formInvalid(w http.ResponseWriter) (liveForm, bool) {
+	writeError(w, http.StatusNotFound, "form_invalid", auth.ErrFormLinkInvalid.Error())
+	return liveForm{}, false
+}
+
+// openForm runs the use-time checks of a resolved link: its own limit and
+// usableForm. On failure it has answered and returns ok=false.
+func (s *Server) openForm(w http.ResponseWriter, r *http.Request, l *auth.ResolvedFormLink) (liveForm, bool) {
+	ctx := r.Context()
 	if !s.forms.read.allow(l.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form is used too often, try again later")
 		return liveForm{}, false
@@ -315,7 +335,7 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 		return liveForm{}, false
 	}
 	if !ok {
-		return invalid()
+		return formInvalid(w)
 	}
 	if err := s.auth.TouchFormLink(ctx, l.ID); err != nil {
 		s.log.Warn("form link last use", "err", err)

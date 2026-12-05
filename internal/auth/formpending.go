@@ -53,6 +53,24 @@ func (s *Service) CreatePendingForm(ctx context.Context, p PendingForm) (id, sec
 	return id, secret, nil
 }
 
+// PendingFormLink is the id of the form link an unexpired, unclaimed
+// confirmation belongs to: the confirmation link names no form, so the
+// caller checks that link before claiming. Every failure is
+// ErrFormPendingInvalid.
+func (s *Service) PendingFormLink(ctx context.Context, secret string) (string, error) {
+	secret = strings.TrimSpace(secret)
+	if len(secret) != formPendingSecretLen || !strings.HasPrefix(secret, FormPendingSecretPrefix) {
+		return "", ErrFormPendingInvalid
+	}
+	var linkID string
+	err := s.db.QueryRowContext(ctx, `SELECT link_id FROM form_pending WHERE token_hash = ? AND claimed_at IS NULL AND expires_at > ?`,
+		hashToken(secret), s.clock().UnixMilli()).Scan(&linkID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrFormPendingInvalid
+	}
+	return linkID, err
+}
+
 // ClaimPendingForm takes the submission of an unexpired, unclaimed
 // confirmation of linkID for the caller alone: a link opened twice at once
 // creates one request. The caller then finishes it (DeletePendingForm) or gives

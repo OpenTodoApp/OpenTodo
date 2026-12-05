@@ -9506,20 +9506,7 @@
         "workspace_id": "nullable_string"
       }
     },
-    "POST /api/v1/forms/{id}/link": {
-      "policy": "signed-in.full-tokens.recent",
-      "response": {
-        "createdAt": "number",
-        "formId": "string",
-        "id": "string",
-        "lastUsedAt": "any",
-        "link": "string"
-      },
-      "statuses": [
-        "201"
-      ]
-    },
-    "POST /api/v1/forms/{token}/confirm": {
+    "POST /api/v1/forms/confirm": {
       "policy": "public",
       "request": {
         "secret": "string"
@@ -9530,6 +9517,19 @@
         "emailed": "boolean",
         "pageLink": "string",
         "redirectUrl": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens.recent",
+      "response": {
+        "createdAt": "number",
+        "formId": "string",
+        "id": "string",
+        "lastUsedAt": "any",
+        "link": "string"
       },
       "statuses": [
         "201"

@@ -1,4 +1,4 @@
-Request received: {{.Title}}
+Request received
 
 This is a confirmation from OpenTodo.
 

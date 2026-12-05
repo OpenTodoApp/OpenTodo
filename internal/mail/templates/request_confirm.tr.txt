@@ -2,7 +2,7 @@ Talebini onayla
 
 Bu, OpenTodo'dan bir talep onayıdır.
 
-Birisi {{.Origin}} üzerindeki bir form aracılığıyla {{.Email}} ile bir talep gönderdi. Ekibe göndermek için bu bağlantıyı aç:
+Birisi {{.Origin}} üzerindeki bir form aracılığıyla bu adresle bir talep gönderdi. Ekibe göndermek için bu bağlantıyı aç:
 
 {{.Link}}
 

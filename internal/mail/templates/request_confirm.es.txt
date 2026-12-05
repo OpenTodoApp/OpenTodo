@@ -2,7 +2,7 @@ Confirma tu solicitud
 
 Esta es una confirmación de solicitud de OpenTodo.
 
-Alguien envió una solicitud con {{.Email}} mediante un formulario en {{.Origin}}. Para enviarla al equipo, abre este enlace:
+Alguien envió una solicitud con esta dirección mediante un formulario en {{.Origin}}. Para enviarla al equipo, abre este enlace:
 
 {{.Link}}
 

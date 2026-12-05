@@ -270,9 +270,40 @@ func TestConfirmationLinkIsCanonical(t *testing.T) {
 	if resp.StatusCode != 202 {
 		t.Fatalf("submit = %d %s", resp.StatusCode, raw)
 	}
+	// The link carries nothing the submission sent, not even the form's
+	// token, nor the address it goes to: /f/confirm#<secret> (desk-forms D5).
 	msgs := messagesTo(t, srv, "mara@example.ch")
-	if len(msgs) != 1 || !strings.Contains(msgs[0], "\n"+testBaseURL+"/f/"+d.token+"#confirm=otq_") {
+	if len(msgs) != 1 || !strings.Contains(msgs[0], "\n"+testBaseURL+"/f/confirm#otq_") || strings.Contains(msgs[0], d.token) ||
+		strings.Contains(msgs[0], "mara@example.ch") {
 		t.Fatalf("confirmation = %q", msgs)
+	}
+	// The confirm route finds the form from the secret alone.
+	if status, out := d.confirm(confirmSecret(t, srv, "mara@example.ch", d.token)); status != 201 {
+		t.Fatalf("confirm = %d %v", status, out)
+	}
+}
+
+// TestConfirmationNeedsALiveLink: a confirmation whose form link was revoked
+// meanwhile creates nothing, and an unknown secret counts as a guess.
+func TestConfirmationNeedsALiveLink(t *testing.T) {
+	d, srv := mailDesk(t)
+	d.syncOps(d.alice, deskOp("form", d.form, "confirm_email", true))
+	_, stamp := d.load()
+	d.alice.now.Advance(5 * time.Second)
+	if status, out := d.submit(d.visitor(stamp, nil)); status != 202 {
+		t.Fatalf("submit = %d %v", status, out)
+	}
+	secret := confirmSecret(t, srv, "mara@example.ch", d.token)
+	resp, out := d.alice.do("DELETE", "/api/v1/forms/"+d.form+"/link", nil)
+	d.alice.mustStatus(resp, 204, out)
+	if status, out := d.confirm(secret); status != 404 || errCode(out) != "form_invalid" {
+		t.Fatalf("revoked link = %d %v", status, out)
+	}
+	if list := d.requests(); len(list) != 0 {
+		t.Fatalf("created through a revoked link: %v", list)
+	}
+	if status, out := d.confirm("otq_" + strings.Repeat("B", 43)); status != 404 || errCode(out) != "confirmation_invalid" {
+		t.Fatalf("unknown = %d %v", status, out)
 	}
 }
 

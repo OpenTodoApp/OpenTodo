@@ -1,4 +1,4 @@
-Anfrage erhalten: {{.Title}}
+Anfrage erhalten
 
 Dies ist eine Bestätigung von OpenTodo.
 

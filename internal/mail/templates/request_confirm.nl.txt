@@ -2,7 +2,7 @@ Bevestig je verzoek
 
 Dit is een bevestiging van een verzoek van OpenTodo.
 
-Iemand heeft met {{.Email}} via een formulier op {{.Origin}} een verzoek verstuurd. Open deze link om het naar het team te sturen:
+Iemand heeft met dit adres via een formulier op {{.Origin}} een verzoek verstuurd. Open deze link om het naar het team te sturen:
 
 {{.Link}}
 

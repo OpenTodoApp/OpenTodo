@@ -1,4 +1,4 @@
-Richiesta ricevuta: {{.Title}}
+Richiesta ricevuta
 
 Questa è una conferma da OpenTodo.
 

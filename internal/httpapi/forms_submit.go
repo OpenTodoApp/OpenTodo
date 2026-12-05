@@ -19,7 +19,7 @@ import (
 // desk-forms, design D5, D8). A submission is validated, its files stored, and
 // then either written at once as the request or, on a form with email
 // confirmation, kept in form_pending until the link mailed to its requester is
-// opened (POST /api/v1/forms/{token}/confirm). Both end in createRequest.
+// opened (POST /api/v1/forms/confirm). Both end in createRequest.
 
 // submission is a validated request before it is written: what form_pending
 // keeps while it waits for its confirmation.
@@ -125,7 +125,9 @@ func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", msg)
 		return
 	}
-	if confirm && !s.forms.mail.allow(lf.link.FormID) {
+	// A confirmation is mail a stranger causes: bounded per client address
+	// across all forms and per form (desk-forms D8).
+	if confirm && (!s.forms.confirmIP.allow(clientIP(r)) || !s.forms.mail.allow(lf.link.FormID)) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
 		return
 	}
@@ -155,10 +157,11 @@ func validName(name string) bool {
 }
 
 // awaitConfirmation keeps a submission in form_pending and mails its
-// requester the link that creates the request: /f/<token>#confirm=<secret>,
-// whose page posts the secret to the confirm route. The secret stays in the
-// fragment, so it reaches no server log. It reports whether the submission
-// was kept.
+// requester the link that creates the request: /f/confirm#<secret>, whose page
+// posts the secret to POST /api/v1/forms/confirm when its button is pressed.
+// The secret stays in the fragment, so it reaches no server log, and the link
+// carries nothing the visitor sent, not even the form's token. It reports
+// whether the submission was kept.
 func (s *Server) awaitConfirmation(w http.ResponseWriter, r *http.Request, lf liveForm, sub submission) bool {
 	ctx := r.Context()
 	s.sweepPendingForms(ctx)
@@ -176,7 +179,7 @@ func (s *Server) awaitConfirmation(w http.ResponseWriter, r *http.Request, lf li
 	origin := s.cfg.Origin()
 	err = s.mail.Send(ctx, mail.Message{Kind: mail.KindRequestConfirm, To: sub.Requester.Email, Lang: sub.Lang, Origin: origin,
 		ActorID: lf.link.CreatedBy, Owner: s.deskOwner(ctx, lf.link.CreatedBy, lf.project),
-		Vars: mail.Vars{Link: origin + "/f/" + formToken(r) + "#confirm=" + secret, Expiry: auth.FormPendingTTL}})
+		Vars: mail.Vars{Link: origin + "/f/confirm#" + secret, Expiry: auth.FormPendingTTL}})
 	if err != nil {
 		if derr := s.auth.DeletePendingForm(context.WithoutCancel(ctx), pendingID); derr != nil {
 			s.log.Warn("request form confirmation delete", "err", derr)
@@ -192,12 +195,6 @@ func (s *Server) awaitConfirmation(w http.ResponseWriter, r *http.Request, lf li
 	return true
 }
 
-// formToken is the form link's secret as its lookup reads it (trimmed): a
-// valid link's is then exactly a link secret, nothing a client added.
-func formToken(r *http.Request) string {
-	return strings.TrimSpace(r.PathValue("token"))
-}
-
 // deskOwner is the owner of the desk projectID, as actor sees it: the account
 // whose request emails share one hourly cap (desk-forms D8).
 func (s *Server) deskOwner(ctx context.Context, actor, projectID string) string {
@@ -208,17 +205,20 @@ func (s *Server) deskOwner(ctx context.Context, actor, projectID string) string 
 	return m.OwnerID
 }
 
-// handleFormConfirm creates the request a confirmation link names, once: the
-// body is {"secret": "otq_…"}. An unknown, expired or used confirmation
-// answers 404 confirmation_invalid. The request's requester proved their
-// address, so it is the only one its emails go to (desk-forms D8).
+// handleFormConfirm creates the request a confirmation names, once: the body
+// is {"secret": "otq_…"}, and the secret finds its form link (by id, still
+// active and usable). An unknown, expired or used confirmation answers 404
+// confirmation_invalid, an unusable link 404 form_invalid. The request's
+// requester proved their address, so it is the only one its emails go to
+// (desk-forms D8).
 func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
-	lf, ok := s.resolveForm(w, r)
-	if !ok {
+	publicHeaders(w)
+	ctx := r.Context()
+	ip := clientIP(r)
+	if !s.forms.addr.allow(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return
 	}
-	ctx := r.Context()
-	s.sweepPendingForms(ctx)
 	var in struct {
 		Secret string `json:"secret"`
 	}
@@ -228,18 +228,43 @@ func (s *Server) handleFormConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 	// Guessing confirmations costs as much as guessing passwords: once an
 	// address used up its attempts, not even a right guess is tried.
-	ip := clientIP(r)
 	if s.limiter.blocked(ip) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 		return
 	}
-	p, err := s.auth.ClaimPendingForm(ctx, lf.link.ID, in.Secret)
-	if errors.Is(err, auth.ErrFormPendingInvalid) {
+	s.sweepPendingForms(ctx)
+	unknown := func() {
 		if !s.limiter.allow(ip) {
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 			return
 		}
 		writeError(w, http.StatusNotFound, "confirmation_invalid", auth.ErrFormPendingInvalid.Error())
+	}
+	linkID, err := s.auth.PendingFormLink(ctx, in.Secret)
+	if errors.Is(err, auth.ErrFormPendingInvalid) {
+		unknown()
+		return
+	}
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	l, err := s.auth.FormLinkByID(ctx, linkID)
+	if errors.Is(err, auth.ErrFormLinkInvalid) {
+		formInvalid(w)
+		return
+	}
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	lf, ok := s.openForm(w, r, l)
+	if !ok {
+		return
+	}
+	p, err := s.auth.ClaimPendingForm(ctx, lf.link.ID, in.Secret)
+	if errors.Is(err, auth.ErrFormPendingInvalid) {
+		unknown()
 		return
 	}
 	if err != nil {

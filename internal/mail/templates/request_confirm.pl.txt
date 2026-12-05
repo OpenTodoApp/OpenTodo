@@ -2,7 +2,7 @@ Potwierdź swoje zgłoszenie
 
 To potwierdzenie zgłoszenia od OpenTodo.
 
-Ktoś wysłał zgłoszenie z adresu {{.Email}} przez formularz na {{.Origin}}. Aby wysłać je do zespołu, otwórz ten link:
+Ktoś wysłał zgłoszenie z tego adresu przez formularz na {{.Origin}}. Aby wysłać je do zespołu, otwórz ten link:
 
 {{.Link}}
 
