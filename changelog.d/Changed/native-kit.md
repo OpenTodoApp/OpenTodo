@@ -1,0 +1,1 @@
+- **The iPhone and Android apps now carry OpenTodo's typeface and colours for their upcoming native screens.** The apps keep the theme you chose in the web app, so native screens open in your colours before the page has loaded. Nothing changes on screen yet; the Android app is about 0.8 MB larger.
