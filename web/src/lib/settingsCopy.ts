@@ -841,6 +841,7 @@ export const SETTINGS_COPY = {
     rows: {
       auto: { label: msg('Archive automatically'), description: msg('Archive projects after 30 days without open tasks. Each device keeps its own setting.') },
       archived: { label: msg('Archived projects'), description: msg('Listed on the All projects page, where each can be restored.') },
+      fields: { label: msg('Fields'), description: msg('Fields every project of yours has, in every workspace.') },
     },
   },
 

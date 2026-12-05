@@ -680,13 +680,14 @@ type fieldOut struct {
 	// when it is inherited (inherited-custom-fields); empty for the project's own.
 	InheritedFrom string `json:"inherited_from,omitempty"`
 	// Workspace is the id of the workspace that defines the field, when it
-	// is a workspace field (workspace-fields); empty for a project's field.
+	// is a workspace field (workspace-fields), "*" for a global field
+	// (global-fields); empty for a project's field.
 	Workspace string    `json:"workspace_id,omitempty"`
 	Untrusted fieldText `json:"untrusted_text"`
 }
 
-// fieldsFor lists the custom fields that apply to a project: its workspace's
-// fields (workspace-fields), then the live definitions of its ancestors,
+// fieldsFor lists the custom fields that apply to a project: the global
+// fields (global-fields), its workspace's fields (workspace-fields), then the live definitions of its ancestors,
 // farthest first, then its own (none for Inbox).
 func (snap *snapshot) fieldsFor(pid string) []opsync.Entity {
 	if pid == "" {

@@ -7858,5 +7858,13 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "Every project": "Her proje",
+  "For every project": "Her proje için",
+  "Fields of every project": "Her projenin alanları",
+  "Fields every project of yours has, in every workspace.": "Her çalışma alanında, her projenizin sahip olduğu alanlar.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Her çalışma alanında, her projenizin kendi alanlarından önce sahip olduğu alanlar. Yalnızca siz görürsünüz. En fazla {max} alan.",
+  "Fields for every project are edited in Settings → Data.": "Her proje için alanlar Ayarlar → Veri bölümünde düzenlenir.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "“{workspace}” çalışma alanında zaten “{name}” adlı bir alan var.",
+  "“{name}” is already a field of every project.": "“{name}” zaten her projenin bir alanı."
 }

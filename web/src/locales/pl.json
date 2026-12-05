@@ -7858,5 +7858,13 @@
   "Lines to reuse in billing texts, one per line.": "Wiersze do ponownego użycia w tekstach rozliczeń, jeden w wierszu.",
   "Mark tasks billable and write the text for the invoice.": "Oznaczaj zadania do rozliczenia i pisz tekst na fakturę.",
   "No snippet matches.": "Żaden fragment nie pasuje.",
-  "Mark all as read": "Oznacz wszystkie jako przeczytane"
+  "Mark all as read": "Oznacz wszystkie jako przeczytane",
+  "Every project": "Każdy projekt",
+  "For every project": "Dla każdego projektu",
+  "Fields of every project": "Pola każdego projektu",
+  "Fields every project of yours has, in every workspace.": "Pola, które ma każdy Twój projekt, w każdym obszarze roboczym.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Pola, które ma każdy Twój projekt, w każdym obszarze roboczym, przed własnymi. Widzisz je tylko Ty. Najwyżej {max} pól.",
+  "Fields for every project are edited in Settings → Data.": "Pola każdego projektu edytuje się w Ustawienia → Dane.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "Obszar roboczy „{workspace}” ma już pole o nazwie „{name}”.",
+  "“{name}” is already a field of every project.": "„{name}” jest już polem każdego projektu."
 }

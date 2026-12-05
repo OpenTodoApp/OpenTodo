@@ -7858,5 +7858,13 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
-  "Mark all as read": "Alles als gelezen markeren"
+  "Mark all as read": "Alles als gelezen markeren",
+  "Every project": "Elk project",
+  "For every project": "Voor elk project",
+  "Fields of every project": "Velden van elk project",
+  "Fields every project of yours has, in every workspace.": "Velden die elk project van je heeft, in elke werkruimte.",
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": "Velden die elk project van je heeft, in elke werkruimte, vóór zijn eigen velden. Alleen jij ziet ze. Maximaal {max} velden.",
+  "Fields for every project are edited in Settings → Data.": "Velden voor elk project bewerk je in Instellingen → Gegevens.",
+  "The workspace “{workspace}” already has a field named “{name}”.": "De werkruimte “{workspace}” heeft al een veld met de naam “{name}”.",
+  "“{name}” is already a field of every project.": "“{name}” is al een veld van elk project."
 }

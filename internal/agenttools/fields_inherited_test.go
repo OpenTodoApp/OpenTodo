@@ -99,3 +99,40 @@ func TestWorkspaceFieldsInTools(t *testing.T) {
 		t.Fatalf("workspace field write = %s", v)
 	}
 }
+
+// Global fields (global-fields D6): list_projects lists them first, with the
+// workspace id "*", before the workspace's; values are written like any other.
+func TestGlobalFieldsInTools(t *testing.T) {
+	f := newFixture(t)
+	f.kitchen("u1")
+	f.put("u1", "field", "stage", map[string]any{"name": "Stage", "workspace_id": nil, "type": "text", "options": "", "position": 1})
+	f.put("u1", "field", "billable", map[string]any{"name": "Billable", "workspace_id": "*", "type": "checkbox", "options": "", "position": 1})
+	f.task("u1", "t1", "Wall", map[string]any{"project_id": "kitchen"})
+	c := agent("u1")
+
+	out := f.mustCall(c, "list_projects", map[string]any{})
+	raw, _ := json.Marshal(out["projects"])
+	var ps []struct {
+		ID     string `json:"id"`
+		Fields []struct {
+			ID        string `json:"id"`
+			Workspace string `json:"workspace_id"`
+		} `json:"fields"`
+	}
+	_ = json.Unmarshal(raw, &ps)
+	var kitchen []string
+	for _, p := range ps {
+		if p.ID == "kitchen" {
+			for _, fd := range p.Fields {
+				kitchen = append(kitchen, fd.ID+"@"+fd.Workspace)
+			}
+		}
+	}
+	if len(kitchen) < 2 || kitchen[0] != "billable@*" || !strings.HasPrefix(kitchen[1], "stage@") {
+		t.Fatalf("kitchen fields = %v (projects %s)", kitchen, raw)
+	}
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "fields": map[string]any{"billable": true}}}})
+	if v := string(f.get("u1", "t1")["fields.billable"]); v != `true` {
+		t.Fatalf("global field write = %s", v)
+	}
+}
