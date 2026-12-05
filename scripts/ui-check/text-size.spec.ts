@@ -25,6 +25,11 @@ async function open(page: Page, id: string, ready: string, scale = LARGEST, loca
   await page.locator(ready).first().waitFor()
   await waitForStory(page)
   // Once the story has settled, as the app's hook sets the scale after start.
+  await rescale(page, scale)
+}
+
+/** Set the text scale on a settled story and wait until the layout has settled at it. */
+async function rescale(page: Page, scale: number) {
   await page.evaluate((s) => { document.documentElement.style.setProperty('--ot-text-scale', String(s)) }, scale)
   await waitForStory(page)
   // Measure the settled layout: the new scale starts transitions sized in rem (the tab bar's
@@ -136,17 +141,21 @@ test(`at 100 % every English tab name is whole at ${WIDTH} px`, async ({ page })
 // In every shipped language (GitHub issue 2213: Dutch "Vandaag" and "Binnenkort" ran into
 // each other on a phone): at the narrow phone widths, at 100 % and at the largest step, each
 // tab's name stays in its tab, wrapped at a space or ending in an ellipsis inside it.
+// One test per language and width: a test that loaded the story for all twelve languages
+// took about 40 s on CI, past the 30 s a test gets. Each test loads the story once, measures
+// at 100 %, then sets the largest step as `open` does after load and measures again.
 const LANGUAGES = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
-for (const width of [360, 390]) for (const scale of [1, LARGEST]) {
-  test(`in every language the tab names stay in their tabs at ${width} px and ${scale * 100} %`, async ({ page }) => {
+for (const locale of LANGUAGES) for (const width of [360, 390]) {
+  test(`in ${locale} the tab names stay in their tabs at ${width} px, at 100 % and the largest text size`, async ({ page }) => {
     const out: string[] = []
-    for (const locale of LANGUAGES) {
-      await open(page, 'screens-shell--list-only', '[data-tab-bar]', scale, locale, width)
+    await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1, locale, width)
+    for (const scale of [1, LARGEST]) {
+      if (scale !== 1) await rescale(page, scale)
       const tabs = await tabNames(page)
-      expect(tabs, `${locale}: the four tab names are shown`).toHaveLength(4)
+      expect(tabs, `${scale * 100} %: the four tab names are shown`).toHaveLength(4)
       for (const t of tabs) {
-        if (!t.inside) out.push(`${locale}: ${t.name} runs out of its tab`)
-        else if (!t.fits && !t.clipped) out.push(`${locale}: ${t.name} spills instead of ending in an ellipsis`)
+        if (!t.inside) out.push(`${scale * 100} %: ${t.name} runs out of its tab`)
+        else if (!t.fits && !t.clipped) out.push(`${scale * 100} %: ${t.name} spills instead of ending in an ellipsis`)
       }
     }
     expect(out).toEqual([])
