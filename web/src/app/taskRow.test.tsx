@@ -821,7 +821,8 @@ describe('origin chip', () => {
     expect(chip.getAttribute('href')).toBe('https://docs.example.com/spec')
     expect(chip.target).toBe('_blank')
     expect(chip.rel).toBe('noopener noreferrer')
-    expect(chip.getAttribute('aria-label')).toBe('Open link Design spec')
+    // The name holds the words the item shows (WCAG 2.5.3 Label in Name).
+    expect(chip.getAttribute('aria-label')).toBe('Open link Design spec, docs.example.com')
     expect(visibleText(chip)).toBe('docs.example.com')
     expect(chip.closest('[data-row-open]')).toBeNull()
     chip.addEventListener('click', (e) => e.preventDefault())
