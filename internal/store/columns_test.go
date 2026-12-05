@@ -129,3 +129,15 @@ func TestMigrationWorkspaceFeatures(t *testing.T) {
 		t.Fatalf("features = %v %v, want NULL", features, err)
 	}
 }
+
+// share-sub-projects D4: an invitation made before keeps NULL, the project alone.
+func TestMigrationInvitationSubprojects(t *testing.T) {
+	db := oldDatabase(t,
+		"ALTER TABLE member_invitations DROP COLUMN subproject_ids",
+		"INSERT INTO users(id,email,password_hash,created_at) VALUES('u1','a@example.com','h',1)",
+		"INSERT INTO member_invitations(id,kind,target_id,inviter_id,email,role,created_at,expires_at) VALUES('i1','project','p1','u1','b@example.com','editor',1,2)")
+	var subprojects sql.NullString
+	if err := db.QueryRow("SELECT subproject_ids FROM member_invitations WHERE id = 'i1'").Scan(&subprojects); err != nil || subprojects.Valid {
+		t.Fatalf("subprojects = %v %v, want NULL", subprojects, err)
+	}
+}

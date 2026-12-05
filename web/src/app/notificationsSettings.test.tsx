@@ -6,7 +6,7 @@ import type { PushState, TestOutcome } from '../lib/push'
 import { NotificationsView, PushDelivery, testSummary, type TestPhase } from './NotificationsSettings'
 
 const subscribed: PushState = {
-  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { assigned: false, status: false }, needsRenewal: false,
+  supported: true, available: true, permission: 'granted', enabled: true, includeContent: false, notify: { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }, needsRenewal: false,
   serviceWorker: true, serverUnreachable: false,
   subscription: { id: 's', deviceId: 'dev', includeContent: false, createdAt: 1, lastOkAt: 1_760_000_000_000, lastError: '', failures: 0, needsRenewal: false },
 }
@@ -103,20 +103,22 @@ describe('NotificationsView', () => {
   })
 })
 
-// assignee-notifications D2: the assignment and status choices, only while push is on here.
+// assignee-notifications D2, push-categories: one switch per category, only while push is on here.
 describe('NotificationsView choices', () => {
   const view = (state: PushState) => renderToStaticMarkup(
     <NotificationsView state={state} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onNotify={() => {}} onRenew={() => {}} />,
   )
-  it('offers Assigned to me and Completed or reopened, off by default, while push is on', () => {
+  it('offers every category while push is on, reminders on by default', () => {
     const html = view(subscribed)
-    expect(html).toContain('Assigned to me')
-    expect(html).toContain('Completed or reopened')
-    expect(html.match(/aria-checked="true"/g)?.length).toBe(1) // only "This device"
+    const labels = ['Reminders', 'Assigned to me', 'Mentions', 'Ready to start', 'Completed or reopened', 'Task page replies', 'Routine notices']
+    const at = labels.map((l) => html.indexOf(`>${l}<`))
+    expect(at.every((i) => i > 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(html.match(/aria-checked="true"/g)?.length).toBe(2) // "This device" and Reminders
   })
   it('shows them as chosen', () => {
-    const html = view({ ...subscribed, notify: { assigned: true, status: true } })
-    expect(html.match(/aria-checked="true"/g)?.length).toBe(3)
+    const html = view({ ...subscribed, notify: { ...subscribed.notify, reminder: false, assigned: true, status: true, routine: true } })
+    expect(html.match(/aria-checked="true"/g)?.length).toBe(4)
   })
   it('offers neither while push is off on this device', () => {
     const html = view({ ...subscribed, enabled: false })

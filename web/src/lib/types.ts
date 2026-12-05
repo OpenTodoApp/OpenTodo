@@ -1160,8 +1160,8 @@ export interface PushSubscriptionStatus {
   id: string
   deviceId: string
   includeContent: boolean
-  /** Assignment and status pushes this device opted in to (assignee-notifications D2); absent from an older server. */
-  notify?: PushNotify
+  /** The push categories this device opted in to (push-categories D1); absent from an older server, and an older one lists only `assigned` and `status`. */
+  notify?: Partial<PushNotify>
   createdAt: number
   lastOkAt: number | null
   lastError: string
@@ -1170,11 +1170,12 @@ export interface PushSubscriptionStatus {
   needsRenewal: boolean
 }
 
-/** A device's choice of assignment and status pushes, both off by default. */
-export interface PushNotify {
-  assigned: boolean
-  status: boolean
-}
+/**
+ * A device's choice of push categories (push-categories D1): the delivery
+ * channels' events (`ChannelEvent`), and a push's `type` is its category.
+ * Reminders are on by default, the others off.
+ */
+export type PushNotify = Record<'reminder' | 'assigned' | 'mentioned' | 'unblocked' | 'status' | 'page' | 'routine', boolean>
 
 /** Answer of POST /api/v1/push/test (OpenSpec `push-test-delivery`). */
 export interface PushTestResponse {
@@ -2289,6 +2290,14 @@ export interface Membership {
   grants?: { groupId: string; name: string; role: ProjectRole }[]
   /** Open invitations (member-add-consent); only in the member route's answer, for owners and admins. */
   pending?: PendingMember[]
+  /** What a change that included the sub-projects did (share-sub-projects); only in that change's answer. */
+  subprojects?: SubprojectsResult
+}
+
+/** The sub-projects a sharing change reached and those it left, with why (share-sub-projects). */
+export interface SubprojectsResult {
+  changed: { projectId: string }[]
+  skipped: { projectId: string; reason: 'forbidden' | 'already_member' | 'not_in_workspace' | 'project_id_conflict' | 'encrypted' | 'owner_must_transfer' }[]
 }
 
 /**

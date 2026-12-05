@@ -5,6 +5,7 @@
 import { useMemo } from 'react'
 import { hhmmOf } from '../lib/dates'
 import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
+import { useWorkspaceState } from '../lib/localData'
 import { useMe } from '../lib/sharing'
 import { isInboxTask } from '../lib/inbox'
 import { sidebarCounts } from '../lib/sidebarCounts'
@@ -18,11 +19,13 @@ export function useTabCounts(): { inbox: number; today: number } {
   const live = useSettledValue(useLiveTasks() ?? open)
   const today = useToday()
   const me = useMe()
+  // All workspaces has no Inbox: its tab opens the default workspace's, so it carries no dot (all-workspaces Q4).
+  const all = !!useWorkspaceState().all
   return useMemo(() => {
     if (!me) return { inbox: 0, today: 0 }
     const c = sidebarCounts(live, today, me, { parentOf: (id) => taskIndexOf(live).get(id), hasChildren: (id) => liveProgress(live).has(id) })
-    return { inbox: c.inbox.size, today: c.today }
-  }, [live, today, me])
+    return { inbox: all ? 0 : c.inbox.size, today: c.today }
+  }, [live, today, me, all])
 }
 
 /**

@@ -10,13 +10,15 @@ import { closePanel } from './panel'
 import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
 
-export function PanelFrame({ title, children, actions, edge, testId, onEscape, onClose = closePanel }: {
+export function PanelFrame({ title, children, actions, edge, testId, inline, onEscape, onClose = closePanel }: {
   title: string
   children: ReactNode
   actions?: ReactNode
   /** On the frame's left edge, positioned against it (a resize handle). */
   edge?: ReactNode
   testId?: string
+  /** Drawn in place inside the page (phone-split-planning D1): not as a sheet: flat, and without safe-area padding. */
+  inline?: boolean
   /** Runs before Escape closes the slot; true when it handled the key (the planning list cancels a placement first). */
   onEscape?: () => boolean
   /** Close and Escape: empties the slot; the planning list also remembers it closed. */
@@ -30,11 +32,13 @@ export function PanelFrame({ title, children, actions, edge, testId, onEscape, o
       onClose()
     },
   })
+  const frame = inline
+    ? 'flex min-h-0 min-w-0 flex-1 flex-col bg-surface'
+    : `fixed inset-y-0 inset-e-0 z-panel flex w-full max-w-md flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 ${edge ? 'min-[56.25rem]:relative' : 'min-[56.25rem]:static'} min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none`
   return (
-    <aside data-panel-frame={testId ?? title} aria-label={title}
-      className={`fixed inset-y-0 inset-e-0 z-panel flex w-full max-w-md flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 ${edge ? 'min-[56.25rem]:relative' : 'min-[56.25rem]:static'} min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none`}>
+    <aside data-panel-frame={testId ?? title} data-panel-inline={inline || undefined} aria-label={title} className={frame}>
       {edge}
-      <div data-panel-header className="flex items-center gap-2 border-b border-default px-3 py-2 pt-[max(0.5rem,var(--safe-top))]">
+      <div data-panel-header className={`flex items-center gap-2 border-b border-default px-3 py-2 ${inline ? '' : 'pt-[max(0.5rem,var(--safe-top))]'}`}>
         <h2 className="min-w-0 flex-1 truncate text-h3 font-semibold text-strong">{title}</h2>
         {actions}
         <IconButton icon="x" label={t('Close')} onClick={onClose} data-overlay-close className="touch-target" />

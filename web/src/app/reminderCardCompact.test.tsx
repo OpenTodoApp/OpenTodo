@@ -2,7 +2,7 @@
 // The in-app reminder on a touch screen or a narrow window (reminder-card-compact): one
 // card for the oldest due reminder with a count of the rest, one Snooze menu with the
 // three choices, and Dismiss; the next reminder shows once the first is answered. With a
-// mouse on a wide window the card keeps its four buttons and due reminders stack.
+// mouse on a wide window the card keeps its buttons (Done first, #2467) and due reminders stack.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../lib/db'
@@ -44,7 +44,7 @@ describe('the reminder card', () => {
     const card = cards()[0]
     expect(card.getAttribute('aria-label')).toBe('Reminder: Renew passport')
     expect(card.textContent).toContain('+1 more reminder')
-    expect(actions(card)).toEqual(['Snooze', 'Dismiss'])
+    expect(actions(card)).toEqual(['Done', 'Snooze', 'Dismiss'])
     const snooze = button(card, 'Snooze')!
     expect(snooze.getAttribute('aria-haspopup')).toBe('menu')
     await waitFor(() => document.activeElement === snooze, 'focus on Snooze')
@@ -66,6 +66,19 @@ describe('the reminder card', () => {
     await r.unmount()
   })
 
+  it('Done completes the task and closes the card (#2467)', async () => {
+    media(false)
+    const task = await createTask({ title: 'Renew passport', due: null })
+    await addReminder(task, { kind: 'absolute', fire_at: Date.now() - 60_000 })
+    const r = await render(<ReminderToasts />)
+    await waitFor(() => cards().length === 1, 'the card')
+    expect(actions(cards()[0])[0]).toBe('Done')
+    await click(button(cards()[0], 'Done')!)
+    await waitFor(async () => !!(await db.tasks.get(task))?.completed_at, 'the task completed')
+    await waitFor(() => cards().length === 0, 'the card gone')
+    await r.unmount()
+  })
+
   it('gives the focus back after the last answer', async () => {
     media(true)
     const field = document.createElement('button')
@@ -80,12 +93,12 @@ describe('the reminder card', () => {
     await r.unmount(); field.remove()
   })
 
-  it('keeps its four buttons and stacks with a mouse on a wide window', async () => {
+  it('keeps its buttons, Done first, and stacks with a mouse on a wide window', async () => {
     media(false)
     await twoDue()
     const r = await render(<ReminderToasts />)
     await waitFor(() => cards().length === 2, 'two cards')
-    expect(actions(cards()[0])).toEqual(['Snooze 10 min', '1 hour', 'Tomorrow 09:00', 'Dismiss'])
+    expect(actions(cards()[0])).toEqual(['Done', 'Snooze 10 min', '1 hour', 'Tomorrow 09:00', 'Dismiss'])
     await waitFor(() => document.activeElement === button(cards()[0], 'Snooze 10 min'), 'focus on the first snooze button')
     await r.unmount()
   })

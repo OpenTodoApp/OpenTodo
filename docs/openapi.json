@@ -313,7 +313,7 @@
             "type": "string"
           },
           "workspace_id": {
-            "description": "The workspace a field without a project belongs to (workspace-fields D1): an empty project_id makes the definition a workspace field that applies to every project of this workspace, before the projects' own fields. Null is the default workspace, as for a label. It lives in the author's personal scope and never changes after creation; it is ignored on a field with a project. Additive.",
+            "description": "The workspace a field without a project belongs to (workspace-fields D1): an empty project_id makes the definition a workspace field that applies to every project of this workspace, before the projects' own fields. Null is the default workspace, as for a label. It lives in the author's personal scope and never changes after creation; it is ignored on a field with a project. \"*\" (AllWorkspaces) makes it a global field, for every project of the person (global-fields D1). Additive.",
             "type": [
               "string",
               "null"
@@ -343,6 +343,12 @@
           "group_by": {
             "description": "Display options of the label's page (OpenSpec change list-display-options, design D1): grouping, order and direction, enumerations carried as strings like a view's; \"\" or an unknown value reads as the default. Labels are personal, so the choice follows the user to their own devices only.",
             "type": "string"
+          },
+          "hidden_props": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "id": {
             "description": "The label's id.",
@@ -15781,6 +15787,12 @@
                   "group_by": {
                     "type": "string"
                   },
+                  "hidden_props": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "manual_order": {
                     "description": "Ids in their display order.",
                     "items": {
@@ -15967,6 +15979,12 @@
                   },
                   "group_by": {
                     "type": "string"
+                  },
+                  "hidden_props": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "manual_order": {
                     "description": "Ids in their display order.",
@@ -27320,6 +27338,113 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/places/home-assistant": {
+      "put": {
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#agent-tokens"
+        },
+        "operationId": "putPlacesHomeAssistant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "zones": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "lat": 1,
+                    "lon": 1,
+                    "name": "Ada"
+                  }
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "zones": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "lat": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "lon": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "zones"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created": 1,
+                  "removed": 1,
+                  "updated": 1
+                },
+                "schema": {
+                  "properties": {
+                    "created": {
+                      "type": "number"
+                    },
+                    "removed": {
+                      "type": "number"
+                    },
+                    "updated": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "created",
+                    "removed",
+                    "updated"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update places home assistant",
+        "tags": [
+          "Agent tokens"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/project-invites/{token}": {
       "get": {
         "description": "preview `{inviterName, projectName, role, email, expiresAt, canCreateAccount, alreadyMember?}` or 404 `invitation_invalid`, see [Project invite links](https://open-todo.app/docs/api/#project-invite-links)\n\nNo authentication.",
@@ -28227,7 +28352,8 @@
             "application/json": {
               "example": {
                 "groupId": "00000000-0000-4000-8000-000000000001",
-                "role": "member"
+                "role": "member",
+                "subprojects": false
               },
               "schema": {
                 "properties": {
@@ -28236,11 +28362,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "subprojects": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "groupId",
-                  "role"
+                  "role",
+                  "subprojects"
                 ],
                 "type": "object"
               }
@@ -28277,7 +28407,20 @@
                   ],
                   "ownerId": "00000000-0000-4000-8000-000000000001",
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -28358,6 +28501,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -28409,6 +28596,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+            "in": "query",
+            "name": "subprojects",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -28416,124 +28612,75 @@
             "content": {
               "application/json": {
                 "example": {
-                  "grants": [
-                    {
-                      "groupId": "00000000-0000-4000-8000-000000000001",
-                      "name": "Ada",
-                      "role": "member"
-                    }
-                  ],
-                  "members": [
-                    {
-                      "avatarVersion": 1,
-                      "email": "ada@example.com",
-                      "name": "Ada",
-                      "role": "member",
-                      "userId": "00000000-0000-4000-8000-000000000001",
-                      "via": [
-                        {
-                          "id": "00000000-0000-4000-8000-000000000001",
-                          "name": "Ada"
-                        }
-                      ]
-                    }
-                  ],
-                  "ownerId": "00000000-0000-4000-8000-000000000001",
-                  "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
-                    "grants": {
-                      "items": {
-                        "properties": {
-                          "groupId": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "groupId",
-                          "name",
-                          "role"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "members": {
-                      "items": {
-                        "properties": {
-                          "avatarVersion": {
-                            "type": "number"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          },
-                          "userId": {
-                            "type": "string"
-                          },
-                          "via": {
-                            "items": {
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
                             },
-                            "type": "array"
-                          }
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
-                        "required": [
-                          "email",
-                          "name",
-                          "role",
-                          "userId",
-                          "via"
-                        ],
-                        "type": "object"
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
                       },
-                      "type": "array"
-                    },
-                    "ownerId": {
-                      "type": "string"
-                    },
-                    "projectId": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "type": "string"
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": "object"
                     }
                   },
                   "required": [
-                    "members",
-                    "ownerId",
-                    "projectId",
-                    "role"
+                    "subprojects"
                   ],
                   "type": "object"
                 }
               }
             },
             "description": "OK"
+          },
+          "204": {
+            "description": "No content"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -28622,7 +28769,20 @@
                   ],
                   "ownerId": "00000000-0000-4000-8000-000000000001",
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -28703,6 +28863,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -29273,7 +29477,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29381,6 +29598,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -29409,7 +29670,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{email, role}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`)",
+        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29430,6 +29691,7 @@
               "example": {
                 "email": "ada@example.com",
                 "role": "member",
+                "subprojects": false,
                 "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -29440,6 +29702,9 @@
                   "role": {
                     "type": "string"
                   },
+                  "subprojects": {
+                    "type": "boolean"
+                  },
                   "userId": {
                     "type": "string"
                   }
@@ -29447,6 +29712,7 @@
                 "required": [
                   "email",
                   "role",
+                  "subprojects",
                   "userId"
                 ],
                 "type": "object"
@@ -29494,7 +29760,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29609,6 +29888,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object"
@@ -29655,7 +29978,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -29770,6 +30106,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object"
@@ -29794,7 +30174,7 @@
     },
     "/api/v1/projects/{id}/members/{userId}": {
       "delete": {
-        "description": "remove a member, or leave with your own id or `me` → 204",
+        "description": "remove a member, or leave with your own id or `me` → 204; with `?subprojects=true` also from the sub-projects → 200 `{subprojects}`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29815,9 +30195,89 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+            "in": "query",
+            "name": "subprojects",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "subprojects"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
           "204": {
             "description": "No content"
           },
@@ -29918,7 +30378,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -30026,6 +30499,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -30550,7 +31067,20 @@
                     }
                   ],
                   "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member"
+                  "role": "member",
+                  "subprojects": {
+                    "changed": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001"
+                      }
+                    ],
+                    "skipped": [
+                      {
+                        "projectId": "00000000-0000-4000-8000-000000000001",
+                        "reason": "example"
+                      }
+                    ]
+                  }
                 },
                 "schema": {
                   "properties": {
@@ -30658,6 +31188,50 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "subprojects": {
+                      "properties": {
+                        "changed": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "skipped": {
+                          "items": {
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "skipped"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -31281,7 +31855,7 @@
     },
     "/api/v1/push/subscriptions": {
       "post": {
-        "description": "`{deviceId, endpoint, keys:{p256dh, auth}, includeContent?}` → 201 `{subscription}` (200 when the device's subscription was replaced)",
+        "description": "`{deviceId, endpoint, keys:{p256dh, auth}, includeContent?, notify?}` → 201 `{subscription}` (200 when the device's subscription was replaced)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -31299,7 +31873,12 @@
                 },
                 "notify": {
                   "assigned": false,
-                  "status": false
+                  "mentioned": false,
+                  "page": false,
+                  "reminder": false,
+                  "routine": false,
+                  "status": false,
+                  "unblocked": false
                 }
               },
               "schema": {
@@ -31333,8 +31912,38 @@
                       "assigned": {
                         "type": "boolean"
                       },
+                      "mentioned": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "page": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "reminder": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "routine": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
                       "status": {
                         "type": "boolean"
+                      },
+                      "unblocked": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -31375,7 +31984,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   }
                 },
@@ -31415,13 +32029,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }
@@ -31545,7 +32179,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   },
                   "testId": "00000000-0000-4000-8000-000000000001"
@@ -31595,13 +32234,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }
@@ -31659,7 +32318,12 @@
                     "needsRenewal": false,
                     "notify": {
                       "assigned": false,
-                      "status": false
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
                     }
                   }
                 },
@@ -31702,13 +32366,33 @@
                             "assigned": {
                               "type": "boolean"
                             },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
                             "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
                               "type": "boolean"
                             }
                           },
                           "required": [
                             "assigned",
-                            "status"
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
                           ],
                           "type": "object"
                         }
