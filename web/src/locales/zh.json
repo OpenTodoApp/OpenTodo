@@ -7865,5 +7865,12 @@
   "Moved to Upcoming, starts {date}": "已移至即将到来，开始于 {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, other {已将 # 项任务移至 {target}}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, other {已安排 # 项任务}}",
+  "Include sub-projects ({n})": "包括子项目（{n}）",
+  "Also remove from sub-projects ({n})": "同时从子项目中移除（{n}）",
+  "Left unchanged: {names}": "未更改：{names}",
+  "Remove {name} from “{project}”?": "要将 {name} 从“{project}”中移除吗？",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已从“{project}”和 {n, plural, other {# 个子项目}}中移除。",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已共享“{project}”和 {n, plural, other {# 个子项目}}。",
+  "Sub-projects: {names}": "子项目：{names}",
   "Notes that name a task, note or project without linking it, below Linked references.": "提到任务、笔记或项目但未链接的笔记，显示在链接引用下方。"
 }

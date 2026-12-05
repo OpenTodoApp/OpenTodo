@@ -1,0 +1,1 @@
+- **A server that fails to start reports why.** When opening the data failed, for example on a cancelled start, the server crashed with a nil-pointer panic and kept the data directory locked; it now prints the error and releases the directory.
