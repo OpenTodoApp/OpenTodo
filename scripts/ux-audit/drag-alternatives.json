@@ -51,8 +51,10 @@
   { "id": "calendar-slot-task", "what": "A task inside a time sector's slot: drag it out to a time.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" }
   ] },
-  { "id": "sector-task", "what": "A task in the Plan panel's time sector groups: drag onto a day or time.", "alternatives": [
-   { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" }
+  { "id": "sector-task", "what": "A task in the planning list (its sources and its time sector groups): drag onto a day or time; on touch, hold it first.", "alternatives": [
+   { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" },
+   { "file": "web/src/app/calendar/tapPlace.tsx", "contains": "Tap a time to plan {title}" },
+   { "file": "web/src/app/calendar/SectorGroups.tsx", "contains": "actions()?.onPlace(task.id)" }
   ] },
   { "id": "month-task", "what": "A task in the month view: drag to another day.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" }
