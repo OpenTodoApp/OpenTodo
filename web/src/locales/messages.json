@@ -1713,6 +1713,9 @@
   "Already on the list": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Also at": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -1855,6 +1858,9 @@
   ],
   "Another label has this name. Merge them from the menu or the banner on the labels page.": [
     "web/src/app/LabelsView.tsx"
+  ],
+  "Another time": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Answer AI connectors here": [
     "web/src/lib/settingsCopy.ts"
@@ -7129,6 +7135,9 @@
   ],
   "Flowtime": [
     "web/src/lib/focus/prefs.ts"
+  ],
+  "Flowtime break": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
@@ -12620,6 +12629,9 @@
   "One line or detailed rows in every list without its own choice": [
     "web/src/app/settingsIndex.ts"
   ],
+  "One minute of break for this many minutes of work.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "One moment.": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx",
@@ -14401,6 +14413,9 @@
   "Quick add a task (the command bar in Add mode on screens without a quick add)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Quick add a task in the command bar from any screen, with the screen's defaults": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Quick add notification": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -14832,6 +14847,9 @@
   ],
   "Remove this group": [
     "web/src/app/filter/FilterBuilder.tsx"
+  ],
+  "Remove this time": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Remove {condition}": [
     "web/src/app/filter/FilterBuilder.tsx"
