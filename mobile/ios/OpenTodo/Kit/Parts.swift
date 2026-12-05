@@ -119,7 +119,7 @@ struct UndoToast: View {
         .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
         .background(GeometryReader { g in Color.clear.onAppear { width = max(g.size.width, 1) } })
         .offset(x: offset)
-        .opacity(1 - min(1, abs(offset) / width))
+        .opacity(Double(1 - min(CGFloat(1), abs(offset) / width)))
         .gesture(DragGesture().onChanged { offset = $0.translation.width }.onEnded { _ in
             if abs(offset) > width * Undo.dismissAt { leave() } else { withAnimation { offset = 0 } }
         })
