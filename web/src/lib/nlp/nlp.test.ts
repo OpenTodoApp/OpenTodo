@@ -163,8 +163,8 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr and pl', () => {
-    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl and ru', () => {
+    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
@@ -218,6 +218,9 @@ describe('date phrases (English)', () => {
     ['today', '2026-10-09'],
     ['tonight', '2026-10-09'],
     ['tomorrow', '2026-10-10'],
+    ['tod', '2026-10-09'],
+    ['tdy', '2026-10-09'],
+    ['tmr', '2026-10-10'],
     ['tmrw', '2026-10-10'],
     ['day after tomorrow', '2026-10-11'],
     ['Monday', '2026-10-12'],

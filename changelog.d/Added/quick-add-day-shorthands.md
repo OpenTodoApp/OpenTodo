@@ -1,0 +1,1 @@
+- **Quick add reads `tod`, `tdy` and `tmr`.** `Call back tod` is due today and `Do laundry tmr` tomorrow, like `tmrw` already was.
