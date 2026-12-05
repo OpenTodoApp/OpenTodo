@@ -70,7 +70,7 @@ As built (tasks 3.2, 3.4, 3.5): `TaskRow` takes a `RowModel` holding what the vi
 
 - Android: a `debug` source set screen, `KitGalleryActivity`, which lists every component state. An instrumented test (`KitGalleryShots`) runs on the CI emulator, captures each state with `captureToImage()` in light and dark at font scale 1.0 and 2.0, and writes PNGs that CI uploads.
 - iOS: a test class (`KitGalleryShots`) renders each state with `ImageRenderer` at the iPhone 16 and iPad (10th generation) widths, in light and dark, at `.large` and `.accessibility3`, and writes PNGs. The `ios` CI job uploads them.
-- `scripts/contact-sheet.mjs` (Node, no dependencies beyond what `make shots` already uses) composes each platform's PNGs into one image per run, which the CI job attaches to the pull request as a comment through the existing `post-reply.yml` path.
+- `scripts/contact-sheet.mjs` (Node, no dependencies beyond what `make shots` already uses) composes each platform's PNGs into one image per run, which the CI job attaches to the pull request as a comment through the existing `post-reply.yml` path. *As built:* a comment cannot show an image from a run's artifact, and hosting the sheets on a branch (as `ui-baselines` does) is more machinery than one reviewer needs, so the sheet goes into the platform's gallery artifact as `contact-sheet.png` and the job summary lists every state and variant it holds. The script reads and writes PNGs with Node's zlib alone; one row per state, one column per variant (device, side, text size), each shot averaged down to 270 px wide.
 - No pixel-diff baselines in this step. The images are for human and agent review. Baselines can come later if drift appears.
 
 ### D6. Compose in the Android app

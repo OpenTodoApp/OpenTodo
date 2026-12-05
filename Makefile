@@ -389,7 +389,7 @@ repo-check:
 	node scripts/bridge-contract.mjs --check
 	node --test scripts/tokens.test.mjs
 	node scripts/tokens.mjs --check
-	node --test scripts/native-parity.test.mjs
+	node --test scripts/native-parity.test.mjs scripts/contact-sheet.test.mjs
 	node scripts/native-parity.mjs
 	node --test scripts/lib/*.test.mjs scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
 

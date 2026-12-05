@@ -28,7 +28,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 - [ ] 4.1 Android `KitGalleryActivity` (debug source set) and the instrumented `KitGalleryShots` writing PNGs in light, dark, 1.0x and 2.0x, including a state showing every Inter weight. The CI `android` job uploads them. Verified by the artifact on the pull request.
 - [ ] 4.2 iOS `KitGalleryShots` with `ImageRenderer` at iPhone and iPad widths, light and dark, `.large` and `.accessibility3`, including a state showing every Inter weight. The CI `ios` job uploads them. Verified by the artifact on the pull request.
-- [ ] 4.3 `scripts/contact-sheet.mjs` and a CI step posting one contact sheet per platform on pull requests that touch `mobile/`. Verified by the comment appearing on this change's pull request.
+- [ ] 4.3 `scripts/contact-sheet.mjs` and a CI step making one contact sheet per platform, in the gallery artifact with its states listed in the job summary (design, as built). Verified by `scripts/contact-sheet.test.mjs` and the sheets in this change's CI run.
 - [ ] 4.4 `mobile/README.md`: the kit, its components, how to add a state to the gallery and how to read the contact sheet. Verified by `make docs-check`.
 
 ## 5. Parity list
