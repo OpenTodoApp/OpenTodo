@@ -9,6 +9,7 @@ import { featureOn, useFeatures, type FeatureId } from './features'
 import { everyTask, taskIndexOf, useLiveTasks, useTasksOfEveryWorkspace } from './liveTasks'
 import { useProjectsOfEveryWorkspace, useWorkspaceState } from './localData'
 import { mutate } from './ops'
+import { resettable } from './moduleState'
 import type { Project, Task, Workspace } from './types'
 import { allHiddenValue, Partition, type TaskLike, type WorkspaceState } from './workspaces'
 
@@ -22,6 +23,7 @@ export type WorkspaceOf = (task: TaskLike) => Workspace | undefined
 
 // One lookup per snapshot of the state, the projects and the tasks, shared by every row.
 let cached: { state: WorkspaceState; projects: readonly Project[]; tasks: readonly Task[]; of: WorkspaceOf } | null = null
+resettable('allWorkspaces', () => { cached = null })
 
 /** The workspace of a task among every workspace's rows. */
 export function workspaceOfTasks(state: WorkspaceState, projects: readonly Project[], tasks: readonly Task[]): WorkspaceOf {
