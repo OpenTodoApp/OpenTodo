@@ -1423,6 +1423,7 @@
     "web/src/app/addedWhere.ts"
   ],
   "Added to {name}": [
+    "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/announceAdded.ts",
     "web/src/app/workspaceNav.ts"
   ],
@@ -2256,7 +2257,9 @@
   ],
   "Assignee": [
     "web/src/app/AssigneePicker.tsx",
+    "web/src/app/ParseChips.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/AssigneeEditor.tsx",
     "web/src/app/task-detail/Facets.tsx",
@@ -5666,6 +5669,7 @@
   ],
   "Duplicate": [
     "web/src/app/TemplateDialogs.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -5759,6 +5763,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
+    "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Edit as text": [
@@ -8582,6 +8587,7 @@
     "web/src/app/task-detail/TaskPageView.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/todayGroupDrop.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/titleEdit.ts",
@@ -10063,6 +10069,7 @@
   "Members": [
     "web/src/app/ProjectHeader.tsx",
     "web/src/app/ShareDialog.tsx",
+    "web/src/app/TokenSuggest.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
     "web/src/app/settingsIndex.ts",
@@ -11271,6 +11278,9 @@
   ],
   "No member named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
+  ],
+  "No member “{name}” · stays in the title": [
+    "web/src/app/ParseChips.tsx"
   ],
   "No members": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -25077,6 +25087,9 @@
   ],
   "{completed} completed": [
     "web/src/app/Sections.tsx"
+  ],
+  "{count} members match “{name}”": [
+    "web/src/app/ParseChips.tsx"
   ],
   "{count} more fields: {join}": [
     "web/src/app/TaskRow.tsx"
