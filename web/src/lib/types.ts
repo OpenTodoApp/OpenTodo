@@ -2294,6 +2294,14 @@ export interface Membership {
   grants?: { groupId: string; name: string; role: ProjectRole }[]
   /** Open invitations (member-add-consent); only in the member route's answer, for owners and admins. */
   pending?: PendingMember[]
+  /** What a change that included the sub-projects did (share-sub-projects); only in that change's answer. */
+  subprojects?: SubprojectsResult
+}
+
+/** The sub-projects a sharing change reached and those it left, with why (share-sub-projects). */
+export interface SubprojectsResult {
+  changed: { projectId: string }[]
+  skipped: { projectId: string; reason: 'forbidden' | 'already_member' | 'not_in_workspace' | 'project_id_conflict' | 'encrypted' | 'owner_must_transfer' }[]
 }
 
 /**

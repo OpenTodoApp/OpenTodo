@@ -7865,6 +7865,13 @@
   "Moved to Upcoming, starts {date}": "Movida a Próximo, empieza el {date}",
   "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# tarea movida a {target}} other {# tareas movidas a {target}}}",
   "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# tarea programada} other {# tareas programadas}}",
+  "Include sub-projects ({n})": "Incluir subproyectos ({n})",
+  "Also remove from sub-projects ({n})": "Quitar también de los subproyectos ({n})",
+  "Left unchanged: {names}": "Sin cambios: {names}",
+  "Remove {name} from “{project}”?": "¿Quitar a {name} de «{project}»?",
+  "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Quitado de «{project}» y de {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}.",
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Compartido: «{project}» y {n, plural, one {# subproyecto} many {# subproyectos} other {# subproyectos}}.",
+  "Sub-projects: {names}": "Subproyectos: {names}",
   "Colour of {name}": "Color de {name}",
   "From the calendar": "Del calendario"
 }

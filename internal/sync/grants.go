@@ -312,74 +312,113 @@ type GrantChange struct {
 	From, To string
 	Audience []string
 	changes  []Change
+	// Subprojects is what including the sub-projects did, nil when the change
+	// did not include them (share-sub-projects).
+	Subprojects *Subprojects
 }
 
 // SetGroupGrant grants a group of the project's workspace a role on the
 // project, or changes it (role "" removes the grant). The owner grants any
 // member role; an admin grants viewer and editor and changes only those.
 func (s *Service) SetGroupGrant(ctx context.Context, actorID, projectID, groupID, role string, create bool) (GrantChange, error) {
+	return s.SetGroupGrantTree(ctx, actorID, projectID, groupID, role, create, TreeOptions{})
+}
+
+// SetGroupGrantTree is SetGroupGrant that, for a new grant or a removal, can
+// also make the change on the project's sub-projects (share-sub-projects): a
+// new grant never lowers the group's role on a sub-project, a removal takes
+// the group's grant away where it has one. Changing a role stays per project.
+func (s *Service) SetGroupGrantTree(ctx context.Context, actorID, projectID, groupID, role string, create bool, opts TreeOptions) (GrantChange, error) {
 	if role != "" && !ValidMemberRole(role) {
 		return GrantChange{}, fmt.Errorf("%w: role must be viewer, editor or admin", ErrInvalidMember)
 	}
+	if !create && role != "" {
+		opts.Subprojects = false
+	}
+	if role == "" {
+		opts.KeepUnshared = false // removing never shares anything
+	}
 	var gc GrantChange
-	ch, err := s.membershipTx(ctx, actorID, projectID, func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
-		if actorRole != RoleOwner && actorRole != RoleAdmin {
-			return MemberChange{}, ErrForbidden
-		}
-		ws, err := closedWorkspace(ctx, tx, projectID)
-		if err != nil {
-			return MemberChange{}, err
-		}
-		var groupWS string
-		err = tx.QueryRowContext(ctx, `SELECT workspace_id FROM groups WHERE id = ? AND deleted_at IS NULL`, groupID).Scan(&groupWS)
-		if errors.Is(err, sql.ErrNoRows) || (err == nil && (ws == "" || groupWS != ws)) {
-			return MemberChange{}, fmt.Errorf("%w: group", ErrNotFound)
-		}
-		if err != nil {
-			return MemberChange{}, err
-		}
-		var current string
-		err = tx.QueryRowContext(ctx, `SELECT role FROM project_grants WHERE project_id = ? AND subject_kind = 'group' AND subject_id = ?`, projectID, groupID).Scan(&current)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return MemberChange{}, err
-		}
-		switch {
-		case create && current != "":
-			return MemberChange{}, ErrAlreadyMember
-		case !create && current == "":
-			return MemberChange{}, fmt.Errorf("%w: grant", ErrNotFound)
-		}
-		if actorRole == RoleAdmin && (current == RoleAdmin || role == RoleAdmin) {
-			return MemberChange{}, ErrForbidden
-		}
-		if create && !CanGrant(actorRole, role) {
-			return MemberChange{}, ErrForbidden
-		}
-		if !shared {
-			if err := s.share(ctx, tx, actorID, projectID); err != nil {
-				return MemberChange{}, err
+	ch, err := s.membershipTree(ctx, actorID, projectID, opts, func(pid string, sub bool) func(*sql.Tx, string, bool) (MemberChange, error) {
+		return func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
+			ch, err := s.groupGrant(ctx, tx, actorID, pid, groupID, role, create, sub, actorRole, shared)
+			if err == nil && !sub {
+				gc.From, gc.To = ch.From, ch.To
 			}
+			return ch, err
 		}
-		now := s.now().UnixMilli()
-		if role == "" {
-			_, err = tx.ExecContext(ctx, `DELETE FROM project_grants WHERE project_id = ? AND subject_kind = 'group' AND subject_id = ?`, projectID, groupID)
-		} else {
-			_, err = tx.ExecContext(ctx, `INSERT INTO project_grants(project_id,subject_kind,subject_id,role,added_by,created_at) VALUES(?,'group',?,?,?,?)
-				ON CONFLICT(project_id,subject_kind,subject_id) DO UPDATE SET role = excluded.role`, projectID, groupID, role, actorID, now)
-		}
-		if err != nil {
-			return MemberChange{}, err
-		}
-		re, err := s.recomputeProject(ctx, tx, actorID, projectID)
-		if err != nil {
-			return MemberChange{}, err
-		}
-		gc.From, gc.To = current, role
-		return MemberChange{Unassigned: re.unassigned, changes: re.changes}, nil
 	})
 	if err != nil {
 		return GrantChange{}, err
 	}
-	gc.Audience, gc.changes = ch.Audience, ch.changes
+	gc.Audience, gc.changes, gc.Subprojects = ch.Audience, ch.changes, ch.Subprojects
 	return gc, nil
+}
+
+// groupGrant is SetGroupGrant's change on one project; From and To of the
+// answer are the group's grant before and after. On a sub-project (sub) a new
+// grant raises a lower grant of the group and leaves an equal or higher one,
+// and a removal where the group has no grant is nothing to do.
+func (s *Service) groupGrant(ctx context.Context, tx *sql.Tx, actorID, projectID, groupID, role string, create, sub bool, actorRole string, shared bool) (MemberChange, error) {
+	if sub && !shared && role == "" {
+		return MemberChange{}, errNothingToDo
+	}
+	var current string
+	err := tx.QueryRowContext(ctx, `SELECT role FROM project_grants WHERE project_id = ? AND subject_kind = 'group' AND subject_id = ?`, projectID, groupID).Scan(&current)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return MemberChange{}, err
+	}
+	if sub && role == "" && current == "" {
+		return MemberChange{}, errNothingToDo
+	}
+	if actorRole != RoleOwner && actorRole != RoleAdmin {
+		return MemberChange{}, ErrForbidden
+	}
+	ws, err := closedWorkspace(ctx, tx, projectID)
+	if err != nil {
+		return MemberChange{}, err
+	}
+	var groupWS string
+	err = tx.QueryRowContext(ctx, `SELECT workspace_id FROM groups WHERE id = ? AND deleted_at IS NULL`, groupID).Scan(&groupWS)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && (ws == "" || groupWS != ws)) {
+		if sub {
+			return MemberChange{}, ErrNotInWorkspace
+		}
+		return MemberChange{}, fmt.Errorf("%w: group", ErrNotFound)
+	}
+	if err != nil {
+		return MemberChange{}, err
+	}
+	switch {
+	case create && current != "" && (!sub || !higherRole(role, current)):
+		return MemberChange{}, ErrAlreadyMember
+	case !create && current == "":
+		return MemberChange{}, fmt.Errorf("%w: grant", ErrNotFound)
+	}
+	if actorRole == RoleAdmin && (current == RoleAdmin || role == RoleAdmin) {
+		return MemberChange{}, ErrForbidden
+	}
+	if create && !CanGrant(actorRole, role) {
+		return MemberChange{}, ErrForbidden
+	}
+	if !shared {
+		if err := s.share(ctx, tx, actorID, projectID); err != nil {
+			return MemberChange{}, err
+		}
+	}
+	now := s.now().UnixMilli()
+	if role == "" {
+		_, err = tx.ExecContext(ctx, `DELETE FROM project_grants WHERE project_id = ? AND subject_kind = 'group' AND subject_id = ?`, projectID, groupID)
+	} else {
+		_, err = tx.ExecContext(ctx, `INSERT INTO project_grants(project_id,subject_kind,subject_id,role,added_by,created_at) VALUES(?,'group',?,?,?,?)
+			ON CONFLICT(project_id,subject_kind,subject_id) DO UPDATE SET role = excluded.role`, projectID, groupID, role, actorID, now)
+	}
+	if err != nil {
+		return MemberChange{}, err
+	}
+	re, err := s.recomputeProject(ctx, tx, actorID, projectID)
+	if err != nil {
+		return MemberChange{}, err
+	}
+	return MemberChange{From: current, To: role, Unassigned: re.unassigned, changes: re.changes}, nil
 }
