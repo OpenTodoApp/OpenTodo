@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -56,9 +57,11 @@ type MemberInvitation struct {
 	ExpiresAt   int64  `json:"expiresAt"`
 	// InviteeID is the invited account, empty for a placeholder.
 	InviteeID string `json:"-"`
-	// Subprojects: accepting also adds the person to the project's
-	// sub-projects, with the inviter's rights at that moment (share-sub-projects D4).
-	Subprojects bool `json:"-"`
+	// Subprojects are the sub-projects the inviter included when inviting:
+	// accepting also adds the person to those still under the project, with
+	// the inviter's rights at that moment (share-sub-projects D4). Sub-projects
+	// added later stay private. Nil is the project alone.
+	Subprojects []string `json:"-"`
 }
 
 // InviteOutcome says what InviteMember did.
@@ -85,17 +88,24 @@ const (
 // then a placeholder that nobody can answer. The caller has checked the
 // inviter's rights and the role.
 func (s *Service) InviteMember(ctx context.Context, kind, targetID, inviterID string, invitee *User, email, role string) (*MemberInvitation, InviteOutcome, error) {
-	return s.InviteMemberTree(ctx, kind, targetID, inviterID, invitee, email, role, false)
+	return s.InviteMemberTree(ctx, kind, targetID, inviterID, invitee, email, role, nil)
 }
 
-// InviteMemberTree is InviteMember for a project invitation that may include
-// the project's sub-projects (share-sub-projects D4). A refreshed invitation
-// takes the latest choice, like its role.
-func (s *Service) InviteMemberTree(ctx context.Context, kind, targetID, inviterID string, invitee *User, email, role string, subprojects bool) (*MemberInvitation, InviteOutcome, error) {
+// InviteMemberTree is InviteMember for a project invitation that includes the
+// listed sub-projects (share-sub-projects D4). A refreshed invitation takes
+// the latest list, like its role. A workspace invitation never has one.
+func (s *Service) InviteMemberTree(ctx context.Context, kind, targetID, inviterID string, invitee *User, email, role string, subprojects []string) (*MemberInvitation, InviteOutcome, error) {
 	email = normalizeEmail(email)
-	subs := sql.NullBool{}
-	if kind == InvitationProject {
-		subs = sql.NullBool{Bool: subprojects, Valid: true}
+	if kind != InvitationProject {
+		subprojects = nil
+	}
+	subs := sql.NullString{}
+	if subprojects != nil {
+		raw, err := json.Marshal(subprojects)
+		if err != nil {
+			return nil, 0, err
+		}
+		subs = sql.NullString{String: string(raw), Valid: true}
 	}
 	inviteeID := sql.NullString{}
 	if invitee != nil {
@@ -111,7 +121,7 @@ func (s *Service) InviteMemberTree(ctx context.Context, kind, targetID, inviterI
 		kind, targetID, email, now.UnixMilli()); err != nil {
 		return nil, 0, err
 	}
-	inv := &MemberInvitation{Kind: kind, TargetID: targetID, Role: role, InviterID: inviterID, InviteeID: inviteeID.String, Subprojects: subs.Bool}
+	inv := &MemberInvitation{Kind: kind, TargetID: targetID, Role: role, InviterID: inviterID, InviteeID: inviteeID.String, Subprojects: subprojects}
 	var declined sql.NullInt64
 	var stored sql.NullString
 	err = tx.QueryRowContext(ctx, `SELECT id, created_at, expires_at, declined_at, invitee_id FROM member_invitations WHERE kind = ? AND target_id = ? AND email = ?`,
@@ -124,13 +134,13 @@ func (s *Service) InviteMemberTree(ctx context.Context, kind, targetID, inviterI
 		// invitation and is announced. Its dates stay, exactly as for a
 		// refresh, so the pending list owners and admins see never shows that
 		// the address has gained an account (member-add-consent D2).
-		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ?, subprojects = ? WHERE id = ?`,
+		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ?, subproject_ids = ? WHERE id = ?`,
 			role, inviterID, inviteeID, subs, inv.ID); err != nil {
 			return nil, 0, err
 		}
 		return inv, InviteAddressed, tx.Commit()
 	case err == nil:
-		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ?, subprojects = ? WHERE id = ?`,
+		if _, err := tx.ExecContext(ctx, `UPDATE member_invitations SET role = ?, inviter_id = ?, invitee_id = ?, subproject_ids = ? WHERE id = ?`,
 			role, inviterID, inviteeID, subs, inv.ID); err != nil {
 			return nil, 0, err
 		}
@@ -147,7 +157,7 @@ func (s *Service) InviteMemberTree(ctx context.Context, kind, targetID, inviterI
 		return nil, 0, ErrInvitationLimit
 	}
 	inv.ID, inv.CreatedAt, inv.ExpiresAt = ids.New(), now.UnixMilli(), now.Add(MemberInvitationTTL).UnixMilli()
-	if _, err := tx.ExecContext(ctx, `INSERT INTO member_invitations(id, kind, target_id, inviter_id, invitee_id, email, role, created_at, expires_at, subprojects)
+	if _, err := tx.ExecContext(ctx, `INSERT INTO member_invitations(id, kind, target_id, inviter_id, invitee_id, email, role, created_at, expires_at, subproject_ids)
 		VALUES(?,?,?,?,?,?,?,?,?,?)`, inv.ID, kind, targetID, inviterID, inviteeID, email, role, inv.CreatedAt, inv.ExpiresAt, subs); err != nil {
 		return nil, 0, err
 	}
@@ -165,11 +175,15 @@ func (s *Service) PendingMembers(ctx context.Context, kind, targetID string) ([]
 		WHERE kind = ? AND target_id = ? AND declined_at IS NULL AND expires_at > ? ORDER BY created_at, email`, kind, targetID, s.clock().UnixMilli())
 }
 
-const invitationColumns = `i.id, i.kind, i.target_id, i.role, i.inviter_id, COALESCE(u.name, ''), i.created_at, i.expires_at, COALESCE(i.invitee_id, ''), COALESCE(i.subprojects, 0)`
+const invitationColumns = `i.id, i.kind, i.target_id, i.role, i.inviter_id, COALESCE(u.name, ''), i.created_at, i.expires_at, COALESCE(i.invitee_id, ''), i.subproject_ids`
 
 func scanInvitation(sc interface{ Scan(...any) error }) (*MemberInvitation, error) {
 	var inv MemberInvitation
-	err := sc.Scan(&inv.ID, &inv.Kind, &inv.TargetID, &inv.Role, &inv.InviterID, &inv.InviterName, &inv.CreatedAt, &inv.ExpiresAt, &inv.InviteeID, &inv.Subprojects)
+	var subs sql.NullString
+	err := sc.Scan(&inv.ID, &inv.Kind, &inv.TargetID, &inv.Role, &inv.InviterID, &inv.InviterName, &inv.CreatedAt, &inv.ExpiresAt, &inv.InviteeID, &subs)
+	if err == nil && subs.Valid {
+		err = json.Unmarshal([]byte(subs.String), &inv.Subprojects)
+	}
 	return &inv, err
 }
 

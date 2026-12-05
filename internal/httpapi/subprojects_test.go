@@ -235,3 +235,51 @@ func TestSubprojectGroupGrantRoutes(t *testing.T) {
 		}
 	}
 }
+
+// An invitation lists the sub-projects when it is made: one added under the
+// project before the answer stays private (share-sub-projects D4).
+func TestSubprojectInvitationListsTheTreeWhenMade(t *testing.T) {
+	se := newShareEnv(t)
+	x, y, z := se.subTree()
+	p := "/api/v1/projects/" + se.project
+	resp, out := se.alice.do("POST", p+"/members", map[string]any{"email": "bob@example.com", "role": "editor", "subprojects": true})
+	se.alice.mustStatus(resp, 202, out)
+	resp, out = se.alice.do("POST", "/api/v1/projects", map[string]any{"name": "later", "parent_id": se.project})
+	se.alice.mustStatus(resp, 201, out)
+	later := out["id"].(string)
+	acceptInvitations(se.bob)
+	for _, id := range []string{se.project, x, y, z} {
+		if r := projectRoleOf(se.bob, id); r != "editor" {
+			t.Fatalf("bob on %s: %q", id, r)
+		}
+	}
+	if r := projectRoleOf(se.bob, later); r != "" {
+		t.Fatalf("bob on the sub-project added after the invitation: %q", r)
+	}
+}
+
+// Each role change of a tree change names its project in the audit log.
+func TestSubprojectRoleChangesNameTheProject(t *testing.T) {
+	se := newShareEnv(t)
+	x, y, z := se.subTree()
+	resp, out := se.alice.do("POST", "/api/v1/projects/"+se.project+"/members", map[string]any{"email": "bob@example.com", "role": "viewer", "subprojects": true})
+	se.alice.mustStatus(resp, 202, out)
+	acceptInvitations(se.bob)
+	rows, err := se.alice.db.Query(`SELECT COALESCE(json_extract(details, '$.shared_project_id'), '') FROM audit_events
+		WHERE name = 'role.changed' AND json_extract(details, '$.to') = 'project.viewer'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var named []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		named = append(named, id)
+	}
+	if got := sortedJoin(named...); got != sortedJoin(se.project, x, y, z) {
+		t.Fatalf("role.changed names %q, want Home and its sub-projects", got)
+	}
+}

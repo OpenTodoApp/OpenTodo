@@ -115,7 +115,7 @@ func (s *Server) memberChanged(ctx context.Context, actor, targetID, projectID, 
 		// pauses now (routines-shared D9).
 		s.rules.CheckProject(ctx, projectID)
 	}
-	s.audit.Record(ctx, audit.RoleChanged(actor, targetID, projectRoleLabel(from), projectRoleLabel(to)))
+	s.audit.Record(ctx, audit.ProjectRoleChanged(actor, targetID, projectID, projectRoleLabel(from), projectRoleLabel(to)))
 }
 
 // subprojectsParam reads the optional `subprojects` query parameter of a
@@ -277,7 +277,15 @@ func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, e
 		s.memberError(w, opsync.ErrForbidden)
 		return nil
 	}
-	s.inviteMember(w, r, auth.InvitationProject, r.PathValue("id"), target, email, role, subprojects)
+	// The invitation records the sub-projects included now (share-sub-projects D4).
+	var subs []string
+	if subprojects {
+		if subs, err = s.sync.SubprojectIDs(ctx, actor.ID, r.PathValue("id")); err != nil {
+			s.internal(w, err)
+			return nil
+		}
+	}
+	s.inviteMember(w, r, auth.InvitationProject, r.PathValue("id"), target, email, role, subs)
 	return nil
 }
 
@@ -352,7 +360,7 @@ func (s *Server) handleTransferProject(w http.ResponseWriter, r *http.Request) {
 		s.memberError(w, err)
 		return
 	}
-	s.audit.Record(r.Context(), audit.RoleChanged(actor, actor, projectRoleLabel(opsync.RoleOwner), projectRoleLabel(opsync.RoleAdmin)))
+	s.audit.Record(r.Context(), audit.ProjectRoleChanged(actor, actor, r.PathValue("id"), projectRoleLabel(opsync.RoleOwner), projectRoleLabel(opsync.RoleAdmin)))
 	s.respondMembers(w, r, http.StatusOK, in.UserID, ch)
 }
 

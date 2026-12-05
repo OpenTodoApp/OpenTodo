@@ -593,3 +593,91 @@ func TestSubprojectsInviteLinksStaySingleProject(t *testing.T) {
 		t.Fatalf("bob: %s", got)
 	}
 }
+
+// Bob, an admin of alice's x, cannot hang x under a project he cannot see
+// (design D9): alice's private "secret", or a shared project he is not in.
+// Otherwise alice sharing "secret" with its sub-projects would hand x out.
+func TestSubprojectsParentMustBeVisibleToTheAuthor(t *testing.T) {
+	t.Parallel()
+	f := newTree(t)
+	if _, err := f.s.AddMember(f.ctx, "alice", "x", "bob", RoleAdmin); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.AddMember(f.ctx, "alice", "y", "carol", RoleEditor); err != nil {
+		t.Fatal(err)
+	}
+	for _, parent := range []string{"secret", "y"} {
+		res := f.apply("bob", "B", f.op("project", "x", "parent_id", `"`+parent+`"`))
+		if len(res.Rejected) != 1 || res.Rejected[0].Reason != ReasonForbidden {
+			t.Fatalf("graft under %s: %+v", parent, res.Rejected)
+		}
+	}
+	if got := f.field("alice", "project", "x", "parent_id"); got != `"p"` {
+		t.Fatalf("x's parent = %s", got)
+	}
+	ch, err := f.s.AddMemberTree(f.ctx, "alice", "secret", "carol", RoleEditor, withSubs)
+	if err != nil || changedIDs(ch.Subprojects) != "" || f.role("carol", "x") != "" {
+		t.Fatalf("secret's tree: %+v %v", ch.Subprojects, err)
+	}
+	// What bob can see is fine: his own project, the value already there, none.
+	f.apply("bob", "B", f.op("project", "bp", "name", `"Bob's"`))
+	for _, parent := range []string{`"bp"`, `"bp"`, `null`, `"p-not-synced-yet"`} {
+		if res := f.apply("bob", "B", f.op("project", "x", "parent_id", parent)); len(res.Rejected) != 0 {
+			t.Fatalf("parent %s refused: %+v", parent, res.Rejected)
+		}
+	}
+	// A member of Home may file a project of their own under it.
+	f.add("alice", "carol", RoleEditor)
+	if res := f.apply("carol", "C", f.op("project", "cl", "name", `"cl"`), f.op("project", "cl", "parent_id", `"p"`)); len(res.Rejected) != 0 {
+		t.Fatalf("carol's sub-project refused: %+v", res.Rejected)
+	}
+}
+
+// An edge written before the check, or by someone who has lost access since,
+// is not followed when the sub-project's owner cannot see the parent.
+func TestSubprojectsIgnoreGraftedEdges(t *testing.T) {
+	t.Parallel()
+	f := newTree(t)
+	f.apply("bob", "B", f.op("project", "bp", "name", `"Bob's"`))
+	if _, err := f.s.AddMember(f.ctx, "bob", "bp", "alice", RoleAdmin); err != nil {
+		t.Fatal(err)
+	}
+	f.legacyWrite("bob", ProjectScope("bp"), f.op("project", "bp", "parent_id", `"p"`))
+	ch, err := f.s.AddMemberTree(f.ctx, "alice", "p", "carol", RoleEditor, withSubs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := changedIDs(ch.Subprojects); got != "x,y,z" {
+		t.Fatalf("changed = %s, want x,y,z", got)
+	}
+	if f.role("carol", "bp") != "" {
+		t.Fatal("bob's project was shared through an edge he never drew")
+	}
+}
+
+// One change reaches at most MaxSubprojects sub-projects; the rest are
+// reported with SkipLimit and left as they are (design D10).
+func TestSubprojectsLimit(t *testing.T) {
+	t.Parallel()
+	f := newSharing(t)
+	var ops []Op
+	for i := range MaxSubprojects + 2 {
+		id := fmt.Sprintf("s%03d", i)
+		ops = append(ops, f.op("project", id, "name", `"s"`), f.op("project", id, "parent_id", `"p"`))
+	}
+	f.apply("alice", "A", ops...)
+	ch, err := f.s.AddMemberTree(f.ctx, "alice", "p", "bob", RoleViewer, withSubs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(ch.Subprojects.Changed); n != MaxSubprojects {
+		t.Fatalf("changed %d", n)
+	}
+	want := fmt.Sprintf("s%03d:limit,s%03d:limit", MaxSubprojects, MaxSubprojects+1)
+	if got := skippedIDs(ch.Subprojects); got != want {
+		t.Fatalf("skipped = %s, want %s", got, want)
+	}
+	if f.role("bob", "s199") != RoleViewer || f.role("bob", "s200") != "" {
+		t.Fatal("limit not applied in walk order")
+	}
+}

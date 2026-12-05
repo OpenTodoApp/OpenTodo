@@ -145,10 +145,10 @@ var lateColumns = []column{
 	// The workspace's feature switches as a JSON object (workspace-feature-
 	// switches D2, migration 0075). NULL reads as every feature on.
 	{table: "workspaces", name: "features", def: "TEXT"},
-	// Whether accepting a project invitation also adds the person to the
-	// project's sub-projects (share-sub-projects D4). NULL, as on invitations
-	// made before, is the project alone.
-	{table: "member_invitations", name: "subprojects", def: "INTEGER"},
+	// The sub-projects accepting a project invitation also adds the person to:
+	// a JSON array of project ids, listed when it was made (share-sub-projects
+	// D4). NULL, as on invitations made before, is the project alone.
+	{table: "member_invitations", name: "subproject_ids", def: "TEXT"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

@@ -7865,5 +7865,6 @@
   "Left unchanged: {names}": "دون تغيير: {names}",
   "Remove {name} from “{project}”?": "إزالة {name} من «{project}»؟",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "أُزيل من «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعين فرعيين} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
-  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "تمت المشاركة: «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعان فرعيان} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}."
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "تمت المشاركة: «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعان فرعيان} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
+  "Sub-projects: {names}": "المشاريع الفرعية: {names}"
 }

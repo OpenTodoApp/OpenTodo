@@ -7865,5 +7865,6 @@
   "Left unchanged: {names}": "Değişmeyenler: {names}",
   "Remove {name} from “{project}”?": "{name} kullanıcısı “{project}” projesinden çıkarılsın mı?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "“{project}” ve {n, plural, one {# alt projeden} other {# alt projeden}} çıkarıldı.",
-  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Paylaşıldı: “{project}” ve {n, plural, one {# alt proje} other {# alt proje}}."
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Paylaşıldı: “{project}” ve {n, plural, one {# alt proje} other {# alt proje}}.",
+  "Sub-projects: {names}": "Alt projeler: {names}"
 }

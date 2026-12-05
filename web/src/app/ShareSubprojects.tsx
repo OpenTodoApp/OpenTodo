@@ -2,7 +2,7 @@
 // the "Include sub-projects (N)" checkbox of the share dialog's add rows and the
 // line that says what the change reached. N is counted from this device's data
 // by the server's rule (lib/sharing shareableSubprojects); the server decides.
-import { t } from '../lib/i18n'
+import { formatList, t } from '../lib/i18n'
 import { useMembershipMap, useProjectsOfEveryWorkspace } from '../lib/localData'
 import { useOnline } from '../lib/online'
 import { removableSubprojects, shareableSubprojects } from '../lib/sharing'
@@ -42,9 +42,10 @@ export interface TreeNote {
   result: SubprojectsResult
 }
 
-/** One line under the form: how many sub-projects the change reached, and the ones it left. */
+/** Under the form: how many sub-projects the change reached, which ones, and the ones it left. */
 export function SubprojectsNote({ note, name }: { note: TreeNote; name: (id: string) => string }) {
   const n = note.result.changed.length
+  const changed = note.result.changed.map((c) => name(c.projectId)).filter(Boolean)
   // Someone already holding an equal or higher role is not news.
   const left = note.result.skipped.filter((s) => s.reason !== 'already_member').map((s) => name(s.projectId)).filter(Boolean)
   return (
@@ -54,6 +55,7 @@ export function SubprojectsNote({ note, name }: { note: TreeNote; name: (id: str
           ? t('Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.', { project: note.project, n })
           : t('Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.', { project: note.project, n })}
       </span>
+      {changed.length > 0 && <span className="user-text block">{t('Sub-projects: {names}', { names: formatList(changed) })}</span>}
       {left.length > 0 && <span className="user-text block">{t('Left unchanged: {names}', { names: left.join(', ') })}</span>}
     </p>
   )

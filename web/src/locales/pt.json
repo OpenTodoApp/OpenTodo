@@ -7865,5 +7865,6 @@
   "Left unchanged: {names}": "Sem alterações: {names}",
   "Remove {name} from “{project}”?": "Remover {name} de “{project}”?",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Removido de “{project}” e de {n, plural, one {# subprojeto} many {# subprojetos} other {# subprojetos}}.",
-  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Partilhado: “{project}” e {n, plural, one {# subprojeto} many {# subprojetos} other {# subprojetos}}."
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Partilhado: “{project}” e {n, plural, one {# subprojeto} many {# subprojetos} other {# subprojetos}}.",
+  "Sub-projects: {names}": "Subprojetos: {names}"
 }

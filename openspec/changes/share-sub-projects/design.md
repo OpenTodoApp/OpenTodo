@@ -26,7 +26,7 @@ A fixes the complaint with no new access rule and no op that changes who can see
 
 The server picks them, not the client, inside the same transaction as the parent's grant:
 
-1. Walk `parent_id` down from the project over the projects the actor can see: those in the actor's personal scope and the shared projects they are a member of. A visited set bounds the walk if synced data holds a cycle. Deleted projects and their subtrees are skipped. Archived ones are included, because they still belong to the project.
+1. Walk `parent_id` down from the project over the projects the actor can see: those in the actor's personal scope and the shared projects they are a member of. The tree is read before the project's own change, so removing someone does not hide the sub-projects they filed under it. An edge is followed only when the sub-project's owner can see the parent (D9). A visited set bounds the walk if synced data holds a cycle. Deleted projects and their subtrees are skipped. Archived ones are included, because they still belong to the project. The walk reaches at most 200 sub-projects (D10).
 2. Keep a sub-project only if the actor may grant the role there (`CanGrant` with the actor's role in that sub-project). It is always in the project's workspace, because a sub-project follows its root's workspace. For an unshared sub-project the actor must be its owner. The server first shares it with `share()`, exactly as the dialog does today.
 3. A sub-project that another member keeps private is invisible to the actor, so it is never touched, listed or counted. A sub-project where the actor may not grant the role is skipped and reported as `forbidden`. So is one where the grant would fail on its own, with that grant's reason (`not_in_workspace`, `project_id_conflict`). One where the person already holds an equal or higher direct grant is reported as `already_member`. An account with end-to-end encryption cannot share a project that is not shared yet (e2ee D8), so its unshared sub-projects are skipped as `encrypted`. Leaving a tree skips the sub-projects the actor owns as `owner_must_transfer`. A sub-project where the change has nothing to do (a removal for someone who has no direct grant there) is in neither list.
 4. Each sub-project runs in a savepoint of the one transaction. A refusal rolls back that sub-project alone, so a skipped one stays exactly as it was (an unshared one stays unshared); any other error aborts the whole change. The project's own change runs first, with today's rules and errors.
@@ -41,19 +41,36 @@ Removing with `subprojects` removes the person's direct grant (or the group's gr
 
 ## D4. Invitations
 
-Adding a stranger can become an invitation (`project-sharing` "Membership invitations for strangers"). In that case the invitation records `subprojects`. On acceptance the same walk runs as the inviter, with the inviter's rights at that moment, so a right lost in between is not used. Invite links stay single-project (out of scope).
+Adding a stranger can become an invitation (`project-sharing` "Membership invitations for strangers"). In that case the invitation records the ids of the sub-projects the walk found when it was made, not a switch. On acceptance the walk runs again as the inviter, and the change reaches only the recorded sub-projects that are still under the project, with the inviter's rights at that moment, so a right lost in between is not used. A sub-project added after the invitation stays private, as when sharing directly. Asking again replaces the list. Invite links stay single-project (out of scope).
 
 ## D5. Client
 
-The Share dialog (`web/src/app/ShareDialog.tsx`) counts the sub-projects from local data by the same rules, because the device holds exactly what the actor can see. It shows the checkbox only when the count is above zero, so a project without sub-projects looks as it does today. After the request it shows the server's answer, "Shared with Home and 2 sub-projects", and names any sub-project that was skipped. Sharing needs a connection, as today, and the add stays disabled offline.
+The Share dialog (`web/src/app/ShareDialog.tsx`) counts the sub-projects from local data by the same rules, because the device holds exactly what the actor can see. It shows the checkbox only when the count is above zero, so a project without sub-projects looks as it does today. After the request it shows the server's answer, "Shared with Home and 2 sub-projects", names the sub-projects it reached, and names any sub-project that was skipped. Sharing needs a connection, as today, and the add stays disabled offline.
 
 Remove asks for confirmation only when the person is on sub-projects the actor may remove them from; otherwise it removes at once, as today. In a created workspace's directory the one checkbox under the person picker also applies to granting a group and to setting a group back to "Not shared"; changing a group's role stays per project.
 
 Interface budget: one checkbox in the add row and one in the remove confirmation. There is no new chrome above a list and no new shortcut.
 
+## D9. Who may draw an edge
+
+`parent_id` is an ordinary field, so a project's admin could hang it under a project they cannot see, for example the owner's private "Home". The owner sharing Home with its sub-projects would then share that project too, without having put it there. Two rules close this:
+
+1. The server refuses (`forbidden`) a project `parent_id` op that names a project its author cannot see: a shared project they are not a member of, or a project stored only in another account's personal scope. An id stored nowhere (a parent created in the same batch, or one deleted for good) and the value already stored are accepted, so offline clients and replays keep working.
+2. The walk follows an edge only when the sub-project's owner (the actor, for a project that is not shared yet) can see the parent. This covers edges written before rule 1, and edges whose author has lost access since.
+
+Each sub-project the walk keeps is still authorized on its own (D2).
+
+## D10. Size
+
+One change reaches at most 200 sub-projects, in walk order (by depth, then id), in one transaction. The rest are reported as skipped with the reason `limit` and left as they are; the actor can share them from a deeper project. An invitation records at most the same 200.
+
+## Audit
+
+Each role change the tree change makes is recorded as `role.changed` with `shared_project_id`, so the log says which project of the tree it was.
+
 ## Data model
 
-`project_grants` and `project_members` rows are written as today. `member_invitations` gains a nullable `subprojects` column in an additive migration. It is stored on the server, never synced and never an op. The op schema does not change. There is no dependency, and no effect on image size or memory.
+`project_grants` and `project_members` rows are written as today. `member_invitations` gains a nullable `subproject_ids` column (a JSON array of project ids) in an additive migration. It is stored on the server, never synced and never an op. The op schema does not change. There is no dependency, and no effect on image size or memory.
 
 ## Risks
 

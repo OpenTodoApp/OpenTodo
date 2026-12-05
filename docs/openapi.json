@@ -28471,6 +28471,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+            "in": "query",
+            "name": "subprojects",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -28478,31 +28487,6 @@
             "content": {
               "application/json": {
                 "example": {
-                  "grants": [
-                    {
-                      "groupId": "00000000-0000-4000-8000-000000000001",
-                      "name": "Ada",
-                      "role": "member"
-                    }
-                  ],
-                  "members": [
-                    {
-                      "avatarVersion": 1,
-                      "email": "ada@example.com",
-                      "name": "Ada",
-                      "role": "member",
-                      "userId": "00000000-0000-4000-8000-000000000001",
-                      "via": [
-                        {
-                          "id": "00000000-0000-4000-8000-000000000001",
-                          "name": "Ada"
-                        }
-                      ]
-                    }
-                  ],
-                  "ownerId": "00000000-0000-4000-8000-000000000001",
-                  "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member",
                   "subprojects": {
                     "changed": [
                       {
@@ -28519,84 +28503,6 @@
                 },
                 "schema": {
                   "properties": {
-                    "grants": {
-                      "items": {
-                        "properties": {
-                          "groupId": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "groupId",
-                          "name",
-                          "role"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "members": {
-                      "items": {
-                        "properties": {
-                          "avatarVersion": {
-                            "type": "number"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          },
-                          "userId": {
-                            "type": "string"
-                          },
-                          "via": {
-                            "items": {
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          }
-                        },
-                        "required": [
-                          "email",
-                          "name",
-                          "role",
-                          "userId",
-                          "via"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "ownerId": {
-                      "type": "string"
-                    },
-                    "projectId": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "type": "string"
-                    },
                     "subprojects": {
                       "properties": {
                         "changed": {
@@ -28636,17 +28542,20 @@
                         "changed",
                         "skipped"
                       ],
-                      "type": [
-                        "object",
-                        "null"
-                      ]
+                      "type": "object"
                     }
                   },
+                  "required": [
+                    "subprojects"
+                  ],
                   "type": "object"
                 }
               }
             },
             "description": "OK"
+          },
+          "204": {
+            "description": "No content"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -30161,6 +30070,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+            "in": "query",
+            "name": "subprojects",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -30168,41 +30086,6 @@
             "content": {
               "application/json": {
                 "example": {
-                  "grants": [
-                    {
-                      "groupId": "00000000-0000-4000-8000-000000000001",
-                      "name": "Ada",
-                      "role": "member"
-                    }
-                  ],
-                  "members": [
-                    {
-                      "avatarVersion": 1,
-                      "email": "ada@example.com",
-                      "name": "Ada",
-                      "role": "member",
-                      "userId": "00000000-0000-4000-8000-000000000001",
-                      "via": [
-                        {
-                          "id": "00000000-0000-4000-8000-000000000001",
-                          "name": "Ada"
-                        }
-                      ]
-                    }
-                  ],
-                  "ownerId": "00000000-0000-4000-8000-000000000001",
-                  "pending": [
-                    {
-                      "createdAt": 1794906000000,
-                      "email": "ada@example.com",
-                      "expiresAt": 1794906000000,
-                      "id": "00000000-0000-4000-8000-000000000001",
-                      "invitedBy": "example",
-                      "role": "member"
-                    }
-                  ],
-                  "projectId": "00000000-0000-4000-8000-000000000001",
-                  "role": "member",
                   "subprojects": {
                     "changed": [
                       {
@@ -30219,111 +30102,6 @@
                 },
                 "schema": {
                   "properties": {
-                    "grants": {
-                      "items": {
-                        "properties": {
-                          "groupId": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "groupId",
-                          "name",
-                          "role"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "members": {
-                      "items": {
-                        "properties": {
-                          "avatarVersion": {
-                            "type": "number"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          },
-                          "userId": {
-                            "type": "string"
-                          },
-                          "via": {
-                            "items": {
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          }
-                        },
-                        "required": [
-                          "email",
-                          "name",
-                          "role",
-                          "userId",
-                          "via"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "ownerId": {
-                      "type": "string"
-                    },
-                    "pending": {
-                      "description": "The open invitations, shown to the owner and admins.",
-                      "items": {
-                        "properties": {
-                          "createdAt": {
-                            "type": "number"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
-                          "expiresAt": {
-                            "type": "number"
-                          },
-                          "id": {
-                            "type": "string"
-                          },
-                          "invitedBy": {
-                            "type": "string"
-                          },
-                          "role": {
-                            "type": "string"
-                          }
-                        },
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "projectId": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "type": "string"
-                    },
                     "subprojects": {
                       "properties": {
                         "changed": {
@@ -30363,12 +30141,12 @@
                         "changed",
                         "skipped"
                       ],
-                      "type": [
-                        "object",
-                        "null"
-                      ]
+                      "type": "object"
                     }
                   },
+                  "required": [
+                    "subprojects"
+                  ],
                   "type": "object"
                 }
               }

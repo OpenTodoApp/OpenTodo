@@ -648,6 +648,13 @@ func RoleChanged(actorID, targetID, from, to string) Event {
 	return ev(RoleChangedName, Success, actorID, targetID, "from", from, "to", to)
 }
 
+// ProjectRoleChanged is RoleChanged for a membership of one project: from and
+// to are project role labels ("project.editor", "none"), and the project is
+// named, since one change can reach a project and its sub-projects.
+func ProjectRoleChanged(actorID, targetID, projectID, from, to string) Event {
+	return ev(RoleChangedName, Success, actorID, targetID, "shared_project_id", projectID, "from", from, "to", to)
+}
+
 // SettingsChanged records a server setting change. Values must be setting values
 // (numbers, booleans, provider names), never secrets: callers changing a secret
 // setting pass "(changed)" instead of the value.

@@ -313,7 +313,7 @@ func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request
 		case ws.Role == opsync.WorkspaceAdmin && in.Role == opsync.WorkspaceAdmin:
 			s.directoryError(w, opsync.ErrForbidden)
 		default:
-			s.inviteMember(w, r, auth.InvitationWorkspace, id, target, email, in.Role, false)
+			s.inviteMember(w, r, auth.InvitationWorkspace, id, target, email, in.Role, nil)
 		}
 		return
 	}

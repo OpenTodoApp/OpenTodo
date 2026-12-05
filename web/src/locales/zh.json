@@ -7865,5 +7865,6 @@
   "Left unchanged: {names}": "未更改：{names}",
   "Remove {name} from “{project}”?": "要将 {name} 从“{project}”中移除吗？",
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已从“{project}”和 {n, plural, other {# 个子项目}}中移除。",
-  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已共享“{project}”和 {n, plural, other {# 个子项目}}。"
+  "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "已共享“{project}”和 {n, plural, other {# 个子项目}}。",
+  "Sub-projects: {names}": "子项目：{names}"
 }

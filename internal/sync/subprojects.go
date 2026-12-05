@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"sort"
 )
 
@@ -22,7 +23,14 @@ const (
 	SkipProjectIDConflict = "project_id_conflict"
 	SkipEncrypted         = "encrypted"
 	SkipOwner             = "owner_must_transfer"
+	// SkipLimit marks the sub-projects past the first MaxSubprojects of the
+	// walk (in its order: by depth, then id), left as they are.
+	SkipLimit = "limit"
 )
+
+// MaxSubprojects bounds how many sub-projects one change reaches (design D10):
+// one transaction holds them all.
+const MaxSubprojects = 200
 
 // SubprojectChange is one sub-project a change reached: the target's role
 // there before and after ("" for none; a group change leaves both empty).
@@ -53,6 +61,24 @@ type TreeOptions struct {
 	// skipped with SkipEncrypted: an account with end-to-end encryption
 	// cannot share a project (e2ee D8).
 	KeepUnshared bool
+	// Only, when not nil, limits the change to these sub-projects among those
+	// still in the tree: an accepted invitation reaches the ones listed when
+	// it was made, never one added since (design D4).
+	Only []string
+}
+
+// SubprojectIDs lists the sub-projects of projectID that actorID can see, in
+// walk order, at most MaxSubprojects: what an invitation that includes the
+// sub-projects records (design D4).
+func (s *Service) SubprojectIDs(ctx context.Context, actorID, projectID string) ([]string, error) {
+	subs, err := subprojectsOf(ctx, s.db, actorID, projectID)
+	if len(subs) > MaxSubprojects {
+		subs = subs[:MaxSubprojects]
+	}
+	if subs == nil && err == nil {
+		subs = []string{}
+	}
+	return subs, err
 }
 
 // errNothingToDo marks a sub-project the change does not apply to (the
@@ -152,6 +178,11 @@ func subprojectsOf(ctx context.Context, q querier, actorID, projectID string) ([
 				if visited[k] {
 					continue // a cycle in synced data
 				}
+				if ok, err := ownerSeesParent(ctx, q, actorID, k, id); err != nil {
+					return nil, err
+				} else if !ok {
+					continue // grafted under a project its owner cannot see
+				}
 				visited[k] = true
 				out = append(out, k)
 				next = append(next, k)
@@ -160,6 +191,20 @@ func subprojectsOf(ctx context.Context, q querier, actorID, projectID string) ([
 		level = next
 	}
 	return out, nil
+}
+
+// ownerSeesParent reports whether the owner of child (the actor for a
+// project not shared yet) can see parent (design D9). parent_id is an ordinary
+// field: an edge its owner could not have drawn, written before checkParent
+// existed or by someone who lost access since, is not followed.
+func ownerSeesParent(ctx context.Context, q querier, actorID, child, parent string) (bool, error) {
+	owner := actorID
+	err := q.QueryRowContext(ctx, `SELECT owner_id FROM project_scopes WHERE project_id = ?`, child).Scan(&owner)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return false, err
+	}
+	role, _, err := projectRole(ctx, q, owner, parent)
+	return role != "", err
 }
 
 // memberFn builds the change to make on one project; sub is true for a
@@ -193,15 +238,29 @@ func (s *Service) membershipTree(ctx context.Context, actorID, projectID string,
 
 // treeIn is membershipTree inside a transaction the caller owns.
 func (s *Service) treeIn(ctx context.Context, tx *sql.Tx, actorID, projectID string, opts TreeOptions, change memberFn) (MemberChange, error) {
+	// The tree is read as it is before the change: removing someone from the
+	// project must not hide the sub-projects they filed under it.
+	var subs []string
+	if opts.Subprojects {
+		var err error
+		if subs, err = subprojectsOf(ctx, tx, actorID, projectID); err != nil {
+			return MemberChange{}, err
+		}
+		if opts.Only != nil {
+			subs = slices.DeleteFunc(subs, func(id string) bool { return !slices.Contains(opts.Only, id) })
+		}
+	}
 	ch, err := membershipIn(ctx, tx, actorID, projectID, change(projectID, false))
 	if err != nil || !opts.Subprojects {
 		return ch, err
 	}
-	subs, err := subprojectsOf(ctx, tx, actorID, projectID)
-	if err != nil {
-		return MemberChange{}, err
-	}
 	tree := &Subprojects{Changed: []SubprojectChange{}, Skipped: []SubprojectSkip{}}
+	if len(subs) > MaxSubprojects {
+		for _, sp := range subs[MaxSubprojects:] {
+			tree.Skipped = append(tree.Skipped, SubprojectSkip{ProjectID: sp, Reason: SkipLimit})
+		}
+		subs = subs[:MaxSubprojects]
+	}
 	seen := map[string]bool{}
 	for _, u := range ch.Audience {
 		seen[u] = true
@@ -248,4 +307,43 @@ func (s *Service) treeIn(ctx context.Context, tx *sql.Tx, actorID, projectID str
 	}
 	ch.Subprojects = tree
 	return ch, nil
+}
+
+// checkParent refuses a project's parent_id naming a project the author cannot
+// see: a shared project they are not a member of, or another account's
+// project that is not shared (share-sub-projects, design D9). Otherwise an
+// admin could graft a project under one they cannot see, and the owner of
+// that one would share it with the tree without knowing. An id stored nowhere
+// (a parent created in the same batch, or deleted for good) and the value
+// already stored are allowed.
+func (r *resolver) checkParent(op Op, scope string) (string, error) {
+	parent := StringOf(op.Value)
+	if op.Entity != "project" || op.Field != "parent_id" || parent == "" {
+		return "", nil
+	}
+	shared, err := r.projectShared(parent)
+	if err != nil {
+		return "", err
+	}
+	if shared {
+		if _, member := r.acc.roles[parent]; member {
+			return "", nil
+		}
+	} else {
+		holders, err := scopesHolding(r.ctx, r.tx, "project", parent)
+		if err != nil {
+			return "", err
+		}
+		if len(holders) == 0 || slices.Contains(holders, r.acc.personal) {
+			return "", nil
+		}
+	}
+	stored, err := r.storedField(scope, "project", op.EntityID, "parent_id")
+	if err != nil {
+		return "", err
+	}
+	if StringOf(stored) == parent {
+		return "", nil
+	}
+	return ReasonForbidden, nil
 }

@@ -17586,6 +17586,9 @@
     "web/src/app/SubProjects.tsx",
     "web/src/lib/listGroups.ts"
   ],
+  "Sub-projects: {names}": [
+    "web/src/app/ShareSubprojects.tsx"
+  ],
   "Subject": [
     "web/src/lib/rules/sentence.ts"
   ],

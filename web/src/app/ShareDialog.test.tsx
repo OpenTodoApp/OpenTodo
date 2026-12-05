@@ -91,6 +91,7 @@ describe('sub-projects in the share dialog', () => {
     await waitFor(() => document.querySelector('[data-subprojects-note]') !== null, 'the note')
     const note = document.querySelector('[data-subprojects-note]')!.textContent
     expect(note).toContain('Shared with “Home” and 2 sub-projects.')
+    expect(note).toContain('Sub-projects: y and z')
     expect(note).toContain('Left unchanged: x')
     await r.unmount()
   })
