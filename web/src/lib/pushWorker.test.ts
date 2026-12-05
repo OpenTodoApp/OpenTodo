@@ -436,8 +436,51 @@ describe('service worker task pushes', () => {
   })
 })
 
+// push-categories D3: the other categories are titled with the category and who acted.
+describe('service worker category pushes', () => {
+  it('a mention names the category and who, shows the local title, and opens the task', async () => {
+    const { taskId } = await setup()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'mentioned', taskId, actorName: 'Ben' }))
+    expect(sw.shown.map((x) => [x.title, x.options.body, x.options.tag])).toEqual([['Mentions · Ben', 'Call the dentist', `task:${taskId}`]])
+    await dispatch(sw, 'notificationclick', { notification: { data: sw.shown[0].options.data, close: () => undefined } })
+    expect(sw.opened).toEqual([`/?task=${taskId}`])
+  })
+
+  it('a task ready to start and a task page reply prefer the pushed title', async () => {
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'unblocked', taskId: 'not-here', actorName: 'Ben', title: 'Print the menus' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'page', taskId: 'not-here', actorName: '' }))
+    expect(sw.shown.map((x) => [x.title, x.options.body])).toEqual([['Ready to start · Ben', 'Print the menus'], ['Task page replies', '']])
+  })
+
+  it('a routine notice shows the routine and its text and opens the run', async () => {
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'routine', ruleId: 'r1', runId: 'run1', title: 'Friday review', text: 'Too much waiting' }))
+    await dispatch(sw, 'push', pushEvent({ type: 'routine', ruleId: 'r1', runId: 'run2' }))
+    expect(sw.shown.map((x) => [x.title, x.options.body, x.options.tag])).toEqual([
+      ['Routine notices', 'Friday review: Too much waiting', 'routine:run1'],
+      ['Routine notices', '', 'routine:run2'],
+    ])
+    await dispatch(sw, 'notificationclick', { notification: { data: sw.shown[0].options.data, close: () => undefined } })
+    expect(sw.opened).toEqual(['/routines/r1?run=run1'])
+  })
+
+  it('shows nothing while the app is in front, and is in the stored language', async () => {
+    const front = loadWorker({ windows: [{ focused: true }] })
+    await dispatch(front, 'push', pushEvent({ type: 'mentioned', taskId: 't1', actorName: 'Ben' }))
+    expect(front.shown).toEqual([])
+    await setUserPref('language', 'de')
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'mentioned', taskId: 't1', actorName: 'Ben' }))
+    expect(sw.shown[0].title).toBe('Erwähnungen · Ben')
+  })
+})
+
 describe('service worker texts in the stored language (app-localization D9)', () => {
-  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone' } as const
+  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone', mentioned: 'Mentions', unblocked: 'Ready to start', page: 'Task page replies', routine: 'Routine notices' } as const
   type Texts = Partial<Record<keyof typeof KEYS, string>>
   function worker(code = source): Record<string, unknown> {
     const self: Record<string, unknown> = { addEventListener: () => undefined }

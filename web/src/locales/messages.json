@@ -2224,7 +2224,6 @@
   ],
   "Assigned to me": [
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/NotificationsSettings.tsx",
     "web/src/app/builtinViews.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts",
@@ -3966,7 +3965,6 @@
   ],
   "Completed or reopened": [
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/NotificationsSettings.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Completed tasks": [
@@ -10122,7 +10120,9 @@
     "web/src/app/task-detail/Composer.tsx"
   ],
   "Mentions": [
-    "web/src/app/NotificationChannelEditor.tsx"
+    "web/src/app/NotificationChannelEditor.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/push-sw.js"
   ],
   "Menu for label {name}": [
     "web/src/app/LabelsView.tsx"
@@ -14482,7 +14482,9 @@
     "web/src/app/routines/RoutinesDevice.tsx"
   ],
   "Ready to start": [
-    "web/src/app/NotificationChannelEditor.tsx"
+    "web/src/app/NotificationChannelEditor.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/push-sw.js"
   ],
   "Ready-made routines to start from. Choose one, make its choices, then edit it like any routine.": [
     "web/src/app/routines/Starters.tsx"
@@ -14680,7 +14682,8 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/settingsSections.ts",
-    "web/src/app/task-detail/WhenControl.tsx"
+    "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Reminders are scheduled on this phone and shown without a push service.": [
     "web/src/lib/settingsCopy.ts"
@@ -15391,7 +15394,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Routine notices": [
-    "web/src/app/NotificationChannelEditor.tsx"
+    "web/src/app/NotificationChannelEditor.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/push-sw.js"
   ],
   "Routine {name} on": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -17869,7 +17874,9 @@
     "web/src/app/task-detail/TaskPageDialog.tsx"
   ],
   "Task page replies": [
-    "web/src/app/NotificationChannelEditor.tsx"
+    "web/src/app/NotificationChannelEditor.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/push-sw.js"
   ],
   "Task page revoked": [
     "web/src/app/auditFormat.ts"
