@@ -1,6 +1,6 @@
 ---
 title: Custom fields
-summary: Give the tasks of a project or a workspace typed columns such as a cost, a client, a stage or a link, see them on rows, cards and columns, and filter by them.
+summary: Give the tasks of a project, a workspace or every project typed columns such as a cost, a client, a stage or a link, see them on rows, cards and columns, and filter by them.
 audience: user
 section: Guides
 specs: [custom-fields]
@@ -11,7 +11,7 @@ order: 35
 
 <picture><source srcset="images/custom-fields-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/custom-fields-light.webp" alt="The Side project list in the columns layout, with the columns Effort, Stage and Link next to each task."></picture>
 
-A project or a workspace can give its tasks a few typed fields: a cost, a client, a stage, a link. You see and filter them like any other property.
+A project can give its tasks a few typed fields: a cost, a client, a stage, a link. You see and filter them like any other property.
 
 ## Define the fields of a project
 
@@ -42,9 +42,9 @@ Rows and board cards show up to three values as small badges, such as **Cost 1,2
 
 A field applies to its project and to every sub-project below it. The **Fields…** dialog of a sub-project lists the inherited fields first, under **From** and the parent's name; edit them in the parent. No two fields that apply to a project share a name, and the limit of 30 counts them all. Someone you share only the sub-project with sees its own fields, not the parent's.
 
-## Fields of a workspace
+## Fields of a workspace or of every project
 
-A field can belong to a workspace: in **Settings → Workspaces**, open it and choose **Fields…**. It applies to every project of yours there, listed under **From** and the workspace's name, and no project may reuse its name. Only the owner defines and sees these fields.
+Choose **Fields…** on a workspace you own in **Settings → Workspaces**, or under Projects in **Settings → Data** for all your projects. These fields come first, read-only, in each project's dialog; no project may reuse their names, and only you see them.
 
 ## Move a task or delete a field
 

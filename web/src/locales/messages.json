@@ -6400,6 +6400,9 @@
     "web/src/app/themes/ContrastPanel.tsx",
     "web/src/app/themes/ImportReport.tsx"
   ],
+  "Every project": [
+    "web/src/app/FieldsDialog.tsx"
+  ],
   "Every project always shows its very next action.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -6781,9 +6784,22 @@
   ],
   "Fields": [
     "web/src/app/FieldsDialog.tsx",
-    "web/src/app/task-detail/FieldsGroup.tsx"
+    "web/src/app/task-detail/FieldsGroup.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Fields every project of this workspace has, before its own. At most {max} fields.": [
+    "web/src/app/FieldsDialog.tsx"
+  ],
+  "Fields every project of yours has, in every workspace, before its own. Only you see them. At most {max} fields.": [
+    "web/src/app/FieldsDialog.tsx"
+  ],
+  "Fields every project of yours has, in every workspace.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Fields for every project are edited in Settings → Data.": [
+    "web/src/app/FieldsDialog.tsx"
+  ],
+  "Fields of every project": [
     "web/src/app/FieldsDialog.tsx"
   ],
   "Fields of {name}": [
@@ -6793,6 +6809,7 @@
     "web/src/app/FilterView.tsx"
   ],
   "Fields…": [
+    "web/src/app/ProjectsSettings.tsx",
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/menus/projectMenu.tsx"
   ],
@@ -7182,6 +7199,9 @@
   ],
   "For each item": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "For every project": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "For everyone on this server": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -19271,6 +19291,9 @@
   "The workspace is removed for everyone.": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
+  "The workspace “{workspace}” already has a field named “{name}”.": [
+    "web/src/lib/fields.ts"
+  ],
   "The {role} link for {email} will stop working.": [
     "web/src/app/InviteLinksSection.tsx"
   ],
@@ -26850,6 +26873,9 @@
   ],
   "“{name}” (read-only)": [
     "web/src/app/auditFormat.ts"
+  ],
+  "“{name}” is already a field of every project.": [
+    "web/src/lib/fields.ts"
   ],
   "“{name}” is removed from this note. You can undo right after.": [
     "web/src/app/task-detail/AttachmentsRow.tsx"

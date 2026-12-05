@@ -318,7 +318,7 @@
             "type": "string"
           },
           "workspace_id": {
-            "description": "The workspace a field without a project belongs to (workspace-fields D1): an empty project_id makes the definition a workspace field that applies to every project of this workspace, before the projects' own fields. Null is the default workspace, as for a label. It lives in the author's personal scope and never changes after creation; it is ignored on a field with a project. Additive.",
+            "description": "The workspace a field without a project belongs to (workspace-fields D1): an empty project_id makes the definition a workspace field that applies to every project of this workspace, before the projects' own fields. Null is the default workspace, as for a label. It lives in the author's personal scope and never changes after creation; it is ignored on a field with a project. \"*\" (AllWorkspaces) makes it a global field, for every project of the person (global-fields D1). Additive.",
             "type": [
               "string",
               "null"
