@@ -70,6 +70,7 @@ The generated files are committed, so a reader sees them and a build needs no No
 - The contract has an integer version (`mobile/contract/VERSION`), raised by every change that adds a definition or a field. Additions only: a field is never renamed, retyped or made required later. A field that is no longer used stays, marked `deprecated` in its description, as op fields do.
 - The web app sends only views, fields and events the shell's `schema` version knows (the generator emits a per-definition `since` table the web app filters with). The shell ignores unknown fields.
 - Reading is tolerant where the additive rule needs it (learned in pull request 2): an enum value a shell does not know, or another value in an optional `const` field such as `urgent: true`, reads as absent; an unknown enum value in an array is dropped. Only a required field refuses the payload. Lists of items (reminders, regions) are read item by item, so one bad item never drops the others.
+- The widget readers stay hand-written (learned in pull request 3): Android's `WidgetModel` and iOS's `WidgetPublication.Publication` read the widget data section by section, so a malformed Inbox or Upcoming section empties that widget only, never the Today widget. A whole-payload contract read would lose that. They keep their tolerant readers; the contract still guards them, because the fixture tests check that every widget payload the web app builds follows `ShellWidgetData`, and both apps' contract tests decode the same fixtures.
 
 ## Data model, size and budget
 
