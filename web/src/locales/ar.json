@@ -7859,6 +7859,7 @@
   "Mark tasks billable and write the text for the invoice.": "ضع علامة على المهام القابلة للفوترة واكتب نص الفاتورة.",
   "No snippet matches.": "لا يوجد مقتطف مطابق.",
   "Mark all as read": "وضع علامة مقروء على الكل",
+  "{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}": "{n, plural, one {تنتقل مهمته المفتوحة إلى «بلا قسم» في الوارد.} two {تنتقل مهمتاه المفتوحتان إلى «بلا قسم» في الوارد.} few {تنتقل مهامه المفتوحة الـ # إلى «بلا قسم» في الوارد.} other {تنتقل مهامه المفتوحة الـ # إلى «بلا قسم» في الوارد.}}",
   "No member “{name}” · stays in the title": "لا عضو «{name}» · يبقى في العنوان",
   "{count} members match “{name}”": "{count} أعضاء يطابقون «{name}»"
 }
