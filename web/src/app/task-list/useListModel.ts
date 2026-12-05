@@ -158,6 +158,16 @@ function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
 
+/** Whether a row shows its date words: not under a heading that already names its day. */
+function dateShownOf(rows: readonly ListGroup['rows'][number][], timeColumn: boolean) {
+  const implied = new Map(rows.filter((r) => r.implied?.date).map((r) => [r.task.id, r.implied!.date!]))
+  return (task: Pick<Task, 'id' | 'due' | 'start' | 'sector' | 'evening' | 'day_part'>) => {
+    const day = implied.get(task.id)
+    if (!day || !task.due || task.due.tz || task.start || task.evening || task.day_part) return true
+    return localDueOf(task.due).date !== day || (!!task.due.time && !timeColumn)
+  }
+}
+
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
   const fieldPlacement = useFieldPlacement()
@@ -373,14 +383,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const timeColumn = useMemo(() => !board && hasTimeColumn(rowTasks, slotted), [board, rowTasks, slotted])
   // The property column's slots no row uses (sidebar-brand-and-row-grid D2): one fact of the whole list, like the time column.
   // A row under a heading that names its day shows no date words (Upcoming's days): its date slot stays empty.
-  const dateShown = useMemo(() => {
-    const implied = new Map(rows.filter((r) => r.implied?.date).map((r) => [r.task.id, r.implied!.date!]))
-    return (task: Pick<Task, 'id' | 'due' | 'start' | 'sector' | 'evening' | 'day_part'>) => {
-      const day = implied.get(task.id)
-      if (!day || !task.due || task.due.tz || task.start || task.evening || task.day_part) return true
-      return localDueOf(task.due).date !== day || (!!task.due.time && !timeColumn)
-    }
-  }, [rows, timeColumn])
+  const dateShown = useMemo(() => dateShownOf(rows, timeColumn), [rows, timeColumn])
   // A task's first link holds the trailing group when it has no origin (row-link).
   const links = useRowLinks()
   const slotsOff = useUnusedSlots(board ? undefined : rowTasks, { omitLabel: route.view === 'label' ? route.id : undefined, dateShown, links })
