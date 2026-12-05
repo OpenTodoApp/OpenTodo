@@ -162,7 +162,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | Docker / Compose | `Dockerfile`, `docker-compose.yml` | 🟢 reference install | [docker.md](../docs/self-hosting/docker.md) |
 | Single binary | release assets | 🟢 | [README](../README.md#single-binary) |
-| Kubernetes (Helm) | `deploy/helm` | 🟢 OCI chart published by `helm.yml` on `v*` tags; Artifact Hub listing | [kubernetes.md](../docs/self-hosting/kubernetes.md) |
+| Kubernetes (Helm) | `deploy/helm` | 🟢 OCI chart published by `helm.yml` on `v*` tags (0.15.0–1.16.0, five releases missing); Artifact Hub listing | [kubernetes.md](../docs/self-hosting/kubernetes.md) |
 | Unraid | `deploy/unraid` → `opentodo-unraid` | 🟢 listed in Community Applications | [unraid.md](../docs/self-hosting/unraid.md) |
 | Dokploy | `deploy/dokploy` | 🟢 listed (Dokploy/templates#1265) | [dokploy.md](../docs/self-hosting/dokploy.md) |
 | Portainer | `deploy/portainer` | 🟢 community list (Lissy93/portainer-templates#160) | [portainer.md](../docs/self-hosting/portainer.md) |
