@@ -638,9 +638,15 @@ var Schema = map[string]map[string]Field{
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	"place": {
-		"name":       {Kind: kString, Default: `""`, Content: true},
-		"address":    {Kind: kString, Default: `""`, Content: true},
-		"geo":        {Kind: kGeo, Default: `null`, Content: true},
+		"name":    {Kind: kString, Default: `""`, Content: true},
+		"address": {Kind: kString, Default: `""`, Content: true},
+		"geo":     {Kind: kGeo, Default: `null`, Content: true},
+		// Who keeps the place (OpenSpec change home-assistant-zones, design
+		// D2): "" for one the user made, "homeassistant" for a Home Assistant
+		// zone the server writes from PUT /api/v1/places/home-assistant, which
+		// devices offer but do not let the user edit or delete. An unknown
+		// value reads like "". Not content: it names no place.
+		"managed_by": {Kind: kString, Default: `""`},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
