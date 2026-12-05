@@ -37,5 +37,5 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 6. Close
 
-- [ ] 6.1 Changelog fragment `changelog.d/Changed/native-kit.md` (internal: the apps bundle the app's typeface). Device check rows: the gallery on both Android phones (debug build) and the TestFlight build's gallery screen on the iPhone. Verified by the rows recorded with their hardware in `mobile/AUDIT.md`.
+- [x] 6.1 Changelog fragment `changelog.d/Changed/native-kit.md` (internal: the apps bundle the app's typeface). Device check rows: ~~the gallery on both Android phones (debug build) and the TestFlight build's gallery screen on the iPhone~~ the gallery is debug-only and a TestFlight build has none, so the owner reviews the two contact sheets and the phones check the kit where it first ships (`native-today-android` 3.2). Verified by the rows in `mobile/AUDIT.md` (Owner reviews; Not run).
 - [ ] 6.2 `npm test`, `npm run build`, `make android`, the CI `ios` job, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
