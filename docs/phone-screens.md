@@ -42,7 +42,7 @@ The **Do** row opens a sheet made for a phone: **Today**, **Tomorrow**, **This w
 
 ## The calendar
 
-In **Week**, **Month** and **Plan** a task is the row of the lists: tap to open, the circle completes, swipe left to move it to another day. In **Day**, hold a block near an edge to change its length.
+In **Week**, **Month** and **Plan** a task is the row of the lists: tap to open, the circle completes, swipe left to move it to another day. In **Day**, hold a block's edge to resize it; **Plan from a list** shares the screen: tap a task, then a time, or drag.
 
 ## Tell us
 
