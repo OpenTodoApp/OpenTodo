@@ -7957,5 +7957,7 @@
   "Write to the requester": "Talep edene yaz",
   "Your email": "E-posta adresin",
   "last used {time}": "son kullanım {time}",
-  "“{text}” is not a website address such as https://example.com": "“{text}” https://example.com gibi bir site adresi değil"
+  "“{text}” is not a website address such as https://example.com": "“{text}” https://example.com gibi bir site adresi değil",
+  "Native channel": "Yerel kanal",
+  "Dropped messages: {list}": "Atılan iletiler: {list}"
 }

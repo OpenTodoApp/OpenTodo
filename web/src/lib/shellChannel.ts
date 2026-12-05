@@ -5,6 +5,7 @@
 // the contract's validator, which stays out of the first load.
 import { CHANNEL, DEFS, validate } from '../generated/bridgeSchema'
 import { resettable } from './moduleState'
+import { channelState, setChannelState } from './shellChannelState'
 import type { ChannelEvents, ChannelViews, ShellChannelErrorCode, ShellChannelMessage, ShellIntentResult } from '../generated/bridge'
 
 /** A message is at most this many bytes (D4). */
@@ -86,6 +87,8 @@ export function createShellChannel(o: ChannelOptions): ShellChannel {
 
   const drop = (reason: DropReason, detail: string) => {
     dropped[reason]++
+    const was = channelState()
+    if (was.open) setChannelState({ ...was, dropped: { ...dropped } })
     console.warn(`shell channel: dropped (${reason}) ${detail}`)
   }
 
@@ -352,6 +355,7 @@ export function openShellChannel(shell: { capabilities: string[]; schema?: numbe
   if (android) android.onmessage = (e) => channel.receive(String(e.data))
   window.__opentodoChannel = { receive: (json) => channel.receive(String(json)) }
   open = channel
+  setChannelState({ open: true, schema: shell.schema, dropped: {} })
   return channel
 }
 
@@ -359,5 +363,6 @@ export function openShellChannel(shell: { capabilities: string[]; schema?: numbe
 export const resetShellChannel = resettable('shellChannel', () => {
   open?.close()
   open = null
+  setChannelState({ open: false, schema: null, dropped: {} })
   if (typeof window !== 'undefined') delete window.__opentodoChannel
 })

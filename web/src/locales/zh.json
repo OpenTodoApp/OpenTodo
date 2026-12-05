@@ -7957,5 +7957,7 @@
   "Write to the requester": "写给请求者",
   "Your email": "你的邮箱",
   "last used {time}": "上次使用 {time}",
-  "“{text}” is not a website address such as https://example.com": "“{text}”不是像 https://example.com 这样的网站地址"
+  "“{text}” is not a website address such as https://example.com": "“{text}”不是像 https://example.com 这样的网站地址",
+  "Native channel": "原生通道",
+  "Dropped messages: {list}": "已丢弃的消息：{list}"
 }

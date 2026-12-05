@@ -25,7 +25,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 - [x] 3.3 Web: the `counts` provider and the events `ready`, `locked`, `unlocked`, `signed-out`, `navigated` and `server-upgraded`. Verified by vitest with fake-indexeddb: counts follow added, completed and synced tasks, and carry no title while locked.
 - [ ] 3.4 Android: `Channel.kt` on the existing listener (`opentodoShellChannel`), the reply proxy kept for pushes, origin checks, validation with the generated classes, `visible`, `hidden` and `memory-low`. `surfaces` and `schema` listed only in debug builds for now. Verified by JVM tests (envelope round trip, invalid dropped, limits) and an instrumented test on the CI emulator: subscribe to `counts`, add a task through the page, receive the push. The push latency with the web view covered by a native view is recorded in this design.
 - [ ] 3.5 iOS: `Channel.swift` with `WKScriptMessageHandler` `opentodoChannel` and `callAsyncJavaScript` in the page world, the same checks, debug builds only. Verified by XCTest for the envelope and an XCUITest in CI that subscribes to `counts` against the test server and sees a push. The timing for a 200-row payload is recorded in this design.
-- [ ] 3.6 Diagnostics: Settings → About → Diagnostics shows the channel state (off, open, contract version) and the counts of dropped messages by reason, on the device only. Verified by a happy-dom test of the section and `make i18n-check`.
+- [x] 3.6 Diagnostics: Settings → About → Diagnostics shows the channel state (off, open, contract version) and the counts of dropped messages by reason, on the device only. Verified by a happy-dom test of the section and `make i18n-check`.
 
 ## 4. Release and docs
 

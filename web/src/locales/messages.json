@@ -5668,6 +5668,9 @@
   "Drop “{title}”?": [
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
+  "Dropped messages: {list}": [
+    "web/src/app/ChannelRow.tsx"
+  ],
   "Due": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/filter/conditionText.ts"
@@ -10843,6 +10846,9 @@
   "Names": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Native channel": [
+    "web/src/app/ChannelRow.tsx"
+  ],
   "Natural-language parsing, its languages and the date order": [
     "web/src/app/settingsIndex.ts"
   ],
@@ -12399,6 +12405,7 @@
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
+    "web/src/app/ChannelRow.tsx",
     "web/src/app/ClosedListSettings.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
@@ -12566,6 +12573,7 @@
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
+    "web/src/app/ChannelRow.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
