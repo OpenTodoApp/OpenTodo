@@ -314,6 +314,43 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.badge = badge
     }
 
+    enum CodingKeys: String, CodingKey {
+        case updatedAt
+        case locked
+        case count
+        case overdue
+        case tasks
+        case actions
+        case today
+        case dayStart
+        case completed
+        case upcoming
+        case calendar
+        case inbox
+        case projects
+        case deadlineDates
+        case badge
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        updatedAt = try values.decode(Int.self, forKey: .updatedAt)
+        locked = try values.decode(Bool.self, forKey: .locked)
+        count = try values.decode(Int.self, forKey: .count)
+        overdue = try values.decode(Int.self, forKey: .overdue)
+        tasks = try values.decode([ShellWidgetTodayRow].self, forKey: .tasks)
+        actions = try values.decodeIfPresent([String].self, forKey: .actions)?.compactMap(ShellWidgetAction.init(rawValue:))
+        today = try values.decodeIfPresent(String.self, forKey: .today)
+        dayStart = try values.decodeIfPresent(Int.self, forKey: .dayStart)
+        completed = try values.decodeIfPresent(ShellWidgetCompleted.self, forKey: .completed)
+        upcoming = try values.decodeIfPresent(ShellWidgetUpcoming.self, forKey: .upcoming)
+        calendar = try values.decodeIfPresent(ShellWidgetCalendar.self, forKey: .calendar)
+        inbox = try values.decodeIfPresent(ShellWidgetInbox.self, forKey: .inbox)
+        projects = try values.decodeIfPresent([ShellWidgetProject].self, forKey: .projects)
+        deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
+        badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
+    }
+
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard tasks.count <= 200 else { throw ContractError.invalid("ShellWidgetData.tasks") }

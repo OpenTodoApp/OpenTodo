@@ -24,6 +24,25 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         self.urgent = urgent
     }
 
+    enum CodingKeys: String, CodingKey {
+        case id
+        case taskId
+        case fireAt
+        case title
+        case due
+        case urgent
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        taskId = try values.decode(String.self, forKey: .taskId)
+        fireAt = try values.decode(Int.self, forKey: .fireAt)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        due = try values.decodeIfPresent(String.self, forKey: .due)
+        urgent = (try? values.decodeIfPresent(Bool.self, forKey: .urgent)) == true ? true : nil
+    }
+
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellReminder.id") }

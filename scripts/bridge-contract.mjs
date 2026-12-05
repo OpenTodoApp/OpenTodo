@@ -90,6 +90,8 @@ const doc = (text, indent, style) => {
   return `${indent}/** ${lines.join(`\n${indent} * `)} */\n`
 }
 const isEnum = (s) => s.type === 'string' && Array.isArray(s.enum)
+const isEnumRef = (s, defs) => !!s.$ref && isEnum(defs.get(refName(s.$ref)).schema)
+const isEnumArray = (s, defs) => s.type === 'array' && isEnumRef(s.items, defs)
 
 // ---------- TypeScript ----------
 
@@ -254,7 +256,9 @@ function ktRead(s, src, at, defs) {
     case 'integer': return `ContractJson.long(${src}, ${at})`
     case 'number': return `ContractJson.double(${src}, ${at})`
     case 'boolean': return `ContractJson.bool(${src}, ${at})`
-    case 'array': return `ContractJson.list(${src}, ${at}, ${s.maxItems}) { v, a -> ${ktRead(s.items, 'v', 'a', defs)} }`
+    case 'array':
+      if (isEnumRef(s.items, defs)) return `ContractJson.list(${src}, ${at}, ${s.maxItems}) { v, a -> ${refName(s.items.$ref)}.fromWire(ContractJson.str(v, a)) }.filterNotNull()`
+      return `ContractJson.list(${src}, ${at}, ${s.maxItems}) { v, a -> ${ktRead(s.items, 'v', 'a', defs)} }`
     case 'object': return `ContractJson.map(${src}, ${at}) { v, a -> ${ktRead(s.additionalProperties, 'v', 'a', defs)} }`
   }
 }
@@ -330,6 +334,8 @@ export function emitKotlin({ files, defs }) {
         for (const [p, ps] of props) {
           const at = JSON.stringify(`${n}.${p}`)
           if (req.has(p)) k += `            ${ktName(p)} = ${ktRead(ps, `ContractJson.need(o, ${JSON.stringify(p)}, ${at})`, at, defs)},\n`
+          else if ('const' in ps) k += `            ${ktName(p)} = o.opt(${JSON.stringify(p)})?.let { if (ContractJson.same(it, ${ktConstLit(ps.const)})) ${ktConstLit(ps.const)} else null },\n`
+          else if (isEnumRef(ps, defs)) k += `            ${ktName(p)} = o.opt(${JSON.stringify(p)})?.takeIf { it != JSONObject.NULL }?.let { ${refName(ps.$ref)}.fromWire(ContractJson.str(it, ${at})) },\n`
           else k += `            ${ktName(p)} = o.opt(${JSON.stringify(p)})?.takeIf { it != JSONObject.NULL }?.let { ${ktRead(ps, 'it', at, defs)} },\n`
         }
         k += '        )\n\n'
@@ -396,6 +402,10 @@ object ContractJson {
     }
 
     fun bool(v: Any?, at: String): Boolean = v as? Boolean ?: throw ContractException("$at: must be a boolean")
+
+    /** Whether [v] is the constant [expected]; numbers compare by value whatever their boxed type. */
+    fun same(v: Any?, expected: Any): Boolean =
+        if (v is Number && expected is Number) v.toDouble() == expected.toDouble() else v == expected
 
     fun <T> const(v: T, expected: T, at: String): T = if (v == expected) v else throw ContractException("$at: must be $expected")
 
@@ -500,6 +510,24 @@ export function emitSwift({ files, defs }) {
         w += '\n    public init(' + props.map(([p, ps]) => `${swName(p)}: ${swType(ps, defs)}${req.has(p) ? ('const' in ps ? ` = ${swConst(ps.const)}` : '') : '? = nil'}`).join(', ') + ') {\n'
         w += props.map(([p]) => `        self.${swName(p)} = ${swName(p)}\n`).join('')
         w += '    }\n\n'
+        if (props.some(([p, ps]) => (!req.has(p) && (isEnumRef(ps, defs) || 'const' in ps)) || isEnumArray(ps, defs))) {
+          // An optional enum field with a value this build does not know, or an optional constant with another value, reads as absent; an unknown enum value in an array is dropped (the additive rule).
+          w += `    enum CodingKeys: String, CodingKey {\n${props.map(([p]) => `        case ${swName(p)}\n`).join('')}    }\n\n`
+          w += '    public init(from decoder: Decoder) throws {\n        let values = try decoder.container(keyedBy: CodingKeys.self)\n'
+          for (const [p, ps] of props) {
+            const t = swType(ps, defs)
+            if (isEnumArray(ps, defs)) {
+              const e = refName(ps.items.$ref)
+              w += req.has(p)
+                ? `        ${swName(p)} = try values.decode([String].self, forKey: .${swName(p)}).compactMap(${e}.init(rawValue:))\n`
+                : `        ${swName(p)} = try values.decodeIfPresent([String].self, forKey: .${swName(p)})?.compactMap(${e}.init(rawValue:))\n`
+            } else if (req.has(p)) w += `        ${swName(p)} = try values.decode(${t}.self, forKey: .${swName(p)})\n`
+            else if ('const' in ps) w += `        ${swName(p)} = (try? values.decodeIfPresent(${t}.self, forKey: .${swName(p)})) == ${swConst(ps.const)} ? ${swConst(ps.const)} : nil\n`
+            else if (isEnumRef(ps, defs)) w += `        ${swName(p)} = try values.decodeIfPresent(String.self, forKey: .${swName(p)}).flatMap(${t}.init(rawValue:))\n`
+            else w += `        ${swName(p)} = try values.decodeIfPresent(${t}.self, forKey: .${swName(p)})\n`
+          }
+          w += '    }\n\n'
+        }
         w += '    /** The limits Codable does not check: lengths, patterns, item counts and constants. */\n'.replace('/** ', '/// ').replace(' */', '')
         w += '    public func validate() throws {\n'
         for (const [p, ps] of props) {

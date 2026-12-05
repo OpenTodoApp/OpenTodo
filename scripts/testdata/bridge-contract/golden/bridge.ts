@@ -17,6 +17,7 @@ export interface Tag {
   pinned?: true
   /** A keyword as a name. */
   in?: string
+  shades?: Colour[]
 }
 
 /** A variant of Row. */

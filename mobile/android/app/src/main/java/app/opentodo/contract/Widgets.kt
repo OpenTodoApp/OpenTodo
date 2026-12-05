@@ -391,7 +391,7 @@ data class ShellWidgetData(
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetData.count"), "ShellWidgetData.count"),
             overdue = ContractJson.long(ContractJson.need(o, "overdue", "ShellWidgetData.overdue"), "ShellWidgetData.overdue"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetData.tasks"), "ShellWidgetData.tasks", 200) { v, a -> ShellWidgetTodayRow.fromJson(ContractJson.obj(v, a)) },
-            actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.actions", 10) { v, a -> ShellWidgetAction.parse(v, a) } },
+            actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.actions", 10) { v, a -> ShellWidgetAction.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
             today = o.opt("today")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetData.today", 0, 10) },
             dayStart = o.opt("dayStart")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetData.dayStart") },
             completed = o.opt("completed")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCompleted.fromJson(ContractJson.obj(it, "ShellWidgetData.completed")) },
@@ -399,7 +399,7 @@ data class ShellWidgetData(
             calendar = o.opt("calendar")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCalendar.fromJson(ContractJson.obj(it, "ShellWidgetData.calendar")) },
             inbox = o.opt("inbox")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetInbox.fromJson(ContractJson.obj(it, "ShellWidgetData.inbox")) },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
-            deadlineDates = o.opt("deadlineDates")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.const(ContractJson.bool(it, "ShellWidgetData.deadlineDates"), true, "ShellWidgetData.deadlineDates") },
+            deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )
 

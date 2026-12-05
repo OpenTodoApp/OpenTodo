@@ -63,5 +63,10 @@ final class ContractFixtureTests: XCTestCase {
         XCTAssertThrowsError(try Contract.decode(ShellFocus.self, from: #"{"v":1,"state":"sleeping"}"#))
         XCTAssertThrowsError(try Contract.decode(ShellFocus.self, from: #"{"v":2,"state":"none"}"#))
         XCTAssertEqual(ShellHaptic(rawValue: "success"), .success)
+        // The additive rule: a value added by a newer web app reads as absent in an optional
+        // field and is dropped from an array; only a required field refuses it.
+        XCTAssertNil(try Contract.decode(ShellFocus.self, from: #"{"v":1,"state":"paused","mode":"zen"}"#).mode)
+        let w = try Contract.decode(ShellWidgetData.self, from: #"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","later"]}"#)
+        XCTAssertEqual(w.actions, [.complete])
     }
 }

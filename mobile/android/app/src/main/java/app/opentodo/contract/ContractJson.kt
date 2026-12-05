@@ -44,6 +44,10 @@ object ContractJson {
 
     fun bool(v: Any?, at: String): Boolean = v as? Boolean ?: throw ContractException("$at: must be a boolean")
 
+    /** Whether [v] is the constant [expected]; numbers compare by value whatever their boxed type. */
+    fun same(v: Any?, expected: Any): Boolean =
+        if (v is Number && expected is Number) v.toDouble() == expected.toDouble() else v == expected
+
     fun <T> const(v: T, expected: T, at: String): T = if (v == expected) v else throw ContractException("$at: must be $expected")
 
     fun <T> list(v: Any?, at: String, max: Int, item: (Any?, String) -> T): List<T> {

@@ -31,6 +31,7 @@ data class Tag(
     val v: Long = 1L,
     val pinned: Boolean? = null,
     val `in`: String? = null,
+    val shades: List<Colour>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -41,6 +42,7 @@ data class Tag(
         put("v", v)
         pinned?.let { put("pinned", it) }
         `in`?.let { put("in", it) }
+        shades?.let { put("shades", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
     }
 
     companion object {
@@ -50,10 +52,11 @@ data class Tag(
             weight = o.opt("weight")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "Tag.weight") },
             count = ContractJson.long(ContractJson.need(o, "count", "Tag.count"), "Tag.count"),
             on = o.opt("on")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "Tag.on") },
-            colour = o.opt("colour")?.takeIf { it != JSONObject.NULL }?.let { Colour.parse(it, "Tag.colour") },
+            colour = o.opt("colour")?.takeIf { it != JSONObject.NULL }?.let { Colour.fromWire(ContractJson.str(it, "Tag.colour")) },
             v = ContractJson.const(ContractJson.long(ContractJson.need(o, "v", "Tag.v"), "Tag.v"), 1L, "Tag.v"),
-            pinned = o.opt("pinned")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.const(ContractJson.bool(it, "Tag.pinned"), true, "Tag.pinned") },
+            pinned = o.opt("pinned")?.let { if (ContractJson.same(it, true)) true else null },
             `in` = o.opt("in")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "Tag.in", 0, 5) },
+            shades = o.opt("shades")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "Tag.shades", 3) { v, a -> Colour.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
         )
 
         fun parse(json: String): Tag = fromJson(ContractJson.obj(ContractJson.parse(json), "Tag"))
