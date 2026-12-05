@@ -1,11 +1,12 @@
 // The preview of a parsed line (OpenSpec changes nlp-quick-add and smart-title-tokens):
 // one dismissible chip per recognised attribute in the words the task will read, and a
-// grey chip for a #token that names no project. Shared by quick add and the title
+// grey chip for a #token that names no project or an &name that names no member. Shared by quick add and the title
 // editors, so a title typed in either place reads the same.
 import { describeDue, formatDate, hhmmOf, logicalToday, todayISO } from '../lib/dates'
 import { sectorLabel } from '../lib/sectorNames'
 import { type Chip, describeOffset, findLabel, formatMinutes, type LabelRef, type ProjectRef, type ReminderPhrase, resolveReminder } from '../lib/nlp'
 import type { Unmatched } from '../lib/nlp/parse'
+import type { MemberRef } from '../lib/nlp/attributes'
 import type { Due } from '../lib/types'
 import { hueFor, Icon, Tooltip, type HueName } from '../ui'
 import { msg, t, translatedMap } from '../lib/i18n'
@@ -31,6 +32,7 @@ export const CHIP_HUE: Record<Chip['kind'], HueName> = {
   recurrence: 'teal',
   reminder: 'yellow',
   energy: 'pink',
+  assignee: 'blue',
 }
 
 function dueInWords(due: Due): string {
@@ -91,11 +93,22 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       return linkHost(String(chip.value))
     case 'spent':
       return t('Spent {duration}', { duration: (chip.value as number) < 60 ? t('{n} min', { n: chip.value as number }) : formatMinutes(chip.value as number) })
+    case 'assignee': {
+      const m = chip.value as MemberRef
+      return m.name || m.email || m.id
+    }
   }
 }
 
-const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link') })
+const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee') })
 
+
+/** Why a token stays in the title; it never names anyone (quick-add-assignee D4). */
+function missText(m: Unmatched): string {
+  const name = m.span.text.slice(1).replace(/[,;]+$/, '')
+  if (m.of === 'member') return m.reason === 'ambiguous' ? t('{count} members match “{name}”', { count: m.count, name }) : t('No member “{name}” · stays in the title', { name })
+  return m.reason === 'ambiguous' ? t('{count} projects match “{name}”', { count: m.count, name: m.span.text.slice(1) }) : t('No project “{name}” · stays in the title', { name: m.span.text.slice(1) })
+}
 
 export interface ParseChipsProps {
   chips: readonly Chip[]
@@ -129,6 +142,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'deadline' && <Icon name="hourglass" size="xs" />}
             {c.kind === 'someday' && <Icon name="archive" size="xs" />}
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
+            {c.kind === 'assignee' && <Icon name="user-round" size="xs" />}
             {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
             <button
               type="button"
@@ -146,14 +160,13 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
         )
       })}
       {misses.map((m) => (
-        // A #token that names no project stays in the title; the chip says why and reopens the list (smart-title-tokens D4).
-        <button key={`miss-${m.span.start}`} type="button" data-unmatched={m.reason}
+        // A #token that names no project, or an &name no member of a shared project answers to, stays in
+        // the title; the chip says why and reopens the list (smart-title-tokens D4, quick-add-assignee D4).
+        <button key={`miss-${m.span.start}`} type="button" data-unmatched={m.reason} data-unmatched-of={m.of}
           className="inline-flex items-center gap-1 rounded-full border border-dashed border-input px-2 py-0.5 text-muted hover:bg-sunken dark:hover:bg-raised"
           onClick={() => onMiss?.(m)}>
-          <Icon name="folder" size="xs" className="text-faint" />
-          {m.reason === 'ambiguous'
-            ? t('{count} projects match “{name}”', { count: m.count, name: m.span.text.slice(1) })
-            : t('No project “{name}” · stays in the title', { name: m.span.text.slice(1) })}
+          <Icon name={m.of === 'member' ? 'user-round' : 'folder'} size="xs" className="text-faint" />
+          {missText(m)}
         </button>
       ))}
     </>

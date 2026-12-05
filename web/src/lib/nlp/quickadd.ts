@@ -36,6 +36,8 @@ export interface QuickAddInput {
   links?: string[]
   /** Files pasted into the field (quick-add-files D1), attached to the new task. */
   files?: File[]
+  /** The member an `&name` named (quick-add-assignee); the server re-checks membership. */
+  assignee_id?: string
 }
 
 /** The slice of a label the resolver needs. */
@@ -119,11 +121,12 @@ export async function toTaskInput(
   if (r.estimateMinutes) out.estimate_minutes = r.estimateMinutes
   if (r.spentMinutes) out.spent_minutes = r.spentMinutes
   if (r.links.length) out.links = r.links
+  if (r.assigneeId) out.assignee_id = r.assigneeId
   return out
 }
 
-/** Tokens typed a character at a time (`#home`, `@call`, `p1`, `+30m`, `30m/2h`, `~deep`, a link). */
-const TOKEN_KINDS: ReadonlySet<Chip['kind']> = new Set(['project', 'label', 'priority', 'estimate', 'spent', 'energy', 'link'])
+/** Tokens typed a character at a time (`#home`, `@call`, `p1`, `+30m`, `30m/2h`, `~deep`, a link, `&sam`). */
+const TOKEN_KINDS: ReadonlySet<Chip['kind']> = new Set(['project', 'label', 'priority', 'estimate', 'spent', 'energy', 'link', 'assignee'])
 
 /**
  * Index of the chip Backspace may highlight: the last chip, and only when its text
