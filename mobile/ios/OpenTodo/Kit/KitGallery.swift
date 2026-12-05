@@ -18,6 +18,26 @@ enum KitGallery {
         GalleryState(name: "inter-weights") { AnyView(InterWeights()) },
         GalleryState(name: "type-scale") { AnyView(TypeScaleState()) },
         GalleryState(name: "priority-circle") { AnyView(PriorityCircles()) },
+        GalleryState(name: "section-header") {
+            AnyView(VStack(spacing: 0) {
+                SectionHeader(title: "Earlier", count: 3, countLabel: "3 open tasks", action: "Reschedule")
+                SectionHeader(title: "Morning", count: 12, countLabel: "12 open tasks")
+                SectionHeader(title: "A project with a name long enough to be cut at the end of the line", count: 128, countLabel: "128 open tasks")
+                SectionHeader(title: "No count")
+            })
+        },
+        GalleryState(name: "empty-state") {
+            AnyView(VStack(spacing: 0) {
+                EmptyState(title: "All clear", detail: "Nothing is due today.", action: "Show completed")
+                EmptyState(title: "No tasks")
+            })
+        },
+        GalleryState(name: "undo-toast") {
+            AnyView(VStack(spacing: 8) {
+                UndoToast(message: "Completed “Call the dentist”", undoLabel: "Undo", duration: .seconds(3600), onUndo: {}, onGone: {})
+                UndoToast(message: "Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", undoLabel: "Undo", duration: .seconds(3600), onUndo: {}, onGone: {})
+            })
+        },
     ]
 }
 

@@ -57,6 +57,8 @@ Each component takes view data from the bridge contract, never domain objects:
 
 Compose is built on `foundation`, `ui`, `animation` and `material-ripple` (the ripple only, recoloured), with no `material3`. SwiftUI uses system primitives. Both expose the same names and parameters, so a later change can say "a `TaskRow` per row, `SectionHeader` with Reschedule" for both platforms.
 
+As built (tasks 3.1 and 3.3): `PriorityCircle` follows the phone row's check as the web app draws it (`PhoneRow`). It is a 24 px ring in the P1 to P3 role, or `borderInput` for P4. Done is the `faint` fill with the `onAccent` mark. The table above says P1 and P2 are filled; the phone fills none of them, so the kit does not either. Completing pops with `row-check-pop` (0.8, 1.15 at 60 %, 1, over the emphasis duration on the spring curve) and plays the `success` haptic. The pop is left out under reduced motion. The shared state machine `Check` (open, pending, done, plus an enabled flag) decides what a tap asks the engine for, and it is tested on both platforms. `SectionHeader`, `EmptyState` and `UndoToast` follow `ListGroupHeader`, `EmptyState` and the bulk undo toast. `Undo.send` posts the `undo` intent with `{ token }`. The intent itself is declared in the contract by `native-today-android` 1.1, with the other task intents and the web app's handler.
+
 ### D5. The gallery and the review loop
 
 - Android: a `debug` source set screen, `KitGalleryActivity`, which lists every component state. An instrumented test (`KitGalleryShots`) runs on the CI emulator, captures each state with `captureToImage()` in light and dark at font scale 1.0 and 2.0, and writes PNGs that CI uploads.

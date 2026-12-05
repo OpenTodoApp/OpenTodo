@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.opentodo.R
 import app.opentodo.kit.CheckState
+import app.opentodo.kit.EmptyState
+import app.opentodo.kit.SectionHeader
+import app.opentodo.kit.UndoToast
 import app.opentodo.kit.Kit
 import app.opentodo.kit.PriorityCircle
 import app.opentodo.kit.Tokens
@@ -64,6 +67,26 @@ val KIT_GALLERY: List<GalleryState> = listOf(
                     Label(label)
                 }
             }
+        }
+    },
+    GalleryState("section-header") {
+        Column {
+            SectionHeader("Earlier", count = 3, countLabel = "3 open tasks", action = "Reschedule")
+            SectionHeader("Morning", count = 12, countLabel = "12 open tasks")
+            SectionHeader("A project with a name long enough to be cut at the end of the line", count = 128, countLabel = "128 open tasks")
+            SectionHeader("No count")
+        }
+    },
+    GalleryState("empty-state") {
+        Column {
+            EmptyState("All clear", detail = "Nothing is due today.", action = "Show completed")
+            EmptyState("No tasks")
+        }
+    },
+    GalleryState("undo-toast") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            UndoToast("Completed “Call the dentist”", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
+            UndoToast("Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
         }
     },
 )
