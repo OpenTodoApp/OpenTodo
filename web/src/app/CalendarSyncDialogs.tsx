@@ -2,7 +2,7 @@
 // calendar-two-way): connect a CalDAV account, choose its calendars, enter a new
 // app password, and the owner's Google and Microsoft clients.
 import { useState } from 'react'
-import { Button, Combobox, Dialog, DialogFooter, Field, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch } from '../ui'
+import { Button, Combobox, Dialog, DialogFooter, Field, HUES, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch } from '../ui'
 import { useProjectsOfEveryWorkspace } from '../lib/localData'
 import type { CalendarConnection, CalendarConnectionPatch, GoogleClientSetting, MicrosoftClientSetting, SyncCalendar } from '../lib/types'
 import { ago } from '../lib/dates'
@@ -86,6 +86,8 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
   // A calendar per project (calsync-project-calendars): matches by project id.
   const [perProject, setPerProject] = useState(Object.keys(connection.project_calendars ?? {}).length > 0)
   const [matches, setMatches] = useState<Record<string, string>>(connection.project_calendars ?? {})
+  // A colour per shown calendar (GitHub issue #2180): "" follows the calendar service.
+  const [colors, setColors] = useState<Record<string, string>>(connection.calendar_colors ?? {})
   const projects = useProjectsOfEveryWorkspace().filter((pr) => !pr.deleted_at && !pr.archived)
   const byUrl = new Map(connection.calendars.map((c) => [c.url, c]))
   const others = connection.calendars.filter((c) => c.url !== target)
@@ -98,7 +100,11 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
           e.preventDefault()
           const chosen = perProject ? Object.fromEntries(Object.entries(matches).filter(([, u]) => u && u !== target)) : {}
           const had = Object.keys(connection.project_calendars ?? {}).length > 0
+          const before = connection.calendar_colors ?? {}
+          const recolored = Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(colors)])]
+            .filter((u) => (colors[u] ?? '') !== (before[u] ?? '')).map((u) => [u, colors[u] ?? '']))
           onSave({ target, read: read.filter((u) => u !== target), include_date_only: dateOnly, scope, ...(perProject || had ? { project_calendars: chosen } : {}),
+            ...(Object.keys(recolored).length ? { calendar_colors: recolored } : {}),
             ...(editEvents !== !!connection.edit_events ? { edit_events: editEvents } : {}),
             ...(editEvents && assistantEdits) !== !!connection.assistant_edits ? { assistant_edits: editEvents && assistantEdits } : {} })
         }}>
@@ -133,9 +139,16 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
           <legend className="text-body font-medium text-default">{t('Also show in Day and Week')}</legend>
           <p className="text-meta text-muted">{t('Events of these calendars appear next to your tasks.')}</p>
           {read.filter((u) => u !== target && byUrl.has(u)).length > 0 && (
-            <ul className="flex flex-wrap gap-1" aria-label={t('Also show in Day and Week')}>
+            <ul className="space-y-1" aria-label={t('Also show in Day and Week')} data-calendar-colors>
               {read.filter((u) => u !== target && byUrl.has(u)).map((u) => (
-                <li key={u}><LabelChip name={byUrl.get(u)!.name} color={byUrl.get(u)!.color || 'var(--color-faint)'} onRemove={() => toggle(u)} /></li>
+                <li key={u} className="flex items-center justify-between gap-3">
+                  <LabelChip name={byUrl.get(u)!.name} color={colors[u] || byUrl.get(u)!.color || 'var(--color-faint)'} onRemove={() => toggle(u)} />
+                  <select className="ui-input w-40 py-1 text-meta" aria-label={t('Colour of {name}', { name: byUrl.get(u)!.name })} data-calendar-color={u}
+                    value={colors[u] ? hueFor(colors[u]) : ''} onChange={(e) => setColors((cur) => ({ ...cur, [u]: HUES.find((h) => h.name === e.target.value)?.hex ?? '' }))}>
+                    <option value="">{t('From the calendar')}</option>
+                    {HUES.map((h) => <option key={h.name} value={h.name}>{h.name[0].toUpperCase() + h.name.slice(1)}</option>)}
+                  </select>
+                </li>
               ))}
             </ul>
           )}

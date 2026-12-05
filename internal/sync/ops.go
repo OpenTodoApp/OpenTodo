@@ -224,10 +224,8 @@ var Schema = map[string]map[string]Field{
 		// the invoice is content, kept to 5,000 characters by clients.
 		"billable":     {Kind: kBool, Default: `false`},
 		"billing_text": {Kind: kString, Default: `""`, Content: true},
-		// A desk request's status (desk-forms D2): "" (not a request), "new",
-		// "open", "waiting", "resolved" or "closed". Sync checks the kind only,
-		// so a client reads an unknown value as open and keeps it; REST checks
-		// the set. Not content; additive.
+		// A desk request's status (desk-forms D2): "", new, open, waiting, resolved or
+		// closed. Sync checks the kind; clients read unknown as open; REST checks the set.
 		"request_status": {Kind: kString, Default: `""`},
 		// Who opened the request (desk-forms D1): one whole value {name, email},
 		// or null. Set when a form creates the request; user text, so content.
@@ -284,10 +282,9 @@ var Schema = map[string]map[string]Field{
 		"created_at":   {Kind: kNumber, Default: `0`},
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
 	},
-	// form: a desk's request form (OpenSpec change desk-forms, design D3). Like a
-	// section it lives in its project's sharing scope and project_id never
-	// changes after creation. Its public link is server data (form_links), never
-	// an op. fields and presets are whole values checked in forms.go.
+	// form: a desk's request form (desk-forms D3), in its project's sharing scope like a
+	// section; project_id is fixed. Its public link is server data (form_links), never an
+	// op; fields and presets are whole values checked in forms.go.
 	"form": {
 		"project_id": {Kind: kID, Default: `""`},
 		"name":       {Kind: kString, Default: `""`, Content: true},
@@ -852,6 +849,8 @@ var Schema = map[string]map[string]Field{
 		// short and keep it. A client without this field plays the short
 		// tone.
 		"focus_alert": {Kind: kString, Default: `""`},
+		// Flowtime's break for the time worked (issue #2130): 1 to 6 minutes of work per minute of break; 0 or out of range reads as 5.
+		"focus_flow_ratio": {Kind: kNumber, Default: `0`},
 		// The person's Focus session on every device (OpenSpec change
 		// sync-focus-sessions, design D1): one JSON record {v, rev, taskId,
 		// mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle,
@@ -1021,6 +1020,8 @@ var Schema = map[string]map[string]Field{
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},
 		"billing_snippets": {Kind: kString, Default: `""`, Content: true},
+		// Unlinked mentions (issue #2246): "off" hides the folded line below Linked references.
+		"unlinked_mentions": {Kind: kString, Default: `""`},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
 	// plan-objectives, design D1). Personal like place: it resolves to the

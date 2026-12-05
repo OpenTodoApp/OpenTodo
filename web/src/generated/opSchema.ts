@@ -295,10 +295,8 @@ export interface TaskFields {
   billable?: boolean
   billing_text?: string
   /**
-   * A desk request's status (desk-forms D2): "" (not a request), "new",
-   * "open", "waiting", "resolved" or "closed". Sync checks the kind only,
-   * so a client reads an unknown value as open and keeps it; REST checks
-   * the set. Not content; additive.
+   * A desk request's status (desk-forms D2): "", new, open, waiting, resolved or
+   * closed. Sync checks the kind; clients read unknown as open; REST checks the set.
    */
   request_status?: string
   /**
@@ -376,10 +374,9 @@ export interface FieldDefFields {
 }
 
 /**
- * form: a desk's request form (OpenSpec change desk-forms, design D3). Like a
- * section it lives in its project's sharing scope and project_id never
- * changes after creation. Its public link is server data (form_links), never
- * an op. fields and presets are whole values checked in forms.go.
+ * form: a desk's request form (desk-forms D3), in its project's sharing scope like a
+ * section; project_id is fixed. Its public link is server data (form_links), never an
+ * op; fields and presets are whole values checked in forms.go.
  * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
  */
 export interface FormFields {
@@ -1142,6 +1139,8 @@ export interface UserPrefsFields {
    * tone.
    */
   focus_alert?: string
+  /** Flowtime's break for the time worked (issue #2130): 1 to 6 minutes of work per minute of break; 0 or out of range reads as 5. */
+  focus_flow_ratio?: number
   /**
    * The person's Focus session on every device (OpenSpec change
    * sync-focus-sessions, design D1): one JSON record {v, rev, taskId,
@@ -1374,6 +1373,8 @@ export interface UserPrefsFields {
    */
   billing?: string
   billing_snippets?: string
+  /** Unlinked mentions (issue #2246): "off" hides the folded line below Linked references. */
+  unlinked_mentions?: string
 }
 
 /**
@@ -1533,7 +1534,7 @@ export const OP_DEFAULTS = {
     feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
-    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', full_titles: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', billing: '', billing_snippets: '',
+    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', full_titles: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', billing: '', billing_snippets: '', unlinked_mentions: '',
   } satisfies Omit<UserPrefs, 'id' | '_clock'>,
   objective: {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,

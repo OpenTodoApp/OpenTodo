@@ -138,6 +138,8 @@ type calendarConnectionView struct {
 	// ProjectCalendars matches projects (or Inboxes, by their calendar id) to
 	// calendars of the connection (calsync-project-calendars); empty is one calendar.
 	ProjectCalendars map[string]string `json:"project_calendars"`
+	// CalendarColors are the colours the person chose, by calendar URL (GitHub issue #2180).
+	CalendarColors map[string]string `json:"calendar_colors"`
 }
 
 func (s *Server) calendarViews(ctx context.Context, uid string, list []calsync.Connection) ([]calendarConnectionView, error) {
@@ -165,7 +167,11 @@ func (s *Server) calendarViews(ctx context.Context, uid string, list []calsync.C
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, calendarConnectionView{Connection: c, State: c.State(), PasswordSet: has[c.ID], EventCount: counts[c.ID], ProjectCalendars: targets})
+		colors, err := s.calsync.Store.CalendarColors(ctx, c.ID)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, calendarConnectionView{Connection: c, State: c.State(), PasswordSet: has[c.ID], EventCount: counts[c.ID], ProjectCalendars: targets, CalendarColors: colors})
 	}
 	return out, nil
 }

@@ -1516,6 +1516,8 @@ export interface CalendarConnection {
   scope?: SyncScope
   /** Projects matched to calendars of the connection (calsync-project-calendars); empty or absent: one calendar. */
   project_calendars?: Record<string, string>
+  /** Colours the person chose, by calendar URL (GitHub issue #2180). */
+  calendar_colors?: Record<string, string>
   enabled: boolean
   state: 'off' | 'choose_calendar' | 'pending' | 'ok' | 'failed' | 'reconnect' | 'stopped'
   next_sync_at: number
@@ -1565,6 +1567,8 @@ export interface CalendarConnectionPatch {
   scope?: SyncScope
   /** Replaces the project-to-calendar matches; {} is one calendar again. */
   project_calendars?: Record<string, string>
+  /** Sets calendars' colours by URL, "#rrggbb" or "" for the provider's again (GitHub issue #2180). */
+  calendar_colors?: Record<string, string>
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
