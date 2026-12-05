@@ -33,7 +33,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 
 ## 5. Parity list
 
-- [ ] 5.1 `mobile/contract/parity.json` (empty surfaces for now) and `scripts/native-parity.mjs` in `make repo-check`: unknown requirement names fail, and a mirrored requirement modified after the surface's last update warns. Verified by `scripts/native-parity.test.mjs` with a fake spec tree.
+- [x] 5.1 `mobile/contract/parity.json` (empty surfaces for now) and `scripts/native-parity.mjs` in `make repo-check`: unknown requirement names fail, and a mirrored requirement modified after the surface's last update warns. Verified by `scripts/native-parity.test.mjs` with a fake spec tree.
 
 ## 6. Close
 

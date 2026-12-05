@@ -76,6 +76,8 @@ Measured by building the unsigned release APK (`:app:assembleRelease`): 1,192,20
 
 `mobile/contract/parity.json`: `{ "<surface>": { "mirrors": ["phone-ui#A calm Today on a phone", "app-shell#Phone tab bar", …], "hosted": ["<requirement drawn by opening the web page>"] } }`. `scripts/native-parity.mjs` checks that each named requirement exists in `openspec/specs` and that each surface listed in `native-surfaces` requirements has an entry. It runs in `make repo-check`. When a mirrored requirement is MODIFIED by an archived change after the surface's last update (by archive date), the script prints a warning naming the surface, which is the trigger for demotion (umbrella D7).
 
+As built (task 5.1): each entry also carries `updated` (YYYY-MM-DD), the date the surface was last brought up to date. The warnings are compared with it. A malformed entry fails, as an unknown name does. The list is `{}` until the first surface. The check that every surface named by `native-surfaces` has an entry waits for that capability to be archived into `openspec/specs`, because it names no surface yet.
+
 ## Data model, size and budget
 
 - Data model: none. The theme is a resolved copy of the account's already-synced preference, stored in the shell's private storage only.
