@@ -4,7 +4,7 @@
 // view's defaults applied, keyboard-safe (the sheet sits above the on-screen
 // keyboard through --vv-bottom), and the list visible behind it.
 import 'fake-indexeddb/auto'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { db } from '../lib/db'
 import { addDaysISO, quickChoices, todayISO } from '../lib/dates'
 import { resetDeviceId } from '../lib/ops'
@@ -199,6 +199,10 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
 
   // phone-delight D6: a date in one tap while the line has none.
   it('Today, Tomorrow and Next week as dashed chips while the line has no date; a tap writes it and they go', async () => {
+    // A Wednesday: on a Saturday, Next week (Sunday, the default first day) is Tomorrow and is left out.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 2, 10))
+    onTestFinished(() => { vi.useRealTimers() })
     const r = await openSheet()
     await type(field()!, 'Call Anna')
     const chips = () => [...document.querySelectorAll<HTMLElement>('[data-sheet-date]')].map((c) => c.dataset.sheetDate)
