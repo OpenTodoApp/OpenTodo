@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "Строки для повторного использования в текстах счетов, по одной в строке.",
   "Mark tasks billable and write the text for the invoice.": "Отмечайте задачи как оплачиваемые и пишите текст для счёта.",
   "No snippet matches.": "Нет подходящих фрагментов.",
-  "Mark all as read": "Отметить все как прочитанные"
+  "Mark all as read": "Отметить все как прочитанные",
+  "Moved to Upcoming, starts {date}": "Перемещено в «Предстоящие», начало {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# задача перемещена в {target}} few {# задачи перемещены в {target}} many {# задач перемещено в {target}} other {# задачи перемещено в {target}}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# задача запланирована} few {# задачи запланированы} many {# задач запланировано} other {# задачи запланировано}}"
 }

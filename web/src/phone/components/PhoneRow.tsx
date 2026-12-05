@@ -51,7 +51,7 @@ export interface PhoneRowFold {
 const INDENT_REM = 1.5
 const MAX_DEPTH = 3
 
-export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth = 0, fold, selecting = false, ticked = false, onTick, inline, attrs, overlay, lifted = false, mark, end, strike = true }: {
+export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth = 0, fold, selecting = false, ticked = false, onTick, inline, attrs, overlay, lifted = false, mark, end, strike = true, dim = false }: {
   row: PhoneRowModel
   /** A task the person may not change: the check is off. */
   readOnly?: boolean
@@ -79,6 +79,8 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
   end?: ReactNode
   /** A done title is struck through; Completed shows it muted without the strike (completed-view-review). */
   strike?: boolean
+  /** A muted title: a task scheduled out of the Inbox while it is on screen (inbox-scheduled-held D2). */
+  dim?: boolean
 }) {
   const facts = (row.facts ?? []).slice(0, MAX_ROW_FACTS)
   const tickable = selecting && !!onTick && !readOnly
@@ -111,7 +113,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
       {inline ? <div className="flex min-h-14 min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
         <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open
           className="press-selected flex min-h-14! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-          <span data-row-title className={`line-clamp-2 text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : 'text-strong'}`}>{row.title}</span>
+          <span data-row-title className={`line-clamp-2 text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (

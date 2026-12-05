@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "Regels om te hergebruiken in factuurteksten, één per regel.",
   "Mark tasks billable and write the text for the invoice.": "Markeer taken als factureerbaar en schrijf de tekst voor de factuur.",
   "No snippet matches.": "Geen tekstblok komt overeen.",
-  "Mark all as read": "Alles als gelezen markeren"
+  "Mark all as read": "Alles als gelezen markeren",
+  "Moved to Upcoming, starts {date}": "Verplaatst naar Binnenkort, start op {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# taak naar {target} verplaatst} other {# taken naar {target} verplaatst}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# taak gepland} other {# taken gepland}}"
 }

@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "Righe da riutilizzare nei testi di fatturazione, una per riga.",
   "Mark tasks billable and write the text for the invoice.": "Segna le attività come fatturabili e scrivi il testo per la fattura.",
   "No snippet matches.": "Nessun frammento corrisponde.",
-  "Mark all as read": "Segna tutto come letto"
+  "Mark all as read": "Segna tutto come letto",
+  "Moved to Upcoming, starts {date}": "Spostata in In programma, inizia il {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# attività spostata in {target}} other {# attività spostate in {target}}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# attività pianificata} other {# attività pianificate}}"
 }

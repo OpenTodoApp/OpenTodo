@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "Fatura metinlerinde yeniden kullanılacak satırlar, her satıra bir tane.",
   "Mark tasks billable and write the text for the invoice.": "Görevleri faturalandırılabilir olarak işaretleyin ve fatura metnini yazın.",
   "No snippet matches.": "Eşleşen parça yok.",
-  "Mark all as read": "Tümünü okundu olarak işaretle"
+  "Mark all as read": "Tümünü okundu olarak işaretle",
+  "Moved to Upcoming, starts {date}": "Yaklaşan’a taşındı, başlangıç: {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, one {# görev {target} hedefine taşındı} other {# görev {target} hedefine taşındı}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, one {# görev planlandı} other {# görev planlandı}}"
 }

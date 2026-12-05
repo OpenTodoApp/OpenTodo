@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "在计费文本中重复使用的行，每行一个。",
   "Mark tasks billable and write the text for the invoice.": "将任务标记为可计费，并填写发票文本。",
   "No snippet matches.": "没有匹配的片段。",
-  "Mark all as read": "全部标为已读"
+  "Mark all as read": "全部标为已读",
+  "Moved to Upcoming, starts {date}": "已移至即将到来，开始于 {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, other {已将 # 项任务移至 {target}}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, other {已安排 # 项任务}}"
 }

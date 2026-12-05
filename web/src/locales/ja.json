@@ -7858,5 +7858,8 @@
   "Lines to reuse in billing texts, one per line.": "請求テキストで再利用する行。1 行に 1 つ。",
   "Mark tasks billable and write the text for the invoice.": "タスクを請求対象にし、請求書のテキストを書きます。",
   "No snippet matches.": "一致する定型文はありません。",
-  "Mark all as read": "すべて既読にする"
+  "Mark all as read": "すべて既読にする",
+  "Moved to Upcoming, starts {date}": "近日予定へ移動しました。開始日 {date}",
+  "{n, plural, one {# task moved to {target}} other {# tasks moved to {target}}}": "{n, plural, other {#件のタスクを {target} へ移動しました}}",
+  "{n, plural, one {# task scheduled} other {# tasks scheduled}}": "{n, plural, other {#件のタスクを予定に入れました}}"
 }
