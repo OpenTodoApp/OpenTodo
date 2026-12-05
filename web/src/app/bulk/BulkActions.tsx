@@ -3,6 +3,7 @@
 // the shared ActionMenu so its items, pickers, shortcuts and disabled reasons work
 // like every other object menu. Moves and assignments go through the review (D6).
 import { useFeatures } from '../../lib/features'
+import { onForTasks, useWorkspaceOfTask } from '../../lib/allWorkspaces'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
@@ -382,6 +383,8 @@ function useBulkData(ids: readonly string[]): Data {
   const energy = energyLevelsOn(prefs)
   const habits = useHabitsEnabled()
   const on = useFeatures()
+  // In All workspaces the tasks' own workspaces decide (all-workspaces D5).
+  const of = useWorkspaceOfTask()
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
@@ -389,7 +392,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !on('time-tracking'), focusOff: !on('focus') }
+  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**

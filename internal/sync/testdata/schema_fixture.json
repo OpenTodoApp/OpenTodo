@@ -106,6 +106,7 @@
       "created_at",
       "deleted_at",
       "geo",
+      "managed_by",
       "name",
       "position"
     ],
@@ -274,6 +275,7 @@
     ],
     "user_prefs": [
       "add_position",
+      "all_workspaces_hidden",
       "app_link_schemes",
       "away",
       "bento_order",

@@ -29,7 +29,8 @@ import { useWide } from '../ui'
 import { setPanelTaskId, usePanelTaskId } from './panel'
 import { rememberCalendarMode } from '../lib/calendarMode'
 import { useToday, useViewerZone } from './useViews'
-import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
+import { NO_TASKS } from '../lib/liveTasks'
+import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
@@ -124,7 +125,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const showCompleted = useCalendarShowCompleted()
 
   const projects = useLiveProjects()
-  const liveTasks = useLiveTasks()
+  const liveTasks = useCalendarLiveTasks()
   const loaded = liveTasks !== undefined, rawTasks = liveTasks ?? NO_TASKS // Until loaded the grid draws its frame only, never empty days (state-fixes).
   // The grid shows every due in the viewer's zone (absolute-datetimes): zoned dues
   // are converted here and edits are converted back with dueFromView.
