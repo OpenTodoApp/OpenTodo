@@ -4,7 +4,7 @@
 // other devices through the server.
 import { request } from './api'
 import { syncNow } from './sync'
-import type { Membership, PendingAnswer, PendingMember, ProjectRole, WorkspaceEntry, WorkspaceRole } from './types'
+import type { Membership, PendingAnswer, PendingMember, ProjectRole, SubprojectsResult, WorkspaceEntry, WorkspaceRole } from './types'
 import { storeWorkspacesFromSync } from './workspaces'
 
 const base = '/api/v1/workspaces'
@@ -73,12 +73,13 @@ export const workspaceApi = {
   registerWithInvite: (email: string, name: string, password: string, token: string) =>
     request<{ user: { id: string }; workspaceId: string }>('POST', '/api/v1/auth/register', { email, name, password, workspaceInvite: token }),
   /** Adds a member of the project's workspace directory by account id (created workspaces only). */
-  addMemberById: (projectId: string, userId: string, role: Exclude<ProjectRole, 'owner'>) =>
-    request<Membership>('POST', `/api/v1/projects/${enc(projectId)}/members`, { userId, role }),
-  // Group grants on a project (project-sharing "Membership routes").
-  grant: (projectId: string, groupId: string, role: Exclude<ProjectRole, 'owner'>) =>
-    request<Membership>('POST', `/api/v1/projects/${enc(projectId)}/grants`, { groupId, role }),
+  addMemberById: (projectId: string, userId: string, role: Exclude<ProjectRole, 'owner'>, subprojects = false) =>
+    request<Membership>('POST', `/api/v1/projects/${enc(projectId)}/members`, { userId, role, ...(subprojects ? { subprojects } : {}) }),
+  // Group grants on a project (project-sharing "Membership routes"); `subprojects` as for members (share-sub-projects).
+  grant: (projectId: string, groupId: string, role: Exclude<ProjectRole, 'owner'>, subprojects = false) =>
+    request<Membership>('POST', `/api/v1/projects/${enc(projectId)}/grants`, { groupId, role, ...(subprojects ? { subprojects } : {}) }),
   changeGrant: (projectId: string, groupId: string, role: Exclude<ProjectRole, 'owner'>) =>
     request<Membership>('PATCH', `/api/v1/projects/${enc(projectId)}/grants/${enc(groupId)}`, { role }),
-  removeGrant: (projectId: string, groupId: string) => request<void>('DELETE', `/api/v1/projects/${enc(projectId)}/grants/${enc(groupId)}`),
+  removeGrant: (projectId: string, groupId: string, subprojects = false) =>
+    request<{ subprojects?: SubprojectsResult } | void>('DELETE', `/api/v1/projects/${enc(projectId)}/grants/${enc(groupId)}${subprojects ? '?subprojects=true' : ''}`),
 }

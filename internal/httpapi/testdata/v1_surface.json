@@ -4151,8 +4151,17 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
-      }
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/projects/{id}/invites/{inviteId}": {
       "policy": "signed-in"
@@ -4179,9 +4188,16 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
+        "200",
         "204"
       ]
     },
@@ -6267,7 +6283,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -8231,7 +8253,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "PATCH /api/v1/projects/{id}/members/{userId}": {
@@ -8256,7 +8284,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -10579,7 +10613,8 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "groupId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "boolean"
       },
       "response": {
         "grants": "array",
@@ -10597,7 +10632,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "POST /api/v1/projects/{id}/invites": {
@@ -10631,6 +10672,7 @@
       "request": {
         "email": "string",
         "role": "string",
+        "subprojects": "boolean",
         "userId": "string"
       },
       "response": {
@@ -10650,7 +10692,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "201",
@@ -10704,7 +10752,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
