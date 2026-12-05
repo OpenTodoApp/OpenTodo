@@ -1,6 +1,6 @@
 // The pull-to-sync indicator (OpenSpec change pull-to-sync): a small round mark at
 // the top of the page that follows the pull, turns while the sync runs and goes when
-// it settles. Loaded only on touch devices (Shell). The gesture is pullToSync.ts.
+// it settles. Loaded only on touch devices (Shell). The gesture is pullGesture.ts.
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { t } from '../lib/i18n'
 import { takeOverPull } from '../lib/shell'
@@ -8,7 +8,7 @@ import { syncNow, syncSnapshot } from '../lib/sync'
 import { Icon } from '../ui'
 import { showActionToast } from './bulk/toastStore'
 import { noMotion, prefersReducedMotion, tick } from './motion'
-import { PULL, pullFires, watchPull } from './pullToSync'
+import { PULL, pullFires, watchPull } from './pullGesture'
 
 /** Where the mark rests while the sync runs (its travel, under the release threshold). */
 const REST = 52
