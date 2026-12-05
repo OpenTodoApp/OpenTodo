@@ -7887,5 +7887,8 @@
   "Fields for every project are edited in Settings → Data.": "Pola każdego projektu edytuje się w Ustawienia → Dane.",
   "The workspace “{workspace}” already has a field named “{name}”.": "Obszar roboczy „{workspace}” ma już pole o nazwie „{name}”.",
   "“{name}” is already a field of every project.": "„{name}” jest już polem każdego projektu.",
-  "Quick add a task in the command bar from any screen, with the screen's defaults": "Szybko dodaj zadanie w pasku poleceń z dowolnego ekranu, z domyślnymi ustawieniami ekranu"
+  "Quick add a task in the command bar from any screen, with the screen's defaults": "Szybko dodaj zadanie w pasku poleceń z dowolnego ekranu, z domyślnymi ustawieniami ekranu",
+  "Also at": "Także o",
+  "Remove this time": "Usuń tę godzinę",
+  "Another time": "Kolejna godzina"
 }
