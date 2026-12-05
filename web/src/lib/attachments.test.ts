@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const uploads: string[] = []
+const bodies = new Map<string, Blob>()
 let answer: (id: string) => { status: number; code?: string; message?: string } = () => ({ status: 204 })
 vi.mock('./api', () => {
   class ApiError extends Error {
@@ -10,8 +11,9 @@ vi.mock('./api', () => {
   }
   return {
     api: {
-      uploadAttachment: vi.fn(async (id: string) => {
+      uploadAttachment: vi.fn(async (id: string, blob: Blob) => {
         uploads.push(id)
+        bodies.set(id, blob)
         return answer(id)
       }),
       me: vi.fn(async () => ({ attachments: { enabled: true, max_file_bytes: 1000, quota_bytes: 0, used_bytes: 0 } })),
@@ -22,14 +24,15 @@ vi.mock('./api', () => {
   }
 })
 
-import { AttachmentError, cleanName, commitFiles, planFiles, queueFiles, queueLink, removeAttachment, restoreAttachment, resumeFileMigration, runFileMigration, runUploader, stateOf } from './attachments'
+import { AttachmentError, cleanName, commitFiles, firstLinkOf, planFiles, queueFiles, queueLink, removeAttachment, restoreAttachment, resumeFileMigration, runFileMigration, runUploader, stateOf } from './attachments'
 import { openAttachment } from './attachmentOpen'
 import { decryptFile } from './crypto'
 import { currentKey, enableEncryption, encryptionSnapshot, forgetMemoryKeys, onEncryptionChange } from './e2ee'
 import { db, setMeta, useDatabase } from './db'
-import { applyOps, createTask, resetDeviceId } from './ops'
+import { applyOps, createTask, mutate, resetDeviceId } from './ops'
+import { prepareOutgoing } from './e2eeSync'
 import { removeLocally } from './trash'
-import type { Op } from './types'
+import type { Attachment, Op } from './types'
 import { nextMillisecond } from '../test/clock'
 
 let n = 0
@@ -205,6 +208,37 @@ describe('attachment data layer', () => {
   })
 })
 
+// personal-stays-sealed D1: a project the device held as personal keeps its files encrypted.
+describe('files of a project the device keeps sealed', () => {
+  it('encrypts a file of a held project, and not of a shared one', async () => {
+    await enableEncryption('correct horse battery staple', { iterations: 1000 })
+    try {
+      await mutate('project', 'home', { name: 'Home', position: 1, created_at: 1, deleted_at: null })
+      const mine = await createTask({ title: 'Boiler', project_id: 'home' })
+      // Uploading the project it created holds it as personal.
+      await prepareOutgoing(await db.outbox.toArray())
+      await db.memberships.bulkPut([
+        { projectId: 'home', role: 'editor', ownerId: 'other', members: [] },
+        { projectId: 'team', role: 'editor', ownerId: 'other', members: [] },
+      ])
+      const [a] = await queueFiles(mine, [file('plan.txt', 'the plan')])
+      expect((await db.attachments.get(a))!.encrypted).toBe(true)
+      // The bytes the uploader sends are the encrypted envelope.
+      await syncRound()
+      await runUploader()
+      const sent = new Uint8Array(await bodies.get(a)!.arrayBuffer())
+      expect(new TextDecoder().decode(sent.slice(0, 5))).toBe('OTAT1')
+      expect(new TextDecoder().decode(sent)).not.toContain('the plan')
+      await mutate('project', 'team', { name: 'Team', position: 2, created_at: 1, deleted_at: null })
+      const theirs = await createTask({ title: 'Agenda', project_id: 'team' })
+      const [b] = await queueFiles(theirs, [file('agenda.txt', 'the agenda')])
+      expect((await db.attachments.get(b))!.encrypted).toBe(false)
+    } finally {
+      forgetMemoryKeys()
+    }
+  })
+})
+
 // attachment-client-hardening D3: a link attachment's address, decrypted on the
 // device, never passed the server's URL check; only http(s) opens.
 describe('opening a link attachment', () => {
@@ -307,3 +341,25 @@ describe('file phase of the encryption migration', () => {
   })
 })
 
+
+// A task's link in its row (row-link D1).
+describe('firstLinkOf', () => {
+  const link = (over: Partial<Attachment>): Attachment => ({
+    id: 'a', task_id: 't', comment_id: null, author_id: 'u', name: 'example.org', mime: 'text/uri-list', size: 0, sha256: '',
+    url: 'https://example.org/', encrypted: false, created_at: 1, uploaded_at: null, deleted_at: null, ...over,
+  } as Attachment)
+
+  it('keeps the earliest openable link of each task, never a comment\'s, a note\'s or a file', () => {
+    const m = firstLinkOf([
+      link({ id: 'late', created_at: 5, url: 'https://late.example/' }),
+      link({ id: 'first', created_at: 2, url: 'https://first.example/', name: 'First' }),
+      link({ id: 'gone', created_at: 1, url: 'https://gone.example/', deleted_at: 3 }),
+      link({ id: 'comment', created_at: 0, url: 'https://comment.example/', comment_id: 'c' }),
+      link({ id: 'file', created_at: 0, url: null, mime: 'image/png' }),
+      link({ id: 'note', task_id: '', note_id: 'n', url: 'https://note.example/' } as Partial<Attachment>),
+      // A decrypted value never passed the server's check: only http(s) shows.
+      link({ id: 'js', task_id: 'u', created_at: 0, url: 'javascript:alert(1)' }),
+    ])
+    expect([...m]).toEqual([['t', { url: 'https://first.example/', name: 'First' }]])
+  })
+})

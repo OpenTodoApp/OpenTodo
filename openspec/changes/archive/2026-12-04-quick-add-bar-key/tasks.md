@@ -1,0 +1,3 @@
+- [x] 1.1 Shortcut `list.quick-add-bar` (`Shift+Q`), Notes' template key overrides it
+- [x] 1.2 Test: Shift+Q on Today opens the bar in Add mode
+- [x] 1.3 Docs and strings

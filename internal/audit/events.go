@@ -91,14 +91,17 @@ const (
 	// Task pages (OpenSpec `task-pages`).
 	TaskPagePublishedName Name = "task_page.published"
 	TaskPageRevokedName   Name = "task_page.revoked"
-	RoleChangedName       Name = "role.changed"
-	SettingsChangedName   Name = "settings.changed"
-	IdentityLinkedName    Name = "identity.linked"
-	IdentityUnlinkedName  Name = "identity.unlinked"
-	ExportRequestedName   Name = "export.requested"
-	AuditExportedName     Name = "audit.exported"
-	BackupCreatedName     Name = "backup.created"
-	BackupRestoredName    Name = "backup.restored"
+	// Request form links (OpenSpec change desk-forms).
+	FormLinkCreatedName  Name = "form_link.created"
+	FormLinkRevokedName  Name = "form_link.revoked"
+	RoleChangedName      Name = "role.changed"
+	SettingsChangedName  Name = "settings.changed"
+	IdentityLinkedName   Name = "identity.linked"
+	IdentityUnlinkedName Name = "identity.unlinked"
+	ExportRequestedName  Name = "export.requested"
+	AuditExportedName    Name = "audit.exported"
+	BackupCreatedName    Name = "backup.created"
+	BackupRestoredName   Name = "backup.restored"
 	// Web restore (backup-restore-web).
 	BackupRestoreRequestedName  Name = "backup.restore_requested"
 	BackupRestoreFailedName     Name = "backup.restore_failed"
@@ -179,6 +182,7 @@ var Names = []Name{
 	PublicLinkCreatedName, PublicLinkRevokedName,
 	ProjectAgentAccessName,
 	TaskPagePublishedName, TaskPageRevokedName,
+	FormLinkCreatedName, FormLinkRevokedName,
 	RoleChangedName, SettingsChangedName,
 	IdentityLinkedName, IdentityUnlinkedName,
 	ExportRequestedName, AuditExportedName,
@@ -292,6 +296,10 @@ var allowedDetailKeys = map[string]bool{
 	"public_link_id":          true, // id of a public link (never its secret)
 	"link_rights":             true, // view | tick; view | reply | tick for a task page
 	"task_page_id":            true, // id of a task page (never its secret, label or share key)
+	// A request form's link and its form (desk-forms): ids only, never the
+	// secret, the form's name or its fields. Not "form_id", an op field name.
+	"form_link_id": true,
+	"link_form_id": true,
 	// The project whose "Keep away from AI assistants" switch changed (never its name).
 	"access_project_id": true,
 	// Sign out everywhere (route-authorization-policy): how much it ended.
@@ -648,6 +656,13 @@ func RoleChanged(actorID, targetID, from, to string) Event {
 	return ev(RoleChangedName, Success, actorID, targetID, "from", from, "to", to)
 }
 
+// ProjectRoleChanged is RoleChanged for a membership of one project: from and
+// to are project role labels ("project.editor", "none"), and the project is
+// named, since one change can reach a project and its sub-projects.
+func ProjectRoleChanged(actorID, targetID, projectID, from, to string) Event {
+	return ev(RoleChangedName, Success, actorID, targetID, "shared_project_id", projectID, "from", from, "to", to)
+}
+
 // SettingsChanged records a server setting change. Values must be setting values
 // (numbers, booleans, provider names), never secrets: callers changing a secret
 // setting pass "(changed)" instead of the value.
@@ -793,6 +808,20 @@ func TaskPagePublished(actorID, pageID, rights string) Event {
 // TaskPageRevoked records a task page being revoked (or replaced by a new one).
 func TaskPageRevoked(actorID, pageID string) Event {
 	return ev(TaskPageRevokedName, Success, actorID, "", "task_page_id", pageID)
+}
+
+// ---- request form links (desk-forms) ----
+
+// FormLinkCreated records a request form's link being created; never the
+// secret, the form's name or its fields.
+func FormLinkCreated(actorID, linkID, formID, projectID string) Event {
+	return ev(FormLinkCreatedName, Success, actorID, "", "form_link_id", linkID, "link_form_id", formID, "shared_project_id", projectID)
+}
+
+// FormLinkRevoked records a request form's link being revoked, by hand or by
+// the link that replaces it.
+func FormLinkRevoked(actorID, linkID, formID, projectID string) Event {
+	return ev(FormLinkRevokedName, Success, actorID, "", "form_link_id", linkID, "link_form_id", formID, "shared_project_id", projectID)
 }
 
 // ---- profile (settings-refresh D10) ----

@@ -30,7 +30,7 @@
   "Folder sync": "Sincronização de pasta",
   "Folder {folder}": "Pasta {folder}",
   "If {label} syncs again, it is refused until it takes over in turn.": "Se {label} voltar a sincronizar, é recusado até assumir por sua vez.",
-  "Inbox": "Caixa de entrada",
+  "Inbox": "Entrada",
   "Keeps one folder of this vault in two-way sync with OpenTodo, with the files and rules of ot vault: one file per project, one line per task. It syncs while Obsidian is open and in front: when the plugin starts, a second after you change a file in the folder, every 30 seconds and with “Sync folder now”. It does not sync in the background or while Obsidian is closed.": "Mantém uma pasta deste cofre sincronizada nos dois sentidos com o OpenTodo, com os ficheiros e as regras do ot vault: um ficheiro por projeto, uma linha por tarefa. Sincroniza enquanto o Obsidian está aberto e em primeiro plano: quando o plugin arranca, um segundo depois de alterar um ficheiro da pasta, a cada 30 segundos e com «Sincronizar a pasta agora». Não sincroniza em segundo plano nem com o Obsidian fechado.",
   "Label {name}": "Etiqueta {name}",
   "Lock": "Bloquear",

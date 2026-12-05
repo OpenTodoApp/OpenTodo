@@ -142,6 +142,9 @@ type Set struct {
 	CalDAVPush    *settings.Switch
 	CalendarFeeds *settings.Switch
 	IssuesOn      *settings.Switch
+	// Desks is "Service desks and request forms" (desk-forms D7), off by
+	// default and fixed off on a demo instance.
+	Desks         *settings.Switch
 	CalendarSync  *settings.Switch
 	MembersInvite *settings.Switch
 	// AppleRelay is "iPhone push through the OpenTodo relay" (ios-push-relay),
@@ -221,12 +224,20 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Channels = openChannels(ctx, cfg, o, db, s.Sync, s.Push, s.Hooks, log)
 	if s.Channels != nil {
 		s.ChannelsOn = s.Channels.Switch()
-		if s.Rules != nil {
-			// A routine's Notify me reaches the inbox and the delivery channels.
-			s.Rules.Routine = notify.Multi{s.Inbox, s.Channels}
-		}
 	} else {
 		s.ChannelsOn = channels.NewSwitch(db, log)
+	}
+	if s.Rules != nil {
+		// A routine's Notify me reaches the inbox, the delivery channels and
+		// the devices that opted in to routine notices (push-categories D3).
+		routine := notify.Multi{s.Inbox}
+		if s.Channels != nil {
+			routine = append(routine, s.Channels)
+		}
+		if s.Push != nil {
+			routine = append(routine, s.Push)
+		}
+		s.Rules.Routine = routine
 	}
 	s.Email = openEmail(cfg, o, db, s.Auth, s.Sync, log)
 	// Calendar subscriptions (calendar-feeds) and issue connections

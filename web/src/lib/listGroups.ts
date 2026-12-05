@@ -329,9 +329,13 @@ export interface TreeParts {
   buckets: SectionBucket[] | null
 }
 
-/** TreeParts in full (what useListModel derives for a project or the Inbox). */
-export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[]): TreeParts {
-  const split = treeView && !board ? splitLater(tasks, today) : null
+/**
+ * TreeParts in full (what useListModel derives for a project or the Inbox). `noLater`: the
+ * Inbox, whose own tasks are never deferred, keeps a row scheduled from it in place
+ * (inbox-scheduled-held D2), not in a Later group.
+ */
+export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[], noLater = false): TreeParts {
+  const split = treeView && !board && !noLater ? splitLater(tasks, today) : null
   const tree = treeView ? buildTaskTree((split?.later.length ? split.active : tasks) as Task[]) : null
   return { split, tree, buckets: sectionBuckets(projectId, tree, sections) }
 }
@@ -420,7 +424,8 @@ export function splitLater(tasks: readonly Task[], today: string): { active: Tas
 
 /** Top-level tasks of the project bucketed by section: list headings and board columns. */
 export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null, sections: Section[]): SectionBucket[] | null {
-  if (!projectId || !tree) return null
+  // null: a list without sections; '' is the Inbox's (inbox-sections D2).
+  if (projectId === null || !tree) return null
   const byId = new Map(tree.roots.map((n) => [n.id, n]))
   return groupBySection(projectId, tree.roots.map((n) => n.item), sections).map((g) => ({
     ...g, roots: g.tasks.map((task) => byId.get(task.id) as TreeNode<Task>),

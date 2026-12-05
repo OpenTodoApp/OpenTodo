@@ -82,7 +82,7 @@
     "description": "Label of the project picker."
   },
   "popupInbox": {
-    "message": "Caixa de entrada",
+    "message": "Entrada",
     "description": "The project picker’s choice for no project."
   },
   "popupLabels": {

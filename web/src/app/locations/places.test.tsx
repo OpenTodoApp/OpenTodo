@@ -76,6 +76,29 @@ describe('Locations page', () => {
     await r.unmount()
   })
 
+  it('offers a Home Assistant zone for reordering only (home-assistant-zones)', async () => {
+    const { db } = await import('../../lib/db')
+    const zone = await createPlace({ name: 'Home' })
+    await db.places.update(zone, { managed_by: 'homeassistant' })
+    await createPlace({ name: 'Gym' })
+    const r = await render(<PlacesView />)
+    await waitFor(() => rows().length === 2, 'two rows')
+    const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    const item = (label: string) => items().find((el) => el.textContent?.includes(label))!
+    await click(document.querySelector('[aria-label="Menu for location Home"]')!)
+    expect(item('Edit').hasAttribute('disabled')).toBe(true)
+    expect(item('Delete location').hasAttribute('disabled')).toBe(true)
+    expect(item('Delete location').textContent).toContain('Change it in Home Assistant.')
+    expect(item('Move down').hasAttribute('disabled')).toBe(false)
+    await click(item('Move down'))
+    await waitFor(() => rows()[0]?.textContent?.includes('Gym') ?? false, 'Gym first')
+    // A location the user made keeps Edit and Delete.
+    await click(document.querySelector('[aria-label="Menu for location Gym"]')!)
+    expect(item('Edit').hasAttribute('disabled')).toBe(false)
+    expect(item('Delete location').hasAttribute('disabled')).toBe(false)
+    await r.unmount()
+  })
+
   it('shows "Encrypted" for a location a locked device cannot read, with no pin and no map request', async () => {
     await setMeta('mapsAvailable', true)
     await lockedPlace()

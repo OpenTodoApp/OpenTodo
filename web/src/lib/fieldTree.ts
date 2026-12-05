@@ -1,5 +1,6 @@
 // Which custom fields apply to a project (OpenSpec inherited-custom-fields D1,
-// workspace-fields D2): its workspace's live fields, then its ancestors' live
+// workspace-fields D2, global-fields D2): the person's global fields, its
+// workspace's live fields, then its ancestors' live
 // definitions, farthest first, then its own. Pure, so the filter engine, the
 // panel and the definition checks share one rule; the Go port is internal/sync
 // ApplicableFields, pinned by fields.vectors.json.
@@ -11,13 +12,22 @@ import type { FieldDef, Project } from './types'
  * Which workspace's fields apply to a project (workspace-fields D2): `project`
  * is that workspace, or '' when none applies (someone else shared the project,
  * or the person does not own its workspace); `defaultWorkspace` is the default
- * workspace and `owns` whether the person owns a workspace. Made by fieldPlace.
+ * workspace and `owns` whether the person owns a workspace (always ALL_WORKSPACES);
+ * `mine` whether a project is the person's own, so their global fields apply
+ * (global-fields D2). Made by fieldPlace.
  */
 export interface FieldPlacement {
   project(id: string): string
   defaultWorkspace(): string
   owns(workspaceId: string): boolean
+  mine(projectId: string): boolean
 }
+
+/**
+ * The workspace_id of a global field (global-fields D1): a workspace field for
+ * every project of the person, in every workspace. No workspace id is "*".
+ */
+export const ALL_WORKSPACES = '*'
 
 /** The part of a Partition (lib/workspaces.ts) a placement reads. */
 export interface ProjectPartition {
@@ -40,13 +50,19 @@ export function fieldPlace(partition: ProjectPartition, owned: Iterable<string>,
       return mine.has(ws) ? ws : ''
     },
     defaultWorkspace: () => partition.defaultId,
-    owns: (ws) => !!ws && mine.has(ws),
+    owns: (ws) => ws === ALL_WORKSPACES || (!!ws && mine.has(ws)),
+    mine: (id) => !!id && !theirs.has(id),
   }
 }
 
 /** Whether a definition belongs to a workspace rather than a project (workspace-fields D1). */
 export function isWorkspaceField(d: Pick<FieldDef, 'project_id'>): boolean {
   return !d.project_id
+}
+
+/** Whether a definition is a global field: a workspace field of ALL_WORKSPACES (global-fields D1). */
+export function isGlobalField(d: Pick<FieldDef, 'project_id' | 'workspace_id'>): boolean {
+  return isWorkspaceField(d) && d.workspace_id === ALL_WORKSPACES
 }
 
 /**
@@ -59,8 +75,9 @@ export function fieldWorkspace(d: Pick<FieldDef, 'workspace_id'>, place: FieldPl
 }
 
 /**
- * The live fields of one workspace, in position order. They apply only while the
- * person owns the workspace (workspace-fields D1); without a placement there are none.
+ * The live fields of one workspace, in position order (for ALL_WORKSPACES, the
+ * global fields). They apply only while the person owns the workspace
+ * (workspace-fields D1); without a placement there are none.
  */
 export function workspaceFields(workspace: string, place: FieldPlacement | null | undefined, defs: readonly FieldDef[]): FieldDef[] {
   if (!place || !place.owns(workspace)) return []
@@ -101,14 +118,15 @@ export function fieldChain(projectId: string, projects: readonly FieldProject[] 
 }
 
 /**
- * The fields that apply to a project: its workspace's live fields (only with a
- * placement), then the live definitions of its ancestors, farthest first, then
+ * The fields that apply to a project: with a placement, the global fields when
+ * the project is the person's own and its workspace's live fields; then the live definitions of its ancestors, farthest first, then
  * its own, each group in position order. Inbox (null) has none.
  */
 export function applicableFields(projectId: string | null | undefined, projects: readonly FieldProject[] | ReadonlyMap<string, FieldProject>, defs: readonly FieldDef[], place?: FieldPlacement | null): FieldDef[] {
   if (!projectId) return []
+  const every = place?.mine(projectId) ? workspaceFields(ALL_WORKSPACES, place, defs) : []
   const ws = place ? workspaceFields(place.project(projectId), place, defs) : []
-  return [...ws, ...fieldChain(projectId, projects).flatMap((pid) => liveFields(pid, defs))]
+  return [...every, ...ws, ...fieldChain(projectId, projects).flatMap((pid) => liveFields(pid, defs))]
 }
 
 /**

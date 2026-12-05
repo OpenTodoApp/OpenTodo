@@ -413,6 +413,43 @@ export function nextCalendar(rule: Rule | string, due: string | null, today: str
   }
 }
 
+/**
+ * The last occurrence of a calendar rule strictly after `due` and on or before
+ * `target`, bounded by `until`, or null (OpenSpec change missed-occurrence-reminders,
+ * design D2). Unlike nextCalendar it never catches up: it finds the occurrence days
+ * a series passed while it stayed open. Interval rules count from `due`; rules
+ * repeating after completion have none. Go: recurrence.Rule.Latest ("latest" vectors).
+ */
+export function latestOccurrence(rule: Rule | string, due: string, target: string): string | null {
+  const r = asRule(rule)
+  const d = dayNumber(due)
+  let t = dayNumber(target)
+  if (d === null || t === null || r.afterCompletion) return null
+  if (r.until) {
+    const u = dayNumber(r.until)
+    if (u !== null && u < t) t = u
+  }
+  if (t <= d) return null
+  if (r.kind === 'interval') {
+    let k: number
+    if (r.unit === 'day' || r.unit === 'week') {
+      k = Math.floor((t - d) / (r.unit === 'week' ? 7 * r.interval : r.interval))
+    } else {
+      const [yd, md] = civilFromDays(d)
+      const [yt, mt] = civilFromDays(t)
+      k = Math.floor(((yt * 12 + mt) - (yd * 12 + md)) / (r.unit === 'year' ? 12 * r.interval : r.interval)) + 1
+      while (k >= 1 && step(r, d, k) > t) k--
+    }
+    return k < 1 ? null : formatDate(step(r, d, k))
+  }
+  const phased = r.kind === 'weekdays' && r.interval > 1
+  const look = phased ? 7 * r.interval + 7 : r.kind === 'weekday' || r.kind === 'weekdays' ? 8 : r.kind === 'nthWeekday' && r.month ? 370 : 32
+  const next = (x: number) => (phased ? inPhaseAfter(r, d, x) : firstAfter(r, x))
+  let last = -1
+  for (let c = next(Math.max(d, t - look)); c <= t; c = next(c)) last = c
+  return last < 0 ? null : formatDate(last)
+}
+
 /** Next occurrence of an interval rule counted from the local completion date. */
 export function nextAfterCompletion(rule: Rule | string, completedOn: string): string {
   const r = asRule(rule)

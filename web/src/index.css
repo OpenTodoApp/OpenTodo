@@ -1369,13 +1369,18 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
 .row-selected::before { content: ''; position: absolute; inset-block: 0.375rem; inset-inline-start: 0; width: 2px; border-radius: 9999px; background-color: var(--text-color-accent); }
 @media (hover: hover) { .row-hover:hover { background-color: var(--ot-hover); } }
 @media screen and (min-width: 768px) {
+  [data-task-group-separator] > [data-leading-slot]::after {
+    position: absolute;
+    inset: 0 0.5rem auto;
+    border-top: 1px solid var(--ot-border-soft);
+    pointer-events: none;
+  }
+  [data-task-group-separator][data-row-layout="detailed"] > [data-leading-slot]::after {
+    content: '';
+  }
   @container row (width >= 40rem) {
     [data-task-group-separator] > [data-leading-slot]::after {
       content: '';
-      position: absolute;
-      inset: 0 0.5rem auto;
-      border-top: 1px solid var(--ot-border-soft);
-      pointer-events: none;
     }
   }
 }
@@ -1602,6 +1607,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   :root[data-nav]::view-transition-old(page), :root[data-nav]::view-transition-new(page) { animation: none !important; }
 }
 :root[data-density="compact"] .row-pad { padding-block: 0.375rem; }
+/* The phone row (PhoneRow, phone-row-density): 48 px with a one-line title, 44 px in Compact,
+   the WCAG 2.2 target size on a touch screen. Its check, fold and end cell are as tall, and their
+   pressed colour stays a 32 px circle (--phone-row-pad). */
+:root { --phone-row: 3rem; --phone-row-pad: calc((var(--phone-row) - 2rem) / 2); }
+:root[data-density="compact"] { --phone-row: 2.75rem; }
 /* The task panel's facet lines follow the density too (task-panel-facets D4). */
 :root[data-density="compact"] .facet-line [data-part], :root[data-density="compact"] .facet-line > span:first-child { min-height: 1.5rem; height: auto; }
 :root[data-density="compact"] [data-sidebar-item] { min-height: 2rem; padding-block: 0.25rem; }
@@ -2251,7 +2261,9 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   /* Only the page: no sidebar, bars, panels, toasts, assistant, overlay or control. */
   body > :not(#root), :has(> [data-app-frame]) > :not([data-app-frame]), [data-app-frame] > :not(#content, [data-phone-bar]),
   [data-phone-bar] > :not(:has([data-phone-title])), [data-page-actions], [data-page-back], [data-quick-add-row], [data-row-actions],
-  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day] { display: none !important; }
+  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day],
+  /* The phone layout's bar of controls (menu, actions); its page title is printed below it (GitHub issue #2422). */
+  [data-phone-header] { display: none !important; }
   [data-page-header] { position: static !important; }
   * { box-shadow: none !important; outline: none !important; }
   .row-offscreen, .row-block { content-visibility: visible !important; }

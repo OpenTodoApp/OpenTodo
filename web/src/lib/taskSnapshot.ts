@@ -124,7 +124,7 @@ export function patchSets(prev: TaskSets, changes: readonly TaskChange[], projec
 
 /** What deriveSets reads of the context: the workspace state, and each project's place and Trash state. */
 export const contextKey = (c: { state: WorkspaceState; projects: readonly Project[] }): string =>
-  JSON.stringify([c.state.current, c.state.defaultId, c.state.list.map((w) => w.id), c.projects.map((p) => [p.id, p.deleted_at ?? null, p.workspace_id ?? null, p.parent_id ?? null])])
+  JSON.stringify([c.state.current, c.state.defaultId, c.state.list.map((w) => w.id), c.state.all ? c.state.shown ?? [] : null, c.projects.map((p) => [p.id, p.deleted_at ?? null, p.workspace_id ?? null, p.parent_id ?? null])])
 
 /**
  * Resolves in a new task of the event loop, so what follows runs apart from the task

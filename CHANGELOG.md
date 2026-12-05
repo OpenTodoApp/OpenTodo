@@ -6,6 +6,45 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.16.0] - 2026-12-04
+
+Billable tasks. Turn on **Billing** in How you work to mark tasks, or whole projects, billable and write the text for the invoice on each task, from reusable snippets and suggestions while you type. The filter term `billable` lists the work to invoice. A web and server release only: the Android and iPhone apps are unchanged. Nothing stored changes: no migration, and Billing is off until you turn it on.
+
+### Added
+
+- **Billable tasks and billing text.** Turn on **Billing** in Settings → Account → Profile → How you work, then mark a task **Billable**, or a whole project with **Billable tasks** in its menu, and write the text for the invoice in the task's **Billing text**. **Add snippets** inserts several of your reusable lines at once, and typing suggests your snippets and lines already used in other billing texts. The filter term `billable` lists the work to invoice. Requested in GitHub issue 2492.
+
+## [1.15.0] - 2026-12-04
+
+A calmer, simpler interface. The navigation has fewer places: the Loop home, the Daily check and the Calendar's Year are gone (their links open Today or Month), and Next, Waiting, Someday and Assigned to me live in Anytime and in built-in views. Every project, section, label and view menu follows one order, task rows and group bars follow one system, page headers keep one row with the rest in their menus, and a task's page lists only what the task has, with one **Add** for the rest. Nothing stored changes: no migration and no new setting.
+
+### Added
+
+- **The site bundle carries the documentation as content.** `docs-content/` holds `nav.json` and one JSON file per page (the body without header or footer), so open-todo.app can show the docs inside its own navigation. `docs/` is still in the bundle.
+
+### Changed
+
+- **Fewer places, one name each.** The sidebar's main destinations are Inbox, Today, Upcoming, Anytime, Calendar and Views in every mode. Next is Anytime's **First task per project**; Waiting, Someday and Assigned to me are built-in views on the Views page, pinned like any view; today's focus is picked with `f` on Today, which lists it first and shows yesterday's line from Close the day. The page of saved views is a **dashboard**, so "board" only means a project's layout. Old links and start views open the new places, and a destination you promoted before stays in reach.
+- **The Loop home, the Daily check and the Calendar's Year are gone.** `/loop` and `/review/daily` open Today, `/year` opens Month on the same date, and `g Shift+L`, `g Shift+N`, `g Shift+R` and `g y` are no longer shortcuts. Nothing stored is lost: today's focus, reviews and pins are as they were.
+- **The project, section, label and view menus share one order.** Each starts with Rename, Appearance… (colour and icon in one place, as when you create a project) and Pin to sidebar (Unpin from sidebar once pinned), then Move up and Move down only where the row can go, and ends with one closing group: Archive or Merge into…, then Delete. F2 and Alt+↑/↓ show in a menu wherever they work on that row. The project menu has no row of colour dots, "List…" is now "Reusable list…", "Display mode" is "Show on a display", and the label edit panel is gone (everything it did is in the label's menu). A view's "Make an automation rule" is now "Make a routine". On a phone, a project's Layout is one item, the quick filters are under Filter…, and a menu step has one header with Back. The Views page no longer shows each view's query or a Pin button: pin from the view's menu.
+- **A task's page lists what the task has.** Facts without a value are no longer rows ("Set a deadline", "Add a place", "No project") or, on a phone, a block of buttons: one **Add** offers them and Attach, in the same order on every screen. In History, a task's creation is one line, "Created by Ana · phone · 2 h ago", without its list position or creation time.
+- **Inbox rows are one line.** Where a task came from is its origin at the row's end, and when it was added is in its History.
+- **One group bar.** A project's group is the same neutral bar as the others, with its icon; rows under it leave the project out in Anytime, Assigned, Someday and a label's view. Completed counts each group in the usual pill, has its search in the header and no longer strikes through on a phone.
+- **Trash rows are list rows.** Restore and Delete permanently are in each row's menu (a tap or a hold on a phone), Empty Trash in the page's More actions.
+- **Calendar.** The Week's day headers name the day only and turn a quiet red on an overfull day (the Day view and the Plan show the load), a tall block shows more of its title, a slot keeps its name, and the Plan's title is "Next 14 days" from today, its dates elsewhere.
+- **Month on a phone shows what is on each day.** Each day draws its tasks as short bars in their project's colour, or their label's under **Colour by**, three and then **+N**; repeating tasks stay in the day's list. The day you choose is a filled circle, on a phone and on a computer, and today's date is in the accent colour.
+- **Calmer page headers.** A project's header holds its name with its progress and member count, Share and one display button that names the layout (**List ▾**): the layouts, the timeline's Days and Weeks, the Columns switch and the Calendar layout's options are behind it, Filter…, Select tasks and Add a note are in the project menu, and Share reads **Public** while a public link is active. An empty note, the timeline's controls and the Columns button no longer take rows above the tasks; Earlier, Today and Later sit on the timeline's top corner.
+- **One row of chrome on more screens.** The Calendar's Show completed tasks is in its menu; Statistics picks its period from one button in the header and drops the grey well; Updates has one Filter menu and names a project once per run of changes; the weekly review and Close the day lose their eyebrows, icon tile, badges and repeated step title, keep Next in the card in both, and Finish review is the last step's action; a dashboard shows no count and keeps Arrange in its menu.
+- **Phones: index pages start with their content.** Projects, Labels and Views show no bare count, one add in the bar and no button row; Projects shows its Archived tab only when something is archived and gives names the row's width; a saved view's Pin is in its menu; labels draw no drag grips on touch.
+- **Quieter screens.** Month, Plan, Quarter, Year, the timeline, the Daily check, the label and assignee pickers and the command palette no longer print keyboard instructions, and the Process button drops its key badge. The keys still work and are in tooltips, menus and the shortcuts sheet (<kbd>?</kbd>). The filter page drops its syntax sheet, which is in Help, and lists every open task while the query is empty. Trash, Updates, All projects, Statistics, the Share dialog, the comments tab and the assistant drop their taglines and explanation lines. The assistant's skill suggestions are hidden from the Skills menu, and Plan's grid now fills the page.
+- **For contributors: `make preview` and `make shots`.** `make preview` runs the app with a realistic seeded account on http://127.0.0.1:8090; `make shots SCREENS=today,inbox:task-detail` photographs any screen at 1280 and 390 px in light and dark.
+- **For contributors: browser checks start their own server.** `make layout-check`, `make safe-area-check`, `make e2e`, the audit, performance and assistant evaluation scripts each start `bin/opentodo` on a free port and a fresh data directory through `scripts/lib/harness.mjs`, and Playwright's version lives in `.playwright-version` alone.
+
+### Fixed
+
+- **Screens no longer say the wrong thing while they load or after an action.** The calendar's Day, Week and Month wait for your tasks instead of showing empty days first. The Inbox shows one number everywhere, subtasks included. A bulk change that changed nothing says "Nothing to change" instead of naming a change it did not make. A disabled button looks disabled in the dark theme too.
+- **Focus, counts and cut text follow one style.** Keyboard focus is always the green ring, a sheet never opens on its red Clear button, the bell and the phone's tabs show a dot instead of a filled number, a long project name in a row ends in "…", and role names read "Editor" and "Viewer". On a phone the theme cards wrap two a row, and the Statistics hour grid fits its card.
+
 ## [1.14.0] - 2026-12-03
 
 Themes now come in one click. A link from the new theme library on open-todo.app opens the theme on your server, and **Paste theme** (or ⌘/Ctrl+V on Appearance) takes a copied theme link, theme file or VS Code theme; you see it first, then add it, use it or edit it. Long notes are fixed: they keep syncing and saving near the size limit, and a long note in a non-Latin script no longer makes every device repeat a refused change. For API, MCP and `ot` users, replacing a note whose document has newer text than its plain-text copy is now refused with `note_ahead`. No migration and no new setting.
@@ -2315,7 +2354,9 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...v1.16.0
+[1.15.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...v1.14.0
 [1.13.3]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.12.0...v1.13.3
 [1.12.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.11.0...v1.12.0

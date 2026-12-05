@@ -85,6 +85,11 @@ describe('the slots (D2)', () => {
     expect(unusedSlots([task({ origin: { kind: 'url', url: 'https://example.org/a' } })], { hidden: ['origin'] })).toContain('origin')
     // A list that does not follow tracked time keeps its estimate slot.
     expect(listSlotsOff(rows)).toBe('assignee origin')
+    // A task's link attachment holds the row's end like an origin (row-link D1), unless origins are hidden.
+    const links = new Map([['b', { url: 'https://example.org/spec', name: 'Spec' }]])
+    expect(unusedSlots(rows, { links })).toBe('estimate assignee')
+    expect(unusedSlots(rows, { links, hidden: ['origin'] })).toContain('origin')
+    expect(listSlotsOff(rows, undefined, links)).toBe('assignee')
     for (const slot of ['project', 'labels', 'estimate', 'date', 'assignee']) expect(wide).toContain(`[data-row-props][data-slots-off~="${slot}"] { --slot-${slot}: 0rem; }`)
     // Each slot carries its lead gap, so a 0-wide slot leaves no gap.
     expect(wide).toMatch(/\[data-row-props\] \{\n\s+--slot-project[^}]*column-gap: 0;/)

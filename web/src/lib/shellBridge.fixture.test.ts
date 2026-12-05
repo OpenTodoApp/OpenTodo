@@ -14,7 +14,7 @@ import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, op
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
-import { shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
 import { progressMap } from './subtasks'
 import { parseRoute } from '../app/router'
 import { shellBadge } from './appBadge'
@@ -191,18 +191,21 @@ function fixtures(): Record<string, Fixture> {
   // ios-urgent-alarms D3: the soon reminder urgent, the later one not.
   const urgent = shellReminders(reminders.map((r) => (r.id === 'r-soon' ? { ...r, urgent: true } : r)), tasks, NOW, { titles: true, encrypted: false })
   const projects = [{ id: 'home', name: 'Zuhause' }]
+  // The Project widget (android-project-widget D1): the sidebar's projects as the store holds them.
+  const projectRows = [{ id: 'home', name: 'Zuhause', parent_id: null, position: 1, archived: false, deleted_at: null }, { id: 'empty', name: 'Garten «neu»', parent_id: null, position: 2, archived: false, deleted_at: null }]
   // As publishToday hands them over: Today, Upcoming, the calendar's days (android-upcoming-calendar-widgets D1) and the Inbox (inbox-widget D1).
   const all = [...tasks, ...inboxed]
   // The rows' details (widget-rows-like-app D1): each parent's subtasks over every stored row.
   const progress = progressMap(all)
-  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects, progress), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false, { progress }) }
-  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects, progress), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true, { progress }) }
+  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects, progress), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false, { progress }), projects: shellProjects(all, projectRows, false, progress) }
+  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects, progress), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true, { progress }), projects: shellProjects(all, projectRows, true, progress) }
   // A row's details as the shells read them: null when not published (widget-rows-like-app D1).
   const details = (t: { deadline?: string; subtasks?: { done: number; total: number } }) => ({ deadline: t.deadline ?? null, subtasks: t.subtasks ?? null })
   const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, i.count - i.tasks.length) })
   const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, u.count - u.tasks.length) })
+  const projectsExpect = (ps: typeof widget.projects) => ps.map((p) => ({ id: p.id, name: p.name ?? null, count: p.count, rows: p.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, due: t.due ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, p.count - p.tasks.length) }))
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
-  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox) }
+  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
   const datesWidget = { ...widget, deadlineDates: true as const }
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
@@ -271,7 +274,7 @@ function fixtures(): Record<string, Fixture> {
       method: 'scheduleReminders', payload: signOut.reminders, now: NOW, expect: [],
     },
     'widget.json': {
-      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
+      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1); the sidebar's projects in its order, each with its name, count and tasks in the project's order with their due date and time (android-project-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
       expect: widgetExpect,
     },
@@ -281,9 +284,9 @@ function fixtures(): Record<string, Fixture> {
       expect: { ...widgetExpect, deadlineDates: true },
     },
     'widget-locked.json': {
-      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming and the Inbox their counts only, the calendar no days.',
+      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming, the Inbox and each project their counts only (no project names), the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox) },
+      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox), projects: projectsExpect(locked.projects) },
     },
     'widget-badge.json': {
       description: 'The app icon badge (ios-app-icon-badge), sent only to a shell that lists badge (the iPhone app; the Android app does not, and ignores it): the Today count of each of the next 7 days for this device\'s Count setting, numbers and dates only, also while locked. The shell sets the icon to the count of the app\'s logical today (dayStart included) on every publication, when the app becomes active and after notifications are allowed; a day with no count leaves the badge as it is.',

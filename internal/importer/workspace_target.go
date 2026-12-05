@@ -92,8 +92,9 @@ func intoWorkspace(parsed *Parsed, target string, isDefault bool, name string) {
 				e["workspace_id"] = value
 			}
 		case KindField:
-			// A workspace field (workspace-fields) has no project.
-			if p := string(e["project_id"]); p == "" || p == `""` {
+			// A workspace field (workspace-fields) has no project; a global
+			// field stays global (global-fields D6).
+			if p := string(e["project_id"]); (p == "" || p == `""`) && !opsync.IsGlobalField(opsync.Entity(e)) {
 				e["workspace_id"] = value
 			}
 		}

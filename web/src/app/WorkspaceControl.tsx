@@ -6,7 +6,8 @@
 // the app's mark and name are in the brand line at the sidebar's end. Switching is
 // device state.
 import { useMemo } from 'react'
-import { CatalogueIcon, hueFor, Icon, isCatalogueIcon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
+import { Icon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
+import { WorkspaceMark } from './WorkspaceMark'
 import { t } from '../lib/i18n'
 import { assignedToSomeoneElse } from '../lib/dayLists'
 import { inboxParents, isInboxTask } from '../lib/inbox'
@@ -17,35 +18,13 @@ import { useProjectsOfEveryWorkspace, useWorkspaceState } from '../lib/localData
 import { useUnreadCounts } from '../lib/feed'
 import type { Workspace } from '../lib/types'
 import { inToday } from '../lib/views'
-import { Partition } from '../lib/workspaces'
+import { ALL_WORKSPACES, Partition } from '../lib/workspaces'
 import { requestNewWorkspace } from './NewWorkspaceDialog'
 import { navigate, type Route } from './router'
 import { useToday } from './useViews'
 import { switchWorkspace, workspaceLabel } from './workspaceNav'
 
-/**
- * A workspace's picture (sidebar-brand-and-row-grid D1, app-shell "Workspace picture"):
- * its catalogue icon on its colour, else the first character of its name on its colour,
- * else on the neutral surface. Never the app's mark: the brand line carries that.
- */
-export function WorkspaceMark({ workspace, size = 20 }: { workspace: Pick<Workspace, 'icon' | 'color' | 'default' | 'name'> | undefined; size?: 20 | 24 }) {
-  // Stored colours render through the palette's hues (design-system).
-  const hue = workspace?.color ? hueFor(workspace.color) : undefined
-  const name = workspace ? workspaceLabel(workspace.name, workspace.default) : t('Personal')
-  const initial = (Array.from(name.trim())[0] ?? '').toLocaleUpperCase()
-  const icon = workspace?.icon && isCatalogueIcon(workspace.icon) ? workspace.icon : null
-  return (
-    <span aria-hidden="true" data-hue={hue} data-workspace-mark={icon ? 'icon' : 'initial'}
-      className={`inline-flex shrink-0 select-none items-center justify-center rounded-control font-semibold leading-none ${size === 24 ? 'size-6 text-meta' : 'size-5 text-hint'} ${hue ? 'bg-hue-soft text-hue' : 'border border-default bg-sunken text-muted dark:bg-raised'}`}>
-      {/* The initial is drawn by CSS, not a text node: it is a picture, never part of the control's visible name (label-content-name-mismatch). */}
-      {icon ? <CatalogueIcon name={icon} size="xs" fallback={<Initial c={initial} />} /> : <Initial c={initial} />}
-    </span>
-  )
-}
-
-function Initial({ c }: { c: string }) {
-  return <span data-initial={c} className="before:content-[attr(data-initial)]" />
-}
+export { WorkspaceMark } from './WorkspaceMark'
 
 type Counts = Map<string, { inbox: number; today: number; unread: number }>
 
@@ -79,20 +58,25 @@ function useWorkspaceCounts(): Counts {
   }, [state, projects, tasks, today, unread, me])
 }
 
-/** The current workspace and its shown name, for the icon rail's picture and its tooltip. */
-export function useCurrentWorkspace(): { workspace: Workspace | undefined; name: string } {
+/** The current workspace and its shown name, for the icon rail's picture and its tooltip; `all` in All workspaces. */
+export function useCurrentWorkspace(): { workspace: Workspace | undefined; name: string; all: boolean } {
   const state = useWorkspaceState()
+  if (state.all) return { workspace: undefined, name: t('All workspaces'), all: true }
   const workspace = state.list.find((w) => w.id === state.current)
-  return { workspace, name: workspace ? workspaceLabel(workspace.name, workspace.default) : t('Personal') }
+  return { workspace, name: workspace ? workspaceLabel(workspace.name, workspace.default) : t('Personal'), all: false }
 }
 
 /** The sidebar header's control. `collapsed` is the icon rail: the picture alone, the name in the tooltip. */
 export function WorkspaceControl({ route, collapsed = false }: { route: Route; collapsed?: boolean }) {
   const state = useWorkspaceState()
   const counts = useWorkspaceCounts()
+  const all = !!state.all
   const current = state.list.find((w) => w.id === state.current)
-  const name = current ? workspaceLabel(current.name, current.default) : t('Personal')
-  const elsewhere = state.list.filter((w) => w.id !== state.current && (counts.get(w.id)?.unread ?? 0) > 0)
+  const name = all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
+  const isCurrent = (id: string) => !all && id === state.current
+  const elsewhere = state.list.filter((w) => !isCurrent(w.id) && (counts.get(w.id)?.unread ?? 0) > 0)
+  // All workspaces' Today count: the sum of the counted workspaces' (D1).
+  const allToday = (state.shown ?? state.list.map((w) => w.id)).reduce((n, id) => n + (counts.get(id)?.today ?? 0), 0)
   const updates = elsewhere.length > 0 ? t('Updates in {names}', { names: elsewhere.map((w) => workspaceLabel(w.name, w.default)).join(', ') }) : ''
   return (
     <div data-workspace-control className={`flex min-w-0 ${collapsed ? 'justify-center' : 'flex-1'}`}>
@@ -101,18 +85,23 @@ export function WorkspaceControl({ route, collapsed = false }: { route: Route; c
         triggerProps={{ 'data-workspace-trigger': true }}
         triggerClassName={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-start hover:bg-sunken focus-visible:bg-sunken pointer-fine:min-h-8 dark:hover:bg-raised ${collapsed ? 'relative min-w-9 justify-center px-1.5' : 'flex-1 px-1'}`}
         trigger={<>
-          <WorkspaceMark workspace={current} />
+          <WorkspaceMark workspace={current} all={all} />
           {!collapsed && <span className="user-text min-w-0 flex-1 truncate text-body font-semibold text-strong" data-workspace-name>{name}</span>}
           {updates && <StatusDot label={updates} data-workspace-updates />}
           {!collapsed && <span aria-hidden className="text-faint"><Icon name="chevron-down" size="xs" /></span>}
         </>}>
+        {/* All workspaces first, with two or more workspaces (all-workspaces D1). */}
+        {state.list.length > 1 && (
+          <MenuItem label={t('All workspaces')} description={t('{today} today', { today: allToday })} checked={all}
+            onSelect={() => { if (!all) void switchWorkspace(ALL_WORKSPACES, route, true) }} data-workspace-item={ALL_WORKSPACES} />
+        )}
         {state.list.map((w) => {
           const c = counts.get(w.id)
           const desc = t('{inbox} in Inbox · {today} today', { inbox: c?.inbox ?? 0, today: c?.today ?? 0 })
           return (
-            <MenuItem key={w.id} label={workspaceLabel(w.name, w.default)} description={desc} checked={w.id === state.current}
-              marker={(c?.unread ?? 0) > 0 && w.id !== state.current ? <StatusDot label={t('Updates')} /> : undefined}
-              onSelect={() => { if (w.id !== state.current) void switchWorkspace(w.id, route, true) }} data-workspace-item={w.id} />
+            <MenuItem key={w.id} label={workspaceLabel(w.name, w.default)} description={desc} checked={isCurrent(w.id)}
+              marker={(c?.unread ?? 0) > 0 && !isCurrent(w.id) ? <StatusDot label={t('Updates')} /> : undefined}
+              onSelect={() => { if (!isCurrent(w.id)) void switchWorkspace(w.id, route, true) }} data-workspace-item={w.id} />
           )
         })}
         <MenuSeparator />

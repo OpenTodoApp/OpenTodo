@@ -239,6 +239,28 @@ describe('the task page', () => {
     await r.unmount()
   })
 
+  it('a subtask opened from a parent the list did not hold steps through its siblings (#2135)', async () => {
+    const project = await createProject({ name: 'Work' })
+    const budget = await createTask({ title: 'Draft the budget', project_id: project })
+    const gather = await createTask({ title: 'Gather numbers', project_id: project, parent_id: budget })
+    const check = await createTask({ title: 'Check last year', project_id: project, parent_id: budget })
+    navigate({ view: 'task', id: budget })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => title() === 'Draft the budget', 'the parent page')
+    expect(position()).toBeUndefined()
+    const subtask = () => [...page()!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Gather numbers')
+    await waitFor(() => !!subtask(), 'the subtask row')
+    await click(subtask()!)
+    await waitFor(() => location.pathname === `/task/${gather}` && position() === '1 / 2', 'its place among the siblings')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-prev]')!.disabled).toBe(true)
+    await key(document.body, 'j')
+    await waitFor(() => location.pathname === `/task/${check}` && position() === '2 / 2', 'the next sibling')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-next]')!.disabled).toBe(true)
+    await act(async () => history.back())
+    await waitFor(() => location.pathname === `/task/${budget}` && title() === 'Draft the budget', 'Back shows the parent')
+    await r.unmount()
+  })
+
   /** A project of three with a subtask under the second (the list shows it under its parent), opened from the second's page. */
   async function onSubtaskPage() {
     const { project, ids } = await projectOfThree()

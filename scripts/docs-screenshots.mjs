@@ -623,6 +623,29 @@ const shots = [
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
     await setListColumns(p, true); await p.getByRole('table', { name: 'Tasks and fields' }).waitFor(); await p.mouse.move(700, 700); await settle(p, 800)
   }, async after(p) { await setListColumns(p, false).catch(() => {}) } },
+  // Billable tasks (billable-tasks): Billing on with three snippets, then a task made billable with its
+  // billing text and a suggestion open under it. Billing and the snippets sync, so the scene puts them back.
+  { name: 'billing', server: D, async run(p) {
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor())
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked')) !== 'true') await p.locator('#billing-switch').click()
+    await p.locator('[data-billing-snippets]').fill('Site visit and measurements\nQuote comparison\nCall with the contractor')
+    await p.locator('[data-billing-snippets]').blur(); await settle(p, 400)
+    await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
+    const billable = detail(p).locator('[data-billable-switch] [role="switch"]')
+    if ((await billable.getAttribute('aria-checked')) !== 'true') await billable.click()
+    await detail(p).locator('[data-billing-text]').waitFor(); await detail(p).locator('[data-billing-text]').fill('')
+    await p.keyboard.type('Site visit and measurements'); await p.keyboard.press('Enter'); await p.keyboard.type('quo')
+    await p.locator('[data-billing-suggestions] [role="option"]').first().waitFor(); await settle(p, 500)
+    await detail(p).locator('[data-billing-group]').scrollIntoViewIfNeeded(); await settle(p, 300)
+  }, async after(p) {
+    await p.keyboard.press('Escape').catch(() => {})
+    await detail(p).locator('[data-billing-text]').fill('').catch(() => {}); await detail(p).locator('[data-billing-text]').blur().catch(() => {})
+    await detail(p).locator('[data-billable-switch] [role="switch"]').click().catch(() => {}); await settle(p, 300)
+    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor()).catch(() => {})
+    await p.locator('[data-billing-snippets]').fill('').catch(() => {}); await p.locator('[data-billing-snippets]').blur().catch(() => {})
+    if ((await p.locator('#billing-switch').getAttribute('aria-checked').catch(() => 'false')) === 'true') await p.locator('#billing-switch').click()
+    await settle(p, 400)
+  } },
   { name: 'sidebar', server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
     return clipOf(p, sidebar(p), 0)
@@ -1192,6 +1215,29 @@ const shots = [
     await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
+  } },
+  // All workspaces (all-workspaces): Today with Personal's and Family's tasks, each chip with its workspace.
+  { name: 'all-workspaces', server: P, async run(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const api = async (method, path, body) => (await p.request.fetch(plainBase + path, { method, headers: head, data: body === undefined ? undefined : JSON.stringify(body) })).json()
+    const today = new Date().toISOString().slice(0, 10)
+    const { workspaces } = await api('GET', '/api/v1/workspaces')
+    const family = workspaces.find((w) => w.name === 'Family')
+    // Once for both themes.
+    const tasks = await api('GET', '/api/v1/tasks')
+    if (!(tasks.tasks ?? tasks).some((t) => t.title === 'Book the dentist')) {
+      const projects = await api('GET', '/api/v1/projects')
+      const house = (projects.projects ?? projects).find((x) => x.name === 'House')
+      await api('POST', '/api/v1/tasks', { title: 'Book the dentist', due: { date: today, time: '09:00' } })
+      await api('POST', '/api/v1/tasks', { title: 'Send the slides', due: { date: today } })
+      if (house) await api('POST', '/api/v1/tasks', { title: 'Fix the boiler', project_id: house.id, due: { date: today, time: '11:00' } })
+      await api('POST', '/api/v1/tasks', { title: 'Take out the bins', workspace_id: family.id, due: { date: today } })
+    }
+    await go(p, plainBase, '/today', () => p.locator('[data-workspace-trigger]').waitFor())
+    await p.locator('[data-workspace-trigger]').click(); await p.locator('[data-workspace-item="*"]').click()
+    await p.locator('[data-task-id] [data-workspace="' + family.id + '"]').first().waitFor(); await settle(p, 800)
+  }, async after(p) {
+    await p.locator('[data-workspace-trigger]').click(); await p.locator('[data-workspace-item]').nth(1).click(); await settle(p, 400)
   } },
   // A reusable list sorting into aisles (reusable-lists): made for these two scenes and
   // deleted after the last one, so no other screenshot shows it.

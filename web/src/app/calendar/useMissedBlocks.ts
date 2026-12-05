@@ -4,7 +4,8 @@
 import { useMemo } from 'react'
 import { viewedTask } from '../../lib/dates'
 import { useLiveProjects, useMembershipMap } from '../../lib/liveData'
-import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
+import { NO_TASKS } from '../../lib/liveTasks'
+import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
 import { missedBlocks, type MissedBlock, type ReplanTasksInput } from '../../lib/replan'
 import { useMe, useRunningEntry } from '../../lib/timeEntries'
 import { useToday, useViewerZone } from '../useViews'
@@ -15,7 +16,7 @@ export function useReplanTasksInput(): ReplanTasksInput {
   const today = useToday()
   const now = useNowMinutes()
   const zone = useViewerZone()
-  const raw = useLiveTasks() ?? NO_TASKS
+  const raw = useCalendarLiveTasks() ?? NO_TASKS
   const tasks = useMemo(() => raw.map((tk) => viewedTask(tk, zone)), [raw, zone])
   const projects = useLiveProjects()
   const memberships = useMembershipMap()

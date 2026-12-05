@@ -54,7 +54,7 @@ Sub-projects work like folders: "Work" can hold "Q4 launch", whose page links ba
 
 **Duplicate…** in a project's menu makes a copy with the same sections, sub-projects and open tasks. Choose a parent and, optionally, a **Start on** day to shift every due date so the earliest lands on it. Completed tasks, comments, reminders and assignees aren't copied. You can duplicate any project you see; the copy is yours.
 
-To duplicate one task with its open subtasks, select it and press <kbd>Shift</kbd>+<kbd>D</kbd>, or choose **Duplicate** in the task panel's **⋯** menu. The copy appears below it, selected, and syncs like any change. To reuse a project later, save it as a [template](import-export.md#templates).
+To duplicate one task with its open subtasks, select it and press <kbd>Shift</kbd>+<kbd>D</kbd>, or choose **Duplicate** in its row's or panel's **⋯** menu. The copy appears below it, selected. To reuse a project later, save it as a [template](import-export.md#templates).
 
 ## When a project is done
 

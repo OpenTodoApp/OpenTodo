@@ -6,7 +6,7 @@ Lets the owner connect one OpenID Connect provider so members sign in with an id
 ## Requirements
 
 ### Requirement: Provider configuration
-The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settings/oidc` (issuer, client id, client secret, display name, and the provisioning, SSO-only, provider-logout and profile-picture (`syncPictures`) switches) and check it with `POST /api/v1/settings/oidc/test`. The secret SHALL never be returned. Optional `OPENTODO_OIDC_ISSUER`, `OPENTODO_OIDC_CLIENT_ID` and `OPENTODO_OIDC_CLIENT_SECRET` pre-fill and lock those fields. Configuration is server state, not synced, unavailable offline.
+The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settings/oidc` (issuer, client id, client secret, display name, and the provisioning, SSO-only, provider-logout, profile-picture (`syncPictures`) and missing-email-confirmation (`trustMissingEmailVerified`, off by default) switches) and check it with `POST /api/v1/settings/oidc/test`. The secret SHALL never be returned. Optional `OPENTODO_OIDC_ISSUER`, `OPENTODO_OIDC_CLIENT_ID` and `OPENTODO_OIDC_CLIENT_SECRET` pre-fill and lock those fields. Configuration is server state, not synced, unavailable offline.
 
 #### Scenario: Owner configures and tests
 - **WHEN** the owner saves an issuer whose discovery document is reachable and runs the test
@@ -28,6 +28,10 @@ The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settin
 - **WHEN** the owner saves `syncPictures: true`
 - **THEN** the response carries `syncPictures: true`, the change is recorded as `settings.changed` (`oidc.sync_pictures`), and the next provider sign-in syncs the picture
 
+#### Scenario: Missing email confirmation switch
+- **WHEN** the owner saves `trustMissingEmailVerified: true`
+- **THEN** the response carries it, the change is recorded as `settings.changed` (`oidc.trust_missing_email_verified`), the panel shows a warning while it is on, and the server logs a warning at every start while it stays on
+
 ### Requirement: Sign-in through the provider
 When a provider is configured, `GET /api/v1/auth/oidc/start` SHALL redirect to the provider using the authorization-code flow with PKCE, a single-use `state` and a `nonce`, and `GET /api/v1/auth/oidc/callback` SHALL exchange the code, verify the identity token (signature, issuer, audience, expiry, nonce) and start a session under the same cookie rules as password sign-in. Both routes SHALL be rate limited per client address.
 
@@ -48,7 +52,7 @@ When a provider is configured, `GET /api/v1/auth/oidc/start` SHALL redirect to t
 - **THEN** the response is a 404 `oidc_disabled` error
 
 ### Requirement: Identity to account mapping
-An identity token SHALL be matched to an account by issuer and subject first. When no link exists and the token carries an email marked as verified that matches an existing account case-insensitively, the identity SHALL be linked to that account, unless that account is the owner or an admin, has a confirmed second factor or a passkey, or its address was never confirmed: then the sign-in SHALL be refused with an `oidc_link_required` indication and nothing written, and the account links only from Settings while signed in. An account's address SHALL count as confirmed after a sign-up completed through an emailed link, an email change confirmed through an emailed link, or a link to a provider identity whose verified email equals the account's; an email change applied without confirmation SHALL clear it. When this rule is introduced, accounts that already have a provider identity with the same address SHALL count as confirmed. An identity linked by email during a sign-in SHALL never count as passing the account's own second factor. An email that is absent or not verified SHALL never link to an existing account. Links and the confirmation are server-side account data and are not synced.
+An identity token SHALL be matched to an account by issuer and subject first. When no link exists and the token carries an email marked as verified that matches an existing account case-insensitively, the identity SHALL be linked to that account, unless that account is the owner or an admin, has a confirmed second factor or a passkey, or its address was never confirmed: then the sign-in SHALL be refused with an `oidc_link_required` indication and nothing written, and the account links only from Settings while signed in. An account's address SHALL count as confirmed after a sign-up completed through an emailed link, an email change confirmed through an emailed link, or a link to a provider identity whose verified email equals the account's; an email change applied without confirmation SHALL clear it. When this rule is introduced, accounts that already have a provider identity with the same address SHALL count as confirmed. An identity linked by email during a sign-in SHALL never count as passing the account's own second factor. An email that is absent or not verified SHALL never link to an existing account. When the owner switched on `trustMissingEmailVerified` and a token carries an email but no `email_verified` claim at all, that email SHALL count as verified only for creating a new account under the provisioning rules: it SHALL never link to an existing account (a matching account is refused with `oidc_link_required` and links only from Settings), and it SHALL never confirm the new account's address. Until that address is confirmed through an emailed link, adding it to a project or workspace SHALL treat it as an unknown address: a placeholder invitation that the account never sees, and no notification to it; an invite link bound to that address SHALL refuse the account as a different address; and the server SHALL send no email to that account or to its address (digest, routines, password resets, invitations, notices) except the mail that confirms an address, recording each refusal as `email.failed` with `address_unconfirmed`. Accounts created any other way SHALL be found by email as before. An explicit `email_verified: false` SHALL be refused whatever the switch says. Links and the confirmation are server-side account data and are not synced.
 
 #### Scenario: Returning identity
 - **WHEN** the same issuer and subject sign in a second time, even after the email changed at the provider
@@ -73,6 +77,30 @@ An identity token SHALL be matched to an account by issuer and subject first. Wh
 #### Scenario: Guarded account links from Settings
 - **WHEN** that account signs in locally, links the provider from Settings and later signs in through the provider
 - **THEN** the linked identity signs in to the account
+
+#### Scenario: Provider without email_verified, switch on
+- **WHEN** the switch and "allow new accounts via SSO" are on, and a first-time identity presents an email with no `email_verified` claim that belongs to no account
+- **THEN** a `member` account linked to that issuer and subject is created and signed in, and its address does not count as confirmed
+
+#### Scenario: Adding an unconfirmed SSO address to a project
+- **WHEN** an account was created through the switch and someone adds its address to a project
+- **THEN** the answer is the same as for an unknown address, the account sees no invitation and gets no notification, and once its address is confirmed a new addition reaches it as usual
+
+#### Scenario: No mail to an unconfirmed SSO address
+- **WHEN** an account created through the switch has the daily digest on, or someone asks for a password reset for its address
+- **THEN** no email is sent to that address and the refusal is in the audit log, until the address is confirmed
+
+#### Scenario: Provider without email_verified, address taken
+- **WHEN** the switch is on and a first-time identity with no `email_verified` claim presents the email of an existing member account
+- **THEN** the sign-in is refused with `oidc_link_required`, no identity is linked and no session starts
+
+#### Scenario: Explicitly unverified email, switch on
+- **WHEN** the switch is on and a first-time identity presents an email with `email_verified: false`
+- **THEN** sign-in is refused with `oidc_email_unverified` and nothing is created
+
+#### Scenario: Switch off
+- **WHEN** the switch is off and a first-time identity presents an email with no `email_verified` claim
+- **THEN** sign-in is refused with `oidc_email_unverified`, as before
 
 ### Requirement: Just-in-time provisioning under the sign-up policy
 When no account matches, the server SHALL create a `member` account from the token's verified email and name only if open sign-up is enabled or the owner switched on "allow new accounts via SSO". Otherwise the sign-in SHALL be refused exactly as a closed registration is.
@@ -177,3 +205,18 @@ Requests to the configured provider (discovery, key set, code exchange) SHALL co
 
 - **WHEN** the token endpoint answers with a redirect to another host
 - **THEN** the redirect is not followed, the other host receives nothing, and the sign-in fails with the generic `oidc_failed` indication
+
+### Requirement: Claims from the UserInfo endpoint
+When a verified identity token carries no `email` and the provider's discovery document names an https `userinfo_endpoint`, the server SHALL read that endpoint once with the access token of the code exchange. Only when the answer is JSON and its `sub` equals the identity token's SHALL it take `email`, `email_verified` (unless the token carries its own), `name`, `preferred_username` and `picture` from it; a claim the identity token carries SHALL always win. A failed or mismatched answer SHALL be logged and SHALL leave sign-in to the identity token alone. The request SHALL go only to the configured provider.
+
+#### Scenario: Minimal identity token
+- **WHEN** an unknown identity signs in through a provider that returns a verified email only from UserInfo, with new accounts allowed
+- **THEN** the account is created with that email and name, and the person is signed in
+
+#### Scenario: Another subject
+- **WHEN** UserInfo answers for a different `sub` than the identity token
+- **THEN** nothing is taken from it and a first sign-in without an email is refused with `oidc_email_unverified`
+
+#### Scenario: Full identity token
+- **WHEN** the identity token carries a verified email
+- **THEN** no UserInfo request is made

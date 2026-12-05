@@ -289,7 +289,10 @@ func (s *Server) handleOAuthConsentInfo(w http.ResponseWriter, r *http.Request) 
 		host = target.Host
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"client":       map[string]any{"id": req.client.ID, "name": req.client.Name, "dynamic": req.client.Dynamic},
+		// A self-registered client is named after its platform; the name it
+		// chose is only quoted (oauth-self-registered-consent).
+		"client": map[string]any{"id": req.client.ID, "name": req.client.DisplayName(), "dynamic": req.client.Dynamic,
+			"claimedName": req.client.ClaimedName()},
 		"scope":        req.scope,
 		"redirectHost": host,
 	})
@@ -495,9 +498,9 @@ func (s *Server) issueOAuthAccess(w http.ResponseWriter, r *http.Request, c mcpo
 	var plain string
 	var err error
 	if g.Workspaces != nil {
-		tok, plain, err = s.auth.CreateTokenExpiringIn(ctx, g.UserID, "MCP: "+c.Name, tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL), g.Workspaces)
+		tok, plain, err = s.auth.CreateTokenExpiringIn(ctx, g.UserID, "MCP: "+c.DisplayName(), tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL), g.Workspaces)
 	} else {
-		tok, plain, err = s.auth.CreateTokenExpiring(ctx, g.UserID, "MCP: "+c.Name, tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL))
+		tok, plain, err = s.auth.CreateTokenExpiring(ctx, g.UserID, "MCP: "+c.DisplayName(), tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL))
 	}
 	if err != nil {
 		s.internal(w, err)

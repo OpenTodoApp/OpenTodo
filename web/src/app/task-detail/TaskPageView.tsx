@@ -18,6 +18,7 @@ import { keysOf } from '../../lib/shortcuts'
 import { AttachmentsRow } from './AttachmentsRow'
 import { ConversationTabs } from './ConversationTabs'
 import { FieldsGroup } from './FieldsGroup'
+import { BillingSlot } from './BillingSlot'
 import { Subtasks } from './Subtasks'
 import { TaskActionsMenu } from './TaskActionsMenu'
 import { TaskFacts } from './TaskFacts'
@@ -139,6 +140,8 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
         <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-3" data-task-rest>
           {/* Custom field values of the task's project (custom-fields). */}
           <FieldsGroup task={task} readOnly={locked} />
+          {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
+          <BillingSlot task={task} readOnly={locked} />
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} boxed onToggle={m.toggle} onOpen={onOpen} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={root} />
           <ConversationTabs task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
