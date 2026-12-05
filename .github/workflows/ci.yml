@@ -843,10 +843,9 @@ jobs:
           working-directory: mobile/android
           # The kit gallery's photographs (native-kit 4.1): KitGalleryShots writes them on the emulator.
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
-            adb pull /data/local/tmp/kit-gallery app/build/kit-gallery
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest; s=$?; adb pull /data/local/tmp/kit-gallery app/build/kit-gallery; exit $s
       - name: Kit gallery (Android)
-        if: success()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kit-gallery-android
@@ -1007,6 +1006,7 @@ jobs:
         run: make ios
       # The kit gallery's photographs (native-kit 4.2): KitGalleryShots writes them during the tests.
       - name: Kit gallery (iOS)
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kit-gallery-ios
