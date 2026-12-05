@@ -13,6 +13,7 @@ import { useUserPrefsRow, useWorkspaceStateLoaded } from './localData'
 import { compareByPosition } from './ordering'
 import { loadCollapsedSections, loadListColumns, loadShowCompleted, loadViewMode, type ProjectViewMode } from './sections'
 import type { CalendarEvent, CalendarSubscription, ProjectPrefs, Section, Task } from './types'
+import { ALL_WORKSPACES } from './workspaces'
 
 // Shared with the rest of the app (web-layering): one live query each, one visibility rule.
 export { getTask, useAllLabels, useMembershipMap, useMemberships, useProjects as useLiveProjects } from './localData'
@@ -91,13 +92,15 @@ export function useCalendarSubscriptions(): CalendarSubscription[] {
 }
 
 /**
- * The calendars hidden in the current workspace (calendars-per-workspace D1); `hidden` is
+ * The calendars hidden in the current workspace (calendars-per-workspace D1), or in All workspaces; `hidden` is
  * undefined until both the prefs row and the workspace have been read, so nothing is
  * shown or written on a guess.
  */
 export function useHiddenCalendars(): { workspace: string; hidden: ReadonlySet<string> | undefined } {
   const row = useUserPrefsRow()
-  const workspace = useWorkspaceStateLoaded()?.current
+  const state = useWorkspaceStateLoaded()
+  // All workspaces keeps its own entry under "*" (all-workspaces D6).
+  const workspace = state && (state.all ? ALL_WORKSPACES : state.current)
   const loaded = row !== undefined && workspace !== undefined
   const stored = row?.calendars_hidden
   const hidden = useMemo(() => (loaded ? hiddenIn(readCalendarsHidden({ calendars_hidden: stored }), workspace) : undefined), [loaded, stored, workspace])

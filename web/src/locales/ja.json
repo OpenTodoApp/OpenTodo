@@ -1435,6 +1435,7 @@
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "<strong>OpenTodo に追加</strong> をブックマークバーにドラッグし、どのページでもクリックしてください。",
   "Show Markdown source": "Markdown ソースを表示",
   "Unlock encryption on this device to edit it.": "編集するには、この端末で暗号化のロックを解除してください。",
+  "Change it in Home Assistant.": "Home Assistant で変更してください。",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, other {#件の未完了タスク（{name}）}}",
   "Drag a task onto a time, or focus one and press {key}.": "タスクを時刻にドラッグするか、タスクにフォーカスして {key} を押します。",
   "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "ドラッグするか、行のメニューで並べ替えます。オンにしたものはインボックスと今日の横に並びます。",
@@ -7872,5 +7873,10 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "「{project}」と {n, plural, other {# 件のサブプロジェクト}}から外しました。",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "「{project}」と {n, plural, other {# 件のサブプロジェクト}}を共有しました。",
   "Sub-projects: {names}": "サブプロジェクト：{names}",
+  "No workspace is shown here.": "ここに表示されるワークスペースはありません。",
+  "Show in All workspaces": "「すべてのワークスペース」に表示",
+  "Switch to All workspaces": "「すべてのワークスペース」に切り替え",
+  "{feature} is off in these workspaces.": "これらのワークスペースでは {feature} がオフです。",
+  "{today} today": "今日 {today}",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "どの画面からでもコマンドバーでタスクをすばやく追加（画面の既定値を使用）"
 }

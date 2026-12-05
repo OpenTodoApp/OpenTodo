@@ -6042,6 +6042,7 @@
   "Unlock encryption on this device first.": "افتح قفل التشفير على هذا الجهاز أولًا.",
   "Unlock encryption on this device to add files.": "افتح قفل التشفير على هذا الجهاز لإضافة ملفات.",
   "Unlock encryption on this device to edit it.": "افتح قفل التشفير على هذا الجهاز لتعديله.",
+  "Change it in Home Assistant.": "غيّره في Home Assistant.",
   "Unlock encryption on this device to open this file.": "افتح قفل التشفير على هذا الجهاز لفتح هذا الملف.",
   "Unlock encryption on this device to publish this note.": "افتح قفل التشفير على هذا الجهاز لنشر هذه الملاحظة.",
   "Unlock encryption on this device to publish this task.": "افتح قفل التشفير على هذا الجهاز لنشر هذه المهمة.",
@@ -7872,5 +7873,10 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "أُزيل من «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعين فرعيين} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "تمت المشاركة: «{project}» و{n, plural, zero {# مشروع فرعي} one {مشروع فرعي واحد} two {مشروعان فرعيان} few {# مشاريع فرعية} many {# مشروعًا فرعيًا} other {# مشروع فرعي}}.",
   "Sub-projects: {names}": "المشاريع الفرعية: {names}",
+  "No workspace is shown here.": "لا تظهر هنا أي مساحة عمل.",
+  "Show in All workspaces": "إظهار في كل مساحات العمل",
+  "Switch to All workspaces": "التبديل إلى كل مساحات العمل",
+  "{feature} is off in these workspaces.": "{feature} معطّل في مساحات العمل هذه.",
+  "{today} today": "{today} اليوم",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "إضافة مهمة سريعًا في شريط الأوامر من أي شاشة، مع افتراضيات الشاشة"
 }

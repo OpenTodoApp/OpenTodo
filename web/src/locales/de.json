@@ -615,6 +615,7 @@
   "Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.": "Gib einen Namen, eine Adresse, einen gespeicherten Ort oder Koordinaten wie 45.4642, 9.19 ein.",
   "Unlinked mentions": "Unverlinkte Erwähnungen",
   "Unlock encryption on this device to edit it.": "Entsperre die Verschlüsselung auf diesem Gerät, um ihn zu bearbeiten.",
+  "Change it in Home Assistant.": "Ändere ihn in Home Assistant.",
   "Unlock encryption on this device to publish this note.": "Entsperre die Verschlüsselung auf diesem Gerät, um diese Notiz zu veröffentlichen.",
   "Untitled heading": "Überschrift ohne Text",
   "Use the app’s scheme, like zotero": "Nutze das Schema der App, etwa zotero",
@@ -7872,5 +7873,10 @@
   "Removed from “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Aus „{project}“ und {n, plural, one {# Unterprojekt} other {# Unterprojekten}} entfernt.",
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": "Mit „{project}“ und {n, plural, one {# Unterprojekt} other {# Unterprojekten}} geteilt.",
   "Sub-projects: {names}": "Unterprojekte: {names}",
+  "No workspace is shown here.": "Hier wird kein Arbeitsbereich angezeigt.",
+  "Show in All workspaces": "In „Alle Arbeitsbereiche“ zeigen",
+  "Switch to All workspaces": "Zu „Alle Arbeitsbereiche“ wechseln",
+  "{feature} is off in these workspaces.": "{feature} ist in diesen Arbeitsbereichen aus.",
+  "{today} today": "{today} heute",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Aufgabe in der Befehlsleiste schnell hinzufügen, von jeder Ansicht aus, mit deren Vorgaben"
 }

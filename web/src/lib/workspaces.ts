@@ -10,12 +10,18 @@
 // - a workspace this account is not in (not received yet, or a project shared
 //   from another account's workspace) reads as the default workspace.
 // The current workspace is device state in the `meta` table, never synced.
+// It can also be All workspaces (OpenSpec change all-workspaces, design D1): the
+// reserved value `*`, which shows Today, Upcoming and the Calendar over every
+// counted workspace while new things go to the default workspace.
 import { db, getMeta, setMeta, tableOf } from './db'
-import type { Label, Project, Task, View, Workspace, WorkspaceEntry, WorkspaceGroup, WorkspaceMember } from './types'
+import type { Label, Project, Task, UserPrefs, View, Workspace, WorkspaceEntry, WorkspaceGroup, WorkspaceMember } from './types'
 import { t } from './i18n'
 
 /** The meta key of this device's current workspace. */
 export const CURRENT_WORKSPACE_KEY = 'currentWorkspace'
+
+/** The stored current workspace that means All workspaces (all-workspaces D1). */
+export const ALL_WORKSPACES = '*'
 
 /** Parent chains longer than this are cut, so a cycle cannot loop (the server uses the same bound). */
 const MAX_DEPTH = 64
@@ -96,13 +102,47 @@ export function resolveCurrent(stored: string | null | undefined, workspaces: re
   return stored && workspaces.some((w) => w.id === stored) ? stored : defaultWorkspaceId(workspaces)
 }
 
+/** Whether the stored choice opens All workspaces: only with two or more workspaces, else the default opens quietly. */
+export function resolveAll(stored: string | null | undefined, workspaces: readonly Workspace[]): boolean {
+  return stored === ALL_WORKSPACES && workspaces.length > 1
+}
+
+/**
+ * The workspaces left out of All workspaces (`user_prefs.all_workspaces_hidden`,
+ * all-workspaces D3): anything but a JSON array reads as none; non-string entries are dropped.
+ */
+export function readAllHidden(row: Partial<UserPrefs> | null | undefined): string[] {
+  const v = row?.all_workspaces_hidden
+  if (typeof v !== 'string' || !v) return []
+  try {
+    const parsed: unknown = JSON.parse(v)
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** The value to store after showing or hiding one workspace: unknown ids are kept, sorted, "" when none is left out. */
+export function allHiddenValue(row: Partial<UserPrefs> | null | undefined, workspaceId: string, hide: boolean): string {
+  const ids = new Set(readAllHidden(row))
+  if (hide) ids.add(workspaceId)
+  else ids.delete(workspaceId)
+  return ids.size > 0 ? JSON.stringify([...ids].sort()) : ''
+}
+
+/** The ids of the workspaces All workspaces counts, in the list's order: every one not left out. */
+export function countedWorkspaces(list: readonly Workspace[], hidden: readonly string[]): string[] {
+  const out = new Set(hidden)
+  return list.filter((w) => !out.has(w.id)).map((w) => w.id)
+}
+
 /** This device's current workspace id, resolved against the cache. */
 export async function currentWorkspaceId(): Promise<string> {
   const [stored, all] = await Promise.all([getMeta<string>(CURRENT_WORKSPACE_KEY, ''), db.workspaces.toArray()])
   return resolveCurrent(stored, all)
 }
 
-/** Makes `id` this device's current workspace. */
+/** Makes `id` (or ALL_WORKSPACES) this device's current workspace. */
 export async function switchTo(id: string): Promise<void> {
   await setMeta(CURRENT_WORKSPACE_KEY, id)
 }
@@ -160,15 +200,29 @@ export async function storeWorkspaces(entries: readonly WorkspaceEntry[]): Promi
 
 /** The device's workspace state: the current workspace, the default and every cached one. */
 export interface WorkspaceState {
+  /** A real workspace: in All workspaces, the default one, where new things go (all-workspaces D4). */
   current: string
   defaultId: string
   list: Workspace[]
+  /** All workspaces is chosen (all-workspaces D1). */
+  all?: boolean
+  /** In All workspaces, the ids of the counted workspaces (D2). */
+  shown?: readonly string[]
 }
 
-/** Reads the workspace state; inside a live query it re-runs when either changes. */
+/** Reads the workspace state; inside a live query it re-runs when either changes (and the counted set in All workspaces). */
 export async function readWorkspaceState(): Promise<WorkspaceState> {
   const [stored, list] = await Promise.all([getMeta<string>(CURRENT_WORKSPACE_KEY, ''), db.workspaces.toArray()])
-  return { current: resolveCurrent(stored, list), defaultId: defaultWorkspaceId(list), list: sortWorkspaces(list) }
+  const state: WorkspaceState = { current: resolveCurrent(stored, list), defaultId: defaultWorkspaceId(list), list: sortWorkspaces(list) }
+  if (!resolveAll(stored, list)) return state
+  // Read only in All workspaces, so other preference writes don't wake every workspace reader.
+  const hidden = readAllHidden(await db.userPrefs.get('me'))
+  return { ...state, all: true, shown: countedWorkspaces(state.list, hidden) }
+}
+
+/** The workspaces the device shows now: the counted ones in All workspaces, else the current one. */
+function shownIds(state: WorkspaceState, p: Partition): ReadonlySet<string> {
+  return new Set(state.all ? state.shown ?? [] : [p.own(state.current)])
 }
 
 /** Whether the partition can change anything: an account with one workspace sees everything. */
@@ -180,24 +234,24 @@ function partitioned(state: WorkspaceState): boolean {
 export function projectsIn<T extends ProjectLike>(state: WorkspaceState, projects: readonly T[]): T[] {
   if (!partitioned(state)) return projects as T[]
   const p = new Partition(state.defaultId, state.list.map((w) => w.id), projects)
-  const here = p.own(state.current)
-  return projects.filter((x) => p.project(x.id) === here)
+  const here = shownIds(state, p)
+  return projects.filter((x) => here.has(p.project(x.id)))
 }
 
 /** The tasks of the current workspace; `projects` must be every project row. */
 export function tasksIn<T extends TaskLike>(state: WorkspaceState, projects: readonly ProjectLike[], tasks: readonly T[]): T[] {
   if (!partitioned(state)) return tasks as T[]
   const p = new Partition(state.defaultId, state.list.map((w) => w.id), projects, tasks)
-  const here = p.own(state.current)
-  return tasks.filter((x) => p.taskRow(x) === here)
+  const here = shownIds(state, p)
+  return tasks.filter((x) => here.has(p.taskRow(x)))
 }
 
 /** Labels or views of the current workspace: their own workspace_id decides. */
 export function ownIn<T extends Label | View>(state: WorkspaceState, rows: readonly T[]): T[] {
   if (!partitioned(state)) return rows as T[]
   const p = new Partition(state.defaultId, state.list.map((w) => w.id))
-  const here = p.own(state.current)
-  return rows.filter((x) => p.own(x.workspace_id) === here)
+  const here = shownIds(state, p)
+  return rows.filter((x) => here.has(p.own(x.workspace_id)))
 }
 
 /**
