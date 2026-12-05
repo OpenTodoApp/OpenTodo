@@ -64,6 +64,41 @@ public struct ShellFocus: Codable, Equatable, Sendable, ContractValidating {
         self.plannedMs = plannedMs
     }
 
+    enum CodingKeys: String, CodingKey {
+        case v
+        case state
+        case taskId
+        case title
+        case mode
+        case phase
+        case breakKind
+        case cycle
+        case cycleLength
+        case phaseStartedAt
+        case runningSince
+        case elapsedMs
+        case plannedEndAt
+        case plannedMs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        v = try values.decode(Int.self, forKey: .v)
+        state = try values.decode(ShellFocusState.self, forKey: .state)
+        taskId = try values.decodeIfPresent(String.self, forKey: .taskId)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        mode = try values.decodeIfPresent(String.self, forKey: .mode).flatMap(ShellFocusMode.init(rawValue:))
+        phase = try values.decodeIfPresent(String.self, forKey: .phase).flatMap(ShellFocusPhase.init(rawValue:))
+        breakKind = try values.decodeIfPresent(String.self, forKey: .breakKind).flatMap(ShellFocusBreak.init(rawValue:))
+        cycle = try values.decodeIfPresent(Int.self, forKey: .cycle)
+        cycleLength = try values.decodeIfPresent(Int.self, forKey: .cycleLength)
+        phaseStartedAt = try values.decodeIfPresent(Int.self, forKey: .phaseStartedAt)
+        runningSince = try values.decodeIfPresent(Int.self, forKey: .runningSince)
+        elapsedMs = try values.decodeIfPresent(Int.self, forKey: .elapsedMs)
+        plannedEndAt = try values.decodeIfPresent(Int.self, forKey: .plannedEndAt)
+        plannedMs = try values.decodeIfPresent(Int.self, forKey: .plannedMs)
+    }
+
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard v == 1 else { throw ContractError.invalid("ShellFocus.v") }

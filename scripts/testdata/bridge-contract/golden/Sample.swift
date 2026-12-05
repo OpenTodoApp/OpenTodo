@@ -22,8 +22,9 @@ public struct Tag: Codable, Equatable, Sendable, ContractValidating {
     public var pinned: Bool?
     /// A keyword as a name.
     public var `in`: String?
+    public var shades: [Colour]?
 
-    public init(id: String, weight: Double? = nil, count: Int, on: Bool? = nil, colour: Colour? = nil, v: Int = 1, pinned: Bool? = nil, `in`: String? = nil) {
+    public init(id: String, weight: Double? = nil, count: Int, on: Bool? = nil, colour: Colour? = nil, v: Int = 1, pinned: Bool? = nil, `in`: String? = nil, shades: [Colour]? = nil) {
         self.id = id
         self.weight = weight
         self.count = count
@@ -32,6 +33,32 @@ public struct Tag: Codable, Equatable, Sendable, ContractValidating {
         self.v = v
         self.pinned = pinned
         self.`in` = `in`
+        self.shades = shades
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case weight
+        case count
+        case on
+        case colour
+        case v
+        case pinned
+        case `in`
+        case shades
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        weight = try values.decodeIfPresent(Double.self, forKey: .weight)
+        count = try values.decode(Int.self, forKey: .count)
+        on = try values.decodeIfPresent(Bool.self, forKey: .on)
+        colour = try values.decodeIfPresent(String.self, forKey: .colour).flatMap(Colour.init(rawValue:))
+        v = try values.decode(Int.self, forKey: .v)
+        pinned = (try? values.decodeIfPresent(Bool.self, forKey: .pinned)) == true ? true : nil
+        `in` = try values.decodeIfPresent(String.self, forKey: .`in`)
+        shades = try values.decodeIfPresent([String].self, forKey: .shades)?.compactMap(Colour.init(rawValue:))
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -45,6 +72,9 @@ public struct Tag: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = `in` {
             guard v.utf16.count <= 5 else { throw ContractError.invalid("Tag.in") }
+        }
+        if let v = shades {
+            guard v.count <= 3 else { throw ContractError.invalid("Tag.shades") }
         }
     }
 }

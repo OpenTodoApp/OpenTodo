@@ -31,7 +31,7 @@ data class ShellReminder(
             fireAt = ContractJson.long(ContractJson.need(o, "fireAt", "ShellReminder.fireAt"), "ShellReminder.fireAt"),
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.title", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.due", 0, Int.MAX_VALUE) },
-            urgent = o.opt("urgent")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.const(ContractJson.bool(it, "ShellReminder.urgent"), true, "ShellReminder.urgent") },
+            urgent = o.opt("urgent")?.let { if (ContractJson.same(it, true)) true else null },
         )
 
         fun parse(json: String): ShellReminder = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellReminder"))

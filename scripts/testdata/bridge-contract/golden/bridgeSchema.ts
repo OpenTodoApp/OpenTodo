@@ -42,6 +42,13 @@ export const DEFS: Record<string, Node> = {
       "in": {
         "type": "string",
         "maxLength": 5
+      },
+      "shades": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Colour"
+        },
+        "maxItems": 3
       }
     },
     "required": [

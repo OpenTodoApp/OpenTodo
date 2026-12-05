@@ -72,7 +72,7 @@ data class ShellGeofencePayload(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellGeofencePayload = ShellGeofencePayload(
             version = ContractJson.const(ContractJson.long(ContractJson.need(o, "version", "ShellGeofencePayload.version"), "ShellGeofencePayload.version"), 1L, "ShellGeofencePayload.version"),
-            ask = o.opt("ask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.const(ContractJson.bool(it, "ShellGeofencePayload.ask"), true, "ShellGeofencePayload.ask") },
+            ask = o.opt("ask")?.let { if (ContractJson.same(it, true)) true else null },
             regions = ContractJson.list(ContractJson.need(o, "regions", "ShellGeofencePayload.regions"), "ShellGeofencePayload.regions", 100) { v, a -> ShellGeofence.fromJson(ContractJson.obj(v, a)) },
         )
 

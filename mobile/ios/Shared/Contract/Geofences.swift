@@ -50,6 +50,19 @@ public struct ShellGeofencePayload: Codable, Equatable, Sendable, ContractValida
         self.regions = regions
     }
 
+    enum CodingKeys: String, CodingKey {
+        case version
+        case ask
+        case regions
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decode(Int.self, forKey: .version)
+        ask = (try? values.decodeIfPresent(Bool.self, forKey: .ask)) == true ? true : nil
+        regions = try values.decode([ShellGeofence].self, forKey: .regions)
+    }
+
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard version == 1 else { throw ContractError.invalid("ShellGeofencePayload.version") }

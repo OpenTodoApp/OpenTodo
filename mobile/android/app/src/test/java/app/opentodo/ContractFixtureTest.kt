@@ -94,6 +94,11 @@ class ContractFixtureTest {
         assertThrows(ContractException::class.java) { ShellFocus.parse("""{"v":1,"state":"sleeping"}""") }
         assertThrows(ContractException::class.java) { ShellFocus.parse("""{"v":2,"state":"none"}""") }
         assertEquals(ShellHaptic.SUCCESS, ShellHaptic.fromWire("success"))
+        // The additive rule: a value added by a newer web app reads as absent in an optional
+        // field and is dropped from an array; only a required field refuses it.
+        assertNull(ShellFocus.parse("""{"v":1,"state":"paused","mode":"zen"}""").mode)
+        val w = ShellWidgetData.parse("""{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","later"]}""")
+        assertEquals(listOf(app.opentodo.contract.ShellWidgetAction.COMPLETE), w.actions)
         assertNull(ShellHaptic.fromWire(fixture("haptics.json").getString("unknown")))
     }
 }
