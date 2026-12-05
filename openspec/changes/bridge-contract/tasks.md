@@ -30,6 +30,6 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 ## 4. Release and docs
 
 - [ ] 4.1 `surfaces` and `schema` listed in release builds of both apps. Verified by the shared fixture of the bridge object and the apps' unit tests.
-- [ ] 4.2 `mobile/README.md` (the channel, the contract, how to add a view or an intent) and `docs/build-a-client.md` (a note that the bridge is internal and not an API). Verified by `make docs-check`.
+- [x] 4.2 `mobile/README.md` (the channel, the contract, how to add a view or an intent) and `docs/build-a-client.md` (a note that the bridge is internal and not an API). Verified by `make docs-check`.
 - [ ] 4.3 Changelog fragment `changelog.d/Changed/bridge-contract.md`. Device check rows in `mobile/AUDIT.md`: reminders, widgets, share and focus unchanged on the owner's iPhone and an Android phone. Verified by the rows run and recorded with their hardware.
 - [ ] 4.4 `npm test`, `npm run build`, `make android`, the CI `ios` job, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.

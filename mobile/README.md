@@ -174,6 +174,22 @@ The iOS shell reports `platform: "ios"` and the same members; `scheduleReminders
 
 Addresses the shell opens in the web app: `/?task=<id>` (a notification tap or the widget's row), `/?reminder=<id>&action=snooze|dismiss` (a notification action; `done|dismiss` for a location reminder), `/?add=<text>`, `/?complete=<id>` (the Today widget's circle; applied only in a background run, never in the visible app, which any app can open at an address), `/today` and `/share?title=…&text=…&url=…[&files=1]` (shares; files follow as the `opentodo-files` message, the same one the browser extension posts — the extension's own per-file check is `ShareMap`, at most 10 files, 20 MB each, 25 MB in all). The same addresses arrive as links: `opentodo://task/<id>`, `opentodo://reminder/<id>?action=snooze|dismiss`, `opentodo://add?text=…` and `opentodo://share`. The Focus notification opens `/focus`, and its Pause and Resume open `/focus?action=pause|resume`, which the web app applies as Space does and removes from the address. Every value is percent-encoded when it goes into the path, and only `snooze` and `dismiss` survive as actions (and, from an Android location reminder's notification, `done`).
 
+## The bridge contract and the channel, version 2
+
+Every JSON payload that crosses the bridge is defined once in [`mobile/contract`](contract/README.md) and generated into TypeScript, Kotlin and Swift (`make bridge-contract`); the shared fixtures in `mobile/contract/fixtures` are written by the web app's tests and read by both apps' tests. A shell reports the contract version it was generated from as `schema`.
+
+The version 2 **channel** carries what native surfaces need: views, intents and events, as envelopes `{v: 2, id, kind, name?, args?, data?, seq?, error?}` (bridge-contract D4 to D8). A shell that lists `surfaces` and sets `schema` gets it; the web app opens it only then (`web/src/lib/shellChannel.ts`, loaded lazily) and serves it while signed in (`web/src/app/ShellChannelHost.tsx`).
+
+| Side | Where | What it does |
+| --- | --- | --- |
+| Web app | `web/src/lib/shellChannel.ts` | checks every envelope, answers a bad request `invalid`, runs the view providers and intent handlers, sends a subscription's first value as its answer and then at most one push per 16 ms, only on change, remembers intent ids for 10 minutes, at most 16 subscriptions and 512 KB a message, and leaves out what is newer than the shell's `schema` |
+| Android | `app/…/Channel.kt` (`SurfaceChannel`) | the listener `opentodoShellChannel` on the configured origin; keeps the top frame's reply proxy, holds what it sends until the page speaks, sends the subscriptions again on `ready`, drops stale pushes |
+| iOS | `OpenTodo/Channel.swift` (`SurfaceChannel`, `ChannelPort`) | the handler `opentodoChannel` in the page world, `callAsyncJavaScript` to `window.__opentodoChannel.receive`, the same behaviour as Android |
+
+Views today: `counts` (`{inbox, today, nextTimedToday?: {id, title?, time}, locked}`). Events from the page: `ready`, `locked`, `unlocked`, `signed-out`, `navigated` (`{route, title?, canGoBack}`), `server-upgraded`; from the shell: `visible`, `hidden`, `memory-low`. Settings → About shows the channel's state and the messages it dropped.
+
+**Adding a view.** 1. Define its data (and arguments, if any) in a schema file of `mobile/contract/schema` and name it under `x-channel.views` with the `since` of the next contract version, raising `mobile/contract/VERSION` if needed; run `make bridge-contract`. 2. Register a provider in the web app (`channel.view(name, emit => stop)`), computed from the same functions the web screens use. 3. Add a fixture from the real provider in `shellBridge.fixture.test.ts` and read it in `ContractFixtureTest.kt` and `ContractFixtureTests.swift`. 4. Subscribe from the surface with `SurfaceChannel.subscribe(name)` and decode the data with the generated type. **Adding an intent** is the same with `x-channel.intents` and `channel.intent(name, handler)`, whose handler calls the function the web screen calls and answers `applied` (with an undo token), `queued` or a refusal code.
+
 ## Testing
 
 - JVM unit tests (`./gradlew :app:testDebugUnitTest`): address rules, the health check against a local socket, schedule parsing, the widget model, share mapping and limits, the offline copy of the web app.
