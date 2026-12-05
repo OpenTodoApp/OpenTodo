@@ -5,8 +5,8 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 ## 1. Tokens and theme
 
 - [x] 1.1 `scripts/tokens.mjs`: `tokensKotlin()` and `tokensSwift()` for spacing, radii, type scale, row heights, hit target, durations, curves and the fallback OpenTodo Light and Dark roles. `make tokens-native` writes `Tokens.kt` and `Tokens.swift`, and `repo-check` fails when they are stale. Verified by a test in `scripts/tokens.test.mjs` comparing the emitted values with the CSS ones, and `make repo-check`.
-- [ ] 1.2 Contract: the `theme` event and the `Roles` definition (design D2). Verified by `make bridge-contract` and fixtures `theme-default.json`, `theme-palette.json` (Solarized, with adapted colours) and `theme-user.json`.
-- [ ] 1.3 Web: `web/src/lib/theme/nativeRoles.ts` resolves the roles from the same values as the CSS variables, and the channel sends `theme` on open and on every change. Verified by vitest: each built-in theme's roles equal the computed CSS values, and a change of theme or light/dark side sends one event.
+- [x] 1.2 Contract: the `theme` event and the `Roles` definition (design D2). Verified by `make bridge-contract` and fixtures `theme-default.json`, `theme-palette.json` (Solarized, with adapted colours) and `theme-user.json`.
+- [x] 1.3 Web: `web/src/lib/theme/nativeRoles.ts` resolves the roles from the same values as the CSS variables, and the channel sends `theme` on open and on every change. Verified by vitest: each built-in theme's roles equal the computed CSS values, and a change of theme or light/dark side sends one event.
 - [ ] 1.4 Android `kit/Theme.kt` and iOS `Kit/Theme.swift`: hold the current roles, persist the last ones, choose the side by the system or the forced mode, and fall back by the generated table. Verified by JVM tests and XCTest over the three fixtures.
 - [ ] 1.5 Inter bundled (TTF subsets matching the web app's) in both apps, with `web/src/assets/fonts/OFL.txt` shipped beside it in each app and named in each app's licence notices. Verified by the CI builds, a gallery state showing every weight, and the OFL text present in the built APK and app bundle.
 

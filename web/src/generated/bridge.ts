@@ -203,6 +203,43 @@ export interface ShellQuickAddRequest {
 /** The answer of `quickAddNotification`. */
 export type ShellQuickAddState = "on" | "off" | "denied"
 
+// theme: The account's theme for the native surfaces (native-kit D2): the colour roles of both sides as the web app resolved them, and the shape and type the theme sets. Sent as the `theme` event when the channel opens and on every change.
+
+/** Colour roles by name (`canvas`, `textStrong`, `accent`, `p1`, `hueRedSoft`, ...), each `#rrggbb` or `#rrggbbaa`. The fixture `theme-default.json` lists every role; a role the shell does not know is ignored, and a missing one falls back to the shell's generated table (`FallbackRoles`). */
+export type ShellRoles = Record<string, string>
+
+/** The corner radii in px, the theme's or OpenTodo's own. */
+export interface ShellRadius {
+  chip: number
+  control: number
+  card: number
+  surface: number
+  popover: number
+  phoneCard: number
+}
+
+/** The account's row density (phone-row-density): 48 px rows, or 44 px in compact. */
+export type ShellDensity = "comfortable" | "compact"
+
+/** The typeface the theme picks: the bundled Inter, or the platform's sans-serif, serif or monospace face. A font installed on one device reads as `system`. */
+export type ShellTypeface = "inter" | "system" | "serif" | "mono"
+
+/** The `theme` event. `id` changes whenever anything in it changes, so a shell keeps the last one and skips a repeat. `light` and `dark` are both sides; the shell picks one by the system's appearance, or `side` when the account forces one. */
+export interface ShellTheme {
+  id: string
+  light: ShellRoles
+  dark: ShellRoles
+  side?: ShellThemeSide
+  radius: ShellRadius
+  density: ShellDensity
+  typeface: ShellTypeface
+  listSize?: number
+  titleWeight?: number
+}
+
+/** The side the account forces; absent when the system's appearance decides. */
+export type ShellThemeSide = "light" | "dark"
+
 // widgets: The home-screen widgets and the app icon badge (native-shells "Widgets show the day's tasks").
 
 /** A row's subtask progress. */
@@ -360,6 +397,7 @@ export interface ChannelEvents {
   "visible": { from: "shell"; data: undefined }
   "hidden": { from: "shell"; data: undefined }
   "memory-low": { from: "shell"; data: undefined }
+  "theme": { from: "page"; data: ShellTheme }
 }
 
 /** The contract version each definition first appeared in (bridge-contract D6). */
@@ -394,6 +432,12 @@ export const SINCE = {
   ShellSystemBars: 0,
   ShellQuickAddRequest: 0,
   ShellQuickAddState: 0,
+  ShellRoles: 1,
+  ShellRadius: 1,
+  ShellDensity: 1,
+  ShellTypeface: 1,
+  ShellTheme: 1,
+  ShellThemeSide: 1,
   ShellWidgetSubtasks: 0,
   ShellWidgetTodayRow: 0,
   ShellWidgetUpcomingRow: 0,

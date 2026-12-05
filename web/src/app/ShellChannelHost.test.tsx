@@ -4,13 +4,14 @@
 // title on an encrypted account and nothing while it is locked.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyAppearance, readAppearance } from '../lib/appearance'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
 import { render, waitFor } from '../ui/test-utils'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
-import type { ShellChannelMessage, ShellCounts } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -106,6 +107,27 @@ describe('the channel host', () => {
     expect(events()).toContain('locked')
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')
+    await r.unmount()
+  })
+
+  it('sends the theme after ready, and again only when the appearance changes it (native-kit D2)', async () => {
+    applyAppearance(readAppearance(null))
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('theme'), 'the theme')
+    expect(events().indexOf('ready')).toBeLessThan(events().indexOf('theme'))
+    const themes = () => sent.filter((m) => m.name === 'theme').map((m) => m.data as unknown as ShellTheme)
+    expect(themes()[0]).toMatchObject({ density: 'comfortable', typeface: 'inter', radius: { card: 8, phoneCard: 16 } })
+    expect(themes()[0]).not.toHaveProperty('side')
+
+    applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
+    expect(themes()).toHaveLength(2)
+    expect(themes()[1]).toMatchObject({ density: 'compact', side: 'dark' })
+    expect(themes()[1].id).not.toBe(themes()[0].id)
+    // The same appearance again (the system switched sides): nothing new to send.
+    applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
+    expect(themes()).toHaveLength(2)
+    applyAppearance(readAppearance(null))
     await r.unmount()
   })
 })

@@ -263,6 +263,19 @@ export function setAppearanceThemes(t: ThemeCache): void {
   reapplyAppearance()
 }
 
+const appliedListeners = new Set<() => void>()
+
+/** Runs `fn` after each appearance the app applies to its own document (the native channel's theme, native-kit D2); returns the way to stop. */
+export function onAppearanceApplied(fn: () => void): () => void {
+  appliedListeners.add(fn)
+  return () => void appliedListeners.delete(fn)
+}
+
+/** The appearance last applied and the resolved themes of both sides, or null before the first. */
+export function appearanceNow(): { appearance: Appearance; themes: ThemeCache } | null {
+  return lastApplied && lastApplied.doc === document ? { appearance: lastApplied.a, themes: themesNow } : null
+}
+
 /** Applies the last appearance again (the operating system switched between light and dark). */
 export function reapplyAppearance(): void {
   if (lastApplied) applyAppearance(lastApplied.a, lastApplied.doc, lastApplied.derived)
@@ -322,6 +335,7 @@ export function applyAppearance(a: Appearance, doc: Document = document, derived
   if (doc === document && shown !== barsSent && setSystemBars(shown)) barsSent = shown
   // Private mode or blocked storage: the next start shows the defaults until the row is read.
   writeJSON(CACHE_KEY, { mode: a.mode, accent, bar, ...(custom ? { custom: { input: a.custom, ...custom } } : {}) })
+  if (doc === document) for (const fn of appliedListeners) fn()
 }
 
 function setMeta(doc: Document, name: string, content: string) {

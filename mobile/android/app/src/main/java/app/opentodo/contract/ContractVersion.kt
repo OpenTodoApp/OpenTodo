@@ -9,6 +9,6 @@ object Contract {
 
     val VIEWS: Set<String> = setOf("counts")
     val INTENTS: Set<String> = setOf()
-    val PAGE_EVENTS: Set<String> = setOf("ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded")
+    val PAGE_EVENTS: Set<String> = setOf("ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded", "theme")
     val SHELL_EVENTS: Set<String> = setOf("visible", "hidden", "memory-low")
 }

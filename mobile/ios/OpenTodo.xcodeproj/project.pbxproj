@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */; };
+		62A0089151B486EAC7A87E54 /* ContractTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */; };
 		10C64F9E9FF8629BA3C7D29C /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D67822408017FCBBEFEAD7 /* Tokens.swift */; };
 		5D3773062A078C5E8298A6FD /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17137754F89B9DBC671232B /* Channel.swift */; };
 		FC59A767487A108FE7858FFF /* ChannelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886E352481A6DF2F36645056 /* ChannelTests.swift */; };
@@ -137,6 +139,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTheme.swift; sourceTree = "<group>"; };
 		36D67822408017FCBBEFEAD7 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
 		A17137754F89B9DBC671232B /* Channel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Channel.swift; sourceTree = "<group>"; };
 		886E352481A6DF2F36645056 /* ChannelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelTests.swift; sourceTree = "<group>"; };
@@ -231,6 +234,7 @@
 		590192A59BA4C3DCE368C246 /* Contract */ = {
 			isa = PBXGroup;
 			children = (
+				8A2F7D1C2EE250A82DFF514A /* ContractTheme.swift */,
 				97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */,
 				59551318B16C063C46766A97 /* ContractChannel.swift */,
 				2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */,
@@ -605,6 +609,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */,
 				10C64F9E9FF8629BA3C7D29C /* Tokens.swift in Sources */,
 				5D3773062A078C5E8298A6FD /* Channel.swift in Sources */,
 				469CF9E28FB1CD234E1FDCB6 /* ContractVersion.swift in Sources */,
@@ -655,6 +660,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				62A0089151B486EAC7A87E54 /* ContractTheme.swift in Sources */,
 				8600625D8534C3B1C03B7BF7 /* ContractVersion.swift in Sources */,
 				A806C1243990298838C85724 /* ContractChannel.swift in Sources */,
 				EF751D07D214E6AF73D967F6 /* ContractWidgets.swift in Sources */,

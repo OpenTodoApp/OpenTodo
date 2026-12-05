@@ -579,6 +579,116 @@ export const DEFS: Record<string, Node> = {
     ],
     "x-since": 0
   },
+  "ShellRoles": {
+    "type": "object",
+    "additionalProperties": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+    },
+    "x-since": 1
+  },
+  "ShellRadius": {
+    "type": "object",
+    "properties": {
+      "chip": {
+        "type": "number"
+      },
+      "control": {
+        "type": "number"
+      },
+      "card": {
+        "type": "number"
+      },
+      "surface": {
+        "type": "number"
+      },
+      "popover": {
+        "type": "number"
+      },
+      "phoneCard": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "chip",
+      "control",
+      "card",
+      "surface",
+      "popover",
+      "phoneCard"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellDensity": {
+    "type": "string",
+    "enum": [
+      "comfortable",
+      "compact"
+    ],
+    "x-since": 1
+  },
+  "ShellTypeface": {
+    "type": "string",
+    "enum": [
+      "inter",
+      "system",
+      "serif",
+      "mono"
+    ],
+    "x-since": 1
+  },
+  "ShellTheme": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "light": {
+        "$ref": "#/$defs/ShellRoles"
+      },
+      "dark": {
+        "$ref": "#/$defs/ShellRoles"
+      },
+      "side": {
+        "$ref": "#/$defs/ShellThemeSide"
+      },
+      "radius": {
+        "$ref": "#/$defs/ShellRadius"
+      },
+      "density": {
+        "$ref": "#/$defs/ShellDensity"
+      },
+      "typeface": {
+        "$ref": "#/$defs/ShellTypeface"
+      },
+      "listSize": {
+        "type": "integer"
+      },
+      "titleWeight": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "light",
+      "dark",
+      "radius",
+      "density",
+      "typeface"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellThemeSide": {
+    "type": "string",
+    "enum": [
+      "light",
+      "dark"
+    ],
+    "x-since": 1
+  },
   "ShellWidgetSubtasks": {
     "type": "object",
     "properties": {
@@ -1025,6 +1135,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "memory-low": {
       "since": 1,
       "from": "shell"
+    },
+    "theme": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellTheme"
     }
   }
 }

@@ -65,3 +65,10 @@ test('the committed files are current', () => {
   assert.equal(readFileSync(join(ROOT, NATIVE_OUT.kotlin), 'utf8'), tokensKotlin(t), `${NATIVE_OUT.kotlin}: run make tokens-native`)
   assert.equal(readFileSync(join(ROOT, NATIVE_OUT.swift), 'utf8'), tokensSwift(t), `${NATIVE_OUT.swift}: run make tokens-native`)
 })
+
+test("the fallback roles are the web app's OpenTodo theme event (mobile/contract/fixtures/theme-default.json)", () => {
+  const fixture = JSON.parse(readFileSync(join(ROOT, 'mobile/contract/fixtures/theme-default.json'), 'utf8'))
+  const sent = JSON.parse(fixture.data)
+  assert.deepEqual(t.light, sent.light)
+  assert.deepEqual(t.dark, sent.dark)
+})

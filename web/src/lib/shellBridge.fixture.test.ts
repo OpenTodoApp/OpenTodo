@@ -31,7 +31,13 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellRoles, ShellTheme } from '../generated/bridge'
+import css from '../index.css?raw'
+import { parseRgba, toHex } from '../ui/tokens/resolve'
+import { deriveTheme } from './theme/derive'
+import type { ThemeDocument } from './theme/format'
+import { modeTokens } from './theme/generate'
+import { NATIVE_ROLES, nativeTheme, roleName } from './theme/nativeRoles'
 
 // Vitest runs in web/ (happy-dom's URL cannot resolve file: addresses).
 const dir = path.resolve(process.cwd(), '../mobile/contract/fixtures')
@@ -647,6 +653,42 @@ function channelFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * native-kit D2: the `theme` event for OpenTodo's own themes (the stylesheet's roles, which the
+ * shells' generated table also holds), Solarized on both sides (a palette whose colours the
+ * derivation adapted to pass their contrast pairs), and a user's theme with its own shape and
+ * type on the dark side, forced dark, in compact rows. `expect` names a few roles a shell checks.
+ */
+function themeFixtures(): Record<string, unknown> {
+  const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
+  const stylesheet = (kind: 'light' | 'dark'): ShellRoles => {
+    const tokens = modeTokens(css, kind)
+    return Object.fromEntries(NATIVE_ROLES.map((n) => {
+      const c = parseRgba(tokens[n], (k) => tokens[k])
+      return [roleName(n), toHex(c) + (c.a < 1 ? byte(c.a) : '')]
+    }))
+  }
+  const doc = (id: string) => JSON.parse(readFileSync(path.join(__dirname, `theme/builtin/${id}.json`), 'utf8')) as ThemeDocument
+  const applied = (d: ThemeDocument) => ({ ...deriveTheme(d), hash: 'fixture' })
+  const user: ThemeDocument = { opentodoTheme: 1, id: 'night-study', name: 'Night study', author: '', licence: '', kind: 'dark',
+    seeds: { canvas: '#14161c', surface: '#1b1e26', text: '#e6e1d6', accent: '#d9a441' }, shape: { radius: { card: 4 } }, type: { family: 'serif', list: 15 }, titleWeight: 600 }
+  const pick = (r: ShellRoles) => ({ canvas: r.canvas, surface: r.surface, textStrong: r.textStrong, accent: r.accent, onAccent: r.onAccent, p1: r.p1 })
+  const event = (description: string, t: ShellTheme) => ({
+    description: `The theme event (native-kit D2): ${description}`,
+    event: 'theme',
+    data: JSON.stringify(t),
+    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
+  })
+  return {
+    'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
+      nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
+    'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
+      nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
+      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
+  }
+}
+
 afterEach(() => {
   delete window.opentodoShell
 })
@@ -654,7 +696,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -684,6 +726,15 @@ describe('Android bridge fixtures', () => {
     const caps = capabilities()
     for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
     expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
+  })
+
+  it('theme events follow the contract (mobile/contract/schema/theme.json)', () => {
+    for (const [name, f] of Object.entries(themeFixtures()) as [string, { data: string }][]) {
+      const t = JSON.parse(f.data) as ShellTheme
+      expect(validate('ShellTheme', t), name).toBeNull()
+      expect(Object.keys(t.light), name).toEqual(NATIVE_ROLES.map(roleName))
+      expect(Object.keys(t.dark), name).toEqual(NATIVE_ROLES.map(roleName))
+    }
   })
 
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
