@@ -30,6 +30,7 @@ enum class ShellCapability(val wire: String) {
     FOCUS("focus"),
     QUICK_ADD_NOTIFICATION("quick-add-notification"),
     BADGE("badge"),
+    SURFACES("surfaces"),
     ;
 
     companion object {

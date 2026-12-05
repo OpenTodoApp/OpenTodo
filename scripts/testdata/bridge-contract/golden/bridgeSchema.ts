@@ -10,7 +10,8 @@ export const DEFS: Record<string, Node> = {
       "red",
       "dark-blue",
       "default"
-    ]
+    ],
+    "x-since": 0
   },
   "Tag": {
     "type": "object",
@@ -56,7 +57,8 @@ export const DEFS: Record<string, Node> = {
       "count",
       "v"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "TextRow": {
     "type": "object",
@@ -73,7 +75,8 @@ export const DEFS: Record<string, Node> = {
       "kind",
       "text"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "TagRow": {
     "type": "object",
@@ -99,7 +102,8 @@ export const DEFS: Record<string, Node> = {
       "kind",
       "tags"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 2
   },
   "Row": {
     "oneOf": [
@@ -109,14 +113,16 @@ export const DEFS: Record<string, Node> = {
       {
         "$ref": "#/$defs/TagRow"
       }
-    ]
+    ],
+    "x-since": 0
   },
   "Rows": {
     "type": "array",
     "items": {
       "$ref": "#/$defs/Row"
     },
-    "maxItems": 10
+    "maxItems": 10,
+    "x-since": 0
   },
   "Envelope": {
     "type": "object",
@@ -132,7 +138,8 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "name"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   }
 }
 

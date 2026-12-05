@@ -38,7 +38,7 @@ The generated files are committed, so a reader sees them and a build needs no No
 ### D4. The version 2 channel
 
 - **Discovery.** A shell that supports version 2 lists `surfaces` in `capabilities` and adds `schema: <n>` (the contract version it was generated from) to `window.opentodoShell`. The web app opens the channel only when both are present and the account is signed in.
-- **Transport.** Android: the existing listener gets a second object, `opentodoShellChannel`. Messages are JSON strings. Native → page messages use the stored `JavaScriptReplyProxy` of the top frame. iOS: a `WKScriptMessageHandler` named `opentodoChannel` for page → native, and `callAsyncJavaScript("window.__opentodoChannel.receive(m)", arguments: ["m": json], in: nil, contentWorld: .page)` for native → page. Both are restricted to the configured origin, as version 1 is.
+- **Transport.** Android: the existing listener gets a second object, `opentodoShellChannel` (the page sends with its `postMessage` and reads the shell's replies on its `onmessage`). Messages are JSON strings. Native → page messages use the stored `JavaScriptReplyProxy` of the top frame. iOS: a `WKScriptMessageHandler` named `opentodoChannel` for page → native, and `callAsyncJavaScript("window.__opentodoChannel.receive(m)", arguments: ["m": json], in: nil, contentWorld: .page)` for native → page. Both are restricted to the configured origin, as version 1 is.
 - **Envelope.** `{ "v": 2, "id": "<uuid>", "kind": "query" | "subscribe" | "unsubscribe" | "intent" | "answer" | "push" | "event", "name": "<view, intent or event>", "args": {…}, "data": {…}, "seq": <n>, "error": { "code", "message" } }`. `id` pairs an `answer` with its request and a `push` with its subscription. `seq` grows per subscription.
 - **Limits.** A message is at most 512 KB. A view that would exceed it is paged by section (`args.page`). At most 16 subscriptions are open at once. The page drops messages from a shell over the limits and the shell drops messages from the page over the limits, each logging the reason locally.
 - **Validation.** Both sides validate every message against the schema before acting. An invalid request gets an `answer` with `error.code: "invalid"`. An invalid answer or push is dropped and counted in Diagnostics.
@@ -46,7 +46,7 @@ The generated files are committed, so a reader sees them and a build needs no No
 ### D5. Views, subscriptions and the engine's work
 
 - A view is computed by a registered **view provider** in the web app: a pure function from the local database (through the same live queries the screens use) to the view's schema type. `subscribe` wraps it in the app's existing live-query mechanism. A change to the underlying rows recomputes the view, and the provider sends a `push` only when the result differs (by a structural hash).
-- Push coalescing: at most one push per subscription per animation frame (16 ms). A burst of sync writes becomes one push.
+- Push coalescing: at most one push per subscription per animation frame (16 ms). A burst of sync writes becomes one push. As built (task 3.2): a 16 ms timer, not `requestAnimationFrame`, which a web view covered by a native surface may stop calling. The first value of a subscription goes out at once, as its answer with `seq` 0; later values as pushes, only when the value differs (compared as JSON text).
 - Providers run on the web view's main thread. Each is measured in the vitest perf suite (`vitest.perf.config.ts`) against the 10,000-task account. Budget: 8 ms for a 200-row view (umbrella D2).
 
 ### D6. Intents

@@ -266,7 +266,7 @@ function strip(s) {
   if (!s || typeof s !== 'object') return s
   const o = {}
   for (const [k, v] of Object.entries(s)) {
-    if (k === 'description' || k === 'x-since') continue
+    if (k === 'description') continue
     o[k] = k === 'properties' ? Object.fromEntries(Object.entries(v).map(([pk, pv]) => [pk, strip(pv)])) : strip(v)
   }
   return o
